@@ -1,0 +1,811 @@
+{
+  "cnc-milling": {
+    "slug": "cnc-maras",
+    "name": "CNC marás",
+    "h1": "CNC marás: tervezési szabályok, anyagok és tűrések mart alkatrészekhez",
+    "metaTitle": "CNC marás: tervezési szabályok és tűrések | Microns Hub",
+    "metaDescription": "CNC marási útmutató: saroksugarak, zsebmélység, falvastagság, anyagok, ISO 2768:2026, ISO 286 illesztések, felületi érdesség és mi kell az árajánlathoz.",
+    "lead": "A CNC marás forgó, többélű marószerszámokkal választ le anyagot a befogott munkadarabról, így sík felületek, zsebek, hornyok, furatok és kontúrok készülnek prizmatikus alkatrészeken. Ez az oldal bemutatja, mikor érdemes marást választani, mit kell elküldeni az árajánlathoz, valamint a tervezési szabályokat, az anyagokat és a tűréseket.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mi a CNC marás, és mikor érdemes választani",
+        "paragraphs": [
+          "Egy 3 tengelyes gépen a szerszám befogásonként egy irányból éri el az alkatrészt, ezért a többi oldalon lévő elemekhez újra kell fogni. Az indexált 3+2 tengelyes vagy a szimultán 5 tengelyes marás a szerszámot vagy az alkatrészt dönti meg, így a ferde és a szabadformájú felületek kevesebb befogással érhetők el.",
+          "A marás prizmatikus alkatrészekhez való, az egyedi prototípustól a sorozatig. A főként kerek alkatrészek, például a tengelyek, esztergán általában olcsóbbak, a sík lemezkontúrok lézer- vagy vízsugaras vágással gyakran gyorsabban elkészülnek, a nagyon kis belső sugarak vagy az edzett anyagba vágott mély, keskeny hornyok pedig szikraforgácsolást (EDM) igényelhetnek."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Jellemző CNC mart alkatrészek és mit küldjön az árajánlathoz",
+        "paragraphs": [
+          "Jellemző mart alkatrészek a házak, konzolok, adapterlapok, készülékek, elosztóblokkok, hűtőbordák és formabetétek.",
+          "A Microns Hub maga gyártja az alkatrészeket a görögországi Héraklionban, 3D modell vagy rajz alapján ad árajánlatot, és egyedi darabokat is vállal. A teljes ajánlatkérés az alább felsorolt tételeket tartalmazza; ha a modell és a rajz eltér, adja meg, melyik az irányadó."
+        ],
+        "bullets": [
+          "3D modell STEP vagy más semleges formátumban.",
+          "2D rajz (PDF) tűrésezett méretekkel, menetekkel, bázisokkal és felületi érdességgel.",
+          "A darabszám, a várható ismételt rendelésekkel együtt.",
+          "Az anyag és állapota, például 6082-T6 alumínium.",
+          "A felületkezelés: megmunkált állapot, üveggyöngy-szórás, eloxálás vagy galvanizálás, valamint az esetleges maszkolt felületek."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Tervezési szabályok CNC mart alkatrészekhez",
+        "paragraphs": [
+          "Ezek szabványos szerszámokra vonatkozó, általános ökölszabályok, nem kötelező határértékek; a szigorúbb értékek gyakran többe kerülnek.",
+          "Az alámetszésekhez különleges marók kellenek, például T-horony- vagy fecskefarkmarók, és minden további megmunkált oldal általában egy újabb befogást jelent. Az élletöréseket letörés vagy lekerekítési sugár megadásával határozza meg."
+        ],
+        "table": {
+          "caption": "Gyakori tervezési szabályok CNC maráshoz",
+          "head": [
+            "Szabály",
+            "Jellemző érték",
+            "Indoklás"
+          ],
+          "rows": [
+            [
+              "Belső saroksugár",
+              "Kb. a zsebmélység 1/3-a vagy több, kicsivel a marósugár fölött",
+              "Merevebb maró használható, kisebb a rezgés"
+            ],
+            [
+              "Zsebmélység",
+              "Legfeljebb kb. 4 × maróátmérő",
+              "A hosszú szerszámok elhajlanak"
+            ],
+            [
+              "Falvastagság",
+              "Legalább nagyjából 0,8 mm fémeknél, 1,5 mm műanyagoknál",
+              "A vékony falak rugóznak"
+            ],
+            [
+              "Fúrt furat mélysége",
+              "Kb. 4 × átmérő; mélyebbhez szakaszos fúrás kell",
+              "Forgácselvezetés, a fúró elvándorlása"
+            ],
+            [
+              "Furatátmérő",
+              "Szabványos fúróméretek",
+              "Elkerülhető a körinterpoláció vagy a dörzsárazás"
+            ],
+            [
+              "Menetmélység",
+              "Kb. 1,5 × névleges átmérő, lágy anyagokban több",
+              "A hosszabb menet alig ad több szilárdságot"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Anyagok CNC maráshoz",
+        "paragraphs": [
+          "Az alumínium a leggyakrabban mart fém, mert gyorsan és kis szerszámkopással forgácsolható. A 6082-es és 6061-es alumínium általános célú ötvözet, amely jól eloxálható; a 7075 nagy igénybevételű alkatrészekhez való.",
+          "Az S235/S355 szerkezeti acél készülékekhez és alaplapokhoz alkalmas; a C45 közepes széntartalmú, nemesíthető acél. A 304-es és 316L rozsdamentes acél ellenáll a korróziónak, de alakítási keményedésre hajlamos, ezért éles szerszámot és egyenletes forgácsterhelést igényel. A Grade 5 titán szilárd és könnyű, de kis hővezető képessége miatt a hő a vágóélen koncentrálódik.",
+          "A CuZn39Pb3 sárgaréz könnyen forgácsolható automataanyag; a Cu-ETP rezet vezetőképessége miatt választják, de lágy és könnyen sorjásodik. A POM (poliacetál) tisztán forgácsolható, a PEEK ellenáll a magas hőmérsékletnek és az agresszív vegyszereknek, a PA12 pedig kevesebb nedvességet vesz fel, mint a PA6 vagy a PA66. A műanyagok általában tágabb tűrést igényelnek, mint a fémek, mert hő hatására jobban tágulnak."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tűrések és felületi érdesség CNC marásnál",
+        "paragraphs": [
+          "Az egyedi tűrés nélküli méretekre egy általános tűrésre vonatkozó megjegyzés érvényes. A jelenleg érvényes szabvány az ISO 2768:2026, amely az ISO 2768-1:1989 szabványt váltotta fel; sok rajzon még a régi osztálybetűk szerepelnek, például „ISO 2768-m”, ezért adja meg, melyik kiadás érvényes.",
+          "A furatok és csapok illesztései az ISO 286-1:2010 ISO-kódrendszerét használják, például Ø10 H7 furat egy illesztőcsaphoz. Egy tömítőfelület síklapúságát vagy egy furatkép bázisokhoz viszonyított helyzetét az ISO 1101:2017 szerinti geometriai tűrésekkel kell megadni. Több befogással készülő alkatrészeknél fontos az egyértelmű bázisrendszer, mert az újrafogás elmozdíthatja az elemeket.",
+          "A felületi érdességet az ISO 21920-1:2021 jelképeivel kell megadni. A mart felületek jellemzően Ra 3,2 µm körüliek, simító fogásokkal Ra 1,6 µm a szokásos, az Ra 0,8 µm vagy finomabb érték pedig általában további simítást igényel. Finom értékeket csak funkcionális felületekre írjon elő."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mi a különbség a 3 tengelyes és az 5 tengelyes marás között?",
+        "a": "A 3 tengelyes marás befogásonként egy irányból éri el az alkatrészt. Az 5 tengelyes marás a szerszámot vagy az alkatrészt dönti meg, így a ferde furatokhoz és a kontúrozott felületekhez kevesebb újrafogás kell."
+      },
+      {
+        "q": "Kell rajz, ha 3D modellt küldök?",
+        "a": "A 3D modell meghatározza a geometriát, de általában nem tartalmaz tűréseket, menetadatokat vagy felületi érdességet. Rajz nélkül minden méretre egyetlen általános tűrés vonatkozik. Rajz akkor ajánlott, ha egyes elemek kritikusak, például csapágyfuratok vagy tömítőfelületek."
+      },
+      {
+        "q": "Miért nem lehetnek éles belső sarkai egy CNC mart zsebnek?",
+        "a": "A szármarók kerekek, ezért egy függőleges belső sarokban legalább a marósugár megmarad. A kisebb marók kisebb sugarat hagynak, de elhajlás nélkül nem tudnak olyan mélyen vágni. Ha a csatlakozó alkatrésznek éles sarka van, alakítson ki „dog-bone” kiszabadítást, vagy lássa el letöréssel a csatlakozó alkatrészt. A nagyon kis saroksugarakhoz általában szikraforgácsolás (EDM) szükséges."
+      },
+      {
+        "q": "Mit jelent ma az „ISO 2768-m” egy marási rajzon?",
+        "a": "A betű az ISO 2768-1:1989 szabvány egyik tűrésosztályára utal, amelyet visszavontak, és az ISO 2768:2026 váltott fel. Új rajzoknál ellenőrizze a jelenlegi kiadás osztályait, mielőtt átvenne egy régi betűt, és nevezze meg a kiadást a tűrésmegjegyzésben."
+      }
+    ]
+  },
+  "cnc-turning": {
+    "slug": "cnc-esztergalas",
+    "name": "CNC esztergálás",
+    "h1": "CNC esztergálás: tervezési útmutató tengelyekhez, perselyekhez és menetes alkatrészekhez",
+    "metaTitle": "CNC esztergálás: tervezési útmutató | Microns Hub",
+    "metaDescription": "CNC esztergált tengelyek, perselyek és csapok tervezési szabályai: hosszak, sugarak, menetek, anyagok, ISO 286 illesztések és a felület megadása a rajzon.",
+    "lead": "A CNC esztergálás forgásszimmetrikus alkatrészeket készít úgy, hogy a munkadarab a forgácsoló szerszámhoz képest forog. Ez a szokásos eljárás a kerek, koncentrikus átmérőjű tengelyekhez, perselyekhez, csapokhoz és menetes alkatrészekhez. Ez az útmutató bemutatja, mikor érdemes esztergálást választani, milyen tervezési szabályok vonatkoznak az esztergált alkatrészekre, és hogyan kell ezeket a rajzon megadni.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mi a CNC esztergálás, és mikor érdemes választani",
+        "paragraphs": [
+          "CNC esztergán az alapanyagot, általában rudat, tokmány vagy befogópatron tartja és forgatja, miközben a szerszám a tengely mentén és arra merőlegesen mozog. A homlokesztergálás, palástesztergálás, furatesztergálás, beszúrás, menetvágás és leszúrás gyakran egy befogásban történik, így az átmérők egytengelyűek maradnak. A hajtott szerszámok második befogás nélkül fúrnak keresztfuratokat vagy marnak lapolásokat.",
+          "Az esztergálás olyan alkatrészekhez való, amelyek elemei többnyire egy tengelyen helyezkednek el; a főként prizmatikus alkatrészt általában jobb marni. A hosszú, karcsú, kis átmérőjű alkatrészekhez a hosszesztergálás (svájci típusú automata) lehet megfelelő, az esztergálással elérhetőnél szigorúbb tűrést vagy finomabb felületet igénylő átmérőket pedig jellemzően köszörülik."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Jellemző CNC esztergált alkatrészek és mit küldjön az árajánlathoz",
+        "paragraphs": [
+          "Jellemző esztergált alkatrészek a tengelyek, perselyek, csapok, távtartók, menetes adapterek és csatlakozók, gyakran mart lapolással vagy keresztfurattal.",
+          "A Microns Hub közvetlen gyártó, amely maga gyártja az alkatrészeket a görögországi Héraklionban, és 3D modell vagy rajz alapján ad árajánlatot; egyedi darabokat is vállal. Az árajánlathoz küldje el:"
+        ],
+        "bullets": [
+          "3D modellt, lehetőleg STEP formátumban.",
+          "PDF rajzot az illesztésekhez, menetekhez, érdességhez és geometriai tűrésekhez.",
+          "A darabszámot, a várható ismételt rendelésekkel együtt.",
+          "Az anyagminőséget és a kívánt felületkezelést."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Tervezési szabályok CNC esztergált alkatrészekhez",
+        "paragraphs": [
+          "Ezek a szokásos műhelygyakorlatot tükrözik, nem kötelező határértékek. A kritikus átmérőket egy befogásban esztergált elemeken helyezze el, egyetlen bázistengelytől méretezze őket, és használjon szabványos metrikus meneteket és fúróméreteket."
+        ],
+        "table": {
+          "caption": "Gyakori tervezési szabályok CNC esztergáláshoz (jellemző értékek)",
+          "head": [
+            "Szabály",
+            "Jellemző érték",
+            "Indoklás"
+          ],
+          "rows": [
+            [
+              "Alátámasztás nélküli hossz",
+              "Kb. 3–4 × átmérő a tokmánytól; ezen túl szegnyereg-alátámasztás",
+              "A karcsú alkatrészek elhajlanak és rezegnek"
+            ],
+            [
+              "Belső saroksugár",
+              "Szabványos lapkacsúcssugár, pl. 0,4 vagy 0,8 mm",
+              "Szabványos szerszámok, kisebb feszültséggyűjtés"
+            ],
+            [
+              "Menetvég",
+              "Menetkifutó beszúrás vagy nagyjából 2–3 menetemelkedésnyi kifutás",
+              "A szerszámnak hely kell a megálláshoz"
+            ],
+            [
+              "Beszúrásszélesség",
+              "Szabványos lapkaszélesség, pl. 2 vagy 3 mm",
+              "Egy beszúrással kész a szélesség"
+            ],
+            [
+              "Furatmélység",
+              "Nagyjából 3–4 × furatátmérő",
+              "A hosszú furatesztergakések rezegnek"
+            ],
+            [
+              "Hüvely falvastagsága",
+              "Kb. 1 mm vagy több fémeknél, műanyagoknál több",
+              "A vékony falak befogáskor deformálódnak"
+            ],
+            [
+              "Élletörés",
+              "0,2–0,5 mm × 45° letörés",
+              "Eltávolítja a sorját, megkönnyíti a szerelést"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Anyagok CNC esztergáláshoz",
+        "paragraphs": [
+          "A rúdanyagok főként a forgácskezelésben, a szerszámkopásban és a hő okozta viselkedésben különböznek. A 6061-es és 6082-es alumínium általános tengelyekhez és távtartókhoz megfelelő, a 7075 nagyobb szilárdságot ad. A CuZn39Pb3 sárgaréz automataanyag, mert ólomtartalma rövidre töri a forgácsot. A C45 acél szabványos tengelyanyag, amely nemesíthető vagy indukciósan edzhető. A 304-es és 316L rozsdamentes acél alakítási keményedésre hajlamos és hosszú, szálas forgácsot képez, ezért éles szerszámot és egyenletes előtolást igényel. A Grade 5 titán rosszul vezeti a hőt, és kis forgácsolósebességgel esztergálják. A POM jól tartja a méretet perselyeknél, a PA12 kevesebb nedvességet vesz fel, mint a PA6 vagy a PA66, a PEEK pedig magas hőmérséklethez és agresszív vegyszerekhez alkalmas."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tűrések és felületminőség CNC esztergálásnál",
+        "paragraphs": [
+          "A tűrés nélküli méretekre egy általános tűrésre vonatkozó megjegyzés érvényes. A hossz- és szögméretek általános tűréseinek jelenleg érvényes szabványa az ISO 2768:2026, amely az ISO 2768-1:1989 szabványt váltotta fel. Sok rajz még az 1989-es kiadásra hivatkozik, ezért adja meg, melyik érvényes.",
+          "Az átmérők illesztései az ISO 286-1:2010 kódrendszerét használják, a határeltérések táblázatai az ISO 286-2:2010 szabványban találhatók. A csapágy- vagy csapfurat gyakran H7; a g6 tengely csúszóillesztést, a h6 szoros pozicionáló illesztést, a k6 átmeneti illesztést, a p6 pedig könnyű sajtolt illesztést ad.",
+          "A geometriai tűrések ahhoz illeszkednek, amiben az esztergálás jó: ütés, hengeresség és egytengelyűség egy bázistengelyhez képest. Csapágyüléseknél az ütés gyakran jobban leírja a funkciót, mint önmagában a szűk átmérőtűrés.",
+          "A felületi érdességet az ISO 21920-1:2021 grafikus jelképeivel kell megadni, általában Ra értékkel. Az Ra 3,2 µm jellemző esztergált felület; futó- és tömítőfelületeknél az Ra 1,6 vagy 0,8 µm a szokásos."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mikor válasszam a CNC esztergálást a marás helyett?",
+        "a": "Ha az elemek többsége egy tengelyen van, mint a tengelyeknél, csapoknál, perselyeknél és tárcsáknál, mert az esztergálás egy befogásban koncentrikus átmérőket hoz létre. A főként prizmatikus alkatrészt általában marják. A mindkét fajta elemet tartalmazó alkatrészek gyakran elkészíthetők hajtott szerszámos esztergán, vagy esztergálás után marással."
+      },
+      {
+        "q": "Mit jelent a hajtott szerszám az esztergán?",
+        "a": "A hajtott szerszámok az eszterga revolverfejében elhelyezett fúrók, szármarók vagy menetfúrók, amelyek saját orsójukon forognak, miközben a munkadarabot rögzítik vagy osztják. Külön marási befogás nélkül készítenek keresztfuratokat, lapolásokat és reteszhornyokat, így ezek az elemek egy vonalban maradnak az esztergált tengellyel."
+      },
+      {
+        "q": "Hogyan adjam meg az esztergált meneteket?",
+        "a": "Használja a szabványos jelölést, például M10 durva menetemelkedéshez vagy M10×1,25 finom menetemelkedéshez, adjon meg tűrésosztályt, például 6g-t külső menetekhez, és adja meg a teljes menethosszt. A szabványos menetek menetidomszerrel könnyen ellenőrizhetők; a nem szabványos menetemelkedések nehezebben ellenőrizhetők."
+      },
+      {
+        "q": "Kell rajz, ha 3D modellt küldök?",
+        "a": "Általános tűrésekkel készülő egyszerű alkatrészekhez elég a modell. Rajz akkor kell, ha az illesztések, menetek, érdesség, ütés vagy keménység számít, mert a modell ezeket nem közvetíti megbízhatóan. Rajz nélkül minden méretet úgy kezelnek, mint amelyre az általános tűrés vonatkozik."
+      }
+    ]
+  },
+  "laser-cutting": {
+    "slug": "lezervagas",
+    "name": "Lézervágás",
+    "h1": "Lemezek lézervágása: tervezési szabályok szálas lézerrel vágott lemezalkatrészekhez",
+    "metaTitle": "Lemezek lézervágása: tervezési útmutató | Microns Hub",
+    "metaDescription": "Így működik a szálas lézeres lemezvágás: vágási rés, hőhatásövezet, furat- és gerincméretek, ISO 9013 szerinti vágási minőség és mi kell az ajánlathoz.",
+    "lead": "A lézervágás a sík lemezből kész kivágott alkatrészeket, vagy későbbi hajlításhoz kiterítéseket készít úgy, hogy fókuszált sugárral keskeny vonalban megolvasztja az anyagot, az olvadékot pedig segédgázzal kifújja. Ez az útmutató bemutatja, mikor érdemes szálas lézeres vágást választani, a tervezési szabályokat, az alkalmas anyagokat és a vágási minőség megadásának módját.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mi a szálas lézeres vágás, és mikor érdemes választani",
+        "paragraphs": [
+          "A szálas lézer kis foltra fókuszálja a sugarat, átszúrja a lemezt, majd rövid ráfutással rátér a kontúrra. Oxigén segédgázzal az acél a vágásban ég és további hőt termel; nitrogénnel a gáz csak kifújja az olvadékot, és oxidmentes élt hagy. A TWI lézervágásról szóló Job Knowledge cikke ismerteti az eljárást.",
+          "A vágás egy keskeny sávot, a vágási rést távolítja el, és vékony hőhatásövezetet (HAZ) hagy az él mentén. Mivel nincs szükség szerszámra, a lézervágás szinte bármilyen kontúrú sík profilokhoz alkalmas kis és közepes darabszámban. A vízsugaras vágás jobb választás, ahol a hőbevitelt el kell kerülni, a lyukasztás egyszerű elemek nagy sorozataihoz, a forgácsolás pedig szűk tűrésű furatokhoz, menetekhez vagy 3D elemekhez."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Jellemző lézervágott alkatrészek és mit küldjön az árajánlathoz",
+        "paragraphs": [
+          "Jellemző alkatrészek a konzolok, szerelőlapok, karimák, alátétlemezek, takarólemezek, házak kiterítései és csapos-réses keretelemek.",
+          "A Microns Hub közvetlen gyártó, amely maga gyártja az alkatrészeket a görögországi Héraklionban, 3D modell vagy rajz alapján ad árajánlatot, és egyedi darabokat is vállal. Az árajánlathoz küldje el:"
+        ],
+        "bullets": [
+          "a kész alkatrész 3D modelljét (STEP) vagy a kiterítés DXF fájlját",
+          "egy rajzot a tűrésekkel, a vágási minőségre vonatkozó követelményekkel és az esetleges hajlításokkal",
+          "az anyagminőséget és a lemezvastagságot",
+          "a darabszámot",
+          "az esetleges felületkezelést, például sorjátlanítást vagy porfestést"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Tervezési szabályok lézervágott lemezalkatrészekhez",
+        "paragraphs": [
+          "Az alábbi értékek a t lemezvastagsághoz viszonyított, szokásos műhelyirányelvek, nem szabványban rögzített határértékek; anyagonként eltérnek. Az alkatrészt névleges méretben rajzolja meg, mert a vágási rés kompenzációját a vágóprogram állítja be. A kis alkatrészeket a lemezben tartó mikrokötések kis nyomot hagynak."
+        ],
+        "table": {
+          "caption": "Jellemző tervezési irányelvek szálas lézeres vágáshoz",
+          "head": [
+            "Elem",
+            "Jellemző irányelv",
+            "Indoklás"
+          ],
+          "rows": [
+            [
+              "Legkisebb furatátmérő",
+              "kb. 1 × t, vastag vagy rozsdamentes lemeznél több",
+              "a kis furatok túlhevülnek és kúposak lesznek"
+            ],
+            [
+              "Furat vagy horony távolsága az alkatrész szélétől",
+              "kb. 1 × t",
+              "a vékony híd a hőtől deformálódik"
+            ],
+            [
+              "Gerinc a kivágások között",
+              "kb. 1 × t",
+              "a keskeny gerincek vetemednek"
+            ],
+            [
+              "Furatszél távolsága a hajlítási vonaltól",
+              "kb. 2 × t plusz a belső hajlítási sugár",
+              "a közeli furatok hajlításkor megnyúlnak"
+            ],
+            [
+              "Belső sarkok",
+              "kis sugár éles sarok helyett",
+              "csökkenti a feszültséggyűjtést és a sarok kiégését"
+            ],
+            [
+              "Vágási rés",
+              "nagyjából 0,1–0,3 mm vékony lemeznél",
+              "szoros horonyillesztéseknél számít"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Anyagok lézervágáshoz",
+        "paragraphs": [
+          "Az S235 és S355 szerkezeti acél oxigénnel vagy nitrogénnel is könnyen vágható. A C45 acél szintén jól vágható, de nagyobb széntartalma miatt a vágott él beedződhet. A 304-es és 316L rozsdamentes acélt általában nitrogénnel vágják a fényes, oxidmentes él érdekében.",
+          "A 6061-es és 6082-es alumínium fényvisszaverő, amit a szálas lézerek jobban kezelnek, mint a CO2 lézerek. A 7075-ös alumínium vágható, de élén finom repedések keletkezhetnek, ezért a kritikus éleket gyakran megmunkálják. A Cu-ETP réz és a CuZn39Pb3 sárgaréz fényvisszaverő és jó vezető, ezért jellemzően vékonyabb lemezeket vágnak belőlük. A Grade 5 titánt általában argonnal vágják, hogy elkerüljék a rideg élt. A legtöbb műanyagot inkább forgácsolják."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Lézervágási tűrések és vágási minőség megadása",
+        "paragraphs": [
+          "Az ISO 9013:2017 a termikus vágásokat osztályozza, beleértve a 0,5–32 mm vastagságú lézervágásokat is. A vágott felületet a merőlegességi vagy szögtűrés és a profil átlagos magassága (Rz5) szerint minősíti, és tűrésosztályokat ad a vágott méretekre; ha a rajz a szükséges tartományokkal hivatkozik rá, az meghatározza az elfogadható élt.",
+          "Az általános hossz- és szögméretekre az ISO 2768:2026 határoz meg tűréshatárokat, és a visszavont ISO 2768-1:1989 szabványt váltja fel; a régebbi rajzok még hivatkozhatnak az 1989-es kiadásra, ezért adja meg, melyik érvényes. A lézervágott furat enyhén kúpos, ezért az ISO 286-1:2010 szerinti tűrésosztályt, például H7-et igénylő furatot alulméretre vágják, majd kifúrják vagy dörzsárazzák. Síklapúságot csak ott írjon elő, ahol szükséges, mert a hő a vékony alkatrészeket meghajlíthatja."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mekkora a legkisebb furat, amely lemezbe lézerrel vágható?",
+        "a": "Gyakori irányelv, hogy az átmérő legalább a lemezvastagsággal egyezzen meg, vastag rozsdamentes acélnál több. A kisebb furatok kúposak és kissé oválisak lesznek. Pontos vagy menetes kis furathoz előfuratot kell vágni, majd kifúrni, dörzsárazni vagy menetet fúrni bele."
+      },
+      {
+        "q": "Megváltoztatja-e a lézervágás az anyag tulajdonságait az él közelében?",
+        "a": "Igen, egy keskeny hőhatásövezetben. Kis széntartalmú és rozsdamentes acéloknál ennek általában kevés gyakorlati hatása van. A C45 éle beedződhet, a 7075-ös alumíniumé pedig megrepedhet. Ahol az él kifáradási terhelést visel, írja elő az érintett anyag eltávolítását."
+      },
+      {
+        "q": "DXF-et vagy 3D modellt küldjek egy lézervágott alkatrészhez?",
+        "a": "Sík alkatrészhez elég egy 1:1 méretarányú DXF tiszta, zárt kontúrokkal. Ha az alkatrészt utána hajlítják, a 3D modell hasznosabb, mert így a kiterítés az élhajlító gép szerszámozásához illő hajlítási ráhagyásokkal szerkeszthető meg. Mindkét esetben mellékeljen rajzot is."
+      },
+      {
+        "q": "Számít-e a segédgáz, ha az alkatrészt festik vagy hegesztik?",
+        "a": "Számíthat. Az oxigénnel vágott lágyacél élén vékony oxidréteg van, amely a porfesték alatt leválhat és ronthatja a hegesztés minőségét, ezért gyakran lecsiszolják vagy leszórják. A nitrogénnel vágott élek oxidmentesek, és általában kevesebb előkészítést igényelnek."
+      }
+    ]
+  },
+  "sheet-metal-bending": {
+    "slug": "elhajlitas",
+    "name": "Élhajlítás",
+    "h1": "Lemezek élhajlítása élhajlító présen: tervezési szabályok mérnököknek",
+    "metaTitle": "Élhajlítás: tervezési szabályok lemezekhez | Microns Hub",
+    "metaDescription": "Élhajlítás tervezőknek: belső sugár, K-tényező, hajlítási ráhagyás, legkisebb peremhossz, furat–hajlítás távolság, hajlítási kivágás és hengerlési irány.",
+    "lead": "Az élhajlítás egy sík, lézervágott vagy lyukasztott lemezszabást alakított alkatrésszé formál úgy, hogy egy felsőszerszám V-matricába nyomja. Ez az útmutató azt mutatja be, mit kell a tervezőnek tisztáznia a megrendelés előtt: belső sugár, K-tényező és hajlítási ráhagyás, legkisebb peremhossz, furat–hajlítás távolság, hajlítási kivágás és hengerlési irány.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mi az élhajlítás, és mikor érdemes választani",
+        "paragraphs": [
+          "Az élhajlító présen végzett munka nagy része szabad hajlítás: a felsőszerszám a V-matricába nyomja a lemezt anélkül, hogy a matrica aljáig préselné, és a szöget a felsőszerszám benyomási mélysége határozza meg. Egy szerszámkészlettel sokféle szög hajlítható, ami prototípusokhoz és kis- és közepes sorozatokhoz illik. Hátránya a visszarugózás, amelyet a célszögön kissé túlhajlítva kompenzálnak.",
+          "A hajlítás állandó vastagságú alkatrészekhez való. Más eljárások jobbak változó falvastagsághoz vagy sok felületen szoros illesztésekhez (forgácsolás), varrat nélküli hengerekhez (mélyhúzás vagy fémnyomás), illetve egy kis alkatrész nagyon nagy sorozataihoz (progresszív szerszámos sajtolás)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Élhajlítás: jellemző alkatrészek és mit küldjön az árajánlathoz",
+        "paragraphs": [
+          "Jellemző hajlított alkatrészek a szerelőkonzolok, elektronikai házak, visszahajtott peremű panelek, gépvédő burkolatok és réz áramvezető sínek. A Microns Hub közvetlen gyártó, amely maga gyártja az alkatrészeket a görögországi Héraklionban, 3D modell vagy rajz alapján ad árajánlatot, és egyedi darabokat is vállal. Küldje el nekünk:"
+        ],
+        "bullets": [
+          "Állandó vastagságú lemezalkatrészként felépített 3D modellt (STEP)",
+          "Rajzot a kritikus méretekkel, tűrésekkel, hajlítási szögekkel, és azzal, hogy az egyes méretek melyik oldalra vonatkoznak",
+          "A darabszámot, az anyagminőséget, az állapotot és a vastagságot",
+          "Az esetleges felületkezelést, és hogy melyik a látható oldal, mivel a matrica vállai nyomot hagyhatnak a külső felületen"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Tervezési szabályok élhajlításhoz",
+        "paragraphs": [
+          "Az alábbi értékek szabad hajlításra vonatkozó, általános ökölszabályok, ahol t a lemezvastagság; az útmutatók eltérnek egymástól. Szabad hajlításnál a belső sugár a matricanyílástól függ, nem a felsőszerszám csúcsától. Lágyacélnál gyakran a V-nyílás nagyjából 15–17%-ára becsülik, és a kb. 8 t V-nyílás szokásos alapérték. A hajlítási ráhagyás BA = (π/180) × A × (R + K × t), ahol A a hajlítási szög fokban, a K-tényező pedig a semleges szál helyzetét adja meg."
+        ],
+        "table": {
+          "caption": "Jellemző tervezési szabályok élhajlításhoz (t = lemezvastagság, R = belső sugár)",
+          "head": [
+            "Szabály",
+            "Jellemző érték",
+            "Indoklás"
+          ],
+          "rows": [
+            [
+              "Belső hajlítási sugár",
+              "Kb. 1 t lágyacélnál, rozsdamentesnél gyakran kicsit több; kemény állapotoknál nagyobb",
+              "Kisebb sugárnál fennáll a külső repedés veszélye"
+            ],
+            [
+              "K-tényező",
+              "Kb. 0,3–0,5",
+              "Meghatározza a hajlítási ráhagyást és a kiterített hosszt"
+            ],
+            [
+              "Legkisebb peremhossz",
+              "Kb. 4 t, és több mint a matricanyílás fele",
+              "A peremnek a matrica vállán kell maradnia"
+            ],
+            [
+              "Furat–hajlítás távolság",
+              "Kb. 2,5 t + R vagy több",
+              "A közelebbi furatok deformálódnak"
+            ],
+            [
+              "Hajlítási kivágás",
+              "Szélessége legalább t; mélysége kb. t + R a hajlításon túl",
+              "Megakadályozza a szélek beszakadását"
+            ],
+            [
+              "Hengerlési irány",
+              "Hajlítási vonal a hengerlési irányra merőlegesen",
+              "A szálirány menti hajlítás növeli a repedés kockázatát"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Anyagok élhajlításhoz",
+        "paragraphs": [
+          "Az S235–S355 szerkezeti acél könnyen hajlítható, bár az S355 általában nagyobb sugarat igényel. A 304-es és 316L rozsdamentes acél jól alakítható, de jobban visszarugózik és nagyobb erőt igényel. A Cu-ETP réz nagyon képlékeny, és gyakori anyaga az áramvezető síneknek.",
+          "A T6 állapotú 6061-es és 6082-es alumínium kis sugaraknál megrepedhet; a bőséges sugár, a szálirányra merőleges hajlítás vagy a lágyabb állapot segít. A 7075 hidegen rosszul alakítható, ezért általában inkább forgácsolják. A Grade 5 titán nagy sugarakat igényel, és gyakran melegen alakítják. Az ólmos CuZn39Pb3 sárgaréz korlátozott hidegalakíthatóságú automataötvözet, ezért ritkán hajlítják."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tűrések megadása élhajlításnál",
+        "paragraphs": [
+          "Az ISO 2768:2026 az általános hossz- és szögméretek tűréshatárait határozza meg. Sok meglévő rajz még a visszavont ISO 2768-1:1989 szabványra hivatkozik, ezért adja meg, melyik kiadás érvényes. Ahol lehet, ugyanazon a peremen lévő bázistól méretezzen, mert a több hajlításon átívelő méreteknél a hibák összeadódnak, és adja meg, hogy a méret a perem belső vagy külső oldalára vonatkozik-e.",
+          "A panelek síklapúságát, a peremek merőlegességét és a furatok hajlított felületekhez viszonyított helyzetét az ISO 1101:2017 szerinti geometriai tűrésekkel adja meg. Az illesztést igénylő furatokat gyakran az alakítás után munkálják készre."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Milyen belső sugarat adjak meg a hajlított alkatrészen?",
+        "a": "Gyakori kiindulópont, hogy lágyacélnál a belső sugár egyezzen meg a lemezvastagsággal, rozsdamentesnél legyen kicsit nagyobb, kemény állapotú alumíniumnál és titánnál pedig nagyobb. A szabványos szerszámokhoz illő sugarat könnyebb előállítani, mint egy tetszőleges értéket, ezért csak akkor jelölje kritikusnak, ha az illeszkedés múlik rajta."
+      },
+      {
+        "q": "Kell kiterítést mellékelnem?",
+        "a": "Segít, de nem feltétlenül szükséges, mert megmutatja, milyen hajlítási ráhagyással számolt. A gyártó a kiterítést általában a saját K-tényezőjével újraszámolja a tényleges anyagra és szerszámozásra, így az alkatrészre a modellen vagy rajzon szereplő hajlított méretek az irányadók, nem a kiterítés hossza."
+      },
+      {
+        "q": "Miért reped meg a hajlításom a külső oldalon?",
+        "a": "A repedést általában az anyaghoz és az állapothoz képest túl kicsi sugár, a hengerlési iránnyal párhuzamos hajlítási vonal, vagy mindkettő okozza. A szokásos megoldás a belső sugár növelése, az alkatrész olyan elhelyezése a táblán, hogy a hajlítás keresztezze a szálirányt, vagy lágyabb állapot választása."
+      },
+      {
+        "q": "Milyen közel helyezhetek el furatot vagy hornyot egy hajlításhoz?",
+        "a": "Gyakori szabály, hogy a furat széle legalább nagyjából a lemezvastagság 2,5-szerese plusz a belső sugár távolságra legyen a hajlítástól. A közelebbi furatok hajlamosak oválissá nyúlni. Ha egy elemnek közelebb kell lennie, kivágható hajlítás után, vagy a furat és a hajlítás közé tehermentesítő kivágás készíthető."
+      }
+    ]
+  },
+  "welding": {
+    "slug": "hegesztes",
+    "name": "Hegesztés",
+    "h1": "Lemezalkatrészek és szerkezetek hegesztése: TIG (AWI), MIG/MAG és ponthegesztés",
+    "metaTitle": "Lemezhegesztés: TIG, MIG és ponthegesztés | Microns Hub",
+    "metaDescription": "Tervezési útmutató lemezek hegesztéséhez: TIG, MIG/MAG és ponthegesztés, ISO 2553 szerinti varratjelek, vetemedés csökkentése és ISO 5817 minőségi szintek.",
+    "lead": "A hegesztés lemezalkatrészeket köt össze oldhatatlan szerkezetekké, jellemzően TIG, MIG/MAG vagy ellenállás-ponthegesztéssel. Ez az útmutató bemutatja az eljárás kiválasztását, a varratok méretezését és elhelyezését a vetemedés korlátozására, a hegeszthető anyagokat, valamint azt, hogyan kell a varratjeleket, minőségi szinteket és tűréseket a rajzon megadni.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mi a TIG, a MIG/MAG és a ponthegesztés, és mikor a hegesztés a jó választás",
+        "paragraphs": [
+          "A TIG-hegesztés (AWI, GTAW) nem leolvadó volfrámelektródát használ semleges védőgáz, általában argon alatt, a hozaganyagot pedig külön adagolják. A hőbevitel jól szabályozható, a varratok tiszták, ezért ez a szokásos választás vékony rozsdamentes acélhoz, alumíniumhoz és látható kötésekhez, bár lassú.",
+          "A MIG/MAG-hegesztés leolvadó huzalt adagol a pisztolyon keresztül: a MIG semleges gázzal, jellemzően alumíniumhoz, a MAG aktív keverékkel, például argon és szén-dioxid keverékével, jellemzően acélhoz. Gyorsabb, és hosszabb varratokhoz és vastagabb keresztmetszetekhez alkalmas.",
+          "Az ellenállás-ponthegesztés két elektróda között olvasztja össze az átlapolt lemezeket, és hozaganyag nélkül hegesztési lencsét hoz létre. Átlapolt kötést és általában kétoldali hozzáférést igényel.",
+          "A hegesztés olyan kötésekhez való, amelyeknek oldhatatlannak, tömítettnek vagy merevnek kell lenniük. A csavarkötés a szétszerelendő alkatrészekhez illik; a szegecselés vagy a clinchelés (préskötés) gyakran bevont vagy eltérő anyagú lemezekhez megfelelő. Az egyetlen lemezszabásból hajlított forma teljesen elkerüli a hegesztést."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Hegesztett lemezalkatrészek és mit küldjön a hegesztési árajánlathoz",
+        "paragraphs": [
+          "Jellemző hegesztett alkatrészek a keretek, házak, szivárgásmentes tálcák és tartályok, merevítőbordás konzolok és gépvédő burkolatok.",
+          "A Microns Hub maga gyártja az alkatrészeket a görögországi Héraklionban, 3D modell vagy rajz alapján ad árajánlatot, és egyedi darabokat is vállal. Hegesztett alkatrész árajánlatához küldje el nekünk:"
+        ],
+        "bullets": [
+          "Az összeállítás 3D modelljét (STEP), minden lemezalkatrész külön testként.",
+          "Rajzot varratjelekkel, a minőségi szinttel és a hegesztés után tartandó méretekkel.",
+          "Az egyes alkatrészek anyagminőségét és vastagságát.",
+          "A szükséges darabszámot.",
+          "A felületkezelést: hegesztett állapot, síkra csiszolt, szálcsiszolt, passzivált vagy bevont."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Tervezési szabályok hegesztett lemezalkatrészekhez és a hegesztési vetemedés",
+        "paragraphs": [
+          "A varratfém hűlés közben zsugorodik, és elhúzza az alkatrészt. A szokásos tervezési irányelvek: kerülje a túlhegesztést, a varratokat a semleges tengely közelében vagy ahhoz képest kiegyensúlyozottan helyezze el, és ahol nincs szükség folytonos varratra, használjon szakaszos varratokat.",
+          "A pontosan tartandó felületeket és furatokat általában hegesztés után megmunkálják vagy egyengetik."
+        ],
+        "table": {
+          "caption": "Ökölszabályok hegesztett lemezalkatrészekhez (kiindulópontok, nem határértékek)",
+          "head": [
+            "Szabály",
+            "Jellemző érték",
+            "Indoklás"
+          ],
+          "rows": [
+            [
+              "Sarokvarrat mérete",
+              "Szárhossz ≈ a vékonyabb alkatrész; varratvastagság a ≈ 0,7 × szárhossz",
+              "A túlméretezett varratok több hőt és vetemedést okoznak"
+            ],
+            [
+              "I-varratos tompakötés",
+              "Élelőkészítés nélkül kb. 3 mm-ig, egy oldalról",
+              "Vastagabb kötésekhez élelőkészítés kell"
+            ],
+            [
+              "Ponthegesztési lencse",
+              "d ≈ 5√t (t mm-ben)",
+              "Meghatározza a szilárdságot és a peremszélességet"
+            ],
+            [
+              "Ponthegesztési osztás",
+              "Kb. 3 lencseátmérő vagy több",
+              "Korlátozza az áram söntölődését"
+            ],
+            [
+              "Ponthegesztett vastagságarány",
+              "Legfeljebb kb. 3:1",
+              "Kezelhető marad a hőegyensúly"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Anyagok TIG-, MIG/MAG- és ponthegesztéshez",
+        "paragraphs": [
+          "Az S235 és S355 szerkezeti acél mindhárom eljárással könnyen hegeszthető, és keretekhez ez a szokásos választás. A közepes széntartalmú C45 acél előmelegítést és szabályozott hűtést igényel a kemény, repedésre hajlamos zónák elkerülésére, ezért gyakrabban forgácsolják, mint hegesztik.",
+          "A 304-es és 316L rozsdamentes acél mindhárom eljárással jól hegeszthető, de a nagyobb hőtágulás és a kisebb hővezető képesség miatt jobban vetemedik, mint a szénacél. A kis széntartalmú 316L csökkenti a szenzibilizáció kockázatát a varrat közelében; a hőszínezést pácolással és passziválással távolítják el.",
+          "A 6061-es és 6082-es alumíniumot TIG- vagy MIG-eljárással hegesztik 4xxx vagy 5xxx sorozatú hozaganyaggal, de a hőhatásövezet elveszíti T6 szilárdságának nagy részét. A 7075-ös alumíniumot a melegrepedés miatt általában alkalmatlannak tartják ömlesztőhegesztésre. A Grade 5 titán TIG-eljárással hegeszthető, ha a varrat mindkét oldalán semleges gázvédelem van, mivel a levegővel való szennyeződés ridegíti a kötést."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Varratjelek, hegesztési minőségi szintek és tűrések hegesztett szerkezetekhez",
+        "paragraphs": [
+          "Az ISO 2553:2019 határozza meg a hegesztett kötések rajzi ábrázolásának szabályait, beleértve a geometriát, a gyártást, a minőséget és a vizsgálatot. A sarokvarrat méretét általában varratvastagsággal (például a3) vagy szárhosszal (például z4) adják meg. A szabvány két jelölési rendszert enged meg, ezért a rajzon fel kell tüntetni, melyiket használják.",
+          "Az elfogadható eltéréseket a minőségi szint határozza meg: az ISO 5817:2023 az acél, a nikkel, a titán és ötvözeteik ömlesztőhegesztett kötéseire, az ISO 10042:2018 pedig az ívhegesztett alumíniumra vonatkozik. Mindkettő kb. 0,5 mm vastagságtól érvényes, és B, C és D szintet használ, amelyek közül a B a legszigorúbb. Az ellenállás-ponthegesztett kötések egyik szabvány hatálya alá sem tartoznak, ezeket általában a lencseméret és a vizsgálat alapján specifikálják.",
+          "A hegesztett szerkezetek hosszainak, szögeinek, alakjának és helyzetének általános tűrései az ISO 13920:2023 szerint adhatók meg, amely négy osztályt tartalmaz a szokásos műhelypontosság alapján. A szerelőfelületekhez és furatokhoz egyedi, bázishoz kötött geometriai tűrések szükségesek."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "TIG- vagy MIG/MAG-hegesztést írjak elő a rajzon?",
+        "a": "Általában jobb a varratméretet, a minőségi szintet és a felületkezelést megadni, és az eljárás kiválasztását a gyártóra bízni. A TIG-et jellemzően vékony lemezhez, rozsdamentes acélhoz, alumíniumhoz és látható varratokhoz választják; a MIG/MAG-et hosszabb varratokhoz és vastagabb acélhoz, ahol a leolvasztási teljesítmény fontosabb, mint a megjelenés."
+      },
+      {
+        "q": "Mennyire vetemedik meg egy lemezalkatrész a hegesztéstől?",
+        "a": "Nincs egyetlen érvényes szám: ez az anyagtól, a vastagságtól, a varratmérettől és az elrendezéstől függ. A kisebb, kiegyensúlyozott és szakaszos varratok készülékes rögzítéssel csökkentik a vetemedést. Ha egy felületnek vagy furatképnek hegesztés után is pontosnak kell lennie, jelölje a rajzon, hogy utólag megmunkálható vagy egyengethető legyen."
+      },
+      {
+        "q": "Elég a 3D modell, vagy varratjelek is kellenek?",
+        "a": "A 3D modell a geometriát mutatja, de a varrat típusát, méretét, hosszát vagy minőségi szintjét általában nem, így ezeket a gyártónak kellene megválasztania. Egy ISO 2553 szerinti varratjelekkel ellátott rajz vagy egy, a varratméretet, a kiterjedést és a minőségi szintet megadó megjegyzés megszünteti ezt a bizonytalanságot."
+      },
+      {
+        "q": "Gyengíti-e a hegesztés a 6061-es vagy 6082-es alumíniumot?",
+        "a": "Igen, helyileg. T6 állapotban a hőhatásövezet szilárdságának jelentős részét elveszíti, és a varratfém jellemzően gyengébb, mint az alapötvözet. A tervezők a varratok közelében csökkentett szilárdsági értékekkel számolnak, a varratokat kisebb igénybevételű helyre teszik, vagy ahol megoldható, hegesztés után oldó izzítással és öregítéssel kezelik az alkatrészt."
+      }
+    ]
+  },
+  "anodizing": {
+    "slug": "eloxalas",
+    "name": "Eloxálás",
+    "h1": "Alumínium alkatrészek eloxálása: tervezési útmutató kénsavas és keményeloxáláshoz",
+    "metaTitle": "Alumínium eloxálás: tervezési útmutató | Microns Hub",
+    "metaDescription": "Alumínium eloxálása: kénsavas és keményeloxálás, színezés, tömítés (ISO 7599, ISO 10074). Szabályok: rétegnövekedés, maszkolás, menetek, ötvözetválasztás.",
+    "lead": "Az eloxálás (anodizálás) az alumínium alkatrész felületét kemény, porózus oxidréteggé alakítja, amely magából a fémből nő ki, nem pedig a felületre kerül rá. Ez az útmutató bemutatja a kénsavas és a keményeloxálást, a színezést és a pórustömítést, valamint a rétegnövekedéssel, maszkolással és ötvözetválasztással kapcsolatos döntéseket, amelyeket a megrendelés előtt a rajzon kell rögzíteni.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mi az eloxálás, és mikor érdemes választani",
+        "paragraphs": [
+          "Eloxáláskor az alkatrész az anód egy savas elektrolitban, amely általában kénsav. Az áram a felületet oxiddá alakítja; a réteg egy része kifelé nő, egy része a fémbe hatol, ezért nem tud a festékhez hasonlóan lepattogni. A keményeloxálás alacsonyabb hőmérsékleten, nagyobb áramsűrűséggel vastagabb, tömörebb, kopásálló rétegeket ad. Az amerikai MIL-PRF-8625 specifikáció ezeket Type II-nek és Type III-nak nevezi.",
+          "Az eloxálás olyan alumínium alkatrészekhez való, amelyeknek korrózióvédelemre, színezésre, elektromos szigetelésre vagy kopófelületre van szükségük. Más eljárás jobb, ha a felületnek vezetőképesnek kell maradnia (konverziós bevonat), ha az alkatrészt utána hegesztik vagy hajlítják, vagy ha a kifáradás kritikus, mivel az anódos rétegek, különösen a kemény rétegek, csökkentik a kifáradási szilárdságot."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Eloxált alkatrészek és mit küldjön az árajánlathoz",
+        "paragraphs": [
+          "Jellemző eloxált alkatrészek a megmunkált házak, előlapok, konzolok, optikai tartók, készülékek, dugattyúk és csúszóvezetékek. A Microns Hub maga gyártja az alkatrészeket a görögországi Héraklionban, 3D modell vagy rajz alapján ad árajánlatot, és egyedi darabokat is vállal. Eloxált alkatrész árajánlatához küldje el:"
+        ],
+        "bullets": [
+          "3D modell (STEP) és rajz",
+          "ötvözet és állapot, például 6082-T6",
+          "darabszám",
+          "felületkezelés: kénsavas vagy kemény eloxálás, vastagság, szín, tömített vagy tömítetlen",
+          "maszkolandó felületek és elfogadható érintkezési pontok"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Tervezési szabályok eloxáláshoz: rétegnövekedés, élek és maszkolás",
+        "paragraphs": [
+          "Egy gyakori szabály szerint a kemény réteg nagyjából fele az eredeti felület fölé épül, fele pedig befelé hatol; a vékonyabb kénsavas rétegeknél kisebb a kifelé épülő hányad. Az alábbi értékek szokásos műhelygyakorlatot tükröznek, nem szabványban rögzített határértékek; szűk tűrésű elemeknél az eloxáló üzem saját adatait használja.",
+          "A maszkolt elemeket, például az illesztett furatokat, meneteket és köszörült felületeket jelölje a rajzon, és mutassa meg, hol lehet az érintkező befogó, mivel ott a felület bevonat nélkül marad. Az eloxálás visszaadja a szerszámnyomokat, ezért a felületet előbb kell elkészíteni; az üveggyöngy-szórás egyenletes matt megjelenést ad. A színezés a tömítés előtt történik, a kopásállóságra szánt kemény rétegeket pedig gyakran tömítetlenül hagyják, mert a tömítés csökkenti a kopásállóságot."
+        ],
+        "table": {
+          "caption": "Jellemző tervezési értékek eloxáláshoz",
+          "head": [
+            "Szabály",
+            "Jellemző érték",
+            "Indoklás"
+          ],
+          "rows": [
+            [
+              "Díszítő és védő réteg vastagsága",
+              "kb. 5–25 µm",
+              "kültéri igénybevételhez vastagabb réteg"
+            ],
+            [
+              "Kemény réteg vastagsága",
+              "kb. 25–75 µm, gyakran 50 µm",
+              "a vastagabb rétegek ridegek és érdesek lesznek"
+            ],
+            [
+              "Átmérőváltozás",
+              "kb. 2 × felépülés",
+              "a növekedés mindkét oldalon jelentkezik"
+            ],
+            [
+              "60°-os menet középátmérőjének változása",
+              "kb. 4 × felépülés",
+              "a profilszög megsokszorozza a növekedést; maszkolja vagy előre méretezze"
+            ],
+            [
+              "Külső élsugár, keményeloxálás",
+              "kb. 0,5 mm vagy több",
+              "éles éleken a réteg megreped és beég"
+            ],
+            [
+              "Zsákfuratok és hornyok",
+              "a réteg vékonyodik, gyakran kb. egy átmérőnél mélyebben",
+              "az elektrolit és az áram rosszul jut le az aljáig"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Alumíniumötvözetek eloxáláshoz és hatásuk a színre",
+        "paragraphs": [
+          "A 6061-es és 6082-es ötvözet tiszta, egyenletes réteget ad, amely egyenletesen veszi fel a színezéket, ezért ezek a szokásos választások színes és esztétikai alkatrészekhez. A 7075 kénsavas és keményeloxálásra is alkalmas, és szilárdsága miatt választják, de a natúr rétegek kissé sárgásnak tűnhetnek, a színezett árnyalatok pedig eltérhetnek ugyanannak a színezéknek a 6061-en vagy 6082-n kapott árnyalatától. A réztartalmú 2xxx ötvözetek és a nagy szilíciumtartalmú öntvényötvözetek sötétebb, kevésbé egyenletes réteget adnak.",
+          "A kemény rétegek természetes színe szürkétől sötétbronzig terjed; a színezett kemény rétegek szokásos színe a fekete. Más fémekhez más felületkezelés kell: a 304-es és 316L rozsdamentes acélt passziválják, a C45 és S235/S355 acélokat galvanizálják vagy festik, a Grade 5 titánt pedig eltérő eljárással anodizálják, amelyet interferenciaszínekhez vagy berágódás (galling) ellen alkalmaznak."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tűrések és rétegvastagság megadása eloxált alkatrészeknél",
+        "paragraphs": [
+          "Adja meg, hogy a méretek az eloxálás előtti vagy utáni állapotra vonatkoznak; a kész méretek megadása, a növekedést a megmunkálóra bízva, biztonságosabb. Az általános tűréseket ma az ISO 2768:2026 szabályozza, amely az ISO 2768-1:1989 szabványt váltotta fel; a rajzokon gyakran még „ISO 2768-m” szerepel, ezért adja meg, melyik kiadásra gondol. Az olyan illesztési tűrések, mint a H7, szűkebbek lehetnek, mint a rétegnövekedés, ezért ezeket az elemeket maszkolják vagy egy egyeztetett, eloxálás előtti méretre munkálják meg.",
+          "A bevonatot szabvány szerint adja meg: az ISO 7599:2018 a díszítő és védő rétegekre vonatkozik, és meghatározza azok tulajdonságait, vizsgálati módszereit és minimális teljesítménykövetelményeit, az ISO 10074:2021 pedig a kemény anódos bevonatokra, és A melléklete felsorolja, milyen információkat ad meg a megrendelő az eloxáló üzemnek. A vastagságot általában örvényáramos méréssel ellenőrzik, az ASTM B244 szerint, a megnevezett lényeges felületeken."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Megváltoztatja-e az eloxálás az alkatrész méretét?",
+        "a": "Igen. A réteg részben kifelé nő, így a külső méretek nőnek, a furatok pedig kisebbek lesznek. Keményeloxálásnál gyakori szabály, hogy a réteg nagyjából fele felépülés, így egy 50 µm-es bevonat kb. 50 µm-rel növeli az átmérőt. A kénsavas rétegek kisebb mértékben változtatják az átmérőt, általában néhány mikrométertől körülbelül húsz mikrométerig, ami az illesztéseknél és meneteknél számít."
+      },
+      {
+        "q": "Lehet-e egy eloxált alkatrészt elektromosan földelni?",
+        "a": "Az anódos réteg elektromos szigetelő, így az eloxált felület nem ad megbízható földelési érintkezést. Ahol érintkezés szükséges, maszkolja ezeket a területeket, hogy bevonat nélkül maradjanak, távolítsa el a réteget helyileg megmunkálással az eloxálás után, vagy válasszon helyette vezetőképes konverziós bevonatot."
+      },
+      {
+        "q": "Miért néz ki eltérően két azonos színre színezett alkatrész?",
+        "a": "A szín függ az ötvözettől, az állapottól, a felület előkészítésétől, a rétegvastagságtól és a színezőfürdő állapotától. A különböző ötvözetek vagy rúdtételek eltérően veszik fel ugyanazt a színezéket, és a szemcseszórt felület világosabbnak tűnik, mint a megmunkált. Az egyezés megtartásához használjon egyetlen ötvözetet és előkezelést, eloxáltassa az alkatrészeket együtt, és egyeztessen referenciamintát."
+      },
+      {
+        "q": "Kemény eloxálást vagy kénsavas eloxálást válasszak?",
+        "a": "Válasszon kénsavas eloxálást korrózióvédelemhez, megjelenéshez és színezett színekhez. Válasszon keményeloxálást csúszó vagy koptató igénybevételhez, például dugattyúkhoz és vezetékekhez, elfogadva a sötétebb természetes színt, a nagyobb növekedést és a kisebb kifáradási szilárdságot."
+      }
+    ]
+  },
+  "powder-coating": {
+    "slug": "porfestes",
+    "name": "Porfestés",
+    "h1": "Porfestés acél és alumínium alkatrészekhez: tervezési útmutató",
+    "metaTitle": "Porfestés fémalkatrészekre: tervezési útmutató | Microns Hub",
+    "metaDescription": "Porfestés acél és alumínium alkatrészekhez: előkezelés, rétegvastagság, furatráhagyás, élsugarak, maszkolás, tapadásvizsgálat és korrozivitási kategória.",
+    "lead": "A porfestés során száraz, hőre keményedő port szórnak elektrosztatikusan egy fém alkatrészre, majd kemencében összefüggő bevonattá égetik, amely jellemzően 60–120 µm vastag. Ez az útmutató bemutatja, mikor alkalmas acél és alumínium alkatrészekhez, hogyan kell az előkezelést, az éleket és a maszkolást figyelembe véve tervezni, és mit kell a rajzon megadni.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mi a porfestés, és mikor érdemes választani",
+        "paragraphs": [
+          "A por, általában poliészter, epoxi vagy hibrid gyanta, a szórópisztolyban elektromos töltést kap, és a földelt alkatrész vonzza. A kemencében, jellemzően 160–200 °C körüli fémhőmérsékleten nagyjából 10–20 percig, a portól függően, megolvad, szétterül és térhálósodik, és oldószermentes bevonatot alkot, amely jól bírja az ütést és a vegyszereket.",
+          "Konzolokhoz, keretekhez, házakhoz és burkolatokhoz alkalmas, amelyeknek színre és korrózióvédelemre van szükségük. Válasszon más eljárást, ha a bevonatnak vékonynak vagy vezetőképesnek kell lennie (alumíniumon eloxálás vagy konverziós bevonat, acélon galvanizálás), ha az alkatrész nem bírja a beégetési hőmérsékletet, vagy ha az acélnak aktív (áldozati) cinkvédelemre van szüksége (tűzihorganyzás, önmagában vagy a porfesték alatt). Kültéri alkatrészekhez általában poliésztert használnak, mert az epoxi napfényen krétásodik."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Porfestett alkatrészek és mit küldjön az árajánlathoz",
+        "paragraphs": [
+          "Jellemző alkatrészek a lemezházak, hegesztett keretek, gépvédő burkolatok, konzolok és megmunkált alumíniumházak. A Microns Hub maga gyártja az alkatrészeket a görögországi Héraklionban, 3D modell vagy rajz alapján ad árajánlatot, és egyedi darabokat is vállal. Küldje el nekünk:"
+        ],
+        "bullets": [
+          "egy 3D modellt (STEP) és egy rajzot, amelyen jelölve vannak a maszkolandó menetek, furatok és felületek",
+          "a darabszámot, az alapanyagot és annak állapotát",
+          "a portípust, a színt (például RAL-kód), a fényességet és a felületi struktúrát",
+          "a célzott rétegvastagságot és a felhasználási környezet korrozivitási kategóriáját"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Tervezési szabályok porfestéshez",
+        "paragraphs": [
+          "Ezeket ökölszabályként kezelje, és egyeztesse a festőüzemmel.",
+          "Az öntvények és a horganyzott acél a beégetés során gázt bocsáthatnak ki, és felhólyagosíthatják a bevonatot; erre az előmelegítés vagy egy gáztalanító por a szokásos megoldás."
+        ],
+        "table": {
+          "caption": "Jellemző tervezési szabályok porfestéshez",
+          "head": [
+            "Szabály",
+            "Jellemző érték",
+            "Indoklás"
+          ],
+          "rows": [
+            [
+              "Rétegvastagság, látható felületek",
+              "Kb. 60–80 µm, egy rétegben",
+              "Fedés túlzott felépülés nélkül"
+            ],
+            [
+              "Furatok és hornyok",
+              "Növelje kb. a rétegvastagság kétszeresével, vagy maszkolja",
+              "A bevonat mindkét oldalon felépül"
+            ],
+            [
+              "Külső élek",
+              "Kb. 0,5–1 mm vagy nagyobb sugár",
+              "Éles éleken vékonyodik a bevonat"
+            ],
+            [
+              "Mélyedés mélysége",
+              "Lehetőleg ne legyen nagyobb a szélességénél",
+              "A Faraday-kalitka-hatás távol tartja a port a mély, keskeny mélyedésektől"
+            ],
+            [
+              "Felfüggesztési pont",
+              "Kis furat egy rejtett felületen",
+              "Az alkatrészeket csupasz érintkezésen keresztül akasztják fel és földelik"
+            ],
+            [
+              "Üreges profilok és átlapolt kötések",
+              "Leeresztő és szellőzőfuratok; az átlapolások körbehegesztése",
+              "A bennrekedt folyadék és levegő a kemencében kiszivárog"
+            ],
+            [
+              "Menetek, illesztő- és földelőfelületek",
+              "Maszkolás, vagy festés után menetutánvágás és újradörzsárazás",
+              "A bevonat megváltoztatja az illesztéseket és megakadályozza az elektromos érintkezést"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Anyagok porfestéshez",
+        "paragraphs": [
+          "A leggyakoribb alapanyagok a szénacélok, például az S235 és S355 szerkezeti acél és a C45. A szemcseszórás, gyakran az ISO 8501-1:2007 szerinti Sa 2½ előkészítési fokozatig, tiszta, érdesített felületet ad, amelyet a futórozsda megjelenése előtt be kell vonni; lemezeknél a zsírtalanítás és foszfátozás a szokásos alternatíva.",
+          "A 6061-es és 6082-es alumíniumötvözet krómmentes konverziós előkezelés után jól festhető. A 7075 is festhető, de a beégetési ciklus kissé túlöregítheti a T6 állapotot, ezért szűk tartalékok esetén ellenőrizze a szilárdságot.",
+          "A 304-es és 316L rozsdamentes acélnak a korrózióállóság miatt ritkán van szüksége bevonatra; ha színre van szükség, könnyű szemcseszórást (sweep blasting) vagy alapozót alkalmaznak, mert a passzív felületen gyenge a tapadás. A legtöbb műanyag alkalmatlan: nem vezetik az áramot, és sok közülük nem bírja a beégetési hőmérsékletet."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Porfestés megadása rajzon: tűrések és vizsgálatok",
+        "paragraphs": [
+          "Adja meg, hogy a méretek a festés előtti vagy utáni állapotra vonatkoznak. Az ISO 2768:2026, amely az ISO 2768-1:1989 szabványt váltotta fel, általános tűréshatárokat ad a hossz- és szögméretekre, de nem veszi figyelembe a rétegfelépülést, ezért a tűrésezett furatokhoz (például H7 illesztés) és a bázisfelületekhez adjon maszkolási megjegyzést vagy festés utáni tűrést.",
+          "A rétegvastagságot minimum- és maximumértékként adja meg µm-ben, egyeztetett felületeken mérve, acélon mágneses, alumíniumon örvényáramos rétegvastagság-mérővel. A tapadást általában az ISO 2409:2020 szerinti rácsvágásos vizsgálattal ellenőrzik, gyakran a 0 vagy 1 osztályt fogadva el. Az ISO 12944-2:2017 az acélszerkezetek légköri korrozivitását osztályozza C1-től (nagyon alacsony) C5-ig (nagyon magas), valamint CX (extrém) kategóriával; ha a kategóriát megnevezik, az előkezelés és a rétegvastagság ahhoz igazítható."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mennyivel növeli a porfestés az alkatrész méreteit?",
+        "a": "Egy jellemző egyrétegű bevonat kb. 60–80 µm-t ad minden festett felülethez, így egy furat vagy horony nagyjából ennek kétszeresével szűkül, az élek és a mély mélyedések viszont kevesebbet kapnak. Ahol az illesztés számít, maszkolja az elemet, vagy adja meg a festés utáni tűrést."
+      },
+      {
+        "q": "Porfesthetők-e a menetes furatok?",
+        "a": "Általában szilikondugókkal maszkolják őket, hogy a menet tiszta maradjon és menetidomszerrel megfelelően ellenőrizhető legyen. Másik megoldásként a menetet átfestik, majd utánvágják, így csupasz fém marad. Jelöljön meg a rajzon minden maszkolandó menetet."
+      },
+      {
+        "q": "Elég-e a porfestés kültéri vagy tengerparti alkatrészekhez?",
+        "a": "Ez a helyszín korrozivitási kategóriájától függ. Enyhe igénybevételnél gyakori egyetlen poliészter réteg foszfátozott vagy szemcseszórt acélon. C4 és C5 esetén a festőüzemek gyakran cinkpor tartalmú alapozót vagy horganyzott acélt javasolnak a porfesték alatt, és nagyobb rétegvastagságot."
+      },
+      {
+        "q": "Hogyan ellenőrzik a porfestés tapadását?",
+        "a": "Általában az ISO 2409:2020 szerinti rácsvágásos vizsgálattal: a bevonaton a fémig hatoló rácsot vágnak, a laza bevonatot kefével vagy ragasztószalaggal eltávolítják, és az eredményt 0-tól (nincs leválás) 5-ig osztályozzák. Egyeztesse a vizsgált felületeket és a minta nagyságát."
+      }
+    ]
+  }
+}

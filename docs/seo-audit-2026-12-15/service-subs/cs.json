@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cnc-milling",
+    "slug": "cnc-frezovani",
+    "name": "CNC frézování",
+    "h1": "CNC frézování: konstrukční pravidla, materiály a tolerance frézovaných dílů",
+    "metaTitle": "CNC frézování: zásady návrhu a tolerance | Microns Hub",
+    "metaDescription": "Průvodce CNC frézováním: rádiusy rohů, hloubka kapes, tloušťka stěn, materiály, ISO 2768:2026, uložení ISO 286, struktura povrchu a podklady pro nabídku.",
+    "lead": "CNC frézování odebírá materiál z upnutého obrobku rotujícími vícebřitými frézami a vytváří rovinné plochy, kapsy, drážky, otvory a obrysy na prizmatických dílech. Tato stránka popisuje, kdy zvolit frézování, co poslat pro nabídku, konstrukční pravidla, materiály a tolerance.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Co je CNC frézování a kdy ho zvolit",
+        "paragraphs": [
+          "Na 3osém stroji se fréza dostane k dílu na jedno upnutí jen z jednoho směru, takže prvky na dalších plochách vyžadují přepnutí. Polohované frézování 3+2 nebo simultánní 5osé frézování naklápí nástroj nebo díl, takže šikmé a tvarové plochy obrobí na méně upnutí.",
+          "Frézování se hodí pro prizmatické díly od kusových prototypů po série. Převážně rotační díly, jako jsou hřídele, bývají levnější na soustruhu, ploché profily z desek jsou často rychleji hotové laserovým řezáním nebo řezáním vodním paprskem a velmi malé vnitřní rádiusy nebo hluboké úzké drážky v kaleném materiálu mohou vyžadovat elektroerozivní obrábění (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typické CNC frézované díly a co poslat pro nabídku",
+        "paragraphs": [
+          "Mezi typické frézované díly patří skříně, držáky, adaptérové desky, přípravky, rozvodné bloky, chladiče a vložky forem.",
+          "Microns Hub vyrábí díly sám v Heraklionu v Řecku, nabídku připraví podle 3D modelu nebo výkresu a přijímá i jednotlivé kusy. Úplná poptávka obsahuje níže uvedené položky; pokud se model a výkres liší, uveďte, který z nich platí."
+        ],
+        "bullets": [
+          "3D model ve formátu STEP nebo jiném neutrálním formátu.",
+          "2D výkres (PDF) s tolerovanými rozměry, závity, základnami a strukturou povrchu.",
+          "Množství včetně očekávaných opakovaných objednávek.",
+          "Materiál a stav, například hliník 6082-T6.",
+          "Povrchová úprava: bez úpravy po obrábění, tryskání kuličkami, eloxování nebo galvanické pokovení a případné zakryté plochy."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstrukční pravidla pro CNC frézované díly",
+        "paragraphs": [
+          "Jde o běžná orientační pravidla pro standardní nástroje, nikoli o pevné meze; užší hodnoty často stojí víc.",
+          "Podříznutí vyžadují speciální frézy, například frézy na T-drážky nebo rybinové frézy, a každá další obráběná plocha obvykle přidává jedno upnutí. Sražení hran předepište kótou zkosení nebo zaoblení."
+        ],
+        "table": {
+          "caption": "Běžná konstrukční pravidla pro CNC frézování",
+          "head": [
+            "Pravidlo",
+            "Typická hodnota",
+            "Proč"
+          ],
+          "rows": [
+            [
+              "Vnitřní rádius rohu",
+              "Cca 1/3 hloubky kapsy nebo více, mírně nad poloměrem frézy",
+              "Umožní tužší frézu, méně chvění"
+            ],
+            [
+              "Hloubka kapsy",
+              "Do cca 4 × průměr frézy",
+              "Dlouhé nástroje se prohýbají"
+            ],
+            [
+              "Tloušťka stěny",
+              "Minimálně zhruba 0,8 mm u kovů, 1,5 mm u plastů",
+              "Tenké stěny se pruží"
+            ],
+            [
+              "Hloubka vrtaného otvoru",
+              "Cca 4 × průměr; hlubší vyžaduje přerušované vrtání s výjezdy",
+              "Odvod třísek, uhýbání vrtáku"
+            ],
+            [
+              "Průměr otvoru",
+              "Standardní rozměry vrtáků",
+              "Odpadá interpolace nebo vystružování"
+            ],
+            [
+              "Hloubka závitu",
+              "Cca 1,5 × jmenovitý průměr, v měkkých materiálech více",
+              "Delší závit pevnost téměř nezvýší"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiály pro CNC frézování",
+        "paragraphs": [
+          "Hliník je nejčastěji frézovaným kovem, protože se obrábí rychle a s nízkým opotřebením nástroje. Hliník 6082 a 6061 jsou univerzální slitiny, které se dobře eloxují; 7075 se hodí pro vysoce namáhané díly.",
+          "Konstrukční ocel S235/S355 se hodí pro přípravky a základové desky; C45 je středně uhlíková ocel, kterou lze zušlechtit. Korozivzdorné oceli 304 a 316L odolávají korozi, ale deformačně se zpevňují, proto potřebují ostré nástroje a rovnoměrné zatížení břitu. Titan Grade 5 je pevný a lehký, ale jeho nízká tepelná vodivost soustřeďuje teplo na řezné hraně.",
+          "Mosaz CuZn39Pb3 je automatová; měď Cu-ETP se volí kvůli vodivosti, je však měkká a snadno tvoří otřepy. POM (polyacetal) se obrábí čistě, PEEK snáší vysoké teploty a agresivní chemikálie a PA12 absorbuje méně vlhkosti než PA6 nebo PA66. Plasty obvykle potřebují širší tolerance než kovy, protože se teplem více roztahují."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerance a struktura povrchu při CNC frézování",
+        "paragraphs": [
+          "Rozměry bez individuální tolerance pokrývá poznámka o všeobecných tolerancích. Platnou normou je ISO 2768:2026, která nahradila ISO 2768-1:1989; mnoho výkresů stále uvádí stará písmena tříd, například „ISO 2768-m“, proto uveďte, které vydání platí.",
+          "Uložení děr a čepů se předepisují kódovým systémem ISO podle ISO 286-1:2010, například díra Ø10 H7 pro středicí kolík. Rovinnost těsnicí plochy nebo poloha skupiny otvorů vůči základnám se předepisuje geometrickými tolerancemi podle ISO 1101:2017. U dílů obráběných na více upnutí je důležitý jasný systém základen, protože přepnutí může prvky posunout.",
+          "Struktura povrchu se značí symboly podle ISO 21920-1:2021. Frézované plochy mají obvykle kolem Ra 3,2 µm, Ra 1,6 µm je běžné s dokončovacími průchody a Ra 0,8 µm nebo jemnější obvykle vyžaduje další dokončovací práci. Jemné hodnoty předepisujte jen na funkčních plochách."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Jaký je rozdíl mezi 3osým a 5osým frézováním?",
+        "a": "3osé frézování obrábí díl na jedno upnutí z jednoho směru. 5osé frézování naklápí nástroj nebo díl, takže šikmé otvory a tvarové plochy potřebují méně přepnutí."
+      },
+      {
+        "q": "Potřebuji výkres, když pošlu 3D model?",
+        "a": "3D model definuje geometrii, ale obvykle nenese tolerance, specifikace závitů ani strukturu povrchu. Bez výkresu platí pro každý rozměr jedna všeobecná tolerance. Výkres se doporučuje vždy, když jsou některé prvky kritické, například díry pro ložiska nebo těsnicí plochy."
+      },
+      {
+        "q": "Proč nemůže mít CNC frézovaná kapsa ostré vnitřní rohy?",
+        "a": "Stopkové frézy jsou kulaté, takže svislý vnitřní roh má vždy alespoň poloměr frézy. Menší frézy zanechají menší rádius, ale nemohou řezat tak hluboko, aniž by se prohnuly. Pokud má protikus ostrý roh, přidejte odlehčení typu dog-bone nebo protikus zkoste. Velmi malé rádiusy rohů obvykle vyžadují EDM."
+      },
+      {
+        "q": "Co dnes znamená „ISO 2768-m“ na výkresu frézovaného dílu?",
+        "a": "Písmeno označuje třídu tolerance v ISO 2768-1:1989, která byla zrušena a nahrazena ISO 2768:2026. U nových výkresů si před převzetím starého písmena ověřte třídy v platném vydání a vydání uveďte v poznámce o tolerancích."
+      }
+    ]
+  },
+  {
+    "id": "cnc-turning",
+    "slug": "cnc-soustruzeni",
+    "name": "CNC soustružení",
+    "h1": "CNC soustružení: průvodce návrhem hřídelí, pouzder a dílů se závity",
+    "metaTitle": "CNC soustružení: návrh soustružených dílů | Microns Hub",
+    "metaDescription": "Konstrukční pravidla pro CNC soustružené hřídele, pouzdra a čepy: délky, rádiusy, závity, materiály a předepsání uložení ISO 286 a povrchu na výkresu.",
+    "lead": "CNC soustružení vyrábí rotační díly tak, že se obrobek otáčí proti řeznému nástroji. Je obvyklým způsobem výroby hřídelí, pouzder, čepů a dílů se závity s kruhovými, souosými průměry. Tento průvodce popisuje, kdy zvolit soustružení, konstrukční pravidla pro soustružené díly a jak je předepsat na výkresu.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Co je CNC soustružení a kdy ho zvolit",
+        "paragraphs": [
+          "Na CNC soustruhu je polotovar, obvykle tyč, upnut ve sklíčidle nebo kleštině a otáčí se, zatímco se nástroj pohybuje podél osy a napříč k ní. Čelní soustružení, podélné soustružení, vyvrtávání, zapichování, řezání závitů a upichování se často provádějí na jedno upnutí, což zachovává souosost průměrů. Poháněné nástroje umožňují vrtat příčné otvory nebo frézovat plošky bez druhého upnutí.",
+          "Soustružení se hodí pro díly, jejichž prvky většinou leží na jedné ose; převážně prizmatický díl je obvykle lepší frézovat. Dlouhé, štíhlé díly malého průměru se mohou hodit pro soustružení na automatech švýcarského typu a průměry, které vyžadují užší tolerance nebo jemnější povrch, než soustružení dává, se obvykle brousí."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typické díly z CNC soustružení a co poslat pro nabídku",
+        "paragraphs": [
+          "Mezi typické soustružené díly patří hřídele, pouzdra, čepy, distanční kroužky, závitové redukce a šroubení, často s frézovanou ploškou nebo příčným otvorem.",
+          "Microns Hub je přímý výrobce, který vyrábí díly sám v Heraklionu v Řecku, a nabídku připraví podle 3D modelu nebo výkresu; přijímá i jednotlivé kusy. Pro nabídku pošlete:"
+        ],
+        "bullets": [
+          "3D model, nejlépe STEP.",
+          "Výkres v PDF pro uložení, závity, drsnost a geometrické tolerance.",
+          "Množství včetně očekávaných opakovaných objednávek.",
+          "Jakost materiálu a požadovanou povrchovou úpravu."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstrukční pravidla pro CNC soustružené díly",
+        "paragraphs": [
+          "Jde o běžnou dílenskou praxi, nikoli o pevné meze. Kritické průměry umístěte na prvky soustružené na jedno upnutí, kótujte je od jedné základní osy a používejte standardní metrické závity a rozměry vrtáků."
+        ],
+        "table": {
+          "caption": "Běžná konstrukční pravidla pro CNC soustružení (typické hodnoty)",
+          "head": [
+            "Pravidlo",
+            "Typická hodnota",
+            "Proč"
+          ],
+          "rows": [
+            [
+              "Nepodepřená délka",
+              "Cca 3 až 4 × průměr od sklíčidla; při větší délce podepření koníkem",
+              "Štíhlé díly se prohýbají a chvějí"
+            ],
+            [
+              "Vnitřní rádius rohu",
+              "Standardní rádius špičky břitové destičky, např. 0,4 nebo 0,8 mm",
+              "Standardní nástroje, nižší koncentrace napětí"
+            ],
+            [
+              "Konec závitu",
+              "Odlehčovací zápich nebo výběh zhruba 2 až 3 stoupání",
+              "Nástroj potřebuje prostor k zastavení"
+            ],
+            [
+              "Šířka zápichu",
+              "Standardní šířka destičky, např. 2 nebo 3 mm",
+              "Šířku vytvoří jeden zápich"
+            ],
+            [
+              "Hloubka vyvrtávané díry",
+              "Zhruba 3 až 4 × průměr díry",
+              "Dlouhé vyvrtávací tyče kmitají"
+            ],
+            [
+              "Tloušťka stěny pouzdra",
+              "Cca 1 mm nebo více u kovů, více u plastů",
+              "Tenké stěny se při upnutí deformují"
+            ],
+            [
+              "Sražení hrany",
+              "Zkosení 0,2 až 0,5 mm × 45°",
+              "Odstraní otřepy, usnadní montáž"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiály pro CNC soustružení",
+        "paragraphs": [
+          "Tyčové materiály se liší hlavně utvářením třísky, opotřebením nástroje a chováním při zahřátí. Hliník 6061 a 6082 se hodí pro běžné hřídele a distanční kroužky a 7075 přidává pevnost. Mosaz CuZn39Pb3 je automatová, protože olovo v ní láme třísky nakrátko. Ocel C45 je standardní materiál hřídelí, který lze zušlechtit nebo indukčně kalit. Korozivzdorné oceli 304 a 316L se deformačně zpevňují a tvoří dlouhé třísky, proto potřebují ostré nástroje a rovnoměrný posuv. Titan Grade 5 špatně vede teplo a soustruží se při nízkých řezných rychlostech. POM dobře drží rozměr u pouzder, PA12 absorbuje méně vlhkosti než PA6 nebo PA66 a PEEK se hodí pro vysoké teploty a agresivní chemikálie."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerance a povrch při CNC soustružení",
+        "paragraphs": [
+          "Netolerované rozměry pokrývá poznámka o všeobecných tolerancích. Platnou normou pro všeobecné tolerance délkových a úhlových rozměrů je ISO 2768:2026, která nahradila ISO 2768-1:1989. Mnoho výkresů stále odkazuje na vydání z roku 1989, proto uveďte, které platí.",
+          "Uložení na průměrech se předepisují kódovým systémem ISO 286-1:2010, mezní úchylky jsou uvedeny v tabulkách ISO 286-2:2010. Díra pro ložisko nebo čep je často H7; hřídel g6 dává posuvné uložení, h6 přesné středicí uložení, k6 přechodné uložení a p6 lehké přesahové uložení.",
+          "Geometrické tolerance odpovídají tomu, co soustružení umí dobře: házení, válcovitost a souosost k základní ose. U sedel ložisek popisuje házení funkci často lépe než samotné úzké tolerance průměrů.",
+          "Struktura povrchu se značí grafickými symboly podle ISO 21920-1:2021, obvykle s hodnotou Ra. Ra 3,2 µm je typický soustružený povrch; Ra 1,6 nebo 0,8 µm je běžné u kluzných a těsnicích ploch."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Kdy zvolit CNC soustružení místo frézování?",
+        "a": "Když většina prvků leží na jedné ose, jako u hřídelí, čepů, pouzder a kotoučů, protože soustružení vytvoří souosé průměry na jedno upnutí. Převážně prizmatický díl se obvykle frézuje. Díly s oběma typy prvků lze často vyrobit na soustruhu s poháněnými nástroji, nebo je soustružit a poté frézovat."
+      },
+      {
+        "q": "Co jsou poháněné nástroje na soustruhu?",
+        "a": "Poháněné nástroje jsou vrtáky, stopkové frézy nebo závitníky v revolverové hlavě soustruhu, které se otáčejí na vlastním vřetenu, zatímco je obrobek držen nebo polohován. Přidávají příčné otvory, plošky a drážky pro pera bez samostatného upnutí na frézce, takže tyto prvky zůstávají vyrovnané se soustruženou osou."
+      },
+      {
+        "q": "Jak předepsat soustružené závity?",
+        "a": "Použijte normalizované označení, například M10 pro hrubé stoupání nebo M10×1,25 pro jemné stoupání, doplňte toleranční třídu, například 6g pro vnější závity, a uveďte délku plného závitu. Normalizované závity se snadno kontrolují kalibry; nenormalizovaná stoupání se kontrolují hůře."
+      },
+      {
+        "q": "Potřebuji výkres, když pošlu 3D model?",
+        "a": "U jednoduchých dílů se všeobecnými tolerancemi stačí model. Výkres je potřeba, když záleží na uloženích, závitech, drsnosti, házení nebo tvrdosti, protože model tyto údaje spolehlivě nenese. Bez výkresu se každý rozměr posuzuje podle všeobecných tolerancí."
+      }
+    ]
+  },
+  {
+    "id": "laser-cutting",
+    "slug": "laserove-rezani",
+    "name": "Laserové řezání",
+    "h1": "Laserové řezání plechu: konstrukční pravidla pro přístřihy z vláknového laseru",
+    "metaTitle": "Laserové řezání plechu: průvodce návrhem | Microns Hub",
+    "metaDescription": "Jak funguje řezání plechu vláknovým laserem: šířka řezu, tepelně ovlivněná oblast, velikost otvorů a můstků, kvalita řezu ISO 9013 a podklady pro nabídku.",
+    "lead": "Laserové řezání mění rovný plech v hotové přístřihy nebo v rozvinuté tvary pro pozdější ohýbání: fokusovaný paprsek taví úzkou linii a asistenční plyn taveninu vyfukuje. Tento průvodce popisuje, kdy zvolit řezání vláknovým laserem, konstrukční pravidla, vhodné materiály a jak předepsat kvalitu řezu.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Co je řezání vláknovým laserem a kdy ho zvolit",
+        "paragraphs": [
+          "Vláknový laser soustředí paprsek do malého bodu, propálí plech a poté přejde krátkým nájezdem na obrys. S kyslíkem jako asistenčním plynem ocel v řezu hoří a přidává teplo; s dusíkem plyn pouze vyfukuje taveninu a zanechá hranu bez oxidů. Proces popisuje článek o laserovém řezání z řady Job Knowledge od TWI.",
+          "Řez odebere úzký pruh materiálu, tzv. šířku řezu (kerf), a podél hrany zanechá tenkou tepelně ovlivněnou oblast (TOO). Protože nejsou potřeba žádné nástroje, hodí se laserové řezání pro ploché profily téměř libovolného obrysu v malých a středních množstvích. Řezání vodním paprskem je lepší volbou tam, kde je třeba se vyhnout vnesení tepla, vysekávání pro velké objemy jednoduchých prvků a obrábění pro díry s úzkou tolerancí, závity nebo 3D prvky."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typické laserem řezané díly a co poslat pro nabídku",
+        "paragraphs": [
+          "Mezi typické díly patří držáky, montážní desky, příruby, podložky, krycí panely, rozvinuté tvary skříní a rámové díly se spojem čep–drážka.",
+          "Microns Hub je přímý výrobce, který vyrábí díly sám v Heraklionu v Řecku, nabídku připraví podle 3D modelu nebo výkresu a přijímá i jednotlivé kusy. Pro nabídku pošlete:"
+        ],
+        "bullets": [
+          "3D model (STEP) hotového dílu nebo DXF rozvinutého tvaru",
+          "výkres s tolerancemi, požadavky na kvalitu řezu a případnými ohyby",
+          "jakost materiálu a tloušťku plechu",
+          "množství",
+          "případnou povrchovou úpravu, například odjehlení nebo práškové lakování"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstrukční pravidla pro laserem řezaný plech",
+        "paragraphs": [
+          "Níže uvedené hodnoty jsou běžná dílenská doporučení vztažená k tloušťce plechu t, nikoli meze z normy; liší se podle materiálu. Díl kreslete ve jmenovitém rozměru, protože kompenzace šířky řezu se nastavuje v řezacím programu. Mikrospoje, které drží malé díly v tabuli, zanechávají malou stopu."
+        ],
+        "table": {
+          "caption": "Typická konstrukční doporučení pro řezání vláknovým laserem",
+          "head": [
+            "Prvek",
+            "Typické doporučení",
+            "Důvod"
+          ],
+          "rows": [
+            [
+              "Minimální průměr otvoru",
+              "cca 1 × t, u silného nebo korozivzdorného plechu více",
+              "malé otvory se přehřívají a jsou kuželovité"
+            ],
+            [
+              "Otvor nebo drážka od okraje dílu",
+              "cca 1 × t",
+              "tenký můstek se teplem deformuje"
+            ],
+            [
+              "Můstek mezi výřezy",
+              "cca 1 × t",
+              "úzké můstky se kroutí"
+            ],
+            [
+              "Okraj otvoru od ohybové linie",
+              "cca 2 × t plus vnitřní poloměr ohybu",
+              "blízké otvory se při ohýbání protahují"
+            ],
+            [
+              "Vnitřní rohy",
+              "malý rádius místo ostrého rohu",
+              "snižuje koncentraci napětí a propalování rohů"
+            ],
+            [
+              "Šířka řezu",
+              "zhruba 0,1 až 0,3 mm u tenkého plechu",
+              "důležitá pro těsná uložení v drážkách"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiály pro laserové řezání",
+        "paragraphs": [
+          "Konstrukční ocel S235 a S355 se snadno řeže kyslíkem i dusíkem. Ocel C45 se také řeže dobře, ale vyšší obsah uhlíku může řeznou hranu zakalit. Korozivzdorné oceli 304 a 316L se obvykle řežou dusíkem pro lesklou hranu bez oxidů.",
+          "Hliník 6061 a 6082 silně odráží záření, s čímž si vláknové lasery poradí lépe než lasery CO2. Hliník 7075 lze řezat, ale na jeho hraně mohou vzniknout jemné trhliny, proto se kritické hrany často obrábějí. Měď Cu-ETP a mosaz CuZn39Pb3 silně odrážejí záření a jsou vodivé, proto se běžně řežou tenčí plechy. Titan Grade 5 se obvykle řeže argonem, aby hrana nezkřehla. Většina plastů se místo toho obrábí."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Předepisování tolerancí a kvality řezu u laserového řezání",
+        "paragraphs": [
+          "ISO 9013:2017 klasifikuje tepelné řezy včetně laserových řezů v tloušťkách 0,5 až 32 mm. Řeznou plochu hodnotí podle tolerance kolmosti nebo úhlovitosti a podle střední výšky profilu (Rz5) a uvádí třídy tolerancí pro rozměry řezu; její předepsání s požadovanými rozsahy definuje přijatelnou hranu.",
+          "Pro všeobecné délkové a úhlové rozměry stanoví meze tolerancí ISO 2768:2026, která nahrazuje zrušenou ISO 2768-1:1989; starší výkresy mohou stále odkazovat na vydání z roku 1989, proto uveďte, které platí. Laserem řezaný otvor je mírně kuželovitý, takže otvor, který vyžaduje toleranční třídu podle ISO 286-1:2010, například H7, se vyřeže s podměrem a poté se vyvrtá nebo vystruží. Rovinnost předepisujte jen tam, kde je potřeba, protože teplo může tenké díly prohnout."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Jaký nejmenší otvor lze laserem vyřezat do plechu?",
+        "a": "Běžné doporučení je průměr alespoň rovný tloušťce plechu, u silné korozivzdorné oceli více. Menší otvory jsou kuželovité a mírně nekruhové. Pro přesný malý otvor nebo malý otvor se závitem vyřežte pilotní otvor a poté ho vyvrtejte, vystružte nebo v něm vyřežte závit."
+      },
+      {
+        "q": "Mění laserové řezání vlastnosti materiálu u hrany?",
+        "a": "Ano, v úzké tepelně ovlivněné oblasti. U nízkouhlíkových a korozivzdorných ocelí to obvykle nemá velký praktický vliv. U C45 se hrana může zakalit a u hliníku 7075 může popraskat. Kde hrana nese únavové zatížení, předepište odstranění ovlivněného materiálu."
+      },
+      {
+        "q": "Mám pro laserem řezaný díl poslat DXF, nebo 3D model?",
+        "a": "U plochého dílu stačí DXF v měřítku 1:1 s čistými, uzavřenými obrysy. Pokud se díl potom ohýbá, je užitečnější 3D model, protože z něj lze rozvinout tvar s přídavky na ohyb, které odpovídají nástrojům ohraňovacího lisu. V obou případech přidejte výkres."
+      },
+      {
+        "q": "Záleží na asistenčním plynu, když se díl bude lakovat nebo svařovat?",
+        "a": "Může. Měkká ocel řezaná kyslíkem má na hraně tenkou vrstvu oxidů, která se může pod práškovým lakem odlupovat a zhoršovat kvalitu svaru, proto se často odbrušuje nebo otryskává. Hrany řezané dusíkem jsou bez oxidů a obvykle potřebují méně přípravy."
+      }
+    ]
+  },
+  {
+    "id": "sheet-metal-bending",
+    "slug": "ohybani-plechu",
+    "name": "Ohýbání plechu",
+    "h1": "Ohýbání plechu na ohraňovacím lisu: pravidla návrhu pro konstruktéry",
+    "metaTitle": "Ohýbání plechu: konstrukční pravidla | Microns Hub",
+    "metaDescription": "Ohraňování pro konstruktéry: vnitřní poloměr, K-faktor, přídavek na ohyb, minimální délka ramene, odstup otvoru od ohybu, odlehčení ohybu a směr vláken.",
+    "lead": "Ohýbání na ohraňovacím lisu mění plochý přístřih vyřezaný laserem nebo vysekaný v tvarovaný díl tak, že ho razník vtlačí do V-matrice. Tento průvodce popisuje, co by měl konstruktér vyjasnit před objednávkou: vnitřní poloměr, K-faktor a přídavek na ohyb, minimální délku ramene, vzdálenost otvoru od ohybu, odlehčení ohybu a směr vláken.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Co je ohýbání na ohraňovacím lisu a kdy ho zvolit",
+        "paragraphs": [
+          "Většina práce na ohraňovacím lisu je ohýbání do vzduchu: razník tlačí plech do V-matrice, aniž by ho dotlačil na dno, a úhel určuje hloubka ponoru razníku. Jedna sada nástrojů vytvoří mnoho úhlů, což se hodí pro prototypy a malé až střední série. Nevýhodou je odpružení, které se kompenzuje ohnutím mírně za cílový úhel.",
+          "Ohýbání se hodí pro díly s konstantní tloušťkou. Jiné procesy se hodí lépe pro proměnnou tloušťku stěny nebo úzká uložení na mnoha plochách (obrábění), bezešvé válce (hluboké tažení nebo kovotlačení) nebo velmi velké objemy malého dílu (lisování v postupových nástrojích)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Ohýbání plechu: typické díly a co poslat pro nabídku",
+        "paragraphs": [
+          "Mezi typické ohýbané díly patří montážní držáky, skříně pro elektroniku, panely se zpětnými ohyby, ochranné kryty strojů a měděné přípojnice. Microns Hub je přímý výrobce, který vyrábí díly sám v Heraklionu v Řecku, nabídku připraví podle 3D modelu nebo výkresu a přijímá i jednotlivé kusy. Pošlete nám:"
+        ],
+        "bullets": [
+          "3D model (STEP) vytvořený jako plechový díl s konstantní tloušťkou",
+          "Výkres s kritickými rozměry, tolerancemi, úhly ohybů a stranou, ke které se každý rozměr vztahuje",
+          "Množství, jakost materiálu, stav a tloušťku",
+          "Požadovanou povrchovou úpravu a pohledovou stranu, protože hrany matrice mohou otlačit vnější povrch"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstrukční pravidla pro ohýbání plechu",
+        "paragraphs": [
+          "Níže uvedené hodnoty jsou běžná orientační pravidla pro ohýbání do vzduchu, kde t je tloušťka plechu; různé příručky se liší. Při ohýbání do vzduchu se vnitřní poloměr řídí otevřením matrice, nikoli špičkou razníku. U měkké oceli se často odhaduje zhruba na 15 až 17 % otevření V a otevření V cca 8 t je běžné výchozí nastavení. Přídavek na ohyb je BA = (π/180) × A × (R + K × t), kde A je úhel ohybu ve stupních a K-faktor určuje polohu neutrální osy."
+        ],
+        "table": {
+          "caption": "Typická konstrukční pravidla pro ohraňovací lis (t = tloušťka plechu, R = vnitřní poloměr)",
+          "head": [
+            "Pravidlo",
+            "Typická hodnota",
+            "Proč"
+          ],
+          "rows": [
+            [
+              "Vnitřní poloměr ohybu",
+              "Cca 1 t u měkké oceli, u korozivzdorné často o něco více; u tvrdých stavů větší",
+              "U menších poloměrů hrozí praskání na vnější straně"
+            ],
+            [
+              "K-faktor",
+              "Cca 0,3 až 0,5",
+              "Určuje přídavek na ohyb a délku přístřihu"
+            ],
+            [
+              "Minimální délka ramene",
+              "Cca 4 t a více než polovina otevření matrice",
+              "Rameno musí zůstat na hraně matrice"
+            ],
+            [
+              "Vzdálenost otvoru od ohybu",
+              "Cca 2,5 t + R nebo více",
+              "Bližší otvory se deformují"
+            ],
+            [
+              "Odlehčení ohybu",
+              "Šířka alespoň t; hloubka cca t + R za ohyb",
+              "Zabraňuje trhání na okrajích"
+            ],
+            [
+              "Směr vláken",
+              "Ohybová linie napříč ke směru válcování",
+              "Ohýbání podél vláken zvyšuje riziko praskání"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiály pro ohýbání na ohraňovacím lisu",
+        "paragraphs": [
+          "Konstrukční ocel S235 až S355 se ohýbá snadno, S355 však obecně potřebuje větší poloměr. Korozivzdorné oceli 304 a 316L se dobře tvarují, ale více odpružují a potřebují větší sílu. Měď Cu-ETP je velmi tažná a běžně se používá pro přípojnice.",
+          "Hliník 6061 a 6082 ve stavu T6 může při malých poloměrech praskat; pomůže velkorysý poloměr, ohyb napříč vlákny nebo měkčí stav. 7075 má špatnou tvařitelnost za studena a obvykle se místo toho obrábí. Titan Grade 5 potřebuje velké poloměry a často se tvaruje za tepla. Olovnatá mosaz CuZn39Pb3 je automatová slitina s omezenou tvařitelností za studena, proto se ohýbá jen zřídka."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Předepisování tolerancí u ohýbání plechu",
+        "paragraphs": [
+          "ISO 2768:2026 stanoví meze tolerancí pro všeobecné délkové a úhlové rozměry. Mnoho stávajících výkresů stále odkazuje na zrušenou ISO 2768-1:1989, proto uveďte, které vydání platí. Kde je to možné, kótujte od základny na stejném rameni, protože u rozměrů přes několik ohybů se chyby sčítají, a uveďte, zda se rozměr vztahuje k vnitřní, nebo vnější straně ramene.",
+          "Pro rovinnost panelů, kolmost ramen a polohu otvorů vůči ohnutým plochám použijte geometrické tolerance podle ISO 1101:2017. Otvory, které vyžadují uložení, se často dokončují až po tvarování."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Jaký vnitřní poloměr mám předepsat na ohýbaný díl?",
+        "a": "Běžným výchozím bodem je vnitřní poloměr rovný tloušťce plechu u měkké oceli, o něco větší u korozivzdorné oceli a větší u tvrdých stavů hliníku a u titanu. Poloměr odpovídající standardním nástrojům se vyrábí snáze než libovolná hodnota, proto ho označte jako kritický, jen pokud na něm závisí uložení."
+      },
+      {
+        "q": "Musím dodat rozvinutý tvar?",
+        "a": "Pomůže, ale není nezbytný, protože ukazuje, jaký přídavek na ohyb jste předpokládali. Výrobce obvykle přepočítá přístřih s vlastním K-faktorem pro skutečný materiál a nástroje, takže o dílu rozhodují rozměry po ohnutí na modelu nebo výkresu, nikoli délka rozvinu."
+      },
+      {
+        "q": "Proč můj ohyb praská na vnější straně?",
+        "a": "Praskání obvykle způsobuje poloměr, který je pro daný materiál a stav příliš malý, ohybová linie rovnoběžná se směrem válcování, nebo obojí. Obvyklou nápravou je zvětšení vnitřního poloměru, rozmístění dílu na tabuli tak, aby ohyb vedl napříč vlákny, nebo volba měkčího stavu."
+      },
+      {
+        "q": "Jak blízko ohybu mohu umístit otvor nebo drážku?",
+        "a": "Běžné pravidlo je držet okraj otvoru ve vzdálenosti alespoň zhruba 2,5násobku tloušťky plechu plus vnitřní poloměr od ohybu. Bližší otvory se mají tendenci protahovat do oválu. Pokud musí prvek ležet blíže, lze ho vyřezat až po ohnutí, nebo lze mezi otvorem a ohybem udělat odlehčovací výřez."
+      }
+    ]
+  },
+  {
+    "id": "welding",
+    "slug": "svarovani",
+    "name": "Svařování",
+    "h1": "Svařování plechových dílů a svařenců: TIG, MIG/MAG a bodové svařování",
+    "metaTitle": "Svařování plechu: TIG, MIG a bodové svary | Microns Hub",
+    "metaDescription": "Průvodce návrhem svařovaných plechových dílů: TIG, MIG/MAG a bodové svařování, značky svarů ISO 2553, omezení deformací a úrovně kvality ISO 5817.",
+    "lead": "Svařování spojuje plechové díly do nerozebíratelných sestav, obvykle metodou TIG, MIG/MAG nebo odporovým bodovým svařováním. Tento průvodce popisuje volbu procesu, dimenzování a umístění svarů s ohledem na omezení deformací, svařitelné materiály a způsob, jak se na výkresu uvádějí značky svarů, úrovně kvality a tolerance.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Co je svařování TIG, MIG/MAG a bodové svařování a kdy je svařování správnou volbou",
+        "paragraphs": [
+          "Svařování TIG (GTAW) používá netavící se wolframovou elektrodu v inertním plynu, obvykle argonu, a přídavný materiál se přidává samostatně. Vnesené teplo se snadno řídí a svary jsou čisté, proto je to obvyklá volba pro tenkou korozivzdornou ocel, hliník a pohledové spoje, i když je pomalé.",
+          "Při svařování MIG/MAG se hořákem podává tavící se drát: u MIG s inertním plynem, typicky pro hliník, a u MAG s aktivní směsí, například argonu a oxidu uhličitého, typicky pro ocel. Je rychlejší a hodí se pro delší švy a silnější průřezy.",
+          "Odporové bodové svařování spojuje překrývající se plechy mezi dvěma elektrodami a vytváří svarovou čočku bez přídavného materiálu. Vyžaduje přeplátovaný spoj a obvykle přístup z obou stran.",
+          "Svařování se hodí pro spoje, které musí být nerozebíratelné, těsné nebo tuhé. Šrouby se hodí pro díly, které se musí dát rozebrat; nýty nebo spojování tvářením (clinching) se často hodí pro povlakované nebo rozdílné plechy. Tvar ohnutý z jednoho přístřihu se svařování zcela vyhne."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Svařované plechové díly a co poslat pro nabídku svařování",
+        "paragraphs": [
+          "Mezi typické svařované díly patří rámy, skříně, těsné vany a nádrže, držáky s žebry a ochranné kryty strojů.",
+          "Microns Hub vyrábí díly sám v Heraklionu v Řecku, nabídku připraví podle 3D modelu nebo výkresu a přijímá i jednotlivé kusy. Pro nabídku svařovaného dílu nám pošlete:"
+        ],
+        "bullets": [
+          "3D model (STEP) sestavy, s každým plechovým dílem jako samostatným tělesem.",
+          "Výkres se značkami svarů, úrovní kvality a rozměry, které se mají dodržet po svaření.",
+          "Jakost materiálu a tloušťku každého dílu.",
+          "Požadované množství.",
+          "Povrchovou úpravu: bez úpravy po svaření, zabroušení do roviny, kartáčování, pasivace nebo povlak."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstrukční pravidla pro svařovaný plech a deformace při svařování",
+        "paragraphs": [
+          "Svarový kov se při chladnutí smršťuje a deformuje díl. Běžná konstrukční doporučení jsou vyhnout se předimenzovaným svarům, umisťovat svary blízko neutrální osy nebo symetricky k ní a tam, kde není potřeba souvislý šev, používat přerušované svary.",
+          "Plochy a otvory, které musí zůstat přesné, se po svaření obvykle obrábějí nebo rovnají."
+        ],
+        "table": {
+          "caption": "Orientační pravidla pro svařovaný plech (výchozí body, nikoli meze)",
+          "head": [
+            "Pravidlo",
+            "Typická hodnota",
+            "Proč"
+          ],
+          "rows": [
+            [
+              "Velikost koutového svaru",
+              "Odvěsna ≈ tloušťka tenčího dílu; účinná výška a ≈ 0,7 × odvěsna",
+              "Předimenzované svary přidávají teplo a deformace"
+            ],
+            [
+              "Tupý I-spoj",
+              "Bez úkosu do cca 3 mm, z jedné strany",
+              "Silnější spoje potřebují úkos"
+            ],
+            [
+              "Svarová čočka bodového svaru",
+              "d ≈ 5√t (t v mm)",
+              "Určuje pevnost a šířku příruby"
+            ],
+            [
+              "Rozteč bodových svarů",
+              "Cca 3 průměry čočky nebo více",
+              "Omezuje bočníkování proudu"
+            ],
+            [
+              "Poměr tlouštěk u bodového svařování",
+              "Do cca 3:1",
+              "Udržuje zvládnutelnou tepelnou rovnováhu"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiály pro svařování TIG, MIG/MAG a bodové svařování",
+        "paragraphs": [
+          "Konstrukční ocel S235 a S355 se snadno svařuje všemi třemi procesy a je obvyklou volbou pro rámy. Středně uhlíková ocel C45 potřebuje předehřev a řízené chladnutí, aby se zabránilo tvrdým oblastem náchylným k praskání, proto se častěji obrábí než svařuje.",
+          "Korozivzdorné oceli 304 a 316L se dobře svařují všemi třemi procesy, ale deformují se více než uhlíková ocel kvůli vyšší tepelné roztažnosti a nižší tepelné vodivosti. Nízkouhlíková 316L snižuje riziko senzibilizace v blízkosti svaru; náběhové barvy se odstraňují mořením a pasivací.",
+          "Hliník 6061 a 6082 se svařuje metodou TIG nebo MIG s přídavným materiálem řady 4xxx nebo 5xxx, tepelně ovlivněná oblast však ztrácí velkou část pevnosti stavu T6. Hliník 7075 se kvůli praskání za horka obecně považuje za nevhodný pro tavné svařování. Titan Grade 5 lze svařovat metodou TIG s ochranou inertním plynem na obou stranách svaru, protože kontaminace vzduchem spoj zkřehčuje."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Značky svarů, úrovně kvality svarů a tolerance svařovaných konstrukcí",
+        "paragraphs": [
+          "ISO 2553:2019 stanoví pravidla pro zobrazování svarových spojů na výkresech, včetně geometrie, výroby, kvality a zkoušení. Velikost koutového svaru se obvykle udává jako účinná výška (například a3) nebo délka odvěsny (například z4). Norma připouští dva systémy označování, proto by výkres měl uvádět, který se používá.",
+          "Přípustné vady určuje úroveň kvality: ISO 5817:2023 pro tavně svařovanou ocel, nikl, titan a jejich slitiny a ISO 10042:2018 pro obloukově svařovaný hliník. Obě platí pro materiál od tloušťky cca 0,5 mm a používají úrovně B, C a D, přičemž B je nejpřísnější. Odporové bodové svary nespadají pod žádnou z nich a obvykle se předepisují velikostí čočky a zkoušením.",
+          "Všeobecné tolerance délek, úhlů, tvaru a polohy svařovaných sestav lze předepsat podle ISO 13920:2023, která má čtyři třídy založené na obvyklé dílenské přesnosti. Montážní plochy a díry potřebují individuální geometrické tolerance k základně."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mám na výkresu předepsat svařování TIG, nebo MIG/MAG?",
+        "a": "Obvykle je lepší předepsat velikost svaru, úroveň kvality a povrchovou úpravu a volbu procesu nechat na výrobci. TIG se typicky volí pro tenký plech, korozivzdornou ocel, hliník a pohledové svary; MIG/MAG pro delší švy a silnější ocel, kde na rychlosti odtavování záleží víc než na vzhledu."
+      },
+      {
+        "q": "Jak moc svařování zdeformuje plechový díl?",
+        "a": "Jediné číslo neexistuje: záleží na materiálu, tloušťce, velikosti a rozmístění svarů. Menší, vyvážené a přerušované svary spolu s přípravky deformace snižují. Pokud musí být plocha nebo rozteč otvorů po svaření přesná, označte to na výkresu, aby ji bylo možné následně obrobit nebo vyrovnat."
+      },
+      {
+        "q": "Stačí 3D model, nebo potřebuji značky svarů?",
+        "a": "3D model ukazuje geometrii, ale obvykle ne typ, velikost, délku ani úroveň kvality svaru, takže by je musel zvolit výrobce. Výkres se značkami podle ISO 2553 nebo poznámka s velikostí, rozsahem a úrovní kvality svaru tuto nejednoznačnost odstraní."
+      },
+      {
+        "q": "Oslabuje svařování hliník 6061 nebo 6082?",
+        "a": "Ano, lokálně. Ve stavu T6 ztrácí tepelně ovlivněná oblast významnou část pevnosti a svarový kov je typicky slabší než základní slitina. Konstruktéři v blízkosti svarů počítají se sníženými hodnotami pevnosti, umisťují svary do méně namáhaných míst nebo, kde je to prakticky možné, díl po svaření rozpouštěcí žíhají a nechají stárnout."
+      }
+    ]
+  },
+  {
+    "id": "anodizing",
+    "slug": "eloxovani",
+    "name": "Eloxování",
+    "h1": "Eloxování hliníkových dílů: průvodce návrhem pro sírové a tvrdé eloxování",
+    "metaTitle": "Eloxování hliníku: průvodce návrhem | Microns Hub",
+    "metaDescription": "Eloxování hliníku: sírové a tvrdé, barvení a utěsnění podle ISO 7599 a ISO 10074. Pravidla návrhu pro nárůst vrstvy, zakrytí, závity a volbu slitiny.",
+    "lead": "Eloxování přeměňuje povrch hliníkového dílu na tvrdou porézní oxidovou vrstvu, která vyrůstá ze samotného kovu, místo aby se nanášela na povrch. Tento průvodce popisuje sírové a tvrdé eloxování, barvení a utěsnění a rozhodnutí o nárůstu vrstvy, zakrytí a volbě slitiny, která je třeba vyjasnit na výkresu před objednávkou.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Co je eloxování a kdy ho zvolit",
+        "paragraphs": [
+          "Při eloxování je díl anodou v kyselém elektrolytu, obvykle v kyselině sírové. Proud přeměňuje povrch na oxid; část vrstvy roste ven a část proniká do kovu, takže se nemůže odlupovat jako barva. Tvrdé eloxování probíhá za nižší teploty a vyšší proudové hustoty a dává silnější, hutnější vrstvy odolné proti opotřebení. Americká specifikace MIL-PRF-8625 je označuje jako Type II a Type III.",
+          "Eloxování se hodí pro hliníkové díly, které potřebují korozní odolnost, barevný odstín, elektrickou izolaci nebo otěruvzdorný povrch. Jiný proces je lepší tam, kde musí povrch zůstat vodivý (konverzní povlak), kde se díl potom svařuje nebo ohýbá, nebo kde je kritická únava, protože anodické vrstvy, zejména tvrdé, snižují mez únavy."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Eloxované díly a co poslat pro nabídku",
+        "paragraphs": [
+          "Typické eloxované díly jsou obráběné skříně, čelní panely, držáky, držáky optiky, přípravky, písty a kluzná vedení. Microns Hub vyrábí díly sám v Heraklionu v Řecku, nabídku připraví podle 3D modelu nebo výkresu a přijímá i jednotlivé kusy. Pro nabídku eloxovaného dílu pošlete:"
+        ],
+        "bullets": [
+          "3D model (STEP) a výkres",
+          "slitinu a stav, například 6082-T6",
+          "množství",
+          "povrchovou úpravu: sírové nebo tvrdé eloxování, tloušťku, barvu, s utěsněním nebo bez",
+          "plochy k zakrytí a přípustná kontaktní místa"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Pravidla návrhu pro eloxování: nárůst vrstvy, hrany a zakrytí",
+        "paragraphs": [
+          "Běžné pravidlo říká, že zhruba polovina tvrdé vrstvy naroste nad původní povrch a polovina pronikne pod něj; u tenčích sírových vrstev je podíl nárůstu menší. Níže uvedené hodnoty jsou běžná dílenská praxe, nikoli meze z normy; u přesných prvků použijte údaje eloxovny.",
+          "Zakryté prvky, jako jsou lícované díry, závity a broušené plochy, vyznačte na výkresu a ukažte, kde smí být kontaktní svorka, protože toto místo zůstane bez vrstvy. Eloxování kopíruje stopy po nástroji, proto povrch nejprve dokončete; tryskání kuličkami dává rovnoměrný matný vzhled. Barvivo se aplikuje před utěsněním a tvrdé vrstvy pro odolnost proti opotřebení se často nechávají neutěsněné, protože utěsnění snižuje odolnost proti abrazi."
+        ],
+        "table": {
+          "caption": "Typické hodnoty pro návrh eloxovaných dílů",
+          "head": [
+            "Pravidlo",
+            "Typická hodnota",
+            "Proč"
+          ],
+          "rows": [
+            [
+              "Tloušťka dekorativní a ochranné vrstvy",
+              "cca 5 až 25 µm",
+              "silnější vrstvy pro venkovní prostředí"
+            ],
+            [
+              "Tloušťka tvrdé vrstvy",
+              "cca 25 až 75 µm, často 50 µm",
+              "silnější vrstvy jsou křehké a drsné"
+            ],
+            [
+              "Změna průměru",
+              "cca 2 × nárůst",
+              "vrstva roste na obou stranách"
+            ],
+            [
+              "Změna středního průměru závitu 60°",
+              "cca 4 × nárůst",
+              "úhel boku násobí nárůst; zakrýt nebo předem upravit rozměr"
+            ],
+            [
+              "Vnější rádius hrany, tvrdé eloxování",
+              "cca 0,5 mm nebo více",
+              "na ostrých hranách vrstva praská a propaluje se"
+            ],
+            [
+              "Slepé otvory a drážky",
+              "vrstva se ztenčuje, často od hloubky cca jednoho průměru",
+              "elektrolyt a proud se ke dnu dostávají špatně"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Hliníkové slitiny pro eloxování a jejich vliv na barvu",
+        "paragraphs": [
+          "6061 a 6082 dávají čirou, rovnoměrnou vrstvu, která stejnoměrně přijímá barvivo, proto jsou obvyklou volbou pro barevné a pohledové díly. 7075 lze eloxovat sírově i tvrdě a volí se kvůli pevnosti, čiré vrstvy však mohou vypadat lehce nažloutle a barvené odstíny se mohou lišit od stejného barviva na 6061 nebo 6082. Slitiny řady 2xxx s vysokým obsahem mědi a slévárenské slitiny s vysokým obsahem křemíku dávají tmavší a méně rovnoměrné vrstvy.",
+          "Tvrdé vrstvy jsou přirozeně šedé až tmavě bronzové; obvyklou barvenou tvrdou vrstvou je černá. Jiné kovy potřebují jiné úpravy: korozivzdorné oceli 304 a 316L se pasivují, oceli C45 a S235/S355 se galvanicky pokovují nebo lakují a titan Grade 5 se eloxuje jiným procesem, který se používá pro interferenční barvy nebo proti zadírání."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Předepisování tolerancí a tloušťky vrstvy u eloxovaných dílů",
+        "paragraphs": [
+          "Uveďte, zda rozměry platí před eloxováním, nebo po něm; bezpečnější jsou konečné rozměry, kdy nárůst vrstvy zohlední obráběč. Všeobecné tolerance nyní pokrývá ISO 2768:2026, která nahradila ISO 2768-1:1989; výkresy často stále uvádějí „ISO 2768-m“, proto uveďte zamýšlené vydání. Tolerance uložení, například H7, mohou být užší než nárůst vrstvy, proto se tyto prvky zakrývají nebo obrábějí na dohodnutý rozměr před eloxováním.",
+          "Vrstvu předepište podle normy: ISO 7599:2018 pro dekorativní a ochranné vrstvy, která definuje jejich vlastnosti, zkušební metody a minimální požadavky na vlastnosti, a ISO 10074:2021 pro tvrdé anodické povlaky, jejíž příloha A uvádí informace, které zákazník poskytuje eloxovně. Tloušťka se obvykle kontroluje měřením vířivými proudy, jak popisuje ASTM B244, na určených významných plochách."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mění eloxování rozměr mého dílu?",
+        "a": "Ano. Vrstva roste zčásti ven, takže vnější rozměry se zvětšují a díry se zmenšují. Běžné pravidlo pro tvrdé eloxování je, že zhruba polovina vrstvy je nárůst, takže vrstva 50 µm přidá k průměru zhruba 50 µm. Sírové vrstvy mění průměr méně, obvykle o několik až zhruba dvacet mikrometrů, což je důležité pro uložení a závity."
+      },
+      {
+        "q": "Lze eloxovaný díl elektricky uzemnit?",
+        "a": "Anodická vrstva je elektrický izolant, takže eloxovaný povrch nevytvoří spolehlivý zemnicí kontakt. Kde je kontakt potřeba, zakryjte tato místa, aby zůstala bez vrstvy, odstraňte vrstvu lokálně obrobením po eloxování, nebo místo toho zvolte vodivý konverzní povlak."
+      },
+      {
+        "q": "Proč dva díly barvené stejnou barvou vypadají jinak?",
+        "a": "Barva závisí na slitině, stavu, povrchové úpravě, tloušťce vrstvy a stavu barvicí lázně. Různé slitiny nebo šarže tyčí přijímají stejné barvivo různě a tryskaný povrch vypadá světleji než obrobený. Pro udržení shody použijte jednu slitinu a stejnou předúpravu povrchu, eloxujte díly společně a dohodněte referenční vzorek."
+      },
+      {
+        "q": "Mám zvolit tvrdé, nebo sírové eloxování?",
+        "a": "Sírové eloxování zvolte pro ochranu proti korozi, vzhled a barevné odstíny. Tvrdé eloxování zvolte pro kluzný nebo abrazivní kontakt, například u pístů a vedení, s tím, že počítáte s tmavší přirozenou barvou, větším nárůstem a nižší mezí únavy."
+      }
+    ]
+  },
+  {
+    "id": "powder-coating",
+    "slug": "praskove-lakovani",
+    "name": "Práškové lakování",
+    "h1": "Práškové lakování ocelových a hliníkových dílů: průvodce návrhem",
+    "metaTitle": "Práškové lakování: návrh kovových dílů | Microns Hub",
+    "metaDescription": "Práškové lakování dílů z oceli a hliníku: předúprava, tloušťka vrstvy, přídavky u otvorů, rádiusy hran, zakrytí, zkoušky přilnavosti a korozní agresivita.",
+    "lead": "Práškové lakování elektrostaticky nanáší suchý termosetový prášek na kovový díl a v peci ho vytvrdí na souvislou vrstvu o tloušťce typicky 60 až 120 µm. Tento průvodce popisuje, kdy se hodí pro ocelové a hliníkové díly, jak navrhovat s ohledem na předúpravu, hrany a zakrytí a co předepsat na výkresu.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Co je práškové lakování a kdy ho zvolit",
+        "paragraphs": [
+          "Prášek, obvykle polyesterová, epoxidová nebo hybridní pryskyřice, se nabíjí ve stříkací pistoli a je přitahován k uzemněnému dílu. V peci, běžně při teplotě kovu kolem 160 až 200 °C po dobu zhruba 10 až 20 minut podle prášku, se roztaví, rozteče a zesíťuje do vrstvy bez rozpouštědel s dobrou odolností proti nárazu a chemikáliím.",
+          "Hodí se pro držáky, rámy, skříně a kryty, které potřebují barvu a ochranu proti korozi. Jiný proces zvolte, když musí být povrchová úprava tenká nebo vodivá (eloxování nebo konverzní povlak na hliníku, galvanické pokovení na oceli), když díl nesnese teplotu vytvrzování, nebo když ocel potřebuje obětní ochranu zinkem (žárové zinkování, samostatně nebo pod práškovým lakem). Pro venkovní díly se obvykle používá polyester, protože epoxid na slunci křídovatí."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Díly s práškovým lakováním a co poslat pro nabídku",
+        "paragraphs": [
+          "Typické díly jsou plechové skříně, svařované rámy, ochranné kryty strojů, držáky a obráběné hliníkové skříně. Microns Hub vyrábí díly sám v Heraklionu v Řecku, nabídku připraví podle 3D modelu nebo výkresu a přijímá i jednotlivé kusy. Pošlete nám:"
+        ],
+        "bullets": [
+          "3D model (STEP) a výkres s vyznačenými závity, otvory a plochami k zakrytí",
+          "množství, základní materiál a stav",
+          "typ prášku, barvu (například kód RAL), lesk a strukturu",
+          "cílovou tloušťku vrstvy a kategorii korozní agresivity provozního prostředí"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstrukční pravidla pro práškové lakování",
+        "paragraphs": [
+          "Berte je jako orientační pravidla a ověřte je u lakovny.",
+          "Odlitky a pozinkovaná ocel mohou při vytvrzování uvolňovat plyny a vytvářet ve vrstvě puchýře; běžnou nápravou je předehřev nebo odplyňující prášek."
+        ],
+        "table": {
+          "caption": "Typická konstrukční pravidla pro práškové lakování",
+          "head": [
+            "Pravidlo",
+            "Typická hodnota",
+            "Proč"
+          ],
+          "rows": [
+            [
+              "Tloušťka vrstvy, pohledové plochy",
+              "Cca 60 až 80 µm, jedna vrstva",
+              "Krytí bez nadměrného nárůstu"
+            ],
+            [
+              "Otvory a drážky",
+              "Zvětšit zhruba o dvojnásobek tloušťky vrstvy, nebo zakrýt",
+              "Vrstva narůstá na obou stranách"
+            ],
+            [
+              "Vnější hrany",
+              "Rádius cca 0,5 až 1 mm nebo více",
+              "Na ostrých hranách se vrstva ztenčuje"
+            ],
+            [
+              "Hloubka prohlubně",
+              "Ideálně ne větší než její šířka",
+              "Efekt Faradayovy klece brání prášku proniknout do hlubokých úzkých prohlubní"
+            ],
+            [
+              "Závěsný bod",
+              "Malý otvor na skryté ploše",
+              "Díly se zavěšují a uzemňují přes holý kontakt"
+            ],
+            [
+              "Duté profily a přeplátované spoje",
+              "Výtokové a odvzdušňovací otvory; přeplátování zavařit těsným svarem",
+              "Zachycená kapalina a vzduch v peci unikají ven"
+            ],
+            [
+              "Závity, dosedací a zemnicí plochy",
+              "Zakrýt, nebo po lakování znovu prořezat závit a znovu vystružit",
+              "Vrstva mění uložení a brání elektrickému kontaktu"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiály pro práškové lakování",
+        "paragraphs": [
+          "Nejběžnějšími podklady jsou uhlíkové oceli, například konstrukční ocel S235 a S355 a C45. Otryskání, často na stupeň přípravy Sa 2½ podle ISO 8501-1:2007, dává čistý, zdrsněný povrch, který se lakuje dříve, než vznikne náletová rez; u plechu je obvyklou alternativou odmaštění a fosfátování.",
+          "Hliníkové slitiny 6061 a 6082 se dobře lakují po bezchromátové konverzní předúpravě. 7075 lze lakovat, ale vytvrzovací cyklus může vést k mírnému přestárnutí stavu T6, proto tam, kde jsou rezervy malé, ověřte pevnost.",
+          "Korozivzdorné oceli 304 a 316L lakování kvůli korozní odolnosti potřebují zřídka; kvůli barvě se používá lehké otryskání nebo základní nátěr, protože pasivní povrch dává slabou přilnavost. Většina plastů je nevhodná: nejsou vodivé a mnohé nesnesou teplotu vytvrzování."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Předepisování práškového lakování na výkresech: tolerance a zkoušky",
+        "paragraphs": [
+          "Uveďte, zda rozměry platí před lakováním, nebo po něm. ISO 2768:2026, která nahradila ISO 2768-1:1989, stanoví meze všeobecných tolerancí pro délkové a úhlové rozměry, ale nárůst vrstvy nezohledňuje, proto u tolerovaných děr (například uložení H7) a základních ploch uveďte poznámku o zakrytí nebo toleranci po lakování.",
+          "Tloušťku vrstvy předepište jako minimum a maximum v µm, měřené na dohodnutých plochách magnetickým měřidlem na oceli nebo měřidlem na principu vířivých proudů na hliníku. Přilnavost se obvykle kontroluje mřížkovou zkouškou podle ISO 2409:2020, často s přijatelnou klasifikací 0 nebo 1. ISO 12944-2:2017 klasifikuje korozní agresivitu atmosféry pro ocelové konstrukce od C1 (velmi nízká) po C5 (velmi vysoká) plus CX (extrémní); uvedení kategorie umožní přizpůsobit jí předúpravu a tloušťku vrstvy."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "O kolik práškové lakování zvětší rozměry dílu?",
+        "a": "Typická jedna vrstva přidá na každou lakovanou plochu zhruba 60 až 80 µm, takže otvor nebo drážka se zmenší zhruba o dvojnásobek, zatímco hrany a hluboké prohlubně dostanou méně. Kde záleží na uložení, prvek zakryjte nebo uveďte jeho toleranci po lakování."
+      },
+      {
+        "q": "Lze práškově lakovat otvory se závitem?",
+        "a": "Obvykle se zakrývají silikonovými zátkami, aby závit zůstal čistý a prošel kontrolou kalibrem. Jinak se závit přelakuje a znovu prořeže, takže zůstane holý kov. Na výkresu vyznačte každý závit, který se má zakrýt."
+      },
+      {
+        "q": "Stačí práškové lakování pro venkovní díly nebo díly u moře?",
+        "a": "Záleží na kategorii korozní agresivity místa. Pro mírné prostředí je běžná jedna polyesterová vrstva na fosfátované nebo otryskané oceli. Pro C4 a C5 lakovny často doporučují základní nátěr s vysokým obsahem zinku nebo pozinkovanou ocel pod práškovým lakem a větší tloušťku vrstvy."
+      },
+      {
+        "q": "Jak se kontroluje přilnavost práškového laku?",
+        "a": "Obvykle mřížkovou zkouškou podle ISO 2409:2020: vrstvou se až na kov prořeže mřížka, uvolněný povlak se odstraní kartáčem nebo páskou a výsledek se klasifikuje od 0 (bez odlupování) do 5. Dohodněte zkoušené plochy a velikost vzorku."
+      }
+    ]
+  }
+]

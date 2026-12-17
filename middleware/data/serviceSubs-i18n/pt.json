@@ -1,0 +1,811 @@
+{
+  "cnc-milling": {
+    "slug": "fresagem-cnc",
+    "name": "Fresagem CNC",
+    "h1": "Fresagem CNC: regras de projeto, materiais e tolerâncias para peças fresadas",
+    "metaTitle": "Fresagem CNC: regras de projeto e tolerâncias | Microns Hub",
+    "metaDescription": "Guia de fresagem CNC: raios de canto, profundidade de caixas, espessura de parede, materiais, ISO 2768:2026, ajustes ISO 286, rugosidade e o que enviar.",
+    "lead": "A fresagem CNC remove material de uma peça fixada com fresas rotativas de vários dentes, produzindo faces planas, caixas, ranhuras, furos e contornos em peças prismáticas. Esta página explica quando escolher a fresagem, o que enviar para um orçamento, as regras de projeto, os materiais e as tolerâncias.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "O que é a fresagem CNC e quando escolhê-la",
+        "paragraphs": [
+          "Numa máquina de 3 eixos, a fresa acede à peça a partir de uma direção por fixação, pelo que os elementos noutras faces exigem nova fixação. A fresagem indexada 3+2 ou a fresagem simultânea em 5 eixos inclina a ferramenta ou a peça para alcançar faces inclinadas e superfícies de forma livre com menos fixações.",
+          "A fresagem adequa-se a peças prismáticas, desde protótipos únicos até séries. Peças sobretudo redondas, como veios, são normalmente mais baratas num torno, perfis planos de chapa são muitas vezes mais rápidos por corte a laser ou por jato de água, e raios interiores muito pequenos ou ranhuras profundas e estreitas em material temperado podem exigir eletroerosão (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Peças típicas de fresagem CNC e o que enviar para um orçamento",
+        "paragraphs": [
+          "Entre as peças fresadas típicas contam-se invólucros, suportes, placas adaptadoras, dispositivos de fixação, blocos de distribuição, dissipadores de calor e postiços de molde.",
+          "A Microns Hub fabrica as peças ela própria em Heraklion, na Grécia, faz orçamentos a partir de um modelo 3D ou de um desenho e aceita peças únicas. Um pedido completo contém os elementos indicados abaixo; se o modelo e o desenho divergirem, indique qual deles prevalece."
+        ],
+        "bullets": [
+          "Um modelo 3D em STEP ou noutro formato neutro.",
+          "Um desenho 2D (PDF) com cotas toleranciadas, roscas, referências e textura de superfície.",
+          "A quantidade, incluindo as repetições de encomenda previstas.",
+          "O material e o estado, por exemplo alumínio 6082-T6.",
+          "O acabamento: tal como maquinado, granalhado com microesferas, anodizado ou com revestimento galvânico, e eventuais faces a mascarar."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regras de projeto para peças fresadas por CNC",
+        "paragraphs": [
+          "Estas são regras práticas comuns para ferramentas normalizadas, não limites rígidos; valores mais apertados custam muitas vezes mais.",
+          "As contrassaídas exigem fresas especiais, como fresas para ranhuras em T ou de cauda de andorinha, e cada face maquinada adicional acrescenta normalmente uma fixação. Defina as quebras de aresta com uma indicação de chanfro ou de raio."
+        ],
+        "table": {
+          "caption": "Regras de projeto comuns para fresagem CNC",
+          "head": [
+            "Regra",
+            "Valor típico",
+            "Porquê"
+          ],
+          "rows": [
+            [
+              "Raio de canto interior",
+              "Cerca de 1/3 da profundidade da caixa ou mais, ligeiramente acima do raio da fresa",
+              "Permite uma fresa mais rígida, menos vibração"
+            ],
+            [
+              "Profundidade da caixa",
+              "Até cerca de 4 × o diâmetro da fresa",
+              "As ferramentas longas fletem"
+            ],
+            [
+              "Espessura de parede",
+              "Aproximadamente 0,8 mm em metais e 1,5 mm em plásticos, no mínimo",
+              "As paredes finas fletem"
+            ],
+            [
+              "Profundidade de furação",
+              "Cerca de 4 × o diâmetro; mais fundo exige furação com retrações",
+              "Evacuação da apara, desvio da broca"
+            ],
+            [
+              "Diâmetro de furo",
+              "Diâmetros de broca normalizados",
+              "Evita interpolação ou alargamento"
+            ],
+            [
+              "Profundidade de rosca",
+              "Cerca de 1,5 × o diâmetro nominal, mais em materiais macios",
+              "Roscas mais longas pouco acrescentam à resistência"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiais para fresagem CNC",
+        "paragraphs": [
+          "O alumínio é o metal mais fresado, porque se corta depressa e com pouco desgaste da ferramenta. Os alumínios 6082 e 6061 são ligas de uso geral que se anodizam bem; o 7075 adequa-se a peças muito solicitadas.",
+          "O aço de construção S235/S355 adequa-se a dispositivos de fixação e placas de base; o C45 é um aço de médio carbono que pode ser temperado e revenido. Os aços inoxidáveis 304 e 316L resistem à corrosão, mas encruam, pelo que exigem ferramentas afiadas e uma carga de apara constante. O titânio grau 5 é resistente e leve, mas a sua baixa condutividade térmica concentra o calor na aresta de corte.",
+          "O latão CuZn39Pb3 é de corte livre; o cobre Cu-ETP é escolhido pela condutividade, mas é macio e forma rebarbas com facilidade. O POM (acetal) maquina-se de forma limpa, o PEEK resiste a temperaturas elevadas e a químicos agressivos, e o PA12 absorve menos humidade do que o PA6 ou o PA66. Os plásticos exigem normalmente tolerâncias mais largas do que os metais, porque dilatam mais com o calor."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerâncias e textura de superfície na fresagem CNC",
+        "paragraphs": [
+          "As cotas sem tolerância individual ficam abrangidas por uma nota de tolerância geral. A norma atual é a ISO 2768:2026, que substituiu a ISO 2768-1:1989; muitos desenhos ainda indicam letras de classe antigas, como «ISO 2768-m», por isso indique qual a edição aplicável.",
+          "Os ajustes de furos e pinos usam o sistema de códigos ISO da ISO 286-1:2010, por exemplo um furo Ø10 H7 para um pino de posicionamento. A planeza de uma face de vedação ou a posição de um padrão de furos em relação às referências especifica-se com tolerâncias geométricas segundo a ISO 1101:2017. Um esquema de referências claro é importante em peças com várias fixações, porque a nova fixação pode deslocar elementos.",
+          "A textura de superfície indica-se com os símbolos da ISO 21920-1:2021. As faces tal como fresadas ficam tipicamente em cerca de Ra 3,2 µm, Ra 1,6 µm é comum com passes de acabamento, e Ra 0,8 µm ou mais fino exige normalmente trabalho de acabamento adicional. Especifique valores finos apenas nas faces funcionais."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Qual é a diferença entre a fresagem em 3 eixos e em 5 eixos?",
+        "a": "A fresagem em 3 eixos acede à peça a partir de uma direção por fixação. A fresagem em 5 eixos inclina a ferramenta ou a peça, pelo que furos inclinados e superfícies com contorno exigem menos refixações."
+      },
+      {
+        "q": "Preciso de um desenho se enviar um modelo 3D?",
+        "a": "Um modelo 3D define a geometria, mas normalmente não contém tolerâncias, especificações de roscas nem textura de superfície. Sem desenho, aplica-se uma única tolerância geral a todas as cotas. Recomenda-se um desenho sempre que haja elementos críticos, como furos de rolamentos ou faces de vedação."
+      },
+      {
+        "q": "Porque é que uma caixa fresada por CNC não pode ter cantos interiores vivos?",
+        "a": "As fresas de topo são redondas, pelo que um canto interior vertical mantém pelo menos o raio da fresa. Fresas mais pequenas deixam um raio menor, mas não conseguem cortar tão fundo sem fletir. Se a peça complementar tiver um canto vivo, acrescente um alívio do tipo dog-bone ou chanfre a peça complementar. Raios de canto muito pequenos exigem normalmente eletroerosão."
+      },
+      {
+        "q": "O que significa hoje «ISO 2768-m» num desenho de fresagem?",
+        "a": "A letra refere-se a uma classe de tolerância da ISO 2768-1:1989, que foi anulada e substituída pela ISO 2768:2026. Em desenhos novos, verifique as classes da edição atual antes de reutilizar uma letra antiga e indique a edição na nota de tolerância."
+      }
+    ]
+  },
+  "cnc-turning": {
+    "slug": "torneamento-cnc",
+    "name": "Torneamento CNC",
+    "h1": "Torneamento CNC: guia de projeto para veios, casquilhos e peças roscadas",
+    "metaTitle": "Torneamento CNC: projeto de peças torneadas | Microns Hub",
+    "metaDescription": "Regras de projeto para veios, casquilhos e pinos torneados: comprimentos, raios, roscas, materiais e como indicar ajustes ISO 286 e rugosidade no desenho.",
+    "lead": "O torneamento CNC produz peças de revolução fazendo rodar a peça em bruto contra uma ferramenta de corte. É o processo habitual para veios, casquilhos, pinos e peças roscadas com diâmetros redondos e concêntricos. Este guia explica quando escolher o torneamento, as regras de projeto para peças torneadas e como especificá-las num desenho.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "O que é o torneamento CNC e quando escolhê-lo",
+        "paragraphs": [
+          "Num torno CNC, o material, normalmente barra, é fixado numa bucha ou pinça e posto a rodar enquanto a ferramenta se desloca ao longo do eixo e transversalmente a ele. O facejamento, o torneamento cilíndrico, a mandrilagem, a abertura de ranhuras, a roscagem e o sangramento são muitas vezes feitos numa só fixação, o que mantém os diâmetros coaxiais. As ferramentas motorizadas acrescentam ferramentas acionadas que abrem furos transversais ou fresam planos sem uma segunda fixação.",
+          "O torneamento adequa-se a peças cujos elementos partilham sobretudo um eixo; uma peça principalmente prismática é normalmente mais bem fresada. Peças longas, esbeltas e de pequeno diâmetro podem adequar-se ao torneamento do tipo suíço, e os diâmetros que exigem tolerâncias mais apertadas ou acabamentos mais finos do que o torneamento permite são tipicamente retificados."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Peças típicas de torneamento CNC e o que enviar para um orçamento",
+        "paragraphs": [
+          "Entre as peças torneadas típicas contam-se veios, casquilhos, pinos, espaçadores, adaptadores roscados e uniões, muitas vezes com um plano fresado ou um furo transversal.",
+          "A Microns Hub é um fabricante direto que produz as peças ela própria em Heraklion, na Grécia, e faz orçamentos a partir de um modelo 3D ou de um desenho; aceita peças únicas. Para um orçamento, envie:"
+        ],
+        "bullets": [
+          "Um modelo 3D, de preferência em STEP.",
+          "Um desenho em PDF para ajustes, roscas, rugosidade e tolerâncias geométricas.",
+          "A quantidade, incluindo as repetições previstas.",
+          "A qualidade do material e o acabamento pretendido."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regras de projeto para peças torneadas por CNC",
+        "paragraphs": [
+          "Estas regras são prática corrente de oficina, não limites rígidos. Coloque os diâmetros críticos em elementos torneados numa só fixação, cote-os a partir de um único eixo de referência e use roscas métricas e diâmetros de broca normalizados."
+        ],
+        "table": {
+          "caption": "Regras de projeto comuns para torneamento CNC (valores típicos)",
+          "head": [
+            "Regra",
+            "Valor típico",
+            "Porquê"
+          ],
+          "rows": [
+            [
+              "Comprimento sem apoio",
+              "Cerca de 3 a 4 × o diâmetro a partir da bucha; para além disso, apoio no contraponto",
+              "Peças esbeltas fletem e vibram"
+            ],
+            [
+              "Raio de canto interior",
+              "Um raio de ponta de pastilha normalizado, p. ex. 0,4 ou 0,8 mm",
+              "Ferramentas normalizadas, menor concentração de tensões"
+            ],
+            [
+              "Fim de rosca",
+              "Gola de saída ou saída de aproximadamente 2 a 3 passos",
+              "A ferramenta precisa de espaço para parar"
+            ],
+            [
+              "Largura de ranhura",
+              "Uma largura de pastilha normalizada, p. ex. 2 ou 3 mm",
+              "Um só mergulho dá a largura"
+            ],
+            [
+              "Profundidade de mandrilagem",
+              "Aproximadamente 3 a 4 × o diâmetro do furo",
+              "Barras de mandrilar longas vibram"
+            ],
+            [
+              "Espessura de parede de mangas",
+              "Cerca de 1 mm ou mais em metais, mais em plásticos",
+              "Paredes finas deformam-se ao fixar"
+            ],
+            [
+              "Quebra de aresta",
+              "Chanfro de 0,2 a 0,5 mm × 45°",
+              "Remove rebarbas, facilita a montagem"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiais para torneamento CNC",
+        "paragraphs": [
+          "Os materiais em barra diferem sobretudo no controlo da apara, no desgaste da ferramenta e no comportamento térmico. Os alumínios 6061 e 6082 adequam-se a veios e espaçadores de uso geral, e o 7075 acrescenta resistência. O latão CuZn39Pb3 é de corte livre, porque o chumbo fragmenta as aparas em pedaços curtos. O aço C45 é um material de veios corrente que pode ser temperado e revenido ou temperado por indução. Os inoxidáveis 304 e 316L encruam e formam aparas longas e fibrosas, pelo que exigem ferramentas afiadas e um avanço constante. O titânio grau 5 conduz mal o calor e é torneado a baixas velocidades de corte. O POM mantém bem as dimensões em casquilhos, o PA12 absorve menos humidade do que o PA6 ou o PA66, e o PEEK adequa-se a temperaturas elevadas e a químicos agressivos."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerâncias e acabamento de superfície no torneamento CNC",
+        "paragraphs": [
+          "As cotas sem tolerância ficam abrangidas por uma nota de tolerância geral. A norma atual para tolerâncias gerais de dimensões lineares e angulares é a ISO 2768:2026, que substituiu a ISO 2768-1:1989. Muitos desenhos ainda citam a edição de 1989, por isso indique qual se aplica.",
+          "Os ajustes em diâmetros usam o sistema de códigos da ISO 286-1:2010, com os desvios-limite tabelados na ISO 286-2:2010. Um furo de rolamento ou de pino é muitas vezes H7; um veio g6 dá um ajuste deslizante, h6 um ajuste de posicionamento preciso, k6 um ajuste incerto e p6 um ajuste ligeiramente prensado.",
+          "As tolerâncias geométricas adequam-se àquilo que o torneamento faz bem: batimento, cilindricidade e coaxialidade em relação a um eixo de referência. Em assentos de rolamentos, o batimento descreve muitas vezes melhor a função do que diâmetros apertados por si só.",
+          "A textura de superfície indica-se com os símbolos gráficos da ISO 21920-1:2021, normalmente com um valor Ra. Ra 3,2 µm é um acabamento torneado típico; Ra 1,6 ou 0,8 µm é comum em superfícies de rotação e de vedação."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quando devo escolher o torneamento CNC em vez da fresagem?",
+        "a": "Quando a maioria dos elementos partilha um eixo, como em veios, pinos, casquilhos e discos, porque o torneamento produz diâmetros concêntricos numa só fixação. Uma peça sobretudo prismática é normalmente fresada. Peças com ambos podem muitas vezes ser feitas num torno com ferramentas motorizadas, ou torneadas e depois fresadas."
+      },
+      {
+        "q": "O que são ferramentas motorizadas num torno?",
+        "a": "Ferramentas motorizadas são brocas, fresas de topo ou machos acionados na torreta do torno, que rodam no seu próprio fuso enquanto a peça é mantida fixa ou indexada. Acrescentam furos transversais, planos e escatéis sem uma fixação de fresagem separada, mantendo esses elementos alinhados com o eixo torneado."
+      },
+      {
+        "q": "Como devo especificar roscas torneadas?",
+        "a": "Use a designação normalizada, por exemplo M10 para passo grosso ou M10×1,25 para passo fino, acrescente uma classe de tolerância como 6g para roscas exteriores e indique o comprimento total de rosca. As roscas normalizadas são fáceis de verificar com calibres; passos não normalizados são mais difíceis de inspecionar."
+      },
+      {
+        "q": "Preciso de um desenho se enviar um modelo 3D?",
+        "a": "Para peças simples sujeitas a tolerâncias gerais, um modelo basta. É necessário um desenho quando ajustes, roscas, rugosidade, batimento ou dureza são importantes, porque um modelo não transmite estes dados de forma fiável. Sem desenho, todas as cotas são tratadas como abrangidas pelas tolerâncias gerais."
+      }
+    ]
+  },
+  "laser-cutting": {
+    "slug": "corte-a-laser",
+    "name": "Corte a laser",
+    "h1": "Corte a laser de chapa metálica: regras de projeto para recortes em laser de fibra",
+    "metaTitle": "Corte a laser de chapa: guia de projeto | Microns Hub",
+    "metaDescription": "Como funciona o corte de chapa por laser de fibra: sangria, zona afetada pelo calor, furos e pontes, qualidade ISO 9013 e o que enviar para orçamento.",
+    "lead": "O corte a laser transforma chapa plana em recortes acabados, ou em planificações para quinagem posterior, fundindo uma linha estreita com um feixe focado e expulsando o material fundido com um gás de assistência. Este guia explica quando escolher o corte a laser de fibra, as regras de projeto, os materiais adequados e como especificar a qualidade de corte.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "O que é o corte a laser de fibra e quando escolhê-lo",
+        "paragraphs": [
+          "Um laser de fibra focaliza o feixe num ponto pequeno, perfura a chapa e segue depois uma curta trajetória de entrada até ao contorno. Com oxigénio como gás de assistência, o aço arde no corte e acrescenta calor; com azoto, o gás apenas expulsa o material fundido e deixa uma aresta sem óxido. O artigo da série Job Knowledge do TWI sobre corte a laser descreve o processo.",
+          "O corte remove uma faixa estreita, a sangria, e deixa uma fina zona afetada pelo calor (ZAC) ao longo da aresta. Como não são necessárias ferramentas, o corte a laser adequa-se a perfis planos de praticamente qualquer contorno em quantidades pequenas e médias. O corte por jato de água é a melhor escolha quando é preciso evitar a entrada de calor, o puncionamento para grandes volumes de elementos simples e a maquinação para furos de tolerância apertada, roscas ou elementos 3D."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Peças típicas cortadas a laser e o que enviar para um orçamento",
+        "paragraphs": [
+          "Entre as peças típicas contam-se suportes, placas de montagem, flanges, calços, painéis de cobertura, planificações de invólucros e peças de estruturas com encaixe de patilha e ranhura.",
+          "A Microns Hub é um fabricante direto que produz as peças ela própria em Heraklion, na Grécia, faz orçamentos a partir de um modelo 3D ou de um desenho e aceita peças únicas. Para um orçamento, envie:"
+        ],
+        "bullets": [
+          "um modelo 3D (STEP) da peça acabada, ou um DXF da planificação",
+          "um desenho com tolerâncias, requisitos de qualidade de corte e eventuais quinagens",
+          "a qualidade do material e a espessura da chapa",
+          "a quantidade",
+          "qualquer acabamento, como rebarbagem ou pintura a pó"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regras de projeto para chapa cortada a laser",
+        "paragraphs": [
+          "Os valores abaixo são orientações de oficina comuns relativas à espessura da chapa t, não limites de uma norma; variam com o material. Desenhe a peça na dimensão nominal, porque a compensação da sangria é definida no programa de corte. As microjuntas que seguram as peças pequenas na chapa deixam uma pequena marca."
+        ],
+        "table": {
+          "caption": "Orientações de projeto típicas para corte a laser de fibra",
+          "head": [
+            "Elemento",
+            "Orientação típica",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Diâmetro mínimo de furo",
+              "cerca de 1 × t, mais em chapa grossa ou inoxidável",
+              "furos pequenos sobreaquecem e ficam cónicos"
+            ],
+            [
+              "Furo ou rasgo até à aresta da peça",
+              "cerca de 1 × t",
+              "uma ponte fina deforma-se com o calor"
+            ],
+            [
+              "Ponte entre recortes",
+              "cerca de 1 × t",
+              "pontes estreitas empenam"
+            ],
+            [
+              "Aresta do furo até à linha de quinagem",
+              "cerca de 2 × t mais o raio interior de quinagem",
+              "furos próximos esticam durante a quinagem"
+            ],
+            [
+              "Cantos interiores",
+              "um pequeno raio em vez de um canto vivo",
+              "reduz a concentração de tensões e a queima nos cantos"
+            ],
+            [
+              "Sangria",
+              "aproximadamente 0,1 a 0,3 mm em chapa fina",
+              "importa para encaixes justos em rasgos"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiais para corte a laser",
+        "paragraphs": [
+          "O aço de construção S235 e S355 corta-se facilmente com oxigénio ou azoto. O aço C45 também se corta bem, mas o seu teor de carbono mais elevado pode endurecer a aresta de corte. Os aços inoxidáveis 304 e 316L são normalmente cortados com azoto para obter uma aresta brilhante e sem óxido.",
+          "Os alumínios 6061 e 6082 são refletores, algo que os lasers de fibra gerem melhor do que os lasers de CO2. O alumínio 7075 corta-se, mas a aresta pode desenvolver fissuras finas, pelo que as arestas críticas são muitas vezes maquinadas. O cobre Cu-ETP e o latão CuZn39Pb3 são refletores e condutores, pelo que são habituais espessuras mais finas. O titânio grau 5 é normalmente cortado com árgon para evitar uma aresta frágil. A maioria dos plásticos é antes maquinada."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Especificar tolerâncias e qualidade de corte a laser",
+        "paragraphs": [
+          "A ISO 9013:2017 classifica cortes térmicos, incluindo cortes a laser de 0,5 a 32 mm de espessura. Classifica a face de corte pela tolerância de perpendicularidade ou de inclinação e pela altura média do perfil (Rz5), e define classes de tolerância para as dimensões de corte; invocá-la com as gamas exigidas define a aresta aceitável.",
+          "Para dimensões lineares e angulares gerais, a ISO 2768:2026 fixa limites de tolerância e substitui a ISO 2768-1:1989, que foi anulada; desenhos mais antigos podem ainda citar a edição de 1989, por isso indique qual se aplica. Um furo cortado a laser tem uma ligeira conicidade, pelo que um furo que exija uma classe de tolerância da ISO 286-1:2010, como H7, é cortado abaixo da medida e depois furado ou alargado. Especifique a planeza apenas onde for necessária, pois o calor pode empenar peças finas."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Qual é o furo mais pequeno que se pode cortar a laser em chapa?",
+        "a": "Uma orientação comum é um diâmetro de pelo menos a espessura da chapa, mais em aço inoxidável grosso. Furos mais pequenos ficam cónicos e ligeiramente ovalizados. Para um furo pequeno preciso ou roscado, corte um furo-piloto e depois fure, alargue ou rosque esse furo."
+      },
+      {
+        "q": "O corte a laser altera as propriedades do material junto à aresta?",
+        "a": "Sim, numa estreita zona afetada pelo calor. Nos aços de baixo carbono e inoxidáveis, isto tem normalmente pouco efeito prático. No C45 a aresta pode endurecer e no alumínio 7075 pode fissurar. Onde a aresta suporta cargas de fadiga, especifique a remoção do material afetado."
+      },
+      {
+        "q": "Devo enviar um DXF ou um modelo 3D para uma peça cortada a laser?",
+        "a": "Para uma peça plana, basta um DXF à escala 1:1 com contornos limpos e fechados. Se a peça for quinada depois, um modelo 3D é mais útil, porque a planificação pode ser desenvolvida com compensações de quinagem adequadas às ferramentas da quinadeira. Em ambos os casos, acrescente um desenho."
+      },
+      {
+        "q": "O gás de assistência importa se a peça for pintada ou soldada?",
+        "a": "Pode importar. O aço macio cortado com oxigénio tem um fino óxido na aresta que pode destacar-se sob a pintura a pó e afetar a qualidade da soldadura, pelo que é muitas vezes removido por esmerilagem ou granalhagem. As arestas cortadas com azoto não têm óxido e precisam normalmente de menos preparação."
+      }
+    ]
+  },
+  "sheet-metal-bending": {
+    "slug": "quinagem-de-chapa",
+    "name": "Quinagem de chapa",
+    "h1": "Quinagem de chapa numa quinadeira: regras de projeto para engenheiros",
+    "metaTitle": "Quinagem de chapa: regras de projeto | Microns Hub",
+    "metaDescription": "Quinagem para projetistas: raio interior, fator K, compensação de quinagem, aba mínima, distância furo-dobra, alívio de quinagem e sentido de laminagem.",
+    "lead": "A quinagem em quinadeira transforma um recorte plano, cortado a laser ou puncionado, numa peça conformada, pressionando-o com um punção numa matriz em V. Este guia explica o que os projetistas devem definir antes de encomendar: raio interior, fator K e compensação de quinagem, comprimento mínimo de aba, distância do furo à dobra, alívio de quinagem e sentido de laminagem.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "O que é a quinagem em quinadeira e quando escolhê-la",
+        "paragraphs": [
+          "A maior parte do trabalho em quinadeira é quinagem no ar: o punção empurra a chapa para dentro de uma matriz em V sem a encostar ao fundo, e a profundidade do punção define o ângulo. Um só jogo de ferramentas produz muitos ângulos, o que convém a protótipos e a lotes pequenos e médios. A contrapartida é o retorno elástico, compensado dobrando ligeiramente para além do ângulo pretendido.",
+          "A quinagem adequa-se a peças de espessura constante. Outros processos são mais adequados para espessuras de parede variáveis ou ajustes apertados em muitas faces (maquinação), cilindros sem costura (estampagem profunda ou repuxagem), ou volumes muito elevados de uma peça pequena (estampagem em ferramenta progressiva)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Quinagem de chapa: peças típicas e o que enviar para um orçamento",
+        "paragraphs": [
+          "Entre as peças quinadas típicas contam-se suportes de montagem, caixas para eletrónica, painéis com abas de retorno, proteções de máquinas e barramentos de cobre. A Microns Hub é um fabricante direto que produz as peças ela própria em Heraklion, na Grécia, faz orçamentos a partir de um modelo 3D ou de um desenho e aceita peças únicas. Envie-nos:"
+        ],
+        "bullets": [
+          "Um modelo 3D (STEP) construído como chapa com espessura constante",
+          "Um desenho com cotas críticas, tolerâncias, ângulos de quinagem e o lado a que cada cota se refere",
+          "Quantidade, qualidade do material, estado metalúrgico e espessura",
+          "Qualquer acabamento exigido, e qual é a face estética, uma vez que os ombros da matriz podem marcar a superfície exterior"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regras de projeto para quinagem de chapa",
+        "paragraphs": [
+          "Os valores abaixo são regras práticas comuns para quinagem no ar, em que t é a espessura da chapa; os guias divergem. Na quinagem no ar, o raio interior segue a abertura da matriz e não a ponta do punção. Para aço macio, estima-se muitas vezes em cerca de 15 a 17 % da abertura em V, e uma abertura em V de cerca de 8 t é um valor por defeito comum. A compensação de quinagem é BA = (π/180) × A × (R + K × t), em que A é o ângulo de quinagem em graus e o fator K localiza o eixo neutro."
+        ],
+        "table": {
+          "caption": "Regras de projeto típicas para quinadeira (t = espessura da chapa, R = raio interior)",
+          "head": [
+            "Regra",
+            "Valor típico",
+            "Porquê"
+          ],
+          "rows": [
+            [
+              "Raio interior de quinagem",
+              "Cerca de 1 t para aço macio, muitas vezes um pouco mais para inoxidável; maior para estados duros",
+              "Raios mais apertados arriscam fissuras no exterior"
+            ],
+            [
+              "Fator K",
+              "Cerca de 0,3 a 0,5",
+              "Define a compensação de quinagem e o comprimento do recorte"
+            ],
+            [
+              "Comprimento mínimo de aba",
+              "Cerca de 4 t, e mais de metade da abertura da matriz",
+              "A aba tem de ficar apoiada no ombro da matriz"
+            ],
+            [
+              "Distância do furo à dobra",
+              "Cerca de 2,5 t + R ou mais",
+              "Furos mais próximos deformam-se"
+            ],
+            [
+              "Alívio de quinagem",
+              "Largura de pelo menos t; profundidade de cerca de t + R para além da dobra",
+              "Evita rasgamento nas arestas"
+            ],
+            [
+              "Sentido de laminagem",
+              "Linha de quinagem transversal ao sentido de laminagem",
+              "Dobrar ao longo do grão aumenta o risco de fissuração"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiais para quinagem em quinadeira",
+        "paragraphs": [
+          "O aço de construção S235 a S355 dobra facilmente, embora o S355 exija geralmente um raio maior. Os aços inoxidáveis 304 e 316L conformam-se bem, mas têm mais retorno elástico e exigem mais força. O cobre Cu-ETP é muito dúctil e comum em barramentos.",
+          "Os alumínios 6061 e 6082 no estado T6 podem fissurar com raios apertados; um raio generoso, uma dobra transversal ao grão ou um estado mais macio ajudam. O 7075 tem fraca conformabilidade a frio e é normalmente maquinado em alternativa. O titânio grau 5 exige raios grandes e é muitas vezes conformado a morno. O latão com chumbo CuZn39Pb3 é uma liga de corte livre com conformabilidade a frio limitada, pelo que raramente é quinado."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Especificar tolerâncias na quinagem de chapa",
+        "paragraphs": [
+          "A ISO 2768:2026 fixa limites de tolerância para dimensões lineares e angulares gerais. Muitos desenhos existentes ainda invocam a ISO 2768-1:1989, que foi anulada, por isso indique qual a edição aplicável. Sempre que possível, cote a partir de uma referência na mesma aba, porque as cotas que atravessam várias dobras acumulam erro, e indique se uma cota é ao interior ou ao exterior da aba.",
+          "Use tolerâncias geométricas segundo a ISO 1101:2017 para a planeza de painéis, a perpendicularidade de abas e a posição de furos em relação a faces quinadas. Os furos que exigem um ajuste são muitas vezes acabados depois da conformação."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Que raio interior devo indicar na minha peça quinada?",
+        "a": "Um ponto de partida comum é um raio interior igual à espessura da chapa para aço macio, um pouco mais para inoxidável e maior para estados duros de alumínio e para titânio. Um raio adequado às ferramentas normalizadas é mais fácil de produzir do que um valor arbitrário, por isso marque-o como crítico apenas se o ajuste depender dele."
+      },
+      {
+        "q": "Tenho de fornecer uma planificação?",
+        "a": "Ajuda, mas não é essencial, porque mostra a compensação de quinagem que assumiu. O fabricante recalcula normalmente o recorte com o seu próprio fator K para o material e as ferramentas reais, pelo que são as cotas conformadas no modelo ou no desenho que definem a peça, e não o comprimento da planificação."
+      },
+      {
+        "q": "Porque é que a minha dobra fissura no exterior?",
+        "a": "A fissuração vem normalmente de um raio demasiado apertado para o material e o estado, de uma linha de quinagem paralela ao sentido de laminagem, ou de ambos. Aumentar o raio interior, posicionar a peça na chapa de modo que a dobra atravesse o grão ou escolher um estado mais macio são as soluções habituais."
+      },
+      {
+        "q": "A que distância de uma dobra posso colocar um furo ou rasgo?",
+        "a": "Uma regra comum é manter a aresta do furo a pelo menos cerca de 2,5 vezes a espessura da chapa mais o raio interior de distância da dobra. Furos mais próximos tendem a ovalizar. Se um elemento tiver de ficar mais perto, pode ser cortado depois da quinagem, ou pode fazer-se um corte de alívio entre o furo e a dobra."
+      }
+    ]
+  },
+  "welding": {
+    "slug": "soldadura",
+    "name": "Soldadura",
+    "h1": "Soldadura de peças e construções em chapa: TIG, MIG/MAG e soldadura por pontos",
+    "metaTitle": "Soldadura de chapa: TIG, MIG e por pontos | Microns Hub",
+    "metaDescription": "Guia de projeto para soldadura de chapa: TIG, MIG/MAG e por pontos, símbolos de soldadura ISO 2553, controlo da distorção e níveis de qualidade ISO 5817.",
+    "lead": "A soldadura une peças de chapa em conjuntos permanentes, normalmente por TIG, MIG/MAG ou soldadura por pontos por resistência. Este guia explica a escolha do processo, o dimensionamento e a localização das soldaduras para limitar a distorção, os materiais soldáveis e a forma como os símbolos de soldadura, os níveis de qualidade e as tolerâncias são indicados no desenho.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "O que são a soldadura TIG, MIG/MAG e por pontos, e quando a soldadura é a escolha certa",
+        "paragraphs": [
+          "A soldadura TIG (GTAW) usa um elétrodo de tungsténio não consumível sob gás inerte, normalmente árgon, com o material de adição introduzido à parte. O aporte térmico é fácil de controlar e as soldaduras ficam limpas, por isso é a escolha habitual para inoxidável fino, alumínio e juntas visíveis, embora seja lenta.",
+          "A soldadura MIG/MAG alimenta um fio consumível através da tocha: MIG com gás inerte, tipicamente para alumínio, e MAG com uma mistura ativa, como árgon e dióxido de carbono, tipicamente para aço. É mais rápida e adequa-se a cordões mais longos e a secções mais espessas.",
+          "A soldadura por pontos por resistência funde chapas sobrepostas entre dois elétrodos, formando um núcleo sem material de adição. Exige uma junta sobreposta e normalmente acesso pelos dois lados.",
+          "A soldadura convém a juntas que têm de ser permanentes, estanques ou rígidas. Os parafusos convêm a peças que têm de ser desmontadas; os rebites ou a clinchagem convêm muitas vezes a chapas revestidas ou de materiais diferentes. Uma forma quinada a partir de um único recorte evita totalmente a soldadura."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Peças soldadas em chapa e o que enviar para um orçamento de soldadura",
+        "paragraphs": [
+          "Entre as peças soldadas típicas contam-se estruturas, invólucros, tabuleiros e depósitos estanques, suportes com reforços e proteções de máquinas.",
+          "A Microns Hub fabrica as peças ela própria em Heraklion, na Grécia, faz orçamentos a partir de um modelo 3D ou de um desenho e aceita peças únicas. Para orçamentar uma peça soldada, envie-nos:"
+        ],
+        "bullets": [
+          "Um modelo 3D (STEP) do conjunto, com cada peça de chapa como corpo separado.",
+          "Um desenho com símbolos de soldadura, o nível de qualidade e as cotas a manter depois da soldadura.",
+          "A qualidade do material e a espessura de cada peça.",
+          "A quantidade pretendida.",
+          "O acabamento: tal como soldado, esmerilado à face, escovado, passivado ou revestido."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regras de projeto para chapa soldada e distorção de soldadura",
+        "paragraphs": [
+          "O metal depositado contrai ao arrefecer e deforma a peça. As orientações de projeto comuns são evitar soldaduras sobredimensionadas, colocar as soldaduras perto do eixo neutro ou de forma equilibrada em relação a ele, e usar soldaduras descontínuas onde não seja necessário um cordão contínuo.",
+          "As faces e os furos que têm de se manter precisos são normalmente maquinados ou endireitados depois da soldadura."
+        ],
+        "table": {
+          "caption": "Regras práticas para chapa soldada (pontos de partida, não limites)",
+          "head": [
+            "Regra",
+            "Valor típico",
+            "Porquê"
+          ],
+          "rows": [
+            [
+              "Dimensão da soldadura de ângulo",
+              "Lado ≈ peça mais fina; garganta a ≈ 0,7 × lado",
+              "Soldaduras sobredimensionadas acrescentam calor e distorção"
+            ],
+            [
+              "Junta topo a topo sem chanfro",
+              "Sem chanfro até cerca de 3 mm, de um lado",
+              "Juntas mais espessas exigem chanfro"
+            ],
+            [
+              "Núcleo do ponto de soldadura",
+              "d ≈ 5√t (t em mm)",
+              "Define a resistência e a largura da aba"
+            ],
+            [
+              "Passo entre pontos",
+              "Cerca de 3 diâmetros de núcleo ou mais",
+              "Limita a derivação de corrente"
+            ],
+            [
+              "Relação de espessuras na soldadura por pontos",
+              "Até cerca de 3:1",
+              "Mantém o equilíbrio térmico viável"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiais para soldadura TIG, MIG/MAG e por pontos",
+        "paragraphs": [
+          "O aço de construção S235 e S355 solda-se facilmente pelos três processos e é a escolha habitual para estruturas. O aço de médio carbono C45 exige pré-aquecimento e arrefecimento controlado para evitar zonas duras e propensas a fissuras, pelo que é mais vezes maquinado do que soldado.",
+          "Os aços inoxidáveis 304 e 316L soldam-se bem pelos três processos, mas distorcem mais do que o aço carbono devido à maior dilatação térmica e à menor condutividade térmica. O 316L de baixo carbono reduz o risco de sensitização junto à soldadura; a coloração térmica é removida por decapagem e passivação.",
+          "Os alumínios 6061 e 6082 são soldados por TIG ou MIG com material de adição das séries 4xxx ou 5xxx, mas a zona afetada pelo calor perde grande parte da sua resistência T6. O alumínio 7075 é geralmente considerado inadequado para soldadura por fusão devido à fissuração a quente. O titânio grau 5 pode ser soldado por TIG com proteção de gás inerte em ambos os lados da soldadura, uma vez que a contaminação pelo ar fragiliza a junta."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Símbolos de soldadura, níveis de qualidade e tolerâncias para construções soldadas",
+        "paragraphs": [
+          "A ISO 2553:2019 define as regras para representar juntas soldadas em desenhos, incluindo geometria, fabrico, qualidade e ensaios. A dimensão de uma soldadura de ângulo é normalmente dada como espessura de garganta (por exemplo a3) ou comprimento do lado (por exemplo z4). A norma admite dois sistemas de designação, por isso o desenho deve indicar qual é usado.",
+          "As imperfeições aceites são definidas pelo nível de qualidade: ISO 5817:2023 para aço, níquel, titânio e respetivas ligas soldados por fusão, e ISO 10042:2018 para alumínio soldado por arco. Ambas abrangem material a partir de cerca de 0,5 mm de espessura e usam os níveis B, C e D, sendo B o mais exigente. As soldaduras por pontos por resistência ficam fora de ambas e são normalmente especificadas pela dimensão do núcleo e por ensaios.",
+          "As tolerâncias gerais para comprimentos, ângulos, forma e posição de construções soldadas podem ser invocadas a partir da ISO 13920:2023, que tem quatro classes baseadas na precisão habitual de oficina. As faces de montagem e os furos exigem tolerâncias geométricas individuais em relação a uma referência."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Devo especificar soldadura TIG ou MIG/MAG no meu desenho?",
+        "a": "Normalmente é melhor especificar a dimensão da soldadura, o nível de qualidade e o acabamento e deixar o processo ao fabricante. O TIG é tipicamente escolhido para chapa fina, aço inoxidável, alumínio e soldaduras visíveis; o MIG/MAG para cordões mais longos e aço mais espesso, onde a taxa de deposição importa mais do que o aspeto."
+      },
+      {
+        "q": "Quanto é que a soldadura vai distorcer uma peça de chapa?",
+        "a": "Não existe um valor único: depende do material, da espessura, da dimensão e da disposição das soldaduras. Soldaduras mais pequenas, equilibradas e descontínuas, com dispositivos de fixação, reduzem a distorção. Se uma face ou um padrão de furos tiver de ser preciso depois da soldadura, assinale-o no desenho para que possa ser maquinado ou endireitado depois."
+      },
+      {
+        "q": "Um modelo 3D basta, ou preciso de símbolos de soldadura?",
+        "a": "Um modelo 3D mostra a geometria, mas normalmente não o tipo, a dimensão, o comprimento nem o nível de qualidade da soldadura, pelo que o fabricante teria de os escolher. Um desenho com símbolos ISO 2553, ou uma nota com a dimensão, a extensão e o nível de qualidade da soldadura, elimina essa ambiguidade."
+      },
+      {
+        "q": "A soldadura enfraquece o alumínio 6061 ou 6082?",
+        "a": "Sim, localmente. No estado T6, a zona afetada pelo calor perde uma parte significativa da sua resistência, e o metal depositado é tipicamente mais fraco do que a liga de base. Os projetistas usam valores de resistência reduzidos junto às soldaduras, colocam as soldaduras em zonas menos solicitadas ou, quando viável, solubilizam e envelhecem a peça depois da soldadura."
+      }
+    ]
+  },
+  "anodizing": {
+    "slug": "anodizacao",
+    "name": "Anodização",
+    "h1": "Anodização de peças de alumínio: guia de projeto para anodização sulfúrica e anodização dura",
+    "metaTitle": "Anodização de alumínio: guia de projeto | Microns Hub",
+    "metaDescription": "Anodização de alumínio: sulfúrica e dura, coloração e colmatagem segundo a ISO 7599 e a ISO 10074. Regras para crescimento, máscaras, roscas e ligas.",
+    "lead": "A anodização converte a superfície de uma peça de alumínio numa camada de óxido dura e porosa, formada a partir do próprio metal em vez de aplicada por cima. Este guia explica a anodização sulfúrica e a anodização dura, a coloração e a colmatagem, e as decisões sobre crescimento, máscaras e liga a definir no desenho antes de encomendar.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "O que é a anodização e quando escolhê-la",
+        "paragraphs": [
+          "Na anodização, a peça é o ânodo num eletrólito ácido, normalmente ácido sulfúrico. A corrente converte a superfície em óxido; parte da camada cresce para fora e parte penetra no metal, pelo que não pode descascar como a tinta. A anodização dura funciona a temperatura mais baixa e com maior densidade de corrente para dar películas mais espessas, mais densas e resistentes ao desgaste. A especificação norte-americana MIL-PRF-8625 designa-as Tipo II e Tipo III.",
+          "A anodização adequa-se a peças de alumínio que precisam de resistência à corrosão, de uma cor tingida, de isolamento elétrico ou de uma superfície de desgaste. Outro processo é melhor quando a superfície tem de continuar condutora (um revestimento de conversão), quando a peça é soldada ou quinada depois, ou quando a fadiga é crítica, pois as películas anódicas, em particular as duras, reduzem a resistência à fadiga."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Peças anodizadas e o que enviar para um orçamento",
+        "paragraphs": [
+          "As peças anodizadas típicas são carcaças maquinadas, painéis frontais, suportes, montagens óticas, dispositivos de fixação, êmbolos e guias de deslizamento. A Microns Hub fabrica as peças ela própria em Heraklion, na Grécia, faz orçamentos a partir de um modelo 3D ou de um desenho e aceita peças únicas. Para orçamentar uma peça anodizada, envie:"
+        ],
+        "bullets": [
+          "modelo 3D (STEP) e desenho",
+          "liga e estado, por exemplo 6082-T6",
+          "quantidade",
+          "acabamento: sulfúrica ou dura, espessura, cor, colmatada ou não colmatada",
+          "superfícies a mascarar e pontos de contacto aceitáveis"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regras de projeto de anodização para crescimento, arestas e máscaras",
+        "paragraphs": [
+          "Uma regra comum é que cerca de metade de uma camada dura cresce acima da superfície original e metade penetra nela; as películas sulfúricas, mais finas, crescem para fora numa proporção menor. Os valores abaixo são prática de oficina comum, não limites de uma norma; para elementos com tolerâncias apertadas, use os dados do próprio anodizador.",
+          "Marque no desenho os elementos a mascarar, como furos de ajuste, roscas e faces retificadas, e mostre onde pode ficar um contacto de fixação, uma vez que esse ponto fica sem revestimento. A anodização reproduz as marcas de ferramenta, por isso acabe primeiro a superfície; a granalhagem com microesferas dá um aspeto mate uniforme. O corante é aplicado antes da colmatagem, e as camadas duras para desgaste são muitas vezes deixadas sem colmatagem, porque a colmatagem reduz a resistência à abrasão."
+        ],
+        "table": {
+          "caption": "Valores de projeto típicos para anodização",
+          "head": [
+            "Regra",
+            "Valor típico",
+            "Porquê"
+          ],
+          "rows": [
+            [
+              "Espessura de película decorativa e protetora",
+              "cerca de 5 a 25 µm",
+              "películas mais espessas para exposição exterior"
+            ],
+            [
+              "Espessura de camada dura",
+              "cerca de 25 a 75 µm, muitas vezes 50 µm",
+              "películas mais espessas tornam-se frágeis e rugosas"
+            ],
+            [
+              "Variação de diâmetro",
+              "cerca de 2 × o crescimento",
+              "o crescimento ocorre em ambos os lados"
+            ],
+            [
+              "Variação do diâmetro de flanco de roscas a 60°",
+              "cerca de 4 × o crescimento",
+              "o ângulo de flanco multiplica o crescimento; mascarar ou pré-dimensionar"
+            ],
+            [
+              "Raio de aresta exterior, anodização dura",
+              "cerca de 0,5 mm ou mais",
+              "a película fissura e queima em arestas vivas"
+            ],
+            [
+              "Furos cegos e ranhuras",
+              "a película fica mais fina, muitas vezes para além de cerca de um diâmetro de profundidade",
+              "o eletrólito e a corrente chegam mal ao fundo"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Ligas de alumínio para anodização e o seu efeito na cor",
+        "paragraphs": [
+          "O 6061 e o 6082 dão uma película clara e uniforme que absorve o corante de forma consistente, pelo que são a escolha habitual para peças coloridas e estéticas. O 7075 aceita anodização sulfúrica e dura e é escolhido pela resistência, mas as películas incolores podem parecer ligeiramente amareladas e as cores tingidas podem diferir do mesmo corante no 6061 ou no 6082. As ligas 2xxx ricas em cobre e as ligas de fundição com alto teor de silício dão películas mais escuras e menos uniformes.",
+          "As camadas duras são naturalmente cinzentas a bronze-escuro; o preto é a camada dura tingida habitual. Outros metais precisam de outros acabamentos: os aços inoxidáveis 304 e 316L são passivados, os aços C45 e S235/S355 recebem revestimento galvânico ou pintura, e o titânio grau 5 é anodizado por um processo diferente, usado para cores de interferência ou contra a gripagem."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Especificar tolerâncias e espessura de revestimento em peças anodizadas",
+        "paragraphs": [
+          "Indique se as cotas se aplicam antes ou depois da anodização; cotas finais, com o crescimento deixado ao cuidado de quem maquina, são mais seguras. As tolerâncias gerais estão agora abrangidas pela ISO 2768:2026, que substituiu a ISO 2768-1:1989; os desenhos ainda citam muitas vezes «ISO 2768-m», por isso indique a edição pretendida. Tolerâncias de ajuste como H7 podem ser mais estreitas do que o crescimento do revestimento, pelo que esses elementos são mascarados ou maquinados para uma dimensão acordada antes da anodização.",
+          "Especifique o revestimento por norma: ISO 7599:2018 para películas decorativas e protetoras, que define as suas propriedades, métodos de ensaio e requisitos mínimos de desempenho, e ISO 10074:2021 para revestimentos anódicos duros, cujo Anexo A enumera a informação que o cliente fornece ao anodizador. A espessura é normalmente verificada por medição por correntes de Foucault, conforme descrito na ASTM B244, em superfícies significativas designadas."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "A anodização altera as dimensões da minha peça?",
+        "a": "Sim. A película cresce parcialmente para fora, pelo que as dimensões exteriores aumentam e os furos ficam mais pequenos. Uma regra comum para a anodização dura é que cerca de metade da película é crescimento, pelo que uma camada de 50 µm acrescenta cerca de 50 µm a um diâmetro. As películas sulfúricas alteram um diâmetro menos, normalmente de alguns a cerca de vinte micrómetros, o que importa para ajustes e roscas."
+      },
+      {
+        "q": "Uma peça anodizada pode ser ligada à terra?",
+        "a": "A película anódica é um isolante elétrico, pelo que uma superfície anodizada não garante um contacto de terra fiável. Onde for necessário contacto, mascare essas zonas para que fiquem sem revestimento, remova a película localmente por maquinação depois da anodização ou escolha antes um revestimento de conversão condutor."
+      },
+      {
+        "q": "Porque é que duas peças tingidas da mesma cor parecem diferentes?",
+        "a": "A cor depende da liga, do estado, do acabamento de superfície, da espessura da película e do estado do banho de corante. Ligas ou lotes de barra diferentes absorvem o mesmo corante de forma diferente, e uma superfície granalhada parece mais clara do que uma maquinada. Para manter a correspondência, use uma só liga e um só pré-acabamento, anodize as peças em conjunto e acorde uma amostra de referência."
+      },
+      {
+        "q": "Devo escolher anodização dura ou anodização sulfúrica?",
+        "a": "Escolha a anodização sulfúrica para proteção contra a corrosão, aspeto e cores tingidas. Escolha a anodização dura para contacto deslizante ou abrasivo, como em êmbolos e guias, aceitando uma cor natural mais escura, maior crescimento e menor resistência à fadiga."
+      }
+    ]
+  },
+  "powder-coating": {
+    "slug": "pintura-a-po",
+    "name": "Pintura a pó",
+    "h1": "Pintura a pó de peças de aço e alumínio: guia de projeto",
+    "metaTitle": "Pintura a pó: projeto de peças metálicas | Microns Hub",
+    "metaDescription": "Pintura a pó de peças de aço e alumínio: pré-tratamento, espessura, folgas em furos, raios de aresta, máscaras, ensaios de aderência e corrosividade.",
+    "lead": "A pintura a pó aplica eletrostaticamente um pó termoendurecível seco sobre uma peça metálica e cura-o num forno, formando uma película contínua, tipicamente com 60 a 120 µm de espessura. Este guia explica quando é adequada para peças de aço e alumínio, como projetar para o pré-tratamento, as arestas e as máscaras, e o que especificar no desenho.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "O que é a pintura a pó e quando escolhê-la",
+        "paragraphs": [
+          "O pó, normalmente uma resina de poliéster, epóxi ou híbrida, é carregado numa pistola de pulverização e atraído pela peça ligada à terra. No forno, normalmente a cerca de 160 a 200 °C de temperatura do metal durante aproximadamente 10 a 20 minutos, consoante o pó, funde, flui e reticula numa película sem solventes com boa resistência ao impacto e aos químicos.",
+          "Adequa-se a suportes, estruturas, invólucros e carcaças que precisam de cor e proteção contra a corrosão. Escolha outro processo quando o acabamento tiver de ser fino ou condutor (anodização ou revestimento de conversão no alumínio, revestimento galvânico no aço), quando a peça não suportar a temperatura de cura ou quando o aço precisar de proteção sacrificial de zinco (galvanização por imersão a quente, isolada ou sob o pó). As peças para exterior usam normalmente poliéster, porque o epóxi sofre farinação à luz do sol."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Peças com pintura a pó e o que enviar para um orçamento",
+        "paragraphs": [
+          "As peças típicas são invólucros em chapa, estruturas soldadas, proteções de máquinas, suportes e carcaças de alumínio maquinadas. A Microns Hub fabrica as peças ela própria em Heraklion, na Grécia, faz orçamentos a partir de um modelo 3D ou de um desenho e aceita peças únicas. Envie-nos:"
+        ],
+        "bullets": [
+          "um modelo 3D (STEP) e um desenho que assinale as roscas, os furos e as faces a mascarar",
+          "a quantidade, o material de base e o estado",
+          "o tipo de pó, a cor (por exemplo um código RAL), o brilho e a textura",
+          "a espessura de película pretendida e a categoria de corrosividade do ambiente de serviço"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regras de projeto para pintura a pó",
+        "paragraphs": [
+          "Trate estas regras como regras práticas e confirme-as com o aplicador.",
+          "As peças fundidas e o aço galvanizado podem libertar gás durante a cura e fazer bolhas na película; o pré-aquecimento, ou um pó desgaseificante, é uma solução comum."
+        ],
+        "table": {
+          "caption": "Regras de projeto típicas para pintura a pó",
+          "head": [
+            "Regra",
+            "Valor típico",
+            "Porquê"
+          ],
+          "rows": [
+            [
+              "Espessura de película, faces visíveis",
+              "Cerca de 60 a 80 µm, uma demão",
+              "Cobertura sem acumulação excessiva"
+            ],
+            [
+              "Furos e rasgos",
+              "Aumentar em cerca de duas vezes a espessura da película, ou mascarar",
+              "O revestimento acumula-se em ambos os lados"
+            ],
+            [
+              "Arestas exteriores",
+              "Raio de cerca de 0,5 a 1 mm ou mais",
+              "A película fica mais fina em arestas vivas"
+            ],
+            [
+              "Profundidade de reentrâncias",
+              "Idealmente não superior à sua largura",
+              "O efeito de gaiola de Faraday impede o pó de entrar em reentrâncias profundas e estreitas"
+            ],
+            [
+              "Ponto de suspensão",
+              "Um pequeno furo numa face oculta",
+              "As peças são penduradas e ligadas à terra através de um contacto sem revestimento"
+            ],
+            [
+              "Perfis ocos e juntas sobrepostas",
+              "Furos de drenagem e de ventilação; soldar de forma estanque as sobreposições",
+              "O fluido e o ar retidos saem no forno"
+            ],
+            [
+              "Roscas, faces de ajuste e de ligação à terra",
+              "Mascarar, ou voltar a roscar e a alargar depois da pintura",
+              "O revestimento altera os ajustes e bloqueia o contacto elétrico"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiais para pintura a pó",
+        "paragraphs": [
+          "Os aços carbono, como o aço de construção S235 e S355 e o C45, são os substratos mais comuns. A decapagem por jato abrasivo, muitas vezes até ao grau de preparação Sa 2½ da ISO 8501-1:2007, dá uma superfície limpa e com perfil, que é revestida antes de se formar ferrugem instantânea; o desengorduramento e a fosfatação são a alternativa habitual para chapa.",
+          "Os alumínios 6061 e 6082 aceitam bem o revestimento depois de um pré-tratamento de conversão sem cromatos. O 7075 pode ser revestido, mas o ciclo de cura pode sobre-envelhecer ligeiramente o estado T6, por isso verifique a resistência onde as margens forem reduzidas.",
+          "Os aços inoxidáveis 304 e 316L raramente precisam de revestimento para resistir à corrosão; para dar cor, usa-se uma granalhagem ligeira ou um primário, porque a superfície passiva dá uma aderência fraca. A maioria dos plásticos não é adequada: não são condutores e muitos não suportam a temperatura de cura."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Especificar a pintura a pó nos desenhos: tolerâncias e ensaios",
+        "paragraphs": [
+          "Indique se as cotas se aplicam antes ou depois do revestimento. A ISO 2768:2026, que substituiu a ISO 2768-1:1989, fixa limites de tolerância gerais para dimensões lineares e angulares, mas não tem em conta a espessura da película, por isso dê aos furos toleranciados (por exemplo um ajuste H7) e às faces de referência uma nota de máscara ou uma tolerância após revestimento.",
+          "Especifique a espessura de película como mínimo e máximo em µm, medida em faces acordadas com um medidor magnético no aço ou um medidor de correntes de Foucault no alumínio. A aderência é normalmente verificada com o ensaio de quadrícula da ISO 2409:2020, aceitando muitas vezes a classificação 0 ou 1. A ISO 12944-2:2017 classifica a corrosividade atmosférica para estruturas de aço de C1 (muito baixa) a C5 (muito alta), mais CX (extrema); indicar a categoria permite ajustar o pré-tratamento e a espessura da película a essa categoria."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quanto acrescenta a pintura a pó às dimensões da peça?",
+        "a": "Uma demão típica acrescenta cerca de 60 a 80 µm a cada superfície revestida, pelo que um furo ou rasgo perde aproximadamente o dobro disso, enquanto as arestas e as reentrâncias profundas recebem menos. Onde um ajuste for importante, mascare o elemento ou indique a sua tolerância após revestimento."
+      },
+      {
+        "q": "Os furos roscados podem ser pintados a pó?",
+        "a": "Normalmente são mascarados com tampões de silicone, para que a rosca fique limpa e passe no calibre. Em alternativa, a rosca é revestida e depois roscada de novo, ficando com metal à vista. Assinale no desenho todas as roscas a mascarar."
+      },
+      {
+        "q": "A pintura a pó é suficiente para peças de exterior ou em zonas costeiras?",
+        "a": "Depende da categoria de corrosividade do local. Para exposição ligeira, é comum uma única demão de poliéster sobre aço fosfatado ou decapado por jato. Para C4 e C5, os aplicadores recomendam muitas vezes um primário rico em zinco ou aço galvanizado sob o pó e uma película mais espessa."
+      },
+      {
+        "q": "Como se verifica a aderência de uma pintura a pó?",
+        "a": "Normalmente com o ensaio de quadrícula da ISO 2409:2020: corta-se uma quadrícula através da película até ao metal, remove-se o revestimento solto com uma escova ou fita, e o resultado é classificado de 0 (sem destacamento) a 5. Acorde as faces ensaiadas e a dimensão da amostra."
+      }
+    ]
+  }
+}

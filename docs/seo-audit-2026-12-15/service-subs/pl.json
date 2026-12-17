@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cnc-milling",
+    "slug": "frezowanie-cnc",
+    "name": "Frezowanie CNC",
+    "h1": "Frezowanie CNC: zasady projektowania, materiały i tolerancje części frezowanych",
+    "metaTitle": "Frezowanie CNC: projektowanie i tolerancje | Microns Hub",
+    "metaDescription": "Frezowanie CNC: promienie naroży, głębokość kieszeni, grubość ścianek, materiały, ISO 2768:2026, pasowania ISO 286, chropowatość i co wysłać do wyceny.",
+    "lead": "Frezowanie CNC usuwa materiał z zamocowanego przedmiotu obrabianego za pomocą obracających się frezów wieloostrzowych, wytwarzając płaskie powierzchnie, kieszenie, rowki, otwory i kontury na częściach pryzmatycznych. Ta strona opisuje, kiedy wybrać frezowanie, co wysłać do wyceny, zasady projektowania, materiały i tolerancje.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Czym jest frezowanie CNC i kiedy je wybrać",
+        "paragraphs": [
+          "Na maszynie 3-osiowej frez dociera do części z jednego kierunku w każdym zamocowaniu, więc elementy na innych ścianach wymagają ponownego zamocowania. Frezowanie indeksowane 3+2 lub symultaniczne frezowanie 5-osiowe pochyla narzędzie albo część, aby w mniejszej liczbie zamocowań dotrzeć do pochylonych ścian i powierzchni swobodnych.",
+          "Frezowanie nadaje się do części pryzmatycznych, od jednostkowych prototypów po serie. Części głównie okrągłe, takie jak wały, są zwykle tańsze na tokarce, płaskie profile z blachy często szybciej wykonuje się cięciem laserowym lub strumieniem wody, a bardzo małe promienie wewnętrzne albo głębokie, wąskie rowki w materiale hartowanym mogą wymagać obróbki elektroerozyjnej (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typowe części frezowane CNC i co wysłać do wyceny",
+        "paragraphs": [
+          "Typowe części frezowane to obudowy, wsporniki, płyty adaptacyjne, przyrządy mocujące, bloki rozdzielaczy, radiatory i wkładki form.",
+          "Microns Hub sam wykonuje części w Heraklionie w Grecji, przygotowuje wyceny na podstawie modelu 3D lub rysunku i przyjmuje zamówienia na pojedyncze sztuki. Kompletne zapytanie zawiera pozycje wymienione poniżej; jeśli model i rysunek się różnią, podaj, który z nich jest nadrzędny."
+        ],
+        "bullets": [
+          "Model 3D w formacie STEP lub innym formacie neutralnym.",
+          "Rysunek 2D (PDF) z tolerowanymi wymiarami, gwintami, bazami i chropowatością powierzchni.",
+          "Liczbę sztuk, z uwzględnieniem spodziewanych zamówień powtarzalnych.",
+          "Materiał i jego stan, na przykład aluminium 6082-T6.",
+          "Wykończenie: stan po obróbce, śrutowanie kulkami szklanymi, anodowanie lub powłoka galwaniczna, oraz ewentualne powierzchnie do zamaskowania."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Zasady projektowania części frezowanych CNC",
+        "paragraphs": [
+          "Są to powszechne reguły praktyczne dla standardowych narzędzi, a nie sztywne granice; bardziej rygorystyczne wartości często kosztują więcej.",
+          "Podcięcia wymagają specjalnych frezów, takich jak frezy do rowków teowych lub frezy na jaskółczy ogon, a każda dodatkowa obrabiana ściana zwykle oznacza dodatkowe zamocowanie. Złamanie krawędzi określ na rysunku fazą lub promieniem."
+        ],
+        "table": {
+          "caption": "Typowe zasady projektowania przy frezowaniu CNC",
+          "head": [
+            "Zasada",
+            "Typowa wartość",
+            "Dlaczego"
+          ],
+          "rows": [
+            [
+              "Promień naroża wewnętrznego",
+              "Około 1/3 głębokości kieszeni lub więcej, nieco powyżej promienia freza",
+              "Pozwala użyć sztywniejszego freza, mniej drgań"
+            ],
+            [
+              "Głębokość kieszeni",
+              "Do około 4 × średnica freza",
+              "Długie narzędzia się uginają"
+            ],
+            [
+              "Grubość ścianki",
+              "Minimum około 0,8 mm w metalach, 1,5 mm w tworzywach",
+              "Cienkie ścianki się uginają"
+            ],
+            [
+              "Głębokość wierconego otworu",
+              "Około 4 × średnica; głębsze wymagają wiercenia z wycofywaniem wiertła",
+              "Odprowadzanie wiórów, zbieganie wiertła"
+            ],
+            [
+              "Średnica otworu",
+              "Standardowe średnice wierteł",
+              "Pozwala uniknąć interpolacji lub rozwiercania"
+            ],
+            [
+              "Głębokość gwintu",
+              "Około 1,5 × średnica nominalna, więcej w materiałach miękkich",
+              "Dłuższe gwinty dodają niewiele wytrzymałości"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiały do frezowania CNC",
+        "paragraphs": [
+          "Aluminium jest najczęściej frezowanym metalem, ponieważ obrabia się je szybko przy niskim zużyciu narzędzi. Aluminium 6082 i 6061 to gatunki ogólnego przeznaczenia, które dobrze się anodują; 7075 nadaje się do mocno obciążonych części.",
+          "Stal konstrukcyjna S235/S355 nadaje się na przyrządy i płyty bazowe; C45 to stal średniowęglowa, którą można ulepszać cieplnie. Stal nierdzewna 304 i 316L jest odporna na korozję, ale umacnia się zgniotowo, dlatego wymaga ostrych narzędzi i stałego obciążenia ostrza. Tytan Grade 5 jest wytrzymały i lekki, ale jego niska przewodność cieplna skupia ciepło na krawędzi skrawającej.",
+          "Mosiądz CuZn39Pb3 jest automatowy (łatwoskrawalny); miedź Cu-ETP wybiera się ze względu na przewodność, ale jest miękka i łatwo tworzy zadziory. POM (poliacetal) obrabia się czysto, PEEK wytrzymuje wysokie temperatury i agresywne chemikalia, a PA12 chłonie mniej wilgoci niż PA6 lub PA66. Tworzywa zwykle wymagają szerszych tolerancji niż metale, ponieważ bardziej rozszerzają się pod wpływem ciepła."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerancje i chropowatość powierzchni przy frezowaniu CNC",
+        "paragraphs": [
+          "Wymiary bez indywidualnej tolerancji obejmuje adnotacja o tolerancjach ogólnych. Aktualną normą jest ISO 2768:2026, która zastąpiła ISO 2768-1:1989; wiele rysunków nadal zawiera stare oznaczenia literowe klas, takie jak \"ISO 2768-m\", więc podaj, które wydanie obowiązuje.",
+          "Pasowania otworów i kołków wykorzystują system kodów ISO z ISO 286-1:2010, na przykład otwór Ø10 H7 pod kołek ustalający. Płaskość powierzchni uszczelniającej lub położenie układu otworów względem baz określa się tolerancjami geometrycznymi według ISO 1101:2017. Przejrzysty układ baz ma znaczenie w częściach obrabianych w kilku zamocowaniach, ponieważ ponowne mocowanie może przesunąć elementy.",
+          "Chropowatość powierzchni oznacza się symbolami ISO 21920-1:2021. Powierzchnie po frezowaniu mają zwykle około Ra 3,2 µm, Ra 1,6 µm jest typowe po przejściach wykańczających, a Ra 0,8 µm lub mniej zwykle wymaga dodatkowej obróbki wykańczającej. Niskie wartości podawaj tylko na powierzchniach funkcjonalnych."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Jaka jest różnica między frezowaniem 3-osiowym a 5-osiowym?",
+        "a": "Frezowanie 3-osiowe sięga do części z jednego kierunku w każdym zamocowaniu. Frezowanie 5-osiowe pochyla narzędzie albo część, więc pochylone otwory i powierzchnie konturowe wymagają mniej ponownych zamocowań."
+      },
+      {
+        "q": "Czy potrzebuję rysunku, jeśli wysyłam model 3D?",
+        "a": "Model 3D definiuje geometrię, ale zwykle nie zawiera tolerancji, specyfikacji gwintów ani chropowatości powierzchni. Bez rysunku dla każdego wymiaru obowiązuje jedna tolerancja ogólna. Rysunek jest zalecany zawsze, gdy elementy są krytyczne, na przykład otwory pod łożyska lub powierzchnie uszczelniające."
+      },
+      {
+        "q": "Dlaczego kieszeń frezowana CNC nie może mieć ostrych naroży wewnętrznych?",
+        "a": "Frezy palcowe są okrągłe, więc pionowe naroże wewnętrzne zachowuje co najmniej promień freza. Mniejsze frezy zostawiają mniejszy promień, ale nie mogą frezować tak głęboko bez ugięcia. Jeśli część współpracująca ma ostre naroże, dodaj podcięcie typu dog-bone albo sfazuj część współpracującą. Bardzo małe promienie naroży zwykle wymagają obróbki elektroerozyjnej (EDM)."
+      },
+      {
+        "q": "Co dziś oznacza \"ISO 2768-m\" na rysunku części frezowanej?",
+        "a": "Litera odnosi się do klasy tolerancji w ISO 2768-1:1989, która została wycofana i zastąpiona przez ISO 2768:2026. W nowych rysunkach sprawdź klasy w aktualnym wydaniu, zanim przeniesiesz starą literę, i podaj wydanie w adnotacji o tolerancjach."
+      }
+    ]
+  },
+  {
+    "id": "cnc-turning",
+    "slug": "toczenie-cnc",
+    "name": "Toczenie CNC",
+    "h1": "Toczenie CNC: poradnik projektowania wałów, tulei i części gwintowanych",
+    "metaTitle": "Toczenie CNC: projektowanie części toczonych | Microns Hub",
+    "metaDescription": "Projektowanie wałów, tulei i sworzni toczonych CNC: długości, promienie, gwinty, materiały oraz jak podać na rysunku pasowania ISO 286 i chropowatość.",
+    "lead": "Toczenie CNC wytwarza części obrotowe przez obracanie przedmiotu obrabianego względem narzędzia skrawającego. To typowa metoda wykonywania wałów, tulei, sworzni i części gwintowanych o okrągłych, współosiowych średnicach. Ten poradnik opisuje, kiedy wybrać toczenie, zasady projektowania części toczonych i sposób ich określania na rysunku.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Czym jest toczenie CNC i kiedy je wybrać",
+        "paragraphs": [
+          "Na tokarce CNC materiał wyjściowy, zwykle pręt, jest mocowany w uchwycie szczękowym lub tulejce zaciskowej i obracany, a narzędzie przesuwa się wzdłuż osi i w poprzek niej. Planowanie, toczenie wzdłużne, wytaczanie, toczenie rowków, nacinanie gwintów i przecinanie często wykonuje się w jednym zamocowaniu, co zapewnia współosiowość średnic. Narzędzia napędzane (live tooling) dodają narzędzia, które wiercą otwory poprzeczne lub frezują płaszczyzny bez drugiego zamocowania.",
+          "Toczenie nadaje się do części, których elementy w większości leżą na jednej osi; część głównie pryzmatyczną zwykle lepiej frezować. Długie, smukłe części o małej średnicy mogą nadawać się do toczenia na automatach typu szwajcarskiego, a średnice wymagające węższych tolerancji lub gładszych powierzchni, niż daje toczenie, zwykle się szlifuje."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typowe części toczone CNC i co wysłać do wyceny",
+        "paragraphs": [
+          "Typowe części toczone to wały, tuleje, sworznie, tulejki dystansowe, adaptery gwintowane i złączki, często z frezowaną płaszczyzną lub otworem poprzecznym.",
+          "Microns Hub jest bezpośrednim producentem, który sam wykonuje części w Heraklionie w Grecji i przygotowuje wyceny na podstawie modelu 3D lub rysunku; przyjmowane są też pojedyncze sztuki. Do wyceny wyślij:"
+        ],
+        "bullets": [
+          "Model 3D, najlepiej w formacie STEP.",
+          "Rysunek PDF z pasowaniami, gwintami, chropowatością i tolerancjami geometrycznymi.",
+          "Liczbę sztuk, z uwzględnieniem spodziewanych powtórzeń.",
+          "Gatunek materiału i wymagane wykończenie."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Zasady projektowania części toczonych CNC",
+        "paragraphs": [
+          "To powszechna praktyka warsztatowa, a nie sztywne granice. Krytyczne średnice umieszczaj na elementach toczonych w jednym zamocowaniu, wymiaruj je od jednej osi bazowej i stosuj standardowe gwinty metryczne oraz standardowe średnice wierteł."
+        ],
+        "table": {
+          "caption": "Typowe zasady projektowania przy toczeniu CNC (wartości typowe)",
+          "head": [
+            "Zasada",
+            "Typowa wartość",
+            "Dlaczego"
+          ],
+          "rows": [
+            [
+              "Długość bez podparcia",
+              "Około 3 do 4 × średnica od uchwytu; powyżej tego podparcie kłem konika",
+              "Smukłe części uginają się i drgają"
+            ],
+            [
+              "Promień naroża wewnętrznego",
+              "Standardowy promień naroża płytki, np. 0,4 lub 0,8 mm",
+              "Standardowe narzędzia, mniejsza koncentracja naprężeń"
+            ],
+            [
+              "Zakończenie gwintu",
+              "Podcięcie lub wybieg około 2 do 3 skoków",
+              "Narzędzie potrzebuje miejsca na zatrzymanie"
+            ],
+            [
+              "Szerokość rowka",
+              "Standardowa szerokość płytki, np. 2 lub 3 mm",
+              "Szerokość uzyskuje się jednym wcięciem"
+            ],
+            [
+              "Głębokość otworu wytaczanego",
+              "Około 3 do 4 × średnica otworu",
+              "Długie wytaczaki drgają"
+            ],
+            [
+              "Grubość ścianki tulei",
+              "Około 1 mm lub więcej w metalach, więcej w tworzywach",
+              "Cienkie ścianki odkształcają się przy mocowaniu"
+            ],
+            [
+              "Złamanie krawędzi",
+              "Faza 0,2 do 0,5 mm × 45°",
+              "Usuwa zadziory, ułatwia montaż"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiały do toczenia CNC",
+        "paragraphs": [
+          "Materiały prętowe różnią się głównie łamaniem wióra, zużyciem narzędzi i zachowaniem cieplnym. Aluminium 6061 i 6082 nadaje się na wały ogólnego przeznaczenia i tulejki dystansowe, a 7075 zapewnia większą wytrzymałość. Mosiądz CuZn39Pb3 jest automatowy, ponieważ zawarty w nim ołów łamie wióry na krótko. Stal C45 to standardowy materiał na wały, który można ulepszać cieplnie lub hartować indukcyjnie. Stal nierdzewna 304 i 316L umacnia się zgniotowo i tworzy długie wióry wstęgowe, więc wymaga ostrych narzędzi i stałego posuwu. Tytan Grade 5 słabo przewodzi ciepło i toczy się go przy niskich prędkościach skrawania. POM dobrze trzyma wymiar w tulejach, PA12 chłonie mniej wilgoci niż PA6 lub PA66, a PEEK nadaje się do wysokich temperatur i agresywnych chemikaliów."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerancje i wykończenie powierzchni przy toczeniu CNC",
+        "paragraphs": [
+          "Wymiary bez tolerancji obejmuje adnotacja o tolerancjach ogólnych. Aktualną normą dla tolerancji ogólnych wymiarów liniowych i kątowych jest ISO 2768:2026, która zastąpiła ISO 2768-1:1989. Wiele rysunków nadal powołuje się na wydanie z 1989 roku, więc podaj, które obowiązuje.",
+          "Pasowania na średnicach wykorzystują system kodów ISO 286-1:2010, a odchyłki graniczne są zestawione w tabelach ISO 286-2:2010. Otwór pod łożysko lub kołek ma często tolerancję H7; wałek g6 daje pasowanie ślizgowe, h6 ciasne pasowanie ustalające, k6 pasowanie mieszane, a p6 lekkie pasowanie wciskane.",
+          "Tolerancje geometryczne pasują do tego, co toczenie robi dobrze: bicie, walcowość i współosiowość względem osi bazowej. Na czopach łożyskowych bicie często lepiej opisuje funkcję niż same wąskie tolerancje średnic.",
+          "Chropowatość powierzchni oznacza się symbolami graficznymi ISO 21920-1:2021, zwykle z wartością Ra. Ra 3,2 µm to typowe wykończenie po toczeniu; Ra 1,6 lub 0,8 µm jest typowe dla powierzchni roboczych i uszczelniających."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Kiedy wybrać toczenie CNC zamiast frezowania?",
+        "a": "Gdy większość elementów leży na jednej osi, jak w wałach, sworzniach, tulejach i tarczach, ponieważ toczenie daje współosiowe średnice w jednym zamocowaniu. Część głównie pryzmatyczną zwykle się frezuje. Części łączące oba rodzaje elementów często można wykonać na tokarce z narzędziami napędzanymi albo najpierw toczyć, a potem frezować."
+      },
+      {
+        "q": "Czym są narzędzia napędzane w tokarce?",
+        "a": "Narzędzia napędzane (live tooling) to napędzane wiertła, frezy palcowe lub gwintowniki w głowicy rewolwerowej tokarki, obracające się na własnym wrzecionie, podczas gdy przedmiot jest unieruchomiony lub indeksowany. Pozwalają wykonać otwory poprzeczne, płaszczyzny i rowki wpustowe bez osobnego zamocowania do frezowania, dzięki czemu elementy te pozostają wyrównane z osią toczenia."
+      },
+      {
+        "q": "Jak określić gwinty toczone?",
+        "a": "Użyj standardowego oznaczenia, na przykład M10 dla gwintu zwykłego lub M10×1,25 dla gwintu drobnozwojnego, dodaj klasę tolerancji, taką jak 6g dla gwintów zewnętrznych, i podaj pełną długość gwintu. Gwinty standardowe łatwo sprawdzić sprawdzianami; niestandardowe skoki trudniej skontrolować."
+      },
+      {
+        "q": "Czy potrzebuję rysunku, jeśli wysyłam model 3D?",
+        "a": "W przypadku prostych części z tolerancjami ogólnymi model wystarczy. Rysunek jest potrzebny, gdy znaczenie mają pasowania, gwinty, chropowatość, bicie lub twardość, ponieważ model nie przenosi tych informacji w niezawodny sposób. Bez rysunku każdy wymiar traktuje się jako objęty tolerancjami ogólnymi."
+      }
+    ]
+  },
+  {
+    "id": "laser-cutting",
+    "slug": "ciecie-laserowe",
+    "name": "Cięcie laserowe",
+    "h1": "Cięcie laserowe blach: zasady projektowania wykrojów ciętych laserem światłowodowym",
+    "metaTitle": "Cięcie laserowe blach: poradnik projektowy | Microns Hub",
+    "metaDescription": "Jak działa cięcie blach laserem światłowodowym: szczelina cięcia, strefa wpływu ciepła, otwory i mostki, jakość cięcia ISO 9013 i co wysłać do wyceny.",
+    "lead": "Cięcie laserowe zamienia płaską blachę w gotowe wykroje lub w rozwinięcia do późniejszego gięcia, topiąc wąską linię skupioną wiązką i wydmuchując stopiony materiał gazem wspomagającym. Ten poradnik opisuje, kiedy wybrać cięcie laserem światłowodowym, zasady projektowania, odpowiednie materiały i sposób określania jakości cięcia.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Czym jest cięcie laserem światłowodowym i kiedy je wybrać",
+        "paragraphs": [
+          "Laser światłowodowy skupia wiązkę w małym punkcie, przebija blachę, a następnie po krótkim dojeździe wchodzi na kontur. Z tlenem jako gazem wspomagającym stal spala się w szczelinie i dostarcza dodatkowe ciepło; z azotem gaz jedynie wydmuchuje stopiony materiał i pozostawia krawędź bez tlenków. Artykuł TWI z serii job knowledge o cięciu laserowym opisuje ten proces.",
+          "Cięcie usuwa wąski pas materiału, szczelinę cięcia (kerf), i pozostawia wzdłuż krawędzi cienką strefę wpływu ciepła (SWC). Ponieważ nie są potrzebne narzędzia, cięcie laserowe nadaje się do płaskich profili o niemal dowolnym kształcie w małych i średnich ilościach. Cięcie strumieniem wody jest lepszym wyborem, gdy trzeba uniknąć wprowadzania ciepła, wykrawanie przy dużych ilościach prostych elementów, a obróbka skrawaniem przy otworach o wąskich tolerancjach, gwintach lub elementach 3D."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typowe części cięte laserem i co wysłać do wyceny",
+        "paragraphs": [
+          "Typowe części to wsporniki, płyty montażowe, kołnierze, podkładki regulacyjne, panele osłonowe, rozwinięcia obudów i elementy ram łączone na wpust i wypust (tab-and-slot).",
+          "Microns Hub jest bezpośrednim producentem, który sam wykonuje części w Heraklionie w Grecji, przygotowuje wyceny na podstawie modelu 3D lub rysunku i przyjmuje pojedyncze sztuki. Do wyceny wyślij:"
+        ],
+        "bullets": [
+          "model 3D (STEP) gotowej części lub plik DXF rozwinięcia",
+          "rysunek z tolerancjami, wymaganiami jakości cięcia i ewentualnymi gięciami",
+          "gatunek materiału i grubość blachy",
+          "liczbę sztuk",
+          "ewentualne wykończenie, takie jak gratowanie lub malowanie proszkowe"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Zasady projektowania blach ciętych laserem",
+        "paragraphs": [
+          "Poniższe wartości to powszechne wytyczne warsztatowe odniesione do grubości blachy t, a nie granice wynikające z normy; zależą od materiału. Rysuj część w wymiarze nominalnym, ponieważ kompensację szczeliny cięcia ustawia się w programie cięcia. Mikrozłącza, które utrzymują małe części w arkuszu, pozostawiają niewielki ślad."
+        ],
+        "table": {
+          "caption": "Typowe wytyczne projektowe dla cięcia laserem światłowodowym",
+          "head": [
+            "Element",
+            "Typowa wytyczna",
+            "Powód"
+          ],
+          "rows": [
+            [
+              "Minimalna średnica otworu",
+              "około 1 × t, więcej w grubej blasze lub blasze nierdzewnej",
+              "małe otwory przegrzewają się i wychodzą stożkowe"
+            ],
+            [
+              "Otwór lub szczelina od krawędzi części",
+              "około 1 × t",
+              "cienki mostek odkształca się od ciepła"
+            ],
+            [
+              "Mostek między wycięciami",
+              "około 1 × t",
+              "wąskie mostki się paczą"
+            ],
+            [
+              "Krawędź otworu od linii gięcia",
+              "około 2 × t plus wewnętrzny promień gięcia",
+              "pobliskie otwory rozciągają się podczas gięcia"
+            ],
+            [
+              "Naroża wewnętrzne",
+              "mały promień zamiast ostrego naroża",
+              "zmniejsza koncentrację naprężeń i przypalanie naroży"
+            ],
+            [
+              "Szczelina cięcia",
+              "około 0,1 do 0,3 mm w cienkiej blasze",
+              "ma znaczenie przy ciasnych pasowaniach w szczelinach"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiały do cięcia laserowego",
+        "paragraphs": [
+          "Stal konstrukcyjną S235 i S355 łatwo tnie się tlenem lub azotem. Stal C45 również dobrze się tnie, ale wyższa zawartość węgla może utwardzić krawędź cięcia. Stal nierdzewną 304 i 316L tnie się zwykle azotem, aby uzyskać jasną krawędź bez tlenków.",
+          "Aluminium 6061 i 6082 odbija światło, z czym lasery światłowodowe radzą sobie lepiej niż lasery CO2. Aluminium 7075 daje się ciąć, ale na krawędzi mogą powstawać drobne pęknięcia, dlatego krytyczne krawędzie często obrabia się skrawaniem. Miedź Cu-ETP i mosiądz CuZn39Pb3 odbijają światło i dobrze przewodzą, więc standardem są cieńsze blachy. Tytan Grade 5 tnie się zwykle w argonie, aby uniknąć kruchej krawędzi. Większość tworzyw sztucznych obrabia się zamiast tego skrawaniem."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Określanie tolerancji i jakości cięcia laserowego",
+        "paragraphs": [
+          "ISO 9013:2017 klasyfikuje cięcia termiczne, w tym cięcia laserowe o grubości od 0,5 do 32 mm. Norma klasyfikuje powierzchnię cięcia według tolerancji prostopadłości lub nachylenia oraz średniej wysokości profilu (Rz5) i podaje klasy tolerancji wymiarów ciętych; powołanie jej z wymaganymi zakresami określa dopuszczalną krawędź.",
+          "Dla ogólnych wymiarów liniowych i kątowych ISO 2768:2026 ustala granice tolerancji i zastępuje wycofaną ISO 2768-1:1989; starsze rysunki mogą nadal powoływać się na wydanie z 1989 roku, więc podaj, które obowiązuje. Otwór cięty laserem jest lekko stożkowy, dlatego otwór wymagający klasy tolerancji według ISO 286-1:2010, takiej jak H7, wycina się na mniejszy wymiar, a następnie wierci lub rozwierca. Płaskość podawaj tylko tam, gdzie jest potrzebna, ponieważ ciepło może wygiąć cienkie części."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Jaki jest najmniejszy otwór, który można wyciąć laserem w blasze?",
+        "a": "Powszechna wytyczna to średnica co najmniej równa grubości blachy, więcej w grubej stali nierdzewnej. Mniejsze otwory wychodzą stożkowe i lekko owalne. Dla dokładnego lub gwintowanego małego otworu wytnij otwór pilotowy, a następnie go przewierć, rozwierć lub nagwintuj."
+      },
+      {
+        "q": "Czy cięcie laserowe zmienia właściwości materiału przy krawędzi?",
+        "a": "Tak, w wąskiej strefie wpływu ciepła. W stalach niskowęglowych i nierdzewnych ma to zwykle niewielkie znaczenie praktyczne. W C45 krawędź może się utwardzić, a w aluminium 7075 może pękać. Tam, gdzie krawędź przenosi obciążenia zmęczeniowe, określ usunięcie materiału objętego wpływem ciepła."
+      },
+      {
+        "q": "Czy do części ciętej laserem wysłać plik DXF czy model 3D?",
+        "a": "Dla płaskiej części wystarczy plik DXF w skali 1:1 z czystymi, zamkniętymi konturami. Jeśli część jest później gięta, bardziej przydatny jest model 3D, ponieważ rozwinięcie można wtedy opracować z naddatkami na gięcie dopasowanymi do narzędzi prasy krawędziowej. W obu przypadkach dołącz rysunek."
+      },
+      {
+        "q": "Czy gaz wspomagający ma znaczenie, jeśli część będzie malowana lub spawana?",
+        "a": "Może mieć. Stal niskowęglowa cięta tlenem ma na krawędzi cienką warstwę tlenków, która może odpadać pod powłoką proszkową i wpływać na jakość spoiny, dlatego często się ją szlifuje lub usuwa obróbką strumieniowo-ścierną. Krawędzie cięte azotem są wolne od tlenków i zwykle wymagają mniej przygotowania."
+      }
+    ]
+  },
+  {
+    "id": "sheet-metal-bending",
+    "slug": "giecie-blach",
+    "name": "Gięcie blach",
+    "h1": "Gięcie blach na prasie krawędziowej: zasady projektowania dla inżynierów",
+    "metaTitle": "Gięcie blach: zasady projektowania | Microns Hub",
+    "metaDescription": "Gięcie na prasie krawędziowej: promień wewnętrzny, współczynnik K, naddatek na gięcie, minimalna półka, otwór a gięcie, odciążenia i kierunek walcowania.",
+    "lead": "Gięcie na prasie krawędziowej zamienia płaski wykrój, wycięty laserem lub wykrawany, w część kształtową przez wciśnięcie go stemplem w matrycę V. Ten poradnik opisuje, co projektanci powinni ustalić przed zamówieniem: promień wewnętrzny, współczynnik K i naddatek na gięcie, minimalną długość półki, odległość otworu od gięcia, podcięcia odciążające i kierunek walcowania.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Czym jest gięcie na prasie krawędziowej i kiedy je wybrać",
+        "paragraphs": [
+          "Większość prac na prasie krawędziowej to gięcie swobodne: stempel wciska blachę w matrycę V bez dociśnięcia do dna, a głębokość wejścia stempla określa kąt. Jeden komplet narzędzi daje wiele kątów, co odpowiada prototypom oraz małym i średnim seriom. Kosztem jest sprężynowanie, kompensowane przez gięcie nieco poza kąt docelowy.",
+          "Gięcie nadaje się do części o stałej grubości. Inne procesy lepiej sprawdzają się przy zmiennej grubości ścianek lub ciasnych pasowaniach na wielu powierzchniach (obróbka skrawaniem), przy cylindrach bez szwu (tłoczenie głębokie lub wyoblanie) albo przy bardzo dużych seriach małej części (tłoczenie w wykrojnikach wielotaktowych)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Gięcie blach: typowe części i co wysłać do wyceny",
+        "paragraphs": [
+          "Typowe części gięte to wsporniki montażowe, obudowy elektroniki, panele z zagiętymi krawędziami, osłony maszyn i miedziane szyny prądowe. Microns Hub jest bezpośrednim producentem, który sam wykonuje części w Heraklionie w Grecji, przygotowuje wyceny na podstawie modelu 3D lub rysunku i przyjmuje pojedyncze sztuki. Wyślij nam:"
+        ],
+        "bullets": [
+          "Model 3D (STEP) zbudowany jako blacha o stałej grubości",
+          "Rysunek z wymiarami krytycznymi, tolerancjami, kątami gięcia i stroną, do której odnosi się każdy wymiar",
+          "Liczbę sztuk, gatunek materiału, stan i grubość",
+          "Wymagane wykończenie oraz informację, która powierzchnia jest widoczna, ponieważ krawędzie matrycy mogą zostawić ślady na powierzchni zewnętrznej"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Zasady projektowania przy gięciu blach",
+        "paragraphs": [
+          "Poniższe wartości to powszechne reguły praktyczne dla gięcia swobodnego, gdzie t oznacza grubość blachy; poradniki się różnią. Przy gięciu swobodnym promień wewnętrzny zależy od rozwarcia matrycy, a nie od końcówki stempla. Dla stali niskowęglowej szacuje się go często na około 15 do 17% rozwarcia V, a rozwarcie V około 8 t jest typowym ustawieniem domyślnym. Naddatek na gięcie wynosi BA = (π/180) × A × (R + K × t), gdzie A to kąt gięcia w stopniach, a współczynnik K określa położenie warstwy obojętnej."
+        ],
+        "table": {
+          "caption": "Typowe zasady projektowania dla prasy krawędziowej (t = grubość blachy, R = promień wewnętrzny)",
+          "head": [
+            "Zasada",
+            "Typowa wartość",
+            "Dlaczego"
+          ],
+          "rows": [
+            [
+              "Wewnętrzny promień gięcia",
+              "Około 1 t dla stali niskowęglowej, często nieco więcej dla nierdzewnej; większy dla twardych stanów",
+              "Mniejsze promienie grożą pękaniem po stronie zewnętrznej"
+            ],
+            [
+              "Współczynnik K",
+              "Około 0,3 do 0,5",
+              "Określa naddatek na gięcie i długość wykroju"
+            ],
+            [
+              "Minimalna długość półki",
+              "Około 4 t i więcej niż połowa rozwarcia matrycy",
+              "Półka musi pozostać na krawędzi matrycy"
+            ],
+            [
+              "Odległość otworu od gięcia",
+              "Około 2,5 t + R lub więcej",
+              "Bliższe otwory się odkształcają"
+            ],
+            [
+              "Podcięcie odciążające",
+              "Szerokość co najmniej t; głębokość około t + R za linię gięcia",
+              "Zapobiega rozrywaniu na krawędziach"
+            ],
+            [
+              "Kierunek walcowania",
+              "Linia gięcia w poprzek kierunku walcowania",
+              "Gięcie wzdłuż włókien zwiększa ryzyko pęknięć"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiały do gięcia na prasie krawędziowej",
+        "paragraphs": [
+          "Stal konstrukcyjna od S235 do S355 łatwo się gnie, choć S355 zwykle wymaga większego promienia. Stal nierdzewna 304 i 316L dobrze się kształtuje, ale bardziej sprężynuje i wymaga większej siły. Miedź Cu-ETP jest bardzo plastyczna i często stosowana na szyny prądowe.",
+          "Aluminium 6061 i 6082 w stanie T6 może pękać przy małych promieniach; pomaga duży promień, gięcie w poprzek włókien lub bardziej miękki stan. 7075 ma słabą podatność na kształtowanie na zimno i zwykle obrabia się go skrawaniem. Tytan Grade 5 wymaga dużych promieni i często kształtuje się go na ciepło. Mosiądz ołowiowy CuZn39Pb3 to stop automatowy o ograniczonej podatności na kształtowanie na zimno, dlatego rzadko się go gnie."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Określanie tolerancji przy gięciu blach",
+        "paragraphs": [
+          "ISO 2768:2026 ustala granice tolerancji dla ogólnych wymiarów liniowych i kątowych. Wiele istniejących rysunków nadal powołuje się na wycofaną ISO 2768-1:1989, więc podaj, które wydanie obowiązuje. W miarę możliwości wymiaruj od bazy na tej samej półce, ponieważ wymiary przechodzące przez kilka gięć sumują błędy, i podaj, czy wymiar odnosi się do wewnętrznej, czy zewnętrznej strony półki.",
+          "Stosuj tolerancje geometryczne według ISO 1101:2017 dla płaskości paneli, prostopadłości półek i położenia otworów względem giętych powierzchni. Otwory wymagające pasowania często wykańcza się po kształtowaniu."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Jaki promień wewnętrzny podać dla giętej części?",
+        "a": "Typowym punktem wyjścia jest promień wewnętrzny równy grubości blachy dla stali niskowęglowej, nieco większy dla nierdzewnej i większy dla twardych stanów aluminium oraz tytanu. Promień dopasowany do standardowych narzędzi łatwiej wykonać niż dowolną wartość, więc oznacz go jako krytyczny tylko wtedy, gdy zależy od niego pasowanie."
+      },
+      {
+        "q": "Czy muszę dostarczyć rozwinięcie?",
+        "a": "Pomaga, ale nie jest konieczne, ponieważ pokazuje przyjęty przez Ciebie naddatek na gięcie. Producent zwykle ponownie oblicza wykrój z własnym współczynnikiem K dla rzeczywistego materiału i narzędzi, więc o części decydują wymiary po gięciu podane w modelu lub na rysunku, a nie długość rozwinięcia."
+      },
+      {
+        "q": "Dlaczego moje gięcie pęka po zewnętrznej stronie?",
+        "a": "Pękanie wynika zwykle z promienia zbyt małego dla danego materiału i stanu, z linii gięcia równoległej do kierunku walcowania albo z obu tych przyczyn. Typowe rozwiązania to zwiększenie promienia wewnętrznego, rozmieszczenie części na arkuszu tak, aby gięcie przecinało włókna, lub wybór bardziej miękkiego stanu."
+      },
+      {
+        "q": "Jak blisko gięcia mogę umieścić otwór lub szczelinę?",
+        "a": "Powszechna zasada to utrzymanie krawędzi otworu w odległości co najmniej około 2,5 grubości blachy plus promień wewnętrzny od gięcia. Bliższe otwory mają tendencję do rozciągania się w owal. Jeśli element musi znajdować się bliżej, można go wyciąć po gięciu albo wykonać nacięcie odciążające między otworem a gięciem."
+      }
+    ]
+  },
+  {
+    "id": "welding",
+    "slug": "spawanie",
+    "name": "Spawanie",
+    "h1": "Spawanie części z blachy i konstrukcji: TIG, MIG/MAG i zgrzewanie punktowe",
+    "metaTitle": "Spawanie blach: TIG, MIG, zgrzewanie punktowe | Microns Hub",
+    "metaDescription": "Poradnik projektowy spawania blach: TIG, MIG/MAG i zgrzewanie punktowe, symbole spoin wg ISO 2553, ograniczanie odkształceń i poziomy jakości wg ISO 5817.",
+    "lead": "Spawanie łączy części z blachy w trwałe zespoły, zwykle metodą TIG, MIG/MAG lub zgrzewania punktowego oporowego. Ten poradnik opisuje wybór procesu, wymiarowanie i rozmieszczenie spoin w celu ograniczenia odkształceń, materiały spawalne oraz sposób podawania na rysunku symboli spoin, poziomów jakości i tolerancji.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Czym są spawanie TIG, MIG/MAG i zgrzewanie punktowe oraz kiedy spawanie jest właściwym wyborem",
+        "paragraphs": [
+          "Spawanie TIG (GTAW) wykorzystuje nietopliwą elektrodę wolframową w osłonie gazu obojętnego, zwykle argonu, a spoiwo dodaje się osobno. Ilość wprowadzanego ciepła łatwo kontrolować, a spoiny są czyste, dlatego jest to typowy wybór dla cienkiej stali nierdzewnej, aluminium i widocznych połączeń, choć proces jest powolny.",
+          "Przy spawaniu MIG/MAG przez uchwyt podawany jest topliwy drut: MIG z gazem obojętnym, zwykle do aluminium, a MAG z mieszanką aktywną, taką jak argon z dwutlenkiem węgla, zwykle do stali. Jest szybsze i nadaje się do dłuższych spoin oraz grubszych przekrojów.",
+          "Zgrzewanie punktowe oporowe stapia nakładające się blachy między dwiema elektrodami, tworząc jądro zgrzeiny bez spoiwa. Wymaga połączenia zakładkowego i zwykle dostępu z obu stron.",
+          "Spawanie pasuje do połączeń, które muszą być trwałe, szczelne lub sztywne. Śruby nadają się do części, które muszą dać się rozłączyć; nity lub przetłaczanie (clinching) często sprawdzają się przy blachach powlekanych lub z różnych materiałów. Kształt wygięty z jednego wykroju pozwala całkowicie uniknąć spawania."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Spawane części z blachy i co wysłać do wyceny spawania",
+        "paragraphs": [
+          "Typowe części spawane to ramy, obudowy, szczelne tace i zbiorniki, wsporniki z żebrami oraz osłony maszyn.",
+          "Microns Hub sam wykonuje części w Heraklionie w Grecji, przygotowuje wyceny na podstawie modelu 3D lub rysunku i przyjmuje pojedyncze sztuki. Do wyceny części spawanej wyślij nam:"
+        ],
+        "bullets": [
+          "Model 3D (STEP) zespołu, z każdą częścią z blachy jako osobną bryłą.",
+          "Rysunek z symbolami spoin, poziomem jakości i wymiarami, które mają być zachowane po spawaniu.",
+          "Gatunek materiału i grubość każdej części.",
+          "Wymaganą liczbę sztuk.",
+          "Wykończenie: stan po spawaniu, szlifowanie na płasko, szczotkowanie, pasywacja lub powłoka."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Zasady projektowania spawanych części z blachy i odkształcenia spawalnicze",
+        "paragraphs": [
+          "Spoina kurczy się podczas stygnięcia i wyciąga część z kształtu. Typowe wytyczne projektowe to unikanie przewymiarowania spoin, umieszczanie spoin blisko osi obojętnej lub symetrycznie względem niej oraz stosowanie spoin przerywanych tam, gdzie ciągły szew nie jest potrzebny.",
+          "Powierzchnie i otwory, które muszą pozostać dokładne, zwykle obrabia się skrawaniem lub prostuje po spawaniu."
+        ],
+        "table": {
+          "caption": "Reguły praktyczne dla spawanych części z blachy (punkty wyjścia, nie granice)",
+          "head": [
+            "Zasada",
+            "Typowa wartość",
+            "Dlaczego"
+          ],
+          "rows": [
+            [
+              "Wielkość spoiny pachwinowej",
+              "Długość boku ≈ grubość cieńszej części; grubość a ≈ 0,7 × długość boku",
+              "Przewymiarowane spoiny wprowadzają więcej ciepła i odkształceń"
+            ],
+            [
+              "Złącze doczołowe typu I",
+              "Bez ukosowania do około 3 mm, jednostronnie",
+              "Grubsze złącza wymagają ukosowania"
+            ],
+            [
+              "Jądro zgrzeiny punktowej",
+              "d ≈ 5√t (t w mm)",
+              "Określa wytrzymałość i szerokość kołnierza"
+            ],
+            [
+              "Podziałka zgrzein punktowych",
+              "Około 3 średnic jądra lub więcej",
+              "Ogranicza bocznikowanie prądu"
+            ],
+            [
+              "Stosunek grubości przy zgrzewaniu punktowym",
+              "Do około 3:1",
+              "Utrzymuje bilans cieplny w granicach wykonalności"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiały do spawania TIG, MIG/MAG i zgrzewania punktowego",
+        "paragraphs": [
+          "Stal konstrukcyjna S235 i S355 dobrze łączy się wszystkimi trzema procesami i jest typowym wyborem na ramy. Stal średniowęglowa C45 wymaga podgrzewania wstępnego i kontrolowanego chłodzenia, aby uniknąć twardych, podatnych na pękanie stref, dlatego częściej obrabia się ją skrawaniem niż spawa.",
+          "Stal nierdzewna 304 i 316L dobrze łączy się wszystkimi trzema procesami, ale odkształca się bardziej niż stal węglowa ze względu na większą rozszerzalność cieplną i mniejszą przewodność cieplną. Niskowęglowa 316L zmniejsza ryzyko uczulenia (sensybilizacji) w pobliżu spoiny; przebarwienia usuwa się przez trawienie i pasywację.",
+          "Aluminium 6061 i 6082 spawa się metodą TIG lub MIG ze spoiwem serii 4xxx lub 5xxx, ale strefa wpływu ciepła traci znaczną część wytrzymałości stanu T6. Aluminium 7075 jest powszechnie uznawane za nienadające się do spawania przetopowego ze względu na pękanie na gorąco. Tytan Grade 5 można spawać metodą TIG z osłoną gazu obojętnego po obu stronach spoiny, ponieważ zanieczyszczenie powietrzem powoduje kruchość złącza."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Symbole spoin, poziomy jakości spoin i tolerancje konstrukcji spawanych",
+        "paragraphs": [
+          "ISO 2553:2019 określa zasady przedstawiania złączy spawanych na rysunkach, w tym geometrii, wykonania, jakości i badań. Wielkość spoiny pachwinowej podaje się zwykle jako grubość spoiny (na przykład a3) lub długość boku (na przykład z4). Norma dopuszcza dwa systemy oznaczania, więc rysunek powinien podawać, który z nich zastosowano.",
+          "Dopuszczalne niezgodności określa poziom jakości: ISO 5817:2023 dla złączy spawanych przetopowo ze stali, niklu, tytanu i ich stopów oraz ISO 10042:2018 dla złączy aluminium spawanych łukowo. Obie normy obejmują materiał o grubości od około 0,5 mm i stosują poziomy B, C i D, przy czym B jest najbardziej wymagający. Zgrzeiny punktowe oporowe wykraczają poza obie normy i zwykle określa się je przez wielkość jądra i badania.",
+          "Tolerancje ogólne długości, kątów, kształtu i położenia zespołów spawanych można powołać z ISO 13920:2023, która ma cztery klasy oparte na zwykłej dokładności warsztatowej. Powierzchnie montażowe i otwory wymagają indywidualnych tolerancji geometrycznych względem bazy."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Czy na rysunku podać spawanie TIG czy MIG/MAG?",
+        "a": "Zwykle lepiej podać wielkość spoiny, poziom jakości i wykończenie, a wybór procesu pozostawić wykonawcy. TIG wybiera się zazwyczaj do cienkich blach, stali nierdzewnej, aluminium i widocznych spoin; MIG/MAG do dłuższych spoin i grubszej stali, gdzie wydajność stapiania liczy się bardziej niż wygląd."
+      },
+      {
+        "q": "Jak bardzo spawanie odkształci część z blachy?",
+        "a": "Nie ma jednej wartości: zależy to od materiału, grubości, wielkości spoin i ich rozmieszczenia. Mniejsze, symetrycznie rozmieszczone i przerywane spoiny wraz z przyrządami mocującymi ograniczają odkształcenia. Jeśli powierzchnia lub układ otworów musi być dokładny po spawaniu, zaznacz to na rysunku, aby można je było później obrobić skrawaniem lub wyprostować."
+      },
+      {
+        "q": "Czy wystarczy model 3D, czy potrzebuję symboli spoin?",
+        "a": "Model 3D pokazuje geometrię, ale zwykle nie rodzaj, wielkość, długość ani poziom jakości spoiny, więc wykonawca musiałby je wybrać sam. Rysunek z symbolami według ISO 2553 albo adnotacja podająca wielkość spoiny, jej zakres i poziom jakości usuwa tę niejednoznaczność."
+      },
+      {
+        "q": "Czy spawanie osłabia aluminium 6061 lub 6082?",
+        "a": "Tak, miejscowo. W stanie T6 strefa wpływu ciepła traci znaczną część wytrzymałości, a spoina jest zwykle słabsza niż materiał rodzimy. Projektanci przyjmują obniżone wartości wytrzymałości w pobliżu spoin, umieszczają spoiny w mniej obciążonych miejscach lub, gdy to praktyczne, po spawaniu przesycają i starzą część."
+      }
+    ]
+  },
+  {
+    "id": "anodizing",
+    "slug": "anodowanie",
+    "name": "Anodowanie",
+    "h1": "Anodowanie części aluminiowych: poradnik projektowy dla anodowania siarkowego i twardego",
+    "metaTitle": "Anodowanie aluminium: poradnik projektowy | Microns Hub",
+    "metaDescription": "Anodowanie aluminium: siarkowe i twarde, barwienie i uszczelnianie wg ISO 7599 i ISO 10074. Zasady dotyczące przyrostu, maskowania, gwintów i doboru stopu.",
+    "lead": "Anodowanie przekształca powierzchnię części aluminiowej w twardą, porowatą warstwę tlenkową wyrastającą z samego metalu, a nie nakładaną na niego. Ten poradnik opisuje anodowanie siarkowe i twarde, barwienie i uszczelnianie oraz decyzje dotyczące przyrostu, maskowania i stopu, które należy ustalić na rysunku przed zamówieniem.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Czym jest anodowanie i kiedy je wybrać",
+        "paragraphs": [
+          "Podczas anodowania część jest anodą w kwaśnym elektrolicie, zwykle kwasie siarkowym. Prąd przekształca powierzchnię w tlenek; część warstwy rośnie na zewnątrz, a część wnika w metal, więc nie może się łuszczyć jak farba. Anodowanie twarde prowadzi się w niższej temperaturze przy większej gęstości prądu, co daje grubsze, gęstsze i odporne na zużycie warstwy. Amerykańska specyfikacja MIL-PRF-8625 nazywa je Type II i Type III.",
+          "Anodowanie nadaje się do części aluminiowych, które wymagają odporności na korozję, barwionego koloru, izolacji elektrycznej lub powierzchni odpornej na zużycie. Inny proces jest lepszy, gdy powierzchnia musi pozostać przewodząca (powłoka konwersyjna), gdy część jest później spawana lub gięta albo gdy zmęczenie ma krytyczne znaczenie, ponieważ warstwy anodowe, zwłaszcza twarde, obniżają wytrzymałość zmęczeniową."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Części anodowane i co wysłać do wyceny",
+        "paragraphs": [
+          "Typowe części anodowane to obrabiane obudowy, panele czołowe, wsporniki, mocowania optyczne, przyrządy, tłoki i prowadnice ślizgowe. Microns Hub sam wykonuje części w Heraklionie w Grecji, przygotowuje wyceny na podstawie modelu 3D lub rysunku i przyjmuje pojedyncze sztuki. Do wyceny części anodowanej wyślij:"
+        ],
+        "bullets": [
+          "model 3D (STEP) i rysunek",
+          "stop i stan, na przykład 6082-T6",
+          "liczbę sztuk",
+          "wykończenie: siarkowe lub twarde, grubość, kolor, uszczelnione lub nieuszczelnione",
+          "powierzchnie do zamaskowania i dopuszczalne punkty styku"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Zasady projektowania przy anodowaniu: przyrost, krawędzie i maskowanie",
+        "paragraphs": [
+          "Powszechna zasada mówi, że około połowa twardej powłoki narasta ponad pierwotną powierzchnię, a połowa wnika w nią; cieńsze warstwy siarkowe narastają na zewnątrz w mniejszym stopniu. Poniższe wartości to powszechna praktyka warsztatowa, a nie granice wynikające z normy; przy wąsko tolerowanych elementach korzystaj z danych anodowni.",
+          "Elementy maskowane, takie jak pasowane otwory, gwinty i szlifowane powierzchnie, zaznacz na rysunku i pokaż, gdzie może znajdować się zacisk kontaktowy, ponieważ to miejsce pozostaje bez powłoki. Anodowanie odwzorowuje ślady obróbki, więc najpierw wykończ powierzchnię; śrutowanie kulkami szklanymi daje równomierny mat. Barwnik wprowadza się przed uszczelnieniem, a twarde powłoki przeciwzużyciowe często pozostawia się nieuszczelnione, ponieważ uszczelnianie zmniejsza odporność na ścieranie."
+        ],
+        "table": {
+          "caption": "Typowe wartości projektowe przy anodowaniu",
+          "head": [
+            "Zasada",
+            "Typowa wartość",
+            "Dlaczego"
+          ],
+          "rows": [
+            [
+              "Grubość warstwy dekoracyjnej i ochronnej",
+              "około 5 do 25 µm",
+              "grubsze warstwy przy ekspozycji na zewnątrz"
+            ],
+            [
+              "Grubość powłoki twardej",
+              "około 25 do 75 µm, często 50 µm",
+              "grubsze warstwy stają się kruche i chropowate"
+            ],
+            [
+              "Zmiana średnicy",
+              "około 2 × przyrost",
+              "przyrost występuje po obu stronach"
+            ],
+            [
+              "Zmiana średnicy podziałowej gwintu 60°",
+              "około 4 × przyrost",
+              "kąt zarysu zwielokrotnia przyrost; zamaskować lub wykonać na wymiar przed anodowaniem"
+            ],
+            [
+              "Promień krawędzi zewnętrznej, anodowanie twarde",
+              "około 0,5 mm lub więcej",
+              "na ostrych krawędziach warstwa pęka i się przypala"
+            ],
+            [
+              "Otwory nieprzelotowe i rowki",
+              "warstwa cienieje, często powyżej głębokości około jednej średnicy",
+              "elektrolit i prąd słabo docierają do dna"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Stopy aluminium do anodowania i ich wpływ na kolor",
+        "paragraphs": [
+          "6061 i 6082 dają bezbarwną, równomierną warstwę, która powtarzalnie przyjmuje barwnik, dlatego są typowym wyborem na części barwione i dekoracyjne. 7075 można anodować siarkowo i twardo, a wybiera się go ze względu na wytrzymałość, ale bezbarwne warstwy mogą mieć lekko żółty odcień, a barwione kolory mogą różnić się od tego samego barwnika na 6061 lub 6082. Stopy serii 2xxx bogate w miedź i stopy odlewnicze o dużej zawartości krzemu dają ciemniejsze, mniej równomierne warstwy.",
+          "Powłoki twarde są naturalnie szare do ciemnobrązowych; czerń jest typowym kolorem barwionej powłoki twardej. Inne metale wymagają innych wykończeń: stal nierdzewną 304 i 316L pasywuje się, stal C45 i S235/S355 pokrywa się galwanicznie lub maluje, a tytan Grade 5 anoduje się innym procesem, stosowanym dla kolorów interferencyjnych lub przeciw zacieraniu."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Określanie tolerancji i grubości powłoki dla części anodowanych",
+        "paragraphs": [
+          "Podaj, czy wymiary dotyczą stanu przed czy po anodowaniu; bezpieczniejsze są wymiary końcowe, przy których uwzględnienie przyrostu pozostawia się wykonawcy obróbki. Tolerancje ogólne obejmuje obecnie ISO 2768:2026, która zastąpiła ISO 2768-1:1989; rysunki często nadal podają \"ISO 2768-m\", więc wskaż zamierzone wydanie. Tolerancje pasowań, takie jak H7, mogą być węższe niż przyrost powłoki, dlatego takie elementy maskuje się lub obrabia na uzgodniony wymiar przed anodowaniem.",
+          "Powłokę określ przez normę: ISO 7599:2018 dla warstw dekoracyjnych i ochronnych, która określa ich właściwości, metody badań i minimalne wymagania eksploatacyjne, oraz ISO 10074:2021 dla twardych powłok anodowych, której załącznik A wymienia informacje przekazywane anodowni przez klienta. Grubość sprawdza się zwykle metodą prądów wirowych, opisaną w ASTM B244, na wskazanych powierzchniach istotnych."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Czy anodowanie zmienia wymiary części?",
+        "a": "Tak. Warstwa rośnie częściowo na zewnątrz, więc wymiary zewnętrzne się zwiększają, a otwory zmniejszają. Powszechna zasada dla anodowania twardego mówi, że około połowa warstwy to przyrost, więc powłoka 50 µm zwiększa średnicę o około 50 µm. Warstwy siarkowe zmieniają średnicę mniej, zwykle od kilku do około dwudziestu mikrometrów, co ma znaczenie dla pasowań i gwintów."
+      },
+      {
+        "q": "Czy część anodowaną można uziemić elektrycznie?",
+        "a": "Warstwa anodowa jest izolatorem elektrycznym, więc powierzchnia anodowana nie zapewni niezawodnego styku uziemiającego. Tam, gdzie potrzebny jest styk, zamaskuj te obszary, aby pozostały bez powłoki, usuń warstwę miejscowo przez obróbkę skrawaniem po anodowaniu albo wybierz zamiast tego przewodzącą powłokę konwersyjną."
+      },
+      {
+        "q": "Dlaczego dwie części barwione na ten sam kolor wyglądają inaczej?",
+        "a": "Kolor zależy od stopu, stanu, wykończenia powierzchni, grubości warstwy i stanu kąpieli barwiącej. Różne stopy lub partie prętów przyjmują ten sam barwnik inaczej, a powierzchnia śrutowana wygląda jaśniej niż obrabiana. Aby utrzymać zgodność koloru, używaj jednego stopu i jednego wykończenia wstępnego, anoduj części razem i uzgodnij próbkę wzorcową."
+      },
+      {
+        "q": "Czy wybrać anodowanie twarde czy siarkowe?",
+        "a": "Wybierz anodowanie siarkowe dla ochrony przed korozją, wyglądu i barwionych kolorów. Wybierz anodowanie twarde dla styku ślizgowego lub ściernego, na przykład w tłokach i prowadnicach, akceptując ciemniejszy kolor naturalny, większy przyrost i niższą wytrzymałość zmęczeniową."
+      }
+    ]
+  },
+  {
+    "id": "powder-coating",
+    "slug": "malowanie-proszkowe",
+    "name": "Malowanie proszkowe",
+    "h1": "Malowanie proszkowe części stalowych i aluminiowych: poradnik projektowy",
+    "metaTitle": "Malowanie proszkowe: poradnik projektowy | Microns Hub",
+    "metaDescription": "Malowanie proszkowe stali i aluminium: przygotowanie, grubość powłoki, naddatki na otwory, promienie krawędzi, maskowanie, przyczepność i korozyjność.",
+    "lead": "Malowanie proszkowe polega na elektrostatycznym natryskiwaniu suchej termoutwardzalnej farby proszkowej na część metalową i utwardzaniu jej w piecu w ciągłą powłokę, zwykle o grubości od 60 do 120 µm. Ten poradnik opisuje, kiedy nadaje się ono do części stalowych i aluminiowych, jak projektować pod kątem przygotowania powierzchni, krawędzi i maskowania oraz co podać na rysunku.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Czym jest malowanie proszkowe i kiedy je wybrać",
+        "paragraphs": [
+          "Proszek, zwykle na bazie żywicy poliestrowej, epoksydowej lub hybrydowej, jest ładowany elektrostatycznie w pistolecie natryskowym i przyciągany przez uziemioną część. W piecu, zwykle w temperaturze metalu około 160 do 200 °C przez mniej więcej 10 do 20 minut w zależności od proszku, topi się, rozpływa i sieciuje, tworząc bezrozpuszczalnikową powłokę o dobrej odporności na uderzenia i chemikalia.",
+          "Nadaje się do wsporników, ram, obudów i korpusów, które wymagają koloru i ochrony przed korozją. Wybierz inny proces, gdy wykończenie musi być cienkie lub przewodzące (anodowanie lub powłoka konwersyjna na aluminium, powłoka galwaniczna na stali), gdy część nie wytrzymuje temperatury utwardzania albo gdy stal wymaga protektorowej ochrony cynkowej (cynkowanie ogniowe, samodzielnie lub pod proszkiem). Części do zastosowań zewnętrznych zwykle maluje się poliestrem, ponieważ epoksyd kreduje w świetle słonecznym."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Części malowane proszkowo i co wysłać do wyceny",
+        "paragraphs": [
+          "Typowe części to obudowy z blachy, spawane ramy, osłony maszyn, wsporniki i obrabiane obudowy aluminiowe. Microns Hub sam wykonuje części w Heraklionie w Grecji, przygotowuje wyceny na podstawie modelu 3D lub rysunku i przyjmuje pojedyncze sztuki. Wyślij nam:"
+        ],
+        "bullets": [
+          "model 3D (STEP) i rysunek z zaznaczonymi gwintami, otworami i powierzchniami do zamaskowania",
+          "liczbę sztuk, materiał bazowy i jego stan",
+          "rodzaj proszku, kolor (na przykład kod RAL), stopień połysku i strukturę",
+          "docelową grubość powłoki i kategorię korozyjności środowiska eksploatacji"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Zasady projektowania przy malowaniu proszkowym",
+        "paragraphs": [
+          "Traktuj je jako reguły praktyczne i potwierdź je z lakiernią.",
+          "Odlewy i stal ocynkowana mogą podczas utwardzania wydzielać gaz i powodować pęcherze w powłoce; typowym rozwiązaniem jest podgrzanie wstępne lub proszek odgazowujący."
+        ],
+        "table": {
+          "caption": "Typowe zasady projektowania przy malowaniu proszkowym",
+          "head": [
+            "Zasada",
+            "Typowa wartość",
+            "Dlaczego"
+          ],
+          "rows": [
+            [
+              "Grubość powłoki, powierzchnie widoczne",
+              "Około 60 do 80 µm, jedna warstwa",
+              "Krycie bez nadmiernego narostu"
+            ],
+            [
+              "Otwory i szczeliny",
+              "Powiększyć o około dwukrotność grubości powłoki lub zamaskować",
+              "Powłoka narasta po obu stronach"
+            ],
+            [
+              "Krawędzie zewnętrzne",
+              "Promień około 0,5 do 1 mm lub więcej",
+              "Na ostrych krawędziach powłoka cienieje"
+            ],
+            [
+              "Głębokość wnęki",
+              "Najlepiej nie większa niż jej szerokość",
+              "Efekt klatki Faradaya nie dopuszcza proszku do głębokich, wąskich wnęk"
+            ],
+            [
+              "Punkt zawieszenia",
+              "Mały otwór na niewidocznej powierzchni",
+              "Części są zawieszane i uziemiane przez styk z gołym metalem"
+            ],
+            [
+              "Profile zamknięte i połączenia zakładkowe",
+              "Otwory spustowe i odpowietrzające; zakładki zaspawać szczelnie",
+              "Uwięziona ciecz i powietrze wydostają się w piecu"
+            ],
+            [
+              "Gwinty, powierzchnie pasowane i uziemiające",
+              "Zamaskować albo po malowaniu ponownie nagwintować i rozwiercić",
+              "Powłoka zmienia pasowania i blokuje styk elektryczny"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiały do malowania proszkowego",
+        "paragraphs": [
+          "Najczęstszymi podłożami są stale węglowe, takie jak stal konstrukcyjna S235 i S355 oraz C45. Obróbka strumieniowo-ścierna, często do stopnia przygotowania Sa 2½ według ISO 8501-1:2007, daje czystą powierzchnię z profilem, którą maluje się, zanim pojawi się nalot rdzy; odtłuszczanie i fosforanowanie to typowa alternatywa dla blach.",
+          "Stopy aluminium 6061 i 6082 dobrze się malują po bezchromianowym przygotowaniu konwersyjnym. 7075 można malować, ale cykl utwardzania może lekko przestarzyć stan T6, więc sprawdź wytrzymałość tam, gdzie zapasy są niewielkie.",
+          "Stal nierdzewna 304 i 316L rzadko wymaga malowania dla odporności na korozję; dla uzyskania koloru stosuje się lekkie omiatanie strumieniowo-ścierne lub podkład, ponieważ powierzchnia pasywna daje słabą przyczepność. Większość tworzyw sztucznych się nie nadaje: nie przewodzą prądu, a wiele z nich nie wytrzymuje temperatury utwardzania."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Malowanie proszkowe na rysunkach: tolerancje i badania",
+        "paragraphs": [
+          "Podaj, czy wymiary dotyczą stanu przed czy po malowaniu. ISO 2768:2026, która zastąpiła ISO 2768-1:1989, ustala granice tolerancji ogólnych dla wymiarów liniowych i kątowych, ale nie uwzględnia narostu powłoki, dlatego tolerowanym otworom (na przykład z pasowaniem H7) i powierzchniom bazowym nadaj adnotację o maskowaniu lub tolerancję po malowaniu.",
+          "Grubość powłoki podawaj jako minimum i maksimum w µm, mierzone na uzgodnionych powierzchniach miernikiem magnetycznym na stali lub miernikiem wiroprądowym na aluminium. Przyczepność sprawdza się zwykle metodą siatki nacięć według ISO 2409:2020, często akceptując klasyfikację 0 lub 1. ISO 12944-2:2017 klasyfikuje korozyjność atmosfery dla konstrukcji stalowych od C1 (bardzo niska) do C5 (bardzo wysoka) oraz CX (ekstremalna); podanie kategorii pozwala dopasować do niej przygotowanie powierzchni i grubość powłoki."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "O ile malowanie proszkowe zwiększa wymiary części?",
+        "a": "Typowa pojedyncza warstwa dodaje około 60 do 80 µm na każdej malowanej powierzchni, więc otwór lub szczelina traci mniej więcej dwukrotność tej wartości, a krawędzie i głębokie wnęki otrzymują mniej. Tam, gdzie liczy się pasowanie, zamaskuj element lub podaj jego tolerancję po malowaniu."
+      },
+      {
+        "q": "Czy otwory gwintowane można malować proszkowo?",
+        "a": "Zwykle maskuje się je silikonowymi zatyczkami, aby gwint pozostał czysty i prawidłowo przechodził kontrolę sprawdzianem. Alternatywnie gwint pokrywa się powłoką i ponownie gwintuje, co pozostawia goły metal. Zaznacz na rysunku każdy gwint do zamaskowania."
+      },
+      {
+        "q": "Czy malowanie proszkowe wystarczy dla części na zewnątrz lub w strefie nadmorskiej?",
+        "a": "Zależy to od kategorii korozyjności miejsca. Przy łagodnej ekspozycji typowa jest pojedyncza warstwa poliestru na stali fosforanowanej lub obrobionej strumieniowo-ściernie. Dla C4 i C5 lakiernie często zalecają podkład bogaty w cynk lub stal ocynkowaną pod proszkiem oraz większą grubość powłoki."
+      },
+      {
+        "q": "Jak sprawdza się przyczepność powłoki proszkowej?",
+        "a": "Zwykle metodą siatki nacięć według ISO 2409:2020: przez powłokę do metalu nacina się siatkę, luźną powłokę usuwa się szczotką lub taśmą, a wynik klasyfikuje się od 0 (brak odspojenia) do 5. Uzgodnij badane powierzchnie i liczność próby."
+      }
+    ]
+  }
+]

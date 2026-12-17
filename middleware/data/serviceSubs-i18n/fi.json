@@ -1,0 +1,811 @@
+{
+  "cnc-milling": {
+    "slug": "cnc-jyrsinta",
+    "name": "CNC-jyrsintä",
+    "h1": "CNC-jyrsintä: suunnittelusäännöt, materiaalit ja toleranssit jyrsityille osille",
+    "metaTitle": "CNC-jyrsintä: suunnitteluohjeet ja toleranssit | Microns Hub",
+    "metaDescription": "CNC-jyrsinnän opas: nurkkasäteet, taskun syvyys, seinämänvahvuus, materiaalit, ISO 2768:2026, ISO 286 -sovitteet, pinnankarheus ja tarjouspyynnön sisältö.",
+    "lead": "CNC-jyrsinnässä pyörivät monihampaiset jyrsimet poistavat materiaalia kiinnitetystä työkappaleesta, jolloin prismaattisiin osiin syntyy tasopintoja, taskuja, uria, reikiä ja muotoja. Tällä sivulla kerrotaan, milloin jyrsintä kannattaa valita ja mitä tarjouspyyntöön liitetään, sekä käsitellään suunnittelusäännöt, materiaalit ja toleranssit.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mitä CNC-jyrsintä on ja milloin se kannattaa valita",
+        "paragraphs": [
+          "3-akselisessa koneessa jyrsin ulottuu osaan yhdestä suunnasta kiinnitystä kohden, joten muiden pintojen piirteet vaativat uudelleenkiinnityksen. Indeksoitu 3+2-jyrsintä tai samanaikainen 5-akselijyrsintä kallistaa työkalua tai osaa, jolloin vinot pinnat ja vapaamuotoiset pinnat saavutetaan harvemmilla kiinnityksillä.",
+          "Jyrsintä sopii prismaattisille osille yksittäisistä prototyypeistä sarjoihin. Pääosin pyöreät osat, kuten akselit, on yleensä edullisempaa valmistaa sorvilla, tasaiset levyprofiilit syntyvät usein nopeammin laser- tai vesileikkauksella, ja hyvin pienet sisäsäteet tai syvät kapeat urat karkaistussa materiaalissa voivat vaatia kipinätyöstöä (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Tyypilliset CNC-jyrsityt osat ja mitä tarjouspyyntöön liitetään",
+        "paragraphs": [
+          "Tyypillisiä jyrsittyjä osia ovat kotelot, kiinnikkeet, sovitinlevyt, kiinnitysjigit, jakotukit, jäähdytysrivastot ja muotti-insertit.",
+          "Microns Hub valmistaa osat itse Heraklionissa Kreikassa, tekee tarjouksen 3D-mallin tai piirustuksen perusteella ja ottaa vastaan myös yksittäisten osien tilauksia. Täydellinen tarjouspyyntö sisältää alla luetellut tiedot; jos malli ja piirustus poikkeavat toisistaan, ilmoita, kumpi on määräävä."
+        ],
+        "bullets": [
+          "3D-malli STEP- tai muussa neutraalissa muodossa.",
+          "2D-piirustus (PDF), jossa on toleroidut mitat, kierteet, peruselementit ja pinnankarheus.",
+          "Kappalemäärä sekä odotetut uusintatilaukset.",
+          "Materiaali ja sen tila, esimerkiksi alumiini 6082-T6.",
+          "Pintakäsittely: koneistettu pinta, lasikuulapuhallus, anodisointi tai galvaaninen pinnoite sekä mahdolliset maskattavat pinnat."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Suunnittelusäännöt CNC-jyrsityille osille",
+        "paragraphs": [
+          "Nämä ovat yleisiä nyrkkisääntöjä vakiotyökaluille, eivät ehdottomia rajoja; tiukemmat arvot maksavat usein enemmän.",
+          "Alaleikkaukset vaativat erikoisjyrsimiä, kuten T-urajyrsimiä tai lohenpyrstöjyrsimiä, ja jokainen ylimääräinen koneistettava pinta lisää yleensä yhden kiinnityksen. Määritä särmien murto viiste- tai pyöristysmerkinnällä."
+        ],
+        "table": {
+          "caption": "Yleiset suunnittelusäännöt CNC-jyrsinnälle",
+          "head": [
+            "Sääntö",
+            "Tyypillinen arvo",
+            "Miksi"
+          ],
+          "rows": [
+            [
+              "Sisänurkan säde",
+              "Noin 1/3 taskun syvyydestä tai enemmän, hieman jyrsimen sädettä suurempi",
+              "Mahdollistaa jäykemmän jyrsimen, vähemmän tärinää"
+            ],
+            [
+              "Taskun syvyys",
+              "Enintään noin 4 × jyrsimen halkaisija",
+              "Pitkät työkalut taipuvat"
+            ],
+            [
+              "Seinämänvahvuus",
+              "Vähintään noin 0,8 mm metalleissa ja 1,5 mm muoveissa",
+              "Ohuet seinämät joustavat"
+            ],
+            [
+              "Poratun reiän syvyys",
+              "Noin 4 × halkaisija; syvemmät reiät vaativat askelporauksen",
+              "Lastunpoisto, poran vaeltaminen"
+            ],
+            [
+              "Reiän halkaisija",
+              "Vakioporakoot",
+              "Välttää interpoloinnin tai kalvinnan"
+            ],
+            [
+              "Kierteen syvyys",
+              "Noin 1,5 × nimellishalkaisija, enemmän pehmeissä materiaaleissa",
+              "Pidempi kierre lisää lujuutta vain vähän"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiaalit CNC-jyrsintään",
+        "paragraphs": [
+          "Alumiini on yleisimmin jyrsitty metalli, koska se työstyy nopeasti ja työkalun kuluminen on vähäistä. Alumiinit 6082 ja 6061 ovat yleiskäyttöisiä laatuja, jotka anodisoituvat hyvin; 7075 sopii voimakkaasti kuormitetuille osille.",
+          "Rakenneteräs S235/S355 sopii kiinnitysjigeihin ja pohjalevyihin; C45 on keskihiiliteräs, joka voidaan nuorruttaa. Ruostumattomat teräkset 304 ja 316L kestävät korroosiota, mutta muokkauslujittuvat, joten ne vaativat terävät työkalut ja tasaisen lastunpaksuuden. Titaani grade 5 on luja ja kevyt, mutta sen heikko lämmönjohtavuus keskittää lämmön leikkaavaan särmään.",
+          "Messinki CuZn39Pb3 on automaattimessinkiä; kupari Cu-ETP valitaan johtavuutensa vuoksi, mutta se on pehmeää ja purseilee helposti. POM (asetaali) työstyy siististi, PEEK kestää korkeita lämpötiloja ja aggressiivisia kemikaaleja, ja PA12 imee vähemmän kosteutta kuin PA6 tai PA66. Muovit vaativat yleensä väljemmät toleranssit kuin metallit, koska ne laajenevat lämmössä enemmän."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranssit ja pinnankarheus CNC-jyrsinnässä",
+        "paragraphs": [
+          "Mitat, joilla ei ole omaa toleranssia, kuuluvat yleistoleranssimerkinnän piiriin. Voimassa oleva standardi on ISO 2768:2026, joka korvasi standardin ISO 2768-1:1989; monissa piirustuksissa on yhä vanhoja luokkakirjaimia, kuten \"ISO 2768-m\", joten ilmoita, mitä painosta sovelletaan.",
+          "Reikien ja tappien sovitteissa käytetään standardin ISO 286-1:2010 ISO-koodijärjestelmää, esimerkiksi Ø10 H7 -reikää paikoitustapille. Tiivistyspinnan tasomaisuus tai reikäkuvion sijainti suhteessa peruselementteihin määritetään geometrisilla toleransseilla standardin ISO 1101:2017 mukaisesti. Selkeä peruselementtijärjestelmä on tärkeä osissa, jotka koneistetaan useassa kiinnityksessä, koska uudelleenkiinnitys voi siirtää piirteitä.",
+          "Pinnankarheus merkitään standardin ISO 21920-1:2021 symboleilla. Jyrsityt pinnat ovat tyypillisesti noin Ra 3,2 µm, Ra 1,6 µm on yleinen viimeistelylastuilla, ja Ra 0,8 µm tai hienompi vaatii yleensä lisäviimeistelyä. Määritä hienot arvot vain toiminnallisille pinnoille."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mikä ero on 3-akselisella ja 5-akselisella jyrsinnällä?",
+        "a": "3-akselinen jyrsintä ulottuu osaan yhdestä suunnasta kiinnitystä kohden. 5-akselinen jyrsintä kallistaa työkalua tai osaa, joten vinot reiät ja muotoillut pinnat vaativat vähemmän uudelleenkiinnityksiä."
+      },
+      {
+        "q": "Tarvitaanko piirustus, jos lähetän 3D-mallin?",
+        "a": "3D-malli määrittää geometrian, mutta siinä ei yleensä ole toleransseja, kierremäärityksiä eikä pinnankarheutta. Ilman piirustusta kaikkiin mittoihin sovelletaan yhtä yleistoleranssia. Piirustusta suositellaan aina, kun osassa on kriittisiä piirteitä, kuten laakerireikiä tai tiivistyspintoja."
+      },
+      {
+        "q": "Miksi CNC-jyrsityssä taskussa ei voi olla teräviä sisänurkkia?",
+        "a": "Varsijyrsimet ovat pyöreitä, joten pystysuoraan sisänurkkaan jää vähintään jyrsimen säde. Pienemmät jyrsimet jättävät pienemmän säteen, mutta eivät pysty leikkaamaan yhtä syvälle taipumatta. Jos vastakappaleessa on terävä nurkka, lisää nurkkaan dog-bone-vapautus tai viistä vastakappale. Hyvin pienet nurkkasäteet vaativat yleensä kipinätyöstöä (EDM)."
+      },
+      {
+        "q": "Mitä \"ISO 2768-m\" tarkoittaa jyrsintäpiirustuksessa nykyään?",
+        "a": "Kirjain viittaa toleranssiluokkaan standardissa ISO 2768-1:1989, joka on kumottu ja korvattu standardilla ISO 2768:2026. Tarkista uusissa piirustuksissa voimassa olevan painoksen luokat ennen kuin siirrät vanhan kirjaimen, ja mainitse painos toleranssimerkinnässä."
+      }
+    ]
+  },
+  "cnc-turning": {
+    "slug": "cnc-sorvaus",
+    "name": "CNC-sorvaus",
+    "h1": "CNC-sorvaus: suunnitteluopas akseleille, holkeille ja kierreosille",
+    "metaTitle": "CNC-sorvaus: sorvattujen osien suunnitteluopas | Microns Hub",
+    "metaDescription": "Suunnittelusäännöt CNC-sorvatuille akseleille, holkeille ja tapeille: pituudet, säteet, kierteet, materiaalit sekä ISO 286 -sovitteiden ja pinnan merkintä.",
+    "lead": "CNC-sorvauksessa pyörähdyssymmetriset osat valmistetaan pyörittämällä työkappaletta leikkaavaa työkalua vasten. Se on tavallinen valmistustapa akseleille, holkeille, tapeille ja kierreosille, joissa on pyöreitä, samankeskisiä halkaisijoita. Tässä oppaassa käsitellään, milloin sorvaus kannattaa valita, sorvattujen osien suunnittelusäännöt ja niiden merkitseminen piirustukseen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mitä CNC-sorvaus on ja milloin se kannattaa valita",
+        "paragraphs": [
+          "CNC-sorvissa aihio, yleensä tanko, kiinnitetään istukkaan tai kiinnitysholkkiin ja sitä pyöritetään, kun työkalu liikkuu akselin suuntaisesti ja poikittain. Otsasorvaus, pitkittäissorvaus, sisäsorvaus, urasorvaus, kierteitys ja katkaisu tehdään usein yhdellä kiinnityksellä, mikä pitää halkaisijat samankeskisinä. Pyörivillä työkaluilla (live tooling) voidaan porata poikittaisreikiä tai jyrsiä tasoja ilman toista kiinnitystä.",
+          "Sorvaus sopii osille, joiden piirteet ovat pääosin samalla akselilla; pääosin prismaattinen osa kannattaa yleensä jyrsiä. Pitkät, hoikat ja halkaisijaltaan pienet osat voivat sopia pitkäsorvaukseen sveitsiläistyyppisellä sorvilla, ja halkaisijat, jotka vaativat tiukempia toleransseja tai hienompaa pintaa kuin sorvauksella saadaan, yleensä hiotaan."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Tyypilliset CNC-sorvatut osat ja mitä tarjouspyyntöön liitetään",
+        "paragraphs": [
+          "Tyypillisiä sorvattuja osia ovat akselit, holkit, tapit, välikkeet, kierteelliset sovittimet ja liittimet, joissa on usein jyrsitty taso tai poikittaisreikä.",
+          "Microns Hub on suora valmistaja, joka valmistaa osat itse Heraklionissa Kreikassa ja tekee tarjouksen 3D-mallin tai piirustuksen perusteella; myös yksittäiskappaleiden tilaukset otetaan vastaan. Lähetä tarjousta varten:"
+        ],
+        "bullets": [
+          "3D-malli, mieluiten STEP-muodossa.",
+          "PDF-piirustus sovitteita, kierteitä, karheutta ja geometrisia toleransseja varten.",
+          "Kappalemäärä sekä odotetut uusintatilaukset.",
+          "Materiaalilaatu ja vaadittu pintakäsittely."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Suunnittelusäännöt CNC-sorvatuille osille",
+        "paragraphs": [
+          "Nämä ovat yleistä konepajakäytäntöä, eivät ehdottomia rajoja. Sijoita kriittiset halkaisijat piirteisiin, jotka sorvataan samassa kiinnityksessä, mitoita ne yhdestä perusakselista ja käytä metrisiä vakiokierteitä ja vakioporakokoja."
+        ],
+        "table": {
+          "caption": "Yleiset suunnittelusäännöt CNC-sorvaukselle (tyypilliset arvot)",
+          "head": [
+            "Sääntö",
+            "Tyypillinen arvo",
+            "Miksi"
+          ],
+          "rows": [
+            [
+              "Tukematon pituus",
+              "Noin 3–4 × halkaisija istukasta; sitä pidemmille kärkipylkän tuki",
+              "Hoikat osat taipuvat ja värisevät"
+            ],
+            [
+              "Sisänurkan säde",
+              "Vakioterän kärkisäde, esim. 0,4 tai 0,8 mm",
+              "Vakiotyökalut, pienempi jännityskeskittymä"
+            ],
+            [
+              "Kierteen pää",
+              "Kierteen vapautusura tai noin 2–3 nousun ulosmeno",
+              "Työkalu tarvitsee tilaa pysähtyä"
+            ],
+            [
+              "Uran leveys",
+              "Vakioterän leveys, esim. 2 tai 3 mm",
+              "Yksi pistoliike tuottaa leveyden"
+            ],
+            [
+              "Sisäsorvatun reiän syvyys",
+              "Noin 3–4 × reiän halkaisija",
+              "Pitkät sisäsorvaustangot värisevät"
+            ],
+            [
+              "Holkin seinämänvahvuus",
+              "Noin 1 mm tai enemmän metalleissa, enemmän muoveissa",
+              "Ohuet seinämät muuttavat muotoaan kiinnitettäessä"
+            ],
+            [
+              "Särmän murto",
+              "0,2–0,5 mm × 45° viiste",
+              "Poistaa purseet, helpottaa kokoonpanoa"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiaalit CNC-sorvaukseen",
+        "paragraphs": [
+          "Tankomateriaalit eroavat lähinnä lastunhallinnan, työkalun kulumisen ja lämpökäyttäytymisen osalta. Alumiinit 6061 ja 6082 sopivat tavallisiin akseleihin ja välikkeisiin, ja 7075 tuo lisää lujuutta. Messinki CuZn39Pb3 on automaattimessinkiä, koska sen lyijy katkaisee lastut lyhyiksi. Teräs C45 on tavallinen akselimateriaali, joka voidaan nuorruttaa tai induktiokarkaista. Ruostumattomat 304 ja 316L muokkauslujittuvat ja muodostavat pitkiä, sitkeitä lastuja, joten ne vaativat terävät työkalut ja tasaisen syötön. Titaani grade 5 johtaa lämpöä huonosti, ja sitä sorvataan pienillä lastuamisnopeuksilla. POM pitää mittansa hyvin holkeissa, PA12 imee vähemmän kosteutta kuin PA6 tai PA66, ja PEEK sopii korkeisiin lämpötiloihin ja aggressiivisiin kemikaaleihin."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranssit ja pinnanlaatu CNC-sorvauksessa",
+        "paragraphs": [
+          "Toleroimattomat mitat kuuluvat yleistoleranssimerkinnän piiriin. Voimassa oleva standardi pituus- ja kulmamittojen yleistoleransseille on ISO 2768:2026, joka korvasi standardin ISO 2768-1:1989. Monissa piirustuksissa viitataan yhä vuoden 1989 painokseen, joten ilmoita, kumpaa sovelletaan.",
+          "Halkaisijoiden sovitteissa käytetään standardin ISO 286-1:2010 koodijärjestelmää, ja rajapoikkeamat on taulukoitu standardissa ISO 286-2:2010. Laakerin tai tapin reikä on usein H7; g6-akseli antaa liukusovitteen, h6 tiukan paikoitussovitteen, k6 välisovitteen ja p6 kevyen ahdistussovitteen.",
+          "Geometriset toleranssit sopivat siihen, missä sorvaus on vahvimmillaan: heitto, lieriömäisyys ja samankeskisyys suhteessa perusakseliin. Laakerinpaikoissa heitto kuvaa toimintaa usein paremmin kuin pelkät tiukat halkaisijatoleranssit.",
+          "Pinnankarheus merkitään standardin ISO 21920-1:2021 graafisilla symboleilla, yleensä Ra-arvolla. Ra 3,2 µm on tyypillinen sorvattu pinta; Ra 1,6 tai 0,8 µm on yleinen liuku- ja tiivistyspinnoissa."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Milloin CNC-sorvaus kannattaa valita jyrsinnän sijaan?",
+        "a": "Kun useimmat piirteet ovat samalla akselilla, kuten akseleissa, tapeissa, holkeissa ja kiekoissa, koska sorvaus tuottaa samankeskiset halkaisijat yhdellä kiinnityksellä. Pääosin prismaattinen osa yleensä jyrsitään. Osat, joissa on molempia, voidaan usein valmistaa sorvissa pyörivillä työkaluilla tai sorvata ja sen jälkeen jyrsiä."
+      },
+      {
+        "q": "Mitä ovat sorvin pyörivät työkalut?",
+        "a": "Pyörivät työkalut ovat sorvin revolverissa olevia moottorikäyttöisiä poria, varsijyrsimiä tai kierretappeja, jotka pyörivät omalla karallaan, kun työkappale pidetään paikallaan tai indeksoidaan. Niillä tehdään poikittaisreiät, tasot ja kiilaurat ilman erillistä jyrsintäkiinnitystä, jolloin nämä piirteet pysyvät linjassa sorvatun akselin kanssa."
+      },
+      {
+        "q": "Miten sorvatut kierteet tulisi määrittää?",
+        "a": "Käytä vakiomerkintää, esimerkiksi M10 karkealle nousulle tai M10×1,25 hienonousulle, lisää toleranssiluokka, kuten 6g ulkokierteille, ja ilmoita täyden kierteen pituus. Vakiokierteet on helppo tarkastaa tulkeilla; epästandardit nousut on vaikeampi tarkastaa."
+      },
+      {
+        "q": "Tarvitaanko piirustus, jos lähetän 3D-mallin?",
+        "a": "Yksinkertaisille osille, joihin sovelletaan yleistoleransseja, malli riittää. Piirustus tarvitaan, kun sovitteilla, kierteillä, karheudella, heitolla tai kovuudella on merkitystä, koska malli ei välitä näitä tietoja luotettavasti. Ilman piirustusta kaikkia mittoja käsitellään yleistoleranssien alaisina."
+      }
+    ]
+  },
+  "laser-cutting": {
+    "slug": "laserleikkaus",
+    "name": "Laserleikkaus",
+    "h1": "Ohutlevyn laserleikkaus: suunnittelusäännöt kuitulaserilla leikatuille aihioille",
+    "metaTitle": "Ohutlevyn laserleikkaus: suunnitteluopas | Microns Hub",
+    "metaDescription": "Näin ohutlevyn kuitulaserleikkaus toimii: railo, lämpövaikutusalue, reikien ja kannasten koot, ISO 9013 -leikkauslaatu ja mitä tarjouspyyntöön liitetään.",
+    "lead": "Laserleikkaus tekee tasaisesta levystä valmiita aihioita tai myöhemmin särmättäviä levityksiä sulattamalla kapean linjan fokusoidulla säteellä ja puhaltamalla sulan pois apukaasulla. Tässä oppaassa käsitellään, milloin kuitulaserleikkaus kannattaa valita, suunnittelusäännöt, sopivat materiaalit ja leikkauslaadun määrittäminen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mitä kuitulaserleikkaus on ja milloin se kannattaa valita",
+        "paragraphs": [
+          "Kuitulaser fokusoi säteensä pieneen pisteeseen, lävistää levyn ja seuraa sitten lyhyttä sisäänajoa muotoon. Kun apukaasuna on happi, teräs palaa leikkauksessa ja tuo lisää lämpöä; typellä kaasu vain puhaltaa sulan pois ja jättää oksidittoman reunan. TWI:n laserleikkausta käsittelevä Job Knowledge -artikkeli kuvaa prosessin.",
+          "Leikkaus poistaa kapean kaistaleen, railon, ja jättää reunaan ohuen lämpövaikutusalueen (HAZ). Koska työkaluja ei tarvita, laserleikkaus sopii lähes minkä tahansa muotoisille tasoprofiileille pienissä ja keskisuurissa määrissä. Vesileikkaus on parempi valinta, kun lämmöntuontia on vältettävä, lävistys suurille määrille yksinkertaisia piirteitä ja koneistus tarkasti toleroiduille rei'ille, kierteille tai 3D-piirteille."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Tyypilliset laserleikatut osat ja mitä tarjouspyyntöön liitetään",
+        "paragraphs": [
+          "Tyypillisiä osia ovat kiinnikkeet, asennuslevyt, laipat, välilevyt, peitelevyt, koteloiden levitykset sekä kieli- ja urailiitoksin kootut runko-osat.",
+          "Microns Hub on suora valmistaja, joka valmistaa osat itse Heraklionissa Kreikassa, tekee tarjouksen 3D-mallin tai piirustuksen perusteella ja ottaa vastaan myös yksittäisten osien tilauksia. Lähetä tarjousta varten:"
+        ],
+        "bullets": [
+          "valmiin osan 3D-malli (STEP) tai levityksen DXF",
+          "piirustus, jossa on toleranssit, leikkauslaatuvaatimukset ja mahdolliset särmäykset",
+          "materiaalilaatu ja levynpaksuus",
+          "kappalemäärä",
+          "mahdollinen pintakäsittely, kuten purseenpoisto tai jauhemaalaus"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Suunnittelusäännöt laserleikatulle ohutlevylle",
+        "paragraphs": [
+          "Alla olevat arvot ovat yleisiä konepajan ohjearvoja suhteessa levynpaksuuteen t, eivät standardin rajoja; ne vaihtelevat materiaalin mukaan. Piirrä osa nimellismittoihin, koska railon kompensointi asetetaan leikkausohjelmassa. Mikroliitokset, jotka pitävät pieniä osia kiinni levyssä, jättävät pienen jäljen."
+        ],
+        "table": {
+          "caption": "Tyypilliset suunnitteluohjeet kuitulaserleikkaukseen",
+          "head": [
+            "Piirre",
+            "Tyypillinen ohjearvo",
+            "Syy"
+          ],
+          "rows": [
+            [
+              "Pienin reiän halkaisija",
+              "noin 1 × t, enemmän paksussa tai ruostumattomassa levyssä",
+              "pienet reiät ylikuumenevat ja tulevat kartiomaisiksi"
+            ],
+            [
+              "Reiän tai uran etäisyys osan reunasta",
+              "noin 1 × t",
+              "ohut kannas vääntyy lämmöstä"
+            ],
+            [
+              "Kannas aukkojen välissä",
+              "noin 1 × t",
+              "kapeat kannakset vääntyvät"
+            ],
+            [
+              "Reiän reunan etäisyys taivutusviivasta",
+              "noin 2 × t plus taivutuksen sisäsäde",
+              "lähellä olevat reiät venyvät särmättäessä"
+            ],
+            [
+              "Sisänurkat",
+              "pieni säde terävän nurkan sijaan",
+              "vähentää jännityskeskittymää ja nurkan palamista"
+            ],
+            [
+              "Railo",
+              "noin 0,1–0,3 mm ohuessa levyssä",
+              "on merkitystä tiukoissa urasovitteissa"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiaalit laserleikkaukseen",
+        "paragraphs": [
+          "Rakenneteräs S235 ja S355 leikkautuu helposti hapella tai typellä. Myös teräs C45 leikkautuu hyvin, mutta sen korkeampi hiilipitoisuus voi karkaista leikkausreunan. Ruostumattomat teräkset 304 ja 316L leikataan yleensä typellä kirkkaan, oksidittoman reunan saamiseksi.",
+          "Alumiinit 6061 ja 6082 heijastavat valoa, minkä kuitulaserit käsittelevät paremmin kuin CO2-laserit. Alumiini 7075 voidaan leikata, mutta sen reunaan voi syntyä hienoja halkeamia, joten kriittiset reunat usein koneistetaan. Kupari Cu-ETP ja messinki CuZn39Pb3 heijastavat valoa ja johtavat hyvin, joten ohuemmat levynpaksuudet ovat tavallisia. Titaani grade 5 leikataan yleensä argonilla hauraan reunan välttämiseksi. Useimmat muovit koneistetaan sen sijaan."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Laserleikkauksen toleranssien ja leikkauslaadun määrittäminen",
+        "paragraphs": [
+          "ISO 9013:2017 luokittelee termiset leikkaukset, mukaan lukien laserleikkaukset 0,5–32 mm:n paksuuksissa. Se luokittaa leikkauspinnan kohtisuoruus- tai kaltevuustoleranssin ja profiilin keskikorkeuden (Rz5) mukaan ja antaa toleranssiluokat leikatuille mitoille; kun standardiin viitataan vaadituilla alueilla, hyväksyttävä reuna on määritetty.",
+          "Yleisille pituus- ja kulmamitoille ISO 2768:2026 asettaa toleranssirajat ja korvaa kumotun standardin ISO 2768-1:1989; vanhemmissa piirustuksissa voidaan yhä viitata vuoden 1989 painokseen, joten ilmoita, kumpaa sovelletaan. Laserleikattu reikä on hieman kartiomainen, joten reikä, joka vaatii standardin ISO 286-1:2010 toleranssiluokan, kuten H7, leikataan alimittaiseksi ja sitten porataan tai kalvitaan. Määritä tasomaisuus vain tarvittaessa, koska lämpö voi taivuttaa ohuita osia."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Mikä on pienin reikä, jonka voi laserleikata ohutlevyyn?",
+        "a": "Yleinen ohje on halkaisija, joka on vähintään levynpaksuuden suuruinen, paksussa ruostumattomassa teräksessä enemmän. Pienemmät reiät tulevat kartiomaisiksi ja hieman soikeiksi. Tarkkaa tai kierteitettävää pientä reikää varten leikataan esireikä, joka porataan, kalvitaan tai kierteitetään."
+      },
+      {
+        "q": "Muuttaako laserleikkaus materiaalin ominaisuuksia reunan lähellä?",
+        "a": "Kyllä, kapealla lämpövaikutusalueella. Niukkahiilisissä ja ruostumattomissa teräksissä tällä on yleensä vähän käytännön merkitystä. C45:ssä reuna voi karkaistua, ja alumiinissa 7075 se voi haljeta. Jos reunaan kohdistuu väsyttävää kuormitusta, määritä vaikutusalueen materiaalin poisto."
+      },
+      {
+        "q": "Lähetänkö laserleikattavasta osasta DXF:n vai 3D-mallin?",
+        "a": "Tasaiselle osalle riittää mittakaavassa 1:1 oleva DXF, jossa on siistit, suljetut ääriviivat. Jos osa särmätään myöhemmin, 3D-malli on hyödyllisempi, koska levitys voidaan laskea särmäyspuristimen työkaluihin sopivilla taivutusvaroilla. Liitä molemmissa tapauksissa mukaan piirustus."
+      },
+      {
+        "q": "Onko apukaasulla merkitystä, jos osa maalataan tai hitsataan?",
+        "a": "Voi olla. Hapella leikatun seostamattoman teräksen reunassa on ohut oksidikerros, joka voi irrota jauhemaalin alta ja heikentää hitsin laatua, joten se usein hiotaan tai puhalletaan pois. Typellä leikatut reunat ovat oksidittomia ja vaativat yleensä vähemmän esikäsittelyä."
+      }
+    ]
+  },
+  "sheet-metal-bending": {
+    "slug": "sarmays",
+    "name": "Särmäys",
+    "h1": "Ohutlevyn särmäys särmäyspuristimella: suunnittelusäännöt insinööreille",
+    "metaTitle": "Ohutlevyn särmäys: suunnittelusäännöt | Microns Hub",
+    "metaDescription": "Särmäys suunnittelijoille: sisäsäde, K-kerroin, taivutusvara, laipan vähimmäispituus, reiän etäisyys taivutuksesta, vapautusleikkaus ja valssaussuunta.",
+    "lead": "Särmäyksessä tasainen, laserleikattu tai lävistetty aihio muovataan osaksi painamalla se ylätyökalulla V-alatyökaluun. Tässä oppaassa käsitellään, mitä suunnittelijoiden kannattaa päättää ennen tilaamista: sisäsäde, K-kerroin ja taivutusvara, laipan vähimmäispituus, reiän etäisyys taivutuksesta, taivutuksen vapautusleikkaus ja valssaussuunta.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mitä särmäys on ja milloin se kannattaa valita",
+        "paragraphs": [
+          "Suurin osa särmäyspuristintyöstä on ilmasärmäystä: ylätyökalu painaa levyn V-alatyökaluun painamatta sitä pohjaan asti, ja ylätyökalun painumasyvyys määrää kulman. Yhdellä työkalusarjalla saadaan monia kulmia, mikä sopii prototyypeille sekä pienille ja keskisuurille sarjoille. Haittapuolena on takaisinjousto, joka kompensoidaan särmäämällä hieman tavoitekulman ohi.",
+          "Särmäys sopii osille, joiden paksuus on vakio. Muut menetelmät sopivat paremmin vaihtelevalle seinämänpaksuudelle tai tiukoille sovitteille monilla pinnoilla (koneistus), saumattomille sylintereille (syvävetäminen tai painosorvaus) tai erittäin suurille määrille pientä osaa (meistäminen jatkuvatoimisella työkalulla)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Särmäys: tyypilliset osat ja mitä tarjouspyyntöön liitetään",
+        "paragraphs": [
+          "Tyypillisiä särmättyjä osia ovat asennuskiinnikkeet, elektroniikkakotelot, paneelit, joissa on taivutetut reunalaipat, koneiden suojukset ja kuparikiskot. Microns Hub on suora valmistaja, joka valmistaa osat itse Heraklionissa Kreikassa, tekee tarjouksen 3D-mallin tai piirustuksen perusteella ja ottaa vastaan myös yksittäisten osien tilauksia. Lähetä meille:"
+        ],
+        "bullets": [
+          "3D-malli (STEP), joka on mallinnettu vakiopaksuisena ohutlevyosana",
+          "Piirustus, jossa on kriittiset mitat, toleranssit, taivutuskulmat ja puoli, johon kukin mitta viittaa",
+          "Kappalemäärä, materiaalilaatu, tila ja paksuus",
+          "Mahdollinen vaadittu pintakäsittely ja tieto siitä, mikä pinta on näkyvä pinta, koska alatyökalun olkapäät voivat jättää jälkiä ulkopintaan"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Särmäyksen suunnittelusäännöt",
+        "paragraphs": [
+          "Alla olevat arvot ovat yleisiä nyrkkisääntöjä ilmasärmäykselle, jossa t on levynpaksuus; ohjeet vaihtelevat. Ilmasärmäyksessä sisäsäde määräytyy alatyökalun aukon eikä ylätyökalun kärjen mukaan. Seostamattomalle teräkselle se arvioidaan usein noin 15–17 %:ksi V-aukosta, ja noin 8 t:n V-aukko on yleinen oletus. Taivutusvara on BA = (π/180) × A × (R + K × t), missä A on taivutuskulma asteina ja K-kerroin määrää neutraaliakselin sijainnin."
+        ],
+        "table": {
+          "caption": "Tyypilliset särmäyksen suunnittelusäännöt (t = levynpaksuus, R = sisäsäde)",
+          "head": [
+            "Sääntö",
+            "Tyypillinen arvo",
+            "Miksi"
+          ],
+          "rows": [
+            [
+              "Taivutuksen sisäsäde",
+              "Noin 1 t seostamattomalle teräkselle, ruostumattomalle usein hieman enemmän; suurempi koville tiloille",
+              "Pienemmät säteet aiheuttavat halkeiluriskin ulkopinnalla"
+            ],
+            [
+              "K-kerroin",
+              "Noin 0,3–0,5",
+              "Määrää taivutusvaran ja aihion pituuden"
+            ],
+            [
+              "Laipan vähimmäispituus",
+              "Noin 4 t ja yli puolet alatyökalun aukosta",
+              "Laipan on pysyttävä alatyökalun olkapäällä"
+            ],
+            [
+              "Reiän etäisyys taivutuksesta",
+              "Noin 2,5 t + R tai enemmän",
+              "Lähempänä olevat reiät vääristyvät"
+            ],
+            [
+              "Taivutuksen vapautusleikkaus",
+              "Leveys vähintään t; syvyys noin t + R taivutuksen ohi",
+              "Estää repeämisen reunoilla"
+            ],
+            [
+              "Valssaussuunta",
+              "Taivutusviiva poikittain valssaussuuntaan nähden",
+              "Taivutus valssaussuunnan suuntaisesti lisää halkeiluriskiä"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiaalit särmäykseen",
+        "paragraphs": [
+          "Rakenneteräkset S235–S355 särmäytyvät helposti, vaikka S355 vaatii yleensä suuremman säteen. Ruostumattomat teräkset 304 ja 316L muovautuvat hyvin, mutta joustavat enemmän takaisin ja vaativat enemmän voimaa. Kupari Cu-ETP on hyvin sitkeää ja yleinen materiaali virtakiskoissa.",
+          "Alumiinit 6061 ja 6082 T6-tilassa voivat haljeta pienillä säteillä; reilu säde, taivutus poikittain valssaussuuntaan tai pehmeämpi tila auttaa. 7075:n kylmämuovattavuus on huono, ja se yleensä koneistetaan sen sijaan. Titaani grade 5 vaatii suuret säteet, ja se muovataan usein lämpimänä. Lyijyä sisältävä messinki CuZn39Pb3 on automaattimessinkiä, jonka kylmämuovattavuus on rajallinen, joten sitä särmätään harvoin."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Särmäyksen toleranssien määrittäminen",
+        "paragraphs": [
+          "ISO 2768:2026 asettaa toleranssirajat yleisille pituus- ja kulmamitoille. Monissa olemassa olevissa piirustuksissa viitataan yhä kumottuun standardiin ISO 2768-1:1989, joten ilmoita, mitä painosta sovelletaan. Mitoita mahdollisuuksien mukaan saman laipan peruselementistä, koska useiden taivutusten yli kulkevat mitat kerryttävät virhettä, ja ilmoita, koskeeko mitta laipan sisä- vai ulkopintaa.",
+          "Käytä standardin ISO 1101:2017 mukaisia geometrisia toleransseja paneelien tasomaisuudelle, laippojen kohtisuoruudelle ja reikien sijainnille suhteessa taivutettuihin pintoihin. Sovitetta vaativat reiät viimeistellään usein muovauksen jälkeen."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Minkä sisäsäteen merkitsen särmättyyn osaan?",
+        "a": "Yleinen lähtökohta on sisäsäde, joka on yhtä suuri kuin levynpaksuus seostamattomalle teräkselle, hieman suurempi ruostumattomalle ja suurempi alumiinin koville tiloille ja titaanille. Vakiotyökaluihin sopiva säde on helpompi valmistaa kuin mielivaltainen arvo, joten merkitse se kriittiseksi vain, jos sovite riippuu siitä."
+      },
+      {
+        "q": "Pitääkö minun toimittaa levitys?",
+        "a": "Siitä on apua, koska se näyttää olettamasi taivutusvaran, mutta se ei ole välttämätön. Valmistaja laskee aihion yleensä uudelleen omalla K-kertoimellaan todelliselle materiaalille ja työkaluille, joten osaa määräävät mallin tai piirustuksen muovatut mitat eikä levityksen pituus."
+      },
+      {
+        "q": "Miksi taivutukseni halkeaa ulkopinnalta?",
+        "a": "Halkeilu johtuu yleensä säteestä, joka on liian pieni materiaalille ja sen tilalle, valssaussuunnan suuntaisesta taivutusviivasta tai molemmista. Tavallisia korjauskeinoja ovat sisäsäteen suurentaminen, osan sijoittaminen levylle niin, että taivutus kulkee poikittain valssaussuuntaan, tai pehmeämmän tilan valinta."
+      },
+      {
+        "q": "Kuinka lähelle taivutusta voin sijoittaa reiän tai uran?",
+        "a": "Yleinen sääntö on pitää reiän reuna vähintään noin 2,5 kertaa levynpaksuus plus sisäsäde etäisyydellä taivutuksesta. Lähempänä olevat reiät venyvät helposti soikeiksi. Jos piirteen on oltava lähempänä, se voidaan leikata särmäyksen jälkeen tai reiän ja taivutuksen väliin voidaan tehdä vapautusleikkaus."
+      }
+    ]
+  },
+  "welding": {
+    "slug": "hitsaus",
+    "name": "Hitsaus",
+    "h1": "Ohutlevyosien ja hitsattujen rakenteiden hitsaus: TIG, MIG/MAG ja pistehitsaus",
+    "metaTitle": "Ohutlevyn hitsaus: TIG, MIG ja pistehitsaus | Microns Hub",
+    "metaDescription": "Ohutlevyn hitsauksen suunnitteluopas: TIG, MIG/MAG ja pistehitsaus, ISO 2553 -hitsausmerkinnät, muodonmuutosten hallinta ja ISO 5817 -laatutasot.",
+    "lead": "Hitsauksella ohutlevyosat liitetään pysyviksi kokoonpanoiksi, tyypillisesti TIG-, MIG/MAG- tai vastuspistehitsauksella. Tässä oppaassa käsitellään prosessin valintaa, hitsien mitoitusta ja sijoittelua muodonmuutosten rajoittamiseksi, hitsattavia materiaaleja sekä sitä, miten hitsausmerkinnät, laatutasot ja toleranssit ilmoitetaan piirustuksessa.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mitä TIG-, MIG/MAG- ja pistehitsaus ovat ja milloin hitsaus on oikea valinta",
+        "paragraphs": [
+          "TIG-hitsauksessa (GTAW) käytetään sulamatonta volframielektrodia inertin suojakaasun, yleensä argonin, alla, ja lisäaine tuodaan erikseen. Lämmöntuontia on helppo hallita ja hitsit ovat siistejä, joten se on tavallinen valinta ohuelle ruostumattomalle teräkselle, alumiinille ja näkyville liitoksille, vaikka se on hidas.",
+          "MIG/MAG-hitsauksessa sulava lisälanka syötetään polttimen läpi: MIG inertillä kaasulla, tyypillisesti alumiinille, ja MAG aktiivisella seoksella, kuten argonin ja hiilidioksidin seoksella, tyypillisesti teräkselle. Se on nopeampi ja sopii pidemmille saumoille ja paksummille aineenvahvuuksille.",
+          "Vastuspistehitsaus sulattaa päällekkäiset levyt yhteen kahden elektrodin välissä ja muodostaa hitsauslinssin ilman lisäainetta. Se vaatii limiliitoksen ja yleensä pääsyn molemmilta puolilta.",
+          "Hitsaus sopii liitoksiin, joiden on oltava pysyviä, tiiviitä tai jäykkiä. Pultit sopivat osiin, jotka on voitava irrottaa; niitit tai puristusliittäminen (clinching) sopivat usein pinnoitetuille tai eri materiaaleista oleville levyille. Yhdestä aihiosta särmätty muoto välttää hitsauksen kokonaan."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Hitsatut ohutlevyosat ja mitä hitsaustarjouspyyntöön liitetään",
+        "paragraphs": [
+          "Tyypillisiä hitsattuja osia ovat rungot, kotelot, tiiviit altaat ja säiliöt, tukilevyillä vahvistetut kiinnikkeet ja koneiden suojukset.",
+          "Microns Hub valmistaa osat itse Heraklionissa Kreikassa, tekee tarjouksen 3D-mallin tai piirustuksen perusteella ja ottaa vastaan myös yksittäisten osien tilauksia. Lähetä meille hitsatun osan tarjousta varten:"
+        ],
+        "bullets": [
+          "Kokoonpanon 3D-malli (STEP), jossa jokainen levyosa on erillinen kappale.",
+          "Piirustus, jossa on hitsausmerkinnät, laatutaso ja hitsauksen jälkeen pidettävät mitat.",
+          "Kunkin osan materiaalilaatu ja paksuus.",
+          "Tarvittava kappalemäärä.",
+          "Pintakäsittely: hitsattu sellaisenaan, tasoon hiottu, harjattu, passivoitu tai pinnoitettu."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Hitsattujen ohutlevyosien suunnittelusäännöt ja hitsausmuodonmuutokset",
+        "paragraphs": [
+          "Hitsiaine kutistuu jäähtyessään ja vetää osan pois muodostaan. Yleisiä suunnitteluohjeita ovat ylihitsauksen välttäminen, hitsien sijoittaminen lähelle neutraaliakselia tai symmetrisesti sen suhteen sekä katkohitsien käyttö, kun jatkuvaa saumaa ei tarvita.",
+          "Pinnat ja reiät, joiden on pysyttävä tarkkoina, yleensä koneistetaan tai oikaistaan hitsauksen jälkeen."
+        ],
+        "table": {
+          "caption": "Nyrkkisäännöt hitsatuille ohutlevyosille (lähtökohtia, ei rajoja)",
+          "head": [
+            "Sääntö",
+            "Tyypillinen arvo",
+            "Miksi"
+          ],
+          "rows": [
+            [
+              "Pienahitsin koko",
+              "Kylki ≈ ohuempi osa; a-mitta ≈ 0,7 × kylki",
+              "Ylisuuret hitsit lisäävät lämpöä ja muodonmuutoksia"
+            ],
+            [
+              "I-railoinen päittäisliitos",
+              "Ei viistettä noin 3 mm:iin asti, yhdeltä puolelta",
+              "Paksummat liitokset vaativat viisteen"
+            ],
+            [
+              "Pistehitsin hitsauslinssi",
+              "d ≈ 5√t (t mm:nä)",
+              "Määrää lujuuden ja laipan leveyden"
+            ],
+            [
+              "Pistehitsien jako",
+              "Noin 3 linssin halkaisijaa tai enemmän",
+              "Rajoittaa virran ohivirtausta"
+            ],
+            [
+              "Pistehitsattujen levyjen paksuussuhde",
+              "Enintään noin 3:1",
+              "Pitää lämpötasapainon hallittavana"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiaalit TIG-, MIG/MAG- ja pistehitsaukseen",
+        "paragraphs": [
+          "Rakenneteräs S235 ja S355 hitsautuu helposti kaikilla kolmella prosessilla ja on tavallinen valinta runkoihin. Keskihiiliteräs C45 vaatii esikuumennuksen ja hallitun jäähdytyksen kovien, halkeiluherkkien vyöhykkeiden välttämiseksi, joten se useammin koneistetaan kuin hitsataan.",
+          "Ruostumattomat teräkset 304 ja 316L hitsautuvat hyvin kaikilla kolmella prosessilla, mutta niissä syntyy enemmän muodonmuutoksia kuin hiiliteräksessä suuremman lämpölaajenemisen ja pienemmän lämmönjohtavuuden vuoksi. Niukkahiilinen 316L pienentää herkistymisen riskiä hitsin lähellä; päästövärit poistetaan peittaamalla ja passivoimalla.",
+          "Alumiinit 6061 ja 6082 hitsataan TIG- tai MIG-hitsauksella 4xxx- tai 5xxx-sarjan lisäaineella, mutta lämpövaikutusalue menettää suuren osan T6-lujuudestaan. Alumiinia 7075 pidetään yleisesti sulahitsaukseen soveltumattomana kuumahalkeilun vuoksi. Titaani grade 5 voidaan TIG-hitsata, kun hitsin molemmat puolet suojataan inertillä kaasulla, koska ilman aiheuttama kontaminaatio haurastuttaa liitoksen."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Hitsausmerkinnät, hitsien laatutasot ja hitsattujen rakenteiden toleranssit",
+        "paragraphs": [
+          "ISO 2553:2019 määrittää säännöt hitsausliitosten esittämiselle piirustuksissa, mukaan lukien geometria, valmistus, laatu ja testaus. Pienahitsin koko ilmoitetaan yleensä a-mittana (esimerkiksi a3) tai kyljen pituutena (esimerkiksi z4). Standardi sallii kaksi merkintäjärjestelmää, joten piirustuksessa tulee ilmoittaa, kumpaa käytetään.",
+          "Hyväksyttävät hitsausvirheet määräytyvät laatutason mukaan: ISO 5817:2023 sulahitsatulle teräkselle, nikkelille, titaanille ja niiden seoksille ja ISO 10042:2018 kaarihitsatulle alumiinille. Molemmat kattavat materiaalin noin 0,5 mm:n paksuudesta alkaen ja käyttävät tasoja B, C ja D, joista B on vaativin. Vastuspistehitsit jäävät molempien ulkopuolelle, ja ne määritetään yleensä linssin koon ja testauksen perusteella.",
+          "Hitsattujen kokoonpanojen pituuksien, kulmien, muodon ja sijainnin yleistoleranssit voidaan määrittää standardin ISO 13920:2023 mukaan; siinä on neljä luokkaa, jotka perustuvat tavanomaiseen konepajatarkkuuteen. Asennuspinnat ja reiät tarvitsevat omat geometriset toleranssinsa suhteessa peruselementtiin."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Pitäisikö piirustukseen merkitä TIG- vai MIG/MAG-hitsaus?",
+        "a": "Yleensä on parempi määrittää hitsin koko, laatutaso ja pintakäsittely ja jättää prosessin valinta valmistajalle. TIG valitaan tyypillisesti ohuelle levylle, ruostumattomalle teräkselle, alumiinille ja näkyville hitseille; MIG/MAG pidemmille saumoille ja paksummalle teräkselle, joissa hitsiaineentuotto on tärkeämpää kuin ulkonäkö."
+      },
+      {
+        "q": "Kuinka paljon hitsaus muuttaa ohutlevyosan muotoa?",
+        "a": "Yksittäistä lukua ei ole: se riippuu materiaalista, paksuudesta, hitsin koosta ja sijoittelusta. Pienemmät, symmetriset ja katkonaiset hitsit sekä kiinnittimet vähentävät muodonmuutoksia. Jos pinnan tai reikäkuvion on oltava tarkka hitsauksen jälkeen, merkitse se piirustukseen, jotta se voidaan koneistaa tai oikaista jälkikäteen."
+      },
+      {
+        "q": "Riittääkö 3D-malli, vai tarvitaanko hitsausmerkinnät?",
+        "a": "3D-malli näyttää geometrian, mutta yleensä ei hitsin tyyppiä, kokoa, pituutta tai laatutasoa, joten valmistajan pitäisi valita ne itse. Piirustus, jossa on ISO 2553 -merkinnät, tai huomautus, jossa ilmoitetaan hitsin koko, laajuus ja laatutaso, poistaa tämän epäselvyyden."
+      },
+      {
+        "q": "Heikentääkö hitsaus alumiinia 6061 tai 6082?",
+        "a": "Kyllä, paikallisesti. T6-tilassa lämpövaikutusalue menettää merkittävän osan lujuudestaan, ja hitsiaine on tyypillisesti perusainetta heikompaa. Suunnittelijat käyttävät hitsien lähellä alennettuja lujuusarvoja, sijoittavat hitsit vähemmän kuormitetuille alueille tai, kun se on käytännöllistä, liuotushehkuttavat ja vanhentavat osan hitsauksen jälkeen."
+      }
+    ]
+  },
+  "anodizing": {
+    "slug": "anodisointi",
+    "name": "Anodisointi",
+    "h1": "Alumiiniosien anodisointi: suunnitteluopas rikkihappo- ja kova-anodisointiin",
+    "metaTitle": "Alumiinin anodisointi: suunnitteluopas | Microns Hub",
+    "metaDescription": "Alumiinin anodisointi: rikkihappo- ja kova-anodisointi, värjäys ja tiivistys (ISO 7599, ISO 10074). Ohjeet kasvulle, maskaukselle, kierteille ja seokselle.",
+    "lead": "Anodisointi muuttaa alumiiniosan pinnan kovaksi, huokoiseksi oksidikerrokseksi, joka kasvaa itse metallista sen sijaan, että se levitettäisiin pinnalle. Tässä oppaassa käsitellään rikkihappo- ja kova-anodisointia, värjäystä ja tiivistystä sekä kasvuun, maskaukseen ja seosvalintaan liittyviä päätöksiä, jotka on ratkaistava piirustuksessa ennen tilaamista.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mitä anodisointi on ja milloin se kannattaa valita",
+        "paragraphs": [
+          "Anodisoinnissa osa toimii anodina happamassa elektrolyytissä, yleensä rikkihapossa. Virta muuttaa pinnan oksidiksi; osa kerroksesta kasvaa ulospäin ja osa tunkeutuu metalliin, joten se ei voi irrota kuten maali. Kova-anodisointi tehdään kylmemmässä ja suuremmalla virrantiheydellä, jolloin saadaan paksumpia, tiiviimpiä ja kulutusta kestäviä kalvoja. Yhdysvaltalainen spesifikaatio MIL-PRF-8625 kutsuu näitä nimillä Type II ja Type III.",
+          "Anodisointi sopii alumiiniosille, jotka tarvitsevat korroosionkestävyyttä, värjätyn värin, sähköeristyksen tai kulutuspinnan. Toinen menetelmä on parempi, kun pinnan on pysyttävä sähköä johtavana (konversiopinnoite), kun osa hitsataan tai taivutetaan jälkikäteen tai kun väsymiskestävyys on kriittinen, koska anodiset kalvot, erityisesti kovapinnoitteet, alentavat väsymislujuutta."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Anodisoidut osat ja mitä tarjouspyyntöön liitetään",
+        "paragraphs": [
+          "Tyypillisiä anodisoituja osia ovat koneistetut kotelot, etupaneelit, kiinnikkeet, optiikan pidikkeet, kiinnitysjigit, männät ja liukujohteet. Microns Hub valmistaa osat itse Heraklionissa Kreikassa, tekee tarjouksen 3D-mallin tai piirustuksen perusteella ja ottaa vastaan myös yksittäisten osien tilauksia. Lähetä anodisoitavan osan tarjousta varten:"
+        ],
+        "bullets": [
+          "3D-malli (STEP) ja piirustus",
+          "seos ja tila, esimerkiksi 6082-T6",
+          "kappalemäärä",
+          "pintakäsittely: rikkihappo- tai kova-anodisointi, paksuus, väri, tiivistetty tai tiivistämätön",
+          "maskattavat pinnat ja hyväksyttävät kontaktikohdat"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Anodisoinnin suunnittelusäännöt: kasvu, reunat ja maskaus",
+        "paragraphs": [
+          "Yleisen säännön mukaan noin puolet kovapinnoitteesta kasvaa alkuperäisen pinnan yläpuolelle ja puolet tunkeutuu sen alle; ohuemmissa rikkihappokalvoissa pinnan yläpuolelle kasvava osuus on pienempi. Alla olevat arvot ovat yleistä konepajakäytäntöä, eivät standardin rajoja; käytä tarkkojen piirteiden kohdalla anodisoijan omia tietoja.",
+          "Merkitse maskattavat piirteet, kuten sovitereiät, kierteet ja hiotut pinnat, piirustukseen ja näytä, mihin kontaktipuristin saa tulla, koska se kohta jää pinnoittamatta. Anodisointi toistaa työstöjäljet, joten viimeistele pinta ensin; lasikuulapuhallus antaa tasaisen mattapinnan. Väri lisätään ennen tiivistystä, ja kulutukseen tarkoitetut kovapinnoitteet jätetään usein tiivistämättä, koska tiivistys heikentää hankauskestävyyttä."
+        ],
+        "table": {
+          "caption": "Tyypilliset anodisoinnin suunnitteluarvot",
+          "head": [
+            "Sääntö",
+            "Tyypillinen arvo",
+            "Miksi"
+          ],
+          "rows": [
+            [
+              "Koriste- ja suojakalvon paksuus",
+              "noin 5–25 µm",
+              "paksummat kalvot ulkokäyttöön"
+            ],
+            [
+              "Kovapinnoitteen paksuus",
+              "noin 25–75 µm, usein 50 µm",
+              "paksummat kalvot muuttuvat hauraiksi ja karheiksi"
+            ],
+            [
+              "Halkaisijan muutos",
+              "noin 2 × kasvu",
+              "kasvua tapahtuu molemmilla puolilla"
+            ],
+            [
+              "60°:n kierteen kylkihalkaisijan muutos",
+              "noin 4 × kasvu",
+              "kylkikulma moninkertaistaa kasvun; maskaa tai mitoita etukäteen"
+            ],
+            [
+              "Ulkoreunan säde, kova-anodisointi",
+              "noin 0,5 mm tai enemmän",
+              "kalvo halkeilee ja palaa terävissä reunoissa"
+            ],
+            [
+              "Umpireiät ja urat",
+              "kalvo ohenee, usein yli noin yhden halkaisijan syvyydessä",
+              "elektrolyytti ja virta ulottuvat huonosti pohjaan"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Anodisointiin soveltuvat alumiiniseokset ja niiden vaikutus väriin",
+        "paragraphs": [
+          "6061 ja 6082 antavat kirkkaan, tasaisen kalvon, joka värjäytyy yhtenäisesti, joten ne ovat tavallinen valinta värillisiin ja ulkonäköosiin. 7075 soveltuu rikkihappo- ja kova-anodisointiin ja valitaan lujuutensa vuoksi, mutta kirkkaat kalvot voivat näyttää hieman kellertäviltä ja värjätyt sävyt voivat poiketa samasta väriaineesta 6061:ssä tai 6082:ssa. Kuparipitoiset 2xxx-seokset ja runsaasti piitä sisältävät valuseokset antavat tummempia ja epätasaisempia kalvoja.",
+          "Kovapinnoitteet ovat luonnostaan harmaita tai tummanpronssisia; musta on tavallinen värjätty kovapinnoite. Muut metallit vaativat muita pintakäsittelyjä: ruostumattomat teräkset 304 ja 316L passivoidaan, teräkset C45 ja S235/S355 pinnoitetaan galvaanisesti tai maalataan, ja titaani grade 5 anodisoidaan eri prosessilla, jota käytetään interferenssivärien tuottamiseen tai kiinnileikkautumisen estämiseen."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Anodisoitujen osien toleranssien ja pinnoitepaksuuden määrittäminen",
+        "paragraphs": [
+          "Ilmoita, koskevatko mitat tilannetta ennen anodisointia vai sen jälkeen; valmiit mitat, joissa kasvun huomioiminen jätetään koneistajalle, ovat turvallisempi valinta. Yleistoleransseja koskee nykyään ISO 2768:2026, joka korvasi standardin ISO 2768-1:1989; piirustuksissa viitataan usein yhä merkintään \"ISO 2768-m\", joten ilmoita tarkoitettu painos. Sovitetoleranssit, kuten H7, voivat olla kapeampia kuin pinnoitteen kasvu, joten nämä piirteet maskataan tai koneistetaan sovittuun mittaan ennen anodisointia.",
+          "Määritä pinnoite standardin mukaan: ISO 7599:2018 koriste- ja suojakalvoille, joiden ominaisuudet, testausmenetelmät ja vähimmäissuorituskykyvaatimukset se määrittää, ja ISO 10074:2021 kovapinnoitteille; sen liite A luettelee tiedot, jotka asiakas toimittaa anodisoijalle. Paksuus tarkastetaan yleensä pyörrevirtamittauksella standardin ASTM B244 mukaisesti nimetyiltä merkittäviltä pinnoilta."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Muuttaako anodisointi osani mittoja?",
+        "a": "Kyllä. Kalvo kasvaa osittain ulospäin, joten ulkomitat kasvavat ja reiät pienenevät. Kova-anodisoinnissa yleinen sääntö on, että noin puolet kalvosta on kasvua pinnan yläpuolelle, joten 50 µm:n pinnoite kasvattaa halkaisijaa noin 50 µm. Rikkihappokalvot muuttavat halkaisijaa vähemmän, yleensä muutamasta noin kahteenkymmeneen mikrometriin, millä on merkitystä sovitteille ja kierteille."
+      },
+      {
+        "q": "Voiko anodisoidun osan maadoittaa sähköisesti?",
+        "a": "Anodinen kalvo on sähköeriste, joten anodisoitu pinta ei muodosta luotettavaa maadoituskontaktia. Kun kontaktia tarvitaan, maskaa nämä alueet, jotta ne jäävät pinnoittamatta, poista kalvo paikallisesti koneistamalla anodisoinnin jälkeen tai valitse sen sijaan sähköä johtava konversiopinnoite."
+      },
+      {
+        "q": "Miksi kaksi samaan väriin värjättyä osaa näyttää erilaiselta?",
+        "a": "Väri riippuu seoksesta, tilasta, pinnan viimeistelystä, kalvonpaksuudesta ja värikylvyn kunnosta. Eri seokset tai tankoerät ottavat saman väriaineen vastaan eri tavoin, ja puhallettu pinta näyttää vaaleammalta kuin koneistettu. Värin yhteneväisyyden säilyttämiseksi käytä yhtä seosta ja samaa esikäsittelyä, anodisoi osat yhdessä ja sovi vertailunäytteestä."
+      },
+      {
+        "q": "Valitsenko kova-anodisoinnin vai rikkihappoanodisoinnin?",
+        "a": "Valitse rikkihappoanodisointi korroosiosuojaukseen, ulkonäköön ja värjättyihin väreihin. Valitse kova-anodisointi liukuvaan tai hankaavaan kosketukseen, kuten mäntiin ja johteisiin, ja hyväksy tummempi luonnollinen väri, suurempi kasvu ja pienempi väsymislujuus."
+      }
+    ]
+  },
+  "powder-coating": {
+    "slug": "jauhemaalaus",
+    "name": "Jauhemaalaus",
+    "h1": "Teräs- ja alumiiniosien jauhemaalaus: suunnitteluopas",
+    "metaTitle": "Jauhemaalaus: metalliosien suunnitteluopas | Microns Hub",
+    "metaDescription": "Teräs- ja alumiiniosien jauhemaalaus: esikäsittely, kalvonpaksuus, reikien mitoitusvaraukset, reunasäteet, maskaus, tartuntakokeet ja korroosiorasitus.",
+    "lead": "Jauhemaalauksessa kuiva kertamuovijauhe ruiskutetaan sähköstaattisesti metalliosaan ja kovetetaan uunissa yhtenäiseksi kalvoksi, jonka paksuus on tyypillisesti 60–120 µm. Tässä oppaassa käsitellään, milloin se sopii teräs- ja alumiiniosille, miten esikäsittely, reunat ja maskaus huomioidaan suunnittelussa ja mitä piirustukseen merkitään.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Mitä jauhemaalaus on ja milloin se kannattaa valita",
+        "paragraphs": [
+          "Jauhe, yleensä polyesteri-, epoksi- tai hybridihartsi, varataan ruiskupistoolissa, ja se hakeutuu maadoitettuun osaan. Uunissa, tavallisesti noin 160–200 °C:n metallilämpötilassa noin 10–20 minuutin ajan jauheesta riippuen, se sulaa, levittyy ja silloittuu liuotteettomaksi kalvoksi, jolla on hyvä iskun- ja kemikaalinkestävyys.",
+          "Se sopii kiinnikkeisiin, runkoihin, koteloihin ja kuoriin, jotka tarvitsevat väriä ja korroosiosuojaa. Valitse toinen menetelmä, kun pinnan on oltava ohut tai sähköä johtava (alumiinilla anodisointi tai konversiopinnoite, teräksellä galvaaninen pinnoitus), kun osa ei kestä kovetuslämpötilaa tai kun teräs tarvitsee uhrautuvan sinkkisuojan (kuumasinkitys, yksinään tai jauhemaalin alla). Ulkona käytettävissä osissa käytetään yleensä polyesteriä, koska epoksi liituuntuu auringonvalossa."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Jauhemaalatut osat ja mitä tarjouspyyntöön liitetään",
+        "paragraphs": [
+          "Tyypillisiä osia ovat ohutlevykotelot, hitsatut rungot, koneiden suojukset, kiinnikkeet ja koneistetut alumiinikuoret. Microns Hub valmistaa osat itse Heraklionissa Kreikassa, tekee tarjouksen 3D-mallin tai piirustuksen perusteella ja ottaa vastaan myös yksittäisten osien tilauksia. Lähetä meille:"
+        ],
+        "bullets": [
+          "3D-malli (STEP) ja piirustus, johon on merkitty maskattavat kierteet, reiät ja pinnat",
+          "kappalemäärä, perusmateriaali ja sen tila",
+          "jauhetyyppi, väri (esimerkiksi RAL-koodi), kiilto ja pintarakenne",
+          "tavoitekalvonpaksuus ja käyttöympäristön korroosiorasitusluokka"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Jauhemaalauksen suunnittelusäännöt",
+        "paragraphs": [
+          "Pidä näitä nyrkkisääntöinä ja varmista ne maalaamon kanssa.",
+          "Valukappaleet ja sinkitty teräs voivat vapauttaa kaasua kovetuksen aikana ja aiheuttaa kalvoon rakkuloita; esilämmitys tai kaasunpoistojauhe on yleinen ratkaisu."
+        ],
+        "table": {
+          "caption": "Tyypilliset jauhemaalauksen suunnittelusäännöt",
+          "head": [
+            "Sääntö",
+            "Tyypillinen arvo",
+            "Miksi"
+          ],
+          "rows": [
+            [
+              "Kalvonpaksuus, näkyvät pinnat",
+              "Noin 60–80 µm, yksi kerros",
+              "Peittävyys ilman liiallista kertymää"
+            ],
+            [
+              "Reiät ja urat",
+              "Suurenna noin kahdella kalvonpaksuudella tai maskaa",
+              "Pinnoite kertyy molemmille puolille"
+            ],
+            [
+              "Ulkoreunat",
+              "Säde noin 0,5–1 mm tai enemmän",
+              "Kalvo ohenee terävillä reunoilla"
+            ],
+            [
+              "Syvennyksen syvyys",
+              "Mieluiten enintään sen leveys",
+              "Faradayn häkki -ilmiö estää jauhetta pääsemästä syviin, kapeisiin syvennyksiin"
+            ],
+            [
+              "Ripustuskohta",
+              "Pieni reikä piilossa olevalla pinnalla",
+              "Osat ripustetaan ja maadoitetaan paljaan kontaktin kautta"
+            ],
+            [
+              "Onteloprofiilit ja limiliitokset",
+              "Valutus- ja ilmausreiät; tiivishitsaa limitykset",
+              "Sisään jäänyt neste ja ilma purkautuvat uunissa"
+            ],
+            [
+              "Kierteet, sovite- ja maadoituspinnat",
+              "Maskaa tai kierteitä ja kalvi uudelleen maalauksen jälkeen",
+              "Pinnoite muuttaa sovitteita ja estää sähköisen kontaktin"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiaalit jauhemaalaukseen",
+        "paragraphs": [
+          "Hiiliteräkset, kuten rakenneteräs S235 ja S355 sekä C45, ovat yleisimmät alustat. Suihkupuhdistus, usein standardin ISO 8501-1:2007 esikäsittelyasteeseen Sa 2½, antaa puhtaan, profiloidun pinnan, joka maalataan ennen pikaruosteen muodostumista; rasvanpoisto ja fosfatointi on tavallinen vaihtoehto ohutlevylle.",
+          "Alumiiniseokset 6061 ja 6082 maalautuvat hyvin kromaattivapaan konversioesikäsittelyn jälkeen. 7075 voidaan maalata, mutta kovetusjakso voi hieman ylivanhentaa T6-tilaa, joten tarkista lujuus, kun marginaalit ovat pienet.",
+          "Ruostumattomat teräkset 304 ja 316L tarvitsevat harvoin pinnoitetta korroosionkestävyyden vuoksi; värin vuoksi käytetään pyyhkäisypuhallusta tai pohjamaalia, koska passiivinen pinta antaa heikon tartunnan. Useimmat muovit eivät sovellu: ne eivät johda sähköä, ja monet eivät kestä kovetuslämpötilaa."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Jauhemaalauksen määrittäminen piirustuksissa: toleranssit ja testit",
+        "paragraphs": [
+          "Ilmoita, koskevatko mitat tilannetta ennen maalausta vai sen jälkeen. ISO 2768:2026, joka korvasi standardin ISO 2768-1:1989, asettaa yleiset toleranssirajat pituus- ja kulmamitoille, mutta ei ota huomioon kalvon kertymää, joten merkitse toleroiduille rei'ille (esimerkiksi H7-sovite) ja peruselementtipinnoille maskausmerkintä tai maalauksen jälkeinen toleranssi.",
+          "Määritä kalvonpaksuus vähimmäis- ja enimmäisarvona µm:nä, mitattuna sovituilta pinnoilta magneettisella mittarilla teräksestä tai pyörrevirtamittarilla alumiinista. Tartunta tarkastetaan yleensä standardin ISO 2409:2020 mukaisella ristiinviiltokokeella, jossa luokitus 0 tai 1 hyväksytään usein. ISO 12944-2:2017 luokittelee teräsrakenteiden ilmastollisen korroosiorasituksen luokista C1 (hyvin alhainen) luokkaan C5 (hyvin korkea) sekä luokkaan CX (äärimmäinen); kun luokka mainitaan, esikäsittely ja kalvonpaksuus voidaan sovittaa siihen."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Kuinka paljon jauhemaalaus kasvattaa osan mittoja?",
+        "a": "Tyypillinen yksi kerros lisää noin 60–80 µm jokaiselle maalatulle pinnalle, joten reikä tai ura pienenee noin kaksi kertaa tämän verran, kun taas reunoille ja syviin syvennyksiin kertyy vähemmän. Kun sovitteella on merkitystä, maskaa piirre tai ilmoita sen toleranssi maalauksen jälkeen."
+      },
+      {
+        "q": "Voiko kierrereikiä jauhemaalata?",
+        "a": "Ne maskataan yleensä silikonitulpilla, jotta kierre pysyy puhtaana ja voidaan tarkastaa tulkilla oikein. Vaihtoehtoisesti kierre maalataan ja kierteitetään uudelleen, jolloin jäljelle jää paljas metalli. Merkitse jokainen maskattava kierre piirustukseen."
+      },
+      {
+        "q": "Riittääkö jauhemaalaus ulkona tai rannikolla käytettäville osille?",
+        "a": "Se riippuu paikan korroosiorasitusluokasta. Lievässä rasituksessa yksi polyesterikerros fosfatoidulla tai suihkupuhdistetulla teräksellä on yleinen. Luokissa C4 ja C5 maalaamot suosittelevat usein sinkkipölypohjamaalia tai sinkittyä terästä jauheen alle ja paksumpaa kalvoa."
+      },
+      {
+        "q": "Miten jauhemaalin tartunta tarkastetaan?",
+        "a": "Yleensä standardin ISO 2409:2020 mukaisella ristiinviiltokokeella: kalvoon leikataan ristikko metalliin asti, irtonainen pinnoite poistetaan harjaamalla tai teipillä, ja tulos luokitellaan asteikolla 0:sta (ei irtoamista) 5:een. Sovi testattavista pinnoista ja otoskoosta."
+      }
+    ]
+  }
+}

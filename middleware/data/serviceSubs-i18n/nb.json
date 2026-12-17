@@ -1,0 +1,811 @@
+{
+  "cnc-milling": {
+    "slug": "cnc-fresing",
+    "name": "CNC-fresing",
+    "h1": "CNC-fresing: konstruksjonsregler, materialer og toleranser for freste deler",
+    "metaTitle": "CNC-fresing: konstruksjonsregler og toleranser | Microns Hub",
+    "metaDescription": "CNC-fresing: hjørneradier, lommedybde, veggtykkelse, materialer, ISO 2768:2026, pasninger etter ISO 286, overflateruhet og hva du sender for tilbud.",
+    "lead": "CNC-fresing fjerner materiale fra et oppspent arbeidsstykke med roterende flerskjærsfreser og gir plane flater, lommer, spor, hull og konturer på prismatiske deler. Denne siden tar for seg når fresing er riktig valg, hva du sender for et tilbud, konstruksjonsregler, materialer og toleranser.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hva CNC-fresing er, og når du bør velge det",
+        "paragraphs": [
+          "På en 3-akset maskin når fresen delen fra én retning per oppspenning, så detaljer på andre flater krever ny oppspenning. Indeksert 3+2-fresing eller simultan 5-akset fresing vipper verktøyet eller delen for å nå skrå flater og frie former med færre oppspenninger.",
+          "Fresing passer for prismatiske deler, fra enkeltstående prototyper til serier. Hovedsakelig runde deler som aksler blir som regel billigere i dreiebenk, plane plateprofiler går ofte raskere med laser- eller vannskjæring, og svært små innvendige radier eller dype, smale spor i herdet materiale kan kreve gnistbearbeiding (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiske CNC-freste deler og hva du sender for et tilbud",
+        "paragraphs": [
+          "Typiske freste deler er kapslinger, braketter, adapterplater, fiksturer, manifolder, kjøleribber og forminnsatser.",
+          "Microns Hub lager delene selv i Heraklion i Hellas, gir tilbud ut fra en 3D-modell eller en tegning og tar imot enkeltdeler. En komplett forespørsel inneholder punktene nedenfor; hvis modell og tegning avviker fra hverandre, oppgi hvilken som gjelder."
+        ],
+        "bullets": [
+          "En 3D-modell i STEP eller et annet nøytralt format.",
+          "En 2D-tegning (PDF) med toleransesatte mål, gjenger, referanser og overflateruhet.",
+          "Antall, inkludert forventede gjentatte bestillinger.",
+          "Materiale og tilstand, for eksempel aluminium 6082-T6.",
+          "Overflatebehandling: som maskinert, glassperleblåst, anodisert eller plettert, og eventuelle maskerte flater."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruksjonsregler for CNC-freste deler",
+        "paragraphs": [
+          "Dette er vanlige tommelfingerregler for standardverktøy, ikke absolutte grenser; strammere verdier koster ofte mer.",
+          "Undersnitt krever spesialfreser som T-spor- eller svalehalefreser, og hver ekstra maskinert flate gir vanligvis en ekstra oppspenning. Angi kantbrudd med fas eller radius på tegningen."
+        ],
+        "table": {
+          "caption": "Vanlige konstruksjonsregler for CNC-fresing",
+          "head": [
+            "Regel",
+            "Typisk verdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Innvendig hjørneradius",
+              "Ca. 1/3 av lommedybden eller mer, litt over fresradien",
+              "Gir plass til en stivere fres, mindre vibrasjoner"
+            ],
+            [
+              "Lommedybde",
+              "Opptil ca. 4 × fresdiameteren",
+              "Lange verktøy bøyer seg ut"
+            ],
+            [
+              "Veggtykkelse",
+              "Minimum ca. 0,8 mm i metaller, 1,5 mm i plast",
+              "Tynne vegger fjærer"
+            ],
+            [
+              "Dybde på borede hull",
+              "Ca. 4 × diameteren; dypere hull krever stegvis boring",
+              "Sponevakuering, borvandring"
+            ],
+            [
+              "Hulldiameter",
+              "Standard borstørrelser",
+              "Unngår interpolering eller rømming"
+            ],
+            [
+              "Gjengedybde",
+              "Ca. 1,5 × nominell diameter, mer i myke materialer",
+              "Lengre gjenger gir lite ekstra styrke"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer for CNC-fresing",
+        "paragraphs": [
+          "Aluminium er det metallet som freses oftest, fordi det skjæres raskt med lav verktøyslitasje. Aluminium 6082 og 6061 er allsidige legeringer som lar seg anodisere godt; 7075 passer for høyt belastede deler.",
+          "Konstruksjonsstål S235/S355 passer for fiksturer og bunnplater; C45 er et middels karbonholdig stål som kan seigherdes. Rustfritt stål 304 og 316L motstår korrosjon, men kaldherder, så de krever skarpe verktøy og jevn sponbelastning. Titan grade 5 er sterkt og lett, men den lave varmeledningsevnen konsentrerer varmen ved skjæreeggen.",
+          "Messing CuZn39Pb3 er lettskjærende; kobber Cu-ETP velges for ledningsevnen, men er mykt og danner lett grader. POM (acetal) maskineres rent, PEEK tåler høye temperaturer og aggressive kjemikalier, og PA12 tar opp mindre fuktighet enn PA6 eller PA66. Plast krever som regel videre toleranser enn metaller fordi den utvider seg mer ved oppvarming."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranser og overflateruhet ved CNC-fresing",
+        "paragraphs": [
+          "Mål uten individuell toleranse dekkes av en merknad om generelle toleranser. Gjeldende standard er ISO 2768:2026, som erstattet ISO 2768-1:1989; mange tegninger har fortsatt gamle klassebokstaver som «ISO 2768-m», så oppgi hvilken utgave som gjelder.",
+          "Pasninger for boringer og tapper bruker ISO-kodesystemet i ISO 286-1:2010, for eksempel en boring Ø10 H7 for en styrestift. Planhet på en tetningsflate eller posisjonen til et hullmønster i forhold til referanser angis med geometriske toleranser etter ISO 1101:2017. Et tydelig referansesystem er viktig på deler med flere oppspenninger, fordi ny oppspenning kan forskyve detaljer.",
+          "Overflateruhet angis med symbolene i ISO 21920-1:2021. Freste flater ligger typisk rundt Ra 3,2 µm, Ra 1,6 µm er vanlig med finfresing, og Ra 0,8 µm eller finere krever som regel ekstra etterbearbeiding. Angi fine verdier bare på funksjonsflater."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hva er forskjellen på 3-akset og 5-akset fresing?",
+        "a": "3-akset fresing når delen fra én retning per oppspenning. 5-akset fresing vipper verktøyet eller delen, så skrå hull og konturerte flater krever færre nye oppspenninger."
+      },
+      {
+        "q": "Trenger jeg en tegning hvis jeg sender en 3D-modell?",
+        "a": "En 3D-modell definerer geometrien, men inneholder normalt ikke toleranser, gjengespesifikasjoner eller overflateruhet. Uten tegning gjelder én generell toleranse for alle mål. En tegning anbefales når detaljer er kritiske, for eksempel lagerboringer eller tetningsflater."
+      },
+      {
+        "q": "Hvorfor kan en CNC-frest lomme ikke ha skarpe innvendige hjørner?",
+        "a": "Endefreser er runde, så et loddrett innvendig hjørne beholder minst fresradien. Mindre freser etterlater en mindre radius, men kan ikke skjære like dypt uten å bøye seg ut. Hvis motdelen har et skarpt hjørne, legg til en «dog-bone»-utsparing eller fas av motdelen. Svært små hjørneradier krever som regel gnistbearbeiding (EDM)."
+      },
+      {
+        "q": "Hva betyr «ISO 2768-m» på en fresetegning i dag?",
+        "a": "Bokstaven viser til en toleranseklasse i ISO 2768-1:1989, som er trukket tilbake og erstattet av ISO 2768:2026. For nye tegninger bør du sjekke klassene i gjeldende utgave før du overfører en gammel bokstav, og oppgi utgaven i toleransemerknaden."
+      }
+    ]
+  },
+  "cnc-turning": {
+    "slug": "cnc-dreiing",
+    "name": "CNC-dreiing",
+    "h1": "CNC-dreiing: konstruksjonsveiledning for aksler, foringer og gjengede deler",
+    "metaTitle": "CNC-dreiing: veiledning for dreide deler | Microns Hub",
+    "metaDescription": "Regler for CNC-dreide aksler, foringer og tapper: lengder, radier, gjenger, materialer og hvordan pasninger etter ISO 286 og overflate angis på tegninger.",
+    "lead": "CNC-dreiing lager rotasjonssymmetriske deler ved at arbeidsstykket roterer mot et skjæreverktøy. Det er den vanlige metoden for aksler, foringer, tapper og gjengede deler med runde, konsentriske diametre. Denne veiledningen tar for seg når du bør velge dreiing, konstruksjonsreglene for dreide deler og hvordan du angir dem på en tegning.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hva CNC-dreiing er, og når du bør velge det",
+        "paragraphs": [
+          "I en CNC-dreiebenk holdes materialet, som regel stang, i en chuck eller spennhylse og roteres mens verktøyet beveger seg langs og på tvers av aksen. Plandreiing, langdreiing, utboring, sporstikking, gjengedreiing og avstikking gjøres ofte i én oppspenning, slik at diametrene blir koaksiale. Drevne verktøy (live tooling) borer tverrhull eller freser flater uten en ny oppspenning.",
+          "Dreiing passer for deler der detaljene stort sett ligger på én akse; en hovedsakelig prismatisk del freses som regel bedre. Lange, slanke deler med liten diameter kan egne seg for langdreiing (Swiss-type), og diametre som krever strammere toleranser eller finere overflate enn dreiing gir, slipes vanligvis."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiske CNC-dreide deler og hva du sender for et tilbud",
+        "paragraphs": [
+          "Typiske dreide deler er aksler, foringer, tapper, avstandshylser, gjengede adaptere og koblinger, ofte med en frest flate eller et tverrhull.",
+          "Microns Hub er en direkte produsent som lager delene selv i Heraklion i Hellas og gir tilbud ut fra en 3D-modell eller en tegning; enkeltdeler tas imot. Send følgende for et tilbud:"
+        ],
+        "bullets": [
+          "En 3D-modell, helst STEP.",
+          "En PDF-tegning for pasninger, gjenger, ruhet og geometriske toleranser.",
+          "Antall, inkludert forventede gjentatte bestillinger.",
+          "Materialkvalitet og ønsket overflatebehandling."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruksjonsregler for CNC-dreide deler",
+        "paragraphs": [
+          "Dette er vanlig verkstedpraksis, ikke absolutte grenser. Legg kritiske diametre på detaljer som dreies i én oppspenning, målsett dem fra én referanseakse, og bruk metriske standardgjenger og standard borstørrelser."
+        ],
+        "table": {
+          "caption": "Vanlige konstruksjonsregler for CNC-dreiing (typiske verdier)",
+          "head": [
+            "Regel",
+            "Typisk verdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Ustøttet lengde",
+              "Ca. 3 til 4 × diameteren fra chucken; utover det støtte med pinoldokk",
+              "Slanke deler bøyer seg ut og vibrerer"
+            ],
+            [
+              "Innvendig hjørneradius",
+              "En standard neseradius på skjæret, f.eks. 0,4 eller 0,8 mm",
+              "Standardverktøy, lavere spenningskonsentrasjon"
+            ],
+            [
+              "Gjengeende",
+              "Gjengefrigang eller utløp på omtrent 2 til 3 stigninger",
+              "Verktøyet trenger plass til å stoppe"
+            ],
+            [
+              "Sporbredde",
+              "En standard skjærbredde, f.eks. 2 eller 3 mm",
+              "Ett innstikk gir bredden"
+            ],
+            [
+              "Boringsdybde",
+              "Omtrent 3 til 4 × boringsdiameteren",
+              "Lange borestenger vibrerer"
+            ],
+            [
+              "Veggtykkelse på hylser",
+              "Rundt 1 mm eller mer i metaller, mer i plast",
+              "Tynne vegger deformeres ved oppspenning"
+            ],
+            [
+              "Kantbrudd",
+              "Fas 0,2 til 0,5 mm × 45°",
+              "Fjerner grader, letter montering"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer for CNC-dreiing",
+        "paragraphs": [
+          "Stangmaterialer skiller seg hovedsakelig i sponkontroll, verktøyslitasje og varmeoppførsel. Aluminium 6061 og 6082 passer for vanlige aksler og avstandshylser, og 7075 gir høyere fasthet. Messing CuZn39Pb3 er en automatlegering fordi blyet bryter sponet kort. Stål C45 er et standard akselmateriale som kan seigherdes eller induksjonsherdes. Rustfritt 304 og 316L kaldherder og danner lange, seige spon, så de krever skarpe verktøy og jevn mating. Titan grade 5 leder varme dårlig og dreies med lave skjærehastigheter. POM holder målene godt i foringer, PA12 tar opp mindre fuktighet enn PA6 eller PA66, og PEEK passer for høye temperaturer og aggressive kjemikalier."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranser og overflate ved CNC-dreiing",
+        "paragraphs": [
+          "Mål uten toleranse dekkes av en merknad om generelle toleranser. Gjeldende standard for generelle toleranser på lengde- og vinkelmål er ISO 2768:2026, som erstattet ISO 2768-1:1989. Mange tegninger viser fortsatt til 1989-utgaven, så oppgi hvilken som gjelder.",
+          "Pasninger på diametre bruker kodesystemet i ISO 286-1:2010, med grenseavvik i tabellene i ISO 286-2:2010. En lager- eller tappboring er ofte H7; en g6-aksel gir glidepasning, h6 en tett styrepasning, k6 en overgangspasning og p6 en lett presspasning.",
+          "Geometriske toleranser passer til det dreiing gjør godt: kast, sylindrisitet og koaksialitet mot en referanseakse. På lagerseter beskriver kast ofte funksjonen bedre enn stramme diametre alene.",
+          "Overflateruhet angis med de grafiske symbolene i ISO 21920-1:2021, vanligvis med en Ra-verdi. Ra 3,2 µm er en typisk dreid overflate; Ra 1,6 eller 0,8 µm er vanlig for løpe- og tetningsflater."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Når bør jeg velge CNC-dreiing fremfor fresing?",
+        "a": "Når de fleste detaljene ligger på én akse, som på aksler, tapper, foringer og skiver, fordi dreiing gir konsentriske diametre i én oppspenning. En hovedsakelig prismatisk del freses som regel. Deler med begge typer detaljer kan ofte lages i en dreiebenk med drevne verktøy, eller dreies og deretter freses."
+      },
+      {
+        "q": "Hva er drevne verktøy i en dreiebenk?",
+        "a": "Drevne verktøy (live tooling) er bor, endefreser eller gjengetapper i dreiebenkens revolverhode som roterer på egen spindel mens arbeidsstykket holdes fast eller indekseres. De lager tverrhull, flater og kilespor uten en egen freseoppspenning, og holder disse detaljene på linje med den dreide aksen."
+      },
+      {
+        "q": "Hvordan bør jeg spesifisere dreide gjenger?",
+        "a": "Bruk standardbetegnelsen, for eksempel M10 for grov stigning eller M10×1,25 for fin stigning, legg til en toleranseklasse som 6g for utvendige gjenger, og oppgi full gjengelengde. Standardgjenger er enkle å kontrollere med gjengelære; ikke-standard stigninger er vanskeligere å kontrollere."
+      },
+      {
+        "q": "Trenger jeg en tegning hvis jeg sender en 3D-modell?",
+        "a": "For enkle deler med generelle toleranser er en modell nok. En tegning trengs når pasninger, gjenger, ruhet, kast eller hardhet er viktige, fordi en modell ikke formidler dette pålitelig. Uten tegning behandles alle mål som om de faller inn under generelle toleranser."
+      }
+    ]
+  },
+  "laser-cutting": {
+    "slug": "laserskjaering",
+    "name": "Laserskjæring",
+    "h1": "Laserskjæring av plater: konstruksjonsregler for fiberlaserskårne emner",
+    "metaTitle": "Laserskjæring av plater: konstruksjonsregler | Microns Hub",
+    "metaDescription": "Slik virker fiberlaserskjæring av plater: snittbredde, varmepåvirket sone, hull- og stegmål, snittkvalitet etter ISO 9013 og hva du sender for tilbud.",
+    "lead": "Laserskjæring gjør flate plater til ferdige emner, eller til utbrettinger for senere bøying, ved å smelte en smal linje med en fokusert stråle og blåse smelten ut med en skjæregass. Denne veiledningen tar for seg når du bør velge fiberlaserskjæring, konstruksjonsregler, egnede materialer og hvordan du angir snittkvalitet.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hva fiberlaserskjæring er, og når du bør velge det",
+        "paragraphs": [
+          "En fiberlaser fokuserer strålen til et lite punkt, gjennomborer platen og følger deretter en kort innføring inn på konturen. Med oksygen som skjæregass brenner stålet i snittet og tilfører varme; med nitrogen driver gassen bare ut smelten og etterlater en oksidfri kant. TWIs Job Knowledge-artikkel om laserskjæring beskriver prosessen.",
+          "Snittet fjerner en smal stripe, snittbredden (kerf), og etterlater en tynn varmepåvirket sone (HAZ) langs kanten. Fordi det ikke trengs verktøy, passer laserskjæring for flate profiler med nesten hvilken som helst kontur i små og mellomstore antall. Vannskjæring er bedre der varmetilførsel må unngås, stansing ved store volumer av enkle detaljer, og maskinering for boringer med stramme toleranser, gjenger eller 3D-detaljer."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiske laserskårne deler og hva du sender for et tilbud",
+        "paragraphs": [
+          "Typiske deler er braketter, monteringsplater, flenser, shims, dekkplater, utbrettinger for kapslinger og rammedeler med tapp-og-spor-forbindelser.",
+          "Microns Hub er en direkte produsent som lager delene selv i Heraklion i Hellas, gir tilbud ut fra en 3D-modell eller tegning og tar imot enkeltdeler. Send følgende for et tilbud:"
+        ],
+        "bullets": [
+          "en 3D-modell (STEP) av den ferdige delen, eller en DXF av utbrettingen",
+          "en tegning med toleranser, krav til snittkvalitet og eventuelle bøyer",
+          "materialkvalitet og platetykkelse",
+          "antall",
+          "eventuell overflatebehandling, som avgrading eller pulverlakkering"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruksjonsregler for laserskårne plater",
+        "paragraphs": [
+          "Verdiene nedenfor er vanlige verkstedretningslinjer i forhold til platetykkelsen t, ikke grenser fra en standard; de varierer med materialet. Tegn delen i nominell størrelse, fordi kompensasjon for snittbredden legges inn i skjæreprogrammet. Mikroskjøter som holder små deler fast i platen, etterlater et lite merke."
+        ],
+        "table": {
+          "caption": "Typiske konstruksjonsretningslinjer for fiberlaserskjæring",
+          "head": [
+            "Detalj",
+            "Typisk retningslinje",
+            "Begrunnelse"
+          ],
+          "rows": [
+            [
+              "Minste hulldiameter",
+              "ca. 1 × t, mer i tykk eller rustfri plate",
+              "små hull overopphetes og blir koniske"
+            ],
+            [
+              "Hull eller spor til delens kant",
+              "ca. 1 × t",
+              "en tynn bro deformeres av varmen"
+            ],
+            [
+              "Steg mellom utsparinger",
+              "ca. 1 × t",
+              "smale steg slår seg"
+            ],
+            [
+              "Hullkant til bøyelinje",
+              "ca. 2 × t pluss innvendig bøyeradius",
+              "hull nær bøyen strekkes under bøying"
+            ],
+            [
+              "Innvendige hjørner",
+              "en liten radius i stedet for et skarpt hjørne",
+              "reduserer spenningskonsentrasjon og brenning i hjørnet"
+            ],
+            [
+              "Snittbredde",
+              "omtrent 0,1 til 0,3 mm på tynn plate",
+              "viktig for tette sporpasninger"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer for laserskjæring",
+        "paragraphs": [
+          "Konstruksjonsstål S235 og S355 skjæres lett med oksygen eller nitrogen. Stål C45 skjæres også godt, men det høyere karboninnholdet kan herde snittkanten. Rustfritt stål 304 og 316L skjæres vanligvis med nitrogen for en blank, oksidfri kant.",
+          "Aluminium 6061 og 6082 er reflekterende, noe fiberlasere håndterer bedre enn CO2-lasere. Aluminium 7075 kan skjæres, men kanten kan få fine sprekker, så kritiske kanter maskineres ofte. Kobber Cu-ETP og messing CuZn39Pb3 er reflekterende og ledende, så tynnere tykkelser er normen. Titan grade 5 skjæres vanligvis med argon for å unngå en sprø kant. De fleste plasttyper maskineres i stedet."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Slik angir du toleranser og snittkvalitet for laserskjæring",
+        "paragraphs": [
+          "ISO 9013:2017 klassifiserer termiske snitt, inkludert laserskårne snitt fra 0,5 til 32 mm tykkelse. Den graderer snittflaten etter vinkelretthets- eller vinkeltoleranse og etter middelhøyden på profilet (Rz5), og gir toleranseklasser for skjæremål; når du viser til den med de nødvendige områdene, er den akseptable kanten definert.",
+          "For generelle lengde- og vinkelmål angir ISO 2768:2026 toleransegrenser og erstatter den tilbaketrukne ISO 2768-1:1989; eldre tegninger kan fortsatt vise til 1989-utgaven, så oppgi hvilken som gjelder. Et laserskåret hull er litt konisk, så et hull som krever en toleranseklasse etter ISO 286-1:2010, som H7, skjæres med undermål og bores eller rømmes deretter. Angi planhet bare der det trengs, siden varme kan gjøre tynne deler buede."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hva er det minste hullet som kan laserskjæres i plate?",
+        "a": "En vanlig retningslinje er en diameter på minst platetykkelsen, mer i tykt rustfritt stål. Mindre hull blir koniske og litt ovale. For et nøyaktig eller gjenget lite hull, skjær et forhull og bor, røm eller gjeng det."
+      },
+      {
+        "q": "Endrer laserskjæring materialegenskapene nær kanten?",
+        "a": "Ja, innenfor en smal varmepåvirket sone. I lavkarbonstål og rustfritt stål har dette vanligvis liten praktisk betydning. I C45 kan kanten herde, og i aluminium 7075 kan den sprekke. Der kanten tar utmattingslaster, spesifiser at det påvirkede materialet skal fjernes."
+      },
+      {
+        "q": "Bør jeg sende en DXF eller en 3D-modell for en laserskåret del?",
+        "a": "For en flat del er en DXF i 1:1 med rene, lukkede konturer nok. Hvis delen skal bøyes etterpå, er en 3D-modell mer nyttig, fordi utbrettingen da kan utvikles med bøyetillegg som passer kantpressens verktøy. Legg i begge tilfeller ved en tegning."
+      },
+      {
+        "q": "Spiller skjæregassen noen rolle hvis delen skal lakkeres eller sveises?",
+        "a": "Det kan den. Oksygenskåret bløtt stål har et tynt oksidlag på kanten som kan flasse av under pulverlakk og påvirke sveisekvaliteten, så det slipes eller blåses ofte bort. Nitrogenskårne kanter er oksidfrie og trenger vanligvis mindre forbehandling."
+      }
+    ]
+  },
+  "sheet-metal-bending": {
+    "slug": "kantboying",
+    "name": "Kantbøying",
+    "h1": "Kantbøying av plater i kantpresse: konstruksjonsregler for ingeniører",
+    "metaTitle": "Kantbøying av plater: konstruksjonsregler | Microns Hub",
+    "metaDescription": "Kantbøying for konstruktører: innvendig radius, K-faktor, bøyetillegg, minste flenslengde, avstand fra hull til bøy, bøyeavlastning og valseretning.",
+    "lead": "Kantbøying gjør et flatt, laserskåret eller stanset emne om til en formet del ved at et stempel presser det ned i en V-matrise. Denne veiledningen tar for seg det konstruktører bør avklare før bestilling: innvendig radius, K-faktor og bøyetillegg, minste flenslengde, avstand fra hull til bøy, bøyeavlastning og valseretning.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hva kantbøying er, og når du bør velge det",
+        "paragraphs": [
+          "Det meste av arbeidet i kantpresse er luftbøying: stempelet presser platen ned i en V-matrise uten å presse den i bunn, og stempeldybden bestemmer vinkelen. Ett verktøysett gir mange vinkler, noe som passer for prototyper og små til mellomstore serier. Ulempen er tilbakefjæring, som kompenseres ved å bøye litt forbi målvinkelen.",
+          "Bøying passer for deler med konstant tykkelse. Andre prosesser passer bedre for varierende veggtykkelse eller stramme pasninger på mange flater (maskinering), sømløse sylindere (dyptrekking eller metalltrykking) eller svært store volumer av en liten del (stansing i følgeverktøy)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Kantbøying: typiske deler og hva du sender for et tilbud",
+        "paragraphs": [
+          "Typiske bøyde deler er monteringsbraketter, elektronikkapslinger, paneler med returkanter, maskinvern og strømskinner i kobber. Microns Hub er en direkte produsent som lager delene selv i Heraklion i Hellas, gir tilbud ut fra en 3D-modell eller tegning og tar imot enkeltdeler. Send oss:"
+        ],
+        "bullets": [
+          "En 3D-modell (STEP) bygget som platedel med konstant tykkelse",
+          "En tegning med kritiske mål, toleranser, bøyevinkler og hvilken side hvert mål gjelder",
+          "Antall, materialkvalitet, tilstand og tykkelse",
+          "Eventuell overflatebehandling, og hvilken side som er synlig, siden matriseskuldrene kan merke ytterflaten"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruksjonsregler for kantbøying",
+        "paragraphs": [
+          "Verdiene nedenfor er vanlige tommelfingerregler for luftbøying, der t er platetykkelsen; veiledningene varierer. Ved luftbøying følger den innvendige radien matriseåpningen og ikke stempelspissen. For bløtt stål anslås den ofte til omtrent 15 til 17 % av V-åpningen, og en V-åpning på ca. 8 t er et vanlig utgangspunkt. Bøyetillegget er BA = (π/180) × A × (R + K × t), der A er bøyevinkelen i grader og K-faktoren angir plasseringen av den nøytrale aksen."
+        ],
+        "table": {
+          "caption": "Typiske konstruksjonsregler for kantpresse (t = platetykkelse, R = innvendig radius)",
+          "head": [
+            "Regel",
+            "Typisk verdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Innvendig bøyeradius",
+              "Ca. 1 t for bløtt stål, ofte litt mer for rustfritt; større for harde tilstander",
+              "Mindre radier gir risiko for sprekker på utsiden"
+            ],
+            [
+              "K-faktor",
+              "Ca. 0,3 til 0,5",
+              "Bestemmer bøyetillegg og emnelengde"
+            ],
+            [
+              "Minste flenslengde",
+              "Ca. 4 t, og mer enn halve matriseåpningen",
+              "Flensen må bli liggende på matriseskulderen"
+            ],
+            [
+              "Avstand fra hull til bøy",
+              "Ca. 2,5 t + R eller mer",
+              "Hull nærmere bøyen deformeres"
+            ],
+            [
+              "Bøyeavlastning",
+              "Bredde minst t; dybde ca. t + R forbi bøyen",
+              "Hindrer oppriving i kantene"
+            ],
+            [
+              "Valseretning",
+              "Bøyelinjen på tvers av valseretningen",
+              "Bøying langs fiberretningen øker risikoen for sprekker"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer for kantbøying",
+        "paragraphs": [
+          "Konstruksjonsstål S235 til S355 bøyes lett, men S355 krever generelt en større radius. Rustfritt stål 304 og 316L formes godt, men fjærer mer tilbake og krever mer kraft. Kobber Cu-ETP er svært duktilt og vanlig til strømskinner.",
+          "Aluminium 6061 og 6082 i tilstand T6 kan sprekke ved små radier; en romslig radius, en bøy på tvers av fiberretningen eller en mykere tilstand hjelper. 7075 har dårlig kaldformbarhet og maskineres vanligvis i stedet. Titan grade 5 krever store radier og formes ofte varmt. Blyholdig messing CuZn39Pb3 er en automatlegering med begrenset kaldformbarhet, så den bøyes sjelden."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Slik angir du toleranser for kantbøying",
+        "paragraphs": [
+          "ISO 2768:2026 angir toleransegrenser for generelle lengde- og vinkelmål. Mange eksisterende tegninger viser fortsatt til den tilbaketrukne ISO 2768-1:1989, så oppgi hvilken utgave som gjelder. Målsett fra en referanse på samme flens der det er mulig, fordi mål som krysser flere bøyer akkumulerer feil, og oppgi om et mål gjelder innsiden eller utsiden av flensen.",
+          "Bruk geometriske toleranser etter ISO 1101:2017 for planhet på paneler, vinkelretthet på flenser og posisjon av hull i forhold til bøyde flater. Hull som krever pasning, ferdigbearbeides ofte etter forming."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hvilken innvendig radius bør jeg sette på den bøyde delen?",
+        "a": "Et vanlig utgangspunkt er en innvendig radius lik platetykkelsen for bløtt stål, litt mer for rustfritt, og større for harde aluminiumstilstander og titan. En radius som passer standardverktøy, er enklere å produsere enn en vilkårlig verdi, så merk den som kritisk bare hvis pasningen avhenger av den."
+      },
+      {
+        "q": "Må jeg levere en utbretting?",
+        "a": "Det hjelper, men er ikke nødvendig, fordi den viser bøyetillegget du har lagt til grunn. Produsenten vil vanligvis beregne emnet på nytt med sin egen K-faktor for det faktiske materialet og verktøyet, så det er de formede målene på modellen eller tegningen som gjelder for delen, ikke lengden på utbrettingen."
+      },
+      {
+        "q": "Hvorfor sprekker bøyen min på utsiden?",
+        "a": "Sprekker skyldes vanligvis en radius som er for liten for materialet og tilstanden, en bøyelinje som går parallelt med valseretningen, eller begge deler. Større innvendig radius, nesting av delen slik at bøyen krysser fiberretningen, eller en mykere tilstand er de vanlige tiltakene."
+      },
+      {
+        "q": "Hvor nær en bøy kan jeg plassere et hull eller spor?",
+        "a": "En vanlig regel er å holde hullkanten minst ca. 2,5 ganger platetykkelsen pluss den innvendige radien unna bøyen. Hull som ligger nærmere, har en tendens til å strekkes til ovaler. Hvis en detalj må ligge nærmere, kan den skjæres etter bøying, eller det kan lages et avlastningskutt mellom hullet og bøyen."
+      }
+    ]
+  },
+  "welding": {
+    "slug": "sveising",
+    "name": "Sveising",
+    "h1": "Sveising av platedeler og sveisekonstruksjoner: TIG, MIG/MAG og punktsveising",
+    "metaTitle": "Sveising av plater: TIG, MIG og punktsveis | Microns Hub",
+    "metaDescription": "Veiledning for sveising av plater: TIG, MIG/MAG og punktsveising, sveisesymboler etter ISO 2553, kontroll av deformasjon og kvalitetsnivåer etter ISO 5817.",
+    "lead": "Sveising sammenføyer platedeler til permanente sammenstillinger, vanligvis med TIG, MIG/MAG eller motstandspunktsveising. Denne veiledningen tar for seg valg av prosess, dimensjonering og plassering av sveiser for å begrense deformasjon, sveisbare materialer og hvordan sveisesymboler, kvalitetsnivåer og toleranser angis på tegningen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hva TIG, MIG/MAG og punktsveising er, og når sveising er riktig valg",
+        "paragraphs": [
+          "TIG-sveising (GTAW) bruker en ikke-avsmeltende wolframelektrode under inertgass, vanligvis argon, med tilsettmateriale som tilføres separat. Varmetilførselen er lett å styre og sveisene blir rene, så det er det vanlige valget for tynt rustfritt stål, aluminium og synlige skjøter, selv om metoden er langsom.",
+          "MIG/MAG-sveising mater en avsmeltende tråd gjennom sveisepistolen: MIG med inertgass, typisk for aluminium, og MAG med en aktiv blanding som argon og karbondioksid, typisk for stål. Metoden er raskere og passer for lengre sømmer og tykkere tverrsnitt.",
+          "Motstandspunktsveising smelter sammen overlappende plater mellom to elektroder og danner en sveiselinse uten tilsettmateriale. Den krever en overlappskjøt og vanligvis tilgang fra begge sider.",
+          "Sveising passer for skjøter som skal være permanente, tette eller stive. Bolter passer for deler som må kunne demonteres; nagler eller clinching passer ofte for belagte plater eller plater av ulike materialer. En form som brettes av ett emne, unngår sveising helt."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Sveisede platedeler og hva du sender for et tilbud på sveising",
+        "paragraphs": [
+          "Typiske sveisede deler er rammer, kapslinger, tette brett og tanker, braketter med knekkplater og maskinvern.",
+          "Microns Hub lager delene selv i Heraklion i Hellas, gir tilbud ut fra en 3D-modell eller tegning og tar imot enkeltdeler. Send oss følgende for å få tilbud på en sveiset del:"
+        ],
+        "bullets": [
+          "En 3D-modell (STEP) av sammenstillingen, med hver platedel som et eget legeme.",
+          "En tegning med sveisesymboler, kvalitetsnivået og mål som skal holdes etter sveising.",
+          "Materialkvalitet og tykkelse for hver del.",
+          "Antallet som trengs.",
+          "Overflatebehandling: som sveiset, slipt plant, børstet, passivert eller belagt."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruksjonsregler for sveisede platedeler og sveisedeformasjon",
+        "paragraphs": [
+          "Sveisemetallet krymper når det avkjøles og trekker delen ut av form. Vanlige konstruksjonsråd er å unngå oversveising, plassere sveiser nær eller balansert om den nøytrale aksen og bruke intermitterende sveiser der en kontinuerlig søm ikke er nødvendig.",
+          "Flater og hull som må holde seg nøyaktige, blir ofte maskinert eller rettet etter sveising."
+        ],
+        "table": {
+          "caption": "Tommelfingerregler for sveisede platedeler (utgangspunkt, ikke grenser)",
+          "head": [
+            "Regel",
+            "Typisk verdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Kilsveisstørrelse",
+              "Kateter ≈ den tynnere delen; a-mål a ≈ 0,7 × kateter",
+              "Overdimensjonerte sveiser gir mer varme og deformasjon"
+            ],
+            [
+              "I-fuge (buttskjøt uten fasing)",
+              "Ingen fasing opp til ca. 3 mm, én side",
+              "Tykkere skjøter krever fasing"
+            ],
+            [
+              "Sveiselinse ved punktsveising",
+              "d ≈ 5√t (t i mm)",
+              "Bestemmer fasthet og flensbredde"
+            ],
+            [
+              "Punktavstand",
+              "Ca. 3 linsediametre eller mer",
+              "Begrenser shuntstrøm"
+            ],
+            [
+              "Tykkelsesforhold ved punktsveising",
+              "Opptil ca. 3:1",
+              "Holder varmebalansen håndterbar"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer for TIG-, MIG/MAG- og punktsveising",
+        "paragraphs": [
+          "Konstruksjonsstål S235 og S355 sveises lett med alle tre prosessene og er det vanlige valget for rammer. Middels karbonholdig stål C45 krever forvarming og kontrollert avkjøling for å unngå harde, sprekkutsatte soner, så det maskineres oftere enn det sveises.",
+          "Rustfritt stål 304 og 316L sveises godt med alle tre prosessene, men deformeres mer enn karbonstål på grunn av høyere varmeutvidelse og lavere varmeledningsevne. Lavkarbonvarianten 316L reduserer risikoen for sensibilisering nær sveisen; anløpsfarger fjernes ved beising og passivering.",
+          "Aluminium 6061 og 6082 TIG- eller MIG-sveises med tilsettmateriale i 4xxx- eller 5xxx-serien, men den varmepåvirkede sonen mister mye av T6-fastheten. Aluminium 7075 regnes generelt som uegnet for smeltesveising på grunn av varmsprekker. Titan grade 5 kan TIG-sveises med beskyttelsesgass på begge sider av sveisen, siden forurensning fra luft gjør skjøten sprø."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Sveisesymboler, kvalitetsnivåer og toleranser for sveisekonstruksjoner",
+        "paragraphs": [
+          "ISO 2553:2019 fastsetter reglene for hvordan sveisede skjøter vises på tegninger, inkludert geometri, utførelse, kvalitet og prøving. Kilsveisstørrelsen angis vanligvis som a-mål (for eksempel a3) eller kateterlengde (for eksempel z4). Standarden tillater to betegnelsessystemer, så tegningen bør oppgi hvilket som brukes.",
+          "Tillatte uregelmessigheter bestemmes av kvalitetsnivået: ISO 5817:2023 for smeltesveiset stål, nikkel, titan og legeringer av disse, og ISO 10042:2018 for lysbuesveiset aluminium. Begge dekker materiale fra ca. 0,5 mm tykkelse og bruker nivåene B, C og D, der B er det strengeste. Motstandspunktsveiser faller utenfor begge og spesifiseres vanligvis med linsestørrelse og prøving.",
+          "Generelle toleranser for lengder, vinkler, form og posisjon på sveisede sammenstillinger kan angis etter ISO 13920:2023, som har fire klasser basert på vanlig verkstednøyaktighet. Monteringsflater og boringer trenger individuelle geometriske toleranser mot en referanse."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Bør jeg angi TIG- eller MIG/MAG-sveising på tegningen?",
+        "a": "Det er som regel bedre å angi sveisestørrelse, kvalitetsnivå og overflatebehandling og overlate valget av prosess til produsenten. TIG velges typisk for tynn plate, rustfritt stål, aluminium og synlige sveiser; MIG/MAG for lengre sømmer og tykkere stål, der avsettingshastighet betyr mer enn utseende."
+      },
+      {
+        "q": "Hvor mye vil sveising deformere en platedel?",
+        "a": "Det finnes ikke ett tall: det avhenger av materiale, tykkelse, sveisestørrelse og plassering. Mindre, balanserte og intermitterende sveiser med fiksturer reduserer deformasjonen. Hvis en flate eller et hullmønster må være nøyaktig etter sveising, marker det på tegningen slik at det kan maskineres eller rettes etterpå."
+      },
+      {
+        "q": "Er en 3D-modell nok, eller trenger jeg sveisesymboler?",
+        "a": "En 3D-modell viser geometrien, men vanligvis ikke sveisetype, størrelse, lengde eller kvalitetsnivå, så produsenten ville måtte velge dette selv. En tegning med symboler etter ISO 2553, eller en merknad med sveisestørrelse, utstrekning og kvalitetsnivå, fjerner denne uklarheten."
+      },
+      {
+        "q": "Svekker sveising aluminium 6061 eller 6082?",
+        "a": "Ja, lokalt. I tilstand T6 mister den varmepåvirkede sonen en betydelig del av fastheten, og sveisemetallet er typisk svakere enn grunnlegeringen. Konstruktører bruker reduserte fasthetsverdier nær sveiser, plasserer sveiser i mindre belastede områder eller, der det er praktisk, løsningsbehandler og elder delen etter sveising."
+      }
+    ]
+  },
+  "anodizing": {
+    "slug": "anodisering",
+    "name": "Anodisering",
+    "h1": "Anodisering av aluminiumsdeler: konstruksjonsveiledning for svovelsyre- og hardanodisering",
+    "metaTitle": "Anodisering av aluminium: konstruksjonsråd | Microns Hub",
+    "metaDescription": "Aluminiumsanodisering: svovelsyre- og hardanodisering, farging og forsegling etter ISO 7599 og ISO 10074. Regler for vekst, maskering, gjenger og legering.",
+    "lead": "Anodisering omdanner overflaten på en aluminiumsdel til et hardt, porøst oksidsjikt som vokser ut av selve metallet i stedet for å legges på toppen. Denne veiledningen tar for seg svovelsyre- og hardanodisering, farging og forsegling, og beslutningene om vekst, maskering og legering som bør avklares på tegningen før bestilling.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hva anodisering er, og når du bør velge det",
+        "paragraphs": [
+          "Ved anodisering er delen anode i en sur elektrolytt, vanligvis svovelsyre. Strømmen omdanner overflaten til oksid; en del av sjiktet vokser utover og en del trenger inn i metallet, så det kan ikke flasse av som maling. Hardanodisering kjøres kaldere med høyere strømtetthet og gir tykkere, tettere og slitesterke sjikt. Den amerikanske spesifikasjonen MIL-PRF-8625 kaller disse Type II og Type III.",
+          "Anodisering passer for aluminiumsdeler som trenger korrosjonsbeskyttelse, innfarging, elektrisk isolasjon eller en slitesterk overflate. En annen prosess er bedre der overflaten må forbli ledende (et konverteringsbelegg), der delen sveises eller bøyes etterpå, eller der utmatting er kritisk, siden anodiske sjikt, særlig hardanodiserte, senker utmattingsfastheten."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Anodiserte deler og hva du sender for et tilbud",
+        "paragraphs": [
+          "Typiske anodiserte deler er maskinerte hus, frontplater, braketter, optikkholdere, fiksturer, stempler og glideføringer. Microns Hub lager delene selv i Heraklion i Hellas, gir tilbud ut fra en 3D-modell eller tegning og tar imot enkeltdeler. Send følgende for å få tilbud på en anodisert del:"
+        ],
+        "bullets": [
+          "3D-modell (STEP) og tegning",
+          "legering og tilstand, for eksempel 6082-T6",
+          "antall",
+          "overflate: svovelsyre- eller hardanodisering, tykkelse, farge, forseglet eller uforseglet",
+          "flater som skal maskeres, og akseptable kontaktpunkter"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruksjonsregler for anodisering: vekst, kanter og maskering",
+        "paragraphs": [
+          "En vanlig regel er at omtrent halvparten av et hardanodisert sjikt bygger seg opp over den opprinnelige overflaten og halvparten trenger inn; tynnere svovelsyresjikt bygger opp en mindre andel. Verdiene nedenfor er vanlig verkstedpraksis, ikke grenser fra en standard; for kritiske detaljer bør du bruke anodiseringsverkstedets egne data.",
+          "Marker maskerte detaljer som pasningsboringer, gjenger og slipte flater på tegningen, og vis hvor en kontaktklemme kan sitte, siden det stedet forblir ubehandlet. Anodisering gjengir verktøymerker, så ferdigbearbeid overflaten først; glassperleblåsing gir et jevnt matt utseende. Farge tilføres før forsegling, og hardanodiserte sjikt for slitasje blir ofte stående uforseglet fordi forsegling reduserer slitestyrken."
+        ],
+        "table": {
+          "caption": "Typiske konstruksjonsverdier for anodisering",
+          "head": [
+            "Regel",
+            "Typisk verdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Tykkelse på dekorative og beskyttende sjikt",
+              "ca. 5 til 25 µm",
+              "tykkere sjikt for utendørs eksponering"
+            ],
+            [
+              "Tykkelse ved hardanodisering",
+              "ca. 25 til 75 µm, ofte 50 µm",
+              "tykkere sjikt blir sprø og ru"
+            ],
+            [
+              "Diameterendring",
+              "ca. 2 × oppbygging",
+              "veksten skjer på begge sider"
+            ],
+            [
+              "Endring av flankediameter på 60°-gjenger",
+              "ca. 4 × oppbygging",
+              "flankevinkelen multipliserer veksten; masker eller tilpass målet på forhånd"
+            ],
+            [
+              "Utvendig kantradius, hardanodisering",
+              "ca. 0,5 mm eller mer",
+              "sjiktet sprekker og brenner på skarpe kanter"
+            ],
+            [
+              "Blindhull og spor",
+              "sjiktet blir tynnere, ofte dypere enn ca. én diameter",
+              "elektrolytt og strøm når dårlig ned til bunnen"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Aluminiumslegeringer for anodisering og effekten på fargen",
+        "paragraphs": [
+          "6061 og 6082 gir et klart, jevnt sjikt som tar farge jevnt, så de er det vanlige valget for fargede og kosmetiske deler. 7075 kan svovelsyre- og hardanodiseres og velges for fastheten, men klare sjikt kan se svakt gulaktige ut, og fargede nyanser kan avvike fra samme farge på 6061 eller 6082. Kobberrike 2xxx-legeringer og støpelegeringer med høyt silisiuminnhold gir mørkere, mindre jevne sjikt.",
+          "Hardanodiserte sjikt er naturlig grå til mørk bronse; svart er den vanlige fargen på innfarget hardanodisering. Andre metaller trenger andre overflatebehandlinger: rustfritt stål 304 og 316L passiveres, stålene C45 og S235/S355 pletteres eller males, og titan grade 5 anodiseres med en annen prosess, som brukes for interferensfarger eller mot fastskjæring (galling)."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Slik angir du toleranser og sjikttykkelse for anodiserte deler",
+        "paragraphs": [
+          "Oppgi om målene gjelder før eller etter anodisering; ferdigmål, der den som maskinerer tar hensyn til veksten, er tryggere. Generelle toleranser dekkes nå av ISO 2768:2026, som erstattet ISO 2768-1:1989; tegninger viser ofte fortsatt til «ISO 2768-m», så oppgi hvilken utgave som er ment. Pasningstoleranser som H7 kan være smalere enn sjiktveksten, så slike detaljer maskeres eller maskineres til et avtalt mål før anodisering.",
+          "Spesifiser belegget etter standard: ISO 7599:2018 for dekorative og beskyttende sjikt, som definerer egenskaper, prøvemetoder og minimumskrav til ytelse, og ISO 10074:2021 for hardanodiske belegg, der tillegg A lister opp informasjonen kunden gir til anodiseringsverkstedet. Tykkelsen kontrolleres vanligvis med virvelstrømsmåling, som beskrevet i ASTM B244, på angitte signifikante flater."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Endrer anodisering størrelsen på delen min?",
+        "a": "Ja. Sjiktet vokser delvis utover, så utvendige mål øker og hull blir mindre. En vanlig regel for hardanodisering er at omtrent halvparten av sjiktet er oppbygging, så et sjikt på 50 µm øker en diameter med omtrent 50 µm. Svovelsyresjikt endrer en diameter mindre, vanligvis fra noen få til omtrent tjue mikrometer, noe som har betydning for pasninger og gjenger."
+      },
+      {
+        "q": "Kan en anodisert del jordes elektrisk?",
+        "a": "Det anodiske sjiktet er en elektrisk isolator, så en anodisert overflate gir ikke pålitelig jordkontakt. Der det trengs kontakt, masker disse områdene slik at de forblir ubehandlet, fjern sjiktet lokalt ved maskinering etter anodisering, eller velg et ledende konverteringsbelegg i stedet."
+      },
+      {
+        "q": "Hvorfor ser to deler som er farget i samme farge, forskjellige ut?",
+        "a": "Fargen avhenger av legering, tilstand, overflatefinish, sjikttykkelse og tilstanden til fargebadet. Ulike legeringer eller stangpartier tar samme farge forskjellig, og en blåst overflate ser lysere ut enn en maskinert. For å holde fargen lik, bruk én legering og én forbehandling, anodiser delene samtidig og avtal en referanseprøve."
+      },
+      {
+        "q": "Bør jeg velge hardanodisering eller svovelsyreanodisering?",
+        "a": "Velg svovelsyreanodisering for korrosjonsbeskyttelse, utseende og farger. Velg hardanodisering for glidende eller slipende kontakt, som stempler og føringer, og godta en mørkere naturfarge, mer vekst og lavere utmattingsfasthet."
+      }
+    ]
+  },
+  "powder-coating": {
+    "slug": "pulverlakkering",
+    "name": "Pulverlakkering",
+    "h1": "Pulverlakkering av deler i stål og aluminium: en konstruksjonsveiledning",
+    "metaTitle": "Pulverlakkering: veiledning for metalldeler | Microns Hub",
+    "metaDescription": "Pulverlakkering av deler i stål og aluminium: forbehandling, sjikttykkelse, tillegg for hull, kantradier, maskering, heftprøving og korrosivitet.",
+    "lead": "Ved pulverlakkering sprøytes et tørt herdeplastpulver elektrostatisk på en metalldel, som deretter herdes i ovn til en sammenhengende film, typisk 60 til 120 µm tykk. Denne veiledningen tar for seg når metoden passer for deler i stål og aluminium, hvordan du konstruerer med tanke på forbehandling, kanter og maskering, og hva du angir på tegningen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hva pulverlakkering er, og når du bør velge det",
+        "paragraphs": [
+          "Pulveret, vanligvis en polyester-, epoksy- eller hybridharpiks, lades i en sprøytepistol og trekkes mot den jordede delen. I ovnen, vanligvis ved rundt 160 til 200 °C metalltemperatur i omtrent 10 til 20 minutter avhengig av pulveret, smelter det, flyter ut og tverrbinder til en løsemiddelfri film med god slag- og kjemikaliebestandighet.",
+          "Metoden passer for braketter, rammer, kapslinger og hus som trenger farge og korrosjonsbeskyttelse. Velg en annen prosess når overflaten må være tynn eller ledende (anodisering eller konverteringsbelegg på aluminium, plettering på stål), når delen ikke tåler herdetemperaturen, eller når stål trenger katodisk offerbeskyttelse med sink (varmforsinking, alene eller under pulver). Utendørs deler lakkeres normalt med polyester, fordi epoksy kritter i sollys."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pulverlakkerte deler og hva du sender for et tilbud",
+        "paragraphs": [
+          "Typiske deler er platekapslinger, sveisede rammer, maskinvern, braketter og maskinerte aluminiumshus. Microns Hub lager delene selv i Heraklion i Hellas, gir tilbud ut fra en 3D-modell eller tegning og tar imot enkeltdeler. Send oss:"
+        ],
+        "bullets": [
+          "en 3D-modell (STEP) og en tegning der gjenger, hull og flater som skal maskeres, er markert",
+          "antall, grunnmateriale og tilstand",
+          "pulvertype, farge (for eksempel en RAL-kode), glans og struktur",
+          "ønsket sjikttykkelse og korrosivitetskategorien for bruksmiljøet"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruksjonsregler for pulverlakkering",
+        "paragraphs": [
+          "Betrakt disse som tommelfingerregler og bekreft dem med lakkereren.",
+          "Støpegods og forsinket stål kan avgi gass under herding og gi blærer i filmen; forvarming eller et avgassingspulver er et vanlig tiltak."
+        ],
+        "table": {
+          "caption": "Typiske konstruksjonsregler for pulverlakkering",
+          "head": [
+            "Regel",
+            "Typisk verdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Sjikttykkelse, synlige flater",
+              "Ca. 60 til 80 µm, ett strøk",
+              "Dekning uten unødig oppbygging"
+            ],
+            [
+              "Hull og spor",
+              "Gjør dem større med ca. to ganger sjikttykkelsen, eller masker",
+              "Belegget bygger seg opp på begge sider"
+            ],
+            [
+              "Utvendige kanter",
+              "Radius på ca. 0,5 til 1 mm eller mer",
+              "Filmen blir tynnere på skarpe kanter"
+            ],
+            [
+              "Dybde på fordypninger",
+              "Helst ikke større enn bredden",
+              "Faradaybur-effekten holder pulveret ute av dype, smale fordypninger"
+            ],
+            [
+              "Opphengspunkt",
+              "Et lite hull på en skjult flate",
+              "Delene henges opp og jordes gjennom blank kontakt"
+            ],
+            [
+              "Hule profiler og overlappskjøter",
+              "Drenerings- og lufthull; tettsveis overlapper",
+              "Innestengt væske og luft siver ut i ovnen"
+            ],
+            [
+              "Gjenger, pasnings- og jordingsflater",
+              "Masker, eller gjengeskjær og røm på nytt etter lakkering",
+              "Belegget endrer pasninger og hindrer elektrisk kontakt"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer for pulverlakkering",
+        "paragraphs": [
+          "Karbonstål som konstruksjonsstål S235 og S355 og C45 er de vanligste underlagene. Blåserensing, ofte til rensegrad Sa 2½ etter ISO 8501-1:2007, gir en ren overflate med profil som lakkeres før det dannes flyverust; avfetting og fosfatering er det vanlige alternativet for tynnplate.",
+          "Aluminiumslegeringene 6061 og 6082 lar seg godt pulverlakkere etter en kromatfri konverteringsforbehandling. 7075 kan lakkeres, men herdesyklusen kan overelde T6-tilstanden noe, så kontroller fastheten der marginene er små.",
+          "Rustfritt stål 304 og 316L trenger sjelden belegg for korrosjonsbestandighetens skyld; for farge brukes sveipblåsing eller primer, fordi den passive overflaten gir svak heft. De fleste plasttyper er uegnet: de er ikke ledende, og mange tåler ikke herdetemperaturen."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Pulverlakkering på tegninger: toleranser og prøving",
+        "paragraphs": [
+          "Oppgi om målene gjelder før eller etter lakkering. ISO 2768:2026, som erstattet ISO 2768-1:1989, angir generelle toleransegrenser for lengde- og vinkelmål, men tar ikke hensyn til sjiktoppbygging, så gi toleransesatte boringer (for eksempel en H7-pasning) og referanseflater en maskeringsmerknad eller en toleranse etter lakkering.",
+          "Spesifiser sjikttykkelsen som minimum og maksimum i µm, målt på avtalte flater med magnetisk måler på stål eller virvelstrømsmåler på aluminium. Heft kontrolleres vanligvis med gitterrissprøven i ISO 2409:2020, der klassifisering 0 eller 1 ofte godtas. ISO 12944-2:2017 klassifiserer atmosfærisk korrosivitet for stålkonstruksjoner fra C1 (svært lav) til C5 (svært høy) pluss CX (ekstrem); når kategorien oppgis, kan forbehandling og sjikttykkelse tilpasses den."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hvor mye øker pulverlakkering målene på en del?",
+        "a": "Et typisk enkeltstrøk legger ca. 60 til 80 µm på hver lakkert flate, så et hull eller spor mister omtrent det dobbelte, mens kanter og dype fordypninger får mindre. Der en pasning er viktig, masker detaljen eller angi toleransen etter lakkering."
+      },
+      {
+        "q": "Kan gjengede hull pulverlakkeres?",
+        "a": "De maskeres vanligvis med silikonplugger slik at gjengen forblir ren og kan kontrolleres riktig med lære. Alternativt lakkeres gjengen over og gjengeskjæres på nytt, noe som etterlater blankt metall. Marker alle gjenger som skal maskeres, på tegningen."
+      },
+      {
+        "q": "Er pulverlakkering nok for deler utendørs eller ved kysten?",
+        "a": "Det avhenger av korrosivitetskategorien på stedet. Ved mild eksponering er ett strøk polyester på fosfatert eller blåst stål vanlig. For C4 og C5 anbefaler lakkerere ofte en sinkrik primer eller forsinket stål under pulveret og større sjikttykkelse."
+      },
+      {
+        "q": "Hvordan kontrolleres heften til en pulverlakk?",
+        "a": "Vanligvis med gitterrissprøven i ISO 2409:2020: et gitter skjæres gjennom filmen ned til metallet, løst belegg fjernes med børsting eller tape, og resultatet klassifiseres fra 0 (ingen avflaking) til 5. Avtal hvilke flater som prøves, og prøvestørrelsen."
+      }
+    ]
+  }
+}

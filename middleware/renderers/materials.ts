@@ -1,6 +1,7 @@
 import { SITE_BASE, DEFAULT_IMAGE, type Lang, type PageMeta, type ParsedRoute } from '../types';
 import { localizedPath } from '../slugs';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
+import { encodePath } from '../inject';
 import { breadcrumbSchema, faqPageSchemaFromRow, itemListSchema, materialTechArticleSchema } from '../schema';
 import { cardUrl } from '../../workers/site/src/og/card';
 import { materialsIndexView, materialView, type MaterialLabels, type MaterialView } from '../labels/materialLabels';
@@ -24,7 +25,7 @@ const e = escapeHtml;
 
 /** hreflang links of a material page: the languages that have material pages, then x-default. */
 export function materialHreflang(alternates: Array<{ lang: string; path: string }>): string {
-  return alternates.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${SITE_BASE}${a.path}" />`).join('\n    ');
+  return alternates.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${SITE_BASE}${encodePath(a.path)}" />`).join('\n    ');
 }
 
 const section = (id: string, title: string, inner: string) => `  <section id="${id}">
