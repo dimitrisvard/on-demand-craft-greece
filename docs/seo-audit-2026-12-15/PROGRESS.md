@@ -736,7 +736,8 @@ job until then reports the same regression. No code change was needed.
 | b04 | Materials and surface engineering | 20 | 0027_seo_repair_b04.sql | 9681aa5 |
 | b05 | Tooling and injection molding | 20 | 0029_seo_repair_b05.sql | 752b671 |
 | b06 | Tooling and injection molding | 20 | 0031_seo_repair_b06.sql | f7dca35 |
-| b07 | Sheet metal and fabrication | 20 | 0032_seo_repair_b07.sql | (this commit) |
+| b07 | Sheet metal and fabrication | 20 | 0032_seo_repair_b07.sql | 86e9868 |
+| b08 | Sheet metal (18), die casting (2) | 20 | 0033_seo_repair_b08.sql | (this commit) |
 
 The article log `article-repair-log.md` lists, per article:
 - the sources with the sentence each supports;
@@ -772,6 +773,14 @@ Repeated findings so far:
   ("two decades", "73 % of failures") and "our manufacturing services" sales paragraphs. The hemming article now
   keeps flat, teardrop and open hems and points to the rolled-edges article (Phase 7.2; the back link follows in
   batch 8). The IP65 article cites IEC 60529 for the tests and claims no IP testing by Microns Hub.
+- Batch 8 (sheet metal and two casting articles): a countersink head angle wrong for DIN 7991 / ISO 10642 (82°
+  instead of 90°), a staggered open-area formula and a louver open-area calculation off by a factor of ten,
+  ISO 2178 cited for coating thickness on aluminium (it covers magnetic substrates; ISO 2360 added), a misreading of
+  electrostatic powder application, transfer and progressive dies confused, misattributed ASTM E2016 and D6637,
+  ISO 4287 and ISO 2768-m (now ISO 21920-2:2021 and ISO 2768:2026), and invented speeds, feeds, prices and tool
+  life. The rolled-edges article now keeps rolled edges and wire hems and links back to the hemming article
+  (Phase 7.2, both directions done); the louver, clinching and standoff articles each point once to their
+  batch 7 neighbour. The two casting articles claim no casting by Microns Hub.
 
 All were corrected or removed and logged.
 

@@ -144,6 +144,16 @@
       "find": "<p>Material represents 40-60% of total piece cost and significantly impacts tool life. Aluminum extends tool life 2-3x compared to steel, while stainless steel reduces tool life 30-50%. Material costs vary from €0.80/kg for steel to €4.80/kg for specialty stainless grades, directly affecting piece economics.</p>",
       "replace": "<p>Material is usually a large share of the piece cost in progressive stamping, and it also affects tool life: aluminum is less abrasive than steel, while stainless steel wears tools faster because of its strength and work hardening. Strip utilization and coil price therefore matter as much as the grade. More guides on press and brake work are collected under <a data-link=\"page:blog/category/sheet-metal\">sheet metal fabrication articles</a>.</p>",
       "note": "invented shares, multipliers and prices removed; topic page link"
+    },
+    {
+      "find": "Unlike transfer dies or compound dies, progressive dies perform multiple operations sequentially as the strip material advances through the die stations, maximizing throughput while maintaining precision.</p>",
+      "replace": "A compound die completes a flat part in one stroke at a single station, and a transfer die moves separated blanks from station to station; a progressive die performs its operations in sequence while the parts stay attached to the strip that carries them through the stations, which keeps throughput high and locates every part by the same pilots.</p>",
+      "note": "reviewer: transfer dies also work in sequential stations; the difference is the strip carrier"
+    },
+    {
+      "find": "<p>Limited modifications are possible, such as adjusting forming pressures, changing pilot sizes, or adding secondary operations.",
+      "replace": "<p>Limited modifications are possible, such as reworking a forming station, changing a punch or using an idle station for an added operation.",
+      "note": "reviewer: vague examples (forming pressures, pilot sizes) replaced by plausible die changes"
     }
   ],
   "new_pool": [],

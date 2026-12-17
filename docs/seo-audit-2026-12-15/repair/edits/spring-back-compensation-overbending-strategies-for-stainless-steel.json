@@ -17,7 +17,7 @@
     },
     {
       "find": "<p>Springback occurs when the elastic portion of material deformation recovers after the forming load is removed. In stainless steel, this phenomenon is particularly pronounced due to the material's high yield strength and work hardening characteristics. The springback angle (Δθ) can be calculated using the fundamental relationship:</p><p>Δθ = (3 × σy × R) / (E × t)</p><p>Where σy represents yield strength, R is the bend radius, E is the elastic modulus, and t is the material thickness. For 304 stainless steel with a yield strength of 290 MPa and elastic modulus of 200 GPa, a 2,0 mm thick sheet bent to a 6,0 mm radius will exhibit approximately 4,35° of springback.</p>",
-      "replace": "<p>Springback occurs when the elastic portion of the deformation recovers after the forming load is removed. <a data-link=\"src:ssab-bending-20-questions\">Press brake operators compensate for it by overbending</a>, bending past the required angle so that the part relaxes to it. Stainless steel springs back strongly because of its high yield strength and, in the austenitic grades, strong work hardening. Simple bending theory gives a first estimate of the springback as a fraction of the bend angle θ:</p><p>Δθ ≈ θ × (3 × σy × R) / (E × t)</p><p>Where σy is the yield strength, R the inside bend radius, E the elastic modulus and t the thickness. For 304 stainless steel (σy 290 MPa, E 200 GPa), a 2,0 mm sheet bent through 90° to a 6,0 mm radius gives Δθ ≈ 90° × 0,013 ≈ 1,2°. Measured springback is usually larger, because work hardening raises the stress in the bend and air bending forms a radius set by the die opening rather than the punch. Use the formula for the trends and set the actual overbend from test bends.</p>",
+      "replace": "<p>Springback occurs when the elastic portion of the deformation recovers after the forming load is removed. Press brake operators compensate for it by <a data-link=\"src:ssab-bending-20-questions\">overbending</a>, bending past the required angle so that the part relaxes to it. Stainless steel springs back strongly because of its high yield strength and, in the austenitic grades, strong work hardening. Simple bending theory gives a first estimate of the springback as a fraction of the bend angle θ:</p><p>Δθ ≈ θ × (3 × σy × R) / (E × t)</p><p>Where σy is the yield strength, R the inside bend radius, E the elastic modulus and t the thickness. For 304 stainless steel (σy 290 MPa, E 200 GPa), a 2,0 mm sheet bent through 90° to a 6,0 mm radius gives Δθ ≈ 90° × 0,013 ≈ 1,2°. Measured springback is usually larger, mainly because work hardening raises the stress in the bend. In air bending the radius is set by the die opening rather than by the punch, so R must be the radius actually formed. Use the formula for the trends and set the actual overbend from test bends.</p>",
       "note": "formula corrected (springback is proportional to the bend angle) and the worked example recalculated (4,35 degrees was arithmetically wrong); source added"
     },
     {
@@ -27,12 +27,12 @@
     },
     {
       "find": "The following comprehensive analysis breaks down springback tendencies across major stainless steel families:</p>",
-      "replace": "The table lists typical yield strengths of annealed sheet and the main springback driver:</p>",
+      "replace": "The table lists approximate yield strengths of annealed sheet and the main springback driver:</p>",
       "note": "filler"
     },
     {
       "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Grade</th><th scope=\"col\">Type</th><th scope=\"col\">Yield Strength (MPa)</th><th scope=\"col\">Elastic Modulus (GPa)</th><th scope=\"col\">Typical Springback Factor</th><th scope=\"col\">Overbending Multiplier</th></tr></thead><tbody><tr><td>304</td><td>Austenitic</td><td>290</td><td>200</td><td>1,15-1,25</td><td>1,8-2,2</td></tr><tr><td>316L</td><td>Austenitic</td><td>270</td><td>200</td><td>1,20-1,30</td><td>2,0-2,5</td></tr><tr><td>409</td><td>Ferritic</td><td>280</td><td>200</td><td>1,08-1,15</td><td>1,4-1,7</td></tr><tr><td>430</td><td>Ferritic</td><td>350</td><td>200</td><td>1,10-1,18</td><td>1,5-1,9</td></tr><tr><td>2205</td><td>Duplex</td><td>450</td><td>200</td><td>1,12-1,20</td><td>1,6-2,0</td></tr></tbody></table>",
-      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Grade</th><th scope=\"col\">Type</th><th scope=\"col\">Typical Yield Strength (MPa)</th><th scope=\"col\">Main Springback Driver</th></tr></thead><tbody><tr><td>304</td><td>Austenitic</td><td>290</td><td>Strong work hardening</td></tr><tr><td>316L</td><td>Austenitic</td><td>270</td><td>Strong work hardening</td></tr><tr><td>409</td><td>Ferritic</td><td>280</td><td>Mild work hardening</td></tr><tr><td>430</td><td>Ferritic</td><td>350</td><td>Higher yield strength</td></tr><tr><td>2205</td><td>Duplex</td><td>450</td><td>High yield strength</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Grade</th><th scope=\"col\">Type</th><th scope=\"col\">Approx. Yield Strength (MPa)</th><th scope=\"col\">Main Springback Driver</th></tr></thead><tbody><tr><td>304</td><td>Austenitic</td><td>290</td><td>Strong work hardening</td></tr><tr><td>316L</td><td>Austenitic</td><td>270</td><td>Strong work hardening</td></tr><tr><td>409</td><td>Ferritic</td><td>280</td><td>Mild work hardening</td></tr><tr><td>430</td><td>Ferritic</td><td>350</td><td>Higher yield strength</td></tr><tr><td>2205</td><td>Duplex</td><td>450 or more</td><td>High yield strength</td></tr></tbody></table>",
       "note": "invented springback factor and overbending multiplier columns removed; the single 200 GPa modulus for all grades removed (ferritic grades differ)"
     },
     {
@@ -71,6 +71,11 @@
       "note": "service link where press brake tooling is first discussed"
     },
     {
+      "find": "<p>Punch radius selection follows the general rule of 1-2 times material thickness for minimum bend radius applications. However, springback considerations may require larger radii to ensure consistent overbending performance. Sharp punch radii (< 0,5t) create stress concentrations that lead to unpredictable springback behavior, particularly in work-hardening austenitic grades.</p>",
+      "replace": "<p>Punch radii for stainless steel are commonly chosen around one to two times the thickness. A larger radius increases springback, because more of the bend stays elastic. A punch much sharper than the radius the die opening forms on its own creases the bend instead of forming it, which makes the angle less consistent, particularly in work-hardening austenitic grades.</p>",
+      "note": "reviewer: larger radii increase springback (the old text implied the opposite); unsourced 0,5t threshold removed"
+    },
+    {
       "find": "<p>Die opening calculations must account for overbending angles to prevent interference during the forming stroke. The standard die opening formula (8 × material thickness) requires modification when significant overbending is employed:</p><p>Die_opening = 8t + (2 × overbending_allowance)</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Material Thickness (mm)</th><th scope=\"col\">Standard Die Opening (mm)</th><th scope=\"col\">Overbending Modified Opening (mm)</th><th scope=\"col\">Typical Overbend Angle (°)</th></tr></thead><tbody><tr><td>1,0</td><td>8,0</td><td>10,0-12,0</td><td>5-8</td></tr><tr><td>1,5</td><td>12,0</td><td>15,0-18,0</td><td>4-6</td></tr><tr><td>2,0</td><td>16,0</td><td>20,0-24,0</td><td>3-5</td></tr><tr><td>3,0</td><td>24,0</td><td>30,0-36,0</td><td>2-4</td></tr></tbody></table>",
       "replace": "<p>Die selection must leave room for the overbend. Air bending commonly starts from a die opening of about 8 times the thickness, often somewhat wider for stainless steel. The die and punch angles must be more acute than the angle the sheet reaches under load: an 88° die cannot bend past 88°, too little for a 90° part that needs more than 2° of overbend, so acute tooling such as 85° or 30° sets is used for larger overbends. Since the air-bent radius grows with the die opening, changing the die also changes the springback.</p>",
       "note": "dimensionally wrong formula (angle added to a length) and the table of invented modified openings and overbend angles removed; the real constraint (die angle) explained"
@@ -101,8 +106,13 @@
       "note": "internal link"
     },
     {
+      "find": "This consistency improves machining efficiency and reduces the need for adaptive programming in CNC operations. The integration of <a href=\"/en/blog/countersink-vs-counterbore-in-sheet-metal-when-flush-fasteners-matter\" data-link=\"article:69dae789-3b62-4ee1-9330-6afdfbf5250a\">countersink vs counterbore</a> decisions becomes more straightforward when bend angles remain within specified tolerances.</p>",
+      "replace": "This consistency improves machining efficiency and reduces the need for adaptive programming in CNC operations. Features made in the flat blank, such as holes or <a data-link=\"article:69dae789-3b62-4ee1-9330-6afdfbf5250a\">countersinks for flush fasteners</a>, also end up where the drawing places them only when the bend angles are within tolerance.</p>",
+      "note": "reviewer: meaningless sentence around the kept countersink link rewritten"
+    },
+    {
       "find": "<p>Assembly considerations include the cumulative effect of springback variation across multiple components. Stack-up tolerances in assemblies require individual component accuracy to maintain functionality. Effective springback compensation at the component level prevents assembly issues and reduces the need for selective fitting or adjustment operations.</p>",
-      "replace": "<p>Assembly considerations include the cumulative effect of springback variation. Angle errors add up <a data-link=\"article:7c625869-60de-407e-952a-04a1c8a44269\">across the bends of a single part</a> and again across an assembly, so effective compensation at the component level prevents assembly issues and reduces selective fitting. Further <a data-link=\"page:blog/category/sheet-metal\">sheet metal design articles</a> cover bend allowances and tolerances in more detail.</p>",
+      "replace": "<p>Assembly considerations include the cumulative effect of springback variation. Angle errors <a data-link=\"article:7c625869-60de-407e-952a-04a1c8a44269\">stack up across the bends</a> of a single part and again across an assembly, so effective compensation at the component level prevents assembly issues and reduces selective fitting. Further <a data-link=\"page:blog/category/sheet-metal\">sheet metal design articles</a> cover bend allowances and tolerances in more detail.</p>",
       "note": "internal link and topic page link"
     },
     {
@@ -139,31 +149,36 @@
       "find": "<p>Material thickness has a non-linear relationship with springback, requiring adjusted compensation strategies. Thin materials (< 1,5 mm) show proportionally higher springback and require more aggressive overbending. Thick materials (>3,0 mm) may experience different failure modes and require alternative approaches like bottom coining rather than simple overbending. The transition zone between 1,5-3,0 mm thickness often provides the most predictable springback behavior for standard compensation techniques.</p>",
       "replace": "<p>For a given bend radius, springback grows as thickness falls, so thin sheet needs more overbend and is more sensitive to small thickness variations. Thick sheet springs back less but needs higher forces and wider dies, and coining is rarely practical for it because of the force required. Record compensation values per thickness rather than scaling them from another gauge.</p>",
       "note": "wrong advice (coining for thick sheet) and unsourced thickness bands removed"
-    }
-  ],
-  "new_pool": [
+    },
     {
-      "id": "ssab-bending-20-questions",
-      "publisher": "SSAB",
-      "kind": "material maker technical library",
-      "title": "20 questions about bending - SSAB",
-      "url": "https://www.ssab.com/en/support/how-to-process/how-to-bend/bending/20-questions",
-      "lang": "en",
-      "supports": "Steel maker's bending FAQ: during bending the workpiece deforms elastically and plastically; when the force is released the elastic deformation reverses and the bend angle decreases, so the press brake operator must overbend past the required angle to compensate for springback; the final bend angle depends on material properties, thickness, tool setup, punch radius, die depth and width, bending force and temperature; air bending versus bottom bending.",
-      "verified": "HTTP 200 2026-12-17, title read: 20 questions about bending - SSAB"
+      "find": "<h3>What overbending angle should I use for 2,0 mm thick 316L stainless steel?</h3>",
+      "replace": "<h3>How is the overbending angle found for 2,0 mm thick 316L stainless steel?</h3>",
+      "note": "reviewer: first-person question heading"
+    },
+    {
+      "find": "<h3>How do I adjust overbending calculations for work-hardened stainless steel?</h3>",
+      "replace": "<h3>How should overbending be adjusted for work-hardened stainless steel?</h3>",
+      "note": "reviewer: first-person question heading"
     }
   ],
+  "new_pool": [],
   "log": {
     "sources": [
-      { "pool_id": "ssab-bending-20-questions", "sentence": "Press brake operators compensate for it by overbending, bending past the required angle so that the part relaxes to it." },
-      { "pool_id": "iso-78322", "sentence": "The values that matter are those on the mill certificate, determined by tensile testing at room temperature; a coil with a noticeably different proof strength calls for new test bends." }
+      {
+        "pool_id": "ssab-bending-20-questions",
+        "sentence": "Press brake operators compensate for it by overbending, bending past the required angle so that the part relaxes to it."
+      },
+      {
+        "pool_id": "iso-78322",
+        "sentence": "The values that matter are those on the mill certificate, determined by tensile testing at room temperature; a coil with a noticeably different proof strength calls for new test bends."
+      }
     ],
     "internal_links": [
       "brake forming and hydroforming for low volumes -> Sheet Metal Prototyping: Brake Forming vs. Hydroforming for Low Volume",
       "weld sequence planning -> Weld Distortion Control: Sequence Planning for Large Sheet Metal Assemblies",
-      "across the bends of a single part -> Tolerance Stacking in Multi-Bend Parts: Cumulative Error Budgets",
+      "stack up across the bends -> Tolerance Stacking in Multi-Bend Parts: Cumulative Error Budgets",
       "how grain direction affects bending -> Sheet Metal Grain Direction: How it Affects Bending Strength",
-      "countersink vs counterbore -> Countersink vs. Counterbore in Sheet Metal (kept)",
+      "countersinks for flush fasteners -> Countersink vs. Counterbore in Sheet Metal (kept, sentence rewritten)",
       "304 stainless steel -> material:stainless-steel-304",
       "sheet metal fabrication -> page:services/sheet-metal (replaces the unrelated CNC machining service link)",
       "sheet metal design articles -> page:blog/category/sheet-metal"

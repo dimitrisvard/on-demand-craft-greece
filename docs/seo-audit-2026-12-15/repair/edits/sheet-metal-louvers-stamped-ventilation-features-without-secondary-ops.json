@@ -12,7 +12,7 @@
     },
     {
       "find": "<ul><li>Progressive die stamping can produce functional louvers with ±0,13 mm positional accuracy when proper clearances and material flow are considered</li><li>Material selection significantly impacts louver quality - Al 3003-H14 and steel grades like DC04 offer optimal formability for complex geometries</li><li>Louver angle optimization between 15° and 45° balances airflow efficiency with structural strength requirements</li><li>Cost reduction of 35-45% achievable versus secondary machining operations when design parameters align with stamping capabilities</li></ul>",
-      "replace": "<ul><li>Louvers are formed with louver tools on CNC punch presses for prototypes and moderate volumes, or in progressive dies for high volumes</li><li>Closed-end louvers keep the sheet attached at both ends; open-end louvers give more airflow but expose their cut ends</li><li>Louver height and length are limited by material ductility, thickness and the tool, so ductile grades such as Al 3003-H14 and DC04 form the tallest louvers</li><li>The opening direction decides airflow direction, rain shedding and what can be seen or touched through the vent</li></ul>",
+      "replace": "<ul><li>Louvers are formed with louver tools on CNC punch presses for prototypes and moderate volumes, or in progressive dies for high volumes</li><li>Closed-end louvers keep the sheet attached at both ends; open-end louvers give more airflow but expose their cut ends</li><li>Louver height and length are limited by material ductility, thickness and the tool, so ductile grades such as DC04 deep drawing steel form the tallest louvers</li><li>The opening direction decides airflow direction, rain shedding and what can be seen or touched through the vent</li></ul>",
       "note": "unsourced accuracy, angle range and cost reduction removed"
     },
     {
@@ -36,8 +36,8 @@
       "note": "invented maximum angles, radii, thickness ranges and prices removed; unsourced stroke rates and grain-direction percentages removed; FLD sourced; internal link"
     },
     {
-      "find": "Lubricant selection must consider both forming requirements and final application environment, particularly for ventilation applications where residual contamination affects airflow performance.</p>",
-      "replace": "Lubricant selection must consider both forming requirements and later painting or coating of the panel.</p>",
+      "find": "Aluminum grades require specific lubricant formulations to prevent galling and die pickup, while steel grades benefit from phosphate coatings that improve both forming characteristics and corrosion resistance. Lubricant selection must consider both forming requirements and final application environment, particularly for ventilation applications where residual contamination affects airflow performance.</p>",
+      "replace": "Aluminum grades need lubricants that prevent galling and die pickup, while for steel the lubricant is chosen as much for easy cleaning before painting or coating as for forming.</p>",
       "note": "implausible claim removed"
     },
     {
@@ -72,7 +72,7 @@
     },
     {
       "find": "<p>Progressive die investment for louver production typically ranges from €45,000-85,000 depending on louver complexity, part size, and required production rates. The investment includes die design, fabrication, tryout, and optimization phases that extend over 8-12 weeks for complex geometries. Break-even analysis generally requires minimum volumes of 100,000-250,000 pieces annually to justify the tooling investment versus alternative approaches.</p><p>Production rate optimization balances forming speed against tool life and quality requirements. Typical production rates range from 35-75 strokes per minute, with aluminum materials requiring slower speeds due to increased forming forces and galling potential. The economic advantage of stamping becomes apparent when considering that secondary machining operations typically require 15-25 times longer per piece cycle time.</p><p>Material utilization efficiency significantly impacts overall production economics. Progressive die layouts for louver parts typically achieve 75-85% material utilization, with the remainder consisting of skeleton waste and trim material. Advanced nesting algorithms and die design optimization can improve utilization to 85-90%, providing substantial material cost savings for high-volume applications.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Production Volume (Annual)</th><th scope=\"col\">Tooling Cost (€)</th><th scope=\"col\">Unit Cost (€)</th><th scope=\"col\">Break-even Period</th><th scope=\"col\">vs Secondary Ops Savings</th></tr></thead><tbody><tr><td>50,000</td><td>52,000</td><td>0,85</td><td>18 months</td><td>25%</td></tr><tr><td>150,000</td><td>68,000</td><td>0,42</td><td>14 months</td><td>38%</td></tr><tr><td>500,000</td><td>78,000</td><td>0,28</td><td>8 months</td><td>45%</td></tr><tr><td>1,000,000</td><td>85,000</td><td>0,22</td><td>6 months</td><td>52%</td></tr></tbody></table>",
-      "replace": "<p>A progressive die for a louvered part includes design, manufacture and tryout, and its cost and lead time grow with the number of louvers and other features. It pays off only where annual volumes spread that cost over many parts; below that, punch press louver tools, which are reusable across parts, are the economical route.</p><p>Production rate is balanced against tool life and quality, and aluminum may need slower forming because of its galling tendency. Compared with cutting openings and attaching separate vent parts, forming the louvers in the panel removes whole operations.</p><p>Material utilization depends on the nesting or strip layout. Louvered areas usually lie inside the part, so they affect utilization less than the part outline does.</p>",
+      "replace": "<p>A progressive die for a louvered part includes design, manufacture and tryout, and its cost and lead time grow with the number of louvers and other features. It pays off only where annual volumes spread that cost over many parts; below that, punch press louver tools, which are reusable across parts, are the economical route.</p><p>Production rate is balanced against tool life and quality. Compared with cutting openings and attaching separate vent parts, forming the louvers in the panel removes whole operations.</p><p>Material utilization depends on the nesting or strip layout. Louvered areas usually lie inside the part, so they affect utilization less than the part outline does.</p>",
       "note": "invented die costs, lead times, volumes, stroke rates, cycle-time ratio, utilization percentages and the cost table removed"
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "find": "<p>The maximum achievable louver angle depends on material properties and thickness. Aluminum 3003-H14 can achieve angles up to 42°, while steel DC04 can reach 45°. Stainless steel 304 is limited to approximately 35° due to its higher strength and lower formability. Attempts to exceed these limits result in material fracture and require secondary forming operations.</p>",
-      "replace": "<p>The limit depends on material ductility, thickness, louver size and the tool, and it is reached first at the stretched ends of the hood. Ductile grades such as DC04, DC06 and 3003 aluminum form the tallest louvers, while stainless steel needs more force and generous radii. The tool maker's ratings for each louver tool and first-article trials set the practical limit.</p>",
+      "replace": "<p>The limit depends on material ductility, thickness, louver size and the tool, and it is reached first at the stretched ends of the hood. Deep drawing steels such as DC04 and DC06 form the tallest louvers, soft aluminum such as 3003 also forms well, while stainless steel needs more force and generous radii. The tool maker's ratings for each louver tool and first-article trials set the practical limit.</p>",
       "note": "invented angle limits removed"
     },
     {
@@ -144,6 +144,11 @@
       "find": "<p>Acoustic applications leverage louver geometry to control sound transmission while maintaining airflow requirements. The louver angle and internal surface characteristics significantly influence acoustic absorption and reflection properties. Specialized surface texturing or micro-perforations may be incorporated to enhance acoustic performance, requiring modified die designs and additional forming operations.</p>",
       "replace": "<p>In acoustic enclosures, louvers pass air while blocking the direct line of sight to the noise source; most of the attenuation comes from absorbing linings or baffles behind the louvered panel rather than from the louvers themselves.</p>",
       "note": "vague unsupported acoustic claims replaced"
+    },
+    {
+      "find": "<p>Standard progressive die stamping is limited to straight louvers with consistent angles due to the linear motion constraints of conventional dies. Curved louvers or variable angles require specialized cam-operated dies or secondary forming operations, significantly increasing tooling complexity and cost. Simple geometric variations are possible with advanced die designs.</p>",
+      "replace": "<p>A curved hood profile is common and is simply shaped into the punch and die. Louvers that are curved in plan or change angle along their length need specially shaped tools, cam-operated dies or a secondary forming step, which adds tooling cost and tryout.</p>",
+      "note": "reviewer: the old answer called all curved louvers impossible in standard dies, although radius-profile louvers are standard tooling"
     }
   ],
   "new_pool": [

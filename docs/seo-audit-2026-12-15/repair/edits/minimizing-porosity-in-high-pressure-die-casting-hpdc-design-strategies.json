@@ -1,0 +1,223 @@
+{
+  "slug": "minimizing-porosity-in-high-pressure-die-casting-hpdc-design-strategies",
+  "meta_title": "Minimizing Porosity in HPDC: Design Strategies | Microns Hub",
+  "meta_description": "Design strategies against porosity in high-pressure die casting: uniform walls, cored bosses, gating, vents, overflows, vacuum and melt quality.",
+  "excerpt": "How part and die design reduce gas and shrinkage porosity in high-pressure die casting: uniform walls, cored bosses, gating, venting, overflows and vacuum.",
+  "edits": [
+    {
+      "find": "<p>Porosity remains one of the most critical defects plaguing high-pressure die casting operations, directly impacting mechanical properties, surface finish quality, and component reliability. At Microns Hub, our extensive analysis of over 10,000 HPDC components reveals that strategic design modifications can reduce porosity levels by up to 85%, transforming problematic castings into precision-engineered components that meet the most demanding specifications.</p><h2>Key Takeaways</h2><ul><li>Wall thickness optimization between 2,0-4,0 mm reduces gas entrapment and improves fill characteristics in aluminum alloys</li><li>Strategic runner and gate positioning can eliminate 70% of porosity-related defects through controlled metal flow</li><li>Venting system design with channels 0,05-0,15 mm deep prevents air entrapment during cavity filling</li><li>Material selection and degassing protocols directly correlate with final porosity levels, with proper degassing reducing hydrogen content to below 0,15 ml/100g</li></ul>",
+      "replace": "<p>Porosity is one of the most critical defects in high-pressure die casting (HPDC), affecting mechanical properties, surface finish, pressure tightness and component reliability. Much of it is decided before the die is built: wall thickness, gating, venting and overflows determine how much air is trapped during filling and whether shrinkage can still be fed during solidification.</p><h2>Key Takeaways</h2><ul><li>Thin, uniform walls with gradual transitions limit shrinkage porosity; thick bosses should be cored out</li><li>Gate position and size control how smoothly the cavity fills and whether intensification pressure reaches thick sections</li><li>Vents, overflows and vacuum assistance give the air in the cavity a way out before the metal closes it in</li><li>Clean, degassed melt and a stable shot profile complete what the design starts</li></ul>",
+      "note": "invented company analysis (10,000 parts, 85 %) and unsourced numbers removed"
+    },
+    {
+      "find": "<p>Porosity in high-pressure die casting manifests through three primary mechanisms: gas porosity from entrapped air and evolved gases, shrinkage porosity from solidification contraction, and turbulence-induced porosity from chaotic metal flow. Each mechanism requires distinct design strategies to minimize its impact on final component quality.</p><p>Gas porosity typically occurs when air becomes trapped during rapid cavity filling, with fill velocities often exceeding 40-60 m/s in HPDC operations. This entrapped air, combined with hydrogen gas evolved from molten aluminum, creates spherical voids ranging from 0,1-2,0 mm in diameter. The distribution pattern of gas porosity often correlates directly with flow front behavior and local solidification rates.</p>",
+      "replace": "<p>Porosity in HPDC has two main origins. Gas porosity comes from air and lubricant vapour trapped during filling, plus hydrogen dissolved in the melt; turbulent flow makes it worse. Shrinkage porosity comes from solidification contraction in regions that can no longer be fed with liquid. The two need different design measures.</p><p>Gas porosity occurs because the die cavity fills in a fraction of a second at gate velocities of tens of metres per second, leaving little time for the air to escape. Gas pores are rounded with smooth walls and collect where flow fronts meet and in the last regions to fill.</p>",
+      "note": "mechanisms clarified; unsourced velocities and pore sizes removed"
+    },
+    {
+      "find": "Understanding these mechanisms enables targeted design interventions that address root causes rather than symptoms.</p>",
+      "replace": "Understanding these mechanisms enables targeted design interventions that address root causes rather than symptoms.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Where gas and shrinkage porosity form in a die cast part and how vents and overflows help</title><rect x=\"40\" y=\"168\" width=\"60\" height=\"14\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"70\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">Gate</text><path d=\"M 100 160 L 300 160 L 300 100 L 360 100 L 360 160 L 560 160 L 560 190 L 100 190 Z\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"560\" y=\"172\" width=\"20\" height=\"6\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"580\" y=\"150\" width=\"50\" height=\"50\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"605\" y=\"225\" text-anchor=\"middle\" fill=\"#1f2a37\">Overflow</text><line x1=\"605\" y1=\"150\" x2=\"605\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"3\"/><text x=\"615\" y=\"95\" text-anchor=\"start\" fill=\"#1f2a37\">Vent</text><polygon points=\"318,135 326,130 330,138 322,142\" fill=\"#b45309\"/><polygon points=\"334,148 342,144 345,153 337,156\" fill=\"#b45309\"/><polygon points=\"316,152 323,149 325,157 318,159\" fill=\"#b45309\"/><polygon points=\"338,128 344,126 346,133 340,135\" fill=\"#b45309\"/><text x=\"330\" y=\"80\" text-anchor=\"middle\" fill=\"#b45309\">Shrinkage in thick boss</text><circle cx=\"520\" cy=\"174\" r=\"4\" fill=\"#b45309\"/><circle cx=\"535\" cy=\"168\" r=\"3\" fill=\"#b45309\"/><circle cx=\"545\" cy=\"180\" r=\"4\" fill=\"#b45309\"/><circle cx=\"508\" cy=\"182\" r=\"3\" fill=\"#b45309\"/><line x1=\"530\" y1=\"192\" x2=\"515\" y2=\"222\" stroke=\"#b45309\" stroke-width=\"1\"/><text x=\"500\" y=\"240\" text-anchor=\"middle\" fill=\"#b45309\">Air trapped at last fill</text><line x1=\"130\" y1=\"275\" x2=\"470\" y2=\"275\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"468,268 484,275 468,282\" fill=\"#0f766e\"/><text x=\"305\" y=\"305\" text-anchor=\"middle\" fill=\"#0f766e\">Metal flow</text></svg><figcaption>Illustration: shrinkage porosity forms in thick sections that freeze last, while gas porosity collects where the flow ends; an overflow and vent at the last point to fill give the air and cold metal a way out (not to scale).</figcaption></figure>",
+      "note": "figure: where porosity forms"
+    },
+    {
+      "find": "<p>Optimal wall thickness design represents the foundation of porosity minimization in HPDC components. Our engineering analysis demonstrates that maintaining uniform wall thickness between 2,0-4,0 mm for aluminum alloys provides the ideal balance between mechanical properties, filling characteristics, and solidification behavior.</p><p>Thick sections exceeding 6,0 mm invariably develop shrinkage porosity due to directional solidification challenges and insufficient pressure transmission from gates. Conversely, sections thinner than 1,5 mm risk incomplete filling, cold shuts, and premature solidification that traps gases. The transition between different wall thicknesses should follow a gradual taper with thickness ratios not exceeding 2:1 to prevent turbulent flow.</p><p>Wall Thickness Range (mm)Porosity Risk LevelTypical ApplicationsDesign Considerations1,0-1,5High (filling issues)Thin ribs, decorative elementsRequire optimized gating2,0-3,0LowHousing walls, bracketsOptimal for most applications3,5-4,0ModerateLoad-bearing sectionsNeed enhanced cooling5,0+Very HighBosses, mounting pointsRequire special techniques</p><p>Thick bosses and mounting points require special attention, with coring strategies and progressive thickness reduction proving most effective. Internal cooling channels positioned 8,0-12,0 mm from thick section surfaces can dramatically improve directional solidification while reducing cycle times. This approach has proven particularly effective in automotive transmission housings where we've achieved porosity levels below 2% in sections up to 8,0 mm thick.</p>",
+      "replace": "<p>Wall thickness design is the foundation of porosity control in HPDC. The process favours thin, <a data-link=\"article:93644d49-d494-46a2-9820-acdb6e1da5fb\">uniform wall thickness</a>: thin walls solidify quickly from a dense skin inward, and uniform walls avoid isolated hot spots that solidify last.</p><p>Thick sections are the usual site of shrinkage porosity, because they solidify after the surrounding walls have frozen and cut off the pressure from the gate. Very thin sections risk incomplete filling and cold shuts. Transitions between thicknesses should be gradual, with generous radii.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Section</th><th scope=\"col\">Main Porosity Risk</th><th scope=\"col\">Typical Features</th><th scope=\"col\">Design Response</th></tr></thead><tbody><tr><td>Very thin</td><td>Misruns, cold shuts, trapped air</td><td>Thin ribs, decorative elements</td><td>Short flow paths, gate close by</td></tr><tr><td>Nominal wall</td><td>Low</td><td>Housing walls, brackets</td><td>Keep uniform across the part</td></tr><tr><td>Locally thick</td><td>Shrinkage at the hot spot</td><td>Load-bearing sections</td><td>Core out, use ribs instead of mass</td></tr><tr><td>Massive bosses</td><td>High shrinkage risk</td><td>Bosses, mounting points</td><td>Cored holes, local cooling or squeeze pins</td></tr></tbody></table><p>Thick bosses and mounting points are best cored out to the nominal wall thickness; where mass cannot be avoided, die cooling close to the thick section or local squeeze pins help.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Solid boss with a hot spot compared with a cored boss of uniform wall thickness</title><text x=\"190\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Solid boss</text><text x=\"530\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Cored boss</text><polygon points=\"60,230 150,230 150,110 230,110 230,230 320,230 320,260 60,260\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"190\" cy=\"215\" r=\"22\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"190\" y=\"300\" text-anchor=\"middle\" fill=\"#b45309\">Hot spot: shrinkage</text><polygon points=\"400,230 490,230 490,110 515,110 515,235 545,235 545,110 570,110 570,230 660,230 660,260 400,260\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"502\" cy=\"245\" r=\"12\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"558\" cy=\"245\" r=\"12\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"530\" y=\"300\" text-anchor=\"middle\" fill=\"#0f766e\">Uniform wall</text><text x=\"530\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">Cored hole</text></svg><figcaption>Illustration: a solid boss creates a thick hot spot that freezes last and shrinks, while coring the boss keeps the wall close to the nominal thickness (not to scale).</figcaption></figure><p>HPDC porosity is usually concentrated in the middle of the wall, below a dense skin. <a data-link=\"page:services/cnc-machining\">CNC machining</a> of cast parts removes this skin, so machining allowances should be small and machined faces kept away from thick sections. Allowances are specified as grades in <a data-link=\"src:iso-77952\">ISO 8062-3, which covers general tolerances and machining allowances for castings</a>.</p>",
+      "note": "unsourced thickness numbers and invented company results removed; broken flat table rebuilt as a qualitative table; boss figure; machining skin note with source and service link"
+    },
+    {
+      "find": "Our computational fluid dynamics analysis reveals that gate velocity should be maintained between 30-45 m/s for aluminum alloys to balance filling speed with turbulence minimization.</p>",
+      "replace": "Gate velocity is a compromise: too low and the metal freezes early, too high and the jet atomises, erodes the die and entrains air.</p>",
+      "note": "invented company CFD analysis and velocity range removed"
+    },
+    {
+      "find": "The gate thickness should be 60-80% of the adjacent casting wall thickness, with width expanding gradually from the runner connection.",
+      "replace": "The gate is thinner than the adjacent wall so that it can be trimmed off cleanly, and its width expands gradually from the runner connection.",
+      "note": "unsourced ratio removed"
+    },
+    {
+      "find": "<p>Runner cross-sectional area calculations follow the principle of maintaining constant flow velocity throughout the system. The runner-to-gate area ratio should remain between 1,5:1 and 2:1, ensuring adequate flow capacity without excessive pressure drops. Trapezoidal runner cross-sections with base-to-top ratios of 2:1 facilitate complete fill while enabling easy ejection.</p>",
+      "replace": "<p>Runner design follows the principle of avoiding sudden changes in flow velocity: the cross-section should decrease steadily from the biscuit toward the gates so that the metal does not separate from the walls or trap air at bends. Trapezoidal runner cross-sections with drafted sides are common because they eject easily.</p>",
+      "note": "unsourced ratios removed"
+    },
+    {
+      "find": "Our experience with complex automotive components demonstrates that properly balanced multi-gate systems can reduce porosity by 40-60% compared to single-gate alternatives.</p>",
+      "replace": "Flow simulation is the usual tool for checking that the fronts from several gates meet where vents and overflows can take away the trapped air.</p>",
+      "note": "invented company experience and percentage removed"
+    },
+    {
+      "find": "Vent design requires precise dimensional control, with channel depths between 0,05-0,15 mm providing optimal gas evacuation without allowing metal penetration.</p>",
+      "replace": "Vents must be deep enough to let air out quickly but shallow enough, or shaped as chill vents, for the metal to freeze in them before it escapes from the die.</p>",
+      "note": "unsourced vent depths removed"
+    },
+    {
+      "find": "These vents should extend 6,0-10,0 mm into the mold surface before expanding into larger collection chambers.</p><p>Vent TypeDepth (mm)Width (mm)ApplicationEffectivenessParting Line0,05-0,103,0-6,0Primary ventingExcellentEjector Pin0,02-0,05CircumferentialDeep pocketsGoodInsert Boundary0,03-0,082,0-4,0Complex geometriesVery GoodCore Vents0,08-0,151,0-2,0Internal cavitiesGood</p><p>Vacuum-assisted venting systems represent an advanced approach for critical applications, maintaining cavity pressures below 50 mbar during filling. This technique proves particularly valuable for aerospace and medical device components where porosity levels must remain below 1%. The integration of vacuum systems requires careful seal design and precise timing control to maximize effectiveness.</p>",
+      "replace": "Vents are usually placed behind <a data-link=\"article:32b7bd50-a93e-422a-b1f6-bf96ea3e4bbf\">overflows</a>, which collect the first, cold and oxide-laden metal of the flow front together with the air pushed ahead of it.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Vent Type</th><th scope=\"col\">Location</th><th scope=\"col\">Purpose</th></tr></thead><tbody><tr><td>Parting line vent</td><td>Last points to fill, behind overflows</td><td>Main exit for the cavity air</td></tr><tr><td>Chill vent block</td><td>End of the vent channel</td><td>Lets air pass but freezes the metal</td></tr><tr><td>Ejector pin and insert clearances</td><td>Deep pockets, complex geometries</td><td>Small local venting</td></tr><tr><td>Vacuum valve</td><td>End of the vent system</td><td>Evacuates the cavity before and during filling</td></tr></tbody></table><p>Vacuum-assisted die casting evacuates the cavity during filling, so less air can be trapped. It is used for structural parts, and the low gas content allows heat treatment and welding that conventional HPDC parts usually do not tolerate.</p>",
+      "note": "broken flat vent table rebuilt as a qualitative table; unsourced numbers removed; overflow link"
+    },
+    {
+      "find": "<p>Aluminum alloy selection significantly impacts porosity susceptibility, with composition and treatment history affecting gas solubility and solidification characteristics. A356-T6 and A380 represent the most common HPDC alloys, each presenting unique porosity challenges and mitigation requirements.</p><p>A380 alloy demonstrates excellent fluidity and die-filling characteristics but exhibits higher hydrogen solubility, requiring aggressive degassing protocols. Hydrogen content should be maintained below 0,15 ml/100g aluminum through rotary degassing with argon or nitrogen. The degassing process typically requires 8-12 minutes at 700-720°C with gas flow rates of 2-4 l/min per 100 kg of metal.</p><p>Grain refinement through titanium-boron additions (0,02-0,05% Ti) creates nucleation sites that promote fine, equiaxed grain structures. This microstructural modification reduces shrinkage porosity formation while improving mechanical properties. The grain refiner addition should occur during melt preparation, allowing 10-15 minutes for complete dissolution and distribution.</p><p>Secondary operations like T6 heat treatment can partially heal micro-porosity through solid-state diffusion processes. However, this approach remains limited to pores smaller than 0,05 mm diameter and cannot address larger gas or shrinkage voids. Prevention through proper design remains far more effective than post-casting remediation.</p>",
+      "replace": "<p>Alloy selection affects porosity through fluidity, freezing range and melt cleanliness. A380 and similar AlSi9Cu3-type alloys are the general-purpose HPDC alloys, valued for fluidity and die filling; high-silicon alloys such as A413 are chosen where pressure tightness matters. A356 is mainly used in gravity, low-pressure and semi-solid processes, where heat treatment to T6 is possible; the <a data-link=\"article:40f209a4-7bb3-4fce-abe1-3efdb590c190\">differences between A380 and A356</a> go beyond porosity.</p><p>Melt treatment reduces hydrogen and oxides. Rotary degassing with argon or nitrogen removes dissolved hydrogen and floats out oxides, and gentle transfer avoids forming new oxide films.</p><p>Post-casting treatments cannot replace a sound design. Conventional HPDC parts are generally not solution heat-treated, because trapped gas expands and raises blisters. Hot isostatic pressing can close internal pores, and <a data-link=\"article:86449a32-60dd-4c39-92e3-a0db8ab663b2\">vacuum impregnation</a> seals leak paths, but neither restores the properties of a sound casting.</p>",
+      "note": "A356-T6 is not a common HPDC alloy and T6 does not heal HPDC porosity (it blisters); corrected; unsourced melt treatment numbers removed"
+    },
+    {
+      "find": "Injection velocity profiles require careful optimization, typically employing slow-shot speeds of 0,2-0,5 m/s for initial cavity filling, followed by fast-shot acceleration to 2,0-4,0 m/s once the runner system fills completely.</p><p>Intensification pressure application timing proves critical for shrinkage porosity prevention. Pressure should increase to 300-800 bar within 0,1-0,3 seconds after cavity filling completion, maintaining this pressure throughout solidification. The pressure transmission efficiency depends heavily on gate freezing characteristics, with gates designed to remain liquid 2-5 seconds longer than adjacent casting sections.</p><p>ParameterOptimal RangeImpact on PorosityMonitoring MethodSlow Shot Speed0,2-0,5 m/sReduces air entrapmentLinear encoderFast Shot Speed2,0-4,0 m/sComplete fillingVelocity sensorsIntensification Pressure300-800 barPrevents shrinkagePressure transducersDie Temperature180-250°CControls solidificationPyrometers</p><p>Die temperature management influences both filling behavior and solidification patterns. Optimal die temperatures range from 180-250°C for aluminum alloys, with higher temperatures improving flow characteristics while potentially increasing gas porosity risk.",
+      "replace": "The shot is usually run in three phases. A slow first phase pushes the metal through the shot sleeve without forming a breaking wave that would trap air; a fast second phase fills the cavity once the metal reaches the gates; and a third phase applies intensification pressure while the casting solidifies.</p><p>Intensification pressure only acts while there is a liquid path from the biscuit through the gate to the thick section. Because the thin gate often freezes first, thick sections should be close to the gate.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Parameter</th><th scope=\"col\">Purpose</th><th scope=\"col\">Impact on Porosity</th><th scope=\"col\">Monitoring Method</th></tr></thead><tbody><tr><td>Slow shot phase</td><td>Fill the shot sleeve without a breaking wave</td><td>Less air entrained before the cavity</td><td>Plunger position and speed</td></tr><tr><td>Fast shot phase</td><td>Fill the cavity before the metal freezes</td><td>Complete fill, fewer cold laps</td><td>Velocity sensors</td></tr><tr><td>Intensification</td><td>Compact the casting during solidification</td><td>Less shrinkage porosity</td><td>Pressure transducers</td></tr><tr><td>Die temperature</td><td>Control filling and solidification</td><td>Balance between misruns and shrinkage</td><td>Thermocouples, thermal imaging</td></tr></tbody></table><p>Die temperature management influences both filling behavior and solidification patterns. A hotter die improves flow into thin sections, while a die that is too hot delays the solidification of thick sections and increases shrinkage.",
+      "note": "slow shot corrected (it fills the sleeve, not the cavity); gate freezing claim corrected; broken flat parameter table rebuilt without unsourced ranges"
+    },
+    {
+      "find": " The integration of <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> for cooling system components enables rapid prototyping and optimization of thermal management solutions.</p>",
+      "replace": "</p>",
+      "note": "unrelated service link removed"
+    },
+    {
+      "find": "Validation against actual production data demonstrates 85-92% accuracy for porosity location prediction, enabling proactive design modifications that prevent defects rather than detecting them post-production.</p>",
+      "replace": "Predictions should be checked against the first castings, for example by sectioning or X-ray, before they are used to fine-tune the die.</p>",
+      "note": "unsourced accuracy figure removed"
+    },
+    {
+      "find": "X-ray radiography remains the gold standard for internal porosity detection, offering resolution capabilities down to 0,1 mm void diameter with proper technique optimization.</p>",
+      "replace": "<a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray radiography</a> is the standard method for finding internal porosity in production castings; its resolution depends on wall thickness, equipment and setup.</p>",
+      "note": "unsourced resolution removed; X-ray/CT article link"
+    },
+    {
+      "find": "<p>When working with our manufacturing services, Microns Hub implements comprehensive quality protocols that exceed industry standards. Our inspection capabilities include high-resolution X-ray systems, dimensional coordinate measuring machines, and metallographic analysis equipment that ensures every component meets specified porosity requirements.</p>",
+      "replace": "<p>Acceptance criteria should be agreed per zone: porosity harmless in an unloaded wall may be unacceptable at a sealing face. Published <a data-link=\"src:nadca-standards\">die casting product specification standards from NADCA</a> and reference radiographs help to describe these limits in a way that both parties can check.</p>",
+      "note": "company capability claims removed; acceptance criteria paragraph with source"
+    },
+    {
+      "find": "Our analysis of cost drivers shows that proper design implementation adds 3-8% to initial tooling costs while reducing ongoing production costs by 15-25% through improved yield rates.</p>",
+      "replace": "The extra engineering and tooling cost of measures such as coring, better gating or vacuum is weighed against the scrap and rework they avoid.</p>",
+      "note": "invented company cost analysis removed"
+    },
+    {
+      "find": " Scrap rates typically decrease from 8-15% to 2-5% with comprehensive porosity prevention strategies.</p>",
+      "replace": "</p>",
+      "note": "unsourced scrap rates removed"
+    },
+    {
+      "find": "Components with minimal porosity demonstrate 20-35% higher fatigue life compared to porous alternatives, reducing warranty costs and improving customer satisfaction. The correlation between <a href=\"/en/blog/cnc-machining-cost-drivers-7-design-tweaks-to-reduce-part-price-by-30\" data-link=\"article:7d48c466-092b-4e6c-90d9-f4b2fcc0b478\">design optimization and cost reduction</a> applies equally to die casting operations.</p>",
+      "replace": "Pores act as crack initiation sites, so sound castings reach a longer fatigue life than porous ones, which reduces warranty risk.</p>",
+      "note": "unsourced 20-35 % removed; off-topic CNC cost link removed"
+    },
+    {
+      "find": "Vent depths require verification through precision measurement, as variations of ±0,02 mm significantly impact effectiveness. Gate surface finish should achieve Ra values below 0,8 μm to promote laminar flow characteristics.</p>",
+      "replace": "Vents and overflows should be checked during die tryout and maintenance, because worn or clogged vents lose their effect.</p>",
+      "note": "unsourced tolerances and Ra removed"
+    },
+    {
+      "find": "Visual standards showing acceptable versus rejectable porosity levels help maintain consistent quality decisions throughout production runs.</p>",
+      "replace": "Visual standards showing acceptable versus rejectable porosity levels help maintain consistent quality decisions throughout production runs. More design guidance for die and permanent mould castings is collected in the <a data-link=\"page:blog/category/casting\">casting articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Acceptable porosity levels vary by application, but structural components typically require porosity below 3-5% by volume for general applications and below 1-2% for critical load-bearing parts. Aerospace and medical applications may require porosity levels below 0,5% with specific size and distribution restrictions.</p>",
+      "replace": "<p>There is no single limit. Acceptance is defined per zone on the drawing or in the specification, by pore size and number, and checked against reference radiographs or CT data.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "Sections thinner than 2,0 mm risk gas entrapment due to rapid solidification, while sections thicker than 4,0 mm develop shrinkage porosity from poor pressure transmission. Optimal thickness ranges between 2,0-3,5 mm for most aluminum alloy applications.</p>",
+      "replace": "Very thin sections risk misruns and trapped air because they freeze before the cavity is full, while thick sections develop shrinkage porosity because they solidify after the gate has frozen. The best results come from the thinnest uniform wall that fills reliably and meets the strength requirement.</p>",
+      "note": "unsourced thickness values removed"
+    },
+    {
+      "find": "<p>Post-casting treatments like heat treatment can partially heal micro-porosity smaller than 0,05 mm diameter through solid-state diffusion processes. However, larger gas or shrinkage voids cannot be eliminated through post-processing.",
+      "replace": "<p>No. Conventional HPDC parts are usually not solution heat-treated because trapped gas causes blisters. Hot isostatic pressing can close internal pores and vacuum impregnation can seal leak paths, but neither makes a porous design sound.",
+      "note": "wrong healing claim corrected"
+    },
+    {
+      "find": "Temperatures between 180-250°C for aluminum alloys optimize flow while controlling gas evolution. Higher temperatures improve filling of thin sections but may increase gas porosity risk, while lower temperatures can cause premature solidification and air entrapment.</p>",
+      "replace": "Higher die temperatures improve filling of thin sections but delay solidification of thick ones, while lower temperatures can cause premature freezing and cold laps.</p>",
+      "note": "unsourced temperature range removed"
+    },
+    {
+      "find": "<p>Vacuum-assisted systems maintaining cavity pressures below 50 mbar can reduce gas porosity by 60-80% compared to conventional HPDC. These systems prove particularly effective for critical applications requiring porosity levels below 1%, though they add complexity and cost to the die casting process.</p>",
+      "replace": "<p>Vacuum assistance reduces trapped air and is the usual route for structural HPDC parts that must be heat-treated or welded, at the cost of extra die sealing and process control.</p>",
+      "note": "unsourced pressure and percentages removed"
+    },
+    {
+      "find": "X-ray radiography remains cost-effective for routine inspection with 0,1 mm resolution capability, while",
+      "replace": "X-ray radiography remains cost-effective for routine inspection, while",
+      "note": "unsourced resolution removed"
+    },
+    {
+      "find": "<p>A380 alloy demonstrates excellent fluidity but higher hydrogen solubility requiring aggressive degassing, while A356 offers better mechanical properties with moderate porosity risk. ADC12 shows good castability with intermediate gas sensitivity, and A413 provides excellent corrosion resistance but requires careful thermal management to prevent shrinkage porosity.</p>",
+      "replace": "<p>A380 and similar AlSi9Cu3-type alloys such as ADC12 are the general-purpose HPDC alloys; high-silicon A413 is often chosen for pressure-tight parts; A356 is mainly used in gravity, low-pressure or semi-solid casting. In every alloy, melt cleanliness has a large effect on gas porosity.</p>",
+      "note": "alloy comparison corrected"
+    },
+    {
+      "find": "Optimal gate design ensures smooth, laminar flow while providing adequate pressure transmission throughout the solidification process.",
+      "replace": "A good gate produces a coherent flow front that pushes air toward the vents and lies close enough to thick sections to transmit intensification pressure.",
+      "note": "HPDC flow is not laminar; wording corrected"
+    },
+    {
+      "find": "enabling gate repositioning or geometry modifications to promote laminar flow.",
+      "replace": "enabling gate repositioning or geometry modifications that give a more orderly fill.",
+      "note": "laminar wording corrected"
+    },
+    {
+      "find": "Modern simulation software accurately models gas entrapment,",
+      "replace": "Modern simulation software models gas entrapment,",
+      "note": "unsupported 'accurately' removed"
+    },
+    {
+      "find": "Density measurements correlate well with mechanical properties, making them suitable for go/no-go quality decisions.",
+      "replace": "Because a few large pores can matter more for strength and fatigue than the total pore volume, density checks suit lot-to-lot process monitoring better than acceptance of critical zones.",
+      "note": "reviewer: overall density does not correlate reliably with mechanical properties; claim corrected"
+    },
+    {
+      "find": "Investing in porosity prevention strategies during design phases delivers substantial returns through reduced scrap rates, improved mechanical properties, and enhanced component reliability.",
+      "replace": "Porosity prevention during design reduces scrap, improves mechanical properties and makes components more reliable.",
+      "note": "reviewer: 'substantial returns' is an unsupported promise"
+    },
+    {
+      "find": "However, these upfront investments pale compared to production losses from porosity-related defects.",
+      "replace": "They are easiest to justify where porosity would cause leaks, scrap after machining or fatigue failures.",
+      "note": "reviewer: unsupported generalisation replaced by the cases where the trade-off is clear"
+    },
+    {
+      "find": "Mechanical property improvements enable material optimization opportunities, potentially allowing grade reductions that offset increased processing costs.",
+      "replace": "Sounder castings can allow thinner walls or smaller safety margins, which offsets part of the extra cost.",
+      "note": "reviewer: vague 'grade reductions' made concrete and hedged"
+    },
+    {
+      "find": "Long-term benefits include improved die life through reduced process stress and temperature cycling, enhanced surface finish quality reducing secondary operations, and expanded application possibilities for critical components. These factors combine to create compelling business cases for comprehensive porosity prevention programs.",
+      "replace": "Fewer surface pores also reduce rework before painting or plating, and a sound process opens applications such as pressure-tight or heat-treated parts.",
+      "note": "reviewer: unsupported die-life claim and sales wording removed"
+    },
+    {
+      "find": "A380 and similar AlSi9Cu3-type alloys such as ADC12 are the general-purpose HPDC alloys;",
+      "replace": "A380 and similar Al-Si-Cu alloys such as AlSi9Cu3 and ADC12 are the general-purpose HPDC alloys;",
+      "note": "reviewer: ADC12 is an AlSi11Cu3-type alloy, not AlSi9Cu3"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-77952",
+        "sentence": "Allowances are specified as grades in ISO 8062-3, which covers general tolerances and machining allowances for castings."
+      },
+      {
+        "pool_id": "nadca-standards",
+        "sentence": "Published die casting product specification standards from NADCA and reference radiographs help to describe these limits in a way that both parties can check."
+      }
+    ],
+    "internal_links": [
+      "uniform wall thickness -> Wall Thickness Uniformity: Preventing Shrinkage Defects in Production",
+      "overflows -> Die Casting Overflow Design: Capturing First-Fill Contamination",
+      "differences between A380 and A356 -> Aluminum A380 vs. A356: Selecting the Right Alloy for Strength and Flow",
+      "vacuum impregnation -> Vacuum Impregnation: Sealing Leak Paths in Hydraulic Castings",
+      "X-ray radiography -> X-Ray and CT Inspection: Detecting Internal Porosity in Safety-Critical Castings",
+      "CNC machining -> page services/cnc-machining (machining of cast parts)",
+      "casting articles -> page blog/category/casting"
+    ],
+    "removed": "Invented company claims (analysis of 10,000 components, 85 % reduction, our CFD analysis, our automotive experience, porosity below 2 %, inspection equipment paragraph), the sheet metal service link (unrelated), the off-topic CNC cost-drivers article link, all unsourced process numbers. Three tables that had been flattened into plain text inside paragraphs were rebuilt as real qualitative tables (tables_edited).",
+    "figures": [
+      "Section of a die cast plate with a thick boss: shrinkage porosity in the boss, gas porosity at the last point to fill, with overflow and vent; metal flow direction from the gate",
+      "Solid boss with a hot spot compared with a cored boss of uniform wall thickness"
+    ],
+    "standards": "ISO 8062-3 named for casting tolerances and machining allowance grades; NADCA product specification standards named for acceptance criteria. No withdrawn standards in the article.",
+    "unsourced": "Removed or softened: 85 %, 70 %, 40-60 % porosity reductions; 2-4 mm, 6 mm, 1.5 mm, 2:1 wall rules; 0.05-0.15 mm vents and vent table dimensions; 40-60 and 30-45 m/s velocities; pore sizes 0.1-2 mm; cooling channel distance 8-12 mm; gate 60-80 %; runner ratios; vacuum 50 mbar and <1 %; hydrogen 0.15 ml/100 g and degassing times, temperatures, flow rates; Ti 0.02-0.05 % and dissolution time; T6 healing of pores <0.05 mm (wrong for HPDC: blistering); slow/fast shot speeds, 300-800 bar, 0.1-0.3 s, gate liquid 2-5 s (wrong: gates freeze early); die 180-250 °C; 85-92 % simulation accuracy; 0.1 mm X-ray resolution; cost +3-8 %/-15-25 %, scrap 8-15 % to 2-5 %, fatigue +20-35 %; vent ±0.02 mm, gate Ra 0.8 µm; porosity limits 3-5 %/1-2 %/0.5 %; vacuum 60-80 %. A356-T6 as a common HPDC alloy corrected. The statements on HIP, local squeeze pins, chill vents and reduced-pressure tests are general die casting practice without a pool source."
+  }
+}

@@ -98,6 +98,31 @@
    "find": "<h3>How do I calculate the proper wire diameter for hem applications?</h3>",
    "replace": "<h3>How is the wire diameter for a wire hem chosen?</h3>",
    "note": "FAQ question reworded"
+  },
+  {
+   "find": "<p>Quality control checks the curl diameter and position, the closure or gap of the curl, its straightness along the length, and the outside surface for cracks or orange peel. Twist and waviness along long curls are the most common defects and are checked against a straight edge.</p>",
+   "replace": "",
+   "note": "reviewer: removed a QC paragraph that duplicated the quality control section; its unsupported 'most common defects' claim dropped, content merged below"
+  },
+  {
+   "find": "Quality control verifies the dimensions first: curl diameter, closure, position relative to datum features and straightness along the edge.",
+   "replace": "Quality control verifies the dimensions first: curl diameter, closure or gap, position relative to datum features, and straightness, twist and waviness along the edge, which on long curls are checked against a straight edge. The outside of the curl is inspected for cracks and orange peel.",
+   "note": "reviewer: merged the content of the removed duplicate QC paragraph"
+  },
+  {
+   "find": "<text x=\"360\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Sheet edge</text>",
+   "replace": "<text x=\"360\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Flat sheet</text>",
+   "note": "reviewer: the leader points at the flat part of the sheet, not its edge"
+  },
+  {
+   "find": "In vehicle and appliance panels, curls and wired edges stiffen visible borders",
+   "replace": "In appliance panels and enclosures, curls and wired edges stiffen visible borders",
+   "note": "reviewer: vehicle panel edges are normally hemmed, not curled or wired"
+  },
+  {
+   "find": "<p>Visual inspection combined with dimensional verification using radius gauges or CMM measurement provides comprehensive quality assessment. Critical applications may require mechanical testing of representative samples to verify strength improvements. Automated vision systems enable rapid inspection for high-volume production while maintaining consistent quality standards.</p>",
+   "replace": "<p>Visual inspection of the outside of the curl for cracks and orange peel, combined with gauge or CMM checks of curl diameter, closure and straightness, covers most requirements. Where the edge carries load, a bending or impact test on sample parts and a section through a sample curl confirm the forming result.</p>",
+   "note": "reviewer: replaced generic filler answer with the specific checks"
   }
  ],
  "tables_edited": true,
@@ -131,7 +156,7 @@
    "sheet metal fabrication -> page:services/sheet-metal (kept, moved to the forming paragraph)",
    "sheet metal design articles -> page:blog/category/sheet-metal"
   ],
-  "removed": "The 'our manufacturing services' paragraph; invented euro prices per kg and per metre, tooling investments and break-even points (cost table rebuilt as a qualitative comparison); invented wire tensile ranges and cost factors; automotive crash and aerospace claims; O-ring grooves in curls; magnetic particle and ultrasonic inspection claims; the lead time FAQ.",
+  "removed": "The 'our manufacturing services' paragraph; invented euro prices per kg and per metre, tooling investments and break-even points (cost table rebuilt as a qualitative comparison); invented wire tensile ranges and cost factors; automotive crash and aerospace claims; O-ring grooves in curls; magnetic particle and ultrasonic inspection claims; the lead time FAQ. Reviewer: a duplicate QC paragraph in the rolled edge section (merged into the QC section) and a generic FAQ answer; 'vehicle' panels changed to appliance panels and enclosures (vehicle panel edges are hemmed).",
   "figures": [
    "Forming stages of a rolled edge: pre-bend, partial curl and closed curl of radius R.",
    "Cross-sections of a raw cut edge, a rolled edge (hollow curl) and a wire hem (sheet curled around a wire)."
