@@ -331,7 +331,13 @@ describe('the call to the container', () => {
 
   it('the 110 s deadline counts from the start of the request: no answer in time -> 502, lease released as down', async () => {
     const h = harness(async (_slot, req) => {
-      await new Promise((_r, reject) => req.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'TimeoutError'))));
+      // The deadline is 50 ms away: on a slow runner it can fire before this handler runs, and an abort event that
+      // already happened is never delivered to a new listener, so an aborted signal is checked first.
+      await new Promise((_r, reject) => {
+        const fail = () => reject(new DOMException('aborted', 'TimeoutError'));
+        if (req.signal.aborted) fail();
+        else req.signal.addEventListener('abort', fail, { once: true });
+      });
       return serviceJson(200, {});
     });
     // the lease came after the clock had already moved to 50 ms before the deadline
