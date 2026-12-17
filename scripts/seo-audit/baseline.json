@@ -12,6 +12,20 @@
     "outside_pool",
     "cert",
     "app_noindex",
-    "og_image"
+    "og_image",
+    "sitemap_bad",
+    "dead_links",
+    "links_to_redirect",
+    "no_data_link",
+    "target_attr",
+    "glued_links",
+    "glued_bold",
+    "titles_topics",
+    "titles_main",
+    "main_h2_differs",
+    "service_links_25",
+    "desc_main",
+    "h1",
+    "img_no_alt"
   ]
 }
