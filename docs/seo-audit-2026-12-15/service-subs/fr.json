@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cnc-milling",
+    "slug": "fraisage-cnc",
+    "name": "Fraisage CNC",
+    "h1": "Fraisage CNC : règles de conception, matériaux et tolérances des pièces fraisées",
+    "metaTitle": "Fraisage CNC : conception et tolérances | Microns Hub",
+    "metaDescription": "Fraisage CNC : rayons d'angle, profondeur de poche, épaisseur de paroi, matériaux, ISO 2768:2026, ajustements ISO 286, état de surface et demande de devis.",
+    "lead": "Le fraisage CNC enlève de la matière sur une pièce bridée à l'aide de fraises rotatives à plusieurs dents, et produit des faces planes, des poches, des rainures, des trous et des contours sur des pièces prismatiques. Cette page explique quand choisir le fraisage, ce qu'il faut envoyer pour un devis, les règles de conception, les matériaux et les tolérances.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qu'est-ce que le fraisage CNC et quand le choisir",
+        "paragraphs": [
+          "Sur une machine 3 axes, la fraise atteint la pièce depuis une seule direction par prise de pièce, si bien que les éléments situés sur d'autres faces nécessitent un nouveau bridage. Le fraisage indexé 3+2 ou le fraisage 5 axes continu incline l'outil ou la pièce pour atteindre les faces inclinées et les surfaces gauches en moins de prises de pièce.",
+          "Le fraisage convient aux pièces prismatiques, du prototype unique à la série. Les pièces principalement de révolution, comme les arbres, reviennent généralement moins cher sur un tour, les profils plats dans une plaque sont souvent plus rapides à obtenir par découpe laser ou jet d'eau, et les très petits rayons intérieurs ou les rainures profondes et étroites dans un matériau trempé peuvent nécessiter l'électroérosion."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pièces typiques en fraisage CNC et éléments à envoyer pour un devis",
+        "paragraphs": [
+          "Les pièces fraisées typiques comprennent les boîtiers, les supports, les plaques d'adaptation, les montages, les blocs de distribution, les dissipateurs thermiques et les inserts de moule.",
+          "Microns Hub fabrique les pièces lui-même à Héraklion, en Grèce, établit ses devis à partir d'un modèle 3D ou d'un plan, et accepte les pièces unitaires. Une demande complète contient les éléments listés ci-dessous ; si le modèle et le plan diffèrent, indiquez lequel fait foi."
+        ],
+        "bullets": [
+          "Un modèle 3D au format STEP ou dans un autre format neutre.",
+          "Un plan 2D (PDF) avec les cotes tolérancées, les filetages, les références et l'état de surface.",
+          "La quantité, y compris les commandes répétées prévues.",
+          "Le matériau et son état, par exemple aluminium 6082-T6.",
+          "La finition : brut d'usinage, microbillé, anodisé ou revêtu par dépôt galvanique, ainsi que les éventuelles faces à masquer."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Règles de conception des pièces fraisées CNC",
+        "paragraphs": [
+          "Il s'agit de règles empiriques courantes pour des outils standard, pas de limites strictes ; des valeurs plus serrées coûtent souvent plus cher.",
+          "Les contre-dépouilles nécessitent des fraises spéciales, comme des fraises à rainure en T ou en queue d'aronde, et chaque face usinée supplémentaire ajoute généralement une prise de pièce. Définissez les cassages d'arête par une indication de chanfrein ou de rayon."
+        ],
+        "table": {
+          "caption": "Règles de conception courantes pour le fraisage CNC",
+          "head": [
+            "Règle",
+            "Valeur typique",
+            "Raison"
+          ],
+          "rows": [
+            [
+              "Rayon d'angle intérieur",
+              "Environ 1/3 de la profondeur de poche ou plus, légèrement supérieur au rayon de la fraise",
+              "Permet une fraise plus rigide, moins de vibrations"
+            ],
+            [
+              "Profondeur de poche",
+              "Jusqu'à environ 4 × le diamètre de la fraise",
+              "Les outils longs fléchissent"
+            ],
+            [
+              "Épaisseur de paroi",
+              "Au minimum environ 0,8 mm dans les métaux, 1,5 mm dans les plastiques",
+              "Les parois minces fléchissent"
+            ],
+            [
+              "Profondeur de perçage",
+              "Environ 4 × le diamètre ; au-delà, perçage avec débourrage",
+              "Évacuation des copeaux, déviation du foret"
+            ],
+            [
+              "Diamètre de perçage",
+              "Diamètres de foret standard",
+              "Évite l'interpolation ou l'alésage à l'alésoir"
+            ],
+            [
+              "Profondeur de filetage",
+              "Environ 1,5 × le diamètre nominal, davantage dans les matériaux tendres",
+              "Un filetage plus long n'ajoute guère de résistance"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Matériaux pour le fraisage CNC",
+        "paragraphs": [
+          "L'aluminium est le métal le plus souvent fraisé, car il s'usine vite avec une faible usure d'outil. Les aluminiums 6082 et 6061 sont des nuances d'usage général qui s'anodisent bien ; le 7075 convient aux pièces fortement sollicitées.",
+          "L'acier de construction S235/S355 convient aux montages et aux plaques de base ; le C45 est un acier à moyenne teneur en carbone qui peut être trempé et revenu. Les aciers inoxydables 304 et 316L résistent à la corrosion mais s'écrouissent, ils demandent donc des outils affûtés et une épaisseur de copeau régulière. Le titane grade 5 est résistant et léger, mais sa faible conductivité thermique concentre la chaleur sur l'arête de coupe.",
+          "Le laiton CuZn39Pb3 est un laiton de décolletage ; le cuivre Cu-ETP est choisi pour sa conductivité, mais il est tendre et forme facilement des bavures. Le POM (acétal) s'usine proprement, le PEEK résiste aux températures élevées et aux produits chimiques agressifs, et le PA12 absorbe moins d'humidité que le PA6 ou le PA66. Les plastiques demandent généralement des tolérances plus larges que les métaux, car ils se dilatent davantage avec la chaleur."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolérances et état de surface en fraisage CNC",
+        "paragraphs": [
+          "Les cotes sans tolérance individuelle sont couvertes par une mention de tolérance générale. La norme en vigueur est l'ISO 2768:2026, qui a remplacé l'ISO 2768-1:1989 ; de nombreux plans portent encore les anciennes lettres de classe, comme « ISO 2768-m », indiquez donc quelle édition s'applique.",
+          "Les ajustements des alésages et des goupilles utilisent le système de codification ISO de l'ISO 286-1:2010, par exemple un alésage Ø10 H7 pour une goupille de positionnement. La planéité d'une face d'étanchéité ou la position d'un groupe de trous par rapport aux références se spécifie par des tolérances géométriques selon l'ISO 1101:2017. Un système de références clair est important sur les pièces à plusieurs prises, car un nouveau bridage peut décaler des éléments.",
+          "L'état de surface s'indique avec les symboles de l'ISO 21920-1:2021. Les faces brutes de fraisage se situent généralement autour de Ra 3,2 µm, Ra 1,6 µm est courant avec des passes de finition, et Ra 0,8 µm ou plus fin demande généralement un travail de finition supplémentaire. Ne spécifiez des valeurs fines que sur les faces fonctionnelles."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quelle est la différence entre le fraisage 3 axes et le fraisage 5 axes ?",
+        "a": "Le fraisage 3 axes atteint la pièce depuis une seule direction par prise de pièce. Le fraisage 5 axes incline l'outil ou la pièce, si bien que les trous inclinés et les surfaces profilées demandent moins de rebridages."
+      },
+      {
+        "q": "Ai-je besoin d'un plan si j'envoie un modèle 3D ?",
+        "a": "Un modèle 3D définit la géométrie mais ne contient normalement ni tolérances, ni spécifications de filetage, ni état de surface. Sans plan, une seule tolérance générale s'applique à toutes les cotes. Un plan est recommandé dès que des éléments sont critiques, comme des alésages de roulement ou des faces d'étanchéité."
+      },
+      {
+        "q": "Pourquoi une poche fraisée CNC ne peut-elle pas avoir d'angles intérieurs vifs ?",
+        "a": "Les fraises deux tailles sont rondes, donc un angle intérieur vertical conserve au moins le rayon de la fraise. Des fraises plus petites laissent un rayon plus petit, mais ne peuvent pas usiner aussi profond sans fléchir. Si la pièce associée a un angle vif, ajoutez un dégagement en os de chien (dog-bone) ou chanfreinez la pièce associée. Les très petits rayons d'angle nécessitent généralement l'électroérosion."
+      },
+      {
+        "q": "Que signifie aujourd'hui « ISO 2768-m » sur un plan de fraisage ?",
+        "a": "La lettre renvoie à une classe de tolérance de l'ISO 2768-1:1989, qui a été annulée et remplacée par l'ISO 2768:2026. Pour les nouveaux plans, vérifiez les classes de l'édition en vigueur avant de reprendre une ancienne lettre, et indiquez l'édition dans la mention de tolérance."
+      }
+    ]
+  },
+  {
+    "id": "cnc-turning",
+    "slug": "tournage-cnc",
+    "name": "Tournage CNC",
+    "h1": "Tournage CNC : guide de conception des arbres, bagues et pièces filetées",
+    "metaTitle": "Tournage CNC : conception des pièces tournées | Microns Hub",
+    "metaDescription": "Règles de conception d'arbres, bagues et goupilles tournés CNC : longueurs, rayons, filetages, matériaux, ajustements ISO 286 et état de surface sur plan.",
+    "lead": "Le tournage CNC produit des pièces de révolution en faisant tourner la pièce contre un outil de coupe. C'est la voie habituelle pour les arbres, les bagues, les goupilles et les pièces filetées aux diamètres ronds et concentriques. Ce guide explique quand choisir le tournage, les règles de conception des pièces tournées et comment les spécifier sur un plan.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qu'est-ce que le tournage CNC et quand le choisir",
+        "paragraphs": [
+          "Sur un tour CNC, la matière, généralement de la barre, est tenue dans un mandrin ou une pince et mise en rotation pendant que l'outil se déplace le long de l'axe et perpendiculairement à celui-ci. Le dressage, le chariotage, l'alésage, le gorgeage, le filetage et le tronçonnage se font souvent en un seul serrage, ce qui garde les diamètres coaxiaux. L'outillage motorisé ajoute des outils entraînés qui percent des trous transversaux ou fraisent des méplats sans seconde prise de pièce.",
+          "Le tournage convient aux pièces dont les éléments partagent pour la plupart un même axe ; une pièce principalement prismatique est généralement mieux fraisée. Les pièces longues et élancées de petit diamètre peuvent convenir au décolletage sur tour à poupée mobile, et les diamètres qui demandent des tolérances plus serrées ou des états de surface plus fins que ceux obtenus en tournage sont généralement rectifiés."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pièces typiques en tournage CNC et éléments à envoyer pour un devis",
+        "paragraphs": [
+          "Les pièces tournées typiques comprennent les arbres, les bagues, les goupilles, les entretoises, les adaptateurs filetés et les raccords, souvent avec un méplat fraisé ou un trou transversal.",
+          "Microns Hub est un fabricant direct qui fabrique lui-même les pièces à Héraklion, en Grèce, et établit ses devis à partir d'un modèle 3D ou d'un plan ; les pièces unitaires sont acceptées. Pour un devis, envoyez :"
+        ],
+        "bullets": [
+          "Un modèle 3D, de préférence au format STEP.",
+          "Un plan PDF pour les ajustements, les filetages, la rugosité et les tolérances géométriques.",
+          "La quantité, y compris les commandes répétées prévues.",
+          "La nuance de matériau et la finition requise."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Règles de conception des pièces tournées CNC",
+        "paragraphs": [
+          "Il s'agit de pratiques d'atelier courantes, pas de limites strictes. Placez les diamètres critiques sur des éléments tournés en un seul serrage, cotez-les à partir d'un même axe de référence, et utilisez des filetages métriques normalisés et des diamètres de foret standard."
+        ],
+        "table": {
+          "caption": "Règles de conception courantes pour le tournage CNC (valeurs typiques)",
+          "head": [
+            "Règle",
+            "Valeur typique",
+            "Raison"
+          ],
+          "rows": [
+            [
+              "Longueur en porte-à-faux",
+              "Environ 3 à 4 × le diamètre depuis le mandrin ; au-delà, appui par la contre-pointe",
+              "Les pièces élancées fléchissent et vibrent"
+            ],
+            [
+              "Rayon d'angle intérieur",
+              "Un rayon de bec de plaquette standard, p. ex. 0,4 ou 0,8 mm",
+              "Outils standard, moindre concentration de contraintes"
+            ],
+            [
+              "Fin de filetage",
+              "Gorge de dégagement ou sortie d'environ 2 à 3 pas",
+              "L'outil a besoin de place pour s'arrêter"
+            ],
+            [
+              "Largeur de gorge",
+              "Une largeur de plaquette standard, p. ex. 2 ou 3 mm",
+              "Une seule plongée donne la largeur"
+            ],
+            [
+              "Profondeur d'alésage",
+              "Environ 3 à 4 × le diamètre d'alésage",
+              "Les barres d'alésage longues vibrent"
+            ],
+            [
+              "Épaisseur de paroi des douilles",
+              "Environ 1 mm ou plus dans les métaux, davantage dans les plastiques",
+              "Les parois minces se déforment au serrage"
+            ],
+            [
+              "Cassage d'arête",
+              "Chanfrein de 0,2 à 0,5 mm × 45°",
+              "Élimine les bavures, facilite le montage"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Matériaux pour le tournage CNC",
+        "paragraphs": [
+          "Les matériaux en barre diffèrent surtout par la fragmentation des copeaux, l'usure d'outil et le comportement thermique. Les aluminiums 6061 et 6082 conviennent aux arbres et entretoises courants, et le 7075 apporte plus de résistance. Le laiton CuZn39Pb3 est un laiton de décolletage, car son plomb fragmente les copeaux en éléments courts. L'acier C45 est un matériau standard pour les arbres, qui peut être trempé et revenu ou trempé par induction. Les inox 304 et 316L s'écrouissent et forment des copeaux filants, ils demandent donc des outils affûtés et une avance régulière. Le titane grade 5 conduit mal la chaleur et se tourne à faible vitesse de coupe. Le POM garde bien ses cotes pour les bagues, le PA12 absorbe moins d'humidité que le PA6 ou le PA66, et le PEEK convient aux températures élevées et aux produits chimiques agressifs."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolérances et état de surface en tournage CNC",
+        "paragraphs": [
+          "Les cotes non tolérancées sont couvertes par une mention de tolérance générale. La norme en vigueur pour les tolérances générales des dimensions linéaires et angulaires est l'ISO 2768:2026, qui a remplacé l'ISO 2768-1:1989. De nombreux plans citent encore l'édition de 1989, indiquez donc laquelle s'applique.",
+          "Les ajustements sur les diamètres utilisent le système de codification de l'ISO 286-1:2010, avec les écarts limites tabulés dans l'ISO 286-2:2010. Un alésage de roulement ou de goupille est souvent en H7 ; un arbre g6 donne un ajustement glissant, h6 un ajustement de centrage précis, k6 un ajustement incertain et p6 un ajustement légèrement serré.",
+          "Les tolérances géométriques correspondent à ce que le tournage fait bien : battement, cylindricité et coaxialité par rapport à un axe de référence. Sur les portées de roulement, le battement décrit souvent mieux la fonction que des diamètres serrés seuls.",
+          "L'état de surface s'indique avec les symboles graphiques de l'ISO 21920-1:2021, généralement avec une valeur Ra. Ra 3,2 µm est un état de surface typique en tournage ; Ra 1,6 ou 0,8 µm est courant pour les surfaces de frottement et d'étanchéité."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quand choisir le tournage CNC plutôt que le fraisage ?",
+        "a": "Lorsque la plupart des éléments partagent un même axe, comme sur les arbres, les goupilles, les bagues et les disques, car le tournage produit des diamètres concentriques en un seul serrage. Une pièce surtout prismatique est généralement fraisée. Les pièces qui combinent les deux peuvent souvent être réalisées sur un tour équipé d'outils motorisés, ou tournées puis fraisées."
+      },
+      {
+        "q": "Que sont les outils motorisés sur un tour ?",
+        "a": "Les outils motorisés sont des forets, fraises ou tarauds entraînés montés dans la tourelle du tour, qui tournent sur leur propre broche pendant que la pièce est maintenue ou indexée. Ils ajoutent des trous transversaux, des méplats et des rainures de clavette sans prise de pièce de fraisage séparée, et gardent ces éléments alignés avec l'axe de tournage."
+      },
+      {
+        "q": "Comment spécifier des filetages tournés ?",
+        "a": "Utilisez la désignation normalisée, par exemple M10 pour le pas gros ou M10×1,25 pour le pas fin, ajoutez une classe de tolérance comme 6g pour les filetages extérieurs, et indiquez la longueur filetée complète. Les filetages normalisés se contrôlent facilement avec des calibres ; les pas non normalisés sont plus difficiles à contrôler."
+      },
+      {
+        "q": "Ai-je besoin d'un plan si j'envoie un modèle 3D ?",
+        "a": "Pour des pièces simples soumises aux tolérances générales, un modèle suffit. Un plan est nécessaire lorsque les ajustements, les filetages, la rugosité, le battement ou la dureté comptent, car un modèle ne porte pas ces informations de façon fiable. Sans plan, chaque cote est traitée comme relevant des tolérances générales."
+      }
+    ]
+  },
+  {
+    "id": "laser-cutting",
+    "slug": "decoupe-laser",
+    "name": "Découpe laser",
+    "h1": "Découpe laser de tôle : règles de conception des flans découpés au laser fibre",
+    "metaTitle": "Découpe laser de tôle : guide de conception | Microns Hub",
+    "metaDescription": "Découpe laser fibre de la tôle : saignée, zone affectée thermiquement, tailles de trous et d'âmes, qualité de coupe ISO 9013 et éléments pour un devis.",
+    "lead": "La découpe laser transforme une tôle plane en flans finis, ou en développés destinés à un pliage ultérieur, en faisant fondre une ligne étroite avec un faisceau focalisé et en chassant le métal fondu avec un gaz d'assistance. Ce guide explique quand choisir la découpe laser fibre, les règles de conception, les matériaux adaptés et comment spécifier la qualité de coupe.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qu'est-ce que la découpe laser fibre et quand la choisir",
+        "paragraphs": [
+          "Un laser fibre focalise son faisceau sur un petit point, perce la tôle, puis suit une courte amorce jusqu'au contour. Avec l'oxygène comme gaz d'assistance, l'acier brûle dans la saignée et apporte de la chaleur ; avec l'azote, le gaz se contente d'expulser le métal fondu et laisse une arête sans oxyde. L'article « Job Knowledge » de TWI sur la découpe laser décrit le procédé.",
+          "La coupe enlève une bande étroite, la saignée, et laisse une fine zone affectée thermiquement (ZAT) le long de l'arête. Comme aucun outillage n'est nécessaire, la découpe laser convient aux profils plats de presque toute forme en petites et moyennes quantités. Le jet d'eau est le meilleur choix lorsqu'il faut éviter tout apport de chaleur, le poinçonnage pour les grandes séries d'éléments simples, et l'usinage pour les alésages à tolérances serrées, les filetages ou les éléments 3D."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pièces typiques découpées au laser et éléments à envoyer pour un devis",
+        "paragraphs": [
+          "Les pièces typiques comprennent les supports, les platines de fixation, les brides, les cales, les panneaux de capotage, les développés de boîtiers et les pièces de châssis à tenons et mortaises.",
+          "Microns Hub est un fabricant direct qui fabrique lui-même les pièces à Héraklion, en Grèce, établit ses devis à partir d'un modèle 3D ou d'un plan et accepte les pièces unitaires. Pour un devis, envoyez :"
+        ],
+        "bullets": [
+          "un modèle 3D (STEP) de la pièce finie, ou un DXF du développé",
+          "un plan avec les tolérances, les exigences de qualité de coupe et les éventuels plis",
+          "la nuance du matériau et l'épaisseur de tôle",
+          "la quantité",
+          "toute finition, comme l'ébavurage ou le thermolaquage"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Règles de conception de la tôle découpée au laser",
+        "paragraphs": [
+          "Les valeurs ci-dessous sont des repères d'atelier courants exprimés par rapport à l'épaisseur de tôle t, pas des limites issues d'une norme ; elles varient selon le matériau. Dessinez la pièce à la cote nominale, car la compensation de saignée est réglée dans le programme de découpe. Les micro-attaches qui retiennent les petites pièces dans la tôle laissent une petite marque."
+        ],
+        "table": {
+          "caption": "Repères de conception typiques pour la découpe laser fibre",
+          "head": [
+            "Élément",
+            "Repère typique",
+            "Raison"
+          ],
+          "rows": [
+            [
+              "Diamètre de trou minimal",
+              "environ 1 × t, davantage en tôle épaisse ou en inox",
+              "les petits trous surchauffent et sortent coniques"
+            ],
+            [
+              "Distance trou ou fente – bord de pièce",
+              "environ 1 × t",
+              "un pont mince se déforme sous la chaleur"
+            ],
+            [
+              "Âme entre découpes",
+              "environ 1 × t",
+              "les âmes étroites se voilent"
+            ],
+            [
+              "Distance bord du trou – ligne de pliage",
+              "environ 2 × t plus le rayon intérieur de pliage",
+              "les trous proches s'étirent au pliage"
+            ],
+            [
+              "Angles intérieurs",
+              "un petit rayon plutôt qu'un angle vif",
+              "réduit la concentration de contraintes et la brûlure dans les angles"
+            ],
+            [
+              "Saignée",
+              "environ 0,1 à 0,3 mm sur tôle mince",
+              "compte pour les ajustements serrés en fente"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Matériaux pour la découpe laser",
+        "paragraphs": [
+          "L'acier de construction S235 et S355 se découpe facilement à l'oxygène ou à l'azote. L'acier C45 se découpe bien aussi, mais sa teneur en carbone plus élevée peut durcir l'arête de coupe. Les aciers inoxydables 304 et 316L sont généralement découpés à l'azote pour obtenir une arête brillante et sans oxyde.",
+          "Les aluminiums 6061 et 6082 sont réfléchissants, ce que les lasers fibre gèrent mieux que les lasers CO2. L'aluminium 7075 se découpe, mais son arête peut développer de fines fissures, c'est pourquoi les arêtes critiques sont souvent usinées. Le cuivre Cu-ETP et le laiton CuZn39Pb3 sont réfléchissants et conducteurs, les épaisseurs plus fines sont donc la norme. Le titane grade 5 est généralement découpé sous argon pour éviter une arête fragile. La plupart des plastiques sont plutôt usinés."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Spécifier les tolérances et la qualité de coupe en découpe laser",
+        "paragraphs": [
+          "L'ISO 9013:2017 classe les coupes thermiques, y compris les coupes laser de 0,5 à 32 mm d'épaisseur. Elle classe la face de coupe selon la tolérance de perpendicularité ou d'inclinaison et selon la hauteur moyenne du profil (Rz5), et donne des classes de tolérance pour les cotes de coupe ; l'appeler avec les plages requises définit l'arête acceptable.",
+          "Pour les dimensions linéaires et angulaires générales, l'ISO 2768:2026 fixe les limites de tolérance et remplace l'ISO 2768-1:1989 annulée ; les plans plus anciens peuvent encore citer l'édition de 1989, indiquez donc laquelle s'applique. Un trou découpé au laser présente une légère conicité, c'est pourquoi un trou qui exige une classe de tolérance ISO 286-1:2010 comme H7 est découpé sous la cote, puis percé ou alésé. Ne spécifiez la planéité que là où elle est nécessaire, car la chaleur peut cintrer les pièces minces."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quel est le plus petit trou réalisable par découpe laser dans la tôle ?",
+        "a": "Un repère courant est un diamètre au moins égal à l'épaisseur de tôle, davantage en inox épais. Les trous plus petits sortent coniques et légèrement ovalisés. Pour un petit trou précis ou taraudé, découpez un avant-trou, puis percez-le, alésez-le ou taraudez-le."
+      },
+      {
+        "q": "La découpe laser modifie-t-elle les propriétés du matériau près de l'arête ?",
+        "a": "Oui, dans une étroite zone affectée thermiquement. Dans les aciers à bas carbone et les inox, l'effet pratique est généralement faible. Dans le C45, l'arête peut durcir, et dans l'aluminium 7075, elle peut se fissurer. Lorsque l'arête supporte des charges de fatigue, spécifiez l'enlèvement de la matière affectée."
+      },
+      {
+        "q": "Faut-il envoyer un DXF ou un modèle 3D pour une pièce découpée au laser ?",
+        "a": "Pour une pièce plane, un DXF à l'échelle 1:1 avec des contours propres et fermés suffit. Si la pièce est pliée ensuite, un modèle 3D est plus utile, car le développé peut être calculé avec des longueurs développées de pli adaptées à l'outillage de la presse plieuse. Dans les deux cas, joignez un plan."
+      },
+      {
+        "q": "Le gaz d'assistance compte-t-il si la pièce doit être peinte ou soudée ?",
+        "a": "Il peut compter. L'acier doux découpé à l'oxygène présente une fine couche d'oxyde sur l'arête, qui peut s'écailler sous un thermolaquage et nuire à la qualité de soudure ; on la meule ou on la sable donc souvent. Les arêtes découpées à l'azote sont sans oxyde et demandent généralement moins de préparation."
+      }
+    ]
+  },
+  {
+    "id": "sheet-metal-bending",
+    "slug": "pliage-tole",
+    "name": "Pliage de tôle",
+    "h1": "Pliage de tôle sur presse plieuse : règles de conception pour les ingénieurs",
+    "metaTitle": "Pliage de tôle : règles de conception | Microns Hub",
+    "metaDescription": "Pliage sur presse plieuse : rayon intérieur, facteur K, longueur développée, longueur d'aile minimale, distance trou-pli, dégagement et sens de laminage.",
+    "lead": "Le pliage sur presse plieuse transforme un flan plat, découpé au laser ou poinçonné, en pièce formée en l'enfonçant dans une matrice en V à l'aide d'un poinçon. Ce guide présente ce que les concepteurs doivent fixer avant de commander : rayon intérieur, facteur K et longueur développée du pli, longueur d'aile minimale, distance entre trou et pli, dégagements de pliage et sens de laminage.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qu'est-ce que le pliage sur presse plieuse et quand le choisir",
+        "paragraphs": [
+          "La plupart des travaux sur presse plieuse se font en pliage en l'air : le poinçon enfonce la tôle dans une matrice en V sans la frapper en fond de matrice, et la profondeur de pénétration du poinçon fixe l'angle. Un seul jeu d'outils produit de nombreux angles, ce qui convient aux prototypes et aux petites et moyennes séries. La contrepartie est le retour élastique, compensé en pliant légèrement au-delà de l'angle visé.",
+          "Le pliage convient aux pièces d'épaisseur constante. D'autres procédés conviennent mieux pour une épaisseur de paroi variable ou des ajustements serrés sur de nombreuses faces (usinage), des cylindres sans soudure (emboutissage profond ou repoussage), ou de très grandes séries d'une petite pièce (emboutissage sur outil progressif)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pliage de tôle : pièces typiques et éléments à envoyer pour un devis",
+        "paragraphs": [
+          "Les pièces pliées typiques comprennent les supports de fixation, les boîtiers électroniques, les panneaux à bords tombés, les carters de protection de machines et les barres omnibus en cuivre. Microns Hub est un fabricant direct qui fabrique lui-même les pièces à Héraklion, en Grèce, établit ses devis à partir d'un modèle 3D ou d'un plan, et accepte les pièces unitaires. Envoyez-nous :"
+        ],
+        "bullets": [
+          "Un modèle 3D (STEP) construit en tôlerie avec une épaisseur constante",
+          "Un plan avec les cotes critiques, les tolérances, les angles de pliage et le côté auquel chaque cote se rapporte",
+          "La quantité, la nuance, l'état métallurgique et l'épaisseur",
+          "Toute finition requise, et la face d'aspect, car les épaulements de la matrice peuvent marquer la surface extérieure"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Règles de conception pour le pliage de tôle",
+        "paragraphs": [
+          "Les valeurs ci-dessous sont des règles empiriques courantes pour le pliage en l'air, où t est l'épaisseur de tôle ; les guides divergent. En pliage en l'air, le rayon intérieur dépend de l'ouverture de la matrice plutôt que de la pointe du poinçon. Pour l'acier doux, on l'estime souvent à environ 15 à 17 % de l'ouverture du V, et une ouverture de V d'environ 8 t est une valeur par défaut courante. La longueur développée du pli vaut BA = (π/180) × A × (R + K × t), où A est l'angle de pliage en degrés et le facteur K situe la fibre neutre."
+        ],
+        "table": {
+          "caption": "Règles de conception typiques sur presse plieuse (t = épaisseur de tôle, R = rayon intérieur)",
+          "head": [
+            "Règle",
+            "Valeur typique",
+            "Raison"
+          ],
+          "rows": [
+            [
+              "Rayon intérieur de pliage",
+              "Environ 1 t pour l'acier doux, souvent un peu plus pour l'inox ; plus grand pour les états durs",
+              "Des rayons plus serrés risquent de fissurer l'extérieur"
+            ],
+            [
+              "Facteur K",
+              "Environ 0,3 à 0,5",
+              "Détermine la longueur développée du pli et la longueur du flan"
+            ],
+            [
+              "Longueur d'aile minimale",
+              "Environ 4 t, et plus de la moitié de l'ouverture de la matrice",
+              "L'aile doit rester sur l'épaulement de la matrice"
+            ],
+            [
+              "Distance trou-pli",
+              "Environ 2,5 t + R ou plus",
+              "Les trous plus proches se déforment"
+            ],
+            [
+              "Dégagement de pliage",
+              "Largeur d'au moins t ; profondeur d'environ t + R au-delà du pli",
+              "Évite les déchirures aux bords"
+            ],
+            [
+              "Sens de laminage",
+              "Ligne de pliage perpendiculaire au sens de laminage",
+              "Plier dans le sens du laminage augmente le risque de fissure"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Matériaux pour le pliage sur presse plieuse",
+        "paragraphs": [
+          "L'acier de construction S235 à S355 se plie facilement, bien que le S355 demande généralement un rayon plus grand. Les aciers inoxydables 304 et 316L se forment bien mais ont plus de retour élastique et demandent plus d'effort. Le cuivre Cu-ETP est très ductile et courant pour les barres omnibus.",
+          "Les aluminiums 6061 et 6082 à l'état T6 peuvent se fissurer avec des rayons serrés ; un rayon généreux, un pli perpendiculaire au sens de laminage ou un état plus doux aide. Le 7075 a une faible aptitude au formage à froid et est généralement usiné à la place. Le titane grade 5 demande de grands rayons et est souvent formé à tiède. Le laiton au plomb CuZn39Pb3 est un alliage de décolletage à faible aptitude au formage à froid, il est donc rarement plié."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Spécifier les tolérances pour le pliage de tôle",
+        "paragraphs": [
+          "L'ISO 2768:2026 fixe les limites de tolérance des dimensions linéaires et angulaires générales. De nombreux plans existants citent encore l'ISO 2768-1:1989 annulée, indiquez donc quelle édition s'applique. Cotez si possible à partir d'une référence située sur la même aile, car les cotes qui traversent plusieurs plis cumulent les erreurs, et indiquez si une cote se rapporte à l'intérieur ou à l'extérieur de l'aile.",
+          "Utilisez des tolérances géométriques selon l'ISO 1101:2017 pour la planéité des panneaux, la perpendicularité des ailes et la position des trous par rapport aux faces pliées. Les trous qui exigent un ajustement sont souvent finis après formage."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quel rayon intérieur indiquer sur ma pièce pliée ?",
+        "a": "Un point de départ courant est un rayon intérieur égal à l'épaisseur de tôle pour l'acier doux, légèrement supérieur pour l'inox, et plus grand pour les états durs de l'aluminium et pour le titane. Un rayon adapté à l'outillage standard est plus facile à produire qu'une valeur arbitraire ; ne le marquez donc comme critique que si l'ajustement en dépend."
+      },
+      {
+        "q": "Dois-je fournir un développé ?",
+        "a": "Il est utile, car il montre la longueur développée du pli que vous avez retenue, mais pas indispensable. Le fabricant recalcule généralement le flan avec son propre facteur K pour le matériau et l'outillage réels ; ce sont donc les cotes formées du modèle ou du plan qui définissent la pièce, et non la longueur du développé."
+      },
+      {
+        "q": "Pourquoi mon pli se fissure-t-il à l'extérieur ?",
+        "a": "La fissuration vient généralement d'un rayon trop serré pour le matériau et son état, d'une ligne de pliage parallèle au sens de laminage, ou des deux. Augmenter le rayon intérieur, imbriquer la pièce pour que le pli croise le sens de laminage, ou choisir un état plus doux sont les remèdes habituels."
+      },
+      {
+        "q": "À quelle distance d'un pli puis-je placer un trou ou une fente ?",
+        "a": "Une règle courante consiste à garder le bord du trou à au moins environ 2,5 fois l'épaisseur de tôle plus le rayon intérieur du pli. Les trous plus proches ont tendance à s'ovaliser. Si un élément doit être plus près, il peut être découpé après pliage, ou une découpe de dégagement peut être faite entre le trou et le pli."
+      }
+    ]
+  },
+  {
+    "id": "welding",
+    "slug": "soudage",
+    "name": "Soudage",
+    "h1": "Soudage de pièces en tôle et de mécano-soudures : TIG, MIG/MAG et soudage par points",
+    "metaTitle": "Soudage de tôle : TIG, MIG et par points | Microns Hub",
+    "metaDescription": "Guide de conception du soudage de tôle : TIG, MIG/MAG et soudage par points, symboles ISO 2553, maîtrise des déformations et niveaux de qualité ISO 5817.",
+    "lead": "Le soudage assemble des pièces en tôle en ensembles permanents, généralement par soudage TIG, MIG/MAG ou par points par résistance. Ce guide traite du choix du procédé, du dimensionnement et du placement des soudures pour limiter les déformations, des matériaux soudables, et de la façon d'indiquer sur le plan les symboles de soudage, les niveaux de qualité et les tolérances.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Ce que sont le soudage TIG, MIG/MAG et par points, et quand choisir le soudage",
+        "paragraphs": [
+          "Le soudage TIG (GTAW) utilise une électrode réfractaire en tungstène sous gaz inerte, généralement de l'argon, avec un métal d'apport ajouté séparément. L'apport de chaleur est facile à maîtriser et les soudures sont propres ; c'est donc le choix habituel pour l'inox mince, l'aluminium et les soudures visibles, bien qu'il soit lent.",
+          "Le soudage MIG/MAG amène un fil fusible à travers la torche : MIG avec un gaz inerte, généralement pour l'aluminium, et MAG avec un mélange actif comme argon et dioxyde de carbone, généralement pour l'acier. Il est plus rapide et convient aux cordons plus longs et aux sections plus épaisses.",
+          "Le soudage par points par résistance fusionne des tôles superposées entre deux électrodes et forme un noyau sans métal d'apport. Il exige un assemblage à recouvrement et généralement un accès des deux côtés.",
+          "Le soudage convient aux assemblages qui doivent être permanents, étanches ou rigides. Les boulons conviennent aux pièces qui doivent pouvoir être démontées ; les rivets ou le clinchage conviennent souvent aux tôles revêtues ou de matériaux différents. Une forme pliée dans un seul flan évite complètement le soudage."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pièces en tôle soudées et éléments à envoyer pour un devis de soudage",
+        "paragraphs": [
+          "Les pièces soudées typiques comprennent les châssis, les boîtiers, les bacs et réservoirs étanches, les supports à goussets et les carters de protection de machines.",
+          "Microns Hub fabrique lui-même les pièces à Héraklion, en Grèce, établit ses devis à partir d'un modèle 3D ou d'un plan et accepte les pièces unitaires. Pour chiffrer une pièce soudée, envoyez-nous :"
+        ],
+        "bullets": [
+          "Un modèle 3D (STEP) de l'ensemble, avec chaque pièce en tôle comme corps séparé.",
+          "Un plan avec les symboles de soudage, le niveau de qualité et les cotes à tenir après soudage.",
+          "La nuance et l'épaisseur de chaque pièce.",
+          "La quantité requise.",
+          "La finition : brut de soudage, arasé par meulage, brossé, passivé ou revêtu."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Règles de conception des pièces en tôle soudées et déformations de soudage",
+        "paragraphs": [
+          "Le métal fondu se rétracte en refroidissant et déforme la pièce. Les recommandations de conception courantes consistent à éviter le surdimensionnement des soudures, à placer les soudures près de l'axe neutre ou de façon équilibrée autour de celui-ci, et à utiliser des soudures discontinues lorsqu'un cordon continu n'est pas nécessaire.",
+          "Les faces et les alésages qui doivent rester précis sont généralement usinés ou redressés après soudage."
+        ],
+        "table": {
+          "caption": "Règles empiriques pour la tôle soudée (points de départ, pas des limites)",
+          "head": [
+            "Règle",
+            "Valeur typique",
+            "Raison"
+          ],
+          "rows": [
+            [
+              "Dimension de la soudure d'angle",
+              "Côté ≈ pièce la plus mince ; gorge a ≈ 0,7 × côté",
+              "Les soudures surdimensionnées ajoutent chaleur et déformations"
+            ],
+            [
+              "Soudure bout à bout sur bords droits",
+              "Sans chanfrein jusqu'à environ 3 mm, d'un seul côté",
+              "Les assemblages plus épais demandent un chanfrein"
+            ],
+            [
+              "Noyau de soudure par points",
+              "d ≈ 5√t (t en mm)",
+              "Détermine la résistance et la largeur de bord"
+            ],
+            [
+              "Pas des points de soudure",
+              "Environ 3 diamètres de noyau ou plus",
+              "Limite la dérivation du courant"
+            ],
+            [
+              "Rapport d'épaisseurs en soudage par points",
+              "Jusqu'à environ 3:1",
+              "Garde un équilibre thermique maîtrisable"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Matériaux pour le soudage TIG, MIG/MAG et par points",
+        "paragraphs": [
+          "L'acier de construction S235 et S355 se soude facilement par les trois procédés et constitue le choix habituel pour les châssis. L'acier à moyenne teneur en carbone C45 demande un préchauffage et un refroidissement contrôlé pour éviter des zones dures et sensibles à la fissuration ; il est donc plus souvent usiné que soudé.",
+          "Les aciers inoxydables 304 et 316L se soudent bien par les trois procédés, mais se déforment davantage que l'acier au carbone en raison d'une dilatation thermique plus élevée et d'une conductivité thermique plus faible. Le 316L à bas carbone réduit le risque de sensibilisation près de la soudure ; les colorations thermiques sont éliminées par décapage et passivation.",
+          "Les aluminiums 6061 et 6082 se soudent en TIG ou en MIG avec un métal d'apport des séries 4xxx ou 5xxx, mais la zone affectée thermiquement perd une grande partie de sa résistance T6. L'aluminium 7075 est généralement considéré comme inapte au soudage par fusion en raison de la fissuration à chaud. Le titane grade 5 peut être soudé en TIG avec une protection gazeuse inerte des deux côtés de la soudure, car la contamination par l'air fragilise l'assemblage."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Symboles de soudage, niveaux de qualité et tolérances des constructions soudées",
+        "paragraphs": [
+          "L'ISO 2553:2019 fixe les règles de représentation des assemblages soudés sur les plans, y compris la géométrie, la fabrication, la qualité et le contrôle. La dimension d'une soudure d'angle est généralement indiquée par l'épaisseur de gorge (par exemple a3) ou par la longueur de côté (par exemple z4). La norme admet deux systèmes de désignation, le plan doit donc indiquer celui qui est utilisé.",
+          "Les défauts admis sont fixés par niveau de qualité : l'ISO 5817:2023 pour les assemblages soudés par fusion en acier, nickel, titane et leurs alliages, et l'ISO 10042:2018 pour les assemblages en aluminium soudés à l'arc. Les deux couvrent les matériaux à partir d'environ 0,5 mm d'épaisseur et utilisent les niveaux B, C et D, B étant le plus exigeant. Les soudures par points par résistance n'entrent dans le champ d'aucune des deux et sont généralement spécifiées par la taille du noyau et les essais.",
+          "Les tolérances générales des longueurs, des angles, de la forme et de la position des ensembles soudés peuvent être appelées depuis l'ISO 13920:2023, qui comporte quatre classes fondées sur la précision habituelle d'atelier. Les faces d'appui et les alésages demandent des tolérances géométriques individuelles par rapport à une référence."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Dois-je spécifier le soudage TIG ou MIG/MAG sur mon plan ?",
+        "a": "Il vaut généralement mieux spécifier la dimension des soudures, le niveau de qualité et la finition, et laisser le choix du procédé au fabricant. Le TIG est généralement choisi pour la tôle mince, l'inox, l'aluminium et les soudures visibles ; le MIG/MAG pour les cordons plus longs et l'acier plus épais, là où le taux de dépôt compte plus que l'aspect."
+      },
+      {
+        "q": "Quelle déformation le soudage provoque-t-il sur une pièce en tôle ?",
+        "a": "Aucun chiffre unique ne s'applique : cela dépend du matériau, de l'épaisseur, de la dimension et de la disposition des soudures. Des soudures plus petites, équilibrées et discontinues, avec un montage de bridage, réduisent les déformations. Si une face ou un groupe de trous doit être précis après soudage, indiquez-le sur le plan afin qu'il puisse être usiné ou redressé ensuite."
+      },
+      {
+        "q": "Un modèle 3D suffit-il, ou faut-il des symboles de soudage ?",
+        "a": "Un modèle 3D montre la géométrie, mais généralement pas le type, la dimension, la longueur ou le niveau de qualité des soudures, si bien que le fabricant devrait les choisir. Un plan avec des symboles ISO 2553, ou une note indiquant la dimension, l'étendue et le niveau de qualité des soudures, lève cette ambiguïté."
+      },
+      {
+        "q": "Le soudage affaiblit-il l'aluminium 6061 ou 6082 ?",
+        "a": "Oui, localement. À l'état T6, la zone affectée thermiquement perd une part importante de sa résistance, et le métal fondu est généralement moins résistant que l'alliage de base. Les concepteurs utilisent des valeurs de résistance réduites près des soudures, placent les soudures dans des zones moins sollicitées ou, lorsque c'est possible, effectuent une mise en solution et un revenu après soudage."
+      }
+    ]
+  },
+  {
+    "id": "anodizing",
+    "slug": "anodisation",
+    "name": "Anodisation",
+    "h1": "Anodisation des pièces en aluminium : guide de conception pour l'anodisation sulfurique et l'anodisation dure",
+    "metaTitle": "Anodisation aluminium : guide de conception | Microns Hub",
+    "metaDescription": "Anodisation de l'aluminium : sulfurique et dure, coloration et colmatage selon ISO 7599 et ISO 10074, croissance, masquage, filetages et choix d'alliage.",
+    "lead": "L'anodisation transforme la surface d'une pièce en aluminium en une couche d'oxyde dure et poreuse, formée à partir du métal lui-même au lieu d'être appliquée par-dessus. Ce guide traite de l'anodisation sulfurique et de l'anodisation dure, de la coloration et du colmatage, ainsi que des choix de croissance, de masquage et d'alliage à fixer sur le plan avant de commander.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qu'est-ce que l'anodisation et quand la choisir",
+        "paragraphs": [
+          "En anodisation, la pièce est l'anode dans un électrolyte acide, généralement de l'acide sulfurique. Le courant transforme la surface en oxyde ; une partie de la couche croît vers l'extérieur et une partie pénètre dans le métal, si bien qu'elle ne peut pas s'écailler comme une peinture. L'anodisation dure se fait à plus basse température et à densité de courant plus élevée pour obtenir des couches plus épaisses, plus denses et résistantes à l'usure. La spécification américaine MIL-PRF-8625 les désigne comme Type II et Type III.",
+          "L'anodisation convient aux pièces en aluminium qui ont besoin de résistance à la corrosion, d'une couleur teintée, d'isolation électrique ou d'une surface résistante à l'usure. Un autre procédé est préférable lorsque la surface doit rester conductrice (une couche de conversion), lorsque la pièce est soudée ou pliée ensuite, ou lorsque la fatigue est critique, car les couches anodiques, en particulier les couches dures, abaissent la résistance à la fatigue."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pièces anodisées et éléments à envoyer pour un devis",
+        "paragraphs": [
+          "Les pièces anodisées typiques sont les boîtiers usinés, les faces avant, les supports, les montures optiques, les montages, les pistons et les guides de glissement. Microns Hub fabrique lui-même les pièces à Héraklion, en Grèce, établit ses devis à partir d'un modèle 3D ou d'un plan et accepte les pièces unitaires. Pour chiffrer une pièce anodisée, envoyez :"
+        ],
+        "bullets": [
+          "modèle 3D (STEP) et plan",
+          "alliage et état, par exemple 6082-T6",
+          "quantité",
+          "finition : sulfurique ou dure, épaisseur, couleur, colmatée ou non colmatée",
+          "surfaces à masquer et points de contact acceptables"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Règles de conception en anodisation : croissance, arêtes et masquage",
+        "paragraphs": [
+          "Selon une règle courante, environ la moitié d'une couche dure se forme au-dessus de la surface d'origine et la moitié pénètre dans le métal ; les couches sulfuriques plus minces croissent vers l'extérieur dans une moindre proportion. Les valeurs ci-dessous relèvent de la pratique d'atelier courante, pas de limites issues d'une norme ; pour les éléments serrés, utilisez les données propres à l'anodiseur.",
+          "Indiquez sur le plan les éléments à masquer, comme les alésages ajustés, les filetages et les faces rectifiées, et montrez où une pince de contact peut se placer, car cet endroit reste nu. L'anodisation reproduit les traces d'outil, il faut donc finir la surface avant ; le microbillage donne un aspect mat uniforme. La teinture se fait avant le colmatage, et les couches dures destinées à l'usure sont souvent laissées non colmatées, car le colmatage réduit la résistance à l'abrasion."
+        ],
+        "table": {
+          "caption": "Valeurs de conception typiques en anodisation",
+          "head": [
+            "Règle",
+            "Valeur typique",
+            "Raison"
+          ],
+          "rows": [
+            [
+              "Épaisseur de couche décorative et protectrice",
+              "environ 5 à 25 µm",
+              "couches plus épaisses pour l'exposition extérieure"
+            ],
+            [
+              "Épaisseur de couche dure",
+              "environ 25 à 75 µm, souvent 50 µm",
+              "les couches plus épaisses deviennent cassantes et rugueuses"
+            ],
+            [
+              "Variation de diamètre",
+              "environ 2 × la surépaisseur",
+              "la croissance a lieu des deux côtés"
+            ],
+            [
+              "Variation du diamètre sur flancs d'un filetage à 60°",
+              "environ 4 × la surépaisseur",
+              "l'angle des flancs multiplie la croissance ; masquer ou prévoir une cote avant anodisation"
+            ],
+            [
+              "Rayon d'arête extérieure, anodisation dure",
+              "environ 0,5 mm ou plus",
+              "la couche se fissure et brûle sur les arêtes vives"
+            ],
+            [
+              "Trous borgnes et fentes",
+              "la couche s'amincit, souvent au-delà d'environ un diamètre de profondeur",
+              "l'électrolyte et le courant atteignent mal le fond"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Alliages d'aluminium pour l'anodisation et leur effet sur la couleur",
+        "paragraphs": [
+          "Les 6061 et 6082 donnent une couche claire et régulière qui prend la teinture de façon homogène ; ce sont donc les choix habituels pour les pièces colorées et d'aspect. Le 7075 accepte l'anodisation sulfurique et l'anodisation dure et est choisi pour sa résistance, mais les couches incolores peuvent paraître légèrement jaunes et les couleurs teintées peuvent différer de la même teinture sur 6061 ou 6082. Les alliages 2xxx riches en cuivre et les alliages de fonderie à forte teneur en silicium donnent des couches plus sombres et moins uniformes.",
+          "Les couches dures sont naturellement grises à bronze foncé ; le noir est la couche dure teintée habituelle. Les autres métaux demandent d'autres finitions : les aciers inoxydables 304 et 316L sont passivés, les aciers C45 et S235/S355 sont revêtus par dépôt galvanique ou peints, et le titane grade 5 est anodisé par un procédé différent, utilisé pour des couleurs interférentielles ou contre le grippage."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Spécifier les tolérances et l'épaisseur de couche des pièces anodisées",
+        "paragraphs": [
+          "Indiquez si les cotes s'appliquent avant ou après anodisation ; des cotes finies, en laissant la prise en compte de la croissance à l'usineur, sont plus sûres. Les tolérances générales relèvent désormais de l'ISO 2768:2026, qui a remplacé l'ISO 2768-1:1989 ; les plans citent encore souvent « ISO 2768-m », indiquez donc l'édition visée. Des tolérances d'ajustement comme H7 peuvent être plus étroites que la croissance de la couche ; ces éléments sont donc masqués ou usinés à une cote convenue avant anodisation.",
+          "Spécifiez la couche par référence à une norme : l'ISO 7599:2018 pour les couches décoratives et protectrices, qui définit leurs propriétés, leurs méthodes d'essai et leurs exigences minimales de performance, et l'ISO 10074:2021 pour les couches anodiques dures, dont l'annexe A liste les informations que le client fournit à l'anodiseur. L'épaisseur est couramment contrôlée par mesure par courants de Foucault, comme décrit dans l'ASTM B244, sur des surfaces significatives désignées."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "L'anodisation modifie-t-elle les dimensions de ma pièce ?",
+        "a": "Oui. La couche croît en partie vers l'extérieur, si bien que les cotes extérieures augmentent et que les trous diminuent. Selon une règle courante en anodisation dure, environ la moitié de la couche est une surépaisseur, donc une couche de 50 µm ajoute environ 50 µm à un diamètre. Les couches sulfuriques modifient moins un diamètre, généralement de quelques micromètres à une vingtaine, ce qui compte pour les ajustements et les filetages."
+      },
+      {
+        "q": "Une pièce anodisée peut-elle être mise à la masse ?",
+        "a": "La couche anodique est un isolant électrique, une surface anodisée n'assure donc pas un contact de masse fiable. Lorsqu'un contact est nécessaire, masquez ces zones pour qu'elles restent nues, enlevez localement la couche par usinage après anodisation, ou choisissez plutôt une couche de conversion conductrice."
+      },
+      {
+        "q": "Pourquoi deux pièces teintées de la même couleur paraissent-elles différentes ?",
+        "a": "La couleur dépend de l'alliage, de l'état métallurgique, de l'état de surface, de l'épaisseur de couche et de l'état du bain de teinture. Des alliages ou des lots de barres différents prennent la même teinture différemment, et une surface sablée paraît plus claire qu'une surface usinée. Pour garder une teinte constante, utilisez un seul alliage et une même préparation de surface, anodisez les pièces ensemble et convenez d'un échantillon de référence."
+      },
+      {
+        "q": "Faut-il choisir l'anodisation dure ou l'anodisation sulfurique ?",
+        "a": "Choisissez l'anodisation sulfurique pour la protection contre la corrosion, l'aspect et les couleurs teintées. Choisissez l'anodisation dure pour les contacts glissants ou abrasifs, comme sur les pistons et les guides, en acceptant une couleur naturelle plus sombre, une croissance plus importante et une résistance à la fatigue plus faible."
+      }
+    ]
+  },
+  {
+    "id": "powder-coating",
+    "slug": "thermolaquage",
+    "name": "Thermolaquage",
+    "h1": "Thermolaquage (peinture poudre) des pièces en acier et en aluminium : guide de conception",
+    "metaTitle": "Thermolaquage : guide pour pièces métalliques | Microns Hub",
+    "metaDescription": "Thermolaquage des pièces en acier et en aluminium : prétraitement, épaisseur de film, surcote des trous, rayons d'arête, masquage, adhérence, corrosivité.",
+    "lead": "Le thermolaquage consiste à projeter électrostatiquement une poudre thermodurcissable sèche sur une pièce métallique, puis à la cuire au four pour former un film continu, généralement de 60 à 120 µm d'épaisseur. Ce guide explique quand il convient aux pièces en acier et en aluminium, comment concevoir en tenant compte du prétraitement, des arêtes et du masquage, et ce qu'il faut spécifier sur le plan.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qu'est-ce que le thermolaquage et quand le choisir",
+        "paragraphs": [
+          "La poudre, généralement une résine polyester, époxy ou hybride, est chargée dans un pistolet et attirée par la pièce mise à la terre. Au four, couramment à environ 160 à 200 °C de température du métal pendant environ 10 à 20 minutes selon la poudre, elle fond, s'étale et réticule en un film sans solvant offrant une bonne résistance aux chocs et aux produits chimiques.",
+          "Il convient aux supports, châssis, boîtiers et carters qui ont besoin de couleur et de protection contre la corrosion. Choisissez un autre procédé lorsque la finition doit être mince ou conductrice (anodisation ou couche de conversion sur l'aluminium, dépôt galvanique sur l'acier), lorsque la pièce ne supporte pas la température de cuisson, ou lorsque l'acier a besoin d'une protection sacrificielle au zinc (galvanisation à chaud, seule ou sous la poudre). Les pièces destinées à l'extérieur utilisent normalement du polyester, car l'époxy farine au soleil."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pièces thermolaquées et éléments à envoyer pour un devis",
+        "paragraphs": [
+          "Les pièces typiques sont les boîtiers en tôle, les châssis soudés, les carters de protection de machines, les supports et les boîtiers usinés en aluminium. Microns Hub fabrique lui-même les pièces à Héraklion, en Grèce, établit ses devis à partir d'un modèle 3D ou d'un plan, et accepte les pièces unitaires. Envoyez-nous :"
+        ],
+        "bullets": [
+          "un modèle 3D (STEP) et un plan indiquant les filetages, les trous et les faces à masquer",
+          "la quantité, le matériau de base et son état",
+          "le type de poudre, la couleur (par exemple une référence RAL), la brillance et la texture",
+          "l'épaisseur de film visée et la catégorie de corrosivité de l'environnement de service"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Règles de conception pour le thermolaquage",
+        "paragraphs": [
+          "Considérez ces valeurs comme des règles empiriques et confirmez-les avec l'applicateur.",
+          "Les pièces de fonderie et l'acier galvanisé peuvent dégazer pendant la cuisson et faire cloquer le film ; un préchauffage ou une poudre de dégazage est un remède courant."
+        ],
+        "table": {
+          "caption": "Règles de conception typiques pour le thermolaquage",
+          "head": [
+            "Règle",
+            "Valeur typique",
+            "Raison"
+          ],
+          "rows": [
+            [
+              "Épaisseur de film, faces visibles",
+              "Environ 60 à 80 µm, une couche",
+              "Couverture sans surépaisseur excessive"
+            ],
+            [
+              "Trous et fentes",
+              "Agrandir d'environ deux fois l'épaisseur de film, ou masquer",
+              "Le revêtement s'accumule des deux côtés"
+            ],
+            [
+              "Arêtes extérieures",
+              "Rayon d'environ 0,5 à 1 mm ou plus",
+              "Le film s'amincit sur les arêtes vives"
+            ],
+            [
+              "Profondeur des renfoncements",
+              "Idéalement pas plus grande que leur largeur",
+              "L'effet de cage de Faraday empêche la poudre d'entrer dans les renfoncements profonds et étroits"
+            ],
+            [
+              "Point d'accrochage",
+              "Un petit trou sur une face cachée",
+              "Les pièces sont suspendues et mises à la terre par un contact nu"
+            ],
+            [
+              "Profils creux et assemblages à recouvrement",
+              "Trous d'écoulement et d'évent ; souder de façon étanche les recouvrements",
+              "Les liquides et l'air piégés ressortent au four"
+            ],
+            [
+              "Filetages, faces d'ajustement et de mise à la terre",
+              "Masquer, ou retarauder et réaléser après revêtement",
+              "Le revêtement modifie les ajustements et bloque le contact électrique"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Matériaux pour le thermolaquage",
+        "paragraphs": [
+          "Les aciers au carbone comme les aciers de construction S235 et S355 et le C45 sont les supports les plus courants. Le décapage par projection d'abrasifs, souvent au degré de préparation Sa 2½ de l'ISO 8501-1:2007, donne une surface propre et profilée qui est revêtue avant l'apparition de rouille éclair ; le dégraissage et la phosphatation constituent l'alternative habituelle pour la tôle.",
+          "Les alliages d'aluminium 6061 et 6082 se revêtent bien après un prétraitement de conversion sans chromate. Le 7075 peut être revêtu, mais le cycle de cuisson peut légèrement survieillir l'état T6 ; vérifiez donc la résistance lorsque les marges sont faibles.",
+          "Les aciers inoxydables 304 et 316L ont rarement besoin d'un revêtement pour résister à la corrosion ; pour la couleur, on utilise un sablage léger (balayage) ou un primaire, car la surface passive offre une faible adhérence. La plupart des plastiques ne conviennent pas : ils ne sont pas conducteurs et beaucoup ne supportent pas la température de cuisson."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Spécifier le thermolaquage sur les plans : tolérances et essais",
+        "paragraphs": [
+          "Indiquez si les cotes s'appliquent avant ou après revêtement. L'ISO 2768:2026, qui a remplacé l'ISO 2768-1:1989, fixe les limites de tolérance générale des dimensions linéaires et angulaires mais ne tient pas compte de la surépaisseur du film ; donnez donc aux alésages tolérancés (par exemple un ajustement H7) et aux faces de référence une mention de masquage ou une tolérance après revêtement.",
+          "Spécifiez l'épaisseur de film par un minimum et un maximum en µm, mesurée sur des faces convenues avec une jauge magnétique sur l'acier ou une jauge à courants de Foucault sur l'aluminium. L'adhérence est couramment contrôlée par l'essai de quadrillage de l'ISO 2409:2020, en acceptant souvent la classification 0 ou 1. L'ISO 12944-2:2017 classe la corrosivité atmosphérique pour les structures en acier de C1 (très faible) à C5 (très élevée), plus CX (extrême) ; indiquer la catégorie permet d'adapter le prétraitement et l'épaisseur du film."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "De combien le thermolaquage augmente-t-il les dimensions d'une pièce ?",
+        "a": "Une couche unique typique ajoute environ 60 à 80 µm sur chaque surface revêtue, si bien qu'un trou ou une fente perd environ le double, tandis que les arêtes et les renfoncements profonds en reçoivent moins. Lorsqu'un ajustement compte, masquez l'élément ou indiquez sa tolérance après revêtement."
+      },
+      {
+        "q": "Les trous taraudés peuvent-ils être thermolaqués ?",
+        "a": "Ils sont généralement masqués avec des bouchons en silicone, afin que le filetage reste propre et se contrôle correctement au calibre. Sinon, le filetage est recouvert puis retaraudé, ce qui laisse le métal nu. Indiquez sur le plan chaque filetage à masquer."
+      },
+      {
+        "q": "Le thermolaquage suffit-il pour des pièces en extérieur ou en bord de mer ?",
+        "a": "Cela dépend de la catégorie de corrosivité du site. En exposition modérée, une seule couche de polyester sur acier phosphaté ou sablé est courante. Pour C4 et C5, les applicateurs recommandent souvent un primaire riche en zinc ou un acier galvanisé sous la poudre, ainsi qu'une épaisseur de film plus élevée."
+      },
+      {
+        "q": "Comment contrôle-t-on l'adhérence d'un thermolaquage ?",
+        "a": "Généralement par l'essai de quadrillage de l'ISO 2409:2020 : un quadrillage est incisé à travers le film jusqu'au métal, le revêtement non adhérent est retiré à la brosse ou au ruban adhésif, et le résultat est classé de 0 (aucun détachement) à 5. Convenez des faces contrôlées et de la taille de l'échantillon."
+      }
+    ]
+  }
+]

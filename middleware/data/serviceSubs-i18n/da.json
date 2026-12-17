@@ -1,0 +1,811 @@
+{
+  "cnc-milling": {
+    "slug": "cnc-fraesning",
+    "name": "CNC-fræsning",
+    "h1": "CNC-fræsning: konstruktionsregler, materialer og tolerancer for fræsede dele",
+    "metaTitle": "CNC-fræsning: designregler og tolerancer | Microns Hub",
+    "metaDescription": "Guide til CNC-fræsning: hjørneradier, lommedybde, vægtykkelse, materialer, ISO 2768:2026, ISO 286-pasninger, overfladeruhed og hvad et tilbud kræver.",
+    "lead": "CNC-fræsning fjerner materiale fra et fastspændt emne med roterende flerskærsfræsere og giver plane flader, lommer, noter, huller og konturer på prismatiske dele. Denne side beskriver, hvornår fræsning er det rette valg, hvad du skal sende for at få et tilbud, konstruktionsregler, materialer og tolerancer.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hvad CNC-fræsning er, og hvornår du skal vælge det",
+        "paragraphs": [
+          "På en 3-akset maskine når fræseren emnet fra én retning pr. opspænding, så elementer på andre flader kræver omspænding. Indekseret 3+2-fræsning eller simultan 5-akset fræsning vipper værktøjet eller emnet for at nå skrå flader og fritformede overflader med færre opspændinger.",
+          "Fræsning passer til prismatiske dele fra enkelte prototyper til serier. Overvejende runde dele som aksler er som regel billigere at lave på en drejebænk, flade pladeprofiler er ofte hurtigere at lave med laser- eller vandskæring, og meget små indvendige radier eller dybe, smalle noter i hærdet materiale kan kræve gnistbearbejdning (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiske CNC-fræsede dele og hvad du skal sende for at få et tilbud",
+        "paragraphs": [
+          "Typiske fræsede dele omfatter kabinetter, beslag, adapterplader, fiksturer, manifolde, køleprofiler og formindsatser.",
+          "Microns Hub fremstiller selv delene i Heraklion, Grækenland, giver tilbud ud fra en 3D-model eller en tegning og tager imod ordrer på enkeltstyk. En komplet forespørgsel indeholder punkterne nedenfor; hvis model og tegning afviger fra hinanden, skal du angive, hvilken af dem der er gældende."
+        ],
+        "bullets": [
+          "En 3D-model i STEP eller et andet neutralt format.",
+          "En 2D-tegning (PDF) med tolerancesatte mål, gevind, datums og overfladetekstur.",
+          "Antallet, inklusive forventede genbestillinger.",
+          "Materiale og tilstand, for eksempel aluminium 6082-T6.",
+          "Overfladebehandlingen: som bearbejdet, glasperleblæst, anodiseret eller galvanisk belagt, samt eventuelle afdækkede flader."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler for CNC-fræsede dele",
+        "paragraphs": [
+          "Det er almindelige tommelfingerregler for standardværktøjer, ikke faste grænser; snævrere værdier koster ofte mere.",
+          "Underskæringer kræver specialfræsere som T-notfræsere eller svalehalefræsere, og hver ekstra bearbejdet flade giver som regel en ekstra opspænding. Angiv kantbrud med en fase- eller radiusangivelse."
+        ],
+        "table": {
+          "caption": "Almindelige konstruktionsregler for CNC-fræsning",
+          "head": [
+            "Regel",
+            "Typisk værdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Indvendig hjørneradius",
+              "Ca. 1/3 af lommedybden eller mere, lidt større end fræserens radius",
+              "Tillader en stivere fræser, færre vibrationer"
+            ],
+            [
+              "Lommedybde",
+              "Op til ca. 4 × fræserdiameteren",
+              "Lange værktøjer bøjer ud"
+            ],
+            [
+              "Vægtykkelse",
+              "Minimum ca. 0,8 mm i metaller og 1,5 mm i plast",
+              "Tynde vægge giver efter"
+            ],
+            [
+              "Dybde af borede huller",
+              "Ca. 4 × diameteren; dybere huller kræver trinvis boring",
+              "Spånafgang, boret løber skævt"
+            ],
+            [
+              "Huldiameter",
+              "Standardborestørrelser",
+              "Undgår interpolation eller rivning"
+            ],
+            [
+              "Gevinddybde",
+              "Ca. 1,5 × nominel diameter, mere i bløde materialer",
+              "Længere gevind giver kun lidt ekstra styrke"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer til CNC-fræsning",
+        "paragraphs": [
+          "Aluminium er det metal, der oftest fræses, fordi det kan bearbejdes hurtigt med lavt værktøjsslid. Aluminium 6082 og 6061 er alsidige legeringer, der egner sig godt til anodisering; 7075 passer til højt belastede dele.",
+          "Konstruktionsstål S235/S355 passer til fiksturer og bundplader; C45 er et middelkulstofstål, der kan sejhærdes. Rustfrit stål 304 og 316L er korrosionsbestandige, men deformationshærder, så de kræver skarpe værktøjer og en jævn spåntykkelse. Titan grade 5 er stærkt og let, men dets lave varmeledningsevne koncentrerer varmen ved skæret.",
+          "Messing CuZn39Pb3 er en automatlegering; kobber Cu-ETP vælges for ledningsevnen, men er blødt og danner let grat. POM (acetal) kan bearbejdes rent, PEEK tåler høje temperaturer og aggressive kemikalier, og PA12 optager mindre fugt end PA6 eller PA66. Plast kræver som regel bredere tolerancer end metaller, fordi plast udvider sig mere ved opvarmning."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerancer og overfladetekstur ved CNC-fræsning",
+        "paragraphs": [
+          "Mål uden individuel tolerance er omfattet af en note om generelle tolerancer. Den gældende standard er ISO 2768:2026, som erstattede ISO 2768-1:1989; mange tegninger har stadig de gamle klassebogstaver som \"ISO 2768-m\", så angiv, hvilken udgave der gælder.",
+          "Pasninger for boringer og stifter bruger ISO-kodesystemet i ISO 286-1:2010, for eksempel en Ø10 H7-boring til en styrestift. Planhed af en tætningsflade eller positionen af et hulmønster i forhold til datums angives med geometriske tolerancer efter ISO 1101:2017. Et klart datumsystem er vigtigt på dele med flere opspændinger, fordi omspænding kan forskyde elementer.",
+          "Overfladetekstur angives med symbolerne i ISO 21920-1:2021. Fræsede flader ligger typisk omkring Ra 3,2 µm, Ra 1,6 µm er almindeligt med sletfræsning, og Ra 0,8 µm eller finere kræver som regel ekstra efterbearbejdning. Angiv kun fine værdier på funktionsflader."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hvad er forskellen på 3-akset og 5-akset fræsning?",
+        "a": "3-akset fræsning når emnet fra én retning pr. opspænding. 5-akset fræsning vipper værktøjet eller emnet, så skrå huller og konturerede flader kræver færre omspændinger."
+      },
+      {
+        "q": "Har jeg brug for en tegning, hvis jeg sender en 3D-model?",
+        "a": "En 3D-model definerer geometrien, men indeholder normalt ingen tolerancer, gevindspecifikationer eller overfladetekstur. Uden en tegning gælder én generel tolerance for alle mål. En tegning anbefales, når der er kritiske elementer som lejeboringer eller tætningsflader."
+      },
+      {
+        "q": "Hvorfor kan en CNC-fræset lomme ikke have skarpe indvendige hjørner?",
+        "a": "Endefræsere er runde, så et lodret indvendigt hjørne får mindst fræserens radius. Mindre fræsere efterlader en mindre radius, men kan ikke skære lige så dybt uden at bøje ud. Hvis modemnet har et skarpt hjørne, så tilføj en dog-bone-frigang, eller lav en fase på modemnet. Meget små hjørneradier kræver som regel gnistbearbejdning (EDM)."
+      },
+      {
+        "q": "Hvad betyder \"ISO 2768-m\" på en fræsetegning i dag?",
+        "a": "Bogstavet henviser til en toleranceklasse i ISO 2768-1:1989, som er trukket tilbage og erstattet af ISO 2768:2026. Kontrollér klasserne i den gældende udgave, før du overfører et gammelt bogstav til nye tegninger, og angiv udgaven i tolerancenoten."
+      }
+    ]
+  },
+  "cnc-turning": {
+    "slug": "cnc-drejning",
+    "name": "CNC-drejning",
+    "h1": "CNC-drejning: konstruktionsguide til aksler, bøsninger og gevinddele",
+    "metaTitle": "CNC-drejning: designguide til drejede dele | Microns Hub",
+    "metaDescription": "Designregler for CNC-drejede aksler, bøsninger og stifter: længder, radier, gevind, materialer og angivelse af ISO 286-pasninger og overflade på tegninger.",
+    "lead": "CNC-drejning fremstiller rotationssymmetriske dele ved at lade emnet rotere mod et skæreværktøj. Det er den sædvanlige metode til aksler, bøsninger, stifter og gevinddele med runde, koncentriske diametre. Denne guide beskriver, hvornår drejning er det rette valg, konstruktionsreglerne for drejede dele, og hvordan de angives på en tegning.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hvad CNC-drejning er, og hvornår du skal vælge det",
+        "paragraphs": [
+          "På en CNC-drejebænk holdes materialet, som regel stangmateriale, i en patron eller spændetang og roteres, mens værktøjet bevæger sig langs og på tværs af aksen. Plandrejning, udvendig drejning, uddrejning, indstikning, gevinddrejning og afstikning udføres ofte i én opspænding, hvilket holder diametrene koaksiale. Med drevne værktøjer (live tooling) kan der bores tværhuller eller fræses planflader uden en ekstra opspænding.",
+          "Drejning passer til dele, hvis elementer hovedsageligt ligger på én akse; en overvejende prismatisk del fræses som regel bedre. Lange, slanke dele med lille diameter kan egne sig til langdrejning (schweizertype), og diametre, der kræver snævrere tolerancer eller finere overflader, end drejning giver, slibes typisk."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiske CNC-drejede dele og hvad du skal sende for at få et tilbud",
+        "paragraphs": [
+          "Typiske drejede dele omfatter aksler, bøsninger, stifter, afstandsstykker, gevindadaptere og fittings, ofte med en fræset planflade eller et tværhul.",
+          "Microns Hub er en direkte producent, der selv fremstiller delene i Heraklion, Grækenland, og giver tilbud ud fra en 3D-model eller en tegning; der tages imod ordrer på enkeltstyk. Send følgende for at få et tilbud:"
+        ],
+        "bullets": [
+          "En 3D-model, helst i STEP.",
+          "En PDF-tegning med pasninger, gevind, ruhed og geometriske tolerancer.",
+          "Antallet, inklusive forventede genbestillinger.",
+          "Materialekvaliteten og den ønskede overfladebehandling."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler for CNC-drejede dele",
+        "paragraphs": [
+          "Det er almindelig værkstedspraksis, ikke faste grænser. Placer kritiske diametre på elementer, der drejes i samme opspænding, målsæt dem fra én datumakse, og brug metriske standardgevind og standardborestørrelser."
+        ],
+        "table": {
+          "caption": "Almindelige konstruktionsregler for CNC-drejning (typiske værdier)",
+          "head": [
+            "Regel",
+            "Typisk værdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Ustøttet længde",
+              "Ca. 3 til 4 × diameteren fra patronen; derudover støtte med pinoldok",
+              "Slanke dele bøjer ud og vibrerer"
+            ],
+            [
+              "Indvendig hjørneradius",
+              "En standard hjørneradius på skærpladen, f.eks. 0,4 eller 0,8 mm",
+              "Standardværktøjer, lavere spændingskoncentration"
+            ],
+            [
+              "Gevindafslutning",
+              "Gevindfrigang eller udløb på ca. 2 til 3 stigninger",
+              "Værktøjet skal have plads til at stoppe"
+            ],
+            [
+              "Indstiksbredde",
+              "En standard skærpladebredde, f.eks. 2 eller 3 mm",
+              "Ét indstik giver bredden"
+            ],
+            [
+              "Boringsdybde",
+              "Ca. 3 til 4 × boringens diameter",
+              "Lange uddrejningsbomme vibrerer"
+            ],
+            [
+              "Vægtykkelse på bøsninger",
+              "Ca. 1 mm eller mere i metaller, mere i plast",
+              "Tynde vægge deformeres ved fastspænding"
+            ],
+            [
+              "Kantbrud",
+              "Fase på 0,2 til 0,5 mm × 45°",
+              "Fjerner grater, letter montagen"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer til CNC-drejning",
+        "paragraphs": [
+          "Stangmaterialer adskiller sig hovedsageligt i spånkontrol, værktøjsslid og opførsel ved opvarmning. Aluminium 6061 og 6082 passer til almindelige aksler og afstandsstykker, og 7075 giver højere styrke. Messing CuZn39Pb3 er en automatlegering, fordi blyindholdet bryder spånerne korte. Stål C45 er et standardmateriale til aksler, der kan sejhærdes eller induktionshærdes. Rustfrit 304 og 316L deformationshærder og danner lange, sammenhængende spåner, så de kræver skarpe værktøjer og en jævn tilspænding. Titan grade 5 leder varme dårligt og drejes ved lave skærehastigheder. POM holder målene godt i bøsninger, PA12 optager mindre fugt end PA6 eller PA66, og PEEK passer til høje temperaturer og aggressive kemikalier."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerancer og overfladefinish ved CNC-drejning",
+        "paragraphs": [
+          "Mål uden tolerance er omfattet af en note om generelle tolerancer. Den gældende standard for generelle tolerancer på lineære mål og vinkelmål er ISO 2768:2026, som erstattede ISO 2768-1:1989. Mange tegninger henviser stadig til udgaven fra 1989, så angiv, hvilken der gælder.",
+          "Pasninger på diametre bruger kodesystemet i ISO 286-1:2010, med grænseafmål i tabelform i ISO 286-2:2010. En boring til et leje eller en stift er ofte H7; en g6-aksel giver en glidepasning, h6 en tæt styrepasning, k6 en overgangspasning og p6 en let presspasning.",
+          "Geometriske tolerancer passer til det, drejning gør godt: kast, cylindricitet og koaksialitet i forhold til en datumakse. På lejesæder beskriver kast ofte funktionen bedre end snævre diametertolerancer alene.",
+          "Overfladetekstur angives med de grafiske symboler i ISO 21920-1:2021, som regel med en Ra-værdi. Ra 3,2 µm er en typisk drejet overflade; Ra 1,6 eller 0,8 µm er almindeligt for løbeflader og tætningsflader."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hvornår skal jeg vælge CNC-drejning frem for fræsning?",
+        "a": "Når de fleste elementer ligger på én akse, som på aksler, stifter, bøsninger og skiver, fordi drejning giver koncentriske diametre i én opspænding. En overvejende prismatisk del fræses som regel. Dele med begge slags elementer kan ofte laves på en drejebænk med drevne værktøjer eller drejes og derefter fræses."
+      },
+      {
+        "q": "Hvad er drevne værktøjer på en drejebænk?",
+        "a": "Drevne værktøjer er motordrevne bor, endefræsere eller gevindtappe i drejebænkens revolver, der roterer på deres egen spindel, mens emnet holdes fast eller indekseres. De tilføjer tværhuller, planflader og kilenoter uden en separat fræseopspænding, så disse elementer forbliver justeret efter den drejede akse."
+      },
+      {
+        "q": "Hvordan skal jeg angive drejede gevind?",
+        "a": "Brug standardbetegnelsen, for eksempel M10 for grov stigning eller M10×1,25 for fin stigning, tilføj en toleranceklasse som 6g for udvendige gevind, og angiv den fulde gevindlængde. Standardgevind er nemme at kontrollere med gevindlærer; ikke-standardiserede stigninger er sværere at kontrollere."
+      },
+      {
+        "q": "Har jeg brug for en tegning, hvis jeg sender en 3D-model?",
+        "a": "For enkle dele med generelle tolerancer er en model nok. En tegning er nødvendig, når pasninger, gevind, ruhed, kast eller hårdhed har betydning, fordi en model ikke gengiver disse oplysninger pålideligt. Uden tegning behandles alle mål som omfattet af generelle tolerancer."
+      }
+    ]
+  },
+  "laser-cutting": {
+    "slug": "laserskaering",
+    "name": "Laserskæring",
+    "h1": "Laserskæring af plader: konstruktionsregler for fiberlaserskårne emner",
+    "metaTitle": "Laserskæring af plader: konstruktionsguide | Microns Hub",
+    "metaDescription": "Sådan fungerer fiberlaserskæring af plader: snitbredde, varmepåvirket zone, hul- og stegstørrelser, snitkvalitet efter ISO 9013 og hvad et tilbud kræver.",
+    "lead": "Laserskæring gør flade plader til færdige emner, eller til udfoldninger, der bukkes senere, ved at smelte en smal linje med en fokuseret stråle og blæse smelten ud med en skæregas. Denne guide beskriver, hvornår fiberlaserskæring er det rette valg, konstruktionsregler, egnede materialer, og hvordan snitkvalitet angives.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hvad fiberlaserskæring er, og hvornår du skal vælge det",
+        "paragraphs": [
+          "En fiberlaser fokuserer strålen i et lille punkt, gennemborer pladen og følger derefter et kort indløb ind på konturen. Med ilt som skæregas brænder stålet i snittet og tilfører varme; med kvælstof driver gassen kun smelten ud og efterlader en oxidfri kant. TWI's Job Knowledge-artikel om laserskæring beskriver processen.",
+          "Snittet fjerner en smal strimmel, snitbredden (kerf), og efterlader en tynd varmepåvirket zone (HAZ) langs kanten. Da der ikke kræves værktøjer, passer laserskæring til flade profiler med næsten enhver kontur i små og mellemstore antal. Vandskæring er det bedre valg, hvor varmetilførsel skal undgås, stansning ved store mængder af enkle elementer, og bearbejdning ved boringer med snævre tolerancer, gevind eller 3D-elementer."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiske laserskårne dele og hvad du skal sende for at få et tilbud",
+        "paragraphs": [
+          "Typiske dele omfatter beslag, monteringsplader, flanger, mellemlægsskiver, dækplader, udfoldninger til kabinetter og rammedele med tap-og-slids-samlinger.",
+          "Microns Hub er en direkte producent, der selv fremstiller delene i Heraklion, Grækenland, giver tilbud ud fra en 3D-model eller tegning og tager imod ordrer på enkeltstyk. Send følgende for at få et tilbud:"
+        ],
+        "bullets": [
+          "en 3D-model (STEP) af den færdige del eller en DXF af udfoldningen",
+          "en tegning med tolerancer, krav til snitkvalitet og eventuelle bukninger",
+          "materialekvalitet og pladetykkelse",
+          "antallet",
+          "eventuel efterbehandling, såsom afgratning eller pulverlakering"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler for laserskårne plader",
+        "paragraphs": [
+          "Værdierne nedenfor er almindelige værkstedsretningslinjer i forhold til pladetykkelsen t, ikke grænser fra en standard; de varierer med materialet. Tegn delen i nominelle mål, fordi kompensationen for snitbredden indstilles i skæreprogrammet. Mikrobroer, der holder små dele fast i pladen, efterlader et lille mærke."
+        ],
+        "table": {
+          "caption": "Typiske konstruktionsretningslinjer for fiberlaserskæring",
+          "head": [
+            "Element",
+            "Typisk retningslinje",
+            "Årsag"
+          ],
+          "rows": [
+            [
+              "Mindste huldiameter",
+              "ca. 1 × t, mere i tykke eller rustfrie plader",
+              "små huller overophedes og bliver koniske"
+            ],
+            [
+              "Hul eller slids til delens kant",
+              "ca. 1 × t",
+              "en tynd bro deformeres af varmen"
+            ],
+            [
+              "Steg mellem udskæringer",
+              "ca. 1 × t",
+              "smalle stege slår sig"
+            ],
+            [
+              "Hulkant til bukkelinje",
+              "ca. 2 × t plus indvendig bukkeradius",
+              "nærliggende huller strækkes ved bukning"
+            ],
+            [
+              "Indvendige hjørner",
+              "en lille radius frem for et skarpt hjørne",
+              "mindsker spændingskoncentration og afbrænding i hjørnet"
+            ],
+            [
+              "Snitbredde",
+              "ca. 0,1 til 0,3 mm i tynde plader",
+              "har betydning for snævre slidspasninger"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer til laserskæring",
+        "paragraphs": [
+          "Konstruktionsstål S235 og S355 skæres let med ilt eller kvælstof. Stål C45 skæres også godt, men det højere kulstofindhold kan hærde snitkanten. Rustfrit stål 304 og 316L skæres som regel med kvælstof for at få en blank, oxidfri kant.",
+          "Aluminium 6061 og 6082 er reflekterende, hvilket fiberlasere håndterer bedre end CO2-lasere. Aluminium 7075 kan skæres, men kanten kan udvikle fine revner, så kritiske kanter bearbejdes ofte. Kobber Cu-ETP og messing CuZn39Pb3 er reflekterende og ledende, så tyndere pladetykkelser er normen. Titan grade 5 skæres som regel med argon for at undgå en sprød kant. De fleste plasttyper bearbejdes i stedet."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Angivelse af tolerancer og snitkvalitet ved laserskæring",
+        "paragraphs": [
+          "ISO 9013:2017 klassificerer termiske snit, herunder lasersnit fra 0,5 til 32 mm tykkelse. Den inddeler snitfladen efter vinkelretheds- eller vinkeltolerance og efter profilets middelhøjde (Rz5) og giver toleranceklasser for snitmål; en henvisning til standarden med de krævede områder definerer den acceptable kant.",
+          "For generelle lineære mål og vinkelmål fastsætter ISO 2768:2026 tolerancegrænser og erstatter den tilbagetrukne ISO 2768-1:1989; ældre tegninger kan stadig henvise til udgaven fra 1989, så angiv, hvilken der gælder. Et laserskåret hul er let konisk, så et hul, der kræver en toleranceklasse efter ISO 286-1:2010 som H7, skæres med undermål og bores eller rives derefter. Angiv kun planhed, hvor det er nødvendigt, da varme kan få tynde dele til at slå sig."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hvad er det mindste hul, der kan laserskæres i en plade?",
+        "a": "En almindelig retningslinje er en diameter på mindst pladetykkelsen, mere i tykke rustfrie plader. Mindre huller bliver koniske og lidt urunde. Til et præcist eller gevindskåret lille hul skæres et forhul, som derefter bores, rives eller gevindskæres."
+      },
+      {
+        "q": "Ændrer laserskæring materialeegenskaberne nær kanten?",
+        "a": "Ja, inden for en smal varmepåvirket zone. I lavkulstofstål og rustfrit stål har det som regel kun lille praktisk betydning. I C45 kan kanten hærde, og i aluminium 7075 kan den revne. Hvor kanten bærer udmattelseslaster, skal du kræve, at det påvirkede materiale fjernes."
+      },
+      {
+        "q": "Skal jeg sende en DXF eller en 3D-model til en laserskåret del?",
+        "a": "Til en flad del er en DXF i 1:1 med rene, lukkede konturer nok. Hvis delen bukkes bagefter, er en 3D-model mere nyttig, fordi udfoldningen kan beregnes med bukketillæg, der passer til kantpressens værktøjer. Vedlæg i begge tilfælde en tegning."
+      },
+      {
+        "q": "Har skæregassen betydning, hvis delen skal males eller svejses?",
+        "a": "Det kan den have. Iltskåret blødt stål har et tyndt oxidlag på kanten, som kan skalle af under pulverlak og påvirke svejsekvaliteten, så det slibes eller blæses ofte af. Kvælstofskårne kanter er oxidfri og kræver som regel mindre forbehandling."
+      }
+    ]
+  },
+  "sheet-metal-bending": {
+    "slug": "kantbukning",
+    "name": "Kantbukning",
+    "h1": "Kantbukning af plader: konstruktionsregler for ingeniører",
+    "metaTitle": "Kantbukning af plader: konstruktionsregler | Microns Hub",
+    "metaDescription": "Kantbukning for konstruktører: indvendig radius, K-faktor, bukketillæg, mindste flangelængde, afstand fra hul til bukning, bukkeaflastning og valseretning.",
+    "lead": "Bukning på kantpresse gør et fladt, laserskåret eller stanset emne til en formet del ved at presse det ned i en V-matrice med et overværktøj. Denne guide beskriver, hvad konstruktører bør fastlægge før bestilling: indvendig radius, K-faktor og bukketillæg, mindste flangelængde, afstand fra hul til bukning, bukkeaflastning og valseretning.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hvad kantbukning er, og hvornår du skal vælge det",
+        "paragraphs": [
+          "Det meste arbejde på kantpresse er luftbukning: overværktøjet presser pladen ned i en V-matrice uden at presse den i bund, og overværktøjets dybde bestemmer vinklen. Ét værktøjssæt giver mange vinkler, hvilket passer til prototyper og små til mellemstore serier. Ulempen er tilbagefjedring, som kompenseres ved at bukke lidt forbi målvinklen.",
+          "Bukning passer til dele med konstant tykkelse. Andre processer passer bedre til varierende godstykkelse eller snævre pasninger på mange flader (bearbejdning), sømløse cylindre (dybtrækning eller trykdrejning) eller meget store mængder af en lille del (stansning i følgeværktøj)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Kantbukning: typiske dele og hvad du skal sende for at få et tilbud",
+        "paragraphs": [
+          "Typiske bukkede dele omfatter monteringsbeslag, elektronikkabinetter, paneler med returflanger, maskinafskærmninger og strømskinner i kobber. Microns Hub er en direkte producent, der selv fremstiller delene i Heraklion, Grækenland, giver tilbud ud fra en 3D-model eller tegning og tager imod ordrer på enkeltstyk. Send os:"
+        ],
+        "bullets": [
+          "En 3D-model (STEP) opbygget som pladedel med konstant tykkelse",
+          "En tegning med kritiske mål, tolerancer, bukkevinkler og den side, hvert mål henviser til",
+          "Antal, materialekvalitet, tilstand og tykkelse",
+          "Eventuel ønsket overfladebehandling, og hvilken side der er den synlige side, da matricens skuldre kan mærke den ydre overflade"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler for kantbukning",
+        "paragraphs": [
+          "Værdierne nedenfor er almindelige tommelfingerregler for luftbukning, hvor t er pladetykkelsen; vejledningerne er forskellige. Ved luftbukning følger den indvendige radius matriceåbningen frem for overværktøjets spids. For blødt stål anslås den ofte til ca. 15 til 17 % af V-åbningen, og en V-åbning på ca. 8 t er et almindeligt udgangspunkt. Bukketillægget er BA = (π/180) × A × (R + K × t), hvor A er bukkevinklen i grader, og K-faktoren angiver neutralaksens placering."
+        ],
+        "table": {
+          "caption": "Typiske konstruktionsregler for kantbukning (t = pladetykkelse, R = indvendig radius)",
+          "head": [
+            "Regel",
+            "Typisk værdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Indvendig bukkeradius",
+              "Ca. 1 t for blødt stål, ofte lidt mere for rustfrit; større for hårde tilstande",
+              "Mindre radier giver risiko for revner på ydersiden"
+            ],
+            [
+              "K-faktor",
+              "Ca. 0,3 til 0,5",
+              "Bestemmer bukketillæg og udfoldet længde"
+            ],
+            [
+              "Mindste flangelængde",
+              "Ca. 4 t og mere end halvdelen af matriceåbningen",
+              "Flangen skal blive liggende på matricens skulder"
+            ],
+            [
+              "Afstand fra hul til bukning",
+              "Ca. 2,5 t + R eller mere",
+              "Huller tættere på deformeres"
+            ],
+            [
+              "Bukkeaflastning",
+              "Bredde mindst t; dybde ca. t + R forbi bukningen",
+              "Forhindrer, at kanterne rives op"
+            ],
+            [
+              "Valseretning",
+              "Bukkelinjen på tværs af valseretningen",
+              "Bukning langs valseretningen øger risikoen for revner"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer til kantbukning",
+        "paragraphs": [
+          "Konstruktionsstål S235 til S355 bukkes let, selvom S355 generelt kræver en større radius. Rustfrit stål 304 og 316L formes godt, men fjedrer mere tilbage og kræver mere kraft. Kobber Cu-ETP er meget duktilt og almindeligt til strømskinner.",
+          "Aluminium 6061 og 6082 i tilstand T6 kan revne ved små radier; en rundelig radius, en bukning på tværs af valseretningen eller en blødere tilstand hjælper. 7075 har dårlig koldformbarhed og bearbejdes som regel i stedet. Titan grade 5 kræver store radier og formes ofte varmt. Blyholdigt messing CuZn39Pb3 er en automatlegering med begrænset koldformbarhed, så det bukkes sjældent."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Angivelse af tolerancer ved kantbukning",
+        "paragraphs": [
+          "ISO 2768:2026 fastsætter tolerancegrænser for generelle lineære mål og vinkelmål. Mange eksisterende tegninger henviser stadig til den tilbagetrukne ISO 2768-1:1989, så angiv, hvilken udgave der gælder. Målsæt så vidt muligt fra et datum på samme flange, fordi mål, der går over flere bukninger, akkumulerer fejl, og angiv, om et mål gælder til flangens inderside eller yderside.",
+          "Brug geometriske tolerancer efter ISO 1101:2017 til planhed af paneler, vinkelrethed af flanger og position af huller i forhold til bukkede flader. Huller, der kræver en pasning, færdigbearbejdes ofte efter formningen."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hvilken indvendig radius skal jeg angive på min bukkede del?",
+        "a": "Et almindeligt udgangspunkt er en indvendig radius lig med pladetykkelsen for blødt stål, lidt mere for rustfrit og større for hårde aluminiumstilstande og titan. En radius, der passer til standardværktøjer, er lettere at fremstille end en vilkårlig værdi, så markér den kun som kritisk, hvis pasningen afhænger af den."
+      },
+      {
+        "q": "Skal jeg levere en udfoldning?",
+        "a": "Det hjælper, fordi den viser det bukketillæg, du har forudsat, men det er ikke nødvendigt. Producenten genberegner som regel emnet med sin egen K-faktor for det faktiske materiale og værktøj, så det er de formede mål på modellen eller tegningen, der er gældende for delen, ikke den udfoldede længde."
+      },
+      {
+        "q": "Hvorfor revner min bukning på ydersiden?",
+        "a": "Revner skyldes som regel en radius, der er for lille til materialet og tilstanden, en bukkelinje parallelt med valseretningen eller begge dele. De sædvanlige løsninger er at øge den indvendige radius, placere delen på pladen, så bukningen går på tværs af valseretningen, eller vælge en blødere tilstand."
+      },
+      {
+        "q": "Hvor tæt på en bukning kan jeg placere et hul eller en slids?",
+        "a": "En almindelig regel er at holde hulkanten mindst ca. 2,5 gange pladetykkelsen plus den indvendige radius fra bukningen. Huller tættere på har tendens til at blive strakt ovale. Hvis et element skal sidde tættere på, kan det skæres efter bukningen, eller der kan laves en aflastningsskæring mellem hullet og bukningen."
+      }
+    ]
+  },
+  "welding": {
+    "slug": "svejsning",
+    "name": "Svejsning",
+    "h1": "Svejsning af pladedele og konstruktioner: TIG, MIG/MAG og punktsvejsning",
+    "metaTitle": "Pladesvejsning: TIG, MIG og punktsvejsning | Microns Hub",
+    "metaDescription": "Konstruktionsguide til pladesvejsning: TIG, MIG/MAG, punktsvejsning, ISO 2553-svejsesymboler, styring af deformation og ISO 5817-kvalitetsniveauer.",
+    "lead": "Svejsning samler pladedele til permanente samlinger, typisk ved TIG-, MIG/MAG- eller modstandspunktsvejsning. Denne guide beskriver valg af proces, dimensionering og placering af svejsninger for at begrænse deformation, svejsbare materialer, og hvordan svejsesymboler, kvalitetsniveauer og tolerancer angives på tegningen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hvad TIG-, MIG/MAG- og punktsvejsning er, og hvornår svejsning er det rette valg",
+        "paragraphs": [
+          "TIG-svejsning (GTAW) bruger en ikke-afsmeltende wolframelektrode under inert gas, som regel argon, og tilsatsmateriale tilføres separat. Varmetilførslen er let at styre, og svejsningerne er rene, så det er det sædvanlige valg til tyndt rustfrit stål, aluminium og synlige samlinger, selvom processen er langsom.",
+          "MIG/MAG-svejsning fører en afsmeltende tråd gennem brænderen: MIG med inert gas, typisk til aluminium, og MAG med en aktiv blanding som argon og kuldioxid, typisk til stål. Den er hurtigere og passer til længere sømme og tykkere godstykkelser.",
+          "Modstandspunktsvejsning smelter overlappende plader sammen mellem to elektroder og danner en svejselinse uden tilsatsmateriale. Den kræver en overlapssamling og som regel adgang fra begge sider.",
+          "Svejsning passer til samlinger, der skal være permanente, tætte eller stive. Bolte passer til dele, der skal kunne skilles ad; nitter eller clinching passer ofte til belagte plader eller plader af forskellige materialer. En form, der bukkes af ét emne, undgår svejsning helt."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Svejste pladedele og hvad du skal sende for at få et tilbud på svejsning",
+        "paragraphs": [
+          "Typiske svejste dele omfatter rammer, kabinetter, tætte bakker og tanke, beslag med knæplader og maskinafskærmninger.",
+          "Microns Hub fremstiller selv delene i Heraklion, Grækenland, giver tilbud ud fra en 3D-model eller tegning og tager imod ordrer på enkeltstyk. Send os følgende for at få et tilbud på en svejst del:"
+        ],
+        "bullets": [
+          "En 3D-model (STEP) af samlingen med hver pladedel som et separat legeme.",
+          "En tegning med svejsesymboler, kvalitetsniveau og de mål, der skal overholdes efter svejsning.",
+          "Materialekvalitet og tykkelse for hver del.",
+          "Det ønskede antal.",
+          "Overfladen: som svejst, slebet plan, børstet, passiveret eller belagt."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler for svejste pladedele og svejsedeformation",
+        "paragraphs": [
+          "Svejsemetal krymper, når det afkøles, og trækker delen ud af form. Almindelige konstruktionsråd er at undgå oversvejsning, placere svejsninger nær eller symmetrisk om neutralaksen og bruge intermitterende svejsninger, hvor en gennemgående søm ikke er nødvendig.",
+          "Flader og huller, der skal forblive nøjagtige, bearbejdes eller rettes almindeligvis efter svejsning."
+        ],
+        "table": {
+          "caption": "Tommelfingerregler for svejste pladedele (udgangspunkter, ikke grænser)",
+          "head": [
+            "Regel",
+            "Typisk værdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Kantsømmens størrelse",
+              "Ben ≈ den tyndeste del; a-mål ≈ 0,7 × ben",
+              "Overdimensionerede svejsninger giver mere varme og deformation"
+            ],
+            [
+              "I-søm (stumpsøm uden affasning)",
+              "Ingen affasning op til ca. 3 mm, fra én side",
+              "Tykkere samlinger kræver affasning"
+            ],
+            [
+              "Svejselinse ved punktsvejsning",
+              "d ≈ 5√t (t i mm)",
+              "Bestemmer styrke og flangebredde"
+            ],
+            [
+              "Punktafstand",
+              "Ca. 3 linsediametre eller mere",
+              "Begrænser shuntstrøm"
+            ],
+            [
+              "Tykkelsesforhold ved punktsvejsning",
+              "Op til ca. 3:1",
+              "Holder varmebalancen håndterbar"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer til TIG-, MIG/MAG- og punktsvejsning",
+        "paragraphs": [
+          "Konstruktionsstål S235 og S355 svejses let med alle tre processer og er det sædvanlige valg til rammer. Middelkulstofstål C45 kræver forvarmning og kontrolleret afkøling for at undgå hårde, revnefølsomme zoner, så det bearbejdes oftere, end det svejses.",
+          "Rustfrit stål 304 og 316L svejses godt med alle tre processer, men deformeres mere end kulstofstål på grund af højere varmeudvidelse og lavere varmeledningsevne. Lavkulstofstålet 316L mindsker risikoen for sensibilisering nær svejsningen; anløbsfarver fjernes ved bejdsning og passivering.",
+          "Aluminium 6061 og 6082 TIG- eller MIG-svejses med tilsatsmateriale i 4xxx- eller 5xxx-serien, men den varmepåvirkede zone mister en stor del af sin T6-styrke. Aluminium 7075 anses generelt for uegnet til smeltesvejsning på grund af varmrevner. Titan grade 5 kan TIG-svejses med beskyttelse af inert gas på begge sider af svejsningen, da forurening fra luften gør samlingen sprød."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Svejsesymboler, kvalitetsniveauer og tolerancer for svejste konstruktioner",
+        "paragraphs": [
+          "ISO 2553:2019 fastsætter reglerne for angivelse af svejste samlinger på tegninger, herunder geometri, fremstilling, kvalitet og prøvning. Kantsømmens størrelse angives almindeligvis som a-mål (for eksempel a3) eller benlængde (for eksempel z4). Standarden tillader to betegnelsessystemer, så tegningen bør angive, hvilket der bruges.",
+          "Accepterede uregelmæssigheder fastsættes efter kvalitetsniveau: ISO 5817:2023 for smeltesvejst stål, nikkel, titan og deres legeringer, og ISO 10042:2018 for lysbuesvejst aluminium. Begge dækker materiale fra ca. 0,5 mm tykkelse og bruger niveauerne B, C og D, hvor B er det strengeste. Modstandspunktsvejsninger falder uden for begge og specificeres som regel ved linsestørrelse og prøvning.",
+          "Generelle tolerancer for længder, vinkler, form og position af svejste samlinger kan angives efter ISO 13920:2023, som har fire klasser baseret på sædvanlig værkstedsnøjagtighed. Monteringsflader og boringer kræver individuelle geometriske tolerancer i forhold til et datum."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Skal jeg angive TIG- eller MIG/MAG-svejsning på min tegning?",
+        "a": "Som regel er det bedre at angive svejsestørrelse, kvalitetsniveau og overflade og overlade valget af proces til producenten. TIG vælges typisk til tynde plader, rustfrit stål, aluminium og synlige svejsninger; MIG/MAG til længere sømme og tykkere stål, hvor nedsmeltningsydelsen betyder mere end udseendet."
+      },
+      {
+        "q": "Hvor meget vil svejsning deformere en pladedel?",
+        "a": "Der findes ikke ét tal: det afhænger af materiale, tykkelse, svejsestørrelse og placering. Mindre, symmetriske og intermitterende svejsninger med fiksturer mindsker deformationen. Hvis en flade eller et hulmønster skal være nøjagtigt efter svejsning, så markér det på tegningen, så det kan bearbejdes eller rettes bagefter."
+      },
+      {
+        "q": "Er en 3D-model nok, eller har jeg brug for svejsesymboler?",
+        "a": "En 3D-model viser geometrien, men som regel ikke svejsetype, størrelse, længde eller kvalitetsniveau, så producenten skulle selv vælge dem. En tegning med symboler efter ISO 2553 eller en note med svejsestørrelse, udstrækning og kvalitetsniveau fjerner denne tvetydighed."
+      },
+      {
+        "q": "Svækker svejsning aluminium 6061 eller 6082?",
+        "a": "Ja, lokalt. I tilstand T6 mister den varmepåvirkede zone en betydelig del af sin styrke, og svejsemetallet er typisk svagere end grundmaterialet. Konstruktører bruger reducerede styrkeværdier nær svejsninger, placerer svejsninger i områder med lavere spænding eller, hvor det er praktisk muligt, opløsningsgløder og ældningshærder delen efter svejsning."
+      }
+    ]
+  },
+  "anodizing": {
+    "slug": "anodisering",
+    "name": "Anodisering",
+    "h1": "Anodisering af aluminiumsdele: konstruktionsguide til svovlsyre- og hårdanodisering",
+    "metaTitle": "Anodisering af aluminium: konstruktionsguide | Microns Hub",
+    "metaDescription": "Anodisering af aluminium: svovlsyre- og hårdanodisering, indfarvning og forsegling (ISO 7599, ISO 10074). Regler for vækst, afdækning, gevind og legering.",
+    "lead": "Anodisering omdanner overfladen på en aluminiumsdel til et hårdt, porøst oxidlag, der vokser ud af selve metallet i stedet for at blive påført ovenpå. Denne guide beskriver svovlsyre- og hårdanodisering, indfarvning og forsegling samt de beslutninger om lagvækst, afdækning og legering, der skal fastlægges på tegningen før bestilling.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hvad anodisering er, og hvornår du skal vælge det",
+        "paragraphs": [
+          "Ved anodisering er delen anode i en sur elektrolyt, som regel svovlsyre. Strømmen omdanner overfladen til oxid; en del af laget vokser udad, og en del trænger ind i metallet, så det ikke kan skalle af som maling. Hårdanodisering foregår ved lavere temperatur og højere strømtæthed og giver tykkere, tættere og slidstærke lag. Den amerikanske specifikation MIL-PRF-8625 kalder disse Type II og Type III.",
+          "Anodisering passer til aluminiumsdele, der kræver korrosionsbestandighed, indfarvning, elektrisk isolering eller en slidflade. En anden proces er bedre, hvor overfladen skal forblive ledende (en konverteringsbelægning), hvor delen svejses eller bukkes bagefter, eller hvor udmattelse er kritisk, da anodiske lag, især hårde lag, nedsætter udmattelsesstyrken."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Anodiserede dele og hvad du skal sende for at få et tilbud",
+        "paragraphs": [
+          "Typiske anodiserede dele er bearbejdede huse, frontplader, beslag, optiske holdere, fiksturer, stempler og glideføringer. Microns Hub fremstiller selv delene i Heraklion, Grækenland, giver tilbud ud fra en 3D-model eller tegning og tager imod ordrer på enkeltstyk. Send følgende for at få et tilbud på en anodiseret del:"
+        ],
+        "bullets": [
+          "3D-model (STEP) og tegning",
+          "legering og tilstand, for eksempel 6082-T6",
+          "antal",
+          "overflade: svovlsyre- eller hårdanodisering, tykkelse, farve, forseglet eller uforseglet",
+          "flader, der skal afdækkes, og acceptable kontaktpunkter"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler for anodisering: lagvækst, kanter og afdækning",
+        "paragraphs": [
+          "En almindelig regel er, at ca. halvdelen af et hårdanodiseret lag opbygges over den oprindelige overflade, og halvdelen trænger ind under den; tyndere svovlsyrelag opbygges med en mindre andel. Værdierne nedenfor er almindelig værkstedspraksis, ikke grænser fra en standard; brug anodiseringsvirksomhedens egne data til snævre elementer.",
+          "Markér afdækkede elementer som pasningsboringer, gevind og slebne flader på tegningen, og vis, hvor en kontaktklemme må sidde, da det sted forbliver ubehandlet. Anodisering gengiver værktøjsmærker, så færdigbehandl overfladen først; glasperleblæsning giver et jævnt mat udseende. Farvestoffet tilføres før forsegling, og hårde lag til slid efterlades ofte uforseglede, fordi forsegling nedsætter slidbestandigheden."
+        ],
+        "table": {
+          "caption": "Typiske konstruktionsværdier for anodisering",
+          "head": [
+            "Regel",
+            "Typisk værdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Lagtykkelse, dekorativ og beskyttende",
+              "ca. 5 til 25 µm",
+              "tykkere lag til udendørs eksponering"
+            ],
+            [
+              "Lagtykkelse, hårdanodisering",
+              "ca. 25 til 75 µm, ofte 50 µm",
+              "tykkere lag bliver sprøde og ru"
+            ],
+            [
+              "Diameterændring",
+              "ca. 2 × opbygningen",
+              "væksten sker på begge sider"
+            ],
+            [
+              "Ændring af flankediameter på 60°-gevind",
+              "ca. 4 × opbygningen",
+              "flankevinklen forstærker væksten; afdæk eller tilpas målet på forhånd"
+            ],
+            [
+              "Udvendig kantradius, hårdanodisering",
+              "ca. 0,5 mm eller mere",
+              "laget revner og brænder på skarpe kanter"
+            ],
+            [
+              "Blindhuller og slidser",
+              "laget bliver tyndere, ofte dybere end ca. én diameter",
+              "elektrolyt og strøm når dårligt bunden"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Aluminiumslegeringer til anodisering og deres indflydelse på farven",
+        "paragraphs": [
+          "6061 og 6082 giver et klart, jævnt lag, der tager farve ensartet, så de er det sædvanlige valg til farvede og kosmetiske dele. 7075 kan svovlsyre- og hårdanodiseres og vælges for styrken, men klare lag kan se let gullige ud, og indfarvede farver kan afvige fra samme farvestof på 6061 eller 6082. Kobberrige 2xxx-legeringer og støbelegeringer med højt siliciumindhold giver mørkere, mindre ensartede lag.",
+          "Hårde lag er naturligt grå til mørk bronze; sort er den sædvanlige farve for indfarvede hårde lag. Andre metaller kræver andre overfladebehandlinger: rustfrit stål 304 og 316L passiveres, stålene C45 og S235/S355 belægges galvanisk eller males, og titan grade 5 anodiseres med en anden proces, der bruges til interferensfarver eller mod adhæsiv slid (galling)."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Angivelse af tolerancer og lagtykkelse for anodiserede dele",
+        "paragraphs": [
+          "Angiv, om målene gælder før eller efter anodisering; færdige mål, hvor væksten overlades til den, der bearbejder delen, er sikrere. Generelle tolerancer er nu omfattet af ISO 2768:2026, som erstattede ISO 2768-1:1989; tegninger henviser ofte stadig til \"ISO 2768-m\", så angiv den tilsigtede udgave. Pasningstolerancer som H7 kan være snævrere end lagvæksten, så disse elementer afdækkes eller bearbejdes til et aftalt mål før anodisering.",
+          "Specificér belægningen efter standard: ISO 7599:2018 for dekorative og beskyttende lag, der definerer deres egenskaber, prøvningsmetoder og mindstekrav til ydeevne, og ISO 10074:2021 for hårde anodiske belægninger, hvis bilag A angiver de oplysninger, kunden giver anodiseringsvirksomheden. Tykkelsen kontrolleres almindeligvis ved hvirvelstrømsmåling som beskrevet i ASTM B244 på navngivne væsentlige flader."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Ændrer anodisering størrelsen på min del?",
+        "a": "Ja. Laget vokser delvist udad, så udvendige mål øges, og huller bliver mindre. En almindelig regel for hårdanodisering er, at ca. halvdelen af laget er opbygning, så et lag på 50 µm øger en diameter med ca. 50 µm. Svovlsyrelag ændrer en diameter mindre, som regel fra nogle få til ca. tyve mikrometer, hvilket har betydning for pasninger og gevind."
+      },
+      {
+        "q": "Kan en anodiseret del jordforbindes elektrisk?",
+        "a": "Det anodiske lag er en elektrisk isolator, så en anodiseret overflade giver ikke en pålidelig jordforbindelse. Hvor der kræves kontakt, så afdæk disse områder, så de forbliver ubehandlede, fjern laget lokalt ved bearbejdning efter anodisering, eller vælg i stedet en ledende konverteringsbelægning."
+      },
+      {
+        "q": "Hvorfor ser to dele, der er farvet i samme farve, forskellige ud?",
+        "a": "Farven afhænger af legering, tilstand, overfladefinish, lagtykkelse og farvebadets tilstand. Forskellige legeringer eller stangpartier tager samme farvestof forskelligt, og en blæst overflade ser lysere ud end en bearbejdet. For at få ens farver skal du bruge én legering og samme forbehandling, anodisere delene samlet og aftale en referenceprøve."
+      },
+      {
+        "q": "Skal jeg vælge hårdanodisering eller svovlsyreanodisering?",
+        "a": "Vælg svovlsyreanodisering til korrosionsbeskyttelse, udseende og indfarvede farver. Vælg hårdanodisering til glidende eller slidende kontakt, f.eks. stempler og føringer, og accepter en mørkere naturlig farve, mere vækst og lavere udmattelsesstyrke."
+      }
+    ]
+  },
+  "powder-coating": {
+    "slug": "pulverlakering",
+    "name": "Pulverlakering",
+    "h1": "Pulverlakering af dele i stål og aluminium: en konstruktionsguide",
+    "metaTitle": "Pulverlakering af metaldele: designguide | Microns Hub",
+    "metaDescription": "Pulverlakering af dele i stål og aluminium: forbehandling, lagtykkelse, tillæg på huller, kantradier, afdækning, vedhæftningsprøver og korrosivitet.",
+    "lead": "Ved pulverlakering sprøjtes et tørt, termohærdende pulver elektrostatisk på en metaldel, som derefter hærdes i en ovn til et sammenhængende lag, typisk 60 til 120 µm tykt. Denne guide beskriver, hvornår det passer til dele i stål og aluminium, hvordan man konstruerer med hensyn til forbehandling, kanter og afdækning, og hvad der skal angives på tegningen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Hvad pulverlakering er, og hvornår du skal vælge det",
+        "paragraphs": [
+          "Pulveret, som regel en polyester-, epoxy- eller hybridharpiks, oplades i en sprøjtepistol og tiltrækkes af den jordede del. I ovnen, almindeligvis ved ca. 160 til 200 °C metaltemperatur i ca. 10 til 20 minutter afhængigt af pulveret, smelter det, flyder ud og tværbindes til et opløsningsmiddelfrit lag med god slag- og kemikaliebestandighed.",
+          "Det passer til beslag, rammer, kabinetter og huse, der kræver farve og korrosionsbeskyttelse. Vælg en anden proces, når overfladen skal være tynd eller ledende (anodisering eller konverteringsbelægning på aluminium, galvanisk belægning på stål), når delen ikke tåler hærdetemperaturen, eller når stål kræver offerbeskyttelse med zink (varmforzinkning, alene eller under pulverlak). Udendørs dele bruger normalt polyester, fordi epoxy kridter i sollys."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pulverlakerede dele og hvad du skal sende for at få et tilbud",
+        "paragraphs": [
+          "Typiske dele er pladekabinetter, svejste rammer, maskinafskærmninger, beslag og bearbejdede huse i aluminium. Microns Hub fremstiller selv delene i Heraklion, Grækenland, giver tilbud ud fra en 3D-model eller tegning og tager imod ordrer på enkeltstyk. Send os:"
+        ],
+        "bullets": [
+          "en 3D-model (STEP) og en tegning, der markerer gevind, huller og flader, der skal afdækkes",
+          "antal, grundmateriale og tilstand",
+          "pulvertype, farve (for eksempel en RAL-kode), glans og struktur",
+          "ønsket lagtykkelse og korrosivitetskategorien for driftsmiljøet"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler for pulverlakering",
+        "paragraphs": [
+          "Betragt disse som tommelfingerregler, og bekræft dem med lakereren.",
+          "Støbegods og forzinket stål kan afgive gas under hærdningen, så der dannes blærer i laget; forvarmning eller et afgasningspulver er en almindelig løsning."
+        ],
+        "table": {
+          "caption": "Typiske konstruktionsregler for pulverlakering",
+          "head": [
+            "Regel",
+            "Typisk værdi",
+            "Hvorfor"
+          ],
+          "rows": [
+            [
+              "Lagtykkelse, synlige flader",
+              "Ca. 60 til 80 µm, ét lag",
+              "Dækning uden for stor opbygning"
+            ],
+            [
+              "Huller og slidser",
+              "Forstør med ca. to gange lagtykkelsen, eller afdæk",
+              "Belægningen opbygges på begge sider"
+            ],
+            [
+              "Udvendige kanter",
+              "Radius på ca. 0,5 til 1 mm eller mere",
+              "Laget bliver tyndt på skarpe kanter"
+            ],
+            [
+              "Dybde af fordybninger",
+              "Helst ikke større end bredden",
+              "Faraday-bur-effekten holder pulveret ude af dybe, smalle fordybninger"
+            ],
+            [
+              "Ophængningspunkt",
+              "Et lille hul på en skjult flade",
+              "Delene hænges op og jordes gennem blank kontakt"
+            ],
+            [
+              "Hulprofiler og overlapssamlinger",
+              "Dræn- og udluftningshuller; tætsvejs overlap",
+              "Indesluttet væske og luft siver ud i ovnen"
+            ],
+            [
+              "Gevind, pasnings- og jordingsflader",
+              "Afdæk, eller efterskær gevind og efterriv efter lakering",
+              "Belægningen ændrer pasninger og blokerer elektrisk kontakt"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialer til pulverlakering",
+        "paragraphs": [
+          "Kulstofstål som konstruktionsstål S235 og S355 samt C45 er de mest almindelige underlag. Blæserensning, ofte til rensningsgrad Sa 2½ efter ISO 8501-1:2007, giver en ren, profileret overflade, der lakeres, før der dannes flashrust; affedtning og fosfatering er det sædvanlige alternativ for plader.",
+          "Aluminiumslegeringerne 6061 og 6082 kan lakeres godt efter en kromatfri konverteringsforbehandling. 7075 kan lakeres, men hærdecyklussen kan overælde T6-tilstanden en smule, så kontrollér styrken, hvor marginerne er små.",
+          "Rustfrit stål 304 og 316L har sjældent brug for belægning af hensyn til korrosionsbestandigheden; for farvens skyld bruges sweepblæsning eller primer, fordi den passive overflade giver svag vedhæftning. De fleste plasttyper er uegnede: de er ikke ledende, og mange tåler ikke hærdetemperaturen."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Angivelse af pulverlakering på tegninger: tolerancer og prøvning",
+        "paragraphs": [
+          "Angiv, om målene gælder før eller efter lakering. ISO 2768:2026, som erstattede ISO 2768-1:1989, fastsætter generelle tolerancegrænser for lineære mål og vinkelmål, men tager ikke højde for lagopbygningen, så giv tolerancesatte boringer (for eksempel en H7-pasning) og datumflader en afdækningsnote eller en tolerance efter lakering.",
+          "Angiv lagtykkelsen som minimum og maksimum i µm, målt på aftalte flader med en magnetisk måler på stål eller en hvirvelstrømsmåler på aluminium. Vedhæftningen kontrolleres almindeligvis med gitterprøven efter ISO 2409:2020, hvor klassifikation 0 eller 1 ofte accepteres. ISO 12944-2:2017 klassificerer atmosfærisk korrosivitet for stålkonstruktioner fra C1 (meget lav) til C5 (meget høj) plus CX (ekstrem); når kategorien angives, kan forbehandling og lagopbygning tilpasses den."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hvor meget øger pulverlakering delens mål?",
+        "a": "Et typisk enkelt lag tilføjer ca. 60 til 80 µm på hver lakeret flade, så et hul eller en slids mister ca. det dobbelte, mens kanter og dybe fordybninger får mindre. Hvor en pasning har betydning, så afdæk elementet, eller angiv dets tolerance efter lakering."
+      },
+      {
+        "q": "Kan gevindhuller pulverlakeres?",
+        "a": "De afdækkes som regel med silikoneplugs, så gevindet forbliver rent og kan kontrolleres korrekt med gevindlære. Alternativt lakeres gevindet og efterskæres, så der står blankt metal tilbage. Markér hvert gevind, der skal afdækkes, på tegningen."
+      },
+      {
+        "q": "Er pulverlakering nok til dele, der står udendørs eller ved kysten?",
+        "a": "Det afhænger af stedets korrosivitetskategori. Ved mild påvirkning er ét lag polyester på fosfateret eller blæst stål almindeligt. Ved C4 og C5 anbefaler lakerere ofte en zinkrig primer eller forzinket stål under pulveret og en større lagopbygning."
+      },
+      {
+        "q": "Hvordan kontrolleres vedhæftningen af en pulverlakering?",
+        "a": "Som regel med gitterprøven efter ISO 2409:2020: der skæres et gitter gennem laget ned til metallet, løs belægning fjernes med en børste eller tape, og resultatet klassificeres fra 0 (ingen afskalning) til 5. Aftal, hvilke flader der prøves, og prøvestørrelsen."
+      }
+    ]
+  }
+}

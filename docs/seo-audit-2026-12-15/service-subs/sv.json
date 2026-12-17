@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cnc-milling",
+    "slug": "cnc-frasning",
+    "name": "CNC-fräsning",
+    "h1": "CNC-fräsning: konstruktionsregler, material och toleranser för frästa detaljer",
+    "metaTitle": "CNC-fräsning: konstruktion och toleranser | Microns Hub",
+    "metaDescription": "Guide till CNC-fräsning: hörnradier, fickdjup, väggtjocklek, material, ISO 2768:2026, ISO 286-passningar, ytstruktur och vad du skickar för en offert.",
+    "lead": "CNC-fräsning avverkar material från ett fastspänt arbetsstycke med roterande flerskäriga fräsar och ger plana ytor, fickor, spår, hål och konturer på prismatiska detaljer. Den här sidan tar upp när fräsning är rätt val, vad du skickar för en offert, konstruktionsregler, material och toleranser.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Vad CNC-fräsning är och när du väljer det",
+        "paragraphs": [
+          "I en 3-axlig maskin når fräsen detaljen från en riktning per uppspänning, så element på andra sidor kräver omspänning. Indexerad 3+2-fräsning eller simultan 5-axlig fräsning vinklar verktyget eller detaljen för att nå vinklade ytor och friformsytor med färre uppspänningar.",
+          "Fräsning passar prismatiska detaljer, från enstaka prototyper till serier. Huvudsakligen runda detaljer som axlar blir oftast billigare i en svarv, plana plåtprofiler går ofta snabbare med laser- eller vattenskärning, och mycket små innerradier eller djupa smala spår i härdat material kan kräva gnistbearbetning (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiska CNC-frästa detaljer och vad du skickar för en offert",
+        "paragraphs": [
+          "Typiska frästa detaljer är kapslingar, fästen, adapterplattor, fixturer, fördelningsblock, kylflänsar och forminsatser.",
+          "Microns Hub tillverkar själv detaljerna i Heraklion, Grekland, lämnar offert utifrån en 3D-modell eller en ritning och tar emot enstaka detaljer. En komplett förfrågan innehåller punkterna nedan; om modellen och ritningen skiljer sig åt, ange vilken som gäller."
+        ],
+        "bullets": [
+          "En 3D-modell i STEP eller ett annat neutralt format.",
+          "En 2D-ritning (PDF) med toleranssatta mått, gängor, referenser och ytstruktur.",
+          "Antalet, inklusive förväntade upprepade beställningar.",
+          "Material och tillstånd, till exempel aluminium 6082-T6.",
+          "Ytbehandlingen: obehandlad efter bearbetning, glaspärlblästrad, anodiserad eller pläterad, samt eventuella maskerade ytor."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler för CNC-frästa detaljer",
+        "paragraphs": [
+          "Detta är vanliga tumregler för standardverktyg, inte absoluta gränser; snävare värden kostar ofta mer.",
+          "Underskärningar kräver specialfräsar som T-spårfräsar eller laxstjärtsfräsar, och varje ytterligare bearbetad sida innebär oftast en uppspänning till. Ange kantbrytningar med en fas- eller radieangivelse."
+        ],
+        "table": {
+          "caption": "Vanliga konstruktionsregler för CNC-fräsning",
+          "head": [
+            "Regel",
+            "Typiskt värde",
+            "Varför"
+          ],
+          "rows": [
+            [
+              "Inre hörnradie",
+              "Cirka 1/3 av fickdjupet eller mer, något större än fräsens radie",
+              "Ger en styvare fräs och mindre vibrationer"
+            ],
+            [
+              "Fickdjup",
+              "Upp till cirka 4 × fräsdiametern",
+              "Långa verktyg böjer ut"
+            ],
+            [
+              "Väggtjocklek",
+              "Ungefär 0,8 mm i metaller och 1,5 mm i plaster, minst",
+              "Tunna väggar fjädrar"
+            ],
+            [
+              "Borrdjup",
+              "Cirka 4 × diametern; djupare kräver stegborrning",
+              "Spånevakuering, borret vandrar"
+            ],
+            [
+              "Håldiameter",
+              "Standardborrstorlekar",
+              "Undviker interpolering eller brotschning"
+            ],
+            [
+              "Gängdjup",
+              "Cirka 1,5 × nominell diameter, mer i mjuka material",
+              "Längre gängor ger lite extra hållfasthet"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Material för CNC-fräsning",
+        "paragraphs": [
+          "Aluminium är den vanligast frästa metallen eftersom den bearbetas snabbt med lågt verktygsslitage. Aluminium 6082 och 6061 är allmänna legeringar som går bra att anodisera; 7075 passar högt belastade detaljer.",
+          "Konstruktionsstål S235/S355 passar fixturer och bottenplattor; C45 är ett medelkolhaltigt stål som kan seghärdas. Rostfritt stål 304 och 316L motstår korrosion men deformationshårdnar, så de kräver vassa verktyg och jämn spånbelastning. Titan grade 5 är starkt och lätt, men dess låga värmeledningsförmåga koncentrerar värmen till skäreggen.",
+          "Mässing CuZn39Pb3 är lättskärande; koppar Cu-ETP väljs för sin ledningsförmåga men är mjuk och gradar sig lätt. POM (acetal) bearbetas rent, PEEK tål höga temperaturer och aggressiva kemikalier, och PA12 tar upp mindre fukt än PA6 eller PA66. Plaster kräver oftast vidare toleranser än metaller eftersom de utvidgas mer med värme."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranser och ytstruktur vid CNC-fräsning",
+        "paragraphs": [
+          "Mått utan individuell tolerans omfattas av en anmärkning om allmäntoleranser. Den gällande standarden är ISO 2768:2026, som ersatte ISO 2768-1:1989; många ritningar har fortfarande gamla klassbokstäver som ”ISO 2768-m”, så ange vilken utgåva som gäller.",
+          "Passningar för hål och tappar använder ISO-kodsystemet i ISO 286-1:2010, till exempel ett Ø10 H7-hål för en styrtapp. Planhet på en tätningsyta eller läget för en hålbild i förhållande till referenser anges med geometriska toleranser enligt ISO 1101:2017. Ett tydligt referenssystem är viktigt på detaljer med flera uppspänningar, eftersom omspänning kan förskjuta element.",
+          "Ytstruktur anges med symbolerna i ISO 21920-1:2021. Frästa ytor ligger typiskt runt Ra 3,2 µm, Ra 1,6 µm är vanligt med finbearbetning, och Ra 0,8 µm eller finare kräver oftast extra efterbearbetning. Ange fina värden bara på funktionsytor."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Vad är skillnaden mellan 3-axlig och 5-axlig fräsning?",
+        "a": "3-axlig fräsning når detaljen från en riktning per uppspänning. 5-axlig fräsning vinklar verktyget eller detaljen, så vinklade hål och konturerade ytor kräver färre omspänningar."
+      },
+      {
+        "q": "Behöver jag en ritning om jag skickar en 3D-modell?",
+        "a": "En 3D-modell definierar geometrin men innehåller normalt inga toleranser, gängspecifikationer eller ytstruktur. Utan ritning gäller en enda allmäntolerans för alla mått. En ritning rekommenderas när element är kritiska, till exempel lagerhål eller tätningsytor."
+      },
+      {
+        "q": "Varför kan en CNC-fräst ficka inte ha skarpa inre hörn?",
+        "a": "Pinnfräsar är runda, så ett vertikalt inre hörn får minst fräsens radie. Mindre fräsar lämnar en mindre radie men kan inte skära lika djupt utan att böja ut. Om motdetaljen har ett skarpt hörn, lägg till en dog-bone-urfräsning eller fasa motdetaljen. Mycket små hörnradier kräver oftast gnistbearbetning."
+      },
+      {
+        "q": "Vad betyder ”ISO 2768-m” på en fräsritning i dag?",
+        "a": "Bokstaven avser en toleransklass i ISO 2768-1:1989, som har dragits tillbaka och ersatts av ISO 2768:2026. Kontrollera klasserna i den gällande utgåvan innan en gammal bokstav förs över till nya ritningar, och ange utgåvan i toleransanmärkningen."
+      }
+    ]
+  },
+  {
+    "id": "cnc-turning",
+    "slug": "cnc-svarvning",
+    "name": "CNC-svarvning",
+    "h1": "CNC-svarvning: konstruktionsguide för axlar, bussningar och gängade detaljer",
+    "metaTitle": "CNC-svarvning: guide för svarvade detaljer | Microns Hub",
+    "metaDescription": "Konstruktionsregler för CNC-svarvade axlar, bussningar och tappar: längder, radier, gängor, material och hur du anger ISO 286-passningar och ytfinhet.",
+    "lead": "CNC-svarvning tillverkar rotationssymmetriska detaljer genom att arbetsstycket roterar mot ett skärverktyg. Det är det vanliga sättet att tillverka axlar, bussningar, tappar och gängade detaljer med runda, koncentriska diametrar. Den här guiden tar upp när svarvning är rätt val, konstruktionsreglerna för svarvade detaljer och hur de anges på en ritning.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Vad CNC-svarvning är och när du väljer det",
+        "paragraphs": [
+          "I en CNC-svarv spänns materialet, oftast stång, fast i en chuck eller spännhylsa och roteras medan verktyget rör sig längs och tvärs axeln. Plansvarvning, längdsvarvning, ursvarvning, spårsvarvning, gängning och avstickning görs ofta i en uppspänning, vilket håller diametrarna koaxiala. Drivna verktyg i svarven borrar tvärhål eller fräser plana ytor utan en andra uppspänning.",
+          "Svarvning passar detaljer vars element till största delen delar en axel; en huvudsakligen prismatisk detalj fräses oftast bättre. Långa, slanka detaljer med liten diameter kan passa för långsvarvning, och diametrar som kräver snävare toleranser eller finare ytor än svarvning ger slipas normalt."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiska CNC-svarvade detaljer och vad du skickar för en offert",
+        "paragraphs": [
+          "Typiska svarvade detaljer är axlar, bussningar, tappar, distanser, gängade adaptrar och kopplingar, ofta med en fräst plan yta eller ett tvärhål.",
+          "Microns Hub är en direkt tillverkare som själv tillverkar detaljerna i Heraklion, Grekland, och lämnar offert utifrån en 3D-modell eller en ritning; enstaka detaljer tas emot. Skicka följande för en offert:"
+        ],
+        "bullets": [
+          "En 3D-modell, helst i STEP.",
+          "En PDF-ritning för passningar, gängor, ytjämnhet och geometriska toleranser.",
+          "Antalet, inklusive förväntade upprepningar.",
+          "Materialkvalitet och önskad ytbehandling."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler för CNC-svarvade detaljer",
+        "paragraphs": [
+          "Detta är vanlig verkstadspraxis, inte absoluta gränser. Lägg kritiska diametrar på element som svarvas i samma uppspänning, måttsätt dem från en referensaxel och använd metriska standardgängor och standardborrstorlekar."
+        ],
+        "table": {
+          "caption": "Vanliga konstruktionsregler för CNC-svarvning (typiska värden)",
+          "head": [
+            "Regel",
+            "Typiskt värde",
+            "Varför"
+          ],
+          "rows": [
+            [
+              "Fri längd utan stöd",
+              "Cirka 3 till 4 × diametern från chucken; därutöver stöd med dubbdocka",
+              "Slanka detaljer böjer ut och vibrerar"
+            ],
+            [
+              "Inre hörnradie",
+              "En standardnosradie på skäret, t.ex. 0,4 eller 0,8 mm",
+              "Standardverktyg, lägre spänningskoncentration"
+            ],
+            [
+              "Gängslut",
+              "Gängfrigång eller utlopp på ungefär 2 till 3 stigningar",
+              "Verktyget behöver utrymme för att stanna"
+            ],
+            [
+              "Spårbredd",
+              "En standardbredd på skäret, t.ex. 2 eller 3 mm",
+              "En instickning ger bredden"
+            ],
+            [
+              "Håldjup vid ursvarvning",
+              "Ungefär 3 till 4 × håldiametern",
+              "Långa borrbommar vibrerar"
+            ],
+            [
+              "Väggtjocklek i hylsor",
+              "Cirka 1 mm eller mer i metaller, mer i plaster",
+              "Tunna väggar deformeras vid fastspänning"
+            ],
+            [
+              "Kantbrytning",
+              "Fas 0,2 till 0,5 mm × 45°",
+              "Tar bort grader, underlättar montering"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Material för CNC-svarvning",
+        "paragraphs": [
+          "Stångmaterial skiljer sig främst i spånkontroll, verktygsslitage och värmebeteende. Aluminium 6061 och 6082 passar allmänna axlar och distanser, och 7075 ger högre hållfasthet. Mässing CuZn39Pb3 är lättskärande eftersom blyet bryter spånorna korta. Stål C45 är ett vanligt axelmaterial som kan seghärdas eller induktionshärdas. Rostfritt 304 och 316L deformationshårdnar och bildar långa, trådiga spånor, så de kräver vassa verktyg och jämn matning. Titan grade 5 leder värme dåligt och svarvas med låga skärhastigheter. POM håller måtten väl i bussningar, PA12 tar upp mindre fukt än PA6 eller PA66, och PEEK passar höga temperaturer och aggressiva kemikalier."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranser och ytfinhet vid CNC-svarvning",
+        "paragraphs": [
+          "Mått utan tolerans omfattas av en anmärkning om allmäntoleranser. Den gällande standarden för allmäntoleranser på längd- och vinkelmått är ISO 2768:2026, som ersatte ISO 2768-1:1989. Många ritningar hänvisar fortfarande till 1989 års utgåva, så ange vilken som gäller.",
+          "Passningar på diametrar använder kodsystemet i ISO 286-1:2010, med gränsavmåtten tabellerade i ISO 286-2:2010. Ett lager- eller tapphål är ofta H7; en axel i g6 ger glidpassning, h6 en noggrann lägespassning, k6 en mellanpassning och p6 en lätt presspassning.",
+          "Geometriska toleranser passar det som svarvning gör bra: kast, cylindricitet och koaxialitet mot en referensaxel. På lagersäten beskriver kast ofta funktionen bättre än enbart snäva diametrar.",
+          "Ytstruktur anges med de grafiska symbolerna i ISO 21920-1:2021, oftast med ett Ra-värde. Ra 3,2 µm är en typisk svarvad yta; Ra 1,6 eller 0,8 µm är vanligt för löp- och tätningsytor."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "När ska jag välja CNC-svarvning framför fräsning?",
+        "a": "När de flesta element delar en axel, som på axlar, tappar, bussningar och skivor, eftersom svarvning ger koncentriska diametrar i en uppspänning. En till största delen prismatisk detalj fräses oftast. Detaljer med båda typerna av element kan ofta tillverkas i en svarv med drivna verktyg, eller svarvas och sedan fräsas."
+      },
+      {
+        "q": "Vad är drivna verktyg i en svarv?",
+        "a": "Drivna verktyg är motordrivna borrar, pinnfräsar eller gängtappar i svarvens revolver som roterar på en egen spindel medan arbetsstycket hålls stilla eller indexeras. De ger tvärhål, plana ytor och kilspår utan en separat fräsuppspänning och håller dessa element i linje med den svarvade axeln."
+      },
+      {
+        "q": "Hur ska jag ange svarvade gängor?",
+        "a": "Använd standardbeteckningen, till exempel M10 för grov stigning eller M10×1,25 för fin stigning, lägg till en toleransklass som 6g för utvändiga gängor och ange hela gänglängden. Standardgängor är lätta att kontrollera med tolkar; icke-standardiserade stigningar är svårare att kontrollera."
+      },
+      {
+        "q": "Behöver jag en ritning om jag skickar en 3D-modell?",
+        "a": "För enkla detaljer med allmäntoleranser räcker en modell. En ritning behövs när passningar, gängor, ytjämnhet, kast eller hårdhet är viktiga, eftersom en modell inte förmedlar detta på ett tillförlitligt sätt. Utan ritning behandlas alla mått som omfattade av allmäntoleranser."
+      }
+    ]
+  },
+  {
+    "id": "laser-cutting",
+    "slug": "laserskarning",
+    "name": "Laserskärning",
+    "h1": "Laserskärning av plåt: konstruktionsregler för fiberlaserskurna ämnen",
+    "metaTitle": "Laserskärning av plåt: konstruktionsguide | Microns Hub",
+    "metaDescription": "Så fungerar fiberlaserskärning av plåt: skärspalt, värmepåverkad zon, hål och bryggor, skärkvalitet enligt ISO 9013 och vad du skickar för en offert.",
+    "lead": "Laserskärning gör plan plåt till färdiga ämnen, eller till utvikningar för senare bockning, genom att smälta en smal linje med en fokuserad stråle och blåsa bort smältan med en skärgas. Den här guiden tar upp när fiberlaserskärning är rätt val, konstruktionsregler, lämpliga material och hur du anger skärkvalitet.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Vad fiberlaserskärning är och när du väljer det",
+        "paragraphs": [
+          "En fiberlaser fokuserar strålen till en liten punkt, håltar plåten och följer sedan en kort inkörning in på konturen. Med syrgas som skärgas brinner stålet i snittet och tillför värme; med kvävgas blåser gasen bara ut smältan och lämnar en oxidfri kant. TWI:s Job Knowledge-artikel om laserskärning beskriver processen.",
+          "Snittet tar bort en smal remsa, skärspalten, och lämnar en tunn värmepåverkad zon (HAZ) längs kanten. Eftersom inga verktyg behövs passar laserskärning plana profiler med nästan vilken kontur som helst i små och medelstora serier. Vattenskärning är det bättre valet där värmetillförsel måste undvikas, stansning för stora volymer med enkla element och bearbetning för hål med snäva toleranser, gängor eller 3D-geometri."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typiska laserskurna detaljer och vad du skickar för en offert",
+        "paragraphs": [
+          "Typiska detaljer är fästen, monteringsplattor, flänsar, mellanlägg, täckplåtar, utvikningar för kapslingar och ramdetaljer med flik-och-spår-förband.",
+          "Microns Hub är en direkt tillverkare som själv tillverkar detaljerna i Heraklion, Grekland, lämnar offert utifrån en 3D-modell eller en ritning och tar emot enstaka detaljer. Skicka följande för en offert:"
+        ],
+        "bullets": [
+          "en 3D-modell (STEP) av den färdiga detaljen, eller en DXF av utvikningen",
+          "en ritning med toleranser, krav på skärkvalitet och eventuella bockningar",
+          "materialkvalitet och plåttjocklek",
+          "antalet",
+          "eventuell ytbehandling, till exempel gradning eller pulverlackering"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler för laserskuren plåt",
+        "paragraphs": [
+          "Värdena nedan är vanliga verkstadsriktlinjer i förhållande till plåttjockleken t, inte gränser från en standard; de varierar med materialet. Rita detaljen i nominellt mått, eftersom kompensationen för skärspalten ställs in i skärprogrammet. Mikrobryggor som håller små detaljer kvar i plåten lämnar ett litet märke."
+        ],
+        "table": {
+          "caption": "Typiska konstruktionsriktlinjer för fiberlaserskärning",
+          "head": [
+            "Element",
+            "Typisk riktlinje",
+            "Skäl"
+          ],
+          "rows": [
+            [
+              "Minsta håldiameter",
+              "cirka 1 × t, mer i tjock eller rostfri plåt",
+              "små hål överhettas och blir koniska"
+            ],
+            [
+              "Hål eller spår till detaljens kant",
+              "cirka 1 × t",
+              "en tunn brygga deformeras av värmen"
+            ],
+            [
+              "Brygga mellan urtag",
+              "cirka 1 × t",
+              "smala bryggor slår sig"
+            ],
+            [
+              "Hålkant till bockningslinje",
+              "cirka 2 × t plus inre bockningsradie",
+              "närliggande hål töjs vid bockning"
+            ],
+            [
+              "Inre hörn",
+              "en liten radie i stället för ett skarpt hörn",
+              "minskar spänningskoncentration och bränning i hörnen"
+            ],
+            [
+              "Skärspalt",
+              "ungefär 0,1 till 0,3 mm i tunn plåt",
+              "viktigt för snäva spårpassningar"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Material för laserskärning",
+        "paragraphs": [
+          "Konstruktionsstål S235 och S355 skärs lätt med syrgas eller kvävgas. Stål C45 skärs också bra, men den högre kolhalten kan härda skärkanten. Rostfritt stål 304 och 316L skärs oftast med kvävgas för en blank, oxidfri kant.",
+          "Aluminium 6061 och 6082 är reflekterande, vilket fiberlasrar hanterar bättre än CO2-lasrar. Aluminium 7075 går att skära, men kanten kan få fina sprickor, så kritiska kanter bearbetas ofta. Koppar Cu-ETP och mässing CuZn39Pb3 är reflekterande och ledande, så tunnare tjocklekar är det normala. Titan grade 5 skärs oftast med argon för att undvika en spröd kant. De flesta plaster bearbetas i stället."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Ange toleranser och skärkvalitet för laserskärning",
+        "paragraphs": [
+          "ISO 9013:2017 klassificerar termiska snitt, inklusive laserskurna snitt från 0,5 till 32 mm tjocklek. Den graderar snittytan efter vinkelräthets- eller vinkeltolerans och medelprofilhöjd (Rz5) och anger toleransklasser för skurna mått; att hänvisa till den med de krävda områdena definierar den godtagbara kanten.",
+          "För allmänna längd- och vinkelmått anger ISO 2768:2026 toleransgränser och ersätter den tillbakadragna ISO 2768-1:1989; äldre ritningar kan fortfarande hänvisa till 1989 års utgåva, så ange vilken som gäller. Ett laserskuret hål är något koniskt, så ett hål som kräver en toleransklass enligt ISO 286-1:2010, till exempel H7, skärs med undermått och borras eller brotschas sedan. Ange planhet bara där det behövs, eftersom värmen kan få tunna detaljer att bukta."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Vilket är det minsta hål som kan laserskäras i plåt?",
+        "a": "En vanlig riktlinje är en diameter på minst plåttjockleken, mer i tjock rostfri plåt. Mindre hål blir koniska och något orunda. Skär ett förhål för ett noggrant eller gängat litet hål och borra, brotscha eller gänga det sedan."
+      },
+      {
+        "q": "Ändrar laserskärning materialegenskaperna nära kanten?",
+        "a": "Ja, inom en smal värmepåverkad zon. I lågkolhaltigt och rostfritt stål har detta oftast liten praktisk betydelse. I C45 kan kanten härdas och i aluminium 7075 kan den spricka. Där kanten bär utmattningslaster, ange att det påverkade materialet ska avlägsnas."
+      },
+      {
+        "q": "Ska jag skicka en DXF eller en 3D-modell för en laserskuren detalj?",
+        "a": "För en plan detalj räcker en DXF i skala 1:1 med rena, slutna konturer. Om detaljen bockas efteråt är en 3D-modell mer användbar, eftersom utvikningen kan tas fram med bocktillägg som passar kantpressens verktyg. Lägg i båda fallen till en ritning."
+      },
+      {
+        "q": "Spelar skärgasen roll om detaljen ska lackeras eller svetsas?",
+        "a": "Det kan den göra. Syrgasskuret mjukt stål har ett tunt oxidskikt på kanten som kan flagna under pulverlack och påverka svetskvaliteten, så det slipas eller blästras ofta bort. Kvävgasskurna kanter är oxidfria och kräver oftast mindre förbehandling."
+      }
+    ]
+  },
+  {
+    "id": "sheet-metal-bending",
+    "slug": "platbockning",
+    "name": "Plåtbockning",
+    "h1": "Plåtbockning i kantpress: konstruktionsregler för ingenjörer",
+    "metaTitle": "Plåtbockning: konstruktionsregler | Microns Hub",
+    "metaDescription": "Bockning i kantpress för konstruktörer: innerradie, K-faktor, bocktillägg, minsta flänslängd, avstånd hål–bockning, bockavlastning och valsriktning.",
+    "lead": "Bockning i kantpress gör ett plant, laserskuret eller stansat ämne till en formad detalj genom att det pressas ned i en V-dyna med en stans. Den här guiden tar upp vad konstruktörer bör bestämma innan de beställer: innerradie, K-faktor och bocktillägg, minsta flänslängd, avstånd från hål till bockning, bockavlastning och valsriktning.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Vad kantpressbockning är och när du väljer det",
+        "paragraphs": [
+          "Det mesta kantpressarbetet är luftbockning: stansen trycker ned plåten i en V-dyna utan att bottna, och stansens djup bestämmer vinkeln. En verktygsuppsättning ger många vinklar, vilket passar prototyper och små till medelstora serier. Nackdelen är återfjädring, som kompenseras genom att bocka något förbi målvinkeln.",
+          "Bockning passar detaljer med konstant tjocklek. Andra processer passar bättre för varierande godstjocklek eller snäva passningar på många ytor (bearbetning), sömlösa cylindrar (djupdragning eller trycksvarvning) eller mycket stora volymer av en liten detalj (stansning i följdverktyg)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Plåtbockning: typiska detaljer och vad du skickar för en offert",
+        "paragraphs": [
+          "Typiska bockade detaljer är monteringsfästen, elektronikkapslingar, paneler med returflänsar, maskinskydd och strömskenor av koppar. Microns Hub är en direkt tillverkare som själv tillverkar detaljerna i Heraklion, Grekland, lämnar offert utifrån en 3D-modell eller en ritning och tar emot enstaka detaljer. Skicka oss:"
+        ],
+        "bullets": [
+          "En 3D-modell (STEP) uppbyggd som plåtdetalj med konstant tjocklek",
+          "En ritning med kritiska mått, toleranser, bockningsvinklar och vilken sida varje mått avser",
+          "Antal, materialkvalitet, tillstånd och tjocklek",
+          "Eventuell ytbehandling som krävs, och vilken yta som är kosmetisk, eftersom dynans skuldror kan märka ytterytan"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler för plåtbockning",
+        "paragraphs": [
+          "Värdena nedan är vanliga tumregler för luftbockning, där t är plåttjockleken; riktlinjerna skiljer sig åt. Vid luftbockning följer innerradien dynans öppning snarare än stansens spets. För mjukt stål uppskattas den ofta till ungefär 15 till 17 % av V-öppningen, och en V-öppning på cirka 8 t är ett vanligt standardval. Bocktillägget är BA = (π/180) × A × (R + K × t), där A är bockningsvinkeln i grader och K-faktorn anger neutralaxelns läge."
+        ],
+        "table": {
+          "caption": "Typiska konstruktionsregler för kantpressbockning (t = plåttjocklek, R = innerradie)",
+          "head": [
+            "Regel",
+            "Typiskt värde",
+            "Varför"
+          ],
+          "rows": [
+            [
+              "Inre bockningsradie",
+              "Cirka 1 t för mjukt stål, ofta lite mer för rostfritt; större för hårda tillstånd",
+              "Snävare radier riskerar sprickor på utsidan"
+            ],
+            [
+              "K-faktor",
+              "Cirka 0,3 till 0,5",
+              "Bestämmer bocktillägg och ämneslängd"
+            ],
+            [
+              "Minsta flänslängd",
+              "Cirka 4 t, och mer än halva dynöppningen",
+              "Flänsen måste ligga kvar på dynans skuldra"
+            ],
+            [
+              "Avstånd hål–bockning",
+              "Cirka 2,5 t + R eller mer",
+              "Närmare hål deformeras"
+            ],
+            [
+              "Bockavlastning",
+              "Bredd minst t; djup cirka t + R förbi bockningen",
+              "Förhindrar rivning i kanterna"
+            ],
+            [
+              "Valsriktning",
+              "Bockningslinjen tvärs valsriktningen",
+              "Bockning längs valsriktningen ökar sprickrisken"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Material för kantpressbockning",
+        "paragraphs": [
+          "Konstruktionsstål S235 till S355 bockas lätt, men S355 kräver i regel en större radie. Rostfritt stål 304 och 316L formas bra men återfjädrar mer och kräver större kraft. Koppar Cu-ETP är mycket duktil och vanlig i strömskenor.",
+          "Aluminium 6061 och 6082 i tillstånd T6 kan spricka vid snäva radier; en generös radie, en bockning tvärs valsriktningen eller ett mjukare tillstånd hjälper. 7075 har dålig kallformbarhet och bearbetas oftast i stället. Titan grade 5 kräver stora radier och formas ofta varm. Blyhaltig mässing CuZn39Pb3 är en lättskärande legering med begränsad kallformbarhet och bockas därför sällan."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Ange toleranser för plåtbockning",
+        "paragraphs": [
+          "ISO 2768:2026 anger toleransgränser för allmänna längd- och vinkelmått. Många befintliga ritningar hänvisar fortfarande till den tillbakadragna ISO 2768-1:1989, så ange vilken utgåva som gäller. Måttsätt om möjligt från en referens på samma fläns, eftersom mått över flera bockningar ackumulerar fel, och ange om ett mått gäller flänsens insida eller utsida.",
+          "Använd geometriska toleranser enligt ISO 1101:2017 för planhet på paneler, vinkelräthet på flänsar och läge för hål i förhållande till bockade ytor. Hål som kräver en passning färdigbearbetas ofta efter formningen."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Vilken innerradie ska jag ange på min bockade detalj?",
+        "a": "En vanlig utgångspunkt är en innerradie lika med plåttjockleken för mjukt stål, något mer för rostfritt och större för hårda aluminiumtillstånd och titan. En radie som passar standardverktyg är lättare att tillverka än ett godtyckligt värde, så markera den som kritisk bara om passningen beror på den."
+      },
+      {
+        "q": "Måste jag skicka med en utvikning?",
+        "a": "Det hjälper men är inte nödvändigt, eftersom den visar vilket bocktillägg du har antagit. Tillverkaren räknar oftast om ämnet med sin egen K-faktor för det faktiska materialet och verktygen, så det är de formade måtten i modellen eller på ritningen som styr detaljen, inte utvikningens längd."
+      },
+      {
+        "q": "Varför spricker min bockning på utsidan?",
+        "a": "Sprickor beror oftast på en radie som är för snäv för materialet och tillståndet, en bockningslinje parallell med valsriktningen, eller båda. Att öka innerradien, placera detaljen i plåten så att bockningen går tvärs valsriktningen eller välja ett mjukare tillstånd är de vanliga åtgärderna."
+      },
+      {
+        "q": "Hur nära en bockning kan jag placera ett hål eller spår?",
+        "a": "En vanlig regel är att hålkanten ska ligga minst cirka 2,5 gånger plåttjockleken plus innerradien från bockningen. Närmare hål tenderar att dras ut till ovaler. Om ett element måste ligga närmare kan det skäras efter bockningen, eller så kan ett avlastningssnitt göras mellan hålet och bockningen."
+      }
+    ]
+  },
+  {
+    "id": "welding",
+    "slug": "svetsning",
+    "name": "Svetsning",
+    "h1": "Svetsning av plåtdetaljer och svetskonstruktioner: TIG, MIG/MAG och punktsvetsning",
+    "metaTitle": "Svetsning av plåt: TIG, MIG och punktsvetsning | Microns Hub",
+    "metaDescription": "Konstruktionsguide för svetsning av plåt: TIG, MIG/MAG och punktsvetsning, svetssymboler enligt ISO 2553, deformation och kvalitetsnivåer enligt ISO 5817.",
+    "lead": "Svetsning sammanfogar plåtdetaljer till permanenta sammanställningar, oftast med TIG, MIG/MAG eller motståndspunktsvetsning. Den här guiden tar upp val av process, dimensionering och placering av svetsar för att begränsa deformation, svetsbara material och hur svetssymboler, kvalitetsnivåer och toleranser anges på ritningen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Vad TIG-, MIG/MAG- och punktsvetsning är, och när svetsning är rätt val",
+        "paragraphs": [
+          "TIG-svetsning (GTAW) använder en icke avsmältande volframelektrod under inert gas, oftast argon, med tillsatsmaterial som tillförs separat. Värmetillförseln är lätt att styra och svetsarna blir rena, så det är det vanliga valet för tunt rostfritt, aluminium och synliga fogar, även om metoden är långsam.",
+          "MIG/MAG-svetsning matar en avsmältande tråd genom pistolen: MIG med inert gas, typiskt för aluminium, och MAG med en aktiv blandning som argon och koldioxid, typiskt för stål. Den är snabbare och passar längre svetsfogar och tjockare gods.",
+          "Motståndspunktsvetsning smälter samman överlappande plåtar mellan två elektroder och bildar en svetslins utan tillsatsmaterial. Den kräver ett överlappsförband och oftast åtkomst från båda sidor.",
+          "Svetsning passar fogar som måste vara permanenta, täta eller styva. Skruvförband passar detaljer som måste kunna tas isär; nitar eller clinchning passar ofta belagda plåtar eller plåtar av olika material. En form som bockas av ett enda ämne undviker svetsning helt."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Svetsade plåtdetaljer och vad du skickar för en offert på svetsning",
+        "paragraphs": [
+          "Typiska svetsade detaljer är ramar, kapslingar, täta tråg och tankar, fästen med knutplåtar och maskinskydd.",
+          "Microns Hub tillverkar själv detaljerna i Heraklion, Grekland, lämnar offert utifrån en 3D-modell eller en ritning och tar emot enstaka detaljer. Skicka oss följande för en offert på en svetsad detalj:"
+        ],
+        "bullets": [
+          "En 3D-modell (STEP) av sammanställningen, med varje plåtdetalj som en separat kropp.",
+          "En ritning med svetssymboler, kvalitetsnivån och de mått som ska hållas efter svetsning.",
+          "Materialkvalitet och tjocklek för varje detalj.",
+          "Antalet som behövs.",
+          "Ytbehandlingen: obehandlad efter svetsning, planslipad, borstad, passiverad eller belagd."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler för svetsad plåt och svetsdeformation",
+        "paragraphs": [
+          "Svetsgodset krymper när det svalnar och drar detaljen ur form. Vanliga konstruktionsråd är att undvika överdimensionerade svetsar, placera svetsar nära eller balanserat kring neutralaxeln och använda intermittenta svetsar där en kontinuerlig svetsfog inte behövs.",
+          "Ytor och hål som måste förbli noggranna bearbetas eller riktas vanligen efter svetsningen."
+        ],
+        "table": {
+          "caption": "Tumregler för svetsad plåt (utgångspunkter, inte gränser)",
+          "head": [
+            "Regel",
+            "Typiskt värde",
+            "Varför"
+          ],
+          "rows": [
+            [
+              "Kälsvetsens storlek",
+              "Ben ≈ den tunnare detaljen; a-mått ≈ 0,7 × ben",
+              "Överdimensionerade svetsar ger mer värme och deformation"
+            ],
+            [
+              "I-fog",
+              "Ingen fasning upp till cirka 3 mm, från en sida",
+              "Tjockare fogar kräver fasning"
+            ],
+            [
+              "Svetslins vid punktsvetsning",
+              "d ≈ 5√t (t i mm)",
+              "Bestämmer hållfasthet och flänsbredd"
+            ],
+            [
+              "Punktdelning",
+              "Cirka 3 linsdiametrar eller mer",
+              "Begränsar shuntning av strömmen"
+            ],
+            [
+              "Tjockleksförhållande vid punktsvetsning",
+              "Upp till cirka 3:1",
+              "Håller värmebalansen hanterbar"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Material för TIG-, MIG/MAG- och punktsvetsning",
+        "paragraphs": [
+          "Konstruktionsstål S235 och S355 svetsas lätt med alla tre processerna och är det vanliga valet för ramar. Det medelkolhaltiga stålet C45 kräver förvärmning och kontrollerad avsvalning för att undvika hårda, sprickbenägna zoner, och bearbetas därför oftare än det svetsas.",
+          "Rostfritt stål 304 och 316L svetsas bra med alla tre processerna men deformeras mer än kolstål på grund av högre värmeutvidgning och lägre värmeledningsförmåga. Lågkolhaltigt 316L minskar risken för sensibilisering nära svetsen; anlöpningsfärger avlägsnas genom betning och passivering.",
+          "Aluminium 6061 och 6082 TIG- eller MIG-svetsas med tillsatsmaterial i 4xxx- eller 5xxx-serien, men den värmepåverkade zonen förlorar en stor del av sin T6-hållfasthet. Aluminium 7075 anses i allmänhet olämpligt för smältsvetsning på grund av varmsprickor. Titan grade 5 kan TIG-svetsas med inert skyddsgas på båda sidor av svetsen, eftersom kontaminering från luft gör fogen spröd."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Svetssymboler, kvalitetsnivåer och toleranser för svetskonstruktioner",
+        "paragraphs": [
+          "ISO 2553:2019 anger reglerna för hur svetsförband visas på ritningar, inklusive geometri, tillverkning, kvalitet och provning. Kälsvetsens storlek anges vanligen som a-mått (till exempel a3) eller benlängd (till exempel z4). Standarden tillåter två beteckningssystem, så ritningen bör ange vilket som används.",
+          "Godtagbara svetsdefekter bestäms av kvalitetsnivån: ISO 5817:2023 för smältsvetsat stål, nickel, titan och deras legeringar, och ISO 10042:2018 för bågsvetsat aluminium. Båda omfattar material från cirka 0,5 mm tjocklek och använder nivåerna B, C och D, där B är den strängaste. Motståndspunktsvetsar faller utanför båda och specificeras oftast genom linsstorlek och provning.",
+          "Allmäntoleranser för längder, vinklar, form och läge på svetskonstruktioner kan anges enligt ISO 13920:2023, som har fyra klasser baserade på normal verkstadsnoggrannhet. Monteringsytor och hål kräver individuella geometriska toleranser mot en referens."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Ska jag ange TIG- eller MIG/MAG-svetsning på ritningen?",
+        "a": "Oftast är det bättre att ange svetsstorlek, kvalitetsnivå och ytbehandling och överlåta valet av process till tillverkaren. TIG väljs typiskt för tunn plåt, rostfritt stål, aluminium och synliga svetsar; MIG/MAG för längre svetsfogar och tjockare stål, där insvetsningshastigheten betyder mer än utseendet."
+      },
+      {
+        "q": "Hur mycket deformeras en plåtdetalj av svetsningen?",
+        "a": "Det finns inget enskilt värde: det beror på material, tjocklek, svetsstorlek och svetsarnas placering. Mindre, balanserade och intermittenta svetsar med fixturer minskar deformationen. Om en yta eller en hålbild måste vara noggrann efter svetsning, markera det på ritningen så att den kan bearbetas eller riktas efteråt."
+      },
+      {
+        "q": "Räcker en 3D-modell, eller behöver jag svetssymboler?",
+        "a": "En 3D-modell visar geometrin men oftast inte svetstyp, storlek, längd eller kvalitetsnivå, så tillverkaren skulle behöva välja dem. En ritning med symboler enligt ISO 2553, eller en anmärkning som anger svetsstorlek, utsträckning och kvalitetsnivå, tar bort den oklarheten."
+      },
+      {
+        "q": "Försvagar svetsning aluminium 6061 eller 6082?",
+        "a": "Ja, lokalt. I tillstånd T6 förlorar den värmepåverkade zonen en betydande del av sin hållfasthet, och svetsgodset är normalt svagare än grundmaterialet. Konstruktörer använder reducerade hållfasthetsvärden nära svetsar, placerar svetsar i mindre belastade områden eller, där det är praktiskt möjligt, upplösningsbehandlar och åldrar detaljen efter svetsning."
+      }
+    ]
+  },
+  {
+    "id": "anodizing",
+    "slug": "anodisering",
+    "name": "Anodisering",
+    "h1": "Anodisering av aluminiumdetaljer: konstruktionsguide för svavelsyra- och hårdanodisering",
+    "metaTitle": "Anodisering av aluminium: konstruktionsguide | Microns Hub",
+    "metaDescription": "Svavelsyra- och hårdanodisering av aluminium, infärgning och förtätning enligt ISO 7599 och ISO 10074. Regler för tillväxt, maskering, gängor och legering.",
+    "lead": "Anodisering omvandlar ytan på en aluminiumdetalj till ett hårt, poröst oxidskikt som växer fram ur själva metallen i stället för att läggas på ovanpå. Den här guiden tar upp svavelsyra- och hårdanodisering, infärgning och förtätning samt de beslut om tillväxt, maskering och legering som ska göras på ritningen före beställning.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Vad anodisering är och när du väljer det",
+        "paragraphs": [
+          "Vid anodisering är detaljen anod i en sur elektrolyt, oftast svavelsyra. Strömmen omvandlar ytan till oxid; en del av skiktet växer utåt och en del tränger in i metallen, så det kan inte flagna som färg. Hårdanodisering körs kallare med högre strömtäthet och ger tjockare, tätare och slitstarka skikt. Den amerikanska specifikationen MIL-PRF-8625 kallar dessa Type II och Type III.",
+          "Anodisering passar aluminiumdetaljer som behöver korrosionsbeständighet, en infärgad kulör, elektrisk isolering eller en slityta. En annan process är bättre där ytan måste förbli ledande (en konverteringsbeläggning), där detaljen svetsas eller bockas efteråt eller där utmattning är kritisk, eftersom anodiska skikt, i synnerhet hårdanodiserade, sänker utmattningshållfastheten."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Anodiserade detaljer och vad du skickar för en offert",
+        "paragraphs": [
+          "Typiska anodiserade detaljer är bearbetade hus, frontpaneler, fästen, optikfästen, fixturer, kolvar och glidskenor. Microns Hub tillverkar själv detaljerna i Heraklion, Grekland, lämnar offert utifrån en 3D-modell eller en ritning och tar emot enstaka detaljer. Skicka följande för en offert på en anodiserad detalj:"
+        ],
+        "bullets": [
+          "3D-modell (STEP) och ritning",
+          "legering och tillstånd, till exempel 6082-T6",
+          "antal",
+          "ytbehandling: svavelsyra- eller hårdanodisering, tjocklek, kulör, förtätad eller oförtätad",
+          "ytor som ska maskeras och godtagbara kontaktpunkter"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler för anodisering: tillväxt, kanter och maskering",
+        "paragraphs": [
+          "En vanlig regel är att ungefär hälften av ett hårdanodiserat skikt bygger upp över den ursprungliga ytan och hälften tränger in i den; tunnare svavelsyraskikt bygger upp en mindre andel. Värdena nedan är vanlig verkstadspraxis, inte gränser från en standard; för element med snäva toleranser, använd anodiserarens egna data.",
+          "Markera maskerade element som passningshål, gängor och slipade ytor på ritningen, och visa var en kontaktklämma får sitta, eftersom den punkten förblir obehandlad. Anodisering återger verktygsmärken, så färdigbearbeta ytan först; glaspärlblästring ger en jämn matt yta. Infärgningen görs före förtätningen, och hårdanodiserade skikt för slitage lämnas ofta oförtätade eftersom förtätning minskar nötningsbeständigheten."
+        ],
+        "table": {
+          "caption": "Typiska konstruktionsvärden för anodisering",
+          "head": [
+            "Regel",
+            "Typiskt värde",
+            "Varför"
+          ],
+          "rows": [
+            [
+              "Skikttjocklek, dekorativt och skyddande",
+              "cirka 5 till 25 µm",
+              "tjockare skikt för utomhusexponering"
+            ],
+            [
+              "Skikttjocklek, hårdanodisering",
+              "cirka 25 till 75 µm, ofta 50 µm",
+              "tjockare skikt blir spröda och grova"
+            ],
+            [
+              "Diameterändring",
+              "cirka 2 × uppbyggnaden",
+              "tillväxten sker på båda sidor"
+            ],
+            [
+              "Ändring av flankdiameter för 60°-gängor",
+              "cirka 4 × uppbyggnaden",
+              "flankvinkeln multiplicerar tillväxten; maskera eller förkompensera måttet"
+            ],
+            [
+              "Yttre kantradie, hårdanodisering",
+              "cirka 0,5 mm eller mer",
+              "skiktet spricker och bränns på skarpa kanter"
+            ],
+            [
+              "Blindhål och spår",
+              "skiktet blir tunnare, ofta bortom ungefär en diameters djup",
+              "elektrolyt och ström når botten dåligt"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Aluminiumlegeringar för anodisering och deras inverkan på kulören",
+        "paragraphs": [
+          "6061 och 6082 ger ett klart, jämnt skikt som tar upp färg konsekvent, så de är det vanliga valet för infärgade och kosmetiska detaljer. 7075 kan svavelsyra- och hårdanodiseras och väljs för sin hållfasthet, men klara skikt kan se lätt gulaktiga ut och infärgade kulörer kan skilja sig från samma färg på 6061 eller 6082. Kopparrika 2xxx-legeringar och gjutlegeringar med hög kiselhalt ger mörkare, mindre jämna skikt.",
+          "Hårdanodiserade skikt är naturligt grå till mörkt brons; svart är den vanliga infärgningen av hårdanodisering. Andra metaller behöver andra ytbehandlingar: rostfritt stål 304 och 316L passiveras, stålen C45 och S235/S355 pläteras eller lackeras, och titan grade 5 anodiseras med en annan process, som används för interferensfärger eller för att motverka kallsvetsning."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Ange toleranser och skikttjocklek för anodiserade detaljer",
+        "paragraphs": [
+          "Ange om måtten gäller före eller efter anodisering; färdiga mått, där tillväxten lämnas åt den som bearbetar, är säkrare. Allmäntoleranser omfattas nu av ISO 2768:2026, som ersatte ISO 2768-1:1989; ritningar hänvisar ofta fortfarande till ”ISO 2768-m”, så ange vilken utgåva som avses. Passningstoleranser som H7 kan vara snävare än skiktets tillväxt, så sådana element maskeras eller bearbetas till ett överenskommet mått före anodisering.",
+          "Specificera skiktet genom standard: ISO 7599:2018 för dekorativa och skyddande skikt, som definierar deras egenskaper, provningsmetoder och minimikrav på prestanda, och ISO 10074:2021 för hårdanodiserade skikt, vars bilaga A listar den information som kunden lämnar till anodiseraren. Tjockleken kontrolleras vanligen genom virvelströmsmätning, enligt beskrivningen i ASTM B244, på angivna väsentliga ytor."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Ändrar anodisering måtten på min detalj?",
+        "a": "Ja. Skiktet växer delvis utåt, så yttermått ökar och hål blir mindre. En vanlig regel för hårdanodisering är att ungefär hälften av skiktet är uppbyggnad, så ett skikt på 50 µm ökar en diameter med ungefär 50 µm. Svavelsyraskikt ändrar en diameter mindre, oftast med några få till ungefär tjugo mikrometer, vilket har betydelse för passningar och gängor."
+      },
+      {
+        "q": "Kan en anodiserad detalj jordas elektriskt?",
+        "a": "Det anodiska skiktet är en elektrisk isolator, så en anodiserad yta ger ingen tillförlitlig jordkontakt. Där kontakt behövs, maskera dessa ytor så att de förblir obehandlade, ta bort skiktet lokalt genom bearbetning efter anodiseringen eller välj i stället en ledande konverteringsbeläggning."
+      },
+      {
+        "q": "Varför ser två detaljer som infärgats i samma kulör olika ut?",
+        "a": "Kulören beror på legering, tillstånd, ytfinish, skikttjocklek och färgbadets skick. Olika legeringar eller stångbatcher tar upp samma färg olika, och en blästrad yta ser ljusare ut än en bearbetad. För att behålla överensstämmelsen, använd en och samma legering och ytförbehandling, anodisera detaljerna tillsammans och kom överens om ett referensprov."
+      },
+      {
+        "q": "Ska jag välja hårdanodisering eller svavelsyraanodisering?",
+        "a": "Välj svavelsyraanodisering för korrosionsskydd, utseende och infärgade kulörer. Välj hårdanodisering för glidande eller nötande kontakt, som för kolvar och styrningar, och acceptera en mörkare naturlig kulör, större tillväxt och lägre utmattningshållfasthet."
+      }
+    ]
+  },
+  {
+    "id": "powder-coating",
+    "slug": "pulverlackering",
+    "name": "Pulverlackering",
+    "h1": "Pulverlackering av stål- och aluminiumdetaljer: en konstruktionsguide",
+    "metaTitle": "Pulverlackering: konstruktionsguide för metall | Microns Hub",
+    "metaDescription": "Pulverlackering av stål- och aluminiumdetaljer: förbehandling, skikttjocklek, håltillägg, kantradier, maskering, vidhäftningsprovning och korrosivitet.",
+    "lead": "Vid pulverlackering sprutas ett torrt härdplastpulver elektrostatiskt på en metalldetalj och härdas i ugn till en sammanhängande film, typiskt 60 till 120 µm tjock. Den här guiden tar upp när metoden passar stål- och aluminiumdetaljer, hur du konstruerar med hänsyn till förbehandling, kanter och maskering, och vad du anger på ritningen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Vad pulverlackering är och när du väljer det",
+        "paragraphs": [
+          "Pulvret, oftast ett polyester-, epoxi- eller hybridharts, laddas i en sprutpistol och dras till den jordade detaljen. I ugnen, vanligen vid cirka 160 till 200 °C metalltemperatur i ungefär 10 till 20 minuter beroende på pulvret, smälter det, flyter ut och tvärbinds till en lösningsmedelsfri film med god slag- och kemikaliebeständighet.",
+          "Metoden passar fästen, ramar, kapslingar och hus som behöver kulör och korrosionsskydd. Välj en annan process när ytbehandlingen måste vara tunn eller ledande (anodisering eller konverteringsbeläggning på aluminium, plätering på stål), när detaljen inte tål härdtemperaturen eller när stål behöver offerskydd med zink (varmförzinkning, ensam eller under pulverlacken). Utomhusdetaljer använder normalt polyester, eftersom epoxi kritar i solljus."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Detaljer som pulverlackeras och vad du skickar för en offert",
+        "paragraphs": [
+          "Typiska detaljer är plåtkapslingar, svetsade ramar, maskinskydd, fästen och bearbetade aluminiumhus. Microns Hub tillverkar själv detaljerna i Heraklion, Grekland, lämnar offert utifrån en 3D-modell eller en ritning och tar emot enstaka detaljer. Skicka oss:"
+        ],
+        "bullets": [
+          "en 3D-modell (STEP) och en ritning som markerar gängor, hål och ytor som ska maskeras",
+          "antal, grundmaterial och tillstånd",
+          "pulvertyp, kulör (till exempel en RAL-kod), glans och struktur",
+          "önskad skikttjocklek och korrosivitetsklassen för driftmiljön"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregler för pulverlackering",
+        "paragraphs": [
+          "Se dessa som tumregler och bekräfta dem med lackeraren.",
+          "Gjutgods och förzinkat stål kan avge gas under härdningen och ge blåsor i filmen; förvärmning, eller ett avgasande pulver, är en vanlig åtgärd."
+        ],
+        "table": {
+          "caption": "Typiska konstruktionsregler för pulverlackering",
+          "head": [
+            "Regel",
+            "Typiskt värde",
+            "Varför"
+          ],
+          "rows": [
+            [
+              "Skikttjocklek, synliga ytor",
+              "Cirka 60 till 80 µm, ett skikt",
+              "Täckning utan onödig uppbyggnad"
+            ],
+            [
+              "Hål och spår",
+              "Förstora med cirka två gånger skikttjockleken, eller maskera",
+              "Beläggningen byggs upp på båda sidor"
+            ],
+            [
+              "Ytterkanter",
+              "Radie på cirka 0,5 till 1 mm eller mer",
+              "Filmen blir tunnare på skarpa kanter"
+            ],
+            [
+              "Djup på fördjupningar",
+              "Helst inte större än bredden",
+              "Faradays bur-effekt håller pulvret borta från djupa, smala fördjupningar"
+            ],
+            [
+              "Upphängningspunkt",
+              "Ett litet hål på en dold yta",
+              "Detaljerna hängs upp och jordas via obelagd kontakt"
+            ],
+            [
+              "Hålprofiler och överlappsfogar",
+              "Dränerings- och ventilationshål; tätsvetsa överlapp",
+              "Instängd vätska och luft tränger ut i ugnen"
+            ],
+            [
+              "Gängor, pass- och jordningsytor",
+              "Maskera, eller gänga om och brotscha om efter lackering",
+              "Beläggningen ändrar passningar och blockerar elektrisk kontakt"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Material för pulverlackering",
+        "paragraphs": [
+          "Kolstål som konstruktionsstål S235 och S355 samt C45 är de vanligaste underlagen. Blästring, ofta till rengöringsgrad Sa 2½ enligt ISO 8501-1:2007, ger en ren yta med ytprofil som lackeras innan flygrost bildas; avfettning och fosfatering är det vanliga alternativet för plåt.",
+          "Aluminium 6061 och 6082 går bra att lackera efter en kromatfri konverteringsförbehandling. 7075 kan lackeras, men härdcykeln kan överåldra T6-tillståndet något, så kontrollera hållfastheten där marginalerna är små.",
+          "Rostfritt stål 304 och 316L behöver sällan beläggning för korrosionsbeständighetens skull; för kulör används svepblästring eller en primer, eftersom den passiva ytan ger svag vidhäftning. De flesta plaster är olämpliga: de är inte ledande och många tål inte härdtemperaturen."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Ange pulverlackering på ritningar: toleranser och provning",
+        "paragraphs": [
+          "Ange om måtten gäller före eller efter lackering. ISO 2768:2026, som ersatte ISO 2768-1:1989, anger allmänna toleransgränser för längd- och vinkelmått men tar inte hänsyn till skiktets uppbyggnad, så ge toleranssatta hål (till exempel en H7-passning) och referensytor en maskeringsanmärkning eller en tolerans efter lackering.",
+          "Ange skikttjockleken som minimum och maximum i µm, mätt på överenskomna ytor med en magnetisk mätare på stål eller en virvelströmsmätare på aluminium. Vidhäftningen kontrolleras vanligen med gittersnittsprovning enligt ISO 2409:2020, där klassificering 0 eller 1 ofta godtas. ISO 12944-2:2017 klassificerar atmosfärens korrosivitet för stålkonstruktioner från C1 (mycket låg) till C5 (mycket hög) plus CX (extrem); att ange klassen gör att förbehandling och skikttjocklek kan anpassas till den."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hur mycket ökar pulverlackering detaljens mått?",
+        "a": "Ett typiskt enkelskikt lägger till cirka 60 till 80 µm på varje lackerad yta, så ett hål eller spår minskar med ungefär det dubbla, medan kanter och djupa fördjupningar får mindre. Där en passning är viktig, maskera elementet eller ange dess tolerans efter lackering."
+      },
+      {
+        "q": "Kan gängade hål pulverlackeras?",
+        "a": "De maskeras oftast med silikonpluggar så att gängan förblir ren och klarar tolkkontroll. Alternativt lackeras gängan över och gängas om, vilket lämnar blank metall. Markera alla gängor som ska maskeras på ritningen."
+      },
+      {
+        "q": "Räcker pulverlackering för detaljer utomhus eller vid kusten?",
+        "a": "Det beror på platsens korrosivitetsklass. För mild exponering är ett enda polyesterskikt på fosfaterat eller blästrat stål vanligt. För C4 och C5 rekommenderar lackerare ofta en zinkrik grundfärg eller förzinkat stål under pulverlacken och en högre skikttjocklek."
+      },
+      {
+        "q": "Hur kontrolleras pulverlackens vidhäftning?",
+        "a": "Oftast med gittersnittsprovning enligt ISO 2409:2020: ett rutmönster skärs genom filmen ned till metallen, lös beläggning avlägsnas med borste eller tejp och resultatet klassificeras från 0 (ingen avflagning) till 5. Kom överens om vilka ytor som provas och provets storlek."
+      }
+    ]
+  }
+]

@@ -1,0 +1,811 @@
+{
+  "cnc-milling": {
+    "slug": "cnc-frezen",
+    "name": "CNC-frezen",
+    "h1": "CNC-frezen: ontwerpregels, materialen en toleranties voor gefreesde onderdelen",
+    "metaTitle": "CNC-frezen: ontwerpregels en toleranties | Microns Hub",
+    "metaDescription": "Gids voor CNC-frezen: hoekradii, kamerdiepte, wanddikte, materialen, ISO 2768:2026, ISO 286-passingen, ruwheid en wat u voor een offerte stuurt.",
+    "lead": "Bij CNC-frezen verwijderen roterende meersnijdende frezen materiaal van een ingespannen werkstuk, waarbij vlakke oppervlakken, kamers, sleuven, gaten en contouren op prismatische onderdelen ontstaan. Deze pagina behandelt wanneer u voor frezen kiest, wat u voor een offerte stuurt, ontwerpregels, materialen en toleranties.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Wat CNC-frezen is en wanneer u ervoor kiest",
+        "paragraphs": [
+          "Op een 3-assige machine bereikt de frees het onderdeel per opspanning vanuit één richting, zodat kenmerken op andere zijden opnieuw opspannen vereisen. Bij geïndexeerd 3+2-frezen of simultaan 5-assig frezen kantelt het gereedschap of het onderdeel, zodat schuine vlakken en vrije vormen in minder opspanningen bereikbaar zijn.",
+          "Frezen is geschikt voor prismatische onderdelen, van eenmalige prototypes tot series. Overwegend ronde onderdelen zoals assen zijn op een draaibank meestal goedkoper, vlakke plaatprofielen zijn vaak sneller te maken met lasersnijden of waterstraalsnijden, en zeer kleine inwendige radii of diepe smalle sleuven in gehard materiaal kunnen vonkverspanen (EDM) vereisen."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typische CNC-gefreesde onderdelen en wat u voor een offerte stuurt",
+        "paragraphs": [
+          "Typische gefreesde onderdelen zijn behuizingen, beugels, adapterplaten, opspanmiddelen, verdeelblokken, koellichamen en matrijsinzetstukken.",
+          "Microns Hub maakt de onderdelen zelf in Heraklion, Griekenland, maakt offertes op basis van een 3D-model of een tekening en accepteert enkelstuks. Een volledige aanvraag bevat de onderstaande punten; als model en tekening van elkaar afwijken, vermeld dan welke van de twee leidend is."
+        ],
+        "bullets": [
+          "Een 3D-model in STEP of een ander neutraal formaat.",
+          "Een 2D-tekening (PDF) met getolereerde maten, schroefdraden, referenties en oppervlakteruwheid.",
+          "Het aantal, inclusief verwachte herhaalorders.",
+          "Het materiaal en de toestand, bijvoorbeeld aluminium 6082-T6.",
+          "De afwerking: zoals gefreesd, glasparelgestraald, geanodiseerd of galvanisch behandeld, en eventuele af te dekken vlakken."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Ontwerpregels voor CNC-gefreesde onderdelen",
+        "paragraphs": [
+          "Dit zijn gangbare vuistregels voor standaardgereedschap, geen harde grenzen; nauwere waarden kosten vaak meer.",
+          "Ondersnijdingen vereisen speciale frezen zoals T-gleuffrezen of zwaluwstaartfrezen, en elk extra bewerkt vlak voegt meestal een opspanning toe. Leg gebroken kanten vast met een aanduiding voor een afschuining of radius."
+        ],
+        "table": {
+          "caption": "Gangbare ontwerpregels voor CNC-frezen",
+          "head": [
+            "Regel",
+            "Typische waarde",
+            "Waarom"
+          ],
+          "rows": [
+            [
+              "Inwendige hoekradius",
+              "Ongeveer 1/3 van de kamerdiepte of meer, iets groter dan de freesradius",
+              "Maakt een stijvere frees mogelijk, minder trillingen"
+            ],
+            [
+              "Kamerdiepte",
+              "Tot ongeveer 4 × freesdiameter",
+              "Lange gereedschappen buigen door"
+            ],
+            [
+              "Wanddikte",
+              "Minimaal ongeveer 0,8 mm in metalen, 1,5 mm in kunststoffen",
+              "Dunne wanden buigen mee"
+            ],
+            [
+              "Diepte van geboorde gaten",
+              "Ongeveer 4 × diameter; dieper vereist pikkend boren",
+              "Spaanafvoer, verlopen van de boor"
+            ],
+            [
+              "Gatdiameter",
+              "Standaard boormaten",
+              "Voorkomt circulair frezen of ruimen"
+            ],
+            [
+              "Schroefdraaddiepte",
+              "Ongeveer 1,5 × nominale diameter, meer in zachte materialen",
+              "Langere schroefdraad voegt weinig sterkte toe"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialen voor CNC-frezen",
+        "paragraphs": [
+          "Aluminium is het meest gefreesde metaal, omdat het snel te verspanen is met weinig gereedschapsslijtage. Aluminium 6082 en 6061 zijn algemene kwaliteiten die goed te anodiseren zijn; 7075 is geschikt voor zwaar belaste onderdelen.",
+          "Constructiestaal S235/S355 is geschikt voor opspanmiddelen en grondplaten; C45 is een middelkoolstofstaal dat kan worden veredeld (gehard en ontlaten). Roestvast staal 304 en 316L is bestand tegen corrosie, maar verstevigt bij het verspanen en vraagt daarom scherp gereedschap en een constante spaanbelasting. Titanium grade 5 is sterk en licht, maar door de lage warmtegeleiding concentreert de warmte zich aan de snijkant.",
+          "Messing CuZn39Pb3 is automatenmessing; koper Cu-ETP wordt gekozen om zijn geleidbaarheid, maar is zacht en vormt gemakkelijk bramen. POM (acetaal) verspaant schoon, PEEK is bestand tegen hoge temperaturen en agressieve chemicaliën, en PA12 neemt minder vocht op dan PA6 of PA66. Kunststoffen hebben meestal ruimere toleranties nodig dan metalen, omdat ze bij warmte meer uitzetten."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranties en oppervlakteruwheid bij CNC-frezen",
+        "paragraphs": [
+          "Maten zonder afzonderlijke tolerantie vallen onder een notitie met algemene toleranties. De actuele norm is ISO 2768:2026, die ISO 2768-1:1989 heeft vervangen; veel tekeningen vermelden nog oude klasseletters zoals \"ISO 2768-m\", dus vermeld welke uitgave van toepassing is.",
+          "Passingen voor boringen en pennen gebruiken het ISO-codesysteem van ISO 286-1:2010, bijvoorbeeld een boring Ø10 H7 voor een paspen. De vlakheid van een afdichtvlak of de positie van een gatenpatroon ten opzichte van referenties wordt vastgelegd met vorm- en plaatstoleranties volgens ISO 1101:2017. Een duidelijk referentiesysteem is belangrijk bij onderdelen met meerdere opspanningen, omdat opnieuw opspannen kenmerken kan verschuiven.",
+          "Oppervlakteruwheid wordt aangegeven met de symbolen van ISO 21920-1:2021. Vlakken zoals gefreesd liggen doorgaans rond Ra 3,2 µm, Ra 1,6 µm is gebruikelijk met nafreesgangen, en Ra 0,8 µm of fijner vraagt meestal extra nabewerking. Specificeer fijne waarden alleen op functionele vlakken."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Wat is het verschil tussen 3-assig en 5-assig frezen?",
+        "a": "Bij 3-assig frezen wordt het onderdeel per opspanning vanuit één richting bereikt. Bij 5-assig frezen kantelt het gereedschap of het onderdeel, zodat schuine gaten en gecontourde oppervlakken minder keren opnieuw opspannen vereisen."
+      },
+      {
+        "q": "Heb ik een tekening nodig als ik een 3D-model stuur?",
+        "a": "Een 3D-model legt de geometrie vast, maar bevat normaal geen toleranties, schroefdraadspecificaties of oppervlakteruwheid. Zonder tekening geldt één algemene tolerantie voor elke maat. Een tekening wordt aanbevolen zodra kenmerken kritisch zijn, zoals lagerboringen of afdichtvlakken."
+      },
+      {
+        "q": "Waarom kan een CNC-gefreesde kamer geen scherpe inwendige hoeken hebben?",
+        "a": "Vingerfrezen zijn rond, dus een verticale inwendige hoek houdt minstens de freesradius. Kleinere frezen laten een kleinere radius achter, maar kunnen niet zo diep frezen zonder door te buigen. Als het tegenstuk een scherpe hoek heeft, voeg dan een dog-bone-uitsparing toe of schuin het tegenstuk af. Zeer kleine hoekradii vereisen meestal vonkverspanen (EDM)."
+      },
+      {
+        "q": "Wat betekent \"ISO 2768-m\" op een freestekening vandaag?",
+        "a": "De letter verwijst naar een tolerantieklasse in ISO 2768-1:1989, die is ingetrokken en vervangen door ISO 2768:2026. Controleer voor nieuwe tekeningen de klassen in de actuele uitgave voordat u een oude letter overneemt, en vermeld de uitgave in de tolerantienotitie."
+      }
+    ]
+  },
+  "cnc-turning": {
+    "slug": "cnc-draaien",
+    "name": "CNC-draaien",
+    "h1": "CNC-draaien: ontwerpgids voor assen, bussen en onderdelen met schroefdraad",
+    "metaTitle": "CNC-draaien: ontwerpgids voor draaidelen | Microns Hub",
+    "metaDescription": "Ontwerpregels voor CNC-gedraaide assen, bussen en pennen: lengtes, radii, schroefdraad, materialen en hoe u ISO 286-passingen en ruwheid op tekening zet.",
+    "lead": "CNC-draaien maakt rotatiesymmetrische onderdelen door het werkstuk tegen een snijgereedschap te laten draaien. Het is de gebruikelijke route voor assen, bussen, pennen en onderdelen met schroefdraad met ronde, concentrische diameters. Deze gids behandelt wanneer u voor draaien kiest, de ontwerpregels voor draaidelen en hoe u ze op een tekening specificeert.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Wat CNC-draaien is en wanneer u ervoor kiest",
+        "paragraphs": [
+          "Op een CNC-draaibank wordt het materiaal, meestal staafmateriaal, in een klauwplaat of spantang gehouden en geroteerd, terwijl het gereedschap langs en dwars op de as beweegt. Vlakdraaien, langsdraaien, uitdraaien, steken, draadsnijden en afsteken gebeuren vaak in één opspanning, wat de diameters coaxiaal houdt. Aangedreven gereedschap (live tooling) voegt gereedschappen toe die dwarsgaten boren of vlakken frezen zonder tweede opspanning.",
+          "Draaien is geschikt voor onderdelen waarvan de kenmerken grotendeels één as delen; een overwegend prismatisch onderdeel kan meestal beter gefreesd worden. Lange, slanke onderdelen met kleine diameter kunnen geschikt zijn voor langdraaien (Swiss-type), en diameters die nauwere toleranties of fijnere oppervlakken vragen dan draaien oplevert, worden doorgaans geslepen."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typische CNC-draaidelen en wat u voor een offerte stuurt",
+        "paragraphs": [
+          "Typische draaidelen zijn assen, bussen, pennen, afstandsbussen, verloopstukken met schroefdraad en fittingen, vaak met een gefreesd vlak of dwarsgat.",
+          "Microns Hub is een directe fabrikant die onderdelen zelf maakt in Heraklion, Griekenland, en offertes maakt op basis van een 3D-model of een tekening; enkelstuks worden geaccepteerd. Stuur voor een offerte:"
+        ],
+        "bullets": [
+          "Een 3D-model, bij voorkeur STEP.",
+          "Een PDF-tekening voor passingen, schroefdraad, ruwheid en vorm- en plaatstoleranties.",
+          "Het aantal, inclusief verwachte herhalingen.",
+          "De materiaalsoort en de vereiste afwerking."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Ontwerpregels voor CNC-draaidelen",
+        "paragraphs": [
+          "Dit is gangbare werkplaatspraktijk, geen harde grenzen. Leg kritische diameters op kenmerken die in één opspanning worden gedraaid, maatvoer ze vanaf één referentieas en gebruik metrische standaardschroefdraad en standaardboormaten."
+        ],
+        "table": {
+          "caption": "Gangbare ontwerpregels voor CNC-draaien (typische waarden)",
+          "head": [
+            "Regel",
+            "Typische waarde",
+            "Waarom"
+          ],
+          "rows": [
+            [
+              "Vrij uitstekende lengte",
+              "Ongeveer 3 tot 4 × diameter vanaf de klauwplaat; daarboven ondersteuning met de losse kop",
+              "Slanke onderdelen buigen door en trillen"
+            ],
+            [
+              "Inwendige hoekradius",
+              "Een standaard neusradius van de wisselplaat, bijv. 0,4 of 0,8 mm",
+              "Standaardgereedschap, lagere spanningsconcentratie"
+            ],
+            [
+              "Einde schroefdraad",
+              "Draaduitloopgroef of uitloop van ongeveer 2 tot 3 spoeden",
+              "Het gereedschap heeft ruimte nodig om te stoppen"
+            ],
+            [
+              "Groefbreedte",
+              "Een standaard wisselplaatbreedte, bijv. 2 of 3 mm",
+              "Eén insteek geeft de breedte"
+            ],
+            [
+              "Diepte van boring",
+              "Ongeveer 3 tot 4 × boringdiameter",
+              "Lange uitdraaibaren trillen"
+            ],
+            [
+              "Wanddikte van bussen",
+              "Ongeveer 1 mm of meer in metalen, meer in kunststoffen",
+              "Dunne wanden vervormen bij het opspannen"
+            ],
+            [
+              "Gebroken kant",
+              "Afschuining 0,2 tot 0,5 mm × 45°",
+              "Verwijdert bramen, vergemakkelijkt montage"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialen voor CNC-draaien",
+        "paragraphs": [
+          "Staafmaterialen verschillen vooral in spaanbeheersing, gereedschapsslijtage en warmtegedrag. Aluminium 6061 en 6082 zijn geschikt voor algemene assen en afstandsbussen, en 7075 voegt sterkte toe. Messing CuZn39Pb3 is automatenmessing, omdat het lood de spanen kort breekt. Staal C45 is een standaard asmateriaal dat kan worden veredeld of inductiegehard. Roestvast staal 304 en 316L verstevigt bij het verspanen en vormt lange, draderige spanen, dus zijn scherp gereedschap en een constante voeding nodig. Titanium grade 5 geleidt warmte slecht en wordt met lage snijsnelheden gedraaid. POM blijft goed op maat voor bussen, PA12 neemt minder vocht op dan PA6 of PA66, en PEEK is geschikt voor hoge temperaturen en agressieve chemicaliën."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranties en oppervlakteafwerking bij CNC-draaien",
+        "paragraphs": [
+          "Ongetolereerde maten vallen onder een notitie met algemene toleranties. De actuele norm voor algemene toleranties op lengte- en hoekmaten is ISO 2768:2026, die ISO 2768-1:1989 heeft vervangen. Veel tekeningen verwijzen nog naar de uitgave van 1989, dus vermeld welke van toepassing is.",
+          "Passingen op diameters gebruiken het codesysteem van ISO 286-1:2010, met grensafwijkingen in tabelvorm in ISO 286-2:2010. Een lager- of penboring is vaak H7; een as g6 geeft een glijpassing, h6 een nauwe positioneerpassing, k6 een overgangspassing en p6 een lichte perspassing.",
+          "Vorm- en plaatstoleranties passen bij wat draaien goed doet: slag, cilindriciteit en coaxialiteit ten opzichte van een referentieas. Bij lagerzittingen beschrijft slag de functie vaak beter dan alleen nauwe diameters.",
+          "Oppervlakteruwheid wordt aangegeven met de grafische symbolen van ISO 21920-1:2021, meestal met een Ra-waarde. Ra 3,2 µm is een typische gedraaide afwerking; Ra 1,6 of 0,8 µm is gebruikelijk voor loop- en afdichtvlakken."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Wanneer kies ik voor CNC-draaien in plaats van frezen?",
+        "a": "Wanneer de meeste kenmerken één as delen, zoals bij assen, pennen, bussen en schijven, omdat draaien concentrische diameters in één opspanning oplevert. Een overwegend prismatisch onderdeel wordt meestal gefreesd. Onderdelen met beide kunnen vaak op een draaibank met aangedreven gereedschap worden gemaakt, of gedraaid en daarna gefreesd."
+      },
+      {
+        "q": "Wat is aangedreven gereedschap op een draaibank?",
+        "a": "Aangedreven gereedschap (live tooling) bestaat uit aangedreven boren, vingerfrezen of tappen in de revolverkop van de draaibank, die op een eigen spil roteren terwijl het werkstuk stilstaat of geïndexeerd wordt. Ze voegen dwarsgaten, vlakken en spiebanen toe zonder afzonderlijke freesopspanning, waarbij die kenmerken uitgelijnd blijven met de gedraaide as."
+      },
+      {
+        "q": "Hoe specificeer ik gedraaide schroefdraad?",
+        "a": "Gebruik de standaardaanduiding, bijvoorbeeld M10 voor grove spoed of M10×1,25 voor fijne spoed, voeg een tolerantieklasse toe zoals 6g voor uitwendige schroefdraad en geef de volledige draadlengte. Standaardschroefdraad is eenvoudig met kalibers te controleren; afwijkende spoeden zijn moeilijker te inspecteren."
+      },
+      {
+        "q": "Heb ik een tekening nodig als ik een 3D-model stuur?",
+        "a": "Voor eenvoudige onderdelen met algemene toleranties is een model voldoende. Een tekening is nodig wanneer passingen, schroefdraad, ruwheid, slag of hardheid belangrijk zijn, omdat een model dit niet betrouwbaar overdraagt. Zonder tekening wordt elke maat behandeld als vallend onder de algemene toleranties."
+      }
+    ]
+  },
+  "laser-cutting": {
+    "slug": "lasersnijden",
+    "name": "Lasersnijden",
+    "h1": "Lasersnijden van plaatwerk: ontwerpregels voor fiberlasergesneden plaatdelen",
+    "metaTitle": "Lasersnijden van plaatwerk: ontwerpgids | Microns Hub",
+    "metaDescription": "Zo werkt fiberlasersnijden van plaat: snedebreedte, warmtebeïnvloede zone, gat- en brugmaten, ISO 9013-snijkwaliteit en wat u voor een offerte stuurt.",
+    "lead": "Lasersnijden maakt van vlakke plaat afgewerkte plaatdelen, of uitslagen die later worden gezet, door met een gefocuste straal een smalle lijn te smelten en de smelt met een snijgas weg te blazen. Deze gids behandelt wanneer u voor fiberlasersnijden kiest, ontwerpregels, geschikte materialen en hoe u de snijkwaliteit specificeert.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Wat fiberlasersnijden is en wanneer u ervoor kiest",
+        "paragraphs": [
+          "Een fiberlaser focust zijn straal op een kleine spot, doorsteekt de plaat en volgt dan een korte aanloop naar de contour. Met zuurstof als snijgas verbrandt staal in de snede en levert het extra warmte; met stikstof drijft het gas alleen de smelt uit en blijft een oxidevrije snijkant over. Het job knowledge-artikel van TWI over lasersnijden beschrijft het proces.",
+          "De snede verwijdert een smalle strook, de snedebreedte (kerf), en laat langs de rand een dunne warmtebeïnvloede zone (WBZ) achter. Omdat geen gereedschap nodig is, is lasersnijden geschikt voor vlakke profielen met vrijwel elke contour in kleine en middelgrote aantallen. Waterstraalsnijden is de betere keuze waar warmte-inbreng vermeden moet worden, ponsen voor grote aantallen eenvoudige kenmerken, en verspanen voor boringen met nauwe toleranties, schroefdraad of 3D-kenmerken."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typische lasergesneden onderdelen en wat u voor een offerte stuurt",
+        "paragraphs": [
+          "Typische onderdelen zijn beugels, montageplaten, flenzen, vulplaatjes, afdekpanelen, uitslagen voor behuizingen en frameonderdelen met lip-en-sleufverbindingen.",
+          "Microns Hub is een directe fabrikant die onderdelen zelf maakt in Heraklion, Griekenland, offertes maakt op basis van een 3D-model of tekening en enkelstuks accepteert. Stuur voor een offerte:"
+        ],
+        "bullets": [
+          "een 3D-model (STEP) van het afgewerkte onderdeel, of een DXF van de uitslag",
+          "een tekening met toleranties, eisen aan de snijkwaliteit en eventuele zettingen",
+          "materiaalsoort en plaatdikte",
+          "het aantal",
+          "eventuele afwerking, zoals ontbramen of poedercoaten"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Ontwerpregels voor lasergesneden plaatwerk",
+        "paragraphs": [
+          "De onderstaande waarden zijn gangbare werkplaatsrichtlijnen ten opzichte van de plaatdikte t, geen grenzen uit een norm; ze verschillen per materiaal. Teken het onderdeel op nominale maat, omdat de snedebreedtecompensatie in het snijprogramma wordt ingesteld. Microverbindingen die kleine delen in de plaat vasthouden, laten een klein zichtbaar restant achter."
+        ],
+        "table": {
+          "caption": "Typische ontwerprichtlijnen voor fiberlasersnijden",
+          "head": [
+            "Kenmerk",
+            "Typische richtlijn",
+            "Reden"
+          ],
+          "rows": [
+            [
+              "Minimale gatdiameter",
+              "ongeveer 1 × t, meer bij dikke of roestvaste plaat",
+              "kleine gaten raken oververhit en worden conisch"
+            ],
+            [
+              "Gat of sleuf tot rand van het onderdeel",
+              "ongeveer 1 × t",
+              "een dunne brug vervormt door warmte"
+            ],
+            [
+              "Materiaalbrug tussen uitsparingen",
+              "ongeveer 1 × t",
+              "smalle bruggen trekken krom"
+            ],
+            [
+              "Gatrand tot zetlijn",
+              "ongeveer 2 × t plus binnenradius van de zetting",
+              "nabije gaten rekken uit tijdens het zetten"
+            ],
+            [
+              "Binnenhoeken",
+              "een kleine radius in plaats van een scherpe hoek",
+              "vermindert spanningsconcentratie en inbranden in de hoek"
+            ],
+            [
+              "Snedebreedte",
+              "ongeveer 0,1 tot 0,3 mm bij dunne plaat",
+              "van belang voor nauwe sleufpassingen"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialen voor lasersnijden",
+        "paragraphs": [
+          "Constructiestaal S235 en S355 laat zich goed snijden met zuurstof of stikstof. Staal C45 snijdt ook goed, maar door het hogere koolstofgehalte kan de snijkant harden. Roestvast staal 304 en 316L wordt meestal met stikstof gesneden voor een blanke, oxidevrije snijkant.",
+          "Aluminium 6061 en 6082 zijn reflecterend, wat fiberlasers beter aankunnen dan CO2-lasers. Aluminium 7075 laat zich snijden, maar de snijkant kan fijne scheurtjes ontwikkelen, dus kritische randen worden vaak nabewerkt door verspanen. Koper Cu-ETP en messing CuZn39Pb3 zijn reflecterend en geleidend, dus dunnere diktes zijn de norm. Titanium grade 5 wordt meestal met argon gesneden om een brosse snijkant te voorkomen. De meeste kunststoffen worden in plaats daarvan verspaand."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranties en snijkwaliteit bij lasersnijden specificeren",
+        "paragraphs": [
+          "ISO 9013:2017 classificeert thermische sneden, waaronder lasersneden van 0,5 tot 32 mm dik. De norm deelt het snijvlak in op haaksheids- of hoekigheidstolerantie en op gemiddelde profielhoogte (Rz5), en geeft tolerantieklassen voor snijmaten; door de norm met de vereiste bereiken op te roepen, legt u de aanvaardbare snijkant vast.",
+          "Voor algemene lengte- en hoekmaten legt ISO 2768:2026 tolerantiegrenzen vast en vervangt de ingetrokken ISO 2768-1:1989; oudere tekeningen kunnen nog naar de uitgave van 1989 verwijzen, dus vermeld welke van toepassing is. Een lasergesneden gat is licht conisch, dus een gat dat een tolerantieklasse volgens ISO 286-1:2010 zoals H7 nodig heeft, wordt ondermaats gesneden en daarna geboord of geruimd. Specificeer vlakheid alleen waar nodig, omdat warmte dunne onderdelen kan doen kromtrekken."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Wat is het kleinste gat dat in plaatwerk kan worden lasergesneden?",
+        "a": "Een gangbare richtlijn is een diameter van minstens de plaatdikte, meer bij dik roestvast staal. Kleinere gaten worden conisch en licht onrond. Snijd voor een nauwkeurig of getapt klein gat een voorgat en boor, ruim of tap het daarna."
+      },
+      {
+        "q": "Verandert lasersnijden de materiaaleigenschappen bij de snijkant?",
+        "a": "Ja, binnen een smalle warmtebeïnvloede zone. Bij laagkoolstofstaal en roestvast staal heeft dit meestal weinig praktisch effect. Bij C45 kan de snijkant harden, en bij aluminium 7075 kan deze scheuren. Waar de snijkant vermoeiingsbelastingen draagt, specificeert u het verwijderen van het beïnvloede materiaal."
+      },
+      {
+        "q": "Moet ik een DXF of een 3D-model sturen voor een lasergesneden onderdeel?",
+        "a": "Voor een vlak onderdeel is een DXF op schaal 1:1 met schone, gesloten contouren voldoende. Als het onderdeel daarna wordt gezet, is een 3D-model nuttiger, omdat de uitslag dan kan worden ontwikkeld met buigtoeslagen die passen bij het gereedschap van de kantbank. Voeg in beide gevallen een tekening toe."
+      },
+      {
+        "q": "Maakt het snijgas uit als het onderdeel wordt geverfd of gelast?",
+        "a": "Dat kan. Met zuurstof gesneden zacht staal heeft een dunne oxidelaag op de snijkant die onder poedercoating kan afbladderen en de laskwaliteit kan beïnvloeden, dus die wordt vaak weggeslepen of weggestraald. Met stikstof gesneden snijkanten zijn oxidevrij en vragen meestal minder voorbereiding."
+      }
+    ]
+  },
+  "sheet-metal-bending": {
+    "slug": "plaatwerk-zetten",
+    "name": "Plaatwerk zetten",
+    "h1": "Plaatwerk zetten op een kantbank: ontwerpregels voor constructeurs",
+    "metaTitle": "Plaatwerk zetten: ontwerpregels | Microns Hub",
+    "metaDescription": "Zetten op de kantbank voor ontwerpers: binnenradius, K-factor, buigtoeslag, minimale flenslengte, afstand gat-zetlijn, uitsparingen en walsrichting.",
+    "lead": "Zetten op een kantbank maakt van een vlakke, lasergesneden of geponste platine een gevormd onderdeel door deze met een stempel in een V-matrijs te drukken. Deze gids behandelt wat ontwerpers moeten vastleggen voordat ze bestellen: binnenradius, K-factor en buigtoeslag, minimale flenslengte, afstand van gat tot zetlijn, ontlastingsuitsparingen en walsrichting.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Wat zetten op een kantbank is en wanneer u ervoor kiest",
+        "paragraphs": [
+          "Het meeste kantbankwerk is vrijbuigen: de stempel drukt de plaat in een V-matrijs zonder deze op de bodem te drukken, en de indrukdiepte van de stempel bepaalt de hoek. Eén gereedschapsset levert veel hoeken op, wat geschikt is voor prototypes en kleine tot middelgrote series. Het nadeel is terugvering, die wordt gecompenseerd door iets voorbij de doelhoek te zetten.",
+          "Zetten is geschikt voor onderdelen met constante dikte. Andere processen passen beter bij variërende wanddikte of nauwe passingen op veel vlakken (verspanen), naadloze cilinders (dieptrekken of drukken), of zeer grote aantallen van een klein onderdeel (stansen met een volgsnijmatrijs)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Plaatwerk zetten: typische onderdelen en wat u voor een offerte stuurt",
+        "paragraphs": [
+          "Typische gezette onderdelen zijn montagebeugels, behuizingen voor elektronica, panelen met omgezette randen, machineafschermingen en koperen stroomrails. Microns Hub is een directe fabrikant die onderdelen zelf maakt in Heraklion, Griekenland, offertes maakt op basis van een 3D-model of tekening en enkelstuks accepteert. Stuur ons:"
+        ],
+        "bullets": [
+          "Een 3D-model (STEP), opgebouwd als plaatwerk met constante dikte",
+          "Een tekening met kritische maten, toleranties, zethoeken en de zijde waarop elke maat betrekking heeft",
+          "Aantal, materiaalsoort, toestand en dikte",
+          "Eventuele vereiste afwerking, en welk vlak het zichtvlak is, omdat de schouders van de matrijs het buitenoppervlak kunnen markeren"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Ontwerpregels voor het zetten van plaatwerk",
+        "paragraphs": [
+          "De onderstaande waarden zijn gangbare vuistregels voor vrijbuigen, waarbij t de plaatdikte is; richtlijnen verschillen. Bij vrijbuigen volgt de binnenradius de matrijsopening en niet de stempelpunt. Voor zacht staal wordt die vaak geschat op ongeveer 15 tot 17 % van de V-opening, en een V-opening van ongeveer 8 t is een gangbare standaard. De buigtoeslag is BA = (π/180) × A × (R + K × t), waarbij A de zethoek in graden is en de K-factor de ligging van de neutrale lijn bepaalt."
+        ],
+        "table": {
+          "caption": "Typische ontwerpregels voor de kantbank (t = plaatdikte, R = binnenradius)",
+          "head": [
+            "Regel",
+            "Typische waarde",
+            "Waarom"
+          ],
+          "rows": [
+            [
+              "Binnenradius van de zetting",
+              "Ongeveer 1 t voor zacht staal, vaak iets meer voor roestvast staal; groter bij harde toestanden",
+              "Kleinere radii geven kans op scheuren aan de buitenzijde"
+            ],
+            [
+              "K-factor",
+              "Ongeveer 0,3 tot 0,5",
+              "Bepaalt buigtoeslag en lengte van de platine"
+            ],
+            [
+              "Minimale flenslengte",
+              "Ongeveer 4 t, en meer dan de helft van de matrijsopening",
+              "De flens moet op de matrijsschouder blijven liggen"
+            ],
+            [
+              "Afstand gat tot zetlijn",
+              "Ongeveer 2,5 t + R of meer",
+              "Gaten dichterbij vervormen"
+            ],
+            [
+              "Ontlastingsuitsparing",
+              "Breedte minstens t; diepte ongeveer t + R voorbij de zetlijn",
+              "Voorkomt inscheuren aan de randen"
+            ],
+            [
+              "Vezelrichting",
+              "Zetlijn dwars op de walsrichting",
+              "Zetten langs de vezel verhoogt het risico op scheuren"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialen voor zetten op de kantbank",
+        "paragraphs": [
+          "Constructiestaal S235 tot S355 laat zich goed zetten, al vraagt S355 doorgaans een grotere radius. Roestvast staal 304 en 316L laat zich goed vormen, maar vertoont meer terugvering en vraagt meer kracht. Koper Cu-ETP is zeer goed vervormbaar en gebruikelijk voor stroomrails.",
+          "Aluminium 6061 en 6082 in toestand T6 kan bij kleine radii scheuren; een ruime radius, een zetlijn dwars op de vezel of een zachtere toestand helpt. 7075 is koud slecht vervormbaar en wordt meestal verspaand. Titanium grade 5 vraagt grote radii en wordt vaak warm gevormd. Loodhoudend messing CuZn39Pb3 is een automatenlegering met beperkte koude vervormbaarheid en wordt daarom zelden gezet."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranties voor het zetten van plaatwerk specificeren",
+        "paragraphs": [
+          "ISO 2768:2026 legt tolerantiegrenzen vast voor algemene lengte- en hoekmaten. Veel bestaande tekeningen roepen nog de ingetrokken ISO 2768-1:1989 op, dus vermeld welke uitgave van toepassing is. Maatvoer waar mogelijk vanaf een referentie op dezelfde flens, omdat maten over meerdere zettingen heen fouten opstapelen, en vermeld of een maat naar de binnen- of buitenzijde van de flens loopt.",
+          "Gebruik vorm- en plaatstoleranties volgens ISO 1101:2017 voor de vlakheid van panelen, de haaksheid van flenzen en de positie van gaten ten opzichte van gezette vlakken. Gaten die een passing nodig hebben, worden vaak na het vormen nabewerkt."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Welke binnenradius zet ik op mijn gezette onderdeel?",
+        "a": "Een gangbaar uitgangspunt is een binnenradius gelijk aan de plaatdikte voor zacht staal, iets meer voor roestvast staal en groter voor harde aluminiumtoestanden en titanium. Een radius die bij standaardgereedschap past, is makkelijker te maken dan een willekeurige waarde, dus markeer hem alleen als kritisch als de passing ervan afhangt."
+      },
+      {
+        "q": "Moet ik een uitslag aanleveren?",
+        "a": "Dat helpt, maar is niet noodzakelijk, omdat het laat zien welke buigtoeslag u hebt aangenomen. De fabrikant berekent de platine meestal opnieuw met een eigen K-factor voor het werkelijke materiaal en gereedschap, dus de gevormde maten op het model of de tekening zijn bepalend voor het onderdeel, niet de lengte van de uitslag."
+      },
+      {
+        "q": "Waarom scheurt mijn zetting aan de buitenkant?",
+        "a": "Scheuren ontstaan meestal door een radius die te klein is voor het materiaal en de toestand, een zetlijn evenwijdig aan de walsrichting, of beide. Een grotere binnenradius, het onderdeel zo nesten dat de zetlijn de vezel kruist, of een zachtere toestand kiezen zijn de gebruikelijke oplossingen."
+      },
+      {
+        "q": "Hoe dicht bij een zetlijn kan ik een gat of sleuf plaatsen?",
+        "a": "Een gangbare regel is om de gatrand minstens ongeveer 2,5 keer de plaatdikte plus de binnenradius van de zetlijn te houden. Gaten dichterbij rekken vaak uit tot een ovaal. Als een kenmerk dichterbij moet liggen, kan het na het zetten worden gesneden, of kan tussen het gat en de zetlijn een ontlastingssnede worden aangebracht."
+      }
+    ]
+  },
+  "welding": {
+    "slug": "lassen",
+    "name": "Lassen",
+    "h1": "Lassen van plaatwerkdelen en constructies: TIG, MIG/MAG en puntlassen",
+    "metaTitle": "Plaatwerk lassen: TIG, MIG en puntlassen | Microns Hub",
+    "metaDescription": "Ontwerpgids voor lassen van plaatwerk: TIG, MIG/MAG en puntlassen, lassymbolen volgens ISO 2553, beheersing van vervorming en ISO 5817-kwaliteitsniveaus.",
+    "lead": "Lassen verbindt plaatwerkdelen tot blijvende samenstellingen, meestal door TIG-, MIG/MAG- of weerstandspuntlassen. Deze gids behandelt de proceskeuze, het dimensioneren en plaatsen van lassen om vervorming te beperken, lasbare materialen en hoe lassymbolen, kwaliteitsniveaus en toleranties op de tekening worden aangegeven.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Wat TIG-, MIG/MAG- en puntlassen zijn, en wanneer lassen de juiste keuze is",
+        "paragraphs": [
+          "TIG-lassen (GTAW) gebruikt een niet-afsmeltende wolfraamelektrode onder inert gas, meestal argon, waarbij toevoegmateriaal apart wordt toegevoegd. De warmte-inbreng is goed te beheersen en de lassen zijn schoon, dus het is de gebruikelijke keuze voor dun roestvast staal, aluminium en zichtbare verbindingen, al is het langzaam.",
+          "Bij MIG/MAG-lassen wordt een afsmeltende draad door de toorts gevoerd: MIG met inert gas, meestal voor aluminium, en MAG met een actief mengsel zoals argon en koolstofdioxide, meestal voor staal. Het is sneller en geschikt voor langere naden en dikkere doorsneden.",
+          "Bij weerstandspuntlassen worden overlappende platen tussen twee elektroden samengesmolten, waarbij een laskern ontstaat zonder toevoegmateriaal. Het vereist een overlapverbinding en meestal toegang van beide zijden.",
+          "Lassen past bij verbindingen die blijvend, dicht of stijf moeten zijn. Bouten zijn geschikt voor delen die uit elkaar moeten kunnen; klinken of clinchen is vaak geschikt voor gecoate of ongelijksoortige platen. Een vorm die uit één platine wordt gezet, maakt lassen helemaal overbodig."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Gelaste plaatwerkdelen en wat u voor een offerte voor laswerk stuurt",
+        "paragraphs": [
+          "Typische gelaste onderdelen zijn frames, behuizingen, lekdichte bakken en tanks, beugels met versterkingsschotten en machineafschermingen.",
+          "Microns Hub maakt onderdelen zelf in Heraklion, Griekenland, maakt offertes op basis van een 3D-model of tekening en accepteert enkelstuks. Stuur ons voor een offerte voor een gelast onderdeel:"
+        ],
+        "bullets": [
+          "Een 3D-model (STEP) van de samenstelling, met elk plaatdeel als afzonderlijk lichaam.",
+          "Een tekening met lassymbolen, het kwaliteitsniveau en de maten die na het lassen moeten worden aangehouden.",
+          "Materiaalsoort en dikte van elk onderdeel.",
+          "Het benodigde aantal.",
+          "De afwerking: zoals gelast, vlak geslepen, geborsteld, gepassiveerd of gecoat."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Ontwerpregels voor gelast plaatwerk en lasvervorming",
+        "paragraphs": [
+          "Lasmetaal krimpt bij het afkoelen en trekt het onderdeel uit vorm. Gangbare ontwerprichtlijnen zijn: lassen niet overdimensioneren, lassen dicht bij of gebalanceerd rond de neutrale lijn plaatsen, en onderbroken lassen gebruiken waar een doorgaande naad niet nodig is.",
+          "Vlakken en gaten die nauwkeurig moeten blijven, worden gewoonlijk na het lassen verspaand of gericht."
+        ],
+        "table": {
+          "caption": "Vuistregels voor gelast plaatwerk (uitgangspunten, geen grenzen)",
+          "head": [
+            "Regel",
+            "Typische waarde",
+            "Waarom"
+          ],
+          "rows": [
+            [
+              "Afmeting hoeklas",
+              "Beenlengte ≈ dunste deel; keeldoorsnede a ≈ 0,7 × beenlengte",
+              "Te grote lassen geven meer warmte en vervorming"
+            ],
+            [
+              "Stompe I-naad",
+              "Geen afschuining tot ongeveer 3 mm, eenzijdig",
+              "Dikkere verbindingen hebben een afschuining nodig"
+            ],
+            [
+              "Laskern bij puntlassen",
+              "d ≈ 5√t (t in mm)",
+              "Bepaalt sterkte en flensbreedte"
+            ],
+            [
+              "Steek van puntlassen",
+              "Ongeveer 3 kerndiameters of meer",
+              "Beperkt nevenstroom (shunting)"
+            ],
+            [
+              "Dikteverhouding bij puntlassen",
+              "Tot ongeveer 3:1",
+              "Houdt de warmtebalans beheersbaar"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialen voor TIG-, MIG/MAG- en puntlassen",
+        "paragraphs": [
+          "Constructiestaal S235 en S355 is met alle drie processen goed lasbaar en is de gebruikelijke keuze voor frames. Middelkoolstofstaal C45 vraagt voorwarmen en gecontroleerd afkoelen om harde, scheurgevoelige zones te voorkomen, en wordt daarom vaker verspaand dan gelast.",
+          "Roestvast staal 304 en 316L is met alle drie processen goed lasbaar, maar vervormt meer dan koolstofstaal door de hogere thermische uitzetting en lagere warmtegeleiding. Het koolstofarme 316L vermindert het risico op sensibilisatie bij de las; aanloopkleuren worden verwijderd door beitsen en passiveren.",
+          "Aluminium 6061 en 6082 worden TIG- of MIG-gelast met toevoegmateriaal uit de 4xxx- of 5xxx-serie, maar de warmtebeïnvloede zone verliest een groot deel van de T6-sterkte. Aluminium 7075 wordt algemeen als ongeschikt voor smeltlassen beschouwd vanwege warmscheuren. Titanium grade 5 kan TIG-gelast worden met inert beschermgas aan beide zijden van de las, omdat verontreiniging door lucht de verbinding bros maakt."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Lassymbolen, kwaliteitsniveaus en toleranties voor gelaste constructies",
+        "paragraphs": [
+          "ISO 2553:2019 geeft de regels voor het weergeven van lasverbindingen op tekeningen, inclusief geometrie, vervaardiging, kwaliteit en beproeving. De afmeting van een hoeklas wordt gewoonlijk opgegeven als keeldoorsnede (bijvoorbeeld a3) of beenlengte (bijvoorbeeld z4). De norm staat twee aanduidingssystemen toe, dus de tekening moet vermelden welk systeem wordt gebruikt.",
+          "Toelaatbare onvolkomenheden worden bepaald door het kwaliteitsniveau: ISO 5817:2023 voor smeltgelast staal, nikkel, titanium en hun legeringen, en ISO 10042:2018 voor booggelast aluminium. Beide gelden voor materiaal vanaf ongeveer 0,5 mm dikte en gebruiken de niveaus B, C en D, waarbij B het strengst is. Weerstandspuntlassen vallen buiten beide en worden meestal gespecificeerd via kerngrootte en beproeving.",
+          "Algemene toleranties voor lengtes, hoeken, vorm en positie van gelaste samenstellingen kunnen worden opgeroepen uit ISO 13920:2023, die vier klassen kent op basis van gebruikelijke werkplaatsnauwkeurigheid. Montagevlakken en boringen hebben afzonderlijke vorm- en plaatstoleranties ten opzichte van een referentie nodig."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Moet ik TIG- of MIG/MAG-lassen op mijn tekening specificeren?",
+        "a": "Meestal is het beter om lasafmeting, kwaliteitsniveau en afwerking op te geven en het proces aan de plaatwerker over te laten. TIG wordt doorgaans gekozen voor dunne plaat, roestvast staal, aluminium en zichtbare lassen; MIG/MAG voor langere naden en dikker staal, waar de neersmeltsnelheid belangrijker is dan het uiterlijk."
+      },
+      {
+        "q": "Hoeveel vervormt lassen een plaatwerkdeel?",
+        "a": "Er is geen vast getal: het hangt af van materiaal, dikte, lasafmeting en lay-out. Kleinere, gebalanceerde en onderbroken lassen in combinatie met opspanmallen verminderen vervorming. Als een vlak of gatenpatroon na het lassen nauwkeurig moet zijn, markeer het dan op de tekening, zodat het daarna kan worden verspaand of gericht."
+      },
+      {
+        "q": "Is een 3D-model voldoende, of heb ik lassymbolen nodig?",
+        "a": "Een 3D-model toont de geometrie, maar meestal niet het lastype, de afmeting, de lengte of het kwaliteitsniveau, zodat de plaatwerker die zelf zou moeten kiezen. Een tekening met ISO 2553-symbolen, of een notitie met lasafmeting, omvang en kwaliteitsniveau, neemt die onduidelijkheid weg."
+      },
+      {
+        "q": "Verzwakt lassen aluminium 6061 of 6082?",
+        "a": "Ja, plaatselijk. In de T6-toestand verliest de warmtebeïnvloede zone een aanzienlijk deel van haar sterkte, en het lasmetaal is doorgaans zwakker dan de basislegering. Ontwerpers gebruiken verlaagde sterktewaarden nabij lassen, plaatsen lassen in minder belaste zones of laten het onderdeel, waar praktisch, na het lassen oplossingsgloeien en verouderen."
+      }
+    ]
+  },
+  "anodizing": {
+    "slug": "anodiseren",
+    "name": "Anodiseren",
+    "h1": "Aluminium onderdelen anodiseren: ontwerpgids voor zwavelzuur- en hardanodiseren",
+    "metaTitle": "Aluminium anodiseren: ontwerpgids | Microns Hub",
+    "metaDescription": "Aluminium anodiseren: zwavelzuur en hard, kleuren en sealen volgens ISO 7599 en ISO 10074. Ontwerpregels voor aangroei, afdekken, schroefdraad en legering.",
+    "lead": "Anodiseren zet het oppervlak van een aluminium onderdeel om in een harde, poreuze oxidelaag die uit het metaal zelf groeit in plaats van erop te worden aangebracht. Deze gids behandelt zwavelzuur- en hardanodiseren, kleuren en sealen, en de keuzes voor aangroei, afdekken en legering die u op de tekening vastlegt voordat u bestelt.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Wat anodiseren is en wanneer u ervoor kiest",
+        "paragraphs": [
+          "Bij anodiseren is het onderdeel de anode in een zuur elektrolyt, meestal zwavelzuur. De stroom zet het oppervlak om in oxide; een deel van de laag groeit naar buiten en een deel dringt het metaal in, zodat de laag niet kan afbladderen zoals verf. Hardanodiseren verloopt kouder bij een hogere stroomdichtheid en geeft dikkere, dichtere, slijtvaste lagen. De Amerikaanse specificatie MIL-PRF-8625 noemt deze Type II en Type III.",
+          "Anodiseren is geschikt voor aluminium onderdelen die corrosiebestendigheid, een ingekleurde afwerking, elektrische isolatie of een slijtvlak nodig hebben. Een ander proces is beter waar het oppervlak geleidend moet blijven (een conversielaag), waar het onderdeel daarna wordt gelast of gezet, of waar vermoeiing kritisch is, omdat anodische lagen, vooral hardanodiseerlagen, de vermoeiingssterkte verlagen."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Geanodiseerde onderdelen en wat u voor een offerte stuurt",
+        "paragraphs": [
+          "Typische geanodiseerde onderdelen zijn verspaande behuizingen, frontpanelen, beugels, optische houders, opspanmiddelen, zuigers en glijgeleidingen. Microns Hub maakt onderdelen zelf in Heraklion, Griekenland, maakt offertes op basis van een 3D-model of tekening en accepteert enkelstuks. Stuur voor een offerte voor een geanodiseerd onderdeel:"
+        ],
+        "bullets": [
+          "3D-model (STEP) en tekening",
+          "legering en toestand, bijvoorbeeld 6082-T6",
+          "aantal",
+          "afwerking: zwavelzuur of hard, laagdikte, kleur, gesealed of niet gesealed",
+          "af te dekken vlakken en toelaatbare contactpunten"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Ontwerpregels voor anodiseren: aangroei, randen en afdekken",
+        "paragraphs": [
+          "Een gangbare regel is dat ongeveer de helft van een hardanodiseerlaag boven het oorspronkelijke oppervlak uitgroeit en de helft erin dringt; dunnere zwavelzuurlagen groeien voor een kleiner deel naar buiten. De onderstaande waarden zijn gangbare werkplaatspraktijk, geen grenzen uit een norm; gebruik voor nauwe kenmerken de eigen gegevens van de anodiseerder.",
+          "Markeer af te dekken kenmerken zoals pasboringen, schroefdraad en geslepen vlakken op de tekening, en geef aan waar een contactklem mag zitten, omdat die plek onbehandeld blijft. Anodiseren neemt bewerkingssporen over, dus werk het oppervlak eerst af; glasparelstralen geeft een egaal mat uiterlijk. Kleurstof wordt vóór het sealen aangebracht, en hardanodiseerlagen voor slijtage blijven vaak ongesealed, omdat sealen de abrasiebestendigheid vermindert."
+        ],
+        "table": {
+          "caption": "Typische ontwerpwaarden voor anodiseren",
+          "head": [
+            "Regel",
+            "Typische waarde",
+            "Waarom"
+          ],
+          "rows": [
+            [
+              "Laagdikte decoratief en beschermend",
+              "ongeveer 5 tot 25 µm",
+              "dikkere lagen voor buitenblootstelling"
+            ],
+            [
+              "Laagdikte hardanodiseren",
+              "ongeveer 25 tot 75 µm, vaak 50 µm",
+              "dikkere lagen worden bros en ruw"
+            ],
+            [
+              "Diameterverandering",
+              "ongeveer 2 × aangroei",
+              "aangroei treedt aan beide zijden op"
+            ],
+            [
+              "Verandering flankdiameter bij 60°-schroefdraad",
+              "ongeveer 4 × aangroei",
+              "de flankhoek vermenigvuldigt de aangroei; afdekken of vooraf op maat brengen"
+            ],
+            [
+              "Uitwendige randradius, hardanodiseren",
+              "ongeveer 0,5 mm of meer",
+              "de laag scheurt en verbrandt op scherpe randen"
+            ],
+            [
+              "Blinde gaten en sleuven",
+              "de laag wordt dunner, vaak voorbij ongeveer één diameter diepte",
+              "elektrolyt en stroom bereiken de bodem slecht"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Aluminiumlegeringen voor anodiseren en hun invloed op de kleur",
+        "paragraphs": [
+          "6061 en 6082 geven een heldere, egale laag die kleurstof gelijkmatig opneemt, en zijn daarom de gebruikelijke keuze voor gekleurde en cosmetische onderdelen. 7075 kan zwavelzuur- en hardgeanodiseerd worden en wordt gekozen om zijn sterkte, maar heldere lagen kunnen licht geel ogen en ingekleurde kleuren kunnen afwijken van dezelfde kleurstof op 6061 of 6082. Koperrijke 2xxx-legeringen en gietlegeringen met veel silicium geven donkerdere, minder egale lagen.",
+          "Hardanodiseerlagen zijn van nature grijs tot donkerbrons; zwart is de gebruikelijke ingekleurde hardanodiseerlaag. Andere metalen vragen andere afwerkingen: roestvast staal 304 en 316L wordt gepassiveerd, staal C45 en S235/S355 wordt galvanisch behandeld of geverfd, en titanium grade 5 wordt met een ander proces geanodiseerd, dat wordt gebruikt voor interferentiekleuren of tegen vreten (anti-galling)."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranties en laagdikte voor geanodiseerde onderdelen specificeren",
+        "paragraphs": [
+          "Vermeld of maten vóór of na het anodiseren gelden; eindmaten, waarbij de aangroei aan de verspaner wordt overgelaten, zijn veiliger. Algemene toleranties vallen nu onder ISO 2768:2026, die ISO 2768-1:1989 heeft vervangen; tekeningen vermelden vaak nog \"ISO 2768-m\", dus vermeld welke uitgave bedoeld is. Pastoleranties zoals H7 kunnen nauwer zijn dan de aangroei van de laag, dus die kenmerken worden afgedekt of verspaand tot een overeengekomen maat vóór het anodiseren.",
+          "Specificeer de laag via de norm: ISO 7599:2018 voor decoratieve en beschermende lagen, die hun eigenschappen, beproevingsmethoden en minimale prestatie-eisen vastlegt, en ISO 10074:2021 voor harde anodische lagen, waarvan bijlage A de informatie opsomt die de klant aan de anodiseerder verstrekt. De laagdikte wordt gewoonlijk gecontroleerd met wervelstroommeting, zoals beschreven in ASTM B244, op benoemde significante vlakken."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Verandert anodiseren de maat van mijn onderdeel?",
+        "a": "Ja. De laag groeit deels naar buiten, dus uitwendige maten nemen toe en gaten worden kleiner. Een gangbare regel bij hardanodiseren is dat ongeveer de helft van de laag aangroei is, zodat een laag van 50 µm ongeveer 50 µm aan een diameter toevoegt. Zwavelzuurlagen veranderen een diameter minder, meestal een paar tot ongeveer twintig micrometer, wat van belang is voor passingen en schroefdraad."
+      },
+      {
+        "q": "Kan een geanodiseerd onderdeel elektrisch worden geaard?",
+        "a": "De anodische laag is een elektrische isolator, dus een geanodiseerd oppervlak maakt geen betrouwbaar aardcontact. Waar contact nodig is, dekt u die zones af zodat ze onbehandeld blijven, verwijdert u de laag plaatselijk door na het anodiseren te verspanen, of kiest u in plaats daarvan een geleidende conversielaag."
+      },
+      {
+        "q": "Waarom zien twee onderdelen in dezelfde kleur er verschillend uit?",
+        "a": "De kleur hangt af van legering, toestand, oppervlakteafwerking, laagdikte en de conditie van het kleurbad. Verschillende legeringen of staafcharges nemen dezelfde kleurstof verschillend op, en een gestraald oppervlak ziet er lichter uit dan een verspaand oppervlak. Om de kleur gelijk te houden, gebruikt u één legering en één voorbewerking, anodiseert u de onderdelen samen en spreekt u een referentiemonster af."
+      },
+      {
+        "q": "Moet ik kiezen voor hardanodiseren of zwavelzuuranodiseren?",
+        "a": "Kies zwavelzuuranodiseren voor corrosiebescherming, uiterlijk en ingekleurde kleuren. Kies hardanodiseren voor glijdend of schurend contact, zoals bij zuigers en geleidingen, en accepteer daarbij een donkerdere natuurlijke kleur, meer aangroei en een lagere vermoeiingssterkte."
+      }
+    ]
+  },
+  "powder-coating": {
+    "slug": "poedercoaten",
+    "name": "Poedercoaten",
+    "h1": "Poedercoaten van stalen en aluminium onderdelen: een ontwerpgids",
+    "metaTitle": "Poedercoaten: ontwerpgids voor metalen delen | Microns Hub",
+    "metaDescription": "Poedercoaten van stalen en aluminium onderdelen: voorbehandeling, laagdikte, toeslag voor gaten, randradii, afdekken, hechtingstests en corrosiviteit.",
+    "lead": "Bij poedercoaten wordt een droog thermohardend poeder elektrostatisch op een metalen onderdeel gespoten en in een oven uitgehard tot een gesloten laag, doorgaans 60 tot 120 µm dik. Deze gids behandelt wanneer het geschikt is voor stalen en aluminium onderdelen, hoe u ontwerpt met het oog op voorbehandeling, randen en afdekken, en wat u op de tekening specificeert.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Wat poedercoaten is en wanneer u ervoor kiest",
+        "paragraphs": [
+          "Het poeder, meestal een polyester-, epoxy- of hybridehars, wordt in een spuitpistool elektrostatisch geladen en aangetrokken door het geaarde onderdeel. In de oven, gewoonlijk bij een metaaltemperatuur van ongeveer 160 tot 200 °C gedurende ongeveer 10 tot 20 minuten afhankelijk van het poeder, smelt het, vloeit het uit en vernet het tot een oplosmiddelvrije laag met goede slag- en chemische bestendigheid.",
+          "Het is geschikt voor beugels, frames, behuizingen en kasten die kleur en corrosiebescherming nodig hebben. Kies een ander proces wanneer de afwerking dun of geleidend moet zijn (anodiseren of een conversielaag op aluminium, een galvanische laag op staal), wanneer het onderdeel de uithardingstemperatuur niet verdraagt, of wanneer staal een opofferende zinkbescherming nodig heeft (thermisch verzinken, alleen of onder poeder). Onderdelen voor buiten krijgen normaal polyester, omdat epoxy in zonlicht krijt."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Onderdelen met poedercoating en wat u voor een offerte stuurt",
+        "paragraphs": [
+          "Typische onderdelen zijn plaatwerkbehuizingen, gelaste frames, machineafschermingen, beugels en verspaande aluminium behuizingen. Microns Hub maakt onderdelen zelf in Heraklion, Griekenland, maakt offertes op basis van een 3D-model of tekening en accepteert enkelstuks. Stuur ons:"
+        ],
+        "bullets": [
+          "een 3D-model (STEP) en een tekening waarop af te dekken schroefdraad, gaten en vlakken zijn gemarkeerd",
+          "het aantal, het basismateriaal en de toestand",
+          "poedertype, kleur (bijvoorbeeld een RAL-code), glansgraad en structuur",
+          "beoogde laagdikte en de corrosiviteitscategorie van de gebruiksomgeving"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Ontwerpregels voor poedercoaten",
+        "paragraphs": [
+          "Beschouw deze als vuistregels en stem ze af met de coater.",
+          "Gietstukken en verzinkt staal kunnen tijdens het uitharden gas afgeven, waardoor de laag blaasjes vormt; voorverwarmen of een ontgassingspoeder is een gangbare oplossing."
+        ],
+        "table": {
+          "caption": "Typische ontwerpregels voor poedercoaten",
+          "head": [
+            "Regel",
+            "Typische waarde",
+            "Waarom"
+          ],
+          "rows": [
+            [
+              "Laagdikte, zichtvlakken",
+              "Ongeveer 60 tot 80 µm, één laag",
+              "Dekking zonder overmatige opbouw"
+            ],
+            [
+              "Gaten en sleuven",
+              "Vergroten met ongeveer tweemaal de laagdikte, of afdekken",
+              "De coating bouwt aan beide zijden op"
+            ],
+            [
+              "Buitenranden",
+              "Radius van ongeveer 0,5 tot 1 mm of meer",
+              "De laag wordt dunner op scherpe randen"
+            ],
+            [
+              "Diepte van uitsparingen",
+              "Bij voorkeur niet groter dan de breedte",
+              "Het kooi-van-Faraday-effect houdt poeder uit diepe, smalle uitsparingen"
+            ],
+            [
+              "Ophangpunt",
+              "Een klein gat op een verborgen vlak",
+              "Onderdelen worden opgehangen en geaard via blank contact"
+            ],
+            [
+              "Holle profielen en overlapverbindingen",
+              "Aftap- en ontluchtingsgaten; overlappen dichtlassen",
+              "Ingesloten vloeistof en lucht treden in de oven naar buiten"
+            ],
+            [
+              "Schroefdraad, pas- en aardvlakken",
+              "Afdekken, of na het coaten opnieuw tappen en ruimen",
+              "De coating verandert passingen en blokkeert elektrisch contact"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materialen voor poedercoaten",
+        "paragraphs": [
+          "Koolstofstaal zoals constructiestaal S235 en S355 en C45 is het meest voorkomende substraat. Stralen, vaak tot reinheidsgraad Sa 2½ volgens ISO 8501-1:2007, geeft een schoon, geprofileerd oppervlak dat wordt gecoat voordat vliegroest ontstaat; ontvetten en fosfateren is het gebruikelijke alternatief voor plaat.",
+          "Aluminiumlegeringen 6061 en 6082 laten zich goed coaten na een chromaatvrije conversievoorbehandeling. 7075 kan worden gecoat, maar de uithardingscyclus kan de T6-toestand licht oververouderen, dus controleer de sterkte waar de marges krap zijn.",
+          "Roestvast staal 304 en 316L heeft zelden een coating nodig voor corrosiebestendigheid; voor kleur wordt licht aangestraald (sweepen) of een primer gebruikt, omdat het passieve oppervlak een zwakke hechting geeft. De meeste kunststoffen zijn ongeschikt: ze zijn niet geleidend en veel ervan verdragen de uithardingstemperatuur niet."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Poedercoaten op tekeningen specificeren: toleranties en tests",
+        "paragraphs": [
+          "Vermeld of maten vóór of na het coaten gelden. ISO 2768:2026, die ISO 2768-1:1989 heeft vervangen, legt algemene tolerantiegrenzen vast voor lengte- en hoekmaten, maar houdt geen rekening met de laagopbouw; geef getolereerde boringen (bijvoorbeeld een H7-passing) en referentievlakken daarom een afdeknotitie of een tolerantie na het coaten.",
+          "Specificeer de laagdikte als minimum en maximum in µm, gemeten op overeengekomen vlakken met een magnetische meter op staal of een wervelstroommeter op aluminium. De hechting wordt gewoonlijk gecontroleerd met de ruitjesproef (cross-cut) van ISO 2409:2020, waarbij vaak classificatie 0 of 1 wordt geaccepteerd. ISO 12944-2:2017 deelt de atmosferische corrosiviteit voor staalconstructies in van C1 (zeer laag) tot C5 (zeer hoog) plus CX (extreem); door de categorie te noemen, kunnen voorbehandeling en laagopbouw daarop worden afgestemd."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Hoeveel voegt poedercoaten toe aan de maten van een onderdeel?",
+        "a": "Een typische enkele laag voegt ongeveer 60 tot 80 µm toe aan elk gecoat oppervlak, dus een gat of sleuf verliest ongeveer het dubbele daarvan, terwijl randen en diepe uitsparingen minder krijgen. Waar een passing belangrijk is, dekt u het kenmerk af of geeft u de tolerantie na het coaten op."
+      },
+      {
+        "q": "Kunnen gaten met schroefdraad worden gepoedercoat?",
+        "a": "Ze worden meestal afgedekt met siliconen pluggen, zodat de schroefdraad schoon blijft en correct met kalibers te controleren is. Als alternatief wordt de schroefdraad mee gecoat en opnieuw getapt, waardoor blank metaal overblijft. Markeer elke af te dekken schroefdraad op de tekening."
+      },
+      {
+        "q": "Is poedercoaten voldoende voor onderdelen buiten of aan de kust?",
+        "a": "Dat hangt af van de corrosiviteitscategorie van de locatie. Bij milde blootstelling is een enkele polyesterlaag op gefosfateerd of gestraald staal gebruikelijk. Voor C4 en C5 adviseren coaters vaak een zinkrijke primer of verzinkt staal onder het poeder en een grotere laagopbouw."
+      },
+      {
+        "q": "Hoe wordt de hechting van een poedercoating gecontroleerd?",
+        "a": "Meestal met de ruitjesproef van ISO 2409:2020: er wordt een rasterpatroon door de laag tot op het metaal gesneden, losse coating wordt met een borstel of tape verwijderd, en het resultaat wordt geclassificeerd van 0 (geen loslating) tot 5. Spreek af welke vlakken worden getest en hoe groot de steekproef is."
+      }
+    ]
+  }
+}

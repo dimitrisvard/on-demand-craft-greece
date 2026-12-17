@@ -932,6 +932,18 @@ procedure) before the material pages can link them.
   - The sitemap entries come from the same route data.
   - Every generated file comes from `scripts/seo-repair/service-subs.ts`.
   - A language is routed and linked only once its file is complete. The 13 translations come next.
+- **Service sub-pages, 13 translations** (17 Dec). The seven pages now exist in all 14 languages under the localized
+  parent with an ASCII localized slug (for example `/de/dienstleistungen/cnc-bearbeitung/cnc-fraesen`).
+  - One translator per language, then an independent reviewer per language who corrected the text. The reviewed files
+    are `service-subs/<lang>.json`.
+  - A separate script check compared every number, standard designation and certificate word with the English: they
+    match in all 13 languages (the only differences are Czech compound forms such as "3osé").
+  - Generated with `scripts/seo-repair/service-subs.ts 2026-12-15`: route slugs in `serviceSubs.ts`, words in
+    `serviceSubs-i18n/<lang>.json`. Sitemap, hreflang (14 languages plus x-default), parent and hub links follow the
+    route data.
+  - Fix found by the tests: the hreflang links of sub-pages and material pages printed the Finnish parent slug
+    (`cnc-työstö`, `levytyöstö`) unencoded, while canonical and the other pages print it percent-encoded. The shared
+    hreflang helper now encodes the path the same way (`encodePath`), so head and sitemap print the same address.
 - **Standards on material pages.** Under the designations table there is now a list of the standards each material
   page names, linked to their pool entries.
   - The patterns are in `middleware/data/namedStandards.ts`; the pool data is in `poolStandards.json`, written by the

@@ -114,10 +114,10 @@ describe('crawler HTML of both handlers', () => {
         const html = wk.outcome!.body;
         const text = serviceSubsText(lang)![id];
         expect(html).toContain(`<html lang="${lang}"`);
-        expect(html).toContain(`<link rel="canonical" href="${SITE}${path}"`);
+        expect(html).toContain(`<link rel="canonical" href="${SITE}${encodeURI(path)}"`);
         const hreflangs = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]);
         expect(hreflangs).toEqual([
-          ...LANGS.map((l) => [l, `${SITE}${localizedPath(l, 'service-sub', id)}`]),
+          ...LANGS.map((l) => [l, `${SITE}${encodeURI(localizedPath(l, 'service-sub', id))}`]),
           ['x-default', `${SITE}${localizedPath('en', 'service-sub', id)}`],
         ]);
         const title = decode(/<title>([^<]*)<\/title>/.exec(html)![1]);

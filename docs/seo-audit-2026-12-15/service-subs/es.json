@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cnc-milling",
+    "slug": "fresado-cnc",
+    "name": "Fresado CNC",
+    "h1": "Fresado CNC: reglas de diseño, materiales y tolerancias para piezas fresadas",
+    "metaTitle": "Fresado CNC: reglas de diseño y tolerancias | Microns Hub",
+    "metaDescription": "Guía de fresado CNC: radios, profundidad de cajeras, espesor de pared, materiales, ISO 2768:2026, ajustes ISO 286, rugosidad y qué enviar para presupuesto.",
+    "lead": "El fresado CNC elimina material de una pieza amarrada mediante fresas giratorias de varios filos y genera caras planas, cajeras, ranuras, agujeros y contornos en piezas prismáticas. Esta página explica cuándo elegir el fresado, qué enviar para pedir un presupuesto, las reglas de diseño, los materiales y las tolerancias.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qué es el fresado CNC y cuándo elegirlo",
+        "paragraphs": [
+          "En una máquina de 3 ejes, la fresa accede a la pieza desde una sola dirección en cada amarre, por lo que los elementos situados en otras caras requieren volver a amarrar la pieza. El fresado indexado 3+2 o el fresado simultáneo de 5 ejes inclina la herramienta o la pieza para alcanzar caras inclinadas y superficies de forma libre con menos amarres.",
+          "El fresado es adecuado para piezas prismáticas, desde prototipos unitarios hasta series. Las piezas principalmente de revolución, como los ejes, suelen salir más baratas en el torno; los contornos planos de placa suelen ser más rápidos con corte láser o por chorro de agua, y los radios interiores muy pequeños o las ranuras profundas y estrechas en material templado pueden requerir electroerosión (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Piezas fresadas CNC típicas y qué enviar para pedir presupuesto",
+        "paragraphs": [
+          "Entre las piezas fresadas típicas se encuentran carcasas, soportes, placas adaptadoras, utillajes, bloques de distribución, disipadores de calor y postizos de molde.",
+          "Microns Hub fabrica las piezas por sí mismo en Heraklion (Grecia), elabora presupuestos a partir de un modelo 3D o de un plano y acepta piezas unitarias. Una solicitud completa incluye los elementos de la lista siguiente; si el modelo y el plano no coinciden, indique cuál prevalece."
+        ],
+        "bullets": [
+          "Un modelo 3D en STEP u otro formato neutro.",
+          "Un plano 2D (PDF) con cotas toleradas, roscas, referencias y textura superficial.",
+          "La cantidad, incluidos los pedidos repetidos previstos.",
+          "El material y su estado, por ejemplo aluminio 6082-T6.",
+          "El acabado: en bruto de mecanizado, microgranallado, anodizado o con recubrimiento galvánico, y las caras que deben enmascararse."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Reglas de diseño para piezas fresadas CNC",
+        "paragraphs": [
+          "Son reglas prácticas habituales para herramientas estándar, no límites estrictos; los valores más ajustados suelen costar más.",
+          "Los rebajes (undercuts) necesitan fresas especiales, como las de ranura en T o de cola de milano, y cada cara mecanizada adicional suele añadir un amarre. Defina el matado de aristas con una indicación de chaflán o de radio."
+        ],
+        "table": {
+          "caption": "Reglas de diseño habituales para el fresado CNC",
+          "head": [
+            "Regla",
+            "Valor típico",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Radio de esquina interior",
+              "Aproximadamente 1/3 de la profundidad de la cajera o más, algo mayor que el radio de la fresa",
+              "Permite una fresa más rígida, con menos vibraciones"
+            ],
+            [
+              "Profundidad de cajera",
+              "Hasta unas 4 × el diámetro de la fresa",
+              "Las herramientas largas se flexionan"
+            ],
+            [
+              "Espesor de pared",
+              "Mínimo de aproximadamente 0,8 mm en metales y 1,5 mm en plásticos",
+              "Las paredes delgadas se flexionan"
+            ],
+            [
+              "Profundidad de agujero taladrado",
+              "Unas 4 × el diámetro; a más profundidad se requiere taladrado con picoteo",
+              "Evacuación de virutas, desviación de la broca"
+            ],
+            [
+              "Diámetro de agujero",
+              "Diámetros de broca estándar",
+              "Evita la interpolación o el escariado"
+            ],
+            [
+              "Profundidad de rosca",
+              "Aproximadamente 1,5 × el diámetro nominal, más en materiales blandos",
+              "Las roscas más largas apenas añaden resistencia"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiales para el fresado CNC",
+        "paragraphs": [
+          "El aluminio es el metal que se fresa con más frecuencia porque se corta rápido y con poco desgaste de herramienta. Los aluminios 6082 y 6061 son aleaciones de uso general que se anodizan bien; el 7075 es adecuado para piezas muy cargadas.",
+          "El acero estructural S235/S355 sirve para utillajes y placas base; el C45 es un acero de medio carbono que puede bonificarse (templado y revenido). Los aceros inoxidables 304 y 316L resisten la corrosión, pero se endurecen por deformación, por lo que requieren herramientas afiladas y una carga de viruta constante. El titanio grado 5 es resistente y ligero, pero su baja conductividad térmica concentra el calor en el filo de corte.",
+          "El latón CuZn39Pb3 es de fácil mecanizado; el cobre Cu-ETP se elige por su conductividad, pero es blando y forma rebabas con facilidad. El POM (acetal) se mecaniza con limpieza, el PEEK resiste altas temperaturas y productos químicos agresivos, y el PA12 absorbe menos humedad que el PA6 o el PA66. Los plásticos suelen necesitar tolerancias más amplias que los metales porque se dilatan más con el calor."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerancias y textura superficial en el fresado CNC",
+        "paragraphs": [
+          "Las cotas sin tolerancia individual quedan cubiertas por una nota de tolerancias generales. La norma vigente es la ISO 2768:2026, que sustituyó a la ISO 2768-1:1989; muchos planos siguen indicando las antiguas letras de clase, como «ISO 2768-m», así que indique qué edición se aplica.",
+          "Los ajustes de agujeros y pasadores utilizan el sistema de códigos ISO de la ISO 286-1:2010, por ejemplo un agujero Ø10 H7 para un pasador de centrado. La planitud de una cara de estanqueidad o la posición de un patrón de agujeros respecto a las referencias se especifican con tolerancias geométricas según la ISO 1101:2017. Un esquema de referencias claro es importante en piezas con varios amarres, porque al volver a amarrar la pieza los elementos pueden desplazarse.",
+          "La textura superficial se indica con los símbolos de la ISO 21920-1:2021. Las caras en bruto de fresado suelen rondar Ra 3,2 µm, Ra 1,6 µm es habitual con pasadas de acabado, y Ra 0,8 µm o valores más finos suelen requerir trabajo de acabado adicional. Especifique valores finos solo en las caras funcionales."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Qué diferencia hay entre el fresado de 3 ejes y el de 5 ejes?",
+        "a": "El fresado de 3 ejes accede a la pieza desde una sola dirección en cada amarre. El fresado de 5 ejes inclina la herramienta o la pieza, de modo que los agujeros inclinados y las superficies contorneadas necesitan menos cambios de amarre."
+      },
+      {
+        "q": "¿Necesito un plano si envío un modelo 3D?",
+        "a": "Un modelo 3D define la geometría, pero normalmente no contiene tolerancias, especificaciones de roscas ni textura superficial. Sin plano, se aplica una única tolerancia general a todas las cotas. Se recomienda un plano siempre que haya elementos críticos, como alojamientos de rodamientos o caras de estanqueidad."
+      },
+      {
+        "q": "¿Por qué una cajera fresada CNC no puede tener esquinas interiores vivas?",
+        "a": "Las fresas de mango son redondas, por lo que una esquina interior vertical conserva como mínimo el radio de la fresa. Las fresas más pequeñas dejan un radio menor, pero no pueden cortar tan profundo sin flexionarse. Si la pieza de acoplamiento tiene una esquina viva, añada un alivio tipo dog-bone o achaflane la pieza de acoplamiento. Los radios de esquina muy pequeños suelen requerir electroerosión."
+      },
+      {
+        "q": "¿Qué significa hoy «ISO 2768-m» en un plano de fresado?",
+        "a": "La letra se refiere a una clase de tolerancia de la ISO 2768-1:1989, que ha sido anulada y sustituida por la ISO 2768:2026. En los planos nuevos, compruebe las clases de la edición vigente antes de trasladar una letra antigua e indique la edición en la nota de tolerancias."
+      }
+    ]
+  },
+  {
+    "id": "cnc-turning",
+    "slug": "torneado-cnc",
+    "name": "Torneado CNC",
+    "h1": "Torneado CNC: guía de diseño para ejes, casquillos y piezas roscadas",
+    "metaTitle": "Torneado CNC: diseño de piezas torneadas | Microns Hub",
+    "metaDescription": "Reglas de diseño de ejes, casquillos y pasadores torneados CNC: longitudes, radios, roscas, materiales y cómo indicar ajustes ISO 286 y acabado en planos.",
+    "lead": "El torneado CNC fabrica piezas de revolución haciendo girar la pieza contra una herramienta de corte. Es el proceso habitual para ejes, casquillos, pasadores y piezas roscadas con diámetros redondos y concéntricos. Esta guía explica cuándo elegir el torneado, las reglas de diseño de las piezas torneadas y cómo especificarlas en un plano.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qué es el torneado CNC y cuándo elegirlo",
+        "paragraphs": [
+          "En un torno CNC, el material, normalmente barra, se sujeta en un plato o una pinza y gira mientras la herramienta se desplaza a lo largo del eje y transversalmente a él. El refrentado, el cilindrado, el mandrinado, el ranurado, el roscado y el tronzado se realizan a menudo en un solo amarre, lo que mantiene los diámetros coaxiales. Las herramientas motorizadas añaden herramientas accionadas que taladran agujeros transversales o fresan planos sin un segundo amarre.",
+          "El torneado es adecuado para piezas cuyos elementos comparten en su mayoría un mismo eje; una pieza principalmente prismática suele fresarse mejor. Las piezas largas y esbeltas de diámetro pequeño pueden ser adecuadas para el torneado tipo suizo, y los diámetros que necesitan tolerancias más ajustadas o acabados más finos de los que da el torneado suelen rectificarse."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Piezas torneadas CNC típicas y qué enviar para pedir presupuesto",
+        "paragraphs": [
+          "Entre las piezas torneadas típicas se encuentran ejes, casquillos, pasadores, separadores, adaptadores roscados y racores, a menudo con un plano fresado o un agujero transversal.",
+          "Microns Hub es un fabricante directo que produce las piezas por sí mismo en Heraklion (Grecia) y elabora presupuestos a partir de un modelo 3D o de un plano; se aceptan piezas unitarias. Para solicitar un presupuesto, envíe:"
+        ],
+        "bullets": [
+          "Un modelo 3D, preferiblemente en STEP.",
+          "Un plano en PDF para ajustes, roscas, rugosidad y tolerancias geométricas.",
+          "La cantidad, incluidas las repeticiones previstas.",
+          "La calidad del material y el acabado requerido."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Reglas de diseño para piezas torneadas CNC",
+        "paragraphs": [
+          "Son prácticas habituales de taller, no límites estrictos. Sitúe los diámetros críticos en elementos torneados en un solo amarre, acótelos desde un único eje de referencia y utilice roscas métricas y diámetros de broca estándar."
+        ],
+        "table": {
+          "caption": "Reglas de diseño habituales para el torneado CNC (valores típicos)",
+          "head": [
+            "Regla",
+            "Valor típico",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Longitud en voladizo",
+              "Entre 3 y 4 × el diámetro desde el plato, aproximadamente; por encima, apoyo con contrapunto",
+              "Las piezas esbeltas flectan y vibran"
+            ],
+            [
+              "Radio de esquina interior",
+              "Un radio de punta de plaquita estándar, p. ej. 0,4 o 0,8 mm",
+              "Herramientas estándar, menor concentración de tensiones"
+            ],
+            [
+              "Final de rosca",
+              "Garganta de salida o salida de rosca de aproximadamente 2 a 3 pasos",
+              "La herramienta necesita espacio para detenerse"
+            ],
+            [
+              "Anchura de garganta",
+              "Una anchura de plaquita estándar, p. ej. 2 o 3 mm",
+              "Una sola penetración da la anchura"
+            ],
+            [
+              "Profundidad de mandrinado",
+              "Aproximadamente 3 a 4 × el diámetro del agujero",
+              "Las barras de mandrinar largas vibran"
+            ],
+            [
+              "Espesor de pared de casquillos",
+              "En torno a 1 mm o más en metales, más en plásticos",
+              "Las paredes delgadas se deforman al amarrar"
+            ],
+            [
+              "Matado de aristas",
+              "Chaflán de 0,2 a 0,5 mm × 45°",
+              "Elimina rebabas, facilita el montaje"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiales para el torneado CNC",
+        "paragraphs": [
+          "Los materiales en barra se diferencian sobre todo en el control de la viruta, el desgaste de la herramienta y el comportamiento térmico. Los aluminios 6061 y 6082 son adecuados para ejes y separadores de uso general, y el 7075 aporta más resistencia. El latón CuZn39Pb3 es de fácil mecanizado porque su plomo rompe la viruta en trozos cortos. El acero C45 es un material estándar para ejes que puede bonificarse o templarse por inducción. Los inoxidables 304 y 316L se endurecen por deformación y forman virutas largas y fibrosas, por lo que necesitan herramientas afiladas y un avance constante. El titanio grado 5 conduce mal el calor y se tornea a velocidades de corte bajas. El POM mantiene bien las dimensiones en casquillos, el PA12 absorbe menos humedad que el PA6 o el PA66, y el PEEK es adecuado para altas temperaturas y productos químicos agresivos."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolerancias y acabado superficial en el torneado CNC",
+        "paragraphs": [
+          "Las cotas sin tolerancia quedan cubiertas por una nota de tolerancias generales. La norma vigente para las tolerancias generales de dimensiones lineales y angulares es la ISO 2768:2026, que sustituyó a la ISO 2768-1:1989. Muchos planos siguen citando la edición de 1989, así que indique cuál se aplica.",
+          "Los ajustes en diámetros utilizan el sistema de códigos de la ISO 286-1:2010, con las desviaciones límite tabuladas en la ISO 286-2:2010. Un alojamiento de rodamiento o de pasador suele ser H7; un eje g6 da un ajuste deslizante, h6 un ajuste de centrado preciso, k6 un ajuste de transición y p6 un ajuste ligeramente forzado.",
+          "Las tolerancias geométricas se ajustan a lo que el torneado hace bien: oscilación, cilindricidad y coaxialidad respecto a un eje de referencia. En los asientos de rodamientos, la oscilación suele describir mejor la función que unos diámetros ajustados por sí solos.",
+          "La textura superficial se indica con los símbolos gráficos de la ISO 21920-1:2021, normalmente con un valor Ra. Ra 3,2 µm es un acabado torneado típico; Ra 1,6 o 0,8 µm es habitual en superficies de giro y de estanqueidad."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Cuándo debo elegir el torneado CNC en lugar del fresado?",
+        "a": "Cuando la mayoría de los elementos comparten un eje, como en ejes, pasadores, casquillos y discos, porque el torneado produce diámetros concéntricos en un solo amarre. Una pieza mayoritariamente prismática suele fresarse. Las piezas que tienen ambos tipos de elementos pueden fabricarse a menudo en un torno con herramientas motorizadas, o bien tornearse y después fresarse."
+      },
+      {
+        "q": "¿Qué son las herramientas motorizadas en un torno?",
+        "a": "Son brocas, fresas o machos accionados en la torreta del torno, que giran con su propio husillo mientras la pieza está sujeta o se posiciona angularmente. Añaden agujeros transversales, planos y chaveteros sin un amarre de fresado aparte, y mantienen esos elementos alineados con el eje torneado."
+      },
+      {
+        "q": "¿Cómo debo especificar las roscas torneadas?",
+        "a": "Utilice la designación normalizada, por ejemplo M10 para paso grueso o M10×1,25 para paso fino, añada una clase de tolerancia como 6g para roscas exteriores e indique la longitud de rosca completa. Las roscas estándar son fáciles de comprobar con calibres; los pasos no estándar son más difíciles de inspeccionar."
+      },
+      {
+        "q": "¿Necesito un plano si envío un modelo 3D?",
+        "a": "Para piezas sencillas con tolerancias generales, basta con un modelo. Se necesita un plano cuando importan los ajustes, las roscas, la rugosidad, la oscilación o la dureza, porque un modelo no transmite esta información de forma fiable. Sin plano, todas las cotas se tratan como sujetas a tolerancias generales."
+      }
+    ]
+  },
+  {
+    "id": "laser-cutting",
+    "slug": "corte-laser",
+    "name": "Corte láser",
+    "h1": "Corte láser de chapa: reglas de diseño para recortes con láser de fibra",
+    "metaTitle": "Corte láser de chapa: guía de diseño | Microns Hub",
+    "metaDescription": "Cómo funciona el corte láser de fibra en chapa: sangría, ZAT, tamaño de agujeros y puentes, calidad de corte ISO 9013 y qué enviar para el presupuesto.",
+    "lead": "El corte láser convierte la chapa plana en recortes terminados, o en desarrollos para un plegado posterior, fundiendo una línea estrecha con un haz enfocado y expulsando el material fundido con un gas de asistencia. Esta guía explica cuándo elegir el corte con láser de fibra, las reglas de diseño, los materiales adecuados y cómo especificar la calidad de corte.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qué es el corte con láser de fibra y cuándo elegirlo",
+        "paragraphs": [
+          "Un láser de fibra enfoca su haz en un punto pequeño, perfora la chapa y después sigue una breve entrada hasta el contorno. Con oxígeno como gas de asistencia, el acero se quema en el corte y aporta calor; con nitrógeno, el gas solo expulsa el material fundido y deja un borde sin óxido. El artículo de la serie Job Knowledge de TWI sobre corte láser describe el proceso.",
+          "El corte elimina una franja estrecha, la sangría (kerf), y deja una fina zona afectada térmicamente (ZAT) a lo largo del borde. Como no requiere utillaje, el corte láser es adecuado para perfiles planos de casi cualquier contorno en cantidades pequeñas y medianas. El chorro de agua es la mejor opción cuando debe evitarse el aporte de calor, el punzonado para grandes volúmenes de elementos sencillos y el mecanizado para agujeros de tolerancia estrecha, roscas o elementos 3D."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Piezas típicas cortadas con láser y qué enviar para pedir presupuesto",
+        "paragraphs": [
+          "Entre las piezas típicas se encuentran soportes, placas de montaje, bridas, calces, paneles de cubierta, desarrollos de carcasas y piezas de bastidor con unión de lengüeta y ranura.",
+          "Microns Hub es un fabricante directo que produce las piezas por sí mismo en Heraklion (Grecia), elabora presupuestos a partir de un modelo 3D o de un plano y acepta piezas unitarias. Para solicitar un presupuesto, envíe:"
+        ],
+        "bullets": [
+          "un modelo 3D (STEP) de la pieza terminada o un DXF del desarrollo",
+          "un plano con tolerancias, requisitos de calidad de corte y los plegados, si los hay",
+          "calidad del material y espesor de la chapa",
+          "la cantidad",
+          "cualquier acabado, como desbarbado o pintura en polvo"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Reglas de diseño para chapa cortada con láser",
+        "paragraphs": [
+          "Los valores siguientes son directrices habituales de taller referidas al espesor de chapa t, no límites de una norma; varían según el material. Dibuje la pieza a su tamaño nominal, porque la compensación de la sangría se ajusta en el programa de corte. Las microuniones que sujetan las piezas pequeñas a la chapa dejan una pequeña marca."
+        ],
+        "table": {
+          "caption": "Directrices de diseño típicas para el corte con láser de fibra",
+          "head": [
+            "Elemento",
+            "Directriz típica",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Diámetro mínimo de agujero",
+              "aproximadamente 1 × t, más en chapa gruesa o inoxidable",
+              "los agujeros pequeños se sobrecalientan y salen cónicos"
+            ],
+            [
+              "Agujero o ranura respecto al borde de la pieza",
+              "aproximadamente 1 × t",
+              "un puente delgado se deforma por el calor"
+            ],
+            [
+              "Puente entre vaciados",
+              "aproximadamente 1 × t",
+              "los puentes estrechos se alabean"
+            ],
+            [
+              "Borde de agujero respecto a la línea de plegado",
+              "aproximadamente 2 × t más el radio interior de plegado",
+              "los agujeros cercanos se estiran durante el plegado"
+            ],
+            [
+              "Esquinas interiores",
+              "un radio pequeño en lugar de una esquina viva",
+              "reduce la concentración de tensiones y las quemaduras en la esquina"
+            ],
+            [
+              "Sangría",
+              "aproximadamente 0,1 a 0,3 mm en chapa fina",
+              "importa en los ajustes estrechos de ranuras"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiales para el corte láser",
+        "paragraphs": [
+          "El acero estructural S235 y S355 se corta con facilidad con oxígeno o nitrógeno. El acero C45 también se corta bien, pero su mayor contenido de carbono puede endurecer el borde de corte. Los aceros inoxidables 304 y 316L suelen cortarse con nitrógeno para obtener un borde brillante y sin óxido.",
+          "Los aluminios 6061 y 6082 son reflectantes, algo que los láseres de fibra manejan mejor que los láseres de CO2. El aluminio 7075 se puede cortar, pero en su borde pueden aparecer fisuras finas, por lo que los bordes críticos suelen mecanizarse. El cobre Cu-ETP y el latón CuZn39Pb3 son reflectantes y conductores, por lo que lo normal son espesores más finos. El titanio grado 5 suele cortarse con argón para evitar un borde frágil. La mayoría de los plásticos se mecanizan en su lugar."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Cómo especificar las tolerancias y la calidad del corte láser",
+        "paragraphs": [
+          "La ISO 9013:2017 clasifica los cortes térmicos, incluidos los cortes por láser de 0,5 a 32 mm de espesor. Califica la superficie de corte por la tolerancia de perpendicularidad o de angularidad y por la altura media del perfil (Rz5), y establece clases de tolerancia para las dimensiones de corte; citarla con los rangos requeridos define el borde aceptable.",
+          "Para las dimensiones lineales y angulares generales, la ISO 2768:2026 fija los límites de tolerancia y sustituye a la ISO 2768-1:1989, ya anulada; los planos antiguos pueden seguir citando la edición de 1989, así que indique cuál se aplica. Un agujero cortado con láser tiene una ligera conicidad, por lo que un agujero que necesita una clase de tolerancia ISO 286-1:2010 como H7 se corta a menor medida y después se taladra o se escaria. Especifique la planitud solo donde sea necesaria, ya que el calor puede curvar las piezas delgadas."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Cuál es el agujero más pequeño que se puede cortar con láser en chapa?",
+        "a": "Una directriz habitual es un diámetro de al menos el espesor de la chapa, y más en acero inoxidable grueso. Los agujeros más pequeños salen cónicos y ligeramente ovalados. Para un agujero pequeño preciso o roscado, corte un agujero piloto y después taládrelo, escaríelo o rósquelo."
+      },
+      {
+        "q": "¿Altera el corte láser las propiedades del material cerca del borde?",
+        "a": "Sí, dentro de una estrecha zona afectada térmicamente. En los aceros de bajo carbono y en los inoxidables, esto suele tener poco efecto práctico. En el C45 el borde puede endurecerse y en el aluminio 7075 puede fisurarse. Cuando el borde soporta cargas de fatiga, especifique la eliminación del material afectado."
+      },
+      {
+        "q": "¿Debo enviar un DXF o un modelo 3D para una pieza cortada con láser?",
+        "a": "Para una pieza plana basta con un DXF a escala 1:1 con contornos limpios y cerrados. Si la pieza se pliega después, un modelo 3D es más útil, porque el desarrollo puede calcularse con márgenes de plegado adecuados a las herramientas de la plegadora. En ambos casos, añada un plano."
+      },
+      {
+        "q": "¿Importa el gas de asistencia si la pieza se va a pintar o soldar?",
+        "a": "Puede importar. El acero dulce cortado con oxígeno tiene una fina capa de óxido en el borde que puede desprenderse bajo la pintura en polvo y afectar a la calidad de la soldadura, por lo que a menudo se elimina con amolado o granallado. Los bordes cortados con nitrógeno no tienen óxido y suelen necesitar menos preparación."
+      }
+    ]
+  },
+  {
+    "id": "sheet-metal-bending",
+    "slug": "plegado-chapa",
+    "name": "Plegado de chapa",
+    "h1": "Plegado de chapa en plegadora: reglas de diseño para ingenieros",
+    "metaTitle": "Plegado de chapa: reglas de diseño | Microns Hub",
+    "metaDescription": "Plegado en plegadora para diseñadores: radio interior, factor K, margen de plegado, ala mínima, distancia agujero-pliegue, alivios y sentido de laminación.",
+    "lead": "El plegado en plegadora convierte un recorte plano, cortado con láser o punzonado, en una pieza conformada presionándolo con un punzón contra una matriz en V. Esta guía explica lo que el diseñador debe definir antes de hacer el pedido: radio interior, factor K y margen de plegado, longitud mínima de ala, distancia del agujero al pliegue, alivio de plegado y dirección de laminación.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qué es el plegado en plegadora y cuándo elegirlo",
+        "paragraphs": [
+          "La mayor parte del trabajo en plegadora es plegado al aire: el punzón empuja la chapa dentro de una matriz en V sin llevarla a fondo, y la profundidad del punzón determina el ángulo. Un solo juego de herramientas produce muchos ángulos, lo que conviene para prototipos y lotes pequeños y medianos. La contrapartida es la recuperación elástica, que se compensa plegando ligeramente más allá del ángulo objetivo.",
+          "El plegado es adecuado para piezas de espesor constante. Otros procesos encajan mejor cuando el espesor de pared varía o hay ajustes estrechos en muchas caras (mecanizado), para cilindros sin costura (embutición o repulsado) o para volúmenes muy altos de una pieza pequeña (estampación con matriz progresiva)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Plegado de chapa: piezas típicas y qué enviar para pedir presupuesto",
+        "paragraphs": [
+          "Entre las piezas plegadas típicas se encuentran soportes de montaje, carcasas para electrónica, paneles con pestañas de retorno, resguardos de máquinas y pletinas de cobre (busbars). Microns Hub es un fabricante directo que produce las piezas por sí mismo en Heraklion (Grecia), elabora presupuestos a partir de un modelo 3D o de un plano y acepta piezas unitarias. Envíenos:"
+        ],
+        "bullets": [
+          "Un modelo 3D (STEP) construido como chapa de espesor constante",
+          "Un plano con las cotas críticas, las tolerancias, los ángulos de plegado y el lado al que se refiere cada cota",
+          "Cantidad, calidad del material, estado y espesor",
+          "Cualquier acabado requerido, y qué cara es estética, ya que los hombros de la matriz pueden marcar la superficie exterior"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Reglas de diseño para el plegado de chapa",
+        "paragraphs": [
+          "Los valores siguientes son reglas prácticas habituales para el plegado al aire, donde t es el espesor de la chapa; las guías difieren. En el plegado al aire, el radio interior depende de la abertura de la matriz más que de la punta del punzón. Para el acero dulce suele estimarse en aproximadamente el 15 a 17 % de la abertura en V, y una abertura en V de unas 8 t es un valor por defecto habitual. El margen de plegado es BA = (π/180) × A × (R + K × t), donde A es el ángulo de plegado en grados y el factor K sitúa la fibra neutra."
+        ],
+        "table": {
+          "caption": "Reglas de diseño típicas para plegadora (t = espesor de chapa, R = radio interior)",
+          "head": [
+            "Regla",
+            "Valor típico",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Radio interior de plegado",
+              "Aproximadamente 1 t para acero dulce, a menudo algo más para inoxidable; mayor para estados duros",
+              "Los radios más cerrados pueden provocar grietas en el exterior"
+            ],
+            [
+              "Factor K",
+              "Aproximadamente 0,3 a 0,5",
+              "Determina el margen de plegado y la longitud del recorte"
+            ],
+            [
+              "Longitud mínima de ala",
+              "Aproximadamente 4 t, y más de la mitad de la abertura de la matriz",
+              "El ala debe apoyarse en el hombro de la matriz"
+            ],
+            [
+              "Distancia agujero-pliegue",
+              "Aproximadamente 2,5 t + R o más",
+              "Los agujeros más cercanos se deforman"
+            ],
+            [
+              "Alivio de plegado",
+              "Anchura de al menos t; profundidad de aproximadamente t + R más allá del pliegue",
+              "Evita desgarros en los bordes"
+            ],
+            [
+              "Dirección de laminación",
+              "Línea de plegado transversal a la dirección de laminación",
+              "Plegar en el sentido de la fibra aumenta el riesgo de grietas"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiales para el plegado en plegadora",
+        "paragraphs": [
+          "El acero estructural S235 a S355 se pliega con facilidad, aunque el S355 suele necesitar un radio mayor. Los aceros inoxidables 304 y 316L se conforman bien, pero tienen más recuperación elástica y requieren más fuerza. El cobre Cu-ETP es muy dúctil y habitual en pletinas conductoras.",
+          "Los aluminios 6061 y 6082 en estado T6 pueden agrietarse con radios cerrados; ayudan un radio amplio, un plegado transversal a la fibra o un estado más blando. El 7075 tiene una mala conformabilidad en frío y suele mecanizarse en su lugar. El titanio grado 5 necesita radios grandes y a menudo se conforma en tibio. El latón con plomo CuZn39Pb3 es una aleación de fácil mecanización con conformabilidad en frío limitada, por lo que rara vez se pliega."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Cómo especificar las tolerancias en el plegado de chapa",
+        "paragraphs": [
+          "La ISO 2768:2026 fija los límites de tolerancia para las dimensiones lineales y angulares generales. Muchos planos existentes siguen citando la ISO 2768-1:1989, ya anulada, así que indique qué edición se aplica. Siempre que sea posible, acote desde una referencia situada en la misma ala, porque las cotas que atraviesan varios pliegues acumulan error, e indique si una cota se refiere al interior o al exterior del ala.",
+          "Utilice tolerancias geométricas según la ISO 1101:2017 para la planitud de los paneles, la perpendicularidad de las alas y la posición de los agujeros respecto a las caras plegadas. Los agujeros que requieren un ajuste suelen acabarse después del conformado."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Qué radio interior debo indicar en mi pieza plegada?",
+        "a": "Un punto de partida habitual es un radio interior igual al espesor de la chapa para el acero dulce, algo mayor para el inoxidable y mayor aún para los estados duros de aluminio y para el titanio. Un radio que se adapte a las herramientas estándar es más fácil de producir que un valor arbitrario, así que márquelo como crítico solo si el ajuste depende de él."
+      },
+      {
+        "q": "¿Tengo que suministrar un desarrollo?",
+        "a": "Ayuda, pero no es imprescindible, porque muestra el margen de plegado que usted supuso. El fabricante normalmente recalcula el recorte con su propio factor K para el material y las herramientas reales, de modo que lo que rige la pieza son las cotas conformadas del modelo o del plano, no la longitud del desarrollo."
+      },
+      {
+        "q": "¿Por qué se agrieta mi pliegue por el exterior?",
+        "a": "Las grietas suelen deberse a un radio demasiado cerrado para el material y su estado, a una línea de plegado paralela a la dirección de laminación, o a ambas cosas. Aumentar el radio interior, anidar la pieza de modo que el pliegue cruce la fibra o elegir un estado más blando son las soluciones habituales."
+      },
+      {
+        "q": "¿A qué distancia de un pliegue puedo situar un agujero o una ranura?",
+        "a": "Una regla habitual es mantener el borde del agujero al menos a unas 2,5 veces el espesor de la chapa más el radio interior del pliegue. Los agujeros más cercanos tienden a estirarse y ovalarse. Si un elemento debe quedar más cerca, puede cortarse después del plegado, o puede hacerse un corte de alivio entre el agujero y el pliegue."
+      }
+    ]
+  },
+  {
+    "id": "welding",
+    "slug": "soldadura",
+    "name": "Soldadura",
+    "h1": "Soldadura de piezas de chapa y conjuntos soldados: TIG, MIG/MAG y soldadura por puntos",
+    "metaTitle": "Soldadura de chapa: TIG, MIG y por puntos | Microns Hub",
+    "metaDescription": "Guía de diseño para soldar chapa: soldadura TIG, MIG/MAG y por puntos, símbolos ISO 2553, control de la distorsión y niveles de calidad ISO 5817.",
+    "lead": "La soldadura une piezas de chapa en conjuntos permanentes, normalmente mediante soldadura TIG, MIG/MAG o por puntos por resistencia. Esta guía trata la elección del proceso, el dimensionado y la colocación de las soldaduras para limitar la distorsión, los materiales soldables y cómo se indican en el plano los símbolos de soldadura, los niveles de calidad y las tolerancias.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qué son la soldadura TIG, MIG/MAG y por puntos, y cuándo conviene soldar",
+        "paragraphs": [
+          "La soldadura TIG (GTAW) utiliza un electrodo de tungsteno no consumible bajo gas inerte, normalmente argón, con el material de aportación añadido por separado. El aporte de calor es fácil de controlar y las soldaduras quedan limpias, por lo que es la opción habitual para acero inoxidable fino, aluminio y uniones visibles, aunque es lenta.",
+          "La soldadura MIG/MAG alimenta un hilo consumible a través de la antorcha: MIG con gas inerte, normalmente para aluminio, y MAG con una mezcla activa, como argón y dióxido de carbono, normalmente para acero. Es más rápida y se adapta a cordones más largos y secciones más gruesas.",
+          "La soldadura por puntos por resistencia funde chapas solapadas entre dos electrodos y forma un núcleo sin material de aportación. Requiere una unión a solape y, por lo general, acceso por ambos lados.",
+          "La soldadura es adecuada para uniones que deben ser permanentes, estancas o rígidas. Los tornillos convienen para piezas que deben poder desmontarse; los remaches o el clinchado suelen convenir para chapas recubiertas o de materiales distintos. Una forma plegada a partir de un solo recorte evita por completo la soldadura."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Piezas de chapa soldadas y qué enviar para pedir presupuesto de soldadura",
+        "paragraphs": [
+          "Entre las piezas soldadas típicas se encuentran bastidores, carcasas, bandejas y depósitos estancos, soportes con cartelas y resguardos de máquinas.",
+          "Microns Hub fabrica las piezas por sí mismo en Heraklion (Grecia), elabora presupuestos a partir de un modelo 3D o de un plano y acepta piezas unitarias. Para presupuestar una pieza soldada, envíenos:"
+        ],
+        "bullets": [
+          "Un modelo 3D (STEP) del conjunto, con cada pieza de chapa como un cuerpo independiente.",
+          "Un plano con los símbolos de soldadura, el nivel de calidad y las cotas que deben mantenerse después de soldar.",
+          "Calidad del material y espesor de cada pieza.",
+          "La cantidad requerida.",
+          "El acabado: en bruto de soldadura, amolado a ras, cepillado, pasivado o recubierto."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Reglas de diseño para chapa soldada y distorsión por soldadura",
+        "paragraphs": [
+          "El metal de soldadura se contrae al enfriarse y deforma la pieza. Las recomendaciones de diseño habituales son evitar el exceso de soldadura, situar las soldaduras cerca del eje neutro o de forma equilibrada respecto a él y utilizar soldaduras discontinuas donde no se necesite un cordón continuo.",
+          "Las caras y los agujeros que deben mantenerse precisos suelen mecanizarse o enderezarse después de soldar."
+        ],
+        "table": {
+          "caption": "Reglas prácticas para chapa soldada (puntos de partida, no límites)",
+          "head": [
+            "Regla",
+            "Valor típico",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Tamaño de la soldadura en ángulo",
+              "Cateto ≈ pieza más delgada; garganta a ≈ 0,7 × cateto",
+              "Las soldaduras sobredimensionadas añaden calor y distorsión"
+            ],
+            [
+              "Unión a tope en I",
+              "Sin chaflán hasta unos 3 mm, por un lado",
+              "Las uniones más gruesas necesitan chaflán"
+            ],
+            [
+              "Núcleo del punto de soldadura",
+              "d ≈ 5√t (t en mm)",
+              "Determina la resistencia y la anchura del ala"
+            ],
+            [
+              "Paso entre puntos",
+              "Aproximadamente 3 diámetros del núcleo o más",
+              "Limita la derivación de corriente"
+            ],
+            [
+              "Relación de espesores en soldadura por puntos",
+              "Hasta aproximadamente 3:1",
+              "Mantiene un equilibrio térmico viable"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiales para soldadura TIG, MIG/MAG y por puntos",
+        "paragraphs": [
+          "El acero estructural S235 y S355 se suelda con facilidad con los tres procesos y es la opción habitual para bastidores. El acero de medio carbono C45 necesita precalentamiento y un enfriamiento controlado para evitar zonas duras propensas a fisurarse, por lo que se mecaniza con más frecuencia de la que se suelda.",
+          "Los aceros inoxidables 304 y 316L se sueldan bien con los tres procesos, pero se deforman más que el acero al carbono por su mayor dilatación térmica y su menor conductividad térmica. El 316L, de bajo carbono, reduce el riesgo de sensibilización cerca de la soldadura; la coloración por calor se elimina mediante decapado y pasivado.",
+          "Los aluminios 6061 y 6082 se sueldan por TIG o MIG con material de aportación de las series 4xxx o 5xxx, pero la zona afectada térmicamente pierde buena parte de su resistencia T6. El aluminio 7075 se considera en general inadecuado para la soldadura por fusión debido a la fisuración en caliente. El titanio grado 5 puede soldarse por TIG con protección de gas inerte por ambos lados de la soldadura, ya que la contaminación por aire fragiliza la unión."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Símbolos de soldadura, niveles de calidad y tolerancias para construcciones soldadas",
+        "paragraphs": [
+          "La ISO 2553:2019 establece las reglas para representar las uniones soldadas en los planos, incluidas la geometría, la fabricación, la calidad y los ensayos. El tamaño de la soldadura en ángulo suele indicarse como espesor de garganta (por ejemplo a3) o como longitud de cateto (por ejemplo z4). La norma admite dos sistemas de designación, por lo que el plano debe indicar cuál se utiliza.",
+          "Las imperfecciones admitidas se fijan por nivel de calidad: la ISO 5817:2023 para acero, níquel, titanio y sus aleaciones soldados por fusión, y la ISO 10042:2018 para aluminio soldado por arco. Ambas cubren material a partir de aproximadamente 0,5 mm de espesor y utilizan los niveles B, C y D, siendo B el más exigente. Las soldaduras por puntos por resistencia quedan fuera de ambas y suelen especificarse por el tamaño del núcleo y los ensayos.",
+          "Las tolerancias generales de longitudes, ángulos, forma y posición de los conjuntos soldados pueden citarse de la ISO 13920:2023, que tiene cuatro clases basadas en la precisión habitual de taller. Las caras de montaje y los agujeros necesitan tolerancias geométricas individuales respecto a una referencia."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Debo especificar soldadura TIG o MIG/MAG en mi plano?",
+        "a": "Normalmente es mejor especificar el tamaño de la soldadura, el nivel de calidad y el acabado y dejar el proceso al fabricante. La soldadura TIG suele elegirse para chapa fina, acero inoxidable, aluminio y soldaduras visibles; la MIG/MAG para cordones más largos y acero más grueso, donde la tasa de depósito importa más que el aspecto."
+      },
+      {
+        "q": "¿Cuánto deformará la soldadura una pieza de chapa?",
+        "a": "No hay una cifra única: depende del material, el espesor, el tamaño de la soldadura y su disposición. Las soldaduras más pequeñas, equilibradas y discontinuas, con utillaje de sujeción, reducen la distorsión. Si una cara o un patrón de agujeros debe ser preciso después de soldar, márquelo en el plano para que pueda mecanizarse o enderezarse después."
+      },
+      {
+        "q": "¿Basta con un modelo 3D o necesito símbolos de soldadura?",
+        "a": "Un modelo 3D muestra la geometría, pero normalmente no el tipo, el tamaño, la longitud ni el nivel de calidad de la soldadura, por lo que el fabricante tendría que elegirlos. Un plano con símbolos ISO 2553, o una nota que indique el tamaño, la extensión y el nivel de calidad de la soldadura, elimina esa ambigüedad."
+      },
+      {
+        "q": "¿Debilita la soldadura el aluminio 6061 o 6082?",
+        "a": "Sí, localmente. En estado T6, la zona afectada térmicamente pierde una parte importante de su resistencia, y el metal de soldadura suele ser menos resistente que la aleación base. Los diseñadores utilizan valores de resistencia reducidos cerca de las soldaduras, sitúan las soldaduras en zonas menos solicitadas o, cuando es viable, aplican a la pieza un tratamiento de solubilización y envejecimiento después de soldar."
+      }
+    ]
+  },
+  {
+    "id": "anodizing",
+    "slug": "anodizado",
+    "name": "Anodizado",
+    "h1": "Anodizado de piezas de aluminio: guía de diseño para anodizado sulfúrico y anodizado duro",
+    "metaTitle": "Anodizado de aluminio: guía de diseño | Microns Hub",
+    "metaDescription": "Anodizado de aluminio: sulfúrico y duro, coloración y sellado según ISO 7599 e ISO 10074. Reglas de diseño: crecimiento, enmascarado, roscas y aleación.",
+    "lead": "El anodizado convierte la superficie de una pieza de aluminio en una capa de óxido dura y porosa que crece a partir del propio metal en lugar de aplicarse encima. Esta guía trata el anodizado sulfúrico y el anodizado duro, la coloración y el sellado, y las decisiones sobre crecimiento, enmascarado y aleación que deben fijarse en el plano antes de hacer el pedido.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qué es el anodizado y cuándo elegirlo",
+        "paragraphs": [
+          "En el anodizado, la pieza actúa como ánodo en un electrolito ácido, normalmente ácido sulfúrico. La corriente convierte la superficie en óxido; parte de la capa crece hacia fuera y parte penetra en el metal, por lo que no puede desprenderse como la pintura. El anodizado duro trabaja a menor temperatura y con mayor densidad de corriente para dar capas más gruesas, más densas y resistentes al desgaste. La especificación estadounidense MIL-PRF-8625 los denomina Tipo II y Tipo III.",
+          "El anodizado es adecuado para piezas de aluminio que necesitan resistencia a la corrosión, un color teñido, aislamiento eléctrico o una superficie resistente al desgaste. Otro proceso es mejor cuando la superficie debe seguir siendo conductora (un recubrimiento de conversión), cuando la pieza se suelda o se pliega después, o cuando la fatiga es crítica, ya que las capas anódicas, en particular las duras, reducen la resistencia a la fatiga."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Piezas anodizadas y qué enviar para pedir presupuesto",
+        "paragraphs": [
+          "Entre las piezas anodizadas típicas se encuentran carcasas mecanizadas, paneles frontales, soportes, monturas ópticas, utillajes, pistones y guías de deslizamiento. Microns Hub fabrica las piezas por sí mismo en Heraklion (Grecia), elabora presupuestos a partir de un modelo 3D o de un plano y acepta piezas unitarias. Para presupuestar una pieza anodizada, envíe:"
+        ],
+        "bullets": [
+          "modelo 3D (STEP) y plano",
+          "aleación y estado, por ejemplo 6082-T6",
+          "cantidad",
+          "acabado: sulfúrico o duro, espesor, color, sellado o sin sellar",
+          "superficies que deben enmascararse y puntos de contacto aceptables"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Reglas de diseño para el anodizado: crecimiento, aristas y enmascarado",
+        "paragraphs": [
+          "Una regla habitual es que aproximadamente la mitad de una capa dura crece por encima de la superficie original y la otra mitad penetra en ella; las capas sulfúricas, más finas, crecen hacia fuera en una proporción menor. Los valores siguientes son práctica habitual de taller, no límites de una norma; para elementos ajustados, utilice los datos del propio anodizador.",
+          "Marque en el plano los elementos enmascarados, como agujeros de ajuste, roscas y caras rectificadas, e indique dónde puede situarse una pinza de contacto, ya que ese punto queda sin recubrir. El anodizado reproduce las marcas de herramienta, por lo que conviene acabar la superficie antes; el microgranallado da un aspecto mate uniforme. El tinte se aplica antes del sellado, y las capas duras para desgaste suelen dejarse sin sellar porque el sellado reduce la resistencia a la abrasión."
+        ],
+        "table": {
+          "caption": "Valores de diseño típicos para el anodizado",
+          "head": [
+            "Regla",
+            "Valor típico",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Espesor de capa decorativa y protectora",
+              "aproximadamente 5 a 25 µm",
+              "capas más gruesas para exposición exterior"
+            ],
+            [
+              "Espesor de capa dura",
+              "aproximadamente 25 a 75 µm, a menudo 50 µm",
+              "las capas más gruesas se vuelven frágiles y rugosas"
+            ],
+            [
+              "Variación de diámetro",
+              "aproximadamente 2 × el crecimiento",
+              "el crecimiento se produce en ambos lados"
+            ],
+            [
+              "Variación del diámetro de flancos en roscas de 60°",
+              "aproximadamente 4 × el crecimiento",
+              "el ángulo de flanco multiplica el crecimiento; enmascarar o predimensionar"
+            ],
+            [
+              "Radio de arista exterior, anodizado duro",
+              "aproximadamente 0,5 mm o más",
+              "la capa se agrieta y se quema en las aristas vivas"
+            ],
+            [
+              "Agujeros ciegos y ranuras",
+              "la capa se adelgaza, a menudo más allá de aproximadamente un diámetro de profundidad",
+              "el electrolito y la corriente llegan mal al fondo"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Aleaciones de aluminio para anodizado y su efecto en el color",
+        "paragraphs": [
+          "El 6061 y el 6082 dan una capa clara y uniforme que absorbe el tinte de forma homogénea, por lo que son la opción habitual para piezas de color y estéticas. El 7075 admite el anodizado sulfúrico y el duro y se elige por su resistencia, pero las capas incoloras pueden verse ligeramente amarillentas y los colores teñidos pueden diferir del mismo tinte sobre 6061 o 6082. Las aleaciones de la serie 2xxx, ricas en cobre, y las aleaciones de fundición con alto contenido de silicio dan capas más oscuras y menos uniformes.",
+          "Las capas duras son por naturaleza de gris a bronce oscuro; el negro es el color teñido habitual en anodizado duro. Otros metales necesitan otros acabados: los aceros inoxidables 304 y 316L se pasivan, los aceros C45 y S235/S355 se recubren galvánicamente o se pintan, y el titanio grado 5 se anodiza mediante un proceso distinto, utilizado para colores de interferencia o como protección antigripado."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Cómo especificar tolerancias y espesor de capa en piezas anodizadas",
+        "paragraphs": [
+          "Indique si las cotas se aplican antes o después del anodizado; las cotas finales, dejando el crecimiento a cargo del mecanizador, son más seguras. Las tolerancias generales están cubiertas ahora por la ISO 2768:2026, que sustituyó a la ISO 2768-1:1989; los planos siguen citando a menudo «ISO 2768-m», así que indique la edición prevista. Las tolerancias de ajuste como H7 pueden ser más estrechas que el crecimiento de la capa, por lo que esos elementos se enmascaran o se mecanizan a una medida previa al anodizado acordada.",
+          "Especifique el recubrimiento por norma: la ISO 7599:2018 para capas decorativas y protectoras, que define sus propiedades, métodos de ensayo y requisitos mínimos de comportamiento, y la ISO 10074:2021 para recubrimientos anódicos duros, cuyo anexo A enumera la información que el cliente proporciona al anodizador. El espesor se comprueba habitualmente mediante medición por corrientes inducidas, como se describe en la ASTM B244, en superficies significativas designadas."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Cambia el anodizado las dimensiones de mi pieza?",
+        "a": "Sí. La capa crece en parte hacia fuera, por lo que las dimensiones exteriores aumentan y los agujeros se reducen. Una regla habitual para el anodizado duro es que aproximadamente la mitad de la capa es crecimiento, de modo que una capa de 50 µm añade unos 50 µm a un diámetro. Las capas sulfúricas cambian un diámetro en menor medida, normalmente desde unos pocos micrómetros hasta unos veinte, lo que importa en ajustes y roscas."
+      },
+      {
+        "q": "¿Puede conectarse a tierra una pieza anodizada?",
+        "a": "La capa anódica es un aislante eléctrico, por lo que una superficie anodizada no proporciona un contacto a tierra fiable. Donde se necesite contacto, enmascare esas zonas para que queden sin recubrir, elimine la capa localmente mediante mecanizado después del anodizado o elija en su lugar un recubrimiento de conversión conductor."
+      },
+      {
+        "q": "¿Por qué dos piezas teñidas del mismo color se ven distintas?",
+        "a": "El color depende de la aleación, el estado, el acabado superficial, el espesor de capa y el estado del baño de tinte. Distintas aleaciones o lotes de barra absorben el mismo tinte de forma diferente, y una superficie granallada se ve más clara que una mecanizada. Para mantener la coincidencia, utilice una sola aleación y un mismo acabado previo, anodice las piezas juntas y acuerde una muestra de referencia."
+      },
+      {
+        "q": "¿Debo elegir anodizado duro o anodizado sulfúrico?",
+        "a": "Elija el anodizado sulfúrico para protección contra la corrosión, aspecto y colores teñidos. Elija el anodizado duro para contacto deslizante o abrasivo, como en pistones y guías, aceptando un color natural más oscuro, más crecimiento y menor resistencia a la fatiga."
+      }
+    ]
+  },
+  {
+    "id": "powder-coating",
+    "slug": "pintura-en-polvo",
+    "name": "Pintura en polvo",
+    "h1": "Pintura en polvo para piezas de acero y aluminio: guía de diseño",
+    "metaTitle": "Pintura en polvo: diseño de piezas metálicas | Microns Hub",
+    "metaDescription": "Pintura en polvo para acero y aluminio: pretratamiento, espesor de película, holgura de agujeros, radios de arista, enmascarado, adherencia y corrosividad.",
+    "lead": "La pintura en polvo aplica electrostáticamente un polvo termoestable seco sobre una pieza metálica y lo cura en un horno hasta formar una película continua, normalmente de 60 a 120 µm de espesor. Esta guía explica cuándo es adecuada para piezas de acero y aluminio, cómo diseñar teniendo en cuenta el pretratamiento, las aristas y el enmascarado, y qué especificar en el plano.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Qué es la pintura en polvo y cuándo elegirla",
+        "paragraphs": [
+          "El polvo, normalmente una resina de poliéster, epoxi o híbrida, se carga en una pistola de pulverización y es atraído por la pieza conectada a tierra. En el horno, habitualmente a unos 160 a 200 °C de temperatura del metal durante aproximadamente 10 a 20 minutos según el polvo, se funde, fluye y reticula formando una película sin disolventes con buena resistencia al impacto y a los productos químicos.",
+          "Es adecuada para soportes, bastidores, cajas y carcasas que necesitan color y protección contra la corrosión. Elija otro proceso cuando el acabado deba ser fino o conductor (anodizado o recubrimiento de conversión en aluminio, recubrimiento galvánico en acero), cuando la pieza no soporte la temperatura de curado o cuando el acero necesite protección de sacrificio con zinc (galvanizado en caliente, solo o bajo la pintura en polvo). Las piezas de exterior suelen usar poliéster, porque el epoxi sufre caleo con la luz solar."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Piezas con pintura en polvo y qué enviar para pedir presupuesto",
+        "paragraphs": [
+          "Entre las piezas típicas se encuentran cajas de chapa, bastidores soldados, resguardos de máquinas, soportes y carcasas de aluminio mecanizadas. Microns Hub fabrica las piezas por sí mismo en Heraklion (Grecia), elabora presupuestos a partir de un modelo 3D o de un plano y acepta piezas unitarias. Envíenos:"
+        ],
+        "bullets": [
+          "un modelo 3D (STEP) y un plano que indique las roscas, los agujeros y las caras que deben enmascararse",
+          "la cantidad, el material base y su estado",
+          "tipo de polvo, color (por ejemplo, un código RAL), brillo y textura",
+          "el espesor de película objetivo y la categoría de corrosividad del entorno de servicio"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Reglas de diseño para la pintura en polvo",
+        "paragraphs": [
+          "Considérelas reglas prácticas y confírmelas con el aplicador.",
+          "Las piezas fundidas y el acero galvanizado pueden desprender gases durante el curado y provocar ampollas en la película; el precalentamiento o un polvo desgasificante es una solución habitual."
+        ],
+        "table": {
+          "caption": "Reglas de diseño típicas para la pintura en polvo",
+          "head": [
+            "Regla",
+            "Valor típico",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Espesor de película, caras visibles",
+              "Aproximadamente 60 a 80 µm, una capa",
+              "Cubrición sin exceso de espesor"
+            ],
+            [
+              "Agujeros y ranuras",
+              "Agrandar aproximadamente el doble del espesor de película, o enmascarar",
+              "El recubrimiento crece en ambos lados"
+            ],
+            [
+              "Aristas exteriores",
+              "Radio de aproximadamente 0,5 a 1 mm o más",
+              "La película se adelgaza en las aristas vivas"
+            ],
+            [
+              "Profundidad de huecos",
+              "Idealmente no mayor que su anchura",
+              "El efecto jaula de Faraday impide que el polvo entre en huecos profundos y estrechos"
+            ],
+            [
+              "Punto de cuelgue",
+              "Un pequeño agujero en una cara oculta",
+              "Las piezas se cuelgan y se conectan a tierra mediante un contacto sin recubrir"
+            ],
+            [
+              "Perfiles huecos y uniones a solape",
+              "Agujeros de drenaje y ventilación; sellar los solapes con soldadura",
+              "El fluido y el aire atrapados salen en el horno"
+            ],
+            [
+              "Roscas, caras de acoplamiento y de puesta a tierra",
+              "Enmascarar, o repasar con macho y escariador después del recubrimiento",
+              "El recubrimiento altera los ajustes e impide el contacto eléctrico"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiales para pintura en polvo",
+        "paragraphs": [
+          "Los aceros al carbono, como el acero estructural S235 y S355 y el C45, son los sustratos más habituales. El granallado, a menudo hasta el grado de preparación Sa 2½ de la ISO 8501-1:2007, proporciona una superficie limpia y con perfil de rugosidad que se recubre antes de que aparezca óxido instantáneo; el desengrase y fosfatado es la alternativa habitual para la chapa.",
+          "Los aluminios 6061 y 6082 se recubren bien tras un pretratamiento de conversión sin cromatos. El 7075 puede recubrirse, pero el ciclo de curado puede sobreenvejecer ligeramente el estado T6, así que compruebe la resistencia cuando los márgenes sean ajustados.",
+          "Los aceros inoxidables 304 y 316L rara vez necesitan recubrimiento para resistir la corrosión; para darles color se utiliza un granallado ligero de barrido o una imprimación, porque la superficie pasiva ofrece poca adherencia. La mayoría de los plásticos no son adecuados: no son conductores y muchos no soportan la temperatura de curado."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Cómo especificar la pintura en polvo en los planos: tolerancias y ensayos",
+        "paragraphs": [
+          "Indique si las cotas se aplican antes o después del recubrimiento. La ISO 2768:2026, que sustituyó a la ISO 2768-1:1989, fija límites de tolerancia generales para dimensiones lineales y angulares, pero no tiene en cuenta el espesor de la película, así que añada a los agujeros con tolerancia (por ejemplo, un ajuste H7) y a las caras de referencia una nota de enmascarado o una tolerancia después del recubrimiento.",
+          "Especifique el espesor de película como mínimo y máximo en µm, medido en caras acordadas con un medidor magnético sobre acero o un medidor de corrientes inducidas sobre aluminio. La adherencia se comprueba habitualmente con el ensayo de corte por enrejado de la ISO 2409:2020, aceptando a menudo la clasificación 0 o 1. La ISO 12944-2:2017 clasifica la corrosividad atmosférica para estructuras de acero desde C1 (muy baja) hasta C5 (muy alta), más CX (extrema); indicar la categoría permite adaptar a ella el pretratamiento y el espesor de película."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Cuánto añade la pintura en polvo a las dimensiones de la pieza?",
+        "a": "Una capa única típica añade unos 60 a 80 µm a cada superficie recubierta, por lo que un agujero o una ranura pierde aproximadamente el doble, mientras que las aristas y los huecos profundos reciben menos. Cuando un ajuste es importante, enmascare el elemento o indique su tolerancia después del recubrimiento."
+      },
+      {
+        "q": "¿Se pueden pintar con polvo los agujeros roscados?",
+        "a": "Normalmente se enmascaran con tapones de silicona para que la rosca quede limpia y pase el calibre correctamente. Como alternativa, la rosca se recubre y después se repasa con macho, lo que deja el metal desnudo. Marque en el plano cada rosca que deba enmascararse."
+      },
+      {
+        "q": "¿Basta la pintura en polvo para piezas de exterior o de zonas costeras?",
+        "a": "Depende de la categoría de corrosividad del emplazamiento. Para una exposición leve, es habitual una sola capa de poliéster sobre acero fosfatado o granallado. Para C4 y C5, los aplicadores suelen recomendar una imprimación rica en zinc o acero galvanizado bajo el polvo y un mayor espesor de película."
+      },
+      {
+        "q": "¿Cómo se comprueba la adherencia de una pintura en polvo?",
+        "a": "Normalmente con el ensayo de corte por enrejado de la ISO 2409:2020: se corta una cuadrícula a través de la película hasta el metal, se retira el recubrimiento suelto con cepillo o cinta adhesiva y el resultado se clasifica de 0 (sin desprendimiento) a 5. Acuerde las caras ensayadas y el tamaño de la muestra."
+      }
+    ]
+  }
+]

@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cnc-milling",
+    "slug": "fresatura-cnc",
+    "name": "Fresatura CNC",
+    "h1": "Fresatura CNC: regole di progettazione, materiali e tolleranze per pezzi fresati",
+    "metaTitle": "Fresatura CNC: regole di progetto e tolleranze | Microns Hub",
+    "metaDescription": "Fresatura CNC: raggi, profondità delle tasche, spessore pareti, materiali, ISO 2768:2026, accoppiamenti ISO 286, rugosità e cosa inviare per il preventivo.",
+    "lead": "La fresatura CNC asporta materiale da un pezzo bloccato con frese rotanti a più taglienti e realizza facce piane, tasche, cave, fori e profili su pezzi prismatici. Questa pagina spiega quando scegliere la fresatura, cosa inviare per un preventivo, le regole di progettazione, i materiali e le tolleranze.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Che cos'è la fresatura CNC e quando sceglierla",
+        "paragraphs": [
+          "Su una macchina a 3 assi la fresa raggiunge il pezzo da una sola direzione per piazzamento, quindi gli elementi sulle altre facce richiedono un nuovo bloccaggio. La fresatura 3+2 con posizionamento o la fresatura a 5 assi in continuo inclinano l'utensile o il pezzo per raggiungere facce inclinate e superfici a forma libera con meno piazzamenti.",
+          "La fresatura è adatta a pezzi prismatici, dal prototipo singolo alla serie. I pezzi prevalentemente cilindrici, come gli alberi, costano di solito meno al tornio, i profili piani da piastra si ottengono spesso più rapidamente con il taglio laser o a getto d'acqua, e raggi interni molto piccoli o cave profonde e strette in materiale temprato possono richiedere l'elettroerosione (EDM)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pezzi tipici ottenuti per fresatura CNC e cosa inviare per un preventivo",
+        "paragraphs": [
+          "Tra i pezzi fresati tipici ci sono involucri, staffe, piastre adattatrici, attrezzature, blocchi distributori, dissipatori di calore e inserti per stampi.",
+          "Microns Hub produce in proprio i pezzi a Heraklion, in Grecia, prepara i preventivi a partire da un modello 3D o da un disegno e accetta pezzi singoli. Una richiesta completa contiene gli elementi elencati sotto; se modello e disegno non coincidono, indicare quale dei due prevale."
+        ],
+        "bullets": [
+          "Un modello 3D in formato STEP o in un altro formato neutro.",
+          "Un disegno 2D (PDF) con quote tollerate, filettature, riferimenti e rugosità superficiale.",
+          "La quantità, compresi i riordini previsti.",
+          "Il materiale e il relativo stato, ad esempio alluminio 6082-T6.",
+          "La finitura: grezzo di lavorazione, pallinato, anodizzato o con trattamento galvanico, ed eventuali facce da mascherare."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regole di progettazione per pezzi fresati CNC",
+        "paragraphs": [
+          "Sono regole pratiche comuni per utensili standard, non limiti rigidi; valori più stretti spesso costano di più.",
+          "I sottosquadri richiedono frese speciali, come quelle per cave a T o a coda di rondine, e ogni faccia lavorata in più aggiunge di solito un piazzamento. Definire la rottura degli spigoli con l'indicazione di uno smusso o di un raggio."
+        ],
+        "table": {
+          "caption": "Regole di progettazione comuni per la fresatura CNC",
+          "head": [
+            "Regola",
+            "Valore tipico",
+            "Perché"
+          ],
+          "rows": [
+            [
+              "Raggio degli spigoli interni",
+              "Circa 1/3 della profondità della tasca o più, leggermente superiore al raggio della fresa",
+              "Consente una fresa più rigida, con meno vibrazioni"
+            ],
+            [
+              "Profondità della tasca",
+              "Fino a circa 4 × il diametro della fresa",
+              "Gli utensili lunghi flettono"
+            ],
+            [
+              "Spessore delle pareti",
+              "Minimo indicativo di 0,8 mm nei metalli e 1,5 mm nelle materie plastiche",
+              "Le pareti sottili flettono"
+            ],
+            [
+              "Profondità di foratura",
+              "Circa 4 × il diametro; oltre serve la foratura intermittente con scarico del truciolo",
+              "Evacuazione del truciolo, deviazione della punta"
+            ],
+            [
+              "Diametro dei fori",
+              "Diametri di punta standard",
+              "Evita interpolazione o alesatura"
+            ],
+            [
+              "Profondità della filettatura",
+              "Circa 1,5 × il diametro nominale, di più nei materiali teneri",
+              "Filettature più lunghe aggiungono poca resistenza"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiali per la fresatura CNC",
+        "paragraphs": [
+          "L'alluminio è il metallo fresato più spesso perché si taglia rapidamente con bassa usura dell'utensile. Le leghe di alluminio 6082 e 6061 sono di uso generale e si anodizzano bene; la 7075 è adatta a pezzi molto sollecitati.",
+          "L'acciaio da costruzione S235/S355 è adatto ad attrezzature e piastre di base; il C45 è un acciaio a medio tenore di carbonio che può essere bonificato. Gli acciai inossidabili 304 e 316L resistono alla corrosione ma incrudiscono, quindi richiedono utensili affilati e uno spessore di truciolo costante. Il titanio grado 5 è resistente e leggero, ma la sua bassa conducibilità termica concentra il calore sul tagliente.",
+          "L'ottone CuZn39Pb3 è a lavorabilità migliorata; il rame Cu-ETP si sceglie per la conducibilità, ma è tenero e forma bave facilmente. Il POM (resina acetalica) si lavora in modo pulito, il PEEK resiste ad alte temperature e ad agenti chimici aggressivi, e il PA12 assorbe meno umidità del PA6 o del PA66. Le materie plastiche richiedono di solito tolleranze più ampie dei metalli perché si dilatano di più con il calore."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolleranze e rugosità superficiale nella fresatura CNC",
+        "paragraphs": [
+          "Le quote prive di tolleranza specifica sono coperte da una nota di tolleranze generali. La norma in vigore è la ISO 2768:2026, che ha sostituito la ISO 2768-1:1989; molti disegni riportano ancora le vecchie lettere di classe come «ISO 2768-m», quindi va indicata l'edizione applicabile.",
+          "Gli accoppiamenti per fori e perni utilizzano il sistema di codici ISO della ISO 286-1:2010, ad esempio un foro Ø10 H7 per una spina di centraggio. La planarità di una faccia di tenuta o la posizione di una serie di fori rispetto ai riferimenti si specificano con tolleranze geometriche secondo la ISO 1101:2017. Uno schema di riferimenti chiaro è importante nei pezzi con più piazzamenti, perché ogni nuovo bloccaggio può spostare gli elementi.",
+          "La rugosità superficiale si indica con i simboli della ISO 21920-1:2021. Le facce grezze di fresatura hanno tipicamente circa Ra 3,2 µm, Ra 1,6 µm è comune con passate di finitura, e Ra 0,8 µm o valori più fini richiedono di solito lavorazioni di finitura aggiuntive. Indicare valori fini solo sulle facce funzionali."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Qual è la differenza tra fresatura a 3 assi e a 5 assi?",
+        "a": "La fresatura a 3 assi raggiunge il pezzo da una sola direzione per piazzamento. La fresatura a 5 assi inclina l'utensile o il pezzo, così fori inclinati e superfici sagomate richiedono meno riposizionamenti."
+      },
+      {
+        "q": "Serve un disegno se invio un modello 3D?",
+        "a": "Un modello 3D definisce la geometria ma di norma non contiene tolleranze, specifiche delle filettature o rugosità superficiale. Senza disegno, a ogni quota si applica un'unica tolleranza generale. Il disegno è consigliato ogni volta che ci sono elementi critici, come sedi di cuscinetti o facce di tenuta."
+      },
+      {
+        "q": "Perché una tasca fresata CNC non può avere spigoli interni vivi?",
+        "a": "Le frese a candela sono tonde, quindi uno spigolo interno verticale conserva almeno il raggio della fresa. Frese più piccole lasciano un raggio minore ma non possono lavorare altrettanto in profondità senza flettere. Se il pezzo accoppiato ha uno spigolo vivo, aggiungere uno scarico a osso di cane (dog-bone) oppure smussare il pezzo accoppiato. Raggi interni molto piccoli richiedono di solito l'elettroerosione."
+      },
+      {
+        "q": "Che cosa significa oggi «ISO 2768-m» su un disegno di fresatura?",
+        "a": "La lettera indica una classe di tolleranza della ISO 2768-1:1989, che è stata ritirata e sostituita dalla ISO 2768:2026. Per i nuovi disegni, verificare le classi dell'edizione in vigore prima di riportare una vecchia lettera e indicare l'edizione nella nota di tolleranza."
+      }
+    ]
+  },
+  {
+    "id": "cnc-turning",
+    "slug": "tornitura-cnc",
+    "name": "Tornitura CNC",
+    "h1": "Tornitura CNC: guida alla progettazione di alberi, boccole e pezzi filettati",
+    "metaTitle": "Tornitura CNC: guida per pezzi torniti | Microns Hub",
+    "metaDescription": "Progettare alberi, boccole e perni torniti CNC: lunghezze, raggi, filettature, materiali e come indicare a disegno accoppiamenti ISO 286 e finitura.",
+    "lead": "La tornitura CNC realizza pezzi di rotazione facendo ruotare il pezzo contro un utensile da taglio. È il processo abituale per alberi, boccole, perni e pezzi filettati con diametri tondi e concentrici. Questa guida spiega quando scegliere la tornitura, le regole di progettazione dei pezzi torniti e come specificarle a disegno.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Che cos'è la tornitura CNC e quando sceglierla",
+        "paragraphs": [
+          "Su un tornio CNC il materiale, di solito barra, è serrato in un mandrino o in una pinza e messo in rotazione mentre l'utensile si sposta lungo l'asse e trasversalmente a esso. Sfacciatura, cilindratura, barenatura, esecuzione di gole, filettatura e troncatura avvengono spesso in un unico piazzamento, il che mantiene i diametri coassiali. Gli utensili motorizzati aggiungono utensili azionati che eseguono fori trasversali o fresano spianature senza un secondo piazzamento.",
+          "La tornitura è adatta a pezzi i cui elementi condividono per lo più un unico asse; un pezzo prevalentemente prismatico conviene di solito fresarlo. Pezzi lunghi e snelli di piccolo diametro possono prestarsi alla tornitura a fantina mobile (tipo svizzero), e i diametri che richiedono tolleranze più strette o finiture più fini di quelle ottenibili al tornio vengono di solito rettificati."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pezzi tipici ottenuti per tornitura CNC e cosa inviare per un preventivo",
+        "paragraphs": [
+          "Tra i pezzi torniti tipici ci sono alberi, boccole, perni, distanziali, adattatori filettati e raccordi, spesso con una spianatura fresata o un foro trasversale.",
+          "Microns Hub è un produttore diretto che produce in proprio i pezzi a Heraklion, in Grecia, e prepara i preventivi a partire da un modello 3D o da un disegno; si accettano pezzi singoli. Per un preventivo, inviare:"
+        ],
+        "bullets": [
+          "Un modello 3D, preferibilmente in formato STEP.",
+          "Un disegno in PDF per accoppiamenti, filettature, rugosità e tolleranze geometriche.",
+          "La quantità, compresi i riordini previsti.",
+          "Il tipo di materiale e la finitura richiesta."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regole di progettazione per pezzi torniti CNC",
+        "paragraphs": [
+          "Si tratta di pratica comune d'officina, non di limiti rigidi. Collocare i diametri critici su elementi torniti nello stesso piazzamento, quotarli da un unico asse di riferimento e usare filettature metriche e diametri di punta standard."
+        ],
+        "table": {
+          "caption": "Regole di progettazione comuni per la tornitura CNC (valori tipici)",
+          "head": [
+            "Regola",
+            "Valore tipico",
+            "Perché"
+          ],
+          "rows": [
+            [
+              "Lunghezza a sbalzo",
+              "Da circa 3 a 4 × il diametro dal mandrino; oltre, sostegno con contropunta",
+              "I pezzi snelli flettono e vibrano"
+            ],
+            [
+              "Raggio degli spigoli interni",
+              "Un raggio di punta dell'inserto standard, ad es. 0,4 o 0,8 mm",
+              "Utensili standard, minore concentrazione delle tensioni"
+            ],
+            [
+              "Fine filetto",
+              "Gola di scarico o uscita del filetto di circa 2-3 passi",
+              "L'utensile ha bisogno di spazio per fermarsi"
+            ],
+            [
+              "Larghezza della gola",
+              "Una larghezza dell'inserto standard, ad es. 2 o 3 mm",
+              "Un solo affondamento dà la larghezza"
+            ],
+            [
+              "Profondità di barenatura",
+              "Da circa 3 a 4 × il diametro del foro",
+              "I bareni lunghi vibrano"
+            ],
+            [
+              "Spessore di parete delle boccole",
+              "Circa 1 mm o più nei metalli, di più nelle materie plastiche",
+              "Le pareti sottili si deformano durante il serraggio"
+            ],
+            [
+              "Rottura degli spigoli",
+              "Smusso da 0,2 a 0,5 mm × 45°",
+              "Elimina le bave, facilita il montaggio"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiali per la tornitura CNC",
+        "paragraphs": [
+          "I materiali in barra si differenziano soprattutto per controllo del truciolo, usura dell'utensile e comportamento termico. Le leghe di alluminio 6061 e 6082 sono adatte ad alberi e distanziali di uso generale, e la 7075 aggiunge resistenza. L'ottone CuZn39Pb3 è a lavorabilità migliorata perché il piombo spezza il truciolo corto. L'acciaio C45 è un materiale standard per alberi che può essere bonificato o temprato a induzione. Gli inossidabili 304 e 316L incrudiscono e formano trucioli lunghi e filamentosi, quindi richiedono utensili affilati e un avanzamento costante. Il titanio grado 5 conduce poco il calore e si tornisce a basse velocità di taglio. Il POM mantiene bene le dimensioni nelle boccole, il PA12 assorbe meno umidità del PA6 o del PA66, e il PEEK è adatto ad alte temperature e ad agenti chimici aggressivi."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Tolleranze e finitura superficiale nella tornitura CNC",
+        "paragraphs": [
+          "Le quote non tollerate sono coperte da una nota di tolleranze generali. La norma in vigore per le tolleranze generali di dimensioni lineari e angolari è la ISO 2768:2026, che ha sostituito la ISO 2768-1:1989. Molti disegni citano ancora l'edizione del 1989, quindi va indicato quale si applica.",
+          "Gli accoppiamenti sui diametri utilizzano il sistema di codici della ISO 286-1:2010, con gli scostamenti limite tabulati nella ISO 286-2:2010. Una sede per cuscinetto o per perno è spesso H7; un albero g6 dà un accoppiamento scorrevole, h6 un accoppiamento di centraggio preciso, k6 un accoppiamento incerto e p6 un accoppiamento con leggera interferenza.",
+          "Le tolleranze geometriche si adattano a ciò che la tornitura fa bene: oscillazione (run-out), cilindricità e coassialità rispetto a un asse di riferimento. Sulle sedi dei cuscinetti, l'oscillazione descrive spesso la funzione meglio dei soli diametri a tolleranza stretta.",
+          "La rugosità superficiale si indica con i segni grafici della ISO 21920-1:2021, di solito con un valore Ra. Ra 3,2 µm è una finitura tipica di tornitura; Ra 1,6 o 0,8 µm è comune per superfici di scorrimento e di tenuta."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quando conviene scegliere la tornitura CNC invece della fresatura?",
+        "a": "Quando la maggior parte degli elementi condivide un asse, come in alberi, perni, boccole e dischi, perché la tornitura produce diametri concentrici in un unico piazzamento. Un pezzo prevalentemente prismatico di solito si fresa. I pezzi che hanno entrambe le caratteristiche si possono spesso realizzare su un tornio con utensili motorizzati, oppure tornire e poi fresare."
+      },
+      {
+        "q": "Che cosa sono gli utensili motorizzati su un tornio?",
+        "a": "Sono punte, frese o maschi azionati montati nella torretta del tornio, che ruotano con un proprio mandrino mentre il pezzo è fermo o viene indicizzato. Aggiungono fori trasversali, spianature e sedi per chiavette senza un piazzamento di fresatura separato, mantenendo questi elementi allineati con l'asse tornito."
+      },
+      {
+        "q": "Come si specificano le filettature tornite?",
+        "a": "Usare la designazione normalizzata, ad esempio M10 per il passo grosso o M10×1,25 per il passo fine, aggiungere una classe di tolleranza come 6g per le filettature esterne e indicare la lunghezza del filetto completo. Le filettature standard si controllano facilmente con i calibri; i passi non standard sono più difficili da verificare."
+      },
+      {
+        "q": "Serve un disegno se invio un modello 3D?",
+        "a": "Per pezzi semplici con tolleranze generali basta un modello. Il disegno è necessario quando contano accoppiamenti, filettature, rugosità, oscillazione o durezza, perché un modello non riporta queste informazioni in modo affidabile. Senza disegno, ogni quota viene trattata come soggetta a tolleranze generali."
+      }
+    ]
+  },
+  {
+    "id": "laser-cutting",
+    "slug": "taglio-laser",
+    "name": "Taglio laser",
+    "h1": "Taglio laser della lamiera: regole di progettazione per pezzi tagliati con laser a fibra",
+    "metaTitle": "Taglio laser della lamiera: guida al progetto | Microns Hub",
+    "metaDescription": "Come funziona il taglio laser a fibra: solco di taglio, ZTA, dimensioni di fori e ponti, qualità di taglio ISO 9013 e cosa inviare per il preventivo.",
+    "lead": "Il taglio laser trasforma la lamiera piana in pezzi piani finiti, o in sviluppi da piegare in seguito, fondendo una linea sottile con un fascio focalizzato ed espellendo il materiale fuso con un gas di assistenza. Questa guida spiega quando scegliere il taglio laser a fibra, le regole di progettazione, i materiali adatti e come specificare la qualità del taglio.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Che cos'è il taglio laser a fibra e quando sceglierlo",
+        "paragraphs": [
+          "Un laser a fibra concentra il fascio in un punto piccolo, perfora la lamiera e poi segue un breve attacco fino al profilo. Con l'ossigeno come gas di assistenza l'acciaio brucia nel taglio e apporta calore; con l'azoto il gas espelle solo il materiale fuso e lascia un bordo privo di ossidi. L'articolo della serie Job Knowledge di TWI sul taglio laser descrive il processo.",
+          "Il taglio asporta una striscia sottile, il solco di taglio (kerf), e lascia lungo il bordo una sottile zona termicamente alterata (ZTA). Poiché non servono attrezzature specifiche, il taglio laser è adatto a profili piani di quasi qualsiasi contorno in quantità piccole e medie. Il getto d'acqua è la scelta migliore quando bisogna evitare l'apporto di calore, la punzonatura per grandi volumi di elementi semplici e la lavorazione meccanica per fori a tolleranza stretta, filettature o elementi 3D."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pezzi tipici tagliati al laser e cosa inviare per un preventivo",
+        "paragraphs": [
+          "Tra i pezzi tipici ci sono staffe, piastre di montaggio, flange, spessori, pannelli di copertura, sviluppi di involucri e parti di telai con incastri a linguetta e asola.",
+          "Microns Hub è un produttore diretto che produce in proprio i pezzi a Heraklion, in Grecia, prepara i preventivi a partire da un modello 3D o da un disegno e accetta pezzi singoli. Per un preventivo, inviare:"
+        ],
+        "bullets": [
+          "un modello 3D (STEP) del pezzo finito, oppure un DXF dello sviluppo",
+          "un disegno con tolleranze, requisiti di qualità del taglio ed eventuali pieghe",
+          "tipo di materiale e spessore della lamiera",
+          "la quantità",
+          "eventuali finiture, come sbavatura o verniciatura a polvere"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regole di progettazione per lamiera tagliata al laser",
+        "paragraphs": [
+          "I valori seguenti sono indicazioni comuni d'officina riferite allo spessore della lamiera t, non limiti di una norma; variano con il materiale. Disegnare il pezzo alla dimensione nominale, perché la compensazione del solco di taglio viene impostata nel programma di taglio. I microgiunti che trattengono i pezzi piccoli nella lamiera lasciano un piccolo segno."
+        ],
+        "table": {
+          "caption": "Indicazioni di progettazione tipiche per il taglio laser a fibra",
+          "head": [
+            "Elemento",
+            "Indicazione tipica",
+            "Motivo"
+          ],
+          "rows": [
+            [
+              "Diametro minimo del foro",
+              "circa 1 × t, di più su lamiera spessa o inox",
+              "i fori piccoli si surriscaldano e risultano conici"
+            ],
+            [
+              "Distanza di foro o asola dal bordo del pezzo",
+              "circa 1 × t",
+              "un ponte sottile si deforma per il calore"
+            ],
+            [
+              "Ponte tra le aperture",
+              "circa 1 × t",
+              "i ponti stretti si svergolano"
+            ],
+            [
+              "Bordo del foro dalla linea di piega",
+              "circa 2 × t più il raggio interno di piega",
+              "i fori vicini si allungano durante la piegatura"
+            ],
+            [
+              "Spigoli interni",
+              "un piccolo raggio anziché uno spigolo vivo",
+              "riduce la concentrazione delle tensioni e le bruciature negli angoli"
+            ],
+            [
+              "Solco di taglio",
+              "circa da 0,1 a 0,3 mm su lamiera sottile",
+              "conta per gli accoppiamenti stretti nelle asole"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiali per il taglio laser",
+        "paragraphs": [
+          "L'acciaio da costruzione S235 e S355 si taglia facilmente con ossigeno o azoto. Anche l'acciaio C45 si taglia bene, ma il maggiore tenore di carbonio può indurire il bordo di taglio. Gli acciai inossidabili 304 e 316L si tagliano di solito con azoto per ottenere un bordo brillante e privo di ossidi.",
+          "Le leghe di alluminio 6061 e 6082 sono riflettenti, cosa che i laser a fibra gestiscono meglio dei laser CO2. L'alluminio 7075 si può tagliare, ma sul bordo possono formarsi cricche sottili, quindi i bordi critici vengono spesso lavorati di macchina. Il rame Cu-ETP e l'ottone CuZn39Pb3 sono riflettenti e conduttivi, quindi la norma sono spessori più sottili. Il titanio grado 5 si taglia di solito con argon per evitare un bordo fragile. La maggior parte delle materie plastiche viene invece lavorata di macchina."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Come specificare tolleranze e qualità del taglio laser",
+        "paragraphs": [
+          "La ISO 9013:2017 classifica i tagli termici, compresi i tagli laser da 0,5 a 32 mm di spessore. Classifica la superficie di taglio in base alla tolleranza di perpendicolarità o di inclinazione e all'altezza media del profilo (Rz5), e fornisce classi di tolleranza per le dimensioni di taglio; richiamarla con i campi richiesti definisce il bordo accettabile.",
+          "Per le dimensioni lineari e angolari generali, la ISO 2768:2026 stabilisce i limiti di tolleranza e sostituisce la ISO 2768-1:1989, ritirata; i disegni meno recenti possono ancora citare l'edizione del 1989, quindi va indicato quale si applica. Un foro tagliato al laser ha una leggera conicità, quindi un foro che richiede una classe di tolleranza ISO 286-1:2010 come H7 viene tagliato sottomisura e poi forato o alesato. Specificare la planarità solo dove serve, perché il calore può incurvare i pezzi sottili."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Qual è il foro più piccolo che si può tagliare al laser nella lamiera?",
+        "a": "Un'indicazione comune è un diametro pari almeno allo spessore della lamiera, di più nell'acciaio inossidabile spesso. I fori più piccoli risultano conici e leggermente ovalizzati. Per un foro piccolo preciso o filettato, tagliare un foro pilota e poi forarlo, alesarlo o maschiarlo."
+      },
+      {
+        "q": "Il taglio laser modifica le proprietà del materiale vicino al bordo?",
+        "a": "Sì, entro una stretta zona termicamente alterata. Negli acciai a basso tenore di carbonio e negli inossidabili questo ha di solito scarso effetto pratico. Nel C45 il bordo può indurirsi e nell'alluminio 7075 può criccarsi. Dove il bordo è soggetto a carichi di fatica, specificare l'asportazione del materiale alterato."
+      },
+      {
+        "q": "Devo inviare un DXF o un modello 3D per un pezzo tagliato al laser?",
+        "a": "Per un pezzo piano basta un DXF in scala 1:1 con contorni puliti e chiusi. Se il pezzo viene poi piegato, un modello 3D è più utile, perché lo sviluppo può essere calcolato con tolleranze di piegatura adatte agli utensili della pressopiegatrice. In entrambi i casi, aggiungere un disegno."
+      },
+      {
+        "q": "Il gas di assistenza conta se il pezzo verrà verniciato o saldato?",
+        "a": "Può contare. L'acciaio dolce tagliato con ossigeno ha un sottile strato di ossido sul bordo che può staccarsi sotto la verniciatura a polvere e influire sulla qualità della saldatura, per questo viene spesso rimosso con molatura o sabbiatura. I bordi tagliati con azoto sono privi di ossidi e di solito richiedono meno preparazione."
+      }
+    ]
+  },
+  {
+    "id": "sheet-metal-bending",
+    "slug": "piegatura-lamiera",
+    "name": "Piegatura lamiera",
+    "h1": "Piegatura della lamiera con pressopiegatrice: regole di progettazione per ingegneri",
+    "metaTitle": "Piegatura lamiera: regole di progettazione | Microns Hub",
+    "metaDescription": "Pressopiegatura per progettisti: raggio interno, fattore K, tolleranza di piegatura, aletta minima, distanza foro-piega, scarichi e senso di laminazione.",
+    "lead": "La piegatura con pressopiegatrice trasforma uno sviluppo piano, tagliato al laser o punzonato, in un pezzo formato premendolo con un punzone dentro una matrice a V. Questa guida spiega cosa definire in fase di progetto prima dell'ordine: raggio interno, fattore K e tolleranza di piegatura, lunghezza minima dell'aletta, distanza tra foro e piega, scarico di piegatura e direzione di laminazione.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Che cos'è la piegatura con pressopiegatrice e quando sceglierla",
+        "paragraphs": [
+          "La maggior parte delle lavorazioni in pressopiegatrice è piegatura in aria: il punzone spinge la lamiera nella matrice a V senza andare a fondo, e la profondità del punzone determina l'angolo. Un solo set di utensili produce molti angoli, il che si adatta a prototipi e a lotti piccoli e medi. Il rovescio della medaglia è il ritorno elastico, compensato piegando leggermente oltre l'angolo desiderato.",
+          "La piegatura è adatta a pezzi a spessore costante. Altri processi sono più indicati per spessori di parete variabili o accoppiamenti stretti su molte facce (lavorazione meccanica), per cilindri senza saldatura (imbutitura o tornitura in lastra) o per volumi molto elevati di un pezzo piccolo (stampaggio con stampo progressivo)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Piegatura lamiera: pezzi tipici e cosa inviare per un preventivo",
+        "paragraphs": [
+          "Tra i pezzi piegati tipici ci sono staffe di montaggio, involucri per elettronica, pannelli con bordi di ritorno, carter di protezione per macchine e barre collettrici in rame. Microns Hub è un produttore diretto che produce in proprio i pezzi a Heraklion, in Grecia, prepara i preventivi a partire da un modello 3D o da un disegno e accetta pezzi singoli. Inviare:"
+        ],
+        "bullets": [
+          "Un modello 3D (STEP) costruito come lamiera a spessore costante",
+          "Un disegno con quote critiche, tolleranze, angoli di piega e il lato a cui si riferisce ogni quota",
+          "Quantità, tipo di materiale, stato e spessore",
+          "Eventuali finiture richieste e quale faccia è estetica, perché le spalle della matrice possono segnare la superficie esterna"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regole di progettazione per la piegatura della lamiera",
+        "paragraphs": [
+          "I valori seguenti sono regole pratiche comuni per la piegatura in aria, dove t è lo spessore della lamiera; le guide differiscono. Nella piegatura in aria il raggio interno dipende dall'apertura della matrice più che dalla punta del punzone. Per l'acciaio dolce si stima spesso intorno al 15-17 % dell'apertura a V, e un'apertura a V di circa 8 t è un valore predefinito comune. La tolleranza di piegatura è BA = (π/180) × A × (R + K × t), dove A è l'angolo di piega in gradi e il fattore K individua l'asse neutro."
+        ],
+        "table": {
+          "caption": "Regole di progettazione tipiche per la pressopiegatura (t = spessore della lamiera, R = raggio interno)",
+          "head": [
+            "Regola",
+            "Valore tipico",
+            "Perché"
+          ],
+          "rows": [
+            [
+              "Raggio interno di piega",
+              "Circa 1 t per l'acciaio dolce, spesso un po' di più per l'inox; maggiore per stati duri",
+              "Raggi più stretti rischiano cricche all'esterno"
+            ],
+            [
+              "Fattore K",
+              "Circa da 0,3 a 0,5",
+              "Determina la tolleranza di piegatura e la lunghezza dello sviluppo"
+            ],
+            [
+              "Lunghezza minima dell'aletta",
+              "Circa 4 t, e più di metà dell'apertura della matrice",
+              "L'aletta deve restare appoggiata sulla spalla della matrice"
+            ],
+            [
+              "Distanza foro-piega",
+              "Circa 2,5 t + R o più",
+              "I fori più vicini si deformano"
+            ],
+            [
+              "Scarico di piegatura",
+              "Larghezza di almeno t; profondità di circa t + R oltre la piega",
+              "Evita strappi sui bordi"
+            ],
+            [
+              "Direzione di laminazione",
+              "Linea di piega trasversale alla direzione di laminazione",
+              "Piegare nel senso della fibra aumenta il rischio di cricche"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiali per la piegatura con pressopiegatrice",
+        "paragraphs": [
+          "L'acciaio da costruzione da S235 a S355 si piega facilmente, anche se l'S355 richiede in genere un raggio maggiore. Gli acciai inossidabili 304 e 316L si formano bene ma hanno un ritorno elastico maggiore e richiedono più forza. Il rame Cu-ETP è molto duttile e comune per le barre collettrici.",
+          "Le leghe di alluminio 6061 e 6082 allo stato T6 possono criccarsi con raggi stretti; aiutano un raggio ampio, una piega trasversale alla fibra o uno stato più tenero. La 7075 ha una scarsa formabilità a freddo e di solito viene invece lavorata di macchina. Il titanio grado 5 richiede raggi grandi e viene spesso formato a tiepido. L'ottone al piombo CuZn39Pb3 è una lega a lavorabilità migliorata con formabilità a freddo limitata, quindi viene piegato raramente."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Come specificare le tolleranze nella piegatura della lamiera",
+        "paragraphs": [
+          "La ISO 2768:2026 stabilisce i limiti di tolleranza per le dimensioni lineari e angolari generali. Molti disegni esistenti richiamano ancora la ISO 2768-1:1989, ritirata, quindi va indicata l'edizione applicabile. Dove possibile, quotare da un riferimento sulla stessa aletta, perché le quote che attraversano più pieghe accumulano errore, e indicare se una quota è riferita all'interno o all'esterno dell'aletta.",
+          "Usare tolleranze geometriche secondo la ISO 1101:2017 per la planarità dei pannelli, la perpendicolarità delle alette e la posizione dei fori rispetto alle facce piegate. I fori che richiedono un accoppiamento vengono spesso finiti dopo la formatura."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quale raggio interno devo indicare sul mio pezzo piegato?",
+        "a": "Un punto di partenza comune è un raggio interno pari allo spessore della lamiera per l'acciaio dolce, leggermente maggiore per l'inox e più grande per gli stati duri dell'alluminio e per il titanio. Un raggio adatto agli utensili standard è più facile da ottenere di un valore arbitrario, quindi va indicato come critico solo se l'accoppiamento dipende da esso."
+      },
+      {
+        "q": "Devo fornire uno sviluppo piano?",
+        "a": "Aiuta ma non è indispensabile, perché mostra la tolleranza di piegatura ipotizzata. Il produttore di solito ricalcola lo sviluppo con il proprio fattore K per il materiale e gli utensili effettivi, quindi a definire il pezzo sono le quote del pezzo formato sul modello o sul disegno, non la lunghezza dello sviluppo."
+      },
+      {
+        "q": "Perché la mia piega si cricca all'esterno?",
+        "a": "Le cricche derivano di solito da un raggio troppo stretto per il materiale e lo stato, da una linea di piega parallela alla direzione di laminazione, o da entrambi. Aumentare il raggio interno, disporre il pezzo sulla lamiera in modo che la piega attraversi la fibra o scegliere uno stato più tenero sono i rimedi abituali."
+      },
+      {
+        "q": "A che distanza da una piega posso mettere un foro o un'asola?",
+        "a": "Una regola comune è mantenere il bordo del foro ad almeno circa 2,5 volte lo spessore della lamiera più il raggio interno dalla piega. I fori più vicini tendono ad allungarsi e a ovalizzarsi. Se un elemento deve stare più vicino, si può tagliare dopo la piegatura, oppure si può eseguire un taglio di scarico tra il foro e la piega."
+      }
+    ]
+  },
+  {
+    "id": "welding",
+    "slug": "saldatura",
+    "name": "Saldatura",
+    "h1": "Saldatura di pezzi in lamiera e strutture saldate: TIG, MIG/MAG e saldatura a punti",
+    "metaTitle": "Saldatura della lamiera: TIG, MIG e a punti | Microns Hub",
+    "metaDescription": "Guida alla saldatura della lamiera: TIG, MIG/MAG e a punti, simboli di saldatura ISO 2553, controllo delle deformazioni e livelli di qualità ISO 5817.",
+    "lead": "La saldatura unisce pezzi in lamiera in assiemi permanenti, di solito con saldatura TIG, MIG/MAG o a punti a resistenza. Questa guida tratta la scelta del processo, il dimensionamento e il posizionamento delle saldature per limitare le deformazioni, i materiali saldabili e il modo in cui simboli di saldatura, livelli di qualità e tolleranze vengono indicati a disegno.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Che cosa sono la saldatura TIG, MIG/MAG e a punti, e quando conviene saldare",
+        "paragraphs": [
+          "La saldatura TIG (GTAW) utilizza un elettrodo di tungsteno non consumabile sotto gas inerte, di solito argon, con il materiale d'apporto aggiunto separatamente. L'apporto termico è facile da controllare e le saldature sono pulite, quindi è la scelta abituale per acciaio inossidabile sottile, alluminio e giunti a vista, anche se è lenta.",
+          "La saldatura MIG/MAG alimenta un filo consumabile attraverso la torcia: MIG con gas inerte, tipicamente per l'alluminio, e MAG con una miscela attiva come argon e anidride carbonica, tipicamente per l'acciaio. È più veloce e si adatta a cordoni più lunghi e a sezioni più spesse.",
+          "La saldatura a punti a resistenza fonde lamiere sovrapposte tra due elettrodi, formando un nocciolo senza materiale d'apporto. Richiede un giunto a sovrapposizione e di solito l'accesso da entrambi i lati.",
+          "La saldatura è adatta a giunti che devono essere permanenti, a tenuta o rigidi. I bulloni sono adatti a pezzi che devono poter essere smontati; rivetti o clinciatura sono spesso adatti a lamiere rivestite o di materiali diversi. Una forma piegata da un unico sviluppo evita del tutto la saldatura."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pezzi in lamiera saldati e cosa inviare per un preventivo di saldatura",
+        "paragraphs": [
+          "Tra i pezzi saldati tipici ci sono telai, involucri, vasche e serbatoi a tenuta, staffe con fazzoletti di rinforzo e carter di protezione per macchine.",
+          "Microns Hub produce in proprio i pezzi a Heraklion, in Grecia, prepara i preventivi a partire da un modello 3D o da un disegno e accetta pezzi singoli. Per il preventivo di un pezzo saldato, inviare:"
+        ],
+        "bullets": [
+          "Un modello 3D (STEP) dell'assieme, con ogni pezzo in lamiera come corpo separato.",
+          "Un disegno con i simboli di saldatura, il livello di qualità e le quote da rispettare dopo la saldatura.",
+          "Tipo di materiale e spessore di ogni pezzo.",
+          "La quantità richiesta.",
+          "La finitura: grezzo di saldatura, molato a raso, spazzolato, passivato o rivestito."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regole di progettazione per la lamiera saldata e deformazioni da saldatura",
+        "paragraphs": [
+          "Il metallo di saldatura si ritira raffreddandosi e deforma il pezzo. Le indicazioni di progettazione comuni sono evitare saldature sovradimensionate, collocare le saldature vicino all'asse neutro o in modo bilanciato rispetto a esso e usare saldature intermittenti dove non serve un cordone continuo.",
+          "Le facce e i fori che devono rimanere precisi vengono di solito lavorati di macchina o raddrizzati dopo la saldatura."
+        ],
+        "table": {
+          "caption": "Regole pratiche per la lamiera saldata (punti di partenza, non limiti)",
+          "head": [
+            "Regola",
+            "Valore tipico",
+            "Perché"
+          ],
+          "rows": [
+            [
+              "Dimensione della saldatura a cordone d'angolo",
+              "Lato ≈ pezzo più sottile; sezione di gola a ≈ 0,7 × lato",
+              "Saldature sovradimensionate aggiungono calore e deformazioni"
+            ],
+            [
+              "Giunto testa a testa a lembi retti",
+              "Senza cianfrino fino a circa 3 mm, da un lato",
+              "I giunti più spessi richiedono la cianfrinatura"
+            ],
+            [
+              "Nocciolo del punto di saldatura",
+              "d ≈ 5√t (t in mm)",
+              "Determina resistenza e larghezza della flangia"
+            ],
+            [
+              "Passo dei punti",
+              "Circa 3 diametri del nocciolo o più",
+              "Limita la derivazione di corrente"
+            ],
+            [
+              "Rapporto di spessori nella saldatura a punti",
+              "Fino a circa 3:1",
+              "Mantiene gestibile il bilanciamento termico"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiali per la saldatura TIG, MIG/MAG e a punti",
+        "paragraphs": [
+          "L'acciaio da costruzione S235 e S355 si salda facilmente con tutti e tre i processi ed è la scelta abituale per i telai. L'acciaio a medio tenore di carbonio C45 richiede preriscaldo e raffreddamento controllato per evitare zone dure e soggette a cricche, quindi viene più spesso lavorato di macchina che saldato.",
+          "Gli acciai inossidabili 304 e 316L si saldano bene con tutti e tre i processi, ma si deformano più dell'acciaio al carbonio per la maggiore dilatazione termica e la minore conducibilità termica. Il 316L a basso tenore di carbonio riduce il rischio di sensibilizzazione vicino alla saldatura; le colorazioni termiche si eliminano con decapaggio e passivazione.",
+          "Le leghe di alluminio 6061 e 6082 si saldano TIG o MIG con materiale d'apporto delle serie 4xxx o 5xxx, ma la zona termicamente alterata perde gran parte della resistenza dello stato T6. L'alluminio 7075 è generalmente considerato non adatto alla saldatura per fusione a causa delle cricche a caldo. Il titanio grado 5 può essere saldato TIG con protezione di gas inerte su entrambi i lati della saldatura, poiché la contaminazione da aria infragilisce il giunto."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Simboli di saldatura, livelli di qualità e tolleranze per strutture saldate",
+        "paragraphs": [
+          "La ISO 2553:2019 stabilisce le regole per rappresentare i giunti saldati a disegno, compresi geometria, fabbricazione, qualità e prove. La dimensione delle saldature a cordone d'angolo si indica di solito come sezione di gola (ad esempio a3) o come lato (ad esempio z4). La norma ammette due sistemi di designazione, quindi il disegno deve indicare quale si utilizza.",
+          "Le imperfezioni accettate sono fissate dal livello di qualità: ISO 5817:2023 per giunti saldati per fusione in acciaio, nichel, titanio e loro leghe, e ISO 10042:2018 per l'alluminio saldato ad arco. Entrambe coprono materiale da circa 0,5 mm di spessore e usano i livelli B, C e D, dove B è il più severo. Le saldature a punti a resistenza non rientrano in nessuna delle due e vengono di solito specificate tramite dimensione del nocciolo e prove.",
+          "Le tolleranze generali per lunghezze, angoli, forma e posizione delle costruzioni saldate si possono richiamare dalla ISO 13920:2023, che prevede quattro classi basate sulla precisione abituale d'officina. Le facce di montaggio e i fori richiedono tolleranze geometriche individuali rispetto a un riferimento."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Devo specificare la saldatura TIG o MIG/MAG sul disegno?",
+        "a": "Di solito è meglio specificare dimensione della saldatura, livello di qualità e finitura e lasciare la scelta del processo al costruttore. La TIG si sceglie in genere per lamiera sottile, acciaio inossidabile, alluminio e saldature a vista; la MIG/MAG per cordoni più lunghi e acciaio più spesso, dove il tasso di deposito conta più dell'aspetto."
+      },
+      {
+        "q": "Quanto deformerà la saldatura un pezzo in lamiera?",
+        "a": "Non esiste un valore unico: dipende da materiale, spessore, dimensione e disposizione delle saldature. Saldature più piccole, bilanciate e intermittenti, con attrezzature di bloccaggio, riducono le deformazioni. Se una faccia o una serie di fori deve essere precisa dopo la saldatura, indicarlo a disegno perché possa essere lavorata di macchina o raddrizzata in seguito."
+      },
+      {
+        "q": "Basta un modello 3D o servono i simboli di saldatura?",
+        "a": "Un modello 3D mostra la geometria ma di solito non il tipo, la dimensione, la lunghezza o il livello di qualità della saldatura, quindi il costruttore dovrebbe sceglierli. Un disegno con simboli ISO 2553, o una nota che indichi dimensione, estensione e livello di qualità della saldatura, elimina questa ambiguità."
+      },
+      {
+        "q": "La saldatura indebolisce l'alluminio 6061 o 6082?",
+        "a": "Sì, localmente. Allo stato T6 la zona termicamente alterata perde una parte significativa della propria resistenza, e il metallo di saldatura è di solito meno resistente della lega base. I progettisti usano valori di resistenza ridotti vicino alle saldature, collocano le saldature in zone meno sollecitate oppure, quando possibile, sottopongono il pezzo a solubilizzazione e invecchiamento dopo la saldatura."
+      }
+    ]
+  },
+  {
+    "id": "anodizing",
+    "slug": "anodizzazione",
+    "name": "Anodizzazione",
+    "h1": "Anodizzazione di pezzi in alluminio: guida alla progettazione per anodizzazione solforica e dura",
+    "metaTitle": "Anodizzazione alluminio: guida al progetto | Microns Hub",
+    "metaDescription": "Anodizzazione dell'alluminio: solforica e dura, colorazione e fissaggio secondo ISO 7599 e ISO 10074. Regole per crescita, mascherature, filetti e leghe.",
+    "lead": "L'anodizzazione trasforma la superficie di un pezzo in alluminio in uno strato di ossido duro e poroso, che cresce dal metallo stesso anziché essere applicato sopra. Questa guida tratta l'anodizzazione solforica e l'anodizzazione dura, la colorazione e il fissaggio, e le decisioni su crescita, mascherature e lega da definire a disegno prima dell'ordine.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Che cos'è l'anodizzazione e quando sceglierla",
+        "paragraphs": [
+          "Nell'anodizzazione il pezzo è l'anodo in un elettrolita acido, di solito acido solforico. La corrente converte la superficie in ossido; parte dello strato cresce verso l'esterno e parte penetra nel metallo, quindi non può staccarsi come una vernice. L'anodizzazione dura lavora a temperatura più bassa e con densità di corrente più elevata per ottenere strati più spessi, più densi e resistenti all'usura. La specifica statunitense MIL-PRF-8625 li definisce Tipo II e Tipo III.",
+          "L'anodizzazione è adatta a pezzi in alluminio che richiedono resistenza alla corrosione, un colore ottenuto per tintura, isolamento elettrico o una superficie resistente all'usura. Un altro processo è preferibile quando la superficie deve restare conduttiva (una conversione chimica), quando il pezzo viene saldato o piegato dopo il trattamento, o quando la fatica è critica, poiché gli strati anodici, in particolare quelli duri, riducono la resistenza a fatica."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pezzi anodizzati e cosa inviare per un preventivo",
+        "paragraphs": [
+          "Tra i pezzi anodizzati tipici ci sono involucri lavorati di macchina, pannelli frontali, staffe, supporti ottici, attrezzature, pistoni e guide di scorrimento. Microns Hub produce in proprio i pezzi a Heraklion, in Grecia, prepara i preventivi a partire da un modello 3D o da un disegno e accetta pezzi singoli. Per il preventivo di un pezzo anodizzato, inviare:"
+        ],
+        "bullets": [
+          "modello 3D (STEP) e disegno",
+          "lega e stato, ad esempio 6082-T6",
+          "quantità",
+          "finitura: solforica o dura, spessore, colore, fissata o non fissata",
+          "superfici da mascherare e punti di contatto accettabili"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regole di progettazione per l'anodizzazione: crescita, spigoli e mascherature",
+        "paragraphs": [
+          "Una regola comune è che circa metà di uno strato duro cresce sopra la superficie originale e metà penetra in essa; gli strati solforici, più sottili, crescono verso l'esterno in proporzione minore. I valori seguenti sono pratica comune d'officina, non limiti di una norma; per gli elementi a tolleranza stretta usare i dati forniti dall'anodizzatore.",
+          "Indicare a disegno gli elementi da mascherare, come fori di accoppiamento, filettature e facce rettificate, e mostrare dove può essere posizionato un contatto di aggancio, poiché quel punto resta scoperto. L'anodizzazione riproduce i segni dell'utensile, quindi la superficie va finita prima; la pallinatura dà un aspetto opaco uniforme. La tintura avviene prima del fissaggio, e gli strati duri per usura vengono spesso lasciati non fissati perché il fissaggio riduce la resistenza all'abrasione."
+        ],
+        "table": {
+          "caption": "Valori di progettazione tipici per l'anodizzazione",
+          "head": [
+            "Regola",
+            "Valore tipico",
+            "Perché"
+          ],
+          "rows": [
+            [
+              "Spessore dello strato decorativo e protettivo",
+              "circa da 5 a 25 µm",
+              "strati più spessi per l'esposizione all'esterno"
+            ],
+            [
+              "Spessore dello strato duro",
+              "circa da 25 a 75 µm, spesso 50 µm",
+              "gli strati più spessi diventano fragili e ruvidi"
+            ],
+            [
+              "Variazione del diametro",
+              "circa 2 × la crescita",
+              "la crescita avviene su entrambi i lati"
+            ],
+            [
+              "Variazione del diametro medio di filettature a 60°",
+              "circa 4 × la crescita",
+              "l'angolo dei fianchi moltiplica la crescita; mascherare o predimensionare"
+            ],
+            [
+              "Raggio degli spigoli esterni, anodizzazione dura",
+              "circa 0,5 mm o più",
+              "lo strato si cricca e brucia sugli spigoli vivi"
+            ],
+            [
+              "Fori ciechi e cave",
+              "lo strato si assottiglia, spesso oltre circa un diametro di profondità",
+              "elettrolita e corrente raggiungono male il fondo"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Leghe di alluminio per l'anodizzazione e loro effetto sul colore",
+        "paragraphs": [
+          "La 6061 e la 6082 danno uno strato chiaro e uniforme che assorbe la tintura in modo costante, quindi sono la scelta abituale per pezzi colorati ed estetici. La 7075 accetta l'anodizzazione solforica e dura e si sceglie per la resistenza, ma gli strati incolori possono apparire leggermente giallastri e i colori ottenuti per tintura possono differire da quelli della stessa tintura su 6061 o 6082. Le leghe della serie 2xxx ricche di rame e le leghe da fonderia ad alto tenore di silicio danno strati più scuri e meno uniformi.",
+          "Gli strati duri sono naturalmente di colore da grigio a bronzo scuro; il nero è la tintura abituale per lo strato duro. Altri metalli richiedono altre finiture: gli acciai inossidabili 304 e 316L vengono passivati, gli acciai C45 e S235/S355 vengono trattati galvanicamente o verniciati, e il titanio grado 5 viene anodizzato con un processo diverso, usato per colori di interferenza o come trattamento antigrippaggio."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Come specificare tolleranze e spessore dello strato per pezzi anodizzati",
+        "paragraphs": [
+          "Indicare se le quote si applicano prima o dopo l'anodizzazione; le quote finali, lasciando la crescita a carico di chi esegue la lavorazione meccanica, sono più sicure. Le tolleranze generali sono ora coperte dalla ISO 2768:2026, che ha sostituito la ISO 2768-1:1989; i disegni riportano spesso ancora «ISO 2768-m», quindi va indicata l'edizione prevista. Tolleranze di accoppiamento come H7 possono essere più strette della crescita dello strato, quindi questi elementi vengono mascherati o lavorati a una quota pre-anodizzazione concordata.",
+          "Specificare il rivestimento tramite norma: ISO 7599:2018 per strati decorativi e protettivi, che ne definisce proprietà, metodi di prova e requisiti minimi di prestazione, e ISO 10074:2021 per i rivestimenti anodici duri, il cui allegato A elenca le informazioni che il cliente fornisce all'anodizzatore. Lo spessore si controlla di solito con misura a correnti indotte, come descritto nella ASTM B244, su superfici significative designate."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "L'anodizzazione cambia le dimensioni del mio pezzo?",
+        "a": "Sì. Lo strato cresce in parte verso l'esterno, quindi le dimensioni esterne aumentano e i fori si riducono. Una regola comune per l'anodizzazione dura è che circa metà dello strato è crescita, quindi uno strato di 50 µm aggiunge circa 50 µm a un diametro. Gli strati solforici cambiano un diametro di meno, di solito da pochi micrometri fino a circa venti, il che conta per accoppiamenti e filettature."
+      },
+      {
+        "q": "Un pezzo anodizzato può essere messo a terra?",
+        "a": "Lo strato anodico è un isolante elettrico, quindi una superficie anodizzata non garantisce un contatto di massa affidabile. Dove serve il contatto, mascherare quelle zone perché restino scoperte, rimuovere lo strato localmente con una lavorazione meccanica dopo l'anodizzazione oppure scegliere invece una conversione chimica conduttiva."
+      },
+      {
+        "q": "Perché due pezzi tinti dello stesso colore appaiono diversi?",
+        "a": "Il colore dipende da lega, stato, finitura superficiale, spessore dello strato e condizioni del bagno di tintura. Leghe o lotti di barra diversi assorbono la stessa tintura in modo differente, e una superficie pallinata appare più chiara di una lavorata di macchina. Per mantenere la corrispondenza, usare una sola lega e la stessa finitura preliminare, anodizzare i pezzi insieme e concordare un campione di riferimento."
+      },
+      {
+        "q": "Devo scegliere l'anodizzazione dura o quella solforica?",
+        "a": "Scegliere l'anodizzazione solforica per protezione dalla corrosione, aspetto e colori ottenuti per tintura. Scegliere l'anodizzazione dura per contatti striscianti o abrasivi, come pistoni e guide, accettando un colore naturale più scuro, una crescita maggiore e una minore resistenza a fatica."
+      }
+    ]
+  },
+  {
+    "id": "powder-coating",
+    "slug": "verniciatura-a-polvere",
+    "name": "Verniciatura a polvere",
+    "h1": "Verniciatura a polvere per pezzi in acciaio e alluminio: guida alla progettazione",
+    "metaTitle": "Verniciatura a polvere: guida al progetto | Microns Hub",
+    "metaDescription": "Verniciatura a polvere per acciaio e alluminio: pretrattamento, spessore del film, maggiorazione dei fori, raggi, mascherature, adesione e corrosività.",
+    "lead": "La verniciatura a polvere applica per via elettrostatica una polvere termoindurente secca su un pezzo metallico e la polimerizza in forno fino a formare un film continuo, tipicamente da 60 a 120 µm di spessore. Questa guida spiega quando è adatta a pezzi in acciaio e alluminio, come progettare tenendo conto di pretrattamento, spigoli e mascherature, e cosa specificare a disegno.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Che cos'è la verniciatura a polvere e quando sceglierla",
+        "paragraphs": [
+          "La polvere, di solito una resina poliestere, epossidica o ibrida, viene caricata in una pistola a spruzzo e attratta dal pezzo messo a terra. In forno, comunemente a circa 160-200 °C di temperatura del metallo per circa 10-20 minuti a seconda della polvere, fonde, distende e reticola formando un film privo di solventi con buona resistenza agli urti e agli agenti chimici.",
+          "È adatta a staffe, telai, involucri e alloggiamenti che richiedono colore e protezione dalla corrosione. Scegliere un altro processo quando la finitura deve essere sottile o conduttiva (anodizzazione o conversione chimica sull'alluminio, trattamenti galvanici sull'acciaio), quando il pezzo non sopporta la temperatura di polimerizzazione, o quando l'acciaio richiede la protezione sacrificale dello zinco (zincatura a caldo, da sola o sotto la polvere). Per i pezzi da esterno si usa normalmente il poliestere, perché l'epossidica sfarina alla luce del sole."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pezzi verniciati a polvere e cosa inviare per un preventivo",
+        "paragraphs": [
+          "Tra i pezzi tipici ci sono involucri in lamiera, telai saldati, carter di protezione per macchine, staffe e alloggiamenti in alluminio lavorati di macchina. Microns Hub produce in proprio i pezzi a Heraklion, in Grecia, prepara i preventivi a partire da un modello 3D o da un disegno e accetta pezzi singoli. Inviare:"
+        ],
+        "bullets": [
+          "un modello 3D (STEP) e un disegno che indichi filettature, fori e facce da mascherare",
+          "la quantità, il materiale di base e il relativo stato",
+          "tipo di polvere, colore (ad esempio un codice RAL), brillantezza e texture",
+          "lo spessore del film desiderato e la categoria di corrosività dell'ambiente di esercizio"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Regole di progettazione per la verniciatura a polvere",
+        "paragraphs": [
+          "Considerarle regole pratiche e confermarle con il verniciatore.",
+          "I getti e l'acciaio zincato possono rilasciare gas durante la polimerizzazione e causare bolle nel film; il preriscaldo, o una polvere degasante, è un rimedio comune."
+        ],
+        "table": {
+          "caption": "Regole di progettazione tipiche per la verniciatura a polvere",
+          "head": [
+            "Regola",
+            "Valore tipico",
+            "Perché"
+          ],
+          "rows": [
+            [
+              "Spessore del film, facce a vista",
+              "Circa da 60 a 80 µm, una mano",
+              "Copertura senza accumulo eccessivo"
+            ],
+            [
+              "Fori e asole",
+              "Maggiorare di circa il doppio dello spessore del film, oppure mascherare",
+              "Il rivestimento cresce su entrambi i lati"
+            ],
+            [
+              "Spigoli esterni",
+              "Raggio da circa 0,5 a 1 mm o più",
+              "Il film si assottiglia sugli spigoli vivi"
+            ],
+            [
+              "Profondità delle cavità",
+              "Idealmente non superiore alla larghezza",
+              "L'effetto gabbia di Faraday impedisce alla polvere di entrare in cavità profonde e strette"
+            ],
+            [
+              "Punto di aggancio",
+              "Un piccolo foro su una faccia non a vista",
+              "I pezzi vengono appesi e messi a terra attraverso un contatto scoperto"
+            ],
+            [
+              "Profilati cavi e giunti a sovrapposizione",
+              "Fori di drenaggio e sfiato; sovrapposizioni chiuse con saldatura di tenuta",
+              "Fluidi e aria intrappolati fuoriescono in forno"
+            ],
+            [
+              "Filettature, facce di accoppiamento e di messa a terra",
+              "Mascherare, oppure ripassare con maschio e alesatore dopo la verniciatura",
+              "Il rivestimento altera gli accoppiamenti e impedisce il contatto elettrico"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Materiali per la verniciatura a polvere",
+        "paragraphs": [
+          "Gli acciai al carbonio, come gli acciai da costruzione S235 e S355 e il C45, sono i substrati più comuni. La sabbiatura, spesso fino al grado di preparazione Sa 2½ della ISO 8501-1:2007, fornisce una superficie pulita e con profilo di rugosità che viene verniciata prima che si formi la ruggine superficiale (flash rust); sgrassaggio e fosfatazione sono l'alternativa abituale per la lamiera.",
+          "Le leghe di alluminio 6061 e 6082 si verniciano bene dopo un pretrattamento di conversione esente da cromati. La 7075 può essere verniciata, ma il ciclo di polimerizzazione può sovrainvecchiare leggermente lo stato T6, quindi verificare la resistenza dove i margini sono ridotti.",
+          "Gli acciai inossidabili 304 e 316L raramente richiedono un rivestimento per resistere alla corrosione; per il colore si usa una sabbiatura leggera (sweep blasting) o un primer, perché la superficie passiva offre scarsa adesione. La maggior parte delle materie plastiche non è adatta: non sono conduttive e molte non sopportano la temperatura di polimerizzazione."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Come specificare la verniciatura a polvere a disegno: tolleranze e prove",
+        "paragraphs": [
+          "Indicare se le quote si applicano prima o dopo la verniciatura. La ISO 2768:2026, che ha sostituito la ISO 2768-1:1989, stabilisce limiti di tolleranza generali per dimensioni lineari e angolari ma non tiene conto dello spessore del film, quindi per i fori tollerati (ad esempio un accoppiamento H7) e le facce di riferimento indicare una nota di mascheratura o una tolleranza dopo la verniciatura.",
+          "Specificare lo spessore del film come minimo e massimo in µm, misurato su facce concordate con un misuratore magnetico sull'acciaio o a correnti indotte sull'alluminio. L'adesione si verifica di solito con la prova di quadrettatura della ISO 2409:2020, accettando spesso la classificazione 0 o 1. La ISO 12944-2:2017 classifica la corrosività atmosferica per le strutture in acciaio da C1 (molto bassa) a C5 (molto alta) più CX (estrema); indicare la categoria permette di adeguare a essa pretrattamento e spessore del film."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Quanto aggiunge la verniciatura a polvere alle dimensioni del pezzo?",
+        "a": "Una singola mano tipica aggiunge circa da 60 a 80 µm a ogni superficie verniciata, quindi un foro o un'asola perde circa il doppio, mentre spigoli e cavità profonde ricevono meno rivestimento. Dove conta un accoppiamento, mascherare l'elemento o indicarne la tolleranza dopo la verniciatura."
+      },
+      {
+        "q": "I fori filettati si possono verniciare a polvere?",
+        "a": "Di solito vengono mascherati con tappi in silicone, così la filettatura resta pulita e passa correttamente il controllo con il calibro. In alternativa la filettatura viene verniciata e poi ripassata con il maschio, lasciando il metallo scoperto. Indicare a disegno ogni filettatura da mascherare."
+      },
+      {
+        "q": "La verniciatura a polvere basta per pezzi da esterno o in zone costiere?",
+        "a": "Dipende dalla categoria di corrosività del sito. Per un'esposizione lieve è comune una singola mano di poliestere su acciaio fosfatato o sabbiato. Per C4 e C5 i verniciatori raccomandano spesso un primer ricco di zinco o acciaio zincato sotto la polvere e uno spessore del film maggiore."
+      },
+      {
+        "q": "Come si verifica l'adesione di una verniciatura a polvere?",
+        "a": "Di solito con la prova di quadrettatura della ISO 2409:2020: si incide un reticolo attraverso il film fino al metallo, si rimuove il rivestimento distaccato con una spazzola o con nastro adesivo e il risultato si classifica da 0 (nessun distacco) a 5. Concordare le facce da provare e la dimensione del campione."
+      }
+    ]
+  }
+]

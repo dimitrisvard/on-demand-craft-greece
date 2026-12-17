@@ -1,0 +1,818 @@
+[
+  {
+    "id": "cnc-milling",
+    "slug": "cnc-fraesen",
+    "name": "CNC-Fräsen",
+    "h1": "CNC-Fräsen: Konstruktionsregeln, Werkstoffe und Toleranzen für Frästeile",
+    "metaTitle": "CNC-Fräsen: Konstruktionsregeln und Toleranzen | Microns Hub",
+    "metaDescription": "Leitfaden CNC-Fräsen: Eckenradien, Taschentiefe, Wandstärke, Werkstoffe, ISO 2768:2026, Passungen nach ISO 286, Oberfläche und Unterlagen für ein Angebot.",
+    "lead": "Beim CNC-Fräsen wird Material von einem eingespannten Werkstück mit rotierenden, mehrschneidigen Fräswerkzeugen abgetragen; so entstehen ebene Flächen, Taschen, Nuten, Bohrungen und Konturen an prismatischen Teilen. Diese Seite behandelt, wann sich Fräsen eignet und was Sie für ein Angebot senden, sowie Konstruktionsregeln, Werkstoffe und Toleranzen.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Was CNC-Fräsen ist und wann es sich eignet",
+        "paragraphs": [
+          "Auf einer 3-Achs-Maschine erreicht der Fräser das Teil je Aufspannung aus einer Richtung, sodass Merkmale auf anderen Seiten ein Umspannen erfordern. Beim angestellten 3+2-Achs-Fräsen oder beim simultanen 5-Achs-Fräsen wird das Werkzeug oder das Teil geneigt, um schräge Flächen und Freiformflächen in weniger Aufspannungen zu erreichen.",
+          "Fräsen eignet sich für prismatische Teile vom Einzelprototyp bis zur Serie. Überwiegend runde Teile wie Wellen sind auf einer Drehmaschine meist günstiger, ebene Plattenkonturen sind per Laser- oder Wasserstrahlschneiden oft schneller gefertigt, und sehr kleine Innenradien oder tiefe, schmale Nuten in gehärtetem Werkstoff können Erodieren erfordern."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typische CNC-Frästeile und was Sie für ein Angebot senden",
+        "paragraphs": [
+          "Typische Frästeile sind Gehäuse, Halter, Adapterplatten, Vorrichtungen, Verteilerblöcke, Kühlkörper und Formeinsätze.",
+          "Microns Hub fertigt die Teile selbst in Heraklion, Griechenland, erstellt Angebote auf Basis eines 3D-Modells oder einer Zeichnung und nimmt auch Einzelteile an. Eine vollständige Anfrage enthält die unten aufgeführten Angaben; wenn Modell und Zeichnung voneinander abweichen, geben Sie an, welches Dokument maßgebend ist."
+        ],
+        "bullets": [
+          "Ein 3D-Modell im STEP-Format oder einem anderen neutralen Format.",
+          "Eine 2D-Zeichnung (PDF) mit tolerierten Maßen, Gewinden, Bezügen und Oberflächenbeschaffenheit.",
+          "Die Stückzahl, einschließlich erwarteter Folgeaufträge.",
+          "Den Werkstoff und Zustand, zum Beispiel Aluminium 6082-T6.",
+          "Die Oberfläche: wie gefräst, glasperlgestrahlt, eloxiert oder galvanisch beschichtet, sowie eventuell abzudeckende Flächen."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregeln für CNC-Frästeile",
+        "paragraphs": [
+          "Dies sind gängige Faustregeln für Standardwerkzeuge, keine festen Grenzen; engere Werte kosten oft mehr.",
+          "Hinterschnitte erfordern Sonderfräser wie T-Nuten- oder Schwalbenschwanzfräser, und jede zusätzlich bearbeitete Seite bedeutet meist eine weitere Aufspannung. Definieren Sie Kantenbrüche mit einer Fasen- oder Radiusangabe."
+        ],
+        "table": {
+          "caption": "Gängige Konstruktionsregeln für das CNC-Fräsen",
+          "head": [
+            "Regel",
+            "Typischer Wert",
+            "Grund"
+          ],
+          "rows": [
+            [
+              "Innerer Eckenradius",
+              "Etwa 1/3 der Taschentiefe oder mehr, etwas größer als der Fräserradius",
+              "Ermöglicht einen steiferen Fräser, weniger Rattern"
+            ],
+            [
+              "Taschentiefe",
+              "Bis etwa 4 × Fräserdurchmesser",
+              "Lange Werkzeuge biegen sich durch"
+            ],
+            [
+              "Wandstärke",
+              "Mindestens rund 0,8 mm bei Metallen, 1,5 mm bei Kunststoffen",
+              "Dünne Wände federn"
+            ],
+            [
+              "Bohrtiefe",
+              "Etwa 4 × Durchmesser; tiefer erfordert Bohren mit Entspanen",
+              "Spanabfuhr, Verlaufen des Bohrers"
+            ],
+            [
+              "Bohrungsdurchmesser",
+              "Standard-Bohrerdurchmesser",
+              "Vermeidet Zirkularfräsen oder Reiben"
+            ],
+            [
+              "Gewindetiefe",
+              "Etwa 1,5 × Nenndurchmesser, mehr in weichen Werkstoffen",
+              "Längere Gewinde bringen kaum mehr Festigkeit"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Werkstoffe für das CNC-Fräsen",
+        "paragraphs": [
+          "Aluminium ist das am häufigsten gefräste Metall, weil es sich schnell und mit geringem Werkzeugverschleiß zerspanen lässt. Aluminium 6082 und 6061 sind Universallegierungen, die sich gut eloxieren lassen; 7075 eignet sich für hoch belastete Teile.",
+          "Baustahl S235/S355 eignet sich für Vorrichtungen und Grundplatten; C45 ist ein Stahl mit mittlerem Kohlenstoffgehalt, der vergütet werden kann. Edelstahl 304 und 316L sind korrosionsbeständig, verfestigen sich aber bei der Bearbeitung, daher brauchen sie scharfe Werkzeuge und eine gleichmäßige Spandicke. Titan Grade 5 ist fest und leicht, doch seine geringe Wärmeleitfähigkeit konzentriert die Wärme an der Schneide.",
+          "Messing CuZn39Pb3 ist ein Automatenmessing; Kupfer Cu-ETP wird wegen seiner Leitfähigkeit gewählt, ist aber weich und neigt zur Gratbildung. POM (Polyacetal) lässt sich sauber zerspanen, PEEK hält hohen Temperaturen und aggressiven Chemikalien stand, und PA12 nimmt weniger Feuchtigkeit auf als PA6 oder PA66. Kunststoffe brauchen meist weitere Toleranzen als Metalle, weil sie sich bei Wärme stärker ausdehnen."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranzen und Oberflächenbeschaffenheit beim CNC-Fräsen",
+        "paragraphs": [
+          "Maße ohne einzelne Toleranzangabe werden durch einen Hinweis auf Allgemeintoleranzen abgedeckt. Die aktuelle Norm ist ISO 2768:2026, die ISO 2768-1:1989 ersetzt hat; viele Zeichnungen tragen noch die alten Klassenbuchstaben wie „ISO 2768-m“, geben Sie daher an, welche Ausgabe gilt.",
+          "Passungen für Bohrungen und Stifte nutzen das ISO-Code-System nach ISO 286-1:2010, zum Beispiel eine Bohrung Ø10 H7 für einen Passstift. Die Ebenheit einer Dichtfläche oder die Position eines Bohrbilds zu den Bezügen wird mit Form- und Lagetoleranzen nach ISO 1101:2017 festgelegt. Ein klares Bezugssystem ist bei Teilen mit mehreren Aufspannungen wichtig, weil das Umspannen Merkmale verschieben kann.",
+          "Die Oberflächenbeschaffenheit wird mit den Symbolen nach ISO 21920-1:2021 angegeben. Flächen im gefrästen Zustand liegen typischerweise bei etwa Ra 3,2 µm, Ra 1,6 µm ist mit Schlichtgängen üblich, und Ra 0,8 µm oder feiner erfordert meist zusätzliche Feinbearbeitung. Geben Sie feine Werte nur an Funktionsflächen an."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Was ist der Unterschied zwischen 3-Achs- und 5-Achs-Fräsen?",
+        "a": "Beim 3-Achs-Fräsen wird das Teil je Aufspannung aus einer Richtung erreicht. Beim 5-Achs-Fräsen wird das Werkzeug oder das Teil geneigt, sodass schräge Bohrungen und konturierte Flächen weniger Umspannungen erfordern."
+      },
+      {
+        "q": "Brauche ich eine Zeichnung, wenn ich ein 3D-Modell sende?",
+        "a": "Ein 3D-Modell definiert die Geometrie, enthält aber normalerweise keine Toleranzen, Gewindeangaben oder Oberflächenbeschaffenheit. Ohne Zeichnung gilt für jedes Maß eine einzige Allgemeintoleranz. Eine Zeichnung ist immer dann zu empfehlen, wenn Merkmale kritisch sind, etwa Lagerbohrungen oder Dichtflächen."
+      },
+      {
+        "q": "Warum kann eine CNC-gefräste Tasche keine scharfen Innenecken haben?",
+        "a": "Schaftfräser sind rund, daher behält eine senkrechte Innenecke mindestens den Fräserradius. Kleinere Fräser hinterlassen einen kleineren Radius, können aber nicht so tief schneiden, ohne sich durchzubiegen. Hat das Gegenstück eine scharfe Ecke, sehen Sie einen Dog-Bone-Freischnitt vor oder fasen Sie das Gegenstück an. Sehr kleine Eckenradien erfordern meist Erodieren."
+      },
+      {
+        "q": "Was bedeutet „ISO 2768-m“ auf einer Fräszeichnung heute?",
+        "a": "Der Buchstabe bezeichnet eine Toleranzklasse aus ISO 2768-1:1989, die zurückgezogen und durch ISO 2768:2026 ersetzt wurde. Prüfen Sie bei neuen Zeichnungen die Klassen der aktuellen Ausgabe, bevor Sie einen alten Buchstaben übernehmen, und nennen Sie die Ausgabe im Toleranzhinweis."
+      }
+    ]
+  },
+  {
+    "id": "cnc-turning",
+    "slug": "cnc-drehen",
+    "name": "CNC-Drehen",
+    "h1": "CNC-Drehen: Konstruktionsleitfaden für Wellen, Buchsen und Gewindeteile",
+    "metaTitle": "CNC-Drehen: Konstruktionsregeln für Drehteile | Microns Hub",
+    "metaDescription": "Konstruktionsregeln für CNC-gedrehte Wellen, Buchsen, Stifte: Längen, Radien, Gewinde, Werkstoffe, Passungen nach ISO 286 und Oberflächen in der Zeichnung.",
+    "lead": "Beim CNC-Drehen entstehen rotationssymmetrische Teile, indem sich das Werkstück gegen ein Schneidwerkzeug dreht. Es ist der übliche Weg für Wellen, Buchsen, Stifte und Gewindeteile mit runden, konzentrischen Durchmessern. Dieser Leitfaden behandelt, wann sich Drehen eignet, die Konstruktionsregeln für Drehteile und wie man sie in einer Zeichnung angibt.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Was CNC-Drehen ist und wann es sich eignet",
+        "paragraphs": [
+          "Auf einer CNC-Drehmaschine wird das Rohmaterial, meist Stangenmaterial, in einem Futter oder einer Spannzange gehalten und gedreht, während sich das Werkzeug entlang und quer zur Achse bewegt. Plandrehen, Längsdrehen, Ausdrehen, Einstechen, Gewindedrehen und Abstechen erfolgen oft in einer Aufspannung, wodurch die Durchmesser koaxial bleiben. Angetriebene Werkzeuge bohren Querbohrungen oder fräsen Flächen ohne zweite Aufspannung.",
+          "Drehen eignet sich für Teile, deren Merkmale überwiegend auf einer Achse liegen; ein überwiegend prismatisches Teil wird meist besser gefräst. Lange, schlanke Teile mit kleinem Durchmesser eignen sich unter Umständen für das Langdrehen, und Durchmesser, die engere Toleranzen oder feinere Oberflächen erfordern, als das Drehen erreicht, werden in der Regel geschliffen."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typische CNC-Drehteile und was Sie für ein Angebot senden",
+        "paragraphs": [
+          "Typische Drehteile sind Wellen, Buchsen, Stifte, Distanzhülsen, Gewindeadapter und Fittings, oft mit einer gefrästen Fläche oder Querbohrung.",
+          "Microns Hub ist ein direkter Hersteller, der Teile selbst in Heraklion, Griechenland, fertigt und Angebote auf Basis eines 3D-Modells oder einer Zeichnung erstellt; Einzelteile werden angenommen. Für ein Angebot senden Sie:"
+        ],
+        "bullets": [
+          "Ein 3D-Modell, vorzugsweise im STEP-Format.",
+          "Eine PDF-Zeichnung für Passungen, Gewinde, Rauheit und Form- und Lagetoleranzen.",
+          "Die Stückzahl, einschließlich erwarteter Folgeaufträge.",
+          "Die Werkstoffsorte und die geforderte Oberfläche."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregeln für CNC-Drehteile",
+        "paragraphs": [
+          "Dies ist gängige Werkstattpraxis, keine feste Grenze. Legen Sie kritische Durchmesser auf Merkmale, die in einer Aufspannung gedreht werden, bemaßen Sie sie von einer Bezugsachse aus und verwenden Sie metrische Normgewinde und Standard-Bohrerdurchmesser."
+        ],
+        "table": {
+          "caption": "Gängige Konstruktionsregeln für das CNC-Drehen (typische Werte)",
+          "head": [
+            "Regel",
+            "Typischer Wert",
+            "Grund"
+          ],
+          "rows": [
+            [
+              "Freie Auskraglänge",
+              "Etwa 3 bis 4 × Durchmesser ab Futter; darüber hinaus Abstützung mit dem Reitstock",
+              "Schlanke Teile biegen sich durch und rattern"
+            ],
+            [
+              "Innerer Eckenradius",
+              "Ein Standard-Eckenradius der Wendeschneidplatte, z. B. 0,4 oder 0,8 mm",
+              "Standardwerkzeuge, geringere Kerbwirkung"
+            ],
+            [
+              "Gewindeende",
+              "Gewindefreistich oder Auslauf von etwa 2 bis 3 Steigungen",
+              "Das Werkzeug braucht Platz zum Anhalten"
+            ],
+            [
+              "Einstichbreite",
+              "Eine Standard-Plattenbreite, z. B. 2 oder 3 mm",
+              "Ein einziger Einstich ergibt die Breite"
+            ],
+            [
+              "Bohrungstiefe",
+              "Etwa 3 bis 4 × Bohrungsdurchmesser",
+              "Lange Bohrstangen schwingen"
+            ],
+            [
+              "Wandstärke von Hülsen",
+              "Etwa 1 mm oder mehr bei Metallen, mehr bei Kunststoffen",
+              "Dünne Wände verformen sich beim Spannen"
+            ],
+            [
+              "Kantenbruch",
+              "Fase 0,2 bis 0,5 mm × 45°",
+              "Entfernt Grate, erleichtert die Montage"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Werkstoffe für das CNC-Drehen",
+        "paragraphs": [
+          "Stangenwerkstoffe unterscheiden sich vor allem in Spanbruch, Werkzeugverschleiß und Wärmeverhalten. Aluminium 6061 und 6082 eignen sich für allgemeine Wellen und Distanzhülsen, 7075 bietet höhere Festigkeit. Messing CuZn39Pb3 ist ein Automatenmessing, weil sein Bleianteil die Späne kurz bricht. Stahl C45 ist ein Standardwerkstoff für Wellen, der vergütet oder induktionsgehärtet werden kann. Edelstahl 304 und 316L verfestigen sich bei der Bearbeitung und bilden lange Fließspäne, daher brauchen sie scharfe Werkzeuge und einen gleichmäßigen Vorschub. Titan Grade 5 leitet Wärme schlecht und wird mit niedrigen Schnittgeschwindigkeiten gedreht. POM ist maßhaltig für Buchsen, PA12 nimmt weniger Feuchtigkeit auf als PA6 oder PA66, und PEEK eignet sich für hohe Temperaturen und aggressive Chemikalien."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranzen und Oberflächenbeschaffenheit beim CNC-Drehen",
+        "paragraphs": [
+          "Nicht einzeln tolerierte Maße werden durch einen Hinweis auf Allgemeintoleranzen abgedeckt. Die aktuelle Norm für Allgemeintoleranzen für Längen- und Winkelmaße ist ISO 2768:2026, die ISO 2768-1:1989 ersetzt hat. Viele Zeichnungen verweisen noch auf die Ausgabe von 1989, geben Sie daher an, welche gilt.",
+          "Passungen an Durchmessern nutzen das Code-System nach ISO 286-1:2010, die Grenzabmaße sind in ISO 286-2:2010 tabelliert. Eine Lager- oder Stiftbohrung ist oft H7; eine Welle g6 ergibt einen Gleitsitz, h6 einen engen Passsitz zum Positionieren, k6 eine Übergangspassung und p6 eine leichte Presspassung.",
+          "Form- und Lagetoleranzen passen zu dem, was das Drehen gut kann: Rundlauf, Zylinderform und Koaxialität zu einer Bezugsachse. An Lagersitzen beschreibt der Rundlauf die Funktion oft besser als enge Durchmessertoleranzen allein.",
+          "Die Oberflächenbeschaffenheit wird mit den grafischen Symbolen nach ISO 21920-1:2021 angegeben, meist mit einem Ra-Wert. Ra 3,2 µm ist eine typische Drehoberfläche; Ra 1,6 oder 0,8 µm ist für Lauf- und Dichtflächen üblich."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Wann sollte ich CNC-Drehen statt Fräsen wählen?",
+        "a": "Wenn die meisten Merkmale auf einer Achse liegen, wie bei Wellen, Stiften, Buchsen und Scheiben, denn Drehen erzeugt konzentrische Durchmesser in einer Aufspannung. Ein überwiegend prismatisches Teil wird meist gefräst. Teile mit beidem lassen sich oft auf einer Drehmaschine mit angetriebenen Werkzeugen fertigen oder erst drehen und dann fräsen."
+      },
+      {
+        "q": "Was sind angetriebene Werkzeuge an einer Drehmaschine?",
+        "a": "Angetriebene Werkzeuge sind Bohrer, Schaftfräser oder Gewindebohrer im Revolver der Drehmaschine, die sich auf einer eigenen Spindel drehen, während das Werkstück gehalten oder geteilt wird. Sie ergänzen Querbohrungen, Flächen und Passfedernuten ohne separate Fräsaufspannung und halten diese Merkmale zur Drehachse ausgerichtet."
+      },
+      {
+        "q": "Wie gebe ich gedrehte Gewinde an?",
+        "a": "Verwenden Sie die Normbezeichnung, zum Beispiel M10 für Regelgewinde oder M10×1,25 für Feingewinde, ergänzen Sie eine Toleranzklasse wie 6g für Außengewinde und geben Sie die volle Gewindelänge an. Normgewinde lassen sich leicht mit Lehren prüfen; nicht genormte Steigungen sind schwerer zu prüfen."
+      },
+      {
+        "q": "Brauche ich eine Zeichnung, wenn ich ein 3D-Modell sende?",
+        "a": "Für einfache Teile mit Allgemeintoleranzen genügt ein Modell. Eine Zeichnung ist nötig, wenn Passungen, Gewinde, Rauheit, Rundlauf oder Härte wichtig sind, weil ein Modell diese Angaben nicht zuverlässig enthält. Ohne Zeichnung wird jedes Maß so behandelt, als fiele es unter die Allgemeintoleranzen."
+      }
+    ]
+  },
+  {
+    "id": "laser-cutting",
+    "slug": "laserschneiden",
+    "name": "Laserschneiden",
+    "h1": "Laserschneiden von Blech: Konstruktionsregeln für faserlasergeschnittene Zuschnitte",
+    "metaTitle": "Laserschneiden von Blech: Konstruktionsregeln | Microns Hub",
+    "metaDescription": "So funktioniert Faserlaserschneiden von Blech: Schnittfuge, Wärmeeinflusszone, Loch- und Stegmaße, Schnittqualität nach ISO 9013 und Angebotsunterlagen.",
+    "lead": "Beim Laserschneiden wird ebenes Blech zu fertigen Zuschnitten oder zu Abwicklungen für das spätere Biegen verarbeitet, indem ein fokussierter Strahl eine schmale Linie aufschmilzt und ein Schneidgas die Schmelze ausbläst. Dieser Leitfaden behandelt, wann sich das Faserlaserschneiden eignet, Konstruktionsregeln, geeignete Werkstoffe und wie man die Schnittqualität festlegt.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Was Faserlaserschneiden ist und wann es sich eignet",
+        "paragraphs": [
+          "Ein Faserlaser fokussiert seinen Strahl auf einen kleinen Fleck, sticht in das Blech ein und folgt dann einer kurzen Anfahrbahn auf die Kontur. Mit Sauerstoff als Schneidgas verbrennt Stahl im Schnitt und liefert zusätzliche Wärme; mit Stickstoff treibt das Gas nur die Schmelze aus und hinterlässt eine oxidfreie Kante. Der Job-Knowledge-Artikel des TWI zum Laserschneiden beschreibt das Verfahren.",
+          "Der Schnitt entfernt einen schmalen Streifen, die Schnittfuge, und hinterlässt eine dünne Wärmeeinflusszone (WEZ) entlang der Kante. Da kein Werkzeug nötig ist, eignet sich das Laserschneiden für ebene Konturen nahezu jeder Form in kleinen und mittleren Stückzahlen. Wasserstrahlschneiden ist die bessere Wahl, wo Wärmeeintrag vermieden werden muss, Stanzen bei großen Stückzahlen einfacher Merkmale und Zerspanen bei eng tolerierten Bohrungen, Gewinden oder 3D-Merkmalen."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Typische lasergeschnittene Teile und was Sie für ein Angebot senden",
+        "paragraphs": [
+          "Typische Teile sind Halter, Montageplatten, Flansche, Passscheiben, Abdeckbleche, Abwicklungen von Gehäusen und Rahmenteile mit Steckverbindungen (Tab-and-Slot).",
+          "Microns Hub ist ein direkter Hersteller, der Teile selbst in Heraklion, Griechenland, fertigt, Angebote auf Basis eines 3D-Modells oder einer Zeichnung erstellt und Einzelteile annimmt. Für ein Angebot senden Sie:"
+        ],
+        "bullets": [
+          "ein 3D-Modell (STEP) des fertigen Teils oder eine DXF-Datei der Abwicklung",
+          "eine Zeichnung mit Toleranzen, Anforderungen an die Schnittqualität und eventuellen Biegungen",
+          "Werkstoffsorte und Blechdicke",
+          "die Stückzahl",
+          "eventuelle Oberflächenbehandlung, etwa Entgraten oder Pulverbeschichten"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregeln für lasergeschnittenes Blech",
+        "paragraphs": [
+          "Die folgenden Werte sind gängige Werkstattrichtwerte bezogen auf die Blechdicke t, keine Grenzwerte aus einer Norm; sie variieren je nach Werkstoff. Zeichnen Sie das Teil im Nennmaß, denn die Schnittfugenkorrektur wird im Schneidprogramm eingestellt. Mikrostege, die kleine Teile in der Tafel halten, hinterlassen eine kleine sichtbare Ansatzstelle."
+        ],
+        "table": {
+          "caption": "Typische Konstruktionsrichtwerte für das Faserlaserschneiden",
+          "head": [
+            "Merkmal",
+            "Typischer Richtwert",
+            "Grund"
+          ],
+          "rows": [
+            [
+              "Minimaler Lochdurchmesser",
+              "etwa 1 × t, mehr bei dickem Blech oder Edelstahl",
+              "kleine Löcher überhitzen und werden konisch"
+            ],
+            [
+              "Abstand Loch oder Schlitz zur Teilekante",
+              "etwa 1 × t",
+              "ein dünner Steg verzieht sich durch Wärme"
+            ],
+            [
+              "Steg zwischen Ausschnitten",
+              "etwa 1 × t",
+              "schmale Stege verziehen sich"
+            ],
+            [
+              "Abstand Lochkante zur Biegelinie",
+              "etwa 2 × t plus Innenbiegeradius",
+              "nahe Löcher werden beim Biegen gedehnt"
+            ],
+            [
+              "Innenecken",
+              "ein kleiner Radius statt einer scharfen Ecke",
+              "verringert Kerbwirkung und Verbrennen in der Ecke"
+            ],
+            [
+              "Schnittfuge",
+              "etwa 0,1 bis 0,3 mm bei dünnem Blech",
+              "wichtig für enge Schlitzpassungen"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Werkstoffe für das Laserschneiden",
+        "paragraphs": [
+          "Baustahl S235 und S355 lässt sich gut mit Sauerstoff oder Stickstoff schneiden. Stahl C45 lässt sich ebenfalls gut schneiden, doch sein höherer Kohlenstoffgehalt kann die Schnittkante aufhärten. Edelstahl 304 und 316L wird meist mit Stickstoff geschnitten, um eine blanke, oxidfreie Kante zu erhalten.",
+          "Aluminium 6061 und 6082 reflektieren den Laserstrahl, was Faserlaser besser bewältigen als CO2-Laser. Aluminium 7075 lässt sich schneiden, doch an seiner Kante können sich feine Risse bilden, daher werden kritische Kanten oft spanend nachbearbeitet. Kupfer Cu-ETP und Messing CuZn39Pb3 reflektieren und leiten gut, daher sind dünnere Blechdicken die Regel. Titan Grade 5 wird meist mit Argon geschnitten, um eine spröde Kante zu vermeiden. Die meisten Kunststoffe werden stattdessen zerspant."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranzen und Schnittqualität beim Laserschneiden festlegen",
+        "paragraphs": [
+          "ISO 9013:2017 klassifiziert thermische Schnitte, darunter Laserschnitte von 0,5 bis 32 mm Dicke. Sie bewertet die Schnittfläche nach Rechtwinkligkeits- oder Neigungstoleranz und nach gemittelter Rautiefe (Rz5) und gibt Toleranzklassen für Schnittmaße an; wird sie mit den geforderten Bereichen aufgerufen, ist die zulässige Kante definiert.",
+          "Für allgemeine Längen- und Winkelmaße legt ISO 2768:2026 Toleranzgrenzen fest und ersetzt die zurückgezogene ISO 2768-1:1989; ältere Zeichnungen verweisen möglicherweise noch auf die Ausgabe von 1989, geben Sie daher an, welche gilt. Ein lasergeschnittenes Loch ist leicht konisch, daher wird ein Loch, das eine Toleranzklasse nach ISO 286-1:2010 wie H7 erfordert, mit Untermaß geschnitten und dann gebohrt oder gerieben. Geben Sie Ebenheit nur dort an, wo sie nötig ist, da Wärme dünne Teile verwölben kann."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Welches ist das kleinste Loch, das sich in Blech lasern lässt?",
+        "a": "Ein gängiger Richtwert ist ein Durchmesser von mindestens der Blechdicke, bei dickem Edelstahl mehr. Kleinere Löcher werden konisch und leicht unrund. Für ein genaues kleines Loch oder ein kleines Gewindeloch schneiden Sie ein Vorloch und bohren, reiben oder gewinden es anschließend."
+      },
+      {
+        "q": "Verändert das Laserschneiden die Werkstoffeigenschaften nahe der Kante?",
+        "a": "Ja, innerhalb einer schmalen Wärmeeinflusszone. Bei kohlenstoffarmen Stählen und Edelstählen hat das meist kaum praktische Auswirkungen. Bei C45 kann die Kante aufhärten, bei Aluminium 7075 kann sie reißen. Wo die Kante Ermüdungslasten trägt, legen Sie fest, dass der beeinflusste Werkstoff entfernt wird."
+      },
+      {
+        "q": "Sollte ich für ein lasergeschnittenes Teil eine DXF-Datei oder ein 3D-Modell senden?",
+        "a": "Für ein ebenes Teil genügt eine DXF-Datei im Maßstab 1:1 mit sauberen, geschlossenen Konturen. Wird das Teil anschließend gebogen, ist ein 3D-Modell nützlicher, weil sich die Abwicklung mit Biegezugaben erstellen lässt, die zu den Werkzeugen der Abkantpresse passen. In beiden Fällen sollten Sie eine Zeichnung beilegen."
+      },
+      {
+        "q": "Spielt das Schneidgas eine Rolle, wenn das Teil lackiert oder geschweißt wird?",
+        "a": "Das kann es. Mit Sauerstoff geschnittener Baustahl hat eine dünne Oxidschicht an der Kante, die unter einer Pulverbeschichtung abplatzen und die Schweißnahtqualität beeinträchtigen kann, daher wird sie oft abgeschliffen oder abgestrahlt. Mit Stickstoff geschnittene Kanten sind oxidfrei und brauchen meist weniger Vorbereitung."
+      }
+    ]
+  },
+  {
+    "id": "sheet-metal-bending",
+    "slug": "blech-abkanten",
+    "name": "Abkanten",
+    "h1": "Abkanten von Blech auf der Abkantpresse: Konstruktionsregeln für Ingenieure",
+    "metaTitle": "Blech abkanten: Konstruktionsregeln | Microns Hub",
+    "metaDescription": "Abkanten für Konstrukteure: Innenradius, K-Faktor, Biegezugabe, Mindestschenkellänge, Lochabstand zur Biegung, Freischnitt und Walzrichtung.",
+    "lead": "Beim Abkanten auf der Abkantpresse wird ein ebener, lasergeschnittener oder gestanzter Zuschnitt zu einem umgeformten Teil, indem ein Stempel ihn in ein V-Gesenk drückt. Dieser Leitfaden behandelt, was Konstrukteure vor der Bestellung festlegen sollten: Innenradius, K-Faktor und Biegezugabe, Mindestschenkellänge, Abstand von Löchern zur Biegung, Freischnitte und Walzrichtung.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Was Abkanten auf der Abkantpresse ist und wann es sich eignet",
+        "paragraphs": [
+          "Beim Abkanten wird meist frei gebogen (Luftbiegen): Der Stempel drückt das Blech in ein V-Gesenk, ohne es auf den Gesenkgrund zu pressen, und die Eintauchtiefe des Stempels bestimmt den Winkel. Ein Werkzeugsatz erzeugt viele Winkel, was zu Prototypen sowie kleinen bis mittleren Losgrößen passt. Der Nachteil ist die Rückfederung, die durch leichtes Überbiegen über den Zielwinkel ausgeglichen wird.",
+          "Abkanten eignet sich für Teile mit konstanter Dicke. Andere Verfahren passen besser bei veränderlicher Wandstärke oder engen Passungen an vielen Flächen (Zerspanen), bei nahtlosen Zylindern (Tiefziehen oder Drücken) oder bei sehr großen Stückzahlen eines kleinen Teils (Stanzen im Folgeverbundwerkzeug)."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Abkanten von Blech: typische Teile und was Sie für ein Angebot senden",
+        "paragraphs": [
+          "Typische abgekantete Teile sind Montagehalter, Elektronikgehäuse, Verkleidungsbleche mit umgekanteten Rändern, Maschinenschutzabdeckungen und Stromschienen aus Kupfer. Microns Hub ist ein direkter Hersteller, der Teile selbst in Heraklion, Griechenland, fertigt, Angebote auf Basis eines 3D-Modells oder einer Zeichnung erstellt und Einzelteile annimmt. Senden Sie uns:"
+        ],
+        "bullets": [
+          "Ein 3D-Modell (STEP), als Blechteil mit konstanter Dicke aufgebaut",
+          "Eine Zeichnung mit kritischen Maßen, Toleranzen, Biegewinkeln und der Seite, auf die sich jedes Maß bezieht",
+          "Stückzahl, Werkstoffsorte, Zustand und Dicke",
+          "Eventuell geforderte Oberflächenbehandlung und welche Seite die Sichtseite ist, da die Gesenkkanten die Außenfläche markieren können"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregeln für das Abkanten von Blech",
+        "paragraphs": [
+          "Die folgenden Werte sind gängige Faustregeln für das freie Biegen, wobei t die Blechdicke ist; die Angaben in Leitfäden unterscheiden sich. Beim freien Biegen folgt der Innenradius der Gesenkweite und nicht der Stempelspitze. Bei Baustahl wird er oft auf etwa 15 bis 17 % der V-Öffnung geschätzt, und eine V-Öffnung von etwa 8 t ist ein üblicher Standardwert. Die Biegezugabe beträgt BA = (π/180) × A × (R + K × t), wobei A der Biegewinkel in Grad ist und der K-Faktor die Lage der neutralen Faser angibt."
+        ],
+        "table": {
+          "caption": "Typische Konstruktionsregeln für das Abkanten (t = Blechdicke, R = Innenradius)",
+          "head": [
+            "Regel",
+            "Typischer Wert",
+            "Grund"
+          ],
+          "rows": [
+            [
+              "Innenbiegeradius",
+              "Etwa 1 t bei Baustahl, bei Edelstahl oft etwas mehr; größer bei harten Zuständen",
+              "Engere Radien bergen die Gefahr von Rissen an der Außenseite"
+            ],
+            [
+              "K-Faktor",
+              "Etwa 0,3 bis 0,5",
+              "Bestimmt Biegezugabe und Zuschnittlänge"
+            ],
+            [
+              "Mindestschenkellänge",
+              "Etwa 4 t und mehr als die halbe Gesenkweite",
+              "Der Schenkel muss auf der Gesenkkante aufliegen bleiben"
+            ],
+            [
+              "Abstand Loch zur Biegung",
+              "Etwa 2,5 t + R oder mehr",
+              "Näher liegende Löcher verformen sich"
+            ],
+            [
+              "Freischnitt",
+              "Breite mindestens t; Tiefe etwa t + R über die Biegung hinaus",
+              "Verhindert Einreißen an den Kanten"
+            ],
+            [
+              "Walzrichtung",
+              "Biegelinie quer zur Walzrichtung",
+              "Biegen parallel zur Walzrichtung erhöht die Rissgefahr"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Werkstoffe für das Abkanten",
+        "paragraphs": [
+          "Baustahl S235 bis S355 lässt sich gut abkanten, wobei S355 in der Regel einen größeren Radius braucht. Edelstahl 304 und 316L lässt sich gut umformen, federt aber stärker zurück und braucht mehr Kraft. Kupfer Cu-ETP ist sehr duktil und für Stromschienen üblich.",
+          "Aluminium 6061 und 6082 im Zustand T6 kann bei engen Radien reißen; ein großzügiger Radius, eine Biegung quer zur Walzrichtung oder ein weicherer Zustand hilft. 7075 ist kalt schlecht umformbar und wird meist stattdessen zerspant. Titan Grade 5 braucht große Radien und wird oft warm umgeformt. Bleihaltiges Messing CuZn39Pb3 ist eine Automatenlegierung mit begrenzter Kaltumformbarkeit und wird daher selten gebogen."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranzen für abgekantete Blechteile festlegen",
+        "paragraphs": [
+          "ISO 2768:2026 legt Toleranzgrenzen für allgemeine Längen- und Winkelmaße fest. Viele bestehende Zeichnungen verweisen noch auf die zurückgezogene ISO 2768-1:1989, geben Sie daher an, welche Ausgabe gilt. Bemaßen Sie nach Möglichkeit von einem Bezug auf demselben Schenkel aus, denn Maße über mehrere Biegungen hinweg summieren Fehler, und geben Sie an, ob sich ein Maß auf die Innen- oder Außenseite des Schenkels bezieht.",
+          "Verwenden Sie Form- und Lagetoleranzen nach ISO 1101:2017 für die Ebenheit von Blechflächen, die Rechtwinkligkeit von Schenkeln und die Position von Löchern zu abgekanteten Flächen. Löcher, die eine Passung erfordern, werden oft nach dem Umformen fertig bearbeitet."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Welchen Innenradius sollte ich für mein abgekantetes Teil angeben?",
+        "a": "Ein gängiger Ausgangspunkt ist ein Innenradius gleich der Blechdicke bei Baustahl, etwas mehr bei Edelstahl und größer bei harten Aluminiumzuständen und Titan. Ein Radius, der zu Standardwerkzeugen passt, ist leichter herzustellen als ein beliebiger Wert; kennzeichnen Sie ihn daher nur dann als kritisch, wenn die Passung davon abhängt."
+      },
+      {
+        "q": "Muss ich eine Abwicklung mitliefern?",
+        "a": "Sie ist hilfreich, weil sie zeigt, welche Biegezugabe Sie angenommen haben, aber nicht zwingend. Der Hersteller berechnet den Zuschnitt in der Regel mit seinem eigenen K-Faktor für den tatsächlichen Werkstoff und die Werkzeuge neu, daher sind für das Teil die Maße im umgeformten Zustand laut Modell oder Zeichnung maßgebend, nicht die Länge der Abwicklung."
+      },
+      {
+        "q": "Warum reißt meine Biegung an der Außenseite?",
+        "a": "Risse entstehen meist durch einen Radius, der für Werkstoff und Zustand zu eng ist, durch eine Biegelinie parallel zur Walzrichtung oder durch beides. Übliche Abhilfen sind ein größerer Innenradius, eine Verschachtelung des Teils, bei der die Biegung quer zur Walzrichtung liegt, oder ein weicherer Zustand."
+      },
+      {
+        "q": "Wie nahe an einer Biegung darf ein Loch oder Schlitz liegen?",
+        "a": "Eine gängige Regel ist, die Lochkante mindestens etwa 2,5-mal die Blechdicke plus den Innenradius von der Biegung entfernt zu halten. Näher liegende Löcher neigen dazu, sich oval zu dehnen. Muss ein Merkmal näher liegen, kann es nach dem Biegen geschnitten werden, oder zwischen Loch und Biegung wird ein Entlastungsschnitt gesetzt."
+      }
+    ]
+  },
+  {
+    "id": "welding",
+    "slug": "schweissen",
+    "name": "Schweißen",
+    "h1": "Schweißen von Blechteilen und Schweißkonstruktionen: WIG-, MIG/MAG- und Punktschweißen",
+    "metaTitle": "Blech schweißen: WIG, MIG und Punktschweißen | Microns Hub",
+    "metaDescription": "Konstruktionsleitfaden Blechschweißen: WIG-, MIG/MAG- und Punktschweißen, Schweißsymbole nach ISO 2553, Verzugsbegrenzung, Bewertungsgruppen nach ISO 5817.",
+    "lead": "Durch Schweißen werden Blechteile zu dauerhaften Baugruppen gefügt, typischerweise per WIG-, MIG/MAG- oder Widerstandspunktschweißen. Dieser Leitfaden behandelt die Verfahrenswahl, die Bemessung und Anordnung von Nähten zur Begrenzung des Verzugs, schweißgeeignete Werkstoffe sowie die Angabe von Schweißsymbolen, Bewertungsgruppen und Toleranzen in der Zeichnung.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Was WIG-, MIG/MAG- und Punktschweißen sind und wann Schweißen die richtige Wahl ist",
+        "paragraphs": [
+          "Das WIG-Schweißen (GTAW) arbeitet mit einer nicht abschmelzenden Wolframelektrode unter Inertgas, meist Argon; der Zusatzwerkstoff wird separat zugegeben. Der Wärmeeintrag lässt sich gut steuern und die Nähte sind sauber, daher ist es die übliche Wahl für dünnen Edelstahl, Aluminium und sichtbare Nähte, allerdings ist es langsam.",
+          "Beim MIG/MAG-Schweißen wird ein abschmelzender Draht durch den Brenner zugeführt: MIG mit Inertgas, typischerweise für Aluminium, und MAG mit einem aktiven Gemisch wie Argon und Kohlendioxid, typischerweise für Stahl. Es ist schneller und eignet sich für längere Nähte und dickere Querschnitte.",
+          "Beim Widerstandspunktschweißen werden überlappende Bleche zwischen zwei Elektroden verschmolzen, wobei ohne Zusatzwerkstoff eine Schweißlinse entsteht. Es erfordert einen Überlappstoß und meist Zugang von beiden Seiten.",
+          "Schweißen eignet sich für Verbindungen, die dauerhaft, dicht oder steif sein müssen. Schrauben eignen sich für Teile, die wieder getrennt werden müssen; Nieten oder Clinchen eignen sich oft für beschichtete Bleche oder Bleche aus unterschiedlichen Werkstoffen. Eine aus einem Zuschnitt gekantete Form vermeidet das Schweißen ganz."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Geschweißte Blechteile und was Sie für ein Schweißangebot senden",
+        "paragraphs": [
+          "Typische geschweißte Teile sind Rahmen, Gehäuse, dichte Wannen und Behälter, Halter mit Knotenblechen und Maschinenschutzabdeckungen.",
+          "Microns Hub fertigt Teile selbst in Heraklion, Griechenland, erstellt Angebote auf Basis eines 3D-Modells oder einer Zeichnung und nimmt Einzelteile an. Für ein Angebot für ein Schweißteil senden Sie uns:"
+        ],
+        "bullets": [
+          "Ein 3D-Modell (STEP) der Baugruppe, mit jedem Blechteil als separatem Körper.",
+          "Eine Zeichnung mit Schweißsymbolen, der Bewertungsgruppe und den nach dem Schweißen einzuhaltenden Maßen.",
+          "Werkstoffsorte und Dicke jedes Teils.",
+          "Die benötigte Stückzahl.",
+          "Die Oberfläche: wie geschweißt, bündig geschliffen, gebürstet, passiviert oder beschichtet."
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregeln für geschweißte Blechteile und Schweißverzug",
+        "paragraphs": [
+          "Schweißgut schrumpft beim Abkühlen und zieht das Teil aus der Form. Gängige Konstruktionsempfehlungen sind, überdimensionierte Nähte zu vermeiden, Nähte nahe der neutralen Faser oder symmetrisch zu ihr anzuordnen und unterbrochene Nähte zu verwenden, wo keine durchgehende Naht nötig ist.",
+          "Flächen und Bohrungen, die genau bleiben müssen, werden üblicherweise nach dem Schweißen bearbeitet oder gerichtet."
+        ],
+        "table": {
+          "caption": "Faustregeln für geschweißte Blechteile (Ausgangswerte, keine Grenzwerte)",
+          "head": [
+            "Regel",
+            "Typischer Wert",
+            "Grund"
+          ],
+          "rows": [
+            [
+              "Kehlnahtgröße",
+              "Schenkel ≈ dünneres Teil; Kehlnahtdicke a ≈ 0,7 × Schenkel",
+              "Übergroße Nähte bringen mehr Wärme und Verzug"
+            ],
+            [
+              "I-Naht am Stumpfstoß",
+              "Ohne Fugenvorbereitung bis etwa 3 mm, einseitig",
+              "Dickere Verbindungen brauchen eine Fugenvorbereitung"
+            ],
+            [
+              "Schweißlinse beim Punktschweißen",
+              "d ≈ 5√t (t in mm)",
+              "Bestimmt Festigkeit und Flanschbreite"
+            ],
+            [
+              "Punktabstand",
+              "Etwa 3 Linsendurchmesser oder mehr",
+              "Begrenzt den Nebenschluss"
+            ],
+            [
+              "Dickenverhältnis beim Punktschweißen",
+              "Bis etwa 3:1",
+              "Hält die Wärmebilanz beherrschbar"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Werkstoffe für WIG-, MIG/MAG- und Punktschweißen",
+        "paragraphs": [
+          "Baustahl S235 und S355 lässt sich mit allen drei Verfahren gut schweißen und ist die übliche Wahl für Rahmen. Der Stahl C45 mit mittlerem Kohlenstoffgehalt braucht Vorwärmen und kontrolliertes Abkühlen, um harte, rissanfällige Zonen zu vermeiden, und wird daher häufiger zerspant als geschweißt.",
+          "Die Edelstähle 304 und 316L lassen sich mit allen drei Verfahren gut schweißen, verziehen sich aber wegen höherer Wärmeausdehnung und geringerer Wärmeleitfähigkeit stärker als unlegierter Stahl. Das kohlenstoffarme 316L verringert das Risiko der Sensibilisierung nahe der Naht; Anlauffarben werden durch Beizen und Passivieren entfernt.",
+          "Aluminium 6061 und 6082 werden mit Zusatzwerkstoffen der Reihen 4xxx oder 5xxx WIG- oder MIG-geschweißt, doch die Wärmeeinflusszone verliert einen Großteil ihrer T6-Festigkeit. Aluminium 7075 gilt wegen Heißrissbildung allgemein als ungeeignet für das Schmelzschweißen. Titan Grade 5 lässt sich WIG-schweißen, mit Inertgasschutz auf beiden Seiten der Naht, da eine Verunreinigung durch Luft die Verbindung versprödet."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Schweißsymbole, Bewertungsgruppen und Toleranzen für Schweißkonstruktionen",
+        "paragraphs": [
+          "ISO 2553:2019 legt die Regeln für die Darstellung von Schweißverbindungen in Zeichnungen fest, einschließlich Geometrie, Fertigung, Qualität und Prüfung. Die Kehlnahtgröße wird üblicherweise als Kehlnahtdicke (zum Beispiel a3) oder Schenkellänge (zum Beispiel z4) angegeben. Die Norm lässt zwei Bezeichnungssysteme zu, daher sollte die Zeichnung angeben, welches verwendet wird.",
+          "Zulässige Unregelmäßigkeiten werden über die Bewertungsgruppe festgelegt: ISO 5817:2023 für schmelzgeschweißte Verbindungen an Stahl, Nickel, Titan und deren Legierungen und ISO 10042:2018 für lichtbogengeschweißte Verbindungen an Aluminium. Beide gelten für Werkstoffe ab etwa 0,5 mm Dicke und verwenden die Bewertungsgruppen B, C und D, wobei B die höchsten Anforderungen stellt. Widerstandspunktschweißungen fallen unter keine der beiden Normen und werden meist über Linsengröße und Prüfung festgelegt.",
+          "Allgemeintoleranzen für Längen, Winkel, Form und Lage von Schweißbaugruppen lassen sich aus ISO 13920:2023 aufrufen, die vier Klassen auf Basis der werkstattüblichen Genauigkeit enthält. Montageflächen und Bohrungen brauchen einzelne Form- und Lagetoleranzen zu einem Bezug."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Sollte ich WIG- oder MIG/MAG-Schweißen in meiner Zeichnung vorschreiben?",
+        "a": "In der Regel ist es besser, Nahtgröße, Bewertungsgruppe und Oberfläche anzugeben und das Verfahren dem ausführenden Betrieb zu überlassen. WIG wird typischerweise für dünnes Blech, Edelstahl, Aluminium und sichtbare Nähte gewählt; MIG/MAG für längere Nähte und dickeren Stahl, wo die Abschmelzleistung wichtiger ist als das Aussehen."
+      },
+      {
+        "q": "Wie stark verzieht sich ein Blechteil beim Schweißen?",
+        "a": "Eine allgemeingültige Zahl gibt es nicht: Es hängt von Werkstoff, Dicke, Nahtgröße und Nahtanordnung ab. Kleinere, symmetrische und unterbrochene Nähte mit Vorrichtungen verringern den Verzug. Muss eine Fläche oder ein Bohrbild nach dem Schweißen genau sein, kennzeichnen Sie dies in der Zeichnung, damit sie anschließend bearbeitet oder gerichtet werden kann."
+      },
+      {
+        "q": "Reicht ein 3D-Modell, oder brauche ich Schweißsymbole?",
+        "a": "Ein 3D-Modell zeigt die Geometrie, aber meist nicht Nahtart, Nahtgröße, Nahtlänge oder Bewertungsgruppe, sodass der ausführende Betrieb diese wählen müsste. Eine Zeichnung mit Symbolen nach ISO 2553 oder ein Hinweis mit Nahtgröße, Nahtumfang und Bewertungsgruppe beseitigt diese Unklarheit."
+      },
+      {
+        "q": "Schwächt Schweißen Aluminium 6061 oder 6082?",
+        "a": "Ja, örtlich. Im Zustand T6 verliert die Wärmeeinflusszone einen erheblichen Teil ihrer Festigkeit, und das Schweißgut ist typischerweise schwächer als der Grundwerkstoff. Konstrukteure verwenden nahe den Nähten verminderte Festigkeitswerte, legen Nähte in geringer beanspruchte Bereiche oder lassen das Teil, wo praktikabel, nach dem Schweißen lösungsglühen und auslagern."
+      }
+    ]
+  },
+  {
+    "id": "anodizing",
+    "slug": "eloxieren",
+    "name": "Eloxieren",
+    "h1": "Eloxieren von Aluminiumteilen: Konstruktionsleitfaden für Schwefelsäure- und Harteloxieren",
+    "metaTitle": "Aluminium eloxieren: Konstruktionsleitfaden | Microns Hub",
+    "metaDescription": "Aluminium eloxieren: GS- und Harteloxal, Färben und Verdichten nach ISO 7599 und ISO 10074. Regeln für Schichtwachstum, Abdecken, Gewinde und Legierung.",
+    "lead": "Beim Eloxieren wird die Oberfläche eines Aluminiumteils in eine harte, poröse Oxidschicht umgewandelt, die aus dem Metall selbst wächst, statt aufgetragen zu werden. Dieser Leitfaden behandelt Schwefelsäure- und Harteloxieren, Färben und Verdichten sowie die Entscheidungen zu Schichtwachstum, Abdeckung und Legierung, die vor der Bestellung in der Zeichnung festzulegen sind.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Was Eloxieren ist und wann es sich eignet",
+        "paragraphs": [
+          "Beim Eloxieren ist das Teil die Anode in einem sauren Elektrolyten, meist Schwefelsäure. Der Strom wandelt die Oberfläche in Oxid um; ein Teil der Schicht wächst nach außen und ein Teil dringt in das Metall ein, daher kann sie nicht wie Lack abblättern. Beim Harteloxieren wird kälter und mit höherer Stromdichte gearbeitet, um dickere, dichtere, verschleißfeste Schichten zu erzeugen. Die US-Spezifikation MIL-PRF-8625 bezeichnet diese als Type II und Type III.",
+          "Eloxieren eignet sich für Aluminiumteile, die Korrosionsbeständigkeit, eine eingefärbte Farbe, elektrische Isolation oder eine Verschleißfläche brauchen. Ein anderes Verfahren ist besser, wo die Oberfläche leitfähig bleiben muss (eine Konversionsschicht), wo das Teil anschließend geschweißt oder gebogen wird oder wo die Dauerfestigkeit kritisch ist, da anodische Schichten, insbesondere Hartschichten, die Dauerfestigkeit senken."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Eloxierte Teile und was Sie für ein Angebot senden",
+        "paragraphs": [
+          "Typische eloxierte Teile sind spanend gefertigte Gehäuse, Frontplatten, Halter, optische Halterungen, Vorrichtungen, Kolben und Gleitführungen. Microns Hub fertigt Teile selbst in Heraklion, Griechenland, erstellt Angebote auf Basis eines 3D-Modells oder einer Zeichnung und nimmt Einzelteile an. Für ein Angebot für ein eloxiertes Teil senden Sie:"
+        ],
+        "bullets": [
+          "3D-Modell (STEP) und Zeichnung",
+          "Legierung und Zustand, zum Beispiel 6082-T6",
+          "Stückzahl",
+          "Oberfläche: Schwefelsäure- oder Harteloxal, Schichtdicke, Farbe, verdichtet oder unverdichtet",
+          "abzudeckende Flächen und zulässige Kontaktstellen"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregeln beim Eloxieren für Schichtwachstum, Kanten und Abdeckung",
+        "paragraphs": [
+          "Eine gängige Regel besagt, dass etwa die Hälfte einer Hartschicht über die ursprüngliche Oberfläche hinauswächst und die Hälfte in sie eindringt; dünnere Schwefelsäureschichten wachsen zu einem kleineren Anteil auf. Die folgenden Werte sind gängige Werkstattpraxis, keine Grenzwerte aus einer Norm; für enge Merkmale verwenden Sie die eigenen Daten des Eloxalbetriebs.",
+          "Kennzeichnen Sie abzudeckende Merkmale wie Passbohrungen, Gewinde und geschliffene Flächen in der Zeichnung und zeigen Sie, wo eine Kontaktklemme sitzen darf, da diese Stelle blank bleibt. Eloxieren bildet Werkzeugspuren ab, daher sollte die Oberfläche vorher fertig bearbeitet sein; Glasperlstrahlen ergibt ein gleichmäßig mattes Aussehen. Die Farbe wird vor dem Verdichten eingebracht, und Hartschichten für Verschleißanwendungen bleiben oft unverdichtet, weil das Verdichten die Abriebfestigkeit verringert."
+        ],
+        "table": {
+          "caption": "Typische Konstruktionswerte beim Eloxieren",
+          "head": [
+            "Regel",
+            "Typischer Wert",
+            "Grund"
+          ],
+          "rows": [
+            [
+              "Schichtdicke dekorativ und schützend",
+              "etwa 5 bis 25 µm",
+              "dickere Schichten für die Außenbewitterung"
+            ],
+            [
+              "Dicke der Hartschicht",
+              "etwa 25 bis 75 µm, oft 50 µm",
+              "dickere Schichten werden spröde und rau"
+            ],
+            [
+              "Durchmesseränderung",
+              "etwa 2 × Aufbau",
+              "die Schicht wächst auf beiden Seiten"
+            ],
+            [
+              "Änderung des Flankendurchmessers bei 60°-Gewinde",
+              "etwa 4 × Aufbau",
+              "der Flankenwinkel vervielfacht das Wachstum; abdecken oder mit Vorhaltemaß fertigen"
+            ],
+            [
+              "Außenkantenradius, Harteloxieren",
+              "etwa 0,5 mm oder mehr",
+              "an scharfen Kanten reißt und verbrennt die Schicht"
+            ],
+            [
+              "Sacklöcher und Schlitze",
+              "die Schicht wird dünner, oft ab etwa einem Durchmesser Tiefe",
+              "Elektrolyt und Strom erreichen den Grund schlecht"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Aluminiumlegierungen zum Eloxieren und ihr Einfluss auf die Farbe",
+        "paragraphs": [
+          "6061 und 6082 ergeben eine klare, gleichmäßige Schicht, die Farbe gleichmäßig aufnimmt, daher sind sie die übliche Wahl für farbige und dekorative Teile. 7075 lässt sich im Schwefelsäure- und im Hartverfahren eloxieren und wird wegen seiner Festigkeit gewählt, doch farblose Schichten können leicht gelblich wirken, und eingefärbte Farbtöne können von derselben Farbe auf 6061 oder 6082 abweichen. Kupferreiche 2xxx-Legierungen und Gusslegierungen mit hohem Siliziumgehalt ergeben dunklere, weniger gleichmäßige Schichten.",
+          "Hartschichten sind von Natur aus grau bis dunkelbronze; Schwarz ist die übliche eingefärbte Hartschicht. Andere Metalle brauchen andere Oberflächen: Edelstahl 304 und 316L wird passiviert, die Stähle C45 und S235/S355 werden galvanisch beschichtet oder lackiert, und Titan Grade 5 wird mit einem anderen Verfahren anodisiert, das für Interferenzfarben oder gegen Fressen eingesetzt wird."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Toleranzen und Schichtdicke für eloxierte Teile festlegen",
+        "paragraphs": [
+          "Geben Sie an, ob die Maße vor oder nach dem Eloxieren gelten; Fertigmaße, bei denen das Schichtwachstum dem Zerspaner überlassen wird, sind sicherer. Allgemeintoleranzen sind heute durch ISO 2768:2026 abgedeckt, die ISO 2768-1:1989 ersetzt hat; in Zeichnungen steht oft noch „ISO 2768-m“, geben Sie daher die gemeinte Ausgabe an. Passungstoleranzen wie H7 können enger sein als das Schichtwachstum, daher werden solche Merkmale abgedeckt oder auf ein vereinbartes Maß vor dem Eloxieren bearbeitet.",
+          "Legen Sie die Schicht über eine Norm fest: ISO 7599:2018 für dekorative und schützende Schichten, die deren Eigenschaften, Prüfverfahren und Mindestanforderungen definiert, und ISO 10074:2021 für harte anodische Oxidschichten, deren Anhang A die Angaben auflistet, die der Kunde dem Eloxalbetrieb liefert. Die Schichtdicke wird üblicherweise per Wirbelstrommessung, wie in ASTM B244 beschrieben, an benannten wesentlichen Flächen geprüft."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Verändert Eloxieren die Maße meines Teils?",
+        "a": "Ja. Die Schicht wächst teilweise nach außen, daher werden Außenmaße größer und Bohrungen kleiner. Eine gängige Regel beim Harteloxieren ist, dass etwa die Hälfte der Schicht Aufbau ist, sodass eine 50-µm-Schicht einen Durchmesser um etwa 50 µm vergrößert. Schwefelsäureschichten verändern einen Durchmesser weniger, meist um einige bis etwa zwanzig Mikrometer, was für Passungen und Gewinde wichtig ist."
+      },
+      {
+        "q": "Lässt sich ein eloxiertes Teil elektrisch erden?",
+        "a": "Die anodische Schicht ist ein elektrischer Isolator, daher stellt eine eloxierte Oberfläche keinen zuverlässigen Massekontakt her. Wo Kontakt nötig ist, decken Sie diese Bereiche ab, damit sie blank bleiben, entfernen Sie die Schicht nach dem Eloxieren örtlich durch Zerspanen, oder wählen Sie stattdessen eine leitfähige Konversionsschicht."
+      },
+      {
+        "q": "Warum sehen zwei gleich eingefärbte Teile unterschiedlich aus?",
+        "a": "Die Farbe hängt von Legierung, Zustand, Oberflächenbeschaffenheit, Schichtdicke und Zustand des Farbbads ab. Unterschiedliche Legierungen oder Stangenchargen nehmen dieselbe Farbe unterschiedlich an, und eine gestrahlte Oberfläche wirkt heller als eine spanend bearbeitete. Um eine Übereinstimmung zu halten, verwenden Sie eine einzige Legierung und dieselbe Oberflächenvorbehandlung, eloxieren Sie die Teile gemeinsam und vereinbaren Sie ein Referenzmuster."
+      },
+      {
+        "q": "Sollte ich Harteloxieren oder Schwefelsäure-Eloxieren wählen?",
+        "a": "Wählen Sie Schwefelsäure-Eloxieren für Korrosionsschutz, Aussehen und eingefärbte Farben. Wählen Sie Harteloxieren für gleitenden oder abrasiven Kontakt, etwa bei Kolben und Führungen, und nehmen Sie dabei eine dunklere Eigenfarbe, mehr Schichtwachstum und eine geringere Dauerfestigkeit in Kauf."
+      }
+    ]
+  },
+  {
+    "id": "powder-coating",
+    "slug": "pulverbeschichten",
+    "name": "Pulverbeschichten",
+    "h1": "Pulverbeschichten von Stahl- und Aluminiumteilen: ein Konstruktionsleitfaden",
+    "metaTitle": "Pulverbeschichten: Leitfaden für Metallteile | Microns Hub",
+    "metaDescription": "Pulverbeschichten von Stahl- und Aluminiumteilen: Vorbehandlung, Schichtdicke, Zugaben an Bohrungen, Kantenradien, Abdecken, Haftprüfung und Korrosivität.",
+    "lead": "Beim Pulverbeschichten wird ein trockenes duroplastisches Pulver elektrostatisch auf ein Metallteil gesprüht und im Ofen zu einem geschlossenen Film ausgehärtet, typischerweise 60 bis 120 µm dick. Dieser Leitfaden behandelt, wann es sich für Stahl- und Aluminiumteile eignet, wie man für Vorbehandlung, Kanten und Abdeckung konstruiert und was in der Zeichnung anzugeben ist.",
+    "sections": [
+      {
+        "key": "what",
+        "h2": "Was Pulverbeschichten ist und wann es sich eignet",
+        "paragraphs": [
+          "Das Pulver, meist ein Polyester-, Epoxid- oder Hybridharz, wird in einer Sprühpistole aufgeladen und vom geerdeten Teil angezogen. Im Ofen, üblicherweise bei etwa 160 bis 200 °C Objekttemperatur für etwa 10 bis 20 Minuten je nach Pulver, schmilzt es, verläuft und vernetzt zu einem lösemittelfreien Film mit guter Schlag- und Chemikalienbeständigkeit.",
+          "Es eignet sich für Halter, Rahmen, Gehäuse und Umhausungen, die Farbe und Korrosionsschutz brauchen. Wählen Sie ein anderes Verfahren, wenn die Oberfläche dünn oder leitfähig sein muss (Eloxieren oder Konversionsschicht bei Aluminium, galvanische Beschichtung bei Stahl), wenn das Teil die Einbrenntemperatur nicht verträgt oder wenn Stahl einen kathodischen Zinkschutz braucht (Feuerverzinken, allein oder unter der Pulverschicht). Teile für den Außeneinsatz verwenden normalerweise Polyester, weil Epoxid im Sonnenlicht kreidet."
+        ]
+      },
+      {
+        "key": "make",
+        "h2": "Pulverbeschichtete Teile und was Sie für ein Angebot senden",
+        "paragraphs": [
+          "Typische Teile sind Blechgehäuse, geschweißte Rahmen, Maschinenschutzabdeckungen, Halter und spanend gefertigte Aluminiumgehäuse. Microns Hub fertigt Teile selbst in Heraklion, Griechenland, erstellt Angebote auf Basis eines 3D-Modells oder einer Zeichnung und nimmt Einzelteile an. Senden Sie uns:"
+        ],
+        "bullets": [
+          "ein 3D-Modell (STEP) und eine Zeichnung, in der Gewinde, Bohrungen und abzudeckende Flächen gekennzeichnet sind",
+          "die Stückzahl, den Grundwerkstoff und den Zustand",
+          "Pulverart, Farbe (zum Beispiel ein RAL-Ton), Glanzgrad und Struktur",
+          "Zielschichtdicke und Korrosivitätskategorie der Einsatzumgebung"
+        ]
+      },
+      {
+        "key": "design",
+        "h2": "Konstruktionsregeln für das Pulverbeschichten",
+        "paragraphs": [
+          "Betrachten Sie diese Werte als Faustregeln und stimmen Sie sie mit dem Beschichter ab.",
+          "Gussteile und verzinkter Stahl können beim Einbrennen Gas abgeben und Blasen im Film verursachen; Vorwärmen oder ein Entgasungspulver ist eine übliche Abhilfe."
+        ],
+        "table": {
+          "caption": "Typische Konstruktionsregeln für das Pulverbeschichten",
+          "head": [
+            "Regel",
+            "Typischer Wert",
+            "Grund"
+          ],
+          "rows": [
+            [
+              "Schichtdicke, Sichtflächen",
+              "Etwa 60 bis 80 µm, eine Schicht",
+              "Deckung ohne übermäßigen Aufbau"
+            ],
+            [
+              "Bohrungen und Schlitze",
+              "Um etwa die doppelte Schichtdicke vergrößern oder abdecken",
+              "Die Beschichtung baut auf beiden Seiten auf"
+            ],
+            [
+              "Außenkanten",
+              "Radius von etwa 0,5 bis 1 mm oder mehr",
+              "An scharfen Kanten wird der Film dünner"
+            ],
+            [
+              "Tiefe von Vertiefungen",
+              "Idealerweise nicht größer als ihre Breite",
+              "Der Faraday-Käfig-Effekt hält Pulver aus tiefen, schmalen Vertiefungen fern"
+            ],
+            [
+              "Aufhängepunkt",
+              "Ein kleines Loch an einer verdeckten Fläche",
+              "Teile werden über blanken Kontakt aufgehängt und geerdet"
+            ],
+            [
+              "Hohlprofile und Überlappungen",
+              "Ablauf- und Entlüftungsbohrungen; Überlappungen dicht verschweißen",
+              "Eingeschlossene Flüssigkeit und Luft treten im Ofen aus"
+            ],
+            [
+              "Gewinde, Pass- und Erdungsflächen",
+              "Abdecken oder nach dem Beschichten nachschneiden und nachreiben",
+              "Die Beschichtung verändert Passungen und verhindert elektrischen Kontakt"
+            ]
+          ]
+        }
+      },
+      {
+        "key": "materials",
+        "h2": "Werkstoffe für das Pulverbeschichten",
+        "paragraphs": [
+          "Unlegierte Stähle wie die Baustähle S235 und S355 sowie C45 sind die häufigsten Grundwerkstoffe. Strahlen, oft auf den Vorbereitungsgrad Sa 2½ nach ISO 8501-1:2007, ergibt eine saubere, aufgeraute Oberfläche, die beschichtet wird, bevor Flugrost entsteht; Entfetten und Phosphatieren ist die übliche Alternative bei Blech.",
+          "Die Aluminiumlegierungen 6061 und 6082 lassen sich nach einer chromatfreien Konversionsvorbehandlung gut beschichten. 7075 lässt sich beschichten, doch der Einbrennzyklus kann den Zustand T6 leicht überaltern, daher sollte die Festigkeit geprüft werden, wo die Reserven knapp sind.",
+          "Die Edelstähle 304 und 316L brauchen für die Korrosionsbeständigkeit selten eine Beschichtung; für eine Farbgebung wird Sweepstrahlen oder eine Grundierung verwendet, weil die passive Oberfläche eine schwache Haftung bietet. Die meisten Kunststoffe sind ungeeignet: Sie sind nicht leitfähig, und viele vertragen die Einbrenntemperatur nicht."
+        ]
+      },
+      {
+        "key": "tolerances",
+        "h2": "Pulverbeschichtung in Zeichnungen angeben: Toleranzen und Prüfungen",
+        "paragraphs": [
+          "Geben Sie an, ob die Maße vor oder nach dem Beschichten gelten. ISO 2768:2026, die ISO 2768-1:1989 ersetzt hat, legt Allgemeintoleranzgrenzen für Längen- und Winkelmaße fest, berücksichtigt aber nicht den Schichtaufbau; versehen Sie tolerierte Bohrungen (zum Beispiel eine H7-Passung) und Bezugsflächen daher mit einem Abdeckhinweis oder einer Toleranz nach dem Beschichten.",
+          "Geben Sie die Schichtdicke als Minimum und Maximum in µm an, gemessen an vereinbarten Flächen mit einem magnetischen Messgerät auf Stahl oder einem Wirbelstrommessgerät auf Aluminium. Die Haftung wird üblicherweise mit der Gitterschnittprüfung nach ISO 2409:2020 geprüft, wobei oft Kennwert 0 oder 1 akzeptiert wird. ISO 12944-2:2017 teilt die atmosphärische Korrosivität für Stahlbauten von C1 (sehr gering) bis C5 (sehr hoch) plus CX (extrem) ein; die Nennung der Kategorie erlaubt es, Vorbehandlung und Schichtaufbau darauf abzustimmen."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Wie stark vergrößert Pulverbeschichten die Teilemaße?",
+        "a": "Eine typische Einzelschicht trägt etwa 60 bis 80 µm auf jede beschichtete Fläche auf, sodass eine Bohrung oder ein Schlitz etwa das Doppelte verliert, während Kanten und tiefe Vertiefungen weniger erhalten. Wo eine Passung wichtig ist, decken Sie das Merkmal ab oder geben Sie seine Toleranz nach dem Beschichten an."
+      },
+      {
+        "q": "Lassen sich Gewindebohrungen pulverbeschichten?",
+        "a": "Sie werden meist mit Silikonstopfen abgedeckt, damit das Gewinde sauber bleibt und sich korrekt lehren lässt. Alternativ wird das Gewinde überbeschichtet und nachgeschnitten, wodurch blankes Metall zurückbleibt. Kennzeichnen Sie jedes abzudeckende Gewinde in der Zeichnung."
+      },
+      {
+        "q": "Reicht Pulverbeschichten für Teile im Außenbereich oder in Küstennähe?",
+        "a": "Das hängt von der Korrosivitätskategorie des Standorts ab. Bei milder Beanspruchung ist eine einzelne Polyesterschicht auf phosphatiertem oder gestrahltem Stahl üblich. Für C4 und C5 empfehlen Beschichter oft eine Zinkstaubgrundierung oder verzinkten Stahl unter dem Pulver und einen höheren Schichtaufbau."
+      },
+      {
+        "q": "Wie wird die Haftung einer Pulverbeschichtung geprüft?",
+        "a": "Meist mit der Gitterschnittprüfung nach ISO 2409:2020: Ein Gitter wird durch den Film bis auf das Metall geschnitten, lose Beschichtung wird durch Bürsten oder mit Klebeband entfernt, und das Ergebnis wird von 0 (keine Ablösung) bis 5 eingestuft. Vereinbaren Sie die geprüften Flächen und den Stichprobenumfang."
+      }
+    ]
+  }
+]

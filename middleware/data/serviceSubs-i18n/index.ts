@@ -3,9 +3,35 @@
 // (src/lib/serviceSubsText.ts).
 import type { ServiceSubsText } from './types';
 import en from './en.json';
+import de from './de.json';
+import fr from './fr.json';
+import es from './es.json';
+import it from './it.json';
+import nl from './nl.json';
+import pl from './pl.json';
+import pt from './pt.json';
+import sv from './sv.json';
+import da from './da.json';
+import fi from './fi.json';
+import nb from './nb.json';
+import hu from './hu.json';
+import cs from './cs.json';
 
 const TEXTS: Record<string, ServiceSubsText> = {
   en: en as unknown as ServiceSubsText,
+  de: de as unknown as ServiceSubsText,
+  fr: fr as unknown as ServiceSubsText,
+  es: es as unknown as ServiceSubsText,
+  it: it as unknown as ServiceSubsText,
+  nl: nl as unknown as ServiceSubsText,
+  pl: pl as unknown as ServiceSubsText,
+  pt: pt as unknown as ServiceSubsText,
+  sv: sv as unknown as ServiceSubsText,
+  da: da as unknown as ServiceSubsText,
+  fi: fi as unknown as ServiceSubsText,
+  nb: nb as unknown as ServiceSubsText,
+  hu: hu as unknown as ServiceSubsText,
+  cs: cs as unknown as ServiceSubsText,
 };
 
 /** The sub-page texts of a language, or null when the language has no complete file. */
