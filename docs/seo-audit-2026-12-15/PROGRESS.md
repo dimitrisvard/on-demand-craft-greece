@@ -1143,3 +1143,16 @@ The first run (2 pages per type) found four differences on every page type; fixe
 
 Tests: site Worker 2,286 passed (fixtures re-keyed to the new order; Danish and Italian list recordings added for the
 home cases), app build ok. The full run (20 per type) follows after the deploy.
+
+### Main pages: images and links against English (17 Dec)
+- **"504 of 630 main pages have no image in the Worker HTML"** is the design, not a gap: those are the material pages
+  (196), service sub-pages and 3D printing (112 with their languages), topic pages (70), legal, quote, contact, about
+  and education pages, and the blog index; React shows no photo in their `<main>` either (parity check above; 3D
+  printing waits for a real photo, MANUAL.md). The audit now counts a page only when it has fewer images than its
+  English page (`FEWER_IMAGES_THAN_EN`, target 0), and leaves the navigation logo out of every image count.
+- **"73 main pages with fewer links than English"** (45 service pages, 28 topic pages) all come from missing language
+  versions of articles: a service page links the related articles that exist in its language (Polish 3D printing has
+  3 of the 6 English ones), and a topic page lists fewer articles and so has fewer pages (German CNC: 2 pages, English
+  3). They close as the paused translations and the 336 missing versions are written.
+- **Pool entries unchecked (360):** the pool was filled on 15 Dec; the weekly check runs with the nightly content-links
+  workflow on Mondays, first on 21 Dec. No change.

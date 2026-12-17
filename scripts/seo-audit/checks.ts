@@ -2,6 +2,9 @@
 // crawler (audit.ts) fetches, these read. Regex-based on purpose: the audit reads server-rendered HTML as a crawler
 // does, and must not depend on the site's own parser.
 
+/** The logo the navigation prints on every page (middleware/renderers/common.ts SITE_LOGO). */
+export const SITE_LOGO_FILE = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
+
 export interface Anchor {
   href: string;
   text: string;
@@ -94,7 +97,8 @@ export function pageFacts(html: string): PageFacts {
   const titles = [...head.matchAll(/<title[^>]*>([\s\S]*?)<\/title>/gi)];
   const canonicals = [...head.matchAll(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi)].map((m) => attr(m[0], 'href') ?? '');
   const hreflang = [...head.matchAll(/<link\b[^>]*hreflang=[^>]*>/gi)].map((m) => ({ lang: attr(m[0], 'hreflang') ?? '', href: attr(m[0], 'href') ?? '' }));
-  const imgs = [...body.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+  // The site logo of the navigation is on every page; the image checks count the page's own pictures.
+  const imgs = [...body.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]).filter((t) => !t.includes(SITE_LOGO_FILE));
   // An anchor belongs to the article body when the same tag occurs there (counted, so a template link to the same
   // address as a body link stays a template link).
   const articleBody = articleBodyOf(body);
