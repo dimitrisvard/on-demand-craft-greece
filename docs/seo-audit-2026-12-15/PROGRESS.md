@@ -1206,7 +1206,7 @@ translator agents"); every open line below except the pool check and the three O
 | Descriptions with an ellipsis, cut, over 160 or under 120 | 1,700+ | 1,544 translated articles; 0 English articles, 0 main pages | 0 | translations |
 | Pages with H1 count other than 1 | 1 | 0 | 0 | ok |
 | Distinct `og:image` across pages | 1 | 3,150 for 3,150 indexable pages | one per page | ok |
-| Main pages with no image in Worker HTML | 504 of 532 | 0 missing against React (parity, 162 pages); 3 of 630 with fewer than English (Our work da/fi/nb, fixed in this commit) | only by design | ok after deploy |
+| Main pages with no image in Worker HTML | 504 of 532 | 0 missing against React (parity, 162 pages); 3 of 630 with fewer than English on the full run (Our work da/fi/nb), 0 after the fix (deploy of 12e33c5, 11:50 UTC) | only by design | ok |
 | Images without alt | 19 per language on two pages | 0 | 0 | ok |
 | Articles with one or two pool sources | 0 of 2,451 | 615 of 2,534 (all 199 English) | all | translations |
 | External links outside the pool | 0 | 0 | 0 | ok |
