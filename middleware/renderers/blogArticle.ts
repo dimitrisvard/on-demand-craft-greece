@@ -3,7 +3,9 @@ import { t } from '../i18n';
 import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { blogArticlePath, blogCategoryPath, usableImage, type BlogCategory, type CategorisedRow } from '../blog';
 import { blogCategoryCopy, blogCopy } from '../labels/blogLabels';
-import { articleCtaCopy, articleExtrasCopy, articleSources, lastUpdatedDate } from '../articleExtras';
+import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from '../articleExtras';
+import { isServiceSubLanguage } from '../data/serviceSubs';
+import { serviceSubsText } from '../data/serviceSubs-i18n';
 import { localizedPath } from '../slugs';
 
 interface RenderArticleInput {
@@ -20,6 +22,8 @@ interface RenderArticleInput {
   category?: BlogCategory | null;
   related?: readonly CategorisedRow[];
   authorName?: string | null;
+  /** The article's translation id: the service sub-pages that list it as related get a link in the CTA block. */
+  translationId?: string | null;
 }
 
 /**
@@ -32,7 +36,7 @@ interface RenderArticleInput {
 export function renderArticleFromRow(input: RenderArticleInput): string {
   const {
     lang, title, content, featuredImage, featuredImageAlt,
-    createdAt, updatedAt, blogIndexPath, category = null, related = [], authorName = null,
+    createdAt, updatedAt, blogIndexPath, category = null, related = [], authorName = null, translationId = null,
   } = input;
 
   const homeLabel = t(lang, 'home', 'Home');
@@ -78,10 +82,16 @@ ${sources.map((x) => `        <li>${x.publisher ? `${escapeHtml(x.publisher)}, `
 `
     : '';
   const cta = articleCtaCopy(tr);
+  const subText = isServiceSubLanguage(lang) ? serviceSubsText(lang) : null;
+  const subLinks = subText
+    ? articleServiceSubs(translationId).flatMap((id) => (subText[id] ? [`<a href="${localizedPath(lang, 'service-sub', id)}">${escapeHtml(subText[id].name)}</a>`] : []))
+    : [];
+  const subLine = subLinks.length > 0 ? `      <p class="article-services">${escapeHtml(extras.relatedServices)}: ${subLinks.join(', ')}</p>
+` : '';
   const ctaHtml = `    <aside class="article-cta">
       <h2>${escapeHtml(cta.heading)}</h2>
       <p>${escapeHtml(cta.text)}</p>
-      <p><a href="${localizedPath(lang, 'quote')}">${escapeHtml(cta.button)}</a></p>
+${subLine}      <p><a href="${localizedPath(lang, 'quote')}">${escapeHtml(cta.button)}</a></p>
     </aside>
 `;
   const topicLine = category && categoryName

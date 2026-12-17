@@ -8,8 +8,12 @@
 //   lastUpdatedDate(c, u)     the modified day when it differs from the published day, else null
 //   articleExtrasCopy(tr)     the "Sources" and "Last updated" labels
 //   wordCountOf(html)         words of a body (TechArticle wordCount)
+//   articleServiceSubs(tid)   the service sub-pages that list this article as related (SERVICE_SUB_LINKS), so the
+//                             article links back to them in its call-to-action block (work order Phase 6)
 // All visible strings come from the locale files through the caller's translator `tr` (Worker: middleware/i18n t;
 // React: react-i18next t). This module imports no locale file, so the React chunk stays free of them.
+
+import { SERVICE_SUB_IDS, SERVICE_SUB_LINKS, type ServiceSubId } from './data/serviceSubs';
 
 /** Translator: i18n key and English default to the text in the page language. */
 export type Translate = (key: string, fallback: string) => string;
@@ -50,10 +54,11 @@ export function articleCtaCopy(tr: Translate): { heading: string; text: string; 
   };
 }
 
-export function articleExtrasCopy(tr: Translate): { sources: string; lastUpdated: string } {
+export function articleExtrasCopy(tr: Translate): { sources: string; lastUpdated: string; relatedServices: string } {
   return {
     sources: tr('mh_article_sources', 'Sources'),
     lastUpdated: tr('mh_article_last_updated', 'Last updated'),
+    relatedServices: tr('mh_article_related_services', 'Related services'),
   };
 }
 
@@ -67,4 +72,11 @@ export function lastUpdatedDate(createdAt: string | null | undefined, updatedAt:
 /** Words of a body as a reader sees them (tags removed). */
 export function wordCountOf(html: string | null | undefined): number {
   return (html ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/** The service sub-pages that list the article (by translation id) among their related articles, in page order. */
+export function articleServiceSubs(translationId: string | null | undefined): ServiceSubId[] {
+  if (!translationId) return [];
+  const tid = translationId.toLowerCase();
+  return SERVICE_SUB_IDS.filter((id) => SERVICE_SUB_LINKS[id].articles.includes(tid));
 }

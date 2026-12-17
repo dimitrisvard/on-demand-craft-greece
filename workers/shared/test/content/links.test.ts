@@ -10,6 +10,7 @@ import {
   linkRefsOf,
   pagePath,
   parseRef,
+  PAGE_KEYS,
   resolveLink,
 } from '../../src/content/links';
 import { linkPass } from '../../src/content/link-pass';
@@ -68,6 +69,22 @@ describe('resolveLink', () => {
   });
 });
 
+describe('service sub-page keys', () => {
+  it('accepts services/<parent>/<sub> only for a sub-page of that parent', () => {
+    expect(parseRef('page:services/sheet-metal/welding')).toEqual({ kind: 'page', key: 'services/sheet-metal/welding' });
+    expect(parseRef('page:services/cnc-machining/welding')).toBeNull();
+    expect(PAGE_KEYS.filter((k) => k.startsWith('services/') && k.split('/').length === 3)).toHaveLength(7);
+  });
+
+  it('resolves to the localized sub-page path in every language', () => {
+    expect(pagePath('services/sheet-metal/welding', 'en')).toBe('/en/services/sheet-metal/welding');
+    expect(pagePath('services/cnc-machining/cnc-milling', 'de')).toBe('/de/dienstleistungen/cnc-bearbeitung/cnc-fraesen');
+    for (const l of ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs']) {
+      expect(pagePath('services/surface-finishes/anodizing', l)).toMatch(new RegExp(`^/${l}/[^/]+/[^/]+/[a-z0-9-]+$`));
+    }
+  });
+});
+
 describe('compileLinks', () => {
   const src = `<p>See <a data-link="article:${T1}" class="x">hemming</a> and <a data-link="src:iso-2768-2026">ISO 2768:2026</a>.</p>`;
 
@@ -112,6 +129,13 @@ describe('hrefToRef', () => {
     expect(hrefToRef('/cookie-policy', index)).toEqual({ kind: 'page', key: 'cookie-policy' });
     expect(hrefToRef('/en/materials/aluminium-6061', index)).toEqual({ kind: 'material', slug: 'aluminium-6061' });
     expect(hrefToRef('/fi/home', index)).toEqual({ kind: 'page', key: 'home' });
+  });
+
+  it('maps service sub-page addresses in every language to their sub-page key', () => {
+    expect(hrefToRef('/en/services/cnc-machining/cnc-milling', index)).toEqual({ kind: 'page', key: 'services/cnc-machining/cnc-milling' });
+    expect(hrefToRef('/de/dienstleistungen/cnc-bearbeitung/cnc-fraesen', index)).toEqual({ kind: 'page', key: 'services/cnc-machining/cnc-milling' });
+    expect(hrefToRef('/fi/palvelut/cnc-ty%C3%B6st%C3%B6/cnc-jyrsinta', index)).toEqual({ kind: 'page', key: 'services/cnc-machining/cnc-milling' });
+    expect(hrefToRef('/en/services/cnc-machining/welding', index)).toBeNull();
   });
 
   it('reports what it cannot map instead of guessing', () => {
