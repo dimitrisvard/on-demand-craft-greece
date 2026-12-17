@@ -351,7 +351,7 @@ async function main() {
     // A noindex page (the terms placeholder) shows no snippet: its description is listed but not counted.
     if (descriptionIssues(x.description).length && !/noindex/i.test(x.robots ?? '')) main.descBad++;
     if (x.h1Count !== 1) { main.h1Bad++; issues.push(`H1_COUNT(${x.h1Count})`); }
-    if (x.images === 0) { main.noImage++; issues.push('NO_IMAGES_IN_HTML'); }
+    if (x.images === 0) issues.push('NO_IMAGES_IN_HTML');
     if (x.imagesWithoutAlt) { main.imgNoAlt += x.imagesWithoutAlt; issues.push(`IMAGES_WITHOUT_ALT(${x.imagesWithoutAlt})`); }
     if (/noindex/i.test(x.robots ?? '')) issues.push('NOINDEX');
     if (x.softHyphenInHeading) issues.push('SOFT_HYPHEN_IN_HEADING');
@@ -362,6 +362,10 @@ async function main() {
       if (en?.facts) {
         if (en.facts.h2Count !== x.h2Count) { main.h2Differs++; issues.push(`H2_COUNT_DIFFERS(${x.h2Count}/${en.facts.h2Count})`); }
         if (x.mainLinks < en.facts.mainLinks) { main.fewerLinks++; issues.push(`FEWER_LINKS_THAN_EN(${x.mainLinks}/${en.facts.mainLinks})`); }
+        // A page without a photo is a fault only where its English page has one: which pages carry photos is the
+        // design (React shows none on material, topic, legal, quote and sub-pages; scripts/seo-audit/parity.mjs
+        // compares the Worker HTML with the rendered page).
+        if (x.images < en.facts.images) { main.noImage++; issues.push(`FEWER_IMAGES_THAN_EN(${x.images}/${en.facts.images})`); }
       }
     }
     if (type === 'service' && x.mainLinks < 25) { main.serviceFewLinks++; issues.push(`SERVICE_LINKS_UNDER_25(${x.mainLinks})`); }
@@ -402,7 +406,7 @@ async function main() {
     { key: 'desc_main', label: 'Main page descriptions with ellipsis, cut, over 160 or under 120', value: main.descBad, target: 0, ok: main.descBad === 0 },
     { key: 'h1', label: 'Pages with H1 count other than 1', value: art.h1Bad + main.h1Bad, target: 0, ok: art.h1Bad + main.h1Bad === 0 },
     { key: 'og_image', label: 'Distinct og:image across pages', value: `${ogImages.size} for ${ogPages} indexable pages`, target: 'one per page', ok: ogImages.size === ogPages },
-    { key: 'main_no_image', label: 'Main pages with no image in Worker HTML', value: `${main.noImage} of ${main.total}`, target: 'by design only', ok: main.noImage <= main.total * 0.1 },
+    { key: 'main_no_image', label: 'Main pages with fewer images in Worker HTML than English', value: `${main.noImage} of ${main.total}`, target: 0, ok: main.noImage === 0 },
     { key: 'img_no_alt', label: 'Images without alt (main pages)', value: main.imgNoAlt, target: 0, ok: main.imgNoAlt === 0 },
     { key: 'pool_sources', label: 'Articles with one or two pool sources', value: `${art.withSources} of ${art.total}`, target: 'all', ok: art.total > 0 && art.withSources === art.total },
     { key: 'outside_pool', label: 'Articles with external links outside the pool', value: art.outsidePool, target: 0, ok: art.outsidePool === 0 },
