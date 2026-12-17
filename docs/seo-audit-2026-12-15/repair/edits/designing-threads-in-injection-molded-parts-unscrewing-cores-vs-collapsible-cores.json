@@ -42,12 +42,12 @@
     },
     {
       "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Thread Specification</th><th scope=\"col\">Optimal RPM Range</th><th scope=\"col\">Typical Cycle Addition</th><th scope=\"col\">Material Suitability</th></tr></thead><tbody><tr><td>M8 x 1,25</td><td>120-150 RPM</td><td>18-25 seconds</td><td>PP, PE, ABS</td></tr><tr><td>M12 x 1,75</td><td>90-120 RPM</td><td>22-32 seconds</td><td>PA, POM, PC</td></tr><tr><td>M16 x 2,0</td><td>60-90 RPM</td><td>28-40 seconds</td><td>All thermoplastics</td></tr><tr><td>M20 x 2,5</td><td>45-75 RPM</td><td>35-50 seconds</td><td>Reinforced grades</td></tr></tbody></table>",
-      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Thread Specification</th><th scope=\"col\">Coarse Pitch (mm)</th><th scope=\"col\">Core Turns per 10 mm of Engaged Thread</th></tr></thead><tbody><tr><td>M8 x 1,25</td><td>1,25</td><td>8</td></tr><tr><td>M12 x 1,75</td><td>1,75</td><td>5,7</td></tr><tr><td>M16 x 2,0</td><td>2,0</td><td>5</td></tr><tr><td>M20 x 2,5</td><td>2,5</td><td>4</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Thread Specification</th><th scope=\"col\">Coarse Pitch (mm)</th><th scope=\"col\">Core Turns per 10 mm of Engaged Thread</th></tr></thead><tbody><tr><td>M8 x 1.25</td><td>1.25</td><td>8</td></tr><tr><td>M12 x 1.75</td><td>1.75</td><td>5.7</td></tr><tr><td>M16 x 2.0</td><td>2.0</td><td>5</td></tr><tr><td>M20 x 2.5</td><td>2.5</td><td>4</td></tr></tbody></table>",
       "note": "table: invented RPM, cycle-time and material columns replaced by the number of core turns, computed as length divided by pitch"
     },
     {
       "find": "<p>Thread length significantly impacts unscrewing time. Each complete thread revolution requires one full rotation of the core. An M12 x 1,75 thread with 15 mm engagement length needs 8,6 rotations for complete withdrawal. At 100 RPM, this requires approximately 5,2 seconds of pure rotation time, plus acceleration and deceleration phases.</p>",
-      "replace": "<p>Thread length significantly impacts unscrewing time. Each pitch of engaged length needs one full turn of a single-start core. An M12 x 1,75 thread with 15 mm engagement length needs about 8,6 turns for complete withdrawal; at an assumed 100 RPM, that is about 5,1 seconds of pure rotation, plus acceleration and deceleration.</p>",
+      "replace": "<p>Thread length significantly impacts unscrewing time. Each pitch of engaged length needs one full turn of a single-start core. An M12 x 1.75 thread with 15 mm engagement length needs about 8.6 turns for complete withdrawal; at an assumed 100 RPM, that is about 5.1 seconds of pure rotation, plus acceleration and deceleration.</p>",
       "note": "arithmetic checked (15/1,75 = 8,6 turns; 8,6/100 min = 5,1 s); speed marked as an assumption"
     },
     {
@@ -107,7 +107,7 @@
     },
     {
       "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Unscrewing Core</th><th scope=\"col\">Collapsible Core</th><th scope=\"col\">Break-even Volume</th></tr></thead><tbody><tr><td>Initial Tooling Premium</td><td>€30,000</td><td>€16,500</td><td>-</td></tr><tr><td>Annual Maintenance</td><td>€2,800</td><td>€1,200</td><td>-</td></tr><tr><td>Cycle Time Advantage</td><td>-</td><td>15 seconds</td><td>-</td></tr><tr><td>Volume Break-even</td><td>Higher initial cost</td><td>Lower initial cost</td><td>75,000 parts/year</td></tr></tbody></table>",
-      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Unscrewing Core</th><th scope=\"col\">Collapsible Core</th><th scope=\"col\">Comment</th></tr></thead><tbody><tr><td>Initial Tooling Premium</td><td>Higher (drive train)</td><td>Moderate to high (bought-in core)</td><td>Depends on cavity count</td></tr><tr><td>Maintenance</td><td>Gears, bearings, drive</td><td>Segment wear and cleaning</td><td>Intervals set by the toolmaker</td></tr><tr><td>Cycle Time</td><td>Adds unscrewing time</td><td>Short collapse stroke</td><td>Matters most at high volume</td></tr><tr><td>Break-even</td><td>-</td><td>-</td><td>Compare quotes for both at the expected volume</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Cost Component</th><th scope=\"col\">Unscrewing Core</th><th scope=\"col\">Collapsible Core</th><th scope=\"col\">Comment</th></tr></thead><tbody><tr><td>Initial Tooling Premium</td><td>Higher (drive train)</td><td>Moderate to high (bought-in core)</td><td>Depends on cavity count</td></tr><tr><td>Maintenance</td><td>Gears, bearings, drive</td><td>Segment wear and cleaning</td><td>Intervals set by the toolmaker</td></tr><tr><td>Cycle Time</td><td>Adds unscrewing time</td><td>Short collapse stroke</td><td>Matters most at high volume</td></tr><tr><td>Break-even</td><td>-</td><td>-</td><td>Compare mold cost and part cost at the expected volume</td></tr></tbody></table>",
       "note": "table: invented euro amounts and break-even volume replaced by qualitative entries"
     },
     {
@@ -127,7 +127,7 @@
     },
     {
       "find": "<p>Thread root radius significantly impacts stress concentration and part durability. Sharp thread roots (radius< 0,05 mm) create stress concentration factors exceeding 3,0, while radii of 0,15-0,25 mm reduce stress concentration to 1,8-2,2. However, larger radii reduce thread engagement area, creating a design optimization challenge.</p>",
-      "replace": "<p>Thread root radius affects stress concentration and durability. Sharp roots concentrate stress in the plastic; a rounded root, and a rounded crest on the core, spread it. Larger radii reduce the flank contact, so the radius is a compromise that the mating part must accept. If the thread mates with a standard metal screw, its basic profile and tolerance class follow <a data-link=\"src:iso-87889\">ISO 965-1 for metric screw thread tolerances</a>, and the core is sized so that the part, after shrinkage, gauges within that class.</p>",
+      "replace": "<p>Thread root radius affects stress concentration and durability. Sharp roots concentrate stress in the plastic; a rounded root, and a rounded crest on the core, spread it. Larger radii reduce the flank contact, so the radius is a compromise that the mating part must accept. If the thread mates with a standard metal screw, its tolerance class follows <a data-link=\"src:iso-87889\">the tolerance system for metric screw threads in ISO 965-1</a>, and the core is sized so that the part, after shrinkage, gauges within that class.</p>",
       "note": "invented stress-concentration factors removed; ISO 965-1 cited for thread tolerance classes"
     },
     {
@@ -172,7 +172,7 @@
     },
     {
       "find": "<p>Automotive applications heavily favor unscrewing cores for external threads on fluid reservoirs and threaded inserts. Engine bay temperatures reaching 150°C require materials like PA66-GF30, where unscrewing cores provide necessary precision for reliable sealing interfaces.</p>",
-      "replace": "<p>Closures and packaging are the largest users of molded threads. Caps in PP or PE with shallow, rounded threads are often stripped off fixed cores, while caps with deeper threads use unscrewing cores in multi-cavity molds.</p>",
+      "replace": "<p>Closures and packaging are among the largest users of molded threads. Caps in PP or PE with shallow, rounded threads are often stripped off fixed cores, while caps with deeper threads use unscrewing cores in multi-cavity molds.</p>",
       "note": "unsupported automotive claims replaced"
     },
     {
@@ -207,7 +207,7 @@
     },
     {
       "find": "<p>Both systems accommodate metric (ISO) and imperial (ANSI) thread standards, but tooling must be designed specifically for each standard. Metric M12 x 1,75 threads require different core geometry than 1/2-13 UNC threads despite similar major diameters. Thread angle differences (60° vs 60°) and pitch variations necessitate dedicated tooling.</p>",
-      "replace": "<p>Both systems can mold metric (ISO) and unified inch threads, but each core is made for one thread. An M12 x 1,75 and a 1/2-13 UNC thread have similar major diameters and the same 60° flank angle, but different pitches, so they are not interchangeable.</p>",
+      "replace": "<p>Both systems can mold metric (ISO) and unified inch threads, but each core is made for one thread. An M12 x 1.75 and a 1/2-13 UNC thread have similar major diameters and the same 60° flank angle, but different pitches, so they are not interchangeable.</p>",
       "note": "nonsensical \"60° vs 60°\" statement corrected"
     },
     {
@@ -229,6 +229,11 @@
       "find": "<p>Collapsible cores generally perform better for thin-walled applications due to reduced demolding stress. Wall thickness below 1,0 mm benefits from the gentler extraction forces of collapsible systems. Unscrewing cores can generate excessive hoop stress in thin walls during rotation, potentially causing cracking or dimensional distortion.</p>",
       "replace": "<p>A thin-walled part has to resist the unscrewing torque through its anti-rotation features, which can twist or crack it. A collapsible core releases without torque, so it is often preferred for thin walls.</p>",
       "note": "unsupported 1,0 mm threshold removed"
+    },
+    {
+      "find": "<h2>Industry-Specific Applications and Case Studies</h2>",
+      "replace": "<h2>Industry-Specific Applications</h2>",
+      "note": "reviewer: the section contains no case studies"
     }
   ],
   "tables_edited": true,
@@ -241,7 +246,7 @@
       },
       {
         "pool_id": "iso-87889",
-        "sentence": "If the thread mates with a standard metal screw, its basic profile and tolerance class follow ISO 965-1 for metric screw thread tolerances."
+        "sentence": "If the thread mates with a standard metal screw, its tolerance class follows the tolerance system for metric screw threads in ISO 965-1."
       }
     ],
     "internal_links": [

@@ -51,7 +51,7 @@
     },
     {
       "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Design Parameter</th><th scope=\"col\">Two-Plate Molds</th><th scope=\"col\">Three-Plate Molds</th></tr></thead><tbody><tr><td>Gate Location</td><td>Parting line only</td><td>Anywhere on part surface</td></tr><tr><td>Gate Types</td><td>Edge, tab, fan</td><td>Pin, tunnel, submarine</td></tr><tr><td>Runner Removal</td><td>Manual or robotic</td><td>Automatic separation</td></tr><tr><td>Cycle Time</td><td>20-45 seconds</td><td>25-55 seconds</td></tr><tr><td>Tooling Cost</td><td>€15,000-€80,000</td><td>€23,000-€105,000</td></tr><tr><td>Maintenance Complexity</td><td>Low</td><td>Moderate to High</td></tr></tbody></table>",
-      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Design Parameter</th><th scope=\"col\">Two-Plate Molds</th><th scope=\"col\">Three-Plate Molds</th></tr></thead><tbody><tr><td>Gate Location</td><td>Parting line, or just below it with tunnel gates</td><td>Anywhere on the part surface</td></tr><tr><td>Gate Types</td><td>Edge, tab, fan, tunnel (submarine)</td><td>Pin-point</td></tr><tr><td>Runner Removal</td><td>Manual, fixture or robot; automatic with tunnel gates</td><td>Automatic separation</td></tr><tr><td>Opening</td><td>One parting line</td><td>Two daylights, controlled sequence</td></tr><tr><td>Tooling Cost</td><td>Lower</td><td>Higher</td></tr><tr><td>Maintenance Complexity</td><td>Low</td><td>Moderate to High</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Design Parameter</th><th scope=\"col\">Two-Plate Molds</th><th scope=\"col\">Three-Plate Molds</th></tr></thead><tbody><tr><td>Gate Location</td><td>Parting line, or just below it with tunnel gates</td><td>Away from the edge, on the fixed-half face</td></tr><tr><td>Gate Types</td><td>Edge, tab, fan, tunnel (submarine)</td><td>Pin-point</td></tr><tr><td>Runner Removal</td><td>Manual, fixture or robot; automatic with tunnel gates</td><td>Automatic separation</td></tr><tr><td>Opening</td><td>One parting line</td><td>Two daylights, controlled sequence</td></tr><tr><td>Tooling Cost</td><td>Lower</td><td>Higher</td></tr><tr><td>Maintenance Complexity</td><td>Low</td><td>Moderate to High</td></tr></tbody></table>",
       "note": "table: tunnel/submarine gates moved to two-plate (where they belong); invented cycle-time and cost ranges replaced"
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       "find": "<p>Quality-related costs often provide the strongest justification for three-plate systems. Parts requiring <a href=\"/en/blog/color-matching-across-resin-batches-specifying-ral-and-pantone-for-molders\" data-link=\"article:0554de00-c0fa-450d-8fb5-903bbbf476ae\">precise color matching and cosmetic surface quality</a> benefit from controlled gate placement, eliminating secondary operations like gate mark polishing that cost €0,25-€0,75 per part.</p>",
-      "replace": "<p>Quality-related costs often provide the strongest justification for three-plate systems. Parts requiring <a data-link=\"article:0554de00-c0fa-450d-8fb5-903bbbf476ae\">precise color matching and cosmetic surface quality</a> benefit from controlled gate placement, which can avoid secondary operations such as trimming or polishing gate marks on visible edges.</p>",
+      "replace": "<p>Quality-related costs can also justify a three-plate mold. Parts requiring <a data-link=\"article:0554de00-c0fa-450d-8fb5-903bbbf476ae\">precise color matching and cosmetic surface quality</a> benefit from controlled gate placement, which can avoid secondary operations such as trimming or polishing gate marks on visible edges.</p>",
       "note": "invented cost per part removed"
     },
     {
@@ -106,17 +106,17 @@
     },
     {
       "find": "<p>Selecting between two-plate and three-plate architectures requires systematic evaluation of part requirements, production parameters, and quality standards. Geometric complexity serves as the primary decision driver, with three-plate designs essential for parts requiring multiple gates or precise flow control.</p>",
-      "replace": "<p>Selecting between two-plate and three-plate architectures requires systematic evaluation of part requirements, production parameters and quality standards. Geometry is the first driver: three-plate designs are used for parts that must be gated in the middle of a face or at several points away from the edge, and where a hot runner is not wanted.</p>",
+      "replace": "<p>Geometry is the first driver: three-plate designs are used for parts that must be gated in the middle of a face or at several points away from the edge, and where a hot runner is not wanted.</p>",
       "note": "overstated \"essential for multiple gates\" corrected (edge-gated two-plate molds can also have several gates)"
     },
     {
       "find": "<p>Cosmetic requirements strongly favor three-plate construction when gate marks affect visible surfaces. Consumer electronics, automotive interior components, and medical devices demanding Class A surface finishes benefit from pin gate placement on non-visible areas. The ability to position gates optimally often eliminates secondary finishing operations costing €0,30-€1,20 per part.</p>",
-      "replace": "<p>Cosmetic requirements favor three-plate construction when an edge gate would mark a visible surface. Consumer electronics, automotive interior components and medical devices with high-gloss or textured visible faces benefit from placing a pin-point gate on a hidden area, which can remove a finishing step.</p>",
+      "replace": "<p>Cosmetic requirements can favor three-plate construction when an edge gate would mark a visible edge. A pin-point gate enters from the fixed half, which often forms the visible face, so its small vestige goes where a mark is accepted, such as a recess or a label area. A gate on the hidden inside face calls for a tunnel gate into the core side of a two-plate mold instead.</p>",
       "note": "invented €0,30-1,20 removed"
     },
     {
       "find": "<p>Production volume thresholds vary by part complexity and cost structure. Generally, annual volumes below 50,000 pieces favor two-plate simplicity unless quality requirements mandate controlled gating. Volumes between 50,000-200,000 pieces require detailed economic analysis considering all cost factors. Above 200,000 annual pieces, three-plate advantages typically justify the additional tooling investment.</p>",
-      "replace": "<p>There is no universal volume threshold. At low volume the simpler two-plate mold usually wins unless quality requires controlled gating; at high volume the degating savings of a three-plate mold, or the material savings of a hot runner, become decisive. A comparison of quotes for the alternatives at the expected volume settles it.</p>",
+      "replace": "<p>There is no universal volume threshold. At low volume the simpler two-plate mold usually wins unless quality requires controlled gating; at high volume the degating savings of a three-plate mold, or the material savings of a hot runner, become decisive. Comparing tooling, degating and material cost at the expected volume settles it.</p>",
       "note": "invented volume thresholds removed"
     },
     {
@@ -161,7 +161,7 @@
     },
     {
       "find": "<p>Gate optimization in two-plate molds involves balancing flow rate against shear stress generation. Edge gates sized at 60-80% of nominal wall thickness provide optimal flow while minimizing gate vestige size. Tab gates offer improved flow distribution for wide parts but require careful vestige design to prevent stress concentrations.</p>",
-      "replace": "<p>Gate optimization in two-plate molds balances flow rate against shear and vestige size. Edge gates are sized relative to the wall thickness at the gate, following the resin supplier's guidance, and placed with the visible surfaces in mind, as covered in <a data-link=\"article:f312e790-3c82-45c5-9c65-ff2a087a4a8b\">hiding gate vestiges</a>. Tab gates spread the flow for wide parts.</p>",
+      "replace": "<p>Gate optimization in two-plate molds balances flow rate against shear and vestige size. Edge gates are sized relative to the wall thickness at the gate, following the resin supplier's guidance, and placed with the visible surfaces in mind, as covered in <a data-link=\"article:f312e790-3c82-45c5-9c65-ff2a087a4a8b\">hiding gate vestiges</a>. Fan gates spread the flow for wide parts.</p>",
       "note": "invented 60-80 % rule removed; gate location article linked"
     },
     {
@@ -176,7 +176,7 @@
     },
     {
       "find": "<p>Automation integration favors three-plate designs through automatic runner handling, reducing labor requirements and improving safety. Robotic systems can immediately separate parts from runners, enabling continuous production cycles. However, automation systems add €50,000-€200,000 to total project costs, requiring careful justification.</p>",
-      "replace": "<p>For edge-gated two-plate parts, a robot can separate the runner instead; the cost of that automation belongs in the comparison.</p>",
+      "replace": "<p>Automatic separation suits unattended production: the runner of a three-plate mold drops clear or is picked by a sprue picker, while edge-gated two-plate parts need a robot or a fixture to remove the runner, and the cost of that automation belongs in the comparison.</p>",
       "note": "invented automation cost removed"
     },
     {
@@ -243,6 +243,16 @@
       "find": "<p>Three-plate hot runner integration requires complex manifold designs and specialized controls, significantly increasing costs compared to two-plate hot runner systems. Most three-plate applications use cold runners with automatic separation instead.</p>",
       "replace": "<p>A three-plate mold is itself a way to avoid a hot runner, so a hot runner usually replaces it rather than being combined with it. Hybrids exist, for example a heated sprue feeding a three-plate cold runner, but most hot runner molds are two-plate molds.</p>",
       "note": "FAQ: clarified"
+    },
+    {
+      "find": "<p>Cooling system design differs substantially between architectures. Two-plate molds enable efficient cooling channel placement near gates and high-stress areas. Three-plate designs require careful thermal management around stripper plates to prevent differential cooling and potential warpage.</p>",
+      "replace": "<p>Cooling is laid out around the cavities and cores in both architectures. In a three-plate mold the cavity plate floats, so its water connections must allow for the opening stroke, and the runner plate may need its own circuit.</p>",
+      "note": "reviewer: removed the leftover 'stripper plates' description, which contradicted the corrected three-plate construction"
+    },
+    {
+      "find": "<p>Optimizing injection molding processes requires architecture-specific approaches that leverage each system's inherent advantages while mitigating limitations. Two-plate optimization focuses on gate design, runner sizing, and cooling system efficiency.</p>",
+      "replace": "",
+      "note": "reviewer: filler introduction removed (keeps the length within 15 %)"
     }
   ],
   "tables_edited": true,

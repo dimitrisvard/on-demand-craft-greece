@@ -179,6 +179,51 @@
       "find": "<a href=\"/en/blog/core-pull-mechanisms-designing-internal-threads-without-side-actions\" data-link=\"article:a23b2169-6d5c-4159-8ce2-8cefc5bdf803\">Complex geometries with side actions</a> require even more frequent attention due to increased wear on sliding surfaces.",
       "replace": "Molds with moving parts, such as side actions or the <a data-link=\"article:a23b2169-6d5c-4159-8ce2-8cefc5bdf803\">core pull mechanisms used for internal threads</a>, need even more frequent attention because glass fibers wear the sliding surfaces.",
       "note": "anchor matched to the target article"
+    },
+    {
+      "find": "<text x=\"360\" y=\"310\" text-anchor=\"middle\" fill=\"#1f2a37\">Shot count</text>",
+      "replace": "<line x1=\"452\" y1=\"161\" x2=\"464\" y2=\"139\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"464\" y1=\"161\" x2=\"476\" y2=\"139\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"310\" text-anchor=\"middle\" fill=\"#1f2a37\">Shot count</text>",
+      "note": "reviewer: 0, 50K and 100K are evenly spaced but 500K is not, so the axis now carries a break mark between 100K and 500K"
+    },
+    {
+      "find": " or the matching inch series,",
+      "replace": ",",
+      "note": "reviewer: ISO 3601-1 itself contains an inch-based size series, so 'or the matching inch series' was misleading"
+    },
+    {
+      "find": "PEEK and PEI are processed above 350 °C and in hot molds",
+      "replace": "PEEK and PEI are processed at melt temperatures of roughly 340 to 400 °C and in hot molds",
+      "note": "reviewer: PEI melt range starts around 340 °C"
+    },
+    {
+      "find": "Molds for these materials are checked more often for heat checking, seal condition and binding fits.",
+      "replace": "Molds for these materials are checked more often for seal condition, heater and thermocouple function, and fits that bind as the steel expands.",
+      "note": "reviewer: heat checking is a die-casting failure mode, not typical at plastic mold temperatures"
+    },
+    {
+      "find": "Vibration analysis using accelerometers detects mechanical looseness or wear in moving components before functional failure occurs. Frequency analysis identifies specific component issues based on vibration signatures.",
+      "replace": "Vibration monitoring, more common on the machine than on the mold itself, can detect looseness or wear in moving components before they fail.",
+      "note": "reviewer: vibration analysis of molds overstated; softened"
+    },
+    {
+      "find": "This automation reduces human error and ensures maintenance intervals are never exceeded.",
+      "replace": "This automation reduces human error and helps keep services from being overrun.",
+      "note": "reviewer: 'never exceeded' overclaim softened"
+    },
+    {
+      "find": "Focus inventory on high-wear components with long lead times: ejector pins, sprue bushings, and specialized seals.",
+      "replace": "Focus inventory on wear components that are specific to a mold or have long lead times, such as shaped or custom-length ejector pins, special sprue bushings and non-standard seals.",
+      "note": "reviewer: standard ejector pins are catalogue items with short lead times, which contradicted the next paragraph"
+    },
+    {
+      "find": "Any combination of these symptoms indicates immediate maintenance requirements regardless of shot count.",
+      "replace": "Any of these symptoms is a reason to inspect the mold, whatever the shot count.",
+      "note": "reviewer: overclaim softened"
+    },
+    {
+      "find": "should follow standard intervals regardless of processing conditions",
+      "replace": "should keep its planned intervals regardless of processing conditions",
+      "note": "reviewer: there are no standard intervals; the article says its milestones are a framework"
     }
   ],
   "log": {
@@ -207,6 +252,6 @@
       "Shot-count axis with the three maintenance milestones: 50K clean and inspect, 100K replace wear parts, 500K overhaul decision"
     ],
     "standards": "ISO 2768-1 removed (a withdrawn general tolerance standard with no bearing on maintenance scheduling). ISO 9001 statements corrected to what the standard asks (maintained infrastructure, controlled measuring equipment), without certification claims. ISO 10360-2 cited for CMM verification and ISO 3601-1 for O-ring sizes.",
-    "unsourced": "Removed: €15,000-50,000 per failure, 78 %, 40 %, 35 %, 35-40 %, 3-5x, 300-500 % ROI, 4-6 and 8-12 hours, 0,01/0,005 mm instrument figures, 0,05/0,02/0,05/±0,03/±0,08/±0,15/0,1 mm limits, 50-300 and 200 mg/L water hardness, 2 % and 15-20 % cooling loss, ±5 °C, 30 % seal loss, 200 °C seals, 250 % and 200-400 % glass-fiber wear, 50 % interval cut, 25K polishing, 3x cross-flow wear, monthly POM flushing, 75K NDT, 25 % / 95 % replacement thresholds, Ra 1,6 µm, 20 % cooling loss, >5 %, >10 %, 85 % prediction accuracy, 3-5 % budget, 40 % inventory saving, component replacement intervals and prices. Corrected: formaldehyde from POM does not reach the water side of cooling channels; cooling loss comes from scale and corrosion rather than thermal cycling; FEM is not a maintenance inspection; thin walls do not use extended pack times. The 50K/100K/500K milestones are kept as the article's framework and labelled as such, not as an industry standard; no source was found that fixes these intervals."
+    "unsourced": "Removed: €15,000-50,000 per failure, 78 %, 40 %, 35 %, 35-40 %, 3-5x, 300-500 % ROI, 4-6 and 8-12 hours, 0,01/0,005 mm instrument figures, 0,05/0,02/0,05/±0,03/±0,08/±0,15/0,1 mm limits, 50-300 and 200 mg/L water hardness, 2 % and 15-20 % cooling loss, ±5 °C, 30 % seal loss, 200 °C seals, 250 % and 200-400 % glass-fiber wear, 50 % interval cut, 25K polishing, 3x cross-flow wear, monthly POM flushing, 75K NDT, 25 % / 95 % replacement thresholds, Ra 1,6 µm, 20 % cooling loss, >5 %, >10 %, 85 % prediction accuracy, 3-5 % budget, 40 % inventory saving, component replacement intervals and prices. Corrected: formaldehyde from POM does not reach the water side of cooling channels; cooling loss comes from scale and corrosion rather than thermal cycling; FEM is not a maintenance inspection; thin walls do not use extended pack times. The 50K/100K/500K milestones are kept as the article's framework and labelled as such, not as an industry standard; no source was found that fixes these intervals. Reviewer: axis break added to the shot-count figure; 'heat checking' removed; vibration analysis, 'never exceeded' and 'immediate maintenance' softened; ejector pins no longer called long-lead items; 'standard intervals' corrected; ISO 3601-1 inch-series wording corrected; PEI/PEEK melt range given as about 340-400 °C. The 'few hours' duration of the 50K service remains unsourced."
   }
 }

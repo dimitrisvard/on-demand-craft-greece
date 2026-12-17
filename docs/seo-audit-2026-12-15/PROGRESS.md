@@ -734,7 +734,8 @@ job until then reports the same regression. No code change was needed.
 | b02 | CNC machining strategy | 20 | 0020_seo_repair_b02.sql | 1853dd7 |
 | b03 | Materials and surface engineering | 20 | 0023_seo_repair_b03.sql | 9573d0c |
 | b04 | Materials and surface engineering | 20 | 0027_seo_repair_b04.sql | 9681aa5 |
-| b05 | Tooling and injection molding | 20 | 0029_seo_repair_b05.sql | (this commit) |
+| b05 | Tooling and injection molding | 20 | 0029_seo_repair_b05.sql | 752b671 |
+| b06 | Tooling and injection molding | 20 | 0031_seo_repair_b06.sql | (this commit) |
 
 The article log `article-repair-log.md` lists, per article:
 - the sources with the sentence each supports;
@@ -756,6 +757,12 @@ Repeated findings so far:
   ISO 4287, ISO/TS 16949, an ASTM designation that does not exist), and invented case studies. The two ejector pin
   articles (molding and die casting) now name their process in the title and link each other (Phase 7.2; the
   die-casting side follows with its batch).
+- Batch 6 (injection molding): a clamp-force rule ten times too high (tons per cm² instead of per square inch),
+  "laminar flow" in cooling channels, thin-wall process advice reversed (slow injection, cooler melt, longer hold),
+  ISO 2768 for molded parts (now ISO 20457:2026), invented maintenance and cost figures, and an "ISO 9001 certified
+  facilities" claim. The two thread articles now have distinct scopes (release mechanisms; thread design) and link
+  each other (Phase 7.2); the two cooling articles split channel geometry from cycle time; the medical molding
+  article describes what a buyer should require and claims no cleanroom or certificate for Microns Hub.
 
 All were corrected or removed and logged.
 

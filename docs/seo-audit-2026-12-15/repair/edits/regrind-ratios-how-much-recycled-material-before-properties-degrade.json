@@ -184,6 +184,26 @@
       "find": "The polydispersity index increases with regrind content, indicating broader molecular weight distributions that typically result in reduced impact properties and increased processing variability.",
       "replace": "Changes in average molecular weight and polydispersity with regrind content help explain reduced impact properties and increased processing variability.",
       "note": "direction of the polydispersity change depends on the polymer"
+    },
+    {
+      "find": "<p>Validation tests should also cover the weak spots of the part, such as <a data-link=\"article:936d26de-d75c-454e-8fef-22379def2208\">knit lines in multi-gate parts</a>, where any loss of material strength tends to show first.</p>",
+      "replace": "",
+      "note": "reviewer: sentence was stranded in the future-developments section; moved to the testing section"
+    },
+    {
+      "find": "which makes it a good screening test for regrind studies.</p>",
+      "replace": "which makes it a good screening test for regrind studies. Tests on molded parts should also load their weak spots, such as <a data-link=\"article:936d26de-d75c-454e-8fef-22379def2208\">knit lines in multi-gate parts</a>, where a loss of material strength tends to show first.</p>",
+      "note": "reviewer: knit line link moved to where testing is discussed"
+    },
+    {
+      "find": "Nucleated grades maintain crystallization characteristics better than general-purpose grades, allowing higher regrind ratios without significant property loss. However, impact-modified",
+      "replace": "The stabilizer package decides how much extra heat history a grade tolerates, and regrind of a nucleated grade carries its nucleating agent with it. Impact-modified",
+      "note": "reviewer: unsupported claim that nucleated grades allow higher regrind ratios"
+    },
+    {
+      "find": "Maleic anhydride grafting and peroxide-induced reactive processing can restore some properties lost during multiple processing cycles, which can allow a higher regrind share in suitable applications.",
+      "replace": "Chain extenders can rebuild part of the molecular weight of condensation polymers such as PET and polyamides, and compatibilizers such as maleic-anhydride-grafted polyolefins improve the adhesion between phases in mixed streams.",
+      "note": "reviewer: peroxide treatment of PP cuts chains rather than restoring properties"
     }
   ],
   "new_pool": [],
@@ -212,6 +232,6 @@
       "Closed regrind loop: virgin resin and regrind through dryer and blender to the molding machine; sprues and rejects granulated and returned at a fixed share"
     ],
     "standards": "ASTM D1693 scope corrected to ethylene plastics (it is not a general ESCR test). ISO 1133 cited as ISO 1133-1:2022. ISO 527 and ISO 179 named without a link (only two sources allowed).",
-    "unsourced": "Removed or softened: 25-30 % general limit, 5-15 % and 8-12 % molecular weight loss per cycle, 40 % contamination threshold, 15 % for PVC and POM, 20-30 % and 15-25 % impact drops, contamination levels 0.1-0.2 %, 2-3 %, 0.5 %, 0.05 %, LDPE 35 % below 200 °C, HDPE 40-50 % and 30 %, PP 20 %, PC 200 ppm, POM 10 % and 5 °C, nylon moisture 0.05-0.1 % / 0.3-0.5 % and 15-20 %, MFR rise 20-30 %, temperature reduction 10-15 °C, screw speeds, SPC variation 15-25 %, €0.15-0.45/kg, cycle time 5-15 %, 10-100x failure cost, break-even 20-30 %, sample size 25-50 %, 30-90 days, 5-10 points, carbon footprint 15-30 %, FAQ ratios. Kept as general knowledge without a source: PVC releases HCl and must not be mixed with POM; PE can crosslink or branch during reprocessing."
+    "unsourced": "Removed or softened: 25-30 % general limit, 5-15 % and 8-12 % molecular weight loss per cycle, 40 % contamination threshold, 15 % for PVC and POM, 20-30 % and 15-25 % impact drops, contamination levels 0.1-0.2 %, 2-3 %, 0.5 %, 0.05 %, LDPE 35 % below 200 °C, HDPE 40-50 % and 30 %, PP 20 %, PC 200 ppm, POM 10 % and 5 °C, nylon moisture 0.05-0.1 % / 0.3-0.5 % and 15-20 %, MFR rise 20-30 %, temperature reduction 10-15 °C, screw speeds, SPC variation 15-25 %, €0.15-0.45/kg, cycle time 5-15 %, 10-100x failure cost, break-even 20-30 %, sample size 25-50 %, 30-90 days, 5-10 points, carbon footprint 15-30 %, FAQ ratios. Kept as general knowledge without a source: PVC releases HCl and must not be mixed with POM; PE can crosslink or branch during reprocessing. Reviewer: softened the nucleated-PP claim and corrected the reactive-processing sentence (peroxide degrades PP; chain extenders apply to condensation polymers)."
   }
 }

@@ -1,0 +1,244 @@
+{
+  "slug": "tolerance-stacking-in-multi-part-assemblies-gd-t-for-plastic-snap-systems",
+  "meta_title": "Tolerance Stacking for Plastic Snap Assemblies | Microns Hub",
+  "meta_description": "Tolerance stacking in plastic snap-fit assemblies: worst-case and RSS stack-ups, GD&T datums and position, resin shrinkage and checks in production.",
+  "excerpt": "How tolerances stack up in multi-part plastic snap assemblies: worst-case and RSS methods, GD&T for snap features, resin shrinkage and production checks.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Snap-fit assemblies fail at an alarming rate when engineers underestimate tolerance accumulation across multiple components. A seemingly minor dimensional variation of 0.1 mm in one part can cascade through the assembly stack, resulting in snap features that either won't engage or break under normal use conditions.</p>",
+      "replace": "<p>Snap-fit assemblies often fail in production when the variation of several parts adds up in the wrong direction. A small deviation in one part combines with others along the assembly chain, and the snap features either do not engage or are overstressed when the parts are pushed together.</p>",
+      "note": "intro without alarm wording"
+    },
+    {
+      "find": "<p>In plastic snap systems, the relationship between individual part tolerances and overall assembly performance becomes exponentially complex. Unlike simple linear assemblies, snap mechanisms rely on precise interference fits, controlled deflection zones, and exact engagement geometries that demand sophisticated tolerance analysis methodologies.</p>",
+      "replace": "<p>In plastic snap systems, the link between part tolerances and assembly function is harder to analyse than in a simple stack of blocks. Snap mechanisms depend on interference, controlled deflection and engagement geometry, so the analysis has to cover both where the features sit and the forces they produce.</p>",
+      "note": "'exponentially complex' removed"
+    },
+    {
+      "find": "<ul><li>Root Sum Square (RSS) method reduces tolerance stack-up by 30-40% compared to worst-case analysis while maintaining 99.7% confidence levels</li><li>GD&T position tolerances for snap features should be 50% tighter than calculated functional requirements to account for molding variability</li><li>Material selection directly impacts achievable tolerances, with POM and PC offering ±0.05 mm repeatability versus ±0.15 mm for filled PP</li><li>Statistical process control becomes mandatory when tolerance budgets exceed 60% of functional limits in critical snap interfaces</li></ul>",
+      "replace": "<ul><li>Worst-case analysis adds all tolerances and guarantees fit; the root sum square (RSS) method predicts a narrower statistical spread, but only when its assumptions hold.</li><li>For snap features, position relative to the assembly datums matters more than individual sizes, which is why GD&T suits them.</li><li>Semi-crystalline resins such as POM and PA66 shrink more, and less uniformly, than amorphous resins such as PC and ABS.</li><li>At a given deflection, the force of a cantilever snap rises with the cube of the beam thickness.</li></ul>",
+      "note": "takeaways without invented percentages; material ranking corrected"
+    },
+    {
+      "find": "<p>Tolerance stack-up analysis in multi-part plastic assemblies requires understanding how individual component variations combine to affect the final assembly's functional performance. Unlike traditional mechanical assemblies where gaps and clearances provide accommodation, snap systems operate within tight interference conditions where every micron matters.</p>",
+      "replace": "<p>Tolerance stack-up analysis in multi-part assemblies made by <a data-link=\"page:services/injection-molding\">plastic injection molding</a> shows how part variations combine at a functional dimension, such as a gap or a snap engagement. Snap systems rely on a deliberate interference between hook and mating feature, so variation changes both whether the parts engage and how much force that takes.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>One-dimensional tolerance stack-up in a housing</title><text x=\"360\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"18\">G = H − A − B − C</text><rect x=\"80\" y=\"230\" width=\"560\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"80\" y=\"110\" width=\"30\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"610\" y=\"110\" width=\"30\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"250\" text-anchor=\"middle\" fill=\"#1f2a37\">Housing</text><rect x=\"110\" y=\"140\" width=\"140\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"250\" y=\"140\" width=\"130\" height=\"90\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"380\" y=\"140\" width=\"180\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"180\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"18\">A</text><text x=\"315\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"18\">B</text><text x=\"470\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"18\">C</text><line x1=\"560\" y1=\"200\" x2=\"610\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"560,200 570,195 570,205\" fill=\"#b45309\"/><polygon points=\"610,200 600,195 600,205\" fill=\"#b45309\"/><text x=\"585\" y=\"185\" text-anchor=\"middle\" fill=\"#b45309\" font-size=\"18\">G</text><line x1=\"110\" y1=\"262\" x2=\"110\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"610\" y1=\"262\" x2=\"610\" y2=\"310\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"110\" y1=\"300\" x2=\"610\" y2=\"300\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"110,300 122,294 122,306\" fill=\"#0f766e\"/><polygon points=\"610,300 598,294 598,306\" fill=\"#0f766e\"/><text x=\"360\" y=\"328\" text-anchor=\"middle\" fill=\"#0f766e\">H (inside width)</text></svg><figcaption>Illustration: a one-dimensional stack-up in which the gap G left in a housing depends on its inside width H and on the sizes A, B and C of the three parts (not to scale).</figcaption></figure>",
+      "note": "service link at the first mention of molding; stack-up figure"
+    },
+    {
+      "find": "Consider a typical cantilever snap: the deflection force depends on the beam thickness (±0.05 mm), length (±0.1 mm), and material modulus (±5% variation).",
+      "replace": "Consider, as an example, a <a data-link=\"article:4e0596e6-8fc5-454d-8e3c-f027dfb870e7\">cantilever snap</a>: its deflection force depends on the beam thickness (say ±0.05 mm), its length (±0.1 mm) and the material modulus (±5 %).",
+      "note": "values marked as an example; snap-fit article link"
+    },
+    {
+      "find": "<p>When these variations combine unfavorably, the result can be snap forces ranging from 50% below to 200% above design intent. This variability explains why prototype snap assemblies often perform flawlessly while production units exhibit inconsistent behavior.</p>",
+      "replace": "<p>When these variations combine unfavourably, the assembly force and the retention can move far from the design intent. This is one reason why a few prototype parts can assemble well while production parts, made over many lots and mould cavities, behave inconsistently.</p>",
+      "note": "invented -50 % / +200 % removed"
+    },
+    {
+      "find": "<p>The mathematical approach to tolerance analysis must account for the non-linear relationship between dimensional variations and snap performance. A 0.1 mm increase in beam thickness doesn't simply add 0.1 mm to the stack-up—it exponentially increases the deflection force according to the beam equation: Force ∝ thickness³.</p>",
+      "replace": "<p>The analysis must also account for non-linear effects. For a rectangular cantilever pushed through a given deflection, the force is P = E·w·h³·y / (4L³), with modulus E, width w, thickness h, deflection y and length L. The force rises with the cube of the thickness, so a beam 10 % thicker than nominal needs about 33 % more force.</p>",
+      "note": "cubic, not exponential; beam formula stated"
+    },
+    {
+      "find": "<p>Traditional worst-case tolerance analysis assumes all dimensions will simultaneously reach their maximum material condition in the most unfavorable combination. While this approach guarantees 100% assembly success, it often results in impractically tight tolerances that drive manufacturing costs beyond acceptable limits.</p>",
+      "replace": "<p>Worst-case tolerance analysis adds all tolerances at their limits in the most unfavourable combination. It guarantees that every assembly made from conforming parts will fit, but with many contributors it often leads to tolerances that are tight and expensive to hold.</p>",
+      "note": "worst case is not the same as maximum material condition"
+    },
+    {
+      "find": "<p>The Root Sum Square (RSS) method provides a more realistic approach by treating dimensional variations as normally distributed random variables. This statistical method recognizes that the probability of all worst-case conditions occurring simultaneously approaches zero in real manufacturing environments.</p>",
+      "replace": "<p>The root sum square (RSS) method treats each dimension as an independent, normally distributed variable centred on nominal, with its tolerance equal to a stated number of standard deviations, commonly three. The assembly tolerance is then the square root of the sum of the squared tolerances, which is smaller than their plain sum because it is unlikely that all dimensions sit at their limits at the same time.</p>",
+      "note": "assumptions of RSS stated"
+    },
+    {
+      "find": "<p>For snap assemblies, RSS analysis typically allows tolerance zones 40-50% larger than worst-case calculations while maintaining 99.7% confidence levels (3-sigma). This translates directly to cost savings, as machining tolerances from ±0.05 mm to ±0.08 mm can reduce manufacturing costs by 25-30%.</p>",
+      "replace": "<p>The difference grows with the number of contributors: four equal tolerances of ±0.1 mm give ±0.4 mm worst case but ±0.2 mm by RSS. The price is risk. If a cavity runs off-centre, if dimensions are correlated or if distributions are not normal, the RSS result is optimistic.</p>",
+      "note": "invented 40-50 % and cost savings replaced by arithmetic"
+    },
+    {
+      "find": "<p>Geometric Dimensioning and Tolerancing (GD&T) provides the framework for controlling snap feature geometry beyond simple plus-minus tolerancing. The key insight is that snap functionality depends more on feature relationships than individual dimensions.</p>",
+      "replace": "<p>Geometric dimensioning and tolerancing (GD&T) controls the form, orientation and location of features beyond plus-minus tolerances. On ISO drawings, the <a data-link=\"src:iso-66777\">symbol language for tolerances of form, orientation and location</a> is defined in ISO 1101, and in the United States ASME Y14.5 plays the same role. For snaps, function depends more on how features relate to each other than on individual sizes.</p>",
+      "note": "ISO 1101 source"
+    },
+    {
+      "find": "<p>Position tolerance becomes the primary control method for snap features. A cantilever snap's effectiveness depends on its precise alignment with the mating slot, making position tolerance more critical than individual length or width dimensions. Typical position tolerances for snap features range from Ⓜ0.1 mm for large assemblies to Ⓜ0.05 mm for precision applications.</p>",
+      "replace": "<p>Position tolerance becomes the primary control for snap features. A cantilever snap works only if it lines up with its mating slot, so its position relative to the datums matters more than its individual length or width. The maximum material condition modifier (Ⓜ) on the position of a slot or opening adds bonus tolerance as the opening departs from its smallest size, which suits clearance features.</p>",
+      "note": "garbled and invented position values removed; MMC explained"
+    },
+    {
+      "find": "<p>Profile tolerance controls the snap beam's shape, ensuring consistent deflection characteristics. Since injection molding can introduce subtle warpage and sink marks, profile tolerance of 0.08 mm typically provides adequate control while remaining achievable with standard molding processes.</p>",
+      "replace": "<p>Profile tolerance controls the shape of the hook and its lead-in surfaces, and so the engagement and release behaviour. Because molding can introduce <a data-link=\"article:c2849448-bae4-4915-bae2-0829b45f904b\">warpage</a> and sink marks, its value should come from the stack-up and from what the process can hold.</p>",
+      "note": "invented 0.08 mm removed; warpage article link"
+    },
+    {
+      "find": "<p>Datum selection becomes critical in snap system design.",
+      "replace": "<p><a data-link=\"article:2b3b7faa-42ff-470d-9e7f-ece71b79f89f\">Datum selection on the drawing</a> becomes critical in snap system design.",
+      "note": "GD&T article link"
+    },
+    {
+      "find": "<p>For complex assemblies requiring <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> for prototype tooling, GD&T specifications must translate effectively from design intent through manufacturing processes. The feature control framework provides this translation by focusing on functional requirements rather than manufacturing convenience.</p>",
+      "replace": "<p>Mould design, first-article inspection and production control all work to the datums and tolerances on the drawing, so a feature control frame should reflect function rather than manufacturing convenience.</p>",
+      "note": "CNC service pitch removed (one service link kept, for injection molding)"
+    },
+    {
+      "find": "<p>Crystalline materials like POM (polyoxymethylene) and PBT offer superior dimensional stability, typically achieving ±0.05 mm tolerances in injection molding. However, these materials require careful processing control, particularly regarding <a href=\"/en/blog/moisture-sensitive-resins-drying-protocols-for-pc-pbt-and-nylon\" data-link=\"article:726adc59-fe42-4466-91fc-09ab143c0006\">moisture-sensitive resins drying protocols</a> to prevent dimensional variations from hydrolysis-induced degradation.</p>",
+      "replace": "<p>Semi-crystalline materials such as <a data-link=\"material:pom-acetal\">POM (acetal)</a>, PBT and PA66 shrink more than amorphous ones, and their shrinkage depends more on flow direction, wall thickness and packing. <a data-link=\"article:ad9c41aa-22e8-4d0a-916f-ea4ca20f15c2\">Glass-filled grades such as PA66-GF30</a> shrink less, but differently along and across the flow. PBT and polyamides also need proper <a data-link=\"article:726adc59-fe42-4466-91fc-09ab143c0006\">drying before molding</a> to avoid hydrolysis, and polyamide parts grow slightly as they take up moisture in service.</p>",
+      "note": "corrected: semi-crystalline resins do not hold tighter tolerances than amorphous ones; POM is not the hydrolysis-sensitive one"
+    },
+    {
+      "find": "<p>Amorphous materials such as PC (polycarbonate) and ABS provide more forgiving processing windows but typically achieve ±0.08 mm tolerances under standard molding conditions. The trade-off becomes acceptable when snap designs can accommodate the additional variation through increased tolerance budgets.</p>",
+      "replace": "<p>Amorphous materials such as PC (polycarbonate) and ABS have lower and more uniform shrinkage, which makes them the easier choice for tight assembly tolerances. For snaps, PC is notch-sensitive and can stress-crack in contact with some chemicals, so generous radii at the beam root matter.</p>",
+      "note": "corrected ranking"
+    },
+    {
+      "find": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material</th><th scope=\"col\">Achievable Tolerance</th><th scope=\"col\">Modulus (MPa)</th><th scope=\"col\">Molding Shrinkage</th><th scope=\"col\">Cost Factor</th></tr></thead><tbody><tr><td>POM (Delrin)</td><td>±0.05 mm</td><td>2800-3200</td><td>0.020-0.025</td><td>1.2x</td></tr><tr><td>PC</td><td>±0.08 mm</td><td>2300-2400</td><td>0.006-0.007</td><td>1.5x</td></tr><tr><td>ABS</td><td>±0.10 mm</td><td>1800-2200</td><td>0.004-0.008</td><td>1.0x</td></tr><tr><td>PP (filled 20%)</td><td>±0.15 mm</td><td>2000-2500</td><td>0.015-0.020</td><td>0.8x</td></tr><tr><td>Nylon 6/6</td><td>±0.12 mm</td><td>2800-3000</td><td>0.015-0.018</td><td>1.3x</td></tr></tbody></table>",
+      "replace": "<table class=\"editor-table\"><thead><tr><th scope=\"col\">Material</th><th scope=\"col\">Structure</th><th scope=\"col\">Modulus (MPa)</th><th scope=\"col\">Typical mold shrinkage</th></tr></thead><tbody><tr><td>POM (acetal)</td><td>Semi-crystalline</td><td>2800-3200</td><td>about 2-2.5 %</td></tr><tr><td>PC</td><td>Amorphous</td><td>2300-2400</td><td>about 0.6-0.7 %</td></tr><tr><td>ABS</td><td>Amorphous</td><td>1800-2200</td><td>about 0.4-0.8 %</td></tr><tr><td>PP (filled 20%)</td><td>Semi-crystalline</td><td>2000-2500</td><td>depends on filler and grade</td></tr><tr><td>Nylon 6/6</td><td>Semi-crystalline</td><td>2800-3000 (dry)</td><td>about 1.5-1.8 %</td></tr></tbody></table>",
+      "note": "'achievable tolerance' column (wrong ranking) and invented cost factors removed; structure column added; shrinkage given in percent"
+    },
+    {
+      "find": "<p>Higher injection pressures typically improve dimensional repeatability by ensuring complete cavity filling and reducing sink marks in thick sections. However, excessive pressure can cause flash formation and increased residual stresses that lead to long-term dimensional changes.</p>",
+      "replace": "<p>Adequate packing pressure improves dimensional repeatability by compensating for shrinkage and reducing sink marks in thick sections. Excessive pressure, however, can cause flash and raises residual stress, which can relax later and change dimensions.</p>",
+      "note": "packing pressure is the relevant parameter"
+    },
+    {
+      "find": "<p>Cooling time becomes critical for maintaining snap feature geometry. Insufficient cooling allows continued shrinkage after part ejection, while excessive cooling increases cycle time without proportional quality improvement. Optimal cooling time typically ranges from 15-25 seconds per millimeter of wall thickness in snap feature areas.</p>",
+      "replace": "<p>Cooling time matters for snap geometry. Parts ejected too hot keep shrinking and can distort, while excess cooling only adds cycle time. Because the required cooling time rises roughly with the square of the wall thickness, a thick snap root or boss can set the cycle of the whole part.</p>",
+      "note": "wrong 15-25 s per mm rule replaced by the thickness-squared relation"
+    },
+    {
+      "find": "<p>For cantilever snaps, beam thickness represents the most critical dimension, directly affecting deflection force through the cubic relationship in beam bending equations. A ±0.02 mm tolerance on thickness typically provides adequate force control while remaining achievable in production molding.</p>",
+      "replace": "<p>For cantilever snaps, beam thickness is usually the most critical dimension because of the cubic relation between thickness and force. Its tolerance should be derived from the acceptable force range, and where possible the thickness should be formed within one mould half rather than across the parting line, where mould closure adds variation.</p>",
+      "note": "invented +-0.02 mm removed"
+    },
+    {
+      "find": "<p>Starting with the functional tolerance requirement, typically ±0.2 mm for snap engagement position, the allocation process works backward through the assembly stack. Primary structural dimensions receive looser tolerances (±0.15 mm) while critical snap features get tighter control (±0.05 mm).</p>",
+      "replace": "<p>Starting from the functional requirement for snap engagement, the allocation works backward through the assembly chain. Dimensions with little effect on the result can take looser tolerances, while the critical snap features get the tighter ones that the process can still hold.</p>",
+      "note": "invented typical values removed"
+    },
+    {
+      "find": "<p>Manufacturing process capabilities must constrain the allocation. Injection molding readily achieves ±0.08 mm on most features, while ±0.05 mm requires optimized processing and may increase costs by 15-20%. Tolerances tighter than ±0.03 mm typically require secondary operations like machining or grinding.</p>",
+      "replace": "<p>Process capability must constrain the allocation. Tolerances and acceptance conditions for plastic moulded parts, including general tolerances and the limits of what is technically feasible, are specified in ISO 20457:2026. A tolerance tighter than the molding process can hold leads to mould corrections, sorting or secondary machining.</p>",
+      "note": "invented capability and cost figures replaced by a reference to ISO 20457:2026"
+    },
+    {
+      "find": "<p>The compliance zone should provide 2-3 times the expected tolerance variation. For assemblies with ±0.1 mm position tolerance, designing 0.3 mm of compliance through feature geometry ensures reliable assembly across the full tolerance range.</p>",
+      "replace": "<p>The compliance zone should be larger than the position variation predicted by the stack-up, so that the lead-in still guides the parts together when the contributing dimensions sit at their unfavourable limits.</p>",
+      "note": "invented 2-3x rule removed"
+    },
+    {
+      "find": "<p>Control limits should be set at 75% of specification limits to provide early warning of process degradation. For a snap feature with ±0.08 mm tolerance, SPC control limits of ±0.06 mm allow corrective action before nonconforming parts are produced.</p>",
+      "replace": "<p>Control limits are calculated from the process's own variation, typically three standard deviations either side of the mean; they are not a fraction of the specification limits. A point outside them signals a change in the process, so the chart warns before nonconforming parts are made, provided the process is capable in the first place.</p>",
+      "note": "corrected: control limits are not 75 % of the specification"
+    },
+    {
+      "find": "<p>Capability studies (Cp and Cpk) should target minimum values of 1.33 for critical snap features, ensuring that natural process variation remains well within specification limits. Lower capability values indicate that the process cannot consistently meet tolerance requirements without continuous adjustment.</p>",
+      "replace": "<p>The <a data-link=\"src:nist-ehandbook\">process capability indices Cp and Cpk</a> compare the width of the specification with the spread of the process; Cpk also accounts for a mean that is off-centre. A minimum of 1.33 is a common target for critical features, and a lower value means the process cannot meet the tolerance consistently without sorting or adjustment.</p>",
+      "note": "NIST source"
+    },
+    {
+      "find": "<p>The simulation process requires defining probability distributions for each contributing dimension based on manufacturing process data. Injection molding typically produces normal distributions with 99.7% of parts within ±3 standard deviations of the mean.</p>",
+      "replace": "<p>The simulation needs a probability distribution for each contributing dimension, ideally taken from measured process data. A normal distribution, with 99.7 % of values within ±3 standard deviations of the mean, is a common starting point, but a multi-cavity mould often produces one distribution per cavity, each with its own mean.</p>",
+      "note": "normality not assumed for molding in general"
+    },
+    {
+      "find": "<p>Running 10,000+ simulation iterations generates assembly performance predictions with confidence intervals. This analysis reveals not just the expected performance range but also the probability of various performance levels, enabling risk-based design decisions.</p>",
+      "replace": "<p>Running many thousands of iterations gives the predicted distribution of the assembly result. It shows not only the expected range but also the share of assemblies outside the functional limit, which supports risk-based design decisions.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>The relationship between tolerance and cost follows an exponential curve. Relaxing tolerances from ±0.05 mm to ±0.08 mm typically reduces manufacturing costs by 20-25%, while tightening from ±0.08 mm to ±0.05 mm increases costs by 30-40%.</p>",
+      "replace": "<p>Cost rises steeply as tolerances approach the limit of what the process can hold: tighter mould tolerances, more rounds of mould correction, narrower process windows, more inspection and more scrap. Where that rise begins depends on material, part size and mould, so it is worth discussing with the molder before the drawing is released.</p>",
+      "note": "invented cost percentages removed"
+    },
+    {
+      "find": "<p>Value engineering analysis should quantify the functional benefit of tighter tolerances against their cost premium. If improved assembly consistency reduces field failures by 2% but increases manufacturing costs by 25%, the economic justification depends on failure cost and volume projections.</p><table class=\"editor-table\"><thead><tr><th scope=\"col\">Tolerance Level</th><th scope=\"col\">Manufacturing Cost</th><th scope=\"col\">Yield Rate</th><th scope=\"col\">Assembly Success</th><th scope=\"col\">Cycle Time Impact</th></tr></thead><tbody><tr><td>±0.03 mm</td><td>150% baseline</td><td>85-90%</td><td>99.9%</td><td>+25%</td></tr><tr><td>±0.05 mm</td><td>125% baseline</td><td>92-95%</td><td>99.5%</td><td>+15%</td></tr><tr><td>±0.08 mm</td><td>100% baseline</td><td>96-98%</td><td>98.5%</td><td>Baseline</td></tr><tr><td>±0.10 mm</td><td>85% baseline</td><td>98-99%</td><td>96.0%</td><td>-10%</td></tr><tr><td>±0.15 mm</td><td>75% baseline</td><td>99%+</td><td>91.0%</td><td>-20%</td></tr></tbody></table>",
+      "replace": "<p>Value engineering compares the functional benefit of a tighter tolerance with its cost premium. Whether the premium pays off depends on the cost of an assembly or field failure and on the production volume.</p>",
+      "note": "table of invented costs, yields and cycle times removed"
+    },
+    {
+      "find": "<p>Assembly cost typically increases exponentially as tolerance stack-up approaches functional limits. Parts that assemble easily with 90% tolerance utilization may require significant force or multiple attempts at 95% utilization, increasing assembly time by 50-100%.</p>",
+      "replace": "<p>Assembly effort also rises as the stack-up approaches its functional limits: parts near the limit need more force, more attempts or rework, and they tend to cause stoppages in automatic assembly first.</p>",
+      "note": "invented percentages removed"
+    },
+    {
+      "find": "<p>Field service costs from tolerance-related failures can dwarf initial manufacturing savings. A $0.10 part cost reduction that increases failure rates by 1% may cost $50+ per failure in warranty service, making the tolerance relaxation economically destructive.</p>",
+      "replace": "<p>Field failures caused by tolerance problems can cost far more than the manufacturing saving behind them, through warranty claims, returns and replacement parts. The design rules for the snap features themselves are covered in further <a data-link=\"page:blog/category/injection-molding\">injection molding guides</a>.</p>",
+      "note": "invented dollar figures removed; topic page link"
+    },
+    {
+      "find": "<p>Through our manufacturing services at Microns Hub, we help clients optimize this cost-performance balance by providing detailed tolerance capability analysis during the quoting process, ensuring that specified tolerances align with both functional requirements and economic objectives.</p>",
+      "replace": "",
+      "note": "sales paragraph removed"
+    },
+    {
+      "find": "<h2>Case Study: Multi-Level Snap Assembly</h2><p>A consumer electronics housing assembly demonstrates the complexity of tolerance stack-up in real-world applications. The assembly includes a main housing with four corner snaps, an intermediate frame with alignment features, and a cover with corresponding snap receivers.</p><p>The critical function requires that all four snaps engage simultaneously within a 5N to 15N force range. Initial worst-case analysis demanded ±0.03 mm tolerances on all snap features, resulting in manufacturing costs 40% above target.</p><p>RSS analysis revealed that achieving 99.0% assembly success required only ±0.06 mm on primary features, with secondary features controlled to ±0.10 mm. This tolerance allocation reduced manufacturing costs to within 5% of target while maintaining acceptable performance.</p><p>Monte Carlo simulation of the optimized tolerance scheme predicted 98.7% assembly success with 95% confidence, validating the RSS analysis results. The final design achieved 99.2% success in production, confirming the effectiveness of statistical tolerance analysis for snap systems.</p>",
+      "replace": "<h2>Worked Example: Four Dimensions Behind One Snap Engagement</h2><p>Take a housing and a cover joined by snaps, where the engagement of each hook depends on four dimensions: the hook position on the housing (±0.10 mm), the hook depth (±0.05 mm), the ledge position on the cover (±0.08 mm) and the location of the cover on the housing (±0.15 mm). The tolerances are illustrative.</p><p>Worst case, the engagement varies by the sum of the tolerances, ±0.38 mm. By RSS it varies by √(0.10² + 0.05² + 0.08² + 0.15²) ≈ ±0.20 mm, about half. With each tolerance taken as three standard deviations, ±0.20 mm is the three-sigma range of the assembly, so about 0.27 % of assemblies would fall outside it if all the assumptions hold.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Worst-case sum and RSS of four tolerances</title><text x=\"360\" y=\"45\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"16\">Four tolerances, two methods</text><text x=\"205\" y=\"128\" text-anchor=\"end\" fill=\"#1f2a37\">Worst case</text><rect x=\"220\" y=\"105\" width=\"100\" height=\"35\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"320\" y=\"105\" width=\"50\" height=\"35\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"370\" y=\"105\" width=\"80\" height=\"35\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"450\" y=\"105\" width=\"150\" height=\"35\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"270\" y=\"127\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">0.10</text><text x=\"345\" y=\"127\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">0.05</text><text x=\"410\" y=\"127\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">0.08</text><text x=\"525\" y=\"127\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">0.15</text><text x=\"612\" y=\"128\" text-anchor=\"start\" fill=\"#b45309\">±0.38 mm</text><text x=\"205\" y=\"208\" text-anchor=\"end\" fill=\"#1f2a37\">RSS</text><rect x=\"220\" y=\"185\" width=\"203\" height=\"35\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"435\" y=\"208\" text-anchor=\"start\" fill=\"#0f766e\">±0.20 mm</text><line x1=\"220\" y1=\"255\" x2=\"620\" y2=\"255\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"220\" y1=\"250\" x2=\"220\" y2=\"260\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"420\" y1=\"250\" x2=\"420\" y2=\"260\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"620\" y1=\"250\" x2=\"620\" y2=\"260\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"220\" y=\"278\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">0</text><text x=\"420\" y=\"278\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">0.2</text><text x=\"620\" y=\"278\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">0.4 mm</text><text x=\"360\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">RSS = √(0.10² + 0.05² + 0.08² + 0.15²)</text></svg><figcaption>Illustration: the four tolerances of the example added worst case (±0.38 mm) and combined by root sum square (about ±0.20 mm), with bar lengths drawn to the same scale.</figcaption></figure><p>The location of the cover contributes most: halving its tolerance to ±0.075 mm brings the RSS result down to about ±0.16 mm, while halving the hook depth tolerance hardly changes it. Tighten the largest contributors first, and check the RSS assumptions with a Monte Carlo run on measured cavity data.</p>",
+      "note": "invented case study replaced by a worked calculation; figure of the comparison"
+    },
+    {
+      "find": "<p>RSS (Root Sum Square) treats dimensional variations as random variables and calculates the statistical probability of tolerance stack-up, typically allowing 40-50% larger tolerances than worst-case analysis while maintaining 99.7% confidence. Worst-case analysis assumes all dimensions reach their limits simultaneously, providing 100% guarantee but often requiring impractically tight tolerances.</p>",
+      "replace": "<p>Worst-case analysis adds all tolerances at their limits and guarantees fit for every combination of conforming parts, but often requires tight tolerances. RSS treats the dimensions as independent random variables and combines their tolerances as the square root of the sum of squares, which gives a narrower predicted spread; it is valid only when the dimensions are independent, roughly normal and centred.</p>",
+      "note": "invented 40-50 % removed"
+    },
+    {
+      "find": "<p>Position tolerance of ⓂŸ0.05-0.10 mm typically controls snap alignment adequately, while profile tolerance of 0.08 mm manages shape variations from molding. The exact values depend on snap size, material, and functional requirements. Always reference position to assembly datums, not local features.</p>",
+      "replace": "<p>There is no universal value. Position tolerances for snap hooks and their openings follow from the stack-up analysis, and profile tolerances on hook and lead-in surfaces from the acceptable force range. Always reference position to the assembly datums, not to local features, and check the values against what the molding process can hold before releasing the drawing.</p>",
+      "note": "garbled and invented values removed"
+    },
+    {
+      "find": "<p>Crystalline materials like POM achieve ±0.05 mm repeatability but require careful moisture control, while amorphous materials like PC/ABS achieve ±0.08-0.10 mm with more forgiving processing. Material modulus also affects snap compliance and accommodation of tolerance variations.</p>",
+      "replace": "<p>Semi-crystalline materials such as POM, PA66 and PBT shrink more and less uniformly than amorphous materials such as PC and ABS, so they need more process control for the same tolerance. Glass fibres reduce shrinkage but make it depend on direction. Material modulus also sets the snap force and how much variation the snap can absorb.</p>",
+      "note": "corrected ranking"
+    },
+    {
+      "find": "while capability studies (Cp/Cpk ≥ 1.33) confirm process adequacy for tolerance requirements.</p>",
+      "replace": "while capability studies (Cp and Cpk, commonly with a target of at least 1.33) confirm that the process can hold the tolerances.</p>",
+      "note": "softened"
+    },
+    {
+      "find": "Unlike welded or fastened assemblies, snap systems allow some self-adjustment during assembly, but this capability depends on proper sequence planning.",
+      "replace": "Snap systems allow some self-alignment during assembly through their lead-ins and flexible features, but how much depends on the sequence in which the snaps engage.",
+      "note": "reviewer: the contrast with fastened assemblies was unfounded (clearance holes also allow adjustment)"
+    },
+    {
+      "find": "<p>Simultaneous snap engagement requires tighter individual tolerances but provides more robust assembly performance. All snap features must align properly before any engagement begins, demanding careful tolerance analysis and often tighter manufacturing control.</p>",
+      "replace": "<p>Simultaneous snap engagement makes for a quick, single assembly motion, but all snap features must line up before any of them engages. It therefore needs tighter position tolerances between the snaps, a careful stack-up and often tighter manufacturing control.</p>",
+      "note": "reviewer: unsupported claim that simultaneous engagement is more robust"
+    },
+    {
+      "find": "The mating component contributes its own tolerances through slot width (±0.08 mm), depth (±0.1 mm), and position (±0.15 mm).",
+      "replace": "The mating component contributes its own tolerances, for example slot width (±0.08 mm), depth (±0.1 mm) and position (±0.15 mm).",
+      "note": "reviewer: mark the values as illustrative"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-66777",
+        "sentence": "On ISO drawings, the symbol language for tolerances of form, orientation and location is defined in ISO 1101, and in the United States ASME Y14.5 plays the same role."
+      },
+      {
+        "pool_id": "nist-ehandbook",
+        "sentence": "The process capability indices Cp and Cpk compare the width of the specification with the spread of the process; Cpk also accounts for a mean that is off-centre."
+      }
+    ],
+    "internal_links": [
+      "cantilever snap -> Snap Fits: Designing Durable Cantilever Clips for Plastic Assemblies",
+      "warpage -> Wall Thickness Uniformity: Preventing Warpage in Large Flat Parts",
+      "Datum selection on the drawing -> Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops",
+      "Glass-filled grades such as PA66-GF30 -> Glass-Filled Nylon (PA66-GF30): Warpage Compensation Strategies",
+      "drying before molding -> Moisture-Sensitive Resins: Drying Protocols for PC, PBT, and Nylon",
+      "POM (acetal) -> material pom-acetal",
+      "plastic injection molding -> page services/injection-molding",
+      "injection molding guides -> page blog/category/injection-molding"
+    ],
+    "removed": "CNC machining service link (pitch for prototype tooling) and the Microns Hub sales paragraph; invented case study (costs 40 % above target, 99.0 / 98.7 / 99.2 % success) replaced by a worked calculation; cost-versus-tolerance table (invented costs, yields, assembly success and cycle times). Wrong claims corrected: semi-crystalline POM holding tighter tolerances than amorphous PC/ABS (the reverse is the rule); POM needing drying against hydrolysis (PBT and PA do); worst case defined as maximum material condition; 'exponential' force increase (it is cubic); cooling time 15-25 s per mm (cooling time scales with thickness squared); SPC control limits at 75 % of the specification (control limits come from process variation); garbled position tolerances (Ⓜ0.1, ⓂŸ0.05-0.10).",
+    "figures": [
+      "One-dimensional stack-up: three parts A, B, C in a housing of inside width H, leaving gap G = H − A − B − C",
+      "Worst-case sum (±0.38 mm) versus RSS (about ±0.20 mm) of the four illustrative tolerances ±0.10, ±0.05, ±0.08 and ±0.15 mm, bars to scale"
+    ],
+    "standards": "ISO 1101:2017 cited (symbol language); ASME Y14.5 named; ISO 20457:2026 named for tolerances and acceptance conditions of plastic moulded parts, without numbers.",
+    "unsourced": "Removed: RSS 30-40 % / 40-50 % larger tolerances, 50 % tighter position tolerances, ±0.05 / ±0.08 / ±0.10 / ±0.12 / ±0.15 mm material tolerances, 60 % budget rule, -50 % / +200 % force spread, cost savings 25-30 %, 15-20 %, 20-25 %, 30-40 %, position 0.05-0.1 mm and profile 0.08 mm, ±0.02 mm thickness, ±0.2 / ±0.15 / ±0.05 mm allocation, ±0.08 / ±0.05 / ±0.03 mm process limits, 2-3x compliance, 75 % control limits, 10,000+ iterations, assembly time +50-100 %, $0.10 / $50 / 1 %, cost factors. Kept as arithmetic or textbook relations: cantilever force P = E·w·h³·y/(4L³) and the 1.1³ ≈ 1.33 example; RSS of four equal and four unequal tolerances; 0.27 % outside ±3σ. Kept without a link: modulus values in the table (typical data-sheet ranges for these unfilled and 20 % filled grades, PA66 dry) and shrinkage of about 2-2.5 % for POM, 0.6-0.7 % for PC, 0.4-0.8 % for ABS, 1.5-1.8 % for PA66 (typical data-sheet values, not checked against one specific grade); Cpk 1.33 as a common target; cooling time scaling with wall thickness squared (heat conduction); parting-line dimensions varying more than dimensions within one mould half (general practice). Reviewer: softened the comparison with fastened assemblies and the claim that simultaneous engagement is more robust; marked the mating-part tolerances as examples. Arithmetic re-checked: RSS 0.2035 mm, halved cover tolerance 0.157 mm, 1.1^3 = 1.33, bar lengths in figure 2 to scale."
+  }
+}
