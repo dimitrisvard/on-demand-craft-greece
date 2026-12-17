@@ -951,6 +951,14 @@ procedure) before the material pages can link them.
   - Each of the 35 articles that a sub-page lists as related now names that sub-page in its call-to-action block
     ("Related services: CNC milling"), in the article's language, in the Worker HTML and in React alike. The label is
     a new i18n key, `mh_article_related_services`, in 14 languages. No article body was changed for this.
+- **Deploy gap found by the audit** (17 Dec). The fast audit after the sub-page deploy reported 91 indexable pages
+  missing from the sitemap: the 13 new languages × 7 sub-pages. Two causes, both fixed:
+  - The deploy's change filter did not deploy the ops Worker when only `middleware/` changed, although ops bundles
+    `middleware/types.ts`, `middleware/slugs.ts` and `middleware/data/` (route slugs, sitemap data). The filter now
+    includes them.
+  - The sitemap is built once a day (07:00 run, key `content_daily.sitemap:<date>`). A new manual workflow, "Ops
+    sitemap refresh", starts one more build on the same day under its own run key (`refresh` parameter, tested), with
+    the same regression guard and upload. The site's edge cache can keep the previous file for up to an hour.
 - **Standards on material pages.** Under the designations table there is now a list of the standards each material
   page names, linked to their pool entries.
   - The patterns are in `middleware/data/namedStandards.ts`; the pool data is in `poolStandards.json`, written by the

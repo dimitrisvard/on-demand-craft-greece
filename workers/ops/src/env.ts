@@ -123,6 +123,9 @@ export interface ContentDailyParams {
 export interface SitemapParams {
   date: string;
   parent_run_id?: string;
+  /** A manual rebuild on the same day (wrangler workflows trigger, e.g. after a deploy that adds pages): its own run
+   *  key content_daily.sitemap:<date>:<refresh>, so the day's final run does not stop it. [a-z0-9-], at most 40. */
+  refresh?: string;
 }
 
 /** Parameters of the Workflow "content-links" (instance content-links-<date>). */

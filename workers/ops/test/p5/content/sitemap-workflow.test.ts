@@ -33,7 +33,7 @@ function setup(n = 300): ContentHarness {
   return h;
 }
 
-async function go(h: ContentHarness, params: { date: string; parent_run_id?: string } = { date: DAY }) {
+async function go(h: ContentHarness, params: { date: string; parent_run_id?: string; refresh?: string } = { date: DAY }) {
   const step = new FakeStep({ now: NOW });
   const r = await runSitemap(params, `sitemap-${params.date}`, { env: h.env, ports: h.ports, p5: h.p5, step });
   return { r, step };
@@ -299,6 +299,19 @@ describe('SitemapWorkflow', () => {
   it('invalid params are refused', async () => {
     const h = setup(1);
     await expect(go(h, { date: '2026-02-30' })).rejects.toThrow(/invalid_params/);
+    await expect(go(h, { date: DAY, refresh: 'Bad Label' })).rejects.toThrow(/invalid_params/);
+  });
+
+  it('a manual refresh after the day\'s final run rebuilds under its own key; the same refresh twice exits', async () => {
+    const h = setup(5);
+    expect((await go(h)).r.outcome).not.toBe('exists');
+    const before = h.p5.storage.uploads.length;
+    expect((await go(h)).r.outcome).toBe('exists');
+    const refreshed = await go(h, { date: DAY, refresh: 'r123' });
+    expect(refreshed.r.outcome).not.toBe('exists');
+    expect(h.p5.storage.uploads.length).toBe(before + 1);
+    expect(runByKey(h, `content_daily.sitemap:${DAY}:r123`)).toMatchObject({ trigger: 'manual', status: 'succeeded' });
+    expect((await go(h, { date: DAY, refresh: 'r123' })).r.outcome).toBe('exists');
   });
 
   it('T0 sanity: the harness clock is the generation day', () => {

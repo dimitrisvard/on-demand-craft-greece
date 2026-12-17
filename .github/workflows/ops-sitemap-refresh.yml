@@ -1,0 +1,62 @@
+name: Ops sitemap refresh
+
+# SEO work order 2026-12-15: the sitemap (sitemap-complete.xml) is built once a day by the ops Workflow "sitemap"
+# (run key content_daily.sitemap:<date>). After a deploy that adds or renames pages (for example the service
+# sub-pages in a new language), this manual workflow starts one more build on the same day, under its own run key
+# content_daily.sitemap:<date>:gh-<run id>, with the same regression guard, upload and monitored-URL sync as the daily
+# run. The site's edge cache keeps the previous file for up to an hour (s-maxage 3600).
+# Repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (as cf-ops.yml).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-sitemap-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: workers/ops
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/ops/package-lock.json
+
+      - name: Install workers/ops dependencies (wrangler)
+        run: npm ci
+
+      - name: Start the sitemap Workflow
+        run: |
+          day=$(date -u +%F)
+          params=$(printf '{"date":"%s","refresh":"gh-%s"}' "$day" "$GITHUB_RUN_ID")
+          echo "params: $params"
+          npx wrangler workflows trigger sitemap "$params"
+
+      - name: Wait for the instance
+        run: |
+          for i in $(seq 1 30); do
+            sleep 20
+            out=$(npx wrangler workflows instances describe sitemap latest 2>&1 || true)
+            status=$(echo "$out" | grep -iEo 'Status[^A-Za-z]*[A-Za-z]+' | head -1 | grep -iEo '[A-Za-z]+$' || true)
+            echo "attempt $i: ${status:-unknown}"
+            case "$status" in
+              Completed|complete|completed) echo "$out" | grep -iE 'status|outcome|urls|uploaded' | head -20; exit 0 ;;
+              Errored|errored|Terminated|terminated) echo "$out" | tail -40; exit 1 ;;
+            esac
+          done
+          echo "the instance did not finish in 10 minutes"; exit 1
