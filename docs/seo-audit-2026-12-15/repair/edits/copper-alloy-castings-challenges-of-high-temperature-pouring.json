@@ -1,0 +1,249 @@
+{
+  "slug": "copper-alloy-castings-challenges-of-high-temperature-pouring",
+  "meta_title": "Copper Alloy Castings: High-Temperature Pouring Challenges",
+  "meta_description": "Copper alloy castings poured at high temperature: oxidation and dross, hydrogen porosity, zinc loss, mould reactions and the checks that find the defects.",
+  "excerpt": "Why pouring copper alloys is demanding: superheat versus oxidation, hydrogen and steam porosity, zinc volatilization, mould reactions and quality checks.",
+  "edits": [
+    {
+      "find": "A CuSn10 bronze or C86300 manganese bronze demands pouring temperatures between 1100°C and 1230°C, a thermal regime where oxidation kinetics, hydrogen solubility, and mold-metal reactions behave in ways that have no analog in aluminum or zinc die casting. At Microns Hub, we have scrapped entire production batches because a single degree of superheat miscalculation triggered gas porosity that only surfaced during pressure testing weeks later. This guide breaks down exactly why copper alloy pouring is one of the most technically demanding operations in the foundry, and how disciplined process control prevents the six-figure losses that come from getting it wrong.</p>",
+      "replace": "A CuSn10 bronze or a C86300 manganese bronze is poured far hotter than aluminium or zinc, in a thermal regime where oxidation, hydrogen solubility and mould-metal reactions behave in ways that have no analogue in aluminium or zinc die casting. A small error in superheat can produce gas porosity that only shows up at pressure testing, long after the castings have been machined. This guide explains why copper alloy pouring is one of the most demanding operations in the foundry, and which process controls prevent the costly losses that come from getting it wrong.</p>",
+      "note": "invented company anecdote and unsourced pouring range removed"
+    },
+    {
+      "find": "<li>Copper alloys require pouring superheats of 100-150°C above liquidus (typically 1100-1230°C) to maintain fluidity across complex mold cavities before solidification onset.</li>",
+      "replace": "<li>Copper alloys are poured with a substantial superheat above liquidus to keep enough fluidity across complex mould cavities before solidification starts.</li>",
+      "note": "unsourced temperatures removed"
+    },
+    {
+      "find": "<li>Zinc-containing alloys (brasses, manganese bronzes) suffer selective volatilization above 950°C, altering final chemistry and requiring compensation additions in the melt charge.</li><li>Refractory selection and mold coating chemistry must be matched to alloy family; graphite-based crucibles that work perfectly for tin bronze can catalyze carbon pickup in high-lead alloys.</li>",
+      "replace": "<li>Zinc-containing alloys (brasses, manganese bronzes) lose zinc by volatilization at pouring temperature, which alters the final chemistry and requires compensation additions in the melt charge.</li><li>Refractory selection and mould coating chemistry must be matched to the alloy family, because the mould becomes chemically active at copper alloy temperatures.</li>",
+      "note": "unsourced threshold and doubtful carbon pickup claim removed"
+    },
+    {
+      "find": "<p>Pure copper melts at 1085°C, but almost no engineering casting uses pure copper because of its poor castability and high shrinkage.",
+      "replace": "<p><a data-link=\"material:copper-cu-etp\">Pure copper</a> melts at about 1085°C, but few engineering castings use pure copper because of its poor castability and high shrinkage.",
+      "note": "material page link"
+    },
+    {
+      "find": "For thin-wall castings under 5 mm, foundries routinely add 80-120°C of superheat purely to buy fluidity time before the metal front freezes prematurely, a phenomenon known as 'cold shut' when two liquid fronts fail to fuse.</p>",
+      "replace": "Thin-wall castings need the most superheat, purely to buy fluidity time: if the metal front freezes too early the result is a misrun, or a cold shut where two liquid fronts meet without fusing.</p>",
+      "note": "unsourced values removed; misrun and cold shut distinguished"
+    },
+    {
+      "find": "forms a tenacious Al2O3 skin at surface temperatures above 900°C, which must be",
+      "replace": "forms a tenacious Al2O3 skin on the melt surface, which must be",
+      "note": "unsourced threshold"
+    },
+    {
+      "find": "or the oxide film folds into the casting as a lamination defect.</p>",
+      "replace": "or the oxide film folds into the casting as a lamination defect.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Temperature budget from furnace to the last point to fill</title><line x1=\"80\" y1=\"40\" x2=\"80\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"80\" y1=\"300\" x2=\"690\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"30\" fill=\"#1f2a37\">Temperature</text><line x1=\"80\" y1=\"230\" x2=\"690\" y2=\"230\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"680\" y=\"250\" text-anchor=\"end\" fill=\"#b45309\">Liquidus</text><polyline points=\"100,70 200,70 250,110 350,110 400,140 500,140 550,190 650,190\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"130\" y1=\"80\" x2=\"130\" y2=\"220\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"124,82 130,72 136,82\" fill=\"#1f2a37\"/><polygon points=\"124,218 130,228 136,218\" fill=\"#1f2a37\"/><text x=\"142\" y=\"155\" fill=\"#1f2a37\">Superheat</text><line x1=\"620\" y1=\"198\" x2=\"620\" y2=\"222\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"614,200 620,192 626,200\" fill=\"#1f2a37\"/><polygon points=\"614,220 620,228 626,220\" fill=\"#1f2a37\"/><text x=\"632\" y=\"215\" fill=\"#1f2a37\">Margin</text><text x=\"150\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Furnace</text><text x=\"300\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Ladle</text><text x=\"450\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Mould entry</text><text x=\"600\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Last to fill</text></svg><figcaption>Illustration: the metal loses temperature in the ladle, at the mould entry and along the flow path, so the superheat set at the furnace must still leave a margin above liquidus where the casting fills last (not to scale, no values).</figcaption></figure>",
+      "note": "figure of the superheat budget"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Alloy Designation (UNS)</th><th scope=\"col\">Common Name</th><th scope=\"col\">Liquidus (°C)</th><th scope=\"col\">Typical Pouring Temp (°C)</th><th scope=\"col\">Primary Pouring Risk</th></tr></thead><tbody><tr><td>C83600</td><td>Leaded Red Brass</td><td>1010</td><td>1120-1150</td><td>Lead segregation, gas porosity</td></tr><tr><td>C86300</td><td>Manganese Bronze</td><td>950</td><td>1080-1120</td><td>Zinc volatilization</td></tr><tr><td>C90700</td><td>Tin Bronze (Gunmetal)</td><td>1000</td><td>1150-1200</td><td>Dross entrainment</td></tr><tr><td>C95400</td><td>Aluminum Bronze</td><td>1045</td><td>1180-1230</td><td>Oxide film folding</td></tr><tr><td>C71500</td><td>Copper-Nickel 70/30</td><td>1240</td><td>1350-1400</td><td>High furnace energy demand, mold erosion</td></tr>",
+      "replace": "<tr><th scope=\"col\">Alloy Designation (UNS)</th><th scope=\"col\">Common Name</th><th scope=\"col\">Main Alloying Elements</th><th scope=\"col\">Relative Pouring Temperature</th><th scope=\"col\">Primary Pouring Risk</th></tr></thead><tbody><tr><td>C83600</td><td>Leaded Red Brass</td><td>Sn, Pb, Zn</td><td>Moderate</td><td>Lead segregation, gas porosity</td></tr><tr><td>C86300</td><td>Manganese Bronze</td><td>Zn, Al, Fe, Mn</td><td>Lower</td><td>Zinc volatilization</td></tr><tr><td>C90700</td><td>Tin Bronze</td><td>Sn</td><td>Moderate to high</td><td>Dross entrainment</td></tr><tr><td>C95400</td><td>Aluminum Bronze</td><td>Al, Fe</td><td>High</td><td>Oxide film folding</td></tr><tr><td>C96400</td><td>Copper-Nickel 70/30 (cast)</td><td>Ni</td><td>Highest of this group</td><td>High furnace energy demand, mold erosion</td></tr>",
+      "note": "liquidus and pouring temperatures not supported by a source: made relative; C71500 is the wrought 70/30 designation, cast is C96400"
+    },
+    {
+      "find": "<p>Above roughly 800°C, molten copper alloys oxidize aggressively",
+      "replace": "<p>Molten copper alloys oxidize aggressively",
+      "note": "unsourced threshold"
+    },
+    {
+      "find": "copper oxide continues to grow and can be reduced back into the melt as dissolved oxygen,",
+      "replace": "copper oxide continues to grow and can dissolve back into the melt as oxygen,",
+      "note": "wording: dissolution, not reduction"
+    },
+    {
+      "find": "typically adding controlled amounts of phosphorus (as a copper-phosphorus master alloy, 15% P) or lithium in the final seconds before pouring. Overdeoxidation with phosphorus, however, leaves residual phosphide inclusions that reduce electrical conductivity in C11000 copper castings and can embrittle certain bronze grades. Pouring technique itself matters enormously: bottom-pour ladles and vacuum-assisted transfer reduce the turbulence that entrains oxide skins into the casting stream, a lesson we apply directly when producing pressure-tight components alongside our <a href=\"/en/blog/squeeze-casting-eliminating-porosity-for-pressure-tight-hydraulic-bodies\" data-link=\"article:d7187056-3a12-45c3-994c-ae4be1bd8f0e\">squeeze casting process for pressure-tight hydraulic bodies</a>, where porosity tolerance is effectively zero.</p>",
+      "replace": "typically adding controlled amounts of phosphorus (as a copper-phosphorus master alloy) or lithium shortly before pouring. Over-deoxidation with phosphorus, however, leaves residual phosphorus that lowers the electrical conductivity of high-conductivity copper castings and can embrittle certain bronze grades. Pouring technique itself matters enormously: bottom-pour ladles and quiet transfer reduce the turbulence that entrains oxide skins into the casting stream. The same concern drives pressure-assisted processes such as <a data-link=\"article:d7187056-3a12-45c3-994c-ae4be1bd8f0e\">squeeze casting for pressure-tight hydraulic bodies</a>, where the tolerance for porosity is effectively zero.</p>",
+      "note": "first-person pitch removed; unsourced master alloy percentage removed"
+    },
+    {
+      "find": "<p>Brasses and manganese bronzes contain 20-40% zinc, an element with a boiling point of only 907°C — far below the 1100°C+ pouring temperatures these alloys require.",
+      "replace": "<p>Brasses and manganese bronzes contain a large share of zinc, an element with a boiling point of only 907°C, below the pouring temperatures these alloys require.",
+      "note": "unsourced zinc range and pouring temperature removed"
+    },
+    {
+      "find": "<p>In production environments running multiple heats per shift, this drift is not theoretical. A foundry pouring C86300 continuously for eight hours without chemistry correction can see zinc content drop by 1.5-2.5 percentage points, measurably altering mechanical properties and machinability. Microns Hub's melt department addresses this with spectrographic verification every third heat and standardized zinc replenishment charges calculated from historical volatilization curves specific to furnace type and holding time.",
+      "replace": "<p>In production running multiple heats per shift, this drift is not theoretical. A long run of manganese bronze without chemistry correction loses enough zinc to alter mechanical properties and machinability. Foundries address this with regular spectrographic checks and zinc replenishment charges calculated from their own volatilization records for the furnace type and holding time.",
+      "note": "invented company melt department and unsourced numbers removed"
+    },
+    {
+      "find": "Copper's hydrogen solubility drops by nearly an order of magnitude between the liquid and solid state.",
+      "replace": "Copper's hydrogen solubility drops sharply between the liquid and solid state.",
+      "note": "unsourced magnitude"
+    },
+    {
+      "find": "during subsequent <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a> when a machined surface breaks into a hidden void.</p>",
+      "replace": "during subsequent <a data-link=\"page:services/cnc-machining\">precision CNC machining</a> when a machined surface breaks into a hidden void.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Hydrogen solubility in copper falls sharply on freezing</title><line x1=\"80\" y1=\"40\" x2=\"80\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"80\" y1=\"300\" x2=\"690\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"30\" fill=\"#1f2a37\">Hydrogen solubility</text><text x=\"685\" y=\"330\" text-anchor=\"end\" fill=\"#1f2a37\">Temperature</text><line x1=\"400\" y1=\"60\" x2=\"400\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"2\"/><text x=\"400\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">Melting point</text><path d=\"M90 290 Q250 282 400 265\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><path d=\"M400 150 Q550 125 670 80\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><line x1=\"400\" y1=\"155\" x2=\"400\" y2=\"258\" stroke=\"#b45309\" stroke-width=\"3\"/><polygon points=\"393,252 400,266 407,252\" fill=\"#b45309\"/><text x=\"240\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">Solid</text><text x=\"560\" y=\"160\" text-anchor=\"middle\" fill=\"#0f766e\">Liquid</text><text x=\"412\" y=\"215\" fill=\"#b45309\">Rejected on freezing</text></svg><figcaption>Illustration: qualitative shape of hydrogen solubility in copper, which rises with temperature and falls sharply at the melting point, so dissolved hydrogen is rejected as the casting freezes (not to scale, no values).</figcaption></figure>",
+      "note": "service anchor shortened; figure of hydrogen solubility"
+    },
+    {
+      "find": "Preventing this requires strict furnace and ladle preheating protocols (minimum 200°C dwell before contact with molten metal), use of dry, calcined refractories, and where budget allows, vacuum degassing or inert gas purging with nitrogen or argon immediately before pouring. For critical hydraulic and marine components, we specify mandatory X-ray inspection per ASTM E94 equivalent procedures on a sampling basis, correlating porosity findings back to specific furnace heats to build a continuous improvement record.</p>",
+      "replace": "Preventing this requires strict furnace and ladle preheating and drying, dry calcined refractories and, where the budget allows, vacuum degassing or inert gas purging with nitrogen or argon immediately before pouring. Critical hydraulic and marine components are commonly radiographed on a sampling basis, following a <a data-link=\"src:astm-e94\">standard guide for radiographic examination such as ASTM E94</a>, with porosity findings correlated back to specific furnace heats to build a continuous improvement record.</p>",
+      "note": "first person and unsourced preheat temperature removed; ASTM E94 source"
+    },
+    {
+      "find": "<p>At 1100-1400°C, the mold itself becomes a chemically active participant rather than a passive container. Green sand molds bonded with bentonite clay can suffer from steam explosions if moisture content exceeds 3.5%, while silica sand faces the risk of veining defects when silica reacts with metal oxides at the mold-metal interface, forming low-melting-point fayalite compounds that penetrate sand grain boundaries.</p>",
+      "replace": "<p>At copper alloy pouring temperatures, the mold itself becomes a chemically active participant rather than a passive container. Green sand molds bonded with bentonite clay release steam, and excess moisture leads to gas defects and blows, while silica sand is prone to veining caused by the thermal expansion of the silica and to metal penetration where metal oxides react with the sand at the mold-metal interface. The wider trade-offs of sand molds are covered in <a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">sand casting for large parts</a>.</p>",
+      "note": "unsourced temperatures and moisture limit removed; veining mechanism corrected (fayalite is an iron silicate); sand casting link"
+    },
+    {
+      "find": "Permanent mold (gravity die) casting, while offering superior dimensional repeatability under ISO 8062-3 CT8-CT10 tolerance grades, demands specialized graphite or H13 tool steel dies with ceramic coating layers to survive thermal cycling above 1100°C without excessive erosion or metal soldering to the die surface.</p>",
+      "replace": "Permanent mold (gravity die) casting offers better dimensional repeatability than sand, but it demands dies of graphite or hot-work tool steel with refractory coatings to survive the thermal cycling without excessive erosion or metal soldering to the die surface. <a data-link=\"article:80c63bc8-747e-4bcd-b818-85ca17680314\">Centrifugal casting</a> is a common route for tin bronze and copper-nickel bushings and tubes.</p>",
+      "note": "unsourced grades and temperature removed; centrifugal casting link"
+    },
+    {
+      "find": "<th scope=\"col\">Typical Tolerance (ISO 8062)</th><th scope=\"col\">Best Suited Alloy Family</th><th scope=\"col\">Relative Tooling Cost</th><th scope=\"col\">Typical Lead Time</th></tr></thead><tbody><tr><td>Sand Casting</td><td>CT10-CT13</td><td>Manganese Bronze, Red Brass</td><td>Low</td><td>2-4 weeks</td></tr><tr><td>Permanent Mold</td><td>CT8-CT10</td><td>Tin Bronze, Aluminum Bronze</td><td>Medium-High</td><td>6-10 weeks</td></tr><tr><td>Investment Casting</td><td>CT5-CT7</td><td>Aluminum Bronze, CuNi</td><td>High</td><td>8-12 weeks</td></tr><tr><td>Centrifugal Casting</td><td>CT7-CT9</td><td>Tin Bronze, CuNi Bushings</td><td>Medium</td><td>4-6 weeks</td></tr>",
+      "replace": "<th scope=\"col\">Relative As-Cast Tolerance</th><th scope=\"col\">Best Suited Alloy Family</th><th scope=\"col\">Relative Tooling Cost</th><th scope=\"col\">Relative Tooling Lead Time</th></tr></thead><tbody><tr><td>Sand Casting</td><td>Widest</td><td>Manganese Bronze, Red Brass</td><td>Low</td><td>Short</td></tr><tr><td>Permanent Mold</td><td>Medium</td><td>Tin Bronze, Aluminum Bronze</td><td>Medium-High</td><td>Long</td></tr><tr><td>Investment Casting</td><td>Tightest</td><td>Aluminum Bronze, CuNi</td><td>High</td><td>Long</td></tr><tr><td>Centrifugal Casting</td><td>Medium</td><td>Tin Bronze, CuNi Bushings</td><td>Medium</td><td>Medium</td></tr>",
+      "note": "unsourced CT grades and lead times made relative; ISO 8062:1994 reference removed"
+    },
+    {
+      "find": "<p>Copper alloys exhibit volumetric solidification shrinkage in the range of 4-7%, higher than most aluminum casting alloys, which directly affects riser design and final dimensional accuracy. Aluminum bronzes are especially prone to inverse segregation, where lower-melting-point constituents are pushed toward the casting surface during directional solidification, producing localized hardness variation that complicates downstream machining allowances.</p>",
+      "replace": "<p>Copper alloys show substantial volumetric solidification shrinkage, which directly affects riser design and final dimensional accuracy. Tin bronzes are especially prone to inverse segregation, where tin-rich, lower-melting constituents are pushed toward the casting surface during solidification (sometimes visible as tin sweat), producing local hardness variation that complicates downstream machining allowances.</p>",
+      "note": "unsourced shrinkage range and comparison removed; inverse segregation attributed to tin bronzes"
+    },
+    {
+      "find": "<p>Engineers specifying copper alloy castings should build in machining stock according to ISO 2768-1 general tolerance classes (typically medium 'm' or coarse 'c' class for as-cast surfaces) and plan final critical dimensions for post-cast machining rather than relying on as-cast accuracy alone. This is precisely where a tight relationship between casting and machining discipline pays off, similar to the pattern-to-tolerance coordination we detail in our guide on",
+      "replace": "<p>Engineers specifying copper alloy castings should state the casting tolerances and the machining stock with the <a data-link=\"src:iso-77952\">general tolerances and machining allowance grades for castings in ISO 8062-3</a>, and plan critical dimensions for post-cast machining rather than relying on as-cast accuracy alone. This is where a tight relationship between casting and machining pays off, similar to the pattern-to-tolerance coordination described in the guide on",
+      "note": "withdrawn ISO 2768-1 (and not a machining allowance standard) replaced by ISO 8062-3 source"
+    },
+    {
+      "find": "because of precise temperature control (±5°C) and rapid melt rates",
+      "replace": "because of precise temperature control and rapid melt rates",
+      "note": "unsourced value"
+    },
+    {
+      "find": "since temperature loss during ladle transfer can reach 30-50°C over a 90-second transfer in an uninsulated ladle. Preheated, refractory-lined transfer ladles with insulating lids are a minimum requirement for any foundry serious about repeatable copper alloy quality, and this is a standard practice embedded across our manufacturing services for bronze and brass component production.</p>",
+      "replace": "since an uninsulated ladle loses a significant amount of heat during transfer. Preheated, refractory-lined transfer ladles with insulating lids are a basic requirement for repeatable copper alloy quality.</p>",
+      "note": "unsourced values and 'our manufacturing services' pitch removed"
+    },
+    {
+      "find": "Standard verification protocols include radiographic inspection per ASTM E186/E280 (or ISO 4993 equivalent for steel/copper castings), liquid penetrant testing per ISO 3452-1 for surface-breaking porosity, and pressure/hydrostatic testing to 1.5x working pressure for hydraulic housings.</p>",
+      "replace": "Standard verification includes <a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">radiographic or CT inspection</a> against reference radiographs agreed for the alloy and wall thickness, liquid penetrant testing to ISO 3452-1 for surface-breaking porosity, and hydrostatic testing of hydraulic housings at a test pressure above the working pressure, set by the applicable code.</p>",
+      "note": "ASTM E186/E280 and ISO 4993 are for steel and iron castings, not copper alloys; unsourced 1.5x removed; inspection article link"
+    },
+    {
+      "find": "Microns Hub maintains heat-traceable documentation for every batch, allowing any dimensional or porosity anomaly to be traced back to specific furnace parameters, pour temperature logs, and mold batch records — a level of traceability rarely offered by generic marketplace casting suppliers.</p>",
+      "replace": "Heat-traceable documentation for every batch allows any dimensional or porosity anomaly to be traced back to furnace parameters, pour temperature logs and mold batch records, and it is worth requesting from the foundry for critical parts.</p>",
+      "note": "company claim and marketplace comparison removed"
+    },
+    {
+      "find": "<p>Energy consumption is a major cost factor: melting and superheating one tonne of tin bronze to 1180°C consumes roughly 450-550 kWh depending on furnace efficiency, nearly double the energy required for an equivalent aluminum melt due to copper's higher specific heat and melting point. Refractory wear is another significant cost driver — crucibles and ladle linings exposed to repeated cycling above 1100°C require replacement 30-40% more frequently than those used for lower-temperature alloys.</p>",
+      "replace": "<p>Energy and refractory wear are major cost factors. Furnaces, crucibles and ladle linings run far hotter than in aluminium work, heat losses rise with temperature, and linings cycled repeatedly at copper alloy temperatures need replacing more often than those used for lower-temperature alloys.</p>",
+      "note": "unsourced energy and wear figures removed; wrong specific heat claim removed (copper's specific heat is lower than aluminium's)"
+    },
+    {
+      "find": "A foundry with poor pour temperature discipline can see gas porosity rejection rates of 8-12% on complex thin-wall aluminum bronze castings, while a well-controlled process with vacuum degassing and pyrometric verification typically holds rejection below 2%. This differential is precisely why sourcing from a foundry with documented process control, rather than the lowest quoted price, delivers better total cost of ownership for critical copper alloy components.</p>",
+      "replace": "Poor pour temperature discipline shows up as gas porosity rejections, especially on complex thin-wall aluminum bronze castings, while degassing and pyrometric verification at the point of pour keep rejections low. That difference is why a foundry with documented process control, rather than the lowest quoted price, usually gives the better total cost for critical copper alloy components. More foundry topics are collected in the <a data-link=\"page:blog/category/casting\">metal casting articles</a>.</p>",
+      "note": "unsourced rejection rates removed; topic page link"
+    },
+    {
+      "find": "<p>Most tin bronzes (C90700, C90300) are poured with 100-150°C of superheat above liquidus, typically landing in the 1150-1200°C range, to ensure adequate fluidity for mold filling before solidification onset in thin sections.</p>",
+      "replace": "<p>There is no single figure. The superheat for tin bronzes such as C90700 or C90300 is set from the alloy's liquidus, the section thickness, the flow length and the transfer losses, so that the metal still has a margin above liquidus where the mold fills last. The foundry's process sheet for the alloy is the reference.</p>",
+      "note": "unsourced pouring temperatures removed"
+    },
+    {
+      "find": "well below the 1080-1150°C pouring temperature of most brasses and manganese bronzes",
+      "replace": "below the pouring temperature of brasses and manganese bronzes",
+      "note": "unsourced pouring temperatures"
+    },
+    {
+      "find": "preheating and drying all refractories and ladles above 200°C,",
+      "replace": "preheating and drying all refractories and ladles,",
+      "note": "unsourced value"
+    },
+    {
+      "find": "<p>Investment casting typically achieves ISO 8062 tolerance grades CT5-CT7, the tightest available for as-cast copper alloy geometry, though permanent mold casting offers a strong balance of tolerance (CT8-CT10) and cost for medium-volume production.</p>",
+      "replace": "<p>Investment casting usually holds the tightest ISO 8062-3 tolerance grades for as-cast copper alloy geometry, while permanent mold casting offers a good balance of tolerance and cost for medium-volume production. The grade itself is agreed with the foundry for the specific part.</p>",
+      "note": "unsourced CT grades removed; ISO 8062 corrected to ISO 8062-3"
+    },
+    {
+      "find": "and its higher pouring temperature range (1180-1230°C) demands",
+      "replace": "and its higher pouring temperature demands",
+      "note": "unsourced range"
+    },
+    {
+      "find": "<p>Volumetric shrinkage of 4-7% during solidification, combined with inverse segregation effects in alloys like aluminum bronze, causes dimensional and hardness variation that generally requires machining allowance per ISO 2768-1 rather than relying on as-cast accuracy for critical dimensions.</p>",
+      "replace": "<p>Volumetric shrinkage during solidification, combined with inverse segregation in alloys such as tin bronze, causes dimensional and hardness variation, so critical dimensions get a machining allowance per ISO 8062-3 rather than relying on as-cast accuracy.</p>",
+      "note": "withdrawn ISO 2768-1 and unsourced range removed"
+    },
+    {
+      "find": "spectrographic chemistry verification every second or third heat is recommended during continuous production",
+      "replace": "spectrographic chemistry checks at regular intervals, for example every few heats, are advisable during continuous production",
+      "note": "unsourced frequency softened"
+    },
+    {
+      "find": "is the single largest cause of gas porosity",
+      "replace": "is a leading cause of gas porosity",
+      "note": "reviewer: overstated"
+    },
+    {
+      "find": "and can embrittle certain bronze grades.",
+      "replace": "and is unwanted in some other grades.",
+      "note": "reviewer: unsupported embrittlement claim softened"
+    },
+    {
+      "find": "Induction furnaces, with their electromagnetic stirring action, tend to accelerate zinc loss compared to fuel-fired crucible furnaces due to increased surface renewal at the melt-atmosphere interface.",
+      "replace": "Zinc loss depends on the furnace type, the holding time and how much melt surface is exposed: stirring in an induction furnace renews the surface, while long holding in a fuel-fired furnace exposes it for longer.",
+      "note": "reviewer: the claim that induction melting loses more zinc than fuel-fired melting is not supported and often the reverse"
+    },
+    {
+      "find": "Investment casting shells for copper alloys require higher-purity zircon or fused silica facecoats than those used for steel, because copper's superheat combined with extended fill times in thin sections increases shell-metal contact duration.",
+      "replace": "Investment casting shells for copper alloys typically use zircon or fused silica facecoats, chosen to resist metal penetration and reaction with copper oxide during the fill of thin sections.",
+      "note": "reviewer: wrong comparison removed (steel is poured hotter than copper alloys)"
+    },
+    {
+      "find": "Coreless induction furnaces dominate modern copper alloy foundries",
+      "replace": "Coreless induction furnaces are widely used in copper alloy foundries",
+      "note": "reviewer: overstated"
+    },
+    {
+      "find": "Fuel-fired crucible furnaces, while slower to reach target temperature, provide a more thermally uniform bath and are often preferred for high-lead bronzes where lead segregation is a concern.",
+      "replace": "Fuel-fired crucible furnaces are slower to reach target temperature but remain in use, particularly for smaller melts.",
+      "note": "reviewer: unsupported claim about lead segregation and bath uniformity removed"
+    },
+    {
+      "find": "the pattern-to-tolerance coordination described in the guide on ",
+      "replace": "the pattern-to-tolerance coordination needed for ",
+      "note": "reviewer: anchor was the full target title"
+    },
+    {
+      "find": "lost foam pattern design for complex automotive manifolds</a>, where pattern shrinkage allowances must be calculated per alloy family rather than applied as a universal factor.",
+      "replace": "lost foam manifold patterns</a>; in both cases pattern shrinkage allowances are set per alloy family rather than applied as a universal factor.",
+      "note": "reviewer: anchor was the full target title"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-e94",
+        "sentence": "Critical hydraulic and marine components are commonly radiographed on a sampling basis, following a standard guide for radiographic examination such as ASTM E94."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "Engineers specifying copper alloy castings should state the casting tolerances and the machining stock with the general tolerances and machining allowance grades for castings in ISO 8062-3."
+      }
+    ],
+    "internal_links": [
+      "Pure copper -> material:copper-cu-etp",
+      "squeeze casting for pressure-tight hydraulic bodies -> Squeeze Casting: Eliminating Porosity for Pressure-Tight Hydraulic Bodies (kept)",
+      "precision CNC machining -> page:services/cnc-machining (kept, anchor shortened)",
+      "sand casting for large parts -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "Centrifugal casting -> Centrifugal Casting: Producing Seamless Tubes and Cylindrical Bushings",
+      "lost foam pattern design for complex automotive manifolds -> Lost Foam Casting: Pattern Design for Complex Automotive Manifolds (kept)",
+      "radiographic or CT inspection -> X-Ray and CT Inspection: Detecting Internal Porosity in Safety-Critical Castings",
+      "metal casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Invented company claims (scrapped production batches, Microns Hub melt department with spectrography every third heat, 'we specify mandatory X-ray', heat-traceable documentation, 'our manufacturing services' for bronze and brass), marketplace comparison, six-figure losses, the first-person squeeze casting pitch.",
+    "figures": [
+      "Temperature budget from furnace through ladle and mould entry to the last point to fill, with the liquidus line, the superheat at the furnace and the remaining margin (no values).",
+      "Qualitative curve of hydrogen solubility in copper versus temperature, with the sharp drop at the melting point where hydrogen is rejected on freezing (no values)."
+    ],
+    "standards": "ISO 2768-1 (withdrawn, and a general tolerance standard for machined parts, not for machining allowances) replaced by ISO 8062-3:2023 for casting tolerances and machining allowance grades; ISO 8062 (1994, withdrawn) corrected to ISO 8062-3; ASTM E186/E280 and ISO 4993 removed because they cover steel or iron castings, not copper alloys; ASTM E94 cited as the general radiographic examination guide; ISO 3452-1 named without a link.",
+    "unsourced": "No source in the pool states copper alloy pouring temperatures or liquidus values; the copper.org alloy data page refused a plain fetch (HTTP 403), so the liquidus and pouring temperature columns were made relative and every pouring temperature, superheat range and temperature threshold in the text was removed. Also removed: zinc content 20-40 %, zinc loss 1.5-2.5 points, hydrogen solubility 'order of magnitude', 200 °C preheat, 3.5 % moisture, CT grades, lead times in weeks, 4-7 % shrinkage, ±5 °C, 30-50 °C transfer loss, 1.5x test pressure, 450-550 kWh per tonne, 30-40 % refractory wear, 8-12 % and 2 % rejection rates, 15 % P master alloy. Kept as physical constants without a source: copper melting point about 1085 °C and zinc boiling point 907 °C. C71500 corrected to the cast 70/30 copper-nickel designation C96400 from general knowledge, not checked against a source. Reviewer: removed the wrong comparison that copper alloy investment shells need better facecoats than steel (steel is poured hotter), the unsupported claim that induction melting loses more zinc than fuel-fired melting, the lead-segregation reason for crucible furnaces and the phosphorus embrittlement claim; C86300 set to 'Lower' relative pouring temperature (consistent with the original table, not checked against a source)."
+  }
+}

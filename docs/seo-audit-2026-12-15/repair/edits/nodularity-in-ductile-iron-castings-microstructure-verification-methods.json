@@ -1,0 +1,236 @@
+{
+  "slug": "nodularity-in-ductile-iron-castings-microstructure-verification-methods",
+  "meta_title": "Nodularity in Ductile Iron Castings: Verification Methods",
+  "meta_description": "Nodularity in ductile iron castings: why graphite shape governs ductility, and how ISO 945, ASTM A247 and E2567, ultrasound and thermal analysis verify it.",
+  "excerpt": "Verifying nodularity in ductile iron castings: chart comparison, image analysis, ultrasonic screening, thermal analysis and clear acceptance criteria.",
+  "edits": [
+    {
+      "find": "is the single microstructural variable that separates a component with 18% elongation from one that snaps like cast iron under the same load.",
+      "replace": "is a key microstructural variable that separates a component with 18% elongation from one that snaps like grey iron under the same load.",
+      "note": "overclaim softened"
+    },
+    {
+      "find": "and that is exactly where most quality disputes between foundries and buyers originate.</p><p>At Microns Hub, we treat nodularity verification as a pass/fail gate on every ductile iron program, not an optional certificate of conformance line item. This guide documents the metallurgical background, the applicable ISO and ASTM frameworks, and the practical laboratory methods our engineering team uses to verify",
+      "replace": "and that is where many quality disputes between foundries and buyers originate.</p><p>Nodularity verification is therefore best treated as a pass/fail gate on every ductile iron program, not an optional line item on a certificate of conformance. This guide covers the metallurgical background, the applicable ISO and ASTM methods, and the practical laboratory methods used to verify",
+      "note": "company claim removed"
+    },
+    {
+      "find": "<li>Nodularity below 80% typically drops elongation by more than 40% even when hardness and tensile strength remain within spec, making visual property inspection alone unreliable.</li><li>ISO 945-4 and ASTM A247 remain the two reference standards for graphite classification, but they use different counting logic and are not directly interchangeable in acceptance criteria.</li><li>Automated image analysis (per ISO 16112 or ASTM E2567) reduces operator-to-operator variance from roughly ±8% to under ±2% compared to manual chart comparison.</li><li>Magnesium fade during holding time is the leading root cause of degenerate graphite in thin-wall ductile iron sections poured late in a ladle cycle.</li>",
+      "replace": "<li>Low nodularity reduces elongation and toughness even when hardness and tensile strength remain within specification, so hardness checks alone are unreliable.</li><li>The ISO 945 series and ASTM A247 are the usual references for graphite classification, but their methods are not directly interchangeable in acceptance criteria.</li><li>Automated image analysis (per ISO 945-4 or ASTM E2567) reduces operator-to-operator variance compared with manual chart comparison.</li><li>Magnesium fade during holding time is a common root cause of degenerate graphite in castings poured late in a ladle cycle.</li>",
+      "note": "unsourced percentages removed; ISO 16112 (a CGI grade standard) wrongly cited for image analysis"
+    },
+    {
+      "find": "This is why nodularity is specified as an independent acceptance criterion in EN 1563, separate from tensile strength (Rm), yield strength (Rp0.2), and elongation (A%). A GJS-500-7 casting, for example, is only guaranteed to deliver its 7% minimum elongation if nodularity exceeds roughly 80% with nodule count densities appropriate to section thickness.",
+      "replace": "This is why nodularity is often agreed as an independent acceptance criterion for EN 1563 grades, separate from tensile strength (Rm), yield strength (Rp0.2) and elongation (A%). <a data-link=\"article:54fa1cd8-e530-4d77-bc12-ea7c5d6d6199\">Ductile iron grades</a> such as GJS-500-7 only reach their minimum elongation if the graphite is predominantly spheroidal, with a nodule count appropriate to the section thickness.",
+      "note": "unsourced 80 % threshold removed; cast iron grades link"
+    },
+    {
+      "find": "and nodule count (particles per mm²) scales inversely with section thickness.",
+      "replace": "and nodule count (particles per mm²) falls as section thickness increases.",
+      "note": "wording"
+    },
+    {
+      "find": "The primary drivers our metallurgical lab investigates when nodularity falls below specification are",
+      "replace": "The primary drivers investigated when nodularity falls below specification are",
+      "note": "company lab claim removed"
+    },
+    {
+      "find": "A ladle held more than 15–20 minutes before pouring, or a casting poured late in a multi-mold sequence from a single treatment ladle, will show progressively declining nodularity from first-pour to last-pour castings — sometimes a 15–20 percentage point drop across a single ladle's service life.</p>",
+      "replace": "A ladle held too long before pouring, or a casting poured late in a multi-mold sequence from a single treatment ladle, shows progressively declining nodularity from first-pour to last-pour castings, which is why foundries define a maximum fade time for each treatment.</p>",
+      "note": "unsourced times and drops removed"
+    },
+    {
+      "find": "or degenerate chunky graphite in heavy sections above roughly 50 mm.</p>",
+      "replace": "or degenerate chunky graphite in heavy sections.</p>",
+      "note": "unsourced threshold"
+    },
+    {
+      "find": "including titanium (>0.04%), lead, antimony,",
+      "replace": "including titanium, lead, antimony,",
+      "note": "unsourced limit"
+    },
+    {
+      "find": "<p>Three standards dominate global nodularity assessment,",
+      "replace": "<p>A small set of standards governs nodularity assessment,",
+      "note": "the table lists four documents"
+    },
+    {
+      "find": "<tbody><tr><td>ISO 945-4:2019</td><td>Graphite classification by shape, size, distribution</td><td>Chart comparison + optional image analysis</td><td>Nodularity ≥80% for ferritic grades</td></tr><tr><td>ASTM A247</td><td>Graphite type and size chart method</td><td>Manual chart comparison at 100x</td><td>Types I & II graphite predominant</td></tr><tr><td>EN 1563:2018</td><td>Material grade specification (GJS designations)</td><td>References ISO 945-4 for microstructure</td><td>Grade-dependent, e.g. GJS-400-18 requires higher nodularity than GJS-600-3</td></tr><tr><td>ISO 16112 / ASTM E2567</td><td>Automated image analysis procedures</td><td>Digital software-based counting</td><td>Statistically defined per field count</td></tr></tbody>",
+      "replace": "<tbody><tr><td>ISO 945-1:2019</td><td>Graphite classification by form, distribution and size</td><td>Visual comparison with reference images</td><td>Classifies graphite; limits set by the buyer</td></tr><tr><td>ASTM A247</td><td>Graphite type and size chart method</td><td>Manual chart comparison</td><td>Types I & II graphite predominant</td></tr><tr><td>EN 1563:2018</td><td>Material grade specification (GJS designations)</td><td>Grades defined by mechanical properties</td><td>Microstructure limits agreed per grade and application</td></tr><tr><td>ISO 945-4:2019 / ASTM E2567</td><td>Nodularity and nodule count</td><td>Visual comparison or image analysis (ISO 945-4); image analysis (ASTM E2567)</td><td>Nodularity percentage agreed in the purchase order</td></tr></tbody>",
+      "note": "scopes corrected: graphite form classification is ISO 945-1, nodularity is ISO 945-4; ISO 16112 is a CGI grade standard, not an image analysis method; unsourced thresholds removed"
+    },
+    {
+      "find": "Our quality engineers always request the grade designation (e.g., GJS-500-7 per EN 1563) alongside the standard reference so acceptance thresholds are unambiguous before production begins.</p>",
+      "replace": "A complete specification names the grade designation (for example GJS-500-7 per EN 1563) alongside the test method, so the acceptance thresholds are unambiguous before production begins.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Graphite shapes in cast iron: spheroidal, compacted and flake</title><rect x=\"30\" y=\"50\" width=\"200\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"260\" y=\"50\" width=\"200\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"490\" y=\"50\" width=\"200\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"80\" cy=\"100\" r=\"14\" fill=\"#1f2a37\"/><circle cx=\"160\" cy=\"90\" r=\"10\" fill=\"#1f2a37\"/><circle cx=\"120\" cy=\"160\" r=\"16\" fill=\"#1f2a37\"/><circle cx=\"190\" cy=\"190\" r=\"12\" fill=\"#1f2a37\"/><circle cx=\"70\" cy=\"210\" r=\"10\" fill=\"#1f2a37\"/><circle cx=\"185\" cy=\"135\" r=\"8\" fill=\"#1f2a37\"/><path d=\"M290 90 Q310 80 330 100 Q345 115 340 130\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"9\"/><path d=\"M380 80 Q400 100 420 95\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"9\"/><path d=\"M300 180 Q320 160 345 175 Q360 190 380 180\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"9\"/><path d=\"M400 150 Q420 170 410 200\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"9\"/><path d=\"M320 225 Q340 215 360 230\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"9\"/><path d=\"M510 80 Q560 120 640 95\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><path d=\"M520 160 Q590 140 670 190\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><path d=\"M540 230 Q600 200 660 235\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><path d=\"M600 60 Q590 120 620 150\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><path d=\"M505 120 Q540 140 560 210\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"3\"/><text x=\"130\" y=\"285\" text-anchor=\"middle\" fill=\"#0f766e\">Spheroidal</text><text x=\"130\" y=\"310\" text-anchor=\"middle\" fill=\"#1f2a37\">Ductile iron</text><text x=\"360\" y=\"285\" text-anchor=\"middle\" fill=\"#0f766e\">Compacted</text><text x=\"360\" y=\"310\" text-anchor=\"middle\" fill=\"#1f2a37\">CGI</text><text x=\"590\" y=\"285\" text-anchor=\"middle\" fill=\"#0f766e\">Flake</text><text x=\"590\" y=\"310\" text-anchor=\"middle\" fill=\"#1f2a37\">Grey iron</text></svg><figcaption>Illustration: schematic graphite shapes in polished cast iron sections, from spheroidal nodules in ductile iron to compacted (vermicular) graphite and flake graphite, the forms that nodularity evaluation tells apart (not to scale).</figcaption></figure>",
+      "note": "company claim removed; graphite shapes figure"
+    },
+    {
+      "find": "followed by grinding, polishing to a 1 µm diamond finish, and examining the as-polished (unetched) surface under reflected light at 100x magnification. The metallurgist compares observed graphite particles against reference charts from ISO 945-4 or ASTM A247, classifying nodularity into discrete bands (e.g., 90–100%, 80–89%, 70–79%).</p>",
+      "replace": "followed by grinding, polishing to a fine diamond finish, and examining the as-polished (unetched) surface under reflected light at low magnification, typically 100x. The metallurgist compares the observed graphite particles against the <a data-link=\"src:iso-69360\">reference figures for nodularity levels in ISO 945-4</a> or the charts of ASTM A247, classifying nodularity into bands.</p>",
+      "note": "ISO 945-4 source; unsourced polishing grade and band examples removed"
+    },
+    {
+      "find": "Inter-laboratory studies have repeatedly shown operator variance of 5–10 percentage points on borderline samples, which is problematic when a casting sits near a critical acceptance threshold such as 80%.</p>",
+      "replace": "Operator-to-operator variance on borderline samples is significant, which is a problem when a casting sits near the acceptance threshold.</p>",
+      "note": "unsourced study claim and values removed"
+    },
+    {
+      "find": "Modern metallurgical labs increasingly rely on software-based image analysis (per ISO 16112 or ASTM E2567) using calibrated digital microscopy. The software segments each graphite particle, calculates a form factor based on perimeter-to-area ratio, and classifies each particle as nodular (form factor typically >0,6–0,7 depending on the algorithm) or non-nodular.",
+      "replace": "Metallurgical labs increasingly rely on software-based image analysis with calibrated digital microscopy, following the image analysis procedure of ISO 945-4 or <a data-link=\"src:astm-e2567\">ASTM E2567 for nodularity and nodule count by image analysis</a>. The software segments each graphite particle, calculates a shape factor, and classifies each particle as nodular or non-nodular against the threshold defined by the method.",
+      "note": "ISO 16112 corrected; ASTM E2567 source; unsourced form factor values removed"
+    },
+    {
+      "find": "This approach reduces subjectivity dramatically, typically to within ±2% between operators, and produces auditable digital records",
+      "replace": "This approach reduces subjectivity considerably and produces auditable digital records",
+      "note": "unsourced value"
+    },
+    {
+      "find": "the shape of the eutectic recalescence signature correlates directly with nodularity potential.",
+      "replace": "the shape of the eutectic recalescence signature correlates with nodularity potential.",
+      "note": "softened"
+    },
+    {
+      "find": "We integrate thermal analysis as a first-pass gate ahead of any physical metallography, since it catches systemic melt problems earlier and at lower cost than post-cast sectioning.</p>",
+      "replace": "Thermal analysis is therefore often used as a first-pass gate ahead of physical metallography, since it catches systemic melt problems earlier and at lower cost than post-cast sectioning.</p>",
+      "note": "company claim removed"
+    },
+    {
+      "find": "<td>±5–10%</td>",
+      "replace": "<td>Higher (operator-dependent)</td>",
+      "note": "unsourced value"
+    },
+    {
+      "find": "<td>±1–2%</td>",
+      "replace": "<td>Lower (software-based)</td>",
+      "note": "unsourced value"
+    },
+    {
+      "find": "Our lab procedure follows a fixed sequence: rough grinding through 120 to 600 grit SiC paper under water cooling, followed by intermediate polishing on 9 µm and 3 µm diamond suspension, and final polishing to 1 µm. Etching is deliberately omitted for nodularity assessment — the graphite is naturally dark against the polished matrix and etching (typically 2% Nital for matrix structure) is reserved",
+      "replace": "A typical sequence is progressive grinding on SiC paper under water cooling, followed by diamond polishing in decreasing steps to a fine finish, with care not to pull out or smear the graphite. Etching is deliberately omitted for nodularity assessment: the graphite is naturally dark against the polished matrix, and etching (typically with nital, for the matrix structure) is reserved",
+      "note": "company lab claim and unsourced grit and suspension values removed"
+    },
+    {
+      "find": "For complex castings, we specify at least two sectioning locations — the heaviest section (worst-case cooling rate) and a representative thin section — with a minimum of five non-overlapping fields examined per location at 100x, consistent with ISO 945-4 field-count recommendations.",
+      "replace": "For complex castings, a good specification names at least two sectioning locations (the heaviest section, with the worst-case cooling rate, and a representative thin section) and the number of non-overlapping fields to be examined per location.",
+      "note": "first person and unverified field count attributed to ISO 945-4 removed"
+    },
+    {
+      "find": "Degenerate graphite (types IV and V per ASTM A247) appears",
+      "replace": "Degenerate graphite (the non-spheroidal forms in the ASTM A247 or ISO 945-1 classification) appears",
+      "note": "type numbers not verified against the standard"
+    },
+    {
+      "find": "Chunky graphite appears in heavy sections above roughly 50–75 mm and is linked to excessive residual Mg combined with silicon segregation during slow solidification — counterintuitively, too much Mg can be as damaging as too little. Exploded graphite, characterized by clustered rosette-like nodules, is generally associated with excessive inoculant addition or rare-earth over-treatment.</p>",
+      "replace": "Chunky graphite appears in heavy, slowly solidifying sections and is linked to melt chemistry and treatment practice combined with long solidification times. Exploded graphite, characterized by fragmented, rosette-like nodules, is commonly associated with rare-earth over-treatment.</p>",
+      "note": "unsourced thickness range and mechanism claims softened"
+    },
+    {
+      "find": "GJS-400-18 and GJS-450-10, the higher-ductility ferritic grades, require both high nodularity (typically ≥80%) and adequate nodule count (commonly 100–200 nodules/mm² depending on section thickness) to guarantee elongation. Higher-strength pearlitic grades such as GJS-600-3 or GJS-700-2 tolerate somewhat lower nodularity thresholds because their design intent already trades ductility for tensile strength, but they still fail if nodularity drops into degenerate graphite territory (below roughly 60–70%), since that",
+      "replace": "GJS-400-18 and GJS-450-10, the higher-ductility ferritic grades, need both high nodularity and an adequate nodule count for the section thickness to reach their elongation. Higher-strength pearlitic grades such as GJS-600-3 or GJS-700-2 tolerate somewhat lower nodularity because their design intent already trades ductility for tensile strength, but they still fail if a large share of the graphite is degenerate, since that",
+      "note": "unsourced thresholds and nodule counts removed"
+    },
+    {
+      "find": "This is why our verification reports include a size-class histogram (typically bucketed per ISO 945-4 size classes 3 through 8) rather than a single averaged diameter,",
+      "replace": "This is why a useful verification report includes a size distribution, using the graphite size classes of ISO 945-1, rather than a single averaged diameter,",
+      "note": "first person removed; size classes belong to ISO 945-1; unsourced class range removed"
+    },
+    {
+      "find": "and correlation logs tying tensile/hardness test results back to nodularity data so drift can be detected before it produces field failures.</p>",
+      "replace": "and correlation logs tying tensile/hardness test results back to nodularity data so drift can be detected before it produces field failures.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Nodularity verification sequence from melt to report</title><rect x=\"20\" y=\"80\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"90\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Ladle thermal</text><text x=\"90\" y=\"135\" text-anchor=\"middle\" fill=\"#1f2a37\">analysis</text><line x1=\"162\" y1=\"120\" x2=\"190\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"188,114 198,120 188,126\" fill=\"#1f2a37\"/><rect x=\"200\" y=\"80\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"270\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Ultrasonic</text><text x=\"270\" y=\"135\" text-anchor=\"middle\" fill=\"#1f2a37\">pre-sort</text><line x1=\"342\" y1=\"120\" x2=\"370\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"368,114 378,120 368,126\" fill=\"#1f2a37\"/><rect x=\"380\" y=\"80\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"450\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Section and</text><text x=\"450\" y=\"135\" text-anchor=\"middle\" fill=\"#1f2a37\">polish</text><line x1=\"522\" y1=\"120\" x2=\"550\" y2=\"120\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"548,114 558,120 548,126\" fill=\"#1f2a37\"/><rect x=\"560\" y=\"80\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"630\" y=\"115\" text-anchor=\"middle\" fill=\"#1f2a37\">Count and</text><text x=\"630\" y=\"135\" text-anchor=\"middle\" fill=\"#1f2a37\">classify</text><text x=\"90\" y=\"65\" text-anchor=\"middle\" fill=\"#0f766e\">Melt</text><text x=\"450\" y=\"65\" text-anchor=\"middle\" fill=\"#0f766e\">Casting or test coupon</text><line x1=\"630\" y1=\"162\" x2=\"630\" y2=\"230\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"624,228 630,238 636,228\" fill=\"#1f2a37\"/><rect x=\"300\" y=\"240\" width=\"400\" height=\"60\" fill=\"#ffffff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"500\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\">Nodularity, nodule count, size</text></svg><figcaption>Illustration: a tiered verification sequence, with thermal analysis on the melt, ultrasonic screening of castings, and metallographic sections that are rated for nodularity, nodule count and size distribution (not to scale).</figcaption></figure>",
+      "note": "verification sequence figure"
+    },
+    {
+      "find": "<p>This same systems discipline applies across our manufacturing services beyond iron casting. When a project also involves enclosures, brackets, or structural supports produced via <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a>, we apply an equivalent principle: verification methods are matched to the failure mode that actually matters for the application, rather than defaulting to a generic inspection checklist. For casting programs that later require surface treatment, our guide on",
+      "replace": "<p>The same principle applies to the later process steps: verification methods are matched to the failure mode that actually matters for the application, rather than to a generic inspection checklist. For casting programs that later require surface treatment, the guide on",
+      "note": "'our manufacturing services' and sheet metal service pitch removed"
+    },
+    {
+      "find": "may also find our analysis of <a",
+      "replace": "may also find the analysis of <a",
+      "note": "first person"
+    },
+    {
+      "find": "<p>The commercially sound approach, and the one we recommend to program engineers, is to tier verification intensity to part criticality:",
+      "replace": "<p>The commercially sound approach is to tier verification intensity to part criticality:",
+      "note": "first person"
+    },
+    {
+      "find": "can be adequately controlled through periodic manual sampling combined with hardness testing as a lower-cost proxy indicator.</p>",
+      "replace": "can be adequately controlled through periodic manual sampling combined with hardness testing as a lower-cost proxy indicator. More foundry topics are collected in the <a data-link=\"page:blog/category/casting\">metal casting articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Most ferritic grades under EN 1563, such as GJS-400-18 and GJS-450-10, require a minimum nodularity of 80% to guarantee specified elongation values. Pearlitic grades like GJS-600-3 tolerate somewhat lower thresholds, typically down to 70%, since their design already accepts reduced ductility for higher tensile strength, but values below roughly 60% generally indicate an unacceptable level of degenerate graphite regardless of grade.</p>",
+      "replace": "<p>The minimum is agreed in the purchase order for the grade and the application. Ferritic, high-elongation grades such as GJS-400-18 and GJS-450-10 need high nodularity to reach their elongation values, pearlitic grades such as GJS-600-3 tolerate somewhat less because their design already accepts reduced ductility, and a large share of degenerate graphite is unacceptable in any grade.</p>",
+      "note": "unsourced thresholds removed"
+    },
+    {
+      "find": "but formal nodularity certification per ISO 945-4 or ASTM A247 requires",
+      "replace": "but a formal nodularity evaluation per ISO 945-4 or ASTM A247 requires",
+      "note": "wording"
+    },
+    {
+      "find": "while heavy sections above roughly 50 mm cool slowly",
+      "replace": "while heavy sections cool slowly",
+      "note": "unsourced threshold"
+    },
+    {
+      "find": "Castings poured early from a treated ladle typically show higher nodularity than those poured 15–20 minutes later from the same ladle, with drops of 15–20 percentage points being common if pour sequencing is not controlled against a defined fade window.</p>",
+      "replace": "Castings poured early from a treated ladle typically show higher nodularity than those poured later from the same ladle, and the drop can be large if pour sequencing is not controlled against a defined fade window.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "European buyers working under EN 1563 grade designations should specify ISO 945-4, since EN 1563 directly references it; ASTM A247 remains common",
+      "replace": "European buyers working with EN 1563 grade designations usually specify the ISO 945 series (ISO 945-1 for graphite form, ISO 945-4 for nodularity); ASTM A247 remains common",
+      "note": "unverified claim that EN 1563 references ISO 945-4 softened"
+    },
+    {
+      "find": "the shape of the eutectic recalescence signature correlates with nodularity potential. A flat or depressed eutectic plateau signals inadequate inoculation or Mg fade in real time, allowing",
+      "replace": "the eutectic undercooling and recalescence give an indication of the nucleation state of the melt and, with a system calibrated for the foundry, of the expected graphite structure. A curve that departs from the calibrated reference flags a poorly inoculated or faded melt in real time, allowing",
+      "note": "reviewer: the specific curve-shape interpretation (flat plateau = Mg fade) was not supported; stated generally"
+    },
+    {
+      "find": "Typical correlation allows sorting of castings into pass/investigate/reject bins before they reach machining, saving significant scrap cost on already-machined parts.",
+      "replace": "With a correlation established for the part, castings can be sorted into pass, investigate and reject groups before they reach machining, which avoids spending machining time on castings that are later rejected.",
+      "note": "reviewer: wording ('scrap cost on already-machined parts' was contradictory)"
+    },
+    {
+      "find": "covers how residual porosity and graphite exposure at the surface affect coating adhesion — a downstream consequence of the same microstructure discussed here.",
+      "replace": "covers the pre-treatment that porous cast surfaces need before coating.",
+      "note": "reviewer: the claim about the linked article's content (graphite exposure) was not checked"
+    },
+    {
+      "find": "appears as irregular, spiky clusters rather than clean spheres",
+      "replace": "appears as irregular shapes rather than clean spheres",
+      "note": "reviewer: 'spiky' is a specific degenerate form, not a general description"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-69360",
+        "sentence": "The metallurgist compares the observed graphite particles against the reference figures for nodularity levels in ISO 945-4 or the charts of ASTM A247, classifying nodularity into bands."
+      },
+      {
+        "pool_id": "astm-e2567",
+        "sentence": "Metallurgical labs increasingly rely on software-based image analysis with calibrated digital microscopy, following the image analysis procedure of ISO 945-4 or ASTM E2567 for nodularity and nodule count by image analysis."
+      }
+    ],
+    "internal_links": [
+      "Ductile iron grades -> Cast Iron Grades Explained: Gray vs. Ductile vs. CGI for Engine Blocks",
+      "plating and painting cast surfaces -> Plating and Painting Cast Surfaces: Pre-Treatment for Porous Substrates (kept)",
+      "thin-wall die casting flow limits -> Thin-Wall Die Casting Below 1.5mm: Flow Length Limits and Gate Velocity (kept)",
+      "metal casting articles -> page:blog/category/casting",
+      "service link: none (the sheet metal service link was removed; no machining context needs one)"
+    ],
+    "removed": "Company claims (Microns Hub pass/fail gate, 'our engineering team', 'our metallurgical lab', 'our lab procedure', 'our quality engineers', 'we integrate thermal analysis', 'our verification reports', 'the one we recommend'), 'our manufacturing services' and the sheet metal service pitch.",
+    "figures": [
+      "Schematic graphite shapes in polished sections: spheroidal nodules (ductile iron), compacted graphite (CGI) and flake graphite (grey iron).",
+      "Tiered verification sequence: ladle thermal analysis, ultrasonic pre-sort, sectioning and polishing, counting and classifying, report of nodularity, nodule count and size."
+    ],
+    "standards": "ISO 16112 removed as an image analysis method (it classifies compacted graphite iron grades); graphite form and size classes attributed to ISO 945-1:2019, nodularity evaluation to ISO 945-4:2019 (cited by scope: reference figures and image analysis), ASTM E2567 cited by title for image analysis; EN 1563 described as a grade standard without claiming which ISO 945 part it references; the claim that ISO 945-4 recommends five fields per location removed.",
+    "unsourced": "Removed or softened: 80 % nodularity thresholds, 70 % and 60 % limits, elongation drop over 40 %, operator variance ±8 %, ±2 %, 5-10 points, form factor 0.6-0.7, Mg fade 15-20 min and 15-20 points, 50 mm and 50-75 mm section limits, Ti above 0.04 %, 100-200 nodules/mm², SiC grits and diamond steps, 2 % nital, size classes 3-8, five fields per location. Removed the ASTM A247 type numbers IV and V for degenerate graphite (not verified). Kept: 100x as the typical magnification for graphite evaluation and the ASTM A247 graphite types I and II (general knowledge, not read in the paid standards); 18 % elongation refers to the GJS-400-18 grade designation. Reviewer: the thermal analysis curve interpretation (flat plateau means Mg fade) was made general; the unchecked claim about graphite exposure in the plating article and 'spiky clusters' were removed."
+  }
+}

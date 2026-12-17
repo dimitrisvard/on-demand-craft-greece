@@ -1,0 +1,234 @@
+{
+  "slug": "die-casting-for-emi-shielding-achieving-continuous-conductive-enclosures",
+  "meta_title": "Die Casting for EMI Shielding: Conductive Enclosures",
+  "meta_description": "Die casting for EMI shielding: how alloy, knife-edge flanges, waveguide vents, porosity control and masked coatings keep a cast enclosure conductive.",
+  "excerpt": "A die cast enclosure shields as well as its seams allow. Learn alloy choice, knife-edge flanges, cast vent cells, flange machining and coating masking.",
+  "edits": [
+    {
+      "find": "<li>Post-cast surface treatments must be masked or selectively applied at ground contact zones, since chromate coatings, paints, and anodizing are insulators by design.</li>",
+      "replace": "<li>Post-cast surface treatments must be masked or selectively applied at ground contact zones, since paints, powder coatings and anodizing are insulators; only conductive conversion coatings belong on contact faces.</li>",
+      "note": "corrected: conversion coatings are the conductive option, as the surface treatment section says"
+    },
+    {
+      "find": "Engineers routinely specify high-conductivity aluminum or magnesium alloys for EMI-critical housings, only to see attenuation figures collapse by 20-40 dB in field testing because a single gasket interface, weld line, or unmasked coating created a discontinuity in the conductive path.",
+      "replace": "Engineers routinely specify conductive aluminium or magnesium alloys for EMI-critical housings, only to see shielding fall well short in testing because a single gasket interface, weld line or unmasked coating created a discontinuity in the conductive path.",
+      "note": "unsourced 20-40 dB removed"
+    },
+    {
+      "find": "<p>At Microns Hub, we engineer die cast enclosures for telecom base stations, EV battery management systems, and aerospace avionics housings where shielding effectiveness (SE) is a pass/fail specification, not a nice-to-have. This guide covers the metallurgy, joint geometry, tolerancing, and process controls required to hit SE targets of 60-100+ dB across the 100 MHz to 18 GHz range using die casting rather than fabricated sheet metal.</p>",
+      "replace": "<p>Die cast enclosures are used for telecom base stations, EV battery management systems and avionics housings, where shielding effectiveness (SE) is a pass/fail specification, not a nice-to-have. This guide covers the metallurgy, joint geometry, tolerancing and process controls that decide whether a die cast enclosure meets its SE target, and where it differs from fabricated sheet metal.</p>",
+      "note": "Microns Hub engineering claim and unsourced SE targets removed"
+    },
+    {
+      "find": "<li>Alloy selection (Al 380/ADC12, AZ91D magnesium, Zamak 3) directly drives shielding effectiveness through bulk conductivity, not just wall thickness.</li>",
+      "replace": "<li>Alloy selection (A380/ADC12, AZ91D magnesium, Zamak 3) sets the bulk conductivity, but in practice seams and apertures limit shielding long before the cast wall does.</li>",
+      "note": "corrected emphasis, consistent with the skin depth section"
+    },
+    {
+      "find": "which is why high-conductivity metals like aluminum and copper alloys outperform stainless steel by 20-30 dB at 100 MHz despite similar wall thickness.</p>",
+      "replace": "which is why high-conductivity metals such as aluminium and <a data-link=\"material:copper-cu-etp\">copper</a> reflect more of an incident wave than stainless steel of the same wall thickness.</p>",
+      "note": "unsourced 20-30 dB removed; material page linked"
+    },
+    {
+      "find": "<p>Absorption loss becomes dominant above roughly 1 GHz and scales with wall thickness relative to skin depth (δ). Skin depth for Al 380 at 1 GHz is approximately 2.6 µm, meaning a 1 mm die cast wall represents nearly 400 skin depths — more than sufficient absorption margin.",
+      "replace": "<p>Absorption loss grows with frequency and scales with wall thickness relative to skin depth (δ), which falls as frequency and conductivity rise. For aluminium alloys at 1 GHz the skin depth is only a few micrometres, so a 1 mm die cast wall is hundreds of skin depths thick, more than sufficient absorption margin.",
+      "note": "2.6 µm is the value for pure aluminium, not A380; replaced by an order of magnitude; 'dominant above 1 GHz' softened"
+    },
+    {
+      "find": "<p>This is precisely where die casting earns its advantage over sheet metal fabrication or <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> with conductive coatings.",
+      "replace": "<p>This is precisely where die casting earns its advantage over sheet metal fabrication or injection-moulded plastic with conductive coatings.",
+      "note": "injection molding service link removed"
+    },
+    {
+      "find": "<tr><td>Electrical Conductivity</td><td>~23% IACS (13,4 MS/m)</td><td>~12% IACS (6,9 MS/m)</td><td>~27% IACS (15,6 MS/m)</td></tr>\n<tr><td>Density</td><td>2,71 g/cm³</td><td>1,81 g/cm³</td><td>6,60 g/cm³</td></tr>\n<tr><td>Typical SE @ 1 GHz, 1 mm wall</td><td>90-100 dB</td><td>85-95 dB</td><td>95-105 dB</td></tr>\n<tr><td>Min. practical wall thickness</td><td>0,8-1,0 mm</td><td>0,6-0,8 mm</td><td>0,5-0,7 mm</td></tr>",
+      "replace": "<tr><td>Electrical Conductivity</td><td>Good</td><td>Lower than aluminium</td><td>Good, similar to aluminium</td></tr>\n<tr><td>Density</td><td>Low</td><td>Lowest</td><td>High</td></tr>\n<tr><td>Thin-wall capability</td><td>Good</td><td>Good</td><td>Very good</td></tr>",
+      "note": "unsourced conductivity, density and wall values and the invented SE figures removed; qualitative comparison"
+    },
+    {
+      "find": "<p>Aluminum 380 (equivalent to ADC12 under JIS) remains the default choice for medium-to-large enclosures because it balances conductivity, strength, and weight without the corrosion sensitivity of magnesium. Magnesium AZ91D is preferred where weight is the primary constraint — its conductivity-to-density ratio is actually favorable for portable and airborne equipment, provided a conversion coating is applied per ASTM B893 or equivalent to prevent galvanic corrosion at dissimilar-metal joints. Zinc alloys (Zamak 3, Zamak 5) offer the highest raw conductivity and are excellent for small, thin-wall connector shields, but their density penalty rules them out for large chassis-level enclosures.</p>",
+      "replace": "<p>A380 (similar to ADC12 under JIS) remains the default choice for medium-to-large enclosures because it balances conductivity, strength and weight without the corrosion sensitivity of magnesium. Magnesium AZ91D is chosen where weight is the primary constraint, for portable and airborne equipment; its conductivity is lower than that of aluminium, but a cast wall is still far thicker than the skin depth, and it needs a suitable conversion coating to control corrosion, particularly galvanic corrosion at dissimilar-metal joints. Zinc alloys (Zamak 3, Zamak 5) combine good conductivity with excellent castability in thin walls and are well suited to small connector shields and RF enclosures, while their density rules them out for large chassis-level enclosures; the <a data-link=\"article:c84154a1-a484-4a7c-8d39-932804b70622\">trade-offs between zinc and aluminium die casting</a> include tool life as well.</p>",
+      "note": "wrong claim that AZ91D has a favourable conductivity-to-density ratio corrected; ASTM B893 (hard-coat anodizing, an insulator) removed as a conversion coating reference; zinc 'highest conductivity' softened; zinc vs aluminium article linked"
+    },
+    {
+      "find": "The knife-edge concentrates clamping force into a narrow contact band (typically 0,3-0,5 mm wide), achieving contact pressures sufficient to break through native oxide films without a gasket at all in many EMC-critical designs, or working in conjunction with a compressed conductive elastomer for environmental sealing (IP54/IP65) while the metal-to-metal knife-edge carries the RF ground current.</p>",
+      "replace": "The knife-edge concentrates clamping force into a narrow contact band, achieving contact pressures high enough to break through native oxide films. In some designs no conductive gasket is needed at all; in others the knife-edge works alongside a compressed elastomer gasket for environmental sealing (IP54/IP65), while the metal-to-metal contact carries the RF ground current.</p>",
+      "note": "unsourced band width removed; 'many' softened"
+    },
+    {
+      "find": "<p>Flatness of these mating surfaces is non-negotiable. We specify flange flatness to within 0,05 mm over any 100 mm span, verified post-machining, because die cast surfaces as-cast typically hold ISO 8062-3 CT8-CT10 tolerance grades — adequate for general fit but insufficient for RF continuity without a light finish-machining pass on the flange face.</p>",
+      "replace": "<p>Flatness of these mating surfaces is non-negotiable. As-cast surfaces are toleranced to the <a data-link=\"src:iso-77952\">general tolerances for castings in ISO 8062-3</a>, which are adequate for general fit but usually not for RF continuity, so the flange face typically gets a light finishing pass by <a data-link=\"page:services/cnc-machining\">CNC machining of the flange</a>, with its flatness toleranced on the drawing and verified after machining.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Cross-section of a lid-to-base flange with a cast knife-edge, a sealing gasket and the RF ground path</title><rect x=\"160\" y=\"40\" width=\"30\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"160\" y=\"120\" width=\"400\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"288,150 312,150 300,170\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"160\" y=\"170\" width=\"400\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"160\" y=\"200\" width=\"30\" height=\"110\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"460\" y=\"150\" width=\"50\" height=\"20\" rx=\"8\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"534\" y=\"104\" width=\"14\" height=\"112\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><polyline points=\"175,55 175,135 300,135 300,185 175,185 175,300\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"200\" y=\"70\" fill=\"#0f766e\">RF ground path</text><text x=\"150\" y=\"85\" text-anchor=\"end\" fill=\"#1f2a37\">Lid</text><text x=\"150\" y=\"260\" text-anchor=\"end\" fill=\"#1f2a37\">Base</text><text x=\"300\" y=\"232\" text-anchor=\"middle\" fill=\"#1f2a37\">Knife-edge contact</text><text x=\"485\" y=\"232\" text-anchor=\"middle\" fill=\"#1f2a37\">Sealing gasket</text><text x=\"541\" y=\"96\" text-anchor=\"middle\" fill=\"#1f2a37\">Bolt</text></svg><figcaption>Illustration: a knife-edge cast on the lid flange bites into the machined base flange and carries the RF ground current, while a separate gasket seals against moisture (not to scale).</figcaption></figure>",
+      "note": "invented flatness value and 'we specify' removed; unsourced CT grades removed; ISO 8062-3 source; service link; figure of the flange joint"
+    },
+    {
+      "find": "<p>For a 10 GHz shielding requirement, this means individual vent apertures should be held below roughly 15 mm, and in practice we cast honeycomb vent patterns directly into the aluminum wall — each hexagonal cell acting as a short waveguide section — rather than relying on a separately fitted perforated metal insert that introduces its own seam. Die casting is uniquely suited to this because complex, thin-rib honeycomb geometry can be formed in a single shot, something not economically achievable via CNC machining or sheet metal stamping at comparable wall thickness.</p>",
+      "replace": "<p>For a 10 GHz requirement, an opening of 15 mm would sit exactly at cutoff, so individual vent apertures must be held well below that size. <a data-link=\"src:ieee-emcs-air-vent-holes\">Air vent openings must get smaller as frequency rises</a>, and deeper openings, made in thicker metal, give more shielding for the same hole size. A die cast wall can provide that depth: honeycomb or slotted vent patterns can be cast directly into the wall, each cell acting as a short waveguide section, rather than relying on a separately fitted perforated insert that introduces its own seam. How far to push hole size against airflow is covered in the guide to <a data-link=\"article:acf39851-0a35-4cd7-a23e-33d0288912e7\">vent patterns for EMI shielding and airflow</a>.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>The same opening in a thin sheet and in a thick cast wall, with less leakage through the deeper opening</title><text x=\"205\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\">Thin sheet</text><text x=\"500\" y=\"50\" text-anchor=\"middle\" fill=\"#1f2a37\">Cast wall</text><rect x=\"200\" y=\"80\" width=\"10\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"200\" y=\"200\" width=\"10\" height=\"100\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"185\" x2=\"180\" y2=\"185\" stroke=\"#0f766e\" stroke-width=\"4\"/><polygon points=\"178,177 194,185 178,193\" fill=\"#0f766e\"/><line x1=\"216\" y1=\"185\" x2=\"280\" y2=\"185\" stroke=\"#b45309\" stroke-width=\"3\"/><polygon points=\"278,179 292,185 278,191\" fill=\"#b45309\"/><rect x=\"470\" y=\"80\" width=\"60\" height=\"90\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"470\" y=\"200\" width=\"60\" height=\"100\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"350\" y1=\"185\" x2=\"450\" y2=\"185\" stroke=\"#0f766e\" stroke-width=\"4\"/><polygon points=\"448,177 464,185 448,193\" fill=\"#0f766e\"/><line x1=\"536\" y1=\"185\" x2=\"562\" y2=\"185\" stroke=\"#b45309\" stroke-width=\"1.5\"/><polygon points=\"561,181 571,185 561,189\" fill=\"#b45309\"/><text x=\"205\" y=\"330\" text-anchor=\"middle\" fill=\"#b45309\">More leakage</text><text x=\"500\" y=\"330\" text-anchor=\"middle\" fill=\"#0f766e\">Less leakage</text></svg><figcaption>Illustration: an opening of the same width lets less energy through a thick cast wall than through a thin sheet, because the deeper opening acts as a waveguide below cutoff (not to scale).</figcaption></figure>",
+      "note": "15 mm example corrected (it is the cutoff, not a safe size); 'we cast' made neutral; IEEE EMC Society source; vent pattern article linked; figure of opening depth"
+    },
+    {
+      "find": "particularly problematic in thin walls below 1 mm where the cross-section available for current flow is already minimal.</p>",
+      "replace": "particularly problematic in <a data-link=\"article:8b977b80-d18b-4ca0-a18a-a44fc67d9b5f\">thin die cast walls</a>, where the cross-section available for current flow is already small and fill is hardest to control.</p>",
+      "note": "unsourced threshold removed; thin-wall article linked"
+    },
+    {
+      "find": "<p>High-pressure die casting (HPDC) under standard conditions typically carries 1-5% porosity by volume near the alloy's shrinkage-prone thick sections. For RF-critical thin walls, we recommend vacuum-assisted die casting, which reduces trapped gas porosity to below 1% and is increasingly specified for 5G small-cell housings and radar module enclosures where shielding uniformity must be verified across the entire surface, not just at a sample point.</p>",
+      "replace": "<p>High-pressure die casting (HPDC) under standard conditions always carries some porosity, concentrated in thick, shrinkage-prone sections and at the last places to fill. For RF-critical thin walls, vacuum-assisted die casting is an option: evacuating the die reduces trapped gas porosity, which matters most where flange faces are machined and pores could open up in the contact surface.</p>",
+      "note": "unsourced porosity percentages and market claims removed; 'we recommend' made neutral"
+    },
+    {
+      "find": "The same metallographic and X-ray inspection principles used in structural casting quality control — as detailed in our related analysis on <a href=\"/en/blog/nodularity-in-ductile-iron-castings-microstructure-verification-methods\" data-link=\"article:b08e5a67-0d19-4280-b9d8-dc28d1c438e4\">microstructure verification methods</a> for cast components — apply directly here:",
+      "replace": "The same inspection principles used in structural casting quality control, described in the guide to <a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray and CT inspection of castings</a>, apply directly here:",
+      "note": "ductile iron nodularity article replaced by the X-ray and CT article, which fits aluminium and magnesium enclosures"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Casting Process Variant</th><th scope=\"col\">Typical Porosity</th><th scope=\"col\">Min. Wall for RF Integrity</th><th scope=\"col\">Relative Cost</th></tr>\n</thead>\n<tbody>\n<tr><td>Standard HPDC</td><td>1-5%</td><td>1,2 mm</td><td>Baseline</td></tr>\n<tr><td>Vacuum-Assisted Die Casting</td><td>&lt;1%</td><td>0,8 mm</td><td>+15-25%</td></tr>\n<tr><td>Squeeze Casting</td><td>&lt;0,5%</td><td>0,6 mm</td><td>+30-45%</td></tr>",
+      "replace": "<tr><th scope=\"col\">Casting Process Variant</th><th scope=\"col\">Gas Porosity</th><th scope=\"col\">Best Suited To</th><th scope=\"col\">Relative Cost</th></tr>\n</thead>\n<tbody>\n<tr><td>Standard HPDC</td><td>Highest of the three</td><td>General housings, non-critical faces</td><td>Baseline</td></tr>\n<tr><td>Vacuum-Assisted Die Casting</td><td>Lower</td><td>Thin walls, machined contact faces</td><td>Higher</td></tr>\n<tr><td>Squeeze Casting</td><td>Lowest</td><td>Thicker, pressure-tight sections</td><td>Highest</td></tr>",
+      "note": "unsourced porosity, wall and cost values replaced by ranking; squeeze casting thin-wall claim corrected"
+    },
+    {
+      "find": "<p>General dimensional tolerancing for die cast enclosures follows ISO 8062-3, with as-cast tolerance classes typically in the CT7-CT9 range depending on part size and alloy shrinkage behavior. Where EMI enclosures diverge from standard casting practice is at the flange interface and connector cutout perimeters, which we hold to a tighter ISO 2768-mk (medium-fine) class following a secondary CNC finishing operation.</p>\n<p>This dual-tolerance approach — as-cast for the bulk envelope, machined-and-inspected for the conductive contact zones — is standard practice across our manufacturing services, and it reflects a broader principle in EMI enclosure design:",
+      "replace": "<p>General dimensional tolerancing for die cast enclosures follows ISO 8062-3, with the tolerance grade agreed with the caster for the part size and alloy. Where EMI enclosures diverge from standard casting practice is at the flange interface and connector cutout perimeters, which are machined after casting and toleranced explicitly, or to the general tolerances of ISO 2768:2026 for machined features.</p>\n<p>This dual-tolerance approach, as-cast for the bulk envelope and machined-and-inspected for the conductive contact zones, reflects a broader principle in EMI enclosure design:",
+      "note": "unsourced CT grades removed; wrong 'ISO 2768-mk (medium-fine)' corrected to ISO 2768:2026 without class letters; 'our manufacturing services' removed"
+    },
+    {
+      "find": "<p>For EMI-critical enclosures we specify chromate conversion coating (trivalent Cr3+ per RoHS/REACH compliance) at flange and grounding boss surfaces, which provides corrosion resistance while maintaining surface resistivity below 2,5 mΩ per contact point — well within most MIL-STD-285 and IEEE-STD-299 shielding test acceptance criteria. Where the rest of the housing requires a painted or textured cosmetic finish, we mask the conductive contact zones during the coating process or selectively re-machine them post-coating to expose bare, chromate-passivated metal.</p>",
+      "replace": "<p>For EMI-critical enclosures, conductive conversion coatings are the usual treatment at flange and grounding boss surfaces; trivalent chromium (Cr3+) chemistries are chosen to meet RoHS and REACH restrictions on hexavalent chromium. They provide corrosion resistance while keeping the contact resistance low; the limit and its test method belong on the drawing. Where the rest of the housing requires a painted or textured cosmetic finish, the conductive contact zones are masked during coating, or machined again after coating to expose bare, conversion-coated metal.</p>",
+      "note": "'we specify' and 'we mask' made neutral; unsourced 2,5 mOhm and the claim that MIL-STD-285 / IEEE 299 contain acceptance criteria removed"
+    },
+    {
+      "find": "it is covered in depth in our companion guide on <a href=\"/en/blog/plating-and-painting-cast-surfaces-pre-treatment-for-porous-substrates\" data-link=\"article:0d4f3a7b-be50-4978-9207-f961799e510d\">pre-treatment for porous cast substrates</a>,",
+      "replace": "it is covered in the guide to <a data-link=\"article:0d4f3a7b-be50-4978-9207-f961799e510d\">pre-treatment for porous cast substrates</a>,",
+      "note": "link kept as reference, 'our companion guide' removed"
+    },
+    {
+      "find": "but the coating itself is a thin film — typically 2-8 µm — applied to a non-conductive substrate,",
+      "replace": "but the coating itself is a thin film applied to a non-conductive substrate,",
+      "note": "unsourced thickness removed"
+    },
+    {
+      "find": "die casting remains the more robust specification, while <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> with conductive coating remain a valid,",
+      "replace": "die casting remains the more robust specification, while injection-moulded plastic with a conductive coating remains a valid,",
+      "note": "injection molding service link removed"
+    },
+    {
+      "find": "However, per-unit cost drops sharply past the 5.000-10.000 unit threshold, at which point die casting typically undercuts both",
+      "replace": "However, the cost per part falls as the tooling is spread over the volume, and at sufficient volumes die casting typically undercuts both",
+      "note": "unsourced volume threshold removed"
+    },
+    {
+      "find": "<tr><td>Tooling complexity (honeycomb vents, knife-edge flanges)</td><td>+10-20% tooling cost</td><td>Amortized over production volume &gt;5.000 units</td></tr>\n<tr><td>Vacuum/squeeze casting requirement</td><td>+15-45% per-part cost</td><td>Reserve for RF-critical thin-wall zones only</td></tr>\n<tr><td>Post-cast flange machining</td><td>+5-12% per-part cost</td><td>Combine with other secondary operations in one setup</td></tr>\n<tr><td>Selective masking for coating</td><td>+3-8% per-part cost</td><td>Design masking fixtures into initial tooling validation</td></tr>",
+      "replace": "<tr><td>Tooling complexity (honeycomb vents, knife-edge flanges)</td><td>Higher tooling cost</td><td>Amortized over production volume</td></tr>\n<tr><td>Vacuum/squeeze casting requirement</td><td>Higher per-part cost</td><td>Reserve for RF-critical zones only</td></tr>\n<tr><td>Post-cast flange machining</td><td>Adds a machining operation</td><td>Combine with other secondary operations in one setup</td></tr>\n<tr><td>Selective masking for coating</td><td>Adds masking labour</td><td>Design masking fixtures into initial tooling validation</td></tr>",
+      "note": "unsourced percentages and volume removed"
+    },
+    {
+      "find": "<p>Shielding effectiveness is typically verified per IEEE-STD-299 (for enclosures) or MIL-STD-285, using a swept-frequency source and receive antenna pair to measure insertion loss across the enclosure boundary. For production quality assurance rather than full anechoic-chamber qualification, a simpler four-point probe surface resistivity check at flange contact points provides a fast go/no-go screen correlating closely with full SE test results once a baseline correlation has been established for a given design.</p>\n<p>We recommend qualifying at least three production units per tooling validation run — first-shot, mid-run, and end-of-run — to confirm that die wear and thermal drift across a production cycle are not silently degrading flange flatness or introducing porosity in critical thin sections. This is standard practice under ISO 9001-aligned process control and should be a contractual deliverable in any EMI enclosure sourcing agreement.</p>",
+      "replace": "<p>Shielding effectiveness of shielding enclosures is measured with methods such as IEEE Std 299 or the older MIL-STD-285, using a source and receive antenna pair to compare the signal with and without the enclosure boundary. The SE target itself comes from the product's EMC requirements. For production quality assurance rather than full qualification, a four-wire (Kelvin) contact resistance check at flange contact points can serve as a fast go/no-go screen, once its correlation with full SE results has been established for the design.</p>\n<p>Qualifying units from the first shots, the middle and the end of a validation run confirms that die wear and thermal drift are not silently degrading flange flatness or introducing porosity in critical thin sections, and this sampling should be a contractual deliverable in an EMI enclosure sourcing agreement. More <a data-link=\"page:blog/category/casting\">die casting design articles</a> cover thin walls, porosity and finishing of cast parts.</p>",
+      "note": "standards described as test methods; four-point probe corrected to contact resistance; 'we recommend' and ISO 9001 practice claim removed; topic page linked"
+    },
+    {
+      "find": "<p>Well-designed aluminum die cast enclosures with proper knife-edge flanges and waveguide-below-cutoff venting routinely achieve 80-100 dB of shielding effectiveness between 1 GHz and 10 GHz. Performance below 100 MHz depends more heavily on flange contact continuity than on bulk material conductivity.</p>",
+      "replace": "<p>The cast wall itself is rarely the limit: shielding effectiveness is set by the flange joints, apertures and coated contact zones. Well-designed enclosures with knife-edge flanges and waveguide-below-cutoff venting can reach demanding targets, but the achievable value depends on the design and has to be measured on the actual enclosure.</p>",
+      "note": "unsourced SE figures removed"
+    },
+    {
+      "find": "<p>AZ91D magnesium offers the best conductivity-to-weight ratio among common die casting alloys, making it attractive for airborne and portable equipment, provided a proper conversion coating is applied to manage its corrosion sensitivity.</p>",
+      "replace": "<p>AZ91D magnesium is the lightest of the common die casting alloys, which makes it attractive for airborne and portable equipment. Its conductivity is lower than that of aluminium, but a cast wall is still many skin depths thick, so the joints and coatings decide the shielding; a proper conversion coating is needed to manage its corrosion sensitivity.</p>",
+      "note": "wrong conductivity-to-weight claim corrected"
+    },
+    {
+      "find": "<p>Porosity reduces the effective conductive cross-section in thin walls and can create localized discontinuities that behave as micro-apertures, degrading shielding effectiveness disproportionately at higher frequencies. This is why vacuum-assisted die casting is often specified for RF-critical thin-wall zones.</p>",
+      "replace": "<p>Closed internal pores have little effect on shielding, because the wall remains far thicker than the skin depth. The risk is porosity or cold shuts that run through a thin wall and form a leak path, and pores opened up in machined flange faces, which spoil the contact surface. This is why vacuum-assisted die casting is often specified for RF-critical thin-wall zones and contact faces.</p>",
+      "note": "micro-aperture claim corrected to the actual mechanisms"
+    },
+    {
+      "find": "<p>Standard HPDC aluminum can reliably hold 1,0-1,2 mm walls while maintaining EMI performance; vacuum-assisted or squeeze casting processes can push this down to 0,6-0,8 mm for weight-sensitive applications without compromising conductive continuity.</p>",
+      "replace": "<p>For shielding, even thin cast walls are thick enough; the minimum is set by castability, meaning flow length, alloy and gating, and by stiffness. Zinc alloys fill the thinnest walls, aluminium needs somewhat thicker walls, and vacuum assistance helps both. The caster's design rules give the practical limit for a specific part.</p>",
+      "note": "unsourced wall values removed; squeeze casting thin-wall claim removed"
+    },
+    {
+      "find": "and where it differs from fabricated sheet metal.</p>\n<ul>",
+      "replace": "and where it differs from fabricated sheet metal.</p>\n<h2>Key Takeaways</h2>\n<ul>",
+      "note": "reviewer: the takeaway list followed the introduction without a heading"
+    },
+    {
+      "find": "<tr><td>Corrosion resistance (untreated)</td><td>Good</td><td>Fair (requires coating)</td><td>Very good</td></tr>",
+      "replace": "<tr><td>Corrosion resistance (untreated)</td><td>Moderate (copper-bearing)</td><td>Fair (requires coating)</td><td>Good</td></tr>",
+      "note": "reviewer: copper-bearing A380/ADC12 is not rated good for corrosion, and untreated zinc is not better than good; table cell corrected"
+    },
+    {
+      "find": "The single largest contributor to SE degradation in real-world enclosures is the mating seam between lid and base.",
+      "replace": "One of the largest contributors to SE degradation in real-world enclosures is the mating seam between lid and base.",
+      "note": "reviewer: unsupported superlative softened"
+    },
+    {
+      "find": "as long as its largest dimension is well below the wavelength of the highest frequency of concern.",
+      "replace": "as long as its largest dimension is well below half the wavelength of the highest frequency of concern.",
+      "note": "reviewer: cutoff of the dominant mode is at a largest dimension of half a wavelength, consistent with fc = 150/d"
+    },
+    {
+      "find": "for EMI applications they carry a penalty beyond structural weakness: entrapped voids and cold shuts create micro-discontinuities in the conductive path, particularly problematic in <a data-link=\"article:8b977b80-d18b-4ca0-a18a-a44fc67d9b5f\">thin die cast walls</a>, where the cross-section available for current flow is already small and fill is hardest to control.</p>",
+      "replace": "for EMI applications they carry a penalty beyond structural weakness: cold shuts and porosity that run through a wall can open a leak path, and pores opened up by machining spoil contact faces. The risk is greatest in <a data-link=\"article:8b977b80-d18b-4ca0-a18a-a44fc67d9b5f\">thin die cast walls</a>, where fill is hardest to control.</p>",
+      "note": "reviewer: closed internal pores do not interrupt the conductive path (the FAQ says so); paragraph aligned with the FAQ"
+    },
+    {
+      "find": "<p>Microstructural verification is essential to confirm this. The same inspection principles used in structural casting quality control, described in the guide to <a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray and CT inspection of castings</a>, apply directly here: sectioning, dye penetrant testing, and computed tomography are used to confirm that no internal void chain creates a hidden discontinuity that will only surface as an EMI failure in the field, long after dimensional inspection has already passed the part.</p>",
+      "replace": "<p>Inspection confirms the result. The principles used in structural casting quality control, described in the guide to <a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray and CT inspection of castings</a>, apply directly here: CT, radiography or sectioning of sample parts show whether a void chain or cold shut runs through a thin wall, and dye penetrant testing finds pores opened up on machined contact faces, before such a defect surfaces as an EMI failure in the field.</p>",
+      "note": "reviewer: 'microstructural verification' was the wrong term, and dye penetrant cannot find internal voids; each method now matches what it detects"
+    },
+    {
+      "find": "Anodizing (Type II or Type III per MIL-A-8625 equivalents) produces",
+      "replace": "Anodizing (Type II or Type III as defined in MIL-PRF-8625, formerly MIL-A-8625) produces",
+      "note": "reviewer: MIL-A-8625 was converted to the performance specification MIL-PRF-8625"
+    },
+    {
+      "find": "This masking discipline is one of the most commonly overlooked details in EMI enclosure sourcing, and it is covered",
+      "replace": "This masking discipline is easily overlooked in EMI enclosure sourcing. Coating preparation on cast parts is covered",
+      "note": "reviewer: unverifiable ranking softened; sentence split so the link refers to coating preparation"
+    },
+    {
+      "find": "Shielding effectiveness of shielding enclosures is measured with methods such as IEEE Std 299 or the older MIL-STD-285,",
+      "replace": "Shielding effectiveness is measured with methods such as IEEE Std 299.1 for smaller enclosures and boxes, IEEE Std 299 for large shielding enclosures, or the older MIL-STD-285,",
+      "note": "reviewer: IEEE Std 299 covers large shielding enclosures (rooms); IEEE Std 299.1 is the method for enclosures and boxes of the size of a die cast housing"
+    },
+    {
+      "find": "a conductive elastomer gasket is typically added alongside the knife-edge, with the metal-to-metal contact handling RF continuity",
+      "replace": "an elastomer sealing gasket is typically added alongside the knife-edge, with the metal-to-metal contact handling RF continuity",
+      "note": "reviewer: consistent with the body and figure, where the gasket only seals and the knife-edge carries the RF current"
+    },
+    {
+      "find": "selectively re-machined afterward to expose bare, chromate-passivated metal.",
+      "replace": "selectively re-machined afterward to expose bare or conversion-coated metal.",
+      "note": "reviewer: 'chromate' contradicted the trivalent (RoHS/REACH) conversion coatings recommended in the body"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-77952",
+        "sentence": "As-cast surfaces are toleranced to the general tolerances for castings in ISO 8062-3, which are adequate for general fit but usually not for RF continuity, so the flange face typically gets a light finishing pass by CNC machining of the flange, with its flatness toleranced on the drawing and verified after machining."
+      },
+      {
+        "pool_id": "ieee-emcs-air-vent-holes",
+        "sentence": "Air vent openings must get smaller as frequency rises, and deeper openings, made in thicker metal, give more shielding for the same hole size."
+      }
+    ],
+    "internal_links": [
+      "copper -> material:copper-cu-etp",
+      "trade-offs between zinc and aluminium die casting -> Zinc vs. Aluminum Die Casting: Why Zinc Offers Superior Tool Life",
+      "vent patterns for EMI shielding and airflow -> Designing Vent Patterns: EMI Shielding vs Airflow Trade-offs",
+      "thin die cast walls -> Thin-Wall Die Casting Below 1.5mm: Flow Length Limits and Gate Velocity",
+      "X-ray and CT inspection of castings -> X-Ray and CT Inspection: Detecting Internal Porosity in Safety-Critical Castings (replaces the ductile iron nodularity link)",
+      "pre-treatment for porous cast substrates -> Plating and Painting Cast Surfaces: Pre-Treatment for Porous Substrates (kept)",
+      "CNC machining of the flange -> page:services/cnc-machining",
+      "die casting design articles -> page:blog/category/casting"
+    ],
+    "removed": "Microns Hub engineering claim, 'we specify / we cast / we recommend / we mask' voice, 'our manufacturing services', both injection molding service links, the ISO 9001 practice claim, the ductile-iron nodularity link (off topic for aluminium and magnesium enclosures).",
+    "figures": [
+      "Cross-section of a lid-to-base flange: cast knife-edge on the lid flange contacting the base flange, separate sealing gasket, bolt, and the RF ground path through lid wall, knife-edge and base wall",
+      "The same opening in a thin sheet and in a thick cast wall, with less leakage through the deeper opening (waveguide below cutoff)"
+    ],
+    "standards": "ISO 2768-mk 'medium-fine' corrected to ISO 2768:2026 for machined features, without class letters (m is medium, and K belonged to the withdrawn part 2). ISO 8062-3 CT grade values removed. ASTM B893 removed: it covers hard-coat anodizing of magnesium (an insulating coating), not a conversion coating. MIL-STD-285 and IEEE Std 299 described as measurement methods, not acceptance criteria. ISO 9001 claim removed. Reviewer: anodizing types now cited to MIL-PRF-8625 (formerly MIL-A-8625); IEEE Std 299.1 added as the method for enclosures and boxes, IEEE Std 299 limited to large shielding enclosures.",
+    "unsourced": "No shielding effectiveness figures remain. Removed: 20-40 dB collapse, 60-100+ dB over 100 MHz-18 GHz, 20-30 dB stainless comparison, 'absorption dominant above 1 GHz', skin depth 2.6 µm (that is pure aluminium, not A380) and 400 skin depths (now 'a few micrometres', 'hundreds of skin depths', derived from the skin depth formula), conductivity %IACS and MS/m, densities, SE at 1 GHz per alloy, minimum walls, 0,3-0,5 mm knife-edge band, 0,05 mm / 100 mm flatness, CT8-CT10 and CT7-CT9, 1-5 % and <1 % porosity, porosity table values and cost premiums, 2,5 mOhm contact resistance, 2-8 µm coating, 5.000-10.000 units, cost table percentages, 80-100 dB FAQ, 1,0-1,2 / 0,6-0,8 mm walls. Corrected: AZ91D conductivity-to-density 'favourable' (it is lower than aluminium), zinc 'highest conductivity' (similar to aluminium), 10 GHz / 15 mm example (15 mm is the cutoff), 'four-point probe surface resistivity' (contact resistance check), porosity as 'micro-apertures'. Kept as physics: SE = A + R + B, fc ≈ 150/d GHz for the dominant mode. Not verified: that MIL-STD-285 is superseded (worded as 'the older MIL-STD-285'). NADCA link_2 not used: the IEEE EMC Society pool entry supports the vent statements of this article directly, while the NADCA page supports nothing specific here."
+  }
+}

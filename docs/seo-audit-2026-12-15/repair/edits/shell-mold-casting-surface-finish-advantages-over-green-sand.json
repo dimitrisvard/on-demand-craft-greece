@@ -1,0 +1,272 @@
+{
+  "slug": "shell-mold-casting-surface-finish-advantages-over-green-sand",
+  "meta_title": "Shell Mold Casting: Surface Finish Advantages vs Green Sand",
+  "meta_description": "Shell mold casting versus green sand: why the resin-bonded shell gives a smoother surface and tighter tolerances, what it saves, and when green sand wins.",
+  "excerpt": "Why shell mold castings are smoother and hold tighter tolerances than green sand, what that saves in machining, and when green sand is still the better choice.",
+  "edits": [
+    {
+      "find": "often requires zero blending before it reaches the machining cell. A green sand casting of the same geometry, by contrast, typically needs 1,5 mm to 3 mm of stock removed just to clean up the as-cast skin",
+      "replace": "often needs little or no blending before it reaches the machining cell. A green sand casting of the same geometry, by contrast, usually carries more machining stock just to clean up the as-cast skin",
+      "note": "unsourced values"
+    },
+    {
+      "find": "consistently outperforms conventional green sand molding",
+      "replace": "usually outperforms conventional green sand molding",
+      "note": "softened"
+    },
+    {
+      "find": "<li>Shell mold castings typically achieve Ra 3,2 to 6,3 µm as-cast, versus Ra 12,5 to 25 µm for green sand, cutting secondary machining stock by up to 70%.</li><li>Resin-bonded shell sand (typically AFS 90-140 GFN silica with 3-6% phenolic resin) produces a harder, more dimensionally stable mold cavity than clay-bonded green sand.</li><li>ISO 8062-3 casting tolerance grades CT4-CT6 are routinely achievable in shell molding versus CT8-CT11 for green sand on comparable part sizes.</li><li>The finer surface directly reduces porosity-related rejects and improves fatigue performance on thin-wall ductile iron and carbon steel components under 15 kg.</li>",
+      "replace": "<li>Shell mold castings have a markedly smoother as-cast surface than green sand castings, which reduces the machining stock needed to clean up the skin.</li><li>Resin-bonded shell sand (fine silica or zircon sand coated with phenolic resin) produces a harder, more dimensionally stable mold cavity than clay-bonded green sand.</li><li>Shell molds usually hold tighter ISO 8062-3 casting tolerance grades than green sand on comparable part sizes.</li><li>The finer, firmer mold face reduces sand penetration and surface defects, which matters most on thin-wall iron and steel castings of small to medium size.</li>",
+      "note": "unsourced Ra, percentages, sand grades, CT grades and weight limit removed"
+    },
+    {
+      "find": "silica sand (typically AFS 40-70 GFN, coarser than shell sand)",
+      "replace": "silica sand (typically coarser than shell sand)",
+      "note": "unsourced grain fineness"
+    },
+    {
+      "find": "Fine silica or zircon sand (AFS 90-140 GFN) is pre-coated with a thermosetting phenolic resin, then dumped or blown onto a heated metal pattern (typically 230°C to 290°C). The resin cures into a rigid, thin-walled shell only 5 mm to 10 mm thick, and because the sand grains are finer and the resin bond is uniform and continuous, the resulting cavity face has dramatically less porosity and grain-boundary roughness than a clay-bonded equivalent.</p>",
+      "replace": "Fine silica or zircon sand is pre-coated with a thermosetting phenolic resin, then dumped or blown onto a heated metal pattern. The resin cures into a rigid, thin-walled shell, and because the sand grains are finer and the resin bond is uniform and continuous, the resulting cavity face has far less open porosity and grain-boundary roughness than a clay-bonded equivalent.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Mould face of green sand and of a shell mould, magnified</title><polygon points=\"40,60 340,60 340,155 325,151 306,166 287,151 268,166 249,151 230,166 211,151 192,166 173,151 154,166 135,151 116,166 97,151 78,166 59,151 40,155\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"59\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"97\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"135\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"173\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"211\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"249\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"287\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"325\" cy=\"170\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"78\" cy=\"206\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"116\" cy=\"206\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"154\" cy=\"206\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"192\" cy=\"206\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"230\" cy=\"206\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"268\" cy=\"206\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"306\" cy=\"206\" r=\"18\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"380\" y=\"60\" width=\"300\" height=\"92\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"389\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"407\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"425\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"443\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"461\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"479\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"497\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"515\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"533\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"551\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"569\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"587\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"605\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"623\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"641\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"659\" cy=\"161\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"398\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"416\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"434\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"452\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"470\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"488\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"506\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"524\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"542\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"560\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"578\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"596\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"614\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"632\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"650\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"668\" cy=\"179\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"389\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"407\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"425\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"443\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"461\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"479\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"497\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"515\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"533\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"551\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"569\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"587\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"605\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"623\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"641\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"659\" cy=\"197\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"398\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"416\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"434\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"452\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"470\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"488\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"506\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"524\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"542\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"560\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"578\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"596\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"614\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"632\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"650\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"668\" cy=\"215\" r=\"9\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"190\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Green sand</text><text x=\"530\" y=\"40\" text-anchor=\"middle\" fill=\"#1f2a37\">Shell mould</text><text x=\"190\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">Metal</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">Metal</text><text x=\"190\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">Coarse clay-bonded sand</text><text x=\"530\" y=\"335\" text-anchor=\"middle\" fill=\"#1f2a37\">Fine resin-coated sand</text><line x1=\"116\" y1=\"168\" x2=\"116\" y2=\"280\" stroke=\"#b45309\" stroke-width=\"1\"/><text x=\"126\" y=\"290\" fill=\"#b45309\">Metal penetration</text></svg><figcaption>Illustration: magnified section of the mould face, where metal fills the gaps between coarse clay-bonded grains in green sand but meets a fine, resin-bonded and much smoother face in a shell mould (not to scale).</figcaption></figure>",
+      "note": "unsourced sand grade, temperatures and thickness removed; mould face figure"
+    },
+    {
+      "find": "and the shell's rigidity resists mold wall movement during the exothermic reaction of solidification, which is one of the primary causes",
+      "replace": "and the shell's rigidity resists mold wall movement under the metallostatic pressure during pouring and solidification, which is one of the primary causes",
+      "note": "solidification is not an exothermic reaction; wall movement is driven by metal pressure"
+    },
+    {
+      "find": "<p>Surface roughness is measured as Ra (arithmetic mean roughness) in micrometers, and the gap between shell and green sand is not marginal, it is typically a full order of magnitude improvement relative to the theoretical best case for sand casting generally. The table below reflects field-measured values across ferrous and non-ferrous alloys under standard production conditions, not laboratory best-case numbers.</p>",
+      "replace": "<p>Surface roughness is usually specified as Ra (arithmetic mean roughness) in micrometres, a profile parameter now defined in ISO 21920-2:2021. The gap between shell and green sand is not marginal. The table below ranks the common casting processes relative to each other; actual values depend on alloy, sand, coating and section size and should be confirmed with the foundry on a first-article part.</p>",
+      "note": "unsourced 'order of magnitude' and 'field-measured values' claims removed"
+    },
+    {
+      "find": "<th scope=\"col\">Typical As-Cast Ra (µm)</th><th scope=\"col\">Typical Machining Allowance Required</th><th scope=\"col\">Achievable ISO 8062 CT Grade</th></tr></thead><tbody><tr><td>Green Sand Casting</td><td>12,5 - 25 µm</td><td>2,0 - 4,0 mm per surface</td><td>CT8 - CT11</td></tr><tr><td>Shell Mold Casting</td><td>3,2 - 6,3 µm</td><td>0,5 - 1,0 mm per surface</td><td>CT4 - CT6</td></tr><tr><td>Investment (Lost Wax) Casting</td><td>1,6 - 3,2 µm</td><td>0,2 - 0,5 mm (often none)</td><td>CT3 - CT5</td></tr><tr><td>Gravity Die Casting (Permanent Mold)</td><td>2,5 - 5,0 µm</td><td>0,3 - 0,8 mm</td><td>CT4 - CT7</td></tr><tr><td>High-Pressure Die Casting</td><td>0,8 - 3,2 µm</td><td>Near-net, minimal</td><td>CT3 - CT5</td></tr>",
+      "replace": "<th scope=\"col\">Relative As-Cast Roughness</th><th scope=\"col\">Relative Machining Allowance</th><th scope=\"col\">Relative ISO 8062-3 Tolerance Grade</th></tr></thead><tbody><tr><td>Green Sand Casting</td><td>Roughest</td><td>Largest</td><td>Widest</td></tr><tr><td>Shell Mold Casting</td><td>Smooth</td><td>Small</td><td>Tight</td></tr><tr><td>Investment (Lost Wax) Casting</td><td>Smoother</td><td>Smallest (often none)</td><td>Tightest</td></tr><tr><td>Gravity Die Casting (Permanent Mold)</td><td>Smooth</td><td>Small</td><td>Tight</td></tr><tr><td>High-Pressure Die Casting</td><td>Smoothest</td><td>Near-net, minimal</td><td>Tightest</td></tr>",
+      "note": "unsourced Ra, allowance and CT values made relative; ISO 8062 (1994) corrected to ISO 8062-3"
+    },
+    {
+      "find": "For teams evaluating fill behavior and mold rigidity trade-offs more broadly, our related analysis on",
+      "replace": "For teams evaluating fill behavior and mold rigidity trade-offs more broadly, the related analysis of",
+      "note": "first person"
+    },
+    {
+      "find": "This deformation, often just 0,2 mm to 0,5 mm locally, is enough to push a part out of ISO 2768-m general tolerance without any machining error at all.</p>",
+      "replace": "Even a small local deformation is enough to push an as-cast feature out of its casting tolerance without any machining error at all.</p>",
+      "note": "unsourced values and withdrawn ISO 2768-m removed"
+    },
+    {
+      "find": "resist this deformation almost entirely. The shell behaves structurally more like a thin ceramic wall than a granular pack, so it holds its as-built geometry throughout the pour and solidification cycle. This is why shell mold castings routinely hold ISO 8062-3 grade CT5 or CT6 on features like bolt hole spacing, wall thickness, and boss height without secondary operations,",
+      "replace": "resist this deformation far better. The shell behaves structurally more like a thin ceramic wall than a granular pack, so it holds its as-built geometry through the pour and solidification cycle. This is why shell mold castings can often hold the tighter <a data-link=\"src:iso-77952\">casting tolerance grades of ISO 8062-3</a> on features like bolt hole spacing, wall thickness and boss height without secondary operations,",
+      "note": "unsourced CT grades removed; ISO 8062-3 source"
+    },
+    {
+      "find": "small gearbox castings under 10 kg,",
+      "replace": "small gearbox castings,",
+      "note": "unsourced weight limit"
+    },
+    {
+      "find": "less variation between the first casting off a new shell tool and the ten-thousandth,",
+      "replace": "less variation between the first casting off a new shell tool and the castings late in the run,",
+      "note": "unsourced count"
+    },
+    {
+      "find": "First, a metal pattern (typically cast iron, steel, or beryllium copper for higher volumes) is machined to the part geometry plus shrinkage allowance, then mounted on a dump box or shell-forming machine and heated to 230°C to 290°C. Second, resin-coated sand is introduced to the heated pattern, either by dumping the pattern into a sand reservoir or blowing sand pneumatically, allowing a thin shell (5 mm to 10 mm) to cure against the hot metal surface within 15 to 40 seconds.</p>",
+      "replace": "First, a metal pattern (typically cast iron or steel) is machined to the part geometry plus shrinkage allowance, then mounted on a dump box or shell-forming machine and heated. Second, resin-coated sand is introduced to the heated pattern, either by dumping the pattern into a sand reservoir or by blowing sand pneumatically, so that a thin shell cures against the hot metal surface; the dwell time sets the shell thickness.</p>",
+      "note": "unsourced temperatures, thickness and times removed"
+    },
+    {
+      "find": "and the casting proceeds to gating removal and finishing.</p>",
+      "replace": "and the casting proceeds to gating removal and finishing.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Shell moulding process in four steps</title><rect x=\"20\" y=\"140\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"90\" cy=\"105\" r=\"16\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"90\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">1</text><text x=\"90\" y=\"175\" text-anchor=\"middle\" fill=\"#1f2a37\">Heat metal</text><text x=\"90\" y=\"195\" text-anchor=\"middle\" fill=\"#1f2a37\">pattern</text><line x1=\"162\" y1=\"180\" x2=\"190\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"188,174 198,180 188,186\" fill=\"#1f2a37\"/><rect x=\"200\" y=\"140\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"270\" cy=\"105\" r=\"16\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"270\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">2</text><text x=\"270\" y=\"175\" text-anchor=\"middle\" fill=\"#1f2a37\">Dump coated</text><text x=\"270\" y=\"195\" text-anchor=\"middle\" fill=\"#1f2a37\">sand on it</text><line x1=\"342\" y1=\"180\" x2=\"370\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"368,174 378,180 368,186\" fill=\"#1f2a37\"/><rect x=\"380\" y=\"140\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"450\" cy=\"105\" r=\"16\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"450\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">3</text><text x=\"450\" y=\"175\" text-anchor=\"middle\" fill=\"#1f2a37\">Cure and</text><text x=\"450\" y=\"195\" text-anchor=\"middle\" fill=\"#1f2a37\">strip shell</text><line x1=\"522\" y1=\"180\" x2=\"550\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"548,174 558,180 548,186\" fill=\"#1f2a37\"/><rect x=\"560\" y=\"140\" width=\"140\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"630\" cy=\"105\" r=\"16\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"630\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">4</text><text x=\"630\" y=\"175\" text-anchor=\"middle\" fill=\"#1f2a37\">Clamp halves,</text><text x=\"630\" y=\"195\" text-anchor=\"middle\" fill=\"#1f2a37\">back and pour</text></svg><figcaption>Illustration: the four main steps of shell moulding, from heating the metal pattern and applying resin-coated sand to curing and stripping the shell, clamping the shell halves and pouring (not to scale).</figcaption></figure>",
+      "note": "process figure"
+    },
+    {
+      "find": "which is a key reason shell molding scales well for medium-to-high volume production runs of 500 to 50.000 units, a range where the tooling investment (typically €3.000 to €15.000 for a production-grade metal pattern) amortizes efficiently against the reduced machining and finishing labor per part.</p>",
+      "replace": "which is a key reason shell molding scales well for medium-to-high volume production runs, where the investment in a production-grade metal pattern amortizes against the reduced machining and finishing labor per part.</p>",
+      "note": "unsourced volumes and prices removed"
+    },
+    {
+      "find": "respond exceptionally well because",
+      "replace": "respond well because",
+      "note": "softened"
+    },
+    {
+      "find": "<th scope=\"col\">Typical As-Cast Ra (µm)</th><th scope=\"col\">Common Applications</th></tr></thead><tbody><tr><td>Gray Cast Iron (EN-GJL-250)</td><td>Excellent</td><td>3,2 - 5,0 µm</td>",
+      "replace": "<th scope=\"col\">Relative As-Cast Surface</th><th scope=\"col\">Common Applications</th></tr></thead><tbody><tr><td>Gray Cast Iron (EN-GJL-250)</td><td>Excellent</td><td>Very good</td>",
+      "note": "unsourced Ra values made relative"
+    },
+    {
+      "find": "<td>Ductile Iron (EN-GJS-500-7)</td><td>Excellent</td><td>3,2 - 6,3 µm</td>",
+      "replace": "<td>Ductile Iron (EN-GJS-500-7)</td><td>Excellent</td><td>Very good</td>",
+      "note": "unsourced Ra"
+    },
+    {
+      "find": "<td>Carbon Steel (1030, WCB)</td><td>Very Good</td><td>4,0 - 6,3 µm</td>",
+      "replace": "<td>Carbon Steel (1030, WCB)</td><td>Very Good</td><td>Good</td>",
+      "note": "unsourced Ra"
+    },
+    {
+      "find": "<td>Al 6061-T6 / A356</td><td>Good (requires care with gas)</td><td>3,2 - 5,0 µm</td>",
+      "replace": "<td>Aluminium A356</td><td>Good (requires care with gas)</td><td>Good</td>",
+      "note": "6061-T6 is a wrought alloy, not a casting alloy; unsourced Ra"
+    },
+    {
+      "find": "<td>Moderate (higher pour temp challenges resin)</td><td>5,0 - 8,0 µm</td>",
+      "replace": "<td>Moderate (higher pour temp challenges resin)</td><td>Fair</td>",
+      "note": "unsourced Ra"
+    },
+    {
+      "find": "<p>Aluminum alloys can be shell molded successfully, but the lower pour temperature relative to ferrous alloys means the resin shell does not cure as consistently against the casting surface, so process control on sand coating consistency and mold preheat becomes more critical to avoid surface lamination defects. Stainless steel, with its high pour temperature (typically above 1500°C), pushes the resin binder closer to its thermal degradation point,",
+      "replace": "<p>Aluminum alloys can be shell molded successfully, but the lower pour temperature relative to ferrous alloys breaks down less of the resin binder, so shakeout is harder and resin gas has to be managed; process control on sand coating consistency and mold preheat becomes more critical to avoid surface defects. Stainless steels such as CF8M, the cast counterpart of <a data-link=\"material:stainless-steel-316l\">316-type stainless steel</a>, are poured much hotter, and this pushes the resin binder closer to its thermal degradation point,",
+      "note": "mechanism corrected (the shell is cured before pouring); unsourced temperature removed; material page link"
+    },
+    {
+      "find": "capable of surviving repeated cycles at 250°C+. This makes shell molding economically unfavorable for true one-off prototypes or runs under roughly 200 to 300 units, where green sand's lower tooling cost (often 40% to 60% less) and faster pattern turnaround win outright.</p>",
+      "replace": "capable of surviving repeated heating cycles. This makes shell molding economically unfavorable for one-off prototypes and very short runs, where green sand's lower tooling cost and faster pattern turnaround win outright.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "secondary shot blasting and fettling labor drops meaningfully, often by 30% to 50% per part compared to a green sand equivalent of similar geometry.</p>",
+      "replace": "secondary shot blasting and fettling labor drops meaningfully compared to a green sand equivalent of similar geometry.</p>",
+      "note": "unsourced percentage"
+    },
+    {
+      "find": "it's worth reviewing our deep dive on",
+      "replace": "it is worth reviewing the guide on",
+      "note": "first person"
+    },
+    {
+      "find": "Very large castings, those exceeding roughly 50 kg to 100 kg or with section dimensions beyond a typical shell press capacity, are impractical to shell mold because shell size is limited by oven curing capacity and pattern heating uniformity. Green sand scales to enormous part sizes with comparatively simple tooling.</p>",
+      "replace": "Very large castings, beyond the capacity of shell-making equipment, are impractical to shell mold because shell size is limited by curing capacity and pattern heating uniformity. Green sand scales to very large parts with comparatively simple tooling; the design rules at that end of the range are covered in <a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">sand casting for large parts</a>.</p>",
+      "note": "unsourced weight range removed; sand casting article link"
+    },
+    {
+      "find": "<p>In practice, many of our clients at Microns Hub run a hybrid strategy: green sand for large structural castings and early prototypes, transitioning to shell molding once volumes justify tooling and finish requirements tighten. This is a decision best made collaboratively during design for manufacturability review, alongside broader process selection across our manufacturing services, including CNC finishing and, where sheet steel brackets or housings are combined with cast components in an assembly, our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> for the complementary fabricated parts.</p>",
+      "replace": "<p>In practice, a hybrid strategy is common: green sand for large structural castings and early prototypes, then shell molding once volumes justify the tooling and finish requirements tighten. The decision is best made during a design for manufacturability review, together with the machining plan for the cast part.</p>",
+      "note": "company and client claims, 'our manufacturing services' and the sheet metal service pitch removed"
+    },
+    {
+      "find": "specify Ra requirements using the ISO 21920 (formerly ISO 4287) surface texture standard rather than a generic \"smooth finish\" callout, and reference ISO 8062-3 for dimensional tolerance grades so the foundry can confirm CT5 or CT6 is achievable on your specific geometry before tooling is cut.",
+      "replace": "specify Ra requirements with the ISO 21920 series (ISO 21920-1:2021 for the indication on the drawing, ISO 21920-2:2021 for the parameters, which replaced the withdrawn ISO 4287) rather than a generic \"smooth finish\" callout, and reference ISO 8062-3 for dimensional tolerance grades so the foundry can confirm which grade is achievable on your specific geometry before tooling is cut.",
+      "note": "ISO 4287 named as withdrawn; unsourced CT grades removed"
+    },
+    {
+      "find": "<p>For functional sealing surfaces, bearing bores, or mating faces, always plan a minimal machining allowance (typically 0,3 mm to 0,8 mm) even on shell mold castings, since as-cast surfaces, however smooth relative to green sand, still carry a thin oxidized or resin-affected skin that is not ideal for precision fits or fatigue-critical surfaces. This small allowance preserves shell molding's cost advantage while still delivering a functionally finished, dimensionally certified part.</p>",
+      "replace": "<p>For functional sealing surfaces, bearing bores or mating faces, always plan a small machining allowance for <a data-link=\"page:services/cnc-machining\">CNC machining of the cast part</a>, even on shell mold castings, since as-cast surfaces, however smooth relative to green sand, still carry a thin oxidized or resin-affected skin that is not ideal for precision fits or fatigue-critical surfaces. Machined features without an indicated tolerance can then refer to general tolerances such as the <a data-link=\"src:iso-85741\">tolerance classes for linear and angular sizes in ISO 2768:2026</a>. This small allowance preserves shell molding's cost advantage while still delivering a functionally finished, dimensionally verified part. More process comparisons are collected in the <a data-link=\"page:blog/category/casting\">metal casting articles</a>.</p>",
+      "note": "unsourced allowance removed; 'certified' wording removed; service, ISO 2768:2026 source and topic links"
+    },
+    {
+      "find": "<h3>What Ra value can I expect from shell mold casting without secondary machining?</h3><p>Most shell mold castings in gray iron, ductile iron, and carbon steel achieve Ra 3,2 to 6,3 µm as-cast, which is smooth enough for many non-critical mating surfaces without additional machining, and roughly four to five times smoother than typical green sand output on the same alloy.</p>",
+      "replace": "<h3>What Ra value does shell mold casting reach without secondary machining?</h3><p>Shell mold castings in gray iron, ductile iron and carbon steel have a markedly smoother as-cast surface than green sand castings of the same alloy, smooth enough for many non-critical mating surfaces without additional machining. The actual Ra depends on sand fineness, alloy and section size, so confirm it with the foundry on a first-article part.</p>",
+      "note": "unsourced Ra values and ratio removed"
+    },
+    {
+      "find": "<p>Tooling cost is higher, typically €3.000 to €15.000 versus €800 to €4.000 for comparable green sand patterns, but per-part cost often equalizes or favors shell molding above 500 to 1.000 units once reduced machining allowance and lower scrap rates are factored into the total cost model.</p>",
+      "replace": "<p>Tooling cost is higher, because the pattern must be a heat-resistant metal, but per-part cost often equalizes or favors shell molding at medium volumes once reduced machining allowance and lower scrap rates are factored into the total cost model.</p>",
+      "note": "unsourced prices and volumes removed"
+    },
+    {
+      "find": "<h3>Can shell molding hold ISO 8062-3 CT5 tolerance grades reliably?</h3><p>Yes, on parts under roughly 15 kg with moderate wall thickness uniformity, CT5 and CT6 are routinely achievable in production shell molding, versus CT8 to CT11 for green sand on the same geometry, due to the rigid resin-sand shell resisting deformation under ferrostatic pressure.</p>",
+      "replace": "<h3>Can shell molding hold tight ISO 8062-3 tolerance grades reliably?</h3><p>On small and medium parts with fairly uniform walls, shell molding usually holds tighter grades than green sand on the same geometry, because the rigid resin-sand shell resists deformation under ferrostatic pressure. The grade for a given part is agreed with the foundry before tooling is cut.</p>",
+      "note": "unsourced CT grades and weight limit removed"
+    },
+    {
+      "find": "<p>No. Even at Ra 3,2 to 6,3 µm, functional surfaces like bearing bores, sealing faces, and precision mounting features still require a light machining pass of 0,3 mm to 0,8 mm to remove the oxidized as-cast skin and meet ISO 2768 dimensional tolerances.</p>",
+      "replace": "<p>No. However smooth the as-cast surface, functional surfaces such as bearing bores, sealing faces and precision mounting features still need a light machining pass to remove the oxidized as-cast skin and meet their drawing tolerances.</p>",
+      "note": "unsourced values removed; ISO 2768 reference removed"
+    },
+    {
+      "find": "reducing shot blasting and fettling labor by an estimated 30% to 50% compared to",
+      "replace": "reducing shot blasting and fettling labor compared to",
+      "note": "unsourced percentage"
+    },
+    {
+      "find": "<p>Shell molding generally becomes economically favorable above 300 to 500 units, where the higher upfront metal pattern cost is offset by reduced machining, lower scrap, and faster shakeout across the run; below that volume, green sand's lower tooling cost typically wins.</p>",
+      "replace": "<p>Shell molding becomes economically favorable once the run is long enough for the higher upfront metal pattern cost to be offset by reduced machining, lower scrap and faster shakeout; for very short runs, green sand's lower tooling cost typically wins. The break-even point depends on the part and on the quotes for both processes.</p>",
+      "note": "unsourced volumes removed"
+    },
+    {
+      "find": "at a tooling cost and cycle time far closer to green sand",
+      "replace": "at a tooling cost well below that of permanent mold dies",
+      "note": "reviewer: shell patterns cost more than green sand patterns (as the cost section says), so 'far closer to green sand' contradicted the article"
+    },
+    {
+      "find": "covers how mold rigidity interacts with metal front velocity in permanent mold processes, a comparison that helps frame why shell's rigid cavity behaves more like a die than a sand mold.",
+      "replace": "looks at gravity and low-pressure permanent mold processes, where the cavity is rigid by design and the fill is the main variable.",
+      "note": "reviewer: claim about the content of the linked article was not checked and overstated"
+    },
+    {
+      "find": "Third, the uncured excess sand is removed and the shell is stripped from the pattern using ejector pins, then transferred to a curing oven to fully polymerize the phenolic resin.",
+      "replace": "Third, the uncured excess sand is dumped off, the shell is cured further on the hot pattern, often in an oven, and it is then stripped from the pattern with ejector pins.",
+      "note": "reviewer: in the Croning process the shell is cured on the pattern before it is stripped"
+    },
+    {
+      "find": "higher mold rigidity and finer sand grain control the rapid solidification shrinkage typical of these materials without excessive gas porosity.",
+      "replace": "higher mold rigidity holds the cavity shape under the metallostatic pressure, and the high pouring temperature breaks down the resin bond, which makes shakeout easy.",
+      "note": "reviewer: unsupported mechanism (shell sand does not control solidification shrinkage) replaced"
+    },
+    {
+      "find": "(1030, 4140, WCB equivalents)",
+      "replace": "(for example 1030 and WCB)",
+      "note": "reviewer: 4140 is a wrought designation"
+    },
+    {
+      "find": "<td>Moderate (higher pour temp challenges resin)</td>",
+      "replace": "<td>Moderate (carbon pickup from resin)</td>",
+      "note": "reviewer: carbon steel is poured as hot as CF8M, so pour temperature cannot be the reason; the known issue for low-carbon stainless is carbon pickup from organic binders"
+    },
+    {
+      "find": "are poured much hotter, and this pushes the resin binder closer to its thermal degradation point, which is why many foundries reserve shell molding for stainless only on simpler geometries with generous wall thickness.",
+      "replace": "are poured at steel temperatures, and low-carbon grades can pick up carbon at the casting surface from the resin binder, which is why foundries assess shell molding for stainless steel case by case.",
+      "note": "reviewer: CF8M is not poured hotter than carbon steel; the known issue is carbon pickup from the resin"
+    },
+    {
+      "find": "it is worth reviewing the guide on ",
+      "replace": "it is worth reviewing how ",
+      "note": "reviewer: anchor change"
+    },
+    {
+      "find": "predicting cold shuts before first shot</a>",
+      "replace": "gating simulation</a> can predict cold shuts",
+      "note": "reviewer: anchor was the subtitle of the target article"
+    },
+    {
+      "find": "High-pour-temperature stainless steels and some nickel alloys are challenging because the phenolic resin binder approaches thermal degradation near the pour temperature, and very large or extremely thick-walled castings are impractical due to shell curing oven size limitations.",
+      "replace": "Low-carbon stainless steels and some nickel alloys need care because they can pick up carbon from the resin binder at the casting surface, and very large or extremely thick-walled castings are impractical because shell size is limited by the pattern and curing equipment.",
+      "note": "reviewer: resin decomposition happens with every ferrous pour; corrected reason"
+    },
+    {
+      "find": "since the surface quality advantage tends to diminish as solidification time increases and grain structure coarsens regardless of mold type.",
+      "replace": "since the thin shell has to withstand a long contact time with hot metal and heavy sections gain less from a finer mould face.",
+      "note": "reviewer: grain coarsening does not govern as-cast surface roughness"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-77952",
+        "sentence": "This is why shell mold castings can often hold the tighter casting tolerance grades of ISO 8062-3 on features like bolt hole spacing, wall thickness and boss height without secondary operations."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "Machined features without an indicated tolerance can then refer to general tolerances such as the tolerance classes for linear and angular sizes in ISO 2768:2026."
+      }
+    ],
+    "internal_links": [
+      "fill control for thick-walled parts -> Gravity Die Casting vs. Low-Pressure: Fill Control for Thick-Walled Parts (kept)",
+      "316-type stainless steel -> material:stainless-steel-316l",
+      "predicting cold shuts before first shot -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot (kept)",
+      "sand casting for large parts -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "CNC machining of the cast part -> page:services/cnc-machining (replaces the sheet metal service link)",
+      "metal casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Company and client claims ('many of our clients at Microns Hub'), 'our manufacturing services', sheet metal service pitch, 'dimensionally certified part' (certificate wording), 'field-measured values' claim, first-person 'our related analysis' and 'our deep dive'.",
+    "figures": [
+      "Magnified section of the mould face: metal penetrating between coarse clay-bonded grains in green sand versus a smooth face against fine resin-coated grains in a shell mould.",
+      "Shell moulding in four steps: heat metal pattern, dump coated sand, cure and strip shell, clamp halves and pour."
+    ],
+    "standards": "ISO 2768-m and ISO 2768 removed where they were used for casting tolerances; ISO 2768:2026 cited only for general tolerances of machined features; ISO 8062 (1994) corrected to ISO 8062-3:2023, cited by scope without CT numbers; ISO 4287 replaced by ISO 21920-2:2021 and ISO 21920-1:2021 named for drawing indication.",
+    "unsourced": "Removed or made relative: all Ra values (green sand 12.5-25, shell 3.2-6.3 µm and others), machining allowances in mm, CT grades, 70 % stock reduction, AFS grain fineness, resin content, pattern temperatures 230-290 °C, shell thickness 5-10 mm, cure times, weight limits 10 kg, 15 kg, 50-100 kg, volumes 200-50,000 units, tooling prices in euros, 40-60 % and 30-50 % savings. Removed 'beryllium copper' patterns (not verified). Kept without a source: Croning developed the process in the 1940s. Reviewer: corrected the process order (the shell is cured on the pattern before stripping), the stainless steel reason (carbon pickup from the resin, not a higher pour temperature than carbon steel; stated from general knowledge), the shrinkage-control reason for ferrous alloys, the grain-coarsening reason for thick sections, 'tooling cost and cycle time far closer to green sand', and an unchecked claim about the linked gravity die casting article."
+  }
+}

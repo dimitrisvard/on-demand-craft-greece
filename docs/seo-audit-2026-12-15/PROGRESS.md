@@ -738,7 +738,8 @@ job until then reports the same regression. No code change was needed.
 | b06 | Tooling and injection molding | 20 | 0031_seo_repair_b06.sql | f7dca35 |
 | b07 | Sheet metal and fabrication | 20 | 0032_seo_repair_b07.sql | 86e9868 |
 | b08 | Sheet metal (18), die casting (2) | 20 | 0033_seo_repair_b08.sql | d4e88a5 |
-| b09 | Die casting and metal casting | 20 | 0034_seo_repair_b09.sql | (this commit) |
+| b09 | Die casting and metal casting | 20 | 0034_seo_repair_b09.sql | cef2a68 |
+| b10 | Die casting and metal casting | 19 | 0035_seo_repair_b10.sql | (this commit) |
 
 The article log `article-repair-log.md` lists, per article:
 - the sources with the sentence each supports;
@@ -792,6 +793,15 @@ Repeated findings so far:
   "impossible geometries", squeeze casting "eliminating porosity") now say what the process does. The die casting
   ejector article names die casting in its title, meta title and first paragraph and links the molding article
   (Phase 7.2). No article claims casting, heat treatment or impregnation by Microns Hub.
+- Batch 10 (die casting and metal casting, the last 19 articles; all 199 English articles are now repaired):
+  in-house X-ray/CT inspection, simulation and teardown claims and "our clients" removed; ISO 16112 (a CGI grade
+  standard) cited as an image-analysis method, ISO 2768-m given as die-pocket and gate-land tolerances and ISO 898-1
+  as an insert pull-out test; 6061 treated as a casting alloy; gravity die casting and permanent mould casting listed
+  as two processes; a cold shut described as a skin layer; linear pattern shrink called volumetric; the claim that
+  the overflow gate carries intensification pressure; HRC values wrong for 12L14, 303, 316L and brass; and invented
+  gate velocities, L/T ratios, shielding figures in dB, pouring temperatures, prices and payback. Zamak 7, whose
+  values could not be checked against EN 12844 on the publisher's page, is described qualitatively. The six
+  "previous batch" pairs (datums, inserts, zinc, impregnation, rapid prototyping, finishes) now link both ways.
 
 All were corrected or removed and logged.
 

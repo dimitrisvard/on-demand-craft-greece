@@ -1,0 +1,228 @@
+{
+  "slug": "gravity-die-casting-vs-low-pressure-fill-control-for-thick-walled-parts",
+  "meta_title": "Gravity vs Low-Pressure Die Casting: Fill Control Guide",
+  "meta_description": "Gravity vs low-pressure die casting for thick walls: how a top pour and a pressurised fill from below differ in turbulence, feeding and porosity.",
+  "excerpt": "Gravity die casting pours from above; low-pressure die casting fills from below under gas pressure. See how each controls fill and feeding in thick walls.",
+  "edits": [
+    {
+      "find": "<p>When wall thickness exceeds 8 mm on an aluminum or copper-alloy casting, the physics of mold filling change fundamentally.",
+      "replace": "<p>When the walls of an aluminium or copper-alloy casting become thick, the physics of mould filling change fundamentally.",
+      "note": "unsourced 8 mm threshold removed"
+    },
+    {
+      "find": "<p>At Microns Hub, we route thick-walled structural components—pump housings, valve bodies, marine fittings, and hydraulic manifolds—through a decision matrix that weighs fill control, dendritic solidification behavior, and section modulus before a single tool is cut. This guide breaks down exactly where each process wins, where it fails, and how to specify the right one for your part geometry.</p>",
+      "replace": "<p>For thick-walled structural components such as pump housings, valve bodies, marine fittings and hydraulic manifolds, the process decision weighs fill control, solidification behaviour and section geometry before a single tool is cut. This guide explains where each process wins, where it fails, and how to specify the right one for your part geometry.</p>",
+      "note": "Microns Hub routing claim made neutral"
+    },
+    {
+      "find": "<li>Gravity Die Casting relies on hydrostatic head for fill, producing higher turbulence risk in walls above 10 mm but offering lower tooling cost and faster changeover for medium-volume runs.</li>\n<li>Low-Pressure Die Casting fills from the bottom at controlled rates (typically 0,1–0,5 bar/second), producing directional solidification that reduces porosity by 40–60% in thick sections compared to standard gravity pours.</li>\n<li>For wall thicknesses above 15 mm, LPDC is almost always the correct choice when internal soundness (verified via <a href=\"/en/blog/x-ray-and-ct-inspection-detecting-internal-porosity-in-safety-critical-castings\" data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray and CT inspection</a>) is a pass/fail criterion.</li>\n<li>Tooling cost differential between GDC and LPDC ranges from 25% to 45%, meaning process selection must be validated against annual volume, not just technical merit.</li>",
+      "replace": "<li>Gravity Die Casting fills under the metal's own head, poured from above, so fill speed depends on pour height, pour rate and the running system; it offers lower tooling cost and simpler equipment.</li>\n<li>Low-Pressure Die Casting fills the die from below at a programmed rate and keeps the melt under pressure while the casting solidifies, feeding shrinkage through the gate.</li>\n<li>For heavy sections where internal soundness, verified by <a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray and CT inspection</a>, is a pass/fail criterion, the controlled fill and pressure feeding of LPDC are usually the safer route.</li>\n<li>LPDC tooling and equipment cost more, so the choice must also be checked against annual volume, not just technical merit.</li>",
+      "note": "unsourced thresholds, pressure rate, 40-60 % porosity reduction and 25-45 % cost differential removed"
+    },
+    {
+      "find": "In thin-walled parts (under 5 mm), rapid solidification",
+      "replace": "In thin-walled parts, rapid solidification",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "In Low-Pressure Die Casting, an inert gas (typically nitrogen at 0,3–1,0 bar) pressurizes a sealed crucible,",
+      "replace": "In Low-Pressure Die Casting, a low gas pressure (dry air or an inert gas such as nitrogen) acts on the melt in a sealed crucible,",
+      "note": "unsourced pressure range removed"
+    },
+    {
+      "find": "In a 3 mm rib, this entrained air often escapes through the vent before solidification. In a 20 mm boss, the same entrained air becomes trapped",
+      "replace": "In a thin rib, this entrained air often escapes through the vent before solidification. In a heavy boss, the same entrained air becomes trapped",
+      "note": "dimensions made general"
+    },
+    {
+      "find": "to slow the metal front below the critical velocity of approximately 0,5 m/s at the gate.</p>",
+      "replace": "to slow the metal front below the critical velocity at which its surface starts to fold oxide film into the melt.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Gravity die casting poured from above compared with low-pressure die casting filled from below</title><text x=\"180\" y=\"28\" text-anchor=\"middle\" fill=\"#1f2a37\">Gravity die casting</text><text x=\"540\" y=\"28\" text-anchor=\"middle\" fill=\"#1f2a37\">Low-pressure die casting</text><line x1=\"90\" y1=\"40\" x2=\"90\" y2=\"68\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"83,66 90,80 97,66\" fill=\"#0f766e\"/><text x=\"105\" y=\"62\" fill=\"#0f766e\">Pour from top</text><rect x=\"60\" y=\"100\" width=\"240\" height=\"170\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"70,84 110,84 100,100 80,100\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"80\" y=\"100\" width=\"20\" height=\"140\" fill=\"#e5e7eb\"/><rect x=\"80\" y=\"226\" width=\"52\" height=\"14\" fill=\"#e5e7eb\"/><rect x=\"130\" y=\"170\" width=\"150\" height=\"70\" fill=\"#e5e7eb\"/><rect x=\"180\" y=\"100\" width=\"50\" height=\"70\" fill=\"#e5e7eb\"/><text x=\"205\" y=\"212\" text-anchor=\"middle\" fill=\"#1f2a37\">Cavity</text><text x=\"236\" y=\"140\" fill=\"#1f2a37\">Riser</text><text x=\"180\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Feeding from riser</text><rect x=\"420\" y=\"80\" width=\"240\" height=\"120\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"460\" y=\"110\" width=\"180\" height=\"60\" fill=\"#e5e7eb\"/><text x=\"530\" y=\"145\" text-anchor=\"middle\" fill=\"#1f2a37\">Cavity</text><rect x=\"440\" y=\"230\" width=\"220\" height=\"100\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"442\" y=\"262\" width=\"216\" height=\"66\" fill=\"#e5e7eb\"/><rect x=\"605\" y=\"170\" width=\"20\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"615\" y1=\"300\" x2=\"615\" y2=\"190\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"609,192 615,178 621,192\" fill=\"#0f766e\"/><text x=\"595\" y=\"218\" text-anchor=\"end\" fill=\"#0f766e\">Fill from below</text><line x1=\"470\" y1=\"236\" x2=\"470\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"465,248 470,259 475,248\" fill=\"#0f766e\"/><line x1=\"520\" y1=\"236\" x2=\"520\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"515,248 520,259 525,248\" fill=\"#0f766e\"/><line x1=\"570\" y1=\"236\" x2=\"570\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"565,248 570,259 575,248\" fill=\"#0f766e\"/><text x=\"520\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">Sealed furnace</text><text x=\"550\" y=\"352\" text-anchor=\"middle\" fill=\"#0f766e\">Gas pressure on melt</text></svg><figcaption>Illustration: in gravity die casting the metal is poured into a cup and sprue and fed from a riser above the cavity; in low-pressure die casting gas pressure on a sealed furnace pushes the melt up a riser tube into the die from below (not to scale).</figcaption></figure>",
+      "note": "unsourced 0,5 m/s removed (mechanism kept); figure comparing the two fill arrangements"
+    },
+    {
+      "find": "<p>Gravity Die Casting, also called permanent mold casting, pours molten metal into a reusable steel or cast-iron die under normal atmospheric pressure, relying entirely on gravity to fill the cavity. Dies are typically machined from H13 tool steel and preheated to 250–350°C to manage thermal shock and control the temperature gradient that drives directional solidification.</p>",
+      "replace": "<p>Gravity Die Casting, also called <a data-link=\"article:cce6f2a4-7b81-4c87-854f-2b51cd5a8d85\">permanent mould casting</a>, pours molten metal into a reusable steel or cast-iron die under normal atmospheric pressure, relying entirely on gravity to fill the cavity. Dies are typically machined from hot-work tool steel such as H13 and preheated to a working temperature that limits thermal shock and sets the temperature gradient driving directional solidification. Tilt pouring, where the die and ladle rotate together so that the metal flows in along a wall, is a common way to reduce turbulence in a gravity pour.</p>",
+      "note": "permanent mould article linked (process and economics); unsourced preheat range removed"
+    },
+    {
+      "find": "Without properly placed chills, a 25 mm thick boss will almost certainly develop",
+      "replace": "Without properly placed chills, a heavy boss is likely to develop",
+      "note": "unsourced dimension and certainty softened"
+    },
+    {
+      "find": "<tr><td>Pour temperature (Al alloys)</td><td>680–740°C</td><td>Higher end increases fluidity but raises shrinkage porosity risk</td></tr>\n<tr><td>Die preheat temperature</td><td>250–350°C</td><td>Insufficient preheat causes cold shuts in thick sections</td></tr>\n<tr><td>Gate velocity</td><td>0,3–0,6 m/s</td><td>Above 0,6 m/s risk of air entrapment rises sharply</td></tr>\n<tr><td>Riser-to-casting volume ratio</td><td>1,2:1 to 1,5:1 for thick bosses</td><td>Undersized risers cause macro-shrinkage</td></tr>\n<tr><td>Typical wall thickness ceiling</td><td>Up to 12–15 mm reliably</td><td>Beyond this, porosity risk increases without process changes</td></tr>",
+      "replace": "<tr><td>Pour temperature (Al alloys)</td><td>Set per alloy and section</td><td>Higher end increases fluidity but raises gas pick-up and shrinkage risk</td></tr>\n<tr><td>Die preheat temperature</td><td>Held at the die's working temperature</td><td>Insufficient preheat causes cold shuts and misruns</td></tr>\n<tr><td>Gate velocity</td><td>Low, below the critical velocity</td><td>Faster fill entrains air and oxide films</td></tr>\n<tr><td>Riser size</td><td>Sized to freeze after the section it feeds</td><td>Undersized risers cause macro-shrinkage</td></tr>\n<tr><td>Heavy sections</td><td>Need chills and risers</td><td>Without them, porosity risk rises with thickness</td></tr>",
+      "note": "unsourced temperatures, velocities, riser ratio and thickness ceiling replaced by the criteria"
+    },
+    {
+      "find": "<p>GDC remains the economical choice for parts with moderate wall thickness variation and annual volumes between 500 and 20.000 units, where tooling amortization favors the simpler, lower-cost die construction. It is also better suited to alloys with wide freezing ranges, such as Al-Si7Mg (A356), because the slower, less controlled fill gives more time for feeding compensation through risers.</p>",
+      "replace": "<p>GDC remains the economical choice for parts with moderate wall thickness variation and medium annual volumes, where the simpler, lower-cost die construction pays off; the volume economics of permanent moulds are covered in the guide linked above. Its feeding relies on risers that stay liquid longer than the section they feed, so a sound gravity casting depends on riser and chill layout more than on the fill itself.</p>",
+      "note": "unsourced volume range removed; contradictory A356 freezing-range claim removed"
+    },
+    {
+      "find": "LPDC continues pushing metal into the cavity as it shrinks, at pressures typically between 0,3 and 1,2 bar, for as long as 30–90 seconds depending on section thickness. The result is a measurable reduction in shrinkage porosity, often verified through <a href=\"/en/blog/x-ray-and-ct-inspection-detecting-internal-porosity-in-safety-critical-castings\" data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray and CT inspection</a> showing porosity levels below 1% by volume in critical zones, compared to 3–5% typical in unoptimized gravity castings of the same geometry.</p>",
+      "replace": "LPDC continues pushing metal into the cavity as it shrinks, for as long as the thickest section needs to solidify. For this to work, the casting must solidify progressively from the parts furthest from the gate back towards the gate, so that the feed path stays open until the end. Where this is achieved, shrinkage porosity in heavy sections is lower than in a comparable gravity casting fed by risers, which radiography and CT can confirm.</p>",
+      "note": "unsourced pressures, hold times and porosity percentages removed; duplicate link to the X-ray article removed"
+    },
+    {
+      "find": "<p>Modern LPDC machines allow programmable fill curves with up to 8–12 discrete pressure/time segments. For a thick-walled valve body with a 22 mm wall at the flange, a typical profile might specify: Stage 1 (0–3 sec) at 0,05 bar to gently fill the riser tube without splash; Stage 2 (3–8 sec) ramping to 0,4 bar to fill the bulk cavity at approximately 0,15 m/s; Stage 3 (8–45 sec) holding at 0,6–0,8 bar as a static feeding pressure while the casting solidifies from the die walls inward. This level of granularity is simply unavailable in gravity casting, where the only adjustable variable is pour rate from the ladle.</p>",
+      "replace": "<p>Modern LPDC machines allow programmable fill curves made of several pressure and time segments. For a thick-walled valve body, a typical profile has three stages: a slow first stage that raises the metal up the riser tube to the gate without splashing; a controlled ramp that fills the bulk of the cavity at a calm, steady rate; and a higher holding pressure kept on while the casting solidifies from the far sections towards the gate. The pressure is then released, and the metal still liquid in the riser tube falls back into the furnace. This level of control is not available in gravity casting, where the adjustable variables are the pour rate, the tilt and the running system.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Qualitative gas pressure profile of a low-pressure die casting cycle</title><line x1=\"80\" y1=\"300\" x2=\"680\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"80\" y1=\"300\" x2=\"80\" y2=\"50\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"674,294 688,300 674,306\" fill=\"#1f2a37\"/><polygon points=\"74,56 80,42 86,56\" fill=\"#1f2a37\"/><text x=\"95\" y=\"50\" fill=\"#1f2a37\">Gas pressure</text><text x=\"680\" y=\"330\" text-anchor=\"end\" fill=\"#1f2a37\">Time</text><path d=\"M80,300 L170,262 L270,175 L310,115 L540,115 L570,300\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"110\" y=\"245\" fill=\"#1f2a37\">Tube fill</text><text x=\"235\" y=\"240\" fill=\"#1f2a37\">Cavity fill</text><text x=\"425\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Hold and feed</text><text x=\"578\" y=\"210\" fill=\"#1f2a37\">Release</text></svg><figcaption>Illustration: a low-pressure cycle raises the metal up the tube slowly, fills the cavity on a controlled ramp, holds a higher pressure to feed shrinkage during solidification and then releases it (not to scale, no values).</figcaption></figure>",
+      "note": "invented example profile with times, pressures and velocity replaced by the stages; figure of the qualitative pressure profile"
+    },
+    {
+      "find": "<tr><td>Fill pressure (initial stage)</td><td>0,03–0,08 bar</td><td>Prevents splash and oxide entrainment at the gate</td></tr>\n<tr><td>Fill pressure (bulk stage)</td><td>0,3–0,6 bar</td><td>Balances fill speed against turbulence threshold</td></tr>\n<tr><td>Holding/feeding pressure</td><td>0,6–1,2 bar</td><td>Actively compensates shrinkage during solidification</td></tr>\n<tr><td>Holding duration</td><td>30–90 seconds (thickness dependent)</td><td>Longer for sections above 20 mm</td></tr>\n<tr><td>Achievable wall thickness</td><td>Reliable up to 40 mm+</td><td>Directional solidification manages hot spots effectively</td></tr>",
+      "replace": "<tr><td>Fill pressure (initial stage)</td><td>Lowest, slow rise</td><td>Prevents splash and oxide entrainment at the gate</td></tr>\n<tr><td>Fill pressure (bulk stage)</td><td>Controlled ramp</td><td>Balances fill speed against the turbulence threshold</td></tr>\n<tr><td>Holding/feeding pressure</td><td>Highest stage</td><td>Actively compensates shrinkage during solidification</td></tr>\n<tr><td>Holding duration</td><td>Until the thickest section has solidified</td><td>Longer for heavier sections</td></tr>\n<tr><td>Heavy sections</td><td>Fed through the gate</td><td>Need solidification directed towards the gate</td></tr>",
+      "note": "unsourced pressure values, durations and thickness limits replaced by the criteria"
+    },
+    {
+      "find": "<p>The trade-off is cycle time and tooling cost. LPDC cycles run 90–180 seconds longer than comparable GDC cycles due to the holding stage, and tooling must accommodate the sealed pressure vessel and riser tube interface, typically adding 25–45% to upfront die cost. This is why LPDC is generally reserved for safety-critical or pressure-tested components—wheel hubs, brake calipers, hydraulic housings—where internal soundness cannot be compromised regardless of section thickness.</p>",
+      "replace": "<p>The trade-off is equipment and tooling cost. The machine needs a sealed, heated furnace and riser tube, and the die must seal against the tube and be designed so that solidification runs towards the gate. This is why LPDC is generally chosen for parts where internal soundness matters and volumes justify the investment, such as cast aluminium wheels, suspension parts and hydraulic housings.</p>",
+      "note": "unsourced cycle time and cost percentages removed"
+    },
+    {
+      "find": "<tr><td>Typical porosity in 20 mm+ sections</td><td>3–6% by volume without chills</td><td>Under 1,5% with proper fill profile</td></tr>\n<tr><td>Tooling cost (relative)</td><td>Baseline</td><td>+25% to +45%</td></tr>\n<tr><td>Cycle time (typical)</td><td>3–6 minutes</td><td>5–9 minutes</td></tr>\n<tr><td>Minimum economical volume</td><td>300–500 units</td><td>1.000–2.000 units</td></tr>\n<tr><td>Best suited alloys</td><td>A356, A319, LM6</td><td>A356, A357, AlSi10Mg</td></tr>\n<tr><td>Dimensional consistency (Cpk)</td><td>1,0–1,33 typical</td><td>1,33–1,67 typical</td></tr>\n<tr><td>Achievable tolerance (ISO 8062)</td><td>CT7–CT9</td><td>CT6–CT8</td></tr>",
+      "replace": "<tr><td>Feeding of heavy sections</td><td>From risers; chills direct solidification</td><td>Under pressure through the gate</td></tr>\n<tr><td>Porosity risk in heavy sections</td><td>Higher, depends on riser and chill layout</td><td>Lower with a well-tuned pressure profile</td></tr>\n<tr><td>Tooling and equipment cost</td><td>Lower</td><td>Higher (sealed furnace, riser tube interface)</td></tr>\n<tr><td>Economical volume</td><td>Lower</td><td>Higher</td></tr>\n<tr><td>Best suited alloys</td><td>A356, A319, LM6</td><td>A356, A357, AlSi10Mg</td></tr>\n<tr><td>Repeatability of fill</td><td>Depends on pour control; tilt pouring helps</td><td>Programmed and repeatable</td></tr>",
+      "note": "unsourced porosity, cost, cycle time, volume, Cpk and CT grades replaced by qualitative comparison"
+    },
+    {
+      "find": "<h2>Tolerance and Dimensional Control per ISO 8062</h2>\n<p>Casting tolerance grades under ISO 8062-3 directly reflect the fill process's repeatability. Gravity Die Casting, with its manual or semi-automated pour, typically achieves CT7 to CT9 grades—translating to roughly ±0,5 mm to ±1,2 mm on a 100 mm nominal dimension depending on die wear and pour consistency. Low-Pressure Die Casting, because the gas pressure and fill timing are computer-controlled and repeat within tight bands, regularly achieves CT6 to CT8, tightening that same 100 mm dimension to approximately ±0,3 mm to ±0,8 mm.</p>\n<p>For features requiring tighter control than either as-cast process can deliver—sealing faces, bearing bores, threaded inserts—secondary CNC operations referencing ISO 2768-mK datums are standard practice. This is also where design decisions around embedded hardware matter: if your thick-walled housing requires threaded steel inserts, reviewing our guide on <a href=\"/en/blog/die-casting-insert-pins-embedding-steel-threads-in-aluminum-housings\" data-link=\"article:e762e81b-42ae-4001-bfe0-fe020bacac10\">embedding steel threads in aluminum housings</a> will help you specify insert placement that survives the thermal cycling of either GDC or LPDC without loosening.</p>",
+      "replace": "<h2>Tolerance and Dimensional Control per ISO 8062</h2>\n<p>Casting tolerances are indicated on the drawing according to the rules of <a data-link=\"src:iso-40496\">ISO/TS 8062-2 for moulded parts</a>, and untoleranced cast dimensions can refer to the general tolerance grades of ISO 8062-3 (2023). The grade that a part can hold depends on the process, the alloy, the size of the dimension and whether it crosses the die parting line, so it is agreed with the foundry. The programmed, repeatable fill of LPDC helps consistency from part to part, while in gravity casting the consistency depends more on pour control.</p>\n<p>Features that need tighter control than either as-cast process can deliver, such as sealing faces, bearing bores and threaded holes, are finished by <a data-link=\"page:services/cnc-machining\">CNC machining of the casting</a>, with general tolerances for the machined features to ISO 2768:2026 where the drawing refers to them. Embedded hardware needs planning at the same stage: if a thick-walled housing requires threaded steel inserts, the guide to <a data-link=\"article:e762e81b-42ae-4001-bfe0-fe020bacac10\">embedding steel threads in aluminum housings</a> explains insert placement that survives the thermal cycling of either process without loosening.</p>",
+      "note": "ISO 8062 corrected (ISO/TS 8062-2 rules, ISO 8062-3:2023 grades); unsourced CT grades and ± values removed; ISO 2768-mK corrected to ISO 2768:2026; service link added"
+    },
+    {
+      "find": "<p>Alloy selection interacts strongly with fill control method. Al-Si7Mg0,3 (A356) remains the workhorse for both processes because its relatively narrow freezing range (approximately 615–555°C) gives predictable, controllable solidification fronts. Alloys with wider freezing ranges, like Al-Si9Cu3 (A319 or similar high-copper variants), solidify over a mushier, less distinct front—this behaves more forgivingly under gravity pour's passive feeding but can cause inconsistent density readings under LPDC if the holding pressure profile isn't recalibrated for the alloy's specific solidus-liquidus spread.</p>",
+      "replace": "<p>Alloy selection interacts strongly with fill control method. AlSi7Mg0,3 (A356) is the workhorse for both processes: it casts well, feeds predictably and responds to T6 heat treatment. Copper-bearing alloys such as AlSi6Cu4 (similar to A319) solidify over a wider temperature range, with a mushier, less distinct solidification front, so the holding pressure profile in LPDC and the riser layout in GDC have to be adapted to the alloy rather than copied from an A356 part.</p>",
+      "note": "unsourced freezing range removed; wrong equation of AlSi9Cu3 with A319 corrected; unsupported 'more forgiving' claim removed"
+    },
+    {
+      "find": "<p>Copper-base alloys and some bronze grades used in marine and pump applications are almost exclusively gravity cast, since the higher pour temperatures (1000–1150°C) and different oxide behavior make pressurized crucible systems significantly more complex and costly to maintain. When your application allows a process pivot entirely—particularly for medium-volume production runs with tighter tolerance needs—it's worth evaluating whether <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> for a polymer or composite variant of the component might better serve your cost and lead-time targets, especially for non-structural housings where metal was historically over-specified.</p>",
+      "replace": "<p>Copper-base alloys and bronze grades used in marine and pump applications are mostly gravity or sand cast, since their much higher pour temperatures and different oxide behaviour make pressurised crucible systems more complex and costly to maintain.</p>",
+      "note": "unsourced temperatures removed; off-topic injection molding service pitch removed"
+    },
+    {
+      "find": "<p>The tooling cost premium for LPDC is front-loaded, meaning the break-even volume against GDC typically falls between 3.000 and 6.000 units annually, depending on part complexity and cavity count. Below this threshold, GDC's lower tooling investment wins on total landed cost even accounting for higher scrap rates from porosity-related rejects. Above this threshold, LPDC's tighter process control reduces scrap enough (often from 8–12% down to 2–4% for thick-wall parts) that the higher tooling and cycle-time cost is absorbed within 12–18 months of production.</p>",
+      "replace": "<p>The tooling and equipment premium for LPDC is front-loaded, so the break-even volume against GDC depends on part complexity, cavity count and the scrap each process produces on the specific part. At low volumes, GDC's lower investment usually wins on total cost even with more porosity rejects; at higher volumes, the lower scrap of a well-tuned LPDC process can pay back the extra investment.</p>",
+      "note": "unsourced break-even volumes, scrap rates and payback period removed"
+    },
+    {
+      "find": "since trapped gas pockets can expand during the solution treatment soak at 530–540°C, causing surface blistering. LPDC's lower baseline porosity makes it the safer choice whenever T6 heat treatment is specified for sections above 15 mm.</p>",
+      "replace": "since trapped gas pockets can expand during the high-temperature solution treatment soak, causing surface blistering, as explained in the guide to <a data-link=\"article:aef1aa6b-b6da-41a7-8727-1cb0c3cde057\">heat treating cast aluminium to T6</a>. LPDC's lower porosity in heavy sections makes it the safer choice when T6 heat treatment is specified for thick-walled parts.</p>",
+      "note": "unsourced temperature and thickness removed; T6 article linked"
+    },
+    {
+      "find": "First, avoid abrupt thickness transitions greater than a 3:1 ratio between adjacent sections—this creates thermal gradients that neither gravity nor low-pressure fill can fully compensate through feeding alone. Second, always specify fillet radii of at least 0,25 times the wall thickness at internal corners to reduce stress concentration and hot-tearing risk during solidification.</p>",
+      "replace": "First, avoid abrupt thickness transitions between adjacent sections, which create thermal gradients that neither gravity nor low-pressure fill can fully compensate through feeding alone. Second, specify generous fillet radii at internal corners to reduce stress concentration and hot-tearing risk during solidification, without making the junction so heavy that it becomes a hot spot.</p>",
+      "note": "unsourced 3:1 and 0,25 t rules removed"
+    },
+    {
+      "find": "typically identified through solidification simulation software like MAGMASOFT or ProCAST before tooling is committed. Simulation-verified riser placement alone can reduce first-article rejection rates by 30–50% on parts with sections above 20 mm, saving significant tooling rework cost downstream.</p>",
+      "replace": "typically identified with solidification simulation software such as MAGMASOFT or ProCAST before tooling is committed. The same models predict where fronts meet and may form cold shuts, as covered in the guide to <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">simulation-driven gating design</a>, so feeding and fill problems can be corrected before the die is cut.</p>",
+      "note": "unsourced 30-50 % removed; simulation article linked"
+    },
+    {
+      "find": "<p>Regardless of which process you select, thick-walled castings destined for pressure-bearing or safety-critical service require verification beyond visual inspection. Radiographic testing per ASTM E505 or ISO 5579, combined with helium or hydraulic pressure decay testing, is the standard qualification path. Porosity acceptance criteria are typically referenced against ASTM E155 reference radiographs, with Grade 1–2 porosity acceptable for most structural applications and Grade 3+ triggering rejection or requalification of the fill profile.</p>\n<p>For components where internal soundness directly affects field safety—hydraulic manifolds rated above 200 bar, for example—100% CT scanning has become increasingly standard rather than sample-based radiography,",
+      "replace": "<p>Regardless of which process you select, thick-walled castings destined for pressure-bearing or safety-critical service require verification beyond visual inspection. Radiographic testing following the basic rules of ISO 5579, combined with helium or hydraulic pressure decay testing, is a common qualification path. Porosity in aluminium castings is often graded against the <a data-link=\"src:astm-e155\">ASTM E155 reference radiographs for aluminium and magnesium castings</a>, which illustrate types and degrees of discontinuities; the acceptable severity level for each zone of the part is agreed between buyer and foundry and written on the drawing. ASTM E505 is the corresponding set for high-pressure die castings.</p>\n<p>For components where internal soundness directly affects field safety, such as high-pressure hydraulic manifolds, some buyers specify CT scanning of every part rather than sample-based radiography,",
+      "note": "E505 corrected (it covers die castings); invented acceptance grades replaced by the agreement principle; unsourced 200 bar and '100 % CT increasingly standard' softened; ASTM E155 source"
+    },
+    {
+      "find": "<p>Gravity Die Casting reliably handles wall thicknesses up to 12–15 mm without special provisions. Beyond this, engineered chills, oversized risers, and simulation-verified gating are required to control porosity, and even then, results are less consistent than Low-Pressure Die Casting for sections above 20 mm.</p>",
+      "replace": "<p>There is no single limit: it depends on the alloy, the geometry and the feeding. As sections get heavier, gravity die casting needs engineered chills, larger risers and simulation-verified gating to control porosity, and results in the heaviest sections are usually less consistent than with Low-Pressure Die Casting.</p>",
+      "note": "unsourced thickness limits removed"
+    },
+    {
+      "find": "<p>Gravity Die Casting is generally more economical below 500–1.000 units due to lower tooling investment,",
+      "replace": "<p>Gravity Die Casting is generally more economical at low volumes due to lower tooling investment,",
+      "note": "unsourced volume removed"
+    },
+    {
+      "find": "For thick sections above 15 mm going to T6 temper, Low-Pressure Die Casting's lower baseline porosity makes it the safer default.</p>",
+      "replace": "For heavy sections going to T6 temper, Low-Pressure Die Casting's lower porosity makes it the safer default.</p>",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "<p>Reference ASTM E155 radiographic standards for acceptance grading, combined with pressure decay or helium leak testing for pressure-bearing components. For safety-critical parts, specify 100% CT scanning rather than sampled radiography to capture the full 3D porosity distribution.</p>",
+      "replace": "<p>For aluminium and magnesium castings, reference the ASTM E155 reference radiographs with an agreed severity level for each zone of the part, combined with pressure decay or helium leak testing for pressure-bearing components. For safety-critical parts, CT scanning of every part captures the full 3D porosity distribution that sampled radiography can miss.</p>",
+      "note": "acceptance by agreement"
+    },
+    {
+      "find": "<p>Low-Pressure Die Casting inverts the pour: a sealed, heated crucible sits below the die, and pressurized inert gas forces molten metal upward",
+      "replace": "<p>Low-Pressure Die Casting inverts the pour: a sealed, heated crucible sits below the die, and gas pressure forces molten metal upward",
+      "note": "consistent with dry air or inert gas"
+    },
+    {
+      "find": "Most copper-base and bronze thick-wall castings remain on Gravity Die Casting for practical and cost reasons.</p>",
+      "replace": "Most copper-base and bronze thick-wall castings remain on gravity processes, permanent mould or sand, for practical and cost reasons.</p>\n<p>More <a data-link=\"page:blog/category/casting\">metal casting articles</a> cover permanent moulds, porosity and heat treatment of castings.</p>",
+      "note": "consistent with the materials section; topic page linked at the end"
+    },
+    {
+      "find": "<p>Mold filling behavior is governed by the Reynolds number of the melt front and the temperature gradient between the liquidus and the die wall.",
+      "replace": "<p>Mould filling behaviour depends on how fast the metal front moves, which decides whether its oxide-covered surface stays intact or folds into the melt, and on how quickly the die extracts heat.",
+      "note": "reviewer: surface turbulence is set by front velocity (critical velocity), not by the Reynolds number alone; the liquidus-to-die gradient wording was imprecise"
+    },
+    {
+      "find": "This is why fill velocity control is the single most important variable engineers must specify before tooling design begins. In Gravity Die Casting, fill velocity is a function of pour height and gate geometry alone—there is no active feedback loop.",
+      "replace": "This is why fill velocity control is one of the first variables engineers must settle before tooling design begins. In Gravity Die Casting, fill velocity is set by pour height, pour rate and the running system—there is no active feedback loop.",
+      "note": "reviewer: superlative softened; 'gate geometry alone' contradicted the takeaways, which name pour rate and the running system"
+    },
+    {
+      "find": "This final holding pressure is what makes LPDC uniquely suited to thick-walled parts.",
+      "replace": "This final holding pressure is what makes LPDC well suited to thick-walled parts.",
+      "note": "reviewer: overclaim softened"
+    },
+    {
+      "find": "<p>Copper-base alloys and bronze grades used in marine and pump applications are mostly gravity or sand cast, since their much higher pour temperatures and different oxide behaviour make pressurised crucible systems more complex and costly to maintain.</p>",
+      "replace": "<p>Copper-base alloys and bronze grades used in marine and pump applications are mostly gravity or sand cast, since their much higher pour temperatures and different oxide behaviour make pressurised crucible systems more demanding. Low-pressure casting of copper alloys does exist, notably for some brass plumbing fittings, but it is a specialised application.</p>",
+      "note": "reviewer: low-pressure casting of brass is used in production for plumbing fittings, so the article must not imply it is impractical"
+    },
+    {
+      "find": "Radiographic testing following the basic rules of ISO 5579, combined with helium or hydraulic pressure decay testing, is a common qualification path.",
+      "replace": "Radiographic testing following the basic rules of ISO 5579, combined with pressure decay or helium leak testing, is a common qualification path.",
+      "note": "reviewer: helium testing is a tracer-gas leak test, not pressure decay"
+    },
+    {
+      "find": "ASTM E505 is the corresponding set for high-pressure die castings.",
+      "replace": "ASTM E505 is the corresponding set for aluminium and magnesium die castings.",
+      "note": "reviewer: E505 scope is die castings as titled"
+    },
+    {
+      "find": "<h3>What inspection standard should I specify for thick-wall porosity acceptance?</h3>",
+      "replace": "<h3>Which inspection standard suits thick-wall porosity acceptance?</h3>",
+      "note": "reviewer: first-person question rephrased"
+    },
+    {
+      "find": "<p>It is technically possible but rare in production due to the higher pour temperatures and oxide behavior of copper alloys, which complicate the sealed crucible and riser tube system. Most copper-base and bronze thick-wall castings remain on gravity processes, permanent mould or sand, for practical and cost reasons.</p>",
+      "replace": "<p>Yes, within limits. Low-pressure casting is used for some brass parts, such as plumbing fittings, but the higher pour temperatures and oxide behaviour of copper alloys make the sealed crucible and riser tube system more demanding. Most copper-base and bronze thick-wall castings, such as marine and pump parts, remain on gravity processes, permanent mould or sand, for practical and cost reasons.</p>",
+      "note": "reviewer: 'rare in production' was wrong for brass plumbing fittings"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-40496",
+        "sentence": "Casting tolerances are indicated on the drawing according to the rules of ISO/TS 8062-2 for moulded parts, and untoleranced cast dimensions can refer to the general tolerance grades of ISO 8062-3 (2023)."
+      },
+      {
+        "pool_id": "astm-e155",
+        "sentence": "Porosity in aluminium castings is often graded against the ASTM E155 reference radiographs for aluminium and magnesium castings, which illustrate types and degrees of discontinuities; the acceptable severity level for each zone of the part is agreed between buyer and foundry and written on the drawing."
+      }
+    ],
+    "internal_links": [
+      "X-ray and CT inspection -> X-Ray and CT Inspection: Detecting Internal Porosity in Safety-Critical Castings (kept, duplicate removed)",
+      "permanent mould casting -> Permanent Mold Casting: The \"Middle Ground\" for Medium Volume Production",
+      "embedding steel threads in aluminum housings -> Die Casting Insert Pins: Embedding Steel Threads in Aluminum Housings (kept)",
+      "heat treating cast aluminium to T6 -> Heat Treating Cast Aluminum: T6 Temper Explained for Structural Parts",
+      "simulation-driven gating design -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot",
+      "CNC machining of the casting -> page:services/cnc-machining",
+      "metal casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Microns Hub routing claim, the injection molding service pitch for polymer variants, the duplicate X-ray link, invented LPDC example profile with times and pressures, cost and volume economics (shortened, covered by the linked permanent mould article).",
+    "figures": [
+      "Gravity die casting (pour cup, sprue, cavity, riser on top, feeding from riser) next to low-pressure die casting (sealed furnace, gas pressure on the melt, riser tube, fill from below into the die)",
+      "Qualitative LPDC gas pressure versus time: tube fill, cavity fill ramp, hold and feed, release (no values)"
+    ],
+    "standards": "ISO 8062 (1994, withdrawn) replaced by ISO/TS 8062-2 rules (linked) and ISO 8062-3:2023 grades; CT grade letters and ± values removed. ISO 2768-mK replaced by ISO 2768:2026 for machined features, no class letters. ASTM E505 corrected: it covers die castings, E155 covers aluminium and magnesium castings in general; invented 'Grade 1-2 acceptable, Grade 3+ reject' rule replaced by agreed severity levels. ISO 5579 named for basic radiographic rules (pool entry iso-57742 exists, not linked to stay at two sources). Reviewer: E505 scope stated as aluminium and magnesium die castings, as titled, instead of 'high-pressure die castings'.",
+    "unsourced": "Removed: 8 mm, 10 mm, 15 mm, 20 mm, 25 mm, 22 mm and 40 mm thickness thresholds; 0,1-0,5 bar/s fill rate; 40-60 % porosity reduction; 25-45 % tooling differential; 0,3-1,0 bar nitrogen; 0,5 m/s critical velocity (mechanism kept); 250-350 °C die preheat; GDC table values (680-740 °C, 0,3-0,6 m/s, 1,2-1,5:1 riser ratio, 12-15 mm ceiling); 500-20.000 units; 0,3-1,2 bar and 30-90 s holding; <1 % vs 3-5 % porosity; 8-12 segments and the whole example profile; LPDC table values; 90-180 s cycle penalty; comparison table porosity, cost, cycle time, volume, Cpk and CT grades; CT7-CT9 / CT6-CT8 and ± mm on 100 mm; 615-555 °C freezing range; 1000-1150 °C copper pour temperature; 3.000-6.000 break-even, 8-12 % / 2-4 % scrap, 12-18 months; 530-540 °C solution temperature; 3:1 transition and 0,25 t fillet rules; 30-50 % rejection reduction; 200 bar; 500-1.000 units. Corrected: A356 described as both wide and narrow freezing range (contradiction removed); AlSi9Cu3 wrongly equated with A319 (now AlSi6Cu4 ~ A319). NADCA link_2 not used: the NADCA product specification standards are for pressure die castings, while E155 is the reference the article names for these castings."
+  }
+}
