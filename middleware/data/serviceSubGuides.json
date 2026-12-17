@@ -3,39 +3,39 @@
     {
       "hu": {
         "slug": "5-tengelyes-vs-3-tengelyes-cnc-maras-mikor-terul-meg-a-tobbletkoltseg",
-        "title": "5-tengelyes vs. 3-tengelyes CNC marás: Mikor térül meg a többletköltség?"
+        "title": "5 tengelyes és 3 tengelyes CNC marás: mikor térül meg a többletköltség"
       },
       "de": {
         "slug": "5-achsen-vs-3-achsen-cnc-fraesen-wann-sich-die-zusaetzlichen-kosten-amortisieren",
-        "title": "5-Achsen- vs. 3-Achsen-CNC-Fräsen: Wann sich die zusätzlichen Kosten amortisieren"
+        "title": "5-Achs- vs. 3-Achs-CNC-Fräsen: Wann sich der Mehraufwand lohnt"
       },
       "es": {
         "slug": "fresado-cnc-5-ejes-frente-a-3-ejes-cuando-el-costo-adicional-se-justifica",
-        "title": "Fresado CNC de 5 ejes frente a 3 ejes: cuándo el costo adicional se justifica"
+        "title": "Fresado CNC de 5 ejes frente a 3 ejes: cuándo se amortiza el sobrecoste"
       },
       "nb": {
         "slug": "5-akse-vs-3-akse-cnc-fresing-naar-ekstrakostnaden-lonner-seg",
-        "title": "5-Akse vs. 3-Akse CNC-Fresing: Når Ekstrakostnaden Lønner Seg"
+        "title": "5-akset mot 3-akset CNC-fresing: når merkostnaden lønner seg"
       },
       "nl": {
         "slug": "5-assen-vs-3-assen-cnc-frezen-wanneer-de-extra-kosten-zich-terugverdienen",
-        "title": "5-Assen vs. 3-Assen CNC Frezen: Wanneer de Extra Kosten Zich Terugverdienen"
+        "title": "5-assig versus 3-assig CNC-frezen: wanneer de extra kosten zich terugverdienen"
       },
       "pl": {
         "slug": "frezowanie-cnc-5-osiowe-a-3-osiowe-kiedy-dodatkowy-koszt-sie-zwraca",
-        "title": "Frezowanie CNC 5-osiowe a 3-osiowe: Kiedy dodatkowy koszt się zwraca"
+        "title": "Frezowanie CNC 5-osiowe a 3-osiowe: kiedy wyższy koszt się zwraca"
       },
       "cs": {
         "slug": "5ose-vs-3ose-cnc-frezovani-kdy-se-dodatecne-naklady-vyplati",
-        "title": "5osé vs. 3osé CNC frézování: Kdy se dodatečné náklady vyplatí"
+        "title": "5osé vs. 3osé CNC frézování: kdy se vyšší náklady vyplatí"
       },
       "fi": {
         "slug": "5-akselinen-vs-3-akselinen-cnc-jyrsinta-milloin-lisakustannus-maksaa-itsensa-takaisin",
-        "title": "5-akselinen vs. 3-akselinen CNC-jyrsintä: Milloin lisäkustannus maksaa itsensä takaisin"
+        "title": "5-akselinen vai 3-akselinen CNC-jyrsintä: milloin lisäkustannus kannattaa"
       },
       "sv": {
         "slug": "5-axlig-kontra-3-axlig-cnc-frasning-nar-den-extra-kostnaden-betalar-sig",
-        "title": "5-axlig kontra 3-axlig CNC-fräsning: När den extra kostnaden betalar sig"
+        "title": "5-axlig kontra 3-axlig CNC-fräsning: när merkostnaden betalar sig"
       },
       "en": {
         "slug": "5-axis-vs-3-axis-cnc-milling-when-the-extra-cost-pays-for-itself",
@@ -43,49 +43,49 @@
       },
       "da": {
         "slug": "5-akset-vs-3-akset-cnc-fraesning-hvornar-den-ekstra-omkostning-betaler-sig-selv",
-        "title": "5-akset vs. 3-akset CNC-fræsning: Hvornår den ekstra omkostning betaler sig selv"
+        "title": "5-akset kontra 3-akset CNC-fræsning: Hvornår merprisen betaler sig"
       },
       "it": {
         "slug": "fresatura-cnc-5-assi-contro-3-assi-quando-il-costo-extra-si-ripaga",
-        "title": "Fresatura CNC a 5 assi contro 3 assi: quando il costo extra si ripaga"
+        "title": "Fresatura CNC a 5 assi o a 3 assi: quando il costo aggiuntivo si ripaga"
       },
       "pt": {
         "slug": "fresagem-cnc-5-eixos-vs-3-eixos-quando-o-custo-extra-se-paga",
-        "title": "Fresagem CNC de 5 Eixos vs. 3 Eixos: Quando o Custo Extra Se Paga"
+        "title": "Fresagem CNC de 5 eixos vs 3 eixos: quando o custo adicional compensa"
       },
       "fr": {
         "slug": "fraisage-cnc-5-axes-vs-3-axes-quand-le-cout-supplementaire-est-rentable",
-        "title": "Fraisage CNC 5 axes vs. 3 axes : quand le coût supplémentaire est rentable"
+        "title": "Fraisage CNC 5 axes ou 3 axes : quand le surcoût est rentable"
       }
     },
     {
       "it": {
         "slug": "minimizzare-vibrazioni-fresatura-cavita-profonde",
-        "title": "Minimizzare il Chiacchiericcio nella Fresatura di Cavità Profonde: Consigli di Progettazione per gli Ingegneri"
+        "title": "Ridurre al minimo il chatter nella fresatura di tasche profonde: consigli di progettazione per ingegneri"
       },
       "pt": {
         "slug": "minimizando-vibracao-fresamento-bolsos-profundos",
-        "title": "Minimizando a Vibração no Fresamento de Bolsos Profundos: Dicas de Design para Engenheiros"
+        "title": "Minimizar a vibração regenerativa na fresagem de caixas profundas: dicas de projeto para engenheiros"
       },
       "da": {
         "slug": "minimering-af-vibrationer-ved-dyb-lommefrsning-designtips-til-ingenirer",
-        "title": "Minimering af vibrationer ved dyb lommefræsning: Designtips til ingeniører"
+        "title": "Minimering af rattering ved fræsning af dybe lommer: Designtips til ingeniører"
       },
       "hu": {
         "slug": "mely-zsebmartas-soran-fellepo-vibracio-minimalizalasa",
-        "title": "A mély zsebmartás során fellépő vibráció minimalizálása: Tervezési tippek mérnököknek"
+        "title": "A berezgés minimalizálása mély zsebek marásánál: tervezési tippek mérnököknek"
       },
       "de": {
         "slug": "minimierung-von-rattern-beim-tieflochfraesen-designtipps-fuer-ingenieure",
-        "title": "Minimierung von Rattern beim Tieflochfräsen: Designtipps für Ingenieure"
+        "title": "Rattern beim Fräsen tiefer Taschen vermeiden: Konstruktionstipps für Ingenieure"
       },
       "nb": {
         "slug": "minimere-vibrasjoner-ved-dyp-lomme-fresing-designtips-for-ingeniorer",
-        "title": "Minimere vibrasjoner ved dyp lomme fresing: Designtips for ingeniører"
+        "title": "Minimere vibrasjoner ved fresing av dype lommer: konstruksjonstips for ingeniører"
       },
       "es": {
         "slug": "minimizar-vibracion-fresado-cavidades-profundas",
-        "title": "Minimizar la vibración en el fresado de cavidades profundas: consejos de diseño para ingenieros"
+        "title": "Cómo reducir las vibraciones en el fresado de cajeras profundas: consejos de diseño para ingenieros"
       },
       "en": {
         "slug": "minimizing-chatter-in-deep-pocket-milling-design-tips-for-engineers",
@@ -93,83 +93,111 @@
       },
       "fi": {
         "slug": "chatterin-minimointi-syvataskujyrsinnassa-suunnitteluvinkkeja-insinooreille",
-        "title": "Chatterin minimointi syvätaskujyrsinnässä: Suunnitteluvinkkejä insinööreille"
+        "title": "Työstötärinän minimointi syvässä taskujyrsinnässä: suunnitteluvinkit insinööreille"
       },
       "sv": {
         "slug": "minimera-skrammel-vid-djupfickfrasning-designtips-for-ingenjorer",
-        "title": "Minimera Skrammel vid Djupfickfräsning: Designtips för Ingenjörer"
+        "title": "Minimera skakningar vid fräsning av djupa fickor: konstruktionstips för ingenjörer"
       },
       "fr": {
         "slug": "minimiser-le-broutage-fraisage-poches-profondes",
-        "title": "Minimiser le broutage lors du fraisage de poches profondes : Conseils de conception pour les ingénieurs"
+        "title": "Réduire le broutement dans le fraisage de poches profondes : conseils de conception pour ingénieurs"
       },
       "nl": {
         "slug": "chatter-minimaliseren-bij-diepe-pocketfrezen-ontwerptips-voor-ingenieurs",
-        "title": "Chatter minimaliseren bij diepe pocketfrezen: ontwerptips voor ingenieurs"
+        "title": "Rateltrillingen minimaliseren bij het frezen van diepe uitsparingen: ontwerptips voor ingenieurs"
       },
       "pl": {
         "slug": "minimalizacja-drgan-podczas-frezowania-glebokich-kieszeni",
-        "title": "Minimalizacja Drgań Podczas Frezowania Głębokich Kieszeni: Porady Projektowe dla Inżynierów"
+        "title": "Ograniczanie drgań samowzbudnych przy frezowaniu głębokich kieszeni: wskazówki projektowe dla inżynierów"
       },
       "cs": {
         "slug": "minimalizace-chveni-pri-hlbokem-kapsovem-frezovani",
-        "title": "Minimalizace chvění při hlubokém kapsovém frézování: Tipy pro konstrukci od inženýrů"
+        "title": "Minimalizace chvění při frézování hlubokých kapes: konstrukční tipy pro inženýry"
       }
     },
     {
+      "sv": {
+        "slug": "restbearbetning-rensa-horn-efter-stora-grovfrasar",
+        "title": "Restbearbetning: rensa hörn efter stora grovfräsar"
+      },
       "de": {
         "slug": "rest-machining-eckenbereinigung-nach-grossen-schruppwerkzeugen",
-        "title": "Rest Machining: Eckenbereinigung nach großen Schruppwerkzeugen"
+        "title": "Restbearbeitung: Ecken nachbearbeiten, die große Schruppwerkzeuge hinterlassen"
+      },
+      "hu": {
+        "slug": "maradekanyag-megmunkalas-a-nagy-nagyolo-szerszamok-altal-hagyott-sarkok-tisztitasa",
+        "title": "Maradékanyag-megmunkálás: a nagy nagyoló szerszámok által hagyott sarkok tisztítása"
       },
       "fr": {
         "slug": "usinage-de-rattrapage-nettoyer-les-coins-laisses-par-les-gros-outils-debauche",
-        "title": "Usinage de rattrapage : Nettoyer les coins laissés par les gros outils d'ébauche"
+        "title": "Usinage de reprise : nettoyer les angles laissés par les gros outils d'ébauche"
+      },
+      "da": {
+        "slug": "restbearbejdning-oprydning-af-hjorner-efterladt-af-store-skrubvaerktojer",
+        "title": "Restbearbejdning: Oprydning af hjørner efterladt af store skrubværktøjer"
       },
       "pt": {
         "slug": "usinagem-de-resto-limpando-cantos-deixados-por-ferramentas-de-desbaste-grandes",
-        "title": "Usinagem de Resto: Limpando Cantos Deixados por Ferramentas de Desbaste Grandes"
+        "title": "Maquinagem de Remanescente: Limpeza dos Cantos Deixados por Ferramentas de Desbaste Grandes"
       },
       "es": {
         "slug": "rectificado-de-restos-limpieza-esquinas-herramientas-desbaste",
-        "title": "Rectificado de Restos: Limpieza de Esquinas Dejadas por Grandes Herramientas de Desbaste"
+        "title": "Mecanizado de material residual: limpieza de las esquinas que dejan las herramientas de desbaste grandes"
       },
       "en": {
         "slug": "rest-machining-cleaning-up-corners-left-by-large-roughing-tools",
         "title": "Rest Machining: Cleaning Up Corners Left by Large Roughing Tools"
       },
+      "pl": {
+        "slug": "obrobka-resztkowa-czyszczenie-naroznikow-po-duzych-narzedziach-zgrubnych",
+        "title": "Obróbka resztkowa: czyszczenie narożników po dużych narzędziach zgrubnych"
+      },
       "it": {
         "slug": "lavorazioni-di-finitura-pulizia-angoli-utensili-sgrossatura",
-        "title": "Lavorazioni di Finitura: Pulizia degli Angoli Lasciati dagli Utensili di Sgrossatura Grandi"
+        "title": "Lavorazione di ripresa: pulire gli angoli lasciati dagli utensili di sgrossatura di grande diametro"
+      },
+      "cs": {
+        "slug": "zbytkove-obrabeni-cisteni-rohu-po-velkych-hrubovacich-nastrojich",
+        "title": "Zbytkové obrábění: čištění rohů po velkých hrubovacích nástrojích"
+      },
+      "nb": {
+        "slug": "restfresing-rensing-av-hjorner-etter-store-grovfresere",
+        "title": "Restfresing: Rensing av hjørner etter store grovfresere"
+      },
+      "fi": {
+        "slug": "jaannoskoneistus-suurten-karkeistustyokalujen-jattamien-kulmien-puhdistus",
+        "title": "Jäännöskoneistus: suurten rouhintatyökalujen jättämien kulmien puhdistus"
       },
       "nl": {
         "slug": "nabewerking-hoekjes-opruimen-grote-groffrezen",
-        "title": "Nabewerking: Hoekjes opruimen die achterblijven door grote groffrezen"
+        "title": "Restfrezen: hoeken opruimen die grote voorfrezen overlaten"
       }
     },
     {
       "it": {
         "slug": "rigidita-componenti-cnc-spessore-pareti-vibrazioni-lavorazione",
-        "title": "Rigidità nei componenti CNC: come lo spessore delle pareti influisce sulle vibrazioni durante la lavorazione"
+        "title": "Rigidità dei pezzi CNC: come lo spessore delle pareti influisce sulle vibrazioni di lavorazione"
       },
       "nl": {
         "slug": "stijfheid-in-cnc-onderdelen-hoe-wanddikte-de-bewerkingstrilling-beinvloedt",
-        "title": "Stijfheid in CNC-onderdelen: Hoe wanddikte de bewerkingstrilling beïnvloedt"
+        "title": "Stijfheid van CNC-onderdelen: hoe wanddikte trillingen bij het bewerken beïnvloedt"
       },
       "cs": {
         "slug": "tuhost-u-cnc-dilu-jak-tloustka-steny-ovlivnuje-vibrace-pri-obrabeni",
-        "title": "Tuhost u CNC dílů: Jak tloušťka stěny ovlivňuje vibrace při obrábění"
+        "title": "Tuhost dílů CNC: jak tloušťka stěny ovlivňuje vibrace při obrábění"
       },
       "da": {
         "slug": "stivhed-i-cnc-dele-hvordan-vaegtykkelse-paavirker-bearbejdningsvibrationer",
-        "title": "Stivhed i CNC-dele: Hvordan vægtykkelse påvirker bearbejdningsvibrationer"
+        "title": "Stivhed i CNC-dele: hvordan vægtykkelsen påvirker vibrationer ved bearbejdning"
       },
       "fi": {
         "slug": "cnc-osien-jykkyys-kuinka-seinaman-paksuus-vaikuttaa-tyostovarinoihin",
-        "title": "CNC-osien jäykkyys: Kuinka seinämän paksuus vaikuttaa työstövärinöihin"
+        "title": "Jäykkyys CNC-osissa: miten seinämänpaksuus vaikuttaa koneistuksen tärinään"
       },
       "pt": {
         "slug": "rigidez-em-pecas-cnc-como-a-espessura-da-parede-afeta-a-vibracao-na-usinagem",
-        "title": "Rigidez em Peças CNC: Como a Espessura da Parede Afeta a Vibração na Usinagem"
+        "title": "Rigidez em peças CNC: como a espessura da parede afeta a vibração na maquinagem"
       },
       "en": {
         "slug": "rigidity-in-cnc-parts-how-wall-thickness-affects-machining-vibration",
@@ -177,57 +205,89 @@
       },
       "pl": {
         "slug": "sztywnosc-w-czesciach-cnc-jak-grubosc-scianki-wplywa-na-wibracje-podczas-obrobki",
-        "title": "Sztywność w częściach CNC: Jak grubość ścianki wpływa na wibracje podczas obróbki"
+        "title": "Sztywność części CNC: jak grubość ścianki wpływa na drgania podczas obróbki"
       },
       "sv": {
         "slug": "styvhet-i-cnc-delar-hur-vaggtjocklek-paverkar-bearbetningsvibrationer",
-        "title": "Styvhet i CNC-delar: Hur väggtjocklek påverkar bearbetningsvibrationer"
+        "title": "Styvhet i CNC-detaljer: så påverkar väggtjockleken bearbetningsvibrationer"
       },
       "es": {
         "slug": "rigidez-en-piezas-cnc-como-el-grosor-de-la-pared-afecta-la-vibracion-del-mecanizado",
-        "title": "Rigidez en piezas CNC: Cómo el grosor de la pared afecta la vibración del mecanizado"
+        "title": "Rigidez en piezas CNC: cómo influye el espesor de pared en la vibración del mecanizado"
       },
       "fr": {
         "slug": "rigidite-pieces-cnc-epaisseur-parois-vibrations-usinage",
-        "title": "Rigidité des pièces CNC : Comment l'épaisseur des parois affecte les vibrations d'usinage"
+        "title": "Rigidité des pièces CNC : comment l'épaisseur de paroi influe sur les vibrations d'usinage"
       },
       "de": {
         "slug": "steifigkeit-bei-cnc-teilen-wandstaerke-bearbeitungsvibration",
-        "title": "Steifigkeit bei CNC-Teilen: Wie die Wandstärke die Bearbeitungsvibration beeinflusst"
+        "title": "Steifigkeit von CNC-Teilen: Wie die Wandstärke Schwingungen bei der Zerspanung beeinflusst"
       },
       "hu": {
         "slug": "merevseg-cnc-alkatreszekben-falvastagsag-megmunkalasi-vibracio",
-        "title": "Merevség CNC alkatrészekben: Hogyan befolyásolja a falvastagság a megmunkálási vibrációt"
+        "title": "Merevség CNC alkatrészeknél: hogyan befolyásolja a falvastagság a megmunkálási rezgést"
       },
       "nb": {
         "slug": "stivhet-i-cnc-deler-hvordan-veggtykkelse-pavirker-maskineringsvibrasjon",
-        "title": "Stivhet i CNC-deler: Hvordan veggtykkelse påvirker maskineringsvibrasjon"
+        "title": "Stivhet i CNC-deler: slik påvirker veggtykkelsen vibrasjoner ved maskinering"
       }
     },
     {
       "de": {
         "slug": "geometrische-bemaung-und-tolerierung-gd-t-kommunikation-der-absicht-an-fertigungsbetriebe",
-        "title": "Geometrische Bemaßung und Tolerierung (GD&T): Kommunikation der Absicht an Fertigungsbetriebe"
+        "title": "Form- und Lagetolerierung (GD&T): Konstruktionsabsicht an Fertigungsbetriebe vermitteln"
       },
       "es": {
         "slug": "dimensionamiento-y-tolerancias-geometricas-gd-t-comunicando-intencion-talleres-mecanicos",
-        "title": "Dimensionamiento y Tolerancias Geométricas (GD&T): Comunicando la Intención a los Talleres Mecánicos"
+        "title": "Dimensionado y tolerado geométrico (GD&T): cómo comunicar la intención de diseño a los talleres de mecanizado"
       },
       "en": {
         "slug": "geometric-dimensioning-and-tolerancing-gd-t-communicating-intent-to-machine-shops",
         "title": "Geometric Dimensioning and Tolerancing (GD&T): Communicating Intent to Machine Shops"
       },
+      "sv": {
+        "slug": "geometrisk-mattsattning-och-toleransangivelse-gdt-kommunicera-konstruktionsavsikten-till-mekaniska-verkstader",
+        "title": "Geometrisk måttsättning och toleransangivelse (GD&T): kommunicera konstruktionsavsikten till mekaniska verkstäder"
+      },
+      "nb": {
+        "slug": "geometrisk-dimensjonering-og-toleransesetting-gdt-formidle-hensikt-til-mekaniske-verksteder",
+        "title": "Geometrisk dimensjonering og toleransesetting (GD&T): formidle hensikt til mekaniske verksteder"
+      },
+      "da": {
+        "slug": "geometrisk-dimensionering-og-tolerancering-gdt-sadan-formidler-du-hensigten-til-vaerksteder",
+        "title": "Geometrisk dimensionering og tolerancering (GD&T): Sådan formidler du hensigten til værksteder"
+      },
       "it": {
         "slug": "dimensionamento-e-tolleranze-geometriche-comunicare-intento-officine-meccaniche",
-        "title": "Dimensionamento e Tolleranze Geometriche (GD&T): Comunicare l'Intento alle Officine Meccaniche"
+        "title": "Quotatura e tolleranze geometriche (GD&T): comunicare le intenzioni alle officine meccaniche"
+      },
+      "cs": {
+        "slug": "geometricke-tolerovani-gdt-jak-sdelit-zamer-obrabecim-dilnam",
+        "title": "Geometrické tolerování (GD&T): jak sdělit záměr obráběcím dílnám"
+      },
+      "pl": {
+        "slug": "wymiarowanie-i-tolerancjowanie-geometryczne-gd-t-jak-przekazac-zamysl-konstrukcyjny-warsztatom-obrobczym",
+        "title": "Wymiarowanie i tolerowanie geometryczne (GD&T): jak przekazać zamysł konstrukcyjny warsztatom obróbczym"
       },
       "fr": {
         "slug": "dimensionnement-et-tolerancement-geometriques-dtg-communiquer-lintention-aux-ateliers-dusinage",
-        "title": "Dimensionnement et Tolérancement Géométriques (DTG) : Communiquer l'intention aux ateliers d'usinage"
+        "title": "Tolérancement géométrique (GD&T) : transmettre l'intention de conception aux ateliers d'usinage"
+      },
+      "pt": {
+        "slug": "dimensionamento-e-tolerancia-geometrica-gd-t-comunicar-a-intencao-as-oficinas-de-usinagem",
+        "title": "Cotagem e Toleranciamento Geométricos (GD&T): comunicar a intenção às oficinas de maquinagem"
+      },
+      "hu": {
+        "slug": "geometriai-turesezes-gdt-a-tervezesi-szandek-kozlese-a-megmunkalo-muhelyekkel",
+        "title": "Geometriai tűrésezés (GD&T): a tervezési szándék közlése a megmunkáló műhelyekkel"
+      },
+      "fi": {
+        "slug": "geometrinen-mitoitus-ja-toleranssit-gd-t-suunnitteluaikeen-valittaminen-konepajoille",
+        "title": "Geometrinen mitoitus ja toleranssit (GD&T): suunnitteluaikeen välittäminen konepajoille"
       },
       "nl": {
         "slug": "geometric-dimensioning-and-tolerancing-gd-t-communiceren-van-intentie-naar-machinefabrieken",
-        "title": "Geometric Dimensioning and Tolerancing (GD&T): Communiceren van Intentie naar Machinefabrieken"
+        "title": "Geometrische maat- en vormtolerering (GD&T): intenties communiceren naar werkplaatsen"
       }
     }
   ],
@@ -235,15 +295,15 @@
     {
       "da": {
         "slug": "drejebaenke-med-drevne-vaerktojer-kombination-af-drejning-og-fraesning",
-        "title": "Drejebænke med drevne værktøjer: Kombination af drejning og fræsning til komplekse geometrier"
+        "title": "Drejebænke med drevne værktøjer: drejning og fræsning til komplekse geometrier"
       },
       "fi": {
         "slug": "pyorivien-tyokalujen-sorvit-sorvauksen-ja-jyrsinnan-yhdistaminen-monimutkaisiin-geometrioihin",
-        "title": "Pyörivien työkalujen sorvit: Sorvauksen ja jyrsinnän yhdistäminen monimutkaisiin geometrioihin"
+        "title": "Pyörivillä työkaluilla varustetut sorvit: sorvauksen ja jyrsinnän yhdistäminen monimutkaisiin muotoihin"
       },
       "hu": {
         "slug": "elo-szerszamos-esztergak-forgacsolas-es-maras-kombinalasa",
-        "title": "Élő szerszámos esztergák: A forgácsolás és marás kombinálása komplex geometriákhoz"
+        "title": "Hajtott szerszámos esztergák: esztergálás és marás összetett geometriákhoz"
       },
       "en": {
         "slug": "live-tooling-lathes-combining-turning-and-milling-for-complex-geometries",
@@ -251,95 +311,123 @@
       },
       "nb": {
         "slug": "dreiebenk-med-drevet-verktoy-kombinere-dreiing-og-fresing-for-komplekse-geometrier",
-        "title": "Dreibenk med drevet verktøy: Kombinere dreiing og fresing for komplekse geometrier"
+        "title": "Dreiebenker med drevne verktøy: dreiing og fresing for komplekse geometrier"
       },
       "pt": {
         "slug": "tornos-de-ferramentas-acionadas-combinando-torneamento-e-fresamento-para-geometrias-complexas",
-        "title": "Tornos de Ferramentas Acionadas: Combinando Torneamento e Fresamento para Geometrias Complexas"
+        "title": "Tornos com ferramentas motorizadas: torneamento e fresagem combinados para geometrias complexas"
       },
       "cs": {
         "slug": "soustruhy-s-pohanenymi-nastroji-kombinace-soustruzeni-a-frezovani",
-        "title": "Soustruhy s poháněnými nástroji: Kombinace soustružení a frézování pro složité geometrie"
+        "title": "Soustruhy s poháněnými nástroji: kombinace soustružení a frézování pro složité geometrie"
       },
       "de": {
         "slug": "drehmaschinen-mit-angetriebenen-werkzeugen-drehen-fraesen-komplexe-geometrien",
-        "title": "Drehmaschinen mit angetriebenen Werkzeugen: Kombinieren von Drehen und Fräsen für komplexe Geometrien"
+        "title": "Drehmaschinen mit angetriebenen Werkzeugen: Drehen und Fräsen für komplexe Geometrien"
       },
       "it": {
         "slug": "torni-con-utensili-motorizzati-tornitura-fresatura-geometrie-complesse",
-        "title": "Torni con utensili motorizzati: combinazione di tornitura e fresatura per geometrie complesse"
+        "title": "Torni con utensili motorizzati: tornitura e fresatura combinate per geometrie complesse"
       },
       "es": {
         "slug": "tornos-de-herramienta-viva-torneado-fresado-geometrias-complejas",
-        "title": "Tornos de Herramienta Viva: Combinación de Torneado y Fresado para Geometrías Complejas"
+        "title": "Tornos con herramientas motorizadas: combinar torneado y fresado para geometrías complejas"
       },
       "sv": {
         "slug": "svarvning-med-roterande-verktyg-kombinera-svarvning-och-frasning-for-komplexa-geometrier",
-        "title": "Svarvning med roterande verktyg: Kombinera svarvning och fräsning för komplexa geometrier"
+        "title": "Svarvar med drivna verktyg: svarvning och fräsning för komplexa geometrier"
       },
       "pl": {
         "slug": "tokarki-z-narzedziami-napedzanymi-toczenie-frezowanie",
-        "title": "Tokarki z narzędziami napędzanymi: Połączenie toczenia i frezowania dla złożonych geometrii"
+        "title": "Tokarki z narzędziami napędzanymi: łączenie toczenia i frezowania dla złożonych geometrii"
       },
       "nl": {
         "slug": "draaimachines-met-aangedreven-gereedschap-combinatie-van-draaien-en-frezen",
-        "title": "Draaimachines met aangedreven gereedschap: Combinatie van draaien en frezen voor complexe geometrieën"
+        "title": "Draaibanken met aangedreven gereedschap: draaien en frezen combineren voor complexe geometrieën"
       },
       "fr": {
         "slug": "tours-a-outils-rotatifs-tournage-fraisage-geometries-complexes",
-        "title": "Tours à outils rotatifs : combiner le tournage et le fraisage pour des géométries complexes"
+        "title": "Tours à outils animés : combiner tournage et fraisage pour des géométries complexes"
       }
     },
     {
+      "hu": {
+        "slug": "svajci-tipusu-esztergalas-mikor-valasszunk-toloorsos-gepet-kis-atmeroju-alkatreszekhez",
+        "title": "Svájci típusú esztergálás: mikor válasszunk mozgó főorsós gépet kis átmérőjű alkatrészekhez"
+      },
+      "cs": {
+        "slug": "soustruzeni-na-dlouhotocnem-automatu-kdy-zvolit-posuvny-vretenik-pro-male-prumery",
+        "title": "Soustružení na dlouhotočném automatu: kdy zvolit posuvný vřeteník pro malé průměry"
+      },
+      "nb": {
+        "slug": "langdreiing-nar-du-bor-velge-glidende-spindelstokk-for-deler-med-liten-diameter",
+        "title": "Langdreiing: når du bør velge glidende spindelstokk for deler med liten diameter"
+      },
+      "sv": {
+        "slug": "swiss-type-svarvning-nar-du-ska-valja-glidande-spindelstock-for-sma-diametrar",
+        "title": "Långsvarvning: när du ska välja glidande spindelstock för små diametrar"
+      },
       "en": {
         "slug": "swiss-type-turning-when-to-choose-sliding-headstock-for-small-diameter-parts",
         "title": "Swiss-Type Turning: When to Choose Sliding Headstock for Small Diameter Parts"
       },
       "pt": {
         "slug": "torneamento-tipo-suico-quando-escolher-cabecote-deslizante-para-pecas-de-pequeno-diametro",
-        "title": "Torneamento Tipo Suíço: Quando Escolher o Cabeçote Deslizante para Peças de Pequeno Diâmetro"
+        "title": "Torneamento tipo suíço: quando escolher o cabeçote móvel para peças de pequeno diâmetro"
+      },
+      "fi": {
+        "slug": "swiss-sorvaus-milloin-valita-liukukarapukki-pienihalkaisijaisille-kappaleille",
+        "title": "Swiss-sorvaus: milloin valita liukukarapukki pienihalkaisijaisille kappaleille"
       },
       "nl": {
         "slug": "zwitsers-draaien-wanneer-te-kiezen-voor-schuifkop",
-        "title": "Zwitsers draaien: Wanneer te kiezen voor een schuifkop voor onderdelen met een kleine diameter"
+        "title": "Langdraaien: wanneer kies je een glijdende spindelkast voor onderdelen met kleine diameter"
       },
       "it": {
         "slug": "tornitura-swiss-type-quando-scegliere-la-testa-scorrevole",
-        "title": "Tornitura Swiss-Type: Quando Scegliere la Testa Scorrevole per Pezzi di Piccolo Diametro"
+        "title": "Tornitura a fantina mobile: quando sceglierla per pezzi di piccolo diametro"
       },
       "fr": {
         "slug": "tournage-suisse-tete-mobile-petites-pieces",
-        "title": "Tournage de type Suisse : quand choisir la tête mobile pour les pièces de petit diamètre"
+        "title": "Tournage de type suisse : quand choisir la poupée mobile pour les pièces de petit diamètre"
       },
       "de": {
         "slug": "drehen-nach-schweizer-art-wann-man-den-schlittenkopf-fur-kleinteile-mit-kleinem-durchmesser-wahlt",
-        "title": "Drehen nach Schweizer Art: Wann man den Schlittenkopf für Kleinteile mit kleinem Durchmesser wählt"
+        "title": "Langdrehen: Wann sich ein Langdrehautomat für Teile mit kleinem Durchmesser lohnt"
       },
       "es": {
         "slug": "torneado-tipo-suizo-cabezal-deslizante-piezas-pequeno-diametro",
-        "title": "Torneado Tipo Suizo: Cuándo Elegir Cabezal Deslizante para Piezas de Pequeño Diámetro"
+        "title": "Torneado suizo: cuándo elegir un cabezal móvil para piezas de diámetro pequeño"
+      },
+      "da": {
+        "slug": "swiss-type-drejning-hvornar-man-skal-vaelge-glidende-spindelstok-til-emner-med-lille-diameter",
+        "title": "Swiss-type-drejning: Hvornår man skal vælge glidende spindelstok til emner med lille diameter"
+      },
+      "pl": {
+        "slug": "toczenie-szwajcarskie-kiedy-wybrac-wrzeciennik-przesuwny-przy-malych-srednicach",
+        "title": "Toczenie szwajcarskie: kiedy wybrać wrzeciennik przesuwny przy małych średnicach"
       }
     },
     {
       "nb": {
         "slug": "rifleoperasjoner-design-for-diamant-vs-rette-monstre",
-        "title": "Rifleoperasjoner: Design for diamant- vs. rette mønstre"
+        "title": "Rifling: Konstruksjon for diamantmønster og rett mønster"
       },
       "fr": {
         "slug": "operations-de-moletage-conception-motifs-losange-droits",
-        "title": "Opérations de moletage : Conception pour les motifs en losange et droits"
+        "title": "Opérations de moletage : concevoir des motifs losangés ou droits"
       },
       "hu": {
         "slug": "recezes-gyemant-vs-egyenes-mintak-tervezese",
-        "title": "Recézés: Gyémánt vs. Egyenes Minták Tervezése"
+        "title": "Recézési műveletek: tervezés rombuszos és egyenes mintához"
       },
       "cs": {
         "slug": "vroubkovani-navrh-diamantovych-a-rovnych-vzoru",
-        "title": "Vroubkování: Návrh diamantových a rovných vzorů"
+        "title": "Rádlování: konstrukce křížového a přímého vzoru"
       },
       "de": {
         "slug": "raendeloperationen-design-fuer-diamant-vs-gerade-muster",
-        "title": "Rändeloperationen: Design für Diamant- vs. Gerade Muster"
+        "title": "Rändeln: Konstruktion von Kreuzrändel und Geradrändel im Vergleich"
       },
       "en": {
         "slug": "knurling-operations-designing-for-diamond-vs-straight-patterns",
@@ -347,51 +435,103 @@
       },
       "pl": {
         "slug": "operacje-radelkowania-projektowanie-wzorow-diamentowych-i-prostych",
-        "title": "Operacje radełkowania: Projektowanie wzorów diamentowych i prostych"
+        "title": "Radełkowanie: projektowanie pod kątem wzoru rombowego i prostego"
       },
       "es": {
         "slug": "operaciones-de-moleteado-diseno-para-patrones-de-diamante-vs-rectos",
-        "title": "Operaciones de moleteado: Diseño para patrones de diamante vs. rectos"
+        "title": "Operaciones de moleteado: diseño de patrones en rombo frente a rectos"
       },
       "fi": {
         "slug": "rullausoperaatiot-timanttikuvion-ja-suoran-kuvion-suunnittelu",
-        "title": "Rullausoperaatiot: Timanttikuvion ja suoran kuvion suunnittelu"
+        "title": "Riffelöinti: timanttikuvion ja suoran kuvion suunnittelu"
       },
       "nl": {
         "slug": "kartelen-ontwerpen-voor-diamant-vs-rechte-patronen",
-        "title": "Knoedelen: Ontwerpen voor Diamant- vs. Rechte Patronen"
+        "title": "Kartelbewerkingen: ontwerpen voor ruitkartel versus rechte kartel"
       },
       "it": {
         "slug": "operazioni-di-zigrinatura-progettazione-per-modelli-a-rombi-vs-lineari",
-        "title": "Operazioni di zigrinatura: progettazione per modelli a rombi vs. lineari"
+        "title": "Operazioni di zigrinatura: progettare zigrinature rombiche o diritte"
       },
       "da": {
         "slug": "rillet-operationer-design-for-diamant-vs-lige-monstre",
-        "title": "Rillet Operationer: Design for Diamant vs. Lige Mønstre"
+        "title": "Rændingsoperationer: Konstruktion af rudemønster vs. lige mønster"
       },
       "pt": {
         "slug": "operacoes-de-recartilhamento-projetando-para-padroes-diamante-vs-reto",
-        "title": "Operações de Recartilhamento: Projetando para Padrões Diamante vs. Reto"
+        "title": "Operações de Recartilhamento: Projeto para Padrões Diamantado vs. Reto"
       },
       "sv": {
         "slug": "lattring-operationer-design-for-diamant-vs-raka-monster",
-        "title": "Kräpplingsoperationer: Design för diamant- vs. raka mönster"
+        "title": "Rändlingsoperationer: konstruktion för diamantmönster och rakt mönster"
       }
     },
     {
+      "pl": {
+        "slug": "dobor-maszyny-do-twojej-czesci-vmc-hmc-czy-centrum-tokarsko-frezarskie-przewodnik-decyzyjny",
+        "title": "Dobór maszyny do Twojej części: VMC, HMC czy centrum tokarsko-frezarskie – przewodnik decyzyjny"
+      },
+      "it": {
+        "slug": "scelta-della-macchina-per-il-vostro-pezzo-guida-alla-decisione-tra-vmc-hmc-e-tornio-fresa",
+        "title": "Scelta della macchina per il vostro pezzo: guida alla decisione tra VMC, HMC e tornio-fresa"
+      },
+      "nb": {
+        "slug": "maskinvalg-for-din-del-vmc-hmc-eller-dreie-fresesenter-en-beslutningsguide",
+        "title": "Maskinvalg for din del: VMC, HMC eller dreie-fresesenter – en beslutningsguide"
+      },
+      "da": {
+        "slug": "valg-af-maskine-til-din-del-vmc-mod-hmc-mod-drejefraesecenter-en-beslutningsguide",
+        "title": "Valg af maskine til din del: VMC mod HMC mod drejefræsecenter – en beslutningsguide"
+      },
+      "fr": {
+        "slug": "choisir-la-machine-pour-votre-piece-guide-de-decision-vmc-hmc-ou-tournage-fraisage",
+        "title": "Choisir la machine pour votre pièce : guide de décision VMC, HMC ou tournage-fraisage"
+      },
       "en": {
         "slug": "machine-selection-for-your-part-vmc-vs-hmc-vs-turn-mill-decision-guide",
         "title": "Machine Selection for Your Part: VMC vs. HMC vs. Turn-Mill Decision Guide"
+      },
+      "es": {
+        "slug": "seleccion-de-maquina-para-su-pieza-guia-de-decision-entre-vmc-hmc-y-centros-de-torneado-fresado",
+        "title": "Selección de máquina para su pieza: guía de decisión entre VMC, HMC y centros de torneado-fresado"
+      },
+      "pt": {
+        "slug": "escolha-da-maquina-para-a-sua-peca-guia-de-decisao-entre-vmc-hmc-e-torno-fresadora",
+        "title": "Escolha da máquina para a sua peça: guia de decisão entre VMC, HMC e torno-fresadora"
+      },
+      "fi": {
+        "slug": "koneen-valinta-osallesi-vmc-vs-hmc-vs-sorvi-jyrsinkone-paatosopas",
+        "title": "Koneen valinta osallesi: VMC vs. HMC vs. sorvi-jyrsinkone – päätösopas"
+      },
+      "hu": {
+        "slug": "gepvalasztas-az-alkatreszhez-vmc-hmc-vagy-esztergalo-maro-dontesi-utmutato",
+        "title": "Gépválasztás az alkatrészhez: VMC, HMC vagy esztergáló-maró döntési útmutató"
+      },
+      "de": {
+        "slug": "maschinenwahl-fuer-ihr-bauteil-vmc-hmc-oder-dreh-fraeszentrum-entscheidungshilfe",
+        "title": "Maschinenwahl für Ihr Bauteil: VMC, HMC oder Dreh-Fräszentrum – Entscheidungshilfe"
+      },
+      "nl": {
+        "slug": "machinekeuze-voor-uw-onderdeel-vmc-hmc-of-draai-freescentrum-een-beslisgids",
+        "title": "Machinekeuze voor uw onderdeel: VMC, HMC of draai-freescentrum, een beslisgids"
+      },
+      "cs": {
+        "slug": "volba-stroje-pro-vas-dil-pruvodce-rozhodovanim-mezi-vmc-hmc-a-soustruznicko-frezovacim-centrem",
+        "title": "Volba stroje pro váš díl: průvodce rozhodováním mezi VMC, HMC a soustružnicko-frézovacím centrem"
+      },
+      "sv": {
+        "slug": "maskinval-for-din-detalj-beslutsguide-for-vmc-hmc-och-svarv-frascenter",
+        "title": "Maskinval för din detalj: beslutsguide för VMC, HMC och svarv-fräscenter"
       }
     },
     {
       "es": {
         "slug": "rugosidad-superficial-ra-08-frente-a-32",
-        "title": "Rugosidad Superficial Ra: Cómo se ve 0.8μm frente a 3.2μm"
+        "title": "Rugosidad superficial Ra: cómo se ve Ra 0,8 μm frente a Ra 3,2 μm"
       },
       "fr": {
         "slug": "rugosite-surface-ra-0-8-microns-vs-3-2-microns",
-        "title": "Rugosité de Surface Ra : Ce à quoi ressemblent 0,8 µm par rapport à 3,2 µm"
+        "title": "Rugosité de surface Ra : l'aspect d'un état Ra 0,8 face à Ra 3,2"
       },
       "en": {
         "slug": "surface-roughness-ra-what-0-8-m-looks-like-vs-3-2-m",
@@ -399,47 +539,47 @@
       },
       "nb": {
         "slug": "overflateruhet-ra-08-vs-32-mikrometer",
-        "title": "Overflateruhet Ra: Hvordan 0,8 μm ser ut sammenlignet med 3,2 μm"
+        "title": "Overflateruhet Ra: slik ser 0,8 μm ut sammenlignet med 3,2 μm"
       },
       "nl": {
         "slug": "oppervlakteruwheid-ra-0-8-micron-vs-3-2-micron",
-        "title": "Oppervlakteruwheid Ra: Hoe 0,8μm eruitziet vergeleken met 3,2μm"
+        "title": "Oppervlakteruwheid Ra: hoe 0,8 micrometer eruitziet ten opzichte van 3,2 micrometer"
       },
       "fi": {
         "slug": "pinnan-karheus-ra-0-8-vs-3-2-mikrometria",
-        "title": "Pinnan karheus Ra: miltä 0,8 μm näyttää verrattuna 3,2 μm:iin"
+        "title": "Pinnankarheus Ra: miltä pinta näyttää arvoilla 0,8 ja 3,2"
       },
       "pl": {
         "slug": "chropowatosc-powierzchni-ra-0-8-pm-vs-3-2-pm",
-        "title": "Chropowatość powierzchni Ra: Jak wygląda 0,8 μm w porównaniu do 3,2 μm"
+        "title": "Chropowatość powierzchni Ra: jak wygląda 0,8 μm w porównaniu z 3,2 μm"
       },
       "pt": {
         "slug": "rugosidade-superficial-ra-08m-vs-32m",
-        "title": "Rugosidade Superficial Ra: O que 0,8μm Parece vs. 3,2μm"
+        "title": "Rugosidade superficial Ra: o aspeto de 0,8 μm versus 3,2 μm"
       },
       "it": {
         "slug": "rugosita-superficiale-ra-0-8-micron-vs-3-2-micron",
-        "title": "Rugosità Superficiale Ra: Cosa Sembra 0.8μm vs 3.2μm"
+        "title": "Rugosità superficiale Ra: che aspetto ha 0,8μm rispetto a 3,2μm"
       },
       "hu": {
         "slug": "feluleti-erdosseg-ra-0-8-mikron-vs-3-2-mikron",
-        "title": "Felületi érdesség Ra: Mi a különbség a 0,8 µm és a 3,2 µm között?"
+        "title": "Felületi érdesség Ra: így néz ki a 0,8 μm és a 3,2 μm"
       },
       "de": {
         "slug": "oberflaechenrauheit-ra-0-8-vs-3-2-mikrometer",
-        "title": "Oberflächenrauheit Ra: Was 0,8 µm im Vergleich zu 3,2 µm bedeutet"
+        "title": "Oberflächenrauheit Ra: Wie 0,8 μm und 3,2 μm aussehen"
       },
       "cs": {
         "slug": "drazka-ra-jak-vypada-08-um-oproti-32-um",
-        "title": "Drážka Ra: Jak vypadá 0,8 μm oproti 3,2 μm"
+        "title": "Drsnost povrchu Ra: jak vypadá 0,8 μm oproti 3,2 μm"
       },
       "sv": {
         "slug": "ytjamhet-ra-08-vs-32-mikrometer",
-        "title": "Ytjämnhet Ra: Vad 0,8 μm ser ut jämfört med 3,2 μm"
+        "title": "Ytjämnhet Ra: Hur 0,8 μm ser ut jämfört med 3,2 μm"
       },
       "da": {
         "slug": "overfladeruhedhed-ra-0-8-vs-3-2-mikrometer",
-        "title": "Overfladeruhedhed Ra: Hvad 0,8μm ligner sammenlignet med 3,2μm"
+        "title": "Overfladeruhed Ra: Sådan ser Ra 0,8 ud i forhold til Ra 3,2"
       }
     }
   ],
@@ -447,39 +587,39 @@
     {
       "de": {
         "slug": "laserschneiden-vs-wasserstrahlschneiden-dicke-platten",
-        "title": "Laserschneiden vs. Wasserstrahlschneiden: Die richtige Methode für dicke Platten wählen"
+        "title": "Laserschneiden vs. Wasserstrahlschneiden: die richtige Methode für dicke Platten"
       },
       "cs": {
         "slug": "laserove-rezani-vs-vodni-paprsek-pro-silne-plechy",
-        "title": "Laserové řezání vs. vodní paprsek: Výběr správné metody pro silné plechy"
+        "title": "Laserové řezání vs. vodní paprsek: volba správné metody pro tlusté plechy"
       },
       "nl": {
         "slug": "lasersnijden-versus-waterstraalsnijden-dikke-platen",
-        "title": "Lasersnijden versus Waterstraalsnijden: De juiste methode kiezen voor dikke platen"
+        "title": "Lasersnijden versus waterstraalsnijden: de juiste methode voor dikke plaat"
       },
       "da": {
         "slug": "laserskaring-vs-vandstraleskaring-valg-af-den-rigtige-metode-til-tykke-plader",
-        "title": "Laserskæring vs. vandstråleskæring: Valg af den rigtige metode til tykke plader"
+        "title": "Laserskæring eller vandskæring: valg af den rette metode til tyk plade"
       },
       "fi": {
         "slug": "laserleikkaus-vs-vesisuihku-paksuille-levyille",
-        "title": "Laserleikkaus vs. Vesisuihku: Oikean menetelmän valinta paksuille levyille"
+        "title": "Laserleikkaus vai vesisuihkuleikkaus: oikea menetelmä paksulle levylle"
       },
       "nb": {
         "slug": "laserskjaring-vs-vannskjaring-velge-riktig-metode-for-tykk-plate",
-        "title": "Laserskjæring vs. Vannskjæring: Velge Riktig Metode for Tykk Plate"
+        "title": "Laserskjæring vs. vannskjæring: velge riktig metode for tykk plate"
       },
       "pt": {
         "slug": "corte-a-laser-vs-jato-de-agua-escolhendo-o-metodo-certo-para-chapas-grossas",
-        "title": "Corte a Laser vs. Jato de Água: Escolhendo o Método Certo para Chapas Grossas"
+        "title": "Corte a laser vs. jato de água: como escolher o método para chapa grossa"
       },
       "fr": {
         "slug": "decoupe-laser-vs-jet-d-eau-choisir-la-bonne-methode-pour-les-plaques-epaisses",
-        "title": "Découpe laser vs jet d'eau : Choisir la bonne méthode pour les plaques épaisses"
+        "title": "Découpe laser ou jet d'eau : choisir la bonne méthode pour les tôles épaisses"
       },
       "it": {
         "slug": "taglio-laser-vs-waterjet-scegliere-il-metodo-giusto-per-piastre-spesse",
-        "title": "Taglio laser vs. Waterjet: scegliere il metodo giusto per piastre spesse"
+        "title": "Taglio laser o getto d'acqua: scegliere il metodo giusto per le lamiere spesse"
       },
       "en": {
         "slug": "laser-cutting-vs-waterjet-choosing-the-right-method-for-thick-plate",
@@ -487,25 +627,25 @@
       },
       "sv": {
         "slug": "laserskarning-kontra-vattenskarning-valja-ratt-metod-for-tjock-plat",
-        "title": "Laserskärning kontra Vattenskärning: Välja rätt metod för tjock plåt"
+        "title": "Laserskärning kontra vattenskärning: välja rätt metod för tjock plåt"
       },
       "hu": {
         "slug": "lezeres-vagas-vs-vizsugaras-vagas-vastag-lemezekhez",
-        "title": "Lézeres vágás vs. vízsugaras vágás: A megfelelő módszer kiválasztása vastag lemezekhez"
+        "title": "Lézervágás vagy vízsugaras vágás: a megfelelő módszer kiválasztása vastag lemezhez"
       },
       "es": {
         "slug": "corte-por-laser-vs-chorro-de-agua-placas-gruesas",
-        "title": "Corte por láser vs. Chorro de agua: Elegir el método adecuado para placas gruesas"
+        "title": "Corte por láser vs. chorro de agua: cómo elegir el método adecuado para chapa gruesa"
       },
       "pl": {
         "slug": "ciecie-laserem-a-ciecie-strumieniem-wody-wybor-metody-dla-grubych-blach",
-        "title": "Cięcie laserem a cięcie strumieniem wody: Wybór odpowiedniej metody dla grubych blach"
+        "title": "Cięcie laserowe a waterjet: wybór metody dla grubych blach"
       }
     },
     {
       "fi": {
         "slug": "reiitys-vs-laserleikkaus-milloin-tyokaluihin-panostaminen-kannattaa",
-        "title": "Rei'itys vs. Laserleikkaus: Milloin Työkaluihin Panostaminen Kannattaa"
+        "title": "Stanssaus vs. laserleikkaus: milloin työkaluinvestointi kannattaa"
       },
       "en": {
         "slug": "punching-vs-laser-cutting-when-tooling-up-makes-sense",
@@ -513,61 +653,61 @@
       },
       "de": {
         "slug": "stanzen-vs-laserschneiden-wann-sich-werkzeugkosten-lohnen",
-        "title": "Stanzen vs. Laserschneiden: Wann sich Werkzeugkosten lohnen"
+        "title": "Stanzen vs. Laserschneiden: Wann sich Werkzeuginvestitionen lohnen"
       },
       "pl": {
         "slug": "wykrawanie-a-ciecie-laserowe-kiedy-inwestycja-w-oprzyrzadowanie-ma-sens",
-        "title": "Wykrawanie a cięcie laserowe: kiedy inwestycja w oprzyrządowanie ma sens"
+        "title": "Wykrawanie a cięcie laserowe: kiedy opłaca się inwestycja w oprzyrządowanie"
       },
       "it": {
         "slug": "punzonatura-vs-taglio-laser-quando-attrezzaggio-ha-senso",
-        "title": "Punzonatura vs. Taglio Laser: Quando l'Attrezzaggio Ha Senso"
+        "title": "Punzonatura e taglio laser: quando conviene investire nelle attrezzature"
       },
       "cs": {
         "slug": "derovani-vs-laserove-rezani-kdy-se-vyplati-investovat-do-nastroju",
-        "title": "Děrování vs. laserové řezání: Kdy se vyplatí investovat do nástrojů"
+        "title": "Vysekávání vs. řezání laserem: kdy se vyplatí investice do nástrojů"
       },
       "pt": {
         "slug": "puncao-vs-corte-a-laser-quando-o-investimento-em-ferramentas-faz-sentido",
-        "title": "Punção vs. Corte a Laser: Quando o Investimento em Ferramentas Faz Sentido"
+        "title": "Puncionagem vs. corte a laser: quando compensa investir em ferramentas"
       },
       "hu": {
         "slug": "lyukasztas-vs-lezervagas-mikor-eri-meg-a-szerszamozas",
-        "title": "Lyukasztás vs. Lézervágás: Mikor Éri Meg a Szerszámozás?"
+        "title": "Lyukasztás vagy lézervágás: mikor éri meg a szerszámozás"
       },
       "nb": {
         "slug": "stansing-vs-laserskjaring-nar-det-lonner-seg-a-investere-i-verktoy",
-        "title": "Stansing vs. Laserskjæring: Når det lønner seg å investere i verktøy"
+        "title": "Stansing vs. laserskjæring: når lønner det seg å investere i verktøy"
       },
       "sv": {
         "slug": "stansning-kontra-laserskarning-nar-det-ar-vettigt-att-investera-i-verktyg",
-        "title": "Stansning kontra laserskärning: När det är vettigt att investera i verktyg"
+        "title": "Stansning mot laserskärning: när det lönar sig att investera i verktyg"
       },
       "nl": {
         "slug": "ponsen-vs-lasersnijden-wanneer-het-loont-om-te-investeren-in-gereedschap",
-        "title": "Ponsen vs. Lasersnijden: Wanneer het loont om te investeren in gereedschap"
+        "title": "Ponsen versus lasersnijden: wanneer gereedschap de investering waard is"
       },
       "es": {
         "slug": "punzonado-vs-corte-por-laser-cuando-tiene-sentido-invertir-en-herramientas",
-        "title": "Punzonado vs. Corte por Láser: Cuándo Tiene Sentido Invertir en Herramientas"
+        "title": "Punzonado frente a corte por láser: cuándo compensa invertir en utillaje"
       },
       "fr": {
         "slug": "poinconnage-vs-decoupe-laser-quand-l-outillage-est-rentable",
-        "title": "Poinçonnage vs. Découpe Laser : Quand l'outillage est rentable"
+        "title": "Poinçonnage ou découpe laser : quand investir dans un outillage"
       },
       "da": {
         "slug": "stansning-vs-laserskaring-hvornar-det-kan-betale-sig-at-investere-i-vaerktoj",
-        "title": "Stansning vs. Laserskæring: Hvornår det kan betale sig at investere i værktøj"
+        "title": "Stansning vs. laserskæring: hvornår giver investering i værktøj mening"
       }
     },
     {
       "es": {
         "slug": "diferencias-calidad-corte-laser-fibra-co2-metales-reflectantes",
-        "title": "Diferencias en la Calidad de Corte entre Láser de Fibra y CO2 en Metales Reflectantes"
+        "title": "Láser de fibra frente a láser de CO2: diferencias de calidad de corte en metales reflectantes"
       },
       "it": {
         "slug": "fiber-laser-vs-co2-laser-qualita-taglio-metalli-riflettenti",
-        "title": "Fiber Laser vs. CO2 Laser: Differenze nella Qualità di Taglio dei Metalli Riflettenti"
+        "title": "Laser a fibra e laser CO2: differenze di qualità del taglio nei metalli riflettenti"
       },
       "en": {
         "slug": "fiber-laser-vs-co2-laser-cut-quality-differences-in-reflective-metals",
@@ -575,81 +715,81 @@
       },
       "fi": {
         "slug": "kuitulaser-vs-co2-laser-leikkauslaadun-erot-heijastavissa-metalleissa",
-        "title": "Kuitulaser vs. CO2-laser: Leikkauslaadun erot heijastavissa metalleissa"
+        "title": "Kuitulaser vs. CO2-laser: leikkauslaatuerot heijastavilla metalleilla"
       },
       "pt": {
         "slug": "fibra-laser-vs-laser-co2-diferencas-na-qualidade-de-corte-em-metais-refletivos",
-        "title": "Fibra Laser vs. Laser CO2: Diferenças na Qualidade de Corte em Metais Refletivos"
+        "title": "Laser de fibra vs. laser de CO2: diferenças na qualidade de corte em metais reflexivos"
       },
       "hu": {
         "slug": "szal-laser-vs-co2-laser-vagasi-minoseg-kulonbsegek-tukrozodo-femeknel",
-        "title": "Szál lézer vs. CO2 lézer: Vágási minőség különbségek tükröződő fémeknél"
+        "title": "Szállézer és CO2-lézer: a vágásminőség különbségei visszaverő fémeken"
       },
       "nl": {
         "slug": "vezellaser-vs-co2-laser-verschillen-snijkwaliteit-reflecterende-metalen",
-        "title": "Vezellaser versus CO2-laser: Verschillen in snijkwaliteit bij reflecterende metalen"
+        "title": "Vezellaser versus CO2-laser: verschillen in snijkwaliteit bij reflecterende metalen"
       },
       "de": {
         "slug": "faserlaser-vs-co2-laser-unterschiede-schnittqualitaet-reflektierende-metalle",
-        "title": "Faserlaser vs. CO2-Laser: Unterschiede bei der Schnittqualität bei reflektierenden Metallen"
+        "title": "Faserlaser vs. CO2-Laser: Unterschiede der Schnittqualität bei reflektierenden Metallen"
       },
       "pl": {
         "slug": "wlokno-laserowe-kontra-laser-co2-jakosc-ciecia-metali-odblaskowych",
-        "title": "Włókno laserowe kontra laser CO2: Różnice w jakości cięcia metali odblaskowych"
+        "title": "Laser światłowodowy a laser CO2: różnice w jakości cięcia metali odbijających światło"
       },
       "fr": {
         "slug": "laser-fibre-vs-laser-co2-differences-qualite-coupe-metaux-reflectants",
-        "title": "Laser Fibre vs. Laser CO2 : Différences de qualité de coupe sur les métaux réfléchissants"
+        "title": "Laser à fibre et laser CO2 : différences de qualité de coupe sur les métaux réfléchissants"
       },
       "da": {
         "slug": "fiberlaser-vs-co2-laser-skaerekvalitet-reflekterende-metaller",
-        "title": "Fiberlaser vs. CO2-laser: Forskelle i skærekvalitet for reflekterende metaller"
+        "title": "Fiberlaser vs. CO2-laser: Forskelle i snitkvalitet i reflekterende metaller"
       },
       "cs": {
         "slug": "vlaknovy-laser-vs-co2-laser-rozdily-v-kvalite-rezu-u-reflexnich-kovu",
-        "title": "Vláknový laser vs. CO2 laser: Rozdíly v kvalitě řezu u reflexních kovů"
+        "title": "Vláknový laser vs. CO2 laser: rozdíly v kvalitě řezu u odrazivých kovů"
       },
       "sv": {
         "slug": "fiberlaser-vs-co2-laser-skillnader-i-skarkvalitet-for-reflekterande-metaller",
-        "title": "Fiberlaser vs. CO2-laser: Skillnader i skärkvalitet för reflekterande metaller"
+        "title": "Fiberlaser jämfört med CO2-laser: skillnader i skärkvalitet i reflekterande metaller"
       },
       "nb": {
         "slug": "fiberlaser-vs-co2-laser-forskjeller-i-kuttekvalitet-for-reflekterende-metaller",
-        "title": "Fiberlaser vs. CO2-laser: Forskjeller i kuttekvalitet for reflekterende metaller"
+        "title": "Fiberlaser mot CO2-laser: forskjeller i kantkvalitet i reflekterende metaller"
       }
     },
     {
       "fi": {
         "slug": "pesimisen-strategiat-osan-geometria-vaikuttaa-materiaalihukkaan-ja-kustannuksiin",
-        "title": "Pesimisen strategiat: Miten osan geometria vaikuttaa materiaalihukkaan ja kustannuksiin"
+        "title": "Ladontastrategiat: miten osan geometria vaikuttaa materiaalihukkaan ja kustannuksiin"
       },
       "sv": {
         "slug": "nastningsstrategier-delgeometri-paverkar-materialspill-kostnad",
-        "title": "Nästningsstrategier: Hur delgeometrin påverkar materialspill och kostnad"
+        "title": "Nästningsstrategier: hur detaljgeometrin påverkar materialspill och kostnad"
       },
       "de": {
         "slug": "nesting-strategien-teilegeometrie-materialverschwendung-kosten",
-        "title": "Nesting-Strategien: Wie die Teilegeometrie Materialverschwendung und Kosten beeinflusst"
+        "title": "Schachtelungsstrategien: Wie die Teilegeometrie Materialverschnitt und Kosten beeinflusst"
       },
       "pl": {
         "slug": "strategie-nestingu-jak-geometria-czesci-wplywa-na-straty-materialowe-i-koszty",
-        "title": "Strategie Nestingu: Jak Geometria Części Wpływa na Straty Materiałowe i Koszty"
+        "title": "Strategie nestingu: jak geometria części wpływa na odpady materiałowe i koszty"
       },
       "da": {
         "slug": "nestingstrategier-delgeometri-materialespild-omkostninger",
-        "title": "Nestingstrategier: Hvordan delgeometri påvirker materialespild og omkostninger"
+        "title": "Nesting-strategier: Hvordan delgeometri påvirker materialespild og pris"
       },
       "it": {
         "slug": "strategie-di-nesting-geometria-componenti-spreco-materiale-costi",
-        "title": "Strategie di Nesting: Come la Geometria dei Componenti Influisce sullo Spreco di Materiale e sui Costi"
+        "title": "Strategie di nesting: come la geometria dei pezzi influisce su sfrido e costi del materiale"
       },
       "pt": {
         "slug": "estrategias-de-aninhamento-geometria-peca-desperdicio-material-custo",
-        "title": "Estratégias de Aninhamento: Como a Geometria da Peça Afeta o Desperdício de Material e o Custo"
+        "title": "Estratégias de nesting: como a geometria das peças afeta o desperdício de material e o custo"
       },
       "es": {
         "slug": "estrategias-de-anidamiento-geometria-piezas-desperdicio-material-costo",
-        "title": "Estrategias de anidamiento: cómo la geometría de las piezas afecta el desperdicio de material y el costo"
+        "title": "Estrategias de anidado: cómo la geometría de la pieza afecta al desperdicio de material y al coste"
       },
       "en": {
         "slug": "nesting-strategies-how-part-geometry-affects-material-waste-cost",
@@ -657,23 +797,23 @@
       },
       "cs": {
         "slug": "strategie-rozmisteni-geometrie-dilu-odpad-materialu-naklady",
-        "title": "Strategie rozmístění: Jak geometrie dílu ovlivňuje odpad materiálu a náklady"
+        "title": "Strategie nestingu: jak geometrie dílů ovlivňuje odpad materiálu a náklady"
       },
       "hu": {
         "slug": "feszekrakasi-strategiak-hogyan-befolyasolja-az-alkatresz-geometriaja-az-anyagveszteseget-es-a-koltsegeket",
-        "title": "Fészekrakási stratégiák: Hogyan befolyásolja az alkatrész geometriája az anyagveszteséget és a költségeket"
+        "title": "Nesting stratégiák: hogyan befolyásolja az alkatrészgeometria az anyagveszteséget és a költségeket"
       },
       "nb": {
         "slug": "nestingstrategier-delgeometri-materialavfall-kostnader",
-        "title": "Nestingstrategier: Hvordan delgeometri påvirker materialavfall og kostnader"
+        "title": "Nesting-strategier: Hvordan delgeometri påvirker materialsvinn og kostnad"
       },
       "fr": {
         "slug": "strategies-d-imbrication-geometrie-pieces-gaspillage-materiaux-couts",
-        "title": "Stratégies d'imbrication : Comment la géométrie des pièces affecte le gaspillage de matériaux et les coûts"
+        "title": "Stratégies d'imbrication : comment la géométrie des pièces influe sur les chutes de matière et le coût"
       },
       "nl": {
         "slug": "nestingstrategieen-hoe-de-geometrie-van-onderdelen-materiaalverspilling-en-kosten-beinvloedt",
-        "title": "Nestingstrategieën: Hoe de geometrie van onderdelen materiaalverspilling en kosten beïnvloedt"
+        "title": "Nestingstrategieën: hoe de geometrie van onderdelen materiaalverlies en kosten beïnvloedt"
       }
     },
     {
@@ -683,55 +823,55 @@
       },
       "cs": {
         "slug": "konstrukce-s-jazycky-a-drazkami-samoupinaci-konstrukce-pro-svarovane-sestavy",
-        "title": "Konstrukce s jazýčky a drážkami: Samoupínací konstrukce pro svařované sestavy"
+        "title": "Konstrukce typu jazýček a štěrbina: samopolohovací řešení pro svařované sestavy"
       },
       "hu": {
         "slug": "ful-es-horony-konstrukcio-onbeallo-tervek-hegesztett-szerelvenyekhez",
-        "title": "Fül és horony konstrukció: Önbeálló tervek hegesztett szerelvényekhez"
+        "title": "Fül-nyílás szerkezet: önbefogó kialakítások hegesztett szerelvényekhez"
       },
       "nb": {
         "slug": "fane-og-slissekonstruksjon-selvfikserende-design-for-sveisede-enheter",
-        "title": "Fane- og slissekonstruksjon: Selvfikserende design for sveisede enheter"
+        "title": "Tapp- og sporkonstruksjon: selvfikserende utforminger for sveisede sammenstillinger"
       },
       "pl": {
         "slug": "konstrukcja-na-zakladke-i-wypust-samocentrujace-projekty-do-zespolow-spawanych",
-        "title": "Konstrukcja na Zakładkę i Wypust: Samocentrujące Projekty do Zespołów Spawanych"
+        "title": "Konstrukcja na zaczepy i szczeliny: samopozycjonujące rozwiązania dla zespołów spawanych"
       },
       "es": {
         "slug": "construccion-con-pestanas-y-ranuras-disenos-de-auto-fijacion-para-ensamblajes-soldados",
-        "title": "Construcción con pestañas y ranuras: Diseños de auto-fijación para ensamblajes soldados"
+        "title": "Construcción con pestañas y ranuras: diseños autoposicionantes para conjuntos soldados"
       },
       "nl": {
         "slug": "lip-en-sleufconstructie-zelfinstellende-ontwerpen-voor-gelaste-samenstellingen",
-        "title": "Lip- en sleufconstructie: zelfinstellende ontwerpen voor gelaste samenstellingen"
+        "title": "Lip-en-sleufconstructie: zelffixerende ontwerpen voor gelaste samenstellingen"
       },
       "sv": {
         "slug": "flikar-och-spar-konstruktion-sjalvfixerande-konstruktioner-for-svetsade-enheter",
-        "title": "Flikar och spår-konstruktion: Självfixerande konstruktioner för svetsade enheter"
+        "title": "Flik- och slitskonstruktion: självfixerande utföranden för svetsade enheter"
       },
       "fi": {
         "slug": "uurien-ja-urien-rakentaminen-itsekiinnittyvat-mallit",
-        "title": "Uurien ja urien rakentaminen: Itsekiinnittyvät mallit hitsattuja kokoonpanoja varten"
+        "title": "Kieleke–ura-rakenne: itseasemoivat rakenteet hitsatuille kokoonpanoille"
       },
       "fr": {
         "slug": "construction-a-tenons-et-mortaises-conceptions-auto-positionnantes-pour-les-assemblages-soudes",
-        "title": "Construction à tenons et mortaises : conceptions auto-positionnantes pour les assemblages soudés"
+        "title": "Construction à tenons et mortaises : conceptions auto-positionnantes pour assemblages soudés"
       },
       "de": {
         "slug": "laschen-und-schlitzkonstruktion-selbstfixierende-designs-fuer-geschweisste-baugruppen",
-        "title": "Laschen- und Schlitzkonstruktion: Selbstfixierende Designs für geschweißte Baugruppen"
+        "title": "Laschen-Schlitz-Konstruktion: Selbstfixierende Bauweisen für Schweißbaugruppen"
       },
       "it": {
         "slug": "costruzione-a-linguetta-e-scanalatura-assiemi-saldati",
-        "title": "Costruzione a linguetta e scanalatura: Progetti auto-attrezzanti per assiemi saldati"
+        "title": "Costruzione a linguette e asole: progetti autoposizionanti per assiemi saldati"
       },
       "da": {
         "slug": "fane-og-slidskonstruktion-selvfikserende-design-til-svejsede-samlinger",
-        "title": "Fane- og slidskonstruktion: Selvfikserende design til svejsede samlinger"
+        "title": "Tap-og-slids-konstruktion: Selvfikserende design til svejste samlinger"
       },
       "pt": {
         "slug": "construcao-com-abas-e-entalhes-projetos-auto-fixantes-para-conjuntos-soldados",
-        "title": "Construção com Abas e Entalhes: Projetos Auto-Fixantes para Conjuntos Soldados"
+        "title": "Construção com lingueta e rasgo: projetos autoposicionantes para conjuntos soldados"
       }
     }
   ],
@@ -739,31 +879,31 @@
     {
       "fi": {
         "slug": "k-tekija-selitettyna-taivutusvaran-laskeminen-tarkkaan-ohutlevytyohon",
-        "title": "K-tekijä selitettynä: Taivutusvaran laskeminen tarkkaan ohutlevytyöhön"
+        "title": "K-kerroin selitettynä: taivutusvaran laskenta tarkkuuslevytöissä"
       },
       "sv": {
         "slug": "k-faktor-forklarat-berakna-bojtillagg-for-precisionsplat",
-        "title": "K-Faktor Förklarat: Beräkna Böjtillägg för Precisionsplåt"
+        "title": "K-faktor förklarad: beräkning av böjtillägg för precisionsplåt"
       },
       "hu": {
         "slug": "k-faktor-magyarazata-hajlitasi-rahagyasok-szamitasa-precizios-lemezmunkakhoz",
-        "title": "A K-faktor magyarázata: Hajlítási ráhagyások számítása precíziós lemezmunkákhoz"
+        "title": "K-tényező magyarázata: hajlítási ráhagyás számítása precíziós lemezalkatrészekhez"
       },
       "pl": {
         "slug": "wspolczynnik-k-obliczanie-naddatkow-na-giecie-dla-precyzyjnej-obrobki-blach",
-        "title": "Współczynnik K: Obliczanie naddatków na gięcie dla precyzyjnej obróbki blach"
+        "title": "Współczynnik K: obliczanie naddatku na gięcie w precyzyjnej obróbce blach"
       },
       "fr": {
         "slug": "facteur-k-explique-calcul-allocations-pliage-tole-metallique-precision",
-        "title": "Le Facteur K Expliqué : Calcul des Allocations de Pliage pour la Tôle Métallique de Précision"
+        "title": "Facteur K expliqué : calcul de la compensation de pliage pour la tôlerie de précision"
       },
       "de": {
         "slug": "k-faktor-erklaert-biegezugaben-fuer-praezises-blech-berechnen",
-        "title": "K-Faktor erklärt: Biegezugaben für präzises Blech berechnen"
+        "title": "K-Faktor erklärt: Biegezugabe für präzise Blechteile berechnen"
       },
       "nb": {
         "slug": "k-faktor-forklart-beregning-av-boyetillegg-for-presisjonsplatebearbeiding",
-        "title": "K-Faktor Forklart: Beregning av Bøyetillegg for Presisjonsplatebearbeiding"
+        "title": "K-faktor forklart: Beregning av bøyetillegg for presisjonsplatearbeid"
       },
       "en": {
         "slug": "k-factor-explained-calculating-bend-allowances-for-precision-sheet-metal",
@@ -771,69 +911,69 @@
       },
       "da": {
         "slug": "k-faktor-forklaret-beregning-af-bojetillaeg-for-praecisionsplademetal",
-        "title": "K-Faktor Forklaret: Beregning af Bøjetillæg for Præcisionsplademetal"
+        "title": "K-faktor forklaret: Beregning af bukketillæg til præcisionsplademetal"
       },
       "nl": {
         "slug": "k-factor-uitgelegd-berekening-van-buigtoeslagen-voor-precisieplaatwerk",
-        "title": "K-Factor Uitgelegd: Berekening van Buigtoeslagen voor Precisieplaatwerk"
+        "title": "K-factor uitgelegd: buigtoeslag berekenen voor precisieplaatwerk"
       },
       "pt": {
         "slug": "fator-k-explicado-calculando-tolerancias-de-dobra-para-chapas-metalicas-de-precisao",
-        "title": "Fator K Explicado: Calculando Tolerâncias de Dobra para Chapas Metálicas de Precisão"
+        "title": "Fator K explicado: cálculo da compensação de dobra em chapa metálica de precisão"
       },
       "cs": {
         "slug": "k-faktor-vysvetleni-vypoctu-pridavku-na-ohyb-pro-presne-zpracovani-plechu",
-        "title": "K-Faktor: Vysvětlení výpočtu přídavků na ohyb pro přesné zpracování plechu"
+        "title": "K-faktor vysvětlen: výpočet přídavku na ohyb pro přesné plechové díly"
       },
       "it": {
         "slug": "fattore-k-spiegato-calcolo-tolleranze-piegatura-lamiera",
-        "title": "Il fattore K spiegato: calcolo delle tolleranze di piegatura per la lamiera di precisione"
+        "title": "Fattore K: come calcolare lo sviluppo di piega nella lamiera di precisione"
       },
       "es": {
         "slug": "factor-k-calculo-tolerancias-doblado-chapa-metalica",
-        "title": "Factor K Explicado: Cálculo de Tolerancias de Doblado para Chapa Metálica de Precisión"
+        "title": "El factor K explicado: cálculo del margen de plegado en chapa metálica de precisión"
       }
     },
     {
       "it": {
         "slug": "raggi-di-curvatura-minimi-alluminio-5052-vs-6061",
-        "title": "Raggi di curvatura minimi: evitare crepe in alluminio 5052 vs. 6061"
+        "title": "Raggi minimi di piegatura: come evitare le cricche nell'alluminio 5052 e 6061"
       },
       "sv": {
         "slug": "minsta-bojningsradie-aluminium-5052-vs-6061",
-        "title": "Minsta böjningsradie: Undvika sprickor i aluminium 5052 jämfört med 6061"
+        "title": "Minsta böjradier: så undviker du sprickor i aluminium 5052 jämfört med 6061"
       },
       "es": {
         "slug": "radios-de-curvatura-minimos-aluminio-5052-vs-6061",
-        "title": "Radios de curvatura mínimos: Evitar grietas en aluminio 5052 vs. 6061"
+        "title": "Radios mínimos de plegado: cómo evitar grietas en aluminio 5052 vs. 6061"
       },
       "pl": {
         "slug": "minimalne-promienie-giecia-aluminium-5052-vs-6061",
-        "title": "Minimalne Promienie Gięcia: Unikanie Pęknięć w Aluminium 5052 vs. 6061"
+        "title": "Minimalne promienie gięcia: jak uniknąć pęknięć w aluminium 5052 i 6061"
       },
       "da": {
         "slug": "minimumsbojningsradier-undga-revner-i-aluminium-5052-vs-6061",
-        "title": "Minimumsbøjningsradier: Undgå revner i aluminium 5052 vs. 6061"
+        "title": "Mindste bukkeradier: undgå revner i aluminium 5052 og 6061"
       },
       "pt": {
         "slug": "raios-de-curvatura-minimos-aluminio-5052-vs-6061",
-        "title": "Raios de Curvatura Mínimos: Evitando Rachaduras em Alumínio 5052 vs. 6061"
+        "title": "Raios mínimos de dobragem: evitar fissuras no alumínio 5052 vs. 6061"
       },
       "fi": {
         "slug": "pienin-taivutussade-alumiini-5052-vs-6061",
-        "title": "Pienin taivutussäde: Alumiinin 5052 vs. 6061 halkeilun välttäminen"
+        "title": "Pienimmät taivutussäteet: murtumien välttäminen alumiinissa 5052 ja 6061"
       },
       "nb": {
         "slug": "minimum-boyeradius-unnga-sprekker-i-aluminium-5052-vs-6061",
-        "title": "Minimum bøyeradius: Unngå sprekker i aluminium 5052 vs. 6061"
+        "title": "Minste bøyeradier: unngå sprekker i aluminium 5052 vs. 6061"
       },
       "hu": {
         "slug": "minimalis-hajlitasi-sugarak-repedesek-elkerulese-5052-es-vs-6061-es-aluminium-eseten",
-        "title": "Minimális hajlítási sugarak: Repedések elkerülése 5052-es vs. 6061-es alumínium esetén"
+        "title": "Minimális hajlítási sugarak: a repedések elkerülése az 5052 és a 6061 alumíniumnál"
       },
       "de": {
         "slug": "mindestbiegeradien-vermeidung-von-rissen-bei-aluminium-5052-vs-6061",
-        "title": "Mindestbiegeradien: Vermeidung von Rissen bei Aluminium 5052 vs. 6061"
+        "title": "Mindestbiegeradien: Risse bei Aluminium 5052 und 6061 vermeiden"
       },
       "en": {
         "slug": "minimum-bend-radii-avoiding-cracks-in-aluminum-5052-vs-6061",
@@ -841,65 +981,65 @@
       },
       "nl": {
         "slug": "minimale-buigradii-scheuren-vermijden-aluminium-5052-vs-6061",
-        "title": "Minimale Buigradii: Scheuren Vermijden in Aluminium 5052 vs. 6061"
+        "title": "Minimale buigradii: scheuren voorkomen in aluminium 5052 versus 6061"
       },
       "fr": {
         "slug": "rayons-de-courbure-minimum-eviter-les-fissures-dans-l-aluminium-5052-par-rapport-a-l-aluminium-6061",
-        "title": "Rayons de courbure minimum : éviter les fissures dans l’aluminium 5052 par rapport à l’aluminium 6061"
+        "title": "Rayons de pliage minimaux : éviter les fissures sur l'aluminium 5052 et 6061"
       },
       "cs": {
         "slug": "minimalni-polomery-ohybu-hlinik-5052-vs-6061",
-        "title": "Minimální poloměry ohybu: Prevence prasklin u hliníku 5052 vs. 6061"
+        "title": "Minimální poloměry ohybu: jak předejít prasklinám u hliníku 5052 a 6061"
       }
     },
     {
       "pl": {
         "slug": "konstrukcja-odciazenia-naroznego-prostokatne-vs-okragle-odciazenia-dla-czystych-zgiec",
-        "title": "Konstrukcja odciążenia narożnego: Prostokątne vs. Okrągłe odciążenia dla czystych zgięć"
+        "title": "Wycięcia narożne: prostokątne i okrągłe dla czystego gięcia blach"
       },
       "fi": {
         "slug": "kulman-helpotusmallit-suorakulmaiset-vs-pyoreat-helpotukset",
-        "title": "Kulman helpotusmallit: Suorakulmaiset vs. pyöreät helpotukset puhtaisiin taivutuksiin"
+        "title": "Nurkkavapautusten suunnittelu: suorakulmaiset ja pyöreät vapautukset puhtaisiin taivutuksiin"
       },
       "sv": {
         "slug": "hornreliefdesign-rektangulara-kontra-cirkulara-relief-for-rena-bockningar",
-        "title": "Hörnreliefdesign: Rektangulära kontra cirkulära relief för rena bockningar"
+        "title": "Utformning av hörnavlastning: rektangulära mot runda avlastningar för rena böjar"
       },
       "de": {
         "slug": "eckentlastungsdesigns-rechteckige-vs-kreisformige-entlastungen",
-        "title": "Eckentlastungsdesigns: Rechteckige vs. kreisförmige Entlastungen für saubere Biegungen"
+        "title": "Eckenfreischnitte im Blech: Rechteckig oder rund bei sauberen Biegungen"
       },
       "cs": {
         "slug": "navrhy-rohovych-odlehceni-obdelnikove-vs-kruhove-odlehceni-pro-ciste-ohyby",
-        "title": "Návrhy rohových odlehčení: Obdélníkové vs. kruhové odlehčení pro čisté ohyby"
+        "title": "Konstrukce rohových odlehčení: obdélníková vs. kruhová pro čisté ohyby"
       },
       "es": {
         "slug": "disenos-de-alivio-de-esquina-rectangulares-vs-circulares",
-        "title": "Diseños de Alivio de Esquina: Alivios Rectangulares vs. Circulares para Dobleces Limpios"
+        "title": "Diseños de alivio de esquina: alivios rectangulares frente a circulares para pliegues limpios"
       },
       "pt": {
         "slug": "projetos-de-alivio-de-canto-retangulares-vs-circulares",
-        "title": "Projetos de Alívio de Canto: Alívios Retangulares vs. Circulares para Dobras Limpas"
+        "title": "Projetos de alívio de canto: alívios retangulares vs. circulares para dobras limpas"
       },
       "hu": {
         "slug": "sarokmentesitesi-tervek-negyszogletes-vs-kor-alaku-mentesek-a-tiszta-hajlitasokhoz",
-        "title": "Sarokmentesítési tervek: Négyszögletes vs. Kör alakú mentések a tiszta hajlításokhoz"
+        "title": "Sarokkivágások kialakítása: négyszögletes és kör alakú kivágások tiszta hajlításhoz"
       },
       "da": {
         "slug": "hjorneudskaeringsdesign-rektangulaere-vs-cirkulaere-udskaeringer-for-rene-buk",
-        "title": "Hjørneudskæringsdesign: Rektangulære vs. cirkulære udskæringer for rene buk"
+        "title": "Hjørneaflastninger: Rektangulære og cirkulære aflastninger til rene bukninger"
       },
       "nl": {
         "slug": "hoekuitsparing-ontwerpen-rechthoekige-vs-ronde-uitsparingen",
-        "title": "Hoekuitsparing Ontwerpen: Rechthoekige vs. Ronde Uitsparingen voor Strakke Bochten"
+        "title": "Hoekuitsparingen: rechthoekig versus rond voor schone buigingen"
       },
       "it": {
         "slug": "design-scarichi-angolari-rettangolari-vs-circolari",
-        "title": "Design degli scarichi angolari: scarichi rettangolari vs. circolari per piegature pulite"
+        "title": "Scarichi d'angolo: rettangolari o circolari per pieghe pulite"
       },
       "fr": {
         "slug": "conception-degagements-angle-rectangulaires-vs-circulaires",
-        "title": "Conception de dégagements d'angle : Dégagements rectangulaires vs. circulaires pour des pliages nets"
+        "title": "Décharges d'angle : décharges rectangulaires ou circulaires pour des pliages nets"
       },
       "en": {
         "slug": "corner-relief-designs-rectangular-vs-circular-reliefs-for-clean-bends",
@@ -907,13 +1047,13 @@
       },
       "nb": {
         "slug": "hjorneavlastningsdesign-rektangulaere-vs-sirkulaere-avlastninger",
-        "title": "Hjørneavlastningsdesign: Rektangulære vs. sirkulære avlastninger for rene bøyer"
+        "title": "Utforming av hjørneavlastning: Rektangulære mot runde avlastninger for rene bøyer"
       }
     },
     {
       "da": {
         "slug": "plademetals-fiberretning-saadan-paavirker-det-boejningsstyrken",
-        "title": "Plademetals fiberretning: Sådan påvirker det bøjningsstyrken"
+        "title": "Valseretning i plademetal: sådan påvirker den bukkestyrken"
       },
       "en": {
         "slug": "sheet-metal-grain-direction-how-it-affects-bending-strength",
@@ -921,51 +1061,51 @@
       },
       "fr": {
         "slug": "direction-du-grain-de-la-tole-comment-elle-affecte-la-resistance-a-la-flexion",
-        "title": "Direction du grain de la tôle : comment elle affecte la résistance à la flexion"
+        "title": "Sens de laminage de la tôle : effet sur la résistance au pliage"
       },
       "cs": {
         "slug": "smer-vlaken-plechu-jak-ovlivnuje-pevnost-v-ohybu",
-        "title": "Směr vláken plechu: Jak ovlivňuje pevnost v ohybu"
+        "title": "Směr válcování plechu: jak ovlivňuje pevnost při ohýbání"
       },
       "nb": {
         "slug": "retning-pa-fiberretningen-i-metallplater-hvordan-det-pavirker-boyningsstyrken",
-        "title": "Retning på fiberretningen i metallplater: Hvordan det påvirker bøyningsstyrken"
+        "title": "Kornretning i plate: slik påvirker den bøyestyrken"
       },
       "sv": {
         "slug": "platriktning-hur-det-paverkar-bojhallfastheten",
-        "title": "Plåtriktning: Hur det påverkar böjhållfastheten"
+        "title": "Valsriktning i plåt: hur den påverkar böjhållfastheten"
       },
       "hu": {
         "slug": "lemezalakitas-szalirany-hogyan-befolyasolja-a-hajlitasi-szilardsagot",
-        "title": "Lemezalakítási Szálirány: Hogyan Befolyásolja a Hajlítási Szilárdságot"
+        "title": "Lemez száliránya: hogyan befolyásolja a hajlítószilárdságot"
       },
       "pt": {
         "slug": "direcao-do-grao-da-chapa-metalica-como-afeta-a-resistencia-a-dobra",
-        "title": "Direção do Grão da Chapa Metálica: Como Afeta a Resistência à Dobra"
+        "title": "Direção do grão da chapa metálica: como afeta a resistência à dobragem"
       },
       "pl": {
         "slug": "kierunek-wlokien-blachy-jak-wplywa-na-wytrzymalosc-na-zginanie",
-        "title": "Kierunek Włókien Blachy: Jak Wpływa na Wytrzymałość na Zginanie"
+        "title": "Kierunek włókien blachy: jak wpływa na wytrzymałość na gięcie"
       },
       "nl": {
         "slug": "plaatmetaal-korrelrichting-hoe-het-de-buigsterkte-beinvloedt",
-        "title": "Plaatmetaal Korrelrichting: Hoe het de Buigsterkte Beïnvloedt"
+        "title": "Walsrichting van plaatmetaal: invloed op de buigsterkte"
       },
       "fi": {
         "slug": "levyjen-metallin-kiderakenne-vaikutus-taivutuslujuuteen",
-        "title": "Levyjen metallin kiderakenne: Miten se vaikuttaa taivutuslujuuteen"
+        "title": "Levyn syysuunta: miten se vaikuttaa taivutuksen lujuuteen"
       },
       "es": {
         "slug": "direccion-del-grano-en-la-chapa-metalica-como-afecta-la-resistencia-a-la-flexion",
-        "title": "Dirección del grano en la chapa metálica: cómo afecta la resistencia a la flexión"
+        "title": "Dirección del grano de la chapa metálica: cómo afecta a la resistencia al plegado"
       },
       "de": {
         "slug": "blech-faserrichtung-biegefestigkeit",
-        "title": "Blech-Faserrichtung: Wie sie die Biegefestigkeit beeinflusst"
+        "title": "Faserrichtung bei Blech: Einfluss auf die Biegefestigkeit"
       },
       "it": {
         "slug": "direzione-grana-lamiera-influenza-resistenza-piegatura",
-        "title": "Direzione della Grana nella Lamiera: Come Influisce sulla Resistenza alla Piegatura"
+        "title": "Direzione della fibra nella lamiera: come influisce sulla resistenza alla piegatura"
       }
     },
     {
@@ -975,55 +1115,55 @@
       },
       "hu": {
         "slug": "rugo-visszaallas-kompenzacio-tulhajlitasi-strategiak-rozsdamentes-acelhoz",
-        "title": "Rugóvisszaállás Kompenzáció: Túlhajlítási Stratégiák Rozsdamentes Acélhoz"
+        "title": "Visszarugózás-kompenzáció: túlhajlítási stratégiák rozsdamentes acélhoz"
       },
       "nl": {
         "slug": "compensatie-voor-terugvering-overbuigstrategieen-voor-roestvrij-staal",
-        "title": "Compensatie voor terugvering: Overbuigstrategieën voor roestvrij staal"
+        "title": "Terugvering compenseren: strategieën voor het overbuigen van roestvast staal"
       },
       "cs": {
         "slug": "kompenzace-zpetneho-pruzneho-deformace-prehybani-nerezova-ocel",
-        "title": "Kompenzace zpětného pružného deformace: Strategie přehýbání pro nerezovou ocel"
+        "title": "Kompenzace odpružení: strategie přehýbání nerezové oceli"
       },
       "es": {
         "slug": "compensacion-recuperacion-elastica-sobre-doblado-acero-inoxidable",
-        "title": "Compensación de la Recuperación Elástica: Estrategias de Sobre-Doblado para Acero Inoxidable"
+        "title": "Compensación de la recuperación elástica: estrategias de sobreplegado para acero inoxidable"
       },
       "fi": {
         "slug": "jousipalautumisen-kompensointi-ylitaivutusstrategiat-ruostumattomalle-terakselle",
-        "title": "Jousipalautumisen kompensointi: Ylitaivutusstrategiat ruostumattomalle teräkselle"
+        "title": "Takaisinjouston kompensointi: ruostumattoman teräksen ylitaivutusstrategiat"
       },
       "de": {
         "slug": "federwegkompensation-uberbiegestrategien-fur-edelstahl",
-        "title": "Federwegkompensation: Überbiegestrategien für Edelstahl"
+        "title": "Rückfederungskompensation: Strategien zum Überbiegen von Edelstahl"
       },
       "fr": {
         "slug": "compensation-retour-elastique-sur-pliage-acier-inoxydable",
-        "title": "Compensation du retour élastique : Stratégies de sur-pliage pour l'acier inoxydable"
+        "title": "Compensation du retour élastique : stratégies de surpliage pour l'acier inoxydable"
       },
       "sv": {
         "slug": "fjaderatergangskompensation-overbojningsstrategier-rostfritt-stal",
-        "title": "Fjäderåtergångskompensation: Överböjningsstrategier för rostfritt stål"
+        "title": "Kompensation för återfjädring: överböjningsstrategier för rostfritt stål"
       },
       "pl": {
         "slug": "kompensacja-sprezystosci-nadmierne-gicie-stali-nierdzewnej",
-        "title": "Kompensacja sprężystości: strategie nadmiernego gięcia stali nierdzewnej"
+        "title": "Kompensacja sprężynowania: strategie przeginania dla stali nierdzewnej"
       },
       "pt": {
         "slug": "compensacao-de-retorno-elastico-estrategias-de-sobre-dobramento-aco-inoxidavel",
-        "title": "Compensação de Retorno Elástico: Estratégias de Sobre-Dobramento para Aço Inoxidável"
+        "title": "Compensação do retorno elástico: estratégias de sobredobragem para aço inoxidável"
       },
       "nb": {
         "slug": "kompensasjon-for-tilbakeslag-overboying-rustfritt-stal",
-        "title": "Kompensasjon for tilbakeslag: Strategier for overbøying av rustfritt stål"
+        "title": "Kompensasjon for tilbakefjæring: Overbøyingsstrategier for rustfritt stål"
       },
       "it": {
         "slug": "compensazione-ritorno-elastico-acciaio-inossidabile",
-        "title": "Compensazione del Ritorno Elastico: Strategie di Sovra-piegatura per l'Acciaio Inossidabile"
+        "title": "Compensazione del ritorno elastico: strategie di sovrapiegatura per l'acciaio inox"
       },
       "da": {
         "slug": "fjederpaavirkningstilbagefoering-overboejningsstrategier-til-rustfrit-staal",
-        "title": "Fjederpåvirkningstilbageføring: Overbøjningsstrategier til rustfrit stål"
+        "title": "Kompensation for tilbagefjedring: Overbukningsstrategier til rustfrit stål"
       }
     }
   ],
@@ -1031,51 +1171,51 @@
     {
       "pl": {
         "slug": "kontrola-znieksztalcen-spawalniczych-planowanie-sekwencji-dla-duzych-zespolow-blaszanych",
-        "title": "Kontrola zniekształceń spawalniczych: Planowanie sekwencji dla dużych zespołów blaszanych"
+        "title": "Kontrola odkształceń spawalniczych: planowanie kolejności spawania dużych zespołów z blach"
       },
       "nb": {
         "slug": "kontroll-av-sveiseforvrengning-sekvensplanlegging-for-store-platekonstruksjoner",
-        "title": "Kontroll av sveiseforvrengning: Sekvensplanlegging for store platekonstruksjoner"
+        "title": "Kontroll av sveiseforvrengning: planlegging av rekkefølge for store platesammenstillinger"
       },
       "da": {
         "slug": "kontrol-af-svejsedeformation-sekvensplanlaegning-for-store-plademetalmonteringer",
-        "title": "Kontrol af svejsedeformation: Sekvensplanlægning for store plademetalmonteringer"
+        "title": "Kontrol af svejseforvridning: svejsesekvens i store plademetalsamlinger"
       },
       "cs": {
         "slug": "rizeni-deformace-svaru-planovani-sekvenci-pro-velke-sestavy-plechu",
-        "title": "Řízení deformace svarů: Plánování sekvencí pro velké sestavy plechů"
+        "title": "Řízení svarových deformací: plánování pořadí svařování velkých plechových sestav"
       },
       "de": {
         "slug": "schwei-verzugskontrolle-sequenzplanung-fuer-grosse-blechbaugruppen",
-        "title": "Schweißverzugskontrolle: Sequenzplanung für große Blechbaugruppen"
+        "title": "Schweißverzug beherrschen: Schweißfolgeplanung für große Blechbaugruppen"
       },
       "it": {
         "slug": "controllo-distorsione-saldatura-pianificazione-sequenza-assemblaggi-lamiera",
-        "title": "Controllo della Distorsione da Saldatura: Pianificazione della Sequenza per Grandi Assemblaggi di Lamiera"
+        "title": "Controllo della distorsione in saldatura: pianificazione della sequenza per grandi assiemi in lamiera"
       },
       "es": {
         "slug": "control-de-distorsion-de-soldadura-planificacion-de-secuencias-grandes-conjuntos-chapa-metalica",
-        "title": "Control de Distorsión de Soldadura: Planificación de Secuencias para Grandes Conjuntos de Chapa Metálica"
+        "title": "Control de la distorsión por soldadura: planificación de la secuencia en grandes conjuntos de chapa metálica"
       },
       "fi": {
         "slug": "hitsaustiivutuksen-hallinta-sekvenssisuunnittelu-suurille-ohutlevykokoonpanoille",
-        "title": "Hitsaustaivutuksen hallinta: Sekvenssisuunnittelu suurille ohutlevykokoonpanoille"
+        "title": "Hitsausmuodonmuutosten hallinta: hitsausjärjestyksen suunnittelu suurille peltikokoonpanoille"
       },
       "fr": {
         "slug": "controle-de-la-deformation-de-soudage-planification-de-sequence-pour-les-grands-assemblages-de-tolerie",
-        "title": "Contrôle de la déformation de soudage : Planification de séquence pour les grands assemblages de tôlerie"
+        "title": "Maîtrise des déformations de soudage : planification de la séquence pour les grands assemblages en tôle"
       },
       "nl": {
         "slug": "beheersing-lasvervorming-sequentieplanning-grote-plaatmetalen-assemblages",
-        "title": "Beheersing van lasvervorming: Sequentieplanning voor grote plaatmetalen assemblages"
+        "title": "Lasvervorming beheersen: volgordeplanning voor grote plaatwerkassemblages"
       },
       "pt": {
         "slug": "controle-de-distorcao-de-solda-planejamento-de-sequencia-para-grandes-montagens-de-chapas-metalicas",
-        "title": "Controle de Distorção de Solda: Planejamento de Sequência para Grandes Montagens de Chapas Metálicas"
+        "title": "Controlo da distorção na soldadura: planeamento da sequência em grandes conjuntos de chapa metálica"
       },
       "sv": {
         "slug": "kontroll-av-svettdistorsion-sekvensplanering-for-stora-platdetaljer",
-        "title": "Kontroll av svettdistorsion: Sekvensplanering för stora plåtdetaljer"
+        "title": "Kontroll av svetsdeformation: planering av svetsföljd för stora plåtmontage"
       },
       "en": {
         "slug": "weld-distortion-control-sequence-planning-for-large-sheet-metal-assemblies",
@@ -1083,53 +1223,53 @@
       },
       "hu": {
         "slug": "hegesztesi-torzulas-szabalyozasa-sorozattervezes-nagy-lemezes-alkatreszekhez",
-        "title": "Hegesztési torzulás szabályozása: Sorozattervezés nagy lemezalkatrészekhez"
+        "title": "Hegesztési torzulás szabályozása: sorrendtervezés nagy lemezszerelvényeknél"
       }
     },
     {
       "hu": {
         "slug": "vegony-rozsdamentes-acel-tig-impulzushegesztes-kiforrasztas-megelozese",
-        "title": "Vékony rozsdamentes acél TIG impulzushegesztése: A kiforrasztás megelőzésére szolgáló impulzusbeállítások"
+        "title": "Vékony rozsdamentes lemez hegesztése: TIG impulzusbeállítások az átégés megelőzésére"
       },
       "nl": {
         "slug": "tig-pulslassen-dun-roestvrij-staal-doorbranden-voorkomen",
-        "title": "TIG Pulslassen van Dun Roestvrij Staal: Pulsinstellingen om Doorbranden te Voorkomen"
+        "title": "Dun roestvast staal lassen: TIG-pulsinstellingen tegen doorbranden"
       },
       "fi": {
         "slug": "tig-pulssiasetukset-ohutlevyisen-ruostumattoman-teraksen-hitsaus-polttoaukon-estaminen",
-        "title": "TIG-pulssiasetukset ohutlevyisen ruostumattoman teräksen hitsaukseen: Polttoaukon estäminen"
+        "title": "Ohutlevyn ruostumattoman teräksen hitsaus: pulssi-TIG-asetukset läpipalamisen estämiseksi"
       },
       "sv": {
         "slug": "svetsning-av-tunt-rostfritt-stal-tig-pulsinstallningar-for-att-forhindra-genombranning",
-        "title": "Svetsning av tunt rostfritt stål: TIG-pulsinställningar för att förhindra genombränning"
+        "title": "Svetsning av tunn rostfri plåt: TIG-pulsinställningar mot genombränning"
       },
       "pt": {
         "slug": "soldagem-tig-pulso-aco-inoxidavel-calibre-fino-prevenir-queimaduras",
-        "title": "Soldagem de Aço Inoxidável de Calibre Fino: Configurações de Pulso TIG para Prevenir Queimaduras"
+        "title": "Soldadura de aço inoxidável fino: parâmetros de TIG pulsado para evitar a perfuração"
       },
       "es": {
         "slug": "soldadura-tig-pulsada-acero-inoxidable-calibre-delgado-prevenir-quemadura",
-        "title": "Soldadura TIG Pulsada en Acero Inoxidable de Calibre Delgado: Ajustes para Prevenir la Quemadura"
+        "title": "Soldadura de acero inoxidable de chapa fina: parámetros del TIG pulsado para evitar la perforación"
       },
       "nb": {
         "slug": "sveising-av-tynt-rustfritt-stal-tig-pulsinnstillinger-for-a-forhindre-gjennomsviing",
-        "title": "Sveising av tynt rustfritt stål: TIG pulsinnstillinger for å forhindre gjennomsviing"
+        "title": "Sveising av tynnplate i rustfritt stål: TIG-pulsinnstillinger mot gjennombrenning"
       },
       "it": {
         "slug": "saldatura-tig-impulso-acciaio-inossidabile-sottile-prevenire-foratura",
-        "title": "Saldatura di Acciaio Inossidabile di Sottile Spessore: Impostazioni di Impulso TIG per Prevenire la Foratura"
+        "title": "Saldatura di acciaio inox sottile: impostazioni del TIG pulsato per evitare lo sfondamento"
       },
       "da": {
         "slug": "svejsning-af-tynd-rustfri-staalplade-tig-pulsindstillinger-for-at-forhindre-gennembraending",
-        "title": "Svejsning af tynd rustfri stålplade: TIG pulsindstillinger for at forhindre gennembrænding"
+        "title": "Svejsning af tyndt rustfrit stål: TIG-pulsindstillinger mod gennembrænding"
       },
       "pl": {
         "slug": "spawanie-cienkiej-stali-nierdzewnej-tig-ustawienia-pulsu-zapobiegajace-przepaleniu",
-        "title": "Spawanie cienkiej stali nierdzewnej metodą TIG: Ustawienia impulsu zapobiegające przepaleniu"
+        "title": "Spawanie cienkiej stali nierdzewnej: ustawienia impulsu TIG zapobiegające przepaleniu"
       },
       "de": {
         "slug": "schweien-von-duennem-edelstahl-tig-puls-einstellungen-zur-vermeidung-von-durchbrand",
-        "title": "Schweißen von dünnem Edelstahl: TIG-Puls-Einstellungen zur Vermeidung von Durchbrand"
+        "title": "Dünne Edelstahlbleche schweißen: WIG-Impulseinstellungen gegen Durchbrand"
       },
       "en": {
         "slug": "welding-thin-gauge-stainless-tig-pulse-settings-to-prevent-burn-through",
@@ -1137,11 +1277,11 @@
       },
       "cs": {
         "slug": "svareni-tenkostenne-nerezove-oceli-nastaveni-pulzniho-tig-svarovani-pro-zamezeni-propaleni",
-        "title": "Svařování tenkostěnné nerezové oceli: Nastavení pulzního TIG svařování pro zamezení propálení"
+        "title": "Svařování tenkého nerezového plechu: nastavení pulzů TIG proti propálení"
       },
       "fr": {
         "slug": "soudage-tig-inox-fin-parametres-pulsation-prevenir-perforation",
-        "title": "Soudage TIG Pulsé de l'Acier Inoxydable Fin : Réglages pour Prévenir la Perforation"
+        "title": "Soudage des aciers inoxydables minces : réglages du TIG pulsé contre la perforation"
       }
     },
     {
@@ -1151,97 +1291,97 @@
       },
       "cs": {
         "slug": "konstrukce-s-jazycky-a-drazkami-samoupinaci-konstrukce-pro-svarovane-sestavy",
-        "title": "Konstrukce s jazýčky a drážkami: Samoupínací konstrukce pro svařované sestavy"
+        "title": "Konstrukce typu jazýček a štěrbina: samopolohovací řešení pro svařované sestavy"
       },
       "hu": {
         "slug": "ful-es-horony-konstrukcio-onbeallo-tervek-hegesztett-szerelvenyekhez",
-        "title": "Fül és horony konstrukció: Önbeálló tervek hegesztett szerelvényekhez"
+        "title": "Fül-nyílás szerkezet: önbefogó kialakítások hegesztett szerelvényekhez"
       },
       "nb": {
         "slug": "fane-og-slissekonstruksjon-selvfikserende-design-for-sveisede-enheter",
-        "title": "Fane- og slissekonstruksjon: Selvfikserende design for sveisede enheter"
+        "title": "Tapp- og sporkonstruksjon: selvfikserende utforminger for sveisede sammenstillinger"
       },
       "pl": {
         "slug": "konstrukcja-na-zakladke-i-wypust-samocentrujace-projekty-do-zespolow-spawanych",
-        "title": "Konstrukcja na Zakładkę i Wypust: Samocentrujące Projekty do Zespołów Spawanych"
+        "title": "Konstrukcja na zaczepy i szczeliny: samopozycjonujące rozwiązania dla zespołów spawanych"
       },
       "es": {
         "slug": "construccion-con-pestanas-y-ranuras-disenos-de-auto-fijacion-para-ensamblajes-soldados",
-        "title": "Construcción con pestañas y ranuras: Diseños de auto-fijación para ensamblajes soldados"
+        "title": "Construcción con pestañas y ranuras: diseños autoposicionantes para conjuntos soldados"
       },
       "nl": {
         "slug": "lip-en-sleufconstructie-zelfinstellende-ontwerpen-voor-gelaste-samenstellingen",
-        "title": "Lip- en sleufconstructie: zelfinstellende ontwerpen voor gelaste samenstellingen"
+        "title": "Lip-en-sleufconstructie: zelffixerende ontwerpen voor gelaste samenstellingen"
       },
       "sv": {
         "slug": "flikar-och-spar-konstruktion-sjalvfixerande-konstruktioner-for-svetsade-enheter",
-        "title": "Flikar och spår-konstruktion: Självfixerande konstruktioner för svetsade enheter"
+        "title": "Flik- och slitskonstruktion: självfixerande utföranden för svetsade enheter"
       },
       "fi": {
         "slug": "uurien-ja-urien-rakentaminen-itsekiinnittyvat-mallit",
-        "title": "Uurien ja urien rakentaminen: Itsekiinnittyvät mallit hitsattuja kokoonpanoja varten"
+        "title": "Kieleke–ura-rakenne: itseasemoivat rakenteet hitsatuille kokoonpanoille"
       },
       "fr": {
         "slug": "construction-a-tenons-et-mortaises-conceptions-auto-positionnantes-pour-les-assemblages-soudes",
-        "title": "Construction à tenons et mortaises : conceptions auto-positionnantes pour les assemblages soudés"
+        "title": "Construction à tenons et mortaises : conceptions auto-positionnantes pour assemblages soudés"
       },
       "de": {
         "slug": "laschen-und-schlitzkonstruktion-selbstfixierende-designs-fuer-geschweisste-baugruppen",
-        "title": "Laschen- und Schlitzkonstruktion: Selbstfixierende Designs für geschweißte Baugruppen"
+        "title": "Laschen-Schlitz-Konstruktion: Selbstfixierende Bauweisen für Schweißbaugruppen"
       },
       "it": {
         "slug": "costruzione-a-linguetta-e-scanalatura-assiemi-saldati",
-        "title": "Costruzione a linguetta e scanalatura: Progetti auto-attrezzanti per assiemi saldati"
+        "title": "Costruzione a linguette e asole: progetti autoposizionanti per assiemi saldati"
       },
       "da": {
         "slug": "fane-og-slidskonstruktion-selvfikserende-design-til-svejsede-samlinger",
-        "title": "Fane- og slidskonstruktion: Selvfikserende design til svejsede samlinger"
+        "title": "Tap-og-slids-konstruktion: Selvfikserende design til svejste samlinger"
       },
       "pt": {
         "slug": "construcao-com-abas-e-entalhes-projetos-auto-fixantes-para-conjuntos-soldados",
-        "title": "Construção com Abas e Entalhes: Projetos Auto-Fixantes para Conjuntos Soldados"
+        "title": "Construção com lingueta e rasgo: projetos autoposicionantes para conjuntos soldados"
       }
     },
     {
       "pt": {
         "slug": "soldagem-por-pontos-vs-rebitagem-comparacoes-de-resistencia-para-montagem",
-        "title": "Soldagem por pontos vs. Rebitagem: Comparações de resistência para montagem"
+        "title": "Soldadura por pontos versus rebitagem: comparação de resistência em montagens"
       },
       "nb": {
         "slug": "punktsveising-vs-nagling-styrkesammenligninger-for-montering",
-        "title": "Punktsveising vs. Nagling: Styrkesammenligninger for montering"
+        "title": "Punktsveising mot nagling: Styrkesammenligning for montering"
       },
       "es": {
         "slug": "soldadura-por-puntos-vs-remachado-comparaciones-de-resistencia-para-el-ensamblaje",
-        "title": "Soldadura por puntos vs. Remachado: Comparaciones de resistencia para el ensamblaje"
+        "title": "Soldadura por puntos frente a remachado: comparación de resistencia en ensamblajes"
       },
       "sv": {
         "slug": "punktsvetsning-kontra-nitning-styrkejamforelser-for-montering",
-        "title": "Punktsvetsning kontra nitning: Styrkejämförelser för montering"
+        "title": "Punktsvetsning mot nitning: hållfasthetsjämförelse för montering"
       },
       "pl": {
         "slug": "zgrzewanie-punktowe-a-nitowanie-porownanie-wytrzymalosci-polaczen-w-montazu",
-        "title": "Zgrzewanie punktowe a nitowanie: Porównanie wytrzymałości połączeń w montażu"
+        "title": "Zgrzewanie punktowe a nitowanie: porównanie wytrzymałości połączeń w montażu"
       },
       "cs": {
         "slug": "bodove-svarovani-vs-nytovani-srovnani-pevnosti-pro-montaz",
-        "title": "Bodové svařování vs. nýtování: Srovnání pevnosti pro montáž"
+        "title": "Bodové svařování vs. nýtování: porovnání pevnosti sestav"
       },
       "it": {
         "slug": "saldatura-a-punti-vs-rivettatura-confronti-di-resistenza-per-l-assemblaggio",
-        "title": "Saldatura a punti vs. Rivettatura: Confronti di resistenza per l'assemblaggio"
+        "title": "Saldatura a punti e rivettatura: confronto di resistenza negli assemblaggi"
       },
       "da": {
         "slug": "punktsvejsning-vs-nitning-styrkesammenligninger-for-montage",
-        "title": "Punktsvejsning vs. Nitning: Styrkesammenligninger for Montage"
+        "title": "Punktsvejsning kontra nitning: Sammenligning af styrke i samlinger"
       },
       "nl": {
         "slug": "puntlassen-vs-klinken-sterktevergelijkingen-voor-assemblage",
-        "title": "Puntlassen vs. Klinken: Sterktevergelijkingen voor Assemblage"
+        "title": "Puntlassen versus klinken: sterktevergelijking voor assemblage"
       },
       "fr": {
         "slug": "soudage-par-points-contre-rivetage-comparaisons-de-resistance-pour-l-assemblage",
-        "title": "Soudage par points contre rivetage : Comparaisons de résistance pour l'assemblage"
+        "title": "Soudage par points et rivetage : comparaison de la résistance des assemblages"
       },
       "en": {
         "slug": "spot-welding-vs-riveting-strength-comparisons-for-assembly",
@@ -1249,33 +1389,33 @@
       },
       "de": {
         "slug": "punktschweissen-vs-nieten-festigkeitsvergleiche-fuer-die-montage",
-        "title": "Punktschweißen vs. Nieten: Festigkeitsvergleiche für die Montage"
+        "title": "Punktschweißen vs. Nieten: Festigkeitsvergleich für Baugruppen"
       },
       "fi": {
         "slug": "pistehitsaus-vs-niittaus-lujuusvertailut-kokoonpanoissa",
-        "title": "Pistehitsaus vs. Niittaus: Lujuusvertailut kokoonpanoissa"
+        "title": "Pistehitsaus vs. niittaus: kokoonpanon lujuusvertailu"
       },
       "hu": {
         "slug": "ponthegesztes-vs-szegecseles-szilardsagi-osszehasonlitasok-szereleshez",
-        "title": "Ponthegesztés vs. Szegecselés: Szilárdsági Összehasonlítások Szereléshez"
+        "title": "Ponthegesztés és szegecselés: szilárdság-összehasonlítás szereléshez"
       }
     },
     {
       "nb": {
         "slug": "avspenning-etter-sveising-temperaturer-og-holdetider-for-bltt-stal",
-        "title": "Avspenning etter sveising: Temperaturer og holdetider for bløtt stål"
+        "title": "Spenningsarming etter sveising: temperaturer og holdetider for bløtt stål"
       },
       "fi": {
         "slug": "jannityksenpoisto-hitsauksen-jalkeen-lampotilat-ja-pitoajat-vahahiiliselle-terakselle",
-        "title": "Jännityksenpoisto hitsauksen jälkeen: Lämpötilat ja pitoajat vähähiiliselle teräkselle"
+        "title": "Jännitystenpoisto hitsauksen jälkeen: matalahiilisen teräksen lämpötilat ja pitoajat"
       },
       "pt": {
         "slug": "alivio-de-tensao-apos-soldagem-temperaturas-e-tempos-de-permanencia-para-aco-carbono",
-        "title": "Alívio de Tensão Após Soldagem: Temperaturas e Tempos de Permanência para Aço Carbono"
+        "title": "Alívio de tensões após soldadura: temperaturas e tempos de permanência para aço macio"
       },
       "sv": {
         "slug": "spanningsglodgning-efter-svetsning-temperaturer-och-haltider-for-kolstal",
-        "title": "Spänningsglödgning efter svetsning: Temperaturer och hålltider för kolstål"
+        "title": "Avspänningsglödgning efter svetsning: temperaturer och hålltider för mjukt stål"
       },
       "de": {
         "slug": "spannungsarmgluehen-nach-dem-schweissen-temperaturen-und-haltezeiten-fuer-baustahl",
@@ -1283,31 +1423,31 @@
       },
       "it": {
         "slug": "alleviamento-tensioni-saldatura-acciaio-dolce-temperature-tempi-mantenimento",
-        "title": "Alleviamento delle Tensioni dopo la Saldatura: Temperature e Tempi di Mantenimento per l'Acciaio Dolce"
+        "title": "Distensione dopo la saldatura: temperature e tempi di mantenimento per l'acciaio dolce"
       },
       "fr": {
         "slug": "soulagement-des-contraintes-apres-soudage-acier-doux",
-        "title": "Soulagement des contraintes après soudage : températures et temps de maintien pour l'acier doux"
+        "title": "Détensionnement après soudage : températures et temps de maintien pour l'acier doux"
       },
       "pl": {
         "slug": "odprezanie-po-spawaniu-temperatury-i-czasy-wygrzewania-dla-stali-miekkiej",
-        "title": "Odprężanie po spawaniu: Temperatury i czasy wygrzewania dla stali miękkiej"
+        "title": "Odprężanie po spawaniu: temperatury i czasy wygrzewania stali niskowęglowej"
       },
       "es": {
         "slug": "alivio-tensiones-soldadura-temperaturas-tiempos-acero-dulce",
-        "title": "Alivio de Tensiones Después de la Soldadura: Temperaturas y Tiempos de Mantenimiento para Acero Dulce"
+        "title": "Alivio de tensiones tras la soldadura: temperaturas y tiempos de mantenimiento en acero dulce"
       },
       "hu": {
         "slug": "hegesztes-utan-feszultsegcsokkentes-homero-tartasi-ido-lagyacel",
-        "title": "Hegesztés utáni feszültségcsökkentés: Hőmérsékletek és tartási idők lágyacélhoz"
+        "title": "Feszültségmentesítés hegesztés után: hőmérsékletek és hőntartási idők lágyacélhoz"
       },
       "nl": {
         "slug": "spanningsarm-maken-na-lassen-temperaturen-en-houd-tijden-voor-constructiestaal",
-        "title": "Spanningsarm maken na lassen: Temperaturen en houd tijden voor constructiestaal"
+        "title": "Spanningsarm gloeien na het lassen: temperaturen en houdtijden voor zacht staal"
       },
       "cs": {
         "slug": "odlehceni-pnuti-po-svareni-teploty-a-doby-vydrze-pro-nizkouhlikovou-ocel",
-        "title": "Odlehčení pnutí po svařování: Teploty a doby výdrže pro nízkouhlíkovou ocel"
+        "title": "Žíhání po svařování ke snížení pnutí: teploty a doby výdrže pro nízkouhlíkovou ocel"
       },
       "en": {
         "slug": "stress-relieving-after-welding-temperatures-and-hold-times-for-mild-steel",
@@ -1315,7 +1455,7 @@
       },
       "da": {
         "slug": "aflastning-af-spaendinger-efter-svejsning-temperaturer-og-holdetider-for-blodt-staal",
-        "title": "Aflastning af spændinger efter svejsning: Temperaturer og holdetider for blødt stål"
+        "title": "Spændingsglødning efter svejsning: Temperaturer og holdetider for blødt stål"
       }
     }
   ],
@@ -1323,23 +1463,23 @@
     {
       "sv": {
         "slug": "anodiseringstyper-typ-ii-farg-jamfort-med-typ-iii-hardanodisering-hallbarhet",
-        "title": "Anodiseringstyper: Typ II (Färg) jämfört med Typ III (Hårdanodisering) Hållbarhet"
+        "title": "Anodiseringstyper: typ II (färg) mot typ III (hårdanodisering) och slitstyrka"
       },
       "hu": {
         "slug": "eloxalas-tipusai-ii-tipus-szines-vs-iii-tipus-kemenyeloxalas-tartossaga",
-        "title": "Eloxálás típusai: II. típus (színes) vs. III. típus (keményeloxálás) tartóssága"
+        "title": "Eloxálási típusok: a II. típus (színes) és a III. típus (keményeloxálás) tartóssága"
       },
       "fr": {
         "slug": "types-anodisation-type-ii-couleur-vs-type-iii-revetement-dur",
-        "title": "Types d'anodisation : Durabilité de Type II (Couleur) vs. Type III (Revêtement Dur)"
+        "title": "Types d'anodisation : durabilité du type II (couleur) et du type III (anodisation dure)"
       },
       "es": {
         "slug": "tipos-de-anodizado-tipo-ii-color-vs-tipo-iii-capa-dura",
-        "title": "Tipos de anodizado: Durabilidad tipo II (color) vs. tipo III (capa dura)"
+        "title": "Tipos de anodizado: durabilidad del Tipo II (color) frente al Tipo III (anodizado duro)"
       },
       "nb": {
         "slug": "anodiseringstyper-type-ii-farge-vs-type-iii-hardcoat-holdbarhet",
-        "title": "Anodiseringstyper: Type II (farge) vs. Type III (hardcoat) holdbarhet"
+        "title": "Anodiseringstyper: holdbarhet for type II (farge) og type III (hardanodisering)"
       },
       "en": {
         "slug": "anodizing-types-type-ii-color-vs-type-iii-hardcoat-durability",
@@ -1347,77 +1487,77 @@
       },
       "cs": {
         "slug": "typy-eloxovani-typ-ii-vs-typ-iii-trvanlivost",
-        "title": "Typy eloxování: Typ II (barevný) vs. Typ III (tvrdý povlak) - trvanlivost"
+        "title": "Typy eloxování: odolnost typu II (barevné) vs. typu III (tvrdé)"
       },
       "pt": {
         "slug": "tipos-de-anodizacao-tipo-ii-cor-vs-tipo-iii-revestimento-duro-durabilidade",
-        "title": "Tipos de Anodização: Tipo II (Cor) vs. Tipo III (Revestimento Duro) Durabilidade"
+        "title": "Tipos de anodização: durabilidade do Tipo II (cor) vs. Tipo III (anodização dura)"
       },
       "de": {
         "slug": "eloxal-typen-typ-ii-farbe-vs-typ-iii-harteloxal-haltbarkeit",
-        "title": "Eloxal-Typen: Typ II (Farbe) vs. Typ III (Harteloxal) Haltbarkeit"
+        "title": "Eloxieren: Typ II (Farbe) vs. Typ III (Hartcoat) im Haltbarkeitsvergleich"
       },
       "pl": {
         "slug": "rodzaje-anodowania-trwalosc-typu-ii-a-typu-iii",
-        "title": "Rodzaje anodowania: Trwałość anodowania typu II (kolor) a typu III (twarde)"
+        "title": "Rodzaje anodowania: trwałość typu II (kolorowego) i typu III (twardego)"
       },
       "nl": {
         "slug": "anodiseertypen-type-ii-kleur-vs-type-iii-hardcoat-duurzaamheid",
-        "title": "Anodiseertypen: Type II (Kleur) vs. Type III (Hardcoat) Duurzaamheid"
+        "title": "Soorten anodiseren: duurzaamheid van Type II (kleur) versus Type III (hardcoat)"
       },
       "it": {
         "slug": "tipi-di-anodizzazione-tipo-ii-vs-tipo-iii-durabilita",
-        "title": "Tipi di anodizzazione: Tipo II (colore) vs. Tipo III (rivestimento duro) Durabilità"
+        "title": "Tipi di anodizzazione: durabilità Tipo II (colore) vs Tipo III (hardcoat)"
       },
       "da": {
         "slug": "anodiseringstyper-type-ii-farve-vs-type-iii-hard-anodisering-holdbarhed",
-        "title": "Anodiseringstyper: Type II (farve) vs. Type III (hård anodisering) holdbarhed"
+        "title": "Anodiseringstyper: Type II (farve) vs. Type III (hardcoat) holdbarhed"
       },
       "fi": {
         "slug": "anodisoinnin-tyypit-tyyppi-ii-vs-tyyppi-iii-kestopaallyste-kestavyys",
-        "title": "Anodisoinnin tyypit: tyyppi II (väri) vs. tyyppi III (kestopäällyste) kestävyys"
+        "title": "Anodisointityypit: tyypin II (väri) ja tyypin III (kovaanodisointi) kestävyys"
       }
     },
     {
       "pt": {
         "slug": "anodizacao-com-impregnacao-de-teflon-revestimentos-de-baixo-atrito-para-superficies-deslizantes",
-        "title": "Anodização com Impregnação de Teflon: Revestimentos de Baixo Atrito para Superfícies Deslizantes"
+        "title": "Anodização impregnada com Teflon: revestimentos de baixo atrito para superfícies deslizantes"
       },
       "hu": {
         "slug": "teflonnal-atitatott-eloxalas-alacsony-surlodas-bevonatok-csuszofeluletekhez",
-        "title": "Teflonnal átitatott eloxálás: Alacsony súrlódású bevonatok csúszófelületekhez"
+        "title": "Teflon-impregnált eloxálás: kis súrlódású bevonatok csúszófelületekhez"
       },
       "fi": {
         "slug": "teflon-impregnoidun-anodisoinnin-matalakitkaiset-pinnoitteet-liukupinnoille",
-        "title": "Teflon-impregnoidun anodisoinnin matalakitkaiset pinnoitteet liukupinnoille"
+        "title": "Teflonkyllästetty anodisointi: kitkaa vähentävät pinnoitteet liukupinnoille"
       },
       "it": {
         "slug": "anodizzazione-impregnata-di-teflon-rivestimenti-a-basso-attrito-per-superfici-scorrevoli",
-        "title": "Anodizzazione Impregnata di Teflon: Rivestimenti a Basso Attrito per Superfici Scorrevoli"
+        "title": "Anodizzazione impregnata con Teflon: rivestimenti a basso attrito per superfici di scorrimento"
       },
       "nl": {
         "slug": "teflon-geimpregneerde-anodisatie-smeermiddelen-coatings-voor-schuifvlakken",
-        "title": "Teflon Geïmpregneerde Anodisatie: Smeermiddelen Coatings voor Schuifvlakken"
+        "title": "Teflon-geïmpregneerd anodiseren: coatings met lage wrijving voor glijvlakken"
       },
       "da": {
         "slug": "teflon-impregneret-anodiserning-lav-friktion-til-glidende-overflader",
-        "title": "Teflon-imprægneret anodisering: Belægninger med lav friktion til glidende overflader"
+        "title": "Teflon-imprægneret anodisering: Belægninger med lav friktion til glideflader"
       },
       "sv": {
         "slug": "teflonimpregnerad-anodisering-lagfriktionsbelaggningar-for-glidytor",
-        "title": "Teflonimpregnerad anodisering: Beläggningar med låg friktion för glidytor"
+        "title": "Teflonimpregnerad anodisering: lågfriktionsbeläggningar för glidytor"
       },
       "de": {
         "slug": "teflon-impregniertes-anodisieren-reibungsarme-beschichtungen-fur-gleitflachen",
-        "title": "Teflon-imprägniertes Anodisieren: Reibungsarme Beschichtungen für Gleitflächen"
+        "title": "Teflon-imprägniertes Eloxal: Reibungsarme Beschichtungen für Gleitflächen"
       },
       "fr": {
         "slug": "anodisation-impregnee-de-teflon-revetements-faible-friction-surfaces-coulissantes",
-        "title": "Anodisation Imprégnée de Téflon : Revêtements à Faible Friction pour Surfaces Glissantes"
+        "title": "Anodisation imprégnée de Téflon : revêtements à faible frottement pour surfaces de glissement"
       },
       "nb": {
         "slug": "teflon-impregnert-anodiserning-lavfriksjonsbelegg-for-glidende-overflater",
-        "title": "Teflon-impregnert anodisering: Lavfriksjonsbelegg for glidende overflater"
+        "title": "Teflonimpregnert anodisering: lavfriksjonsbelegg for glideflater"
       },
       "en": {
         "slug": "teflon-impregnated-anodize-low-friction-coatings-for-sliding-surfaces",
@@ -1425,25 +1565,25 @@
       },
       "cs": {
         "slug": "teflonem-impregnovany-elox-nizkotreci-povlaky-pro-kluzne-povrchy",
-        "title": "Teflonem impregnovaný elox: Nízkotřecí povlaky pro kluzné povrchy"
+        "title": "Teflonem impregnované eloxování: povlaky s nízkým třením pro kluzné plochy"
       },
       "es": {
         "slug": "anodizado-impregnado-de-teflon-recubrimientos-de-baja-friccion-para-superficies-deslizantes",
-        "title": "Anodizado Impregnado de Teflón: Recubrimientos de Baja Fricción para Superficies Deslizantes"
+        "title": "Anodizado impregnado con teflón: recubrimientos de baja fricción para superficies deslizantes"
       },
       "pl": {
         "slug": "anodyzowanie-z-impregnacja-teflonem-powloki-o-niskim-wspolczynniku-tarcia-dla-powierzchni-slizgowych",
-        "title": "Anodyzowanie z impregnacją teflonem: powłoki o niskim współczynniku tarcia dla powierzchni ślizgowych"
+        "title": "Anodowanie z impregnacją teflonem: powłoki o niskim tarciu dla powierzchni ślizgowych"
       }
     },
     {
       "fr": {
         "slug": "alodine-film-chimique-revetement-conducteur-chassis-electroniques",
-        "title": "Alodine (Film Chimique) : Revêtement Conducteur pour Châssis Électroniques"
+        "title": "Alodine (chromatation) : revêtement conducteur pour châssis électroniques"
       },
       "hu": {
         "slug": "alodine-chem-film-vezeto-bevonat-elektronikai-alvazakhoz",
-        "title": "Alodine (Chem Film): Vezető bevonat elektronikai alvázakhoz"
+        "title": "Alodine (kémiai konverziós bevonat): vezetőképes bevonat elektronikai készülékházakhoz"
       },
       "en": {
         "slug": "alodine-chem-film-conductive-coating-for-electronics-chassis",
@@ -1451,81 +1591,81 @@
       },
       "nb": {
         "slug": "alodine-kjemisk-film-ledende-belegg-elektronikkchassis",
-        "title": "Alodine (Kjemisk film): Ledende belegg for elektronikkchassis"
+        "title": "Alodine (kjemisk film): ledende overflatebehandling for elektronikkchassis"
       },
       "da": {
         "slug": "alodine-kemisk-film-ledende-belgning-til-elektronikchassiser",
-        "title": "Alodine (Kemisk Film): Ledende Belægning til Elektronikchassiser"
+        "title": "Alodine (kemisk film): Ledende belægning til elektronikchassiser"
       },
       "nl": {
         "slug": "alodine-chem-film-geleidende-coating-elektronische-chassis",
-        "title": "Alodine (Chem Film): Geleidende Coating voor Elektronische Chassis"
+        "title": "Alodine (chem film): geleidende coating voor elektronicachassis"
       },
       "es": {
         "slug": "alodine-pelicula-quimica-recubrimiento-conductor-chasis-electronicos",
-        "title": "Alodine (Película Química): Recubrimiento Conductor para Chasis Electrónicos"
+        "title": "Alodine (película química): recubrimiento conductor para chasis electrónicos"
       },
       "it": {
         "slug": "alodine-chem-film-rivestimento-conduttivo-chassis-elettronici",
-        "title": "Alodine (Chem Film): Rivestimento Conduttivo per Chassis Elettronici"
+        "title": "Alodine (film chimico): rivestimento conduttivo per telai elettronici"
       },
       "de": {
         "slug": "alodine-chem-film-leitfahige-beschichtung-fur-elektronikgehause",
-        "title": "Alodine (Chem Film): Leitfähige Beschichtung für Elektronikgehäuse"
+        "title": "Alodine (Chromatierung): Leitfähige Beschichtung für Elektronikgehäuse"
       },
       "pt": {
         "slug": "alodine-filme-quimico-revestimento-condutivo-chassi-eletronicos",
-        "title": "Alodine (Filme Químico): Revestimento Condutivo para Chassi Eletrônicos"
+        "title": "Alodine (película química): revestimento condutor para chassis eletrónicos"
       },
       "pl": {
         "slug": "alodyna-film-chemiczny-powloka-przewodzaca-dla-obudow-elektroniki",
-        "title": "Alodyna (Film Chemiczny): Powłoka Przewodząca dla Obudów Elektroniki"
+        "title": "Alodine (chromianowanie): przewodząca powłoka na obudowy elektroniki"
       },
       "sv": {
         "slug": "alodine-kemisk-film-konduktiv-belaggning-elektronikchassin",
-        "title": "Alodine (Kemisk film): Konduktiv beläggning för elektronikchassin"
+        "title": "Alodine (kromatering): ledande beläggning för elektronikchassin"
       },
       "cs": {
         "slug": "alodine-chemicky-film-vodivy-povlak-pro-elektronicke-sasi",
-        "title": "Alodine (chemický film): Vodivý povlak pro elektronické šasi"
+        "title": "Alodine (chemický film): vodivý povlak pro šasi elektroniky"
       },
       "fi": {
         "slug": "alodine-kemiallinen-kalvo-johtava-pinnoite-elektroniikkakoteloille",
-        "title": "Alodine (kemiallinen kalvo): Johtava pinnoite elektroniikkakotelolle"
+        "title": "Alodine (kromatointi): sähköä johtava pinnoite elektroniikan runkoihin"
       }
     },
     {
       "cs": {
         "slug": "tryskani-kulickami-standardni-zrnitost-medii-a-povrchova-struktura",
-        "title": "Tryskání kuličkami: Standardní zrnitost médií a povrchová struktura"
+        "title": "Tryskání skleněnými kuličkami: standardní zrnitosti média a textura povrchu"
       },
       "nl": {
         "slug": "korrelgroottes-straalmedia-oppervlakteruwheid-parelstralen",
-        "title": "Korrelgroottes van Straalmedia en Oppervlakteruwheid bij Parelblasten"
+        "title": "Stralen met glasparels: standaard korrelmaten van straalmiddel en oppervlaktetextuur"
       },
       "it": {
         "slug": "granulometria-media-sabbiatura-texture-superficiale",
-        "title": "Granulometria dei Media per Sabbiatura e Texture Superficiale"
+        "title": "Sabbiatura a microsfere: granulometrie standard degli abrasivi e texture superficiale"
       },
       "pt": {
         "slug": "jateamento-de-contas-graos-de-midia-e-textura-de-superficie",
-        "title": "Grãos de Mídia de Jateamento de Contas e Textura de Superfície"
+        "title": "Jateamento com microesferas: granulometrias padrão do abrasivo e textura superficial"
       },
       "fi": {
         "slug": "hiekkapuhallus-vakiohiekkojen-karkeudet-ja-pintatekstuurit",
-        "title": "Hiekkapuhallus: Vakiohiekkojen karkeudet ja pintatekstuurit"
+        "title": "Lasihelmipuhallus: vakioraekoot ja pinnan rakenne"
       },
       "de": {
         "slug": "kugelstrahlen-standard-koernungen-und-oberflaechentextur",
-        "title": "Kugelstrahlen: Standard-Körnungen und Oberflächentextur"
+        "title": "Glasperlenstrahlen: Standardkörnungen der Strahlmittel und Oberflächenstruktur"
       },
       "es": {
         "slug": "granulometria-medios-chorro-perlas-textura-superficial",
-        "title": "Granulometría de Medios de Chorro de Perlas y Textura Superficial"
+        "title": "Granallado con microesferas: granulometrías estándar y textura superficial"
       },
       "sv": {
         "slug": "sandblastning-standardkornstorlekar-och-ytstruktur",
-        "title": "Sandblästring: Standardkornstorlekar och ytstruktur"
+        "title": "Kulblästring: standardkornstorlekar för blästermedel och ytstruktur"
       },
       "en": {
         "slug": "bead-blasting-standard-media-grits-and-surface-texture",
@@ -1533,65 +1673,65 @@
       },
       "da": {
         "slug": "perleblaesning-kornstoerrelser-overfladestruktur",
-        "title": "Perleblæsning: Standard medie-kornstørrelser og overfladestruktur"
+        "title": "Perleblæsning: Standardmedier, kornstørrelser og overfladetekstur"
       },
       "hu": {
         "slug": "szemcseszoras-standard-szemcsemeretek-es-feluleti-textura",
-        "title": "Szemcseszórás: Standard szemcseméretek és felületi textúra"
+        "title": "Üveggyöngyszórás: szabványos szemcseméretek és felületi textúra"
       },
       "pl": {
         "slug": "srutowanie-koralikami-standardowe-granulacje-i-tekstura-powierzchni",
-        "title": "Śrutowanie koralikami: standardowe granulacje i tekstura powierzchni"
+        "title": "Piaskowanie kulkami szklanymi: standardowe ziarnistości ścierniwa i faktura powierzchni"
       },
       "fr": {
         "slug": "grenaillage-granulometries-medias-texture-surface",
-        "title": "Grenaillage : Granulométries de Médias Standard et Texture de Surface"
+        "title": "Microbillage : grains de média standard et texture de surface"
       },
       "nb": {
         "slug": "perleblasing-standard-kornstorrelser-overflatetekstur",
-        "title": "Perleblåsing: Standard medie-kornstørrelser og overflatetekstur"
+        "title": "Glassperleblåsing: standard mediekorn og overflatetekstur"
       }
     },
     {
       "nb": {
         "slug": "aluminium-6061-t6-vs-7075-t6-nar-skal-man-betale-for-den-ekstra-styrken",
-        "title": "Aluminium 6061-T6 vs. 7075-T6: Når skal man betale for den ekstra styrken"
+        "title": "Aluminium 6061-T6 mot 7075-T6: når er den ekstra styrken verdt prisen"
       },
       "pl": {
         "slug": "aluminium-6061-t6-vs-7075-t6-kiedy-warto-zaplacic-za-dodatkowa-wytrzymalosc",
-        "title": "Aluminium 6061-T6 vs 7075-T6: Kiedy warto zapłacić za dodatkową wytrzymałość"
+        "title": "Aluminium 6061-T6 a 7075-T6: kiedy warto dopłacić za wyższą wytrzymałość"
       },
       "da": {
         "slug": "aluminium-6061-t6-vs-7075-t6-hvornar-skal-man-betyale-for-den-ekstra-styrke",
-        "title": "Aluminium 6061-T6 vs. 7075-T6: Hvornår skal man betale for den ekstra styrke"
+        "title": "Aluminium 6061-T6 vs. 7075-T6: Hvornår kan ekstra styrke betale sig"
       },
       "hu": {
         "slug": "aluminium-6061-t6-vs-7075-t6-mikor-eri-meg-a-plusz-szilardsagert-fizetni",
-        "title": "Alumínium 6061-T6 vs. 7075-T6: Mikor éri meg a plusz szilárdságért fizetni"
+        "title": "6061-T6 és 7075-T6 alumínium: mikor érdemes többet fizetni az extra szilárdságért"
       },
       "fi": {
         "slug": "alumiini-6061-t6-vs-7075-t6-milloin-maksaa-ylimaraisesta-lujuudesta",
-        "title": "Alumiini 6061-T6 vs. 7075-T6: Milloin maksaa ylimääräisestä lujuudesta"
+        "title": "Alumiini 6061-T6 vs. 7075-T6: milloin lisälujuudesta kannattaa maksaa"
       },
       "nl": {
         "slug": "aluminium-6061-t6-vs-7075-t6-wanneer-te-betalen-voor-extra-sterkte",
-        "title": "Aluminium 6061-T6 versus 7075-T6: Wanneer te betalen voor de extra sterkte"
+        "title": "Aluminium 6061-T6 versus 7075-T6: wanneer betaalt u voor de extra sterkte"
       },
       "it": {
         "slug": "alluminio-6061-t6-vs-7075-t6-guida-alla-scelta-ingegneristica",
-        "title": "Alluminio 6061-T6 vs 7075-T6: Quando pagare per la resistenza extra"
+        "title": "Alluminio 6061-T6 vs 7075-T6: quando conviene pagare la resistenza in più"
       },
       "pt": {
         "slug": "aluminio-6061-t6-vs-7075-t6-quando-pagar-pela-resistencia-extra",
-        "title": "Alumínio 6061-T6 vs. 7075-T6: Quando Pagar pela Resistência Extra"
+        "title": "Alumínio 6061-T6 vs. 7075-T6: quando pagar pela resistência extra"
       },
       "de": {
         "slug": "aluminium-6061-t6-vs-7075-t6-wann-lohnt-sich-die-zusaetzliche-festigkeit",
-        "title": "Aluminium 6061-T6 vs. 7075-T6: Wann lohnt sich die zusätzliche Festigkeit?"
+        "title": "Aluminium 6061-T6 vs. 7075-T6: Wann sich die höhere Festigkeit lohnt"
       },
       "es": {
         "slug": "aluminio-6061-t6-vs-7075-t6-cuando-pagar-resistencia-adicional",
-        "title": "Aluminio 6061-T6 vs. 7075-T6: Cuándo Pagar por la Resistencia Adicional"
+        "title": "Aluminio 6061-T6 vs. 7075-T6: cuándo pagar por la resistencia extra"
       },
       "en": {
         "slug": "aluminum-6061-t6-vs-7075-t6-when-to-pay-for-the-extra-strength",
@@ -1599,15 +1739,15 @@
       },
       "fr": {
         "slug": "aluminium-6061-t6-vs-7075-t6-quand-payer-pour-la-resistance-supplementaire",
-        "title": "Aluminium 6061-T6 vs 7075-T6 : Quand payer pour la résistance supplémentaire"
+        "title": "Aluminium 6061-T6 ou 7075-T6 : quand payer la résistance supplémentaire"
       },
       "sv": {
         "slug": "aluminium-6061-t6-vs-7075-t6-nar-ska-man-betala-for-den-extra-styrkan",
-        "title": "Aluminium 6061-T6 vs 7075-T6: När ska man betala för den extra styrkan"
+        "title": "Aluminium 6061-T6 eller 7075-T6: när är extra styrka värd priset?"
       },
       "cs": {
         "slug": "hlinik-6061-t6-vs-7075-t6-kdy-zaplatit-za-extra-pevnost",
-        "title": "Hliník 6061-T6 vs. 7075-T6: Kdy zaplatit za extra pevnost"
+        "title": "Hliník 6061-T6 vs. 7075-T6: kdy se vyplatí připlatit za vyšší pevnost"
       }
     }
   ],
@@ -1619,105 +1759,105 @@
       },
       "es": {
         "slug": "recubrimiento-en-polvo-chapa-metalica-tolerancias",
-        "title": "Recubrimiento en polvo de chapa metálica: Contabilización de la acumulación de espesor en las tolerancias"
+        "title": "Pintura en polvo de chapa metálica: cómo tener en cuenta el aumento de espesor en las tolerancias"
       },
       "cs": {
         "slug": "praskove-lakovani-plechu-tloustka-tolerance",
-        "title": "Práškové lakování plechu: Zohlednění nárůstu tloušťky v tolerancích"
+        "title": "Práškové lakování plechu: zohlednění nárůstu tloušťky vrstvy v tolerancích"
       },
       "nb": {
         "slug": "pulverlakkering-metallplater-tykkelse-toleranser",
-        "title": "Pulverlakkering av metallplater: Ta hensyn til tykkelsesoppbygging i toleranser"
+        "title": "Pulverlakkering av plater: Slik tar du hensyn til lagtykkelse i toleranser"
       },
       "it": {
         "slug": "verniciatura-a-polvere-lamiera-tolleranze",
-        "title": "Verniciatura a Polvere della Lamiera: Tenere Conto dell'Accumulo di Spessore nelle Tolleranze"
+        "title": "Verniciatura a polvere della lamiera: come tenere conto dello spessore del film nelle tolleranze"
       },
       "pt": {
         "slug": "revestimento-em-po-chapas-metalicas-tolerancias",
-        "title": "Revestimento em Pó em Chapas Metálicas: Contabilizando o Aumento da Espessura nas Tolerâncias"
+        "title": "Revestimento em pó de chapa metálica: considerar a espessura da camada nas tolerâncias"
       },
       "da": {
         "slug": "pulverlakering-metalplader-tykkelse-tolerancer",
-        "title": "Pulverlakering af metalplader: Regnskabsføring for tykkelsesopbygning i tolerancer"
+        "title": "Pulverlakering af metalplade: Tag højde for lagtykkelse i tolerancer"
       },
       "fi": {
         "slug": "pulverimaalaus-ohutlevy-paksuus-toleranssit",
-        "title": "Pulverimaalaus ohutlevyssä: Paksuuden huomioiminen toleransseissa"
+        "title": "Pellin jauhemaalaus: maalikalvon paksuuden huomioiminen toleransseissa"
       },
       "de": {
         "slug": "pulverbeschichtung-bleche-beruecksichtigung-schichtaufbaus-toleranzen",
-        "title": "Pulverbeschichtung von Blechen: Berücksichtigung des Schichtaufbaus bei Toleranzen"
+        "title": "Pulverbeschichten von Blech: Schichtdicke in den Toleranzen berücksichtigen"
       },
       "sv": {
         "slug": "pulverlackering-plat-tjockleksuppbyggnad-toleranser",
-        "title": "Pulverlackering av plåt: Ta hänsyn till tjockleksuppbyggnad i toleranser"
+        "title": "Pulverlackering av plåt: så tar du hänsyn till skikttjocklek i toleranserna"
       },
       "pl": {
         "slug": "malowanie-proszkowe-blachy-uwzglednianie-narostu-grubosci-w-tolerancjach",
-        "title": "Malowanie proszkowe blachy: Uwzględnianie narostu grubości w tolerancjach"
+        "title": "Malowanie proszkowe blachy: uwzględnianie przyrostu grubości powłoki w tolerancjach"
       },
       "fr": {
         "slug": "revetement-en-poudre-tole-epaisseur-tolerances",
-        "title": "Revêtement en poudre de la tôle : tenir compte de l'accumulation d'épaisseur dans les tolérances"
+        "title": "Thermolaquage de tôles : prendre en compte la surépaisseur dans les tolérances"
       },
       "nl": {
         "slug": "poedercoating-plaatwerk-dikteopbouw-toleranties",
-        "title": "Poedercoating op plaatwerk: Rekening houden met dikteopbouw in toleranties"
+        "title": "Poedercoaten van plaatwerk: rekening houden met laagopbouw in toleranties"
       },
       "hu": {
         "slug": "porfestes-lemezen-a-vastagsagnovekedes-figyelembe-vetele-a-tureseknel",
-        "title": "Porfestés lemezen: A vastagságnövekedés figyelembevétele a tűréseknél"
+        "title": "Lemezalkatrészek porszórása: a rétegvastagság figyelembevétele a tűrésekben"
       }
     },
     {
       "pt": {
         "slug": "revestimento-de-fosfato-para-aderencia-de-tinta-em-aco-carbono",
-        "title": "Revestimento de Fosfato: Pré-tratamento para Aderência de Tinta em Aço Carbono"
+        "title": "Fosfatização: pré-tratamento para adesão da tinta em aço-carbono"
       },
       "nl": {
         "slug": "fosfaatcoating-voorbehandeling-verfhechting-koolstofstaal",
-        "title": "Fosfaatcoating: Voorbehandeling voor Verfhechting op Koolstofstaal"
+        "title": "Fosfateren: voorbehandeling voor verfhechting op koolstofstaal"
       },
       "sv": {
         "slug": "fosfatering-forbehandling-for-fastning-av-farg-pa-kolstal",
-        "title": "Fosfatering: Förbehandling för fästning av färg på kolstål"
+        "title": "Fosfatering: förbehandling för färgvidhäftning på kolstål"
       },
       "fr": {
         "slug": "revetement-au-phosphate-pre-traitement-adherence-peinture-acier-carbone",
-        "title": "Revêtement au Phosphate : Pré-traitement pour l'Adhérence de la Peinture sur l'Acier au Carbone"
+        "title": "Phosphatation : prétraitement pour l'adhérence de la peinture sur l'acier au carbone"
       },
       "pl": {
         "slug": "powloka-fosforanowa-przyczepnosc-farby-stal-weglowa",
-        "title": "Powłoka fosforanowa: Obróbka wstępna dla przyczepności farby do stali węglowej"
+        "title": "Fosforanowanie: przygotowanie stali węglowej pod malowanie dla lepszej przyczepności farby"
       },
       "nb": {
         "slug": "fosfatering-forbehandling-malingsheft-karbonstal",
-        "title": "Fosfatering: Forbehandling for malingsheft på karbonstål"
+        "title": "Fosfatering: forbehandling for malingshefte på karbonstål"
       },
       "de": {
         "slug": "phosphatierung-lackhaftung-baustahl",
-        "title": "Phosphatierung: Vorbehandlung für Lackhaftung auf Baustahl"
+        "title": "Phosphatieren: Vorbehandlung für die Lackhaftung auf Kohlenstoffstahl"
       },
       "it": {
         "slug": "rivestimento-al-fosfato-adesione-vernice-acciaio-carbonio",
-        "title": "Rivestimento al Fosfato: Pre-trattamento per l'Adesione della Vernice sull'Acciaio al Carbonio"
+        "title": "Fosfatazione: pretrattamento per una buona adesione della vernice su acciaio al carbonio"
       },
       "cs": {
         "slug": "fosfatovani-preduprava-pro-prilnavost-nateru-na-uhlikove-oceli",
-        "title": "Fosfátování: Předúprava pro přilnavost nátěru na uhlíkové oceli"
+        "title": "Fosfátování: předúprava uhlíkové oceli pro přilnavost laku"
       },
       "fi": {
         "slug": "fosfaattipinnoite-esikasittely-maalipinnan-tarttuvuuden-parantamiseksi-hiiliteraksella",
-        "title": "Fosfaattipinnoite: Esikäsittely maalipinnan tarttuvuuden parantamiseksi hiiliteräksellä"
+        "title": "Fosfatointi: hiiliteräksen esikäsittely maalin tartunnan parantamiseksi"
       },
       "es": {
         "slug": "recubrimiento-de-fosfato-para-adhesion-de-pintura-en-acero-al-carbono",
-        "title": "Recubrimiento de Fosfato: Pretratamiento para la Adhesión de Pintura en Acero al Carbono"
+        "title": "Recubrimiento de fosfato: pretratamiento para la adhesión de la pintura sobre acero al carbono"
       },
       "da": {
         "slug": "fosfatering-forbehandling-malingsvedhaeftning-kulstofstaal",
-        "title": "Fosfatering: Forbehandling for malingsvedhæftning på kulstofstål"
+        "title": "Fosfatering: Forbehandling af kulstofstål for malingens vedhæftning"
       },
       "en": {
         "slug": "phosphate-coating-pre-treatment-for-paint-adhesion-on-carbon-steel",
@@ -1725,17 +1865,17 @@
       },
       "hu": {
         "slug": "foszfat-bevonat-szemacel-festek-tapadas",
-        "title": "Foszfát bevonat: Alapozó réteg a szénacél festék tapadásához"
+        "title": "Foszfátbevonat: előkezelés a festék tapadásához szénacélon"
       }
     },
     {
       "es": {
         "slug": "acero-galvanizado-vs-acero-inoxidable-resistencia-corrosion-gabinetes-exteriores",
-        "title": "Acero galvanizado vs. Acero inoxidable: Resistencia a la corrosión en gabinetes para exteriores"
+        "title": "Acero galvanizado vs. acero inoxidable: resistencia a la corrosión en armarios para exteriores"
       },
       "fi": {
         "slug": "sinkitty-vs-ruostumaton-teras-korroosionkestavyys-ulkotiloissa",
-        "title": "Sinkitty vs. ruostumaton teräs: Korroosionkestävyys ulkotiloissa"
+        "title": "Sinkitty vai ruostumaton teräs: korroosionkestävyys ulkokoteloissa"
       },
       "en": {
         "slug": "galvanized-vs-stainless-steel-corrosion-resistance-in-outdoor-enclosures",
@@ -1743,93 +1883,93 @@
       },
       "de": {
         "slug": "verzinkter-stahl-vs-edelstahl-korrosionsbestandigkeit-aussengehausen",
-        "title": "Verzinkter Stahl vs. Edelstahl: Korrosionsbeständigkeit bei Außengehäusen"
+        "title": "Verzinkter vs. nichtrostender Stahl: Korrosionsbeständigkeit bei Außengehäusen"
       },
       "hu": {
         "slug": "horganyzott-acel-vs-rozsdamentes-acel-korrozioallosag-kulteri-szekrenyekben",
-        "title": "Horganyzott acél vs. rozsdamentes acél: Korrózióállóság kültéri szekrényekben"
+        "title": "Horganyzott és rozsdamentes acél: korrózióállóság kültéri burkolatokban"
       },
       "fr": {
         "slug": "acier-galvanise-vs-acier-inoxydable-resistance-corrosion-boitiers-exterieurs",
-        "title": "Acier galvanisé vs acier inoxydable : résistance à la corrosion dans les boîtiers extérieurs"
+        "title": "Acier galvanisé ou acier inoxydable : résistance à la corrosion des coffrets d'extérieur"
       },
       "pt": {
         "slug": "aco-galvanizado-vs-aco-inoxidavel-resistencia-corrosao-envolucros-externos",
-        "title": "Aço Galvanizado vs. Aço Inoxidável: Resistência à Corrosão em Invólucros Externos"
+        "title": "Aço galvanizado vs. aço inoxidável: resistência à corrosão em caixas exteriores"
       },
       "sv": {
         "slug": "galvaniserat-kontra-rostfritt-stal-korrosionsbestandighet-i-utomhuskapslingar",
-        "title": "Galvaniserat kontra rostfritt stål: Korrosionsbeständighet i utomhuskapslingar"
+        "title": "Galvaniserat eller rostfritt stål: korrosionsbeständighet i utomhusskåp"
       },
       "it": {
         "slug": "acciaio-zincato-vs-acciaio-inossidabile-resistenza-alla-corrosione-involucri-esterni",
-        "title": "Acciaio zincato vs. Acciaio inossidabile: Resistenza alla corrosione negli involucri esterni"
+        "title": "Acciaio zincato o inox: resistenza alla corrosione negli involucri da esterno"
       },
       "da": {
         "slug": "galvaniseret-vs-rustfrit-stal-korrosionsbestandighed-i-udendors-kabinetter",
-        "title": "Galvaniseret vs. rustfrit stål: Korrosionsbestandighed i udendørs kabinetter"
+        "title": "Galvaniseret stål vs. rustfrit stål: Korrosionsbestandighed i udendørs kabinetter"
       },
       "pl": {
         "slug": "stal-galwanizowana-vs-stal-nierdzewna-odpornosc-na-korozje",
-        "title": "Stal Galwanizowana vs. Stal Nierdzewna: Odporność na Korozję w Obudowach Zewnętrznych"
+        "title": "Stal ocynkowana a stal nierdzewna: odporność korozyjna obudów zewnętrznych"
       },
       "cs": {
         "slug": "pozinkovana-vs-nerezova-ocel-odolnost-proti-korozi-u-venkovnich-skrini",
-        "title": "Pozinkovaná vs. nerezová ocel: Odolnost proti korozi u venkovních skříní"
+        "title": "Pozinkovaná vs. nerezová ocel: korozní odolnost venkovních skříní"
       },
       "nl": {
         "slug": "gegalvaniseerd-versus-roestvrij-staal-corrosiebestendigheid-buitenbehuizingen",
-        "title": "Gegalvaniseerd versus roestvrij staal: corrosiebestendigheid in buitenbehuizingen"
+        "title": "Verzinkt versus roestvast staal: corrosiebestendigheid in buitenbehuizingen"
       },
       "nb": {
         "slug": "galvanisert-vs-rustfritt-stal-korrosjonsbestandighet-i-utendors-kabinetter",
-        "title": "Galvanisert vs. Rustfritt Stål: Korrosjonsbestandighet i Utendørs Kabinetter"
+        "title": "Galvanisert mot rustfritt stål: Korrosjonsbestandighet i utendørs kapslinger"
       }
     },
     {
       "fr": {
         "slug": "finitions-de-surface-pieces-moulees-grenaillage-revettement-poudre",
-        "title": "Finitions de surface pour les pièces moulées : du grenaillage au revêtement en poudre"
+        "title": "Finitions de surface des pièces de fonderie : du grenaillage de précontrainte au thermolaquage"
       },
       "es": {
         "slug": "acabados-superficiales-para-piezas-de-fundicion-granallado-recubrimiento-en-polvo",
-        "title": "Acabados superficiales para piezas de fundición: desde granallado hasta recubrimiento en polvo"
+        "title": "Acabados superficiales de piezas fundidas: del granallado de pretensado a la pintura en polvo"
       },
       "pl": {
         "slug": "wykonczenia-powierzchni-dla-odlewow-od-srutowania-do-lakierowania-proszkowego",
-        "title": "Wykończenia Powierzchni dla Odlewów: Od Śrutowania do Lakierowania Proszkowego"
+        "title": "Wykończenie powierzchni odlewów: od kulowania do malowania proszkowego"
       },
       "fi": {
         "slug": "valupintakasittely-valetuille-osille",
-        "title": "Valupintakäsittely valetuille osille: Kuulapuhalluksesta jauhemaalaukseen"
+        "title": "Valukappaleiden pintakäsittelyt: kuulamuokkauksesta jauhemaalaukseen"
       },
       "nb": {
         "slug": "overflatebehandling-for-stpte-deler-kulebanking-til-pulverlakkering",
-        "title": "Overflatebehandling for støpte deler: Fra kulebanking til pulverlakkering"
+        "title": "Overflatebehandling av støpegods: fra kulepening til pulverlakkering"
       },
       "pt": {
         "slug": "acabamentos-de-superficie-para-pecas-fundidas-jateamento-a-pintura-a-po",
-        "title": "Acabamentos de Superfície para Peças Fundidas: De Jateamento a Pintura a Pó"
+        "title": "Acabamentos de superfície para peças fundidas: da martelagem por granalha à pintura em pó"
       },
       "it": {
         "slug": "finiture-superficiali-parti-fuse-pallinatura-rivestimento-polvere",
-        "title": "Finiture superficiali per parti fuse: dalla pallinatura al rivestimento a polvere"
+        "title": "Finiture superficiali per getti: dalla pallinatura alla verniciatura a polvere"
       },
       "da": {
         "slug": "overfladebehandlinger-til-stobte-emner-fra-haglpeening-til-pulverlakering",
-        "title": "Overfladebehandlinger til støbte emner: Fra haglpeening til pulverlakering"
+        "title": "Overfladebehandling af støbegods: fra shot peening til pulverlakering"
       },
       "sv": {
         "slug": "ytbehandlingar-for-gjutna-delar-fran-kulpening-till-pulverlackering",
-        "title": "Ytbehandlingar för gjutna delar: Från kulpening till pulverlackering"
+        "title": "Ytbehandling av gjutgods: från kulpening till pulverlackering"
       },
       "hu": {
         "slug": "feluletkezelesek-ontott-alkatreszekhez-szemcseszorastol-porfestesig",
-        "title": "Felületkezelések öntött alkatrészekhez: A szemcseszórástól a porfestésig"
+        "title": "Öntvények felületkezelése: a szemcseveréstől a porszórásig"
       },
       "nl": {
         "slug": "oppervlakteafwerkingen-voor-gegoten-onderdelen-van-kogelstralen-tot-poedercoating",
-        "title": "Oppervlakteafwerkingen voor gegoten onderdelen: van kogelstralen tot poedercoating"
+        "title": "Oppervlakteafwerking van gietstukken: van shotpeenen tot poedercoating"
       },
       "en": {
         "slug": "surface-finishes-for-cast-parts-from-shot-peening-to-powder-coat",
@@ -1837,37 +1977,69 @@
       },
       "de": {
         "slug": "oberflaechenveredelungen-fuer-gussteile-vom-kugelstrahlen-bis-zur-pulverbeschichtung",
-        "title": "Oberflächenveredelungen für Gussteile: Vom Kugelstrahlen bis zur Pulverbeschichtung"
+        "title": "Oberflächenbehandlung von Gussteilen: vom Kugelstrahlen bis zur Pulverbeschichtung"
       },
       "cs": {
         "slug": "povrchove-upravy-pro-odlevane-dily",
-        "title": "Povrchové úpravy pro odlévané díly: Od tryskání po práškové lakování"
+        "title": "Povrchové úpravy odlitků: od kuličkování po práškové lakování"
       }
     },
     {
+      "cs": {
+        "slug": "pokovovani-a-lakovani-litych-povrchu-preduprava-poreznich-podkladu",
+        "title": "Pokovování a lakování litých povrchů: předúprava porézních podkladů"
+      },
       "it": {
         "slug": "pre-trattamento-superfici-porose-getto-placcatura-verniciatura",
-        "title": "Pre-trattamento per Superfici Porose di Getto: Placcatura e Verniciatura"
+        "title": "Placcatura e verniciatura di superfici fuse: pretrattamento per substrati porosi"
+      },
+      "hu": {
+        "slug": "ontott-feluletek-galvanizalasa-es-festese-elokezeles-porozus-alapanyagokhoz",
+        "title": "Öntött felületek galvanizálása és festése: előkezelés porózus alapanyagokhoz"
+      },
+      "pl": {
+        "slug": "galwanizowanie-i-malowanie-powierzchni-odlewow-obrobka-wstepna-podlozy-porowatych",
+        "title": "Galwanizowanie i malowanie powierzchni odlewów: obróbka wstępna podłoży porowatych"
       },
       "fr": {
         "slug": "pretraitement-surfaces-coulees-poreuses-placage-peinture",
-        "title": "Prétraitement des surfaces coulées poreuses pour le placage et la peinture"
+        "title": "Revêtements électrolytiques et peinture des surfaces moulées : prétraitement des substrats poreux"
+      },
+      "sv": {
+        "slug": "platering-och-malning-av-gjutna-ytor-forbehandling-av-porosa-substrat",
+        "title": "Plätering och målning av gjutna ytor: förbehandling av porösa substrat"
       },
       "nl": {
         "slug": "voorbehandeling-poreuze-gietoppervlakken-plateren-schilderen-gietstukken",
-        "title": "Voorbehandeling van poreuze gietoppervlakken: Plateren en schilderen van gietstukken"
+        "title": "Galvaniseren en lakken van gietoppervlakken: voorbehandeling van poreuze substraten"
       },
       "en": {
         "slug": "plating-and-painting-cast-surfaces-pre-treatment-for-porous-substrates",
         "title": "Plating and Painting Cast Surfaces: Pre-Treatment for Porous Substrates"
       },
+      "da": {
+        "slug": "pletering-og-lakering-af-stobte-overflader-forbehandling-af-porose-emner",
+        "title": "Galvanisering og lakering af støbte overflader: forbehandling af porøse emner"
+      },
+      "nb": {
+        "slug": "plettering-og-lakkering-av-stopte-overflater-forbehandling-av-porose-underlag",
+        "title": "Plettering og lakkering av støpte overflater: forbehandling av porøse underlag"
+      },
+      "fi": {
+        "slug": "valupintojen-pinnoitus-ja-maalaus-huokoisten-alustojen-esikasittely",
+        "title": "Valupintojen pinnoitus ja maalaus: huokoisten alustojen esikäsittely"
+      },
       "de": {
         "slug": "vorbehandlung-von-poroesen-gussflachen-galvanisieren-und-lackieren",
-        "title": "Vorbehandlung von porösen Gussflächen: Galvanisieren und Lackieren"
+        "title": "Galvanisieren und Lackieren von Gussoberflächen: Vorbehandlung für poröse Grundwerkstoffe"
       },
       "es": {
         "slug": "pretratamiento-superficies-fundicion-porosas-plating-pintura",
-        "title": "Recubrimiento galvánico y pintura de superficies de fundición: pretratamiento de sustratos porosos"
+        "title": "Recubrimientos galvánicos y pintura de superficies fundidas: pretratamiento de sustratos porosos"
+      },
+      "pt": {
+        "slug": "revestimento-galvanico-e-pintura-de-superficies-fundidas-pre-tratamento-de-substratos-porosos",
+        "title": "Revestimento galvânico e pintura de superfícies fundidas: pré-tratamento de substratos porosos"
       }
     }
   ]

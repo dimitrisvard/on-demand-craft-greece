@@ -192,7 +192,7 @@ export const SERVICE_SUB_LINKS: Record<ServiceSubId, { materials: MaterialSlug[]
 };
 
 /** lastmod of the sub-pages in the sitemap (no database row): the date their texts last changed. GENERATED. */
-export const SERVICE_SUB_PAGES_LASTMOD = '2026-12-15';
+export const SERVICE_SUB_PAGES_LASTMOD = '2026-12-17';
 
 export const isServiceSubId = (id: string): id is ServiceSubId => (SERVICE_SUB_IDS as readonly string[]).includes(id);
 
