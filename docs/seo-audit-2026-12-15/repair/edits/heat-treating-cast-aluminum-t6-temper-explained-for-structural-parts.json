@@ -1,0 +1,276 @@
+{
+  "slug": "heat-treating-cast-aluminum-t6-temper-explained-for-structural-parts",
+  "meta_title": "Heat Treating Cast Aluminum: T6 Temper Explained",
+  "meta_description": "T6 heat treatment of cast aluminum: solution treatment, quenching and ageing of A356, why die castings blister, distortion control and property testing.",
+  "excerpt": "How the T6 temper works on cast aluminum: solution treatment, quench and ageing, alloy differences, why die castings are not solution treated, and testing.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Cast aluminum components demand precise heat treatment to achieve optimal structural performance. T6 temper represents the pinnacle of precipitation hardening for aluminum castings, delivering maximum strength through controlled solution heat treatment and artificial aging. For engineers designing critical structural parts, understanding the metallurgical transformations and processing parameters becomes essential for achieving consistent mechanical properties and dimensional stability.</p>",
+      "replace": "<p>Heat treating cast aluminum to the T6 temper is the usual way to get high strength from heat-treatable casting alloys such as A356: solution heat treatment, quenching and artificial ageing to peak strength. For structural parts the treatment also decides distortion and residual stress, and it limits which casting processes can be used at all.</p>",
+      "note": "intro without filler"
+    },
+    {
+      "find": "<li>T6 temper achieves peak strength through solution treatment at 515-540°C followed by artificial aging at 160-175°C</li>\n <li>Proper quenching rates and aging parameters directly impact final tensile strength, which can reach 310 MPa in A356-T6 alloys</li>",
+      "replace": "<li>T6 temper achieves peak strength through solution treatment, typically at 515-540°C depending on the alloy, a fast quench, and artificial aging at roughly 155-175°C</li>\n <li>Quench rate and aging parameters set the final strength, and the casting process sets the ceiling: permanent mould A356-T6 is stronger and more ductile than sand-cast A356-T6</li>\n <li>Standard high pressure die castings such as A380 are generally not solution treated, because entrapped gas raises blisters at solution temperature</li>",
+      "note": "removed the unsourced 310 MPa figure; added the HPDC limitation"
+    },
+    {
+      "find": "<p>Silicon content significantly influences the solution treatment temperature. A356 alloy, containing 6.5-7.5% silicon, requires solution temperatures of 535-540°C to achieve complete dissolution of magnesium silicide phases. Lower silicon alloys like A319 operate effectively at 515-525°C, while high-silicon alloys may require temperatures approaching 545°C.</p>",
+      "replace": "<p>The solution temperature is limited by the lowest-melting phases of the alloy, not by its silicon content. A356, with 6.5-7.5% silicon and a few tenths of a percent of magnesium, is commonly solution treated at about 535-540°C. Copper-bearing alloys such as A319 contain copper-rich phases that melt at lower temperatures, so they are treated around 515-525°C to avoid incipient melting. The treatment also rounds off the eutectic silicon particles, which improves ductility.</p>",
+      "note": "corrected: solution temperature is limited by incipient melting of Cu-rich phases, not by silicon content"
+    },
+    {
+      "find": "<p>Solution treatment requires precise temperature control and uniform heating throughout the casting cross-section. Furnace atmosphere becomes critical, as excessive oxidation can create surface defects and alter heat transfer characteristics. Protective atmospheres using nitrogen or controlled air circulation maintain surface integrity while ensuring even temperature distribution.</p>",
+      "replace": "<p>Solution treatment requires precise temperature control and uniform heating throughout the casting cross-section. Aluminium forms only a thin oxide film at these temperatures, so most castings are treated in air-circulation furnaces; the atmosphere matters mainly through its moisture, which can cause hydrogen pickup and surface blistering.</p>",
+      "note": "corrected the oxidation and scale claims, which fit steel rather than aluminium"
+    },
+    {
+      "find": "<p>Soaking time calculations depend on section thickness and alloy composition. Thin sections under 6 mm typically require 2-4 hours at solution temperature, while thick sections exceeding 25 mm may need 8-12 hours for complete homogenization. <a href=\"/en/blog/sand-casting-for-large-parts-design-limitations-and-benefits\" data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">Large cast components</a> present particular challenges in achieving uniform solution treatment due to thermal mass variations and section thickness differences.</p>",
+      "replace": "<p>Soaking time depends on section thickness, alloy and the fineness of the as-cast structure: a fine permanent mould structure dissolves faster than a coarse, thick sand casting. <a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">Large sand cast components</a> are the hardest to treat uniformly because of their thermal mass and varying section thickness.</p>",
+      "note": "softened unsourced soak times"
+    },
+    {
+      "find": "<p>Temperature uniformity within ±5°C across the entire casting ensures consistent precipitate dissolution.",
+      "replace": "<p>Temperature uniformity across the load is set by the heat treatment specification on the drawing, and it is tight: too low leaves phases undissolved, too high risks incipient melting.",
+      "note": "removed the unsourced tolerance value"
+    },
+    {
+      "find": " <td>A380-T6</td>\n <td>515-520</td>\n <td>2-4</td>\n <td>65-80</td>",
+      "replace": " <td>A380 (high pressure die casting)</td>\n <td>Not normally solution treated</td>\n <td>-</td>\n <td>-</td>",
+      "note": "corrected: standard HPDC A380 is not solution treated (blistering)"
+    },
+    {
+      "find": "<p>The quenching phase determines the effectiveness of subsequent aging by controlling the retention of dissolved alloying elements. Water quenching provides the most rapid cooling rates, typically 50-200°C per second, essential for maintaining supersaturation in most aluminum casting alloys. Quench water temperature affects cooling rates significantly, with optimal temperatures ranging from 65-80°C.</p>",
+      "replace": "<p>The quenching phase determines the effectiveness of subsequent aging by controlling the retention of dissolved alloying elements. Water quenching gives the fastest cooling and is used for most aluminium castings. Hot water, as in the table above, is preferred to cold water for castings because it reduces thermal stress and distortion while still cooling fast enough for most sections.</p>",
+      "note": "removed unsourced cooling rates"
+    },
+    {
+      "find": "<p>Polymer quenchants offer controlled cooling rates that reduce distortion risk while maintaining adequate supersaturation. These solutions, typically 8-15% polyalkylene glycol concentration, provide cooling rates of 20-80°C per second. The polymer concentration adjusts cooling characteristics, with higher concentrations reducing cooling rates and associated thermal stresses.</p>",
+      "replace": "<p>Polymer quenchants, aqueous solutions of polyalkylene glycol, give a slower and more uniform cooling that reduces distortion while maintaining adequate supersaturation. The polymer concentration adjusts the cooling characteristics: higher concentrations cool more slowly and cause lower thermal stresses.</p>",
+      "note": "removed unsourced concentrations and rates"
+    },
+    {
+      "find": "<p>Critical cooling rates vary by alloy composition and section thickness. A356 alloy requires minimum cooling rates of 30°C per second through the critical temperature range of 400-250°C to prevent premature precipitation during quenching. Thicker sections may require more aggressive quenching or modified alloy compositions to achieve adequate cooling rates at the center.</p>",
+      "replace": "<p>Every alloy has a critical temperature range in which slow cooling lets the dissolved magnesium and silicon precipitate as coarse particles that add nothing to strength, and the quench has to pass through it quickly. The centre of a thick section cools more slowly than its surface, which is one reason thick sections show lower properties after T6 than thin ones.</p>",
+      "note": "removed unsourced critical rate and range"
+    },
+    {
+      "find": "<p>Quench delay time between solution treatment and quenching must remain under 10 seconds to prevent precipitation at elevated temperatures. Automated transfer systems minimize this delay while ensuring proper part orientation during quenching.",
+      "replace": "<p>For the same reason, heat treatment specifications limit the quench delay, the time between opening the furnace and full immersion, to a few seconds. Drop-bottom furnaces with the quench tank directly below, and automated transfer systems, keep this delay short while ensuring proper part orientation during quenching.",
+      "note": "removed the unsourced 10 s limit"
+    },
+    {
+      "find": "<p>Time-temperature relationships during aging follow predictable curves, with peak strength typically occurring after 4-8 hours at 175°C or 8-12 hours at 160°C.",
+      "replace": "<p>Time-temperature relationships during aging follow predictable curves: peak strength comes after a few hours at the upper end of the usual range, later at the lower end, and is slightly higher at the lower temperature.",
+      "note": "softened; corrected the direction of the peak-strength trend"
+    },
+    {
+      "find": "Temperature variations exceeding ±3°C can create property variations that affect structural performance.",
+      "replace": "Temperature differences across the load translate directly into property differences between parts.",
+      "note": "removed unsourced value"
+    },
+    {
+      "find": "<th scope=\"col\">Aging Temperature (°C)</th>\n <th scope=\"col\">Time to Peak (hours)</th>\n <th scope=\"col\">Tensile Strength (MPa)</th>\n <th scope=\"col\">Yield Strength (MPa)</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>160</td>\n <td>8-12</td>\n <td>280-310</td>\n <td>215-240</td>\n </tr>\n <tr>\n <td>165</td>\n <td>6-8</td>\n <td>285-315</td>\n <td>220-245</td>\n </tr>\n <tr>\n <td>170</td>\n <td>4-6</td>\n <td>290-320</td>\n <td>225-250</td>\n </tr>\n <tr>\n <td>175</td>\n <td>3-5</td>\n <td>295-325</td>\n <td>230-255</td>",
+      "replace": "<th scope=\"col\">Aging temperature (°C)</th>\n <th scope=\"col\">Time to peak strength</th>\n <th scope=\"col\">Peak strength (trend)</th>\n <th scope=\"col\">Risk of overaging</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>160</td>\n <td>Longest</td>\n <td>Highest of the range</td>\n <td>Lowest</td>\n </tr>\n <tr>\n <td>165</td>\n <td>Long</td>\n <td>High</td>\n <td>Low</td>\n </tr>\n <tr>\n <td>170</td>\n <td>Shorter</td>\n <td>Slightly lower</td>\n <td>Moderate</td>\n </tr>\n <tr>\n <td>175</td>\n <td>Shortest</td>\n <td>Lowest of the range</td>\n <td>Highest</td>",
+      "note": "the strength values were unsourced and showed strength rising with aging temperature, the wrong trend; table made qualitative"
+    },
+    {
+      "find": "<p>Mechanical property testing validates the effectiveness of T6 heat treatment through standardized test methods. Tensile testing per ASTM B557 provides primary verification of strength and ductility characteristics.",
+      "replace": "<p>Mechanical property testing validates the effectiveness of T6 heat treatment through standardized test methods. <a data-link=\"src:astm-b557\">Tensile testing to ASTM B557, the test method for wrought and cast aluminium and magnesium alloy products</a>, provides primary verification of strength and ductility characteristics.",
+      "note": "source for the named test standard"
+    },
+    {
+      "find": "Brinell hardness values for A356-T6 typically range from 70-90 HB, correlating with tensile strength values.",
+      "replace": "Hardness correlates only roughly with tensile strength, but a value below the usual range for the alloy and temper flags an incomplete treatment.",
+      "note": "removed unsourced hardness range"
+    },
+    {
+      "find": "<p>Microstructural analysis through metallography confirms proper precipitate formation and distribution. Optical microscopy at 500-1000X magnification reveals precipitate morphology and size distribution. Scanning electron microscopy provides detailed precipitate characterization for process optimization and failure analysis investigations.</p>",
+      "replace": "<p>Metallography confirms the solution treatment: the optical microscope shows whether the eutectic silicon has rounded off, whether undissolved phases remain and whether there are signs of incipient melting. The strengthening precipitates themselves are far too small for optical microscopy and need transmission electron microscopy.</p>",
+      "note": "corrected: hardening precipitates are not visible at 500-1000x"
+    },
+    {
+      "find": "<p>Surface oxidation during solution treatment creates scale formation that affects subsequent machining and coating operations. Protective atmosphere furnaces or salt bath heat treatment eliminate oxidation while providing excellent temperature uniformity. When air furnaces are used, controlled atmosphere generators maintain low oxygen levels to minimize oxidation.</p>",
+      "replace": "<p>Blistering appears when gas in near-surface pores expands at solution temperature, or when moisture in the furnace atmosphere reacts with the hot surface. Castings with a high gas content, above all high pressure die castings, are the most exposed; sound castings and a clean, dry furnace atmosphere prevent it.</p>",
+      "note": "replaced the scale claim (steel, not aluminium) with the actual surface defect"
+    },
+    {
+      "find": "Semi-finished machining leaves material for final machining after T6 processing, accommodating thermal distortion while minimizing material waste. This approach works particularly well with our manufacturing services that integrate casting, heat treatment, and precision machining.</p>",
+      "replace": "Semi-finished machining leaves material for final machining after T6 processing, accommodating thermal distortion while minimizing material waste. This rough-then-finish sequence is common practice when <a data-link=\"article:860c7359-9e2e-4680-8a78-f2fc41286e38\">machining tight tolerances on cast faces</a>, with datums chosen so that the finish cut removes the distortion.</p>",
+      "note": "removed the service pitch and the leftover link words; article link"
+    },
+    {
+      "find": "<p>Surface preparation before heat treatment affects process uniformity and final surface quality. Shot blasting removes casting skin and oxide layers that can inhibit heat transfer and create non-uniform heating. Chemical cleaning eliminates oils and contaminants that could cause surface defects during high-temperature processing.</p>",
+      "replace": "<p>Surface preparation before heat treatment affects final surface quality. Cleaning removes oils, die lubricant residues and core sand that could burn on or react with the surface during high-temperature processing.</p>",
+      "note": "removed doubtful heat-transfer claim"
+    },
+    {
+      "find": "<p>Post-heat treatment operations must accommodate the fully hardened condition of T6 material. Machining parameters require adjustment for increased cutting forces and tool wear associated with harder material. Similarly, forming operations become limited due to reduced ductility in the peak-aged condition.</p>",
+      "replace": "<p>Post-heat treatment operations must accommodate the peak-aged condition. In <a data-link=\"page:services/cnc-machining\">CNC machining</a>, T6 castings usually cut more cleanly than the softer as-cast or T4 condition, while the hard silicon particles still cause abrasive tool wear. Forming operations become limited by the reduced ductility.</p>",
+      "note": "corrected the machinability claim; service link"
+    },
+    {
+      "find": "<p>T6 heat treatment costs encompass energy consumption, labor, equipment depreciation, and quality control expenses. Energy costs typically represent 40-60% of total heat treatment expenses, with solution treatment consuming significantly more energy than aging due to higher temperatures and longer cycle times. Natural gas furnaces offer lower operating costs compared to electric furnaces in most European markets, with typical energy costs ranging from €15-25 per tonne processed.</p>",
+      "replace": "<p>T6 heat treatment costs encompass energy consumption, labor, equipment depreciation, and quality control expenses. Energy is a large share, and the solution treatment uses far more of it than the aging because of its higher temperature and longer cycle. The balance between gas-fired and electric furnaces depends on local energy prices.</p>",
+      "note": "removed unsourced percentages and prices"
+    },
+    {
+      "find": "<p>Equipment selection impacts both capital and operating costs significantly. Continuous furnaces provide excellent energy efficiency for high-volume production but require substantial capital investment, typically €500,000-2,000,000 depending on capacity. Batch furnaces offer lower capital costs, starting from €150,000-400,000, with greater operational flexibility for varying part sizes and production volumes.</p>",
+      "replace": "<p>Equipment selection impacts both capital and operating costs significantly. Continuous furnaces provide good energy efficiency for high-volume production but require a large capital investment, while batch furnaces cost less and offer greater flexibility for varying part sizes and production volumes.</p>",
+      "note": "removed unsourced prices"
+    },
+    {
+      "find": "Statistical process control implementation minimizes testing requirements while maintaining quality assurance, typically reducing testing costs by 30-50%.</p>",
+      "replace": "Statistical process control can reduce the amount of destructive testing once the process has shown it is stable.</p>",
+      "note": "removed unsourced saving"
+    },
+    {
+      "find": "<th scope=\"col\">Cost Component</th>\n <th scope=\"col\">Percentage of Total</th>\n <th scope=\"col\">Typical Range (€/tonne)</th>\n <th scope=\"col\">Optimization Strategy</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Energy</td>\n <td>45-55%</td>\n <td>18-28</td>\n <td>Batch optimization, waste heat recovery</td>\n </tr>\n <tr>\n <td>Labor</td>\n <td>20-30%</td>\n <td>8-15</td>\n <td>Automation, process optimization</td>\n </tr>\n <tr>\n <td>Equipment</td>\n <td>15-25%</td>\n <td>6-12</td>\n <td>Preventive maintenance, efficiency upgrades</td>\n </tr>\n <tr>\n <td>Quality Control</td>\n <td>5-10%</td>\n <td>2-5</td>\n <td>Statistical process control, automated testing</td>",
+      "replace": "<th scope=\"col\">Cost Component</th>\n <th scope=\"col\">What drives it</th>\n <th scope=\"col\">Where it weighs most</th>\n <th scope=\"col\">Optimization Strategy</th>\n </tr>\n </thead>\n <tbody>\n <tr>\n <td>Energy</td>\n <td>Furnace temperature, cycle time, load density</td>\n <td>Long solution treatments of thick parts</td>\n <td>Full, dense loads, waste heat recovery</td>\n </tr>\n <tr>\n <td>Labor</td>\n <td>Racking, loading, quench handling</td>\n <td>Small batches, complex fixturing</td>\n <td>Fixtures, automation</td>\n </tr>\n <tr>\n <td>Equipment</td>\n <td>Furnace and quench system investment</td>\n <td>Continuous lines at high volume</td>\n <td>Matching furnace type to volume, maintenance</td>\n </tr>\n <tr>\n <td>Quality Control</td>\n <td>Test bars, tensile and hardness tests</td>\n <td>Safety-critical parts with lot testing</td>\n <td>Sampling plans, statistical process control</td>",
+      "note": "invented cost shares and prices replaced by qualitative drivers"
+    },
+    {
+      "find": "<p>Modified T6 treatments adapt standard parameters for specific applications or alloy compositions. T6I treatments incorporate interrupted aging cycles that improve fatigue resistance through precipitate morphology control. These processes typically involve initial aging at 175°C for 2-4 hours, followed by cooling to room temperature, then final aging at 160°C for additional strengthening.</p>",
+      "replace": "<p>Modified T6 treatments adapt standard parameters for specific applications or alloy compositions. Interrupted and multi-step aging cycles, in which aging is stopped part-way and continued at a lower temperature, have been developed to improve the balance of strength and ductility; they are specified by the part's heat treatment specification rather than chosen freely by the heat treater.</p>",
+      "note": "the described T6I cycle was not verifiable; described qualitatively"
+    },
+    {
+      "find": "<p>Vacuum heat treatment eliminates oxidation concerns while providing excellent temperature uniformity through enhanced heat transfer. Vacuum furnaces operate at pressures below 1×10⁻² mbar, preventing oxidation while allowing precise atmosphere control. This approach particularly benefits thin-section castings where surface oxidation significantly affects dimensional accuracy.</p>",
+      "replace": "<p>Fluidised bed furnaces, in which the parts sit in a bed of hot particles kept in motion by gas, heat castings faster and more evenly than air convection, which can shorten the solution treatment.</p>",
+      "note": "vacuum treatment of aluminium castings for oxidation reasons is not a real need; replaced"
+    },
+    {
+      "find": "Solution treatment at 535-540°C for 6-8 hours followed by aging at 170°C for 4-6 hours typically achieves tensile strengths of 290-320 MPa.</p>",
+      "replace": "The strength reached after T6 depends strongly on the casting process: permanent mould castings, with their finer structure and lower porosity, reach higher strength and elongation than sand castings of the same alloy.</p>",
+      "note": "removed unsourced strength range"
+    },
+    {
+      "find": "This alloy responds well to <a href=\"/en/blog/tolerances-in-die-casting-what-is-realistic-for-nadca-standards\" data-link=\"article:66ae73db-d8cc-46b6-bc91-a7b0e0aa2637\">precision casting processes</a> that maintain tight dimensional tolerances.</p>",
+      "replace": "It is the usual European choice for T6 sand and permanent mould castings such as wheels and chassis parts.</p>\n\n<p>Die casting alloys are a different case. Standard high pressure die castings in alloys such as A380 are used as cast or with a low-temperature aging treatment, and are generally not solution heat treated: gas and vaporised die lubricant trapped during injection sit in pores near the surface, and at solution temperature they expand, raise blisters and distort the part. Heat-treatable die castings need high integrity processes with low gas content, such as vacuum-assisted die casting, which are covered by <a data-link=\"src:nadca-standards\">NADCA's standards for high integrity and structural die castings</a>. The <a data-link=\"article:40f209a4-7bb3-4fce-abe1-3efdb590c190\">differences between A380 and A356</a> follow largely from this split; <a data-link=\"article:d366b052-d32e-4d68-b3fc-956f8f1bed36\">porosity in die castings</a> is covered separately.</p>",
+      "note": "removed the misplaced tolerance link; added the HPDC heat treatment limitation with source and article links"
+    },
+    {
+      "find": "<p>Automotive structural components represent a major application area for T6-treated aluminum castings. Engine blocks, transmission cases, and suspension components require consistent mechanical properties throughout complex geometries.",
+      "replace": "<p>Automotive structural components represent a major application area for T6-treated aluminum castings. Wheels, suspension knuckles, subframes and cylinder heads require consistent mechanical properties throughout complex geometries, while transmission cases are mostly high pressure die cast and not solution treated.",
+      "note": "corrected application examples"
+    },
+    {
+      "find": "Critical components like aircraft engine mounts, landing gear components, and structural brackets require 100% property verification through mechanical testing. Traceability requirements mandate complete documentation of heat treatment parameters for each production lot.</p>",
+      "replace": "Critical castings are released on lot testing of separately cast or integral test bars, usually together with radiographic inspection, since a tensile test destroys the part it is cut from. Traceability requirements mandate complete documentation of heat treatment parameters for each production lot.</p>",
+      "note": "corrected: 100 % mechanical testing is impossible"
+    },
+    {
+      "find": "These applications often involve <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> for integrated plastic components that interface with the aluminum castings.</p>",
+      "replace": "Bores and sealing faces are often finish machined after heat treatment. More guides are in the <a data-link=\"page:blog/category/casting\">metal casting articles</a>.</p>",
+      "note": "removed the unrelated injection molding service link; topic page link"
+    },
+    {
+      "find": "<p>Complete T6 processing typically requires 12-20 hours including heating, solution treatment (6-8 hours), quenching (minutes), and aging (4-8 hours). Actual cycle times depend on part size, furnace capacity, and specific alloy requirements. Large, thick sections may require extended solution treatment times up to 12 hours.</p>",
+      "replace": "<p>A complete T6 cycle usually takes most of a day: heating, several hours of solution treatment, a quench of minutes, and several hours of aging. Actual cycle times depend on part size, furnace capacity, and specific alloy requirements, and large, thick sections need longer solution treatment.</p>",
+      "note": "softened unsourced durations"
+    },
+    {
+      "find": "Alloys like A356, A319, and A201 respond excellently to T6 treatment.</p>",
+      "replace": "Alloys like A356, A319, and A201 respond well to T6 treatment. Standard high pressure die castings are the main practical exception: their entrapped gas causes blistering at solution temperature.</p>",
+      "note": "HPDC limitation"
+    },
+    {
+      "find": "<p>A356-T6 typically achieves 280-320 MPa tensile strength, 215-250 MPa yield strength, and 3-8% elongation. Properties vary with alloy composition, casting quality, and processing parameters.",
+      "replace": "<p>Properties depend on the casting process as much as on the alloy: permanent mould A356-T6 reaches higher strength and elongation than sand-cast A356-T6. Design with the minimum values of the alloy standard or the drawing, measured on test bars or on specimens cut from the casting.",
+      "note": "removed unsourced property ranges"
+    },
+    {
+      "find": "and then aging at controlled temperatures to precipitate strengthening phases.</p>",
+      "replace": "and then aging at controlled temperatures to precipitate strengthening phases.</p>\n\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Temperature over time in a T6 heat treatment cycle</title><line x1=\"70\" y1=\"300\" x2=\"690\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"70\" y1=\"300\" x2=\"70\" y2=\"40\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"80\" y=\"34\" fill=\"#1f2a37\">Temperature</text><text x=\"690\" y=\"325\" text-anchor=\"end\" fill=\"#1f2a37\">Time</text><polyline points=\"75,290 150,90 330,90 340,290 400,290 430,232 610,232 640,290 685,290\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"240\" y=\"75\" text-anchor=\"middle\" fill=\"#1f2a37\">Solution treatment</text><text x=\"240\" y=\"120\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">near the solidus</text><line x1=\"335\" y1=\"190\" x2=\"390\" y2=\"160\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"395\" y=\"155\" fill=\"#b45309\">Fast quench</text><text x=\"520\" y=\"217\" text-anchor=\"middle\" fill=\"#1f2a37\">Artificial ageing</text><text x=\"520\" y=\"256\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">peak strength</text><text x=\"370\" y=\"282\" text-anchor=\"middle\" fill=\"#1f2a37\" font-size=\"12\">short delay</text></svg><figcaption>Illustration: the T6 cycle as temperature over time, with solution treatment close to the solidus, a fast quench, a short interval at room temperature and artificial ageing at a much lower temperature (not to scale).</figcaption></figure>",
+      "note": "figure: the T6 cycle, after the paragraph that describes the sequence"
+    },
+    {
+      "find": "<p>Infrared heating systems provide rapid, uniform heating for solution treatment applications. These systems offer precise temperature control and reduced energy consumption compared to conventional convection furnaces. Infrared heating particularly benefits complex geometries where conventional heating creates temperature gradients.</p>\n\n",
+      "replace": "",
+      "note": "removed generic, unsourced paragraph"
+    },
+    {
+      "find": "Microstructural examination reveals proper precipitate formation and distribution throughout the casting structure.</p>",
+      "replace": "Microstructural examination shows whether the soluble phases were dissolved and the eutectic silicon rounded off, and reveals any incipient melting.</p>",
+      "note": "consistent with the corrected metallography paragraph"
+    },
+    {
+      "find": "The aging response differs from A356, with peak strength occurring after 6-8 hours at 175°C.</p>",
+      "replace": "The aging response differs from A356, so its aging times come from the heat treatment data for that alloy.</p>",
+      "note": "removed unsourced aging time"
+    },
+    {
+      "find": "Artificial aging at 160-175°C for 4-12 hours triggers",
+      "replace": "Artificial aging, typically at about 155-175°C for several hours, triggers",
+      "note": "reviewer: align with the 155-175 °C range of the takeaways; drop precise hours"
+    },
+    {
+      "find": "to a few seconds. Drop-bottom",
+      "replace": "to a short maximum measured in seconds. Drop-bottom",
+      "note": "reviewer: hedge the quench delay"
+    },
+    {
+      "find": "Rapid cooling from casting temperature may create beneficial fine grain structures, while slow cooling can produce coarse precipitates that resist dissolution during solution treatment.",
+      "replace": "Faster solidification gives a finer dendritic structure with smaller silicon and intermetallic particles, which dissolve and round off more quickly during solution treatment; a coarse, slowly solidified structure needs a longer soak.",
+      "note": "reviewer: cooling after casting refines dendrite arm spacing, not grain size; 'coarse precipitates' was imprecise"
+    },
+    {
+      "find": "closely matches A356 composition but includes tighter impurity limits and modified silicon content ranges.",
+      "replace": "closely matches A356 composition, with the same silicon and magnesium ranges and lower limits for impurities such as copper.",
+      "note": "reviewer: EN AC-42100 has the same 6.5-7.5 % Si range as A356, not a modified one"
+    },
+    {
+      "find": "Multiple aging stages may be necessary to achieve optimal strength and toughness combinations. These alloys typically require solution treatment at 515-525°C followed by dual aging treatments to develop both θ' (Al₂Cu) and Ω (Al₂Cu-Ag) precipitates.",
+      "replace": "Their copper-rich phases melt at low temperatures, so solution treatment is often done in steps, and the silver and magnesium additions change the precipitation sequence during aging. The cycle comes from the alloy's heat treatment specification.",
+      "note": "reviewer: 'dual aging' and the Ω (Al2Cu-Ag) formula were wrong or unsupported; Ω is an Al2Cu variant promoted by Ag and Mg"
+    },
+    {
+      "find": "The T6 temper provides excellent fatigue resistance in the corrosive marine environment when properly protected with appropriate coatings.",
+      "replace": "Copper-free alloys such as A356 are preferred there for their corrosion resistance, and coatings are still needed, because corrosion in seawater lowers fatigue strength.",
+      "note": "reviewer: 'excellent fatigue resistance in the marine environment' was an overclaim"
+    },
+    {
+      "find": "and T7 involves overaging for improved stress corrosion resistance.",
+      "replace": "and T7 is aged beyond peak strength for better dimensional and thermal stability.",
+      "note": "reviewer: for casting alloys T7 is mainly used for stability"
+    },
+    {
+      "find": "symmetric furnace loading, and stress-relieving treatments before T6 processing.",
+      "replace": "symmetric furnace loading, and a quenchant chosen for the section sizes.",
+      "note": "reviewer: a stress relief before T6 is pointless, solution treatment relieves stresses itself"
+    },
+    {
+      "find": "<td>4-6</td>",
+      "replace": "<td>4-8</td>",
+      "note": "reviewer: AlSi7Mg0.3 is the EN equivalent of A356; same soak range"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-b557",
+        "sentence": "Tensile testing to ASTM B557, the test method for wrought and cast aluminium and magnesium alloy products, provides primary verification of strength and ductility characteristics."
+      },
+      {
+        "pool_id": "nadca-standards",
+        "sentence": "high integrity processes with low gas content ... and alloys designed for heat treatment are covered by NADCA's standards for high integrity and structural die castings (the NADCA page describes this manual and its expanded information on thermal treatment)."
+      }
+    ],
+    "internal_links": [
+      "Large sand cast components -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "machining tight tolerances on cast faces -> CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces",
+      "differences between A380 and A356 -> Aluminum A380 vs. A356: Selecting the Right Alloy for Strength and Flow",
+      "design measures against porosity in die castings -> Minimizing Porosity in High-Pressure Die Casting (HPDC): Design Strategies",
+      "CNC machining -> page:services/cnc-machining",
+      "metal casting articles -> page:blog/category/casting"
+    ],
+    "removed": "leftover 'our manufacturing services' sentence; the unrelated injection molding service link; the misplaced NADCA tolerance link; invented cost shares, prices and savings; wrong oxidation/scale and vacuum furnace claims (steel practice); wrong claim that hardening precipitates are visible at 500-1000x; wrong claim that T6 material machines worse; 100 % mechanical testing claim; A380-T6 row with solution treatment values",
+    "figures": [
+      "T6 cycle: temperature over time with solution treatment, fast quench, short delay and artificial ageing"
+    ],
+    "standards": "ASTM B557 linked to its catalogue page; no withdrawn standards in the article",
+    "unsourced": "Typical solution and ageing temperatures (515-540 °C, 155-175 °C), A356 and A319 composition ranges and the quench water temperature in the table are kept as common practice without a source. Removed or softened: 310 MPa and 280-320 MPa strength claims, aging table strength values (wrong trend), soak times by thickness, ±5 °C and ±3 °C uniformity, cooling rates, PAG concentrations, critical cooling rate 30 °C/s, 10 s quench delay, 70-90 HB, energy share 40-60 %, €15-25 per tonne, furnace prices, 30-50 % testing savings, cost table, T6I cycle parameters, cycle time 12-20 h. The HPDC blistering statement is general metallurgical knowledge; the NADCA page supports only that its high integrity standard covers thermal treatment. Reviewer: the solution table still gives soak ranges (4-8 h, 6-10 h) and 65-80 °C quench water as common practice without a source; AlSi7Mg0.3 aligned with A356."
+  }
+}

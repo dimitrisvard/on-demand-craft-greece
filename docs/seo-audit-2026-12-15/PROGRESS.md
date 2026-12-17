@@ -737,7 +737,8 @@ job until then reports the same regression. No code change was needed.
 | b05 | Tooling and injection molding | 20 | 0029_seo_repair_b05.sql | 752b671 |
 | b06 | Tooling and injection molding | 20 | 0031_seo_repair_b06.sql | f7dca35 |
 | b07 | Sheet metal and fabrication | 20 | 0032_seo_repair_b07.sql | 86e9868 |
-| b08 | Sheet metal (18), die casting (2) | 20 | 0033_seo_repair_b08.sql | (this commit) |
+| b08 | Sheet metal (18), die casting (2) | 20 | 0033_seo_repair_b08.sql | d4e88a5 |
+| b09 | Die casting and metal casting | 20 | 0034_seo_repair_b09.sql | (this commit) |
 
 The article log `article-repair-log.md` lists, per article:
 - the sources with the sentence each supports;
@@ -781,6 +782,16 @@ Repeated findings so far:
   life. The rolled-edges article now keeps rolled edges and wire hems and links back to the hemming article
   (Phase 7.2, both directions done); the louver, clinching and standoff articles each point once to their
   batch 7 neighbour. The two casting articles claim no casting by Microns Hub.
+- Batch 9 (die casting and metal casting): an invented NADCA "grade 1/2/3" system (NADCA gives standard and
+  precision tolerances), wrong ISO 513 groups for cast materials (aluminium is N, cast iron K), ISO 3530 read as a
+  leak-rate limit (it covers leak detector calibration), wrong EN equivalents for A357 and A383, A380 and A356
+  treated as alternatives in one process (die casting vs sand and permanent mould), magnesium called hot-chamber
+  only and SF6 called low impact, T6 said to relieve residual stress, an H13 composition off by a factor of five,
+  aluminium 7075 named as a permanent mould material, scale and vacuum furnaces of steel practice applied to
+  aluminium, and invented tolerances, prices, cycle times and tool lives. Titles that overstated (investment casting
+  "impossible geometries", squeeze casting "eliminating porosity") now say what the process does. The die casting
+  ejector article names die casting in its title, meta title and first paragraph and links the molding article
+  (Phase 7.2). No article claims casting, heat treatment or impregnation by Microns Hub.
 
 All were corrected or removed and logged.
 

@@ -1,0 +1,336 @@
+{
+  "slug": "cast-iron-grades-explained-gray-vs-ductile-vs-cgi-for-engine-blocks",
+  "meta_title": "Cast Iron Grades: Gray vs Ductile vs CGI for Engine Blocks",
+  "meta_description": "Grey cast iron, ductile iron and CGI for engine blocks compared: graphite shape, grade minimums, thermal conductivity, damping, machining and cost.",
+  "excerpt": "How graphite shape separates grey iron, ductile iron and compacted graphite iron, how their grades are defined, and which one suits an engine block.",
+  "edits": [
+    {
+      "find": "<p>Engine block material selection fundamentally determines durability, performance characteristics, and manufacturing costs. The choice between gray cast iron, ductile iron, and compacted graphite iron (CGI) directly impacts thermal conductivity, vibration damping, and mechanical strength under extreme operating conditions.</p>",
+      "replace": "<p>Cast iron grades for engine blocks come in three families: grey cast iron, ductile iron and compacted graphite iron (CGI). They have almost the same chemistry; what separates them is the shape of the graphite in the iron, and that shape decides thermal conductivity, vibration damping, strength, stiffness and how easily the block can be cast and machined.</p>",
+      "note": "intro tightened"
+    },
+    {
+      "find": "<ul><li>Gray cast iron remains dominant for high-volume automotive applications due to excellent machinability and thermal properties at €2-4 per kg</li><li>Ductile iron provides 2-3x higher tensile strength (400-700 MPa) for heavy-duty applications requiring impact resistance</li><li>CGI delivers optimal balance of thermal conductivity and strength, enabling 20-30% higher power density in modern engines</li><li>Material selection must account for casting complexity, machining requirements, and total lifecycle costs beyond raw material pricing</li></ul>",
+      "replace": "<ul><li>Grey cast iron, with flake graphite, has the best thermal conductivity, damping and machinability, and remains the standard for engine blocks</li><li>Ductile iron, with spheroidal graphite, is much stronger and tougher, but conducts heat less well and is used more for crankshafts and other highly stressed parts than for blocks</li><li>CGI, with compacted graphite, sits between the two and is used where peak cylinder pressures are too high for grey iron, mainly in diesel engines</li><li>Grades are designated by their minimum tensile strength, measured on test pieces, in standards such as ISO 185, ISO 1083 and ISO 16112</li></ul>",
+      "note": "invented prices and percentages removed; corrected the claim that ductile iron is a block material for heavy-duty use"
+    },
+    {
+      "find": "<h2>Gray Cast Iron: The Traditional Foundation</h2>",
+      "replace": "<h2>Grey Cast Iron: The Traditional Foundation</h2>",
+      "note": "spelling consistent with the body"
+    },
+    {
+      "find": "<p>Gray cast iron has dominated engine block manufacturing for over a century, establishing itself as the benchmark material through proven performance across millions of units. The material's distinctive graphite flake microstructure provides exceptional thermal conductivity of 46-52 W/mK, crucial for effective heat dissipation in combustion chambers.</p>",
+      "replace": "<p>Grey cast iron has been the standard engine block material for most of the history of the internal combustion engine. Its graphite is present as flakes, which give the fracture its grey colour. The flakes conduct heat well and form a continuous network through the iron, so grey iron has the highest thermal conductivity of the three families, which helps to carry heat away from the cylinder walls.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Graphite shapes in grey iron, compacted graphite iron and ductile iron</title><circle cx=\"120\" cy=\"150\" r=\"95\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"360\" cy=\"150\" r=\"95\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"600\" cy=\"150\" r=\"95\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polyline points=\"103,83 125,101 145,122\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"66,124 60,153 47,180\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"101,158 133,157 165,160\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"149,105 175,128 200,151\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"157,197 132,209 109,224\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"138,145 163,161 190,172\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"97,87 93,118 92,149\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"45,188 75,195 106,201\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"91,133 101,153 117,169\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"61,89 60,120 66,150\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"179,73 159,99 137,124\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"129,171 105,184 84,203\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"186,189 165,200 143,206\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"2.5\"/><polyline points=\"391,148 382,158 381,172\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"347,102 333,98 322,106\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"294,174 305,181 318,176\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"350,169 349,184 338,193\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"411,101 412,112 413,123\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"372,194 373,204 367,213\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"351,116 356,129 368,137\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"402,186 416,188 425,199\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"328,137 331,149 320,156\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"389,91 380,99 369,100\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"431,143 418,147 404,145\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"313,122 300,121 289,125\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><polyline points=\"311,198 321,208 333,214\" fill=\"none\" stroke=\"#1f2a37\" stroke-width=\"7\"/><circle cx=\"605\" cy=\"220\" r=\"6\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"549\" cy=\"204\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"583\" cy=\"133\" r=\"7\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"665\" cy=\"148\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"634\" cy=\"94\" r=\"7\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"604\" cy=\"77\" r=\"6\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"595\" cy=\"166\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"621\" cy=\"130\" r=\"7\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"629\" cy=\"183\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"564\" cy=\"113\" r=\"6\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"541\" cy=\"147\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"659\" cy=\"110\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"590\" cy=\"107\" r=\"6\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"569\" cy=\"170\" r=\"7\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"530\" cy=\"123\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"527\" cy=\"184\" r=\"6\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"582\" cy=\"205\" r=\"7\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"658\" cy=\"185\" r=\"8\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"578\" cy=\"84\" r=\"7\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"631\" cy=\"155\" r=\"6\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"644\" cy=\"212\" r=\"8\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><circle cx=\"551\" cy=\"86\" r=\"5\" fill=\"#1f2a37\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"120\" y=\"273\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1f2a37\">Grey iron</text><text x=\"120\" y=\"293\" text-anchor=\"middle\" fill=\"#1f2a37\">Flake graphite</text><text x=\"360\" y=\"273\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1f2a37\">CGI</text><text x=\"360\" y=\"293\" text-anchor=\"middle\" fill=\"#1f2a37\">Compacted graphite</text><text x=\"600\" y=\"273\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1f2a37\">Ductile iron</text><text x=\"600\" y=\"293\" text-anchor=\"middle\" fill=\"#1f2a37\">Spheroidal graphite</text><line x1=\"60\" y1=\"320\" x2=\"652\" y2=\"320\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"662,320 650,314 650,326\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1\"/><text x=\"360\" y=\"345\" text-anchor=\"middle\" fill=\"#1f2a37\">Higher strength, lower thermal conductivity</text></svg><figcaption>Illustration: schematic graphite shapes in grey iron (flakes), compacted graphite iron (short, thick, interconnected particles) and ductile iron (spheroids); from left to right strength and stiffness rise while thermal conductivity and damping fall (not to scale).</figcaption></figure>",
+      "note": "unsourced conductivity values removed; figure of the three graphite shapes"
+    },
+    {
+      "find": "<p>The manufacturing advantages of gray cast iron extend beyond thermal properties. Machinability ratings consistently reach 85-95% relative to free-machining steel, allowing rapid production cycles with minimal tool wear. Surface finishes achieve Ra values of 0.8-1.6 μm directly from machining operations, often eliminating secondary finishing requirements.</p>",
+      "replace": "<p>Grey iron is also the easiest of the three to cast and to machine. The graphite flakes break up chips and lubricate the cutting edge, so tool wear is low and cycle times short; machining a cast block is covered in more detail in an article on <a data-link=\"article:860c7359-9e2e-4680-8a78-f2fc41286e38\">machining cast faces to tight tolerances</a>.</p>",
+      "note": "unsourced machinability rating and Ra values removed; link"
+    },
+    {
+      "find": "<p>Mechanical properties vary significantly across gray iron grades, with ASTM A48 classifications ranging from Class 20 (minimum tensile strength 152 MPa) through Class 60 (427 MPa). European EN-GJL standards provide equivalent specifications, with EN-GJL-150 representing typical automotive applications at 150 MPa minimum tensile strength.</p>",
+      "replace": "<p>Grey iron grades are classified by tensile strength. <a data-link=\"src:astm-a48\">ASTM A48, the American specification for gray iron castings</a>, uses classes named after the minimum tensile strength in ksi, from Class 20 to Class 60, so Class 30 means at least 30 ksi, about 207 MPa. ISO 185 classifies grey irons in a similar way in MPa, and the European designations follow the same logic: EN-GJL-250 has a minimum tensile strength of 250 MPa. These minimums apply to test pieces from cast samples; the strength in a casting falls as the section gets thicker.</p>",
+      "note": "A48 class minimums corrected (Class 20 is 138 MPa, not 152; Class 60 is 414 MPa, not 427); source"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Gray Iron Grade</th><th scope=\"col\">Tensile Strength (MPa)</th><th scope=\"col\">Hardness (HB)</th><th scope=\"col\">Typical Applications</th><th scope=\"col\">Cost Range (€/kg)</th></tr></thead><tbody><tr><td>ASTM Class 20 / EN-GJL-150</td><td>152-220</td><td>156-229</td><td>Light-duty blocks</td><td>2.0-2.5</td></tr><tr><td>ASTM Class 30 / EN-GJL-200</td><td>214-276</td><td>187-241</td><td>Standard automotive</td><td>2.2-2.8</td></tr><tr><td>ASTM Class 40 / EN-GJL-250</td><td>276-324</td><td>201-269</td><td>Heavy-duty engines</td><td>2.5-3.2</td></tr><tr><td>ASTM Class 50 / EN-GJL-300</td><td>362-414</td><td>217-293</td><td>High-performance blocks</td><td>3.0-3.8</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Gray Iron Grade</th><th scope=\"col\">Minimum Tensile Strength, ASTM Class (MPa)</th><th scope=\"col\">Minimum Tensile Strength, EN Grade (MPa)</th><th scope=\"col\">Typical Applications</th></tr></thead><tbody><tr><td>ASTM Class 20 / EN-GJL-150</td><td>138</td><td>150</td><td>Light-duty castings</td></tr><tr><td>ASTM Class 30 / EN-GJL-200</td><td>207</td><td>200</td><td>General engine castings</td></tr><tr><td>ASTM Class 40 / EN-GJL-250</td><td>276</td><td>250</td><td>Engine blocks and heads</td></tr><tr><td>ASTM Class 50 / EN-GJL-300</td><td>345</td><td>300</td><td>Highly loaded blocks</td></tr></tbody></table>",
+      "note": "tensile ranges replaced by the grade minimums that the designations define (ASTM classes converted from ksi); unsourced hardness and price columns removed"
+    },
+    {
+      "find": "<p>Vibration damping characteristics represent another critical advantage, with gray iron providing 10-15x better damping capacity than steel or aluminum. This natural vibration suppression reduces noise, vibration, and harshness (NVH) levels throughout the powertrain system.</p>",
+      "replace": "<p>Vibration damping is another advantage: the graphite flakes absorb vibration energy, so grey iron damps far better than steel, aluminium or the other cast irons, which reduces noise, vibration and harshness in the powertrain.</p>",
+      "note": "unsourced factor removed"
+    },
+    {
+      "find": "<p>However, gray cast iron limitations become apparent in high-stress applications. The graphite flake structure creates stress concentration points, limiting fatigue resistance and impact toughness. Cylinder pressures exceeding 180-200 bar often require upgraded materials or design modifications.</p>",
+      "replace": "<p>The flakes are also its weakness. Their sharp edges act as internal notches, so grey iron has low tensile strength, almost no ductility and limited fatigue strength. As peak cylinder pressures rise, the bulkheads and main bearing areas of a grey iron block need thicker sections, or a stronger material.</p>",
+      "note": "unsourced pressure threshold removed"
+    },
+    {
+      "find": "<p>Ductile iron revolutionized cast iron applications by transforming graphite morphology from flakes to spheroids through magnesium treatment during casting. This microstructural change dramatically improves mechanical properties while retaining most manufacturing advantages of traditional cast iron.</p>",
+      "replace": "<p>Ductile iron, also called spheroidal graphite or nodular iron, is made by treating the molten iron with magnesium, which makes the graphite grow as spheroids instead of flakes. The iron matrix around the spheroids is no longer notched, so strength and ductility rise sharply.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>The spheroidal graphite structure eliminates sharp stress concentrators inherent in gray iron, resulting in tensile strengths of 400-800 MPa depending on grade selection. Elongation values reach 2-18%, providing genuine ductility compared to gray iron's typically brittle behavior.</p>",
+      "replace": "<p>The grade designations show the difference. In <a data-link=\"src:iso-66643\">ISO 1083, the classification of spheroidal graphite cast irons</a>, grades are defined by mechanical properties measured on machined test pieces from cast samples, and a grade name gives the minimum tensile strength and elongation: a 400-18 grade has at least 400 MPa and 18 % elongation, a 700-2 grade at least 700 MPa and 2 %. Strength and elongation are traded against each other through the matrix, from ferritic to pearlitic.</p>",
+      "note": "unsourced ranges replaced by the grade logic of ISO 1083; source"
+    },
+    {
+      "find": "<p>ASTM A536 and ISO 1083 standards define ductile iron grades through a three-digit system indicating minimum tensile strength, yield strength, and elongation. Grade 65-45-12 specifies 448 MPa tensile strength, 310 MPa yield strength, and 12% elongation - performance levels impossible with gray iron.</p>",
+      "replace": "<p>ASTM A536 uses a three-number designation for minimum tensile strength and yield strength in ksi and elongation in percent: grade 65-45-12 means at least 65 ksi (448 MPa), 45 ksi (310 MPa) and 12 %. Grey iron has no comparable ductility.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Ductile Iron Grade</th><th scope=\"col\">Tensile Strength (MPa)</th><th scope=\"col\">Yield Strength (MPa)</th><th scope=\"col\">Elongation (%)</th><th scope=\"col\">Primary Use Cases</th></tr></thead><tbody><tr><td>60-40-18 / EN-GJS-400-18</td><td>414</td><td>276</td><td>18</td><td>General automotive</td></tr><tr><td>65-45-12 / EN-GJS-450-10</td><td>448</td><td>310</td><td>12</td><td>Medium-duty blocks</td></tr><tr><td>80-55-06 / EN-GJS-500-7</td><td>552</td><td>379</td><td>6</td><td>Heavy-duty applications</td></tr><tr><td>100-70-03 / EN-GJS-700-2</td><td>689</td><td>483</td><td>3</td><td>High-stress components</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Ductile Iron Grade (ASTM A536 / nearest EN grade)</th><th scope=\"col\">ASTM Minimum Tensile Strength (MPa)</th><th scope=\"col\">ASTM Minimum Yield Strength (MPa)</th><th scope=\"col\">Minimum Elongation, ASTM / EN (%)</th><th scope=\"col\">Primary Use Cases</th></tr></thead><tbody><tr><td>60-40-18 / EN-GJS-400-18</td><td>414</td><td>276</td><td>18 / 18</td><td>Ferritic castings needing toughness</td></tr><tr><td>65-45-12 / EN-GJS-450-10</td><td>448</td><td>310</td><td>12 / 10</td><td>General engineering castings</td></tr><tr><td>80-55-06 / EN-GJS-500-7</td><td>552</td><td>379</td><td>6 / 7</td><td>Housings, brackets, gears</td></tr><tr><td>100-70-03 / EN-GJS-700-2</td><td>689</td><td>483</td><td>3 / 2</td><td>Crankshafts and highly stressed parts</td></tr></tbody></table>",
+      "note": "minimum values as given by the ASTM designations; EN elongation added because the EN grades differ (450-10 is 10 %, not 12 %); use cases corrected (ductile iron is not a usual block material)"
+    },
+    {
+      "find": "<p>Manufacturing considerations for ductile iron include more stringent metallurgical control during casting. Magnesium treatment requires precise timing and temperature control, with residual magnesium levels maintained at 0.03-0.06% for optimal nodularity. Nodule count and nodularity percentages directly influence final mechanical properties.</p>",
+      "replace": "<p>Ductile iron needs more metallurgical control than grey iron. The magnesium treatment fades with time after it is added, so the iron must be poured within a limited time, and a small residual magnesium content must remain for the graphite to stay spheroidal. Nodularity and nodule count, checked by metallography, are the main quality measures; methods are described in an article on <a data-link=\"article:b08e5a67-0d19-4280-b9d8-dc28d1c438e4\">verifying nodularity in ductile iron</a>.</p>",
+      "note": "unsourced residual magnesium range removed; link"
+    },
+    {
+      "find": "<p>Thermal conductivity of ductile iron ranges from 31-36 W/mK, approximately 25-30% lower than gray iron. This reduction can impact cylinder head temperatures and cooling system design, particularly in high-performance applications where heat rejection is critical.</p>",
+      "replace": "<p>Because the spheroids are isolated rather than connected, ductile iron conducts heat noticeably less well than grey iron, and it also damps vibration less. For a cylinder block or head that is a real disadvantage, which is one reason ductile iron is used for crankshafts and other highly stressed parts more than for blocks.</p>",
+      "note": "unsourced conductivity values and percentage removed"
+    },
+    {
+      "find": "<p>Cost premiums for ductile iron typically range from 15-25% over comparable gray iron grades, reflecting additional metallurgical processing and quality control requirements. However, the enhanced mechanical properties often justify this investment in applications experiencing high mechanical stress or requiring improved fatigue life.</p>",
+      "replace": "<p>The magnesium treatment and the extra inspection make ductile iron castings more expensive than grey iron, a premium that pays where the strength and fatigue life are needed.</p>",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Compacted Graphite Iron represents the latest evolution in cast iron technology, delivering an optimal balance between the thermal properties of gray iron and mechanical strength of ductile iron. The unique vermicular (worm-like) graphite structure provides intermediate characteristics that prove ideal for modern high-performance engine applications.</p>",
+      "replace": "<p>Compacted graphite iron, also called vermicular graphite iron, has graphite particles that are short, thick and blunt-edged, and interconnected within each eutectic cell. Its properties lie between those of grey and ductile iron.</p>",
+      "note": "\"optimal\" and \"ideal\" claims removed"
+    },
+    {
+      "find": "<p>CGI development addresses the fundamental compromise between thermal conductivity and mechanical strength that limits both gray and ductile iron applications. Thermal conductivity of 38-41 W/mK approaches gray iron performance while tensile strengths reach 300-450 MPa, substantially exceeding gray iron capabilities.</p>",
+      "replace": "<p>CGI addresses the trade-off between thermal conductivity and strength: it keeps much of the conductivity and damping of grey iron while giving considerably higher strength, stiffness and fatigue strength. ISO 16112 specifies five CGI grades by minimum mechanical properties, designated by their minimum tensile strength in MPa, for example GJV-300 or GJV-450.</p>",
+      "note": "unsourced conductivity and strength ranges replaced by the grade system of ISO 16112"
+    },
+    {
+      "find": "<p>The manufacturing process for CGI requires extremely precise metallurgical control, with titanium additions of 0.01-0.02% controlling graphite morphology. Sulfur content must remain below 0.015%, and magnesium residuals are maintained at 0.008-0.018% - much lower than ductile iron requirements but higher than gray iron.</p>",
+      "replace": "<p>Producing CGI is demanding because the graphite shape depends on a narrow range of active magnesium: too little and the graphite turns into flakes, too much and it becomes spheroidal. Producers control it by measuring and correcting each treatment, and some add small amounts of titanium to widen the window.</p>",
+      "note": "unsourced composition limits removed"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">Gray Iron (Class 30)</th><th scope=\"col\">CGI (300)</th><th scope=\"col\">Ductile Iron (60-40-18)</th><th scope=\"col\">Performance Impact</th></tr></thead><tbody><tr><td>Tensile Strength (MPa)</td><td>214-276</td><td>300-350</td><td>414+</td><td>Cylinder pressure capability</td></tr><tr><td>Thermal Conductivity (W/mK)</td><td>46-52</td><td>38-41</td><td>31-36</td><td>Heat dissipation efficiency</td></tr><tr><td>Fatigue Strength (MPa)</td><td>90-110</td><td>140-160</td><td>160-180</td><td>Component durability</td></tr><tr><td>Elastic Modulus (GPa)</td><td>110-125</td><td>135-145</td><td>165-175</td><td>Stiffness and vibration</td></tr><tr><td>Relative Cost</td><td>1.0</td><td>1.3-1.5</td><td>1.15-1.25</td><td>Total program cost</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">Gray Iron (Class 30)</th><th scope=\"col\">CGI (300)</th><th scope=\"col\">Ductile Iron (60-40-18)</th><th scope=\"col\">Performance Impact</th></tr></thead><tbody><tr><td>Minimum Tensile Strength (MPa)</td><td>207</td><td>300</td><td>414</td><td>Cylinder pressure capability</td></tr><tr><td>Thermal Conductivity</td><td>Highest</td><td>Intermediate</td><td>Lowest</td><td>Heat dissipation efficiency</td></tr><tr><td>Fatigue Strength</td><td>Lowest</td><td>Intermediate</td><td>Highest</td><td>Component durability</td></tr><tr><td>Elastic Modulus</td><td>Lowest</td><td>Intermediate</td><td>Highest</td><td>Stiffness and vibration</td></tr><tr><td>Vibration Damping</td><td>Highest</td><td>Intermediate</td><td>Lowest</td><td>Noise and vibration</td></tr></tbody></table>",
+      "note": "tensile row reduced to the grade minimums; unsourced conductivity, fatigue, modulus and cost values replaced by the ranking"
+    },
+    {
+      "find": "<p>CGI enables significant engine downsizing opportunities through higher cylinder pressures and improved thermal management. Automotive manufacturers report 20-30% power density improvements when converting from gray iron to CGI construction, while maintaining acceptable NVH characteristics.</p>",
+      "replace": "<p>The higher strength and stiffness of CGI allow thinner walls and bulkheads, or higher peak cylinder pressures in a block of the same size, which is why it is used for highly loaded diesel blocks and cylinder heads.</p>",
+      "note": "unsourced power density claim removed"
+    },
+    {
+      "find": "<p>Machining considerations for CGI differ substantially from traditional cast irons. Tool wear rates increase 2-3x compared to gray iron, requiring carbide or ceramic cutting tools and optimized cutting parameters. Surface finishes achieve Ra values of 1.2-2.0 μm under proper machining conditions.</p>",
+      "replace": "<p>CGI is harder to machine than grey iron. Tool wear is higher, particularly in continuous cuts such as cylinder boring, so cutting tools and parameters are chosen specifically for it.</p>",
+      "note": "unsourced tool wear factor and Ra values removed"
+    },
+    {
+      "find": "<p>Quality control requirements for CGI include comprehensive microstructural analysis to verify vermicular graphite percentages above 80% and nodularity below 20%. These tight specifications necessitate advanced metallurgical expertise and process control capabilities.</p>",
+      "replace": "<p>Quality control for CGI concentrates on the graphite shape: a minimum share of compacted graphite and a limit on the share of spheroidal graphite are checked on samples, because flake graphite weakens the casting and too many spheroids reduce conductivity and castability.</p>",
+      "note": "unsourced percentages removed"
+    },
+    {
+      "find": "<p>Casting process selection significantly influences material properties and manufacturing costs across all cast iron grades. Green sand molding remains most economical for high-volume production, while shell molding and investment casting provide superior dimensional accuracy for complex geometries.</p>",
+      "replace": "<p>Engine blocks in all three irons are usually cast in sand moulds with sand cores for the water jacket and oil passages, a process described in an article on <a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">sand casting large parts</a>. High-volume foundries use automated green sand lines.</p>",
+      "note": "corrected: investment casting is not used for engine blocks; link"
+    },
+    {
+      "find": "<p>Melting practices vary considerably between iron grades. Gray iron production utilizes cupola or electric arc furnaces with minimal metallurgical treatment beyond composition adjustment. Ductile iron requires ladle treatment stations for magnesium addition and precise timing to prevent treatment fade.</p>",
+      "replace": "<p>Melting practice is similar for all three; the difference lies in the treatment. Grey iron needs composition control and inoculation, ductile iron a magnesium treatment and timely pouring before the effect fades, and CGI a tightly controlled magnesium level.</p>",
+      "note": "\"electric arc furnaces\" generalisation removed; inoculation added"
+    },
+    {
+      "find": "<p>CGI production demands the most sophisticated metallurgical control, often requiring dedicated furnace systems and real-time process monitoring. Thermal analysis techniques verify treatment effectiveness before casting, while microstructural evaluation confirms final properties.</p>",
+      "replace": "<p>CGI production relies on measuring each treated batch, for example by thermal analysis of a sample, and correcting it before pouring, followed by metallographic checks of the castings.</p>",
+      "note": "tightened"
+    },
+    {
+      "find": "<p>Heat treatment options provide additional property customization across all grades. Stress relief annealing at 500-550°C eliminates casting stresses without significantly altering mechanical properties. Normalizing treatments can increase hardness and strength when required for specific applications.</p>",
+      "replace": "<p>Stress relief annealing reduces casting stresses without significantly changing the strength, and normalising raises strength and hardness where required. Ductile iron can also be austempered for much higher strength.</p>",
+      "note": "unsourced temperatures removed"
+    },
+    {
+      "find": "<p>Surface preparation and finishing requirements differ substantially between materials. Gray iron typically machines to final specifications without secondary operations, while ductile iron and CGI may require additional grinding or honing for critical surfaces like cylinder bores.</p>",
+      "replace": "<p>Cylinder bores in all three irons are bored and honed; the honed surface holds the oil film, and its texture is specified by the engine designer.</p>",
+      "note": "corrected: grey iron bores are also honed"
+    },
+    {
+      "find": "<p>Section thickness significantly impacts cooling rates and final microstructures in all cast iron grades. Gray iron exhibits excellent section sensitivity, maintaining consistent properties across thickness variations from 5-75 mm. Ductile iron requires more careful section design to ensure adequate nodularity in heavy sections.</p>",
+      "replace": "<p>Section thickness affects cooling rate and microstructure in all cast irons, and the effect differs by family. Grey iron is section-sensitive: its strength falls as sections get thicker, and very thin sections can chill to hard white iron. Ductile iron needs careful design of heavy sections to keep good nodularity. The general rules for <a data-link=\"article:93644d49-d494-46a2-9820-acdb6e1da5fb\">uniform wall thickness</a> apply to all of them.</p>",
+      "note": "corrected: grey iron is section-sensitive, not consistent across thicknesses; unsourced range removed; link"
+    },
+    {
+      "find": "<p>CGI presents the greatest design sensitivity, with optimal properties achieved in sections of 15-40 mm thickness. Thinner sections may exhibit inadequate vermicular graphite formation, while heavy sections can develop unwanted spheroidal graphite or carbides.</p>",
+      "replace": "<p>CGI is also sensitive to section size: fast-cooling thin sections tend towards more spheroidal graphite, and the graphite shape must be checked in both thin and thick areas of a casting.</p>",
+      "note": "unsourced range removed; direction of the effect stated as generally reported"
+    },
+    {
+      "find": "<p>Integration with <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> enables hybrid designs combining cast iron blocks with fabricated components for optimal performance and cost balance. This approach proves particularly effective for prototype development and low-volume production applications.</p>",
+      "replace": "",
+      "note": "sheet metal sales paragraph and link removed"
+    },
+    {
+      "find": "<p>Dimensional tolerances achievable in as-cast conditions range from ±0.8 mm for gray iron to ±1.2 mm for CGI, depending on section size and complexity. Machined surfaces readily achieve IT7-IT8 tolerances across all materials with appropriate tooling and parameters.</p>",
+      "replace": "<p>As-cast tolerances depend on the moulding process and the size of the casting rather than on the iron family, so functional faces, bores and bearing seats are machined. The main bearing bores, cylinder bores and deck faces of a block are produced by <a data-link=\"page:services/cnc-machining\">CNC machining of the cast block</a> to the tolerances the engine requires.</p>",
+      "note": "unsourced tolerances and IT grades removed; the one service link"
+    },
+    {
+      "find": "<p>Passenger car engines typically utilize gray iron blocks for naturally aspirated applications below 150 kW output. The excellent thermal conductivity and vibration damping justify the material selection despite mechanical limitations. Cost pressures in high-volume production strongly favor gray iron implementation.</p>",
+      "replace": "<p>Many passenger car engines have moved to aluminium blocks, often with cast iron cylinder liners. Where iron is used, grey iron remains the choice for engines with moderate cylinder pressures, because of its conductivity, damping, castability and low machining cost.</p>",
+      "note": "unsourced power threshold removed; aluminium blocks mentioned"
+    },
+    {
+      "find": "<p>Turbocharged gasoline engines increasingly specify CGI construction to handle elevated cylinder pressures and thermal loads. The material enables peak cylinder pressures of 120-140 bar while maintaining acceptable thermal management characteristics.</p>",
+      "replace": "<p>CGI is used mainly for diesel engines with high peak cylinder pressures, in passenger cars and in commercial vehicles, where grey iron would need heavier sections.</p>",
+      "note": "corrected: CGI is mainly a diesel material; unsourced pressures removed"
+    },
+    {
+      "find": "<p>Heavy-duty diesel applications often require ductile iron construction due to extreme mechanical stresses and thermal cycling. Peak cylinder pressures exceeding 180 bar and high torque outputs necessitate the enhanced mechanical properties despite thermal conductivity penalties.</p>",
+      "replace": "<p>Heavy-duty diesel blocks are cast in high-strength grey iron or in CGI. Ductile iron is used for crankshafts and other highly stressed parts, but rarely for blocks, because of its lower thermal conductivity and damping and its more difficult casting of complex shapes.</p>",
+      "note": "corrected: ductile iron is not the usual heavy-duty block material"
+    },
+    {
+      "find": "<p>Racing and high-performance applications may utilize specialized iron grades or alternative approaches. <a href=\"/en/blog/powder-metallurgy-vs-wrought-when-sintered-parts-beat-machined-ones\" data-link=\"article:e8139f61-d32c-466f-86de-378953f9a366\">Powder metallurgy techniques</a> can provide property customization beyond conventional casting capabilities for extreme applications.</p>",
+      "replace": "",
+      "note": "off-topic powder metallurgy paragraph and link removed"
+    },
+    {
+      "find": "<p>Commercial vehicle engines balance durability requirements against cost constraints through careful grade selection. Ductile iron provides excellent fatigue resistance for long-haul applications, while CGI enables downsizing opportunities in urban delivery vehicles.</p>",
+      "replace": "<p>For commercial vehicle engines the choice is a balance between durability, weight and cost: CGI allows a lighter or more compact block for the same loads, while grey iron keeps casting and machining costs down.</p>",
+      "note": "corrected to match the previous paragraphs"
+    },
+    {
+      "find": "<p>Raw material costs represent only 15-25% of total engine block manufacturing expenses, making performance optimization more critical than material cost minimization. Gray iron pricing ranges from €2.0-2.8 per kg depending on grade and volume, while ductile iron commands €2.3-3.5 per kg premiums.</p>",
+      "replace": "<p>The metal itself is only part of the cost of an engine block; moulding, cores, metal treatment, inspection and machining make up the rest. The differences between the three families therefore come mainly from treatment, quality control and machining rather than from the price of the iron.</p>",
+      "note": "invented prices and shares removed"
+    },
+    {
+      "find": "<p>CGI material costs reach €2.8-4.2 per kg, reflecting complex metallurgical requirements and lower production volumes. However, the performance advantages often justify premium pricing through engine downsizing and fuel economy improvements.</p>",
+      "replace": "<p>CGI costs more than grey iron because of its tighter process control and its higher machining cost, which is justified where its strength allows a lighter or more powerful engine.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<table class='editor-table'><thead><tr><th scope=\"col\">Cost Element</th><th scope=\"col\">Gray Iron</th><th scope=\"col\">Ductile Iron</th><th scope=\"col\">CGI</th><th scope=\"col\">Impact on Selection</th></tr></thead><tbody><tr><td>Raw Material (€/kg)</td><td>2.0-2.8</td><td>2.3-3.5</td><td>2.8-4.2</td><td>Volume sensitivity</td></tr><tr><td>Casting Process</td><td>1.0x</td><td>1.2x</td><td>1.4-1.6x</td><td>Process complexity</td></tr><tr><td>Machining Cost</td><td>1.0x</td><td>1.1x</td><td>1.5-2.0x</td><td>Tool wear rates</td></tr><tr><td>Quality Control</td><td>1.0x</td><td>1.3x</td><td>2.0x</td><td>Inspection requirements</td></tr><tr><td>Total Manufacturing</td><td>1.0x</td><td>1.15-1.25x</td><td>1.4-1.7x</td><td>Program economics</td></tr></tbody></table>",
+      "replace": "<table class='editor-table'><thead><tr><th scope=\"col\">Cost Element</th><th scope=\"col\">Gray Iron</th><th scope=\"col\">Ductile Iron</th><th scope=\"col\">CGI</th><th scope=\"col\">Impact on Selection</th></tr></thead><tbody><tr><td>Metal treatment</td><td>Inoculation</td><td>Magnesium treatment</td><td>Tightly controlled magnesium treatment</td><td>Process complexity</td></tr><tr><td>Machining</td><td>Easiest</td><td>Harder</td><td>Harder, especially boring</td><td>Tool wear rates</td></tr><tr><td>Quality control</td><td>Standard</td><td>Nodularity checks</td><td>Graphite shape checks on every batch</td><td>Inspection requirements</td></tr><tr><td>Total cost</td><td>Lowest</td><td>Higher</td><td>Higher</td><td>Program economics</td></tr></tbody></table>",
+      "note": "invented prices and cost multipliers replaced by qualitative rows"
+    },
+    {
+      "find": "<p>Lifecycle cost analysis must consider fuel economy improvements, durability enhancements, and warranty costs. CGI implementations often achieve positive return on investment through reduced displacement requirements and improved thermal efficiency.</p>",
+      "replace": "<p>Lifecycle cost analysis also considers weight, fuel consumption, durability and warranty costs, which can favour a stronger iron even when the casting costs more.</p>",
+      "note": "unsupported ROI claim removed"
+    },
+    {
+      "find": "<p>Tooling and equipment investments vary substantially between materials. Gray iron utilizes standard foundry equipment and conventional machining centers. CGI requires specialized melting equipment and advanced cutting tools, increasing capital requirements for new programs.</p><p>Global supply chain considerations affect material availability and pricing stability. Gray iron maintains the most robust supply network, while CGI production remains concentrated among specialized foundries with appropriate metallurgical capabilities.</p>",
+      "replace": "<p>Grey iron can be produced by almost any iron foundry with standard equipment, while CGI needs process measurement and control that fewer foundries have, which narrows the choice of suppliers.</p>",
+      "note": "two unsupported paragraphs merged and softened"
+    },
+    {
+      "find": "<p>Access to comprehensive our manufacturing services enables integrated cost optimization across material selection, casting design, and finishing operations for optimal program economics.</p>",
+      "replace": "",
+      "note": "sales sentence removed"
+    },
+    {
+      "find": "<p>Advanced iron grades continue evolving to meet increasingly stringent performance requirements. Austempered ductile iron (ADI) provides exceptional strength-to-weight ratios exceeding 1200 MPa tensile strength through specialized heat treatment cycles.</p>",
+      "replace": "<p>Austempered ductile iron (ADI) is ductile iron given an austempering heat treatment, which raises its strength well above that of the standard ductile grades.</p>",
+      "note": "unsourced strength value removed"
+    },
+    {
+      "find": "<p>Hybrid material approaches combine multiple iron grades within single castings to optimize properties in different regions. Locally enhanced sections utilize higher-grade materials only where required, balancing performance against cost considerations.</p>",
+      "replace": "",
+      "note": "doubtful claim removed"
+    },
+    {
+      "find": "<p>Additive manufacturing techniques enable complex internal cooling channels and optimized wall thickness distributions impossible with conventional casting. Sand printing and binder jetting create casting cores with intricate geometries for enhanced thermal management.</p>",
+      "replace": "<p>Printed sand cores allow water jackets and oil passages that could not be made in core boxes, which helps cooling around the cylinders.</p>",
+      "note": "\"impossible\" claim removed"
+    },
+    {
+      "find": "<p>Electric vehicle transitions may reduce overall engine block demand, potentially concentrating remaining applications in performance-critical applications where premium materials provide clear advantages.</p>",
+      "replace": "<p>The shift to electric vehicles reduces demand for engine blocks, while iron castings remain important for commercial vehicles, off-road machinery and stationary engines. More articles on cast materials and processes are collected in the <a data-link=\"page:blog/category/casting\">metal casting guides</a>.</p>",
+      "note": "tightened; topic page link"
+    },
+    {
+      "find": "<p>Gray cast iron features flake-shaped graphite providing excellent thermal conductivity (46-52 W/mK) and vibration damping but limited tensile strength (150-300 MPa). Ductile iron contains spheroidal graphite offering 2-3x higher tensile strength (400-800 MPa) and genuine ductility but reduced thermal conductivity (31-36 W/mK). Gray iron excels in thermal management while ductile iron handles higher mechanical stresses.</p>",
+      "replace": "<p>Grey cast iron has flake graphite, which gives the best thermal conductivity, damping and machinability but low strength and almost no ductility. Ductile iron has spheroidal graphite, which gives much higher strength and real ductility but lower conductivity and damping. Grey iron is the usual block material; ductile iron is used for highly stressed parts such as crankshafts.</p>",
+      "note": "unsourced values removed"
+    },
+    {
+      "find": "<p>Compacted Graphite Iron provides intermediate properties between gray and ductile iron through vermicular graphite structure. CGI delivers 300-450 MPa tensile strength with 38-41 W/mK thermal conductivity, enabling 20-30% higher power density than gray iron while maintaining superior thermal management compared to ductile iron. Manufacturing costs increase 40-70% due to precise metallurgical control requirements.</p>",
+      "replace": "<p>CGI has compacted graphite and properties between grey and ductile iron: considerably stronger and stiffer than grey iron, with better conductivity and damping than ductile iron. It is harder to produce and to machine than grey iron, so it costs more.</p>",
+      "note": "unsourced values and percentages removed"
+    },
+    {
+      "find": "<p>Material selection depends on cylinder pressure requirements, thermal loading, production volume, and cost targets. Gray iron suits naturally aspirated engines below 120 bar cylinder pressure. Ductile iron handles heavy-duty applications exceeding 180 bar pressure. CGI enables turbocharged applications at 120-140 bar while maintaining excellent thermal properties. Production volume and machining requirements also influence selection.</p>",
+      "replace": "<p>The main factors are peak cylinder pressure, thermal load, weight targets, production volume and machining cost. Grey iron suits engines with moderate cylinder pressures, CGI suits highly loaded diesel engines, and ductile iron is chosen for parts where strength and fatigue matter more than conductivity.</p>",
+      "note": "unsourced pressure thresholds removed"
+    },
+    {
+      "find": "<p>Gray iron machines easily with conventional high-speed steel tools achieving 85-95% machinability rating and Ra 0.8-1.6 μm surface finishes. Ductile iron requires carbide tooling with 10-15% longer cycle times. CGI demands ceramic or coated carbide tools with 2-3x higher tool wear rates and specialized cutting parameters. Surface finishes range from 0.8 μm (gray iron) to 2.0 μm (CGI).</p>",
+      "replace": "<p>Grey iron is the easiest to machine, because the flakes break the chips and lubricate the cut. Ductile iron and CGI cause more tool wear, and CGI is known for shorter tool life in cylinder boring, so tools and cutting parameters are chosen specifically for each material.</p>",
+      "note": "unsourced ratings, Ra values and factors removed"
+    },
+    {
+      "find": "<p>Raw material costs range from €2.0-2.8/kg for gray iron, €2.3-3.5/kg for ductile iron, and €2.8-4.2/kg for CGI. Total manufacturing costs including casting, machining, and quality control show gray iron as baseline, ductile iron at 15-25% premium, and CGI at 40-70% premium. Performance benefits often justify higher costs through engine downsizing opportunities.</p>",
+      "replace": "<p>Grey iron is the cheapest to cast and machine. Ductile iron costs more because of the magnesium treatment and inspection, and CGI also costs more than grey iron because of its tight process control and harder machining. Actual prices depend on the foundry, the casting and the quantity.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "<p>Higher thermal conductivity enables better heat dissipation from combustion chambers and cylinder walls. Gray iron's 46-52 W/mK provides excellent cooling, enabling higher compression ratios and advanced ignition timing. CGI's 38-41 W/mK maintains good thermal management with enhanced mechanical properties. Ductile iron's 31-36 W/mK may require enhanced cooling systems in high-performance applications.</p>",
+      "replace": "<p>Higher thermal conductivity carries heat away from the combustion chamber and cylinder walls faster, which keeps component temperatures down. Grey iron has the highest conductivity, CGI is intermediate and ductile iron the lowest, so a ductile iron part in a hot zone may need more cooling.</p>",
+      "note": "unsourced values and claims about ignition timing removed"
+    },
+    {
+      "find": "<p>Gray iron requires standard chemical analysis and mechanical testing per ASTM A48 or EN-GJL standards. Ductile iron demands additional nodularity assessment, nodule count verification, and magnesium residual analysis per ASTM A536. CGI requires comprehensive microstructural analysis verifying >80% vermicular graphite and<20% nodularity, plus titanium and sulfur content verification. Advanced metallography and image analysis ensure specification compliance.</p>",
+      "replace": "<p>All three are checked by chemical analysis and tensile tests on test pieces according to the grade standard, such as ASTM A48 or ISO 185 for grey iron. Ductile iron adds nodularity and nodule count checks, as in ASTM A536 or ISO 1083 grades, and CGI adds checks of the graphite shape, the share of compacted and spheroidal graphite, against ISO 16112.</p>",
+      "note": "unsourced percentages removed; standards named"
+    },
+    {
+      "find": "<polyline points=\"179,73 159,99 137,124\"",
+      "replace": "<polyline points=\"174,79 155,102 137,124\"",
+      "note": "reviewer: one flake ran outside the circle of the grey iron sample"
+    },
+    {
+      "find": "<p>Casting design features such as fillets, draft angles, and gating systems influence both mechanical properties and manufacturing costs. Generous filleting reduces stress concentrations in ductile iron and CGI applications, while proper gating ensures sound castings across all grades.</p>",
+      "replace": "<p>Generous fillets at junctions reduce stress concentration, which matters most in ductile iron and CGI, whose higher strength is otherwise lost at sharp corners; they also avoid the heavy, slowly cooling mass that a thick junction creates.</p>",
+      "note": "reviewer: generic filler sentence replaced by the technical point"
+    },
+    {
+      "find": "<p>Manufacturing scale significantly influences material selection economics. High-volume production favors gray iron due to simplified processing and established supply chains. Low-volume or performance applications can justify premium materials through enhanced capabilities.</p>",
+      "replace": "",
+      "note": "reviewer: removed filler that repeated the paragraphs before and after it"
+    },
+    {
+      "find": "<p>Austempered ductile iron (ADI) is ductile iron given an austempering heat treatment, which raises its strength well above that of the standard ductile grades.</p>",
+      "replace": "",
+      "note": "reviewer: duplicated the austempering sentence in the process section and is not a future development"
+    },
+    {
+      "find": "<p>Environmental regulations drive continued lightweighting initiatives, potentially favoring CGI implementations over traditional gray iron construction. Carbon footprint considerations increasingly influence material selection decisions alongside traditional performance and cost factors.</p>",
+      "replace": "<p>Pressure to reduce weight and fuel consumption works in favour of CGI where it allows a lighter block than grey iron for the same loads.</p>",
+      "note": "reviewer: vague trend claims condensed into one hedged sentence"
+    },
+    {
+      "find": "Ductile iron adds nodularity and nodule count checks, as in ASTM A536 or ISO 1083 grades, and CGI adds checks",
+      "replace": "Ductile iron adds nodularity and nodule count checks, and CGI adds checks",
+      "note": "reviewer: did not attribute specific inspection requirements to the standards without having read them"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "astm-a48",
+        "sentence": "ASTM A48, the American specification for gray iron castings, uses classes named after the minimum tensile strength in ksi, from Class 20 to Class 60."
+      },
+      {
+        "pool_id": "iso-66643",
+        "sentence": "In ISO 1083, the classification of spheroidal graphite cast irons, grades are defined by mechanical properties measured on machined test pieces from cast samples."
+      }
+    ],
+    "internal_links": [
+      "machining cast faces to tight tolerances -> CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces",
+      "verifying nodularity in ductile iron -> Nodularity in Ductile Iron Castings: Microstructure Verification Methods",
+      "sand casting large parts -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "uniform wall thickness -> Wall Thickness Uniformity: Preventing Shrinkage Defects in Production",
+      "CNC machining of the cast block -> page:services/cnc-machining",
+      "metal casting guides -> page:blog/category/casting"
+    ],
+    "removed": "The sheet metal service paragraph and link, the off-topic powder metallurgy paragraph and link, the \"our manufacturing services\" sentence, the \"hybrid grades in one casting\" claim, and all invented prices and cost multipliers.",
+    "figures": [
+      "Schematic graphite shapes of grey iron (flakes), CGI (compacted) and ductile iron (spheroids), with an arrow for rising strength and falling conductivity"
+    ],
+    "standards": "ASTM A48 class minimums corrected (Class 20 = 138 MPa, Class 60 = 414 MPa); EN-GJS-450-10 elongation corrected to 10 %; grade systems of ISO 185 (grey), ISO 1083 (spheroidal, linked) and ISO 16112 (compacted, five grades) named from the pool entries. EN 1561, EN 1563 and EN 16079 are not named because they are not in the pool and the ISO pages refuse a plain fetch.",
+    "unsourced": "Removed: prices per kg, 2-3x strength, 20-30 % power density, 46-52/31-36/38-41 W/mK, 85-95 % machinability, Ra values, 10-15x damping, 180-200/120-140 bar, 400-800 MPa and 2-18 % ranges, residual Mg 0.03-0.06 %, 15-25 % ductile premium, 300-450 MPa CGI range, Ti/S/Mg limits for CGI, fatigue and modulus values, 2-3x tool wear, >80 % vermicular / <20 % nodularity, 500-550 C stress relief, 5-75 and 15-40 mm sections, +-0.8/+-1.2 mm and IT7-IT8, 150 kW, raw material 15-25 %, cost multipliers, ADI >1200 MPa. Not verified: CGI grade names GJV-300 to GJV-500 (the pool entry for ISO 16112 confirms five grades by minimum properties, not the names; GJV-300 and GJV-450 are given as examples); qualitative statements that thin CGI sections tend to more spheroidal graphite and that CGI shortens tool life in cylinder boring are general literature, not checked against a source."
+  }
+}

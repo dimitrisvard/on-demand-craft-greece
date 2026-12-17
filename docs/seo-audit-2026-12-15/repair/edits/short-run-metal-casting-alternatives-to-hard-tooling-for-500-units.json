@@ -1,0 +1,283 @@
+{
+  "slug": "short-run-metal-casting-alternatives-to-hard-tooling-for-500-units",
+  "meta_title": "Short-Run Metal Casting: Alternatives to Hard Tooling",
+  "meta_description": "Short-run metal casting without hard tooling: printed sand molds, printed patterns for sand and investment casting, permanent molds and machining.",
+  "excerpt": "Casting under 500 parts without a production die: printed sand molds, printed patterns, investment casting, simple permanent molds and machining after casting.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "<p>Traditional hard tooling for metal casting becomes economically prohibitive when producing fewer than 500 units. The investment in permanent steel dies can reach €50,000-200,000, making the per-unit cost unsustainable for short-run production. This manufacturing reality has driven the development of alternative casting methods that maintain dimensional accuracy while dramatically reducing initial tooling costs.</p><p>Modern short-run metal casting leverages temporary tooling materials, additive manufacturing, and hybrid processes to achieve production-ready parts at 60-80% lower initial investment compared to conventional die casting approaches.</p>",
+      "replace": "<p>Hard tooling for metal casting, such as a steel die for die casting, is hard to justify for a few hundred parts, because the tool cost spread over a short run dominates the price of each part. This has driven the use of casting methods with expendable or low-cost tooling that still give usable accuracy.</p><p>Short-run metal casting relies on expendable sand molds, printed molds and patterns, investment casting and hybrid routes that combine casting with machining.</p>",
+      "note": "invented die prices and savings removed"
+    },
+    {
+      "find": "<ul><li>Sand casting with 3D-printed cores reduces tooling costs by 70% while maintaining ±0.3 mm tolerances for aluminum components</li><li>Investment casting using rapid prototyping patterns enables complex geometries with surface finishes of Ra 3.2 μm</li><li>Permanent mold casting with machined aluminum tooling offers the optimal balance for 100-500 unit production runs</li><li>Hybrid approaches combining multiple techniques can reduce lead times to 2-3 weeks versus 12-16 weeks for traditional tooling</li></ul>",
+      "replace": "<ul><li>Sand casting with 3D-printed molds and cores needs no hard pattern and suits single pieces, very small quantities and complex internal shapes</li><li>Investment casting with printed wax or castable resin patterns reaches fine detail and smooth as-cast surfaces without a wax injection die</li><li>Simple permanent molds machined from cast iron or tool steel become worthwhile toward the upper end of short runs</li><li>Critical faces are machined after casting in almost every route, so the casting is designed with machining stock</li></ul>",
+      "note": "invented savings, tolerances and lead times removed; wrong claim (aluminum permanent molds) corrected"
+    },
+    {
+      "find": "<p>Sand casting remains the most versatile and cost-effective method for short-run metal casting,",
+      "replace": "<p><a data-link=\"article:92a939ca-58cc-410f-b46e-ab00494d4b03\">Sand casting</a> remains the most versatile and cost-effective method for short-run metal casting,",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Direct sand printing technology has revolutionized traditional sand casting by eliminating pattern requirements entirely. Machines like the ExOne S-Max Pro can produce sand molds up to 1800 x 1000 x 700 mm with dimensional accuracy of ±0.3 mm. The furan resin binder system creates molds capable of withstanding aluminum casting temperatures up to 750°C.</p>",
+      "replace": "<p>Binder jetting of sand prints molds and cores directly from CAD data, so no pattern is needed at all. Industrial sand printers have build volumes large enough for many engineering castings, and the printed molds are used for aluminum, iron and steel.</p>",
+      "note": "machine brand and unsourced size, accuracy and temperature removed"
+    },
+    {
+      "find": "<p>Core complexity becomes unlimited with 3D printing, enabling internal cooling channels, undercuts, and geometries impossible with conventional core boxes. Lead times reduce from 6-8 weeks to 3-5 days for complex castings. Material costs remain competitive at €15-25 per kilogram of sand, making this approach viable for quantities as low as 5-10 pieces.</p>",
+      "replace": "<p>Core complexity is then limited mainly by the need to remove the sand after casting, so internal passages and undercuts that conventional core boxes cannot form become possible. Because there is no pattern to make, printed molds suit single pieces and very small quantities.</p>",
+      "note": "overstatement ('unlimited') and invented lead times, prices and quantities removed"
+    },
+    {
+      "find": "<p>When 3D-printed sand molds aren't available, rapid pattern creation using SLA or FDM printing provides significant advantages. Patterns printed in tough resin or PETG can withstand 50-100 mold impressions, suitable for production runs up to 500 units.</p>",
+      "replace": "<p>When printed sand molds are not available, patterns made by SLA or FDM printing replace wooden or machined patterns for conventional sand molding. Printed patterns wear faster than machined aluminum patterns, so their life should be checked against the planned quantity. The route from <a data-link=\"article:48d843da-4fe3-4349-a434-352adb46acf1\">3D-printed patterns to permanent production molds</a> is covered in a separate article.</p>",
+      "note": "invented impression counts removed; link to the article on the path from printed patterns to permanent molds"
+    },
+    {
+      "find": "<p>Pattern MaterialCost per Pattern (€)Durability (Impressions)Surface Finish (Ra μm)Dimensional Accuracy (mm)SLA Tough Resin150-300100-2001.6-3.2±0.1FDM PETG75-15050-1003.2-6.3±0.2Machined Aluminum500-15001000+0.8-1.6±0.05Traditional Wood200-800200-5006.3-12.5±0.3 </p>",
+      "replace": "<table><thead><tr><th scope=\"col\">Pattern material</th><th scope=\"col\">Durability</th><th scope=\"col\">Surface</th><th scope=\"col\">Typical use</th></tr></thead><tbody><tr><td>Printed resin (SLA)</td><td>Short runs</td><td>Smooth, fine detail</td><td>Detailed prototype castings</td></tr><tr><td>Printed thermoplastic (FDM)</td><td>Short runs</td><td>Layer lines; needs finishing</td><td>Simple shapes, first trials</td></tr><tr><td>Machined aluminum</td><td>Long runs</td><td>Smooth and stable</td><td>Repeat production</td></tr><tr><td>Wood</td><td>Medium; sensitive to moisture</td><td>Needs sealing</td><td>Traditional and large patterns</td></tr></tbody></table>",
+      "note": "garbled table text (a table flattened into a paragraph) rebuilt as a real table without the unsourced prices, impression counts, Ra and accuracy values"
+    },
+    {
+      "find": "<p>The moldability factor becomes critical when selecting pattern materials. SLA patterns require draft angles of 1-2°, while FDM patterns may need 3-5° depending on layer adhesion and print orientation.</p>",
+      "replace": "<p>Printed patterns still need draft so they can be drawn from the sand, and layer lines left unfinished make drawing harder and are copied into the casting surface.</p>",
+      "note": "unsourced draft values removed"
+    },
+    {
+      "find": "<p>Investment casting, traditionally used for high-volume production,",
+      "replace": "<p><a data-link=\"article:60b9c7ed-1f78-4347-aa15-6450ab4188b2\">Investment casting</a>, traditionally used for high-volume production,",
+      "note": "internal link"
+    },
+    {
+      "find": "<p>Direct wax printing using machines like the Solidscape 3Z Pro creates patterns with 25 μm layer resolution and surface finishes approaching Ra 1.6 μm. Alternative materials include castable resins that burn out cleanly during the dewaxing process, expanding material options beyond traditional injection-molded wax patterns.</p>",
+      "replace": "<p>Wax patterns can be printed directly, and castable resins that burn out cleanly allow patterns from stereolithography printers. Both replace the wax injection die that high-volume investment casting needs.</p>",
+      "note": "machine brand and unsourced resolution and Ra removed"
+    },
+    {
+      "find": "<p>Pattern trees can accommodate multiple part geometries, optimizing the ceramic shell investment for small quantities. A typical tree holds 10-20 small components or 2-4 larger parts, with total processing time of 7-10 days from pattern to finished casting.</p>",
+      "replace": "<p>Several patterns, even of different parts, can be assembled on one tree, which spreads the cost of building the ceramic shell over a small batch.</p>",
+      "note": "unsourced counts and processing time removed"
+    },
+    {
+      "find": "<p>Investment casting accommodates a broader range of alloys compared to other short-run methods. Aluminum alloys A356-T6 and A357-T6 provide excellent castability with tensile strengths reaching 310 MPa and 350 MPa respectively. Stainless steel grades 316L and 17-4 PH offer corrosion resistance and precipitation hardening capabilities.</p><p>AlloyTensile Strength (MPa)Yield Strength (MPa)Elongation (%)Typical ApplicationsA356-T6 Aluminum3102408Aerospace, automotiveA357-T6 Aluminum3502906High-stress components316L Stainless58029045Corrosive environments17-4 PH Stainless107076015High-strength applications </p>",
+      "replace": "<p>Investment casting accommodates a broad range of alloys, including aluminum casting alloys such as A356 and A357, cast equivalents of <a data-link=\"material:stainless-steel-316l\">316L stainless steel</a> for corrosion resistance, and precipitation-hardening grades such as 17-4 PH.</p><p>Mechanical properties of aluminum casting alloys are specified on separately cast test bars, for example in <a data-link=\"src:iso-45815\">ISO 3522 for aluminum alloy castings</a>. The properties of a real casting also depend on section thickness, soundness and heat treatment, so critical parts are qualified on the casting itself.</p>",
+      "note": "unsourced strengths and the garbled property table removed; ISO 3522 source; material page link"
+    },
+    {
+      "find": "For short-run applications, rapid tooling techniques create aluminum or steel molds at significantly reduced costs.</p>",
+      "replace": "For short runs, simple molds without complex moving cores keep the tooling cost moderate.</p>",
+      "note": "aluminum mold claim corrected"
+    },
+    {
+      "find": "<h3>Machined Aluminum Tooling</h3><p>Aluminum 7075-T6 tooling blocks provide excellent thermal conductivity and machinability for creating permanent molds. CNC machining time typically ranges from 20-40 hours depending on complexity, with tooling costs of €3,000-12,000 for moderate-complexity parts. These molds can produce 1,000-5,000 castings before requiring refurbishment.</p>",
+      "replace": "<h3>Machined Mold Tooling</h3><p>Permanent molds for aluminum alloys are usually machined from cast iron or hot-work tool steel, because the mold is in repeated contact with molten metal. Aluminum is used for patterns and core boxes in sand casting, where it never touches the melt. The machining time and cost of a permanent mold grow with part size and with the number of cores and moving sections.</p>",
+      "note": "wrong claim corrected: aluminum 7075 is not a permanent mold material for casting aluminum; invented hours, prices and mold life removed"
+    },
+    {
+      "find": "<p>The thermal management advantages of aluminum tooling become apparent when casting aluminum alloys. Heat extraction rates improve casting soundness and reduce cycle times to 3-5 minutes per piece. Surface finishes of Ra 1.6-3.2 μm are achievable directly from the mold.</p>",
+      "replace": "<p>A metal mold extracts heat faster than sand, which gives a finer structure, better mechanical properties and a smoother surface than sand casting of the same alloy, and a shorter cycle per piece.</p>",
+      "note": "unsourced cycle time and Ra removed"
+    },
+    {
+      "find": "<p>When permanent mold casting is combined with <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> for secondary operations, manufacturers can achieve complete component solutions including brackets, housings, and mounting hardware.</p>",
+      "replace": "<p>Before any mold is built, the first parts of a design that is still changing are often <a data-link=\"page:services/rapid-prototyping\">machined from solid as prototypes</a>, so that the casting design is frozen only once the geometry is proven.</p>",
+      "note": "unrelated sheet metal service sentence replaced; one service link (rapid prototyping) on a natural phrase"
+    },
+    {
+      "find": "<p>Steel inserts can be EDM machined or additively manufactured using DMLS technology. While initial costs increase to €8,000-20,000, the ability to produce multiple part variants from a single base tool provides significant flexibility for short-run applications.</p>",
+      "replace": "<p>Steel inserts can be machined, EDM machined or produced by laser powder bed fusion. Inserts add cost up front, but producing several variants from one base tool gives useful flexibility for short runs.</p>",
+      "note": "invented prices removed"
+    },
+    {
+      "find": "Casting provides the basic geometry while CNC machining achieves critical tolerances of ±0.025 mm on selected features.</p>",
+      "replace": "Casting provides the basic geometry while CNC machining holds the critical tolerances on selected features.</p>",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "<p>Machining allowances of 1-3 mm on critical surfaces ensure sufficient material for finishing operations. This approach works particularly well for aluminum components where machining rates are high and tool wear is minimal.</p>",
+      "replace": "<p>Machining stock on critical surfaces must cover the casting's dimensional variation and its surface layer. <a data-link=\"src:iso-77952\">ISO 8062-3 general tolerances and machining allowances for castings</a> give grades that can be quoted on the drawing. This approach works particularly well for aluminum components, which machine quickly.</p>",
+      "note": "unsourced allowance range removed; ISO 8062-3 source"
+    },
+    {
+      "find": "<p>3D-printed sacrificial tooling creates complex internal geometries impossible with conventional casting methods. Water-soluble PVA supports enable intricate cooling channels in cast aluminum housings, while printed sand cores create internal features without assembly requirements.</p>",
+      "replace": "<p>Printed sand cores create internal features, such as cooling passages in housings, without assembling several conventional cores, and printed cores can be combined with conventionally molded outer molds for the rest of the part.</p>",
+      "note": "doubtful claim removed (PVA supports cannot form passages in molten aluminum)"
+    },
+    {
+      "find": "<p>Process CombinationTooling Cost (€)Lead Time (weeks)Typical Tolerance (mm)Optimal Quantity RangeSand Cast + Machine2,000-8,0003-5±0.110-200Investment Cast + Machine1,500-5,0004-6±0.055-100Permanent Mold + Machine5,000-15,0006-8±0.025100-5003D Print + Cast + Machine3,000-10,0004-7±0.07525-150 </p>",
+      "replace": "<table><thead><tr><th scope=\"col\">Process combination</th><th scope=\"col\">Tooling</th><th scope=\"col\">Strengths</th><th scope=\"col\">Watch-outs</th></tr></thead><tbody><tr><td>Sand cast + machine</td><td>Pattern (printed, wood or aluminum)</td><td>Large parts, many alloys</td><td>Rough surface, wider tolerances</td></tr><tr><td>Investment cast + machine</td><td>Printed patterns, ceramic shell per part</td><td>Fine detail, smooth surface, no draft</td><td>Cost per part, size limits</td></tr><tr><td>Permanent mold + machine</td><td>Machined iron or steel mold</td><td>Better properties and finish than sand</td><td>Mold cost and lead time</td></tr><tr><td>Printed sand mold + cast + machine</td><td>None besides the CAD model</td><td>Complex cores, single pieces</td><td>Sand cost per part</td></tr></tbody></table>",
+      "note": "garbled table text rebuilt as a qualitative table without the invented costs, lead times, tolerances and quantity ranges"
+    },
+    {
+      "find": "<p>The selection criteria depend on part complexity, required tolerances, material specifications, and total quantity requirements. Each combination offers distinct advantages for specific applications.</p>",
+      "replace": "<p>The selection criteria depend on part complexity, required tolerances, material specifications, and total quantity requirements. Each combination offers distinct advantages for specific applications.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Short-run casting routes without hard tooling, followed by machining</title><rect x=\"20\" y=\"145\" width=\"130\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"85\" y=\"180\" text-anchor=\"middle\" fill=\"#1f2a37\">CAD model</text><line x1=\"150\" y1=\"175\" x2=\"170\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"170\" y1=\"70\" x2=\"170\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"170\" y1=\"70\" x2=\"182\" y2=\"70\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"190,70 180,64 180,76\" fill=\"#1f2a37\"/><line x1=\"170\" y1=\"175\" x2=\"182\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"190,175 180,169 180,181\" fill=\"#1f2a37\"/><line x1=\"170\" y1=\"280\" x2=\"182\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"190,280 180,274 180,286\" fill=\"#1f2a37\"/><rect x=\"190\" y=\"40\" width=\"200\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"290\" y=\"65\" text-anchor=\"middle\" fill=\"#1f2a37\">Printed</text><text x=\"290\" y=\"85\" text-anchor=\"middle\" fill=\"#1f2a37\">sand mold</text><rect x=\"190\" y=\"145\" width=\"200\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"290\" y=\"170\" text-anchor=\"middle\" fill=\"#1f2a37\">Printed pattern</text><text x=\"290\" y=\"190\" text-anchor=\"middle\" fill=\"#1f2a37\">+ sand mold</text><rect x=\"190\" y=\"250\" width=\"200\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"290\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\">Printed pattern</text><text x=\"290\" y=\"295\" text-anchor=\"middle\" fill=\"#1f2a37\">+ ceramic shell</text><line x1=\"390\" y1=\"70\" x2=\"405\" y2=\"70\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"390\" y1=\"175\" x2=\"405\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"390\" y1=\"280\" x2=\"405\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"405\" y1=\"70\" x2=\"405\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"405\" y1=\"175\" x2=\"412\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"420,175 410,169 410,181\" fill=\"#1f2a37\"/><rect x=\"420\" y=\"145\" width=\"110\" height=\"60\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"475\" y=\"180\" text-anchor=\"middle\" fill=\"#ffffff\">Pour metal</text><line x1=\"530\" y1=\"175\" x2=\"552\" y2=\"175\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"560,175 550,169 550,181\" fill=\"#1f2a37\"/><rect x=\"560\" y=\"145\" width=\"150\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"635\" y=\"170\" text-anchor=\"middle\" fill=\"#0f766e\">Machine</text><text x=\"635\" y=\"190\" text-anchor=\"middle\" fill=\"#0f766e\">critical faces</text></svg><figcaption>Illustration: three short-run routes that need no hard tooling (a printed sand mold, a printed pattern for sand molding and a printed pattern for investment casting), each followed by pouring and machining of the critical faces (schematic).</figcaption></figure>",
+      "note": "figure after the comparison of routes"
+    },
+    {
+      "find": "<p>A319 aluminum has gained popularity for short-run applications due to its excellent machinability and moderate strength properties. The silicon content of 5.5-6.5% provides good fluidity while maintaining reasonable mechanical properties of 240 MPa tensile strength in the T6 condition.</p>",
+      "replace": "<p>A319 is used in sand and permanent mold casting where good machinability and moderate strength are needed; its copper content raises strength but lowers corrosion resistance compared with A356.</p>",
+      "note": "unsourced composition and strength removed"
+    },
+    {
+      "find": "<p>AlloySilicon (%)Copper (%)Fluidity RatingMachinabilityHeat Treatment ResponseA3807.5-9.53.0-4.0ExcellentGoodLimitedA3566.5-7.50.20 maxVery GoodExcellentExcellentA3195.5-6.53.0-4.0GoodExcellentGoodA3576.5-7.50.20 maxVery GoodVery GoodExcellent </p>",
+      "replace": "<table><thead><tr><th scope=\"col\">Alloy</th><th scope=\"col\">Typical process</th><th scope=\"col\">Copper content</th><th scope=\"col\">Heat treatment response</th></tr></thead><tbody><tr><td>A380</td><td>Mainly high-pressure die casting</td><td>High</td><td>Limited</td></tr><tr><td>A356</td><td>Sand, permanent mold, investment</td><td>Low</td><td>Very good (T6)</td></tr><tr><td>A319</td><td>Sand, permanent mold</td><td>High</td><td>Good</td></tr><tr><td>A357</td><td>Sand, permanent mold, investment</td><td>Low</td><td>Very good (T6)</td></tr></tbody></table>",
+      "note": "garbled table text rebuilt as a qualitative table; composition ranges removed"
+    },
+    {
+      "find": "These alloys work well in permanent mold processes and provide an alternative to aluminum where higher density is acceptable.</p>",
+      "replace": "Zamak alloys are mostly die cast; the ZA family can also be gravity cast in sand and permanent molds, an alternative to aluminum where higher density is acceptable.</p>",
+      "note": "overstated claim corrected"
+    },
+    {
+      "find": "<p>The economic crossover point between processes depends on quantity, complexity, and tolerance requirements. Sand casting typically proves most economical for quantities under 50 pieces, while permanent mold casting becomes competitive above 100 pieces.</p>",
+      "replace": "<p>The economic crossover between processes depends on quantity, complexity and tolerances. Printed or pattern-based sand casting and investment casting carry little tooling cost and suit the smallest quantities; permanent molds carry more tooling cost but a lower cost per part, and become competitive as the quantity grows.</p>",
+      "note": "invented quantities removed"
+    },
+    {
+      "find": "<p>Quantity RangeOptimal ProcessTooling Cost (€)Per-Piece Cost (€)Total Cost Range (€)5-25 piecesInvestment casting1,500-3,00045-851,725-5,12525-100 piecesSand casting2,000-5,00025-452,625-9,500100-300 piecesPermanent mold8,000-15,00015-259,500-22,500300-500 piecesLimited die casting25,000-50,0008-1527,400-57,500 </p>",
+      "replace": "",
+      "note": "garbled cost table with invented prices and quantity bands removed"
+    },
+    {
+      "find": "Machining, heat treatment, surface finishing, and inspection add 40-80% to raw casting costs.",
+      "replace": "Machining, heat treatment, surface finishing and inspection often make up a large share of the part cost.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "Wall thickness ratios exceeding 4:1 may cause filling problems in gravity casting, while uniform wall thickness promotes better solidification and dimensional stability.",
+      "replace": "Large changes in wall thickness cause feeding problems in gravity casting, while uniform wall thickness promotes sound solidification and dimensional stability.",
+      "note": "unsourced ratio removed"
+    },
+    {
+      "find": "Investment casting achieves Ra 1.6-3.2 μm as-cast, while sand casting typically requires machining for surfaces better than Ra 6.3 μm.</p><p>Access to comprehensive our manufacturing services ensures that all aspects of component production, from initial casting through final finishing operations, can be coordinated efficiently under single-source responsibility.</p>",
+      "replace": "Investment casting gives a much smoother as-cast surface than sand casting, so sand castings more often need machining or blasting on visible or sealing faces.</p>",
+      "note": "unsourced Ra values removed; sales sentence with 'our manufacturing services' deleted"
+    },
+    {
+      "find": "Simulation software predicts filling patterns, solidification sequences, and potential defect locations, reducing trial-and-error iterations.</p>",
+      "replace": "Simulation software predicts filling patterns, solidification sequences, and potential defect locations, reducing trial-and-error iterations. More <a data-link=\"page:blog/category/casting\">metal casting guides</a> cover individual processes and alloys in detail.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>Short-run metal casting becomes viable for quantities as low as 5-10 pieces, depending on part complexity and tolerance requirements. Investment casting works well for very small quantities, while sand casting provides better economics for 25+ pieces. The key is matching the process to your specific quantity and quality needs.</p>",
+      "replace": "<p>With printed sand molds or printed investment casting patterns, even single pieces can be cast without hard tooling. Which process is most economical depends on size, complexity and tolerances, and for very small quantities casting should also be compared with machining from solid.</p>",
+      "note": "invented quantities removed"
+    },
+    {
+      "find": "<p>As-cast tolerances typically range from ±0.3 mm for sand casting to ±0.1 mm for investment casting. CNC machining can achieve ±0.025 mm or better, so critical dimensions often require post-casting machining regardless of the casting method selected. The advantage of casting is creating near-net-shape geometry with minimal material removal.</p>",
+      "replace": "<p>As-cast tolerances are wider for sand casting than for investment or permanent mold casting, and general casting tolerances can be specified by grade. Machining holds much tighter tolerances, so critical dimensions are machined after casting whatever the casting method. The advantage of casting is near-net-shape geometry with little material removal.</p>",
+      "note": "unsourced tolerance values removed"
+    },
+    {
+      "find": "<p>Lead times vary from 2-3 weeks for sand casting with 3D-printed patterns to 6-8 weeks for permanent mold tooling. Investment casting typically requires 4-6 weeks including pattern creation and ceramic shell processing. Rush services can reduce these times by 30-40% with expedited scheduling.</p>",
+      "replace": "<p>Routes without hard tooling, such as printed sand molds and printed investment patterns, start fastest because nothing has to be machined before the first pour; investment casting adds the time to build and fire the ceramic shell. Permanent molds take longer because the mold must be designed, machined and tried out first. Actual lead times depend on the foundry and should be confirmed per part.</p>",
+      "note": "invented lead times removed"
+    },
+    {
+      "find": "<p>Yes, material properties depend on alloy chemistry and heat treatment rather than production volume. Short-run processes can achieve identical tensile strength, hardness, and other mechanical properties as high-volume methods. The key is proper process control and post-casting heat treatment procedures.</p>",
+      "replace": "<p>Largely, yes: properties depend on alloy, soundness, cooling rate and heat treatment, not on the number of parts. The casting process still matters, because a metal mold cools the casting faster than sand and gives a finer structure, so properties should be compared process by process.</p>",
+      "note": "overstatement ('identical') corrected"
+    },
+    {
+      "find": "A356-T6 provides excellent strength (310 MPa tensile) and heat treatment response,",
+      "replace": "A356-T6 provides good strength and a strong heat treatment response,",
+      "note": "unsourced strength removed"
+    },
+    {
+      "find": "Expect 40-80% additional cost for secondary operations depending on part complexity and tolerance requirements.",
+      "replace": "These operations often make up a large share of the part cost, depending on complexity and tolerances.",
+      "note": "unsourced percentage removed"
+    },
+    {
+      "find": "<p>Complex internal geometries favor investment casting due to unlimited draft requirements and excellent detail reproduction. Simple external shapes work well with sand casting and permanent mold processes. Thin walls under 2 mm require investment casting or specialized techniques, while thick sections over 25 mm may need careful solidification control regardless of process selection.</p>",
+      "replace": "<p>Complex internal geometry favors investment casting or printed sand molds and cores, which need no pattern withdrawal. Simple external shapes suit conventional sand and permanent mold casting. Thin walls fill more easily in investment casting with a hot shell, while thick sections need careful feeding in any process.</p>",
+      "note": "wrong wording ('unlimited draft requirements') and unsourced thresholds corrected"
+    },
+    {
+      "find": "<h2>Permanent Mold Casting with Rapid Tooling</h2>",
+      "replace": "<h2>Permanent Mold Casting for Short Runs</h2>",
+      "note": "heading matches the corrected section (permanent molds are machined iron or steel, not rapid tooling)"
+    },
+    {
+      "find": "<rect x=\"420\" y=\"145\" width=\"110\" height=\"60\" fill=\"#b45309\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"475\" y=\"180\" text-anchor=\"middle\" fill=\"#ffffff\">Pour metal</text><line x1=\"530\" y1=\"175\" x2=\"552\" y2=\"175\"",
+      "replace": "<rect x=\"420\" y=\"145\" width=\"120\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"480\" y=\"180\" text-anchor=\"middle\" fill=\"#b45309\">Pour metal</text><line x1=\"540\" y1=\"175\" x2=\"552\" y2=\"175\"",
+      "note": "reviewer: white text is outside the brief's palette; box widened for longer translations"
+    },
+    {
+      "find": "remains the most versatile and cost-effective method for short-run metal casting",
+      "replace": "remains one of the most versatile and economical methods for short-run metal casting",
+      "note": "reviewer: softened superlative"
+    },
+    {
+      "find": "Magnesium alloys like AZ91D provide exceptional strength-to-weight ratios but require specialized handling due to flammability concerns.",
+      "replace": "Magnesium casting alloys such as AZ91 give a high strength-to-weight ratio but need special melt handling because molten magnesium burns readily.",
+      "note": "reviewer: AZ91D is the die casting variant; neutral wording"
+    },
+    {
+      "find": "Zinc alloys, particularly Zamak 3 and Zamak 5, offer excellent dimensional stability and surface finish characteristics.",
+      "replace": "Zinc alloys such as Zamak 3 and Zamak 5 reproduce fine detail and take a good surface finish, but they creep under sustained load.",
+      "note": "reviewer: 'excellent dimensional stability' is wrong for Zamak (creep, ageing)"
+    },
+    {
+      "find": "Hybrid machines combining additive and subtractive processes enable complete tooling fabrication in single setups.",
+      "replace": "Hybrid machines that combine deposition and machining can build and finish some tooling inserts in one setup.",
+      "note": "reviewer: softened overclaim"
+    },
+    {
+      "find": "Automated quality inspection using machine vision and AI algorithms provides consistent defect detection without human subjectivity. These systems learn from production data and continuously improve detection accuracy.",
+      "replace": "Automated inspection with machine vision is spreading in foundries, but at short-run quantities visual inspection and first-article measurement usually remain the practical choice.",
+      "note": "reviewer: unsupported AI claim replaced with a relevant, hedged statement"
+    },
+    {
+      "find": "Mold temperature monitoring ensures consistent casting conditions",
+      "replace": "In permanent mold casting, mold temperature monitoring keeps casting conditions consistent",
+      "note": "reviewer: mold temperature is monitored in metal molds, not sand molds"
+    },
+    {
+      "find": "<h3>What lead times should I expect for different short-run casting processes?</h3>",
+      "replace": "<h3>What lead times can be expected for different short-run casting processes?</h3>",
+      "note": "reviewer: removed first-person wording"
+    },
+    {
+      "find": "<h3>How do I select between aluminum alloys for short-run applications?</h3>",
+      "replace": "<h3>How is an aluminum alloy selected for short-run applications?</h3>",
+      "note": "reviewer: removed first-person wording"
+    },
+    {
+      "find": "A319 provides the best machinability when extensive secondary operations are required.",
+      "replace": "A319 machines well and suits parts with extensive secondary operations, at some cost in corrosion resistance.",
+      "note": "reviewer: 'best machinability' overclaim"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-45815",
+        "sentence": "Mechanical properties of aluminum casting alloys are specified on separately cast test bars, for example in ISO 3522 for aluminum alloy castings."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "ISO 8062-3 general tolerances and machining allowances for castings give grades that can be quoted on the drawing."
+      }
+    ],
+    "internal_links": [
+      "Sand casting -> Sand Casting for Large Parts: Design Limitations and Benefits",
+      "3D-printed patterns to permanent production molds -> Rapid Prototyping to Production Casting: Bridging 3D Prints to Permanent Molds",
+      "Investment casting -> Investment Casting (Lost Wax): Achieving Impossible Geometries in Steel",
+      "Permanent mold casting -> Permanent Mold Casting: The \"Middle Ground\" for Medium Volume Production (kept)",
+      "Aluminum A380 versus A356 -> Aluminum A380 vs. A356: Selecting the Right Alloy for Strength and Flow (kept)",
+      "316L stainless steel -> material:stainless-steel-316l",
+      "machined from solid as prototypes -> page:services/rapid-prototyping (replaces the sheet metal service link)",
+      "metal casting guides -> page:blog/category/casting"
+    ],
+    "removed": "The sales sentence with 'our manufacturing services'; the unrelated sheet metal service sentence; machine brand names (ExOne S-Max Pro, Solidscape 3Z Pro) with their specifications; five tables that had been flattened into paragraphs (three rebuilt as qualitative tables, the property and cost tables removed); all invented prices, savings, lead times, impression counts, tolerances, Ra values, draft angles, strengths, compositions, quantity bands and percentages.",
+    "figures": [
+      "Flow chart of three short-run routes from the CAD model (printed sand mold; printed pattern plus sand mold; printed pattern plus ceramic shell), each leading to pouring and machining of critical faces."
+    ],
+    "standards": "ISO 3522:2007 named for aluminum casting alloy properties on separately cast test bars; ISO 8062-3:2023 for general casting tolerances and machining allowances. No corrections listed in file 10.",
+    "unsourced": "Removed: EUR 50,000-200,000 dies, 60-80 % and 70 % savings, ±0.3/0.1/0.05/0.025 mm, Ra values, 1800 x 1000 x 700 mm, 750 °C, 3-5 days and other lead times, EUR 15-25/kg sand, 50-100 impressions, draft 1-5°, 25 µm, 10-20 parts per tree, tensile and yield values, Si and Cu ranges, 20-40 h machining, mold life 1,000-5,000, 3-5 min cycles, allowance 1-3 mm, all cost bands, 40-80 %, 4:1, 2 mm and 25 mm. Corrected from general knowledge without a pool source: permanent molds for aluminum are iron or steel, not 7075 aluminum; PVA supports cannot form passages in molten aluminum; investment casting needs no draft (the text said 'unlimited draft requirements'); Zamak is mainly die cast, ZA alloys can be gravity cast. Reviewer: Zamak 'excellent dimensional stability' corrected (creep); AZ91D generalised to AZ91; AI inspection and hybrid-machine overclaims softened; 'best machinability' for A319 softened; first-person FAQ questions rephrased; figure text moved into the palette."
+  }
+}
