@@ -1,0 +1,299 @@
+{
+  "slug": "lost-foam-casting-pattern-design-for-complex-automotive-manifolds",
+  "meta_title": "Lost Foam Casting: Pattern Design for Automotive Manifolds",
+  "meta_description": "Lost foam casting pattern design for automotive manifolds: foam grade, segmentation, gating, coating permeability and ISO 8062-3 casting tolerances.",
+  "excerpt": "How foam grade, pattern segmentation, gating and coating permeability decide whether a lost foam manifold pattern casts cleanly, and how tolerances are set.",
+  "edits": [
+    {
+      "find": "<p>A cracked intake manifold prototype at 2 AM, three days before a Tier 1 supplier deadline, taught us more about lost foam casting than any textbook ever could. The failure mode was not porosity or shrinkage in the metal itself—it was a foam pattern that had been designed without accounting for differential bead fusion density around a tight radius runner. That single design oversight cascaded into a collapsed section during metal fill, and the entire cluster had to be scrapped. This is the reality",
+      "replace": "<p>In lost foam casting of automotive manifolds, a scrapped cluster can trace back to the foam pattern rather than to the metal. A typical case is a runner with a tight radius where the bead fusion density differs from the rest of the pattern: the foam there degrades at a different rate, gas builds up ahead of the metal, and the section collapses or folds during fill. This is the reality",
+      "note": "invented first-person anecdote rewritten as a neutral example"
+    },
+    {
+      "find": "<p>At Microns Hub, we treat lost foam pattern engineering as a discipline distinct from conventional sand casting tooling design. Complex automotive manifolds—intake plenums, exhaust headers, turbo housings, and integrated coolant jackets—demand pattern geometries that reconcile foam physics, gas evacuation dynamics, and final metallurgical integrity simultaneously. This guide documents the engineering principles, tolerances, and material decisions that separate a production-viable lost foam pattern from one that generates scrap.</p>",
+      "replace": "<p>Lost foam pattern engineering is therefore a discipline distinct from conventional sand casting tooling design. Complex automotive manifolds (intake plenums, exhaust headers, turbo housings and integrated coolant jackets) demand pattern geometries that reconcile foam physics, gas evacuation and final metallurgical integrity at the same time. This guide sets out the engineering principles, tolerance conventions and material decisions that separate a production-viable lost foam pattern from one that generates scrap.</p>",
+      "note": "company name and first person removed"
+    },
+    {
+      "find": "<li>Pattern bead fusion density (target 18-24 kg/m³ for EPS, higher for STMMA copolymers) directly governs gas generation rate during metal pour and must be matched to wall thickness transitions in the manifold geometry.</li>",
+      "replace": "<li>Pattern bead fusion density directly governs the rate of gas generation during the pour and must be matched to the wall thickness transitions of the manifold; STMMA copolymers leave less residual carbon than EPS.</li>",
+      "note": "unsourced density range removed"
+    },
+    {
+      "find": "<li>Dimensional tolerances achievable in production lost foam manifolds typically fall within ISO 8062-3 CT8-CT10 for as-cast surfaces, tightening to ISO 2768-mK on machined mating faces.</li>\n<li>Coating permeability and thickness (typically 0,4-0,8 mm dry film) is the single largest variable affecting both surface finish and defect rate in thin-wall manifold sections below 3,5 mm.</li>",
+      "replace": "<li>As-cast tolerances are agreed as grades from ISO 8062-3 and are usually tighter than in green sand because there is no parting line or core shift; mating and sealing faces are machined.</li>\n<li>Coating permeability and thickness are among the largest variables affecting both surface finish and defect rate in thin-wall manifold sections.</li>",
+      "note": "withdrawn ISO 2768-mK and unsourced grades and thicknesses removed"
+    },
+    {
+      "find": "this can reduce the piece-part tooling count from four or five cores down to a single foam cluster, cutting both tooling lead time and dimensional variation stack-up.",
+      "replace": "this replaces a set of separate sand cores with one foam pattern, which removes core assembly from the tooling plan and one source of dimensional variation.",
+      "note": "unsourced core count softened"
+    },
+    {
+      "find": "<tr><td>Typical bead density</td><td>18-22 kg/m³</td><td>20-26 kg/m³</td></tr>",
+      "replace": "<tr><td>Typical bead density</td><td>Low; agreed with the foam supplier</td><td>Low; agreed with the foam supplier</td></tr>",
+      "note": "unsourced density values"
+    },
+    {
+      "find": "<td>Ferrous manifolds, thin-wall aluminium (below 3 mm)</td>",
+      "replace": "<td>Ferrous manifolds, thin-wall aluminium</td>",
+      "note": "unsourced wall limit"
+    },
+    {
+      "find": "<td>Good, standard shrinkage 0,4-0,6%</td><td>Excellent, lower thermal expansion coefficient</td>",
+      "replace": "<td>Good; shrinkage allowed for in the pattern tool</td><td>Good; check the supplier data</td>",
+      "note": "unsourced shrinkage and expansion claims"
+    },
+    {
+      "find": "<td>15-25% higher</td>",
+      "replace": "<td>Higher</td>",
+      "note": "unsourced cost percentage"
+    },
+    {
+      "find": "<p>For ductile iron exhaust manifolds, STMMA is almost always specified because EPS pyrolysis at iron pouring temperatures (1370-1480°C) generates lustrous carbon films that cause misrun and surface pitting defects. For aluminium intake manifolds cast in A356-T6 or A319, EPS remains cost-effective provided wall sections stay above 3,5 mm and coating permeability is properly calibrated to allow rapid gas escape.</p>",
+      "replace": "<p>For <a data-link=\"article:54fa1cd8-e530-4d77-bc12-ea7c5d6d6199\">ductile iron exhaust manifolds</a>, STMMA is the usual choice because EPS pyrolysis at iron pouring temperatures leaves lustrous carbon films that cause misrun and surface pitting defects. For aluminium intake manifolds cast in A356-T6 or A319, EPS remains cost-effective provided the wall sections are not too thin and coating permeability is calibrated to let the gas escape quickly.</p>",
+      "note": "unsourced temperatures and wall limit removed; cast iron grades link"
+    },
+    {
+      "find": "Most production patterns are segmented into 3-6 sections",
+      "replace": "Most production patterns are segmented into several sections",
+      "note": "unsourced count"
+    },
+    {
+      "find": "where wall thickness is locally increased by 0,5-1,0 mm to compensate for the adhesive gas load.",
+      "replace": "where wall thickness can be increased locally to compensate for the adhesive gas load.",
+      "note": "unsourced value"
+    },
+    {
+      "find": "<p>Segment count also affects dimensional accuracy. Each bonded joint introduces a potential accumulation of positional tolerance, typically ±0,15-0,25 mm per joint when using precision bonding fixtures with locating pins. For a four-segment intake manifold pattern, this can stack to ±0,6-1,0 mm across the longest dimension if fixturing is not rigorously controlled—a tolerance budget that must be reserved for in the initial pattern design rather than discovered during first-article inspection.</p>",
+      "replace": "<p>Segment count also affects dimensional accuracy. Each bonded joint adds its own positional error, even with precision bonding fixtures and locating pins, and the errors of several joints stack up across the longest dimension of the pattern. That tolerance budget has to be reserved in the initial pattern design rather than discovered at first-article inspection.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Segmented manifold foam pattern with glue joint locations</title><rect x=\"100\" y=\"60\" width=\"520\" height=\"70\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"100\" text-anchor=\"middle\" fill=\"#1f2a37\">Plenum</text><rect x=\"140\" y=\"130\" width=\"50\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"270\" y=\"130\" width=\"50\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"400\" y=\"130\" width=\"50\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"530\" y=\"130\" width=\"50\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"130\" y=\"195\" text-anchor=\"end\" fill=\"#1f2a37\">Runner</text><rect x=\"100\" y=\"250\" width=\"520\" height=\"30\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"270\" text-anchor=\"middle\" fill=\"#1f2a37\">Flange</text><line x1=\"140\" y1=\"130\" x2=\"190\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"270\" y1=\"130\" x2=\"320\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"400\" y1=\"130\" x2=\"450\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"530\" y1=\"130\" x2=\"580\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"140\" y1=\"250\" x2=\"190\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"270\" y1=\"250\" x2=\"320\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"400\" y1=\"250\" x2=\"450\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"530\" y1=\"250\" x2=\"580\" y2=\"250\" stroke=\"#0f766e\" stroke-width=\"5\"/><line x1=\"522\" y1=\"190\" x2=\"588\" y2=\"190\" stroke=\"#b45309\" stroke-width=\"5\"/><line x1=\"600\" y1=\"178\" x2=\"624\" y2=\"202\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"624\" y1=\"178\" x2=\"600\" y2=\"202\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"80\" y1=\"320\" x2=\"120\" y2=\"320\" stroke=\"#0f766e\" stroke-width=\"5\"/><text x=\"130\" y=\"325\" fill=\"#1f2a37\">Joint at transition</text><line x1=\"380\" y1=\"320\" x2=\"420\" y2=\"320\" stroke=\"#b45309\" stroke-width=\"5\"/><text x=\"430\" y=\"325\" fill=\"#1f2a37\">Joint mid-runner</text></svg><figcaption>Illustration: a manifold foam pattern bonded from plenum, runner and flange segments, with the glue joints placed at geometric transitions rather than part-way along a thin runner (not to scale).</figcaption></figure>",
+      "note": "unsourced joint tolerances softened; figure of joint placement"
+    },
+    {
+      "find": "typically targeted between 15-35 mm/s at the pattern surface, depending on alloy and section thickness.",
+      "replace": "with a target set for the alloy and the section thickness.",
+      "note": "unsourced velocity range"
+    },
+    {
+      "find": "Sprue and runner cross-sections in lost foam clusters are generally 20-30% larger than equivalent gravity sand-cast gating for the same casting weight,",
+      "replace": "Sprue and runner cross-sections in lost foam clusters are often larger than gravity sand-cast gating for the same casting weight,",
+      "note": "unsourced percentage"
+    },
+    {
+      "find": "when gas evacuation resistance is lowest.</p>",
+      "replace": "when gas evacuation resistance is lowest.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Lost foam pour: the metal front replaces the coated foam pattern</title><rect x=\"40\" y=\"40\" width=\"640\" height=\"260\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"665\" y=\"70\" text-anchor=\"end\" fill=\"#1f2a37\">Unbonded sand</text><rect x=\"150\" y=\"40\" width=\"40\" height=\"190\" fill=\"#0f766e\"/><rect x=\"150\" y=\"170\" width=\"230\" height=\"60\" fill=\"#0f766e\"/><rect x=\"380\" y=\"170\" width=\"20\" height=\"60\" fill=\"#9ca3af\"/><rect x=\"400\" y=\"170\" width=\"220\" height=\"60\" fill=\"#ffffff\"/><path d=\"M150 40 V230 H620 V170 H190 V40\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"4\"/><line x1=\"170\" y1=\"6\" x2=\"170\" y2=\"30\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"164,26 170,38 176,26\" fill=\"#1f2a37\"/><text x=\"184\" y=\"24\" fill=\"#1f2a37\">Pour</text><text x=\"285\" y=\"158\" text-anchor=\"middle\" fill=\"#1f2a37\">Liquid metal</text><text x=\"510\" y=\"158\" text-anchor=\"middle\" fill=\"#1f2a37\">Foam pattern</text><line x1=\"390\" y1=\"166\" x2=\"390\" y2=\"112\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"384,114 390,102 396,114\" fill=\"#1f2a37\"/><line x1=\"390\" y1=\"232\" x2=\"390\" y2=\"280\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"402\" y=\"110\" fill=\"#1f2a37\">Gas escapes</text><text x=\"390\" y=\"294\" text-anchor=\"middle\" fill=\"#1f2a37\">Metal front</text><line x1=\"520\" y1=\"232\" x2=\"520\" y2=\"256\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"520\" y=\"274\" text-anchor=\"middle\" fill=\"#1f2a37\">Refractory coating</text></svg><figcaption>Illustration: section through a lost foam mould during the pour, where the metal front decomposes the coated foam pattern and the gas escapes through the coating into the unbonded sand (not to scale).</figcaption></figure>",
+      "note": "figure of the pour"
+    },
+    {
+      "find": "pouring 2-4 manifolds per mold box",
+      "replace": "pouring several manifolds per mold box",
+      "note": "unsourced count"
+    },
+    {
+      "find": "We typically validate gate balance using solidification simulation before cutting production tooling, since correcting an unbalanced cluster after tooling is committed is costly in both time and aluminium billet.</p>",
+      "replace": "Gate balance is usually validated with <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">filling and solidification simulation</a> before production tooling is cut, since correcting an unbalanced cluster after the tooling is committed costs both time and metal.</p>",
+      "note": "first person removed; simulation article link"
+    },
+    {
+      "find": "arguably the single most influential variable in lost foam quality, more so than the foam grade itself in many defect investigations we have run.",
+      "replace": "arguably the most influential variable in lost foam quality, often more so than the foam grade itself.",
+      "note": "first person removed"
+    },
+    {
+      "find": "<p>Standard production coatings are zircon or fused silica-based aqueous slurries applied by dip coating, with viscosity controlled between 18-22 seconds on a Zahn cup #4 flow measurement. Dry film thickness is targeted at 0,4-0,8 mm; thinner coatings risk sand penetration and rough surface finish, while thicker coatings reduce permeability and increase the risk of gas-related porosity, particularly in thin-wall manifold sections below 3 mm.</p>",
+      "replace": "<p>Production coatings are typically water-based refractory slurries, for example zircon or silica based, applied by dipping, with the viscosity checked by a flow-cup measurement so that the film thickness stays repeatable. Coatings that are too thin risk sand penetration and a rough surface finish, while coatings that are too thick reduce permeability and increase the risk of gas-related porosity, particularly in thin-wall manifold sections.</p>",
+      "note": "unsourced viscosity and thickness values removed"
+    },
+    {
+      "find": "Coating permeability is typically specified in the range of 800-1500 units on a standard permeability meter, adjusted based on wall thickness distribution across the manifold.",
+      "replace": "Coating permeability is specified and checked on a permeability meter, and adjusted to the wall thickness distribution across the manifold.",
+      "note": "unsourced range"
+    },
+    {
+      "find": "Under ISO 8062-3, production lost foam manifolds are typically specified at casting tolerance grade CT8 to CT10 depending on section size, with CT7 achievable on smaller, simpler geometries with tightly controlled foam density.</p>",
+      "replace": "The grades come from the <a data-link=\"src:iso-77952\">general tolerances and machining allowance grades for castings in ISO 8062-3</a>; the grade a foundry can hold depends on section size, foam density control and alloy, and it is agreed with the foundry before the pattern tool is cut.</p>",
+      "note": "source ISO 8062-3; unsourced CT grades removed"
+    },
+    {
+      "find": "<tr><td>As-cast external wall dimensions</td><td>±0,3 to ±0,6 mm (CT8-CT9)</td><td>ISO 8062-3</td></tr>\n<tr><td>As-cast internal runner diameter</td><td>±0,4 to ±0,8 mm</td><td>ISO 8062-3</td></tr>\n<tr><td>Machined flange flatness</td><td>0,05-0,10 mm across 150 mm</td><td>ISO 2768-mK</td></tr>\n<tr><td>Bolt hole position (post-machining)</td><td>±0,08 mm</td><td>ISO 2768-f</td></tr>\n<tr><td>Surface roughness, as-cast</td><td>Ra 6,3-12,5 µm</td><td>ISO 4287</td></tr>",
+      "replace": "<tr><td>As-cast external wall dimensions</td><td>Tolerance grade agreed with the foundry</td><td>ISO 8062-3</td></tr>\n<tr><td>As-cast internal runner diameter</td><td>Tolerance grade agreed with the foundry</td><td>ISO 8062-3</td></tr>\n<tr><td>Machined flange flatness</td><td>Set by the gasket requirement</td><td>Flatness tolerance on the drawing</td></tr>\n<tr><td>Bolt hole position (post-machining)</td><td>Set by the mating part</td><td>Position tolerance on the drawing</td></tr>\n<tr><td>Surface roughness, as-cast</td><td>Depends on coating and sand</td><td>ISO 21920-2:2021 (profile parameters)</td></tr>",
+      "note": "withdrawn ISO 2768-mK/-f and ISO 4287 corrected; unsourced tolerance values removed"
+    },
+    {
+      "find": "<p>Critical sealing surfaces—flange faces mating to cylinder heads or turbochargers—are always specified for post-cast CNC machining regardless of as-cast quality, since gasket sealing performance under thermal cycling demands flatness and roughness values that exceed as-cast capability. Pattern design must therefore include appropriate machining stock, typically 1,0-1,5 mm per face, positioned to avoid interfering with adjacent thin-wall sections during fixturing.</p>",
+      "replace": "<p>Critical sealing surfaces, the flange faces that mate to cylinder heads or turbochargers, are always specified for <a data-link=\"page:services/cnc-machining\">CNC machining after casting</a> regardless of as-cast quality, since gasket sealing under thermal cycling demands flatness and roughness values beyond as-cast capability. Pattern design must therefore include machining stock, stated as a machining allowance grade on the casting drawing and positioned so that it does not interfere with adjacent thin-wall sections during fixturing. Machined sizes without an indicated tolerance fall under general tolerances, for example the <a data-link=\"src:iso-85741\">tolerance classes for linear and angular sizes in ISO 2768:2026</a>.</p>",
+      "note": "service link; unsourced stock value removed; ISO 2768:2026 source"
+    },
+    {
+      "find": "<tr><td>Max continuous service temp</td><td>~150°C</td><td>~150°C</td><td>~750°C</td></tr>",
+      "replace": "<tr><td>Service temperature</td><td>Low (intake side)</td><td>Low</td><td>High (exhaust side)</td></tr>",
+      "note": "unsourced temperature limits made qualitative"
+    },
+    {
+      "find": "<p>Note that Al 6061-T6 is included for reference as it is the standard for machined manifold-adjacent components (brackets, adapters) but is not itself a foundry casting alloy—it is wrought and machined, often produced through <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> for polymer intermediary components or CNC machining for metal brackets that pair with the cast manifold body.",
+      "replace": "<p>Note that <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> is included for reference only: it is the usual wrought alloy for machined manifold-adjacent components such as brackets and adapters, but it is not a foundry casting alloy.",
+      "note": "wrong injection moulding service link removed; material page link"
+    },
+    {
+      "find": "The most frequent issues we encounter in first-article inspection include",
+      "replace": "The most frequent issues found at first-article inspection include",
+      "note": "first person removed"
+    },
+    {
+      "find": "though in severe cases increasing local wall thickness by 0,3-0,5 mm resolves",
+      "replace": "though in severe cases a small local increase in wall thickness resolves",
+      "note": "unsourced value"
+    },
+    {
+      "find": "We also recommend x-ray or CT inspection sampling at a minimum frequency of 1 in 20 castings during initial production ramp-up specifically targeting glue joint locations, since these defects are frequently subsurface and invisible to standard visual inspection.</p>",
+      "replace": "During production ramp-up, sampling with <a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">X-ray or CT inspection</a> aimed at the glue joint locations is a sensible precaution, since these defects are frequently subsurface and invisible to visual inspection.</p>",
+      "note": "unsourced sampling frequency removed; inspection article link"
+    },
+    {
+      "find": "<p>Tooling investment for lost foam patterns is higher than sand casting core boxes but substantially lower than high-pressure die casting dies, positioning the process favorably for mid-volume automotive production runs of 5,000-100,000 units annually. Aluminium pattern tooling typically represents 40-55% of total program tooling cost, with the remainder allocated to fixturing, coating tanks, and cluster assembly jigs.</p>",
+      "replace": "<p>Tooling investment for lost foam patterns is higher than for sand casting core boxes but substantially lower than for high-pressure die casting dies, which positions the process for medium-volume automotive production. Aluminium pattern tooling is a large share of the program tooling cost, with the remainder spent on fixturing, coating tanks and cluster assembly jigs.</p>",
+      "note": "unsourced volumes and percentages removed"
+    },
+    {
+      "find": "which for well-optimized manifold clusters typically achieves 55-70%, compared to 35-45% for equivalent sand-cast gating systems.",
+      "replace": "which for well-optimized manifold clusters is typically higher than for equivalent sand-cast gating systems.",
+      "note": "unsourced yield percentages"
+    },
+    {
+      "find": "For engineers evaluating this process against alternatives, our overview of",
+      "replace": "For engineers evaluating this process against alternatives, an overview of",
+      "note": "first person"
+    },
+    {
+      "find": "<tr><td>Lost Foam (EPC)</td><td>Moderate</td><td>5,000-100,000/yr</td><td>Excellent, single-piece core</td><td>CT8-CT10</td></tr>\n<tr><td>Green Sand Casting</td><td>Low</td><td>1,000-50,000/yr</td><td>Good, requires cores</td><td>CT10-CT12</td></tr>\n<tr><td>Investment Casting</td><td>High</td><td>500-20,000/yr</td><td>Excellent, fine detail</td><td>CT4-CT6</td></tr>\n<tr><td>High-Pressure Die Casting</td><td>Very High</td><td>50,000-1,000,000+/yr</td><td>Limited by die pull direction</td><td>CT4-CT6</td></tr>",
+      "replace": "<tr><td>Lost Foam (EPC)</td><td>Moderate</td><td>Medium</td><td>Excellent, no separate cores</td><td>Medium</td></tr>\n<tr><td>Green Sand Casting</td><td>Low</td><td>Low to high</td><td>Good, requires cores</td><td>Wider</td></tr>\n<tr><td>Investment Casting</td><td>High</td><td>Low to medium</td><td>Excellent, fine detail</td><td>Tight</td></tr>\n<tr><td>High-Pressure Die Casting</td><td>Very High</td><td>High</td><td>Limited by die pull direction</td><td>Tight</td></tr>",
+      "note": "unsourced volume ranges and CT grades made relative"
+    },
+    {
+      "find": "We recommend involving machining engineers during the pattern design review stage, not after first samples arrive, specifically to validate that machining stock allowances and datum surfaces are compatible with available fixturing.</p>",
+      "replace": "Involving machining engineers in the pattern design review, not after the first samples arrive, confirms that machining stock and <a data-link=\"article:515e3b9d-abbc-427e-be9d-82147c4da70c\">cast-in datum surfaces</a> are compatible with the fixturing.</p>",
+      "note": "first person removed; datums article link"
+    },
+    {
+      "find": "<p>For manufacturers evaluating a full production pathway spanning pattern tooling, casting, machining, and secondary finishing, reviewing our manufacturing services provides a clearer picture of how lost foam casting integrates with adjacent capabilities such as precision CNC machining, surface treatment, and assembly. This holistic view is particularly relevant",
+      "replace": "<p>The same applies to a full production pathway spanning pattern tooling, casting, machining and secondary finishing: lost foam casting has to be planned together with the adjacent steps such as precision machining, surface treatment and assembly. This joint view is particularly relevant",
+      "note": "leftover 'our manufacturing services' pitch rewritten"
+    },
+    {
+      "find": "must all be specified together to meet OEM durability requirements.</p>",
+      "replace": "must all be specified together to meet OEM durability requirements. More process comparisons are collected in the <a data-link=\"page:blog/category/casting\">metal casting articles</a>.</p>",
+      "note": "topic page link"
+    },
+    {
+      "find": "<p>For most aluminium intake manifold applications, EPS bead density between 18-22 kg/m³ provides the optimal balance between pattern rigidity for handling and manageable gas generation during pour. Thicker plenum sections can tolerate slightly higher densities up to 24 kg/m³, while thin runner walls below 4 mm benefit from the lower end of this range or a switch to STMMA copolymer.</p>",
+      "replace": "<p>For most aluminium intake manifold applications, EPS bead density is chosen at the low end that still gives the pattern enough rigidity for handling, because a higher density means more gas during the pour. Thicker plenum sections tolerate a slightly higher density, while thin runner walls benefit from the low end of the range or a switch to STMMA copolymer.</p>",
+      "note": "unsourced densities removed"
+    },
+    {
+      "find": "<p>Production lost foam manifolds typically achieve ISO 8062-3 tolerance grades CT8 to CT10 on as-cast dimensions, with critical sealing and mounting features specified for post-cast CNC machining to ISO 2768-mK or tighter where gasket sealing performance is required.</p>",
+      "replace": "<p>As-cast dimensions are toleranced with an ISO 8062-3 grade agreed with the foundry, and lost foam usually holds tighter grades than green sand for the same size. Critical sealing and mounting features are machined after casting, with indicated tolerances where gasket sealing performance is required.</p>",
+      "note": "withdrawn ISO 2768-mK and unsourced grades removed"
+    },
+    {
+      "find": "Coating permeability, typically specified between 800-1500 permeability units, controls",
+      "replace": "Coating permeability controls",
+      "note": "unsourced range"
+    },
+    {
+      "find": "particularly in thin-wall runner sections below 3,5 mm.</p>",
+      "replace": "particularly in thin-wall runner sections.</p>",
+      "note": "unsourced limit"
+    },
+    {
+      "find": "<p>Lost foam tooling investment is substantially lower than die casting tooling, making it more economical for production volumes in the 5,000-100,000 units per year range. Die casting becomes more cost-effective at higher volumes exceeding roughly 100,000-200,000 units annually, where amortized tooling cost per part drops below the lost foam alternative.</p>",
+      "replace": "<p>Lost foam tooling investment is substantially lower than die casting tooling, which makes it more economical at medium production volumes. Die casting becomes more cost-effective at high volumes, where the amortized tooling cost per part drops below the lost foam alternative; the break-even point depends on part size, alloy and the actual quotes for both processes.</p>",
+      "note": "unsourced volume thresholds removed"
+    },
+    {
+      "find": "and into the vacuum-assisted sand bed",
+      "replace": "and into the compacted unbonded sand, which is often held under vacuum",
+      "note": "reviewer: vacuum assistance is common but not universal"
+    },
+    {
+      "find": "Ingates are positioned to fill the thickest, most gas-permeable sections first, allowing thinner runner passages to fill last when gas evacuation resistance is lowest.",
+      "replace": "Ingate positions are chosen so that the metal front advances steadily through the pattern and reaches thin runner walls while it is still hot enough to decompose the foam completely.",
+      "note": "reviewer: 'gas-permeable sections' and thin sections filling last at lowest resistance were unsupported and physically doubtful"
+    },
+    {
+      "find": "Thicker plenum sections tolerate lower permeability coatings because they generate proportionally less gas per unit surface area, while thin runner walls require higher permeability formulations to avoid trapped gas porosity at the runner-to-plenum transition.",
+      "replace": "Thin runner walls are the critical case: the metal loses heat quickly there while it decomposes the foam, so the coating must let the gas and liquid residue out fast enough to avoid misruns and trapped gas at the runner-to-plenum transition.",
+      "note": "reviewer: wrong physics removed (a thicker section has more foam per unit of coated surface, not less)"
+    },
+    {
+      "find": "Coating permeability is specified and checked on a permeability meter, and adjusted",
+      "replace": "Coating permeability is specified and checked in a permeability test, and adjusted",
+      "note": "reviewer: wording"
+    },
+    {
+      "find": "<tr><td>Tensile strength</td>",
+      "replace": "<tr><td>Typical tensile strength</td>",
+      "note": "reviewer: values are typical or grade minimum, not guaranteed"
+    },
+    {
+      "find": "<tr><td>Yield strength</td>",
+      "replace": "<tr><td>Typical yield strength</td>",
+      "note": "reviewer: values are typical or grade minimum"
+    },
+    {
+      "find": "is included for reference only: it is the usual wrought alloy",
+      "replace": "is included for reference only, and the strength values in the table are typical figures (for GJS-500-7 the grade minimums) that depend on process and section thickness in a real casting. 6061-T6 is the usual wrought alloy",
+      "note": "reviewer: hedge the unverified property values"
+    },
+    {
+      "find": "The corrective action is nearly always a permeability adjustment or pour rate reduction rather than a pattern geometry change",
+      "replace": "The usual corrective action is a coating permeability adjustment or a change of pour rate or pouring temperature rather than a pattern geometry change",
+      "note": "reviewer: overstated certainty"
+    },
+    {
+      "find": "Per-piece cost is driven primarily by casting yield",
+      "replace": "Per-piece cost depends strongly on casting yield",
+      "note": "reviewer: overstated"
+    },
+    {
+      "find": "eliminate the need for oversized risers common in conventional casting",
+      "replace": "reduce the riser and gating mass common in conventional casting",
+      "note": "reviewer: lost foam still uses feeders where needed"
+    },
+    {
+      "find": "almost always require STMMA copolymer foam",
+      "replace": "usually use STMMA copolymer foam",
+      "note": "reviewer: overstated"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-77952",
+        "sentence": "The grades come from the general tolerances and machining allowance grades for castings in ISO 8062-3; the grade a foundry can hold depends on section size, foam density control and alloy."
+      },
+      {
+        "pool_id": "iso-85741",
+        "sentence": "Machined sizes without an indicated tolerance fall under general tolerances, for example the tolerance classes for linear and angular sizes in ISO 2768:2026."
+      }
+    ],
+    "internal_links": [
+      "ductile iron exhaust manifolds -> Cast Iron Grades Explained: Gray vs. Ductile vs. CGI for Engine Blocks",
+      "filling and solidification simulation -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot",
+      "X-ray or CT inspection -> X-Ray and CT Inspection: Detecting Internal Porosity in Safety-Critical Castings",
+      "squeeze casting for pressure-tight components -> Squeeze Casting: Eliminating Porosity for Pressure-Tight Hydraulic Bodies (kept)",
+      "cast-in datum surfaces -> Post-Cast Machining Datums: Designing Cast-In Reference Surfaces",
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "CNC machining after casting -> page:services/cnc-machining (replaces the misplaced injection moulding service link)",
+      "metal casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Invented first-person anecdote (cracked prototype at 2 AM), company name, 'we typically', 'investigations we have run', 'we recommend', leftover 'our manufacturing services' pitch, injection moulding service link attached to a wrought aluminium alloy, 'aluminium billet' wording.",
+    "figures": [
+      "Top view of a segmented manifold foam pattern (plenum, four runners, flange) with glue joints at the runner-plenum and runner-flange transitions and one joint part-way along a runner marked as the case to avoid.",
+      "Section through a lost foam mould during the pour: sprue and runner with the metal front replacing the coated foam pattern, decomposing foam at the front, gas escaping through the refractory coating into unbonded sand."
+    ],
+    "standards": "ISO 2768-mK and ISO 2768-f (withdrawn 1989 parts, and K is a geometrical class of former part 2) replaced by indicated drawing tolerances and ISO 2768:2026 tolerance classes for general sizes; ISO 4287 replaced by ISO 21920-2:2021; ISO 8062-3 cited by scope only, CT grade numbers removed.",
+    "unsourced": "Removed or made qualitative: EPS and STMMA bead densities, shrinkage 0.4-0.6 %, STMMA cost +15-25 %, iron pouring temperatures, segment counts, joint tolerances, foam-metal interface velocity 15-35 mm/s, gating +20-30 %, Zahn cup viscosity, coating film thickness, permeability 800-1500 units, CT grade ranges, as-cast tolerance and roughness values, machining stock 1.0-1.5 mm, service temperature limits, wall thickness limits, X-ray sampling 1 in 20, volume ranges, tooling cost share, casting yield percentages, die casting break-even volumes. Typical tensile and yield values in the alloy table kept (handbook values; GJS-500-7 values match the grade designation) but not verified against a source in the pool. Reviewer: removed the wrong claim that thick plenum sections make less gas per unit surface (they make more), the unsupported ingate rule ('gas-permeable sections' fill first), and softened vacuum, fold-correction, yield and riser statements; strength rows labelled typical with a note that GJS values are grade minimums."
+  }
+}

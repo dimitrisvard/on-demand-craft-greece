@@ -1,0 +1,197 @@
+{
+  "slug": "thin-wall-die-casting-below-1-5mm-flow-length-limits-and-gate-velocity",
+  "meta_title": "Thin-Wall Die Casting Below 1.5 mm: Flow and Gate Velocity",
+  "meta_description": "Thin-wall die casting below 1.5 mm: why flow length shrinks faster than wall thickness, how gate velocity is set, and how alloy and vacuum shift limits.",
+  "excerpt": "Below 1.5 mm, die casting stops scaling linearly. Learn why flow length shrinks, how the gate velocity window narrows, and which gating and alloy choices help.",
+  "edits": [
+    {
+      "find": "<p>A wall section drops from 2.0 mm to 1.2 mm and suddenly your fill simulation shows a 40% increase in required gate velocity, a cold-shut forming 60 mm from the gate, and a fill time window that has collapsed from 18 milliseconds to under 9. This is the reality of thin-wall die casting below 1.5 mm: the process does not scale linearly, and the margin for error in gate design, flow length, and metal velocity shrinks to almost nothing. At Microns Hub, we treat every thin-wall program as a fluid dynamics problem first and a tooling problem second, because getting the physics wrong at the design stage cannot be fixed later with process tweaks alone.</p>",
+      "replace": "<p>When a wall section drops from 2,0 mm to 1,2 mm, the fill behaviour of a die casting changes far more than the drop in thickness suggests: the required gate velocity rises, cold shuts appear closer to the gate, and the time available to fill the cavity before the metal front freezes becomes much shorter. This is the reality of thin-wall die casting below 1,5 mm: the process does not scale linearly, and the margin for error in gate design, flow length and metal velocity becomes very small. A thin-wall program is best treated as a fluid flow and heat transfer problem first and a tooling problem second, because physics that is wrong at the design stage cannot be fixed later with process tweaks alone.</p>",
+      "note": "invented simulation numbers and the Microns Hub sentence removed"
+    },
+    {
+      "find": "<li>Below 1.5 mm wall thickness, solidification time drops below 10 milliseconds for aluminum alloys, making flow length-to-thickness (L/T) ratios above 80:1 unreliable without vacuum assist or multi-gate strategies.</li>\n<li>Gate velocities for thin-wall sections typically need to sit between 35-55 m/s — high enough to avoid premature freezing, but below the ~60-70 m/s threshold where atomization and gas entrapment dominate.</li>\n<li>Alloy selection materially changes the achievable envelope: Zamak (zinc) alloys tolerate walls down to 0,5 mm, while aluminum alloys like ADC12 or A380 generally need 0,8-1,0 mm minimums for reliable production.</li>\n<li>Simulation-validated gating (MAGMAsoft, FLOW-3D, or equivalent) is not optional at these thicknesses — manual gate sizing based on legacy L/T rules of thumb fails consistently below 1,5 mm.</li>",
+      "replace": "<li>Below 1,5 mm, aluminium alloys begin to freeze against the die within milliseconds, so the flow length that fills from one gate shrinks faster than the wall thickness; long flow paths need several gates, vacuum assist or both.</li>\n<li>Gate velocity must be high enough for the metal front to outrun solidification, but excessive velocity erodes the gate and die and promotes soldering, so the usable window is narrow.</li>\n<li>Alloy choice changes the achievable envelope: zinc (Zamak) alloys fill thinner walls than aluminium alloys such as ADC12 or A380.</li>\n<li>Fill simulation (MAGMASOFT, FLOW-3D or equivalent) is the practical way to size gates at these thicknesses, because rules of thumb developed for thicker walls are unreliable below 1,5 mm.</li>",
+      "note": "takeaways without unsourced times, ratios and velocities; atomization framing corrected"
+    },
+    {
+      "find": "<p>Standard die casting design guides assume wall thicknesses of 2,0-4,0 mm, where solidification times of 20-80 milliseconds give the melt enough time to traverse moderate flow lengths before a skin forms. Below 1,5 mm, the ratio of surface area to volume increases sharply, and heat extraction into the die steel accelerates almost exponentially. A 1,0 mm aluminum section can lose enough superheat to begin skinning in under 6 milliseconds when in contact with a die maintained at typical operating temperatures of 180-220°C.</p>",
+      "replace": "<p>Many die casting design rules were developed for walls of a few millimetres, where the melt has time to travel a moderate distance before a solid skin forms. Below 1,5 mm, the die contact area per unit of metal volume rises sharply, while the heat stored in the section falls with its thickness. A 1,0 mm aluminium section therefore loses its superheat and starts to form a skin against the die very quickly, even with the die held at its normal operating temperature.</p>",
+      "note": "unsourced solidification times and die temperatures removed; 'almost exponentially' removed"
+    },
+    {
+      "find": "For conventional wall sections (2,5-4,0 mm), aluminum alloys commonly achieve L/T ratios of 100:1 to 180:1 under good process control. Below 1,5 mm, that ratio compresses significantly,",
+      "replace": "For conventional wall sections of a few millimetres, aluminium alloys reach long flow lengths under good process control. Below 1,5 mm, the achievable ratio compresses significantly,",
+      "note": "unsourced L/T range removed"
+    },
+    {
+      "find": "<table class='editor-table'>\n<thead>\n<tr><th scope=\"col\">Wall Thickness</th><th scope=\"col\">Alloy</th><th scope=\"col\">Typical Max L/T Ratio</th><th scope=\"col\">Approx. Max Flow Length</th></tr>\n</thead>\n<tbody>\n<tr><td>2,5 mm</td><td>A380 / ADC12</td><td>150:1</td><td>375 mm</td></tr>\n<tr><td>1,5 mm</td><td>A380 / ADC12</td><td>100:1</td><td>150 mm</td></tr>\n<tr><td>1,2 mm</td><td>A380 / ADC12</td><td>75:1</td><td>90 mm</td></tr>\n<tr><td>1,0 mm</td><td>A380 / ADC12</td><td>60:1</td><td>60 mm</td></tr>\n<tr><td>1,0 mm</td><td>Zamak 3 (Zinc)</td><td>90:1</td><td>90 mm</td></tr>\n<tr><td>0,8 mm</td><td>Zamak 3 (Zinc)</td><td>70:1</td><td>56 mm</td></tr>\n<tr><td>1,2 mm</td><td>AZ91D (Magnesium)</td><td>85:1</td><td>102 mm</td></tr>\n</tbody>\n</table>\n<p>These figures assume optimized gate velocity, adequate venting, and die temperatures held within a tight ±10°C band. Deviate from any of these and the achievable flow length can drop by 20-30% immediately. This is why",
+      "replace": "<table class='editor-table'>\n<thead>\n<tr><th scope=\"col\">Wall Thickness</th><th scope=\"col\">Alloy</th><th scope=\"col\">Flow Length from One Gate</th><th scope=\"col\">Usual Gating Response</th></tr>\n</thead>\n<tbody>\n<tr><td>2,5 mm</td><td>A380 / ADC12</td><td>Long</td><td>A single gate is often sufficient</td></tr>\n<tr><td>1,5 mm</td><td>A380 / ADC12</td><td>Moderate</td><td>Wider fan gate, good venting</td></tr>\n<tr><td>1,2 mm</td><td>A380 / ADC12</td><td>Short</td><td>Several gates, overflows at last-to-fill zones</td></tr>\n<tr><td>1,0 mm</td><td>A380 / ADC12</td><td>Very short</td><td>Several gates and vacuum assist</td></tr>\n<tr><td>1,0 mm</td><td>Zamak 3 (Zinc)</td><td>Longer than aluminium at the same wall</td><td>Fewer gates for the same part</td></tr>\n</tbody>\n</table>\n<p>Flow length limits of this kind assume a well-set gate velocity, adequate venting and a stable die temperature. If any of these drift, the achievable flow length falls. This is why",
+      "note": "table of unsourced L/T ratios and flow lengths made qualitative (trend kept); unsourced ±10 °C and 20-30 % removed"
+    },
+    {
+      "find": "even though it increases gate finishing labor and can leave more witness marks requiring secondary work.</p>",
+      "replace": "even though it increases gate finishing labour and can leave more witness marks requiring secondary work.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Single gate with one long flow path compared with several gates and short flow paths on the same thin plate</title><text x=\"190\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Single gate</text><text x=\"550\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Several gates</text><rect x=\"60\" y=\"110\" width=\"260\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"40\" y=\"160\" width=\"20\" height=\"20\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"66\" y1=\"170\" x2=\"290\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"288,163 304,170 288,177\" fill=\"#0f766e\"/><circle cx=\"312\" cy=\"124\" r=\"6\" fill=\"#b45309\"/><circle cx=\"312\" cy=\"216\" r=\"6\" fill=\"#b45309\"/><text x=\"190\" y=\"270\" text-anchor=\"middle\" fill=\"#1f2a37\">Long flow path</text><text x=\"190\" y=\"295\" text-anchor=\"middle\" fill=\"#b45309\">Cold shut risk at far end</text><rect x=\"420\" y=\"110\" width=\"260\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"453\" y=\"230\" width=\"20\" height=\"18\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"540\" y=\"230\" width=\"20\" height=\"18\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><rect x=\"627\" y=\"230\" width=\"20\" height=\"18\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"463\" y1=\"224\" x2=\"463\" y2=\"136\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"456,138 463,122 470,138\" fill=\"#0f766e\"/><line x1=\"550\" y1=\"224\" x2=\"550\" y2=\"136\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"543,138 550,122 557,138\" fill=\"#0f766e\"/><line x1=\"637\" y1=\"224\" x2=\"637\" y2=\"136\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"630,138 637,122 644,138\" fill=\"#0f766e\"/><text x=\"550\" y=\"280\" text-anchor=\"middle\" fill=\"#1f2a37\">Short flow paths</text><rect x=\"240\" y=\"322\" width=\"16\" height=\"16\" fill=\"#0f766e\"/><text x=\"264\" y=\"335\" fill=\"#1f2a37\">Gate</text><line x1=\"380\" y1=\"330\" x2=\"420\" y2=\"330\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"428\" y=\"335\" fill=\"#1f2a37\">Metal flow</text></svg><figcaption>Illustration: the same thin plate fed by one gate at its short edge, with a long flow path that ends in cold metal, and by several gates along its long edge, with short flow paths (not to scale).</figcaption></figure>",
+      "note": "figure: single gate versus multiple gates"
+    },
+    {
+      "find": "<p>The core reason the ratio does not scale linearly is Reynolds number and heat transfer coefficient behavior in thin channels. As the cavity gap narrows, the ratio of chilled-skin thickness to total section thickness increases, meaning a larger proportion of the flowing metal is in contact with, or influenced by, the rapidly cooling die wall. In a 3,0 mm section, a 0,3 mm frozen skin on each wall still leaves 2,4 mm of active flowing channel — 80% of the section remains fluid. In a 1,0 mm section, the same 0,3 mm skin on each side leaves only 0,4 mm of active channel — just 40% of the section remains fluid. This is the mechanism that makes sub-1,5 mm design fundamentally different from a simple scaled-down version of conventional die casting.</p>",
+      "replace": "<p>The core reason the ratio does not scale linearly is heat transfer in a narrow channel. As the cavity gap narrows, the ratio of chilled-skin thickness to total section thickness increases, meaning a larger proportion of the flowing metal is in contact with, or influenced by, the rapidly cooling die wall. Take, for illustration, a frozen skin of 0,3 mm on each die face. In a 3,0 mm section it still leaves 2,4 mm of active flowing channel, so 80 % of the section remains fluid. In a 1,0 mm section, the same skin leaves only 0,4 mm of active channel, just 40 % of the section. This is the mechanism that makes sub-1,5 mm design fundamentally different from a simple scaled-down version of conventional die casting.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>The same frozen skin on a 3 mm wall and on a 1 mm wall, showing how much of each section is still fluid</title><rect x=\"60\" y=\"22\" width=\"20\" height=\"14\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"88\" y=\"34\" fill=\"#1f2a37\">Die steel</text><rect x=\"250\" y=\"22\" width=\"20\" height=\"14\" fill=\"#9ca3af\"/><text x=\"278\" y=\"34\" fill=\"#1f2a37\">Frozen skin</text><line x1=\"460\" y1=\"29\" x2=\"490\" y2=\"29\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"498\" y=\"34\" fill=\"#1f2a37\">Fluid metal flow</text><rect x=\"60\" y=\"70\" width=\"240\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"60\" y=\"110\" width=\"240\" height=\"12\" fill=\"#9ca3af\"/><rect x=\"60\" y=\"218\" width=\"240\" height=\"12\" fill=\"#9ca3af\"/><rect x=\"60\" y=\"230\" width=\"240\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"90\" y1=\"170\" x2=\"255\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"253,163 269,170 253,177\" fill=\"#0f766e\"/><text x=\"180\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">3,0 mm wall</text><text x=\"180\" y=\"324\" text-anchor=\"middle\" fill=\"#0f766e\">2,4 mm fluid (80 %)</text><rect x=\"420\" y=\"110\" width=\"240\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"420\" y=\"150\" width=\"240\" height=\"12\" fill=\"#9ca3af\"/><rect x=\"420\" y=\"178\" width=\"240\" height=\"12\" fill=\"#9ca3af\"/><rect x=\"420\" y=\"190\" width=\"240\" height=\"40\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"450\" y1=\"170\" x2=\"615\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"613,165 627,170 613,175\" fill=\"#0f766e\"/><text x=\"540\" y=\"300\" text-anchor=\"middle\" fill=\"#1f2a37\">1,0 mm wall</text><text x=\"540\" y=\"324\" text-anchor=\"middle\" fill=\"#0f766e\">0,4 mm fluid (40 %)</text></svg><figcaption>Illustration: with the same 0,3 mm frozen skin on each die face, a 3,0 mm wall keeps most of its section fluid, while a 1,0 mm wall keeps less than half (not to scale).</figcaption></figure>",
+      "note": "skin example marked as illustration; Reynolds number reference dropped; figure of skin fraction"
+    },
+    {
+      "find": "Too fast, and the melt atomizes as it exits the gate, entraining air and oxide films into the casting, which shows up later as sub-surface porosity, blistering during solution heat treatment, or leak-path failures in pressure-tight components.</p>",
+      "replace": "Too fast, and the turbulent jet traps air and oxide films unless the cavity is well vented, which shows up later as sub-surface porosity, blistering during heat treatment or leak paths in pressure-tight components, while the gate and the die surface it strikes erode and begin to solder.</p>",
+      "note": "atomization framing corrected (spray filling is normal in HPDC; the high-velocity limits are turbulence, erosion and soldering)"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Wall Thickness Range</th><th scope=\"col\">Recommended Gate Velocity</th><th scope=\"col\">Primary Risk if Too Low</th><th scope=\"col\">Primary Risk if Too High</th></tr>\n</thead>\n<tbody>\n<tr><td>2,0-3,0 mm</td><td>25-40 m/s</td><td>Cold shut, misrun</td><td>Gas porosity, gate erosion</td></tr>\n<tr><td>1,5-2,0 mm</td><td>35-45 m/s</td><td>Short fill, flow lines</td><td>Atomization, oxide entrapment</td></tr>\n<tr><td>1,0-1,5 mm</td><td>40-55 m/s</td><td>Premature freezing</td><td>Micro-porosity, die soldering</td></tr>\n<tr><td>Below 1,0 mm</td><td>50-65 m/s</td><td>Non-fill of extremities</td><td>Die erosion, splash defects</td></tr>",
+      "replace": "<tr><th scope=\"col\">Wall Thickness Range</th><th scope=\"col\">Required Gate Velocity</th><th scope=\"col\">Primary Risk if Too Low</th><th scope=\"col\">Primary Risk if Too High</th></tr>\n</thead>\n<tbody>\n<tr><td>2,0-3,0 mm</td><td>Moderate</td><td>Cold shut, misrun</td><td>Gas porosity, gate erosion</td></tr>\n<tr><td>1,5-2,0 mm</td><td>Higher</td><td>Short fill, flow lines</td><td>Air and oxide entrapment</td></tr>\n<tr><td>1,0-1,5 mm</td><td>High</td><td>Premature freezing</td><td>Micro-porosity, die soldering</td></tr>\n<tr><td>Below 1,0 mm</td><td>Highest</td><td>Non-fill of extremities</td><td>Die erosion, splash defects</td></tr>",
+      "note": "unsourced m/s ranges replaced by the trend"
+    },
+    {
+      "find": "<p>The 60-70 m/s threshold is often cited as the atomization boundary for aluminum alloys, above which the metal stream breaks into droplets rather than maintaining a coherent front. Below approximately 30 m/s at thin sections, the front simply cannot outrun the solidification rate. This leaves a genuinely narrow operating band — often only 10-15 m/s wide — within which the shot sleeve velocity profile, plunger acceleration curve, and gate cross-section must all be tuned in concert. This is precisely the kind of process window that separates suppliers who can reliably produce sub-1,5 mm components from those who cannot, regardless of what their press tonnage rating suggests.</p>",
+      "replace": "<p>The upper limit is set mainly by the die: very high gate velocities wash out the gate and the die surface opposite it, and promote soldering of aluminium to the steel. The lower limit is set by solidification: below a certain velocity, the front cannot outrun the freezing of a thin section. The band between the two is narrow, and the shot sleeve velocity profile, plunger acceleration curve and gate cross-section must all be tuned together. Holding this window, rather than the press tonnage rating, is what decides whether sub-1,5 mm components can be produced reliably.</p>",
+      "note": "unsourced velocity thresholds and band width removed"
+    },
+    {
+      "find": "For thin-wall components, we typically favor:</p>",
+      "replace": "For thin-wall components, casters typically favour:</p>",
+      "note": "neutral voice"
+    },
+    {
+      "find": "<li><strong>Gate thickness ratio:</strong> gate thickness is typically held at 50-80% of the adjacent wall thickness to control velocity without excessive restriction that causes premature freezing at the gate itself.</li>",
+      "replace": "<li><strong>Gate thickness:</strong> the gate is kept thinner than the adjacent wall so that it controls velocity, but not so thin that it freezes before the cavity is full.</li>",
+      "note": "unsourced 50-80 % ratio removed"
+    },
+    {
+      "find": "a technique covered in depth in our article on <a href=\"/en/blog/die-casting-overflow-design-capturing-first-fill-contamination\" data-link=\"article:32b7bd50-a93e-422a-b1f6-bf96ea3e4bbf\">overflow design and first-fill contamination</a>.</li>\n<li><strong>Runner balance:</strong> multi-cavity thin-wall tools require runner systems balanced within 5% flow volume per cavity, since even minor imbalances cause one cavity to short-fill while another flashes.</li>",
+      "replace": "a technique covered in the guide to <a data-link=\"article:32b7bd50-a93e-422a-b1f6-bf96ea3e4bbf\">overflow design and first-fill contamination</a>.</li>\n<li><strong>Runner balance:</strong> multi-cavity thin-wall tools need runner systems balanced so that every cavity fills at the same time, since even minor imbalances cause one cavity to short-fill while another flashes.</li>",
+      "note": "unsourced 5 % removed; link as reference"
+    },
+    {
+      "find": "<p>Vacuum-assist die casting (VDC) is increasingly standard practice for walls below 1,2 mm, since evacuating the cavity to below 50 mbar residual pressure before fill removes the trapped-air component of porosity entirely, allowing gate velocity to be tuned purely for fill completeness rather than as a compromise against air entrapment. This single process addition often extends the achievable flow length by 15-25% at a given wall thickness.</p>",
+      "replace": "<p>Vacuum-assisted die casting is widely used for the thinnest walls. Evacuating the cavity before and during fill greatly reduces the air that can be trapped, so gate velocity can be tuned for complete fill rather than as a compromise against air entrapment, and the flow length that fills at a given wall thickness can increase. Vacuum reduces gas porosity; it does not cure shrinkage porosity, which depends on feeding and wall design.</p>",
+      "note": "unsourced 50 mbar, 'entirely' and 15-25 % removed"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Alloy</th><th scope=\"col\">Practical Min. Wall Thickness</th><th scope=\"col\">Relative Fluidity</th><th scope=\"col\">Typical Application</th></tr>\n</thead>\n<tbody>\n<tr><td>Zamak 3 / Zamak 5 (Zinc)</td><td>0,5-0,8 mm</td><td>Excellent</td><td>Connector housings, precision hardware, thin-wall brackets</td></tr>\n<tr><td>ADC12 / A380 (Aluminum)</td><td>0,8-1,2 mm</td><td>Good</td><td>Automotive housings, structural brackets, EV battery components</td></tr>\n<tr><td>AZ91D (Magnesium)</td><td>1,0-1,3 mm</td><td>Good, high shrinkage</td>",
+      "replace": "<tr><th scope=\"col\">Alloy</th><th scope=\"col\">Thin-Wall Capability</th><th scope=\"col\">Relative Fluidity</th><th scope=\"col\">Typical Application</th></tr>\n</thead>\n<tbody>\n<tr><td>Zamak 3 / Zamak 5 (Zinc)</td><td>Thinnest walls of the three</td><td>Excellent</td><td>Connector housings, precision hardware, thin-wall brackets</td></tr>\n<tr><td>ADC12 / A380 (Aluminum)</td><td>Thin walls with careful gating, vacuum for the thinnest</td><td>Good</td><td>Automotive housings, structural brackets, EV battery components</td></tr>\n<tr><td>AZ91D (Magnesium)</td><td>Thin walls with fast fill</td><td>Good</td>",
+      "note": "unsourced minimum wall values and the magnesium shrinkage claim replaced by qualitative ranking"
+    },
+    {
+      "find": "<p>Zinc alloys owe their thin-wall advantage to a low melting point (around 380-400°C versus 580-650°C for aluminum) and a narrow freezing range, which keeps the metal fluid longer relative to the die's chilling rate. Aluminum alloys require more aggressive gate velocity and often vacuum assist to hit sub-1,0 mm targets reliably. Magnesium sits between the two but introduces higher shrinkage rates that must be compensated in tooling design. When a project's",
+      "replace": "<p>Zinc alloys owe their thin-wall advantage to a much lower melting point than aluminium and a narrow freezing range, which keep the metal fluid longer relative to the die's chilling rate. Aluminium alloys require more aggressive gate velocity and often vacuum assist to reach the thinnest walls reliably. Magnesium alloys also fill thin walls, but they hold less heat per unit volume and freeze quickly, so fill speed and die temperature need equal care. Wrought alloys such as <a data-link=\"material:aluminium-6061\">6061 aluminium</a> are not die cast; they enter die cast assemblies as machined parts or inserts. When a project's",
+      "note": "unsourced temperatures and magnesium shrinkage claim removed; material page linked"
+    },
+    {
+      "find": "Simulation also predicts where knit lines and cold shuts will form before a single gram of tool steel is cut,",
+      "replace": "Simulation also predicts where knit lines and <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">cold shuts will form before the first shot</a>, before any tool steel is cut,",
+      "note": "link to the simulation-driven gating article"
+    },
+    {
+      "find": "models the actual velocity vector field, temperature gradient, and air entrapment risk throughout the fill event, typically at time steps of 0,1-0,5 milliseconds for thin-wall geometries. This level of resolution is necessary because critical filling events at these thicknesses genuinely occur within single-digit millisecond windows.",
+      "replace": "models the actual velocity field, temperature gradient and air entrapment risk throughout the fill event, using very short time steps for thin-wall geometries. This resolution is necessary because the critical filling events at these thicknesses happen within milliseconds.",
+      "note": "unsourced time steps removed"
+    },
+    {
+      "find": "<p>Thin-wall die casting below 1,5 mm carries a cost structure distinct from standard die casting, and understanding these drivers early prevents budget surprises later in the program. Tooling costs typically run 15-30% higher than an equivalent thicker-wall part due to additional gates, more complex venting (often requiring vacuum valves rather than passive vents), and tighter core and cavity tolerances to maintain wall thickness uniformity within ±0,05 mm across the tool life.</p>",
+      "replace": "<p>Thin-wall die casting below 1,5 mm carries a cost structure distinct from standard die casting, and understanding these drivers early prevents budget surprises later in the program. Tooling usually costs more than for an equivalent thicker-wall part because of additional gates, more complex venting (often vacuum valves rather than passive vents) and tighter core and cavity tolerances to keep the wall thickness uniform across the tool life. Wall thicknesses that matter for function are best toleranced explicitly on the drawing; the remaining dimensions can refer to the <a data-link=\"src:iso-77952\">general tolerances for castings in ISO 8062-3</a>.</p>",
+      "note": "unsourced 15-30 % and ±0,05 mm removed; source ISO 8062-3 by scope"
+    },
+    {
+      "find": "but scrap rates during process development tend to be higher until the velocity profile and thermal balance are fully validated — commonly 5-15% higher scrap in the first several thousand shots compared to a conventional wall-thickness program.",
+      "replace": "but scrap rates during process development tend to be higher than for a conventional wall-thickness program until the velocity profile and thermal balance are fully validated.",
+      "note": "unsourced 5-15 % removed"
+    },
+    {
+      "find": "Depending on volume and geometry, <a href=\"/en/services/injection-molding\" data-link=\"page:services/injection-molding\">injection molding services</a> using engineering-grade polymers or metal-filled composites can achieve comparable wall thicknesses with different trade-offs around structural strength, thermal conductivity, and EMI shielding requirements. Evaluating both processes against the same functional specification — rather than assuming die casting by default — is a step we recommend for any new thin-wall program, and it is one of the reasons a broader review of our manufacturing services is worthwhile before finalizing a process selection.</p>",
+      "replace": "Depending on volume and geometry, <a data-link=\"article:416c8a30-27fe-440c-926e-00c6d4a82e8e\">thin-wall injection moulding with high-flow resins</a> or metal-filled compounds can reach comparable wall thicknesses, with different trade-offs in structural strength, thermal conductivity and EMI shielding. Evaluating both processes against the same functional specification, rather than assuming die casting by default, is worthwhile for any new thin-wall program.</p>",
+      "note": "service link replaced by the plastics article; 'our manufacturing services' and recommendation pitch removed"
+    },
+    {
+      "find": "<tr><td>Practical Min. Wall</td><td>0,5-1,0 mm (alloy dependent)</td><td>0,4-0,8 mm (resin dependent)</td></tr>",
+      "replace": "<tr><td>Practical Min. Wall</td><td>Alloy dependent, zinc thinnest</td><td>Resin and flow length dependent</td></tr>",
+      "note": "unsourced wall values removed"
+    },
+    {
+      "find": "<tr><td>Typical Cycle Time</td><td>15-45 seconds</td><td>10-30 seconds</td></tr>",
+      "replace": "<tr><td>Cycle Time</td><td>Set by the thickest section</td><td>Set by cooling of the thickest section</td></tr>",
+      "note": "unsourced cycle times removed"
+    },
+    {
+      "find": "<p>Based on repeated production validation across aluminum, zinc, and magnesium thin-wall programs, several design habits consistently improve first-pass yield below 1,5 mm. Keep wall thickness as uniform as possible across the part — transitions greater than a 2:1 ratio between adjacent sections create differential cooling rates that disrupt the calculated flow velocity assumptions. Position gates to minimize the longest single flow path, favoring multiple shorter paths over one long one. Specify draft angles of at least 1,5-2° on thin ribs and bosses, since thin-wall parts are more prone to sticking during ejection due to the higher relative shrinkage-to-surface-area ratio. Finally, always request a flow simulation report as a deliverable during quoting, not as an optional add-on — for sub-1,5 mm programs, this single document is usually the most reliable predictor of first-tool success.</p>",
+      "replace": "<p>Several design habits improve first-pass yield below 1,5 mm. Keep wall thickness as uniform as possible across the part, because abrupt transitions between adjacent sections create differential cooling that upsets the calculated flow behaviour. Where a thin wall needs stiffness, <a data-link=\"article:2e3b8245-2255-47ed-845b-bdce9160c323\">ribs rather than extra wall thickness</a> add it without heavy sections. Position gates to minimise the longest single flow path, favouring several short paths over one long one. Give thin ribs and bosses generous draft, since thin-wall parts tend to stick in the die during ejection. Finally, request a flow simulation report as a deliverable during quoting, not as an optional add-on: for sub-1,5 mm programs, it is usually the most reliable predictor of first-tool success.</p>\n<p>Die casters often work to the <a data-link=\"src:nadca-standards\">NADCA product specification standards for die castings</a>, and the caster's own design rules for the chosen alloy set the practical limits for draft, minimum wall and flow length. Further <a data-link=\"page:blog/category/casting\">casting design articles</a> cover overflows, ribs and porosity in more detail.</p>",
+      "note": "invented production experience, 2:1 ratio and draft angles removed; rib article, NADCA source and topic page added"
+    },
+    {
+      "find": "<p>Zinc alloys such as Zamak 3 can achieve wall thicknesses down to approximately 0,5 mm under optimized conditions with short flow lengths. Aluminum alloys like ADC12 or A380 generally have a practical floor around 0,8 mm for reliable production, though isolated features can go thinner with vacuum assist and localized gating.</p>",
+      "replace": "<p>Zinc alloys such as Zamak 3 fill the thinnest walls, under optimised conditions and with short flow lengths. Aluminium alloys like ADC12 or A380 need somewhat thicker walls for reliable production, though isolated features can go thinner with vacuum assist and local gating. The caster's design rules for the alloy and the flow length give the practical limit for a specific part.</p>",
+      "note": "unsourced minimum wall values removed"
+    },
+    {
+      "find": "<p>Above approximately 60-70 m/s, the metal stream tends to atomize as it exits the gate, entraining air and oxide films into the melt. This produces sub-surface gas porosity, surface blistering during heat treatment, and can compromise pressure-tightness in sealed housings.</p>",
+      "replace": "<p>Excessive gate velocity makes the fill turbulent, trapping air and oxide films unless the cavity is well vented or evacuated, and it erodes the gate and the die surface it strikes, which leads to soldering. The trapped gas produces sub-surface porosity and blistering during heat treatment, and can compromise pressure tightness in sealed housings.</p>",
+      "note": "unsourced threshold removed; atomization framing corrected"
+    },
+    {
+      "find": "<p>Yes. Removing trapped air from the cavity before fill typically extends achievable flow length by 15-25% at a given wall thickness, because gate velocity can be optimized purely for fill completeness rather than as a compromise against air entrapment risk.</p>",
+      "replace": "<p>It can. Removing air from the cavity before fill allows gate velocity to be set for complete fill rather than as a compromise against air entrapment, which can extend the flow length that fills at a given wall thickness.</p>",
+      "note": "unsourced 15-25 % removed"
+    },
+    {
+      "find": "<p>Tooling costs typically run 15-30% higher due to additional gating, vacuum systems, and tighter tolerance requirements.",
+      "replace": "<p>Usually, yes. Tooling costs more because of additional gating, vacuum systems and tighter tolerance requirements.",
+      "note": "unsourced 15-30 % removed"
+    },
+    {
+      "find": "small variations in die temperature, plunger acceleration, or even ambient shop temperature can shift a marginal fill into a failed one.",
+      "replace": "small variations in die temperature, metal temperature or plunger acceleration can shift a marginal fill into a failed one.",
+      "note": "reviewer: ambient shop temperature is not a credible fill variable; metal temperature is"
+    },
+    {
+      "find": "Simulation also predicts where knit lines and <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">cold shuts will form before the first shot</a>, before any tool steel is cut,",
+      "replace": "Simulation also predicts where knit lines and <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">cold shuts are likely to form</a> before any tool steel is cut,",
+      "note": "reviewer: removed the doubled 'before', anchor no longer echoes the target title"
+    },
+    {
+      "find": "Gate velocity is the single most sensitive process parameter in thin-wall die casting.",
+      "replace": "Gate velocity is one of the most sensitive process parameters in thin-wall die casting.",
+      "note": "reviewer: unsupported superlative softened"
+    },
+    {
+      "find": "since even minor imbalances cause one cavity to short-fill while another flashes.",
+      "replace": "since even minor imbalances can cause one cavity to short-fill while another flashes.",
+      "note": "reviewer: hedged"
+    },
+    {
+      "find": "<h3>Should I choose die casting or injection molding for thin-wall parts below 1,5 mm?</h3>",
+      "replace": "<h3>Is die casting or injection molding better for thin-wall parts below 1,5 mm?</h3>",
+      "note": "reviewer: first-person question rephrased"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "iso-77952", "sentence": "Wall thicknesses that matter for function are best toleranced explicitly on the drawing; the remaining dimensions can refer to the general tolerances for castings in ISO 8062-3." },
+      { "pool_id": "nadca-standards", "sentence": "Die casters often work to the NADCA product specification standards for die castings, and the caster's own design rules for the chosen alloy set the practical limits for draft, minimum wall and flow length." }
+    ],
+    "internal_links": [
+      "rapid prototyping to production casting -> Rapid Prototyping to Production Casting: Bridging 3D Prints to Permanent Molds (kept)",
+      "overflow design and first-fill contamination -> Die Casting Overflow Design: Capturing First-Fill Contamination (kept)",
+      "cold shuts are likely to form -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot",
+      "thin-wall injection moulding with high-flow resins -> Thin-Wall Molding: Pushing Below 1mm with High-Flow Resins",
+      "ribs rather than extra wall thickness -> Rib Design for Stiffness: Strengthening Thin-Walled Die Castings",
+      "6061 aluminium -> material:aluminium-6061",
+      "casting design articles -> page:blog/category/casting"
+    ],
+    "removed": "Microns Hub sentence in the opening, invented simulation numbers, 'our manufacturing services' pitch and the injection molding service link (replaced by the plastics article), invented production experience in the recommendations, the 'we recommend' and 'we typically favor' voice.",
+    "figures": [
+      "Same 0,3 mm frozen skin on a 3,0 mm and a 1,0 mm wall: fluid core 2,4 mm (80 %) versus 0,4 mm (40 %), the article's own arithmetic example",
+      "One thin plate fed by a single gate (long flow path, cold shut risk at the far end) versus several gates along the long edge (short flow paths)"
+    ],
+    "standards": "ISO 8062-3 cited by scope only (general casting tolerances); NADCA product specification standards named without values.",
+    "unsourced": "Removed or made qualitative: 40 % gate velocity increase, cold shut at 60 mm, 18/9 ms fill windows, <10 ms and <6 ms solidification, 180-220 °C die temperature, 20-80 ms solidification for 2-4 mm walls, L/T ratios 80:1, 100-180:1 and the whole L/T table (150:1 to 60:1, flow lengths), ±10 °C band, 20-30 % flow loss, gate velocity table values (25-65 m/s), 35-55 m/s and 60-70 m/s atomization threshold, 30 m/s lower limit and 10-15 m/s band, 50-80 % gate thickness, 5 % runner balance, 50 mbar vacuum and 15-25 % flow length gain, minimum walls 0,5/0,8/1,0 mm and alloy table values, zinc and aluminium melting temperatures, magnesium 'higher shrinkage', 0,1-0,5 ms time steps, 15-30 % tooling cost, ±0,05 mm wall uniformity, 5-15 % scrap, injection molding minimum walls and cycle times, 2:1 transition ratio, 1,5-2° draft. The article's framing of atomization at the gate as a defect was corrected: spray filling is normal in HPDC, and the high-velocity limits are turbulence, erosion and soldering. The 0,3 mm skin example is kept as labelled arithmetic illustration."
+  }
+}

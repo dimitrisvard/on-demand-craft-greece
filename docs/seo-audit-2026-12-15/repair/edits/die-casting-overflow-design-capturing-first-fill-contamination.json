@@ -1,0 +1,248 @@
+{
+  "slug": "die-casting-overflow-design-capturing-first-fill-contamination",
+  "meta_title": "Die Casting Overflow Design: Placement, Sizing, Venting",
+  "meta_description": "Die casting overflow design: where to place overflow wells, how gates and vents work, and how overflows capture the cold, oxide-laden first metal in a die.",
+  "excerpt": "How overflow wells and vents in a die casting die capture the cold, oxide-laden first metal and trapped air, with placement, sizing and venting principles.",
+  "edits": [
+    {
+      "find": "This is first-fill contamination, and overflow design is the single most effective tool we have to control it before it ever reaches the part cavity.</p>",
+      "replace": "This is first-fill contamination, and overflow design is one of the most effective tools for keeping it out of the finished part.</p>",
+      "note": "soften superlative, neutral voice"
+    },
+    {
+      "find": "<p>At Microns Hub, overflow geometry is not an afterthought bolted onto the die after the first trial shot fails. It is calculated during the initial fill simulation phase, sized against actual metal velocity data, and positioned according to documented flow-front behavior. This guide covers the engineering logic, the math behind overflow sizing, and the practical die-design decisions that separate a scrap-prone tool from a production-stable one.</p>",
+      "replace": "<p>Overflow geometry works best when it is not an afterthought bolted onto the die after the first trial shot fails, but is laid out during the initial fill simulation, sized against the expected metal velocity and positioned according to the predicted flow-front behavior. This guide covers the engineering logic of overflows and vents and the practical die-design decisions that separate a scrap-prone tool from a production-stable one.</p>",
+      "note": "remove company name and process claims"
+    },
+    {
+      "find": "<li>First-fill contamination originates from the leading 5-15% of metal volume, which carries dissolved gas, oxide skin, and thermal shock residue from the shot sleeve.</li>",
+      "replace": "<li>First-fill contamination originates from the leading portion of the metal, which carries entrained air, oxide skin and chilled metal from the shot sleeve.</li>",
+      "note": "remove unsourced percentage"
+    },
+    {
+      "find": "<li>Overflow volume typically represents 8-20% of total shot weight depending on alloy, wall thickness, and gate velocity, with undersized overflows being the most common die-design failure mode.</li>\n<li>Proper overflow design reduces porosity-related scrap by 30-60% in high-pressure die casting (HPDC) of Al 380 and ADC12 alloys when combined with correct vent sizing.</li>",
+      "replace": "<li>Overflow volume depends on alloy, wall thickness and gate velocity, and undersized overflows are a common die-design failure.</li>\n<li>Combined with correct vent sizing, proper overflow design reduces porosity-related scrap in high-pressure die casting (HPDC) of A380 and ADC12 alloys.</li>",
+      "note": "remove unsourced percentages"
+    },
+    {
+      "find": "In high-pressure die casting, molten metal accelerates through the gate at velocities ranging from 30 to 60 m/s. The leading front",
+      "replace": "In high-pressure die casting, molten metal accelerates through the gate at high velocity. The leading front",
+      "note": "remove unsourced velocity range"
+    },
+    {
+      "find": "it begins to solidify at the surface almost immediately, forming what metallurgists call a \"cold shut\" layer.",
+      "replace": "it begins to solidify at the surface almost immediately, forming a chilled skin.",
+      "note": "a cold shut is a defect where fronts fail to fuse, not a skin layer"
+    },
+    {
+      "find": "a properly placed overflow well acts as a sacrificial reservoir that continues pulling the flow front forward and out of the finished part geometry entirely.</p>",
+      "replace": "a properly placed overflow well acts as a sacrificial reservoir that lets the flow front continue forward and out of the finished part geometry entirely.</p>",
+      "note": "wording"
+    },
+    {
+      "find": "connected to the main part cavity by a narrow overflow gate (typically 0,8-2,5 mm thick for aluminum alloys).",
+      "replace": "connected to the main part cavity by a narrow overflow gate.",
+      "note": "remove unsourced range"
+    },
+    {
+      "find": "<p>Overflow thickness is generally set at 60-80% of the adjacent part wall thickness. This ensures the overflow gate freezes slightly after the main casting section, maintaining pressure transmission during the intensification stage without prematurely isolating the cavity from the biscuit. If the overflow gate is too thick, it will not restrict flow enough and can actually starve thin-walled sections of packing pressure; if too thin, it freezes before capturing sufficient contaminated volume.</p>",
+      "replace": "<p>The overflow gate is made thinner than the adjacent part wall, so that the overflow can be broken or trimmed off cleanly, but it must stay open long enough for the contaminated flow front to pass into the well. If the overflow gate is too thin, it freezes before enough contaminated metal has passed; if it is too thick, trimming becomes harder, the witness on the part grows and the heavy junction can leave shrinkage porosity in the part next to it.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Section through a part wall, overflow gate, overflow well and vent</title><rect x=\"60\" y=\"150\" width=\"240\" height=\"60\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"300\" y=\"168\" width=\"60\" height=\"24\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"360\" y=\"120\" width=\"140\" height=\"120\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"500\" y1=\"180\" x2=\"660\" y2=\"180\" stroke=\"#1f2a37\" stroke-width=\"3\"/><line x1=\"90\" y1=\"180\" x2=\"240\" y2=\"180\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"256,180 240,172 240,188\" fill=\"#0f766e\"/><line x1=\"300\" y1=\"115\" x2=\"300\" y2=\"235\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"300\" y=\"100\" text-anchor=\"middle\" fill=\"#b45309\">Trim line</text><text x=\"150\" y=\"240\" text-anchor=\"middle\" fill=\"#1f2a37\">Part wall</text><line x1=\"330\" y1=\"195\" x2=\"330\" y2=\"262\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"330\" y=\"282\" text-anchor=\"middle\" fill=\"#1f2a37\">Overflow gate</text><text x=\"430\" y=\"110\" text-anchor=\"middle\" fill=\"#1f2a37\">Overflow well</text><text x=\"600\" y=\"166\" text-anchor=\"middle\" fill=\"#1f2a37\">Vent</text></svg><figcaption>Illustration: section through an overflow; the flow front leaves the part wall through a thinner overflow gate into the overflow well, gas escapes through a much thinner vent, and the overflow is trimmed off at the gate (not to scale).</figcaption></figure>",
+      "note": "the original freeze-timing explanation was wrong (a thinner gate freezes before the wall, and intensification pressure is fed from the biscuit through the main gate); unsourced 60-80 % removed; figure 1"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Overflow Parameter</th><th scope=\"col\">Typical Range</th><th scope=\"col\">Engineering Rationale</th></tr>",
+      "replace": "<tr><th scope=\"col\">Overflow Parameter</th><th scope=\"col\">Design Direction</th><th scope=\"col\">Engineering Rationale</th></tr>",
+      "note": "table header for qualitative column"
+    },
+    {
+      "find": "<tr><td>Overflow gate thickness</td><td>0,8 - 2,5 mm</td><td>Controls freeze timing relative to part wall</td></tr>\n<tr><td>Overflow well volume (% of shot)</td><td>8 - 20%</td><td>Must absorb full contaminated flow front</td></tr>\n<tr><td>Overflow well depth</td><td>3 - 12 mm</td><td>Deeper wells for higher gate velocities</td></tr>\n<tr><td>Distance from last-fill zone</td><td>2 - 15 mm</td><td>Minimizes travel distance for cold metal</td></tr>\n<tr><td>Vent channel thickness</td><td>0,05 - 0,15 mm</td><td>Allows gas escape without metal spray-out</td></tr>",
+      "replace": "<tr><td>Overflow gate thickness</td><td>Thinner than the adjacent wall</td><td>Clean trimming; must pass the contaminated front before freezing</td></tr>\n<tr><td>Overflow well volume</td><td>Sized to the contaminated flow front, larger for aluminum than zinc</td><td>Must absorb the full contaminated flow front</td></tr>\n<tr><td>Overflow well depth</td><td>Deeper for higher gate velocities</td><td>Holds the volume without a wide footprint on the part edge</td></tr>\n<tr><td>Distance from last-fill zone</td><td>As short as possible</td><td>Minimizes travel distance for cold metal</td></tr>\n<tr><td>Vent channel thickness</td><td>Much thinner than the overflow gate</td><td>Allows gas escape without metal spray-out</td></tr>",
+      "note": "table: unsourced ranges replaced by design directions"
+    },
+    {
+      "find": "It must be derived from actual fill analysis, either through MAGMASOFT/FLOW-3D simulation or, in legacy tool shops, through short-shot trials that progressively fill the die to 30%, 60%, 80%, and 95% capacity to map the true flow-front progression.</p>",
+      "replace": "It must be derived from actual fill analysis, either through <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">fill simulation of the die</a> or through short-shot trials that fill the die progressively further to map the true flow-front progression.</p>",
+      "note": "remove brand names and unsourced fill percentages; internal link"
+    },
+    {
+      "find": "Bosses intended for tapped holes or o-ring sealing surfaces almost always require a dedicated overflow directly adjacent,",
+      "replace": "Bosses intended for tapped holes or o-ring sealing surfaces often need a dedicated overflow directly adjacent,",
+      "note": "soften"
+    },
+    {
+      "find": "since these features cannot tolerate even minor porosity.</p>",
+      "replace": "since these features cannot tolerate even minor porosity.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Die face with gate, part cavity, overflows at the last-fill edge and vents</title><rect x=\"40\" y=\"40\" width=\"640\" height=\"280\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"60\" y=\"165\" width=\"140\" height=\"30\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"130\" y=\"155\" text-anchor=\"middle\" fill=\"#1f2a37\">Gate</text><rect x=\"200\" y=\"100\" width=\"300\" height=\"160\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"478,100 500,100 500,260 478,260\" fill=\"#b45309\"/><circle cx=\"330\" cy=\"180\" r=\"24\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"215\" y1=\"130\" x2=\"275\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"289,130 275,123 275,137\" fill=\"#0f766e\"/><line x1=\"215\" y1=\"230\" x2=\"275\" y2=\"230\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"289,230 275,223 275,237\" fill=\"#0f766e\"/><line x1=\"370\" y1=\"130\" x2=\"430\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"444,130 430,123 430,137\" fill=\"#0f766e\"/><line x1=\"370\" y1=\"230\" x2=\"430\" y2=\"230\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"444,230 430,223 430,237\" fill=\"#0f766e\"/><text x=\"330\" y=\"90\" text-anchor=\"middle\" fill=\"#1f2a37\">Part cavity</text><rect x=\"500\" y=\"125\" width=\"20\" height=\"10\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"520\" y=\"110\" width=\"50\" height=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"500\" y=\"225\" width=\"20\" height=\"10\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><rect x=\"520\" y=\"210\" width=\"50\" height=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"570\" y1=\"130\" x2=\"680\" y2=\"130\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"570\" y1=\"230\" x2=\"680\" y2=\"230\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"545\" y=\"98\" text-anchor=\"middle\" fill=\"#1f2a37\">Overflow</text><text x=\"625\" y=\"120\" text-anchor=\"middle\" fill=\"#1f2a37\">Vent</text><text x=\"489\" y=\"292\" text-anchor=\"middle\" fill=\"#b45309\">Last to fill</text></svg><figcaption>Illustration: plan view of a die face in which metal enters through the gate, flows around a core and fills the far edge of the cavity last; overflows sit at that last-fill edge and each one is vented to the outside of the die (not to scale).</figcaption></figure>",
+      "note": "figure 2: overflow and vent layout at the last-fill zone"
+    },
+    {
+      "find": "This is precisely the kind of design flaw that iterative prototyping catches early — which is why validating gate and overflow layout against a printed or machined prototype before hard-tooling the production die, a process we cover in depth in <a href=\"/en/blog/rapid-prototyping-to-production-casting-bridging-3d-prints-to-permanent-molds\" data-link=\"article:48d843da-4fe3-4349-a434-352adb46acf1\">bridging 3D prints to permanent mold tooling</a>, saves substantial rework cost downstream.</p>",
+      "replace": "This is the kind of design flaw that fill simulation and short-shot trials catch early, before overflow positions are fixed in hardened die steel and every change means die rework.</p>",
+      "note": "a printed prototype cannot validate a die-casting overflow layout; link removed"
+    },
+    {
+      "find": "Chill wells (also called overflow-chill blocks) incorporate additional thermal mass or cooling lines to accelerate solidification at the overflow, useful when cycle time pressure means the standard overflow doesn't freeze fast enough to prevent flash-back into the cavity during intensification.</p>",
+      "replace": "Chill vents (chill blocks) are zigzag vent channels in a cooled steel block: metal that reaches them freezes inside the channel while gas escapes, so they allow a larger venting area than a flat vent without metal spraying out of the die, and they are commonly used ahead of the valve in <a data-link=\"article:d366b052-d32e-4d68-b3fc-956f8f1bed36\">vacuum die casting</a>.</p>",
+      "note": "'chill well' with flash-back during intensification was not a recognised concept; replaced by chill vents"
+    },
+    {
+      "find": "<tr><td>Chill well</td><td>Accelerated local solidification</td><td>Near thick bosses, high cycle count tools</td><td>High-volume production, thermal balance</td></tr>",
+      "replace": "<tr><td>Chill vent (chill block)</td><td>Freezes metal in the vent while gas escapes</td><td>At the end of the vent path, before the vent exit or vacuum valve</td><td>Large vent area, vacuum die casting</td></tr>",
+      "note": "table: row matches the corrected text"
+    },
+    {
+      "find": "<tr><td>Standard overflow</td><td>Bulk contaminated metal capture</td><td>Last-fill zones, thick sections</td><td>General HPDC parts, ADC12/Al 380</td></tr>",
+      "replace": "<tr><td>Standard overflow</td><td>Bulk contaminated metal capture</td><td>Last-fill zones, thick sections</td><td>General HPDC parts, ADC12/A380</td></tr>",
+      "note": "alloy designation"
+    },
+    {
+      "find": "Al 380 and ADC12, both common general-purpose HPDC aluminum alloys, form a tenacious aluminum oxide skin almost instantly on contact with air, requiring generous overflow volume — often at the higher end of the 8-20% shot weight range. Zamak 3 and ZA-8 zinc alloys have a much narrower freezing range and lower pouring temperature, allowing smaller overflow volumes (typically 5-10%) since the flow front stays fluid longer and oxide formation is less aggressive.</p>",
+      "replace": "A380 and ADC12, both common general-purpose HPDC aluminum alloys, form a tenacious aluminum oxide skin almost instantly on contact with air and need generous overflow volume. Zamak 3 and ZA-8 zinc alloys have a much narrower freezing range and a lower casting temperature, allowing smaller overflows, since the flow front stays fluid longer and oxide formation is less aggressive.</p>",
+      "note": "remove unsourced percentages"
+    },
+    {
+      "find": "<p>Magnesium alloys such as AZ91D present a unique challenge: they oxidize violently in the presence of oxygen and require overflow design coordinated with the die's protective atmosphere (SF6 or HFC-134a cover gas) delivery system. Overflow wells for magnesium are often positioned to also serve as gas-purge collection points, doubling their function.</p>",
+      "replace": "<p><a data-link=\"article:68407f3d-8236-45ab-b9e2-626b8094b7e6\">Magnesium alloys such as AZ91D</a> present a different challenge: the molten metal oxidizes readily, so the melt is held under a protective cover gas, and its low heat content per unit volume makes the flow front cool quickly in the die. Overflows at the last-fill zones and next to thin sections are therefore especially important for magnesium.</p>",
+      "note": "cover gas protects the melt, not the die atmosphere; unsupported purge-collection claim removed"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Alloy</th><th scope=\"col\">Pour Temp Range</th><th scope=\"col\">Oxide Behavior</th><th scope=\"col\">Recommended Overflow Volume</th></tr>",
+      "replace": "<tr><th scope=\"col\">Alloy</th><th scope=\"col\">Die Casting Process</th><th scope=\"col\">Oxide Behavior</th><th scope=\"col\">Relative Overflow Need</th></tr>",
+      "note": "table: unsourced temperatures and volumes replaced"
+    },
+    {
+      "find": "<tr><td>Al 380 / A380</td><td>630 - 680 °C</td><td>Fast, tenacious Al2O3 skin</td><td>12 - 20% of shot weight</td></tr>\n<tr><td>ADC12</td><td>620 - 660 °C</td><td>Similar to A380, slightly lower Si oxide risk</td><td>10 - 18% of shot weight</td></tr>\n<tr><td>Zamak 3</td><td>380 - 420 °C</td><td>Minimal, slower oxide growth</td><td>5 - 10% of shot weight</td></tr>\n<tr><td>AZ91D (Mg)</td><td>640 - 680 °C</td><td>Aggressive, requires cover gas</td><td>10 - 15% of shot weight + purge integration</td></tr>",
+      "replace": "<tr><td>A380</td><td>Cold chamber</td><td>Fast, tenacious Al2O3 skin</td><td>Larger</td></tr>\n<tr><td>ADC12</td><td>Cold chamber</td><td>Similar to A380</td><td>Larger</td></tr>\n<tr><td>Zamak 3</td><td>Hot chamber</td><td>Slower oxide growth at the lower casting temperature</td><td>Smaller</td></tr>\n<tr><td>AZ91D (Mg)</td><td>Cold or hot chamber</td><td>Oxidizes readily; melt kept under cover gas</td><td>Larger, flow front cools quickly</td></tr>",
+      "note": "table: qualitative comparison"
+    },
+    {
+      "find": "Standard practice places a vent channel of 0,05-0,15 mm thickness at the far edge of every overflow well, sized to allow gas escape at sonic velocity without permitting metal spray-out (which causes flash and safety hazards at the parting line).</p>",
+      "replace": "Standard practice places a thin vent channel at the far edge of every overflow well, sized to let gas escape without permitting metal spray-out, which causes <a data-link=\"article:8ad00e4b-8410-46ba-88a4-6515ff0e7468\">flash at the parting line</a> and is a safety hazard.</p>",
+      "note": "remove unsourced thickness and sonic-velocity claim; internal link"
+    },
+    {
+      "find": "<p>Vent channel total cross-sectional area is typically calculated as a function of cavity volume and fill time — a common starting rule is 25-40 mm² of vent area per liter per second of cavity fill rate, then distributed proportionally across all overflow-vent pairs based on their share of the last-fill zone. Vacuum-assisted die casting (VDC) reduces reliance on atmospheric venting alone and can shrink overflow volume requirements by 15-25% because much of the entrained air is actively evacuated before the flow front arrives, but overflow wells remain necessary for oxide film capture regardless of vacuum assistance.</p>",
+      "replace": "<p>The total vent area is calculated from the cavity volume and the fill time, because all the air in the cavity must leave during the fill, and it is then distributed across the overflow-vent pairs according to their share of the last-fill zone. Vacuum-assisted die casting (VDC) reduces reliance on atmospheric venting alone and can reduce the overflow volume needed, because much of the air is evacuated before the flow front arrives, but overflow wells remain necessary for oxide film capture regardless of vacuum assistance.</p>",
+      "note": "remove unsourced vent rule and VDC percentage"
+    },
+    {
+      "find": "<p>Machining overflow wells and their connecting gates requires the same precision as the production cavity itself — inconsistent gate thickness across multiple overflow points defeats the calculated flow balance and creates unpredictable fill behavior shot-to-shot. Tool shops working to ISO 2768-m general tolerances for overflow gate depth typically hold ±0,05 mm on critical gate lands to maintain repeatable freeze timing.</p>",
+      "replace": "<p>Machining overflow wells and their connecting gates requires the same precision as the production cavity itself: inconsistent gate thickness across multiple overflow points defeats the intended flow balance and creates unpredictable fill behavior from shot to shot. Overflow gate lands therefore carry explicit tolerances on the die drawing rather than general tolerances. Guidance on die casting design and tooling is collected in the <a data-link=\"src:nadca-standards\">NADCA product specification standards</a>.</p>",
+      "note": "ISO 2768 general tolerances do not set die gate lands; unsourced ±0.05 mm removed; NADCA source"
+    },
+    {
+      "find": "and the trim witness must be dressed flush without introducing stress risers near functional surfaces. For assemblies that combine die-cast components with sheet metal brackets or enclosures, coordinating trim tolerances with <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> early in the design cycle prevents fit-up issues at final assembly, particularly where die-cast overflow trim locations sit close to mating flanges.</p>",
+      "replace": "and the trim witness must be dressed flush without introducing stress risers near functional surfaces. Where an overflow sits on a face that is machined afterwards, for example by <a data-link=\"page:services/cnc-machining\">CNC machining of the casting</a>, the witness disappears with the machining stock; <a data-link=\"src:iso-77952\">general tolerances and machining allowance grades for castings</a> are specified in ISO 8062-3. Keep overflow trim locations away from mating flanges that are left as cast.</p>",
+      "note": "remove off-topic sheet metal pitch and service link; one service link; ISO 8062-3 source"
+    },
+    {
+      "find": "<p>In our experience running production dies across our manufacturing services portfolio, a 5% reduction in scrap rate from correctly sized overflows typically pays back the additional alloy cost within the first 500-1,000 shots on medium-volume programs, and the payback accelerates further on programs exceeding 50,000 annual units where scrap cost compounds against fixed tooling amortization.</p>",
+      "replace": "<p>A scrapped casting costs the full shot plus any machining and finishing already done on it, while overflow metal is re-melted. A modest reduction in scrap can therefore outweigh the extra alloy and energy of larger overflows, and the balance should be checked with the program's own scrap rate and volumes.</p>",
+      "note": "remove invented experience, leftover 'manufacturing services' words and unsourced payback numbers"
+    },
+    {
+      "find": "since these pockets expand when the part is reheated above the original casting solidification temperature.</p>",
+      "replace": "since the pressurized gas in these pockets expands when the part is reheated and the surrounding metal softens.</p>",
+      "note": "heat treatment and coating cure stay below the solidification temperature"
+    },
+    {
+      "find": "is detailed further in our guide to <a href=\"/en/blog/aluminum-casting-repair-welding-and-impregnation-salvage-techniques\" data-link=\"article:00a9fa52-2920-4a08-aea7-13039069c8c5\">aluminum casting repair and impregnation salvage techniques</a>, which is a useful reference when a die modification isn't immediately feasible within program timelines.</p>",
+      "replace": "is covered under <a data-link=\"article:00a9fa52-2920-4a08-aea7-13039069c8c5\">repair of aluminum castings by welding and impregnation</a>, a useful reference when a die modification isn't immediately feasible within program timelines. More die casting design topics are collected in the <a data-link=\"page:blog/category/casting\">casting articles</a>.</p>",
+      "note": "anchor was nearly the full title; topic page link"
+    },
+    {
+      "find": "<p>For general-purpose aluminum HPDC parts in Al 380 or ADC12, overflow volume typically ranges from 10-20% of total shot weight. Zinc alloys like Zamak 3 require less, around 5-10%, due to their narrower freezing range and lower oxide formation tendency.</p>",
+      "replace": "<p>There is no fixed share. The overflow volume depends on the alloy, wall thickness, gate velocity and the size of the contaminated flow front, and it is set with fill simulation and confirmed in tool tryout. Aluminum alloys such as A380 or ADC12 need more than zinc alloys like Zamak 3, which have a narrower freezing range and a lower tendency to form oxide.</p>",
+      "note": "remove unsourced percentages"
+    },
+    {
+      "find": "<p>Overflows require dedicated vent channels positioned at their farthest point from the gate. Sharing vents with the main cavity defeats the purpose, since gas and contaminated metal need an independent exit path that doesn't route back through the finished part geometry.</p>",
+      "replace": "<p>Overflows need their own vent channels, positioned at their farthest point from the gate. Without a vent, the gas pushed ahead of the flow front is trapped and compressed in the well, and the overflow cannot fill with the contaminated metal it is meant to capture.</p>",
+      "note": "clarify the reason"
+    },
+    {
+      "find": "This typically allows a 15-25% reduction in overflow volume, though overflows are still required to manage oxide film regardless of vacuum level.</p>",
+      "replace": "This can allow smaller overflows, though overflows are still required to manage oxide film regardless of vacuum level.</p>",
+      "note": "remove unsourced percentage"
+    },
+    {
+      "find": "<p>Overgated overflows freeze too slowly relative to the part wall, which can rob the cavity of intensification pressure during the pack-out phase, leading to shrinkage porosity in thick sections even though the overflow itself captured contamination successfully.</p>",
+      "replace": "<p>A thick overflow gate is harder to break or trim off and leaves a larger witness on the part, and the heavy junction between part and overflow can leave shrinkage porosity in the part next to it, even though the overflow itself captured the contamination.</p>",
+      "note": "same correction as in the body: intensification pressure is fed from the biscuit, not through overflow gates"
+    },
+    {
+      "find": "Cold chamber processes (used for aluminum and magnesium) require",
+      "replace": "Cold chamber processes (used for aluminum and larger magnesium parts) require",
+      "note": "magnesium is also hot-chamber cast"
+    },
+    {
+      "find": "while hot chamber processes (used for zinc) have",
+      "replace": "while hot chamber processes (used for zinc and smaller magnesium parts) have",
+      "note": "consistent with the alloy table"
+    },
+    {
+      "find": "This mixture of oxide film, dissolved gas, and prematurely solidified skin",
+      "replace": "This mixture of oxide film, entrained air, and prematurely solidified skin",
+      "note": "reviewer: the paragraph describes air entrained at the flow front, not dissolved gas"
+    },
+    {
+      "find": "pulling the contaminated flow front, along with the trailing pocket of compressed air, away from critical part features.",
+      "replace": "pulling the contaminated flow front, along with the air pushed ahead of it, away from critical part features.",
+      "note": "reviewer: the air is ahead of the flow front, not trailing it"
+    },
+    {
+      "find": "<td>Deeper for higher gate velocities</td>",
+      "replace": "<td>Deep enough for the required volume</td>",
+      "note": "reviewer: the link between well depth and gate velocity is unsourced and not a recognised rule"
+    },
+    {
+      "find": "<td>All shot-sleeve fed HPDC processes</td>",
+      "replace": "<td>Cold-chamber HPDC runners</td>",
+      "note": "reviewer: not every shot-sleeve-fed die needs a runner overflow"
+    },
+    {
+      "find": "An overflow with no vent path simply becomes a dead-end air pocket that pressurizes and pushes contaminated metal back into the cavity during the pack-out phase.",
+      "replace": "An overflow with no vent path simply becomes a dead-end air pocket: the trapped air is compressed in the well, the well does not fill, and the contaminated metal it should capture stays in the cavity.",
+      "note": "reviewer: under intensification pressure trapped air is compressed, it does not push metal back; matches the FAQ answer on venting"
+    },
+    {
+      "find": "are the most direct symptom of insufficient or mispositioned overflow capture.",
+      "replace": "are a direct symptom of insufficient or mispositioned overflow capture, although low metal or die temperature and slow fill cause them too.",
+      "note": "reviewer: cold shuts have several causes; 'the most direct symptom' overstated the overflow's role"
+    },
+    {
+      "find": "vent-adjacent flow convergence points identified through fill simulation, not guessed from symmetry.",
+      "replace": "vent-adjacent flow convergence points identified through fill simulation or short-shot trials, not guessed from symmetry.",
+      "note": "reviewer: consistent with the body, which allows short-shot trials"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "nadca-standards",
+        "sentence": "Guidance on die casting design and tooling is collected in the NADCA product specification standards."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "Where an overflow sits on a face that is machined afterwards, for example by CNC machining of the casting, the witness disappears with the machining stock; general tolerances and machining allowance grades for castings are specified in ISO 8062-3."
+      }
+    ],
+    "internal_links": [
+      "fill simulation of the die -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot",
+      "vacuum die casting -> Minimizing Porosity in High-Pressure Die Casting (HPDC): Design Strategies",
+      "Magnesium alloys such as AZ91D -> Magnesium Die Casting: Lightweighting Strategies for Automotive Components",
+      "flash at the parting line -> Flash and Parting Line Placement: Minimizing Secondary Finishing Costs",
+      "repair of aluminum castings by welding and impregnation -> Aluminum Casting Repair: Welding and Impregnation Salvage Techniques (kept, shorter anchor)",
+      "CNC machining of the casting -> page:services/cnc-machining (replaces the sheet metal service link)",
+      "casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Company name and invented experience ('At Microns Hub, overflow geometry ... is calculated', 'in our experience running production dies across our manufacturing services portfolio'), leftover 'manufacturing services' words, the sheet metal service pitch, the prototyping link that claimed a printed prototype validates a die-casting overflow layout, simulation brand names; unsourced numbers: 5-15 % leading metal, 8-20 %, 10-20 % and 5-10 % overflow volumes, 30-60 % scrap reduction, 30-60 m/s, 0.8-2.5 mm gates, 60-80 % of wall, well depth and distance ranges, 0.05-0.15 mm vents, short-shot percentages, pour temperatures, 25-40 mm2 vent rule, 15-25 % VDC reduction, ±0.05 mm, payback figures.",
+    "figures": [
+      "Section through a part wall, a thinner overflow gate, the overflow well and a much thinner vent, with the trim line at the overflow gate.",
+      "Plan view of a die face: gate, part cavity with a core, flow arrows, the last-to-fill edge opposite the gate, two overflows on that edge and their vents to the die edge."
+    ],
+    "standards": "ISO 2768-m (withdrawn 1989 part) was wrongly given as the tolerance basis for overflow gate lands: replaced by explicit die tolerances. ISO 8062-3 cited by scope for casting machining allowances; NADCA product specification standards cited qualitatively.",
+    "unsourced": "All numbers listed under 'removed' had no source and were removed or made qualitative. Corrected from general engineering knowledge: a cold shut is a defect, not a skin layer; the overflow gate freezing 'after' the thicker wall and transmitting intensification pressure was wrong; the 'chill well' preventing flash-back was replaced by the standard chill vent (chill block); the magnesium cover gas protects the melt, not a die atmosphere, and the purge-collection claim was removed; blistering on reheating happens below the solidification temperature. The vacuum die casting link points to the HPDC porosity article, which covers vacuum-assisted venting; the relative overflow needs per alloy are kept qualitatively without a source."
+  }
+}

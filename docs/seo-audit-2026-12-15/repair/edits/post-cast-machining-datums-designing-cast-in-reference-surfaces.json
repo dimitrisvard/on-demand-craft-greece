@@ -1,0 +1,199 @@
+{
+  "slug": "post-cast-machining-datums-designing-cast-in-reference-surfaces",
+  "meta_title": "Post-Cast Machining Datums: Cast-In Reference Surfaces",
+  "meta_description": "Post-cast machining datums: how to design cast-in datum targets, locating pads and tooling bosses so every casting locates the same way for machining.",
+  "excerpt": "How to design cast-in datum targets, raised pads and cored tooling holes so castings locate repeatably, and how to hand datums over between operations.",
+  "tables_edited": true,
+  "edits": [
+    {
+      "find": "spends forty minutes indicating in a boss that draws differently on every shot, and the first article comes back 0,4 mm out of position on a critical bore.",
+      "replace": "spends a long time indicating in a boss that draws differently on every shot, and the first article still comes back out of position on a critical bore.",
+      "note": "invented time and deviation removed from the opening scenario"
+    },
+    {
+      "find": "<p>At Microns Hub, we see this scenario weekly from customers migrating tooling between foundries or converting prototype castings into production parts. The fix is never a smarter fixture. It is cast-in reference geometry that was engineered alongside the part, not improvised after the fact. This guide covers exactly how to design, dimension, and specify post-cast machining datums so that every casting that comes off the tool locates identically, machines predictably, and holds tolerance without heroics on the shop floor.</p>",
+      "replace": "<p>The situation is common when tooling moves between foundries or when prototype castings are converted into production parts. The fix is rarely a smarter fixture. It is cast-in reference geometry that was engineered alongside the part, not improvised after the fact. This guide covers how to design, dimension and specify post-cast machining datums so that every casting from the tool locates the same way for <a data-link=\"page:services/cnc-machining\">CNC machining</a>, machines predictably and holds tolerance without heroics on the shop floor.</p>",
+      "note": "company name and invented first-person experience removed; service link at the first mention of machining"
+    },
+    {
+      "find": "<li>A properly specified 3-2-1 datum scheme on the casting drawing can cut first-article setup time by 60-70% and eliminate the majority of location-related scrap.</li>",
+      "replace": "<li>A 3-2-1 datum scheme specified on the casting drawing shortens first-article setup and removes the guesswork behind location-related scrap.</li>",
+      "note": "unsourced 60-70 % saving removed"
+    },
+    {
+      "find": "Shrinkage porosity, draft taper, parting line flash, and die wear all shift the as-cast geometry from shot to shot. Typical dimensional variation on unmachined casting surfaces per ISO 8062-3 for a CT8-CT10 tolerance grade can run ±0,5 mm to ±1,2 mm depending on wall section and casting method. If a fixture locates directly against these surfaces, that variation transfers straight into your machined features.</p>",
+      "replace": "Shrinkage porosity, draft taper, parting line flash and die wear all shift the as-cast geometry from shot to shot. General tolerances for unmachined casting surfaces are set by the <a data-link=\"src:iso-77952\">tolerance grades of ISO 8062-3</a>, and the permitted variation grows with the size of the dimension and with the coarser grades typical of sand casting. If a fixture locates directly against these surfaces, that variation transfers straight into the machined features.</p>",
+      "note": "unsourced CT8-CT10 range removed; ISO 8062-3 source on its scope"
+    },
+    {
+      "find": "Aluminum alloys like A356-T6 shrink roughly 1,3% volumetrically during solidification, while Zamak 5 shrinks closer to 0,6%—and that shrinkage is never perfectly uniform across a complex geometry.",
+      "replace": "Each alloy has its own shrinkage, which the pattern maker or die designer compensates with a shrink allowance, and that shrinkage is never perfectly uniform across a complex geometry: thick sections, cores and ribs restrain it differently.",
+      "note": "wrong claim removed (1.3 % is a linear pattern allowance, not volumetric solidification shrinkage); unsourced values removed"
+    },
+    {
+      "find": "<a href=\"/en/blog/designing-cored-holes-minimum-diameters-and-depth-to-width-ratios\" data-link=\"article:d1e3b0e7-6db3-46dc-803b-15101bb5c6db\">designing cored holes and depth-to-width ratios</a>",
+      "replace": "<a data-link=\"article:d1e3b0e7-6db3-46dc-803b-15101bb5c6db\">cored hole diameters and depth-to-width ratios</a>",
+      "note": "link kept as a reference"
+    },
+    {
+      "find": "<p>Critically, these three datum zones should be specified as datum targets (per ISO 5459) rather than full datum planes wherever the as-cast surface has any texture, draft, or expected porosity. A datum target point references a specific, small, controlled contact area—typically a 6-10 mm diameter pad—rather than an entire surface that may not be flat. This single decision is often the difference between a fixture that repeats within 0,02 mm and one that rocks unpredictably part to part.</p>",
+      "replace": "<p>Critically, these three datum zones should be specified as <a data-link=\"src:iso-87855\">datum targets in the sense of ISO 5459</a> rather than full datum planes wherever the as-cast surface has any texture, draft or expected porosity. A datum target references a specific, small, controlled contact point, line or area, usually a small pad, rather than an entire surface that may not be flat. This single decision is often the difference between a fixture that repeats and one that rocks unpredictably from part to part.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>3-2-1 datum targets on a casting: three pads, two side points and one end point</title><text x=\"300\" y=\"60\" text-anchor=\"middle\" fill=\"#1f2a37\">Bottom view</text><rect x=\"150\" y=\"80\" width=\"300\" height=\"180\" rx=\"14\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"200\" cy=\"125\" r=\"16\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"400\" cy=\"125\" r=\"16\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"300\" cy=\"215\" r=\"16\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"224\" y=\"130\" fill=\"#1f2a37\">A1</text><text x=\"376\" y=\"130\" text-anchor=\"end\" fill=\"#1f2a37\">A2</text><text x=\"324\" y=\"220\" fill=\"#1f2a37\">A3</text><polygon points=\"210,260 198,282 222,282\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"390,260 378,282 402,282\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"210\" y=\"304\" text-anchor=\"middle\" fill=\"#1f2a37\">B1</text><text x=\"390\" y=\"304\" text-anchor=\"middle\" fill=\"#1f2a37\">B2</text><polygon points=\"150,170 128,158 128,182\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"120\" y=\"175\" text-anchor=\"end\" fill=\"#1f2a37\">C1</text><circle cx=\"492\" cy=\"125\" r=\"9\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"510\" y=\"130\" fill=\"#1f2a37\">Datum A: 3 pads</text><polygon points=\"492,160 482,178 502,178\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"510\" y=\"175\" fill=\"#1f2a37\">Datum B: 2 points</text><polygon points=\"502,215 484,206 484,224\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"510\" y=\"220\" fill=\"#1f2a37\">Datum C: 1 point</text></svg><figcaption>Illustration: a 3-2-1 datum scheme on a casting, with three raised pads forming primary datum A, two locating points on a long side forming datum B and one point on an end forming datum C (not to scale).</figcaption></figure>",
+      "note": "ISO 5459 source; unsourced pad size and 0.02 mm repeatability removed; figure of the 3-2-1 scheme"
+    },
+    {
+      "find": "<p>A datum pad is a small, raised, flat island cast directly into the part surface, sized specifically to give a fixture or CMM probe a clean, consistent contact zone. We recommend a minimum pad diameter of 8 mm for aluminum die castings and 10-12 mm for sand or gravity die castings where surface roughness is higher (typically Ra 6,3-12,5 µm as-cast versus Ra 3,2-6,3 µm for HPDC). The pad should stand proud of the surrounding as-cast surface by at least 0,5-1,0 mm to guarantee it clears any local flash, sink, or witness marks from the die.</p>",
+      "replace": "<p>A datum pad is a small, raised, flat island cast directly into the part surface, sized to give a fixture locator or CMM probe a clean, consistent contact zone. Pads on sand or gravity castings are usually made larger than on high-pressure die castings, because the as-cast surface is rougher and the contact zone has to bridge that texture. The pad should stand proud of the surrounding as-cast surface by enough to clear any local flash, sink or witness marks from the die; the exact size and stand-off are best agreed with the foundry for the process and alloy.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Section through a raised datum pad resting on a fixture locator</title><polygon points=\"120,70 600,70 600,172 570,168 540,174 510,167 480,173 450,168 418,171 408,200 332,200 322,170 290,174 260,167 230,173 200,168 170,174 140,168 120,172\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"122\" text-anchor=\"middle\" fill=\"#1f2a37\">Casting</text><rect x=\"350\" y=\"200\" width=\"40\" height=\"70\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"332\" y1=\"200\" x2=\"408\" y2=\"200\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"402\" y=\"250\" fill=\"#1f2a37\">Locator</text><line x1=\"255\" y1=\"242\" x2=\"336\" y2=\"196\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><text x=\"250\" y=\"250\" text-anchor=\"end\" fill=\"#0f766e\">Datum pad</text><text x=\"130\" y=\"202\" fill=\"#1f2a37\">As-cast surface</text><line x1=\"412\" y1=\"200\" x2=\"474\" y2=\"200\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"466\" y1=\"171\" x2=\"466\" y2=\"200\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"466,171 461,181 471,181\" fill=\"#b45309\"/><polygon points=\"466,200 461,190 471,190\" fill=\"#b45309\"/><text x=\"482\" y=\"192\" fill=\"#b45309\">Stand-off</text></svg><figcaption>Illustration: section through a casting wall with a raised, drafted datum pad whose flat face rests on a fixture locator, clear of the uneven as-cast surface around it (not to scale).</figcaption></figure>",
+      "note": "first-person recommendation and unsourced sizes and Ra values removed; figure of a raised datum pad"
+    },
+    {
+      "find": "<p>Datum pads still need draft to release from the tool, but that draft must be minimized and controlled precisely because it directly affects contact repeatability. A standard casting draft angle of 1-3° applied to a datum pad wall does not affect the top contact surface itself, but the transition radius at the pad base must be generous enough (minimum 1,5 mm) to avoid stress risers that could cause the pad to crack or deform during handling. For zinc die castings, where draft can be as low as 0,5° due to the alloy's excellent fill characteristics, datum pads can be made smaller and more precisely located—an advantage we discuss further in our guide to <a href=\"/en/blog/zinc-zamak-alloys-3-5-7-choosing-the-right-grade-for-decorative-hardware\" data-link=\"article:b18f357a-8d93-49cd-92d1-8b0377444da9\">Zamak alloy selection for precision hardware</a>.</p>",
+      "replace": "<p>Datum pads still need <a data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">draft to release from the tool</a>, but that draft should be kept small and consistent because it affects contact repeatability. Draft on the pad's side walls does not change the top contact surface itself, but the transition radius at the pad base must be generous enough to avoid stress risers that could crack or deform the pad during handling. Zinc die castings can usually be designed with less draft than aluminum ones, so datum pads can be smaller and more precisely located, one of the points covered in <a data-link=\"article:b18f357a-8d93-49cd-92d1-8b0377444da9\">Zamak alloy selection</a>.</p>",
+      "note": "unsourced draft angles and radius removed; links kept as references; draft angle article linked"
+    },
+    {
+      "find": "These bosses should be cored to within 0,3-0,5 mm of final size so the first machining pass removes minimal stock while cleaning up the locating diameter to a true round. A boss height of at least 3 mm above the surrounding wall ensures fixture pins seat against solid, stable material rather than a transition zone prone to porosity.</p>",
+      "replace": "These holes should be cored close to final size so the first machining pass removes little stock while cleaning up the locating diameter to a true round. A boss that stands clearly above the surrounding wall lets fixture pins seat against solid, stable material rather than a transition zone prone to porosity.</p>",
+      "note": "unsourced coring and height values removed"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Datum Feature Type</th><th scope=\"col\">Recommended Minimum Size</th><th scope=\"col\">Best Use Case</th><th scope=\"col\">Typical Repeatability</th></tr>\n</thead>\n<tbody>\n<tr><td>Datum target pad (raised)</td><td>8-12 mm diameter, 0,5-1,0 mm raised</td><td>Primary plane on thick sections</td><td>±0,02-0,05 mm</td></tr>\n<tr><td>Cast-in tooling boss</td><td>6-10 mm dia., 3 mm min. height</td><td>Secondary/tertiary rotational lock</td><td>±0,03-0,08 mm</td></tr>\n<tr><td>Cored locating hole</td><td>Ø6-Ø15 mm, cored to +0,3-0,5 mm</td><td>Full 2-point rotational reference</td><td>±0,05-0,10 mm</td></tr>\n<tr><td>As-cast flat surface (no target)</td><td>N/A - not recommended</td><td>Avoid for critical datums</td><td>±0,3-1,0 mm</td></tr>",
+      "replace": "<tr><th scope=\"col\">Datum Feature Type</th><th scope=\"col\">Typical Form</th><th scope=\"col\">Best Use Case</th><th scope=\"col\">Relative Repeatability</th></tr>\n</thead>\n<tbody>\n<tr><td>Datum target pad (raised)</td><td>Small flat pad, raised above the cast surface</td><td>Primary plane on thick sections</td><td>High</td></tr>\n<tr><td>Cast-in tooling boss</td><td>Solid boss standing above the wall</td><td>Secondary/tertiary rotational lock</td><td>High</td></tr>\n<tr><td>Cored locating hole</td><td>Cored close to size, reamed in the first operation</td><td>Full 2-point rotational reference</td><td>Good once reamed</td></tr>\n<tr><td>As-cast flat surface (no target)</td><td>N/A - not recommended</td><td>Avoid for critical datums</td><td>Low</td></tr>",
+      "note": "table: unsourced sizes and repeatability values replaced by qualitative entries"
+    },
+    {
+      "find": "<p>Different alloys shrink, warp, and age differently after ejection, and this directly influences how a datum feature performs over the life of a production run. Aluminum alloys such as Al 6061-T6 (used mainly in permanent mold or as a post-machining wrought reference) and A356-T6 (a classic gravity or low-pressure die casting alloy) exhibit predictable, linear shrinkage that pattern makers compensate for with standard shrink rules (typically 1,3% for A356). Zinc alloys like Zamak 3 and Zamak 5 shrink less and stabilize dimensionally faster after ejection, making them excellent candidates for tightly toleranced datum bosses in small decorative or hardware components.</p>",
+      "replace": "<p>Different alloys shrink, warp and relax differently after ejection, and this influences how a datum feature performs over a production run. A356-T6, a classic gravity and low-pressure casting alloy, shrinks predictably, and pattern makers compensate with a standard shrink allowance; the quench of the T6 treatment, however, leaves residual stress that heavy machining can release. Zinc die-casting alloys such as Zamak 3 and Zamak 5 are known for close as-cast tolerances, which makes them good candidates for tightly toleranced datum bosses in small hardware components. Wrought alloys such as <a data-link=\"material:aluminium-6061\">6061 aluminium</a> are not cast at all: a part machined from plate has no cast skin, its datums are machined from the start, and it appears in the table only for comparison.</p>",
+      "note": "wrong claim corrected (6061 is a wrought alloy, not a permanent-mould casting alloy); unsourced shrink value removed; material link"
+    },
+    {
+      "find": "<p>Gray and ductile iron castings, by contrast, undergo a longer stabilization period due to graphite phase transformation and residual stress relief, meaning a datum pad measured immediately after shakeout may drift by 0,05-0,15 mm over the following days as the casting normalizes. For dimensionally critical iron castings, we recommend a stress-relief cycle (typically 2-4 hours at 550-600°C for gray iron) prior to final datum qualification and first-article machining.</p>",
+      "replace": "<p>Gray and ductile iron castings carry residual stresses from uneven cooling in the mould. Those stresses are released when material is machined away, so a datum pad measured on the raw casting can move once heavy cuts are taken elsewhere on the part. For dimensionally critical iron castings, a stress-relief heat treatment before final datum qualification and first-article machining is the usual remedy, with the cycle set by the foundry for the grade and section thickness.</p>",
+      "note": "dubious claim (graphite phase transformation after shakeout) and unsourced drift and heat treatment values removed"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Material</th><th scope=\"col\">Typical Shrinkage</th><th scope=\"col\">Datum Stabilization Time</th><th scope=\"col\">Recommended Pad Size</th></tr>\n</thead>\n<tbody>\n<tr><td>A356-T6 (Al casting)</td><td>1,3%</td><td>Immediate to 24 hrs</td><td>8-10 mm</td></tr>\n<tr><td>Al 6061-T6 (wrought ref.)</td><td>N/A (wrought)</td><td>Immediate</td><td>6-8 mm</td></tr>\n<tr><td>Zamak 5 (zinc die cast)</td><td>0,6-0,8%</td><td>Immediate to 4 hrs</td><td>6-8 mm</td></tr>\n<tr><td>Gray Iron (GJL-250)</td><td>1,0-1,2%</td><td>48-72 hrs post stress-relief</td><td>10-12 mm</td></tr>",
+      "replace": "<tr><th scope=\"col\">Material</th><th scope=\"col\">Shrinkage</th><th scope=\"col\">Stability Notes</th><th scope=\"col\">Datum Pad Note</th></tr>\n</thead>\n<tbody>\n<tr><td>A356-T6 (Al casting)</td><td>Predictable, covered by a shrink allowance</td><td>T6 quench leaves residual stress</td><td>Larger pads on sand-cast surfaces</td></tr>\n<tr><td>Al 6061-T6 (wrought ref.)</td><td>N/A (wrought)</td><td>No cast skin</td><td>Machined datums, no cast pads</td></tr>\n<tr><td>Zamak 5 (zinc die cast)</td><td>Predictable, close as-cast tolerances</td><td>Good</td><td>Small, precisely placed pads</td></tr>\n<tr><td>Gray Iron (GJL-250)</td><td>Predictable, covered by a shrink allowance</td><td>Stress-relieve before qualification</td><td>Larger pads on sand-cast surfaces</td></tr>",
+      "note": "table: unsourced shrinkage, stabilisation times and pad sizes replaced by qualitative entries"
+    },
+    {
+      "find": "<p>General dimensional tolerances on the remaining, non-datum as-cast surfaces should reference ISO 2768-mK or a casting-specific standard such as ISO 8062-3 CT7-CT9 depending on process capability, while the machined features referencing the datum structure carry tighter, feature-specific tolerances (commonly ±0,05-0,1 mm for CNC-finished bores and faces).",
+      "replace": "<p>General tolerances on the remaining, non-datum as-cast surfaces should reference a casting-specific standard such as ISO 8062-3, with a tolerance grade chosen for the process capability. Machined features can carry the general tolerance classes of ISO 2768:2026, which replaced the former ISO 2768-1, with ISO 22081 for general geometrical specifications, while CNC-finished bores and faces that reference the datum structure carry tighter, feature-specific tolerances.",
+      "note": "withdrawn ISO 2768-mK replaced by ISO 2768:2026 and ISO 22081; unsourced CT grades and tolerance values removed"
+    },
+    {
+      "find": "<p>It's worth noting that datum target sizing also interacts with broader design choices made earlier in the part, including how you approach our manufacturing services selection between casting-only, casting-plus-machining, or hybrid sheet metal and casting assemblies. For enclosures or brackets that combine a cast housing with a formed cover, coordinating the datum scheme across both components—one from the casting drawing, one from the <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> drawing—prevents costly mismatch at final assembly.</p>",
+      "replace": "<p>Datum planning also matters when a casting is part of an assembly. For enclosures or brackets that combine a cast housing with a formed sheet metal cover, coordinating the datum scheme across both drawings, with the same functional references on the casting and on the cover, prevents costly mismatch at final assembly.</p>",
+      "note": "leftover 'our manufacturing services' words and second service link removed; technical point kept"
+    },
+    {
+      "find": "<p>The most frequent failure we diagnose is a datum pad placed too close to a thick-to-thin wall transition, where differential cooling rates cause localized warp that shifts the pad's true position relative to the rest of the casting by 0,1-0,3 mm. The fix is straightforward: always place primary datum pads at least 15-20 mm away from any wall thickness transition greater than 2:1, and avoid placing pads directly over internal ribs or gussets where sink marks are likely.</p>",
+      "replace": "<p>A frequent failure is a datum pad placed too close to a thick-to-thin wall transition, where differential cooling causes local warp that shifts the pad's true position relative to the rest of the casting. The fix is straightforward: keep primary datum pads well away from abrupt wall thickness transitions, and avoid placing pads directly over internal ribs or gussets where sink marks are likely.</p>",
+      "note": "first person and unsourced distances and ratios removed"
+    },
+    {
+      "find": "<p>Another common issue is specifying a datum target point directly on a surface that intersects the parting line. Flash, however minor, accumulates precisely at the parting line and creates a false high point that a fixture will contact preferentially, throwing off the entire locating scheme. Datum targets should always be positioned at least 5-8 mm clear of any anticipated parting line or ejector pin witness mark, both of which should be flagged on the pattern drawing before tooling is cut.</p>",
+      "replace": "<p>Another common issue is specifying a datum target point directly on a surface that intersects the parting line. <a data-link=\"article:8ad00e4b-8410-46ba-88a4-6515ff0e7468\">Flash at the parting line</a>, however minor, creates a false high point that a fixture will contact preferentially, throwing off the entire locating scheme. Datum targets should be positioned clear of any anticipated parting line or ejector pin witness mark, both of which should be flagged on the pattern drawing before tooling is cut.</p>",
+      "note": "unsourced clearance removed; link to the flash and parting line article"
+    },
+    {
+      "find": "Operation 20 and beyond then locate off these newly machined, precision surfaces rather than the original as-cast pads, which can now be safely machined away or ignored.</p>",
+      "replace": "Operation 20 and beyond then locate off these newly machined, precision surfaces rather than the original as-cast pads, which can now be safely machined away or ignored. Machining stock, fixturing and tolerance holding on the cast faces themselves are covered in <a data-link=\"article:860c7359-9e2e-4680-8a78-f2fc41286e38\">holding tight tolerances on cast faces</a>.</p>",
+      "note": "link to the companion article on machining cast faces"
+    },
+    {
+      "find": "relative to the original cast-in reference, typically required to hold within 0,1 mm for standard industrial tolerance classes.</p>",
+      "replace": "relative to the original cast-in reference, checked against the tolerance stated on the drawing.</p>",
+      "note": "unsourced 0.1 mm removed"
+    },
+    {
+      "find": "<p>Verifying that a cast-in datum structure performs as designed requires more than a single CMM check on the first article. We recommend a minimum sample of five parts spread across a production run to capture die wear trends, checking true position of each datum target relative to the theoretical die cavity position. Any drift exceeding 0,15 mm across the sample indicates die wear or a cooling system issue that needs correction before it propagates into out-of-tolerance machined features.</p>",
+      "replace": "<p>Verifying that a cast-in datum structure performs as designed requires more than a single CMM check on the first article. A sample of several parts spread across a production run captures die wear trends; check the true position of each datum target relative to its nominal position in the die cavity. A steady drift across the sample points to die wear or a cooling problem that needs correction before it propagates into out-of-tolerance machined features.</p>",
+      "note": "first-person recommendation and unsourced sample size and drift limit removed"
+    },
+    {
+      "find": "<p>Surface roughness at the datum pad itself should also be checked, since a rougher-than-expected pad surface (above Ra 6,3 µm) can introduce measurable variation into fixture contact repeatability. For critical aerospace or medical castings, a light spot-face or kiss-cut machining pass on the datum pad prior to fixturing—removing just 0,1-0,2 mm—can dramatically improve repeatability without the cost of fully machining the surface.</p>",
+      "replace": "<p>Surface roughness at the datum pad itself should also be checked, since a rougher-than-expected pad surface introduces variation into fixture contact. For critical aerospace or medical castings, a light spot-face on the datum pads in a first setup, removing only a thin layer, can improve repeatability considerably without the cost of machining the whole surface. More design guidance for cast parts is collected in the <a data-link=\"page:blog/category/casting\">casting articles</a>.</p>",
+      "note": "unsourced Ra and depth values removed; topic page link"
+    },
+    {
+      "find": "<p>We recommend 0,5-1,0 mm of stand-off for most aluminum and zinc die castings, and up to 1,5 mm for sand or gravity castings with rougher as-cast textures. This ensures the pad clears local flash, sink, or witness marks that could otherwise create a false contact point.</p>",
+      "replace": "<p>Enough to clear the local flash, sink and witness marks that could otherwise create a false contact point. Sand and gravity castings, with rougher surfaces and wider tolerances, need more stand-off than die castings, so the value is best agreed with the foundry for the process.</p>",
+      "note": "first-person recommendation and unsourced values removed"
+    },
+    {
+      "find": "because cored diameters carry wider process tolerance (often ±0,3-0,5 mm) than a solid pad face.",
+      "replace": "because cored diameters carry a wider process tolerance than a solid pad face.",
+      "note": "unsourced tolerance removed"
+    },
+    {
+      "find": "Keeping draft in the 1-3° range with a generous base radius avoids cracking and keeps the contact zone dimensionally stable.</p>",
+      "replace": "Keeping the draft small and consistent, with a generous base radius, avoids cracking and keeps the contact zone dimensionally stable.</p>",
+      "note": "unsourced draft range removed"
+    },
+    {
+      "find": "<p>ISO 8062-3 governs general dimensional tolerances for castings by process type and tolerance grade (CT grades), while ISO 1101 and ISO 5459 govern the GD&T symbology and datum target definitions used on the drawing. ISO 2768 is typically reserved for the machined features rather than the as-cast geometry.</p>",
+      "replace": "<p>ISO 8062-3 sets general dimensional and geometrical tolerances and machining allowance grades for castings, while ISO 1101 and ISO 5459 govern the GD&T symbology and datum target definitions used on the drawing. The general tolerances of ISO 2768:2026 are typically reserved for the machined features rather than the as-cast geometry.</p>",
+      "note": "ISO 2768 edition named"
+    },
+    {
+      "find": "<p>Gray iron undergoes ongoing internal stress relief and graphite phase changes for 48-72 hours after casting, which can shift dimensions by 0,05-0,15 mm even after shakeout. A stress-relief heat treatment cycle prior to first-article inspection prevents this drift from being misread as a die or datum design problem.</p>",
+      "replace": "<p>Gray iron castings carry residual stresses from uneven cooling, and these are released when material is removed, which can move a datum after the first cuts. A stress-relief heat treatment before first-article inspection reduces this movement, so that it is not misread as a die or datum design problem.</p>",
+      "note": "dubious claim and unsourced times and values removed"
+    },
+    {
+      "find": "<h3>Why do gray iron castings need a stabilization period before final datum qualification?</h3>",
+      "replace": "<h3>Why do gray iron castings need stress relief before final datum qualification?</h3>",
+      "note": "question matched to the corrected answer"
+    },
+    {
+      "find": "The primary datum plane (three points) should sit on the most dimensionally stable, thickest section of the casting—typically a mounting flange or base pad that solidifies last and is farthest from thin, warp-prone ribs. The secondary datum (two points) controls rotation and should be placed on a feature with a long moment arm from the primary plane to minimize angular error amplification.",
+      "replace": "The primary datum plane (three points) should sit on a stiff, well-supported section of the casting, typically a mounting flange or base, away from thin, warp-prone ribs, with the three points spread as widely as the part allows. The secondary datum (two points) controls rotation; spacing its two points as far apart as the feature allows keeps the angular error caused by a given locating error small.",
+      "note": "reviewer: the thickest, last-to-solidify section is the one most prone to shrinkage and sink, not the most stable; the secondary datum's accuracy depends on the spacing of its two points, not on a moment arm from the primary plane"
+    },
+    {
+      "find": "<td>Primary plane on thick sections</td>",
+      "replace": "<td>Primary plane on stiff sections</td>",
+      "note": "reviewer: consistent with the corrected primary datum guidance"
+    },
+    {
+      "find": "are not cast at all: a part machined from plate",
+      "replace": "are not used for shaped castings: a part machined from plate",
+      "note": "reviewer: 6061 is cast into ingot and billet, just not into shaped castings"
+    },
+    {
+      "find": "particularly for automotive or industrial customers requiring full traceability per IATF 16949 alongside ISO 9001.",
+      "replace": "particularly for automotive programmes, where PPAP is part of the customer requirements applied under IATF 16949.",
+      "note": "reviewer: PPAP belongs to automotive supply chains; the IATF 16949 / ISO 9001 traceability pairing for 'industrial customers' was loose"
+    }
+  ],
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-77952",
+        "sentence": "General tolerances for unmachined casting surfaces are set by the tolerance grades of ISO 8062-3, and the permitted variation grows with the size of the dimension and with the coarser grades typical of sand casting."
+      },
+      {
+        "pool_id": "iso-87855",
+        "sentence": "Critically, these three datum zones should be specified as datum targets in the sense of ISO 5459 rather than full datum planes wherever the as-cast surface has any texture, draft or expected porosity."
+      }
+    ],
+    "internal_links": [
+      "cored hole diameters and depth-to-width ratios -> Designing Cored Holes: Minimum Diameters and Depth-to-Width Ratios (kept)",
+      "draft to release from the tool -> Designing Draft Angles for Metal Castings: A Practical Guide for Engineers",
+      "Zamak alloy selection -> Zinc Zamak Alloys (3, 5, 7): Choosing the Right Grade for Decorative Hardware (kept)",
+      "Flash at the parting line -> Flash and Parting Line Placement: Minimizing Secondary Finishing Costs",
+      "holding tight tolerances on cast faces -> CNC Machining Post-Casting: Holding Tight Tolerances on Cast Faces",
+      "6061 aluminium -> material:aluminium-6061",
+      "CNC machining -> page:services/cnc-machining (replaces the sheet metal service link)",
+      "casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Company name and invented first-person experience ('we see this scenario weekly', 'we recommend', 'we diagnose'); leftover 'our manufacturing services' words; second service link (sheet metal); the 60-70 % setup-time saving; all unsourced numbers: CT8-CT10 range, shrinkage percentages, pad diameters and stand-offs, Ra values, draft angles, radii, coring allowances, boss heights, repeatability values in both tables, drift values, stress-relief cycle, sample size, clearances from wall transitions and parting lines.",
+    "figures": [
+      "Bottom view of a casting with a 3-2-1 datum scheme: three raised pads A1-A3 (primary datum A), two points B1-B2 on a long side and one point C1 on an end.",
+      "Section through a casting wall with a raised, drafted datum pad resting on a fixture locator, with the stand-off above the uneven as-cast surface dimensioned."
+    ],
+    "standards": "ISO 2768-mK (withdrawn ISO 2768-1/-2:1989) replaced by ISO 2768:2026 general tolerance classes with ISO 22081 for general geometrical specifications; ISO 8062-3 CT7-CT9 and CT8-CT10 numeric claims removed, ISO 8062-3 described by its scope (tolerance and machining allowance grades).",
+    "unsourced": "Corrected from general engineering knowledge without a pool source: 1.3 % for A356 is a linear pattern shrink allowance, not volumetric solidification shrinkage; 6061 is a wrought alloy, not a permanent-mould casting alloy; the claimed graphite phase transformation of gray iron in the days after shakeout was replaced by residual stress release during machining; T6 quenching adds residual stress. The claim that zinc die castings need less draft than aluminum and hold closer as-cast tolerances is stated qualitatively without a source. All numeric recommendations were removed rather than sourced."
+  }
+}

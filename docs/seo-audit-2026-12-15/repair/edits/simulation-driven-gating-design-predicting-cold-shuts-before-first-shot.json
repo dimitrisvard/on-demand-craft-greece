@@ -1,0 +1,217 @@
+{
+  "slug": "simulation-driven-gating-design-predicting-cold-shuts-before-first-shot",
+  "meta_title": "Simulation-Driven Gating Design for Cold Shuts | Microns Hub",
+  "meta_description": "How casting flow simulation predicts cold shuts before the first shot: temperature at merge, gate velocity, runner balance, die temperature and alloy.",
+  "excerpt": "Cold shuts form where cooled metal fronts meet. Learn how flow simulation, gate sizing, runner balance and die temperature control predict them before tooling.",
+  "edits": [
+    {
+      "find": "At Microns Hub, we have torn down enough scrapped die casting and gravity casting trials to know that roughly seven out of ten cold shut complaints trace back to a gate that was sized, positioned, or timed incorrectly before the first shot was ever poured. This guide walks through the engineering method we use to predict and eliminate cold shuts using flow simulation, before steel is cut.</p>",
+      "replace": "In both die casting and gravity casting, many cold shut problems trace back to a gate that was sized, positioned or timed incorrectly before the first shot was ever poured. This guide walks through an engineering method to predict and eliminate cold shuts using flow simulation, before steel is cut.</p>",
+      "note": "Microns Hub experience claim and the unsourced 'seven out of ten' removed"
+    },
+    {
+      "find": "<li>Flow simulation (finite volume or finite element based) can predict fill pattern, temperature-at-merge, and shear stress at weld lines with accuracy within 5-10% of instrumented trial shots when boundary conditions are correctly calibrated.</li>",
+      "replace": "<li>Flow simulation (finite volume or finite element based) can predict fill pattern, temperature at merge and weld line locations reliably when its boundary conditions are calibrated against real process data.</li>",
+      "note": "unsourced 5-10 % accuracy removed"
+    },
+    {
+      "find": "<li>A validated simulation-to-production workflow reduces tooling rework cycles by 60-80% compared to trial-and-error gating iteration on physical dies.</li>",
+      "replace": "<li>A validated simulation-to-production workflow replaces much of the trial-and-error gating iteration on physical dies, so fewer tooling rework cycles are needed.</li>",
+      "note": "unsourced 60-80 % removed"
+    },
+    {
+      "find": "In aluminum alloys such as Al 6061-T6 or the casting-grade AlSi9Cu3(Fe) equivalent to EN AC-46000, the oxide skin forms within milliseconds of exposure to air inside the cavity.",
+      "replace": "In aluminium casting alloys such as AlSi9Cu3(Fe), designated EN AC-46000, an oxide skin forms almost immediately on any metal surface exposed to air inside the cavity.",
+      "note": "6061 is a wrought alloy, not a casting alloy; time claim softened"
+    },
+    {
+      "find": "<p>The critical parameter is not simply temperature at merge, but temperature relative to the alloy's coherency point, the temperature at which the solid fraction reaches roughly 0.3 to 0.4 and the metal loses its ability to flow and self-weld. For most aluminum casting alloys this sits 20-40°C above the solidus. Simulation software tracks this",
+      "replace": "<p>The critical parameter is not simply temperature at merge, but temperature relative to the alloy's coherency point, the temperature at which enough solid has formed in the melt that it loses its ability to flow and self-weld. The <a data-link=\"src:doitpoms-casting\">rate at which a casting solidifies</a> depends on the superheat of the melt, the latent heat released on solidification and the rate at which the mould or die removes heat. Simulation software tracks this",
+      "note": "unsourced solid fraction and temperature values removed; DoITPoMS source for the heat transfer fundamentals"
+    },
+    {
+      "find": "Wall thickness transitions are the second major driver. A sudden reduction from 6 mm to 2 mm forces",
+      "replace": "Wall thickness transitions are the second major driver. A sudden reduction, for example from 6 mm to 2 mm, forces",
+      "note": "marked as example"
+    },
+    {
+      "find": "This is precisely the scenario explored in our related analysis on <a href=\"/en/blog/gravity-die-casting-vs-low-pressure-fill-control-for-thick-walled-parts\" data-link=\"article:62d2b501-b40a-4880-bcb1-70b7e2564e2b\">fill control for thick-walled parts</a>,",
+      "replace": "A related case is <a data-link=\"article:62d2b501-b40a-4880-bcb1-70b7e2564e2b\">fill control for thick-walled parts</a>,",
+      "note": "link kept as reference, 'our related analysis' removed"
+    },
+    {
+      "find": "<strong>Shear rate at the flow front:</strong> low shear combined with high surface oxidation risk is a strong secondary indicator of weak weld line formation, even when temperature alone looks marginal.</p>",
+      "replace": "<strong>Shear rate at the flow front:</strong> low shear combined with high surface oxidation risk is a strong secondary indicator of weak weld line formation, even when temperature alone looks marginal.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Metal splitting around a core and meeting behind it, forming a weld line where a cold shut can occur</title><rect x=\"230\" y=\"80\" width=\"260\" height=\"200\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"360\" cy=\"180\" r=\"40\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"185\" text-anchor=\"middle\" fill=\"#1f2a37\">Core</text><rect x=\"350\" y=\"280\" width=\"20\" height=\"22\" fill=\"#0f766e\" stroke=\"#1f2a37\" stroke-width=\"1\"/><text x=\"380\" y=\"300\" fill=\"#1f2a37\">Gate</text><path d=\"M360,276 L360,250 L290,250 L290,110 L336,110\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"334,103 348,110 334,117\" fill=\"#0f766e\"/><path d=\"M360,250 L430,250 L430,110 L384,110\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"3\"/><polygon points=\"386,103 372,110 386,117\" fill=\"#0f766e\"/><line x1=\"360\" y1=\"82\" x2=\"360\" y2=\"140\" stroke=\"#b45309\" stroke-width=\"3\"/><text x=\"360\" y=\"66\" text-anchor=\"middle\" fill=\"#b45309\">Weld line</text><text x=\"115\" y=\"170\" text-anchor=\"middle\" fill=\"#0f766e\">Hot merge:</text><text x=\"115\" y=\"192\" text-anchor=\"middle\" fill=\"#0f766e\">fronts fuse</text><text x=\"605\" y=\"170\" text-anchor=\"middle\" fill=\"#b45309\">Cold merge:</text><text x=\"605\" y=\"192\" text-anchor=\"middle\" fill=\"#b45309\">cold shut</text></svg><figcaption>Illustration: metal from one gate splits around a core and meets behind it; if both fronts are still above the coherency point they fuse, if not, the weld line becomes a cold shut (not to scale).</figcaption></figure>",
+      "note": "figure: weld line behind a core"
+    },
+    {
+      "find": "<p>Mesh density is not a cosmetic setting. For gating and cold shut studies, we specify a minimum of 4-6 elements across any wall section below 4 mm thickness, and local mesh refinement at every predicted flow-front intersection down to 0.3-0.5 mm element size. Coarser meshes",
+      "replace": "<p>Mesh density is not a cosmetic setting. For gating and cold shut studies, thin walls need several elements across their thickness, and every predicted flow-front intersection needs local mesh refinement. Coarser meshes",
+      "note": "unsourced mesh numbers and 'we specify' removed"
+    },
+    {
+      "find": "<th scope=\"col\">Typical Solve Time (per iteration)</th></tr>\n</thead>\n<tbody>\n<tr><td>FVM / VOF (MAGMASOFT, FLOW-3D)</td><td>HPDC, gravity die casting, complex free surfaces</td><td>High for fill pattern, good for temperature-at-merge</td><td>2-6 hours</td></tr>\n<tr><td>FEM (ProCAST, ANSYS Casting)</td><td>Investment casting, sand casting, stress-coupled analysis</td><td>Very high with refined mesh, higher setup effort</td><td>4-10 hours</td></tr>",
+      "replace": "<th scope=\"col\">Relative Solve Time (per iteration)</th></tr>\n</thead>\n<tbody>\n<tr><td>FVM / VOF (MAGMASOFT, FLOW-3D)</td><td>HPDC, gravity die casting, complex free surfaces</td><td>High for fill pattern, good for temperature-at-merge</td><td>Hours, depending on mesh</td></tr>\n<tr><td>FEM (ProCAST)</td><td>Investment casting, sand casting, stress-coupled analysis</td><td>Very high with refined mesh, higher setup effort</td><td>Hours, longer with refined mesh</td></tr>",
+      "note": "unsourced solve-time ranges made qualitative; unverified product name dropped"
+    },
+    {
+      "find": "For aluminum HPDC, the accepted ingate velocity window is generally 30-50 m/s for thin-walled automotive structural parts and 20-35 m/s for thicker industrial housings. Gravity and low-pressure processes operate an order of magnitude lower, typically 0.3-1.0 m/s at the ingate, relying instead on head pressure and controlled fill sequencing.</p>",
+      "replace": "For aluminium HPDC, the ingate velocity window depends on wall thickness and is narrowest for <a data-link=\"article:8b977b80-d18b-4ca0-a18a-a44fc67d9b5f\">thin-wall die castings</a>. Gravity and low-pressure processes run at far lower ingate velocities, kept low to avoid surface turbulence, and rely instead on head pressure and controlled fill sequencing.</p>",
+      "note": "unsourced velocity ranges removed; link to the thin-wall article"
+    },
+    {
+      "find": "If one runner branch is 15% longer or has a 10% smaller cross-section than its counterpart, the resulting flow front arrives late and cooler, merging with a front that has already lost significant superheat. Simulation-based runner balancing iterates branch geometry until arrival time variance across all branches feeding a common merge zone is held below 0.05-0.1 seconds for HPDC and below 0.3-0.5 seconds for gravity casting.</p>",
+      "replace": "If one runner branch is longer or narrower than its counterpart, its flow front arrives late and cooler, merging with a front that has already lost significant superheat. Simulation-based runner balancing iterates branch geometry until the fronts feeding a common merge zone arrive together; the acceptable difference in arrival time is much smaller in HPDC than in gravity casting, because the whole fill is much faster.</p>",
+      "note": "unsourced percentages and arrival-time limits removed"
+    },
+    {
+      "find": "<p>Die surface temperature at the moment of injection has an outsized effect that is frequently underweighted in early design iterations. A die running 40°C below its target thermal window (typically 180-220°C for aluminum HPDC tooling in H13 steel) will chill the leading flow front dramatically faster, shrinking the available \"fusion window\" by as much as 30%. This is why our simulation protocol always runs a thermally-cycled steady-state model, not a single-shot cold-die simulation, before finalizing gate geometry.</p>",
+      "replace": "<p>Die surface temperature at the moment of injection has an outsized effect that is frequently underweighted in early design iterations. A die running below its target thermal window chills the leading flow front much faster and shrinks the time in which two fronts can still fuse. This is why a sound simulation protocol runs a thermally cycled model, brought to the steady state of production, rather than a single-shot cold-die simulation, before gate geometry is finalised.</p>",
+      "note": "unsourced temperatures and 30 % removed; 'our protocol' made neutral"
+    },
+    {
+      "find": "<tr><td>Ingate velocity (HPDC, Al alloys)</td><td>&lt;20 m/s or &gt;55 m/s</td><td>30-50 m/s</td><td>Velocity vector plot at gate</td></tr>\n<tr><td>Die surface temperature</td><td>&lt;150°C</td><td>180-220°C</td><td>Coupled thermal cycling model</td></tr>\n<tr><td>Fill time vs. fluidity length</td><td>Fill time &gt; alloy fluidity limit</td><td>Fill time at 60-80% of fluidity limit</td><td>Solid fraction at flow tip</td></tr>\n<tr><td>Runner branch imbalance</td><td>&gt;0.15 s arrival delta</td><td>&lt;0.05-0.10 s arrival delta</td><td>Fill sequence animation, timing report</td></tr>\n<tr><td>Wall thickness step ratio</td><td>&gt;3:1 sudden transition</td><td>Gradual transition, max 2:1</td><td>Solid fraction gradient mapping</td></tr>",
+      "replace": "<tr><td>Ingate velocity (HPDC, Al alloys)</td><td>Below or above the window for the wall thickness</td><td>Within the window confirmed by simulation</td><td>Velocity vector plot at gate</td></tr>\n<tr><td>Die surface temperature</td><td>Below the die's target thermal window</td><td>Within the target window, from a cycled model</td><td>Coupled thermal cycling model</td></tr>\n<tr><td>Fill time vs. fluidity length</td><td>Fill time longer than the alloy can flow</td><td>Fill time with a clear margin to the fluidity limit</td><td>Solid fraction at flow tip</td></tr>\n<tr><td>Runner branch imbalance</td><td>Fronts reach a merge zone at different times</td><td>Fronts arrive together</td><td>Fill sequence animation, timing report</td></tr>\n<tr><td>Wall thickness step</td><td>Sudden thick-to-thin transition</td><td>Gradual transition</td><td>Solid fraction gradient mapping</td></tr>",
+      "note": "unsourced numeric windows replaced by the criteria"
+    },
+    {
+      "find": "<tr><td>EN AC-44300 (AlSi12)</td><td>Narrow (near-eutectic, ~5-10°C)</td><td>High</td><td>Low</td></tr>\n<tr><td>EN AC-46000 (AlSi9Cu3)</td><td>Moderate (~60-90°C)</td><td>Moderate</td><td>Moderate</td></tr>",
+      "replace": "<tr><td>EN AC-44300 (AlSi12)</td><td>Narrow (near-eutectic)</td><td>High</td><td>Low</td></tr>\n<tr><td>EN AC-46000 (AlSi9Cu3)</td><td>Moderate</td><td>Moderate</td><td>Moderate</td></tr>",
+      "note": "unsourced freezing range values removed"
+    },
+    {
+      "find": "<tr><td>Zamak 5 (Zinc alloy)</td><td>Narrow (~5-8°C)</td><td>Very high</td><td>Very low</td></tr>\n<tr><td>Magnesium AZ91D</td><td>Moderate (~110°C)</td>",
+      "replace": "<tr><td>Zamak 5 (Zinc alloy)</td><td>Narrow</td><td>Very high</td><td>Very low</td></tr>\n<tr><td>Magnesium AZ91D</td><td>Wide</td>",
+      "note": "unsourced freezing range values removed"
+    },
+    {
+      "find": "<p>Note that Al 6061-T6 is included here for context rather than as a die-cast candidate; it is a wrought alloy typically supplied as billet or plate and machined to final geometry via <a href=\"/en/services/cnc-machining\" data-link=\"page:services/cnc-machining\">precision CNC machining services</a>, not gravity or pressure die cast.",
+      "replace": "<p>Note that <a data-link=\"material:aluminium-6061\">6061-T6 aluminium</a> is included here for context rather than as a die-cast candidate; it is a wrought alloy typically supplied as billet or plate and finished by <a data-link=\"page:services/cnc-machining\">precision CNC machining</a>, not gravity or pressure die cast.",
+      "note": "material page linked; service link kept as reference with a descriptive anchor"
+    },
+    {
+      "find": "<p>A simulation result is only as trustworthy as its calibration against real process data. Our standard validation loop at Microns Hub runs in four stages. First, we build the CAD-derived flow model with actual runner and gate geometry, not simplified stand-ins, since even a 0.5 mm radius change at a gate land can shift local velocity by 8-12%. Second, we calibrate boundary conditions,",
+      "replace": "<p>A simulation result is only as trustworthy as its calibration against real process data. A robust validation loop runs in four stages. First, the flow model is built from the CAD with the actual runner and gate geometry, not simplified stand-ins, since small changes at a gate land change the local velocity. Second, the boundary conditions are calibrated,",
+      "note": "Microns Hub process claim made neutral; unsourced 0.5 mm and 8-12 % removed"
+    },
+    {
+      "find": "<p>Third, we run a full design-of-experiments sweep across gate velocity, gate count, and runner cross-section, typically 15-30 simulation iterations, to map the cold shut risk surface rather than relying on a single \"best guess\" configuration. Fourth, we lock the gating geometry only after the simulation shows temperature-at-merge exceeding coherency by a minimum safety margin of 15-20°C at every identified weld line, cross-validated against the shear-rate and air entrapment maps described earlier.</p>",
+      "replace": "<p>Third, a design-of-experiments sweep across gate velocity, gate count and runner cross-section maps the cold shut risk surface rather than relying on a single \"best guess\" configuration. Fourth, the gating geometry is locked only after the simulation shows a temperature at merge above coherency, with a safety margin that covers normal shot-to-shot variation, at every identified weld line, cross-checked against the shear-rate and air entrapment maps described earlier.</p>\n<figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Simulation-to-tooling validation loop from flow model to production</title><rect x=\"40\" y=\"60\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"135\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">1 Flow model</text><rect x=\"265\" y=\"60\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">2 Calibrate</text><rect x=\"490\" y=\"60\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"585\" y=\"95\" text-anchor=\"middle\" fill=\"#1f2a37\">3 DOE sweep</text><rect x=\"490\" y=\"200\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"585\" y=\"235\" text-anchor=\"middle\" fill=\"#1f2a37\">4 Lock gating</text><rect x=\"265\" y=\"200\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"360\" y=\"235\" text-anchor=\"middle\" fill=\"#1f2a37\">5 Trial shots</text><rect x=\"40\" y=\"200\" width=\"190\" height=\"60\" fill=\"#e5e7eb\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"135\" y=\"235\" text-anchor=\"middle\" fill=\"#0f766e\">Production</text><line x1=\"230\" y1=\"90\" x2=\"252\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"250,84 263,90 250,96\" fill=\"#1f2a37\"/><line x1=\"455\" y1=\"90\" x2=\"477\" y2=\"90\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"475,84 488,90 475,96\" fill=\"#1f2a37\"/><line x1=\"585\" y1=\"120\" x2=\"585\" y2=\"187\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"579,185 585,198 591,185\" fill=\"#1f2a37\"/><line x1=\"490\" y1=\"230\" x2=\"468\" y2=\"230\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"470,224 457,230 470,236\" fill=\"#1f2a37\"/><line x1=\"265\" y1=\"230\" x2=\"243\" y2=\"230\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"245,224 232,230 245,236\" fill=\"#0f766e\"/><line x1=\"360\" y1=\"200\" x2=\"360\" y2=\"133\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"354,135 360,122 366,135\" fill=\"#b45309\"/><text x=\"372\" y=\"166\" fill=\"#b45309\">Mismatch</text><text x=\"135\" y=\"300\" text-anchor=\"middle\" fill=\"#0f766e\">Match</text></svg><figcaption>Illustration: the flow model is calibrated, swept and locked before the die is cut; trial shots that disagree with the prediction send the model back to calibration (not to scale).</figcaption></figure>",
+      "note": "neutral voice; unsourced iteration count and 15-20 °C margin removed; figure of the validation loop"
+    },
+    {
+      "find": "an approach covered in depth in our companion article on <a href=\"/en/blog/x-ray-and-ct-inspection-detecting-internal-porosity-in-safety-critical-castings\" data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">detecting internal porosity in safety-critical castings</a>, where CT reconstruction is used specifically to confirm or refute simulation predictions on production parts.</p>",
+      "replace": "an approach covered in the guide to <a data-link=\"article:862a814e-7993-4593-9aa9-77ea35666d72\">detecting internal porosity in safety-critical castings</a>, where radiography and CT confirm or refute simulation predictions on production parts.</p>",
+      "note": "link kept as reference, 'our companion article' removed"
+    },
+    {
+      "find": "<h2>Case Example: Correcting a Predicted Cold Shut in a Housing Casting</h2>\n<p>On a recent aluminum housing project cast in EN AC-46000, initial gating placed a single fan gate at the base of a component with a deep, thin-walled boss on the opposite face. The first simulation pass predicted a merge temperature of only 8°C above coherency at the boss tip, a margin we consider unacceptably tight given normal process variation of ±10-15°C shot to shot. Rather than proceeding to tooling, we ran a DOE sweep that tested gate relocation, a secondary overflow-assisted gate near the boss, and a 20% increase in local wall thickness.</p>\n<p>The winning configuration combined a repositioned gate 12 mm closer to the boss root with a dedicated overflow venting channel, raising the predicted merge margin to 34°C above coherency, comfortably inside our safety threshold. Physical trial shots confirmed zero cold shut indications across a 50-part sample inspected by dye penetrant, versus a projected 15-20% reject rate under the original gate layout based on the simulation's initial risk mapping. This is the practical value of simulation-driven design: the correction cost roughly four engineering hours in software iteration versus an estimated €18,000-€25,000 in tooling rework had the defect surfaced only after the first physical trial.</p>\n<h2>Why This Matters for Sourcing and Quality Control</h2>\n",
+      "replace": "<h2>Worked Scenario: Correcting a Predicted Cold Shut in a Housing Casting</h2>\n<p>Consider an aluminium housing in EN AC-46000 whose first gating layout places a single fan gate at the base, with a deep, thin-walled boss on the opposite face. If the first simulation pass shows the fronts meeting at the boss tip only just above the coherency point, the margin does not cover normal shot-to-shot variation, and the layout should not go to tooling.</p>\n<p>A design-of-experiments sweep then compares the options: moving the gate closer to the boss, adding a secondary gate near the boss, adding an overflow with a vent at the boss tip so that the coldest metal is carried out of the part, as described in the guide to <a data-link=\"article:32b7bd50-a93e-422a-b1f6-bf96ea3e4bbf\">overflow design for first-fill metal</a>, or thickening the wall locally. The configuration that raises the temperature at merge with the least change to the part is chosen, and the first trial shots are inspected by dye penetrant at the boss to confirm the prediction. This is the practical value of simulation-driven design: the correction is made in software, where an iteration costs engineering hours, instead of in the die steel after the first physical trial.</p>\n",
+      "note": "case presented as Microns Hub work with invented results, savings and euro amounts rewritten as a neutral worked scenario; empty heading removed; overflow article linked"
+    },
+    {
+      "find": "<p>Simulation predicts risk; process control on the production floor confirms it holds. Once gating is validated and tooling is cut, we lock the die casting process parameters, shot velocity profile, die temperature setpoints, and intensification pressure timing, within the tolerance bands identified during simulation, and monitor them via shot-to-shot data logging. Any drift beyond ±5% on ingate velocity or ±15°C on die surface temperature triggers a review, since these are precisely the variables the simulation flagged as cold-shut-sensitive.</p>",
+      "replace": "<p>Simulation predicts risk; process control on the production floor confirms it holds. Once gating is validated and the die is cut, the process parameters (shot velocity profile, die temperature setpoints and intensification pressure timing) are fixed within the bands identified during simulation and monitored with shot-to-shot data logging. Drift in ingate velocity or die surface temperature beyond those bands should trigger a review, since these are precisely the variables the simulation flagged as cold-shut-sensitive.</p>",
+      "note": "first person removed; unsourced ±5 % and ±15 °C removed"
+    },
+    {
+      "find": "<p>Dimensional and cosmetic inspection under ISO 2768 general tolerance classes remains standard practice, but for parts where weld line integrity is structurally significant, we recommend targeted visual and dye-penetrant inspection at the specific coordinates flagged by the simulation's merge-temperature map, rather than generic full-surface inspection alone. This targeted approach, informed directly by our manufacturing services quality workflow, catches marginal cold shuts that a generalized inspection plan can miss, particularly on internal or shadowed weld lines not visible from the parting line.</p>",
+      "replace": "<p>Dimensional inspection remains standard practice: as-cast features against the casting tolerances agreed on the drawing, and machined features against the tolerance classes of <a data-link=\"src:iso-85741\">ISO 2768:2026 general tolerances</a> where the drawing refers to them. For parts where weld line integrity is structurally significant, targeted visual and dye-penetrant inspection at the coordinates flagged by the simulation's merge-temperature map adds what generic full-surface inspection can miss. Weld lines that are internal or hidden behind cores need radiography or CT instead, since penetrant only finds defects open to the surface.</p>\n<p>Further <a data-link=\"page:blog/category/casting\">die casting and metal casting guides</a> cover overflows, porosity and fill control in more detail.</p>",
+      "note": "ISO 2768 corrected to the 2026 edition and limited to machined features; 'our manufacturing services quality workflow' removed; penetrant limitation corrected; topic page linked"
+    },
+    {
+      "find": "<p>With properly calibrated boundary conditions, thermal cycling data, and adequate mesh refinement, modern flow simulation software typically predicts fill pattern and cold shut risk within 5-10% accuracy of instrumented physical trials. Accuracy degrades",
+      "replace": "<p>With properly calibrated boundary conditions, thermal cycling data and adequate mesh refinement, modern flow simulation software predicts fill pattern and cold shut risk closely enough to decide gating before the die is cut. Accuracy degrades",
+      "note": "unsourced 5-10 % removed"
+    },
+    {
+      "find": "which is why isotherm-based \"fill time\" plots alone are insufficient;",
+      "replace": "which is why \"fill time\" plots alone are insufficient;",
+      "note": "reviewer: fill time plots are not isotherm-based"
+    },
+    {
+      "find": "A sudden reduction, for example from 6 mm to 2 mm, forces the front to decelerate and lose heat disproportionately to its remaining volume,",
+      "replace": "A sudden reduction, for example from 6 mm to 2 mm, sends the front into a section where it loses heat disproportionately to its remaining volume,",
+      "note": "reviewer: for a given flow rate the front speeds up, not slows down, in a thinner section; the heat-loss point is kept"
+    },
+    {
+      "find": "low shear combined with high surface oxidation risk is a strong secondary indicator of weak weld line formation,",
+      "replace": "low shear combined with high surface oxidation risk can be a secondary indicator of weak weld line formation,",
+      "note": "reviewer: unsupported strength claim hedged"
+    },
+    {
+      "find": "Coarser meshes systematically under-predict heat loss at thin sections,",
+      "replace": "Coarser meshes tend to under-predict heat loss at thin sections,",
+      "note": "reviewer: hedged"
+    },
+    {
+      "find": "<td>Very high with refined mesh, higher setup effort</td>",
+      "replace": "<td>High with refined mesh, higher setup effort</td>",
+      "note": "reviewer: vendor-style superlative in table softened"
+    },
+    {
+      "find": "Gate velocity is the single most influential variable in the entire gating system.",
+      "replace": "Gate velocity is one of the most influential variables in the gating system.",
+      "note": "reviewer: unsupported superlative softened"
+    },
+    {
+      "find": "Structural components that require 6061-T6's mechanical properties are frequently designed as hybrid assemblies:",
+      "replace": "Structural components that require 6061-T6's mechanical properties can be designed as hybrid assemblies:",
+      "note": "reviewer: unsupported frequency claim hedged"
+    },
+    {
+      "find": "A robust validation loop runs in four stages.",
+      "replace": "A robust validation loop runs in four stages before the die is cut.",
+      "note": "reviewer: aligns the text with the figure, where trial shots follow the four stages"
+    },
+    {
+      "find": "<text x=\"135\" y=\"300\" text-anchor=\"middle\" fill=\"#0f766e\">Match</text>",
+      "replace": "<text x=\"248\" y=\"290\" text-anchor=\"middle\" fill=\"#0f766e\">Match</text>",
+      "note": "reviewer: Match label moved next to the trial-shots-to-production arrow it belongs to"
+    },
+    {
+      "find": "In safety-critical parts, a confirmed cold shut is grounds for rejection under most quality standards,",
+      "replace": "In safety-critical parts, a confirmed cold shut is normally grounds for rejection,",
+      "note": "reviewer: unsupported 'most quality standards' removed"
+    },
+    {
+      "find": "<p>Gravity die casting and sand casting of thin-walled or complex geometries are generally more prone to cold shuts than high-pressure die casting, because fill velocities are inherently lower and rely more heavily on head pressure and gravity, giving the metal more time to cool during fill. However, HPDC parts with poor venting or unbalanced multi-cavity tooling can also exhibit cold shuts, particularly at shadowed features behind cores.</p>",
+      "replace": "<p>Cold shuts occur in every casting process. Gravity die casting and sand casting of thin-walled or complex geometries are susceptible because fill velocities are low and rely on head pressure and gravity, giving the metal more time to cool during fill. In high-pressure die casting, thin walls, poor venting and unbalanced multi-cavity tooling are the usual causes, particularly at shadowed features behind cores.</p>",
+      "note": "reviewer: unsupported ranking of processes removed; cold shuts are also common in thin-wall HPDC"
+    },
+    {
+      "find": "<p>Die surface temperature affects not only how quickly the flow front loses heat, but also local viscosity and surface tension of the metal at the moment of contact with the die wall, which influences oxide skin formation rate. A die running below its target thermal window accelerates both heat loss and oxide formation simultaneously, compounding cold shut risk beyond what a simple fill-time calculation would predict.</p>",
+      "replace": "<p>Die surface temperature sets how quickly the flow front loses heat from the moment it touches the die wall, and the temperature of the front decides whether the oxide skins of two meeting fronts break up so that the metal fuses. A die running below its target thermal window shortens that time at every weld line, so cold shut risk rises beyond what a simple fill-time calculation, which ignores die temperature, would predict.</p>",
+      "note": "reviewer: the claim that a colder die accelerates oxide formation was wrong (oxidation slows as temperature falls); rewritten around heat loss and fusion"
+    },
+    {
+      "find": "The depth of simulation, mesh refinement, DOE sweeps, and thermal cycling, can be scaled down for prototypes,",
+      "replace": "The depth of simulation (mesh refinement, DOE sweeps and thermal cycling) can be scaled down for prototypes,",
+      "note": "reviewer: broken sentence punctuation"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "doitpoms-casting", "sentence": "The rate at which a casting solidifies depends on the superheat of the melt, the latent heat released on solidification and the rate at which the mould or die removes heat." },
+      { "pool_id": "iso-85741", "sentence": "Dimensional inspection remains standard practice: as-cast features against the casting tolerances agreed on the drawing, and machined features against the tolerance classes of ISO 2768:2026 general tolerances where the drawing refers to them." }
+    ],
+    "internal_links": [
+      "fill control for thick-walled parts -> Gravity Die Casting vs. Low-Pressure: Fill Control for Thick-Walled Parts (kept)",
+      "thin-wall die castings -> Thin-Wall Die Casting Below 1.5mm: Flow Length Limits and Gate Velocity",
+      "detecting internal porosity in safety-critical castings -> X-Ray and CT Inspection: Detecting Internal Porosity in Safety-Critical Castings (kept)",
+      "overflow design for first-fill metal -> Die Casting Overflow Design: Capturing First-Fill Contamination",
+      "6061-T6 aluminium -> material:aluminium-6061",
+      "precision CNC machining -> page:services/cnc-machining (kept, anchor shortened)",
+      "die casting and metal casting guides -> page:blog/category/casting"
+    ],
+    "removed": "Microns Hub teardown experience and 'seven out of ten', the Microns Hub validation loop and shop-floor protocol in first person (made neutral), the case example presented as Microns Hub work with invented margins, sample results, reject rates, hours and EUR 18,000-25,000 savings (rewritten as a neutral worked scenario without numbers), an empty heading, 'our manufacturing services quality workflow'.",
+    "figures": [
+      "Metal from one gate splitting around a core and meeting behind it: weld line, hot merge fuses, cold merge gives a cold shut",
+      "Validation loop: flow model, calibrate, DOE sweep, lock gating, trial shots, production, with mismatch back to calibration"
+    ],
+    "standards": "ISO 2768 (1989 parts withdrawn) replaced by ISO 2768:2026, limited to machined features; class letters not used.",
+    "unsourced": "Removed: 5-10 % simulation accuracy (twice), 60-80 % rework reduction, coherency at 0.3-0.4 solid fraction and 20-40 °C above solidus, 4-6 elements and 0.3-0.5 mm mesh, solve times 2-6 and 4-10 hours, ingate velocities 30-50 / 20-35 / 0.3-1.0 m/s, runner 15 % / 10 % and arrival limits 0.05-0.1 s / 0.3-0.5 s, die temperatures 180-220 °C / 150 °C and 40 °C / 30 % fusion window, parameter table windows (20/55 m/s, 60-80 %, 0.15 s, 3:1 / 2:1), freezing ranges of AlSi12, AlSi9Cu3, Zamak 5, AZ91D (AZ91D changed from 'moderate' to 'wide'), 0.5 mm / 8-12 %, 15-30 iterations, 15-20 °C margin, ±5 % / ±15 °C drift limits, all case example numbers. Corrected: 6061-T6 named as a casting alloy for oxide skin formation. 'ANSYS Casting' product name dropped (not verified)."
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "slug": "flash-and-parting-line-placement-minimizing-secondary-finishing-costs",
+  "meta_title": "Flash and Parting Line Placement in Castings | Microns Hub",
+  "meta_description": "Parting line placement on castings decides where flash forms and how much deflashing, grinding and rework a part needs. Design rules and tolerance effects.",
+  "excerpt": "How parting line placement on die, sand and investment castings controls flash, deflashing effort and tolerance risk, with practical design rules for engineers.",
+  "edits": [
+    {
+      "find": "<p>Every parting line represents a compromise between mold filling dynamics, ejection mechanics, and downstream labor cost. Engineers who treat parting line placement as an afterthought—something decided by the toolmaker after the 3D model is 'finished'—routinely pay for that decision three times over: once in flash formation, once in deflashing labor, and once in dimensional rework when a critical feature straddles the split. At Microns Hub, we've torn down enough tooling to know that the parting line is not a cosmetic detail. It is a cost driver that belongs on the engineering drawing from the first design review, not the last.</p>",
+      "replace": "<p>Every parting line on a casting represents a compromise between die or mold filling, ejection and downstream finishing cost. Engineers who treat parting line placement as an afterthought, something decided by the toolmaker after the 3D model is 'finished', often pay for that decision three times over: once in flash formation, once in deflashing labor, and once in dimensional rework when a critical feature straddles the split. The parting line is not a cosmetic detail. It is a cost driver that belongs on the engineering drawing from the first design review, not the last.</p>",
+      "note": "say castings in the first paragraph; remove company name and invented experience"
+    },
+    {
+      "find": "across die casting, investment casting, and injection molding programs.</p>",
+      "replace": "on die castings, sand castings and investment castings, with notes on injection molding where the mechanics are the same.</p>",
+      "note": "keep the focus on castings"
+    },
+    {
+      "find": "<li>Poor parting line placement on cosmetic or functional surfaces can add 15-40% to secondary finishing labor per part.</li>",
+      "replace": "<li>Poor parting line placement on cosmetic or functional surfaces adds secondary finishing labor to every part.</li>",
+      "note": "remove unsourced percentage"
+    },
+    {
+      "find": "<li>Aligning parting line decisions with tolerance zones per ISO 2768 prevents costly rework when flash removal encroaches on functional dimensions.</li>",
+      "replace": "<li>Keeping tightly toleranced features away from the parting line prevents costly rework when flash removal encroaches on functional dimensions.</li>",
+      "note": "ISO 2768 does not define parting line tolerance zones"
+    },
+    {
+      "find": "In high-pressure die casting, cavity pressures commonly range from 20 to 70 MPa, and even a 0,01-0,03 mm gap at the parting line—well within normal tool wear tolerances—is sufficient to extrude a visible flash line in Al 6061-T6 or ADC12 aluminum alloys. In plastic injection molding, flash forms from similar mechanics but at lower pressures, typically 40-120 MPa, and is aggravated by insufficient clamp tonnage relative to the projected shot area.</p>",
+      "replace": "In high-pressure die casting, the metal is pressed into the die at high pressure, and even a very small gap at the parting line, of the kind that tool wear produces, is enough to extrude a visible flash line in die-casting alloys such as A380 or ADC12. In plastic injection molding, flash forms by the same mechanism and is aggravated by insufficient clamp tonnage relative to the projected area.</p>",
+      "note": "remove unsourced and contradictory pressure ranges and gap values; 6061 is not a die-casting alloy"
+    },
+    {
+      "find": "A parting line placed across a large flat projected area will see higher local pressure than one placed at a corner radius, because pressure distributes unevenly across complex geometry. This is why identical tooling can produce clean parts for the first 5.000 shots and progressively worse flash by shot 50.000—steel deflection and wear accumulate specifically at high-pressure zones along the line.</p>",
+      "replace": "A large projected area produces a large separating force, and the die halves deflect most where the parting surface is least supported, so flash appears first in those zones. This is why the same tooling can produce clean parts early in its life and progressively worse flash later: steel deflection, heat checking and wear accumulate at the highest-loaded zones along the line.</p>",
+      "note": "correct the pressure explanation; remove unsourced shot counts"
+    },
+    {
+      "find": "The parting line should ideally coincide with the geometric edge where draft angle direction changes—the natural silhouette of the part when viewed along the draw direction. Forcing the line onto a flat, cosmetic face to simplify tooling machining is the single most common cause of visible flash lines on Class A surfaces.",
+      "replace": "The parting line should ideally coincide with the geometric edge where the <a data-link=\"article:1b27cdf0-08eb-4445-b900-ee289f9341d9\">draft direction</a> changes: the widest silhouette of the part when viewed along the draw direction. A line placed away from that silhouette either creates an undercut or forces the line onto a flat, cosmetic face, a frequent cause of visible flash lines on Class A surfaces.",
+      "note": "soften superlative; internal link to draft angles"
+    },
+    {
+      "find": "making it both less visible and mechanically easier to remove with a single deflashing pass.</p>",
+      "replace": "making it both less visible and mechanically easier to remove with a single deflashing pass.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Parting line at the widest section versus an offset parting line that creates an undercut</title><rect x=\"60\" y=\"60\" width=\"240\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"60\" y=\"180\" width=\"240\" height=\"120\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"180\" cy=\"180\" r=\"70\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"45\" y1=\"180\" x2=\"315\" y2=\"180\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"180\" y=\"330\" text-anchor=\"middle\" fill=\"#0f766e\">Line at widest section</text><rect x=\"420\" y=\"60\" width=\"240\" height=\"80\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"420\" y=\"140\" width=\"240\" height=\"160\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><circle cx=\"540\" cy=\"180\" r=\"70\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"470,140 482.6,140 472.9,160 470,180\" fill=\"#b45309\"/><polygon points=\"610,140 597.4,140 607.1,160 610,180\" fill=\"#b45309\"/><line x1=\"405\" y1=\"140\" x2=\"675\" y2=\"140\" stroke=\"#b45309\" stroke-width=\"3\"/><line x1=\"477\" y1=\"146\" x2=\"525\" y2=\"42\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"603\" y1=\"146\" x2=\"555\" y2=\"42\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"540\" y=\"34\" text-anchor=\"middle\" fill=\"#b45309\">Undercut</text><text x=\"540\" y=\"330\" text-anchor=\"middle\" fill=\"#b45309\">Offset line</text></svg><figcaption>Illustration: a round section split at its widest point releases from both die halves, while a parting line offset from the widest point leaves die steel overhanging the part, an undercut that locks it in the lower half (not to scale).</figcaption></figure>",
+      "note": "figure 1: parting line at the silhouette"
+    },
+    {
+      "find": "<p>Per ISO 2768-1 general tolerance classes (f, m, c, v), any dimension that crosses the parting line inherits the cumulative tolerance stack from both mold halves plus wear allowance—typically doubling the achievable tolerance compared to a feature machined entirely within one cavity half. If a bore, boss, or mating flange must hold ±0,05 mm, it should never straddle the parting line. This single rule eliminates a significant percentage of the \"out of tolerance after deflashing\" rejections we see in incoming quality audits from clients migrating from other suppliers.</p>",
+      "replace": "<p>A dimension that crosses the parting line includes the variation of die closure and any mismatch between the two halves, on top of the variation of each half, so it cannot be held as closely as a dimension formed entirely within one die half. If a bore, boss or mating flange needs a tight tolerance, it should not straddle the parting line. This rule also avoids the typical \"out of tolerance after deflashing\" rejection, where flash removal cuts into a functional dimension.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Dimension within one die half compared with a dimension across the parting line</title><rect x=\"200\" y=\"60\" width=\"320\" height=\"110\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"200\" y=\"170\" width=\"320\" height=\"120\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><polygon points=\"250,240 470,240 470,170 430,170 430,110 290,110 290,170 250,170\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"120\" y1=\"170\" x2=\"600\" y2=\"170\" stroke=\"#0f766e\" stroke-width=\"3\"/><text x=\"20\" y=\"162\" fill=\"#0f766e\">Parting line</text><text x=\"210\" y=\"90\" fill=\"#1f2a37\">Cover half</text><text x=\"210\" y=\"283\" fill=\"#1f2a37\">Ejector half</text><line x1=\"250\" y1=\"258\" x2=\"470\" y2=\"258\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"250\" y1=\"248\" x2=\"250\" y2=\"266\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"470\" y1=\"248\" x2=\"470\" y2=\"266\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"360\" y=\"278\" text-anchor=\"middle\" fill=\"#1f2a37\">A</text><line x1=\"430\" y1=\"110\" x2=\"620\" y2=\"110\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"470\" y1=\"240\" x2=\"620\" y2=\"240\" stroke=\"#1f2a37\" stroke-width=\"1\"/><line x1=\"610\" y1=\"110\" x2=\"610\" y2=\"240\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"622\" y=\"180\" fill=\"#b45309\">B</text><text x=\"200\" y=\"330\" text-anchor=\"middle\" fill=\"#1f2a37\">A: within one half</text><text x=\"520\" y=\"330\" text-anchor=\"middle\" fill=\"#b45309\">B: across parting line</text></svg><figcaption>Illustration: dimension A is formed entirely by one die half, while dimension B crosses the parting line and also carries the variation of die closure and mismatch (not to scale).</figcaption></figure>",
+      "note": "ISO 2768 does not address parting lines; remove doubling claim, ±0.05 mm and invented audit claim; figure 2"
+    },
+    {
+      "find": "<h3>3. Position Against the Longest Continuous Edge</h3>",
+      "replace": "<h3>3. Keep the Total Parting Line Length Short</h3>",
+      "note": "heading contradicted its section, which argues for the shortest line"
+    },
+    {
+      "find": "<p>Flash removal cost scales roughly linearly with the total linear length of parting line requiring finishing, not with part volume. A parting line routed along the shortest total perimeter—even if it requires a more complex core-and-cavity insert arrangement—will always finish faster in production than a longer, simpler line.",
+      "replace": "<p>Flash removal effort grows with the total length of parting line that needs finishing, not with part volume. A parting line routed along a shorter total perimeter, even if it requires a more complex core-and-cavity insert arrangement, generally finishes faster in production than a longer, simpler line.",
+      "note": "soften unsourced linearity and 'always'"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Finishing Method</th><th scope=\"col\">Typical Cycle Time Added</th><th scope=\"col\">Best Suited For</th><th scope=\"col\">Relative Cost per 1.000 Parts</th></tr>",
+      "replace": "<tr><th scope=\"col\">Finishing Method</th><th scope=\"col\">Time per Part</th><th scope=\"col\">Best Suited For</th><th scope=\"col\">Relative Cost per Part</th></tr>",
+      "note": "table header for qualitative columns"
+    },
+    {
+      "find": "<tr><td>Manual trimming (hand knife/chisel)</td><td>15-45 sec/part</td><td>Low volume, prototype runs</td><td>€180-€450</td></tr>\n<tr><td>Tumbling / vibratory deburring</td><td>20-60 min/batch</td><td>Small parts, high volume</td><td>€90-€220</td></tr>\n<tr><td>Robotic deflashing (trim press)</td><td>3-8 sec/part</td><td>Medium-high volume die casting</td><td>€60-€150</td></tr>\n<tr><td>CNC edge finishing</td><td>10-30 sec/part</td><td>Precision functional edges</td><td>€200-€500</td></tr>\n<tr><td>Shot blasting</td><td>30-90 sec/part</td><td>Cosmetic uniformity, pre-coating</td><td>€110-€280</td></tr>",
+      "replace": "<tr><td>Manual trimming (hand knife/chisel)</td><td>Long, operator-dependent</td><td>Low volume, prototype runs</td><td>High</td></tr>\n<tr><td>Tumbling / vibratory deburring</td><td>Batch process, shared across many parts</td><td>Small parts, high volume</td><td>Low</td></tr>\n<tr><td>Trim press with trim die</td><td>Short, one press stroke</td><td>Medium-high volume die casting</td><td>Low, after the trim die investment</td></tr>\n<tr><td>CNC edge finishing</td><td>Moderate, machine time</td><td>Precision functional edges</td><td>High</td></tr>\n<tr><td>Shot blasting</td><td>Batch or continuous</td><td>Cosmetic uniformity, pre-coating</td><td>Low-Medium</td></tr>",
+      "note": "table: unsourced times and euro amounts replaced by a qualitative comparison; a trim press is not robotic deflashing"
+    },
+    {
+      "find": "<p>Note the wide cost band within each method—that spread is driven almost entirely by parting line length and location, not part complexity as a whole. A part with a well-placed, short parting line at the low end of its category range will consistently outperform a poorly-placed line even in a \"cheaper\" nominal finishing method, because operator dwell time per part is the real cost driver, not the machine hourly rate.</p>",
+      "replace": "<p>Within each method, cost varies widely, and much of that spread comes from parting line length and location rather than from part complexity as a whole. A part with a well-placed, short parting line can cost less to finish than a poorly placed line in a nominally cheaper finishing method, because operator or machine time per part is the real cost driver, not the hourly rate.</p>",
+      "note": "rewrite to match the qualitative table"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Material</th><th scope=\"col\">Flash Tendency</th><th scope=\"col\">Typical Flash Thickness at Worn Tooling</th><th scope=\"col\">Removal Difficulty</th></tr>",
+      "replace": "<tr><th scope=\"col\">Material</th><th scope=\"col\">Typical Process</th><th scope=\"col\">What Drives Flash at the Joint</th><th scope=\"col\">Removal Difficulty</th></tr>",
+      "note": "table: unsourced flash thicknesses and tendencies replaced"
+    },
+    {
+      "find": "<tr><td>Al 6061-T6 (die cast equivalent A360)</td><td>Moderate</td><td>0,05-0,15 mm</td><td>Low-Moderate</td></tr>\n<tr><td>Zamak 5 (Zinc alloy)</td><td>Low</td><td>0,02-0,08 mm</td><td>Low</td></tr>\n<tr><td>ADC12 Aluminum</td><td>High</td><td>0,10-0,25 mm</td><td>Moderate</td></tr>\n<tr><td>Copper alloys (C87850, C93200)</td><td>High (due to thermal mass)</td><td>0,15-0,35 mm</td><td>High</td></tr>\n<tr><td>ABS / Polycarbonate blends</td><td>Low-Moderate</td><td>0,01-0,05 mm</td><td>Low</td></tr>",
+      "replace": "<tr><td>A380 / ADC12 aluminum</td><td>High-pressure die casting</td><td>High injection pressure, die deflection and wear</td><td>Moderate</td></tr>\n<tr><td>Zamak 5 (zinc alloy)</td><td>Hot-chamber die casting</td><td>Very fluid, low-melting alloy that fills fine gaps</td><td>Low</td></tr>\n<tr><td>Copper alloys (C87850, C93200)</td><td>Sand or permanent mold casting</td><td>Fins at mold joints and core prints, high pouring temperature</td><td>High</td></tr>\n<tr><td>ABS / polycarbonate blends (for comparison)</td><td>Injection molding</td><td>Clamp force relative to projected area, melt viscosity</td><td>Low</td></tr>",
+      "note": "table: 6061 has no die-cast equivalent; thicknesses unsourced; 'thermal mass' explanation removed"
+    },
+    {
+      "find": "<p>Copper alloys deserve particular attention because their high thermal mass keeps material molten longer at the parting line, extruding thicker flash before solidification locks the geometry. Anyone specifying <a href=\"/en/blog/copper-alloy-castings-challenges-of-high-temperature-pouring\" data-link=\"article:d6ffc8de-42b7-4664-aebc-3987d4fa1a3b\">high-temperature pouring processes for copper alloy castings</a> should plan parting line placement with wider clamp-force margins and account for a heavier post-cast grinding operation than an equivalent aluminum part would require. The same physics that makes copper pours metallurgically demanding also makes flash control at the parting line materially harder.</p>",
+      "replace": "<p>Copper alloys deserve particular attention. They are poured at much higher temperatures than aluminum or zinc, mostly into sand or permanent molds, and the fins that form at mold joints and core prints are tough to remove. Anyone specifying the <a data-link=\"article:d6ffc8de-42b7-4664-aebc-3987d4fa1a3b\">high-temperature pouring of copper alloy castings</a> should place the parting line where fins can be reached by grinding and allow for a heavier post-cast grinding operation than an equivalent aluminum part would require.</p>",
+      "note": "replace questionable thermal-mass explanation; shorter anchor"
+    },
+    {
+      "find": "<p>In <a href=\"/en/blog/lost-foam-casting-pattern-design-for-complex-automotive-manifolds\" data-link=\"article:a166c32b-b539-4111-88c7-cded5e7acd21\">lost foam casting pattern design for complex automotive manifolds</a>, there is technically",
+      "replace": "<p>In <a data-link=\"article:a166c32b-b539-4111-88c7-cded5e7acd21\">lost foam casting</a>, there is technically",
+      "note": "anchor was nearly the full title of the target"
+    },
+    {
+      "find": "<p>For high-pressure die casting, the parting line typically sits at the maximum projected area silhouette, and engineers have direct control through core placement and slide design. For sheet metal-adjacent processes, where sheared and formed edges create analogous finishing challenges, similar principles apply—edge placement relative to bend lines and functional mating surfaces should be planned in coordination with our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> team during early design reviews to avoid burr and edge-finish rework downstream.</p>",
+      "replace": "<p>For high-pressure die casting, the parting line typically sits at the maximum projected area silhouette, and engineers have direct control through core placement and slide design. In sand casting, the parting line of the pattern sets where fins form at the mold joint, and core prints add their own joint lines; in investment casting, the wax pattern die has a parting line whose witness line transfers to the casting, while the ceramic shell itself has none.</p>",
+      "note": "remove off-topic sheet metal pitch and service link; add the sand and investment casting cases the section heading promises"
+    },
+    {
+      "find": "<p><strong>Rule 1:</strong> Identify every dimension with a tolerance tighter than ±0,10 mm and confirm none of them cross the proposed parting line.</p>",
+      "replace": "<p><strong>Rule 1:</strong> Identify every dimension with a tolerance tighter than the general casting tolerance and confirm none of them cross the proposed parting line.</p>",
+      "note": "remove unsourced threshold"
+    },
+    {
+      "find": "<p><strong>Rule 2:</strong> Map the parting line onto the part's natural draft silhouette—if it deviates more than 2-3 mm from that silhouette on any face, request a design review.</p>",
+      "replace": "<p><strong>Rule 2:</strong> Map the parting line onto the part's natural draft silhouette; wherever it departs from that silhouette, request a design review.</p>",
+      "note": "remove unsourced deviation limit"
+    },
+    {
+      "find": "<p><strong>Rule 5:</strong> For alloys with high flash tendency (see material table above), add 0,1-0,2 mm of stock allowance specifically at parting line-adjacent features to accommodate grinding without violating final tolerance.</p>",
+      "replace": "<p><strong>Rule 5:</strong> Where flash must be ground off next to a functional feature, add machining stock at that feature so that grinding or machining does not violate the final tolerance; <a data-link=\"src:iso-77952\">machining allowance grades for castings</a> are specified in ISO 8062-3.</p>",
+      "note": "remove unsourced stock value; ISO 8062-3 source"
+    },
+    {
+      "find": "<p>ISO 2768-1 defines general tolerances for linear and angular dimensions in four classes: fine (f), medium (m), coarse (c), and very coarse (v). Parts finished at the parting line typically cannot achieve the 'f' class without secondary CNC operations, because the deflashing process itself introduces ±0,05-0,15 mm of additional variation depending on operator consistency and tooling wear state. When a drawing calls for ISO 2768-m across the board but a specific mating feature actually requires ISO 2768-f, that feature must be explicitly flagged and, ideally, positioned away from the parting line entirely—or scheduled for a dedicated CNC finishing pass after deflashing rather than relying on the trim press alone.</p>",
+      "replace": "<p>General tolerances for linear and angular sizes are now set in tolerance classes by <a data-link=\"src:iso-85741\">ISO 2768:2026</a>, which replaced the withdrawn ISO 2768-1:1989; for as-cast dimensions, casting drawings usually refer to the casting tolerance grades of ISO 8062-3 instead. Deflashing adds its own variation at the parting line, depending on operator consistency and the wear of the trim die. When a mating feature needs a closer tolerance than the general tolerance on the drawing, it must carry an explicit tolerance and, ideally, be positioned away from the parting line, or be scheduled for a dedicated <a data-link=\"page:services/cnc-machining\">CNC machining pass on the casting</a> after deflashing rather than relying on the trim press alone.</p>",
+      "note": "standards correction to ISO 2768:2026; unsourced variation values removed; service link"
+    },
+    {
+      "find": "<p>This is also where ISO 9001-certified process controls matter operationally, not just as a certificate on a wall: documented work instructions for deflashing dwell time, tooling replacement intervals, and in-process gauge checks are what actually keep parting-line-adjacent tolerances inside the specified band across a full production run, rather than only on the first-off sample part.</p>",
+      "replace": "<p>Process control matters here as well: documented work instructions for deflashing, trim die maintenance intervals and in-process gauge checks are what keep parting-line-adjacent tolerances inside the specified band across a full production run, rather than only on the first-off sample part.</p>",
+      "note": "remove certificate wording"
+    },
+    {
+      "find": "<p>For programs exceeding 50.000 units annually, the finishing cost delta between a well-placed and poorly-placed parting line compounds dramatically. A 5-second-per-part difference in robotic deflash cycle time, multiplied across 200.000 annual units at even a modest labor and machine-time rate, translates to thousands of euros in avoidable cost—money that could instead fund a more sophisticated slide or core arrangement in the original tool.</p>",
+      "replace": "<p>In high-volume programs, the finishing cost difference between a well-placed and a poorly placed parting line compounds with every part. A few seconds of extra deflash time per part, multiplied across the annual volume, can add up to more than the cost of a more sophisticated slide or core arrangement in the original tool, so the two should be compared during tool design.</p>",
+      "note": "remove unsourced volumes and cost"
+    },
+    {
+      "find": "The most effective lever available to engineering teams is early-stage mold flow simulation combined with parting line stress mapping, run before steel is cut. This identifies high-pressure zones along the proposed line and allows repositioning before tooling investment is committed, rather than discovering the problem in first-article inspection when changes cost 5-10x more to implement.</p>",
+      "replace": "An effective lever available to engineering teams is early-stage <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">fill and solidification simulation</a>, run before steel is cut. It shows high-pressure zones along the proposed line and allows repositioning before tooling investment is committed, rather than discovering the problem in first-article inspection, when changes to hardened die steel are far more expensive. More guidance on cast part design is collected in the <a data-link=\"page:blog/category/casting\">casting articles</a>.</p>",
+      "note": "remove unsourced multiplier; internal link and topic page link"
+    },
+    {
+      "find": "However, this investment is typically recovered within the first few thousand parts through reduced per-part finishing labor, making it the correct choice for any program with meaningful production volume.</p>",
+      "replace": "In programs with meaningful volume, this investment is often recovered through reduced per-part finishing labor; the break-even depends on the volume and the finishing time saved.</p>",
+      "note": "remove unsourced payback claim"
+    },
+    {
+      "find": "<p>Yes. Features that cross the parting line inherit tolerance stack-up from both mold halves plus accumulated wear, typically doubling the achievable tolerance band compared to a feature machined within a single mold half. Critical dimensions should never straddle the parting line.</p>",
+      "replace": "<p>Yes. Features that cross the parting line include the variation of die closure and mismatch between the halves, so they need a wider tolerance than a feature formed within a single die half. Critical dimensions should not straddle the parting line.</p>",
+      "note": "remove unsourced doubling claim"
+    },
+    {
+      "find": "<p>High thermal mass alloys such as copper alloys and certain aluminum grades like ADC12 exhibit greater flash tendency because material remains semi-molten longer at the parting line before solidifying. These materials require wider clamp force margins and more conservative parting line placement relative to functional features.</p>",
+      "replace": "<p>Copper alloys need careful planning because they are poured hot and their fins are hard to remove, and high-pressure aluminum die castings such as A380 or ADC12 need it because the high injection pressure loads the parting line heavily. Both call for conservative parting line placement relative to functional features.</p>",
+      "note": "replace questionable thermal-mass explanation"
+    },
+    {
+      "find": "<h3>Is parting line optimization relevant to sheet metal processes as well as casting?</h3>\n<p>Yes, in an analogous form. Sheared, punched, and formed edges in sheet metal fabrication create burr and edge-finish challenges similar to flash in casting, and edge placement relative to bend lines and mating surfaces should be planned early with the fabrication team to minimize secondary deburring operations.</p>",
+      "replace": "<h3>Do the same rules apply to injection molded plastic parts?</h3>\n<p>Largely, yes. Flash in injection molding forms by the same mechanism, metal-to-metal contact at the parting line failing under cavity pressure, and the placement rules for cosmetic faces and tolerances are the same. The main difference is in clamp force sizing, covered under <a data-link=\"article:97859d0b-a3d7-4037-98c2-8c3174e0c13a\">clamp tonnage for molded parts</a>.</p>",
+      "note": "replace off-topic sheet metal FAQ with the plastics counterpart"
+    },
+    {
+      "find": "you are choosing where the highest mechanical stress in the entire tool will concentrate over the life of the production run, and consequently where your secondary finishing labor will be spent for every single cycle.</p>",
+      "replace": "you are choosing where flash will form as the tool wears over the production run, and consequently where secondary finishing labor will be spent on every cycle.</p>",
+      "note": "overstated claim about the highest stress in the tool"
+    },
+    {
+      "find": "to determine whether robotic deflashing tooling investment is justified.</p>",
+      "replace": "to determine whether a trim die or automated deflashing investment is justified.</p>",
+      "note": "consistent with the corrected finishing table"
+    },
+    {
+      "find": "Separating these two risk factors—by moving the parting line a few millimeters away from the thickness transition—simplifies both mold flow simulation and the subsequent finishing operation, since operators are not simultaneously managing flash removal and defect inspection at the same physical location.",
+      "replace": "Separating these two risk factors, by moving the parting line a short distance away from the thickness transition, simplifies the finishing operation, since operators are not managing flash removal and defect inspection at the same physical location.",
+      "note": "reviewer: moving the line does not simplify flow simulation; 'a few millimeters' was an unsourced figure"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      {
+        "pool_id": "iso-85741",
+        "sentence": "General tolerances for linear and angular sizes are now set in tolerance classes by ISO 2768:2026, which replaced the withdrawn ISO 2768-1:1989; for as-cast dimensions, casting drawings usually refer to the casting tolerance grades of ISO 8062-3 instead."
+      },
+      {
+        "pool_id": "iso-77952",
+        "sentence": "Where flash must be ground off next to a functional feature, add machining stock at that feature so that grinding or machining does not violate the final tolerance; machining allowance grades for castings are specified in ISO 8062-3."
+      }
+    ],
+    "internal_links": [
+      "draft direction -> Designing Draft Angles for Metal Castings: A Practical Guide for Engineers",
+      "high-temperature pouring of copper alloy castings -> Copper Alloy Castings: Challenges of High-Temperature Pouring (kept, shorter anchor)",
+      "lost foam casting -> Lost Foam Casting: Pattern Design for Complex Automotive Manifolds (kept, anchor was nearly the full title)",
+      "fill and solidification simulation -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot",
+      "clamp tonnage for molded parts -> Flash Prevention: Clamp Tonnage Calculation for Your Part Size",
+      "CNC machining pass on the casting -> page:services/cnc-machining (replaces the sheet metal service link)",
+      "casting articles -> page:blog/category/casting"
+    ],
+    "removed": "Company name and invented experience ('we've torn down enough tooling', 'rejections we see in incoming quality audits from clients migrating from other suppliers'); sheet metal service pitch and the sheet metal FAQ; ISO 9001 certificate wording; unsourced numbers: 15-40 % finishing labor, cavity pressures (the plastic range was even higher than the die casting range it was said to be lower than), gap widths, shot counts, ±0.05 and ±0.10 mm thresholds, 2-3 mm deviation, cycle times and euro costs in the finishing table, flash thicknesses, 0.1-0.2 mm stock, ±0.05-0.15 mm deflash variation, 50,000 and 200,000 units, 5 seconds, 5-10x, payback within a few thousand parts.",
+    "figures": [
+      "Round section in a two-part die: split at the widest point it releases from both halves; split above it, die steel overhangs the part and forms an undercut.",
+      "Die section with a stepped part: dimension A within one die half, dimension B across the parting line, which carries die closure and mismatch variation."
+    ],
+    "standards": "ISO 2768-1 (withdrawn 1989 edition) replaced by ISO 2768:2026 with no class values; ISO 2768 was wrongly cited as the rule for dimensions crossing the parting line, which was rewritten as a general die closure explanation; ISO 8062-3 named for casting tolerance and machining allowance grades.",
+    "unsourced": "All numbers listed under 'removed' had no source and were removed or made qualitative. Corrected from general engineering knowledge: 6061 has no die-cast equivalent; a trim press is not robotic deflashing; the 'thermal mass keeps copper molten longer at the parting line' explanation was replaced by pouring temperature, mold type and fin toughness; the heading 'Position Against the Longest Continuous Edge' contradicted its section; the explanation of uneven pressure was replaced by separating force and die deflection. The qualitative contents of the finishing and material tables (relative costs, typical processes, removal difficulty) are kept without a source."
+  }
+}

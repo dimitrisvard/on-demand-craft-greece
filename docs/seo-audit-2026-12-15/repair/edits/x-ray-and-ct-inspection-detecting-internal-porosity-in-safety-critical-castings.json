@@ -1,0 +1,267 @@
+{
+  "slug": "x-ray-and-ct-inspection-detecting-internal-porosity-in-safety-critical-castings",
+  "meta_title": "X-Ray & CT Inspection for Casting Porosity | Microns Hub",
+  "meta_description": "X-ray and CT inspection of castings: how gas and shrinkage porosity form, when 2D radiography is enough, what sets CT resolution and how acceptance is set.",
+  "excerpt": "How X-ray radiography and CT find internal porosity in safety-critical castings: defect types, detection limits, reference radiographs and zoned acceptance.",
+  "edits": [
+    {
+      "find": "<p>A single 200-micron gas pore sitting at the root of a fillet in a suspension knuckle can propagate into a fatigue crack within 40,000 load cycles. This is the reality",
+      "replace": "<p>A single small gas pore sitting at the root of a fillet in a suspension knuckle can be the starting point of a fatigue crack. This is the reality",
+      "note": "invented pore size and cycle count removed"
+    },
+    {
+      "find": "X-ray radiography and computed tomography (CT) are the only non-destructive methods capable of resolving this class of defect volumetrically, and understanding",
+      "replace": "X-ray radiography and computed tomography (CT) are the main non-destructive methods that image this class of defect inside the wall, and understanding",
+      "note": "'only' corrected (ultrasonic testing also detects internal flaws)"
+    },
+    {
+      "find": "<p>At Microns Hub, we run X-ray and CT inspection as a standard verification gate for aluminum and zinc die castings, sand castings, and investment castings destined for automotive, industrial, and off-highway applications. This guide covers",
+      "replace": "<p>X-ray and CT inspection is used as a verification gate for aluminium and zinc die castings, sand castings and investment castings in automotive, industrial and off-highway applications. This guide covers",
+      "note": "Microns Hub inspection claim removed"
+    },
+    {
+      "find": "<li>2D X-ray radiography (per ASTM E505 / ISO 5579) is sufficient for wall thickness verification and gross porosity screening, but CT is required to size and locate individual pores in complex 3D geometries.</li><li>Acceptance criteria must reference a specific standard and severity level — ASTM E155 reference radiographs or ISO 10042 quality levels — never a subjective visual call.</li><li>Voxel resolution, not just machine wattage, determines the smallest detectable pore; a 450 kV system without the correct focal spot and detector pairing will still miss sub-100-micron defects.</li>",
+      "replace": "<li>2D X-ray radiography (performed to the basic rules of ISO 5579 or EN 12681-1) is sufficient for gross porosity screening, but CT is needed to size and locate individual pores in complex 3D geometries.</li><li>Acceptance criteria must reference a specific standard and severity level, for example ASTM E505 or ASTM E155 reference radiographs, never a subjective visual call.</li><li>Voxel size, focal spot and magnification, not machine power alone, determine the smallest detectable pore; a high-voltage system with the wrong focal spot and detector pairing still misses fine porosity.</li>",
+      "note": "E505 is a set of reference radiographs, not a radiography procedure; ISO 10042 (welded aluminium joints) removed; unsourced kV and pore size removed"
+    },
+    {
+      "find": "Gas porosity forms when dissolved hydrogen (in aluminum alloys such as A356, A380, or Al 6061-T6 castings) or entrapped air/combustion gases (in high-pressure die casting) come out of solution during solidification and become trapped as spherical or near-spherical voids. Gas pores are typically 0,05 mm to 2 mm in diameter, smooth-walled, and distributed relatively uniformly",
+      "replace": "Gas porosity forms when dissolved hydrogen comes out of solution during solidification (in aluminium casting alloys such as A356 or A380), or when air and gases from the die lubricant are entrapped during fill (in high-pressure die casting), leaving spherical or near-spherical voids. Gas pores are smooth-walled and often distributed relatively uniformly",
+      "note": "6061-T6 is a wrought alloy, removed; trapped air is not 'out of solution', corrected; unsourced size range removed"
+    },
+    {
+      "find": "and their interconnected nature can create continuous leak paths through an otherwise sound wall.</p>",
+      "replace": "and their interconnected nature can create continuous leak paths through an otherwise sound wall. Process and design measures that reduce both types are covered in the guide to <a data-link=\"article:d366b052-d32e-4d68-b3fc-956f8f1bed36\">minimizing porosity in high-pressure die casting</a>.</p>",
+      "note": "required link to the HPDC porosity article"
+    },
+    {
+      "find": "<p>In thin-wall die castings (below 2,5 mm), micro-porosity often forms",
+      "replace": "<p>In thin-wall die castings, micro-porosity often forms",
+      "note": "unsourced threshold removed"
+    },
+    {
+      "find": "which is precisely why CT reconstruction — where the part is rebuilt as a true 3D density map — has become the standard for safety-critical thin-wall aluminum housings.</p>",
+      "replace": "which is precisely why CT reconstruction, where the part is rebuilt as a true 3D density map, is increasingly used for safety-critical thin-wall aluminium housings.</p>",
+      "note": "'has become the standard' softened"
+    },
+    {
+      "find": "allowing any internal plane to be sliced and examined independently.</p>",
+      "replace": "allowing any internal plane to be sliced and examined independently.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>Two pores at different depths on one ray give a single shadow in a 2D radiograph</title><line x1=\"80\" y1=\"180\" x2=\"620\" y2=\"60\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"180\" x2=\"620\" y2=\"300\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><rect x=\"300\" y=\"110\" width=\"120\" height=\"140\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><line x1=\"80\" y1=\"180\" x2=\"620\" y2=\"150\" stroke=\"#0f766e\" stroke-width=\"2\"/><circle cx=\"330\" cy=\"166\" r=\"7\" fill=\"#b45309\"/><circle cx=\"390\" cy=\"163\" r=\"7\" fill=\"#b45309\"/><circle cx=\"80\" cy=\"180\" r=\"7\" fill=\"#1f2a37\"/><rect x=\"620\" y=\"60\" width=\"14\" height=\"240\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><rect x=\"620\" y=\"143\" width=\"14\" height=\"14\" fill=\"#b45309\"/><text x=\"80\" y=\"215\" text-anchor=\"middle\" fill=\"#1f2a37\">X-ray source</text><text x=\"360\" y=\"275\" text-anchor=\"middle\" fill=\"#1f2a37\">Casting wall</text><text x=\"627\" y=\"325\" text-anchor=\"middle\" fill=\"#1f2a37\">Detector</text><text x=\"360\" y=\"50\" text-anchor=\"middle\" fill=\"#b45309\">Two pores, one shadow</text></svg><figcaption>Illustration: in a 2D radiograph, two pores at different depths on the same ray project onto one spot of the detector, so their depth and number are lost; CT resolves them in 3D (not to scale).</figcaption></figure>",
+      "note": "figure: depth ambiguity of a 2D projection"
+    },
+    {
+      "find": "<tr><td>Governing Standard</td><td>ASTM E505, ISO 5579, EN 12681-1</td><td>ASTM E1441, ASTM E1570, VDI/VDE 2630</td></tr>",
+      "replace": "<tr><td>Related Standards</td><td>ISO 5579, EN 12681-1; reference radiographs ASTM E505, E155</td><td>ASTM E1441, ASTM E1570, ISO 15708, VDI/VDE 2630</td></tr>",
+      "note": "E505/E155 shown as reference radiographs; ISO 15708 added (pool entry exists)"
+    },
+    {
+      "find": "<tr><td>Typical Detectable Pore Size</td><td>0,3-0,5 mm (thickness-dependent)</td><td>0,02-0,1 mm depending on voxel size</td></tr><tr><td>Scan Time per Part</td><td>10-60 seconds</td><td>3-45 minutes depending on resolution</td></tr>",
+      "replace": "<tr><td>Detectable Pore Size</td><td>Larger; depends on wall thickness and overlap</td><td>Smaller; depends on voxel size</td></tr><tr><td>Scan Time per Part</td><td>Seconds</td><td>Minutes or longer, depending on resolution</td></tr>",
+      "note": "unsourced detection sizes and scan times made qualitative"
+    },
+    {
+      "find": "<tr><td>Relative Cost per Part</td><td>Lower (€3-€15 typical)</td><td>Higher (€25-€150+ depending on size/resolution)</td></tr>",
+      "replace": "<tr><td>Relative Cost per Part</td><td>Lower</td><td>Higher, rising with size and resolution</td></tr>",
+      "note": "invented euro prices removed"
+    },
+    {
+      "find": "Many of our automotive and hydraulics clients run a hybrid model: 100% 2D screening on the production line, combined with CT sampling at a defined AQL frequency to validate that the 2D screening threshold is still catching what matters.</p>",
+      "replace": "Many automotive and hydraulic programs run a hybrid model: 2D screening of every part on the production line, combined with CT sampling at a defined frequency to confirm that the 2D screening threshold still catches what matters.</p>",
+      "note": "'our clients' made neutral"
+    },
+    {
+      "find": "<tr><td>Under 3 mm (thin-wall die casting)</td><td>90-160 kV</td><td>Under 5 microns (microfocus)</td><td>0,015-0,04 mm</td></tr><tr><td>3-10 mm (standard aluminum housings)</td><td>160-225 kV</td><td>5-100 microns</td><td>0,04-0,1 mm</td></tr><tr><td>10-30 mm (steel/iron structural castings)</td><td>225-450 kV</td><td>0,4-1 mm</td><td>0,1-0,3 mm</td></tr><tr><td>Over 30 mm (heavy industrial castings)</td><td>450 kV-9 MeV</td><td>1-3 mm</td><td>0,3-1 mm</td></tr>",
+      "replace": "<tr><td>Thin-wall die castings</td><td>Low</td><td>Microfocus</td><td>Finest</td></tr><tr><td>Standard aluminium housings</td><td>Medium</td><td>Microfocus or minifocus</td><td>Fine</td></tr><tr><td>Steel and iron structural castings</td><td>High</td><td>Larger focal spot</td><td>Coarser</td></tr><tr><td>Heavy industrial castings</td><td>Very high, up to linear accelerators</td><td>Large</td><td>Coarsest</td></tr>",
+      "note": "unsourced kV, focal spot and resolution values replaced by the trend"
+    },
+    {
+      "find": "<th scope=\"col\">Recommended kV Range</th>",
+      "replace": "<th scope=\"col\">Tube Voltage Needed</th>",
+      "note": "header matches qualitative values"
+    },
+    {
+      "find": "<th scope=\"col\">Typical Achievable Resolution</th>",
+      "replace": "<th scope=\"col\">Achievable Resolution</th>",
+      "note": "header matches qualitative values"
+    },
+    {
+      "find": "is what allows microfocus CT systems to resolve sub-50-micron porosity in thin-wall aluminum parts even though the raw detector pixel pitch is coarser than that.",
+      "replace": "is what allows microfocus CT systems to resolve pores in thin-wall aluminium parts that are smaller than the raw detector pixel pitch. The magnification is the ratio of the source-to-detector distance to the source-to-object distance, and only a small focal spot keeps the magnified image sharp.",
+      "note": "unsourced size removed; magnification relation stated"
+    },
+    {
+      "find": "tied to a statistical detection probability (POD) curve where possible.</p>",
+      "replace": "tied to a statistical detection probability (POD) curve where possible.</p><figure class=\"article-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" viewBox=\"0 0 720 360\" width=\"720\" height=\"360\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"14\"><title>CT set-up with rotating part between source and detector and geometric magnification</title><text x=\"360\" y=\"40\" text-anchor=\"middle\" fill=\"#0f766e\">M = SDD / SOD</text><line x1=\"80\" y1=\"180\" x2=\"620\" y2=\"70\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"180\" x2=\"620\" y2=\"290\" stroke=\"#9ca3af\" stroke-width=\"1.5\"/><circle cx=\"80\" cy=\"180\" r=\"7\" fill=\"#1f2a37\"/><text x=\"80\" y=\"155\" text-anchor=\"middle\" fill=\"#1f2a37\">Source</text><circle cx=\"300\" cy=\"180\" r=\"45\" fill=\"#e5e7eb\" stroke=\"#1f2a37\" stroke-width=\"2\"/><path d=\"M300,120 A60,60 0 0,1 360,180\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/><polygon points=\"353,172 360,187 367,172\" fill=\"#0f766e\"/><text x=\"300\" y=\"262\" text-anchor=\"middle\" fill=\"#1f2a37\">Rotating part</text><rect x=\"620\" y=\"70\" width=\"14\" height=\"220\" fill=\"#9ca3af\" stroke=\"#1f2a37\" stroke-width=\"2\"/><text x=\"627\" y=\"58\" text-anchor=\"middle\" fill=\"#1f2a37\">Detector</text><line x1=\"80\" y1=\"300\" x2=\"300\" y2=\"300\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"293\" x2=\"80\" y2=\"307\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"300\" y1=\"293\" x2=\"300\" y2=\"307\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"190\" y=\"292\" text-anchor=\"middle\" fill=\"#1f2a37\">SOD</text><line x1=\"80\" y1=\"335\" x2=\"620\" y2=\"335\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"80\" y1=\"328\" x2=\"80\" y2=\"342\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><line x1=\"620\" y1=\"328\" x2=\"620\" y2=\"342\" stroke=\"#1f2a37\" stroke-width=\"1.5\"/><text x=\"450\" y=\"327\" text-anchor=\"middle\" fill=\"#1f2a37\">SDD</text></svg><figcaption>Illustration: in CT the part rotates between source and detector; moving it closer to the source enlarges its image by the geometric magnification M, the source-to-detector distance divided by the source-to-object distance (not to scale).</figcaption></figure>",
+      "note": "figure: CT set-up and geometric magnification"
+    },
+    {
+      "find": "<tr><td>ASTM E155</td><td>Reference radiographs for aluminum/magnesium sand/permanent mold castings</td><td>Structural sand castings</td></tr><tr><td>ISO 10042</td><td>Quality levels for imperfections in fusion-welded aluminum joints</td><td>Welded aluminum assemblies</td></tr><tr><td>EN 12681-1</td><td>Founding — Radiographic testing</td><td>General European casting QA baseline</td></tr><tr><td>ASTM E1441 / E1570</td><td>Computed tomography practice and standard practice</td><td>CT scanning procedure qualification</td></tr><tr><td>VDI/VDE 2630</td><td>Guideline for industrial CT dimensional metrology</td><td>CT-based GD&T verification, ISO 2768 conformance</td></tr>",
+      "replace": "<tr><td>ASTM E155</td><td>Reference radiographs for aluminum/magnesium castings</td><td>Sand and permanent mold castings</td></tr><tr><td>EN 12681-1</td><td>Founding — Radiographic testing — Film techniques</td><td>General European casting QA baseline</td></tr><tr><td>ASTM E1441 / E1570</td><td>Guide to computed tomography; practice for fan beam CT examination</td><td>CT scanning procedure qualification</td></tr><tr><td>VDI/VDE 2630</td><td>Guideline for industrial CT dimensional metrology</td><td>CT-based GD&T verification against the drawing</td></tr>",
+      "note": "ISO 10042 (welded joints, not castings) removed; E1441/E1570 scopes corrected; ISO 2768 reference removed from the table"
+    },
+    {
+      "find": "<p>Severity level acceptance (Level 1 through Level 4 under ASTM E505, for example) is typically negotiated between the OEM and the foundry at the drawing stage, based on the criticality zone of the casting. A high-stress fillet radius near a bolt hole in a steering component will carry a far stricter severity level — often Level 1, permitting only minimal isolated porosity — than a low-stress cosmetic boss on the same part, which might be accepted at Level 3.</p>",
+      "replace": "<p>The <a data-link=\"src:astm-e505\">ASTM E505 reference radiographs for aluminium and magnesium die castings</a> illustrate categories of discontinuities at graded severity levels. Which level is acceptable is not set by the standard: it is negotiated between the OEM and the foundry at the drawing stage, based on the criticality zone of the casting. A high-stress fillet radius near a bolt hole in a steering component carries a far stricter severity level, permitting only minimal isolated porosity, than a low-stress cosmetic boss on the same part.</p>",
+      "note": "E505 source with its scope; unsourced level numbers removed; acceptance by agreement"
+    },
+    {
+      "find": "Components produced with <a href=\"/en/blog/die-casting-insert-pins-embedding-steel-threads-in-aluminum-housings\" data-link=\"article:e762e81b-42ae-4001-bfe0-fe020bacac10\">die casting insert pins embedding steel threads in aluminum housings</a> require particular attention",
+      "replace": "Components with <a data-link=\"article:e762e81b-42ae-4001-bfe0-fe020bacac10\">steel thread inserts cast into aluminium housings</a> require particular attention",
+      "note": "anchor shortened (was the full title)"
+    },
+    {
+      "find": "<p>Similarly, parts produced via <a href=\"/en/blog/centrifugal-casting-producing-seamless-tubes-and-cylindrical-bushings\" data-link=\"article:80c63bc8-747e-4bcd-b818-85ca17680314\">centrifugal casting for seamless tubes and cylindrical bushings</a> present a different porosity signature: because centrifugal force pushes denser material outward during rotation, any residual gas porosity concentrates toward the inner bore, which is exactly the surface most critical for sealing and bearing fit in hydraulic bushings. CT sectioning along the radial axis is the only reliable way to quantify this gradient. In assemblies where cast housings are paired with formed enclosures or brackets, our <a href=\"/en/services/sheet-metal\" data-link=\"page:services/sheet-metal\">sheet metal fabrication services</a> team coordinates directly with the casting inspection group so that mating tolerances and porosity-driven wall thickness variance are reconciled before final assembly, avoiding fit-up issues discovered only at the end of the line.</p>",
+      "replace": "<p>Similarly, parts produced by <a data-link=\"article:80c63bc8-747e-4bcd-b818-85ca17680314\">centrifugal casting</a> present a different porosity signature: because centrifugal force pushes denser metal outward during rotation, lighter inclusions and residual gas porosity concentrate toward the inner bore, the surface that is machined for sealing and bearing fit in hydraulic bushings. CT slices perpendicular to the axis, or sectioned samples, show whether the machining allowance on the bore removes this zone completely.</p><p>Porosity matters most where machining cuts into it. A pore that is harmless below an as-cast surface can open up on a sealing face or bearing bore during <a data-link=\"page:services/cnc-machining\">CNC machining of the casting</a>, so the inspection zones and acceptance levels should account for the machining allowance on those faces.</p>",
+      "note": "anchor shortened; 'only reliable way' softened; sheet metal team claim and link removed; machining consideration with service link"
+    },
+    {
+      "find": "<tr><th scope=\"col\">Defect Type</th><th scope=\"col\">Typical Size Range</th><th scope=\"col\">Fatigue Risk</th><th scope=\"col\">Common Acceptance Approach</th></tr></thead><tbody><tr><td>Gas Porosity (spherical)</td><td>0,1-2 mm</td><td>Low-Moderate</td><td>Cluster density and area % per ASTM E505</td></tr><tr><td>Shrinkage Porosity (dendritic)</td><td>0,2-5 mm</td><td>High</td><td>Zero tolerance in critical stress zones</td></tr><tr><td>Micro-porosity (dispersed)</td><td>0,02-0,15 mm</td><td>Moderate (cumulative)</td><td>Volume % threshold via CT, e.g. under 0,5%</td></tr><tr><td>Inclusions (oxide film, sand)</td><td>0,1-3 mm</td><td>High</td><td>Zero tolerance near machined surfaces</td></tr><tr><td>Cold Shut / Lap</td><td>Linear, 1-20 mm</td><td>Very High</td><td>Reject regardless of size in load path</td></tr>",
+      "replace": "<tr><th scope=\"col\">Defect Type</th><th scope=\"col\">Typical Appearance</th><th scope=\"col\">Fatigue Risk</th><th scope=\"col\">Common Acceptance Approach</th></tr></thead><tbody><tr><td>Gas Porosity (spherical)</td><td>Round, smooth-walled voids</td><td>Low-Moderate</td><td>Severity level against reference radiographs (ASTM E505 or E155)</td></tr><tr><td>Shrinkage Porosity (dendritic)</td><td>Irregular, branching voids</td><td>High</td><td>Zero tolerance in critical stress zones</td></tr><tr><td>Micro-porosity (dispersed)</td><td>Fine, dispersed network</td><td>Moderate (cumulative)</td><td>Agreed volume fraction threshold via CT</td></tr><tr><td>Inclusions (oxide film, sand)</td><td>Irregular, different density</td><td>High</td><td>Zero tolerance near machined surfaces</td></tr><tr><td>Cold Shut / Lap</td><td>Linear</td><td>Very High</td><td>Reject regardless of size in load path</td></tr>",
+      "note": "unsourced size ranges and 0,5 % threshold replaced by appearance and agreed thresholds"
+    },
+    {
+      "find": "<tr><td>Part envelope size</td><td>Larger parts require lower magnification, longer scan times</td><td>Parts over 300 mm often need split-scan stitching</td></tr><tr><td>Required voxel resolution</td><td>Sub-50-micron resolution can double scan time</td><td>Match resolution to smallest defect that matters, not maximum available</td></tr><tr><td>Material density (steel vs aluminum)</td><td>Denser materials need higher kV and longer exposure</td><td>Steel castings typically cost 30-60% more to scan than equivalent aluminum</td></tr>",
+      "replace": "<tr><td>Part envelope size</td><td>Larger parts require lower magnification, longer scan times</td><td>Large parts may need several scans stitched together</td></tr><tr><td>Required voxel resolution</td><td>Finer resolution increases scan time</td><td>Match resolution to smallest defect that matters, not maximum available</td></tr><tr><td>Material density (steel vs aluminum)</td><td>Denser materials need higher kV and longer exposure</td><td>Steel castings cost more to scan than aluminium parts of similar size</td></tr>",
+      "note": "unsourced 300 mm, 'double' and 30-60 % removed"
+    },
+    {
+      "find": "First, at process qualification, full CT scans of initial sample parts (typically 3-5 units per cavity) establish a porosity baseline",
+      "replace": "First, at process qualification, full CT scans of initial sample parts from every cavity establish a porosity baseline",
+      "note": "unsourced sample count removed"
+    },
+    {
+      "find": "validate that gating, venting, and thermal balance in the die are producing acceptable internal quality before serial production begins.",
+      "replace": "validate that gating, venting and thermal balance in the die are producing acceptable internal quality before serial production begins; where the gating was designed with <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">flow simulation of the gating</a>, the predicted weld lines and last-to-fill zones are the first places to look.",
+      "note": "link to the simulation-driven gating article"
+    },
+    {
+      "find": "either 100% X-ray screening (for high-criticality automotive components) or a documented sampling plan with full traceability satisfies PPAP and IATF 16949 documentation requirements.</p>",
+      "replace": "either X-ray screening of every part (for high-criticality automotive components) or a documented sampling plan with full traceability supports the PPAP documentation that automotive customers require.</p>",
+      "note": "IATF 16949 claim softened (the article cannot verify what IATF 16949 requires)"
+    },
+    {
+      "find": "A hydraulic manifold operating at 350 bar and a decorative aluminum bezel",
+      "replace": "A high-pressure hydraulic manifold and a decorative aluminium bezel",
+      "note": "unsourced pressure removed"
+    },
+    {
+      "find": "<p>The most common technical error we see from external suppliers is specifying CT resolution in terms of machine capability rather than required defect detection size — a 225 kV system can produce a scan advertised as \"high resolution\" while still missing the 0,08 mm micro-porosity that matters in a thin-wall transmission housing, because the part-to-detector geometry was not optimized for magnification.",
+      "replace": "<p>A common technical error is specifying CT resolution in terms of machine capability rather than the defect size that must be detected: a scan advertised as \"high resolution\" can still miss the micro-porosity that matters in a thin-wall transmission housing if the source-object-detector geometry was not set for enough magnification.",
+      "note": "'we see from external suppliers' removed; unsourced kV and pore size removed"
+    },
+    {
+      "find": "rather than simply sorting good parts from bad ones after the fact.</p>",
+      "replace": "rather than simply sorting good parts from bad ones after the fact. Where leak paths are found in otherwise acceptable housings, <a data-link=\"article:86449a32-60dd-4c39-92e3-a0db8ab663b2\">vacuum impregnation of the casting</a> can seal them, within the limits the customer accepts. Further <a data-link=\"page:blog/category/casting\">casting quality guides</a> cover porosity, gating and repair in more detail.</p>",
+      "note": "impregnation article and topic page linked"
+    },
+    {
+      "find": "<p>Standard 2D radiography reliably detects porosity down to roughly 0,3-0,5 mm depending on wall thickness and material density, while microfocus CT with proper magnification setup can resolve individual pores as small as 0,02-0,05 mm in thin-wall aluminum sections. The actual detectable size",
+      "replace": "<p>2D radiography detects smaller pores in thin walls than in thick ones, and pores that overlap in projection can be missed, while microfocus CT with a proper magnification set-up resolves much smaller individual pores in thin-wall aluminium sections. The actual detectable size",
+      "note": "unsourced detection sizes removed"
+    },
+    {
+      "find": "<p>ASTM E505 is the most widely used reference radiograph standard for aluminum and magnesium die castings in automotive and industrial applications, while ASTM E155 applies to sand and permanent mold castings. European supply chains frequently reference EN 12681-1 as the baseline radiographic testing standard,",
+      "replace": "<p>ASTM E505 provides reference radiographs for aluminium and magnesium die castings, while ASTM E155 covers aluminium and magnesium castings such as sand and permanent mould castings. European supply chains frequently reference EN 12681-1 for the radiographic testing technique,",
+      "note": "'most widely used' softened; scopes stated"
+    },
+    {
+      "find": "causing hydraulic components to fail leak testing even when wall thickness and dimensions are within ISO 2768 tolerance.",
+      "replace": "causing hydraulic components to fail leak testing even when wall thickness and dimensions are within the drawing tolerances.",
+      "note": "ISO 2768 reference removed (general tolerances do not apply to as-cast walls)"
+    },
+    {
+      "find": "<p>2D X-ray inspection typically runs from €3 to €15 per part for standard automotive-scale aluminum castings, while full CT scanning ranges from €25 to over €150 per part depending on required resolution, part size, and reporting depth.",
+      "replace": "<p>2D X-ray inspection costs much less per part than full CT, because a radiograph takes seconds while a CT scan and its reconstruction take minutes or more; the CT price rises with required resolution, part size and reporting depth.",
+      "note": "invented euro prices removed"
+    },
+    {
+      "find": "where both internal soundness and external dimensional conformance to ISO 2768 tolerances must be confirmed from a single data set.</p>",
+      "replace": "where both internal soundness and external dimensional conformance must be confirmed from a single data set, including machined features toleranced to the <a data-link=\"src:iso-85741\">ISO 2768:2026 general tolerances</a>.</p>",
+      "note": "ISO 2768 corrected to the 2026 edition, limited to machined features"
+    },
+    {
+      "find": "internal porosity that is completely invisible to the naked eye, and often invisible to dye penetrant or magnetic particle testing, can sit undetected",
+      "replace": "internal porosity that is invisible to the naked eye, and out of reach of dye penetrant or magnetic particle testing, which only find defects at or just below the surface, can sit undetected",
+      "note": "reviewer: penetrant never detects fully internal pores; 'often' understated the limitation"
+    },
+    {
+      "find": "for a given part.</p><ul><li>Gas porosity and",
+      "replace": "for a given part.</p><h2>Key Takeaways</h2><ul><li>Gas porosity and",
+      "note": "reviewer: the takeaway list followed the introduction without a heading"
+    },
+    {
+      "find": "micro-porosity often forms as a fine dispersed network rather than discrete pores, driven by rapid solidification rates and turbulent gate filling.",
+      "replace": "micro-porosity often forms as a fine dispersed network rather than discrete pores, from air entrapped during turbulent gate filling and from interdendritic shrinkage.",
+      "note": "reviewer: rapid solidification does not drive porosity; causes restated"
+    },
+    {
+      "find": "The single biggest misconception in casting inspection procurement is that",
+      "replace": "A common misconception in casting inspection procurement is that",
+      "note": "reviewer: unsupported superlative softened"
+    },
+    {
+      "find": "tied to a statistical detection probability (POD) curve where possible.",
+      "replace": "tied to a probability of detection (POD) curve where possible.",
+      "note": "reviewer: POD spelled out correctly"
+    },
+    {
+      "find": "The most commonly referenced standards in European casting supply chains are summarized below.",
+      "replace": "Standards commonly referenced in casting supply chains are summarized below.",
+      "note": "reviewer: unverifiable ranking removed"
+    },
+    {
+      "find": "where differential shrinkage between the steel pin and the surrounding cast alloy frequently generates localized shrinkage porosity that 2D radiography",
+      "replace": "where the cold steel insert and the different shrinkage of steel and cast alloy can leave localized porosity or gaps that 2D radiography",
+      "note": "reviewer: frequency claim hedged; the insert also chills the melt"
+    },
+    {
+      "find": "This zoned acceptance approach, increasingly standard in automotive and off-highway supply chains,",
+      "replace": "This zoned acceptance approach, common in automotive and off-highway supply chains,",
+      "note": "reviewer: unverifiable trend claim softened"
+    },
+    {
+      "find": "where the gating was designed with <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">flow simulation of the gating</a>, the predicted",
+      "replace": "where the gating was designed with <a data-link=\"article:e3bd903c-afdf-4ecf-9b87-eb16f395bd34\">casting flow simulation</a>, the predicted",
+      "note": "reviewer: removed 'gating ... of the gating' repetition"
+    },
+    {
+      "find": "wastes the single most valuable output of the inspection:",
+      "replace": "wastes one of the most valuable outputs of the inspection:",
+      "note": "reviewer: superlative softened"
+    },
+    {
+      "find": "<h3>Which standard should I reference for porosity acceptance criteria on aluminum die castings?</h3>",
+      "replace": "<h3>Which standard is referenced for porosity acceptance on aluminium die castings?</h3>",
+      "note": "reviewer: first-person question rephrased"
+    },
+    {
+      "find": "CT scanning is strongly recommended for insert-to-casting interfaces because",
+      "replace": "CT scanning is the better tool for insert-to-casting interfaces because",
+      "note": "reviewer: neutral wording"
+    }
+  ],
+  "tables_edited": true,
+  "new_pool": [],
+  "log": {
+    "sources": [
+      { "pool_id": "astm-e505", "sentence": "The ASTM E505 reference radiographs for aluminium and magnesium die castings illustrate categories of discontinuities at graded severity levels." },
+      { "pool_id": "iso-85741", "sentence": "This dual-purpose capability makes CT particularly valuable for first-article inspection, where both internal soundness and external dimensional conformance must be confirmed from a single data set, including machined features toleranced to the ISO 2768:2026 general tolerances." }
+    ],
+    "internal_links": [
+      "minimizing porosity in high-pressure die casting -> Minimizing Porosity in High-Pressure Die Casting (HPDC): Design Strategies",
+      "steel thread inserts cast into aluminium housings -> Die Casting Insert Pins: Embedding Steel Threads in Aluminum Housings (kept, anchor shortened)",
+      "centrifugal casting -> Centrifugal Casting: Producing Seamless Tubes and Cylindrical Bushings (kept, anchor shortened)",
+      "casting flow simulation -> Simulation-Driven Gating Design: Predicting Cold Shuts Before First Shot",
+      "vacuum impregnation of the casting -> Vacuum Impregnation: Sealing Leak Paths in Hydraulic Castings",
+      "CNC machining of the casting -> page:services/cnc-machining (replaces the sheet metal service link)",
+      "casting quality guides -> page:blog/category/casting"
+    ],
+    "removed": "Microns Hub X-ray and CT inspection claim, 'our automotive and hydraulics clients', the sheet metal team coordination claim and its service link, 'errors we see from external suppliers', invented euro prices.",
+    "figures": [
+      "2D radiograph geometry: source, casting wall with two pores on one ray, single shadow on the detector (depth ambiguity)",
+      "CT set-up: source, rotating part, detector, SOD and SDD and geometric magnification M = SDD / SOD"
+    ],
+    "standards": "ASTM E505 and E155 described as reference radiographs (not radiography procedures); acceptance levels are agreed, not set by the standard. ISO 10042 removed (fusion-welded aluminium joints, not castings). ASTM E1441 described as a CT guide and E1570 as fan beam CT practice (per pool titles). ISO 2768 corrected to ISO 2768:2026, limited to machined features; removed where it was applied to as-cast walls. IATF 16949 requirement claim softened to PPAP documentation. ISO 15708 added to the CT row (pool entry iso-87453). ISO 19232 image quality indicators not mentioned (not in the pool).",
+    "unsourced": "Removed: 200-micron pore and 40,000 cycles, 'only' volumetric methods, 450 kV / sub-100-micron, gas pore 0,05-2 mm, thin-wall below 2,5 mm, detection sizes 0,3-0,5 mm and 0,02-0,1 mm (table and FAQ), scan times 10-60 s and 3-45 min, euro costs (table and FAQ), kV / focal spot / resolution table values, sub-50-micron, E505 Level 1-4 and Level 1 / Level 3 examples, defect size ranges and 0,5 % micro-porosity threshold, 300 mm stitching, 'double' scan time, 30-60 % steel premium, 3-5 units per cavity, 350 bar, 225 kV and 0,08 mm. Not verified: VDI/VDE 2630 and EN 12681-1 scopes (kept as named, EN 12681-1 title extended to film techniques from general knowledge); ISO 5579 named for basic radiography rules (pool entry iso-57742, not linked)."
+  }
+}
