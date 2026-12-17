@@ -74,13 +74,13 @@ export const CONTENT_CLAIM_RES: RegExp[] = [
   // payment terms
   /NET\s?-?[36]0|Zahlungsziel|échéance\s+\d|(?<![\p{L}])(?:30|60)\s?\/\s?(?:30|60)(?![\p{L}\d])/iu,
   // discounts, special prices, sponsorship
-  /discount|rabatt|remise|descuento|sconto|korting|(?<![\p{L}])rabat|zniżk|desconto|alennu|kedvezm|slev[ayu]|sponsor|educational pric|tiered pric|startup pric|Sonderkondition|tarifs? préférentiel|precios? (?:especial|preferent|educativ)|prezzi (?:agevolat|special)|speciale prijz|preços? (?:especia|preferenc)|zvýhodněn|kedvezményes ár|tarifas? preferen|tariffe preferenzial|voorkeurstarie|stawki preferencyjn|fortrinstakst|etuhinnoittel|fortrinnsbeting|bildungspreis|tarifs? éducati|prezzi per l['’]istruzione|onderwijstarie|cen(?:y|ami|ach) edukacyjn|preços? educativ|utbildningspris|uddannelsespris|koulutushin|utdanningspris|oktatási ár|vzdělávací(?:mi|ch)? cen|tarifs? (?:éducation|education)|precios? para educación|preços? para educação|education pricing|patrocin|patrocín|sponzor|szponz|sponsr|scont[oi]|onderwijsprijz|oppilaitoshin|fortrinnstakst/iu,
+  /discount|rabatt|remise|descuento|sconto|korting|(?<![\p{L}])rabat|zniżk|desconto|alennu|kedvezm|(?<![\p{L}])slev[ayu]|sponsor|educational pric|tiered pric|startup pric|Sonderkondition|tarifs? préférentiel|precios? (?:especial|preferent|educativ)|prezzi (?:agevolat|special)|speciale prijz|preços? (?:especia|preferenc)|zvýhodněn|kedvezményes ár|tarifas? preferen|tariffe preferenzial|voorkeurstarie|stawki preferencyjn|fortrinstakst|etuhinnoittel|fortrinnsbeting|bildungspreis|tarifs? éducati|prezzi per l['’]istruzione|onderwijstarie|cen(?:y|ami|ach) edukacyjn|preços? educativ|utbildningspris|uddannelsespris|koulutushin|utdanningspris|oktatási ár|vzdělávací(?:mi|ch)? cen|tarifs? (?:éducation|education)|precios? para educación|preços? para educação|education pricing|patrocin|patrocín|sponzor|szponz|sponsr|scont[oi]|onderwijsprijz|oppilaitoshin|fortrinnstakst/iu,
   // "our office is not a production facility": FACTS confirm the parts are made in Heraklion (owner, 15 Dec 2026)
   /(?<![\p{L}])(?:not|nicht|kein\p{L}*|pas|no es|non è|niet|geen|nie jest|não é|inte|ikke|ei ole|nem|není|nejsou)(?![\p{L}])[^.!?]{0,30}(?:production facility|manufacturing (?:facility|site|plant)|Produktionsstätte|Fertigungsstätte|Produktionsstandort|site de production|usine|planta de producción|instalación de producción|fábrica|stabilimento|productielocatie|productiefaciliteit|fabriek|zakład\p{L}* produkcyjn\p{L}*|instalação de produção|produktionsanläggning|produktionsanlæg|tuotantolaito\p{L}*|tehdas|produksjonsanlegg|gyártóüzem\p{L}*|výrobní\p{L}* závod\p{L}*)/iu,
   // a free DFM review
   new RegExp(`(?:${FREE_WORDS})\\p{L}*[^.!?]{0,40}DFM|DFM[^.!?]{0,40}(?:${FREE_WORDS})`, 'iu'),
   // market, volume and count figures
-  /largest markets|highest-volume|more than \d+|mehr als \d+|plus de \d+|más de \d+|più di \d+|meer dan \d+|ponad \d+|mais de \d+|över \d+|over \d+|yli \d+|több mint \d+|více než \d+|\d+\s+(?:[\p{L}-]+\s+){0,2}(?:industries|Branchen|secteurs|sectores|settori|sectoren|branż|setores|branscher|brancher|bransjer|toimialaa|iparág|odvětv)/iu,
+  /largest markets|highest-volume|more than \d+|mehr als \d+|plus de \d+|más de \d+|più di \d+|meer dan \d+|ponad \d+|mais de \d+|(?<![\p{L}])över \d+|(?<![\p{L}])over \d+|yli \d+|több mint \d+|více než \d+|\d+\s+(?:[\p{L}-]+\s+){0,2}(?:industries|Branchen|secteurs|sectores|settori|sectoren|branż|setores|branscher|brancher|bransjer|toimialaa|iparág|odvětv)/iu,
 ];
 
 const contentClaim = (sentence: string): boolean => hasUnconfirmedClaim(sentence) || CONTENT_CLAIM_RES.some((re) => re.test(sentence));
@@ -642,10 +642,10 @@ export function photoFor(url: string | undefined, position: number): PhotoRef | 
   return STAND_IN_PHOTOS[position % STAND_IN_PHOTOS.length];
 }
 
-/** Process photos for the Our work cards, chosen from the card's process text. */
+/** Process photos for the Our work cards, chosen from the card's process name (the first meta field). */
 const PROCESS_PHOTOS: Array<{ re: RegExp; photos: PhotoRef[] }> = [
-  { re: /inject|spritzg|moul|mold|moldeo|stampaggio|spuitg|wtrysk|injeç|formsprut|ruisku|fröccs|vstřik/iu, photos: [W('injection-molding-3', 600, 800), W('injection-molding-2', 800, 600)] },
-  { re: /sheet|blech|tôle|chapa|lamiera|plaat|blach|plåt|plade|ohutlevy|levy|lemez|plech/iu, photos: [W('sheet-metal-fabrication-28', 601, 800), W('sheet-metal-fabrication-24', 601, 800), W('sheet-metal-fabrication-12', 601, 800)] },
+  { re: /inject|spritzg|moul|mold|moldeo|stampaggio|spuitg|wtrysk|injeç|formsprut|sprøyt|sprøjt|ruisku|fröccs|vstřik/iu, photos: [W('injection-molding-3', 600, 800), W('injection-molding-2', 800, 600)] },
+  { re: /sheet|blech|tôle|chapa|lamiera|plaat|blach|plåt|plade|(?<![\p{L}])plate(?![\p{L}])|ohutlevy|levy|lemez|plech/iu, photos: [W('sheet-metal-fabrication-28', 601, 800), W('sheet-metal-fabrication-24', 601, 800), W('sheet-metal-fabrication-12', 601, 800)] },
   { re: /cnc|turn|mill|dreh|fräs|tourn|fraise|torne|fresa|torni|draai|frez|toczen|svarv|fräs|drej|fræs|sorv|mars|soustruž|frézov/iu, photos: [W('milling-turning-47', 800, 600), W('milling-turning-52', 600, 800), W('milling-turning-44', 600, 800), W('milling-turning-15', 600, 800)] },
 ];
 
@@ -900,7 +900,8 @@ export function contentPageView(slug: ContentSlug, row: ContentRowLike | null, l
                 description: CASE_FIGURES_CONFIRMED ? strip(c.description) : '',
                 fields,
                 process,
-                photo: processPhoto(`${process} ${c.title}`, ci),
+                // the process name only: a case title can name another process (it changed the Czech first case)
+                photo: processPhoto(process, ci),
               };
             });
           if (!cases.length) return;
