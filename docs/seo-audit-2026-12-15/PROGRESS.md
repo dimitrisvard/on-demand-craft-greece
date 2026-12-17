@@ -1094,3 +1094,23 @@ since 16 Dec 00:07); the nightly meta repair wrote 332 (16 Dec) and 8 (17 Dec) r
 fixes failed the same way. Retranslation requests retried on the day of their first failure meet that day's closed
 run and wait a day before they are sent again, so after the billing fix some arrive up to a day later.
 
+## Translations by translator agents (17 Dec)
+
+The AI Gateway still refuses every Gemini call with 402, so on the owner's instruction the translations are written
+by Sonnet translator agents through the pipeline's own code (`scripts/seo-repair/translate/`, README there):
+`translateToLanguage()` runs unchanged and only its model call is answered from files. Every answer is checked
+before use (link tags, placeholders, block tags, length, leftover English, numbers, meta rules, table cells), the
+link pass computes the addresses for the language, and the rows are written by guarded migrations that keep the
+previous values in `article_revisions` and close the open retranslation requests. The translations consumer now
+skips a request that is closed, so a later Gemini run does not redo these.
+
+- Pilot: one article into 13 languages, reviewed in full: complete and accurate, numbers and standards kept, no
+  false claims; about one wrong technical term per article (GD&T rendered as GPS in German, "aanzet" for draft in
+  Dutch, a turning term for undercut in Hungarian). Fixed, and the translator prompt now has a term self-check; a
+  reviewer reads every eighth translation and a fixer corrects major and critical findings.
+- Done: 416 translations, all checks passed: batch 1 in all 13 languages (260, in place) and part of batch 2 (72 in
+  place, 84 new language versions), migrations 0036 to 0061. Links to articles that do not exist yet in a language
+  stay as text with their reference; the nightly link pass links them once the target exists.
+- Stopped on the owner's instruction (17 Dec, about 11:15 UTC) to finish the rest of the work order first; to be
+  resumed from here: batches 2 (remainder) to 10, about 2,170 translations. Answers of jobs cut off are cached.
+
