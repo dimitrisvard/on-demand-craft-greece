@@ -7,6 +7,7 @@ import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, 
 import { isServiceSubLanguage } from '../data/serviceSubs';
 import { serviceSubsText } from '../data/serviceSubs-i18n';
 import { localizedPath } from '../slugs';
+import { ARTICLE_AUTHOR, authorCopy } from '../author';
 
 interface RenderArticleInput {
   lang: Lang;
@@ -61,7 +62,19 @@ export function renderArticleFromRow(input: RenderArticleInput): string {
   </figure>`
     : '';
 
-  const author = authorName ? `${escapeHtml(copy.writtenBy)} ${escapeHtml(authorName)}, ` : '';
+  // Named author with the LinkedIn profile (owner request 18-19 Dec 2026); a row's own author_name still wins.
+  const author = authorName
+    ? `${escapeHtml(copy.writtenBy)} ${escapeHtml(authorName)}, `
+    : `${escapeHtml(copy.writtenBy)} <a href="${escapeHtml(ARTICLE_AUTHOR.linkedin)}" rel="author noopener">${escapeHtml(ARTICLE_AUTHOR.name)}</a>, `;
+  const aCopy = authorCopy(lang);
+  const authorBox = authorName
+    ? ''
+    : `    <aside class="article-author">
+      <h2>${escapeHtml(aCopy.about)}</h2>
+      <p>${escapeHtml(aCopy.bio)}</p>
+      <p><a href="${escapeHtml(ARTICLE_AUTHOR.linkedin)}" rel="author noopener">${escapeHtml(aCopy.profile)}</a></p>
+    </aside>
+`;
   const byline = publishedDisplay
     ? `  <p>${author}<time datetime="${escapeHtml(publishedIso)}">${publishedDisplay}</time></p>`
     : (author ? `  <p>${author.replace(/, $/, '')}</p>` : '');
@@ -123,7 +136,7 @@ ${hero}
     <div>
 ${body}
     </div>
-${sourcesHtml}${ctaHtml}${relatedHtml}    <footer>
+${authorBox}${sourcesHtml}${ctaHtml}${relatedHtml}    <footer>
       <p><a href="${blogIndexPath}">&larr; ${escapeHtml(t(lang, 'blog_back_to_blog', 'Back to Blog'))}</a></p>
       <p><time datetime="${escapeHtml(modifiedIso)}">${escapeHtml(modifiedIso.slice(0, 10))}</time></p>
     </footer>
