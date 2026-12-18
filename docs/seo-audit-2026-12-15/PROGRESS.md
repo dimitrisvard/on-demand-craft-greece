@@ -1247,14 +1247,15 @@ shared view model (`middleware/labels/contentPageLabels.ts`, used by React and t
   too (it changed the Czech first case). The match now reads the process name only, with those words added: every
   language now shows the same ten case photos as English (checked against the live rows of all 14 languages).
 
-## Before and after (final full audit, 17 Dec 2026)
+## Before and after (final full audit, 18 Dec 2026)
 
-Full crawl of https://www.micronshub.eu, GitHub run 50042760321 (`seo-audit.yml`, mode full, 11:31 UTC): sitemap
-3,150 URLs, 3,413 addresses crawled, all answering 200 (2,534 self-canonical articles, 630 other pages), pool 369
-entries. Article translations are **paused at the owner's request** (416 of about 2,590 written, see "Translations by
-translator agents"); every open line below except the pool check and the three Our work pages comes from them.
+Full crawl of https://www.micronshub.eu, GitHub run 50205097710 (`seo-audit.yml`, mode full, 18 Dec 01:55 UTC, after
+the sitemap rebuild and an hour for the page cache): sitemap 3,402 URLs, 3,710 addresses crawled, all answering 200
+(2,786 self-canonical articles, 630 other pages), pool 369 entries. All article translations are done (2,587 rows,
+terminology audit included). The earlier run of 17 Dec 11:31 (run 50042760321), taken while translations were paused,
+is kept in git history.
 
-| Check | 15 Dec 2026 | 17 Dec 2026 | Target | |
+| Check | 15 Dec 2026 | 18 Dec 2026 | Target | |
 |---|---|---|---|---|
 | Unknown path returns 404 | no (200, same 5,280-byte shell) | yes (10/10) | yes | ok |
 | Indexable 200 pages missing from the sitemap | 198 | 0 | 0 | ok |
@@ -1267,26 +1268,28 @@ translator agents"); every open line below except the pool check and the three O
 | Glued spacing around inline elements | 1,008 articles (links), 94 (bold) | 0 / 0 | 0 | ok |
 | Pages with a canonical count other than 1, or not self-canonical | 0 | 0 | 0 | ok |
 | hreflang not reciprocal | 13 | 0 | 0 | ok |
-| Titles over 60 or with an ellipsis | 2,174 articles, 41 topic pages | 1,510 translated articles; 0 English articles, 0 topic, 0 main pages | 0 | translations |
-| Descriptions with an ellipsis, cut, over 160 or under 120 | 1,700+ | 1,544 translated articles; 0 English articles, 0 main pages | 0 | translations |
+| Titles over 60 or with an ellipsis | 2,174 articles, 41 topic pages | 0 articles, 0 topic, 0 main pages | 0 | ok |
+| Descriptions with an ellipsis, cut, over 160 or under 120 | 1,700+ | 0 articles, 0 main pages | 0 | ok |
 | Pages with H1 count other than 1 | 1 | 0 | 0 | ok |
-| Distinct `og:image` across pages | 1 | 3,150 for 3,150 indexable pages | one per page | ok |
-| Main pages with no image in Worker HTML | 504 of 532 | 0 missing against React (parity, 162 pages); 3 of 630 with fewer than English on the full run (Our work da/fi/nb), 0 after the fix (deploy of 12e33c5, 11:50 UTC) | only by design | ok |
+| Main pages whose H2 count differs from English | (not measured) | 0 | 0 | ok |
+| Distinct `og:image` across pages | 1 | 3,402 for 3,402 indexable pages | one per page | ok |
+| Main pages with fewer images in Worker HTML than English | 504 of 532 with none | 0 of 630 | 0 | ok |
 | Images without alt | 19 per language on two pages | 0 | 0 | ok |
-| Articles with one or two pool sources | 0 of 2,451 | 615 of 2,534 (all 199 English) | all | translations |
+| Articles with one or two pool sources | 0 of 2,451 | 2,786 of 2,786 | all | ok |
 | External links outside the pool | 0 | 0 | 0 | ok |
 | Pool entries dead or unchecked for 8 days | n/a | 360 unchecked (pool filled 15 Dec; first weekly check Mon 21 Dec) | 0 | 21 Dec |
-| Articles with sales boilerplate | 198 English and their translations | 1,906 translated, 0 English | 0 | translations |
+| Articles with sales boilerplate | 198 English and their translations | 0 | 0 | ok |
 | First-person certification claims | 16 English articles and their translations | 0 | 0 | ok |
-| Articles present in all 14 languages | 156 of 199 | 163 of 199 | 199 | translations |
-| Main pages with fewer links in `<main>` than English | (not measured) | 67 (missing article versions) | 0 | translations |
+| Articles present in all 14 languages | 156 of 199 | 199 of 199 | 199 | ok |
+| Main pages with fewer links in `<main>` than English | (not measured) | 0 (29 service sub-pages fixed by aa6e48c) | 0 | ok |
+| Service pages with fewer than 25 internal links in `<main>` | (not measured) | 0 | 0 | ok |
+| App routes without `X-Robots-Tag: noindex` | (not measured) | 0 | 0 | ok |
 | Worker HTML against rendered page (Phase 5 acceptance) | (not measured) | 162 pages, 0 differences | 0 | ok |
 
-All 199 English articles pass every article check (titles, descriptions, sources, no sales text, no certificate
-claims). What the translations close when they resume: the 2,335 translated rows are rewritten from the repaired
-English (titles, descriptions, sources and sales text with them) and the 336 missing versions are created; the 67
-main pages then link the same articles as English.
+The only open line is the pool check: the weekly check of the 369 outbound sources runs for the first time on Monday
+21 Dec and closes it unless a source has gone dead.
 
-Owner items still open: `MANUAL.md` (Cloudflare agent tags and one-hop https, AI Gateway billing, sitemap resubmission
+Owner items still open: `MANUAL.md` (Cloudflare agent tags and one-hop https, AI Gateway billing (now only for future
+automatic translations and the nightly title fixes), sitemap resubmission
 and the January console comparison, 3D printing photo, `/terms` indexing, author data, `sameAs`, About and Our work
 photos and figures, opening hours, service figures).
