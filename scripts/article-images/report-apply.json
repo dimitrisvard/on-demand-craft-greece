@@ -1,0 +1,115 @@
+{
+ "at": "2026-12-18T22:02:41.543Z",
+ "mode": "dry",
+ "missingPictures": 0,
+ "missingSample": [],
+ "rows": 2787,
+ "perLang": {
+  "en": 199,
+  "de": 199,
+  "fr": 199,
+  "es": 199,
+  "it": 199,
+  "nl": 199,
+  "pl": 199,
+  "sv": 199,
+  "da": 199,
+  "fi": 200,
+  "cs": 199,
+  "hu": 199,
+  "pt": 199,
+  "nb": 199
+ },
+ "rules": {
+  "first-h2": 1835,
+  "after-list": 952
+ },
+ "alreadyHadPicture": 0,
+ "articlesWithoutTranslations": [],
+ "samples": [
+  {
+   "lang": "en",
+   "slug": "5-axis-vs-3-axis-cnc-milling-when-the-extra-cost-pays-for-itself",
+   "rule": "first-h2",
+   "alt": "Understanding the Fundamental Differences",
+   "around": "n these savings outweigh them for the parts and volumes in question</li>\n</ul>\n\n<figure class=\"article-figure\"><img src=\"/blog-images/5-axis-vs-3-axis-cnc-milling-when-the-extra-cost-pays-for-itself-detail.webp\" alt=\"Understanding the Fundamental Differences\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Understanding the Fundamental Differences</h2>\n<p>Tradit"
+  },
+  {
+   "lang": "en",
+   "slug": "acetron-gp-vs-delrin-choosing-the-right-acetal-copolymer",
+   "rule": "first-h2",
+   "alt": "Material Chemistry and Manufacturing Fundamentals",
+   "around": "orm and quantity, so compare current quotes rather than rules of thumb</li></ul><figure class=\"article-figure\"><img src=\"/blog-images/acetron-gp-vs-delrin-choosing-the-right-acetal-copolymer-detail.webp\" alt=\"Material Chemistry and Manufacturing Fundamentals\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Material Chemistry and Manufacturing Fundamentals</h2><p"
+  },
+  {
+   "lang": "en",
+   "slug": "achieving-0-005mm-a-designer-s-guide-to-tight-tolerance-machining",
+   "rule": "after-list",
+   "alt": "Understanding the Physics of Tight Tolerance Machining",
+   "around": "all fraction of the tolerance, at the 20 °C reference temperature</li>\n</ul>\n\n\n\n<figure class=\"article-figure\"><img src=\"/blog-images/achieving-0-005mm-a-designer-s-guide-to-tight-tolerance-machining-detail.webp\" alt=\"Understanding the Physics of Tight Tolerance Machining\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Understanding the Physics of Tight Tolerance Machining</"
+  },
+  {
+   "lang": "de",
+   "slug": "achieving-0-005mm-a-designer-s-guide-to-tight-tolerance-machining",
+   "rule": "after-list",
+   "alt": "Die Physik der Bearbeitung mit engen Toleranzen verstehen",
+   "around": "n Bruchteil der Toleranz beträgt, bei der Referenztemperatur von 20 °C</li></ul><figure class=\"article-figure\"><img src=\"/blog-images/achieving-0-005mm-a-designer-s-guide-to-tight-tolerance-machining-detail.webp\" alt=\"Die Physik der Bearbeitung mit engen Toleranzen verstehen\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Die Physik der Bearbeitung mit engen Toleranzen verstehe"
+  },
+  {
+   "lang": "en",
+   "slug": "adaptive-clearing-toolpaths-reducing-cycle-time-in-hardened-steel-pockets",
+   "rule": "first-h2",
+   "alt": "Why Conventional Pocketing Fails in Hardened Steel",
+   "around": " shortens cavity roughing compared with zigzag or offset strategies.</li>\n</ul>\n<figure class=\"article-figure\"><img src=\"/blog-images/adaptive-clearing-toolpaths-reducing-cycle-time-in-hardened-steel-pockets-detail.webp\" alt=\"Why Conventional Pocketing Fails in Hardened Steel\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Why Conventional Pocketing Fails in Hardened Steel</h2>\n"
+  },
+  {
+   "lang": "en",
+   "slug": "aerospace-machining-standards-meeting-as9100-requirements",
+   "rule": "first-h2",
+   "alt": "Understanding AS9100 Core Requirements",
+   "around": "ement ensures design changes are properly controlled and documented</li>\n</ul>\n\n<figure class=\"article-figure\"><img src=\"/blog-images/aerospace-machining-standards-meeting-as9100-requirements-detail.webp\" alt=\"Understanding AS9100 Core Requirements\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Understanding AS9100 Core Requirements</h2>\n<p><a href=\""
+  },
+  {
+   "lang": "de",
+   "slug": "aerospace-machining-standards-meeting-as9100-requirements",
+   "rule": "first-h2",
+   "alt": "Die Kernanforderungen der AS9100 verstehen",
+   "around": "nstruktionsänderungen ordnungsgemäß gelenkt und dokumentiert werden</li>\n</ul>\n\n<figure class=\"article-figure\"><img src=\"/blog-images/aerospace-machining-standards-meeting-as9100-requirements-detail.webp\" alt=\"Die Kernanforderungen der AS9100 verstehen\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Die Kernanforderungen der AS9100 verstehen</h2>\n<p>Die <"
+  },
+  {
+   "lang": "en",
+   "slug": "alodine-chem-film-conductive-coating-for-electronics-chassis",
+   "rule": "first-h2",
+   "alt": "Understanding Alodine Chemical Film Process",
+   "around": "electrical resistance, used for EMI shielding and grounding continuity</li></ul><figure class=\"article-figure\"><img src=\"/blog-images/alodine-chem-film-conductive-coating-for-electronics-chassis-detail.webp\" alt=\"Understanding Alodine Chemical Film Process\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Understanding Alodine Chemical Film Process</h2><p>Alodi"
+  },
+  {
+   "lang": "en",
+   "slug": "aluminum-2024-t3-vs-6082-t6-structural-choices-for-european-markets",
+   "rule": "first-h2",
+   "alt": "Fundamental Metallurgical Differences",
+   "around": "ions, while 6082-T6 is designed to EN 1999 (Eurocode 9) for structures</li></ul><figure class=\"article-figure\"><img src=\"/blog-images/aluminum-2024-t3-vs-6082-t6-structural-choices-for-european-markets-detail.webp\" alt=\"Fundamental Metallurgical Differences\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Fundamental Metallurgical Differences</h2><p>The distinc"
+  },
+  {
+   "lang": "de",
+   "slug": "aluminum-2024-t3-vs-6082-t6-structural-choices-for-european-markets",
+   "rule": "first-h2",
+   "alt": "Grundlegende metallurgische Unterschiede",
+   "around": " während 6082-T6 für Tragwerke nach EN 1999 (Eurocode 9) bemessen wird</li></ul><figure class=\"article-figure\"><img src=\"/blog-images/aluminum-2024-t3-vs-6082-t6-structural-choices-for-european-markets-detail.webp\" alt=\"Grundlegende metallurgische Unterschiede\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Grundlegende metallurgische Unterschiede</h2><p>Der Unte"
+  },
+  {
+   "lang": "en",
+   "slug": "aluminum-6061-t6-vs-7075-t6-when-to-pay-for-the-extra-strength",
+   "rule": "after-list",
+   "alt": "Material Properties and Mechanical Performance",
+   "around": "fference comes mostly from the material price, not from machining time</li></ul><figure class=\"article-figure\"><img src=\"/blog-images/aluminum-6061-t6-vs-7075-t6-when-to-pay-for-the-extra-strength-detail.webp\" alt=\"Material Properties and Mechanical Performance\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Material Properties and Mechanical Performance</h2><p>Un"
+  },
+  {
+   "lang": "en",
+   "slug": "aluminum-a380-vs-a356-selecting-the-right-alloy-for-strength-and-flow",
+   "rule": "after-list",
+   "alt": "Chemical Composition and Fundamental Properties",
+   "around": "nt moulds and usually heat treated to T6 (not to scale).</figcaption></figure>\n\n<figure class=\"article-figure\"><img src=\"/blog-images/aluminum-a380-vs-a356-selecting-the-right-alloy-for-strength-and-flow-detail.webp\" alt=\"Chemical Composition and Fundamental Properties\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Chemical Composition and Fundamental Properties</h2>\n<p>"
+  }
+ ]
+}
