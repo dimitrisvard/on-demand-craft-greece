@@ -1,5 +1,11 @@
 {
  "limit": 0,
- "regen": [],
- "run": 3
+ "regen": [
+  "blog-images/cooling-channel-design-conformal-vs-straight-line-layout-differences.webp",
+  "blog-images/from-step-to-g-code-how-we-verify-your-cad-for-manufacturability.webp",
+  "blog-images/mold-flow-analysis-identifying-weld-lines-before-cutting-steel.webp",
+  "blog-images/tolerances-in-die-casting-what-is-realistic-for-nadca-standards-detail.webp",
+  "blog-images/x-ray-and-ct-inspection-detecting-internal-porosity-in-safety-critical-castings-detail.webp"
+ ],
+ "run": 4
 }
