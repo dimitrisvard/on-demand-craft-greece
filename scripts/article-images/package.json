@@ -1,0 +1,6 @@
+{
+  "name": "article-images",
+  "private": true,
+  "type": "module",
+  "description": "One-off generator and applier for the blog article pictures (Dec 2026)."
+}
