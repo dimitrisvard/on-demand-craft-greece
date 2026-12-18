@@ -11,7 +11,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
+process.on('uncaughtException', (e) => {
+  console.log(`::error title=generate crashed::${String(e?.stack || e).replace(/\n/g, ' | ').slice(0, 900)}`);
+  process.exit(1);
+});
+process.on('unhandledRejection', (e) => {
+  console.log(`::error title=generate rejected::${String(e?.stack || e).replace(/\n/g, ' | ').slice(0, 900)}`);
+  process.exit(1);
+});
+const { default: sharp } = await import('sharp');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -125,4 +133,7 @@ const report = {
 };
 writeFileSync(join(here, 'report-generate.json'), JSON.stringify(report, null, 1) + '\n');
 console.log(JSON.stringify({ ...report, failures: failures.slice(0, 5) }));
+if (fatal) console.log(`::error title=fatal::${fatal.slice(0, 600)}`);
+for (const f of failures.slice(0, 3)) console.log(`::warning title=failed ${f.file}::${String(f.error).slice(0, 400)}`);
+console.log(`::notice title=generate summary::attempted ${report.attempted}, failed ${report.failed}, present ${report.present}/${report.expected}, ${report.seconds}s`);
 if (fatal) process.exit(1);
