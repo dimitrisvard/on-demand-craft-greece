@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           git config user.name "article-images bot"
           git config user.email "actions@users.noreply.github.com"
-          git add scripts/article-images/report-apply.json scripts/article-images/report-purge.txt 2>/dev/null || true
+          for f in scripts/article-images/report-apply.json scripts/article-images/report-purge.txt; do [ -f "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then exit 0; fi
           git commit -q -m "Article images: apply report [skip ci]"
           for i in 1 2 3; do

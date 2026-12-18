@@ -83,7 +83,7 @@ for (const a of manifest) {
 const report = { at: new Date().toISOString(), mode, missingPictures: missing.length, missingSample: missing.slice(0, 10) };
 if (missing.length) {
   writeFileSync(join(here, 'report-apply.json'), JSON.stringify(report, null, 1) + '\n');
-  console.error(`pictures not live yet: ${missing.length}`);
+  console.log(`::error title=pictures not live::${missing.length} missing, e.g. ${missing.slice(0, 3).join('; ')}`);
   process.exit(1);
 }
 
@@ -157,4 +157,5 @@ if (mode === 'write') {
 }
 writeFileSync(join(here, 'report-apply.json'), JSON.stringify(report, null, 1) + '\n');
 console.log(JSON.stringify({ ...report, samples: report.samples.length }, null, 1));
+console.log(`::notice title=apply ${mode}::rows ${report.rows}, written ${report.written ?? '-'}, already ${report.alreadyHadPicture}, rules ${JSON.stringify(report.rules)}, langs ${Object.keys(report.perLang || {}).length}, no-translation ${report.articlesWithoutTranslations.length}${report.writeError ? ', ERROR ' + report.writeError.slice(0, 200) : ''}`);
 if (report.writeError) process.exit(1);
