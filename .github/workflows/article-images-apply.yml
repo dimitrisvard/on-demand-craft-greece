@@ -1,0 +1,64 @@
+name: Article images - apply to the live articles
+
+# Owner request (18-19 Dec 2026): put the generated article pictures live in every language. Runs
+# scripts/article-images/apply.mjs in the mode named in scripts/article-images/apply.json ("dry" or "write"),
+# purges the SEO cache after a write, and commits the report to the branch (GITHUB_TOKEN, starts nothing else).
+
+on:
+  push:
+    branches:
+      - 'claude/article-images'
+    paths:
+      - 'scripts/article-images/apply.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: article-images
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install wrangler and the cache purge tool
+        run: |
+          npm --prefix workers/ops ci
+          npm --prefix scripts/phase7 ci
+      - name: Apply
+        id: apply
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mode=$(jq -r .mode scripts/article-images/apply.json)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          node scripts/article-images/apply.mjs "$mode"
+      - name: Purge the SEO cache
+        if: ${{ steps.apply.outputs.mode == 'write' }}
+        working-directory: scripts/phase7
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node purge-kv.mjs --binding SEO_CACHE --prefix seo:v1: --remote | tee ../article-images/report-purge.txt
+      - name: Commit the report
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          git config user.name "article-images bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add scripts/article-images/report-apply.json scripts/article-images/report-purge.txt 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Article images: apply report [skip ci]"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
