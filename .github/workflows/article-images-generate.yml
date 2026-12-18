@@ -1,0 +1,57 @@
+name: Article images - generate
+
+# Owner request (18-19 Dec 2026): one featured and one in-text picture per English blog article, based on the
+# title, without text, shared by every translation. This job makes the missing pictures with Workers AI
+# (scripts/article-images/generate.mjs) and commits them to public/blog-images on the same branch. The commit is
+# made with GITHUB_TOKEN, so it starts no other workflow; the next push to the branch merges and deploys them.
+# Runs only on pushes to claude/article-images that change the manifest, the regen list or the script.
+
+on:
+  push:
+    branches:
+      - 'claude/article-images'
+    paths:
+      - 'scripts/article-images/manifest.json'
+      - 'scripts/article-images/regen.json'
+      - 'scripts/article-images/generate.mjs'
+      - '.github/workflows/article-images-generate.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: article-images
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install sharp
+        run: npm install --no-package-lock --no-save --prefix scripts/article-images sharp@0.33.5
+      - name: Generate missing pictures
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/article-images/generate.mjs
+      - name: Commit pictures and report
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          git config user.name "article-images bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/blog-images scripts/article-images/report-generate.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -q -m "Article images: generated pictures and report [skip ci]"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          exit 1
