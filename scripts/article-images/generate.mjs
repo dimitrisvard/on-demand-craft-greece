@@ -19,7 +19,6 @@ const MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
 const GEN_W = 1600;
 const GEN_H = 896;
 const CONCURRENCY = Number(process.env.IMG_CONCURRENCY || 4);
-const LIMIT = Number(process.env.IMG_LIMIT || 0); // 0 = all
 
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
@@ -29,7 +28,9 @@ if (!account || !token) {
 }
 
 const manifest = JSON.parse(readFileSync(join(here, 'manifest.json'), 'utf8'));
-const regen = new Set(JSON.parse(readFileSync(join(here, 'regen.json'), 'utf8')).regen || []);
+const regenFile = JSON.parse(readFileSync(join(here, 'regen.json'), 'utf8'));
+const regen = new Set(regenFile.regen || []);
+const LIMIT = Number(regenFile.limit || 0); // 0 = all
 
 const jobs = [];
 for (const a of manifest) {
