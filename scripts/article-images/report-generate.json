@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T21:40:48.735Z",
+ "at": "2026-12-18T21:44:19.443Z",
  "model": "@cf/black-forest-labs/flux-2-klein-9b",
- "attempted": 392,
+ "attempted": 5,
  "failed": 0,
  "fatal": null,
  "present": 398,
  "expected": 398,
- "seconds": 353,
+ "seconds": 7,
  "failures": []
 }
