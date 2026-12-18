@@ -37,6 +37,13 @@ Disallow: /admin/
 Disallow: /customer
 Disallow: /partner
 Disallow: /rest/
+# The public pages read their text from these four tables after load. Crawlers must be able to fetch them, or the
+# article page fell back to "not found" + noindex for Googlebot (Search Console live test, 18 Dec 2026). The longer
+# rule wins, so everything else under /rest/ stays blocked.
+Allow: /rest/v1/articles
+Allow: /rest/v1/service_pages
+Allow: /rest/v1/content_pages
+Allow: /rest/v1/tenants
 Disallow: /auth/
 Disallow: /storage/
 # Public images (article and service pictures) stay crawlable; the longer rule wins.

@@ -14,7 +14,8 @@ export function openCookieSettings(): void {
 
 /**
  * Tells the Google tag the visitor's choice (consent mode). index.html sets the default from the stored choice before
- * the tag loads: denied unless the visitor accepted, so analytics and advertising cookies are only set with consent.
+ * the tag loads: analytics granted unless the visitor declined (every visit is counted without a click on Accept),
+ * advertising denied unless the visitor accepted. Accept grants both; Decline denies both.
  */
 function updateGoogleConsent(choice: 'accepted' | 'declined'): void {
   const w = window as unknown as { gtag?: (...args: unknown[]) => void };

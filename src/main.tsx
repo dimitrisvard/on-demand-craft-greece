@@ -1,6 +1,7 @@
 import { i18nReady } from './i18n';
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
+import { captureServerContent } from './lib/serverContent';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/fira-code';
 import './index.css'
@@ -9,6 +10,9 @@ import './styles/blog-content.css'
 
 // Wait for the active locale (and the English fallback) before the first render, so no raw
 // keys or wrong-language text are painted while the catalogue chunk loads.
+// Keep the Worker's server-rendered body before React renders (src/lib/serverContent.ts).
+captureServerContent();
+
 i18nReady.finally(() => {
   createRoot(document.getElementById("root")!).render(<App />);
 });
