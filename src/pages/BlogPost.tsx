@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Calendar, Clock, ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { blogArticlePath, blogCategoryPath, blogIndexPath, relatedArticles, usab
 import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
 import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
 import { useServiceSubsText } from "@/lib/serviceSubsText";
+import { serverContentFor } from "@/lib/serverContent";
 
 interface Article {
   id: string;
@@ -41,7 +42,11 @@ const BlogPost = () => {
   const { i18n, t } = useTranslation();
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
+  // missing: the data API answered that no such article exists (only this shows not-found + noindex).
+  // loadFailed: the request itself failed (network, blocked by robots.txt for crawlers, server error).
   const [missing, setMissing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const location = useLocation();
   const currentLang = lang || i18n.language || 'en';
   // Category, breadcrumb and related articles come from the same categorised list as the Worker (rebuild Phase 2 item 8).
   const listLang = blogLang(currentLang);
@@ -63,45 +68,49 @@ const BlogPost = () => {
   }, [slug, currentLang]);
 
   // Slug of the published translation in `language` of the article that has `otherSlug` in some other language.
+  // Null only for a definite "none"; a failed request throws, so the caller does not mistake it for not-found.
   const findTranslation = async (otherSlug: string, language: string): Promise<string | null> => {
-    try {
-      const { data: source } = await supabase
-        .from('articles')
-        .select('translation_id')
-        .eq('slug', otherSlug)
-        .eq('status', 'published')
-        .not('translation_id', 'is', null)
-        .limit(1)
-        .maybeSingle();
-      if (!source?.translation_id) return null;
-      const { data: sibling } = await supabase
-        .from('articles')
-        .select('slug')
-        .eq('translation_id', source.translation_id)
-        .eq('language', language)
-        .eq('status', 'published')
-        .limit(1)
-        .maybeSingle();
-      return sibling?.slug && sibling.slug !== otherSlug ? sibling.slug : null;
-    } catch {
-      return null;
-    }
+    const { data: source, error: sourceError } = await supabase
+      .from('articles')
+      .select('translation_id')
+      .eq('slug', otherSlug)
+      .eq('status', 'published')
+      .not('translation_id', 'is', null)
+      .limit(1)
+      .maybeSingle();
+    if (sourceError) throw sourceError;
+    if (!source?.translation_id) return null;
+    const { data: sibling, error: siblingError } = await supabase
+      .from('articles')
+      .select('slug')
+      .eq('translation_id', source.translation_id)
+      .eq('language', language)
+      .eq('status', 'published')
+      .limit(1)
+      .maybeSingle();
+    if (siblingError) throw siblingError;
+    return sibling?.slug && sibling.slug !== otherSlug ? sibling.slug : null;
   };
 
   const fetchArticle = async () => {
     try {
       setLoading(true);
+      setMissing(false);
+      setLoadFailed(false);
       
-      // 1. Fetch the current article
+      // 1. Fetch the current article. maybeSingle: no row is data null without an error, so `error` here always
+      // means the request failed, never "no such article".
       const { data: currentArticle, error } = await supabase
         .from('articles')
         .select('*')
         .eq('slug', slug)
         .eq('language', currentLang)
         .eq('status', 'published')
-        .single();
+        .limit(1)
+        .maybeSingle();
 
-      if (error || !currentArticle) {
+      if (error) throw error;
+      if (!currentArticle) {
         // Language switch on an article keeps the old language's slug (/de/blog/<en-slug>): follow the same article's
         // translation in this language when there is one, otherwise show not-found (review of rebuild Phase 2).
         const translated = await findTranslation(slug!, currentLang);
@@ -109,18 +118,20 @@ const BlogPost = () => {
           navigate(`/${currentLang}/${getBlogSlug(currentLang)}/${translated}`, { replace: true });
           return;
         }
-        throw error ?? new Error('Article not found');
+        // A definite "no such article": the not-found page (the Worker answers 404 when seo.strict_404 is on); it
+        // no longer redirects to the blog index (rebuild Phase 2 item 1).
+        setArticle(null);
+        setMissing(true);
+        return;
       }
       setArticle(currentArticle);
-
-      setMissing(false);
       // Head tags (hreflang, canonical, JSON-LD) come from the Worker only (rebuild Phase 2 item 2).
     } catch (error) {
+      // The request failed (Googlebot obeys robots.txt and could not load /rest/v1/articles; or a network or
+      // server error). That is not "no such article": keep the Worker's article and never set noindex here.
       console.error('Error fetching article:', error);
-      // A missing article shows the not-found page (the Worker answers 404 when seo.strict_404 is on); it no
-      // longer redirects to the blog index (rebuild Phase 2 item 1).
       setArticle(null);
-      setMissing(true);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -146,6 +157,27 @@ const BlogPost = () => {
   }
 
   if (missing) return <NotFound />;
+  if (loadFailed) {
+    const serverHtml = serverContentFor(location.pathname);
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="pt-14 pb-16 container-custom mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            {serverHtml ? (
+              <div className="prose prose-lg prose-blue max-w-none" dangerouslySetInnerHTML={{ __html: serverHtml }} />
+            ) : (
+              <div role="alert" className="py-16 text-center">
+                <p className="text-lg text-mh-slate">{t('mh_blog_load_failed', 'This article could not be loaded. Please check your connection and try again.')}</p>
+                <Button className="mt-6 min-h-[44px] rounded-[8px] font-bold" onClick={() => fetchArticle()}>
+                  {t('mh_try_again', 'Try again')}
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!article) return null;
 
   const copy = blogCopy(listLang);

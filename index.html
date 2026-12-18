@@ -41,13 +41,15 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      // Consent mode: analytics and advertising storage stay denied until the visitor accepts in the cookie banner
-      // (choice in localStorage 'cookie_consent_choice'; CookieConsentBanner sends the update). See /en/cookie-policy.
+      // Consent mode: Google Analytics counts every visit, whether or not the visitor has answered the cookie banner;
+      // only an explicit "Decline" turns analytics storage off. Advertising storage stays denied until the visitor
+      // accepts (choice in localStorage 'cookie_consent_choice'; CookieConsentBanner sends the update).
       (function(){
         var c = null;
         try { c = localStorage.getItem('cookie_consent_choice'); } catch (e) {}
-        var v = c === 'accepted' ? 'granted' : 'denied';
-        gtag('consent', 'default', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+        var ads = c === 'accepted' ? 'granted' : 'denied';
+        var analytics = c === 'declined' ? 'denied' : 'granted';
+        gtag('consent', 'default', { analytics_storage: analytics, ad_storage: ads, ad_user_data: ads, ad_personalization: ads });
       })();
       gtag('js', new Date());
       function loadGtag() {
