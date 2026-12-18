@@ -1,6 +1,6 @@
 {
- "at": "2026-12-18T22:02:41.543Z",
- "mode": "dry",
+ "at": "2026-12-18T22:05:22.287Z",
+ "mode": "write",
  "missingPictures": 0,
  "missingSample": [],
  "rows": 2787,
@@ -110,6 +110,94 @@
    "rule": "after-list",
    "alt": "Chemical Composition and Fundamental Properties",
    "around": "nt moulds and usually heat treated to T6 (not to scale).</figcaption></figure>\n\n<figure class=\"article-figure\"><img src=\"/blog-images/aluminum-a380-vs-a356-selecting-the-right-alloy-for-strength-and-flow-detail.webp\" alt=\"Chemical Composition and Fundamental Properties\" width=\"1200\" height=\"672\" loading=\"lazy\" decoding=\"async\" /></figure>\n<h2>Chemical Composition and Fundamental Properties</h2>\n<p>"
+  }
+ ],
+ "backupRows": 2787,
+ "written": 2787,
+ "verify": [
+  {
+   "language": "cs",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "da",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "de",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "en",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "es",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "fi",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "fr",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "hu",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "it",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "nb",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "nl",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "pl",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "pt",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
+  },
+  {
+   "language": "sv",
+   "rows": 199,
+   "featured": 199,
+   "inText": 199
   }
  ]
 }
