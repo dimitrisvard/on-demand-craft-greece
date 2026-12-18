@@ -602,7 +602,7 @@
    "file": "blog-images/cooling-channel-design-conformal-vs-straight-line-layout-differences.webp",
    "w": 1600,
    "h": 896,
-   "prompt": "Editorial industrial photograph: a cutaway steel injection mould insert showing straight drilled cooling channels next to curved conformal channels. Realistic professional manufacturing photography, natural workshop lighting, rich detail, sharp focus, wide 16:9 composition. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
+   "prompt": "Editorial industrial photograph: a sectioned steel injection mould insert on a workbench, round straight drilled cooling bores on one side and smoothly curving conformal cooling channels following the cavity contour on the other, organic flowing shapes. Realistic professional manufacturing photography, natural workshop lighting, rich detail, sharp focus, wide 16:9 composition. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
   },
   "detail": {
    "file": "blog-images/cooling-channel-design-conformal-vs-straight-line-layout-differences-detail.webp",
@@ -1232,7 +1232,7 @@
    "file": "blog-images/from-step-to-g-code-how-we-verify-your-cad-for-manufacturability.webp",
    "w": 1600,
    "h": 896,
-   "prompt": "Editorial industrial photograph: an engineer reviewing a 3D part model on a monitor next to the finished machined aluminium part, no visible text. Realistic professional manufacturing photography, natural workshop lighting, rich detail, sharp focus, wide 16:9 composition. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
+   "prompt": "Editorial industrial photograph: a machinist inspecting a finished complex machined aluminium part on a granite surface plate next to a CNC machining centre, no computer screens. Realistic professional manufacturing photography, natural workshop lighting, rich detail, sharp focus, wide 16:9 composition. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
   },
   "detail": {
    "file": "blog-images/from-step-to-g-code-how-we-verify-your-cad-for-manufacturability-detail.webp",
@@ -1934,7 +1934,7 @@
    "file": "blog-images/mold-flow-analysis-identifying-weld-lines-before-cutting-steel.webp",
    "w": 1600,
    "h": 896,
-   "prompt": "Editorial industrial photograph: an engineer looking at a colourful mould flow simulation of a plastic part on a monitor, no visible text. Realistic professional manufacturing photography, natural workshop lighting, rich detail, sharp focus, wide 16:9 composition. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
+   "prompt": "Editorial industrial photograph: an engineer in a molding shop holding a grey injection molded plastic housing up to the light to inspect a faint weld line, injection molding machines behind him, no computer screens. Realistic professional manufacturing photography, natural workshop lighting, rich detail, sharp focus, wide 16:9 composition. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
   },
   "detail": {
    "file": "blog-images/mold-flow-analysis-identifying-weld-lines-before-cutting-steel-detail.webp",
@@ -3200,7 +3200,7 @@
    "file": "blog-images/tolerances-in-die-casting-what-is-realistic-for-nadca-standards-detail.webp",
    "w": 1200,
    "h": 672,
-   "prompt": "Close-up industrial macro photograph: close-up of calipers measuring a die cast aluminium part feature. Realistic, shallow depth of field, crisp detail, soft even light. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
+   "prompt": "Close-up industrial macro photograph: the ruby ball probe of a coordinate measuring machine touching the edge of a die cast aluminium part. Realistic, shallow depth of field, crisp detail, soft even light. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
   }
  },
  {
@@ -3524,7 +3524,7 @@
    "file": "blog-images/x-ray-and-ct-inspection-detecting-internal-porosity-in-safety-critical-castings-detail.webp",
    "w": 1200,
    "h": 672,
-   "prompt": "Close-up industrial macro photograph: close-up of an X-ray inspection image of a casting on a monitor, greyscale with no text. Realistic, shallow depth of field, crisp detail, soft even light. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
+   "prompt": "Close-up industrial macro photograph: a sawn-open aluminium casting cross-section showing small round internal gas porosity voids, under bright inspection light. Realistic, shallow depth of field, crisp detail, soft even light. Clean unbranded surfaces with no writing, no lettering, no numbers, no logos, no labels, no watermark."
   }
  },
  {
