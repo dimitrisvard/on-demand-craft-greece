@@ -14,6 +14,7 @@ import { localizedPath } from "../../middleware/slugs";
 import { blogArticlePath, blogCategoryPath, blogIndexPath, relatedArticles, usableImage } from "../../middleware/blog";
 import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
 import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
+import { ARTICLE_AUTHOR, authorCopy } from "../../middleware/author";
 import { useServiceSubsText } from "@/lib/serviceSubsText";
 import { serverContentFor } from "@/lib/serverContent";
 
@@ -241,8 +242,13 @@ const BlogPost = () => {
                     {extras.lastUpdated}: <time dateTime={article.updated_at}>{new Date(article.updated_at).toLocaleDateString(listLang, { year: 'numeric', month: 'long', day: 'numeric' })}</time>
                   </span>
                 )}
-                {article.author_name && (
+                {article.author_name ? (
                   <span className="font-semibold text-mh-slate">{copy.writtenBy} {article.author_name}</span>
+                ) : (
+                  <span className="text-mh-slate">
+                    {copy.writtenBy}{' '}
+                    <a href={ARTICLE_AUTHOR.linkedin} rel="author noopener" target="_blank" className="font-semibold text-mh-teal underline-offset-4 hover:underline">{ARTICLE_AUTHOR.name}</a>
+                  </span>
                 )}
               </div>
               {category && categoryName && (
@@ -273,6 +279,14 @@ const BlogPost = () => {
               className="prose prose-lg prose-blue max-w-none"
               dangerouslySetInnerHTML={{ __html: article.content }}
             />
+
+            {!article.author_name && (
+              <aside className="article-author mt-12 rounded-[10px] border border-mh-rule bg-mh-paper p-6">
+                <h2 className="m-0 text-[20px] font-extrabold tracking-[-0.02em] text-mh-graphite">{authorCopy(listLang).about}</h2>
+                <p className="mt-3 mb-3 text-[16px] leading-[1.55] text-mh-slate">{authorCopy(listLang).bio}</p>
+                <a href={ARTICLE_AUTHOR.linkedin} rel="author noopener" target="_blank" className="inline-flex min-h-[44px] items-center font-semibold text-mh-teal underline-offset-4 hover:underline">{authorCopy(listLang).profile}</a>
+              </aside>
+            )}
 
             {sources.length > 0 && (
               <section className="article-sources mt-12 border-t border-mh-rule pt-8">

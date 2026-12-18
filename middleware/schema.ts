@@ -5,6 +5,7 @@ import { SERVICES } from './services';
 import { localizedPath } from './slugs';
 import { COMPANY } from './company';
 import { serviceHeroPhoto } from './servicePhotos';
+import { authorPerson } from './author';
 
 // One Organization node per page (rebuild Phase 2 item 3). Every other node points at it by @id instead of
 // repeating a second Organization object (provider of a Service, publisher of an Article, mainEntity of About).
@@ -242,7 +243,8 @@ export function articleSchema(params: {
     inLanguage: params.lang,
     datePublished: params.createdAt,
     dateModified: params.updatedAt || params.createdAt,
-    author: params.authorName ? { '@type': 'Person', name: params.authorName } : ORG_REF,
+    // Named author on every article (owner request 18-19 Dec 2026): Person with the LinkedIn profile as url/sameAs.
+    author: params.authorName ? { '@type': 'Person', name: params.authorName } : { ...authorPerson(), worksFor: ORG_REF },
     publisher: ORG_REF,
     mainEntityOfPage: params.url,
   };

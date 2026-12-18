@@ -287,7 +287,9 @@ describe('structured data', () => {
     const base = { lang: 'en' as const, headline: 'Spot welding vs riveting', description: 'd', createdAt: '2026-01-01T00:00:00Z', url: 'u' };
     const a = JSON.parse(articleSchema({ ...base, updatedAt: '2026-03-04T00:00:00Z', image: null })) as Record<string, any>;
     expect(a.headline).toBe('Spot welding vs riveting');
-    expect(a.author).toEqual({ '@id': ORGANIZATION_ID });
+    // Named author (owner request 18-19 Dec 2026): a Person with the LinkedIn profile, working for the Organization.
+    expect(a.author).toMatchObject({ '@type': 'Person', name: 'Dimitris Vardalachakis', worksFor: { '@id': ORGANIZATION_ID } });
+    expect(a.author.sameAs[0]).toMatch(/^https:\/\/www\.linkedin\.com\/in\//);
     expect(a.image).toBeUndefined();
     expect(a.dateModified).toBe('2026-03-04T00:00:00Z');
     const b = JSON.parse(articleSchema({ ...base, updatedAt: null, image: 'https://www.micronshub.eu/logo.png', authorName: 'Jane Doe' })) as Record<string, any>;
