@@ -3,6 +3,7 @@
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LostReasonsCard } from '@/components/dashboard/LostReasonsCard';
+import { loadLostReasons } from '@/lib/lostReasons';
 import { act, flush, render, type Mounted } from './helpers';
 
 const fake = vi.hoisted(() => ({ tables: {} as Record<string, Array<Record<string, unknown>>>, error: null as unknown, upserts: [] as unknown[] }));
@@ -12,6 +13,7 @@ vi.mock('@/integrations/supabase/client', () => ({
       let rows = fake.tables[table] ?? [];
       const q: Record<string, unknown> = {
         eq: (c: string, v: unknown) => ((rows = rows.filter((r) => r[c] === v)), q),
+        not: (c: string) => ((rows = rows.filter((r) => r[c] !== null)), q),
         in: (c: string, v: unknown[]) => ((rows = rows.filter((r) => v.includes(r[c]))), q),
         upsert: async (row: unknown, o: unknown) => (fake.upserts.push([table, row, o]), { error: null }),
         then: (ok: (a: unknown) => unknown, no: (e: unknown) => unknown) => Promise.resolve(fake.error ? { data: null, error: fake.error, status: 404 } : { data: rows, error: null, status: 200 }).then(ok, no),
@@ -38,7 +40,7 @@ describe('LostReasonsCard', () => {
   it('shows the months and the ended quotes, those without a reason first, and saves the choice of the team', async () => {
     fake.tables = {
       quote_outcomes: [
-        { rfq_id: 'r1', quote_version: 1, reason: 'price', source: 'link', created_at: '2026-11-03T10:00:00Z' },
+        { rfq_id: 'r1', quote_version: 1, reason: 'price', source: 'link', ended_at: '2026-11-03T10:00:00Z', created_at: '2026-12-01T10:00:00Z' },
         { rfq_id: 'r9', quote_version: 1, reason: 'delivery_time', source: 'reply', created_at: '2026-10-03T10:00:00Z' },
       ],
       quote_workflows: [
@@ -69,9 +71,40 @@ describe('LostReasonsCard', () => {
     };
     await pick(0, 'project_stopped');
     await pick(1, 'other');
+    await pick(2, 'delivery_time');
     expect(fake.upserts).toEqual([
-      ['quote_outcomes', { rfq_id: 'r2', quote_version: 2, quote_workflow_id: 'q2', reason: 'project_stopped', source: 'staff' }, { onConflict: 'rfq_id,quote_version,source' }],
-      ['quote_outcomes', { rfq_id: 'r3', quote_version: 0, quote_workflow_id: null, reason: 'other', source: 'staff' }, { onConflict: 'rfq_id,quote_version,source' }],
+      ['quote_outcomes', { rfq_id: 'r2', quote_version: 2, quote_workflow_id: 'q2', reason: 'project_stopped', source: 'staff', ended_at: '2026-10-01T10:00:00Z' }, { onConflict: 'rfq_id,quote_version,source' }],
+      ['quote_outcomes', { rfq_id: 'r3', quote_version: 0, quote_workflow_id: null, reason: 'other', source: 'staff', ended_at: '2026-09-01T10:00:00Z' }, { onConflict: 'rfq_id,quote_version,source' }],
+      // a correction keeps the date of the answer it corrects
+      ['quote_outcomes', { rfq_id: 'r1', quote_version: 1, quote_workflow_id: 'q1', reason: 'delivery_time', source: 'staff', ended_at: '2026-11-03T10:00:00Z' }, { onConflict: 'rfq_id,quote_version,source' }],
+    ]);
+  });
+
+  it('a declined request is stored under its newest e-mailed quote, whatever the quote Workflow knows; quotes never sent are not listed', async () => {
+    const quote = (id: string, rfq_id: string, quote_version: number, status: string, sent_at: string | null = '2026-10-01T10:00:00Z') => ({ id, rfq_id, quote_version, status, sent_at, last_event_at: '2026-10-02T10:00:00Z', updated_at: '2026-12-02T10:00:00Z' });
+    fake.tables = {
+      quote_workflows: [
+        quote('q1', 'r1', 1, 'sent'),
+        quote('q2', 'r2', 1, 'cancelled'),
+        quote('q3', 'r2', 2, 'follow_up'),
+        quote('q4', 'r3', 1, 'expired', null),
+        quote('q5', 'r4', 1, 'awaiting_approval', null),
+        quote('q6', 'r5', 1, 'lost'),
+      ],
+      rfqs: [
+        { id: 'r1', rfq_number: 'RFQ-1', status: 'rejected', updated_at: '2026-10-05T10:00:00Z' },
+        { id: 'r2', rfq_number: 'RFQ-2', status: 'rejected', updated_at: '2026-10-04T10:00:00Z' },
+        { id: 'r3', rfq_number: 'RFQ-3', status: 'received', updated_at: '2026-10-05T10:00:00Z' },
+        { id: 'r4', rfq_number: 'RFQ-4', status: 'rejected', updated_at: '2026-10-03T10:00:00Z' },
+        { id: 'r5', rfq_number: 'RFQ-5', status: 'rejected', updated_at: '2026-11-03T10:00:00Z' },
+      ],
+    };
+    const { ended } = await loadLostReasons(new Date('2026-12-24T10:00:00Z'));
+    expect(ended.map((e) => [e.rfq_number, e.quote_version, e.quote_workflow_id, e.status, e.ended_at.slice(0, 10)])).toEqual([
+      ['RFQ-1', 1, 'q1', 'declined', '2026-10-05'],
+      ['RFQ-2', 2, 'q3', 'declined', '2026-10-04'],
+      ['RFQ-4', 0, null, 'declined', '2026-10-03'],
+      ['RFQ-5', 1, 'q6', 'lost', '2026-10-02'],
     ]);
   });
 

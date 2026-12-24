@@ -679,7 +679,7 @@ const TENDERS: TableSpec = {
 // Roadmap WP 2.3 (schema change 0314): why a quote was not ordered.
 const QUOTE_OUTCOMES: TableSpec = {
   id: true,
-  defaults: (now) => ({ quote_version: 0, quote_workflow_id: null, free_text: false, created_at: iso(now), updated_at: iso(now) }),
+  defaults: (now) => ({ quote_version: 0, quote_workflow_id: null, free_text: false, ended_at: null, created_at: iso(now), updated_at: iso(now) }),
   notNull: ['id', 'rfq_id', 'quote_version', 'reason', 'source'],
   checks: [],
   unique: [pkey('quote_outcomes'), plainKey('quote_outcomes_once_key', ['rfq_id', 'quote_version', 'source'])],

@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0314_quote_outcomes+92fe8f5dd96c',
+  version: '0314_quote_outcomes+2f9ed114770f',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1656,6 +1656,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'quote_workflow_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
         { name: 'reason', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'free_text', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'ended_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },

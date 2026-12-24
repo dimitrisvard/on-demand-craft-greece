@@ -107,7 +107,7 @@ describe('stop on reply', () => {
     expect(result.outcome).toBe('lost');
     expect(mails(h)).toEqual(['send']);
     expect(outcomes(h)).toHaveLength(1);
-    expect(outcomes(h)[0]).toMatchObject({ rfq_id: RFQ_ID, quote_version: 1, quote_workflow_id: QWID, reason: 'price', source: 'reply', free_text: true });
+    expect(outcomes(h)[0]).toMatchObject({ rfq_id: RFQ_ID, quote_version: 1, quote_workflow_id: QWID, reason: 'price', source: 'reply', free_text: true, ended_at: quoteRow(h).last_event_at });
     expect(h.ports.db.rows('business_events').find((e) => e.type === 'quote_lost')?.payload).toMatchObject({ lost_reason: 'price' });
   });
 
@@ -139,7 +139,15 @@ describe('stop on reply', () => {
 });
 
 describe('stop on the portal', () => {
-  const portal = (wait: string, status: string) => quote({ onWait: (name, h) => { if (name === wait) h.ports.db.tables.rfqs[0].status = status; } });
+  /** The request gets `status` during `wait`; `via`: who reported a decline (event quote_lost), `ago` days before that. */
+  const portal = (wait: string, status: string, via?: 'portal' | 'staff', ago = 0) =>
+    quote({
+      onWait: (name, h) => {
+        if (name !== wait) return;
+        h.ports.db.tables.rfqs[0].status = status;
+        if (via) h.ports.db.seed('business_events', [{ id: 'e-1', type: 'quote_lost', subject_type: 'rfq', subject_id: RFQ_ID, event_key: `quote_lost:${RFQ_ID}`, payload: { via }, created_at: new Date(h.ports.clock.now().getTime() - ago * DAY).toISOString() }]);
+      },
+    });
 
   it('accepted during the first, second or third wait: won, nothing more is sent', async () => {
     for (const [wait, sent] of [['wait-reply-s1-r0', ['send']], ['wait-reply-s2-r0', ['send', 'fu1']], ['wait-reply-s3-r0', ['send', 'fu1', 'fu2']], ['wait-reply-s4-r0', ['send', 'fu1', 'fu2', 'fu3']]] as const) {
@@ -150,10 +158,82 @@ describe('stop on the portal', () => {
   });
 
   it('declined there: lost (rfq_declined), no follow-up, the closing question', async () => {
-    const { h, result } = await portal('wait-reply-s1-r0', 'rejected');
+    const { h, result } = await portal('wait-reply-s1-r0', 'rejected', 'portal');
     expect(result.outcome).toBe('lost');
     expect(quoteRow(h)).toMatchObject({ status: 'lost', outcome_reason: 'rfq_declined' });
     expect(mails(h)).toEqual(['send', 'closing']);
+  });
+
+  it('rejected by the team, or nobody knows by whom: the closing question waits for the owner', async () => {
+    for (const [via, ago] of [['staff', 0], [undefined, 0], ['portal', 30]] as const) {
+      const { h, result } = await portal('wait-reply-s1-r0', 'rejected', via, ago);
+      expect(result.outcome).toBe('lost');
+      expect(mails(h)).toEqual(['send']);
+      expect(drafts(h).map((d) => [d.dedupe_key, d.status])).toEqual([[followUpDraftKey(QWID, 4), 'pending']]);
+    }
+  });
+});
+
+describe('flag off when a mail is due', () => {
+  /** agent.quote is off when `phase` is due and on again `days` later; `during` runs in between. */
+  async function parked(phase: string, days: number, during?: (h: QuoteHarness, step: DecidingStep) => Promise<void>) {
+    const h = harness();
+    const step = new DecidingStep();
+    h.ports.clock = { now: () => new Date(step.now) } as typeof h.ports.clock;
+    step.beforeDo = (name) => {
+      if (name === `flag-${phase}`) follow(h, {}, false);
+    };
+    step.hook = async (type, name) => {
+      if (type === 'quote-approved' && waitingHash(h)) await decideAndDeliver(h, step, { verb: 'approve' });
+      if (name !== `resume-flag-${phase}`) return;
+      step.now += days * DAY;
+      await during?.(h, step);
+      follow(h);
+      step.sendEvent('agent-resumed', {});
+    };
+    const { result } = await runCase(h, { step });
+    return { h, step, result, runs: h.ports.db.rows('agent_runs').map((r) => [String(r.idempotency_key).split(':').slice(2).join(':'), r.status]) };
+  }
+  const reply = (answer: Record<string, unknown>) => async (h: QuoteHarness, step: DecidingStep) => {
+    h.llm.answer('quote.classify_reply@v2', answer);
+    step.sendEvent('customer-reply', { inbound_email_id: await seedReply(h, { subject: `Re: ${RFQ_NUMBER}`, text: 'Synthetic answer.' }) });
+  };
+
+  it('nothing happened meanwhile: the follow-up goes out, in a run of its own', async () => {
+    const { h, result, runs } = await parked('fu2', 1);
+    expect(result.outcome).toBe('expired');
+    expect(mails(h)).toEqual(['send', 'fu1', 'fu2', 'fu3', 'closing']);
+    expect(runs).toEqual(expect.arrayContaining([['fu2', 'skipped'], ['fu2-2', 'succeeded']]));
+  });
+
+  it('a question asked meanwhile is handled first: no follow-up, the closing question is a draft', async () => {
+    const { h, result, runs } = await parked('fu2', 3, reply({ outcome: 'question', confidence: 0.9, summary: 'Asks.' }));
+    expect(result.outcome).toBe('expired');
+    expect(mails(h)).toEqual(['send', 'fu1']);
+    expect(drafts(h).map((d) => d.dedupe_key)).toEqual([followUpDraftKey(QWID, 4)]);
+    expect(runs).toEqual(expect.arrayContaining([['fu2', 'skipped'], ['fu2-2', 'skipped']]));
+    expect(runs.filter(([, status]) => status === 'running')).toEqual([]);
+  });
+
+  it('a "no" given meanwhile ends the quote; an automatic reply does not hold the follow-up back', async () => {
+    const lost = await parked('fu2', 3, reply({ outcome: 'lost', confidence: 0.95, summary: 'Declines.', lost_reason: 'price' }));
+    expect(lost.result.outcome).toBe('lost');
+    expect(mails(lost.h)).toEqual(['send', 'fu1']);
+    const auto = await parked('fu2', 1, reply({ outcome: 'auto_reply', confidence: 0.95, summary: 'Away.' }));
+    expect(mails(auto.h)).toEqual(['send', 'fu1', 'fu2', 'fu3', 'closing']);
+  });
+
+  it('the offer ran out meanwhile: no follow-up, the quote expires', async () => {
+    const { h, result, runs } = await parked('fu3', 6);
+    expect(result.outcome).toBe('expired');
+    expect(mails(h)).toEqual(['send', 'fu1', 'fu2', 'closing']);
+    expect(runs).toEqual(expect.arrayContaining([['fu3', 'skipped'], ['fu3-2', 'skipped']]));
+  });
+
+  it('a reply that came while the expiry was parked still counts', async () => {
+    const { h, result } = await parked('expire', 2, reply({ outcome: 'lost', confidence: 0.95, summary: 'Declines.', lost_reason: 'price' }));
+    expect(result.outcome).toBe('lost');
+    expect(mails(h)).toEqual(['send', 'fu1', 'fu2', 'fu3']);
   });
 });
 
@@ -194,6 +274,13 @@ describe('value.follow_up_confirm: one tap each', () => {
     expect(drafts(h).map((d) => [String(d.dedupe_key).split(':')[1], d.status])).toEqual([['fu1', 'expired'], ['closing', 'pending']]);
   });
 
+  it('an automatic reply that asks for no more mail withdraws it too, and nothing more is asked', async () => {
+    const { h, result } = await quote({ value: confirm, replies: { 'wait-reply-s2-r0': { answer: { outcome: 'auto_reply', confidence: 0.95, summary: 'Left the company.', no_further_contact: true } } } });
+    expect(result.outcome).toBe('expired');
+    expect(drafts(h).map((d) => [String(d.dedupe_key).split(':')[1], d.status])).toEqual([['fu1', 'expired']]);
+    expect(mails(h)).toEqual(['send']);
+  });
+
   it('the tap sends the draft text to the contact in the thread and counts it', async () => {
     let sent: unknown;
     const h = harness();
@@ -214,6 +301,14 @@ describe('value.follow_up_confirm: one tap each', () => {
 
   const send = (h: QuoteHarness, k: FollowUpNo | 4, body = 'Text', subject: string | null = 'S') =>
     quoteFollowUpSender.send({ env: h.env, ports: h.ports, draft: { subject, body, meta: { quote_workflow_id: QWID, k } }, idempotency_key: 'draft-1' } as unknown as Parameters<typeof quoteFollowUpSender.send>[0]);
+
+  it('the closing question sent weeks later does not move the day the quote ended', async () => {
+    const { h, step } = await quote({ value: confirm });
+    const ended = quoteRow(h).last_event_at;
+    step.now += 20 * DAY;
+    expect(await send(h, 4)).toMatchObject({ ok: true });
+    expect(quoteRow(h)).toMatchObject({ status: 'expired', last_event_at: ended });
+  });
 
   it('the tap is refused with a code when things have changed since', async () => {
     const { h } = await quote({ value: confirm });

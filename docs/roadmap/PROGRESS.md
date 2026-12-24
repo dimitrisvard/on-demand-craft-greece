@@ -95,9 +95,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
 - **Why a quote was not ordered** (`quote_outcomes`, one row per request, quote version and source `reply`, `link`, `staff`):
   codes, precedence and sums by month in `workers/shared/src/business/quote-outcomes.ts`; a new reason = one entry in
-  `LOST_REASONS`, no migration. Server: `recordOutcome` and `hasOutcome` in `workers/ops/src/outcomes/store.ts`.
+  `LOST_REASONS`, no migration. A reason counts in the month the quote ended (`ended_at`; for a lost or expired
+  `quote_workflows` row that is `last_event_at`). Server: `recordOutcome` and `hasOutcome` in `workers/ops/src/outcomes/store.ts`.
 - **A mail of a quote** (quote, follow-ups, closing question): `sendQuoteMail` and `recordQuoteMail` in
-  `workers/ops/src/mail-out/quote-send.ts`. "Ordered or declined elsewhere?": `requestState()` in `outcomes/request-state.ts`.
+  `workers/ops/src/mail-out/quote-send.ts`. "Ordered or declined elsewhere?": `requestState()` in
+  `outcomes/request-state.ts`; `declinedOnPortal()` there tells the customer's "no" from the team's Reject.
 - **A link in a mail that records something:** as `outcomes/links.ts` (own HKDF info text, expiry) and `outcomes/page.ts`:
   GET shows one button, only POST writes. `withdrawDraft()` takes a draft back that is out of date. First real entry of
   `DRAFT_SENDERS`: `workers/ops/src/drafts/quote-follow-up.ts`.
@@ -123,18 +125,24 @@ What visitors can see without a switch; newest last.
   when the offer is over (day 15; before, day 14). Then, and after a "no", one question with four answer links.
 - **Not asked** when the reason is known, the customer wants no more mail, the request was ordered after all, or the flag is off.
 - **Answer link:** signed, 120 days, no login. Opening it shows one button; only the button records, once per quote.
-- **Stops:** order or acceptance on the portal = won; declined there = lost (new). After a customer's question or an undecided
+- **Stops:** order or acceptance on the portal = won; declined there = lost (new). When the team
+  rejected the request, the closing question is a draft. After a customer's question or an undecided
   reply card no follow-up goes out any more (before, they went on), and the closing question becomes a draft. An automatic
   reply or "Ignore" lets them go on. No follow-up after the offer's validity.
+- **Flag switched off when a mail is due:** once it is on again, replies of that time are read first (the mail waits one hour
+  for them); an offer that ran out meanwhile gets no follow-up.
 - **One tap each (D-4):** "Ask before each follow-up" on the flag card. Each one is then a draft; it is withdrawn when the customer
-  writes, orders, or the next one is due. Checked again at the tap.
+  writes (also an automatic reply that asks for no more mail), orders, or the next one is due. Checked again at the tap.
 - **Lost by e-mail:** the reason in the mail is stored as a code. A reply to a quote that is over now gives a Telegram notice.
 - **Dashboard:** Analytics → "Lost reasons by month" and the quotes that ended, with a choice of reason (staff wins over
-  link, link over e-mail); declined requests without an agent quote are listed too. The approval window shows the later mails.
+  link, link over e-mail); declined requests without an agent quote are listed too, quotes that were never sent are not. A reason
+  counts in the month the quote ended, also when it is given or corrected later. The approval window shows the later mails.
 - **Checked:** three waits on a virtual clock, stop on reply, on portal acceptance in each wait and on decline; GET and HEAD
   write nothing, one row whichever links are pressed, forged and expired links; drafts, withdrawal, refusals; migration on a
   flag that is off, on, or has own days. Browser at 390 and 1280 px with stubs ([reasons](screenshots/wp-2-3-lost-reasons-390.png),
-  [answer page](screenshots/wp-2-3-answer-page-390.png)). Suite `check.sh` green.
+  [answer page](screenshots/wp-2-3-answer-page-390.png)). Flag off when a mail is due, with and without a reply meanwhile. Suite
+  `check.sh` green before the review; after its fixes all but one test, the simulated week of `run-schedule.test.ts`, which timed out
+  on the busy machine and passed alone.
 - **Flags:** `agent.quote` (not switched), new field `follow_up_confirm` (off). `value.prompts` `{"cover_email": "v1"}` goes back to two
   follow-ups. **Migrations:** 0314 (table), 0315 (days). **Deploy:** pending; ops first (the site passes the links on)
 - **Tests changed on purpose:** number of follow-ups, a question now stops them, last wait and expiry, prompt versions and the

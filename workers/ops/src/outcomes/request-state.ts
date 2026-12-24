@@ -17,3 +17,15 @@ export async function requestState(db: Db, rfqId: string): Promise<RequestState>
   const rfq = (await db.select<{ status: string | null }>('rfqs', { columns: 'status', filters: [['id', 'eq', rfqId]], limit: 1 }))[0];
   return { state: rfq?.status === 'approved' ? 'accepted' : rfq?.status === 'rejected' ? 'declined' : 'open', order_id: null, po_number: null };
 }
+
+/** True when the customer declined this quote on the portal. The team's "Reject" gives the request the same status, so the
+ *  event log tells them apart (quote_lost, via 'portal'); without that line the answer is no. */
+export async function declinedOnPortal(db: Db, rfqId: string, quoteSentAt: string | null): Promise<boolean> {
+  const events = await db.select<{ payload: { via?: unknown } | null; created_at: string }>('business_events', {
+    columns: 'payload,created_at',
+    filters: [['subject_type', 'eq', 'rfq'], ['subject_id', 'eq', rfqId], ['type', 'eq', 'quote_lost']],
+    limit: 20,
+  });
+  // an event from before this quote belongs to an earlier version
+  return events.some((e) => e.payload?.via === 'portal' && Date.parse(e.created_at) >= Date.parse(quoteSentAt ?? ''));
+}

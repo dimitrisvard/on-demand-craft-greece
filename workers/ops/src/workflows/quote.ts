@@ -33,6 +33,9 @@
 //                       each wait one follow-up in the same thread (mail-out/quote-send.ts). After the last one the quote
 //                       waits until the offer is no longer valid, at least the last wait again, then: expired. No follow-up
 //                       goes out after the offer's validity.
+//                       A follow-up or expiry that was parked (flag off) is not simply continued: its run closes, replies
+//                       of that time are waited for (1 hour) and handled, and only then it is due again, in a new run
+//                       (fu<k>-2, expire-2). An offer that ran out while parked gets no follow-up any more
 //                       The approval of the quote covers them; with value.follow_up_confirm each one is a draft (channel
 //                       quote_follow_up) that is sent when the owner taps it, and is withdrawn once it is out of date.
 //                       They stop for good as soon as the customer writes something a person has to answer: only an
@@ -56,7 +59,8 @@
 //                       quote_outcomes (source 'reply')
 //   closing             a lost or expired quote gets one question, with four answer links (src/outcomes/), unless the
 //                       reason is known, the customer wants no further mail, or the request was ordered after all.
-//                       With value.follow_up_confirm, or when a person was in contact with the customer, it waits for the
+//                       With value.follow_up_confirm, when a person was in contact with the customer, or when it was not the
+//                       customer who declined on the portal but the team that rejected the request, it waits for the
 //                       owner's tap; with the flag off it is not sent. The outcome of the quote never depends on it
 // Business events (src/business/events.ts): record-send reports quote_sent, outcome-<tag> quote_won, quote_lost,
 // quote_expired or quote_counter_offer. They follow the step's own writes, never throw and never add a step.
@@ -118,7 +122,7 @@ import { uuidV5 } from '../mail-in/safe-name';
 import { Sha256 } from '../mail-in/sha256';
 import { CLOSING_NO, isMailAddress, quoteMailText, readContact, recordQuoteMail, sendQuoteMail, type FollowUpNo, type MailText, type QuoteDrafts, type QuoteMailNo, type QuoteRef } from '../mail-out/quote-send';
 import { cleanSubject } from '../mail-out/templates';
-import { requestState, type RequestState } from '../outcomes/request-state';
+import { declinedOnPortal, requestState, type RequestState } from '../outcomes/request-state';
 import { hasOutcome, recordOutcome } from '../outcomes/store';
 import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
@@ -243,6 +247,8 @@ export const DIRECT_CONFIDENCE = 0.8;
 export const REPLY_TEXT_CHARS = 6000;
 export const NOTES_TEXT_CHARS = 6000;
 const DAY_MS = 86_400_000;
+/** After a park the customer's replies of that time come first: the dispatcher hands them over again every 10 minutes. */
+const PARKED_REPLY_WAIT_MS = 3_600_000;
 const BODY_MAX = 10_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -635,16 +641,17 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
   };
 
   /** Re-reads agent.quote; while it is off the current run is parked (flag_off). 'start' also waits while the monthly
-   *  AI cost cap is reached. Returns the mode and whether each follow-up waits for a tap. */
-  const flagGate = async (name: string): Promise<{ mode: AgentFlag['mode']; confirm: boolean }> => {
+   *  AI cost cap is reached. Returns the mode, whether each follow-up waits for a tap, whether the run was parked, and
+   *  the clock reading of the last check. */
+  const flagGate = async (name: string): Promise<{ mode: AgentFlag['mode']; confirm: boolean; parked: boolean; at: number }> => {
     for (let k = 1; ; k++) {
       const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
         const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));
-        return { enabled: flag.enabled, mode: flag.mode, confirm: flag.value.follow_up_confirm === true, over };
+        return { enabled: flag.enabled, mode: flag.mode, confirm: flag.value.follow_up_confirm === true, over, at: ports.clock.now().getTime() };
       });
-      if (r.enabled && !r.over) return { mode: r.mode, confirm: r.confirm };
+      if (r.enabled && !r.over) return { mode: r.mode, confirm: r.confirm, parked: k > 1, at: r.at };
       await parkAndWait(stepName, r.enabled ? MONTHLY_CAP : 'flag_off');
     }
   };
@@ -1184,8 +1191,9 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           const message: AgentEventV1 = { v: 1, type: 'order-created', order_id: created.order_id, tenant_id: tenant, source: 'quote' };
           await env.AGENT_EVENTS.send(message, { contentType: 'json' });
         }
-        await patchQuoteWorkflow(db, snap.qwid, { status: outcome, outcome_reason: reason, current_step: `outcome-${tag}`, last_event_at: ports.clock.now().toISOString() }, LIVE_STATUSES);
-        if (o.lost_reason) await recordOutcome(db, { rfq_id: rfqId, quote_version: version, quote_workflow_id: snap.qwid, reason: o.lost_reason, source: 'reply', free_text: true });
+        const endedAt = ports.clock.now().toISOString();
+        await patchQuoteWorkflow(db, snap.qwid, { status: outcome, outcome_reason: reason, current_step: `outcome-${tag}`, last_event_at: endedAt }, LIVE_STATUSES);
+        if (o.lost_reason) await recordOutcome(db, { rfq_id: rfqId, quote_version: version, quote_workflow_id: snap.qwid, reason: o.lost_reason, source: 'reply', free_text: true, ended_at: endedAt });
         const facts = { quote_workflow_id: snap.qwid, version, reason, ...(o.lost_reason ? { lost_reason: o.lost_reason } : {}), ...(order?.order_id ? { order_id: order.order_id } : {}) };
         if (outcome === 'won') await quoteWon(env, db, quoteWonEvent(rfqId, facts));
         else if (outcome === 'lost') await emitEvent(env, db, quoteLostEvent(rfqId, facts));
@@ -1232,7 +1240,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         if (await hasOutcome(db, row)) return 'answered';
         if (!quoteMailText(row.drafts as unknown as QuoteDrafts | null, CLOSING_NO)) return 'no_text';
         if (!isMailAddress((await readContact(db, rfqId)).email)) return 'no_recipient';
-        return inContact || flag.value.follow_up_confirm === true ? 'ask' : 'send';
+        if (inContact || flag.value.follow_up_confirm === true) return 'ask';
+        return row.outcome_reason === 'rfq_declined' && !(await declinedOnPortal(db, rfqId, row.sent_at)) ? 'ask' : 'send';
       });
       if (how === 'send') {
         const mail = await run('closing-send', SEND, async () => sendMail(CLOSING_NO));
@@ -1314,7 +1323,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       );
       const route = replyRoute(cls, checks, cls.injection_suspected);
       if (cls.no_further_contact) noContact = true;
-      if (route !== 'ignore') await withdrawOpenDraft();
+      if (route !== 'ignore' || noContact) await withdrawOpenDraft();
       let result: 'won' | 'lost' | 'counter_offer' | 'ignore';
       if (route === 'apply') result = 'lost';
       else if (route === 'notice') {
@@ -1379,64 +1388,99 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     let stageStart = Date.parse(recorded.sent_at);
     let now = closedAt;
     let replies = 0;
-    for (let stage = 1; ; stage++) {
-      let deadline = stageStart + days[Math.min(stage, days.length) - 1] * DAY_MS;
-      // an offer that has run out by then (approved late, or long waits) is not followed up
-      const k = followUpNos.find((n) => n === stage && (!asksReason || deadline <= validUntil));
-      if (k === undefined && asksReason) deadline = Math.max(deadline, validUntil);
+
+    /** Handles the customer's replies until `until` (later once a person or the customer took over: only the expiry is
+     *  waited for then, with time for the conversation). The result of a quote that a reply ended, else null. */
+    const readReplies = async (wait: string, until: number): Promise<QuoteResult | null> => {
+      let deadline = until;
       for (;;) {
         let payload: { inbound_email_id?: unknown };
         try {
-          const event = await step.waitForEvent<{ inbound_email_id: string }>(`wait-reply-s${stage}-r${replies}`, { type: 'customer-reply', timeout: Math.max(deadline - now, 1000) });
+          const event = await step.waitForEvent<{ inbound_email_id: string }>(`wait-reply-${wait}-r${replies}`, { type: 'customer-reply', timeout: Math.max(deadline - now, 1000) });
           payload = (event.payload ?? {}) as { inbound_email_id?: unknown };
         } catch (error) {
           if (!isWaitTimeout(error)) throw error;
-          break;
+          return null;
         }
         replies++;
         const inboundId = typeof payload.inbound_email_id === 'string' ? payload.inbound_email_id : '';
         const handled = await handleReply(inboundId, replies);
-        if ('done' in handled) return await ended(handled.done);
+        if ('done' in handled) return ended(handled.done);
         cur = main;
         now = handled.at;
-        // from here on only the expiry is waited for, with time for the conversation
         if (inContact || noContact) deadline = Math.max(deadline, validUntil, now + days[days.length - 1] * DAY_MS);
       }
-      if (k === undefined || inContact || noContact) break;
-      const phase = await openPhaseRun(`fu${k}`, `fu${k}`);
-      if (!phase.final) {
+    };
+
+    /**
+     * Opens the phase run `tag` and passes its flag gate. After a park that run closes and the replies of that time are
+     * read before the phase is due again (rules in the header); `over` is the result of a quote that one of them ended.
+     */
+    const openGated = async (tag: string): Promise<{ over: QuoteResult } | { over: null; final: boolean; at: number; confirm: boolean; late: boolean }> => {
+      for (let round = 1; ; round++) {
+        const name = round === 1 ? tag : `${tag}-${round}`;
+        const phase = await openPhaseRun(name, name);
+        if (phase.final) return { over: null, final: true, at: phase.at, confirm: false, late: false };
         await withdrawOpenDraft();
-        const { confirm } = await flagGate(`fu${k}`);
-        const over = await endedElsewhere(`fu${k}`);
-        if (over) return over;
-        let sentAt: string | null = null;
-        if (confirm) {
-          await run(`fu${k}-draft`, NOTIFY, async () => askOwner(k));
-          openDraft = k;
-        } else {
-          const fu = await run(`fu${k}-send`, SEND, async () => sendMail(k));
-          sentAt = (await run(`fu${k}-record`, DB, async () => recordMail(k, fu.provider_id))).sent_at;
-          followUps = k;
-        }
-        const ctx = cur;
-        now = await run(`fu${k}-close`, DB, async () => {
-          await closeRun(db, ctx.id, { status: 'succeeded', output: { quote_workflow_id: snap.qwid, follow_up: k, ...(confirm ? { asked: true } : {}) } }, ctx.acc);
-          await restoreWaiting();
-          return ports.clock.now().getTime();
-        });
-        stageStart = sentAt ? Date.parse(sentAt) : now;
-      } else {
+        const gate = await flagGate(name);
+        if (!gate.parked) return { over: null, final: false, at: gate.at, confirm: gate.confirm, late: round > 1 && gate.at > validUntil };
+        now = await closePhase(`${name}-parked`, 'skipped', { parked: true });
+        const over = await readReplies(`${name}-parked`, now + PARKED_REPLY_WAIT_MS);
+        if (over) return { over };
+      }
+    };
+
+    /** Closes the current phase run in step `name`; the clock reading is the base of the next wait. */
+    const closePhase = async (name: string, status: 'succeeded' | 'skipped', output: Record<string, unknown>): Promise<number> => {
+      const ctx = cur;
+      const at = await run(name, DB, async () => {
+        await closeRun(db, ctx.id, { status, output: { quote_workflow_id: snap.qwid, ...output } }, ctx.acc);
+        await restoreWaiting();
+        return ports.clock.now().getTime();
+      });
+      cur = main;
+      return at;
+    };
+
+    for (let stage = 1; ; stage++) {
+      const planned = stageStart + days[Math.min(stage, days.length) - 1] * DAY_MS;
+      // an offer that has run out by then (approved late, or long waits) is not followed up
+      const k = followUpNos.find((n) => n === stage && (!asksReason || planned <= validUntil));
+      const over = await readReplies(`s${stage}`, k === undefined && asksReason ? Math.max(planned, validUntil) : planned);
+      if (over) return over;
+      if (k === undefined || inContact || noContact) break;
+      const phase = await openGated(`fu${k}`);
+      if (phase.over) return phase.over;
+      if (phase.final) {
         // this follow-up's run was already closed (a replay): its mail was sent
         followUps = k;
-        stageStart = deadline;
+        stageStart = planned;
         now = phase.at;
+        cur = main;
+        continue;
       }
-      cur = main;
+      const elsewhere = await endedElsewhere(`fu${k}`);
+      if (elsewhere) return elsewhere;
+      if (phase.late || inContact || noContact) {
+        now = await closePhase(`fu${k}-skip`, 'skipped', { follow_up: k, reason: phase.late ? 'offer_expired' : 'customer_replied' });
+        break;
+      }
+      let sentAt: string | null = null;
+      if (phase.confirm) {
+        await run(`fu${k}-draft`, NOTIFY, async () => askOwner(k));
+        openDraft = k;
+      } else {
+        const fu = await run(`fu${k}-send`, SEND, async () => sendMail(k));
+        sentAt = (await run(`fu${k}-record`, DB, async () => recordMail(k, fu.provider_id))).sent_at;
+        followUps = k;
+      }
+      now = await closePhase(`fu${k}-close`, 'succeeded', { follow_up: k, ...(phase.confirm ? { asked: true } : {}) });
+      stageStart = sentAt ? Date.parse(sentAt) : now;
     }
 
     // 22 expiry, unless the RFQ was decided outside the quote e-mails in the meantime
-    await openPhaseRun('expire', 'expire');
-    await flagGate('expire');
+    const last = await openGated('expire');
+    if (last.over) return last.over;
     return (await endedElsewhere('expire')) ?? (await ended(await finalise('expire', 'expired', inContact || noContact ? 'no_decision' : 'no_reply')));
   } catch (error) {
     if (error instanceof Halt) return error.result;

@@ -11,6 +11,7 @@ CREATE TABLE "quote_outcomes" (
   "quote_workflow_id" TEXT,
   "reason" TEXT NOT NULL,
   "free_text" INTEGER NOT NULL DEFAULT 0 CONSTRAINT "quote_outcomes_free_text_bool" CHECK ("free_text" IN (0, 1)),
+  "ended_at" TEXT,
   "source" TEXT NOT NULL,
   "created_at" TEXT NOT NULL DEFAULT (rtrim(rtrim(strftime('%Y-%m-%dT%H:%M:%f', 'now'), '0'), '.') || '+00:00'),
   "updated_at" TEXT NOT NULL DEFAULT (rtrim(rtrim(strftime('%Y-%m-%dT%H:%M:%f', 'now'), '0'), '.') || '+00:00'),

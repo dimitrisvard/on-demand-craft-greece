@@ -17,6 +17,7 @@ const TENANT = '00000000-0000-0000-0000-000000000001';
 const RFQ = '0a000000-0000-4000-8000-00000000000a';
 const QW = '1a000000-0000-4000-8000-00000000000a';
 const SECRET = 'approval-test-value';
+const ENDED = '2026-10-20T09:00:00+00:00';
 const SENT = new Date('2026-10-05T09:00:00.000Z');
 
 let sqlite: SqliteD1;
@@ -34,7 +35,7 @@ beforeEach(() => {
   app = new Hono<OpsHono>();
   app.all(`${REASON_PATH}*`, createReasonHandler(() => ports));
   sqlite.exec(`INSERT INTO rfqs (id, tenant_id, rfq_number, company_name, status) VALUES ('${RFQ}', '${TENANT}', 'RFQ-05102026-1', 'Example GmbH', 'sent')`);
-  sqlite.exec(`INSERT INTO quote_workflows (id, workflow_instance_id, tenant_id, rfq_id, quote_version, status, drafts, sent_at) VALUES ('${QW}', 'quote-${RFQ}-v1', '${TENANT}', '${RFQ}', 1, 'expired', '{"language":"de"}', '${SENT.toISOString()}')`);
+  sqlite.exec(`INSERT INTO quote_workflows (id, workflow_instance_id, tenant_id, rfq_id, quote_version, status, drafts, sent_at, last_event_at) VALUES ('${QW}', 'quote-${RFQ}-v1', '${TENANT}', '${RFQ}', 1, 'expired', '{"language":"de"}', '${SENT.toISOString()}', '${ENDED}')`);
   logger = new RecordingLogger();
   stop = logger.start();
 });
@@ -44,7 +45,7 @@ afterEach(() => {
   for (const line of logger.lines) expect(JSON.stringify(line)).not.toMatch(new RegExp(`${QW}|quote-reason/`));
 });
 
-const rows = () => sqlite.rows('SELECT rfq_id, quote_version, quote_workflow_id, reason, free_text, source FROM quote_outcomes');
+const rows = () => sqlite.rows('SELECT rfq_id, quote_version, quote_workflow_id, reason, free_text, source, ended_at FROM quote_outcomes');
 const open = (url: string, method = 'GET', headers: Record<string, string> = {}) => app.request(new Request(url, { method, headers }), undefined, env);
 
 describe('answer links', () => {
@@ -68,7 +69,7 @@ describe('answer links', () => {
     expect(page).not.toMatch(/<script|RFQ-05102026/);
 
     expect((await open(links[1].url, 'POST')).status).toBe(200);
-    const stored = [{ rfq_id: RFQ, quote_version: 1, quote_workflow_id: QW, reason: 'delivery_time', free_text: 0, source: 'link' }];
+    const stored = [{ rfq_id: RFQ, quote_version: 1, quote_workflow_id: QW, reason: 'delivery_time', free_text: 0, source: 'link', ended_at: ENDED }];
     expect(rows()).toEqual(stored);
     expect((await open(links[1].url, 'POST')).status).toBe(200);
     expect((await open(links[0].url, 'POST')).status).toBe(200);

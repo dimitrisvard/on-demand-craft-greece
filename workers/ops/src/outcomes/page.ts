@@ -81,7 +81,7 @@ export function createReasonHandler(portsFor: (env: OpsEnv) => Ports = (env) => 
         if (await hasOutcome(ports.db, quote, 'link')) return already();
         return done('shown', page(lang, 200, t('title'), `<p>${t('answer')} <strong>${t(link.reason)}</strong></p><form method="post"><p><button type="submit">${t('button')}</button></p></form>`));
       }
-      const first = await recordOutcome(ports.db, { rfq_id: quote.rfq_id, quote_version: quote.quote_version, quote_workflow_id: quote.id, reason: link.reason, source: 'link', free_text: false });
+      const first = await recordOutcome(ports.db, { rfq_id: quote.rfq_id, quote_version: quote.quote_version, quote_workflow_id: quote.id, reason: link.reason, source: 'link', free_text: false, ended_at: quote.last_event_at });
       return first ? done('recorded', page(lang, 200, t('thanks_title'), `<p>${t('thanks')}</p>`)) : already();
     } catch {
       return done('error', page(lang, 503, t('title'), `<p>${t('retry')}</p>`));

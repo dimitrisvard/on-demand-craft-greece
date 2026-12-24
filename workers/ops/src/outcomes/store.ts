@@ -13,6 +13,8 @@ export interface NewOutcome {
   source: Exclude<OutcomeSource, 'staff'>;
   /** The customer wrote more than the code says (it stays in the mailbox). */
   free_text: boolean;
+  /** When the quote was lost or expired: the month the reason counts in. */
+  ended_at: string | null;
 }
 
 /** The first answer of each source stays; false when there was one already. */

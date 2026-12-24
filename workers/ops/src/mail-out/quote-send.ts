@@ -153,14 +153,15 @@ export async function sendQuoteMail(d: SendDeps, q: QuoteRef, k: QuoteMailNo, ow
   }));
 }
 
-/** Records the ids of mail k (ours and the provider's), moves a waiting quote on, and mirrors the ids into RfqThread. */
+/** Records the ids of mail k (ours and the provider's), moves a waiting quote on, and mirrors the ids into RfqThread.
+ *  The closing question leaves last_event_at alone: on a quote that is over it says when it ended. */
 export async function recordQuoteMail(d: SendDeps, q: QuoteRef, k: QuoteMailNo, providerId: string): Promise<{ sent_at: string }> {
   const { env, ports } = d;
   need(env, 'MESSAGE_ID_DOMAIN', 'RFQ_THREAD');
   const id = (n: number): string => quoteMessageId(q.quote_workflow_id, n, env.MESSAGE_ID_DOMAIN);
   const theirs = withBrackets(await ports.mailer.fetchMessageId(providerId));
   const sentAt = ports.clock.now().toISOString();
-  const ids = await recordOutbound(ports.db, q.quote_workflow_id, { message_ids: [id(k), theirs], resend_ids: [providerId] }, k === 0 ? { sent_at: sentAt, status: 'sent', current_step: 'record-send', last_event_at: sentAt } : { last_event_at: sentAt });
+  const ids = await recordOutbound(ports.db, q.quote_workflow_id, { message_ids: [id(k), theirs], resend_ids: [providerId] }, k === 0 ? { sent_at: sentAt, status: 'sent', current_step: 'record-send', last_event_at: sentAt } : k === CLOSING_NO ? {} : { last_event_at: sentAt });
   if (k !== 0 && k !== CLOSING_NO) {
     // counted from the ids: with one tap per follow-up an earlier one may never have been sent
     const follow_ups_sent = ([1, 2, 3] as const).filter((n) => ids.includes(id(n))).length;
