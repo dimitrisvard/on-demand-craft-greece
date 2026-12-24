@@ -671,8 +671,8 @@ const INTAKE_ROUTES_SPEC: TableSpec = {
 // Roadmap WP 3.1: the pages of the search index.
 const SITE_INDEX_PAGES: TableSpec = {
   id: true,
-  defaults: (now) => ({ url: '', sections: [], indexed_at: iso(now) }),
-  notNull: ['id', 'kind', 'language', 'url', 'sections'],
+  defaults: (now) => ({ url: '', sections: [], pending: [], indexed_at: iso(now) }),
+  notNull: ['id', 'kind', 'language', 'url', 'sections', 'pending'],
   checks: [],
   unique: [pkey('site_index_pages')],
 };

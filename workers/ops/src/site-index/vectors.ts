@@ -46,8 +46,10 @@ export interface SiteVectors {
 
 /** Vectorize answers at most this many matches with metadata. */
 export const MAX_TOP_K = 50;
-/** Vectorize takes up to 1,000 vectors per write from a Worker; ids per delete are kept to the same number. */
+/** Vectorize takes up to 1,000 vectors per write from a Worker. */
 const WRITE_CHUNK = 500;
+/** Vectorize refuses more ids per deletion (error 40007 "max id count is 100"; not in its documentation). */
+const DELETE_CHUNK = 100;
 
 class VectorizeSiteVectors implements SiteVectors {
   constructor(private readonly env: OpsEnv) {}
@@ -64,7 +66,7 @@ class VectorizeSiteVectors implements SiteVectors {
   }
 
   async remove(ids: readonly string[]): Promise<void> {
-    for (let i = 0; i < ids.length; i += WRITE_CHUNK) await this.index.deleteByIds(ids.slice(i, i + WRITE_CHUNK));
+    for (let i = 0; i < ids.length; i += DELETE_CHUNK) await this.index.deleteByIds(ids.slice(i, i + DELETE_CHUNK));
   }
 
   async query(values: number[], o: { topK: number; filter?: SiteFilter }): Promise<SiteHit[]> {

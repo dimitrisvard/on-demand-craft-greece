@@ -8,7 +8,7 @@
         "origin": "internal",
         "source": "docs/roadmap/PLAN.md WP 3.1",
         "notes": [
-          "id: the page key of workers/ops/src/site-index/pages.ts ('a:<article id>', 'm:<slug>:<language>', ...). sections: the vector ids of the page in the index; [] = the page is no longer published and its vectors are deleted (url is '' then)."
+          "id: the page key of workers/ops/src/site-index/pages.ts ('a:<article id>', 'm:<slug>:<language>', ...). sections: the vector ids that are in the index for sure. pending: ids that may be in the index because a write or a deletion was started and not confirmed; the next run writes or deletes them. Both [] and url '' = the page is no longer published and its vectors are deleted."
         ],
         "columns": [
           {
@@ -37,6 +37,12 @@
           },
           {
             "name": "sections",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "pending",
             "type": "jsonb",
             "nullable": false,
             "default": "'[]'::jsonb"

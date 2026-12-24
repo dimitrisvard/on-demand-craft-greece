@@ -3,6 +3,7 @@
 //
 //   syncBatch(d, at, o)   one part of the work: reads pages from `at` on until the budget is used; answers where to go on
 //   sweep(d)              pages that are no longer published: their vectors are deleted, the row stays with sections []
+//   resetPages(d)         before a rebuild: no vector counts as confirmed any more, so the normal comparison writes all
 //
 // Rules
 //   - Every page is read and split each time; `updated_at` is not trusted (data migrations do not always set it). Only
@@ -10,8 +11,11 @@
 //   - A vector id holds the hash of everything the vector depends on (address, title, heading, text, FORMAT), so an
 //     unchanged section keeps its id and the work is a difference of two lists. The same text twice on a page is one
 //     vector.
-//   - Order per batch: new vectors, deletion of the vectors that are no longer wanted, then the row. A batch that stops in
-//     between is repeated whole and ends the same (writing or deleting a vector twice is harmless).
+//   - `sections` of a row = ids that are in the index for sure; `pending` = ids that may be there. Order per batch: every
+//     id that is about to be written or deleted goes into `pending`, then the new vectors, then the deletions, then the
+//     final row with an empty `pending`. So wherever a batch stops, the rows name every vector of the index, and the
+//     next attempt (also of a later night, with other texts) writes what is missing and deletes what is left over.
+//   - One run at a time (workflows/site-index.ts): two that read the same row would overwrite each other's `pending`.
 //   - sweep() refuses (SiteIndexGuard) when more than half of a source of over GUARD_MIN pages would go: an empty or
 //     broken read must not empty the index.
 
@@ -67,6 +71,7 @@ interface IndexRow extends Row {
   id: string;
   kind: PageKind;
   sections: string[];
+  pending: string[];
 }
 
 interface Wanted {
@@ -102,34 +107,44 @@ async function embedAll(d: SyncDeps, items: readonly Wanted[]): Promise<EmbedUsa
   return usage;
 }
 
+const putRows = async (db: Db, rows: readonly Row[]): Promise<void> => {
+  await db.insert(TABLE, rows, { onConflict: ['id'], ignoreDuplicates: false });
+};
+
 /** Works from `at` on until about `maxEmbed` sections were embedded or `maxPages` pages were read. next null = done. */
-export async function syncBatch(d: SyncDeps, at: Cursor, o: { maxEmbed: number; maxPages: number; rebuild?: boolean }): Promise<{ counts: SyncCounts; next: Cursor | null }> {
+export async function syncBatch(d: SyncDeps, at: Cursor, o: { maxEmbed: number; maxPages: number }): Promise<{ counts: SyncCounts; next: Cursor | null }> {
   let counts: SyncCounts = { ...NO_COUNTS };
   let cursor: Cursor | null = at;
   while (cursor && counts.embedded < o.maxEmbed && counts.pages < o.maxPages) {
     const { pages, next } = await readPages(d.db, cursor.source, cursor.after, READ_PAGES);
-    const rows = pages.length === 0 ? [] : await d.db.select<IndexRow>(TABLE, { columns: 'id,kind,sections', filters: [['id', 'in', pages.map((p) => p.key)]] });
-    const have = new Map(rows.map((r) => [r.id, r.sections]));
+    const rows = pages.length === 0 ? [] : await d.db.select<IndexRow>(TABLE, { columns: 'id,kind,sections,pending', filters: [['id', 'in', pages.map((p) => p.key)]] });
+    const have = new Map(rows.map((r) => [r.id, r]));
     const add: Wanted[] = [];
     const drop: string[] = [];
+    const ahead: Row[] = [];
     const write: Row[] = [];
     for (const page of pages) {
       const wanted = await wantedOf(page);
-      const before = have.get(page.key) ?? [];
+      const known = have.get(page.key);
+      const sure = known?.sections ?? [];
+      const pending = known?.pending ?? [];
       const ids = new Set(wanted.map((w) => w.id));
-      const fresh = o.rebuild ? wanted : wanted.filter((w) => !before.includes(w.id));
-      const gone = before.filter((id) => !ids.has(id));
+      const fresh = wanted.filter((w) => !sure.includes(w.id));
+      const gone = [...new Set([...sure, ...pending])].filter((id) => !ids.has(id));
       counts.pages++;
       counts.sections += wanted.length;
       if (fresh.length === 0 && gone.length === 0) continue;
       counts.changed_pages++;
       add.push(...fresh);
       drop.push(...gone);
-      write.push({ id: page.key, kind: page.kind, language: page.lang, url: page.path, sections: [...ids], indexed_at: d.now().toISOString() });
+      const row = { id: page.key, kind: page.kind, language: page.lang, url: page.path, indexed_at: d.now().toISOString() };
+      ahead.push({ ...row, sections: sure.filter((id) => ids.has(id)), pending: [...gone, ...fresh.map((w) => w.id)] });
+      write.push({ ...row, sections: [...ids], pending: [] });
     }
+    if (ahead.length > 0) await putRows(d.db, ahead);
     const usage = await embedAll(d, add);
     if (drop.length > 0) await d.vectors.remove(drop);
-    if (write.length > 0) await d.db.insert(TABLE, write, { onConflict: ['id'], ignoreDuplicates: false });
+    if (write.length > 0) await putRows(d.db, write);
     counts = addCounts(counts, { ...NO_COUNTS, embedded: add.length, removed: drop.length, tokens: usage.input_tokens, cost_usd: usage.cost_usd });
     const source: PageSource | undefined = next === null ? PAGE_SOURCES[PAGE_SOURCES.indexOf(cursor.source) + 1] : cursor.source;
     cursor = source ? { source, after: next } : null;
@@ -143,9 +158,22 @@ export class SiteIndexGuard extends Error {
 
 const SOURCE_OF: Readonly<Record<PageKind, PageSource>> = { article: 'articles', service: 'services', content: 'content', material: 'static', service_sub: 'static' };
 
+/** Every id of the table becomes unconfirmed. The rebuild that follows is the normal comparison, so one that stops in the
+ *  middle goes on at the next run. Safe to repeat. */
+export async function resetPages(d: SyncDeps): Promise<number> {
+  const rows = (await selectAll<IndexRow & { language: string; url: string }>(d.db, TABLE, { columns: 'kind,language,url,sections,pending' })).filter((r) => r.sections.length > 0);
+  for (let i = 0; i < rows.length; i += READ_PAGES) {
+    await putRows(
+      d.db,
+      rows.slice(i, i + READ_PAGES).map((r) => ({ id: r.id, kind: r.kind, language: r.language, url: r.url, sections: [], pending: [...new Set([...r.pending, ...r.sections])], indexed_at: d.now().toISOString() })),
+    );
+  }
+  return rows.length;
+}
+
 /** Removes what is no longer published. */
 export async function sweep(d: SyncDeps): Promise<{ gone_pages: number; removed: number }> {
-  const rows = (await selectAll<IndexRow>(d.db, TABLE, { columns: 'kind,sections' })).filter((r) => r.sections.length > 0);
+  const rows = (await selectAll<IndexRow>(d.db, TABLE, { columns: 'kind,sections,pending' })).filter((r) => r.sections.length + r.pending.length > 0);
   let gonePages = 0;
   let removed = 0;
   for (const source of PAGE_SOURCES) {
@@ -154,9 +182,12 @@ export async function sweep(d: SyncDeps): Promise<{ gone_pages: number; removed:
     const gone = mine.filter((r) => !live.has(r.id));
     if (mine.length > GUARD_MIN && gone.length * 2 > mine.length) throw new SiteIndexGuard();
     for (const r of gone) {
-      await d.vectors.remove(r.sections);
-      await d.db.update(TABLE, { sections: [], url: '', indexed_at: d.now().toISOString() }, { filters: [['id', 'eq', r.id]] });
-      removed += r.sections.length;
+      const ids = [...new Set([...r.sections, ...r.pending])];
+      const put = (pending: string[]) => d.db.update(TABLE, { sections: [], pending, url: '', indexed_at: d.now().toISOString() }, { filters: [['id', 'eq', r.id]] });
+      await put(ids);
+      await d.vectors.remove(ids);
+      await put([]);
+      removed += ids.length;
     }
     gonePages += gone.length;
   }

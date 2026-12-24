@@ -8,9 +8,9 @@
 //     (a long paragraph) is cut at the end of a sentence.
 //   - A table row is one line ("a | b | c"). A part that starts in the middle of a table repeats the table's head row,
 //     so a value never stands without its column.
-//   - Left out: <nav> (breadcrumbs, site links), <script>, <style>, <svg>, the legal line under the site links, a
-//     <section> without an id (the "Request a quote" block at the end of the rendered pages) and a part that is
-//     mostly link text (lists of related pages); a line that is only a link, outside of tables: they answer no question.
+//   - Left out: <nav> (breadcrumbs, site links), <script>, <style>, <svg>, the legal line under the site links and
+//     a part that is mostly link text (lists of related pages); a line that is only a link, outside of tables: they
+//     answer no question. The "Request a quote" block at the end of a rendered page is taken off before (render.ts).
 //   - The H1 is the page title, not part of the text. A part under MIN_CHARS joins the part before it in the same H2.
 //   - Time grows with the length of the HTML only (one pass over the tokens).
 
@@ -131,7 +131,7 @@ export function sectionsOf(html: string): Section[] {
       if (skip.depth === 0) skip = null;
       continue;
     }
-    if (!closing && !token.selfClosing && (SKIPPED.has(name) || (name === 'section' && attr(token.raw, 'id') === null) || (name === 'p' && attr(token.raw, 'class') === 'legal'))) {
+    if (!closing && !token.selfClosing && (SKIPPED.has(name) || (name === 'p' && attr(token.raw, 'class') === 'legal'))) {
       endLine();
       skip = { name, depth: 1 };
       continue;

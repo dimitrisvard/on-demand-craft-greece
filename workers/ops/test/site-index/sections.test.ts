@@ -14,16 +14,19 @@ describe('sectionsOf', () => {
     ]);
   });
 
-  it('leaves out navigation, scripts, the legal line, the closing quote block and lists of links', () => {
+  it('leaves out navigation, scripts, the legal line, and lists of links', () => {
     const html = `<nav aria-label="breadcrumb"><p><a href="/">Home</a></p></nav><header><h1>T</h1><p>Lead.</p></header>
       <section id="a"><h2>A</h2><p>See <a href="/x">the guide</a> for the limits of thin walls.</p><p><a href="/q">Get a quote</a> <a href="/c">Talk to us</a></p></section>
       <section id="related"><h2>Related</h2><ul><li><a href="/1">First page</a></li><li><a href="/2">Second page</a></li></ul></section>
-      <section><h2>Request a quote</h2><p>Send us your files.</p></section>
       <script>var x = '<h2>no</h2>';</script><nav><ul><li>Services<ul><li><a href="/s">S</a></li></ul></li></ul></nav><p class="legal">Company, Street 1</p>`;
     expect(sectionsOf(html)).toEqual([
       { heading: '', text: 'Lead.' },
       { heading: 'A', text: 'See the guide for the limits of thin walls.' },
     ]);
+  });
+
+  it('a section without an id is text like any other', () => {
+    expect(sectionsOf('<section><h2>B</h2><p>Text.</p></section>')).toEqual([{ heading: 'B', text: 'Text.' }]);
   });
 
   it('a table row is one line, and a part that starts inside a table repeats the head row', () => {

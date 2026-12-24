@@ -10,6 +10,7 @@ CREATE TABLE "site_index_pages" (
   "language" TEXT NOT NULL,
   "url" TEXT NOT NULL DEFAULT '',
   "sections" TEXT NOT NULL DEFAULT '[]' CONSTRAINT "site_index_pages_sections_json" CHECK (json_valid("sections")),
+  "pending" TEXT NOT NULL DEFAULT '[]' CONSTRAINT "site_index_pages_pending_json" CHECK (json_valid("pending")),
   "indexed_at" TEXT NOT NULL DEFAULT (rtrim(rtrim(strftime('%Y-%m-%dT%H:%M:%f', 'now'), '0'), '.') || '+00:00'),
   CONSTRAINT "site_index_pages_pkey" PRIMARY KEY ("id")
 );

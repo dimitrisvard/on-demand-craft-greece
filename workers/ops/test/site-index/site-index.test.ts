@@ -3,10 +3,16 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { SiteIndexParams } from '../../src/env';
+import { sectionsOf } from '../../src/site-index/sections';
+import { renderContentRow, renderStatic, staticRoutes } from '../../src/site-index/render';
 import { pageKeyOf, searchSite } from '../../src/site-index/search';
-import { GUARD_MIN, sweep, TABLE } from '../../src/site-index/sync';
+import { GUARD_MIN, sweep, syncBatch, TABLE, type SyncDeps } from '../../src/site-index/sync';
 import { makeSiteVectors, MemorySiteVectors, type SiteVectorMeta } from '../../src/site-index/vectors';
-import { runSiteIndex } from '../../src/workflows/site-index';
+import { BUSY_HOURS, runSiteIndex } from '../../src/workflows/site-index';
+import { t } from '../../../../middleware/i18n';
+import { homeCopy } from '../../../../middleware/labels/homeLabels';
+import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
+import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
 import { FakeStep } from '../helpers/fake-step';
 import { FakeR2Bucket } from '../helpers/agent-env';
 import { opsEnv } from '../helpers/ops';
@@ -46,6 +52,135 @@ const lastRun = (h: H) => h.db.rows('agent_runs').filter((r) => r.agent === 'sit
 const again = (h: H, name: string, extra: Partial<SiteIndexParams> = {}) => go(h, { date: DATE, refresh: name, ...extra });
 const search = (h: H, question: string, lang: string, o: { page?: string; topK?: number; minScore?: number } = {}) =>
   searchSite({ db: h.db, embed: h.ports.embed, vectors: h.vectors }, { question, lang, ...o }, { agent: 'site_index', run_id: 'r', tenant_id: 't', step: 'q' });
+
+const depsOf = (h: H): SyncDeps => ({ db: h.db, embed: h.ports.embed, vectors: h.vectors, now: () => new Date(T0), meta: { agent: 'site_index', run_id: 'r', tenant_id: 't' } });
+/** The ids of the index and the ids its table knows, both sorted. */
+const idsOf = async (h: H): Promise<{ index: string[]; table: string[] }> => {
+  const zero = Array.from({ length: 1024 }, () => 0);
+  const index: string[] = [];
+  for (const r of h.db.rows(TABLE)) index.push(...(await h.vectors.query(zero, { topK: 50, filter: { page: String(r.id) } })).map((x) => x.id));
+  return { index: index.sort(), table: h.db.rows(TABLE).flatMap((r) => r.sections as string[]).sort() };
+};
+
+describe('rendered pages', () => {
+  it.each(['en', 'de', 'fi'] as const)('the home page keeps its FAQ, steps and processes and loses the quote block (%s)', (lang) => {
+    const sections = sectionsOf(renderContentRow(lang, { slug: 'home' }).html);
+    const c = homeCopy((k, d) => t(lang, k, d));
+    const headings = sections.map((s) => s.heading);
+    expect(headings).toEqual(expect.arrayContaining([c.processes.title, c.parts.title, c.steps.title, c.industries.title, c.materials.title, c.faq.title]));
+    expect(headings).not.toContain(c.cta.title);
+    const faq = sections.filter((s) => s.heading === c.faq.title).map((s) => s.text).join('\n');
+    for (const f of c.faq.items) expect(faq).toContain(f.a.replace(/\s+/g, ' ').trim());
+  });
+
+  it('what is taken off the end of a static page is one block with a heading, never content', () => {
+    for (const { key, route } of staticRoutes()) {
+      const doc = route.type === 'service-sub' ? renderServiceSubRoute(route)! : renderMaterialRoute(route)!;
+      const end = doc.bodyHtml.slice(renderStatic(route)!.html.length);
+      expect(end.match(/<h2>/g), key).toHaveLength(1);
+      expect(end.startsWith('<section>\n    <h2>'), key).toBe(true);
+    }
+  });
+});
+
+describe('interrupted and overlapping runs', () => {
+  const ALL = { maxEmbed: 1e6, maxPages: 1e6 };
+  const START = { source: 'articles', after: null } as const;
+  const edit = (h: H, text: string) => h.db.update('articles', { content: DE.replace('durch Wasserstoff', text) }, { filters: [['id', 'eq', uuid('e1', 2)]] });
+
+  it.each(['write', 'delete', 'row'] as const)('a batch that stops at the %s leaves nothing behind, also when the page changes before the next try', async (at) => {
+    const h = setup();
+    await syncBatch(depsOf(h), START, ALL);
+    const count = await h.vectors.count();
+    await edit(h, 'v1 false claim');
+    const fail = async () => {
+      throw new Error('stop');
+    };
+    if (at === 'write') {
+      const real = h.vectors.upsert.bind(h.vectors);
+      vi.spyOn(h.vectors, 'upsert').mockImplementationOnce(async (items) => {
+        await real(items); // stored, but the answer is lost
+        return fail();
+      });
+    } else if (at === 'delete') vi.spyOn(h.vectors, 'remove').mockImplementationOnce(fail);
+    else {
+      const real = h.db.insert.bind(h.db);
+      let writes = 0;
+      vi.spyOn(h.db, 'insert').mockImplementation((async (table: string, rows: never, o: never) => (table === TABLE && ++writes === 2 ? fail() : real(table, rows, o))) as never);
+    }
+    await expect(syncBatch(depsOf(h), START, ALL)).rejects.toThrow('stop');
+    await edit(h, 'v2 corrected');
+    await syncBatch(depsOf(h), START, ALL);
+    const hits = await h.vectors.query(Array.from({ length: 1024 }, () => 0), { topK: 50, filter: { page: `a:${uuid('e1', 2)}` } });
+    expect(hits).toHaveLength(2);
+    expect(hits.some((x) => x.text.includes('v2 corrected'))).toBe(true);
+    expect(hits.some((x) => x.text.includes('false claim'))).toBe(false);
+    expect(await h.vectors.count()).toBe(count);
+    const ids = await idsOf(h);
+    expect(ids.index).toEqual(ids.table);
+    expect(h.db.rows(TABLE).every((r) => (r.pending as string[]).length === 0)).toBe(true);
+  }, 60_000);
+
+  it('text that comes back after a half finished change is written again', async () => {
+    const h = setup();
+    await syncBatch(depsOf(h), START, ALL);
+    await edit(h, 'v1');
+    const real = h.vectors.remove.bind(h.vectors);
+    vi.spyOn(h.vectors, 'remove').mockImplementationOnce(async (ids) => {
+      await real(ids);
+      throw new Error('stop');
+    });
+    await expect(syncBatch(depsOf(h), START, ALL)).rejects.toThrow('stop');
+    await edit(h, 'durch Wasserstoff');
+    await syncBatch(depsOf(h), START, ALL);
+    const ids = await idsOf(h);
+    expect(ids.index).toEqual(ids.table);
+  }, 60_000);
+
+  it('a sweep that stops half way is finished by the next one', async () => {
+    const h = setup();
+    await syncBatch(depsOf(h), START, ALL);
+    const count = await h.vectors.count();
+    await h.db.update('articles', { status: 'draft' }, { filters: [['id', 'eq', uuid('e1', 2)]] });
+    vi.spyOn(h.vectors, 'remove').mockRejectedValueOnce(new Error('stop'));
+    await expect(sweep(depsOf(h))).rejects.toThrow('stop');
+    await sweep(depsOf(h));
+    expect(await h.vectors.count()).toBe(count - 2);
+  }, 60_000);
+
+  it('the refill of an index that was made again goes on after an interruption', async () => {
+    const h = setup();
+    await go(h);
+    const full = await h.vectors.count();
+    h.vectors = new MemorySiteVectors();
+    const real = h.ports.embed.embed.bind(h.ports.embed);
+    let calls = 0;
+    const embed = vi.spyOn(h.ports.embed, 'embed').mockImplementation(async (...a) => {
+      if (++calls > 5) throw new Error('stop');
+      return real(...a);
+    });
+    expect(await again(h, 'cut-off')).toMatchObject({ outcome: 'failed', failed_step: 'sync-1' });
+    const part = await h.vectors.count();
+    expect(part).toBeGreaterThan(0);
+    expect(part).toBeLessThan(full);
+    embed.mockRestore();
+    await again(h, 'next-night');
+    expect(lastRun(h).output).toMatchObject({ rebuild: false, vectors: full });
+    expect(await h.vectors.count()).toBe(full);
+  }, 60_000);
+
+  it('the later of two open runs gives way; a run that was cut off hours ago does not count', async () => {
+    const h = setup();
+    const other = (hours: number) => ({ id: uuid('aa', hours), agent: 'site_index', trigger: 'cron', idempotency_key: `site_index:x${hours}`, status: 'running', created_at: new Date(new Date(T0).getTime() - hours * 3_600_000).toISOString() });
+    h.db.seed('agent_runs', [other(BUSY_HOURS + 1)]);
+    h.db.seed('agent_runs', [other(1)]);
+    expect((await go(h)).outcome).toBe('busy');
+    expect(h.db.rows('agent_runs').find((r) => r.idempotency_key === `site_index:${DATE}`)).toMatchObject({ status: 'skipped', output: { reason: 'busy' } });
+    expect(await h.vectors.count()).toBe(0);
+    await h.db.update('agent_runs', { status: 'failed', finished_at: new Date(T0).toISOString() }, { filters: [['id', 'eq', uuid('aa', 1)]] });
+    expect((await again(h, 'later')).outcome).toBe('succeeded');
+  }, 60_000);
+});
 
 describe('SiteIndexWorkflow', () => {
   it('flag off: nothing is read or embedded, the run closes skipped', async () => {
@@ -99,7 +234,7 @@ describe('SiteIndexWorkflow', () => {
     await again(h, 'fourth');
     expect(lastRun(h).output).toMatchObject({ gone_pages: 1, removed: 2 });
     expect(await h.vectors.count()).toBe(before - 2);
-    expect(h.db.rows(TABLE).find((r) => r.id === `a:${uuid('e1', 2)}`)).toMatchObject({ sections: [], url: '' });
+    expect(h.db.rows(TABLE).find((r) => r.id === `a:${uuid('e1', 2)}`)).toMatchObject({ sections: [], pending: [], url: '' });
 
     await h.db.update('articles', { status: 'published' }, { filters: [['id', 'eq', uuid('e1', 2)]] });
     await again(h, 'fifth');
@@ -144,9 +279,8 @@ describe('SiteIndexWorkflow', () => {
 
   it('refuses to empty the index when most pages of a source seem to be gone', async () => {
     const h = setup();
-    h.db.seed(TABLE, Array.from({ length: GUARD_MIN + 1 }, (_, i) => ({ id: `a:old-${i}`, kind: 'article', language: 'en', url: `/en/blog/${i}`, sections: [`v${i}`], indexed_at: '2026-10-01T00:00:00Z' })));
-    const deps = { db: h.db, embed: h.ports.embed, vectors: h.vectors, now: () => new Date(T0), meta: { agent: 'site_index', run_id: 'r', tenant_id: 't' } };
-    await expect(sweep(deps)).rejects.toMatchObject({ name: 'SiteIndexGuard' });
+    h.db.seed(TABLE, Array.from({ length: GUARD_MIN + 1 }, (_, i) => ({ id: `a:old-${i}`, kind: 'article', language: 'en', url: `/en/blog/${i}`, sections: [`v${i}`], pending: [], indexed_at: '2026-10-01T00:00:00Z' })));
+    await expect(sweep(depsOf(h))).rejects.toMatchObject({ name: 'SiteIndexGuard' });
     expect(h.db.rows(TABLE).every((r) => (r.sections as string[]).length === 1)).toBe(true);
   });
 
@@ -209,15 +343,18 @@ describe('makeSiteVectors', () => {
     const index = {
       query: async (_v: unknown, o: unknown) => (calls.push(o), { count: 1, matches: [{ id: 'b', score: 0.5, metadata }] }),
       upsert: async (v: unknown[]) => calls.push(v.length),
-      deleteByIds: async (v: unknown[]) => calls.push(-v.length),
+      deleteByIds: async (v: unknown[]) => {
+        if (v.length > 100) throw new Error('VECTOR_DELETE_ERROR (code = 40007)');
+        calls.push(-v.length);
+      },
       describe: async () => ({ vectorCount: 7 }),
     };
     const live = makeSiteVectors(opsEnv({ SITE_INDEX: index as unknown as Vectorize }));
     expect(await live.query(values, { topK: 99, filter: { lang: 'de' } })).toEqual([{ ...metadata, id: 'b', score: 0.5 }]);
     await live.upsert(Array.from({ length: 501 }, (_, i) => ({ id: String(i), values, metadata })));
-    await live.remove(['a', 'b']);
+    await live.remove(Array.from({ length: 201 }, (_, i) => String(i)));
     expect(await live.count()).toBe(7);
-    expect(calls).toEqual([{ topK: 50, returnMetadata: 'all', filter: { lang: 'de' } }, 500, 1, -2]);
+    expect(calls).toEqual([{ topK: 50, returnMetadata: 'all', filter: { lang: 'de' } }, 500, 1, -100, -100, -1]);
     await expect(makeSiteVectors(opsEnv({})).count()).rejects.toThrow(/SITE_INDEX/);
   });
 });

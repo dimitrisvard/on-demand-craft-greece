@@ -151,11 +151,12 @@ jobs:
 
       # Roadmap WP 3.1: a binding to a Vectorize index that does not exist would fail the deploy. The script creates
       # site-v1 when it is missing and writes the binding SITE_INDEX into this checkout only when the API confirms the
-      # index; otherwise it prints a warning and the deploy goes on without the binding. It never fails the job.
-      - name: Site index binding (never blocks the deploy)
+      # index. Index missing: a warning, and the deploy goes on without the binding. API trouble: a binding that the
+      # deployed Worker has is kept. It fails the job only when not even that can be read, because the deploy would
+      # then remove a live binding without a word.
+      - name: Site index binding (a missing index does not block the deploy)
         if: ${{ inputs.deploy }}
-        continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 10
         working-directory: workers/ops
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

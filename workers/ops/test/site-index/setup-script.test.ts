@@ -4,23 +4,45 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { SiteFilter } from '../../src/site-index/vectors';
 
+interface Options {
+  fetch: unknown;
+  log: (s: string) => void;
+  sleep: () => Promise<void>;
+}
 interface Setup {
   INDEX: { name: string; dimensions: number; metric: string };
   METADATA_INDEXES: readonly string[];
   withBinding(config: string): string;
-  ensureIndex(env: Record<string, string>, o: { fetch: unknown; log: (s: string) => void; sleep: () => Promise<void> }): Promise<{ vectors: number; rebuild: boolean }>;
+  ensureIndex(env: Record<string, string>, o: Options): Promise<{ vectors: number; rebuild: boolean }>;
+  decideBinding(env: Record<string, string>, o: Options): Promise<{ bind: boolean; why?: string }>;
 }
 const SCRIPT: string = new URL('../../scripts/site-index-setup.mjs', import.meta.url).href;
 const s = (await import(/* @vite-ignore */ SCRIPT)) as Setup;
 const CONFIG = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
 const ENV = { CLOUDFLARE_API_TOKEN: 'test-token', CLOUDFLARE_ACCOUNT_ID: 'acc' };
 
-function cloudflare(o: { index?: { dimensions: number; metric: string }; metadata?: string[]; vectors?: number; status?: number } = {}) {
+function cloudflare(o: { index?: { dimensions: number; metric: string }; metadata?: string[]; vectors?: number; status?: number;
+  /** Calls answered with this status (0 = no answer) before the API works. */
+  first?: number[];
+  /** The API of the index answers this for ever; the settings of the Worker still work. */
+  indexApi?: number;
+  bound?: boolean;
+} = {}) {
+  const first = [...(o.first ?? [])];
   let index = o.index;
   const metadata = [...(o.metadata ?? [])];
   const posts: unknown[] = [];
   const fetch = async (url: string, init: { method: string; body?: string }) => {
+    if (first.length > 0) {
+      const status = first.shift();
+      if (!status) throw new Error('no answer');
+      return Response.json({ success: false }, { status });
+    }
     if (o.status) return Response.json({ success: false, errors: [{ message: 'secret detail' }] }, { status: o.status });
+    if (url.endsWith('/workers/scripts/microns-ops/settings')) {
+      return Response.json({ success: true, result: { bindings: [{ type: 'vectorize', name: 'QUOTES_INDEX', index_name: 'quotes-v1' }, ...(o.bound ? [{ type: 'vectorize', name: 'SITE_INDEX', index_name: 'site-v1' }] : [])] } });
+    }
+    if (o.indexApi) return Response.json({ success: false }, { status: o.indexApi });
     const path = url.split('/vectorize/v2/indexes')[1];
     const body = init.body ? JSON.parse(init.body) : null;
     if (body) posts.push([path, body]);
@@ -33,7 +55,8 @@ function cloudflare(o: { index?: { dimensions: number; metric: string }; metadat
     return Response.json({ success: true, result });
   };
   const lines: string[] = [];
-  return { posts, lines, run: () => s.ensureIndex(ENV, { fetch, log: (l) => lines.push(l), sleep: async () => {} }) };
+  const options: Options = { fetch, log: (l) => lines.push(l), sleep: async () => {} };
+  return { posts, lines, run: () => s.ensureIndex(ENV, options), decide: () => s.decideBinding(ENV, options) };
 }
 
 describe('site-index-setup', () => {
@@ -60,6 +83,27 @@ describe('site-index-setup', () => {
     await expect(s.ensureIndex({}, { fetch: null, log: () => {}, sleep: async () => {} })).rejects.toThrow(/credentials/);
   });
 
+  const READY = { index: { dimensions: 1024, metric: 'cosine' }, metadata: ['lang', 'page', 'kind'] };
+
+  it('--bind: a short failure of the API is tried again', async () => {
+    expect(await cloudflare({ ...READY, bound: true, first: [500, 429, 0] }).decide()).toEqual({ bind: true });
+  });
+
+  it('--bind: while the API of the index fails, a deployed binding is kept and a new one is not added', async () => {
+    for (const indexApi of [500, 429, 403]) {
+      expect(await cloudflare({ ...READY, indexApi, bound: true }).decide()).toMatchObject({ bind: true, why: expect.any(String) });
+      expect(await cloudflare({ ...READY, indexApi }).decide()).toMatchObject({ bind: false, why: expect.any(String) });
+    }
+  });
+
+  it('--bind: an index that is gone or has another shape is not bound, whatever the deployed Worker has', async () => {
+    expect(await cloudflare({ index: { dimensions: 768, metric: 'cosine' }, bound: true }).decide()).toMatchObject({ bind: false, why: expect.stringMatching(/another shape/) });
+  });
+
+  it('--bind: stops the deploy when the settings of the Worker cannot be read either', async () => {
+    await expect(cloudflare({ status: 503, bound: true }).decide()).rejects.toThrow(/could remove its index binding/);
+  });
+
   it('every field a search filters on has a metadata index', () => {
     const fields: Record<keyof SiteFilter, true> = { lang: true, page: true, kind: true };
     expect([...s.METADATA_INDEXES].sort()).toEqual(Object.keys(fields).sort());
@@ -74,11 +118,11 @@ describe('site-index-setup', () => {
     expect(() => s.withBinding('{}')).toThrow(/has changed/);
   });
 
-  it('cf-ops.yml runs it before the deploy and cannot fail on it', () => {
+  it('cf-ops.yml runs it before the deploy, and an unclear state stops the deploy', () => {
     const yml = readFileSync(new URL('../../../../.github/workflows/cf-ops.yml', import.meta.url), 'utf8');
     const step = yml.indexOf('site-index-setup.mjs --bind');
     expect(step).toBeGreaterThan(0);
     expect(step).toBeLessThan(yml.indexOf('run: npx wrangler deploy\n'));
-    expect(yml.slice(yml.lastIndexOf('- name:', step), step)).toContain('continue-on-error: true');
+    expect(yml.slice(yml.lastIndexOf('- name:', step), step)).not.toContain('continue-on-error');
   });
 });

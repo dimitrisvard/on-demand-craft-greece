@@ -131,11 +131,14 @@ What visitors can see without a switch; newest last.
   Rows go through the website's own renderers, so a claim the pages hide is not in the index either.
 - **Runs** (Workflow `site-index`): nightly 04:40 UTC, after `content-daily`, and after a deploy with new migrations. Every
   run compares all pages by content hash (`site_index_pages`) and embeds only new or changed sections. Unpublished pages
-  leave at the next run. An index that was deleted and made again is filled again by itself.
+  leave at the next run. An index that was deleted and made again is filled again by itself, also after an interruption. The table
+  names every vector before it is written or deleted (`pending`), so a run that stops leaves no text behind. One run at a time:
+  the later of two gives way (`skipped`, `busy`).
 - **A missing index cannot break the deploy:** the binding `SITE_INDEX` is not in `wrangler.jsonc`. Before `wrangler deploy`,
   `cf-ops.yml` runs `scripts/site-index-setup.mjs --bind`: it creates the index when it can and adds the binding to that
-  checkout only when the API confirms index and metadata indexes. Otherwise a warning, and the deploy goes on without it; the flag
-  then cannot be switched on. "Site index setup" (`site-index-setup.yml`, by hand, repeatable) does the same and fails visibly.
+  checkout only when the API confirms index and metadata indexes. Index missing: a warning, and the deploy goes on without it; the flag
+  then cannot be switched on. API trouble: four attempts, then a binding the deployed Worker has is kept. Only when its settings cannot be
+  read either does the job stop before the deploy (run it again), because a deploy would remove a live binding. "Site index setup" (`site-index-setup.yml`, by hand, repeatable) does the same and fails visibly.
 - **Size and cost, calculated** (117 production articles in 7 languages, all static pages, 47 other pages; list prices of 24 Dec 2026):
   3,300 pages, about 58,700 sections, 65 million characters, 16 million tokens at 4 characters each (22 million at 3).
   Full fill **0.19 to 0.26 USD**, once. Night with one new article in 14 languages: 273 sections, **0.001 USD**; without changes 0.
@@ -144,10 +147,12 @@ What visitors can see without a switch; newest last.
   ops when `middleware/`, `src/locales/` or `workers/site/src/og/` change.
 - **Checked:** a German question returns German sections first although the English one scores higher; second run embeds
   nothing; one changed sentence embeds one section; unpublish and publish again; new empty index; flag off in the middle; cap
-  reached; no binding; setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green.
+  reached; no binding; a batch stopped at each write and the page changed before the next try; an interrupted refill; home page FAQ;
+  setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green before the review; after it the tests concerned.
 - **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** two, `site_index_pages` (table) and `site_index_flag`. **Deploy:** pending; ops only
 - **Tests changed on purpose:** lists of tables, flag revisions, schedule, the last steps of `content-daily`, the stub guard text.
-- **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index.
+- **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index. Vectorize takes at most 100 ids per
+  deletion according to several public projects; its documentation does not say so.
 - **Owner:** `OWNER-TASKS.md` C8.
 
 ### WP 1.6 Site correction: fix loop and deploy gate

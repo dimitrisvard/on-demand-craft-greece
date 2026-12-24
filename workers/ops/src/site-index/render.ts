@@ -28,12 +28,19 @@ function h1Of(html: string): string {
   return start < 0 || end < 0 ? '' : decodeEntities(html.slice(start + 4, end)).replace(/\s+/g, ' ').trim();
 }
 
+/** The page without its end: the "Request a quote" block, the site links and the legal line. The block is the last
+ *  <section> of every renderer and has no id; the other sections have one, except on the home page. */
+export function withoutClosing(html: string): string {
+  const at = html.lastIndexOf('<section>');
+  return at < 0 ? html : html.slice(0, at);
+}
+
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 export function renderServiceRow(lang: Lang, slug: ServiceId | 'index', row: Row): RenderedPage {
   const r = row as unknown as Parameters<typeof renderServiceDetail>[2];
   const { bodyHtml } = slug === 'index' ? renderServicesIndex(lang, r) : renderServiceDetail(lang, slug, r);
-  return { path: slug === 'index' ? localizedPath(lang, 'services-index') : localizedPath(lang, 'service-detail', slug), title: h1Of(bodyHtml), html: bodyHtml };
+  return { path: slug === 'index' ? localizedPath(lang, 'services-index') : localizedPath(lang, 'service-detail', slug), title: h1Of(bodyHtml), html: withoutClosing(bodyHtml) };
 }
 
 /** The home page takes its text from the shared home copy, not from the row (seo/handler.ts); every other content page
@@ -41,7 +48,7 @@ export function renderServiceRow(lang: Lang, slug: ServiceId | 'index', row: Row
 export function renderContentRow(lang: Lang, row: Row): RenderedPage {
   if (row.slug === 'home') {
     const { bodyHtml } = renderHomepage(lang);
-    return { path: localizedPath(lang, 'homepage'), title: h1Of(bodyHtml), html: bodyHtml };
+    return { path: localizedPath(lang, 'homepage'), title: h1Of(bodyHtml), html: withoutClosing(bodyHtml) };
   }
   const r = {
     ...row,
@@ -56,7 +63,7 @@ export function renderContentRow(lang: Lang, row: Row): RenderedPage {
   const slug = r.slug as ContentPageSlug;
   const path = `/${lang}/${localizedContentSlug(lang, slug, r.localized_slug ?? null)}`;
   const { bodyHtml } = renderContentFromRow(lang, r, slug, path);
-  return { path, title: h1Of(bodyHtml), html: bodyHtml };
+  return { path, title: h1Of(bodyHtml), html: withoutClosing(bodyHtml) };
 }
 
 /** The material pages (overview first) and the service sub-pages, in every language that has them. */
@@ -74,5 +81,5 @@ export function staticRoutes(): Array<{ key: string; kind: PageKind; route: Pars
 
 export function renderStatic(route: ParsedRoute): RenderedPage | null {
   const doc = route.type === 'service-sub' ? renderServiceSubRoute(route) : renderMaterialRoute(route);
-  return doc && { path: doc.canonicalPath, title: h1Of(doc.bodyHtml), html: doc.bodyHtml };
+  return doc && { path: doc.canonicalPath, title: h1Of(doc.bodyHtml), html: withoutClosing(doc.bodyHtml) };
 }
