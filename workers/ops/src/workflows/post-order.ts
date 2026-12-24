@@ -2,7 +2,8 @@
 // partner hand-off with a human approval, reorder draft.
 //
 //   open-run           agent_runs row (agent post_order, key = order id); a final run exits; prompts pinned
-//   daily-cap          above value.max_runs_per_day: run 'skipped' (daily_cap), no LLM call
+//   daily-cap          above value.max_runs_per_day (daily_cap) or the monthly AI cost cap (monthly_cap): run 'skipped',
+//                       no LLM call
 //   flag-start         agent.post_order off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled)
 //   load               order, items, RFQ parts, files and CAD results; each item is matched to its RFQ part and quote
 //                      line by product name (the portal copies part.product_name into order_items); the partner
@@ -44,7 +45,8 @@ import { isConfigMissing, need } from '../agents/config';
 import type { DecisionEventPayload } from '../agents/decision';
 import { readFlag } from '../agents/flags';
 import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '../agents/prompts/registry';
-import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, type UsageAcc } from '../agents/runs';
+import { applyCaps, type CapStop } from '../agents/monthly-cap';
+import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, type UsageAcc } from '../agents/runs';
 import { DbError, type Db } from '../db/postgrest';
 import { cadOutputsOf, getOrder, orderItems, partnerKeysOf, setOrderPartner } from '../db/repos/orders';
 import { activePartners, partnerAddress, partnerLanguage, suggestPartner, type PartnerMatch } from '../db/repos/partners';
@@ -74,7 +76,7 @@ export interface PostOrderParams {
   source: 'quote' | 'portal' | 'dashboard';
 }
 
-export type PostOrderOutcome = 'exists' | 'daily_cap' | 'cancelled' | 'shadow' | 'handed_off' | 'held' | 'timed_out' | 'failed';
+export type PostOrderOutcome = 'exists' | CapStop | 'cancelled' | 'shadow' | 'handed_off' | 'held' | 'timed_out' | 'failed';
 
 export interface PostOrderResult {
   outcome: PostOrderOutcome;
@@ -257,10 +259,10 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
   const prompts = opened.prompts as { traveller: PromptId; reorder: PromptId };
 
   // 0b daily-cap
-  const capped = await run('daily-cap', DB, async () => applyDailyCap(env, ports, { run_id, agent: AGENT, flag: await readFlag(env, FLAG, tenant) }));
+  const capped = await run('daily-cap', DB, async () => applyCaps(env, ports, { run_id, agent: AGENT, key: FLAG, flag: await readFlag(env, FLAG, tenant) }));
   if (capped) {
-    log('daily_cap');
-    return { outcome: 'daily_cap', run_id };
+    log(capped);
+    return { outcome: capped, run_id };
   }
 
   // ----- helpers that need the run -----

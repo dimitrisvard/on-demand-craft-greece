@@ -8,7 +8,8 @@
 //     is a JSON object; anything else is malformed.
 //   - mode = value.mode, else the KV record's mode, else 'shadow'; a mode outside shadow/assist/auto reads as
 //     'shadow'.
-//   - Only agent.* keys and 'mcp.remote' are read here; seo.* and api.* belong to microns-site and read as off.
+//   - agent.*, quote.*, site.*, portal.* keys and 'mcp.remote' are read here; seo.* and api.* belong to microns-site
+//     and read as off. (Pages read their flags in microns-site: workers/site/src/site-flags.ts.)
 //   - KV key: the flag key for the default tenant, 't:<tenant_id>:<key>' otherwise.
 //   - Log lines carry the flag key and the reason only, never the stored value.
 
@@ -23,7 +24,7 @@ export interface AgentFlag {
   rev?: number;
 }
 
-/** The keys microns-ops reads: every agent.* key and 'mcp.remote'. */
+/** The keys microns-ops reads: every key of the flag list except seo.* and api.*. */
 export type AgentFlagKey = Exclude<FlagKey, `seo.${string}` | `api.${string}`>;
 
 export const FLAG_CACHE_TTL_SECONDS = 30;
@@ -35,7 +36,7 @@ export const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001';
 export const FLAG_OFF: Readonly<AgentFlag> = Object.freeze({ enabled: false, mode: 'shadow', value: Object.freeze({}) as Record<string, unknown> });
 
 const MODES: ReadonlySet<string> = new Set(['shadow', 'assist', 'auto']);
-const READABLE_KEY = /^(agent\.[a-z0-9_]+(\.[a-z0-9_]+)*|mcp\.remote)$/;
+const READABLE_KEY = /^((agent|quote|site|portal)\.[a-z0-9_]+(\.[a-z0-9_]+)*|mcp\.remote)$/;
 
 /** KV key of a flag for a tenant: the bare key for the default tenant, 't:<tenant_id>:<key>' otherwise. */
 export function flagKvKey(key: string, tenantId?: string): string {

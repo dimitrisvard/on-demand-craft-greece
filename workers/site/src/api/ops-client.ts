@@ -19,6 +19,7 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import type { OpsApiRpc, OpsCall, Principal } from '../../../shared/src/http/rpc';
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
+import { siteNames } from '../site-flags';
 import { connectionTokens, HOP_BY_HOP } from './forward';
 import { actionForLog, type ResolvedApi } from './resolve';
 
@@ -62,6 +63,7 @@ export async function callOps(
     principal: o.principal,
   };
   if (o.openerOrigin !== undefined) call.openerOrigin = o.openerOrigin;
+  if (r.endpoint === 'agent' && (r.action === 'flag' || r.action === 'flags')) call.siteNames = siteNames(env);
   try {
     return await env.OPS.handle(inner, call);
   } catch (err) {

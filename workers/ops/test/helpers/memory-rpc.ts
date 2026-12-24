@@ -1417,6 +1417,21 @@ function agentStaffForEmail(tables: MemoryTableSet, a: Record<string, unknown>):
   return out;
 }
 
+function agentCostsSince(tables: MemoryTableSet, a: Record<string, unknown>): unknown {
+  const agents = Array.isArray(a.p_agents) ? a.p_agents.map(String) : [];
+  const since = Date.parse(String(a.p_since));
+  const tenant = a.p_tenant_id === undefined ? DEFAULT_TENANT_ID : uuidCast(a.p_tenant_id);
+  return [...new Set(agents)].sort().flatMap((agent) => {
+    const rows = rowsOf(tables, 'agent_runs').filter((r) => r.agent === agent && r.tenant_id === tenant && Date.parse(String(r.started_at)) >= since);
+    if (rows.length === 0) return [];
+    return [{
+      agent,
+      cost_cents: rows.reduce((sum, r) => sum + Number(r.cost_cents ?? 0), 0),
+      unpriced_runs: rows.filter((r) => Number(r.llm_calls ?? 0) > 0 && Number(r.cost_cents ?? 0) <= 0.0001).length,
+    }];
+  });
+}
+
 // ---- registry ----------------------------------------------------------------------------------------
 
 const RAW_RPCS: Record<string, MemoryRpcFn> = {
@@ -1428,6 +1443,7 @@ const RAW_RPCS: Record<string, MemoryRpcFn> = {
   create_email_rfq: createEmailRfq,
   agent_run_begin: agentRunBegin,
   agent_run_claim_approval: agentRunClaimApproval,
+  agent_costs_since: agentCostsSince,
   stock_hold: stockHold,
   stock_commit: stockCommit,
   stock_release: stockRelease,

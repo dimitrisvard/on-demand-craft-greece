@@ -7,6 +7,7 @@
 //                                                  main addresses; 301, GET and HEAD only
 //   2 sitemap routes (src/sitemap.ts)              vercel.json rewrites to api/sitemap.js, and /api/sitemap
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
+//   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
@@ -44,6 +45,7 @@ import { handleCard, isCardPath } from './og/route';
 import { fetchShell, notFoundResponse, strict404Enabled } from './seo/not-found';
 import { canonicalRedirect, isAppPath, isLanguageLessUnknown } from './seo-routing';
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
+import { handleSiteFlags, SITE_FLAGS_PATH } from './site-flags';
 import { hasStaticFile, serveStatic } from './static';
 
 type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'og-card' | 'seo' | 'static';
@@ -113,6 +115,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     step = 'api';
     // 3a. Same-origin RFQ upload fallback (src/api/direct-upload.ts): streamed, never buffered by the API router.
     if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
+    // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
+    if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only

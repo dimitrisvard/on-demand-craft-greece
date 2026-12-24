@@ -10,7 +10,8 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
 | 2 | WP 0.1 Secret scan | done | |
 | 3 | WP 1.1 Source on every lead, consent, activity log | done | 24 Dec, ops `a272ab1c` |
-| 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | |
+| 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
+| 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -52,6 +53,24 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
   approved draft = one entry in `DRAFT_SENDERS` (`workers/ops/src/drafts/senders.ts`); without it the channel is
   hand-over. `hand_over_only` channels cannot get a sender (type, registry and lookup refuse it).
+- **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
+  `edit`, `needs` with a `first` sentence each, `cost`, `settings`, `public_values`) **plus one seed row**:
+  `insert_rows` into `feature_flags` with `key`, `enabled: false`, `value`, `description`; leave `rev` and
+  `kv_seed_pending` out. Key type, server refusal, dashboard card, cap and page state follow from the entry; tests in
+  `workers/shared/test/flags/registry.test.ts` name what is missing. A key without an entry is refused, whatever its prefix.
+- Kinds of `needs`: `env` (secret, var or binding; `any: true`; `worker: 'site'` for a name that only microns-site has),
+  `value` (field of the flag; declare it in `settings` too), `table` (one row, optional `where`), `data_file` (add the
+  import to `FLAG_DATA_FILES` in `workers/ops/src/flags/data-files.ts`; not ready while marked `"status": "example"`).
+- Monthly AI cost cap (`workers/ops/src/agents/monthly-cap.ts`): a flag with paid AI calls has `cost: { agents,
+  default_cap_cents }`. A run calls `applyCaps(env, ports, { run_id, agent, key, flag })` after `openRun` (daily, then
+  monthly); a single answer (chat turn, reply) calls `monthlyCapReached(env, ports, key, flag)`. Both before the first
+  model call. Seed rows of public agents also carry `max_cost_cents_per_month` in `value`; null = no cap.
+- Page flags (`quote.*`, `site.*`, `portal.*`), off after any failure. Worker renderer: `readSiteFlags(env, keys)` in
+  `workers/site/src/site-flags.ts`, once per request with all keys, only on pages that need one. React:
+  `useSiteFlag(key)` in `src/lib/siteFlags.ts`, gives `{ ready, on, value }`; it reads `GET /api/site-flags` after the
+  first paint. That address names only flags that are on, with the fields listed in `public_values`. Changes show after
+  one to two minutes (KV and browser cache). Never decide a permission with it: check the flag again in the server route.
+  In a public page import only types from the registry. microns-ops reads the same flags with `readFlag(env, key)`.
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
@@ -61,8 +80,33 @@ pictures); it was red before this run. The nightly full audit also reports `unkn
 What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
+- WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 
 ## Entries
+
+### WP 1.3 Monthly AI cost cap and switches for every new flag
+
+- **Changed:** one flag list for server and dashboard (see the Map). Agents stop before their first model call when the
+  month's recorded AI cost reaches the cap; one Telegram notice per flag and month. "Agent switches" is now one card per
+  flag: sentence, "Needs first", cost of this month, cap (editable, "No cap"), settings. `quote.*`, `site.*` and
+  `portal.*` flags can be switched there as soon as a package adds one; `seo.*` and `api.*` stay read-only.
+- **Caps now (US dollars a month):** quote requests by mail 20, quotes 20, after an order 10, weekly report 2. These are
+  technical safety limits, not business numbers. **Daily article: no cap**, because it runs already; about 3 to 11 a
+  month by `docs/migration/COSTS.md`. The Reddit, Hacker News, tender, directory and Xometry collectors make no paid AI calls.
+- **What a cap does:** a mail goes to "needs review"; a customer's reply comes to you unread by the AI; the weekly report
+  is sent without its summary; articles and translations pause, links and sitemap go on.
+- **Limits:** costs are list prices of runs already recorded. A model without a known price cannot be counted; the
+  dashboard says how many such runs there are. Runs in progress may end a little above the cap.
+- **Stricter than before:** switching on an agent now fails while something it needs is missing. Agents that are on stay on.
+- **Checked:** below, equal, above, zero, no cap, month change; every capped agent makes no model call; a test `quote.*`
+  flag goes on and off through the handler into KV; every kind of need refuses with its reason (real engine, migrated
+  schema). Page at 390 and 1280 px with a stubbed backend: no sideways scrolling, targets 44 px
+  ([picture](screenshots/wp-1-3-switches-390.png), made-up data). Full suite green.
+- **Flags:** none new. **Migrations:** none. **Deploy:** pending; ops first (an old ops only leaves costs and needs empty)
+- **Tests changed on purpose:** agent-admin tests (needs filled in, an unlisted key is 403 instead of 404), the RPC list, the call contract,
+  the seed list of the first migration no longer follows the key type.
+- **Not checked:** a real Telegram notice, real KV, `tests/e2e/agent-dashboard.spec.ts` (its runner is not installed here).
+- **Owner:** `OWNER-TASKS.md` C4.
 
 ### WP 1.2 Approval inbox for drafts
 
@@ -87,7 +131,8 @@ What visitors can see without a switch; newest last.
   Page in the browser at 390 and 1280 px with a stubbed backend: no sideways scrolling, buttons 44 px at 390, edit, copy
   and open: [list](screenshots/wp-1-2-approvals-390.png), [open and paste](screenshots/wp-1-2-open-and-paste-390.png)
   (made-up data). Telegram limits read in the Bot API page on 24 December.
-- **Flags:** none; each producer brings its own. **Migrations:** 0309 (one new table). **Deploy:** pending; ops first
+- **Flags:** none; each producer brings its own. **Migrations:** 0309 (one new table). **Deploy:** 24 December, live; ops version
+  `942460e4-c3d7-4087-ba84-96dd151bb8a8`, site version `7a4c0e0c-0ce2-420a-a161-4903a56adf4a`
 - **Tests changed on purpose:** the lists of tables, verbs and start kinds; the pending list is now newest first.
 - **Not checked:** a real Telegram chat and the real queue; copying on a real phone; `tests/e2e/agent-dashboard.spec.ts`
   (its runner is not installed here).

@@ -232,6 +232,22 @@ describe('decision bodies', () => {
 });
 
 describe('flag and start', () => {
+  it('flagStates reads GET /api/agent/flags; an answer of another shape is refused', async () => {
+    const { api, calls } = await client(STATUS_STAFF, (_c, i) => jsonResponse(200, i === 1 ? fixture('FlagStates.two') : { v: 1, ok: true }));
+    expect(await api.flagStates()).toEqual(fixture('FlagStates.two'));
+    expect([calls[1].method, calls[1].url]).toEqual(['GET', '/api/agent/flags']);
+    await expect(api.flagStates()).rejects.toMatchObject({ code: 'invalid_response' });
+  });
+
+  it('a refused switch names what is needed first', async () => {
+    const { api } = await client(STATUS_ADMIN, () => jsonResponse(409, fixture('AgentApiErrorBody.needs-first')));
+    const err = await api.editFlag(fixture('FlagEditBody.settings') as types.FlagEditBody).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AgentApiRequestError);
+    const needs = (fixture('AgentApiErrorBody.needs-first') as { needs: string[] }).needs;
+    expect((err as AgentApiRequestError).needs).toEqual(needs);
+    expect(describeAgentError(err)).toMatchObject({ title: `Needs first: ${needs.join(' ')}`, refetch: true });
+  });
+
   it('editFlag and start send the fixture bodies and return the contract results', async () => {
     const answers = [jsonResponse(200, fixture('FlagEditResult.written')), jsonResponse(200, fixture('StartResult.created')), jsonResponse(200, fixture('StartResult.existing'))];
     const { api, calls } = await client(STATUS_ADMIN, (_c, i) => answers[i - 1]);

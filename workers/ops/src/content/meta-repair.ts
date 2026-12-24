@@ -163,6 +163,8 @@ export function addMetaReports(a: MetaRepairReport, b: MetaRepairReport): MetaRe
 export interface MetaRepairOptions {
   write: boolean;
   changeSet: string;
+  /** Rule fixes only, no model call (monthly AI cost cap); rows that need the model wait for a later night. */
+  rulesOnly?: boolean;
   /** One model call (the Gemini chain); returns the answer text. */
   call(prompt: string, row: MetaRow): Promise<string>;
 }
@@ -170,7 +172,7 @@ export interface MetaRepairOptions {
 type Fields = { meta_title?: string; meta_description?: string; excerpt?: string };
 
 /** The repaired fields of one row (only those that change). */
-export async function repairOne(r: MetaRow, o: Pick<MetaRepairOptions, 'call'>, report: MetaRepairReport): Promise<Fields> {
+export async function repairOne(r: MetaRow, o: Pick<MetaRepairOptions, 'call' | 'rulesOnly'>, report: MetaRepairReport): Promise<Fields> {
   const plan = metaRepairPlan(r);
   const out: Fields = {};
   if (plan.ruleTitle) {
@@ -180,7 +182,7 @@ export async function repairOne(r: MetaRow, o: Pick<MetaRepairOptions, 'call'>, 
   let needTitle = plan.needTitle;
   let needDescription = plan.needDescription;
   let needExcerpt = plan.needExcerpt;
-  for (let attempt = 0; attempt < META_REPAIR_ATTEMPTS && (needTitle || needDescription || needExcerpt); attempt++) {
+  for (let attempt = 0; !o.rulesOnly && attempt < META_REPAIR_ATTEMPTS && (needTitle || needDescription || needExcerpt); attempt++) {
     let text: string;
     try {
       report.model_calls++;

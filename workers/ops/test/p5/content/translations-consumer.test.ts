@@ -242,6 +242,15 @@ describe('translations consumer', () => {
     expect(h.p5.telegramText.texts()).toHaveLength(3);
   });
 
+  it('monthly AI cost cap reached: ack, run skipped with the reason, no model call', async () => {
+    const h = setup();
+    h.setFlag({ value: { steps: ['translate'], max_cost_cents_per_month: 0 } });
+    const m = await deliver(h, body());
+    expect(m.acked).toBe(true);
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(runByKey(h, translateRunKey(TID, 'de', DATE))).toMatchObject({ status: 'skipped', error: 'monthly_cap', output: { reason: 'monthly_cap' } });
+  });
+
   it('flag off / shadow / translate not in steps: ack, run skipped with the reason, no model call', async () => {
     for (const [flag, reason] of [
       [{ enabled: false }, 'flag_off'],

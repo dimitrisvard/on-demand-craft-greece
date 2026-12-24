@@ -1,15 +1,14 @@
 // The migration file is the one source of the status and enum lists (PHASE4_SPEC.md §5 "CHECK-LISTS"): the reader
 // in test/helpers/check-lists.ts, the copies the in-memory RPCs enforce (CHECK_LISTS of memory-rpc.ts), the flag
-// modes of the feature-flags repository and the 13 seeded flag keys (FlagKey) must equal it.
+// modes of the feature-flags repository and its 13 seeded flag keys must equal it.
 
 import { describe, expect, it } from 'vitest';
-import type { FlagKey } from '../../../shared/src/agent-types';
 import { FLAG_MODES } from '../../src/db/repos/feature-flags';
 import { agentLayerMigration, checkBody, checkList, migrationColumns, seededFlags, sorted } from '../helpers/check-lists';
 import { AGENT_TABLES, CHECK_LISTS, TABLE_SPECS, withDefaults } from '../helpers/memory-rpc';
 
-/** Every FlagKey exactly once (a missing or extra key fails the typecheck). */
-const FLAG_KEYS: Record<FlagKey, true> = {
+/** The keys of this one migration. Every key of the flag list against D1: workers/shared/test/flags/registry.test.ts. */
+const FLAG_KEYS = {
   'seo.strict_404': true,
   'api.forward_to_vercel': true,
   'agent.rfq_intake': true,
@@ -66,7 +65,7 @@ describe('CHECK lists of the migration', () => {
     expect(sorted(FLAG_MODES)).toEqual(sorted(checkList('feature_flags_mode_check')));
   });
 
-  it('the migration seeds exactly the 13 canonical flag keys (FlagKey), all off and waiting for the KV import', () => {
+  it('the migration seeds exactly the 13 first flag keys, all off and waiting for the KV import', () => {
     const rows = seededFlags();
     expect(sorted(rows.map((r) => String(r.key)))).toEqual(sorted(Object.keys(FLAG_KEYS)));
     expect(rows.every((r) => r.enabled === false && r.kv_seed_pending === true)).toBe(true);

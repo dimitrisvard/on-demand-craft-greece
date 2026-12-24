@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "agent.quote",
+  "expected_rev": 4,
+  "enabled": true,
+  "settings": {
+    "mode": {
+      "x": 1
+    }
+  }
+}

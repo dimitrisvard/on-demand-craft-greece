@@ -109,6 +109,8 @@ export interface ReplyCardInput {
   /** The reply text carries a delimiter of the model's data blocks. */
   injection_suspected?: boolean;
   reminder?: boolean;
+  /** The model did not read this reply (monthly AI cost cap): outcome and confidence mean nothing. */
+  unread?: boolean;
 }
 
 function pct(n: number): string {
@@ -123,20 +125,20 @@ export function quoteReplyCard(i: ReplyCardInput): CardV1 {
   const lines: CardV1['lines'] = [
     { label: 'Offer', value: `${i.rfq_number} v${i.version}` },
     { label: 'Sender', value: i.sender_masked ?? 'unknown' },
-    { label: 'Classified', value: `${i.outcome} (${pct(i.confidence)})` },
+    { label: 'Classified', value: i.unread ? 'not read: the monthly AI cost cap is reached. Read the reply in the mailbox, then decide here' : `${i.outcome} (${pct(i.confidence)})` },
   ];
   if (i.checks) {
     lines.push({ label: 'Checks', value: `reply to our e-mail: ${yesNo(i.checks.in_thread)} · sender authenticated: ${yesNo(i.checks.sender_authenticated)} · RFQ contact: ${yesNo(i.checks.sender_is_contact)}` });
   }
   const flags: CardFlag[] = [];
-  if (i.confidence < 0.8) flags.push('low_confidence');
+  if (!i.unread && i.confidence < 0.8) flags.push('low_confidence');
   if (i.checks && !i.checks.sender_authenticated) flags.push('dmarc_fail');
   if (i.injection_suspected) flags.push('injection_suspected');
   return {
     v: 1,
     kind: 'reply',
     run_id: i.run_id,
-    title: `${i.reminder ? 'Reminder: ' : ''}${i.rfq_number} reply · classified ${i.outcome} (${pct(i.confidence)})`,
+    title: `${i.reminder ? 'Reminder: ' : ''}${i.rfq_number} reply · ${i.unread ? 'not classified' : `classified ${i.outcome} (${pct(i.confidence)})`}`,
     lines,
     flags,
     allowed_verbs: [...REPLY_VERBS],

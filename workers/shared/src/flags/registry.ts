@@ -1,0 +1,262 @@
+// The one list of feature flags (roadmap WP 1.3). A new flag is ONE entry here plus one seed row (switched off) in a
+// migration; everything else reads this list: the key type FlagKey, the server that changes a flag
+// (microns-ops, src/routes/agent-admin.ts, and the site gate in front of it), the monthly AI cost cap
+// (src/agents/monthly-cap.ts), the public flag state for pages (workers/site/src/site-flags.ts, src/lib/siteFlags.ts)
+// and the dashboard page "Agent switches".
+//
+// Rules
+//   - No imports and no side effects: Workers and the dashboard load this file. Public pages import only its types
+//     (the plain sentences are for staff and do not belong in the bundle of a visitor).
+//   - A key is editable only when its entry says `edit: true`. There is no rule by prefix: an unknown quote.*, site.*
+//     or portal.* key is refused. seo.* and api.* entries are always `edit: false`.
+//   - summary is one plain sentence: what a customer or the owner notices when the flag is on. No jargon.
+//   - needs: what must be there before the flag may be switched on. microns-ops checks every need when the flag goes
+//     from off to on, and answers 409 needs_first with the `first` sentences of those that are missing. While the flag
+//     stays on, an edit may not remove a value it needs. `first` says what to do, and never contains a secret value.
+//   - cost: only for flags whose agent makes paid AI calls. `agents` are the agent_runs.agent values that are added
+//     up. default_cap_cents applies while the row has no value.max_cost_cents_per_month; null = no cap. The defaults
+//     are technical safety limits (US cents a month at AI list prices), not business numbers. Seed rows of public
+//     agents (chat, voice) carry the cap in their value as well.
+//   - settings: fields of `value` an admin may change on the dashboard. Everything else in `value` stays as it is.
+//   - public_values: fields of `value` that anybody may read through GET /api/site-flags. Only for quote.*, site.* and
+//     portal.* keys. Never name a field here that holds a price rule, an address or an internal note.
+
+/** Flags of one dashboard section, in this order. */
+export const FLAG_GROUPS = {
+  quotes: 'Quote requests on the website',
+  website: 'Website pages',
+  portal: 'Customer portal',
+  sales: 'Quotes, orders and mail',
+  leads: 'Finding new customers',
+  content: 'Articles',
+  reports: 'Reports and tools',
+  infrastructure: 'Infrastructure (changed by the owner, not here)',
+} as const;
+
+export type FlagGroup = keyof typeof FLAG_GROUPS;
+
+export type FlagNeed =
+  /** A secret, variable or binding. Several names: all of them, or one of them with any: true. worker 'site' = the
+   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops. */
+  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; first: string }
+  /** A field of the flag's own value: a non-empty text or list, a number, or true. */
+  | { kind: 'value'; field: string; first: string }
+  /** A table with at least one row, or one row that matches `where`. */
+  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; first: string }
+  /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
+  | { kind: 'data_file'; file: string; first: string };
+
+export interface FlagSetting {
+  field: string;
+  label: string;
+  type: 'text' | 'email' | 'number' | 'boolean' | 'list' | 'choice';
+  /** Allowed values of a choice, or of the entries of a list. */
+  options?: readonly string[];
+  min?: number;
+  max?: number;
+  help?: string;
+}
+
+export interface FlagCost {
+  agents: readonly string[];
+  default_cap_cents: number | null;
+}
+
+export interface FlagSpec {
+  group: FlagGroup;
+  /** Short name on the dashboard. */
+  label: string;
+  /** One plain sentence. */
+  summary: string;
+  edit: boolean;
+  needs?: readonly FlagNeed[];
+  cost?: FlagCost;
+  settings?: readonly FlagSetting[];
+  public_values?: readonly string[];
+}
+
+export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
+
+/** What every agent that calls a model needs. */
+const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
+
+export const FLAG_REGISTRY = {
+  'agent.rfq_intake': {
+    group: 'sales',
+    label: 'Read quote requests from e-mail',
+    summary: 'Turns a quote request that arrives by e-mail into a request in the dashboard and asks you to confirm it.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
+    cost: { agents: ['rfq_intake'], default_cap_cents: 2000 },
+  },
+  'agent.quote': {
+    group: 'sales',
+    label: 'Prepare quotes',
+    summary: 'Drafts a quote with prices, PDF and e-mail for each request; the customer gets it only after you approve it.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'table', table: 'pricing_rules', where: { is_active: true }, first: 'Enter your price rules; without them a quote has no prices.' },
+      { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
+    ],
+    cost: { agents: ['quote'], default_cap_cents: 2000 },
+  },
+  'agent.post_order': {
+    group: 'sales',
+    label: 'Prepare the work after an order',
+    summary: 'Prepares the production papers and the message to your partner after an order; nothing is sent before you approve it.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the file links for partners (AGENT_APPROVAL_SECRET).' }],
+    cost: { agents: ['post_order'], default_cap_cents: 1000 },
+  },
+  'agent.growth.reddit': {
+    group: 'leads',
+    label: 'Watch Reddit',
+    summary: 'Collects Reddit posts from people who look for parts or a manufacturer; it never posts anything.',
+    edit: true,
+  },
+  'agent.growth.hn': {
+    group: 'leads',
+    label: 'Watch Hacker News',
+    summary: 'Collects Hacker News posts from people who look for parts or a manufacturer; it never posts anything.',
+    edit: true,
+  },
+  'agent.growth.tenders': {
+    group: 'leads',
+    label: 'Watch public tenders',
+    summary: 'Collects new public tenders for metal and plastic parts and lists them in the dashboard.',
+    edit: true,
+  },
+  'agent.growth.scrapers': {
+    group: 'leads',
+    label: 'Read company directories',
+    summary: 'Reads company directories that gave permission and lists the companies in the dashboard.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['BROWSER'], first: 'Connect the browser service of the background worker.' },
+      { kind: 'env', names: ['SCRAPER_PERMITTED_HOSTS'], first: 'Record which directories gave permission (SCRAPER_PERMITTED_HOSTS).' },
+    ],
+  },
+  'agent.growth.xometry': {
+    group: 'leads',
+    label: 'Watch Xometry jobs',
+    summary: 'Collects open jobs from your Xometry partner account and lists the ones that fit.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
+  },
+  'agent.content_daily': {
+    group: 'content',
+    label: 'Daily article',
+    summary: 'Publishes one new English article a day, translates it into the other languages and keeps links and sitemap up to date.',
+    edit: true,
+    needs: [AI_ACCESS],
+    // Runs in production already: no cap unless an admin enters one.
+    cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
+  },
+  'agent.ops_digest': {
+    group: 'reports',
+    label: 'Weekly report',
+    summary: 'Sends you one e-mail a week with requests, quotes, orders and anything that is stuck.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['DIGEST_FROM'], first: 'Set the sender of the weekly report.' },
+      { kind: 'value', field: 'recipient', first: 'Enter the e-mail address that gets the report.' },
+    ],
+    settings: [{ field: 'recipient', label: 'Send the report to', type: 'email' }],
+    cost: { agents: ['ops_digest'], default_cap_cents: 200 },
+  },
+  'mcp.remote': {
+    group: 'reports',
+    label: 'Access for AI assistants',
+    summary: 'Lets your own AI assistant read requests, orders and stock after you sign in; "Writes" also lets it change them.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['ACCESS_TEAM_DOMAIN', 'MCP_ACCESS_AUD', 'MCP_HOSTNAME', 'MCP_RATE_LIMIT'], first: 'Set up the sign-in in front of the assistant address.' }],
+  },
+  'seo.strict_404': {
+    group: 'infrastructure',
+    label: 'Real "page not found" answers',
+    summary: 'Search engines get a real "not found" answer for addresses that do not exist.',
+    edit: false,
+  },
+  'api.forward_to_vercel': {
+    group: 'infrastructure',
+    label: 'Emergency way back to the old server',
+    summary: 'Sends requests of the website to the old server again if the new one fails.',
+    edit: false,
+  },
+} as const satisfies FlagRegistry;
+
+/** Every flag key. */
+export type FlagKey = keyof typeof FLAG_REGISTRY;
+
+/** Keys a page may ask for: quote.*, site.* and portal.* entries of the list. */
+export type SiteFlagKey = Extract<FlagKey, `quote.${string}` | `site.${string}` | `portal.${string}`>;
+
+/** Field of `value` that holds the cap (US cents a month). A number >= 0 is the cap, null means no cap. */
+export const CAP_FIELD = 'max_cost_cents_per_month';
+/** Largest cap an admin can enter (10,000 USD): a typing mistake must not switch the cap off in effect. */
+export const CAP_MAX_CENTS = 1_000_000;
+
+const PUBLIC_KEY_RE = /^(quote|site|portal)\.[a-z0-9_]+(\.[a-z0-9_]+)*$/;
+
+/** The entry of a key, or null for a key that is not in the list. */
+export function flagSpec(key: string, registry: FlagRegistry = FLAG_REGISTRY): FlagSpec | null {
+  return Object.prototype.hasOwnProperty.call(registry, key) ? registry[key] : null;
+}
+
+/** True when an admin may change the flag on the dashboard. */
+export function isEditableFlag(key: string, registry: FlagRegistry = FLAG_REGISTRY): boolean {
+  return flagSpec(key, registry)?.edit === true && !/^(seo|api)\./.test(key);
+}
+
+/** The keys whose state a page may read (quote.*, site.*, portal.*), sorted. */
+export function publicFlagKeys(registry: FlagRegistry = FLAG_REGISTRY): string[] {
+  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key)).sort();
+}
+
+/** The monthly cap in US cents, or null for no cap: the value of the row, else the default of the list. */
+export function monthlyCapCents(key: string, value: Readonly<Record<string, unknown>> | null | undefined, registry: FlagRegistry = FLAG_REGISTRY): number | null {
+  const cost = flagSpec(key, registry)?.cost;
+  if (!cost) return null;
+  const own = value?.[CAP_FIELD];
+  if (own === null) return null;
+  return typeof own === 'number' && Number.isFinite(own) && own >= 0 ? own : cost.default_cap_cents;
+}
+
+/** True when a field a flag needs is filled in. */
+export function isFieldSet(v: unknown): boolean {
+  if (typeof v === 'string') return v.trim() !== '';
+  if (Array.isArray(v)) return v.length > 0;
+  return v === true || (typeof v === 'number' && Number.isFinite(v));
+}
+
+const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
+
+/** Why a value is not allowed for a setting, or null when it is. null (remove the field) is always allowed. */
+export function settingProblem(setting: FlagSetting, v: unknown): string | null {
+  if (v === null) return null;
+  switch (setting.type) {
+    case 'text':
+      return typeof v === 'string' && v.trim() !== '' && v.length <= 500 ? null : 'a text of at most 500 characters';
+    case 'email':
+      return typeof v === 'string' && v.length <= 254 && EMAIL_RE.test(v) ? null : 'an e-mail address';
+    case 'number':
+      return typeof v === 'number' && Number.isFinite(v) && v >= (setting.min ?? -Infinity) && v <= (setting.max ?? Infinity) ? null : 'a number in the allowed range';
+    case 'boolean':
+      return typeof v === 'boolean' ? null : 'yes or no';
+    case 'choice':
+      return typeof v === 'string' && (setting.options ?? []).includes(v) ? null : 'one of the listed choices';
+    case 'list':
+      return Array.isArray(v) && v.length <= 200 && v.every((x) => typeof x === 'string' && x.trim() !== '' && x.length <= 200 && (!setting.options || setting.options.includes(x)))
+        ? null
+        : 'a list of allowed entries';
+  }
+}
+
+/** The settings an admin may change: those of the entry, and the cap for an agent that makes paid AI calls. */
+export function editableSettings(key: string, registry: FlagRegistry = FLAG_REGISTRY): FlagSetting[] {
+  const spec = flagSpec(key, registry);
+  if (!spec) return [];
+  const cap: FlagSetting[] = spec.cost ? [{ field: CAP_FIELD, label: 'Monthly AI cost cap (US cents)', type: 'number', min: 0, max: CAP_MAX_CENTS }] : [];
+  return [...(spec.settings ?? []), ...cap];
+}

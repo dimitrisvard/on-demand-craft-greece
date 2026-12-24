@@ -130,6 +130,32 @@ describe('ContentDailyWorkflow', () => {
     expect(runByKey(h, `content_daily:${DATE}`)!.output).toMatchObject({ no_titles: true, generate: 'none', daily_queued: 0 });
   });
 
+  it('monthly AI cost cap reached: no model call and no translation queued, links and sitemap still run, run skipped', async () => {
+    const h = setup();
+    h.setFlag({ value: { steps: ['generate', 'translate', 'fix_links', 'sitemap'], max_cost_cents_per_month: 300 } });
+    h.db.seed('agent_runs', [
+      { agent: 'content_daily', trigger: 'cron', idempotency_key: 'earlier', status: 'succeeded', started_at: `${DATE.slice(0, 7)}-01T00:00:00.000Z`, cost_cents: 200 },
+      { agent: 'content_daily.translate', trigger: 'queue', idempotency_key: 'earlier', status: 'succeeded', started_at: `${DATE.slice(0, 7)}-01T00:00:00.000Z`, cost_cents: 100 },
+    ]);
+    const { r, step } = await run(h);
+    expect(r.outcome).toBe('monthly_cap');
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(sent(h)).toEqual([]);
+    expect(step.trace().filter((t) => t.startsWith('fix-links-'))).toHaveLength(13);
+    expect(h.sitemap.created).toHaveLength(1);
+    expect(runByKey(h, `content_daily:${DATE}`)).toMatchObject({ status: 'skipped', error: 'monthly_cap', llm_calls: 0 });
+    expect(h.ports.telegram.texts).toHaveLength(1);
+  });
+
+  it('without a cap in the flag no amount of recorded cost stops the daily article', async () => {
+    const h = setup();
+    h.db.seed('agent_runs', [{ agent: 'content_daily', trigger: 'cron', idempotency_key: 'earlier', status: 'succeeded', started_at: `${DATE.slice(0, 7)}-01T00:00:00.000Z`, cost_cents: 1_000_000 }]);
+    const { r } = await run(h, new FakeStep({ now: T0 }));
+    expect(r.outcome).toBe('succeeded');
+    expect(h.p5.textLlm.calls).toHaveLength(1);
+    expect(h.db.calls.some((c) => c.target === 'agent_costs_since')).toBe(false);
+  });
+
   it('generation under the word minimum: 3 attempts, queue job failed, alert, backfill without daily messages, run failed', async () => {
     const h = setup({ answer: modelJson(articleHtml(900, { seed: 3 })) });
     const { r, step } = await run(h);

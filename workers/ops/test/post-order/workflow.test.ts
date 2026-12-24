@@ -235,6 +235,17 @@ describe('post-order: modes, flags and failures', () => {
     expect(again.result.outcome).toBe('held');
   });
 
+  it('monthly AI cost cap: the run closes skipped (monthly_cap) before any LLM call, one notice', async () => {
+    const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 100 } } });
+    const now = h.ports.clock.now().toISOString();
+    h.ports.db.seed('agent_runs', [{ agent: 'post_order', trigger: 'queue', idempotency_key: '4f000000-0000-4000-8000-00000000000e', status: 'succeeded', finished_at: now, started_at: now, cost_cents: 100 }]);
+    const { result } = await runCase(h, { step: new FakeStep() });
+    expect(result.outcome).toBe('monthly_cap');
+    expect(runOf(h)).toMatchObject({ status: 'skipped', error: 'monthly_cap', llm_calls: 0 });
+    expect(h.llm.users).toHaveLength(0);
+    expect(h.ports.telegram.texts).toHaveLength(1);
+  });
+
   it('daily cap: above value.max_runs_per_day the run closes skipped (daily_cap) before any LLM call, one notice', async () => {
     const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_runs_per_day: 1 } } });
     // one post-order run already today (UTC)

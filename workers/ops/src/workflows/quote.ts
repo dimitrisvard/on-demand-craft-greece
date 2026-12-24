@@ -2,7 +2,8 @@
 // draft, notes and cover e-mail, PDF, human approval, send, follow-ups and the customer's reply (won -> order).
 //
 //   open-run            agent_runs row (agent quote, key '<rfq_id>:v<n>'); a final run exits; prompts pinned
-//   daily-cap           above value.max_runs_per_day: run 'skipped' (daily_cap), no LLM call
+//   daily-cap           above value.max_runs_per_day (daily_cap) or the monthly AI cost cap (monthly_cap): run 'skipped',
+//                       no LLM call
 //   flag-start          agent.quote off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled)
 //   supersede           version > 1: the active quote of the RFQ is cancelled and its instance terminated
 //   load                quote_workflows row (on_conflict rfq_id,quote_version); RFQ parts and files (no address)
@@ -72,7 +73,8 @@ import type { DecisionEventPayload } from '../agents/decision';
 import { readFlag, type AgentFlag } from '../agents/flags';
 import { quoteInstanceId } from '../agents/ids';
 import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '../agents/prompts/registry';
-import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, type OpenRun, type UsageAcc } from '../agents/runs';
+import { applyCaps, monthlyCapReached, type CapStop } from '../agents/monthly-cap';
+import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, type OpenRun, type UsageAcc } from '../agents/runs';
 import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
 import { emitEvent, quoteWon } from '../business/events';
 import { cadKindOf, isFinalCadStatus } from '../cad/types';
@@ -132,7 +134,7 @@ export interface QuoteParams {
   requested_by?: string;
 }
 
-export type QuoteOutcome = 'exists' | 'daily_cap' | 'cancelled' | 'shadow' | 'expired' | 'pricing_incomplete' | 'won' | 'lost' | 'counter_offer' | 'failed';
+export type QuoteOutcome = 'exists' | CapStop | 'cancelled' | 'shadow' | 'expired' | 'pricing_incomplete' | 'won' | 'lost' | 'counter_offer' | 'failed';
 
 /** Return value of an instance (kept by Workflows for 30 days): ids and the outcome only. */
 export interface QuoteResult {
@@ -609,10 +611,10 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
   const prompts = opened.prompts as { notes: PromptId; cover: PromptId; reply: PromptId };
 
   // 0b daily-cap
-  const capped = await run('daily-cap', DB, async () => applyDailyCap(env, ports, { run_id: main.id, agent: AGENT, flag: await readFlag(env, FLAG, tenant) }));
+  const capped = await run('daily-cap', DB, async () => applyCaps(env, ports, { run_id: main.id, agent: AGENT, key: FLAG, flag: await readFlag(env, FLAG, tenant) }));
   if (capped) {
-    log('daily_cap');
-    return { outcome: 'daily_cap', run_id: main.id };
+    log(capped);
+    return { outcome: capped, run_id: main.id };
   }
 
   // ----- helpers that need the run -----
@@ -1256,9 +1258,16 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           sender_masked: row.from_email ? maskEmail(row.from_email) : null,
         };
       });
+      // A reply can arrive weeks after the quote's own cap check. Above the monthly cap it is not read by the model: it
+      // goes to a person's card unclassified, so no customer reply is lost. (Flag off: llmStep below parks the run.)
+      const unread = await run(`reply-cap-${n}`, DB, async () => {
+        const flag = await readFlag(env, FLAG, tenant);
+        return flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));
+      });
       // set by the classification step's input (same step, so the cached result carries it)
       let delimiter = false;
-      const cls = await llmStep<ClassifyReplyV1, { outcome: ClassifyReplyV1['outcome']; confidence: number; injection_suspected: boolean }>(
+      type Classified = { outcome: ClassifyReplyV1['outcome']; confidence: number; injection_suspected: boolean };
+      const cls: Classified = unread ? { outcome: 'other', confidence: 0, injection_suspected: false } : await llmStep<ClassifyReplyV1, Classified>(
         `classify-reply-${n}`,
         'classify-reply',
         LLM_CLASSIFY,
@@ -1306,6 +1315,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
             confidence: cls.confidence,
             checks,
             injection_suspected: cls.injection_suspected,
+            unread,
             reminder,
           });
         await run(`request-reply-${n}`, NOTIFY, async () => {

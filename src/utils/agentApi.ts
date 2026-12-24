@@ -22,6 +22,7 @@ import {
   isDecisionResult,
   isFlagEditBody,
   isFlagEditResult,
+  isFlagStates,
   isStartBody,
   isStartResult,
   NOTE_MAX,
@@ -33,6 +34,7 @@ import {
   type DraftCardRow,
   type FlagEditBody,
   type FlagEditResult,
+  type FlagStates,
   type QuoteEdits,
   type StartBody,
   type StartResult,
@@ -55,6 +57,8 @@ export class AgentApiRequestError extends Error {
   constructor(
     readonly code: AgentApiErrorCode,
     readonly status: number,
+    /** needs_first only: what must be done first, one sentence each. */
+    readonly needs: readonly string[] = [],
   ) {
     super(`Agent API: ${code}${status ? ` (HTTP ${status})` : ''}`);
     this.name = 'AgentApiRequestError';
@@ -73,6 +77,8 @@ export interface AgentApiClient {
   readonly canEditFlags: boolean;
   decide(body: DecisionBodyDashboard): Promise<DecisionResult>;
   editFlag(body: FlagEditBody): Promise<FlagEditResult>;
+  /** What each editable switch still needs, and this month's AI cost. */
+  flagStates(): Promise<FlagStates>;
   start(body: StartBody): Promise<StartResult>;
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
   downloadFile(key: string, filename: string): Promise<void>;
@@ -101,15 +107,18 @@ export function agentFileUrl(key: string): string {
   return `${AGENT_API_BASE}/file?k=${encodeURIComponent(key).replace(/%2F/g, '/')}`;
 }
 
+async function getJson<T>(action: 'flags', accept: (x: unknown) => x is T): Promise<T> {
+  return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
+}
+
 async function postJson<T>(action: 'decision' | 'flag' | 'start', body: unknown, accept: (x: unknown) => x is T): Promise<T> {
+  return requestJson(action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, accept);
+}
+
+async function requestJson<T>(action: string, init: RequestInit, accept: (x: unknown) => x is T): Promise<T> {
   let res: Response;
   try {
-    res = await fetchWithAuth(`${AGENT_API_BASE}/${action}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body),
-      cache: 'no-store',
-    });
+    res = await fetchWithAuth(`${AGENT_API_BASE}/${action}`, { ...init, cache: 'no-store' });
   } catch {
     throw new AgentApiRequestError('network', 0);
   }
@@ -122,7 +131,7 @@ async function postJson<T>(action: 'decision' | 'flag' | 'start', body: unknown,
     }
   }
   if (res.status === 200 && accept(parsed)) return parsed;
-  if (res.status !== 200 && isAgentApiErrorBody(parsed)) throw new AgentApiRequestError(parsed.error, res.status);
+  if (res.status !== 200 && isAgentApiErrorBody(parsed)) throw new AgentApiRequestError(parsed.error, res.status, parsed.needs);
   throw new AgentApiRequestError('invalid_response', res.status);
 }
 
@@ -137,6 +146,9 @@ function createClient(status: AgentStatus): AgentApiClient {
     async editFlag(body) {
       if (!isFlagEditBody(body)) throw new AgentApiRequestError('invalid_body', 0);
       return postJson('flag', body, isFlagEditResult);
+    },
+    async flagStates() {
+      return getJson('flags', isFlagStates);
     },
     async start(body) {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);
@@ -249,6 +261,10 @@ export function describeAgentError(error: unknown): AgentErrorMessage {
       return { title: 'Not found; it may have been decided already', refetch: true, signIn: false };
     case 'flag_off':
       return { title: 'The agent is switched off', refetch: false, signIn: false };
+    case 'needs_first': {
+      const needs = error instanceof AgentApiRequestError ? error.needs : [];
+      return { title: `Needs first: ${needs.length > 0 ? needs.join(' ') : 'something is missing'}`, refetch: true, signIn: false };
+    }
     case 'active_quote_exists':
       return { title: 'A quote is already running for this RFQ', refetch: true, signIn: false };
     case 'unauthorized':

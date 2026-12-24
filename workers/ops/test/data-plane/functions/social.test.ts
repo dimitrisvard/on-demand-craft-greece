@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createSocialFunction, DEFAULT_HASHTAGS, formatPostContent, parseHashtags, socialExcerpt } from '../../../src/data-plane/functions/social';
 import type { DataPlaneEnv } from '../../../src/data-plane/env';
 import { failText, makeTestP5Ports, okText, P5MemoryDb, type TestP5Ports } from '../../../src/ports/p5-stub/index';
+import { FakeKV } from '../../helpers/agent-env';
 import { opsEnv } from '../../helpers/ops';
 import { answer, fnContext, fnRequest } from './harness-8a';
 
@@ -32,7 +33,7 @@ interface Sent {
   body: any;
 }
 
-function harness(o: { secrets?: boolean; facebook?: (req: Sent) => Response; linkedin?: (req: Sent) => Response } = {}) {
+function harness(o: { flag?: Record<string, unknown>; secrets?: boolean; facebook?: (req: Sent) => Response; linkedin?: (req: Sent) => Response } = {}) {
   const db = new P5MemoryDb({ clock: () => new Date(NOW) });
   db.seed('articles', [
     { id: EN, title: 'Anodising Guide', slug: 'anodising-guide', content: '<p>Body text.</p>', excerpt: 'A practical anodising guide.', language: 'en', status: 'published', translation_id: GROUP, featured_image: 'https://img.example/en.png' },
@@ -55,7 +56,9 @@ function harness(o: { secrets?: boolean; facebook?: (req: Sent) => Response; lin
     return new Response('unexpected', { status: 599 });
   }) as typeof fetch;
   const secrets: Partial<DataPlaneEnv> = o.secrets === false ? {} : { FACEBOOK_PAGE_ID: '1234', FACEBOOK_ACCESS_TOKEN: FB_TOKEN, LINKEDIN_ORG_ID: '5678', LINKEDIN_ACCESS_TOKEN: LI_TOKEN };
-  const env = opsEnv(secrets as Partial<DataPlaneEnv>) as DataPlaneEnv;
+  const flags = new FakeKV();
+  if (o.flag) flags.setJson('agent.content_daily', o.flag);
+  const env = opsEnv({ ...secrets, FLAGS: flags as unknown as KVNamespace } as Partial<DataPlaneEnv>) as DataPlaneEnv;
   const handler = createSocialFunction({ db: () => db, p5: () => p5, fetch: fetchImpl, sleep: async () => {} });
   const call = async (json: unknown) => {
     const { status, body } = await answer(await handler(fnRequest('post-to-social-media', { method: 'POST', json }), '', fnContext({ who: 'staff', env, now: () => new Date(NOW) })));
@@ -103,6 +106,15 @@ describe('post-to-social-media', () => {
     expect(runs[0].output).toMatchObject({ step: 'social-hashtags', hashtags: 2 });
     expect(h.p5.textLlm.calls).toHaveLength(1);
     expect(h.p5.textLlm.calls[0].meta).toMatchObject({ agent: 'content_daily', run_id: runs[0].id, step: 'social-hashtags', prompt: 'content.social_hashtags@v1' });
+  });
+
+  it('monthly AI cost cap reached: posts with the default hashtags, no model call', async () => {
+    const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 0 } } });
+    const a = await h.call({ article_id: DE });
+    expect(a.status).toBe(200);
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.sent[0].body.message).toMatch(/#\w+/);
+    expect(h.db.rows('agent_runs', ['agent', 'eq', 'content_daily'])).toMatchObject([{ status: 'skipped', error: 'monthly_cap', llm_calls: 0 }]);
   });
 
   it('custom_text replaces the excerpt; platforms limits the targets', async () => {

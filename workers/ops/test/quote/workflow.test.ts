@@ -335,6 +335,23 @@ describe('customer replies', () => {
     expect(result.outcome).toBe('expired');
     expect(quoteRow(h).status).toBe('expired');
   });
+
+  it('a reply that arrives when the monthly AI cost cap is reached is not read by the model: a person decides on the card', async () => {
+    const h = harness();
+    const inboundId = await seedReply(h, { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, text: 'Wir nehmen das Angebot an.' });
+    const step = new DecidingStep();
+    step.beforeDo = (name) => {
+      if (name === 'reply-cap-1') h.kv.setJson('agent.quote', { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 0 }, rev: 2 });
+    };
+    step.sendEvent('customer-reply', { inbound_email_id: inboundId });
+    const { result } = await runCase(h, { step, decisions: { ...approve, 'reply-confirmed': [{ verb: 'won' }] } });
+    expect(result.outcome).toBe('won');
+    expect(h.llm.users.some((u) => u.prompt === 'quote.classify_reply@v1')).toBe(false);
+    const card = h.ports.telegram.cards.find((c) => c.card.kind === 'reply' && c.card.allowed_verbs.length)?.card as CardV1;
+    expect(card.title).toContain('not classified');
+    expect(card.lines.find((l) => l.label === 'Classified')?.value).toContain('monthly AI cost cap');
+    expect(card.flags).toEqual([]);
+  });
 });
 
 describe('replay', () => {
@@ -430,6 +447,16 @@ describe('modes, flags, limits and failures', () => {
     expect(result.outcome).toBe('daily_cap');
     expect(mainRun(h)).toMatchObject({ status: 'skipped', error: 'daily_cap' });
     expect(h.llm.calls).toHaveLength(0);
+  });
+
+  it('monthly AI cost cap: the run is skipped before any model call', async () => {
+    const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 300 }, rev: 1 } });
+    h.ports.db.seed('agent_runs', [{ agent: 'quote', trigger: 'workflow', idempotency_key: 'earlier', status: 'succeeded', started_at: '2026-10-01T00:00:00.000Z', cost_cents: 300 }]);
+    const { result } = await runCase(h);
+    expect(result.outcome).toBe('monthly_cap');
+    expect(mainRun(h)).toMatchObject({ status: 'skipped', error: 'monthly_cap' });
+    expect(h.llm.calls).toHaveLength(0);
+    expect(h.ports.mailer.sent).toHaveLength(0);
   });
 
   it('a model refusal ends on a failure card with Retry from the failed step; the quote is marked failed', async () => {

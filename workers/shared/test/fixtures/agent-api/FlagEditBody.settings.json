@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "key": "agent.quote",
+  "expected_rev": 4,
+  "enabled": true,
+  "settings": {
+    "max_cost_cents_per_month": 2500,
+    "note": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "ok": true,
+  "month": "2026-12",
+  "flags": [
+    {
+      "key": "agent.content_daily",
+      "missing": [],
+      "cost": {
+        "spent_cents": 310.0421,
+        "cap_cents": null,
+        "unpriced_runs": 2
+      }
+    }
+  ]
+}

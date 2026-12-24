@@ -69,10 +69,18 @@ interface Setup {
   bucket: FakeR2Bucket;
 }
 
+/** What the flags of these tests need before they can be switched on (the refusals: test/flags/flag-edit.test.ts). */
+const READY_ENV = {
+  AI: {}, AI_GATEWAY_ID: 'gateway', AI_GATEWAY_TOKEN: 'gateway-test-value', AGENT_APPROVAL_SECRET: 'approval-test-value',
+  QUOTE_FROM: 'Quotes <q@example.test>', QUOTE_REPLY_TO: 'replies@example.test', MESSAGE_ID_DOMAIN: 'example.test',
+  ACCESS_TEAM_DOMAIN: 'team.example.test', MCP_ACCESS_AUD: 'aud', MCP_HOSTNAME: 'mcp.example.test', MCP_RATE_LIMIT: {},
+};
+
 function setup(overrides: Partial<OpsEnv> = {}): Setup {
   const bucket = new FakeR2Bucket();
-  const env = opsEnv({ ...agentBindings({ PRIVATE_FILES: bucket as unknown as R2Bucket }), AGENT_APPROVAL_SECRET: 'approval-test-value', ...overrides });
+  const env = opsEnv({ ...agentBindings({ PRIVATE_FILES: bucket as unknown as R2Bucket }), ...READY_ENV, ...overrides } as Partial<OpsEnv>);
   const ports = agentPorts({ bucket });
+  ports.db.seed('pricing_rules', [{ id: '6f708192-a3b4-4cc5-8f6a-708192a3b4c5', is_active: true }]);
   return { env, ports, kv: env.FLAGS as unknown as FakeKV, quote: env.QUOTE as unknown as FakeWorkflow, intake: env.RFQ_INTAKE as unknown as FakeWorkflow, bucket };
 }
 
@@ -223,16 +231,17 @@ describe('flag', () => {
     expect([res2.status, (await body(res2)).kv]).toEqual([200, 'pending']);
   });
 
-  it('key allow-list: seo.*, api.* and other keys -> 403; a STAFF caller -> 403; unknown agent key -> 404', async () => {
+  it('key allow-list: seo.*, api.* and other keys -> 403; a STAFF caller -> 403; a listed key without a row -> 404', async () => {
     const s = setup();
     seedFlags(s.ports);
-    for (const key of ['seo.strict_404', 'api.forward_to_vercel', 'mcp.other', 'Agent.quote', 'agent']) {
+    for (const key of ['seo.strict_404', 'api.forward_to_vercel', 'mcp.other', 'Agent.quote', 'agent', 'agent.not_listed', 'quote.not_listed']) {
       const res = await app(s.ports, ADMIN, 'flag').request('https://x/api/agent/flag', post({ v: 1, key, expected_rev: 1, enabled: true }), s.env);
       expect([res.status, await res.json()], key).toEqual([403, { error: 'forbidden' }]);
     }
     const rev = flagRow(s.ports, 'agent.quote').rev;
     expect((await app(s.ports, STAFF, 'flag').request('https://x/api/agent/flag', post({ v: 1, key: 'agent.quote', expected_rev: rev, enabled: true }), s.env)).status).toBe(403);
-    const missing = await app(s.ports, ADMIN, 'flag').request('https://x/api/agent/flag', post({ v: 1, key: 'agent.not_seeded', expected_rev: 1, enabled: true }), s.env);
+    const unseeded = setup();
+    const missing = await app(unseeded.ports, ADMIN, 'flag').request('https://x/api/agent/flag', post({ v: 1, key: 'agent.quote', expected_rev: 1, enabled: true }), unseeded.env);
     expect([missing.status, await missing.json()]).toEqual([404, { error: 'not_found' }]);
     expect(s.ports.db.calls.some((c) => c.method === 'update')).toBe(false);
   });

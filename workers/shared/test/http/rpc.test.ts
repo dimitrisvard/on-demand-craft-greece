@@ -32,6 +32,7 @@ describe('OPS RPC contract', () => {
       functionUrl: string;
       principal: Principal;
       openerOrigin?: string;
+      siteNames?: string[];
     }>();
   });
 

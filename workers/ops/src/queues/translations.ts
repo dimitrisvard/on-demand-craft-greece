@@ -8,7 +8,7 @@
 //             started < 30 min ago -> ack (a concurrent duplicate, e.g. a daily and a backfill message); any other
 //             running run is this message's own retry or a redelivery -> continue under it
 //   2. flag   agent.content_daily enabled, not shadow, 'translate' in value.steps; else ack and close 'skipped'
-//             with reason flag_off or shadow
+//             with reason flag_off or shadow; above the monthly AI cost cap likewise (monthly_cap)
 //   3. exists the language row of the group exists -> ack, 'skipped' (reason exists)
 //   4. master the English article (language en); missing -> ack, 'failed' (master_missing)
 //   5. translate content/translate.ts over content/gemini-chain.ts (90 s per call, model chain)
@@ -26,6 +26,7 @@
 
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
+import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, isFinal, openRun, usageFromRow, type UsageAcc } from '../agents/runs';
 import { getRun } from '../db/repos/agent-runs';
 import { BACKFILL_HOLD_DAYS, SLUG_CONFLICT } from '../content/backfill';
@@ -153,9 +154,11 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
   let slug = m.en_article_id;
   try {
     // 2 flag
-    const flag = snapshotFlag(await readFlag(env, CONTENT_FLAG));
+    const raw = await readFlag(env, CONTENT_FLAG);
+    const flag = snapshotFlag(raw);
     if (!flag.enabled || !flag.steps.includes('translate')) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'flag_off' });
     if (flag.mode === 'shadow') throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'shadow' });
+    if (await monthlyCapReached(env, ports, CONTENT_FLAG, raw)) throw new Done('skipped', { language: m.language, origin: m.origin, reason: MONTHLY_CAP }, MONTHLY_CAP);
 
     // 2r a retranslation whose request is closed already (written another way, e.g. by the translator agents of
     //    scripts/seo-repair/translate while the provider refused every call) is not done again

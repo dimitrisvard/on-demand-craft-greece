@@ -82,7 +82,7 @@ import { makeP5Ports, type P5Ports } from '../../ports/p5';
 import type { TargetLang, TranslationMessageV1 } from '../../queues/messages';
 import { callDb, errorName, readJsonObject, roleGate, UUID_PATTERN } from './auth-gate';
 import type { FnContext, FnHandler } from './registry';
-import { CONTENT_BODIES } from './social';
+import { CAP_REACHED_MESSAGE, CONTENT_BODIES, contentCapReached } from './social';
 
 /** The R2 key of the served sitemap (bucket sitemaps, F7-27). */
 export const SITEMAP_STORAGE_KEY = 'sitemaps/sitemap-complete.xml';
@@ -408,6 +408,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     const started = fc.now().getTime();
     const date = fc.now().toISOString().slice(0, 10);
     const scheduledSilo = todaysSilo(date);
+    if (await contentCapReached(fc, db, p5Of(env))) return jsonResponse(409, { error: CAP_REACHED_MESSAGE, code: 'monthly_cap' });
 
     // 1. the title
     let title: TitleRow | null = null;
@@ -639,6 +640,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         if (row.slug) slugs.set(lang, row.slug);
       } else todo.push(lang);
     }
+
+    if (todo.length > 0 && (await contentCapReached(fc, db, p5))) return jsonResponse(409, { error: CAP_REACHED_MESSAGE, code: 'monthly_cap' });
 
     const tenant = tenantOf(env);
     const run =

@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "ok": true,
+  "month": "2026-12",
+  "flags": [
+    {
+      "key": "agent.quote",
+      "missing": [],
+      "cost": {
+        "spent_cents": "12"
+      }
+    }
+  ]
+}

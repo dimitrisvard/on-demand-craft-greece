@@ -2,7 +2,8 @@
 // message_id_sha256>', started by MailIngest.startIntake or the dispatcher). Params carry ids only.
 //
 //   open-run            agent_runs row (agent rfq_intake, key = message_id_sha256); a final run exits; prompts pinned
-//   daily-cap           above value.max_runs_per_day: run 'skipped' (daily_cap), mail 'needs_review', no LLM call
+//   daily-cap           above value.max_runs_per_day (daily_cap) or the monthly AI cost cap (monthly_cap): run
+//                       'skipped', mail 'needs_review', no LLM call
 //   flag-start          agent.rfq_intake off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled);
 //                       every later flag-<name> step does the same, and a run that resumes from any other park reads
 //                       the flag again (flag-resumed-<step>) before it goes on
@@ -68,7 +69,8 @@ import type { DecisionEventPayload } from '../agents/decision';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, quoteInstanceId } from '../agents/ids';
 import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '../agents/prompts/registry';
-import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, usageColumns, type UsageAcc } from '../agents/runs';
+import { applyCaps, type CapStop } from '../agents/monthly-cap';
+import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, usageColumns, type UsageAcc } from '../agents/runs';
 import { DbError } from '../db/postgrest';
 import { enqueueCadJob } from '../db/repos/cad-jobs';
 import { bodyExcerpt, getInboundEmail, updateInboundEmail, type InboundEmailRow, type InboundKind } from '../db/repos/inbound-emails';
@@ -138,7 +140,7 @@ export interface RfqIntakeParams {
 
 export type IntakeOutcome =
   | 'exists'
-  | 'daily_cap'
+  | CapStop
   | 'cancelled'
   | 'spam'
   | 'auto_reply'
@@ -411,13 +413,13 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     // 0b daily-cap (flood control, before any LLM call)
     const capped = await run('daily-cap', DB, async () => {
       const flag = await readFlag(env, FLAG, tenant);
-      const stop = await applyDailyCap(env, ports, { run_id, agent: AGENT, flag });
-      if (stop) await updateInboundEmail(db, id, { status: 'needs_review', error: 'daily_cap' });
+      const stop = await applyCaps(env, ports, { run_id, agent: AGENT, key: FLAG, flag });
+      if (stop) await updateInboundEmail(db, id, { status: 'needs_review', error: stop });
       return stop;
     });
     if (capped) {
-      log('daily_cap');
-      return { outcome: 'daily_cap', run_id };
+      log(capped);
+      return { outcome: capped, run_id };
     }
 
     await flagGate('start');

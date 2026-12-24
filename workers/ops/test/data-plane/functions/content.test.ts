@@ -207,6 +207,16 @@ describe('generate-daily-article', () => {
     expect(h.db.rows('agent_runs')).toEqual([]);
   });
 
+  it('monthly AI cost cap reached: 409 with the reason, no model call, the title stays unprocessed', async () => {
+    h.setFlag({ value: { max_cost_cents_per_month: 0 } });
+    scriptGenerate(h);
+    h.db.seed('article_titles', [{ id: uuid('b', 1), title: 'Die casting tolerances', silo_category: SILO_ROTATION[1], processed: false, created_at: '2026-01-01T00:00:00Z' }]);
+    const a = await h.call(h.fns.generateDailyArticle, 'generate-daily-article', { method: 'POST', json: {} });
+    expect(a).toEqual({ status: 409, body: { error: expect.stringContaining('monthly AI cost cap'), code: 'monthly_cap' } });
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.db.rows('article_titles')[0].processed).toBe(false);
+  });
+
   it('{} with titles: the rotation silo first; publishes the article, logs, marks the title, closes the run with usage', async () => {
     scriptGenerate(h);
     h.db.seed('article_titles', [
@@ -382,6 +392,17 @@ function translationScript(h: H, o: { advanceMs?: number; overloaded?: boolean; 
 }
 
 describe('translate-article', () => {
+  it('monthly AI cost cap reached: 409 with the reason, no model call, no run', async () => {
+    const h = harness();
+    h.setFlag({ value: { max_cost_cents_per_month: 0 } });
+    seedMaster(h);
+    translationScript(h);
+    const a = await h.call(h.fns.translateArticle, 'translate-article', { method: 'POST', json: { article_id: MASTER, target_languages: ['de'] } });
+    expect(a).toEqual({ status: 409, body: { error: expect.stringContaining('monthly AI cost cap'), code: 'monthly_cap' } });
+    expect(h.p5.textLlm.calls).toEqual([]);
+    expect(h.db.rows('agent_runs', ['agent', 'eq', 'content_daily.translate'])).toEqual([]);
+  });
+
   it('{article_id, target_languages: [de]}: synchronous translation -> {success, details, gemini_overloaded}', async () => {
     const h = harness();
     seedMaster(h);

@@ -1,6 +1,7 @@
 // Staff and admin actions of /api/agent/* served by microns-ops (called from src/routes/agent.ts):
 //   status  GET   STAFF or ADMIN        AgentStatus
 //   flag    POST  ADMIN                 FlagEditBody -> FlagEditResult (feature_flags row, then KV write-through)
+//   flags   GET   STAFF or ADMIN        FlagStates: what each editable flag still needs, and this month's AI cost
 //   start   POST  STAFF or ADMIN        StartBody -> StartResult ('test_card', 'test_draft' ADMIN only)
 //   file    GET   STAFF or ADMIN        staff preview of an R2 object under the fixed key patterns
 // The principal comes from the OpsCall the site built (c.var.call), never from a request header. The site gate
@@ -10,12 +11,21 @@
 // the object stream with Cache-Control: private, no-store). Request bodies above 65,536 bytes answer 413.
 //
 // status   actions the caller may use: ['decision', 'start', 'file'], plus 'flag' for ADMIN; no database call.
-// flag     key agent.* or mcp.remote, else 403; the row must exist (404); 'mode' only where the row's value has a
-//          mode (400); 'auto' refused for agent.quote and agent.post_order (403); 'writes' only for mcp.remote (400).
+//          'flags' is not listed: a page loaded before roadmap WP 1.3 refuses an action it does not know.
+// flag     the key is an editable entry of the flag list (workers/shared/src/flags/registry.ts), else 403; the row must
+//          exist (404); 'mode' only where the row's value has a mode (400); 'auto' refused for agent.quote and
+//          agent.post_order (403); 'writes' only for mcp.remote (400); 'settings' only the fields the list names for
+//          the key, each of its type (400). null removes a field; for the monthly cap null is stored and means no cap.
+//          Switching a flag on checks its needs (src/flags/needs.ts): 409 {"error":"needs_first","needs":[...]} with one
+//          sentence per missing thing, nothing is written. While a flag stays on, a setting it needs cannot be removed
+//          (same answer). Switching off always works.
 //          One PATCH filtered by key, tenant and rev = expected_rev with enabled, the merged value and updated_by =
 //          the caller's uid; no row -> 409 'stale'. Then the write-through of the new row (feature_flags_kv_key,
 //          feature_flags_kv_value, FLAGS.put, feature_flags_mark_synced): kv 'written', or 'pending' when KV is not
 //          bound, the put fails or the row changed meanwhile (the every-minute flags-sync converges).
+// flags    every editable key of the list: missing = the 'needs first' sentences not met by the stored value; cost
+//          (agents with paid AI calls) = spend of the UTC month, the cap in force (null: none) and the number of runs
+//          without a known price. A key without a row reports as well (its switch answers 404).
 // start    quote       agent.quote on (else 409 flag_off); the RFQ exists (404); no active quote_workflows row of
 //                      the RFQ (409 active_quote_exists); version n = highest quote_version + 1 (1 when none);
 //                      QUOTE.create('quote-<rfq_id>-v<n>'); "already exists" -> created false.
@@ -45,15 +55,17 @@
 
 import type { Context } from 'hono';
 import {
-  FLAG_EDIT_KEY_RE,
   isFlagEditBody,
   isStartBody,
   type AgentAction,
   type AgentApiError,
   type AgentStatus,
   type FlagEditResult,
+  type FlagState,
+  type FlagStates,
   type StartResult,
 } from '../../../shared/src/agent-api';
+import { CAP_FIELD, editableSettings, FLAG_REGISTRY, isEditableFlag, monthlyCapCents, settingProblem, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { configError } from '../../../shared/src/http/env-check';
 import { jsonResponse } from '../../../shared/src/http/json';
 import { formatLogLine } from '../../../shared/src/http/log';
@@ -63,12 +75,14 @@ import { testCard } from '../agents/cards/test';
 import { ConfigMissingError, need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, quoteInstanceId, rfqIntakeInstanceId } from '../agents/ids';
+import { flagSpend, monthKey, monthSpend } from '../agents/monthly-cap';
 import { openRun, type RunStatus } from '../agents/runs';
 import type { Filter } from '../db/postgrest';
-import { DEFAULT_TENANT_ID, getFlagRow, updateFlagIfRev, writeThrough } from '../db/repos/feature-flags';
+import { DEFAULT_TENANT_ID, getFlagRow, listFlags, updateFlagIfRev, writeThrough } from '../db/repos/feature-flags';
 import { getInboundEmail, type InboundStatus } from '../db/repos/inbound-emails';
 import { createDraft } from '../drafts/index';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
+import { missingNeeds } from '../flags/needs';
 import { makePorts, type Ports } from '../ports/index';
 
 export const AGENT_ADMIN_BODY_MAX_BYTES = 65_536;
@@ -88,6 +102,8 @@ const ENDED_INSTANCE = new Set(['complete', 'errored', 'terminated']);
 const FINAL_RUN: readonly RunStatus[] = ['succeeded', 'failed', 'cancelled', 'skipped'];
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
+/** Limit of feature_flags_value_check. */
+const FLAG_VALUE_MAX_BYTES = 8192;
 
 /** The intake run columns a rerun changes, as read before it. */
 type IntakeRunRow = {
@@ -187,12 +203,16 @@ async function createOrRestart<P>(workflow: Workflow<P>, id: string, params: P):
 export interface AgentAdminHandlers {
   handleStatus(c: Context<OpsHono>): Promise<Response>;
   handleFlag(c: Context<OpsHono>): Promise<Response>;
+  handleFlags(c: Context<OpsHono>): Promise<Response>;
   handleStart(c: Context<OpsHono>): Promise<Response>;
   handleStaffFile(c: Context<OpsHono>): Promise<Response>;
 }
 
-/** The four handlers; portsFor builds the ports of a request (tests pass fakes). */
-export function createAgentAdminHandlers(portsFor: (env: OpsEnv) => Ports = (env) => makePorts(env)): AgentAdminHandlers {
+/** The handlers; portsFor builds the ports of a request, registry is the flag list (tests pass their own). */
+export function createAgentAdminHandlers(
+  portsFor: (env: OpsEnv) => Ports = (env) => makePorts(env),
+  registry: FlagRegistry = FLAG_REGISTRY,
+): AgentAdminHandlers {
   async function handleStatus(c: Context<OpsHono>): Promise<Response> {
     const principal = c.var.call.principal;
     if (!staffPrincipal(principal)) return fail(403, 'forbidden');
@@ -207,22 +227,50 @@ export function createAgentAdminHandlers(portsFor: (env: OpsEnv) => Ports = (env
     const read = await readJson(c);
     if (!read.ok) return read.response;
     const body = read.body as Record<string, unknown> | null;
-    if (body && typeof body === 'object' && typeof body.key === 'string' && !FLAG_EDIT_KEY_RE.test(body.key)) return fail(403, 'forbidden');
+    if (body && typeof body === 'object' && typeof body.key === 'string' && !isEditableFlag(body.key, registry)) return fail(403, 'forbidden');
     if (!isFlagEditBody(read.body)) return fail(400, 'bad_request');
     const edit = read.body;
     if (edit.writes !== undefined && edit.key !== 'mcp.remote') return fail(400, 'bad_request');
     if (edit.mode === 'auto' && (edit.key === 'agent.quote' || edit.key === 'agent.post_order')) return fail(403, 'forbidden');
 
+    const settings = Object.entries(edit.settings ?? {});
+    const known = new Map(editableSettings(edit.key, registry).map((s) => [s.field, s]));
+    for (const [field, v] of settings) {
+      const setting = known.get(field);
+      if (!setting || settingProblem(setting, v) !== null) return fail(400, 'bad_request');
+    }
+
     const ports = portsFor(c.env);
     const tenant = tenantOf(c.env);
     const row = await getFlagRow(ports.db, edit.key, tenant);
     if (!row) return fail(404, 'not_found');
+    if (Number(row.rev) !== edit.expected_rev) {
+      log('agent flag', { key: edit.key, outcome: 'stale' });
+      return fail(409, 'stale');
+    }
     const value: Record<string, unknown> = { ...(row.value ?? {}) };
     if (edit.mode !== undefined) {
       if (!Object.prototype.hasOwnProperty.call(value, 'mode')) return fail(400, 'bad_request');
       value.mode = edit.mode;
     }
     if (edit.writes !== undefined) value.writes = edit.writes;
+    for (const [field, v] of settings) {
+      if (v === null && field !== CAP_FIELD) delete value[field];
+      else value[field] = v;
+    }
+
+    if (new TextEncoder().encode(JSON.stringify(value)).length > FLAG_VALUE_MAX_BYTES) return fail(400, 'bad_request');
+
+    if (edit.enabled) {
+      const all = registry[edit.key].needs ?? [];
+      const touched = new Set(settings.map(([field]) => field));
+      const needs = row.enabled ? all.filter((n) => n.kind === 'value' && touched.has(n.field)) : all;
+      const missing = await missingNeeds({ needs }, value, { env: c.env, siteNames: c.var.call.siteNames, db: ports.db });
+      if (missing.length > 0) {
+        log('agent flag', { key: edit.key, outcome: 'needs_first' });
+        return jsonResponse(409, { error: 'needs_first' satisfies AgentApiError, needs: missing }, NO_STORE);
+      }
+    }
 
     const updated = await updateFlagIfRev(ports.db, { key: edit.key, tenant_id: tenant, expected_rev: edit.expected_rev, enabled: edit.enabled, value, updated_by: principal.uid });
     if (!updated) {
@@ -240,6 +288,27 @@ export function createAgentAdminHandlers(portsFor: (env: OpsEnv) => Ports = (env
     log('agent flag', { key: edit.key, rev: updated.rev, kv, outcome: 'updated' });
     const result: FlagEditResult = { v: 1, ok: true, key: edit.key, rev: Number(updated.rev), kv };
     return ok(result);
+  }
+
+  async function handleFlags(c: Context<OpsHono>): Promise<Response> {
+    if (!staffPrincipal(c.var.call.principal)) return fail(403, 'forbidden');
+    const ports = portsFor(c.env);
+    const tenant = tenantOf(c.env);
+    const now = ports.clock.now();
+    const keys = Object.keys(registry).filter((key) => isEditableFlag(key, registry));
+    const agents = [...new Set(keys.flatMap((key) => registry[key].cost?.agents ?? []))];
+    const [rows, spend] = await Promise.all([listFlags(ports.db), monthSpend(ports.db, agents, now, tenant)]);
+    const values = new Map(rows.filter((row) => row.tenant_id === tenant).map((row) => [row.key, row.value ?? {}]));
+    const flags = await Promise.all(
+      keys.map(async (key): Promise<FlagState> => {
+        const spec = registry[key];
+        const value = values.get(key) ?? {};
+        const state: FlagState = { key, missing: await missingNeeds(spec, value, { env: c.env, siteNames: c.var.call.siteNames, db: ports.db }) };
+        if (spec.cost) state.cost = { ...flagSpend(spend, spec.cost.agents), cap_cents: monthlyCapCents(key, value, registry) };
+        return state;
+      }),
+    );
+    return ok({ v: 1, ok: true, month: monthKey(now), flags } satisfies FlagStates);
   }
 
   async function startQuote(c: Context<OpsHono>, ports: Ports, uid: string, rfqId: string): Promise<Response> {
@@ -421,12 +490,13 @@ export function createAgentAdminHandlers(portsFor: (env: OpsEnv) => Ports = (env
     });
   }
 
-  return { handleStatus, handleFlag, handleStart, handleStaffFile };
+  return { handleStatus, handleFlag, handleFlags, handleStart, handleStaffFile };
 }
 
 const handlers = createAgentAdminHandlers();
 
 export const handleStatus: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStatus;
 export const handleFlag: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlag;
+export const handleFlags: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlags;
 export const handleStart: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStart;
 export const handleStaffFile: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStaffFile;
