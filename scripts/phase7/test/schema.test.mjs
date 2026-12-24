@@ -1050,7 +1050,7 @@ test('the committed artefacts equal the generator output (generate.mjs --check) 
 test('schema.generated.ts loads in a plain Node process', () => {
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', "const s = await import('./workers/shared/src/data/schema.generated.ts'); console.log(Object.keys(s.SCHEMA.tables).length)"], { cwd: REPO, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout.trim(), '98');
+  assert.equal(r.stdout.trim(), '99');
 });
 
 test('types.ts is UTF-8 and lists the public tables, the view and the functions callable through /rest/v1/rpc', () => {
@@ -1326,7 +1326,7 @@ test('the migrations apply to a local D1 database and leave no foreign-key viola
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', "SELECT name FROM sqlite_master WHERE type = 'table'"], opts);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const names = json(r.stdout)[0].results.map((x) => x.name).filter((n) => Object.hasOwn(SCHEMA.tables, n));
-    assert.equal(names.length, 97); // 87 of 0001 plus LATER_TABLES
+    assert.equal(names.length, 98); // 87 of 0001 plus LATER_TABLES
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', 'SELECT count(*) AS n FROM feature_flags WHERE enabled = 1'], opts);
     assert.equal(json(r.stdout)[0].results[0].n, 7); // the seed's 6 plus seo.strict_404 (migration 0016)
   } finally {
