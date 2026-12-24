@@ -11,7 +11,7 @@ export type UploadProgress = (fraction: number) => void;
 
 /** Why an upload failed, in words the form can show. */
 export class UploadError extends Error {
-  constructor(public readonly reason: 'not_allowed' | 'too_large' | 'type' | 'network' | 'server', message: string) {
+  constructor(public readonly reason: 'not_allowed' | 'too_large' | 'type' | 'content' | 'network' | 'server', message: string) {
     super(message);
     this.name = 'UploadError';
   }
@@ -79,6 +79,7 @@ export const uploadRfqFile = async (file: File, prefix: string | undefined, onPr
     } catch (status) {
       if (status === 409 || firstStatus === 409) return presigned.key;
       if (status === 413) throw new UploadError('too_large', 'The file is too large for this upload route.');
+      if (status === 415) throw new UploadError('content', 'This file is not a photo we can read.');
       throw new UploadError('network', 'The file could not be sent.');
     }
   }

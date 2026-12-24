@@ -36,6 +36,7 @@ import { renderHomepage } from '../../../../middleware/renderers/homepage';
 import { renderServicesIndex } from '../../../../middleware/renderers/servicesIndex';
 import { renderServiceDetail } from '../../../../middleware/renderers/serviceDetail';
 import { renderIndustries } from '../../../../middleware/renderers/industries';
+import { readSiteFlags } from '../site-flags';
 import { renderSimplePage } from '../../../../middleware/renderers/simplePage';
 import { renderBlogIndex, paginationHeadLinks } from '../../../../middleware/renderers/blogIndex';
 import { renderBlogCategory, blogCategoryDescription } from '../../../../middleware/renderers/blogCategory';
@@ -291,16 +292,17 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       }
 
       case 'service-detail': {
-        const [row, svcBlog] = await Promise.all([
+        const [row, svcBlog, flags] = await Promise.all([
           fetchServicePage(caches, io, route.lang, route.serviceId!),
           loadBlogData(route.lang, () => fetchBlogList(caches, io, route.lang), () => fetchEnglishIndex(caches, io)),
+          readSiteFlags(env, ['quote.sketch_upload']),
         ]);
         meta = getMeta(route, row);
         canonicalPath = localizedPath(route.lang, 'service-detail', route.serviceId);
         hreflangTags = staticHreflangs((l) => localizedPath(l, 'service-detail', route.serviceId));
         seoSource = row ? 'db' : 'i18n';
         cardBackground = backgroundForService(route.serviceId!);
-        const rendered = renderServiceDetail(route.lang, route.serviceId!, row, svcBlog);
+        const rendered = renderServiceDetail(route.lang, route.serviceId!, row, svcBlog, flags.on('quote.sketch_upload'));
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
         break;
@@ -361,7 +363,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         meta = getMeta(route);
         canonicalPath = localizedPath(route.lang, route.type);
         hreflangTags = staticHreflangs((l) => localizedPath(l, route.type));
-        const rendered = renderSimplePage(route.lang, route.type);
+        const rendered = renderSimplePage(route.lang, route.type, route.type === 'quote' && (await readSiteFlags(env, ['quote.sketch_upload'])).on('quote.sketch_upload'));
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
         break;

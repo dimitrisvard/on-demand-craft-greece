@@ -4,7 +4,21 @@
 // English default. No unconfirmed facts (rebuild rule 8): no reply time, no lead time, no minimum-order promise.
 export type Translate = (key: string, fallback: string) => string;
 
-export function quotePageCopy(t: Translate) {
+/** "No CAD file?" for the form, the quote page and the service pages (roadmap WP 2.6, flag quote.sketch_upload). */
+export function sketchCopy(t: Translate) {
+  return {
+    title: t('mh_q_sketch_title', 'No CAD file? Send a sketch or a photo'),
+    text: t('mh_q_sketch_text', 'Dimensions written on the sketch are enough to start.'),
+    drop: t('mh_q_drop_first_photo', 'Drop your 3D models, drawings, sketches or photos here'),
+  };
+}
+
+/** The translated list of formats with the ones the flag adds ("..., PNG, JPG, TIFF ..." in every language). */
+export const withSketchFormats = (text: string): string => text.replace('JPG', 'JPG, WebP, HEIC');
+
+/** `sketches`: quote.sketch_upload is on. */
+export function quotePageCopy(t: Translate, sketches = false) {
+  const formats = sketches ? withSketchFormats : (text: string) => text;
   return {
     seoDescription: t('mh_quote_seo_description', 'Upload STEP, STL, DXF or PDF files, choose process, material and quantity for each part, and get a quote checked by an engineer. No account needed.'),
     h1: t('mh_quote_h1', 'Get a quote for your parts'),
@@ -17,7 +31,7 @@ export function quotePageCopy(t: Translate) {
       items: [
         {
           q: t('mh_quote_faq_formats_q', 'Which files can I upload?'),
-          a: t('mh_quote_faq_formats_a', 'STEP, IGES, STL, OBJ, 3MF, Parasolid (X_T, X_B), SolidWorks parts, DXF, DWG, PDF, PNG, JPG, TIFF and ZIP, up to 50 MB per file. STEP is the best choice for machined and sheet-metal parts. The browser shows a 3D preview for STEP, STL and OBJ; the other formats are stored and opened by an engineer.'),
+          a: formats(t('mh_quote_faq_formats_a', 'STEP, IGES, STL, OBJ, 3MF, Parasolid (X_T, X_B), SolidWorks parts, DXF, DWG, PDF, PNG, JPG, TIFF and ZIP, up to 50 MB per file. STEP is the best choice for machined and sheet-metal parts. The browser shows a 3D preview for STEP, STL and OBJ; the other formats are stored and opened by an engineer.')),
         },
         {
           q: t('mh_quote_faq_info_q', 'What do you need for an accurate quote?'),

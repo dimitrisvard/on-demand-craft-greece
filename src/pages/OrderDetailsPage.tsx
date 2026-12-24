@@ -1,3 +1,4 @@
+import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import React, { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from "@/integrations/supabase/client";
@@ -1751,10 +1752,16 @@ export default function OrderDetailsPage() {
                             <PartThumbnail3D fileUrl={signedUrls[threeDFile.id]} fileName={threeDFile.file_name} />
                           </Suspense>
                         ) : (
-                          <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
-                            <Box className="h-8 w-8 text-slate-500" aria-hidden="true" />
-                            <span className="text-[11px] text-mh-muted mt-1">No 3D file</span>
-                          </div>
+                          <PictureThumb
+                            file={firstPicture(itemFiles)}
+                            className="h-[200px] w-[200px] rounded-[10px] border border-mh-rule bg-mh-paper object-contain"
+                            fallback={
+                              <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex flex-col items-center justify-center">
+                                <Box className="h-8 w-8 text-slate-500" aria-hidden="true" />
+                                <span className="text-[11px] text-mh-muted mt-1">No 3D file</span>
+                              </div>
+                            }
+                          />
                         )}
                       </div>
 

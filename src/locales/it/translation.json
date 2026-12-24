@@ -2223,5 +2223,12 @@
   "mh_portal_details_delivery": "Indirizzo di consegna",
   "mh_portal_details_same": "Consegna all’indirizzo di fatturazione",
   "mh_portal_details_no_vat": "Nessuna partita IVA? Scrivici prima di accettare.",
-  "mh_portal_err_details": "Inserisci l’azienda, la partita IVA e gli indirizzi completi."
+  "mh_portal_err_details": "Inserisci l’azienda, la partita IVA e gli indirizzi completi.",
+  "mh_q_sketch_title": "Nessun file CAD? Basta uno schizzo o una foto",
+  "mh_q_sketch_text": "Per iniziare bastano le quote scritte sullo schizzo.",
+  "mh_q_drop_first_photo": "Trascinate qui modelli 3D, disegni, schizzi o foto",
+  "mh_q_photo_no_preview": "Il browser non può mostrare questa foto. È allegata e verrà inviata.",
+  "mh_q_photo_busy": "Preparazione della foto",
+  "mh_q_photo_refused": "{{name}}: questo file non è leggibile come foto. Serve un file JPG o PNG.",
+  "mh_pc_preview_photo": "Anteprima"
 }

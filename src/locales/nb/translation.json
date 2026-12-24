@@ -2224,5 +2224,12 @@
   "mh_portal_details_delivery": "Leveringsadresse",
   "mh_portal_details_same": "Lever til fakturaadressen",
   "mh_portal_details_no_vat": "Ikke MVA-nummer? Skriv til oss før du godtar.",
-  "mh_portal_err_details": "Fyll inn firma, MVA-nummer og fullstendige adresser."
+  "mh_portal_err_details": "Fyll inn firma, MVA-nummer og fullstendige adresser.",
+  "mh_q_sketch_title": "Ingen CAD-fil? Send en skisse eller et bilde",
+  "mh_q_sketch_text": "Mål skrevet på skissen er nok til å komme i gang.",
+  "mh_q_drop_first_photo": "Slipp 3D-modeller, tegninger, skisser eller bilder her",
+  "mh_q_photo_no_preview": "Nettleseren kan ikke vise dette bildet. Det er lagt ved og blir sendt med.",
+  "mh_q_photo_busy": "Bildet klargjøres",
+  "mh_q_photo_refused": "{{name}}: filen kan ikke leses som et bilde. Send den som JPG eller PNG.",
+  "mh_pc_preview_photo": "Forhåndsvisning"
 }

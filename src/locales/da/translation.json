@@ -2224,5 +2224,12 @@
   "mh_portal_details_delivery": "Leveringsadresse",
   "mh_portal_details_same": "Levér til faktureringsadressen",
   "mh_portal_details_no_vat": "Intet momsnummer? Skriv til os, før du accepterer.",
-  "mh_portal_err_details": "Udfyld virksomhed, momsnummer og de fulde adresser."
+  "mh_portal_err_details": "Udfyld virksomhed, momsnummer og de fulde adresser.",
+  "mh_q_sketch_title": "Ingen CAD-fil? Send en skitse eller et foto",
+  "mh_q_sketch_text": "Mål skrevet på skitsen er nok til at komme i gang.",
+  "mh_q_drop_first_photo": "Slip dine 3D-modeller, tegninger, skitser eller fotos her",
+  "mh_q_photo_no_preview": "Din browser kan ikke vise fotoet. Det er vedhæftet og bliver sendt med.",
+  "mh_q_photo_busy": "Dit foto gøres klar",
+  "mh_q_photo_refused": "{{name}}: filen kan ikke læses som foto. Send den som JPG eller PNG.",
+  "mh_pc_preview_photo": "Forhåndsvisning"
 }

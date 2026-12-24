@@ -2223,5 +2223,12 @@
   "mh_portal_details_delivery": "Afleveradres",
   "mh_portal_details_same": "Leveren op het factuuradres",
   "mh_portal_details_no_vat": "Geen btw-nummer? Schrijf ons voordat u accepteert.",
-  "mh_portal_err_details": "Vul het bedrijf, het btw-nummer en de volledige adressen in."
+  "mh_portal_err_details": "Vul het bedrijf, het btw-nummer en de volledige adressen in.",
+  "mh_q_sketch_title": "Geen CAD-bestand? Stuur een schets of een foto",
+  "mh_q_sketch_text": "Maten op de schets zijn genoeg om te beginnen.",
+  "mh_q_drop_first_photo": "Sleep uw 3D-modellen, tekeningen, schetsen of foto’s hierheen",
+  "mh_q_photo_no_preview": "Uw browser kan deze foto niet tonen. De foto is bijgevoegd en wordt meegestuurd.",
+  "mh_q_photo_busy": "Uw foto wordt voorbereid",
+  "mh_q_photo_refused": "{{name}}: dit bestand is niet leesbaar als foto. Stuur het als JPG of PNG.",
+  "mh_pc_preview_photo": "Voorbeeld"
 }

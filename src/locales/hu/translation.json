@@ -2224,5 +2224,12 @@
   "mh_portal_details_delivery": "Szállítási cím",
   "mh_portal_details_same": "Szállítás a számlázási címre",
   "mh_portal_details_no_vat": "Nincs közösségi adószáma? Írjon nekünk, mielőtt elfogadja.",
-  "mh_portal_err_details": "Adja meg a céget, a közösségi adószámot és a teljes címeket."
+  "mh_portal_err_details": "Adja meg a céget, a közösségi adószámot és a teljes címeket.",
+  "mh_q_sketch_title": "Nincs CAD-fájlja? Küldjön vázlatot vagy fényképet",
+  "mh_q_sketch_text": "A vázlatra írt méretek elegendők a kezdéshez.",
+  "mh_q_drop_first_photo": "Ide húzza a 3D modelleket, rajzokat, vázlatokat vagy fényképeket",
+  "mh_q_photo_no_preview": "A böngésző nem tudja megjeleníteni ezt a fényképet. Csatoltuk, és elküldjük a kéréssel együtt.",
+  "mh_q_photo_busy": "A fénykép előkészítése folyamatban",
+  "mh_q_photo_refused": "{{name}}: ez a fájl nem olvasható fényképként. Küldje el JPG vagy PNG formátumban.",
+  "mh_pc_preview_photo": "Előnézet"
 }

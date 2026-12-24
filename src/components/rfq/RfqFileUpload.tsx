@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Upload, X, CheckCircle, Loader2 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { Button } from '../../components/ui/button';
+import { preparedForUpload, SKETCH_EXTENSIONS } from '../../lib/pictures';
+import { useSiteFlag } from '../../lib/siteFlags';
 import { uploadRfqFile } from '../../utils/rfqFileStorage';
 
 interface RfqFileUploadProps {
@@ -25,10 +27,20 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{[key: string]: number}>({});
   const { toast } = useToast();
+  // Sketches and photos (roadmap WP 2.6).
+  const sketches = useSiteFlag('quote.sketch_upload').on;
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      const newFiles = Array.from(e.target.files);
+      let newFiles = Array.from(e.target.files);
+      if (sketches) {
+        const prepared = await preparedForUpload(newFiles);
+        newFiles = prepared.files;
+        if (prepared.refused.length) {
+          toast({ title: 'Not a photo', description: `${prepared.refused.join(', ')}: this file cannot be read as a photo.`, variant: 'destructive' });
+        }
+        if (!newFiles.length) return;
+      }
       console.log(`Selected ${newFiles.length} files:`, newFiles.map(f => `${f.name} (${f.size} bytes)`));
       
       setFiles(newFiles);
@@ -165,7 +177,7 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
           multiple
           onChange={handleFileChange}
           disabled={isUploading}
-          accept=".pdf,.stl,.step,.stp,.igs,.iges,.obj,.dxf,.dwg,.png,.jpg,.jpeg,.tiff"
+          accept={`.pdf,.stl,.step,.stp,.igs,.iges,.obj,.dxf,.dwg,.png,.jpg,.jpeg,.tiff${sketches ? SKETCH_EXTENSIONS.map((x) => `,.${x}`).join('') : ''}`}
         />
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal"><Upload className="h-6 w-6" aria-hidden="true" /></span>
         <p className="mt-3 text-sm font-semibold text-mh-graphite">

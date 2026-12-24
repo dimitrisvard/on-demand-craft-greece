@@ -2223,5 +2223,12 @@
   "mh_portal_details_delivery": "Leveransadress",
   "mh_portal_details_same": "Leverera till fakturaadressen",
   "mh_portal_details_no_vat": "Inget momsregistreringsnummer? Skriv till oss innan du godkänner.",
-  "mh_portal_err_details": "Fyll i företag, momsregistreringsnummer och fullständiga adresser."
+  "mh_portal_err_details": "Fyll i företag, momsregistreringsnummer och fullständiga adresser.",
+  "mh_q_sketch_title": "Ingen CAD-fil? Skicka en skiss eller ett foto",
+  "mh_q_sketch_text": "Mått på skissen räcker för att komma igång.",
+  "mh_q_drop_first_photo": "Släpp dina 3D-modeller, ritningar, skisser eller foton här",
+  "mh_q_photo_no_preview": "Din webbläsare kan inte visa fotot. Det är bifogat och skickas med.",
+  "mh_q_photo_busy": "Fotot förbereds",
+  "mh_q_photo_refused": "{{name}}: filen går inte att läsa som foto. Skicka den som JPG eller PNG.",
+  "mh_pc_preview_photo": "Förhandsvisning"
 }

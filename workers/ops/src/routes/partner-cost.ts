@@ -14,6 +14,8 @@
 //   - A wrong token answers 404 without a body text: the site then serves what it served there before.
 //   - Flag off, withdrawn, expired, or the partner no longer active: 410 and a page that says so, without the request. The sample works with the flag
 //     off, reads no row and stores nothing.
+//   - A photo leaves without position, device and time data, whatever way it came in, with the type its bytes say
+//     (shared/src/storage/pictures.ts). One that cannot be read is not shown.
 //   - A file is named by its number on the page, never by a key; only pictures and PDFs open in the browser.
 //   - Nothing here logs a token, an address, a file or a value.
 
@@ -22,6 +24,7 @@ import { isPartnerCostBody, PARTNER_LANGUAGES, PARTNER_LINK_DAYS, type PartnerFi
 import type { AgentApiError } from '../../../shared/src/agent-api';
 import { configError } from '../../../shared/src/http/env-check';
 import { jsonResponse } from '../../../shared/src/http/json';
+import { cleanPicture, isPictureName, MAX_PICTURE_BYTES, pictureBody } from '../../../shared/src/storage/pictures';
 import { ConfigMissingError } from '../agents/config';
 import { getPartnerCost } from '../db/repos/partner-costs';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
@@ -111,6 +114,12 @@ async function serveFile(ports: Ports, files: readonly PartnerFile[], n: number,
   }
   const object = await ports.blob.get(file.key);
   if (!object) return gone();
+  if (isPictureName(file.name)) {
+    const picture = object.size <= MAX_PICTURE_BYTES ? cleanPicture(new Uint8Array(await new Response(object.body).arrayBuffer())) : null;
+    if (!picture?.ok) return gone();
+    const headers = picture.kind === 'heic' ? fileHeaders({ ...file, kind: 'other' }) : fileHeaders({ ...file, kind: 'image' }, picture.type);
+    return new Response(pictureBody(picture.chunks), { headers: { ...headers, 'Content-Length': String(picture.size) } });
+  }
   return new Response(object.body, { headers: { ...fileHeaders(file), 'Content-Length': String(object.size) } });
 }
 

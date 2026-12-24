@@ -1,6 +1,7 @@
 // "Ask partner for cost" over the real engine and the migrated schema (roadmap WP 4.1): asking, the page a partner gets,
 // his answer, the quote draft, the reminder and the switch. Customers, partners and prices are invented.
 
+import { sample } from '../../../shared/test/helpers/pictures';
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isPartnerCostState, isPartnerSampleResult, type PartnerAskBody, type PartnerCostState } from '../../../shared/src/business/partner-cost';
@@ -155,6 +156,25 @@ describe('the page', () => {
     expect([pdf.status, pdf.headers.get('Content-Type'), await pdf.text()]).toEqual([200, 'application/pdf', 'pdf']);
     expect((await page('/file/2')).headers.get('Content-Disposition')).toBe('attachment; filename="all-parts-file-1.step"');
     expect((await page('/file/3')).status).toBe(404);
+  });
+
+  it('a photo leaves without position and device, one that is no picture stays here', async () => {
+    let nextAsk = 20;
+    const open = async (n: string, body: Uint8Array) => {
+      sqlite.exec(`UPDATE rfq_files SET file_name = '${n}' WHERE id = '${SHARED}'`);
+      sqlite.exec('DELETE FROM partner_cost_requests');
+      await test.bucket.put('rfq/a/all.step', body);
+      const requestId = id(nextAsk++);
+      expect(await ask(env, ports, bodyFrom(await state(), { id: requestId }), null)).toMatchObject({ ok: true });
+      return page('/file/2', {}, requestId);
+    };
+    const photo = await open('all.jpg', sample('jpeg'));
+    expect([photo.status, photo.headers.get('Content-Type'), photo.headers.get('X-Content-Type-Options')]).toEqual([200, 'image/jpeg', 'nosniff']);
+    expect(new TextDecoder('latin1').decode(await photo.arrayBuffer())).not.toContain('HIDDEN');
+    const heic = await open('all.heic', sample('heic'));
+    expect(heic.headers.get('Content-Disposition')).toMatch(/^attachment/);
+    expect(new TextDecoder('latin1').decode(await heic.arrayBuffer())).not.toContain('HIDDEN');
+    expect((await open('all.jpg', new TextEncoder().encode('<html></html>'))).status).toBe(404);
   });
 
   it('an answer is stored for the margin rule, told once, and can be changed', async () => {

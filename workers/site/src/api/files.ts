@@ -24,6 +24,12 @@
 //     issued at most that many upload URLs per folder in total (409 limit_reached). The issued count is kept in
 //     R2 under `upload-counters/<folder>/` and advanced with a conditional write, so requests that run at the
 //     same time cannot share a number.
+//
+// Sketches and photos (roadmap WP 2.6), only while the flag quote.sketch_upload is on; read only for a name with one of
+// PICTURE_EXTENSIONS, off after any failure:
+//   - presign-upload also allows WebP and HEIC, at most MAX_PICTURE_BYTES, and answers for every picture (staff too)
+//     with the Worker's own address, which checks the content and removes position and device data (./direct-upload.ts).
+//   - presign-download of a picture in R2 answers with a link to the Worker (/api/picture/, ./checked-upload.ts).
 
 import { weakEtag } from '../../../shared/src/compat/etag';
 import type { Principal } from '../../../shared/src/http/rpc';
@@ -40,10 +46,14 @@ import {
   signedDelete,
   type S3Target,
 } from '../../../shared/src/storage/s3-presign';
+import { extensionOf, isPictureName, MAX_PICTURE_BYTES, PICTURE_EXTENSIONS } from '../../../shared/src/storage/pictures';
 import type { FileConstraints } from '../auth/constraints';
+import type { Env } from '../env';
+import { readSiteFlags } from '../site-flags';
 import { articlesStore, handleArticlesR2 } from './articles-store';
 import type { ResolvedApi } from './resolve';
-import { DIRECT_UPLOAD_PREFIX, signUploadClaim } from './direct-upload';
+import { pictureUrl } from './checked-upload';
+import { DIRECT_UPLOAD_PREFIX, signUploadClaim, type UploadClaim } from './direct-upload';
 
 export interface FilesEnv {
   PRIVATE_FILES: R2Bucket;
@@ -55,6 +65,8 @@ export interface FilesEnv {
   LEGACY_S3_ARTICLES_BUCKET: string;
   LEGACY_AWS_ACCESS_KEY_ID: string;
   LEGACY_AWS_SECRET_ACCESS_KEY: string;
+  /** Page flags; missing = off. */
+  FLAGS?: Env['FLAGS'];
 }
 
 /** Must equal the "jurisdiction" of the PRIVATE_FILES binding in wrangler.jsonc. */
@@ -141,9 +153,10 @@ function isoDate(value: string): string {
   return Number.isNaN(d.getTime()) ? value : d.toISOString();
 }
 
-function extensionOf(name: string): string {
-  const dot = name.lastIndexOf('.');
-  return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
+/** True for a sketch or photo while quote.sketch_upload is on (rules in the header). */
+async function asPicture(env: FilesEnv, scope: Scope, name: string): Promise<boolean> {
+  if (scope !== 'rfq' || !env.FLAGS || !isPictureName(name)) return false;
+  return (await readSiteFlags({ FLAGS: env.FLAGS }, ['quote.sketch_upload'])).on('quote.sketch_upload');
 }
 
 function storesFor(env: FilesEnv, scope: Scope, fetchImpl: typeof fetch): Stores {
@@ -225,14 +238,16 @@ async function presignUpload(s: Stores, scope: Scope, body: any, c: FileConstrai
   const type = String(contentType || 'application/octet-stream');
   if (type.length > MAX_CONTENT_TYPE_LENGTH || !HEADER_VALUE.test(type)) return apiError(400, 'invalid_field');
 
+  const picture = await asPicture(s.env, scope, safeName);
   let contentLength: number | undefined;
   if (!c.staff) {
-    if (c.extensionAllowList && !c.extensionAllowList.includes(extensionOf(safeName))) {
+    const allowed = picture ? PICTURE_EXTENSIONS : c.extensionAllowList;
+    if (allowed && !allowed.includes(extensionOf(safeName))) {
       return apiError(400, 'file_type_not_allowed');
     }
     if (c.maxSizeBytes !== undefined) {
       if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0) return apiError(400, 'size_required');
-      if (size > c.maxSizeBytes) return apiError(400, 'file_too_large');
+      if (size > (picture ? Math.min(MAX_PICTURE_BYTES, c.maxSizeBytes) : c.maxSizeBytes)) return apiError(400, 'file_too_large');
       contentLength = size;
     }
     if (c.noOverwrite && (await exists(s, scope, key))) return apiError(409, 'exists');
@@ -243,6 +258,13 @@ async function presignUpload(s: Stores, scope: Scope, body: any, c: FileConstrai
       if (merged.length >= c.maxObjectsUnderPrefix) return apiError(409, 'limit_reached');
       if (!(await takeUploadUrl(s, under, c.maxObjectsUnderPrefix))) return apiError(409, 'limit_reached');
     }
+  }
+
+  if (picture) {
+    // The browser tries `fallbackUrl` once when the first try fails: here the same address again.
+    const claim: UploadClaim = { k: key, t: type, l: contentLength ?? null, e: Math.floor(Date.now() / 1000) + UPLOAD_EXPIRES_SEC, p: 1, ...(c.staff ? { o: 1 as const } : {}) };
+    const checkedUrl = DIRECT_UPLOAD_PREFIX + (await signUploadClaim(s.env.R2_SECRET_ACCESS_KEY.trim(), claim));
+    return handlerJson(200, { uploadUrl: checkedUrl, key, publicUrl: publicUrlOf(s, key), fallbackUrl: checkedUrl });
   }
 
   const uploadUrl =
@@ -261,12 +283,16 @@ async function presignUpload(s: Stores, scope: Scope, body: any, c: FileConstrai
   return handlerJson(200, { uploadUrl, key, publicUrl: publicUrlOf(s, key), fallbackUrl });
 }
 
-async function presignDownload(s: Stores, scope: Scope, body: any, c: FileConstraints): Promise<Response> {
+async function presignDownload(s: Stores, scope: Scope, body: any, c: FileConstraints, origin: string): Promise<Response> {
   const { key, expiresIn } = body;
   if (!key) return handlerJson(400, { error: 'key is required' });
   const k = String(key);
   const ttl = Math.min(Number(expiresIn) || DOWNLOAD_EXPIRES_SEC, c.maxExpiresIn);
-  const inR2 = scope === 'rfq' && (await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + k)) !== null;
+  const head = scope === 'rfq' ? await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + k) : null;
+  const inR2 = head !== null;
+  if (inR2 && head.size <= MAX_PICTURE_BYTES && (await asPicture(s.env, scope, k))) {
+    return handlerJson(200, { url: await pictureUrl(s.env.R2_SECRET_ACCESS_KEY.trim(), origin, k, Math.floor(Date.now() / 1000) + Math.max(1, Math.floor(ttl))) });
+  }
   const url = inR2 ? await presignGet(s.r2, R2_RFQ_PREFIX + k, ttl) : await presignGet(s.legacy, k, ttl);
   return handlerJson(200, { url });
 }
@@ -307,6 +333,8 @@ export async function handleFiles(i: {
   constraints: FileConstraints;
   env: FilesEnv;
   ctx: ExecutionContext;
+  /** Origin of the request, for links back to this Worker. */
+  origin?: string;
   fetchImpl?: typeof fetch;
 }): Promise<Response> {
   const r = i.resolved;
@@ -324,7 +352,7 @@ export async function handleFiles(i: {
       case 'presign-upload':
         return await presignUpload(s, scope, body, i.constraints);
       case 'presign-download':
-        return await presignDownload(s, scope, body, i.constraints);
+        return await presignDownload(s, scope, body, i.constraints, i.origin ?? '');
       case 'delete':
         return await deleteOne(s, scope, body);
       case 'delete-folder':

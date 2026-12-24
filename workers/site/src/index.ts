@@ -9,6 +9,7 @@
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
 //      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
+//      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
@@ -35,6 +36,7 @@
 // Every 500 is text/plain "Internal Server Error". (The task text asked for a fall-through in steps 2 and 4;
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
+import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
@@ -120,6 +122,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     step = 'api';
     // 3a. Same-origin RFQ upload fallback (src/api/direct-upload.ts): streamed, never buffered by the API router.
     if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
+    // 3a1. An uploaded sketch or photo behind a signed link (src/api/checked-upload.ts); any other token continues below.
+    if (url.pathname.startsWith(PICTURE_PATH)) {
+      const picture = await handlePicture(request, env);
+      if (picture) return picture;
+    }
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
     // 3a3. Country for the quote form (src/visitor-country.ts); the path continues below while its flag is off.

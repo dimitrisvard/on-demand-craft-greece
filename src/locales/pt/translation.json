@@ -2223,5 +2223,12 @@
   "mh_portal_details_delivery": "Morada de entrega",
   "mh_portal_details_same": "Entregar na morada de faturação",
   "mh_portal_details_no_vat": "Não tem número de IVA? Escreva-nos antes de aceitar.",
-  "mh_portal_err_details": "Indique a empresa, o número de IVA e as moradas completas."
+  "mh_portal_err_details": "Indique a empresa, o número de IVA e as moradas completas.",
+  "mh_q_sketch_title": "Não tem ficheiro CAD? Envie um esboço ou uma fotografia",
+  "mh_q_sketch_text": "Para começar, bastam as medidas escritas no esboço.",
+  "mh_q_drop_first_photo": "Largue aqui os seus modelos 3D, desenhos, esboços ou fotografias",
+  "mh_q_photo_no_preview": "O seu navegador não consegue mostrar esta fotografia. Está anexada e será enviada.",
+  "mh_q_photo_busy": "A preparar a sua fotografia",
+  "mh_q_photo_refused": "{{name}}: não conseguimos ler este ficheiro como fotografia. Envie-o em JPG ou PNG.",
+  "mh_pc_preview_photo": "Pré-visualização"
 }

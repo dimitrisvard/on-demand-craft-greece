@@ -2188,5 +2188,12 @@
   "mh_portal_details_delivery": "Adresse de livraison",
   "mh_portal_details_same": "Livrer à l’adresse de facturation",
   "mh_portal_details_no_vat": "Pas de numéro de TVA ? Écrivez-nous avant d’accepter.",
-  "mh_portal_err_details": "Indiquez l’entreprise, le numéro de TVA et les adresses complètes."
+  "mh_portal_err_details": "Indiquez l’entreprise, le numéro de TVA et les adresses complètes.",
+  "mh_q_sketch_title": "Pas de fichier CAO ? Envoyez un croquis ou une photo",
+  "mh_q_sketch_text": "Des cotes notées sur le croquis suffisent pour commencer.",
+  "mh_q_drop_first_photo": "Déposez ici vos modèles 3D, plans, croquis ou photos",
+  "mh_q_photo_no_preview": "Votre navigateur ne peut pas afficher cette photo. Elle est jointe et sera envoyée.",
+  "mh_q_photo_busy": "Préparation de votre photo",
+  "mh_q_photo_refused": "{{name}} : ce fichier n’est pas lisible comme photo. Envoyez-le en JPG ou PNG.",
+  "mh_pc_preview_photo": "Aperçu"
 }

@@ -17,6 +17,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 10 | WP 2.1 Quote without an account | done, needs owner test | |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | |
+| 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 
@@ -106,8 +107,18 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   with a staff, admin, partner or tenant role gets null for `customersOnly` purposes: never show the difference.
 - **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
   model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
-  No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. **WP 2.6:** uploads get their suggestion from the existing job
-  as soon as the form allows them (a request with an open field); HEIC must become JPEG before the upload.
+  No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. Uploaded sketches and photos (WP 2.6) get their suggestion
+  from the same job, when the request has an open field.
+- **What is this file, really = `kindOfContent(bytes)`** (`workers/shared/src/storage/pictures.ts`): jpeg, png, webp, heic, pdf,
+  step, dxf or null, from the bytes. **A photo without position, device and time = `cleanPicture(bytes)`** (same file): pieces
+  to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
+- **An upload the Worker checks (WP 10.1, 10.6, 10.7) = `storeChecked(bucket, { key, bytes, accept, overwrite? })`**
+  (`workers/site/src/api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
+  file; 415 `content_not_accepted`, 413, 409. The caller decides who, how much and where. Link to a stored picture:
+  `pictureUrl()`, answered at `/api/picture/<token>` (cleaned again, nosniff, sandbox; HEIC and others as a download). Any other
+  signed token in an address: `signClaim(label, ...)` / `verifyClaim()` in `api/signed-claim.ts`, one label per use.
+- In React: `preparedForUpload(files)` and `uniqueNames()` (`src/lib/pictures.ts`; the converter loads only with a photo),
+  `uploadRfqFile()`, and `<PictureThumb file fallback>` (`src/components/rfq/`) for a stored picture.
 - An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
   (`mail-out/rfq-ack.ts`) first, send `Auto-Submitted: auto-replied`, one `agent_runs` row as the claim.
 - Staff see read values with `FieldValue` / `ReadingTable` / `DrawingPreview` (`src/pages/dashboard/agent/ReadingTable.tsx`).
@@ -153,8 +164,34 @@ What visitors can see without a switch; newest last.
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
 - WP 4.1: one example page for production partners with invented data, under a signed address that only an admin sees in the
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
+- WP 2.6: the service pages and the file lists of the portal and dashboard now ask `GET /api/site-flags`; they look and work as
+  before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 
 ## Entries
+
+### WP 2.6 No CAD file? Send a sketch or a photo
+
+- **Form, quote page, service pages** (flag on, 14 languages): "No CAD file? Send a sketch or a photo. Dimensions written on the
+  sketch are enough to start." WebP and HEIC are accepted besides JPG and PNG. Photos show as pictures in the form, dashboard and portal,
+  never in the 3D viewer.
+- **Check on the server:** with the flag on every picture goes through our Worker, which decides by the bytes. SVG, HTML and
+  anything else that is not JPEG, PNG, WebP or HEIC is refused, whatever its name. Limit 50 MB, as the form says.
+- **Position, device, time:** removed **before the file is stored**, so no reader, copy or backup ever has them. Colour profile and
+  orientation stay; pixels are untouched. Pictures are cleaned again when shown (older and e-mailed photos), also on the partner cost page.
+- **HEIC:** Safari 17 and later converts it to JPEG before the upload. No other browser can read it: there it is stored as HEIC, offered as a
+  download and not read by the model. No library: the available ones wrap libheif (LGPL, 2.7 to 26 MB). Cloudflare Images can read
+  HEIC, but is a paid product we do not use.
+- **Suggestion:** the job of WP 2.2, unchanged (its own flag and cap; only when material, quantity or tolerance is open).
+- **Checked:** real files from Pillow and libheif: nothing hidden left, same pixels after decoding; upload, second upload, refusal and
+  view in workerd with local R2; form, service page and dashboard list in Chromium at 390 px (`screenshots/wp-2-6-*.png`), with the
+  data API stubbed. Flag off: same accept lists in browser and server, same HTML from the renderers.
+- **Not checked:** a real iPhone or Android phone, Safari (no WebKit here) and so the HEIC conversion, real photos of phones, a real
+  model answer. The portal and request pages were only type-checked; their thumbnail component is tested.
+- **Limits:** TIFF, GIF and ZIP files keep their hidden data, as today. Pictures still only in the old AWS store or above 50 MB are
+  served as before.
+- **Flag:** `quote.sketch_upload` off. **Migration:** 0323 (flag row). **Deploy:** pending; either order (without the row the flag is off).
+- **Tests changed on purpose:** counts of flags and revisions.
+- **Owner:** `OWNER-TASKS.md` C12.
 
 ### WP 2.2 Switch on e-mail to RFQ
 

@@ -2223,5 +2223,12 @@
   "mh_portal_details_delivery": "Adres dostawy",
   "mh_portal_details_same": "Dostawa na adres do faktury",
   "mh_portal_details_no_vat": "Nie masz numeru VAT? Napisz do nas przed akceptacją.",
-  "mh_portal_err_details": "Podaj firmę, numer VAT i pełne adresy."
+  "mh_portal_err_details": "Podaj firmę, numer VAT i pełne adresy.",
+  "mh_q_sketch_title": "Nie masz pliku CAD? Wyślij szkic lub zdjęcie",
+  "mh_q_sketch_text": "Na początek wystarczą wymiary zapisane na szkicu.",
+  "mh_q_drop_first_photo": "Upuść tutaj modele 3D, rysunki, szkice lub zdjęcia",
+  "mh_q_photo_no_preview": "Przeglądarka nie może wyświetlić tego zdjęcia. Jest dołączone i zostanie wysłane.",
+  "mh_q_photo_busy": "Przygotowujemy zdjęcie",
+  "mh_q_photo_refused": "{{name}}: nie możemy odczytać tego pliku jako zdjęcia. Wyślij go jako JPG lub PNG.",
+  "mh_pc_preview_photo": "Podgląd"
 }

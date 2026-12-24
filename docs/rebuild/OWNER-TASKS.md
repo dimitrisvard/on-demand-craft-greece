@@ -176,6 +176,11 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      one mail in the language of your request must arrive. Platform mails such as Techpilot get none; write to those contacts yourself.
   5. **Read drawings of web requests** is separate: it shows a suggestion on the request page when a customer left material,
      quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
+- **C12 Sketches and photos:** Settings → Automation flags → **Sketches and photos in quote requests**. It is off.
+  1. Switch it on and wait two minutes. On an iPhone and on an Android phone, open the quote page, take a photo of a sketch and send
+     a request. The photo must show in the form and as a small picture in the request in the dashboard.
+  2. With **Read drawings of web requests** on as well (C11, steps 1 and 5), choose "Not sure" as material: after about 10 minutes
+     the request shows what the AI read from the photo.
 
 ## D. After each deploy (5 minutes)
 

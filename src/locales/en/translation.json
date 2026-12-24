@@ -1640,5 +1640,12 @@
   "mh_portal_details_delivery": "Delivery address",
   "mh_portal_details_same": "Deliver to the billing address",
   "mh_portal_details_no_vat": "No VAT number? Write to us before you accept.",
-  "mh_portal_err_details": "Please fill in the company, the VAT number and every line of the addresses."
+  "mh_portal_err_details": "Please fill in the company, the VAT number and every line of the addresses.",
+  "mh_q_sketch_title": "No CAD file? Send a sketch or a photo",
+  "mh_q_sketch_text": "Dimensions written on the sketch are enough to start.",
+  "mh_q_drop_first_photo": "Drop your 3D models, drawings, sketches or photos here",
+  "mh_q_photo_no_preview": "Your browser cannot show this photo. It is attached and will be sent.",
+  "mh_q_photo_busy": "Preparing your photo",
+  "mh_q_photo_refused": "{{name}}: we cannot read this file as a photo. Please send it as JPG or PNG.",
+  "mh_pc_preview_photo": "Preview"
 }
