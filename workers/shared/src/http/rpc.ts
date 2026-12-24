@@ -9,7 +9,9 @@ export type EndpointId =
   // Phase 4: /api/agent/* (decision, status, flag, start, file), served by microns-ops.
   | 'agent'
   // Phase 5: /api/cad/<token>/flat-pattern (CAD compat path of the untouched edge functions), served by microns-ops.
-  | 'cad-compat';
+  | 'cad-compat'
+  // /api/chat (roadmap WP 3.2, website assistant), sent by workers/site/src/api/chat.ts, never by the API router.
+  | 'chat';
 
 export type PrincipalClass = 'ANON' | 'CUSTOMER' | 'PARTNER' | 'STAFF' | 'ADMIN' | 'MACHINE';
 
@@ -42,6 +44,9 @@ export interface OpsCall {
   /** agent flag and flags only: which of the names that the flag list looks for on microns-site (FlagNeed worker
    *  'site') are set there. Names only, never values. */
   siteNames?: string[];
+  /** chat only. ipKey: keyed hash of the visitor's network address and the day, never the address itself. verified:
+   *  the Turnstile check of this request passed. */
+  chat?: { ipKey: string; verified: boolean };
 }
 
 export interface OpsApiRpc {

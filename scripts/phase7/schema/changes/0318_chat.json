@@ -1,0 +1,279 @@
+{
+  "description": "Roadmap WP 3.2: chat_sessions, chat_messages and chat_limits (website assistant; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "chat_sessions",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 3.2",
+        "notes": [
+          "One conversation with the website assistant. token_sha256: hash of the session token the browser holds; the id is never given to a browser. messages: visitor messages so far. busy_until: one answer at a time. contact_email and contact_consent: only after the visitor's yes (contact_consent names the text the visitor agreed to). Deleted 180 days after the conversation started (rpc chat_cleanup), its messages with it."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "token_sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "channel",
+            "type": "text",
+            "nullable": false,
+            "default": "'chat'::text"
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "page_path",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "messages",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "busy_until",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "contact_email",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "contact_consent",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "contact_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "last_message_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "chat_sessions_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "chat_sessions_token_sha256_key",
+            "columns": [
+              "token_sha256"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "chat_sessions",
+      "index": {
+        "name": "idx_chat_sessions_created",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "chat_messages",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 3.2",
+        "notes": [
+          "One message of a conversation. turn: number of the visitor message in the conversation; role user or assistant. content: what the visitor typed, with e-mail addresses and telephone numbers replaced, or the answer as it was shown. sources: [{title, url}] of an answer. outcome: how an answer came about (workers/ops/src/chat/answer.ts)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "session_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "turn",
+            "type": "integer",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "role",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "page_path",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "sources",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "outcome",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "chat_messages_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "chat_messages_session_turn_role_key",
+            "columns": [
+              "session_id",
+              "turn",
+              "role"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "chat_messages_session_id_fkey",
+            "columns": [
+              "session_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "chat_sessions",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "chat_messages",
+      "index": {
+        "name": "idx_chat_messages_created",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "chat_limits",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 3.2",
+        "notes": [
+          "Messages and new conversations of one network address on one UTC day. ip_key: keyed hash of the address and the day (workers/site/src/api/chat.ts), never the address. Deleted after two days (rpc chat_cleanup)."
+        ],
+        "columns": [
+          {
+            "name": "day",
+            "type": "date",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "ip_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "messages",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "sessions",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          }
+        ],
+        "primary_key": {
+          "name": "chat_limits_pkey",
+          "columns": [
+            "day",
+            "ip_key"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    }
+  ]
+}

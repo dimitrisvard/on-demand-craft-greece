@@ -16,6 +16,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | |
+| 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -101,6 +102,26 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   (`test/site-index/site-index.test.ts`). Vectorize filters only on `lang`, `page` and `kind`.
 - The text a visitor reads on a service, content, material or sub-page, claim filters applied: `readPages()` in
   `site-index/pages.ts`. Its renderers are loaded by a dynamic `import()`: keep it so, they hold all 14 languages.
+- **Website assistant, API for the widget (WP 3.3):** `POST /api/chat`, same origin, JSON, from `fetch` (no CORS, no `EventSource`).
+  - Question: `{ message (at most 800 characters), lang, page (path of the address bar), session? }`. Without `session` (first message)
+    the header `X-Turnstile-Token` is required, Turnstile action `chat`. Answer: `text/event-stream`, events in this order:
+    `start {session, turns_left}`, `text {text}` (once per sentence, already checked; join with a space; show as plain text),
+    `sources {sources: [{n, title, url}]}` (at least one; `[n]` in the text points to it), `closing {text, url}` (upload link; always
+    show it), `contact {}` (only when an e-mail address was typed: offer the contact field), `done {outcome}`. Keep `session` in memory.
+  - Contact: `{ session, contact: { email, consent: true, text: '<version of the text shown>' } }` gives `{ok: true}`, once per
+    conversation; stores the address, event `chat_lead`, attribution `chat` (subject `lead`, id = `chat_sessions.id`). Texts: `docs/roadmap/drafts/privacy-chat.md`.
+  - Refusal: JSON `{error, text?, url?}`; show `text` with the link `url` when present. 400 `invalid_request`; 403 `forbidden`,
+    `turnstile_failed`, `verification_required`, `page_not_covered` (hide the box); 409 `session_expired` (start again without
+    `session`), `busy`, `exists`; 413; 429 `rate_limited`, `session_limit`, `ip_limit`; 503 `unavailable`, `turnstile_unavailable`. 404 = switched off.
+  - Whether to show the box: `agent.*` flags are not in `GET /api/site-flags`; WP 3.3 needs its own page flag or a public field.
+  - Questions for the dashboard: `chat_messages` (role `user`, `outcome` on the assistant row), server only: read them in an ops route.
+- **Its knowledge part, for the phone (WP 5.1):** `answerQuestion(deps, { question, lang, page?, history, first, minScore, style, meta })` in
+  `workers/ops/src/chat/answer.ts`: an async generator of checked sentences; the return value has `outcome`, `sources`, `usage`, `costKnown`.
+  `style: 'phone'` leaves out `[n]` and the closing line. The caller reserves and records the cost, checks its flag and takes personal
+  data out first (`redact.ts`). It gives the model no tool; collecting name or e-mail is fixed code of the caller.
+  **Greek is missing:** `Lang` and `texts.ts` have the 14 website languages, and `output-filter.ts` drops every Greek sentence. WP 5.1 adds
+  the Greek words to every list of the filter, tests them like the others in `test/chat/output-filter.test.ts`, and only then allows the script.
+- New words for the filter: the lists in `chat/output-filter.ts`; a wrong answer seen live becomes a line in `test/chat/evaluation.json`.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 
 - **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
@@ -123,6 +144,30 @@ What visitors can see without a switch; newest last.
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
 
 ## Entries
+
+### WP 3.2 Chat backend
+
+- **Changed:** `POST /api/chat` (site: origin, burst limit, Turnstile; ops: limits, search, model, filter, storage). Contracts for WP 3.3
+  and WP 5.1 are in the Map. Off, it answers as any unknown address, and nothing else on the site changes.
+- **Model:** `claude-haiku-5-5` (new gateway route `chat`, 0.10/0.50 USD per million tokens): short answers from given text, the cheapest
+  current model, and the rules do not depend on it because code checks every sentence. Not compared with others on live answers.
+- **Rules in code** (`chat/output-filter.ts`, 14 languages, on top of the claim filter): a sentence reaches the visitor only when it is complete and
+  names no price, discount, delivery, day or week, certificate, address or link; numbers must stand on the pages found; a sentence about
+  Microns Hub must cite a page that names the process. It is strict: some harmless sentences are lost. Fixed sentences (AI disclosure, "our
+  engineer will confirm", no price, no certificate, upload link) come from `chat/texts.ts`, not from the model.
+- **Injection:** visitor text, history and pages are data blocks they cannot close; the model has no tool. A contact is stored by fixed code after a yes.
+- **Limits:** 800 characters, 20 messages per conversation, 60 messages and 15 conversations per address and day, 5 requests a minute, 2 USD a day,
+  20 USD a month. Checked and reserved in one transaction (`chat_turn_begin`) with the most a turn can cost (0.39 cents); a missing or
+  broken cap counts as the default; an unreadable counter refuses. The owner gets one message per cap.
+- **Data:** `chat_sessions`, `chat_messages`, `chat_limits`; deleted after 180 days (D-6), counters after 1 to 2 days, by `chat_cleanup` in the
+  10-minute dispatcher, with the flag off too. E-mail addresses and telephone numbers are taken out of questions before anything else.
+- **Checked:** 40 questions (en, de, it, pl) with mocked answers, bad ones included: 0 prices, 0 delivery promises, 0 certificates, a source in
+  every answer; filter in 14 languages; injection in page, message and history; caps with 8 requests at once; visitor who leaves; failing model.
+- **Not checked:** a live model answer, real search scores (`min_score` 0.5 is a guess, the index is empty), the wording of the 13 translations by a
+  native speaker, a stream through the deployed Workers.
+- **Flags:** `agent.chat` (new, off; `pages`, `max_cost_cents_per_day`, `min_score`). **Migrations:** two, `chat` (tables) and `chat_flag`. **Deploy:** pending; ops first, then site
+- **Tests changed on purpose:** lists of tables, flags, revisions, RPCs, endpoints, prompts and routes; the policy probe knows date keys.
+- **Owner:** `OWNER-TASKS.md` C9. Privacy draft: `docs/roadmap/drafts/privacy-chat.md`.
 
 ### WP 3.1 Site index
 

@@ -151,6 +151,12 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      The token must at least be able to read Vectorize: the deploy looks for the index before it connects it.
   2. After the next deploy of the background worker, switch on **Search index of the website** in the dashboard
      (Settings → Automation flags). The next night fills it once (about 0.20 to 0.30 USD), later nights cost about 0.001 USD. Visitors see nothing of it.
+- **C9 Website assistant** (switched off; do this after C8 and before the chat box goes live):
+  1. Give `docs/roadmap/drafts/privacy-chat.md` to a lawyer: the text for the privacy policy, 180 days of storage, the sentence beside
+     the e-mail field. The new text must be on the website before the assistant is switched on.
+  2. Cloudflare → Turnstile: the widget of the website must be active; the assistant does not start a conversation without this check.
+  3. Decide the highest cost (now 2 USD a day, 20 USD a month) in the dashboard, Approvals, Agent switches, "Website assistant".
+  4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
 
 ## D. After each deploy (5 minutes)
 

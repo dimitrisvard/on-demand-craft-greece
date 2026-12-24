@@ -177,6 +177,24 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['site_index'], default_cap_cents: 200 },
   },
+  'agent.chat': {
+    group: 'website',
+    label: 'Website assistant',
+    summary: 'Answers questions of visitors from the pages of the website and never names a price or a delivery date.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'table', table: 'site_index_pages', first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' },
+    ],
+    settings: [
+      { field: 'pages', label: 'Pages with the assistant', type: 'choice', options: ['articles', 'services', 'all'], help: 'On other pages it does not answer.' },
+      { field: 'max_cost_cents_per_day', label: 'Highest AI cost per day (US cents)', type: 'number', min: 0, max: 10_000, help: 'The assistant stops until the next day (UTC) when it is reached.' },
+      { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
+    ],
+    cost: { agents: ['chat'], default_cap_cents: 2000 },
+  },
   'agent.ops_digest': {
     group: 'reports',
     label: 'Weekly report',

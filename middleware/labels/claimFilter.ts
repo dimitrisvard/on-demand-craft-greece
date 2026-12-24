@@ -41,7 +41,7 @@ const TIME_UNITS = [
 const L = '\\p{L}';
 const word = (alternatives: string[]) => new RegExp(`(?<![${L}])(?:${alternatives.join('|')})(?![${L}])`, 'iu');
 
-const TIME_UNIT_RE = word(TIME_UNITS);
+export const TIME_UNIT_RE = word(TIME_UNITS);
 const DIGIT_RE = /\d/;
 
 // Claims that do not depend on a number.

@@ -188,6 +188,10 @@ describe('prompt files present under src/agents/prompts/', () => {
         const id = `${folder}.${step}@${version}` as PromptId;
         expect(PROMPTS[id], `${id} in PROMPTS`).toBeDefined();
         expect(frontMatterProblems(id, parseFrontMatter(readFileSync(dir + f, 'utf8')).meta), id).toEqual([]);
+        if (PROMPTS[id].schema === null) {
+          expect(PROMPTS[id].route, `${id}: only a chat prompt answers in plain text`).toBe('chat');
+          continue;
+        }
         const schemaFile = `${dir}${step}.${version}.schema.json`;
         expect(existsSync(schemaFile), `${id} schema file`).toBe(true);
         expect(schemaRuleProblems(JSON.parse(readFileSync(schemaFile, 'utf8'))), id).toEqual([]);
@@ -200,7 +204,7 @@ describe('prompt files present under src/agents/prompts/', () => {
       const [agentStep, version] = id.split('@');
       const [agent, step] = agentStep.split('.');
       expect(entry.file).toBe(`${agent}/${step}.${version}.md`);
-      expect(entry.schema).toBe(`${agent}/${step}.${version}.schema.json`);
+      expect(entry.schema).toBe(entry.route === 'chat' ? null : `${agent}/${step}.${version}.schema.json`);
       expect(entry.route === 'classify' ? entry.effort : 'n/a').toBe(entry.route === 'classify' ? null : 'n/a');
     }
   });

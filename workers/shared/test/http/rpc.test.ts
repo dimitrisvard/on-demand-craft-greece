@@ -9,6 +9,7 @@ describe('OPS RPC contract', () => {
       | 'funded-startups' | 'scrape-website' | 'scrape-company-profile' | 'scan-directory'
       | 'agent'
       | 'cad-compat'
+      | 'chat'
     >();
   });
 
@@ -33,6 +34,7 @@ describe('OPS RPC contract', () => {
       principal: Principal;
       openerOrigin?: string;
       siteNames?: string[];
+      chat?: { ipKey: string; verified: boolean };
     }>();
   });
 

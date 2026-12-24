@@ -32,6 +32,7 @@
 // Every 500 is text/plain "Internal Server Error". (The task text asked for a fall-through in steps 2 and 4;
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
+import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
@@ -117,6 +118,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
+    // 3a3. Website assistant (src/api/chat.ts); with the flag off the path is an unknown /api path like any other.
+    if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only
