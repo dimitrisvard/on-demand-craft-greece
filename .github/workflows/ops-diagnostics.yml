@@ -1,23 +1,65 @@
 name: Ops diagnostics (read only)
 
-# SEO work order 2026-12-15, Phase 8: translations of repaired articles have failed since October (a Gemini 4xx
-# before any model answered) and, since 15 Dec 20:53 UTC, no translation run has been opened although the cron keeps
-# queuing messages. The Worker logs are not visible from the repository, so this manual workflow prints, read only:
+# Facts about production that cannot be read from the repository. Manual dispatch; every section is one input and is
+# skipped when it is off. It changes nothing.
+#   flags         live feature_flags rows (key, enabled, value, rev) and whether the KV mirror matches
+#   secret_names  names of the secrets on microns-ops and microns-site (never a value)
+#   counts        rows by status: inbound mail, agent runs, quotes, pricing rules, leads, requests, orders; migrations head
+#   resources     queues, Vectorize, R2 lifecycle, Email Routing ("not permitted" when the token may not read a part)
+#   providers     one harmless call per outside provider from inside microns-ops (Workflow provider-check; two of the
+#                 calls are AI calls of a few tokens, the only paid part, so this section is off by default)
+#   translations  the translation section below; tail_seconds adds a wrangler tail to it
+# This repository is public, so these logs are too: scripts/diagnostics.mjs prints counts, enum values, resource names
+# and redacted flag values only, never personal data.
+#
+# Translations (SEO work order 2026-12-15, Phase 8): translations of repaired articles have failed since October (a
+# Gemini 4xx before any model answered) and, since 15 Dec 20:53 UTC, no translation run has been opened although the
+# cron keeps queuing messages. This section prints:
 #   - the backlog of the queues translations and translations-dlq;
 #   - translation runs by status and error code;
 #   - the ops Worker's own log lines for a few minutes (wrangler tail), filtered to the translation and
 #     retranslate events (event name and code fields only, which never carry text) plus exception names, queue
 #     and cron event metadata and the outcome. Request bodies, URLs and exception messages are not printed.
 # Dispatch it a minute before a retranslate tick (minutes 7, 22, 37, 52) to see the consumer at work.
-# Repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (as cf-ops.yml). It changes nothing.
+# Repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (as cf-ops.yml).
 
 on:
   workflow_dispatch:
     inputs:
+      flags:
+        description: "Feature flags and their KV mirror"
+        required: false
+        type: boolean
+        default: true
+      secret_names:
+        description: "Names of the Worker secrets"
+        required: false
+        type: boolean
+        default: true
+      counts:
+        description: "Row counts and migrations head"
+        required: false
+        type: boolean
+        default: true
+      resources:
+        description: "Queues, Vectorize, R2 lifecycle, Email Routing"
+        required: false
+        type: boolean
+        default: true
+      providers:
+        description: "Provider key check (two tiny paid AI calls)"
+        required: false
+        type: boolean
+        default: false
+      translations:
+        description: "Translation queues and runs"
+        required: false
+        type: boolean
+        default: true
       tail_seconds:
         description: "Seconds of wrangler tail (0 = no tail)"
         required: false
-        default: "300"
+        default: "0"
 
 permissions:
   contents: read
@@ -49,7 +91,49 @@ jobs:
       - name: Install workers/ops dependencies (wrangler)
         run: npm ci
 
+      - name: Feature flags and KV mirror
+        if: ${{ inputs.flags }}
+        continue-on-error: true
+        run: node scripts/diagnostics.mjs flags
+
+      - name: Secret names
+        if: ${{ inputs.secret_names }}
+        continue-on-error: true
+        run: node scripts/diagnostics.mjs secrets
+
+      - name: Row counts and migrations head
+        if: ${{ inputs.counts }}
+        continue-on-error: true
+        run: |
+          node scripts/diagnostics.mjs counts
+          echo "== newest migration in this commit"
+          ls migrations | tail -1
+
+      - name: Cloudflare resources
+        if: ${{ inputs.resources }}
+        continue-on-error: true
+        run: node scripts/diagnostics.mjs resources
+
+      - name: Provider keys (Workflow provider-check inside microns-ops)
+        if: ${{ inputs.providers }}
+        continue-on-error: true
+        run: |
+          id="diag-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          out="$RUNNER_TEMP/provider-check.json"
+          if ! npx wrangler workflows trigger provider-check '{}' --id "$id" >/dev/null 2>&1; then
+            echo "the Workflow could not be started (is it deployed?)"; exit 1
+          fi
+          for i in $(seq 1 30); do
+            sleep 10
+            npx wrangler workflows instances describe provider-check "$id" --json >"$out" 2>/dev/null || true
+            code=0
+            node scripts/diagnostics.mjs provider-output "$out" || code=$?
+            if [ "$code" -ne 3 ]; then exit "$code"; fi
+          done
+          echo "the instance did not finish in 5 minutes"; exit 1
+
       - name: Queues
+        if: ${{ inputs.translations }}
         continue-on-error: true
         run: |
           for queue in translations translations-dlq; do
@@ -58,6 +142,7 @@ jobs:
           done
 
       - name: Translation runs (D1, read only)
+        if: ${{ inputs.translations }}
         continue-on-error: true
         run: |
           q() { npx wrangler d1 execute microns-db --remote --json --command "$1" 2>/dev/null | jq -c '.[0].results[]' || echo "(query failed)"; }
@@ -77,10 +162,12 @@ jobs:
           q "SELECT status, count(*) AS n, min(queued_at) AS first_queued, max(queued_at) AS last_queued, max(attempts) AS max_attempts FROM article_retranslate_requests GROUP BY status"
 
       - name: Worker log lines (wrangler tail, filtered)
-        if: ${{ inputs.tail_seconds != '0' }}
+        if: ${{ inputs.translations && inputs.tail_seconds != '0' }}
         continue-on-error: true
+        env:
+          TAIL_SECONDS: ${{ inputs.tail_seconds }}
         run: |
-          secs="${{ inputs.tail_seconds }}"
+          secs="$TAIL_SECONDS"
           case "$secs" in (*[!0-9]*|'') secs=300;; esac
           echo "== tail microns-ops for ${secs}s (started $(date -u +%H:%M:%S) UTC)"
           timeout "${secs}" npx wrangler tail microns-ops --format json 2>/dev/null \
