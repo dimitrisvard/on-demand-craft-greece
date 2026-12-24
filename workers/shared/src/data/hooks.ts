@@ -394,9 +394,15 @@ export const RFQ_ATTRIBUTION_SWEEP: Readonly<SqlStatement> = Object.freeze({
   params: [],
 });
 
+/** Removes the drafted texts (roadmap WP 1.2) of requests that no longer exist: they may name the customer. */
+export const RFQ_DRAFT_SWEEP: Readonly<SqlStatement> = Object.freeze({
+  sql: 'DELETE FROM "drafts" WHERE "subject_type" = \'rfq\' AND NOT EXISTS (SELECT 1 FROM "rfqs" r WHERE r."id" = "drafts"."subject_id")',
+  params: [],
+});
+
 const rfqsHooks: TableHooks = {
-  // Erasing a request erases where it came from.
-  afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }],
+  // Erasing a request erases where it came from and what was drafted for it.
+  afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }, { ...RFQ_DRAFT_SWEEP }],
 };
 
 /** Hooks by table (§4.8). H-upd is not listed here: it applies to every table of updatedAtTables(). */

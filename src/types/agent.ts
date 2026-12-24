@@ -13,8 +13,8 @@
 
 export const AGENT_API_VERSION = 1 as const;
 
-export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'failure' | 'test';
-export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'failure', 'test'];
+export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'draft' | 'failure' | 'test';
+export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'draft', 'failure', 'test'];
 
 export type AgentAction = 'decision' | 'status' | 'flag' | 'start' | 'file';
 export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'start', 'file'];
@@ -27,6 +27,7 @@ export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, strin
   reply_pick: { attach_1: 'a1', attach_2: 'a2', attach_3: 'a3', new_rfq: 'new', ignore: 'ign' },
   handoff: { send_partner: 'sp', hold: 'hold', change_partner: null },
   reorder: { approve_draft: 'apd', dismiss: 'dis' },
+  draft: { approve: 'ok', edit: null, posted: 'pst', reject: 'rej' },
   failure: { retry: 'rty', dismiss: 'dis' },
   test: { dismiss: 'dis' },
 };
@@ -51,6 +52,8 @@ export const VERB_LABELS: Readonly<Record<string, string>> = {
   hold: 'Hold',
   change_partner: 'Change partner',
   approve_draft: 'Approve draft',
+  edit: 'Save text',
+  posted: 'Mark as posted',
   dismiss: 'Dismiss',
   retry: 'Retry',
 };
@@ -128,7 +131,8 @@ export interface FlagEditResult {
 export type StartBody =
   | { v: 1; kind: 'quote'; rfq_id: string }
   | { v: 1; kind: 'rfq_intake'; inbound_email_id: string }
-  | { v: 1; kind: 'test_card' };
+  | { v: 1; kind: 'test_card' }
+  | { v: 1; kind: 'test_draft' };
 
 export interface StartResult {
   v: 1;
@@ -283,6 +287,7 @@ export function isStartBody(x: unknown): x is StartBody {
     case 'rfq_intake':
       return hasOnlyKeys(x, ['v', 'kind', 'inbound_email_id']) && isStr(x.inbound_email_id) && UUID_RE.test(x.inbound_email_id);
     case 'test_card':
+    case 'test_draft':
       return hasOnlyKeys(x, ['v', 'kind']);
     default:
       return false;
@@ -328,6 +333,8 @@ export interface AgentCard {
   lines: Array<{ label: string; value: string }>;
   flags: string[];
   allowed_verbs: string[];
+  /** Button texts of this card that differ from VERB_LABELS. */
+  verb_labels?: Record<string, string>;
   open_url: string;
 }
 
@@ -340,6 +347,13 @@ export interface AgentRunOutput {
   failed_step?: string | null;
   quote_workflow_id?: string;
   line_count?: number;
+  /** draft cards: the row of the table drafts and its channel. */
+  draft_id?: string;
+  draft_channel?: string;
+  /** The version of the text that this card's token approves. */
+  draft_version?: number;
+  /** 'send': approving sends the text; 'hand_over': the owner pastes it himself. */
+  draft_mode?: 'send' | 'hand_over';
   [key: string]: unknown;
 }
 
@@ -471,4 +485,20 @@ export interface RfqStartRow {
   status?: string | null;
   company_name?: string | null;
   created_at?: string;
+}
+
+/** A row of the table drafts (roadmap WP 1.2), as the Approvals page reads it. */
+export interface DraftCardRow {
+  id: string;
+  channel: string;
+  status: string;
+  title: string;
+  subject: string | null;
+  body: string;
+  version: number;
+  language: string | null;
+  target: string | null;
+  target_url: string | null;
+  details: Array<{ label: string; value: string }>;
+  expires_at: string;
 }

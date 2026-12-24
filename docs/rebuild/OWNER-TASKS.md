@@ -127,6 +127,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 4. Google Search Console → Sitemaps → resubmit `https://www.micronshub.eu/sitemap-complete.xml` after this release
    (70 new blog topic pages and 14 material URLs; the 14 `/quote-request` URLs will show as "Page with redirect", which is expected).
 5. Open a service page and the About page in German and check that the text says "manufacturer", not "partner network".
+6. Dashboard → Requests and quotes → Approvals → **Send test draft** (once after the approval inbox is live). Approve it
+   on Telegram, open the dashboard and tap **Mark as posted**. Send a second one, change its text on the dashboard and
+   approve it there; Telegram must show the new text. Nothing is sent to anybody.
 
 ## E. Data clean-up (later, a script lists rows before deleting)
 Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's TEST request and order (RFQ-11122026-1).

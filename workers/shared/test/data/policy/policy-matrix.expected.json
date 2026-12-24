@@ -162,6 +162,16 @@
       "tenant_admin": { "S": "all", "I": [], "U": [], "D": [] },
       "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
     },
+    "drafts": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
     "lead_attribution": {
       "anon":         { "S": [], "I": [], "U": [], "D": [] },
       "customer":     { "S": [], "I": [], "U": [], "D": [] },

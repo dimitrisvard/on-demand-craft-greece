@@ -9,7 +9,8 @@
 //     button code. The database stores token hashes only.
 //   - A verb without a Telegram code (null) is dashboard-only; codes are unique per card kind, 1-4 characters of
 //     [a-z0-9], so callback_data 'ap:<26-char token>:<code>' stays within 34 bytes (Telegram allows 1-64).
-//   - There is no 'edit' verb: a quote is approved with optional edits (dashboard only).
+//   - A quote has no 'edit' verb: it is approved with optional edits (dashboard only). A draft card (roadmap WP 1.2)
+//     has one: it stores edits.drafts and the card stays open; its approval may carry edits.drafts as well.
 //   - The type guards check the exact shape of untrusted JSON: v === 1, no keys beyond the declared ones, the
 //     declared JSON types, and the identifier formats (uuid, 64-hex hash, base32 token, code). Business limits on
 //     edits (line numbers, amounts, text lengths) are checked by decide() in microns-ops, which knows the card.
@@ -19,9 +20,9 @@
 
 export const AGENT_API_VERSION = 1 as const;
 
-export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'failure' | 'test';
+export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'draft' | 'failure' | 'test';
 
-export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'failure', 'test'];
+export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'draft', 'failure', 'test'];
 
 /** Path segment after /api/agent/. */
 export type AgentAction = 'decision' | 'status' | 'flag' | 'start' | 'file';
@@ -36,6 +37,7 @@ export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, strin
   reply_pick: { attach_1: 'a1', attach_2: 'a2', attach_3: 'a3', new_rfq: 'new', ignore: 'ign' },
   handoff: { send_partner: 'sp', hold: 'hold', change_partner: null },
   reorder: { approve_draft: 'apd', dismiss: 'dis' },
+  draft: { approve: 'ok', edit: null, posted: 'pst', reject: 'rej' },
   failure: { retry: 'rty', dismiss: 'dis' },
   test: { dismiss: 'dis' },
 };
@@ -60,6 +62,8 @@ export const VERB_LABELS: Readonly<Record<string, string>> = {
   hold: 'Hold',
   change_partner: 'Change partner',
   approve_draft: 'Approve draft',
+  edit: 'Save text',
+  posted: 'Mark as posted',
   dismiss: 'Dismiss',
   retry: 'Retry',
 };
@@ -146,7 +150,8 @@ export interface FlagEditResult {
 export type StartBody =
   | { v: 1; kind: 'quote'; rfq_id: string }
   | { v: 1; kind: 'rfq_intake'; inbound_email_id: string }
-  | { v: 1; kind: 'test_card' };
+  | { v: 1; kind: 'test_card' }
+  | { v: 1; kind: 'test_draft' };
 
 export interface StartResult {
   v: 1;
@@ -340,6 +345,7 @@ export function isStartBody(x: unknown): x is StartBody {
     case 'rfq_intake':
       return hasOnlyKeys(x, ['v', 'kind', 'inbound_email_id']) && isStr(x.inbound_email_id) && UUID_RE.test(x.inbound_email_id);
     case 'test_card':
+    case 'test_draft':
       return hasOnlyKeys(x, ['v', 'kind']);
     default:
       return false;

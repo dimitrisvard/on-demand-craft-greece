@@ -9,7 +9,7 @@
 //                   'cancelled' (instance_ended); any other Workflows error is retried
 //   card            a notice card of a consumer or cron unit: Telegram sendMessage without buttons
 //   decision        a decision on a card of a run without a Workflow instance (decide() sends it): reply_pick cards
-//                   are handled by src/replies/inbound.ts; for any other kind no consumer acts on the decision, so a
+//                   are handled by src/replies/inbound.ts, an approved draft is sent by src/drafts/; for any other kind no consumer acts on the decision, so a
 //                   claimed run of that kind without a Workflow instance closes 'cancelled' (error
 //                   'unhandled_decision') instead of staying 'running'
 //   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
@@ -18,7 +18,8 @@
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
 //     code, row 'failed' (the dispatcher no longer sends it). A reply_pick decision that fails on its last attempt
-//     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'.
+//     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'. An approved draft
+//     comes back as a card; when even that fails, the dispatcher's draft_repair job does it later.
 //   - A message of an unknown shape is acked and logged (retrying cannot fix it).
 //   - Log lines carry the message type, ids and outcome only.
 
@@ -26,6 +27,8 @@ import { UUID_RE } from '../../../shared/src/agent-api';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
+import { failDraftSend, sendApprovedDraft } from '../drafts/index';
+import type { SenderRegistry } from '../drafts/senders';
 import { isAlreadyExists, postOrderInstanceId } from '../agents/ids';
 import { closeRun, usageFromRow } from '../agents/runs';
 import { getRun } from '../db/repos/agent-runs';
@@ -45,6 +48,8 @@ export interface AgentEventsDeps {
   ports?: Ports;
   /** Reply attribution override (tests). */
   match?: ReplyDeps['match'];
+  /** Draft senders override (tests). */
+  senders?: SenderRegistry;
 }
 
 function log(type: string, fields: Record<string, string | number | boolean>): void {
@@ -112,11 +117,12 @@ async function sendCard(ports: Ports, m: Extract<AgentEventV1, { type: 'card' }>
   return 'sent';
 }
 
-async function decision(d: ReplyDeps, m: DecisionMessageV1): Promise<string> {
+async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, senders?: SenderRegistry): Promise<string> {
   if (!UUID_RE.test(m.run_id ?? '')) return 'bad_input';
   if (m.card_kind === 'reply_pick') return handleReplyPick(m, d);
   // decide() claimed the run (status 'running'); nothing else will close it.
   const run = await getRun(d.ports.db, m.run_id);
+  if (run && m.card_kind === 'draft' && m.verb === 'approve') return sendApprovedDraft(d.env, d.ports, run, attempts, { senders });
   if (run && run.status === 'running' && !run.workflow_instance_id) {
     await closeRun(d.ports.db, run.id, { status: 'cancelled', error: 'unhandled_decision' }, usageFromRow(run));
     return 'closed_unhandled';
@@ -149,9 +155,14 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
       return sendCard(ports, body);
     case 'decision':
       try {
-        return await decision(d, body);
+        return await decision(d, body, attempts, deps.senders);
       } catch (error) {
-        if (attempts < MAX_ATTEMPTS || body.card_kind !== 'reply_pick') throw error;
+        if (attempts < MAX_ATTEMPTS) throw error;
+        if (body.card_kind === 'draft') {
+          await failDraftSend(env, ports, body.run_id, { senders: deps.senders });
+          return 'failed';
+        }
+        if (body.card_kind !== 'reply_pick') throw error;
         await failReplyPick(body, d, 'reply_pick_failed');
         return 'failed';
       }

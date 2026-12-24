@@ -164,8 +164,8 @@ export interface MailerPort {
 export interface TelegramPort {
   /** Sends a card; with a token the allowed verbs that have a code get callback buttons. */
   sendCard(c: CardV1, token?: string | null): Promise<{ message_id: number }>;
-  /** Replaces a card's text and buttons (a decided card keeps the URL button only). */
-  editCard(messageId: number, c: CardV1 | { text: string }): Promise<void>;
+  /** Replaces a card's text and buttons (without a token, as for a decided card, only the URL buttons stay). */
+  editCard(messageId: number, c: CardV1 | { text: string }, token?: string | null): Promise<void>;
   /** A plain notice without buttons (e.g. the daily-cap notice). */
   sendText(text: string): Promise<{ message_id: number }>;
 }

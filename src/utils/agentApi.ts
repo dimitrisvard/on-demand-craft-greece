@@ -30,6 +30,7 @@ import {
   type AgentStatus,
   type DecisionBodyDashboard,
   type DecisionResult,
+  type DraftCardRow,
   type FlagEditBody,
   type FlagEditResult,
   type QuoteEdits,
@@ -209,6 +210,22 @@ export function validateQuoteEdits(edits: QuoteEdits, lineCount: number): string
   if (d?.subject !== undefined && (d.subject.length > EDIT_LIMITS.subjectMax || HTML_RE.test(d.subject))) return 'Subject must be plain text of at most 200 characters';
   if (d?.body_text !== undefined && (d.body_text.length > EDIT_LIMITS.bodyMax || HTML_RE.test(d.body_text))) return 'Text must be plain text of at most 10,000 characters';
   return null;
+}
+
+/** The changed fields of a draft as edits, or undefined when nothing changed. */
+export function draftEdits(draft: Pick<DraftCardRow, 'subject' | 'body'>, subject: string, body: string): QuoteEdits | undefined {
+  const drafts: NonNullable<QuoteEdits['drafts']> = {};
+  if (subject.trim() !== (draft.subject ?? '')) drafts.subject = subject;
+  if (body !== draft.body) drafts.body_text = body;
+  return Object.keys(drafts).length > 0 ? { drafts } : undefined;
+}
+
+/** True when a loaded text is at least as new as the one the card's token approves. After a change elsewhere the new
+ *  token arrives before the new text; until then the old text must not be decided or copied. (A text newer than the
+ *  card approves nothing: decide() shows the card again.) */
+export function isCurrentText(run: Pick<AgentRunRow, 'output'>, draft: Pick<DraftCardRow, 'version'>): boolean {
+  const version = run.output?.draft_version;
+  return typeof version === 'number' && draft.version >= version;
 }
 
 export interface AgentErrorMessage {

@@ -651,6 +651,14 @@ const BUSINESS_EVENTS: TableSpec = {
   checks: [],
   unique: [pkey('business_events'), plainKey('business_events_event_key_key', ['event_key'])],
 };
+// Roadmap WP 1.2 (schema change 0309): texts waiting for approval.
+const DRAFTS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ status: 'pending', version: 1, versions: [], details: [], meta: {}, subject: null, target: null, target_url: null, agent_run_id: null, send_started_at: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'channel', 'source', 'dedupe_key', 'status', 'title', 'body', 'version', 'expires_at'],
+  checks: [],
+  unique: [pkey('drafts'), plainKey('drafts_channel_dedupe_key', ['channel', 'dedupe_key'])],
+};
 
 /** Columns of the seven agent tables (writes naming another column are refused, as PostgREST does). */
 function withColumns(spec: TableSpec, required: readonly string[]): TableSpec {
@@ -680,6 +688,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   lead_attribution: LEAD_ATTRIBUTION,
   consents: CONSENTS,
   business_events: BUSINESS_EVENTS,
+  drafts: DRAFTS,
 };
 
 /** Seven tables created by the agent-layer migration. */
@@ -712,6 +721,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   lead_attribution: [['id'], ['subject_type', 'subject_id']],
   consents: [['id']],
   business_events: [['id'], ['event_key']],
+  drafts: [['id'], ['channel', 'dedupe_key']],
 };
 
 /** Foreign-key actions on delete of a parent row that the RPCs and the retention purge exercise. */
@@ -1334,6 +1344,8 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   for (const i of clicks) updateRow(tables, 'lead_attribution', i, { gclid: null }, now);
   const requests = new Set(rowsOf(tables, 'rfqs').map((r) => r.id));
   for (const i of indexWhere(tables, 'lead_attribution', (r) => r.subject_type === 'rfq' && !requests.has(r.subject_id)).reverse()) deleteRow(tables, 'lead_attribution', i, now);
+  const goneDraft = (r: MemoryRow): boolean => (before(r.created_at, addMonths(at, -13)) && !inList(r.status, ['pending', 'approved'])) || (r.subject_type === 'rfq' && !requests.has(r.subject_id));
+  for (const i of indexWhere(tables, 'drafts', goneDraft).reverse()) deleteRow(tables, 'drafts', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 

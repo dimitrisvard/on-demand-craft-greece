@@ -7,10 +7,13 @@
 //   - Actions (decisions, starts, switches, test card, PDF preview) are enabled only after GET /api/agent/status
 //     answered as specified (src/utils/agentApi.ts); otherwise the data stays readable and a hint explains why.
 //   - The pending list polls every 30 s, only after its first read succeeded.
+//   - One list, newest first; ?channel=<key> (the chips) narrows it to one channel (agent/channels.ts). The texts of
+//     draft cards are read from the table drafts whenever a card changes; until the text that belongs to the card's
+//     token is there, the card has no text and no active buttons.
 //   - ?run=<id> (the "Open" button of a Telegram card) highlights that card.
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ClipboardCheck, Send } from 'lucide-react';
 import PersistentDashboardLayout from '@/components/dashboard/PersistentDashboardLayout';
@@ -23,15 +26,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { agentQueries, agentRetry, isNotInstalled, pollAfterSuccess } from '@/lib/agentDb';
 import type { StartBody } from '@/types/agent';
-import { describeAgentError, useAgentApi } from '@/utils/agentApi';
+import { describeAgentError, isCurrentText, useAgentApi } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { AgentActivity } from './agent/AgentActivity';
 import { AgentSwitches } from './agent/AgentSwitches';
 import { ApprovalCard } from './agent/ApprovalCard';
+import { channelCounts, channelOf } from './agent/channels';
+import { DraftCard } from './agent/DraftCard';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
 import { CARD, CARD_TITLE, ICON_TILE, PAGE_H1, PAGE_HEAD, PAGE_LEAD, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 const PENDING_KEY = ['agent-pending-approvals'] as const;
+const DRAFTS_KEY = 'agent-drafts';
 const RFQS_KEY = ['agent-rfqs-without-quote'] as const;
 const PENDING_POLL_MS = 30_000;
 
@@ -67,6 +73,26 @@ function ApprovalsContent() {
     enabled: pending.isSuccess,
   });
 
+  const runs = pending.data ?? [];
+  const draftIds = runs.flatMap((r) => (r.output?.draft_id ? [r.output.draft_id] : []));
+  const drafts = useQuery({
+    queryKey: [DRAFTS_KEY, runs.filter((r) => r.output?.draft_id).map((r) => `${r.id}@${r.updated_at}`)],
+    queryFn: () => agentQueries.listDrafts(draftIds),
+    retry: agentRetry,
+    enabled: draftIds.length > 0,
+    placeholderData: keepPreviousData,
+  });
+  const channels = channelCounts(runs);
+  // A channel without a waiting card falls back to the whole list.
+  const channel = channels.find((c) => c.key === params.get('channel'))?.key ?? null;
+  const shown = channel ? runs.filter((r) => channelOf(r) === channel) : runs;
+  const setChannel = (key: string | null) => {
+    const next = new URLSearchParams(params);
+    if (key) next.set('channel', key);
+    else next.delete('channel');
+    setParams(next, { replace: true });
+  };
+
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: PENDING_KEY });
     void queryClient.invalidateQueries({ queryKey: RFQS_KEY });
@@ -79,6 +105,7 @@ function ApprovalsContent() {
     },
     onSuccess: (result, body) => {
       if (body.kind === 'test_card') toast.success('Test card sent; tap Dismiss on Telegram');
+      else if (body.kind === 'test_draft') toast.success('Test draft created');
       else toast.success(result.created ? 'Quote started' : 'This quote is already running');
       refresh();
     },
@@ -105,10 +132,15 @@ function ApprovalsContent() {
           <p className={PAGE_LEAD}>Agent cards waiting for a decision, agent switches and activity.</p>
         </div>
         {api?.status.principal === 'ADMIN' && (
-          <Button variant="outline" size="sm" disabled={start.isPending} onClick={() => start.mutate({ v: 1, kind: 'test_card' })} data-testid="send-test-card">
-            <Send className="h-4 w-4 mr-2" aria-hidden="true" />
-            Send test card
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" className="h-11 sm:h-9" disabled={start.isPending} onClick={() => start.mutate({ v: 1, kind: 'test_card' })} data-testid="send-test-card">
+              <Send className="h-4 w-4 mr-2" aria-hidden="true" />
+              Send test card
+            </Button>
+            <Button variant="outline" size="sm" className="h-11 sm:h-9" disabled={start.isPending} onClick={() => start.mutate({ v: 1, kind: 'test_draft' })} data-testid="send-test-draft">
+              Send test draft
+            </Button>
+          </div>
         )}
       </div>
 
@@ -127,12 +159,41 @@ function ApprovalsContent() {
           {pending.isError && !notInstalled && <p className="rounded-[10px] border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">The pending approvals could not be loaded.</p>}
           {runParam && pending.isSuccess && !highlighted && <p className="text-sm text-mh-muted">The linked card is not waiting any more (decided, or replaced by a reminder).</p>}
           {pending.data && pending.data.length === 0 && <p className="rounded-[10px] border border-dashed border-mh-rule-strong bg-white px-4 py-8 text-center text-sm text-mh-muted" data-testid="no-pending">Nothing is waiting for a decision.</p>}
-          <div className="grid gap-4 lg:grid-cols-2">
-            {(pending.data ?? []).map((run) => (
-              <div key={run.id} ref={run.id === highlighted ? highlightRef : undefined}>
-                <ApprovalCard run={run} api={api} highlighted={run.id === highlighted} onChanged={refresh} />
-              </div>
-            ))}
+          {channels.length > 1 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by channel" data-testid="channel-filter">
+              {[{ key: null, label: 'All', count: runs.length }, ...channels].map((c) => (
+                <button
+                  key={c.key ?? 'all'}
+                  type="button"
+                  aria-pressed={channel === c.key}
+                  onClick={() => setChannel(c.key)}
+                  className={`h-11 rounded-full border px-4 text-sm font-semibold sm:h-9 ${channel === c.key ? 'border-mh-graphite bg-mh-graphite text-white' : 'border-mh-rule-strong bg-white text-mh-slate hover:bg-mh-desk'}`}
+                >
+                  {c.label} <span className="font-mono text-[12.5px]">{c.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {drafts.isError && <p className="rounded-[10px] border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">The texts of the drafts could not be loaded.</p>}
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {shown.map((run) => {
+              const draftId = run.output?.draft_id;
+              const row = draftId ? drafts.data?.find((d) => d.id === draftId) : undefined;
+              const draft = row && isCurrentText(run, row) ? row : undefined;
+              // The text was deleted with its request: the card can only be closed.
+              const deleted = Boolean(draftId) && !row && drafts.isSuccess && !drafts.isPlaceholderData;
+              const active = run.id === highlighted;
+              return (
+                <div key={run.id} ref={active ? highlightRef : undefined} className="min-w-0">
+                  {draft ? (
+                    <DraftCard key={`${draft.id}:${draft.version}`} run={run} draft={draft} api={api} highlighted={active} onChanged={refresh} />
+                  ) : (
+                    // A draft whose text is not there yet cannot be decided here.
+                    <ApprovalCard run={deleted ? { ...run, output: { ...run.output, allowed_verbs: ['reject'] } } : run} api={draftId && !deleted ? null : api} highlighted={active} onChanged={refresh} />
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {pending.isSuccess && (

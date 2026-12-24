@@ -19,7 +19,7 @@
 //   AG-3  file, signed link         k, exp and sig verified                                   rate file:<ip>
 //   AG-4  flag                      ADMIN session                                             rate u:<uid>:agent
 //   AG-5  status                    STAFF or ADMIN session                                    rate u:<uid>:agent
-//   AG-6  start                     STAFF or ADMIN session ('test_card': ADMIN)               rate u:<uid>:agent
+//   AG-6  start                     STAFF or ADMIN session ('test_*': ADMIN)                  rate u:<uid>:agent
 //   AG-7  file, staff preview       STAFF or ADMIN session, fixed key patterns                rate u:<uid>:agent
 // actionIdOf() gives AG-1 for every decision; the gate takes AG-2 when the request carries a relay header.
 //

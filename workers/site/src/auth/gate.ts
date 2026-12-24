@@ -697,13 +697,13 @@ async function flagEditGate(c: Ctx): Promise<GateOutcome> {
   return allowWith(c, caller.principal);
 }
 
-/** AG-6: staff starting a quote or an intake run; the relay test card is admin only. */
+/** AG-6: staff starting a quote or an intake run; the test card and the test draft are admin only. */
 async function startGate(c: Ctx): Promise<GateOutcome> {
   const caller = await callerWithRate(c, 'STAFF');
   if (caller.kind === 'stop') return caller.outcome;
   const body = agentJsonBody(c.r);
   if (!isStartBody(body)) return badAgentBody(c);
-  if (body.kind === 'test_card' && caller.principal.class !== 'ADMIN') {
+  if ((body.kind === 'test_card' || body.kind === 'test_draft') && caller.principal.class !== 'ADMIN') {
     return refuse(c, 'auth', 403, 'forbidden') ?? allowWith(c, caller.principal);
   }
   return allowWith(c, caller.principal);

@@ -17,6 +17,7 @@ import {
   isMissingTable,
   maskEmail,
   PENDING_COLUMNS,
+  DRAFT_COLUMNS,
   QUOTE_FINAL_STATUSES,
   rowsOf,
 } from '@/lib/agentDb';
@@ -143,16 +144,24 @@ describe('queries', () => {
     ]);
   });
 
-  it('listPendingApprovals: waiting runs with a token hash, oldest update first, bounded', async () => {
+  it('listPendingApprovals: waiting runs with a token hash, newest first, bounded', async () => {
     const { client, queries } = fakeClient({ agent_runs: { data: [], error: null } });
     await createAgentQueries(client).listPendingApprovals();
     expect(queries[0].calls).toEqual([
       ['select', PENDING_COLUMNS],
       ['eq', 'status', 'waiting_human'],
       ['not', 'approval_token_sha256', 'is', null],
-      ['order', 'updated_at', { ascending: true }],
+      ['order', 'updated_at', { ascending: false }],
       ['limit', APPROVALS_LIMIT],
     ]);
+  });
+
+  it('listDrafts reads the given drafts only, and nothing without one', async () => {
+    const { client, queries } = fakeClient({ drafts: { data: [{ id: 'd1' }], error: null } });
+    expect(await createAgentQueries(client).listDrafts(['d1'])).toEqual([{ id: 'd1' }]);
+    expect(queries[0].calls).toEqual([['select', DRAFT_COLUMNS], ['in', 'id', ['d1']]]);
+    expect(await createAgentQueries(client).listDrafts([])).toEqual([]);
+    expect(queries).toHaveLength(1);
   });
 
   it('listRfqsWithoutQuote: draft/received RFQs minus those with an active quote', async () => {

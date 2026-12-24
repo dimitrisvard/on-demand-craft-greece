@@ -14,6 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import type {
   AgentRunRow,
+  DraftCardRow,
   FeatureFlagRow,
   InboundEmailRow,
   InboundKind,
@@ -39,6 +40,7 @@ export const RFQ_STARTABLE_STATUSES = ['draft', 'received'] as const;
 export const INBOX_COLUMNS =
   'id, received_at, mailbox, source, from_name, from_email, subject, kind, status, parse_confidence, classification, auth_results, attachments, parsed, raw_r2_key, rfq_id, agent_run_id, error';
 export const PENDING_COLUMNS = 'id, agent, subject_type, subject_id, workflow_instance_id, started_at, updated_at, output, approval_token_sha256';
+export const DRAFT_COLUMNS = 'id, channel, status, title, subject, body, version, language, target, target_url, details, expires_at';
 export const FLAG_COLUMNS = 'key, enabled, value, description, updated_at, updated_by, rev, kv_synced_rev, kv_seed_pending';
 export const ACTIVITY_COLUMNS = 'id, agent, trigger, status, parked_reason, started_at, finished_at, cost_cents, llm_calls, error, human_action, output';
 
@@ -123,8 +125,10 @@ export interface AgentQueries {
   inboundExcerpt(id: string): Promise<string | null>;
   /** The intake run of a message that waits for a human decision, if any. */
   pendingIntakeRun(inboundEmailId: string): Promise<AgentRunRow | null>;
-  /** Runs waiting on a card (a token hash is present), oldest update first. */
+  /** Runs waiting on a card (a token hash is present), newest first. */
   listPendingApprovals(): Promise<AgentRunRow[]>;
+  /** The texts of the draft cards. */
+  listDrafts(ids: string[]): Promise<DraftCardRow[]>;
   getQuoteWorkflow(id: string): Promise<QuoteWorkflowRow | null>;
   /** RFQs in draft or received without an active quote. */
   listRfqsWithoutQuote(): Promise<RfqStartRow[]>;
@@ -176,9 +180,15 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
         .select(PENDING_COLUMNS)
         .eq('status', 'waiting_human')
         .not('approval_token_sha256', 'is', null)
-        .order('updated_at', { ascending: true })
+        .order('updated_at', { ascending: false })
         .limit(APPROVALS_LIMIT);
       return rowsOf<AgentRunRow>(answer as Answer<AgentRunRow[]>);
+    },
+
+    async listDrafts(ids) {
+      if (ids.length === 0) return [];
+      const answer = await client.from('drafts').select(DRAFT_COLUMNS).in('id', ids);
+      return rowsOf<DraftCardRow>(answer as unknown as Answer<DraftCardRow[]>);
     },
 
     async getQuoteWorkflow(id) {

@@ -39,7 +39,7 @@ export class RecordingMailer implements MailerPort {
 
 export class RecordingTelegram implements TelegramPort {
   readonly cards: Array<{ message_id: number; card: CardV1; token: string | null }> = [];
-  readonly edits: Array<{ message_id: number; card: CardV1 | { text: string } }> = [];
+  readonly edits: Array<{ message_id: number; card: CardV1 | { text: string }; token?: string }> = [];
   readonly texts: Array<{ message_id: number; text: string }> = [];
   private next = 100;
   private failures = 0;
@@ -63,9 +63,9 @@ export class RecordingTelegram implements TelegramPort {
     return { message_id };
   }
 
-  async editCard(messageId: number, c: CardV1 | { text: string }): Promise<void> {
+  async editCard(messageId: number, c: CardV1 | { text: string }, token?: string | null): Promise<void> {
     this.maybeFail();
-    this.edits.push({ message_id: messageId, card: structuredClone(c) });
+    this.edits.push({ message_id: messageId, card: structuredClone(c), ...(token ? { token } : {}) });
   }
 
   async sendText(text: string): Promise<{ message_id: number }> {

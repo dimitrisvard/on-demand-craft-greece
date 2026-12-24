@@ -70,9 +70,9 @@ export class BotTelegram implements TelegramPort {
     return { message_id: Number(result.message_id) };
   }
 
-  async editCard(messageId: number, c: CardV1 | { text: string }): Promise<void> {
+  async editCard(messageId: number, c: CardV1 | { text: string }, token?: string | null): Promise<void> {
     if ('kind' in c) {
-      const message = renderTelegram(c, null);
+      const message = renderTelegram(c, token ?? null);
       await this.method('editMessageText', {
         chat_id: this.env.TELEGRAM_CHAT_ID,
         message_id: messageId,
