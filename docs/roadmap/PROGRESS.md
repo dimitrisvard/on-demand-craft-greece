@@ -107,6 +107,9 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A draft that is already with the owner changes only through `attachPartnerCosts(draft, costs, rules)`; when prices change,
   `pricing.revision` rises. An approval counts only for the revision the person saw (step `apply-edits`), else a new card
   asks again. New code that changes prices of an open draft must raise it too.
+- Partner notes are free text and stay on the row: a Workflow step returns a pricing only through `withoutPartnerNotes()`
+  (`workers/ops/src/partner-cost/quote.ts`) and writes one only from the stored pricing.
+- A reminder card that must show fresh data: options `prepare` and `onReminded` of `waitWithReminder()` (`agents/approval.ts`).
 - Margin and minimum are rows of `pricing_rules`, read and saved by `workers/ops/src/partner-cost/margin.ts` (operations
   `margin` and `save_margin` of `POST /api/agent/partner-cost`, admin only). A new value is a new row, the old one is
   switched off, never changed.
@@ -141,7 +144,9 @@ What visitors can see without a switch; newest last.
   most alike. The editor shows the same, with links, the margin of the price being typed and a warning below cost.
 - **A cost that comes while a card waits** changes the draft and tells the owner. An approval of the old card then sends
   nothing: his edits are kept and a new card shows the new prices. Before, it would have sent prices he had not seen.
-- **A new margin** counts for new drafts and for costs that come from then on; open drafts are not touched by saving.
+  The reminder after 7 days shows the prices of its day.
+- **A new margin or minimum** counts for every draft that is calculated from then on, also when its request is older, and for
+  costs that come from then on; saving does not touch drafts that are already calculated.
 - **Quote editor:** on a phone only the table scrolls sideways now; before, the whole dialog did.
 - **Rule 16:** tests look for cost, margin and partner note in the offer PDF, the three mails to the customer, the parts the
   portal reads, the portal's offer call, the partner page and mails, the model input and the search index. The built bundle
@@ -149,7 +154,7 @@ What visitors can see without a switch; newest last.
 - **Flags:** none new. Costs come only with `quote.partner_cost_link` (off). **Migrations:** none.
 - **Deploy:** pending. microns-ops first; with an older ops the form says that the margin could not be loaded.
 - **Checked:** tests of the rules, calculator, rule rows and draft over the migrated database, the Workflow (late cost before
-  and after the card, old Telegram card, old editor, crash and restart), card, gate, form, editor; type checks; build.
+  and after the card, reminder, old Telegram card, old editor, crash and restart, rule changed on a later day, step results), card, gate, form, editor; type checks; build.
   Browser at 390 and 1280 px with made-up server answers (`screenshots/wp-4-2-*`).
 - **Not checked:** a real quote with a real partner's cost, real Telegram.
 - **Owner:** C8 in `docs/rebuild/OWNER-TASKS.md` (part of OW-13).

@@ -7,6 +7,7 @@
 //     these ones.
 //   - A cost that changes the prices of a draft somebody may be looking at raises pricing.revision. The quote Workflow
 //     applies an approval only to the revision the person saw (workflows/quote.ts, step apply-edits).
+//   - The partner's note is free text: it lives on the row and never in a step result (withoutPartnerNotes).
 //   - The flag quote.partner_cost_link off, or costs that cannot be read: the pricing stays as it is. A quote never waits
 //     for this.
 
@@ -36,6 +37,11 @@ export async function partnerCostsFor(env: OpsEnv, db: Db, rfqId: string, tenant
 export async function addPartnerCosts(env: OpsEnv, db: Db, rfqId: string, tenantId: string, pricing: PricingV1, at: Date): Promise<PricingV1> {
   const costs = await partnerCostsFor(env, db, rfqId, tenantId);
   return costs ? attachPartnerCosts(pricing, costs, await loadActiveRules(db, tenantId, at)) : pricing;
+}
+
+/** The pricing as a step result of the Workflow: everything but what partners wrote in the note. */
+export function withoutPartnerNotes(pricing: PricingV1): PricingV1 {
+  return { ...pricing, lines: pricing.lines.map((l) => (l.partner_cost?.note ? { ...l, partner_cost: { ...l.partner_cost, note: '' } } : l)) };
 }
 
 const OPEN_DRAFT = ['pricing', 'awaiting_approval'] as const;

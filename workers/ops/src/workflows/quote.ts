@@ -13,7 +13,8 @@
 //                       because the CAD wait can last 2 hours
 //   lines               quote lines from parts, files and CAD results (pricing/lines.ts)
 //   similar-quotes      bge-m3 embedding of each line + Vectorize quotes-v1 query (top 5, same process and family)
-//   price               pricing_rules + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row, with the
+//   price               pricing_rules valid at that moment (not on the day of the row: a new rule switches the old one
+//                       off) + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row, with the
 //                       costs partners sent when quote.partner_cost_link is on (partner-cost/quote.ts) and the prices
 //                       the rule margin_on_partner_cost makes of them (roadmap WP 4.2)
 //   price-notes         quote.price_notes@v1 (staff-only review; suggestions are never applied)
@@ -22,7 +23,8 @@
 //   flag-approval       shadow mode: notice card only, quote cancelled ('shadow'), nothing is sent
 //   request-approval    approval card (approve / reject; edits on the dashboard travel with 'approve'). A cost that came
 //                       since the last render and changed the prices is on the card and in the PDF
-//   wait-quote-approved 7 days, reminder, 7 days; then status expired. Reject: decide() terminates the instance
+//   wait-quote-approved 7 days, reminder (with the prices of that day, like request-approval), 7 days; then status
+//                       expired. Reject: decide() terminates the instance
 //   apply-edits         approved overrides and shipping repriced on the draft's own rule basis; PDF re-rendered;
 //                       approved_by / approved_via / approved_at. A quote still missing prices gets another
 //                       approval round (at most 3, then cancelled 'pricing_incomplete'). When a partner's cost changed the
@@ -65,7 +67,9 @@
 // Model input: untrusted text (reply, RFQ notes) only inside its delimited block with tag-like sequences
 // neutralised; JSON blocks escape '<', so no value can close or open a block.
 // Step results carry ids, numbers and short business fields only: e-mail texts and addresses are read by the step
-// that needs them (recipient, buyer block, reply text) and never returned. Nothing here logs an address or a token.
+// that needs them (recipient, buyer block, reply text) and never returned. A partner's note stays on the row too: a
+// step that writes the pricing starts from the stored one, never from the instance's copy. Nothing here logs an
+// address or a token.
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig, type WorkflowTimeoutDuration } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
@@ -110,7 +114,7 @@ import { cleanSubject, offerFileName, quoteMail } from '../mail-out/templates';
 import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { bytesToBase64 } from '../pdf/trim';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
-import { addPartnerCosts, partnerCostsFor, refreshOpenQuote } from '../partner-cost/quote';
+import { addPartnerCosts, partnerCostsFor, refreshOpenQuote, withoutPartnerNotes } from '../partner-cost/quote';
 import { calculateQuote, reprice } from '../pricing/calc';
 import { analysableFiles, buildLines, lineEmbeddingText, partProcess, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
 import { recogniseMaterial, unfoldMaterial } from '../pricing/materials';
@@ -911,11 +915,11 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
 
     // 8 price
     const draft = await run<PricingV1>('price', DB, async () => {
-      const [rules, catalog, costs] = await Promise.all([loadActiveRules(db, tenant, quoteDate), loadCatalog(db, tenant), partnerCostsFor(env, db, rfqId, tenant)]);
+      const [rules, catalog, costs] = await Promise.all([loadActiveRules(db, tenant, ports.clock.now()), loadCatalog(db, tenant), partnerCostsFor(env, db, rfqId, tenant)]);
       const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country, partner_costs: costs ?? [] });
       pricing.similar = sim.similar;
       await patchQuoteWorkflow(db, snap.qwid, { pricing, total_amount: pricing.total_net, status: 'pricing', current_step: 'price' }, LIVE_STATUSES);
-      return pricing;
+      return withoutPartnerNotes(pricing);
     });
 
     // 9 price-notes (staff only)
@@ -977,26 +981,37 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       await ports.blob.put(quotePdfKey(rfqId, version), pdf.bytes.buffer.slice(pdf.bytes.byteOffset, pdf.bytes.byteOffset + pdf.bytes.byteLength) as ArrayBuffer, { contentType: 'application/pdf', sha256: pdf.sha256 });
       return { pdf_sha256: pdf.sha256, pages: pdf.pages };
     };
-    await flagGate('draft-pdf');
-    const firstPdf = await run('draft-pdf', PDF, async () => {
-      // A cost that came since the step 'price' counts. The pricing is written before the render: a cost that comes
-      // meanwhile changes the row, and request-approval sees that.
-      const latest = await addPartnerCosts(env, db, rfqId, tenant, pricing, ports.clock.now());
-      await patchQuoteWorkflow(db, snap.qwid, { pricing: latest, total_amount: latest.total_net }, LIVE_STATUSES);
-      const r = await renderStore(latest);
-      await patchQuoteWorkflow(db, snap.qwid, { quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, current_step: 'draft-pdf' }, LIVE_STATUSES);
-      return { ...r, ...(latest === pricing ? {} : { pricing: latest }) };
-    });
-    if (firstPdf.pricing) pricing = firstPdf.pricing;
-    let pages = firstPdf.pages;
-
     /** The pricing on the row: attachToOpenQuote() may have changed it since this instance wrote it. */
     const storedPricing = async (): Promise<PricingV1> => {
       const stored = (await getQuoteWorkflow(db, snap.qwid))?.pricing;
       return stored && Array.isArray(stored.lines) ? stored : pricing;
     };
 
-    const cardInput = (variant: QuoteCardInput['variant']): QuoteCardInput => {
+    await flagGate('draft-pdf');
+    const firstPdf = await run('draft-pdf', PDF, async () => {
+      // A cost that came since the step 'price' counts. The pricing is written before the render: a cost that comes
+      // meanwhile changes the row, and request-approval sees that.
+      const latest = await addPartnerCosts(env, db, rfqId, tenant, { ...(await storedPricing()), notes }, ports.clock.now());
+      await patchQuoteWorkflow(db, snap.qwid, { pricing: latest, total_amount: latest.total_net }, LIVE_STATUSES);
+      const r = await renderStore(latest);
+      await patchQuoteWorkflow(db, snap.qwid, { quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, current_step: 'draft-pdf' }, LIVE_STATUSES);
+      return { ...r, pricing: withoutPartnerNotes(latest) };
+    });
+    pricing = firstPdf.pricing ?? pricing;
+    let pages = firstPdf.pages;
+
+    /** What the next card shows: the draft on the row with every cost that came, and the PDF of its prices. The caller
+     *  takes it over from the step's result, once the card is out. */
+    const latestDraft = async (): Promise<{ pricing: PricingV1; pages: number }> => {
+      await refreshOpenQuote(env, db, rfqId, tenant, ports.clock.now());
+      const stored = await storedPricing();
+      if ((stored.revision ?? 0) === (pricing.revision ?? 0)) return { pricing: withoutPartnerNotes(stored), pages };
+      const pdf = await renderStore(stored);
+      await patchQuote({ pdf_sha256: pdf.pdf_sha256 }, LIVE_STATUSES);
+      return { pricing: withoutPartnerNotes(stored), pages: pdf.pages };
+    };
+
+    const cardInput = (variant: QuoteCardInput['variant'], { pricing, pages }: { pricing: PricingV1; pages: number }): QuoteCardInput => {
       const hits = (pricing.similar ?? []).flatMap((s) => s.hits);
       return {
         run_id: main.id,
@@ -1029,35 +1044,28 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         log('shadow');
         return { outcome: 'shadow', run_id: main.id, quote_workflow_id: snap.qwid };
       }
-      const known = pricing;
       const asked = await run(`request-approval${sfx}`, NOTIFY, async () => {
         await checkpointRun(db, main.id, main.acc);
-        await refreshOpenQuote(env, db, rfqId, tenant, ports.clock.now());
-        const stored = await storedPricing();
-        const repriced = (stored.revision ?? 0) !== (known.revision ?? 0);
-        if (repriced) {
-          pricing = stored;
-          const pdf = await renderStore(stored);
-          pages = pdf.pages;
-          await patchQuote({ pdf_sha256: pdf.pdf_sha256 }, LIVE_STATUSES);
-        }
-        const r = await request(env, ports, { run_id: main.id, card: quoteCard(cardInput(variant)) }, { output: { line_count: pricing.lines.length, quote_workflow_id: snap.qwid } });
+        const shown = await latestDraft();
+        const r = await request(env, ports, { run_id: main.id, card: quoteCard(cardInput(variant, shown)) }, { output: { line_count: shown.pricing.lines.length, quote_workflow_id: snap.qwid } });
         await patchQuote({ status: 'awaiting_approval', current_step: 'request-approval' }, LIVE_STATUSES);
-        return { telegram_message_id: r.telegram_message_id, ...(repriced ? { pricing: stored, pages } : {}) };
+        return { telegram_message_id: r.telegram_message_id, ...shown };
       });
-      // Again from the result: after a restart the step does not run a second time.
-      if (asked.pricing) {
-        pricing = asked.pricing;
-        pages = asked.pages ?? pages;
-      }
-      const waited = await waitWithReminder<DecisionEventPayload>(
+      const seen = (shown: { pricing?: PricingV1; pages?: number }): void => {
+        pricing = shown.pricing ?? pricing;
+        pages = shown.pages ?? pages;
+      };
+      seen(asked);
+      const waited = await waitWithReminder<DecisionEventPayload, { pricing: PricingV1; pages: number }>(
         step,
         {
           run_id: main.id,
           type: 'quote-approved',
           first: APPROVAL_FIRST,
           second: APPROVAL_SECOND,
-          card: () => quoteCard(cardInput('reminder')),
+          prepare: latestDraft,
+          card: (shown) => quoteCard(cardInput('reminder', shown ?? { pricing, pages })),
+          onReminded: seen,
           onTimeout: async () => {
             await run(`approval-expired${sfx}`, DB, async () => {
               await patchQuote({ status: 'expired', outcome_reason: 'approval_timeout' }, LIVE_STATUSES);
@@ -1110,7 +1118,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           last_event_at: ports.clock.now().toISOString(),
         }, LIVE_STATUSES);
         await checkpointRun(db, main.id, main.acc, { output: { quote_workflow_id: snap.qwid, approved: !unseen, complete: edited.complete } });
-        return { pricing: edited, pages: rendered?.pages ?? pages, unseen };
+        return { pricing: withoutPartnerNotes(edited), pages: rendered?.pages ?? pages, unseen };
       });
       pricing = applied.pricing;
       pages = applied.pages;

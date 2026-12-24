@@ -319,6 +319,111 @@ describe('price from the cost of a partner (roadmap WP 4.2)', () => {
     }
   });
 
+  it('the reminder shows the prices of its day, also after a restart, and an approval on it sends them', async () => {
+    for (const crash of [false, true]) {
+      const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
+      const step = new DecidingStep();
+      const { decide } = await import('../../src/agents/decision');
+      const hook = (s: DecidingStep) => async (type: string, name: string) => {
+        if (name === 'wait-quote-approved' && !s.cache.has('remind-quote-approved#1')) expect(await late(h, 9.19, 2)).toBe('prices');
+        if (name !== 'wait-quote-approved-reminded' || type !== 'quote-approved') return;
+        if (crash && s === step) throw new Error('instance restarted');
+        h.workflow.ensure(INSTANCE);
+        expect((await decide(h.env, h.ports, { channel: 'telegram', actor: 'telegram:4242', token: h.ports.telegram.cards[1].token ?? '', code: 'ok' })).ok).toBe(true);
+        const call = h.workflow.instances.get(INSTANCE)?.calls.findLast((c) => c.method === 'sendEvent');
+        s.sendEvent('quote-approved', (call?.args as { payload: unknown }).payload);
+      };
+      step.hook = hook(step);
+      if (crash) step.crashAt('fail-run'); // the instance dies here: nothing is written about it
+      const first = runCase(h, { step });
+      if (crash) await expect(first).rejects.toThrow('fail-run');
+      else await first;
+      expect(titles(h).slice(0, 2)).toEqual(['Quote draft', 'Reminder: quote draft']);
+      const lines = h.ports.telegram.cards[1].card.lines;
+      expect(lines.find((l) => l.label === 'Lines')?.value).toBe('2');
+      expect(lines.find((l) => l.label === 'Line 2')?.value).toBe('cost EUR 9.19 · margin 37 % · price EUR 14.59');
+      if (crash) {
+        // The instance runs again from the stored step results: the reminder is not issued a second time.
+        const again = new DecidingStep({ cache: step.cache });
+        again.hook = hook(again);
+        await runCase(h, { step: again });
+      }
+      expect(titles(h).filter((t) => /quote draft/i.test(t)), String(crash)).toEqual(['Quote draft', 'Reminder: quote draft']);
+      expect(await sentPdf(h)).toMatch(/14[.,]59/);
+      expect(quoteRow(h)).toMatchObject({ approved_by: 'telegram:4242' });
+    }
+  });
+
+  it('an approval of the first card that crosses the reminder never counts for the newer prices', async () => {
+    const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
+    const step = new DecidingStep();
+    const { decide } = await import('../../src/agents/decision');
+    const token = () => h.ports.telegram.cards.at(-1)?.token ?? '';
+    const approve = async (t: string) => {
+      h.workflow.ensure(INSTANCE);
+      expect((await decide(h.env, h.ports, { channel: 'telegram', actor: 'telegram:4242', token: t, code: 'ok' })).ok).toBe(true);
+      const call = h.workflow.instances.get(INSTANCE)?.calls.findLast((c) => c.method === 'sendEvent');
+      step.sendEvent('quote-approved', (call?.args as { payload: unknown }).payload);
+    };
+    // The first card is approved while the reminder is being sent, so the reminder is not stored.
+    const send = h.ports.telegram.sendCard.bind(h.ports.telegram);
+    h.ports.telegram.sendCard = async (card, t) => {
+      if (card.title.startsWith('Reminder')) await approve(token());
+      return send(card, t);
+    };
+    step.hook = async (_type, name) => {
+      if (name !== 'wait-quote-approved') return;
+      if (titles(h).length === 1) expect(await late(h, 9.19, 2)).toBe('prices');
+      else {
+        expect(h.ports.mailer.sent).toHaveLength(0);
+        await approve(token());
+      }
+    };
+    await runCase(h, { step });
+    expect(titles(h).filter((t) => /quote draft/i.test(t))).toEqual(['Quote draft', 'Reminder: quote draft', 'New prices: quote draft']);
+    expect(await sentPdf(h)).toMatch(/14[.,]59/);
+  });
+
+  it("a partner's note stays on the row and is in no step result", async () => {
+    for (const flagOff of [false, true]) {
+      const h = costed();
+      const step = new DecidingStep();
+      // The switch goes off after the calculation: the note that is on the row already stays there.
+      step.beforeDo = (n) => {
+        if (flagOff && n === 'draft-pdf') h.kv.setJson('quote.partner_cost_link', { enabled: false, value: {}, rev: 2 });
+      };
+      let waits = 0;
+      step.hook = async (type) => {
+        if (type !== 'quote-approved') return;
+        if (++waits === 1 && !flagOff) {
+          h.ports.db.tables.partner_cost_requests[0].status = 'cancelled';
+          expect(await late(h, 9.19, 2)).toBe('prices');
+        }
+        await decideAndDeliver(h, step, { verb: 'approve', edits: { overrides: [{ line_no: 1, unit_price: 20 }], ...(waits > 1 ? { revision: 1 } : {}) } });
+      };
+      await runCase(h, { step });
+      expect(h.ports.mailer.sent.length).toBeGreaterThan(0);
+      expect(pricingOf(h).lines[1].partner_cost?.note).toBe('inside note');
+      for (const [key, value] of step.cache) expect(JSON.stringify(value) ?? '', key).not.toContain('inside note');
+    }
+  });
+
+  it('a rule that was changed on a later day than the request of the quote counts', async () => {
+    const h = costed();
+    const rules = h.ports.db.tables.pricing_rules;
+    rules.splice(rules.indexOf(RULE), 1);
+    const step = new DecidingStep();
+    step.beforeDo = (n) => {
+      if (n !== 'price') return;
+      h.ports.clock.advance(86_400_000);
+      const at = h.ports.clock.now().toISOString().slice(0, 10);
+      for (const r of rules) if (r.rule_key === 'min_order_value') r.is_active = false;
+      rules.push({ ...RULE, id: 'rule-margin-2', version: 2, valid_from: at }, { ...RULE, id: 'rule-min-2', rule_key: 'min_order_value', value: 400, unit: 'EUR', version: 2, valid_from: at });
+    };
+    await runCase(h, { step, decisions: { 'quote-approved': [{ verb: 'approve' }] } });
+    expect(pricingOf(h)).toMatchObject({ subtotal: 308.5, min_order_surcharge: 91.5, basis: { min_order_value: 400 }, lines: [{ unit_price: 12.34 }, { unit_price: 12.34 }] });
+  });
+
   it('a cost whose write crossed the one of the draft is on the first card', async () => {
     const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
     const step = new DecidingStep();
