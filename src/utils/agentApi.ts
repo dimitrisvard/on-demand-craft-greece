@@ -40,6 +40,17 @@ import {
   type StartResult,
 } from '@/types/agent';
 
+import {
+  isPartnerCostBody,
+  isPartnerCostDone,
+  isPartnerCostState,
+  isPartnerSampleResult,
+  type PartnerAskBody,
+  type PartnerCostBody,
+  type PartnerCostDone,
+  type PartnerCostState,
+} from '../../workers/shared/src/business/partner-cost';
+
 export const AGENT_API_BASE = '/api/agent';
 
 /** Keys the staff preview may read (quote and traveller PDFs, CAD outputs, stored e-mails and attachments). */
@@ -80,10 +91,18 @@ export interface AgentApiClient {
   /** What each editable switch still needs, and this month's AI cost. */
   flagStates(): Promise<FlagStates>;
   start(body: StartBody): Promise<StartResult>;
+  /** What can be asked from a production partner for a request, and what was asked and answered. */
+  partnerCosts(rfqId: string): Promise<PartnerCostState>;
+  /** Mails the partner. */
+  askPartner(body: PartnerAskBody): Promise<PartnerCostDone>;
+  /** Closes a partner's link. */
+  cancelPartnerCost(id: string): Promise<PartnerCostDone>;
+  /** Address of the partner page with invented data (ADMIN). */
+  partnerSampleUrl(): Promise<string>;
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
   downloadFile(key: string, filename: string): Promise<void>;
   /** A stored PDF as an object URL for an in-page preview (revoke it when done). */
-  previewFile(key: string): Promise<PreviewTarget>;
+  previewFile(key: string, type?: string): Promise<PreviewTarget>;
   /** Opens a stored file in a new window (call from the click handler, before any await). */
   openFile(key: string, filename: string): Promise<boolean>;
 }
@@ -111,7 +130,7 @@ async function getJson<T>(action: 'flags', accept: (x: unknown) => x is T): Prom
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
-async function postJson<T>(action: 'decision' | 'flag' | 'start', body: unknown, accept: (x: unknown) => x is T): Promise<T> {
+async function postJson<T>(action: 'decision' | 'flag' | 'start' | 'partner-cost', body: unknown, accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, accept);
 }
 
@@ -135,6 +154,11 @@ async function requestJson<T>(action: string, init: RequestInit, accept: (x: unk
   throw new AgentApiRequestError('invalid_response', res.status);
 }
 
+async function partnerCost<T>(body: PartnerCostBody, accept: (x: unknown) => x is T): Promise<T> {
+  if (!isPartnerCostBody(body)) throw new AgentApiRequestError('invalid_body', 0);
+  return postJson('partner-cost', body, accept);
+}
+
 function createClient(status: AgentStatus): AgentApiClient {
   return {
     status,
@@ -154,14 +178,19 @@ function createClient(status: AgentStatus): AgentApiClient {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);
       return postJson('start', body, isStartResult);
     },
+    partnerCosts: (rfqId) => partnerCost({ v: 1, op: 'load', rfq_id: rfqId }, isPartnerCostState),
+    askPartner: (body) => partnerCost(body, isPartnerCostDone),
+    cancelPartnerCost: (id) => partnerCost({ v: 1, op: 'cancel', id }, isPartnerCostDone),
+    partnerSampleUrl: async () => (await partnerCost({ v: 1, op: 'sample' }, isPartnerSampleResult)).url,
     async downloadFile(key, filename) {
       await downloadWithAuth(agentFileUrl(key), filename);
     },
-    async previewFile(key) {
+    async previewFile(key, type) {
       const url = agentFileUrl(key);
       const res = await fetchWithAuth(url, { cache: 'no-store' });
       if (!res.ok) throw new AgentApiRequestError('invalid_response', res.status);
-      const blob = await res.blob();
+      const loaded = await res.blob();
+      const blob = type ? new Blob([loaded], { type }) : loaded;
       const href = URL.createObjectURL(blob);
       return { href, revoke: () => URL.revokeObjectURL(href) };
     },

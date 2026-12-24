@@ -64,6 +64,15 @@ export function parseTarget(path: string): RestTarget {
   return { kind: 'table', table: p };
 }
 
+/**
+ * True for the quote form's RPC in every spelling handleRest() accepts (percent-encoding, extra slashes at the ends).
+ * Rules that hang on this RPC (security check, limits, notifications) ask here and never compare the raw path.
+ */
+export function isNewRfqPath(path: string): boolean {
+  const target = parseTarget(path);
+  return target.kind === 'rpc' && target.fn === 'create_public_rfq';
+}
+
 /** The query string of a table request (§4.4.2-§4.4.4, §4.4.6). */
 export function parseTableQuery(params: URLSearchParams): ParsedQuery {
   const out: ParsedQuery = { select: null, where: [], order: [], limit: null, offset: null, onConflict: null, columns: null };

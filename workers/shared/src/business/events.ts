@@ -20,6 +20,7 @@ export const BUSINESS_EVENT_TYPES = [
   'quote_counter_offer',
   'order_created',
   'order_status_changed',
+  'review_received',
   'mail_bounced',
   'mail_complained',
   'call_missed',

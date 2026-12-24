@@ -1,11 +1,14 @@
 // quote_accept and order_create_from_rfq (docs/rebuild/PLAN.md Phase 1, item 5): accepting a quote and turning a
 // request into an order are decided here, never by browser-side inserts into orders and order_items.
 //
-// quote_accept(p_rfq_id)                     signed-in customer of the RFQ, or staff
+// quote_accept(p_rfq_id, p_details)          signed-in customer of the RFQ, or staff
 //   - the RFQ must be quoted (status 'sent') with a price above zero; an RFQ that is already accepted and has its
 //     order answers that order again (idempotent); anything else is refused with P0001 and a plain message
 //   - writes the order through writeOrderFromRfq (RFQ approved, order + items, PO number), delivery date from the
 //     request's lead-time choice
+//   - while quote.no_account is on (roadmap WP 2.1) the customer must send p_details: {company_name, vat_id, billing,
+//     delivery} with {address, city, zip_code, country} each; they are stored on the customer and the request. Staff
+//     accept without them.
 // order_create_from_rfq(p_rfq_id, p_allow_additional)   staff only
 //   - any RFQ except a declined one; one order per RFQ unless p_allow_additional is true; the RFQ becomes approved
 // Both answer rows [{order_id, po_number, created}].
@@ -13,7 +16,9 @@
 import type { RpcContext, RpcSpec } from './registry';
 import { partsTotal } from '../../business/quoted';
 import { writeOrderFromRfq } from './order-from-quote';
-import { boolArg, raise, RpcError, runOne, uuidArg } from './util';
+import { DEFAULT_TENANT_ID } from '../constants';
+import type { SqlStatement } from '../types';
+import { boolArg, isObject, nowText, raise, RpcError, runBatch, runOne, uuidArg } from './util';
 
 /** Working days of each lead-time choice, as calendar days to the delivery date (until lead_time_options exists). */
 export const DELIVERY_DAYS: Readonly<Record<string, number>> = { urgent: 7, express: 14, standard: 21 };
@@ -43,9 +48,61 @@ const forbidden = (): never => {
   throw new RpcError('42501', 'permission denied', 403);
 };
 
+// ----- details at acceptance (roadmap WP 2.1) -----
+
+export interface AcceptAddress { address: string; city: string; zip_code: string; country: string }
+export interface AcceptDetails { company_name: string; vat_id: string; billing: AcceptAddress; delivery: AcceptAddress }
+
+/** The portal matches this text (src/components/customer-portal/portalQuote.ts portalErrorText). */
+export const DETAILS_MISSING = 'Company, VAT number and addresses are required to accept.';
+
+const line = (v: unknown, max: number): string | null => {
+  const s = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+  return s !== '' && s.length <= max ? s : null;
+};
+
+function addressOf(v: unknown): AcceptAddress | null {
+  if (!isObject(v)) return null;
+  const [address, city, zip, country] = [line(v.address, 300), line(v.city, 120), line(v.zip_code, 20), line(v.country, 80)];
+  return address && city && zip && country ? { address, city, zip_code: zip, country } : null;
+}
+
+/** The checked details, or null when one is missing. No delivery address = the billing address. */
+export function acceptDetails(v: unknown): AcceptDetails | null {
+  if (!isObject(v)) return null;
+  const company = line(v.company_name, 200);
+  const vat = line(v.vat_id, 40);
+  const billing = addressOf(v.billing);
+  const delivery = v.delivery === undefined || v.delivery === null ? billing : addressOf(v.delivery);
+  // The number itself is checked against the EU register later (WP 8.2); here it must have at least four digits or letters.
+  if (!company || !vat || vat.replace(/[^A-Za-z0-9]/g, '').length < 4 || !billing || !delivery) return null;
+  return { company_name: company, vat_id: vat, billing, delivery };
+}
+
+async function detailsNeeded(rc: RpcContext): Promise<boolean> {
+  const row = (await runOne(rc.driver, { sql: 'SELECT "enabled" FROM "feature_flags" WHERE "key" = \'quote.no_account\' AND "tenant_id" = ?', params: [DEFAULT_TENANT_ID] })).rows[0];
+  return Number(row?.enabled ?? 0) === 1;
+}
+
+/** Billing address on the customer (orders and invoices read it there), delivery address on the request. */
+function detailStatements(d: AcceptDetails, rfqId: string, customerId: string, now: string): SqlStatement[] {
+  const b = d.billing;
+  const s = d.delivery;
+  return [
+    {
+      sql: 'UPDATE "customers" SET "company_name" = ?, "vat_tax_id" = ?, "address" = ?, "street_address" = ?, "city" = ?, "zip_code" = ?, "country" = ?, "updated_at" = ? WHERE "id" = ?',
+      params: [d.company_name, d.vat_id, b.address, b.address, b.city, b.zip_code, b.country, now, customerId],
+    },
+    {
+      sql: 'UPDATE "rfqs" SET "company_name" = ?, "vat_id" = ?, "address" = ?, "city" = ?, "zip_code" = ?, "country" = ?, "updated_at" = ? WHERE "id" = ? AND "status" = \'sent\'',
+      params: [d.company_name, d.vat_id, s.address, s.city, s.zip_code, s.country, now, rfqId],
+    },
+  ];
+}
+
 export const quoteAccept: RpcSpec = {
   name: 'quote_accept',
-  args: { p_rfq_id: { kind: 'uuid', required: true } },
+  args: { p_rfq_id: { kind: 'uuid', required: true }, p_details: { kind: 'json_object', required: false } },
   result: 'rows',
   callers: ['signed_in'],
   async run(args, rc) {
@@ -58,6 +115,11 @@ export const quoteAccept: RpcSpec = {
     }
     if (rfq.status !== 'sent') raise('This request has no quote to accept yet.');
     if (!(partsTotal(rfq.parts_details) > 0)) raise('This quote has no price yet.');
+    if (owns && !rc.ctx.staff && await detailsNeeded(rc)) {
+      const details = acceptDetails(args.p_details);
+      if (!details) raise(DETAILS_MISSING);
+      await runBatch(rc.driver, detailStatements(details, String(rfq.id), String(rfq.customer_id), nowText(rc.now)));
+    }
     return writeOrderFromRfq(rc, String(rfq.id), rfq.tenant_id ?? null, { deliveryDays: deliveryDaysOf(rfq.delivery_speed) });
   },
 };

@@ -104,6 +104,7 @@ export function usd(cents: number): string {
 const MEANWHILE: Partial<Record<string, string>> = {
   'agent.quote': ' New quotes wait and start by themselves as soon as the cap allows it.',
   'agent.post_order': ' New orders wait and are prepared by themselves as soon as the cap allows it.',
+  'agent.rfq_suggest': ' New website requests arrive as always, without a suggestion.',
   'agent.rfq_intake': ' New request mails are marked "needs review" and are not read by the AI.',
 };
 

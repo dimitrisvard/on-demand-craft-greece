@@ -7,6 +7,8 @@
 //   resume-parked   a run parked on flag_off, budget or llm_unavailable: event 'agent-resumed' to its Workflow
 //                   instance; an instance that has ended (or that the runtime reports as not found) closes the run
 //                   'cancelled' (instance_ended); any other Workflows error is retried
+//   rfq-suggest     the files of a web request are read for a suggestion (src/rfq-suggest/); agent.rfq_suggest off or
+//                   the monthly cap reached -> acked, the dispatcher sends it again while the request is new
 //   card            a notice card of a consumer or cron unit, without buttons, through notify(); a passing failure is
 //                   retried, any other or the last one is acked, logged and counted in the daily digest
 //   decision        a decision on a card of a run without a Workflow instance (decide() sends it): reply_pick cards
@@ -22,6 +24,8 @@
 //     code, row 'failed' (the dispatcher no longer sends it). A reply_pick decision that fails on its last attempt
 //     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'. An approved draft
 //     comes back as a card; when even that fails, the dispatcher's draft_repair job does it later.
+//   - The rfq-suggest messages of a batch come last: a reading can take minutes, and a decision, a reply or a card must
+//     not wait for it.
 //   - A message of an unknown shape is acked and logged (retrying cannot fix it).
 //   - Log lines carry the message type, ids and outcome only.
 
@@ -36,11 +40,14 @@ import { closeRun, usageFromRow } from '../agents/runs';
 import { getRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
+import { handleOrderEvent } from '../orders/index';
+import { applyStatusDecision } from '../orders/status-card';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
 import { announceEvent } from '../notify/digest';
 import { isTransient, notifyVia, type Notice } from '../notify/index';
 import type { NotifyType } from '../notify/rules';
+import { failRfqSuggest, handleRfqSuggest } from '../rfq-suggest/index';
 import type { AgentEventV1, BusinessEventMessageV1, DecisionMessageV1 } from './messages';
 
 /** Attempts of one message (first delivery + max_retries 3 of wrangler.jsonc). */
@@ -135,6 +142,7 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
   // decide() claimed the run (status 'running'); nothing else will close it.
   const run = await getRun(d.ports.db, m.run_id);
   if (run && m.card_kind === 'draft' && m.verb === 'approve') return sendApprovedDraft(d.env, d.ports, run, attempts, { senders });
+  if (run && m.card_kind === 'order_status') return applyStatusDecision(d.env, d.ports, run, m);
   if (run && run.status === 'running' && !run.workflow_instance_id) {
     await closeRun(d.ports.db, run.id, { status: 'cancelled', error: 'unhandled_decision' }, usageFromRow(run));
     return 'closed_unhandled';
@@ -142,10 +150,13 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
   return 'unhandled_kind';
 }
 
-/** The place where consumers of business events hook in (notification rules; later order mails). A handler must be safe
+/** The place where consumers of business events hook in (mails about orders, notification rules). A handler must be safe
  *  to run twice: a thrown error retries the message. */
 async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1, attempts: number): Promise<string> {
-  return announceEvent(env, ports, m, attempts < MAX_ATTEMPTS);
+  const again = attempts < MAX_ATTEMPTS;
+  const order = await handleOrderEvent(env, ports, m, again);
+  const announced = await announceEvent(env, ports, m, again);
+  return order === null ? announced : `${order},${announced}`;
 }
 
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {
@@ -163,6 +174,14 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
       return orderCreated(env, body);
     case 'resume-parked':
       return resumeParked(env, ports, body);
+    case 'rfq-suggest':
+      try {
+        return await handleRfqSuggest(env, ports, body, attempts);
+      } catch (error) {
+        if (attempts < MAX_ATTEMPTS) throw error;
+        await failRfqSuggest(ports, body);
+        return 'failed';
+      }
     case 'card':
       return sendCard(env, ports, body, attempts);
     case 'decision':
@@ -172,6 +191,11 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
         if (attempts < MAX_ATTEMPTS) throw error;
         if (body.card_kind === 'draft') {
           await failDraftSend(env, ports, body.run_id, { senders: deps.senders });
+          return 'failed';
+        }
+        if (body.card_kind === 'order_status') {
+          const run = await getRun(ports.db, body.run_id);
+          if (run?.status === 'running') await closeRun(ports.db, run.id, { status: 'failed', error: 'order_status_not_set' }, usageFromRow(run));
           return 'failed';
         }
         if (body.card_kind !== 'reply_pick') throw error;
@@ -185,10 +209,13 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
   }
 }
 
+const isReading = (m: { body: AgentEventV1 }): boolean => m.body?.type === 'rfq-suggest';
+
 export async function agentEventsConsumer(batch: MessageBatch<AgentEventV1>, env: OpsEnv, ctx: ExecutionContext, deps: AgentEventsDeps = {}): Promise<void> {
   void ctx;
   let ports: Ports | undefined = deps.ports;
-  for (const message of batch.messages) {
+  const messages = [...batch.messages.filter((m) => !isReading(m)), ...batch.messages.filter(isReading)];
+  for (const message of messages) {
     const body = message.body;
     const type = typeof body === 'object' && body !== null && typeof (body as { type?: unknown }).type === 'string' ? String((body as { type: string }).type) : 'unknown';
     try {

@@ -38,6 +38,8 @@ import {
   type FlagGroup,
   type FlagSetting,
 } from '../../../../workers/shared/src/flags/registry';
+import { PARTNER_COST_FLAG } from '../../../../workers/shared/src/business/partner-cost';
+import { PartnerSampleLink } from '@/components/partner-cost/PartnerCost';
 import { NotInstalled } from './NotInstalled';
 import { CARD, INPUT, MONO, pill } from '@/components/dashboard/orders/opsStyles';
 
@@ -192,7 +194,7 @@ function SettingField({ row, setting, editable, onSave }: { row: FeatureFlagRow;
         {setting.type === 'list' ? (
           <textarea {...props} rows={3} onChange={(e) => { setText(e.target.value); setError(''); }} className={`${INPUT} !h-auto w-full py-2 !text-base`} />
         ) : (
-          <input {...props} type={setting.type === 'email' ? 'email' : 'text'} inputMode={setting.type === 'number' ? 'decimal' : undefined} onChange={(e) => { setText(e.target.value); setError(''); }} className={`${INPUT} !h-11 w-full !text-base`} />
+          <input {...props} type={setting.type === 'email' || setting.type === 'url' ? setting.type : 'text'} inputMode={setting.type === 'number' ? 'decimal' : undefined} onChange={(e) => { setText(e.target.value); setError(''); }} className={`${INPUT} !h-11 w-full !text-base`} />
         )}
       </label>
       {editable && shown !== current && (
@@ -206,7 +208,7 @@ function SettingField({ row, setting, editable, onSave }: { row: FeatureFlagRow;
   );
 }
 
-function FlagCard({ row, state, canEdit, onChange }: { row: FeatureFlagRow; state: FlagState | undefined; canEdit: boolean; onChange: (change: Change) => void }) {
+function FlagCard({ row, state, api, canEdit, onChange }: { api: AgentApiClient | null; row: FeatureFlagRow; state: FlagState | undefined; canEdit: boolean; onChange: (change: Change) => void }) {
   const spec = flagSpec(row.key);
   const editable = canEdit && isEditableFlag(row.key);
   const mode = modeOf(row);
@@ -273,6 +275,8 @@ function FlagCard({ row, state, canEdit, onChange }: { row: FeatureFlagRow; stat
 
       {spec?.cost && <CostLine row={row} state={state} editable={editable} onSave={(cents) => onChange({ settings: { [CAP_FIELD]: cents } })} />}
 
+      {row.key === PARTNER_COST_FLAG && api?.canEditFlags && <PartnerSampleLink api={api} />}
+
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mh-muted">
         <span className={`${MONO} [overflow-wrap:anywhere]`}>{row.key}</span>
         {syncBadge(row)}
@@ -334,6 +338,7 @@ export function AgentSwitches({ api }: { api: AgentApiClient | null }) {
               <FlagCard
                 key={row.key}
                 row={row}
+                api={api}
                 state={stateOf.get(row.key)}
                 canEdit={canEdit}
                 onChange={(change) => edit.mutate({ v: 1, key: row.key, expected_rev: Number(row.rev), enabled: change.enabled ?? row.enabled, ...change })}

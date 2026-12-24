@@ -15,6 +15,7 @@ import { getSignedUrl } from '@/utils/awsS3Storage';
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
+import SuggestionCard from '@/components/rfq/SuggestionCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { PartnerCostCard } from '@/components/partner-cost/PartnerCost';
 import RfqFileList from '@/components/rfq/RfqFileList';
 import RfqFileUpload from '@/components/rfq/RfqFileUpload';
 import RfqFileDownload from '@/components/rfq/RfqFileDownload';
@@ -2013,6 +2015,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
             {/* Customer Information */}
             <div className="grid grid-cols-1 gap-4">
               <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />
+              {rfq?.id && <SuggestionCard rfqId={rfq.id} />}
               <Card className={`${CARD} h-fit shadow-none`}>
                 <CardHeader className="border-b border-mh-rule px-4 py-3.5">
                   <CardTitle className="text-[15px] font-bold text-mh-graphite">Customer Information</CardTitle>
@@ -2114,6 +2117,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 )}
               </CardContent>
             </Card>
+
+            {id && <PartnerCostCard rfqId={id} />}
           </div>
         </div>
 

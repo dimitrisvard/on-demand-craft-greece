@@ -14,6 +14,8 @@ import {
 
 interface Props extends StepComponentProps {
   skipContact?: boolean;
+  /** quote.no_account with marketing_box: the separate, unticked box for news by e-mail. */
+  marketingBox?: boolean;
   goToStep: (step: 'parts' | 'contact') => void;
 }
 
@@ -56,7 +58,7 @@ export function partRows(t: Translate, part: PartDetails): Array<[string, string
   return rows;
 }
 
-const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, goToStep }) => {
+const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, marketingBox = false, goToStep }) => {
   const { values, errors, touched, setFieldValue } = formikProps;
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
@@ -175,6 +177,18 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, g
           </span>
         </label>
         <FieldError id={fieldId('termsAccepted')} error={consentError} />
+        {marketingBox && (
+          <label htmlFor={fieldId('marketingOptIn')} className="mt-2 flex cursor-pointer items-start gap-3 border-t border-mh-rule pt-4 text-[15px] leading-[1.5]">
+            <input
+              id={fieldId('marketingOptIn')}
+              type="checkbox"
+              checked={values.marketingOptIn === true}
+              onChange={(e) => setFieldValue('marketingOptIn', e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#0369A1]"
+            />
+            <span>{t('mh_q_marketing', 'Also send me occasional news and offers from Microns Hub by e-mail. I can unsubscribe at any time.')}</span>
+          </label>
+        )}
       </div>
     </section>
   );

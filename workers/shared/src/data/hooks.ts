@@ -400,6 +400,17 @@ export const RFQ_DRAFT_SWEEP: Readonly<SqlStatement> = Object.freeze({
   params: [],
 });
 
+/** Removes the drafted texts about orders (roadmap WP 4.4) that no longer exist; meta.order_id names the order. */
+export const ORDER_DRAFT_SWEEP: Readonly<SqlStatement> = Object.freeze({
+  sql: 'DELETE FROM "drafts" WHERE "channel" IN (\'order_update\', \'review_request\') AND json_extract("meta", \'$.order_id\') IS NOT NULL'
+    + ' AND NOT EXISTS (SELECT 1 FROM "orders" o WHERE o."id" = json_extract("drafts"."meta", \'$.order_id\'))',
+  params: [],
+});
+
+const ordersHooks: TableHooks = {
+  afterDelete: () => [{ ...ORDER_DRAFT_SWEEP }],
+};
+
 const rfqsHooks: TableHooks = {
   // Erasing a request erases where it came from and what was drafted for it.
   afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }, { ...RFQ_DRAFT_SWEEP }],
@@ -412,6 +423,7 @@ export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
   customers: customersHooks,
   feature_flags: featureFlagsHooks,
   marketing_events: marketingEventsHooks,
+  orders: ordersHooks,
   rfqs: rfqsHooks,
   stock_items: stockItemsHooks,
   tender_connectors: tenderConnectorsHooks,

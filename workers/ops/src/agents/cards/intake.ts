@@ -7,6 +7,11 @@
 //   - Business fields only: RFQ number, company, country, language, masked sender, number of parts, file kinds,
 //     process and confidence, customer status, flags. Never the e-mail body, a full address, the model's notes or a
 //     token.
+//   - Roadmap WP 2.2: the card shows what the model read, field by field with its confidence; a field below the threshold
+//     says "check". Company, country and deadline have a line each; the contact and the VAT number are named without their value
+//     when they are to be checked. One part has a line per field, several parts have a line each (READING_PARTS at most). These values
+//     come from the mail: they are cut, and one that holds an address or a link is not shown. "Open drawing" leads to
+//     the drawing beside the reading (/dashboard/rfq-inbox?email=<id>&file=<n>).
 //   - The "Open" link of an intake card goes to the inbox row (/dashboard/rfq-inbox?email=<id>); the RFQ-created
 //     notice links the RFQ page (/rfq/<rfq_id>).
 
@@ -35,6 +40,32 @@ const REASON_TEXT: Readonly<Record<string, string>> = {
   no_customer_no_company: 'no customer and no company',
 };
 
+/** One value as the model read it. */
+export interface ReadField {
+  value: string | null;
+  confidence: number;
+}
+
+/** What the model read of one part (every value short plain text). */
+export interface PartReading {
+  quantity: ReadField;
+  material: ReadField;
+  thickness: ReadField;
+  finish: ReadField;
+  tolerance: ReadField;
+}
+
+/** What the model read of the request as a whole. */
+export interface RequestReading {
+  company: ReadField;
+  country: ReadField;
+  deadline: ReadField;
+  /** Contact fields and VAT number that were found: the name of the field and its confidence, never the value. */
+  others: Array<{ label: string; confidence: number }>;
+}
+
+export const READING_PARTS = 5;
+
 export interface IntakeCardInput {
   run_id: string;
   site_origin: string;
@@ -57,6 +88,12 @@ export interface IntakeCardInput {
   injection_suspected: boolean;
   /** The mail comes from a supplier directory; the customer is the contact named in its text. */
   directory?: boolean;
+  /** What the model read, part by part, and the threshold below which a value is marked. */
+  reading?: PartReading[];
+  request?: RequestReading;
+  min_confidence?: number;
+  /** Number of the attachment to open beside the reading (the first PDF or image), or null. */
+  drawing?: number | null;
   /** Attachments that could not be read (encrypted or broken PDFs, rejected archive entries). */
   unreadable: number;
 }
@@ -78,6 +115,48 @@ function flagsOf(i: Pick<IntakeCardInput, 'dmarc_pass' | 'injection_suspected' |
   return flags;
 }
 
+const READ_FIELDS: ReadonlyArray<[keyof PartReading, string]> = [['quantity', 'Quantity'], ['material', 'Material'], ['thickness', 'Thickness'], ['finish', 'Finish'], ['tolerance', 'Tolerance']];
+
+/** A value of the mail as the card may show it. */
+function shown(value: string, max: number): string {
+  if (/@|:\/\/|www\./i.test(value)) return 'see the inbox';
+  return value.length > max ? `${value.slice(0, max - 1)}\u2026` : value;
+}
+
+/** 'S235JR (62 %, check)' */
+function readText(f: ReadField, max: number, threshold: number): string {
+  return `${shown(f.value ?? '', max)} (${pct(f.confidence)}${f.confidence < threshold ? ', check' : ''})`;
+}
+
+function requestLines(r: RequestReading, threshold: number): CardV1['lines'] {
+  const line = (label: string, f: ReadField) => ({ label, value: f.value === null ? 'not found' : readText(f, 120, threshold) });
+  const low = r.others.filter((o) => o.confidence < threshold);
+  return [
+    line('Company', r.company),
+    line('Country', r.country),
+    line('Deadline', r.deadline),
+    ...(low.length ? [{ label: 'Check in the inbox', value: low.map((o) => `${o.label} (${pct(o.confidence)})`).join(', ') }] : []),
+  ];
+}
+
+function readingLines(reading: readonly PartReading[], parts: number, threshold: number): CardV1['lines'] {
+  const text = (f: ReadField, max: number): string => readText(f, max, threshold);
+  if (reading.length === 0) return [{ label: 'Reading', value: 'no part found' }];
+  if (reading.length === 1) return READ_FIELDS.map(([key, label]) => ({ label, value: reading[0][key].value === null ? 'not found' : text(reading[0][key], 120) }));
+  const lines = reading.slice(0, READING_PARTS).map((p, n) => {
+    const missing = READ_FIELDS.filter(([key]) => p[key].value === null).map(([, label]) => label.toLowerCase());
+    const found = READ_FIELDS.filter(([key]) => p[key].value !== null).map(([key]) => `${key === 'quantity' ? 'qty ' : ''}${text(p[key], 24)}`);
+    return { label: `Part ${n + 1}`, value: [found.join(', '), missing.length ? `not found: ${missing.join(', ')}` : ''].filter(Boolean).join('; ') };
+  });
+  if (parts > READING_PARTS) lines.push({ label: 'More parts', value: `${parts - READING_PARTS}, see the inbox` });
+  return lines;
+}
+
+/** "Open drawing": the inbox row with the drawing open beside the reading. */
+function drawingLink(i: IntakeCardInput): Pick<CardV1, 'link'> {
+  return i.drawing ? { link: { label: 'Open drawing', url: `${cardOpenUrl(i.site_origin, i.run_id, i.inbound_email_id)}&file=${i.drawing}` } } : {};
+}
+
 function linesOf(i: IntakeCardInput): CardV1['lines'] {
   const lines: CardV1['lines'] = [
     { label: 'Source', value: i.directory ? 'directory enquiry' : i.kind === 'techpilot' ? 'platform notification' : 'e-mail' },
@@ -89,6 +168,8 @@ function linesOf(i: IntakeCardInput): CardV1['lines'] {
     { label: 'Confidence', value: pct(i.confidence) },
     { label: 'Customer', value: i.customer === 'existing' ? 'existing customer' : i.customer === 'suggested' ? 'new (similar customers found)' : 'new customer' },
   ];
+  if (i.request) lines.push(...requestLines(i.request, i.min_confidence ?? 1));
+  if (i.reading) lines.push(...readingLines(i.reading, i.parts, i.min_confidence ?? 1));
   if (i.unreadable > 0) lines.push({ label: 'Unreadable files', value: String(i.unreadable) });
   if (i.reasons.length) lines.push({ label: 'Why a check', value: i.reasons.map((r) => REASON_TEXT[r] ?? r).join(', ') });
   return lines;
@@ -105,6 +186,7 @@ export function intakeCard(i: IntakeCardInput, o: { reminder?: boolean } = {}): 
     flags: flagsOf(i),
     allowed_verbs: [...INTAKE_VERBS],
     open_url: cardOpenUrl(i.site_origin, i.run_id, i.inbound_email_id),
+    ...drawingLink(i),
   };
 }
 
@@ -112,7 +194,7 @@ export function intakeCard(i: IntakeCardInput, o: { reminder?: boolean } = {}): 
 export function shadowCard(i: IntakeCardInput, needsCard: boolean): CardV1 {
   const lines = linesOf(i);
   lines.push({ label: 'Shadow result', value: needsCard ? 'would ask for confirmation' : 'would create the RFQ' });
-  return { v: 1, kind: 'intake', run_id: i.run_id, title: titleOf('Shadow: RFQ e-mail', i), lines, flags: flagsOf(i), allowed_verbs: [], open_url: cardOpenUrl(i.site_origin, i.run_id, i.inbound_email_id) };
+  return { v: 1, kind: 'intake', run_id: i.run_id, title: titleOf('Shadow: RFQ e-mail', i), lines, flags: flagsOf(i), allowed_verbs: [], open_url: cardOpenUrl(i.site_origin, i.run_id, i.inbound_email_id), ...drawingLink(i) };
 }
 
 /** A mail the triage did not classify as an RFQ ('other'); no buttons. */
@@ -280,7 +362,7 @@ export function replyHeldCard(i: { run_id: string; site_origin: string; inbound_
 }
 
 /** The RFQ was created; no buttons, the link opens the RFQ page. */
-export function createdCard(i: { run_id: string; site_origin: string; rfq_id: string; rfq_number: string; company: string | null; country: string | null; parts: number; files: number; cad_jobs: number; quote_started: boolean }): CardV1 {
+export function createdCard(i: { run_id: string; site_origin: string; rfq_id: string; rfq_number: string; company: string | null; country: string | null; parts: number; files: number; cad_jobs: number; quote_started: boolean; acknowledgement?: string }): CardV1 {
   const origin = i.site_origin.replace(/\/+$/, '');
   return {
     v: 1,
@@ -292,6 +374,7 @@ export function createdCard(i: { run_id: string; site_origin: string; rfq_id: st
       { label: 'Files', value: String(i.files) },
       { label: 'CAD jobs', value: String(i.cad_jobs) },
       { label: 'Quote draft', value: i.quote_started ? 'started' : 'not started (quote agent off)' },
+      ...(i.acknowledgement ? [{ label: 'Mail to the customer', value: i.acknowledgement }] : []),
     ],
     flags: [],
     allowed_verbs: [],

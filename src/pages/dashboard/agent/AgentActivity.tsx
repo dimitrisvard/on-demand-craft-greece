@@ -12,7 +12,7 @@ import { NotInstalled } from './NotInstalled';
 import { CARD, MONO, NUM_TD, NUM_TH, TABLE, TD, TH, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
 
 /** Agents written by Phase 4 (agent_runs.agent); 'all' shows every agent. */
-const AGENTS = ['all', 'rfq_intake', 'quote', 'post_order', 'post_order.stock', 'quote.reply_poller', 'cad', 'mcp', 'flags', 'eval', 'growth.scrapers', 'drafts'] as const;
+const AGENTS = ['all', 'rfq_intake', 'rfq_intake.ack', 'rfq_suggest', 'quote', 'post_order', 'post_order.stock', 'quote.reply_poller', 'cad', 'mcp', 'flags', 'eval', 'growth.scrapers', 'drafts', 'order_status'] as const;
 const OUTPUT_PREVIEW_CHARS = 300;
 
 function costText(run: AgentRunRow): string {

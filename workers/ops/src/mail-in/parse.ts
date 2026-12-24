@@ -9,6 +9,8 @@
 //   - Message ids keep their angle brackets and case (trimmed); References is split into at most 100 <...> ids.
 //   - Header values used for rules (Auto-Submitted, Precedence, List-Id, Content-Type) are returned as they are,
 //     trimmed; every Authentication-Results instance is returned top to bottom.
+//   - automatic names the header that says no person wrote the mail (automaticHeader() below): nothing may answer such a
+//     mail by itself (mail loops, RFC 3834).
 //   - An attachment is 'inline' (a signature or logo, left out of RFQ files, CAD jobs and the model input) only when
 //     it is an image of at most INLINE_LOGO_MAX_BYTES whose Content-ID the HTML part references (cid:). The
 //     Content-Disposition decides nothing: mail clients send PDFs, drawings and photos inline as well.
@@ -32,6 +34,8 @@ export interface ParsedHeaders {
   content_type: string | null;
   /** The mail names an earlier recipient (X-Forwarded-*, Resent-*), as an automatic forward does. No trust in it. */
   forwarded?: boolean;
+  /** Why no automatic mail may answer this one (automaticHeader()); null = no such header. */
+  automatic?: string | null;
   /** Every Authentication-Results value, top to bottom. */
   authentication_results?: string[];
 }
@@ -119,7 +123,7 @@ const ENTITIES: Record<string, string> = {
   ccedil: '\u00e7', aring: '\u00e5', Aring: '\u00c5', aelig: '\u00e6', AElig: '\u00c6',
 };
 
-function decodeEntities(text: string): string {
+export function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, body: string) => {
     if (body[0] === '#') {
       const code = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
@@ -208,6 +212,42 @@ function headerValue(headers: Array<{ key: string; value: string }>, key: string
   return value ? value : null;
 }
 
+/**
+ * The first header that says the mail came from a program or a list; every instance of a header counts. Auto-Submitted
+ * other than 'no' (RFC 3834), any Precedence of bulk, junk, list or auto-reply, a list header, X-Auto-Response-Suppress
+ * other than 'none', an empty Return-Path (a bounce), a delivery report. Null when none does.
+ */
+export function automaticHeader(headers: ReadonlyArray<{ key: string; value: string }>): string | null {
+  for (const h of headers) {
+    const value = h.value.trim().toLowerCase();
+    switch (h.key) {
+      case 'auto-submitted':
+        if (value.split(/[\s;(]/)[0] !== 'no') return 'auto_submitted';
+        break;
+      case 'precedence':
+        if (/^(bulk|junk|list|auto[_-]?reply)\b/.test(value)) return 'precedence';
+        break;
+      case 'x-auto-response-suppress':
+        if (value && value !== 'none') return 'auto_response_suppress';
+        break;
+      case 'x-autoreply':
+      case 'x-autorespond':
+      case 'x-autoresponder':
+        if (value !== 'no') return 'auto_reply_header';
+        break;
+      case 'return-path':
+        if (value === '<>') return 'empty_return_path';
+        break;
+      case 'content-type':
+        if (/^multipart\/report\b/.test(value)) return 'delivery_report';
+        break;
+      default:
+        if (h.key.startsWith('list-')) return 'list';
+    }
+  }
+  return null;
+}
+
 function toArrayBuffer(content: ArrayBuffer | Uint8Array | string): ArrayBuffer {
   if (typeof content === 'string') return new TextEncoder().encode(content).buffer as ArrayBuffer;
   if (content instanceof ArrayBuffer) return content;
@@ -254,6 +294,7 @@ export async function parseMime(raw: ArrayBuffer | Uint8Array, o: { links?: bool
       list_id: headerValue(headers, 'list-id'),
       content_type: headerValue(headers, 'content-type'),
       forwarded: headers.some((h) => /^(x-forwarded-(to|for)|resent-(from|to))$/.test(h.key)),
+      automatic: automaticHeader(headers),
       authentication_results: headers.filter((h) => h.key === 'authentication-results').map((h) => h.value),
     },
     text,

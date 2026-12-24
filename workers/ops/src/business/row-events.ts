@@ -89,7 +89,7 @@ export async function prepareRowWrite(db: Db, w: RowWrite, request: Request, tim
 }
 
 /** The status and prices tell it, else an e-mailed quote, else a quote_sent event. */
-async function wasQuoted(db: Db, rfqId: string, row: Row): Promise<boolean> {
+export async function wasQuoted(db: Db, rfqId: string, row: Row): Promise<boolean> {
   if (quotedByStatus(row.status, row.parts_details)) return true;
   const mailed = await db.select('quote_workflows', { columns: 'id', filters: [['rfq_id', 'eq', rfqId], ['sent_at', 'gte', '1970-01-01T00:00:00Z']], limit: 1 });
   if (mailed.length > 0) return true;

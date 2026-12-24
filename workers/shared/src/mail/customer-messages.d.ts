@@ -7,7 +7,9 @@ export interface CustomerCatalogue {
   rfq_received: {
     subject: string; thanks: string; sent_heading: string; quantity: string; files: string; files_line: string;
     next_heading: string; step1: string; step2: string; step3: string; add: string;
+    portal: string; portal_button: string;
   };
+  rfq_received_email: { subject: string; thanks: string; files_count: string; add: string };
   contact_reply: {
     subject: string; heading: string; body: string; your_message: string; next_heading: string;
     next1: string; next2: string; next3: string;
@@ -17,7 +19,19 @@ export interface CustomerCatalogue {
     company: string; contact: string; date: string;
   };
   password_reset: { subject: string; intro: string; action: string; button: string; outro: string };
+  portal_link: { subject: string; intro: string; action: string; button: string; outro: string };
+  access_page: {
+    title: string; open: string; open_button: string; first_link: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
+  };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
+  order: { number: string; parts: string; account: string; questions: string };
+  order_confirmed: { subject: string; intro: string };
+  order_in_production: { subject: string; intro: string; photo: string };
+  order_shipped: { subject: string; intro: string; carrier: string; tracking: string };
+  order_delivered: { subject: string; intro: string; problem: string };
+  order_review: { subject: string; intro: string; rate: string; public: string; once: string };
+  order_review_page: { title: string; lead: string; stars: string; button: string; choose: string; thanks: string; public: string; low: string; comment: string; comment_button: string; comment_thanks: string; invalid: string };
+  order_reorder: { subject: string; intro: string; action: string; changes: string };
 }
 
 export type CustomerGroup = keyof CustomerCatalogue;

@@ -114,6 +114,8 @@ export const PASSWORD_MAX_BYTES = 72;
 export const USER_METADATA_MAX_BYTES = 16 * 1024;
 export const RECOVERY_TOKEN_TTL_SEC = 3600;
 export const LINK_TOKEN_TTL_SEC = 24 * 3600;
+/** Set by microns-site on create_public_rfq after its Turnstile check, removed from every incoming request (WP 2.1). */
+export const TURNSTILE_RESULT_HEADER = 'X-Microns-Turnstile';
 /** At most one recovery token per user in this window (§4.9.3). */
 export const RECOVERY_RESEND_GAP_SEC = 60;
 /** Session checker cache (§4.9.6). */

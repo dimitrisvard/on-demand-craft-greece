@@ -43,7 +43,7 @@ function ct(lang, group, key, vars) {
 
 /** The greeting as HTML (the name as received, see ct). */
 function greetingHtml(lang, name) {
-  return name ? ct(lang, 'common', 'hello', { name }) : ct(lang, 'common', 'hello_anon');
+  return name && name.trim() ? ct(lang, 'common', 'hello', { name }) : ct(lang, 'common', 'hello_anon');
 }
 
 /** Contact-form auto-reply: subject and HTML in the visitor's language. */

@@ -31,7 +31,7 @@ From S4 on, the sitemap run refuses to upload a sitemap with more than 5 % fewer
 ## During the window
 
 - Daily for 7 days after S5: run `parity.sql` with the placeholders replaced (one query at a time; each states its pass rule in the header), or read the Monday digest. After S8 also Q13.
-- Every Monday: compare the digest e-mail with Q12b, section by section. The digest sent on Monday M reports the ISO week before M; Q12b reads the same window, so on the day of the e-mail the figures are equal row for row (rows marked "now" are point in time).
+- Every Monday: compare the digest e-mail with Q12b, section by section. The digest sent on Monday M reports the ISO week before M; Q12b reads the same window, so on the day of the e-mail the figures are equal row for row (rows marked "now" are point in time). Two things came later (roadmap WP 1.7): Q12b still counts a draft that waits for approval as a stale run, the e-mail does not; and the newer sections are checked with `scripts/roadmap/digest-figures.v2.sql` in the D1 console.
 - The gate (PHASE5_SPEC §12) is signed when Q1-Q11 pass for 7 consecutive days after S5. Then `SET microns.p5_gate = 'signed';` + the unschedule file (P5-9). After unscheduling, a rollback needs a new `cron.schedule(...)` per job with a credential issued at P6-1.
 
 ## Tests

@@ -11,15 +11,16 @@
 //   - Nothing here carries a raw approval token: the dashboard decides with run_id + token_sha256 as read under
 //     staff RLS.
 
+import type { LinePartnerCost } from '../../workers/shared/src/business/partner-cost';
 import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/business/intake-routes';
 
 export const AGENT_API_VERSION = 1 as const;
 
-export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'draft' | 'failure' | 'test';
-export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'draft', 'failure', 'test'];
+export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'order_status' | 'draft' | 'failure' | 'test';
+export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'start' | 'file';
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'start', 'file'];
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'start' | 'file' | 'partner-cost';
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'start', 'file', 'partner-cost'];
 
 /** Verb -> Telegram code per card kind (null: dashboard only). */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -29,6 +30,7 @@ export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, strin
   reply_pick: { attach_1: 'a1', attach_2: 'a2', attach_3: 'a3', new_rfq: 'new', ignore: 'ign' },
   handoff: { send_partner: 'sp', hold: 'hold', change_partner: null },
   reorder: { approve_draft: 'apd', dismiss: 'dis' },
+  order_status: { shipped: 'shp', delivered: 'dlv', dismiss: 'dis' },
   draft: { approve: 'ok', edit: null, posted: 'pst', reject: 'rej' },
   failure: { retry: 'rty', dismiss: 'dis' },
   test: { dismiss: 'dis' },
@@ -55,6 +57,8 @@ export const VERB_LABELS: Readonly<Record<string, string>> = {
   hold: 'Hold',
   change_partner: 'Change partner',
   approve_draft: 'Approve draft',
+  shipped: 'Mark as shipped',
+  delivered: 'Mark as delivered',
   edit: 'Save text',
   posted: 'Mark as posted',
   dismiss: 'Dismiss',
@@ -420,6 +424,8 @@ export interface AgentCard {
   allowed_verbs: string[];
   /** Button texts of this card that differ from VERB_LABELS. */
   verb_labels?: Record<string, string>;
+  /** A second address, e.g. the drawing beside the reading. */
+  link?: { label: string; url: string };
   open_url: string;
 }
 
@@ -511,6 +517,16 @@ export interface InboundEmailRow {
   error?: string | null;
 }
 
+/** The reading of the files of a web request (agent_runs.output.suggestion, workers/ops/src/rfq-suggest/). */
+export interface RfqSuggestion {
+  open: Array<{ part: number; fields: Array<'material' | 'quantity' | 'tolerance'> }>;
+  parts: Array<{ request_part: number | null; name: string } & Record<'quantity' | 'material' | 'thickness_mm' | 'finish' | 'tolerance', { value: string | number | null; confidence: number }>>;
+  notes: string;
+  injection_suspected: boolean;
+  files_read: number;
+  files_total: number;
+}
+
 export interface FeatureFlagRow {
   key: string;
   enabled: boolean;
@@ -536,6 +552,8 @@ export interface QuotePricingLine {
   line_total?: number | null;
   manual?: boolean;
   manual_reasons?: string[];
+  /** What a production partner asks (roadmap WP 4.1). */
+  partner_cost?: LinePartnerCost;
 }
 
 export interface QuotePricing {

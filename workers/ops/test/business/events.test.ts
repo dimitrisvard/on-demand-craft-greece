@@ -82,7 +82,7 @@ describe('acceptance of WP 1.1', () => {
   it('a web request leaves one attribution row and rfq_received, and answers as before', async () => {
     const r = await call('POST', '/rest/v1/rpc/create_public_rfq', { p_payload: PAYLOAD });
     const [row] = (await r.json()) as Array<Record<string, string>>;
-    expect([r.status, Object.keys(row)]).toEqual([200, ['id', 'rfq_number', 'customer_id']]);
+    expect([r.status, Object.keys(row)]).toEqual([200, ['id', 'rfq_number']]);
     expect(attributions()).toMatchObject([{ subject_type: 'rfq', subject_id: row.id, channel: 'web_form', language: 'de', landing_path: '/de/blog/x', referrer_host: 'www.google.com', utm_source: 'news', gclid: 'Cj0KCQiA_abc-123' }]);
     expect(events()).toEqual([{ type: 'rfq_received', subject_type: 'rfq', subject_id: row.id, payload: { channel: 'web_form', parts: 1 } }]);
     expect(queue.sent.map((m) => m.body)).toMatchObject([{ v: 1, type: 'business-event', event: 'rfq_received', subject_id: row.id }]);

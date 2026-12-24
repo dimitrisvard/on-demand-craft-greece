@@ -424,7 +424,7 @@ export function serializeDraft(values: FormValues, now: number): string {
     const names = [...(p.draftFileNames ?? []), ...(p.files ?? []).map((f) => f.name)];
     return { ...p, files: [], draftFileNames: Array.from(new Set(names)) };
   });
-  const draft: QuoteDraft = { v: DRAFT_VERSION, savedAt: now, values: { ...values, parts, termsAccepted: false, captchaToken: '' } };
+  const draft: QuoteDraft = { v: DRAFT_VERSION, savedAt: now, values: { ...values, parts, termsAccepted: false, marketingOptIn: undefined, captchaToken: '' } };
   return JSON.stringify(draft);
 }
 
@@ -445,6 +445,7 @@ export function parseDraft(raw: string | null, defaults: FormValues, now: number
       delivery: { ...defaults.delivery, ...(v.delivery ?? {}) },
       parts,
       termsAccepted: false,
+      marketingOptIn: undefined,
       captchaToken: '',
     };
   } catch {
