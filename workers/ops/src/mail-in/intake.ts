@@ -515,7 +515,8 @@ export function rfqPayload(i: PayloadInput): EmailRfqPayload {
         needsBending: null,
         source: i.source,
         attachment_refs: p.attachment_refs.filter((n) => Number.isSafeInteger(n) && n > 0),
-        confidence: { quantity: clamp01(p.quantity.confidence), material: clamp01(p.material.confidence), thickness: clamp01(p.thickness_mm.confidence) },
+        // quantity 0 = the mail names none; the stored 1 is a placeholder (request-facts.ts reads it so).
+        confidence: { quantity: quantity ? clamp01(p.quantity.confidence) || 0.01 : 0, material: clamp01(p.material.confidence), thickness: clamp01(p.thickness_mm.confidence) },
       },
     };
   });

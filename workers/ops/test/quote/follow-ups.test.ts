@@ -249,6 +249,14 @@ describe('closing question', () => {
     }
   });
 
+  it('is not sent to somebody whose wish for no more such mails is recorded (WP 4.4)', async () => {
+    const { h, result } = await quote({ beforeDo: (name, x) => {
+      if (name === 'closing-check') x.ports.db.seed('consents', [{ email: CONTACT_EMAIL, purpose: 'marketing_email', granted: false, source: 'staff', text_version: 'order_review_once_v1.de', created_at: '2026-10-10T08:00:00Z' }]);
+    } });
+    expect(result.outcome).toBe('expired');
+    expect(mails(h)).toEqual(['send', 'fu1', 'fu2', 'fu3']);
+  });
+
   it('a mail that fails leaves the quote expired', async () => {
     const { h } = await quote({ beforeDo: (name, h) => { if (name === 'closing-send') h.ports.db.tables.rfqs[0].contact_email = null; } });
     expect(mails(h)).toEqual(['send', 'fu1', 'fu2', 'fu3']);

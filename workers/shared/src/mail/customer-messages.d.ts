@@ -10,6 +10,10 @@ export interface CustomerCatalogue {
     portal: string; portal_button: string;
   };
   rfq_received_email: { subject: string; thanks: string; files_count: string; add: string };
+  missing_info: {
+    subject: string; intro: string; drawing: string; material: string; thickness: string; quantity: string;
+    country: string; outro: string;
+  };
   contact_reply: {
     subject: string; heading: string; body: string; your_message: string; next_heading: string;
     next1: string; next2: string; next3: string;

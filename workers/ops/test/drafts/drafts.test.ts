@@ -66,7 +66,7 @@ function sender(answers: Array<SendResult | Error> = [{ ok: true, ref: 'p-1' }],
 }
 
 describe('sender registry', () => {
-  it('no hand-over-only channel can have a sender; only quote follow-ups and the mails about an order are sent by the system', () => {
+  it('no hand-over-only channel can have a sender; only quote follow-ups, questions about a request and the mails about an order are sent by the system', () => {
     const s = { idempotent: true, send: async () => ({ ok: true as const }) };
     const only = (Object.keys(DRAFT_CHANNELS) as DraftChannel[]).filter((c) => DRAFT_CHANNELS[c].hand_over_only);
     expect(only).toEqual(expect.arrayContaining(['reddit_reply', 'techpilot_offer', 'directory_listing', 'outreach_email']));
@@ -77,7 +77,7 @@ describe('sender registry', () => {
     // @ts-expect-error the type refuses it as well
     const refused: SenderMap = { reddit_reply: s };
     expect(refused).toBeDefined();
-    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['order_update', 'quote_follow_up', 'review_request']);
+    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['missing_info', 'order_update', 'quote_follow_up', 'review_request']);
     expect(SEND_ATTEMPTS).toBe(MAX_ATTEMPTS);
   });
 });

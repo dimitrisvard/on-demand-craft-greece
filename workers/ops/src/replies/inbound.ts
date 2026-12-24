@@ -36,6 +36,7 @@ import { replyAfterEndCard, replyAttachedCard, replyPickCard, type ReplyCandidat
 import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun, type AgentKey, type UsageAcc } from '../agents/runs';
+import { companyName } from '../business/company';
 import type { Db } from '../db/postgrest';
 import { notifyVia } from '../notify/index';
 import { getRun } from '../db/repos/agent-runs';
@@ -149,7 +150,7 @@ async function attach(d: ReplyDeps, row: InboundEmailRow, target: { rfq_id: stri
 
 async function rfqInfo(db: Db, rfqId: string): Promise<{ rfq_number: string | null; company: string | null; contact_email: string | null }> {
   const rows = await db.select<{ rfq_number: string | null; company_name: string | null; contact_email: string | null }>('rfqs', { columns: 'rfq_number,company_name,contact_email', filters: [['id', 'eq', rfqId]], limit: 1 });
-  return { rfq_number: rows[0]?.rfq_number ?? null, company: rows[0]?.company_name ?? null, contact_email: rows[0]?.contact_email ?? null };
+  return { rfq_number: rows[0]?.rfq_number ?? null, company: companyName(rows[0]?.company_name), contact_email: rows[0]?.contact_email ?? null };
 }
 
 async function candidateSummaries(db: Db, candidates: ReadonlyArray<{ rfq_id: string; quote_workflow_id: string | null }>): Promise<ReplyCandidateSummary[]> {

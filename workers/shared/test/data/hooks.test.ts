@@ -342,8 +342,8 @@ function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
     + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
 }
 
-/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest), 0313 (agent.rfq_intake: value.routes), 0315 (agent.site_repair), 0317 (quote.partner_cost_link), 0319 (agent.site_index), two for 0321 (quote.no_account, quote.turnstile_enforce) and one each for 0322 (agent.rfq_suggest), 0325 (agent.order_updates) and 0327 (agent.quote: value.follow_up_days). */
-const SEED_REV = 26;
+/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest), 0313 (agent.rfq_intake: value.routes), 0315 (agent.site_repair), 0317 (quote.partner_cost_link), 0319 (agent.site_index), two for 0321 (quote.no_account, quote.turnstile_enforce) and one each for 0322 (agent.rfq_suggest), 0325 (agent.order_updates), 0327 (agent.quote: value.follow_up_days) and 0328 (agent.missing_info). */
+const SEED_REV = 27;
 
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
@@ -358,9 +358,9 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     return w;
   }
 
-  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.site_repair, 0317 adds quote.partner_cost_link, 0319 adds agent.site_index, 0321 adds two quote flags, 0322 adds agent.rfq_suggest, 0325 adds agent.order_updates, 0327 moves agent.quote, the counter follows', () => {
+  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.site_repair, 0317 adds quote.partner_cost_link, 0319 adds agent.site_index, 0321 adds two quote flags, 0322 adds agent.rfq_suggest, 0325 adds agent.order_updates, 0327 moves agent.quote, 0328 adds agent.missing_info, the counter follows', () => {
     const w = makeWorld();
-    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, SEED_REV]);
+    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, SEED_REV]);
     expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);
   });
 
@@ -466,7 +466,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     addUser(w, STAFF, 'staff@example.test', ['admin']);
     const staff = w.ctx(user(STAFF, 'staff@example.test'), { roles: ['admin'], staff: true, admin: true });
     expect(await refusal(() => w.remove('feature_flags', { key: KEY }, staff))).toEqual(expected);
-    expect(w.rows('feature_flags')).toHaveLength(21);
+    expect(w.rows('feature_flags')).toHaveLength(22);
   });
 
   it('upsert: a new row takes a revision, an existing one follows the update rule, ignore-duplicates changes nothing', async () => {

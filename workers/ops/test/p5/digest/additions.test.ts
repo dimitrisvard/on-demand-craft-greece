@@ -8,12 +8,13 @@ import { CAP_FIELD, FLAG_REGISTRY as REGISTRY, type FlagRegistry } from '../../.
 import { createSqliteDriver, type SqliteD1 } from '../../../../shared/test/helpers/sqlite-driver';
 import { dbFromEnv } from '../../../src/db/factory';
 import type { Db, Row } from '../../../src/db/postgrest';
+import { createDraft } from '../../../src/drafts/index';
 import { collectAdditions, REQUEST_LOOKBACK_DAYS, type DigestAdditions } from '../../../src/digest/additions';
 import { collectMetrics, reportWindow } from '../../../src/digest/collect';
 import { additionRows, figureRows } from '../../../src/digest/render';
 import { collectStuck } from '../../../src/digest/stuck';
 import type { OpsEnv } from '../../../src/env';
-import { agentBindings, FakeKV } from '../../helpers/agent-env';
+import { agentBindings, agentPorts, FakeClock, FakeKV } from '../../helpers/agent-env';
 import { opsEnv } from '../../helpers/ops';
 import { digestHarness, VECTORS, VECTORS_V2 } from './helpers';
 
@@ -60,11 +61,16 @@ const switchOn = (...keys: string[]): void => {
 };
 const token = (c: string) => c.repeat(64);
 
+/** Cost rows of paid flags that came after the vectors were written (vector files are never edited): nothing spent in the seed. */
+const LATER_COSTS = [{ section: 'costs', figure: 'Ask for missing information: this month so far (now)', value: '0.00 USD of 2.00 USD' }];
+
 describe('oracle version 2', () => {
   it('the figures and the list are the hand-computed ones', async () => {
     await seed();
     const a = await collect();
-    expect(additionRows(a)).toEqual(VECTORS_V2.expected_figures);
+    const rows = additionRows(a);
+    for (const later of LATER_COSTS) expect(rows).toContainEqual(later);
+    expect(rows.filter((r) => !LATER_COSTS.some((l) => l.figure === r.figure))).toEqual(VECTORS_V2.expected_figures);
     expect(a.needs_you).toEqual(VECTORS_V2.expected_needs_you);
   });
 
@@ -118,6 +124,18 @@ describe('orders on their way', () => {
     await db.insert('agent_runs', [run(2, { ...card, status: 'running', approval_token_sha256: null })]);
     expect((await collectStuck(db, W, NOW)).stale_runs.count).toBe(1);
     expect(count()).toBe('1');
+  });
+});
+
+describe('drafts of the later packages', () => {
+  it('follow-ups of a quote, questions and order mails that wait are no stale runs; the oldest one is named', async () => {
+    const clock = new FakeClock(new Date('2026-10-01T08:00:00Z').getTime());
+    const ports = agentPorts({ db: db as never, clock });
+    for (const channel of ['quote_follow_up', 'missing_info', 'order_update'] as const) await createDraft({ ...env, AGENT_APPROVAL_SECRET: 'approval-test-value' } as OpsEnv, ports, { channel, source: 'test', dedupe_key: channel, title: 'T', subject: 'S', body: 'B' });
+    sqlite.exec("UPDATE agent_runs SET started_at = '2026-10-01T08:00:00Z'");
+    expect(sqlite.rows("SELECT status FROM agent_runs WHERE agent = 'drafts'").map((r) => r.status)).toEqual(Array(3).fill('waiting_human'));
+    expect((await collectStuck(db, W, NOW)).stale_runs.count).toBe(0);
+    expect((await needs()).map((x) => [x.rule, x.text])).toEqual([['approval', 'Decide about a drafted text: the oldest open approval, from 2026-10-01 08:00 UTC']]);
   });
 });
 
@@ -199,7 +217,7 @@ describe('needs you: a blocked step', () => {
     expect((await needs())[0].path).toContain(rid(3));
   });
 
-  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake']])('the job %s counts only while %s is on', async (agent, key) => {
+  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info']])('the job %s counts only while %s is on', async (agent, key) => {
     await db.insert('agent_runs', [failed(1, { agent })]);
     expect(await needs()).toEqual([]);
     switchOn(key);

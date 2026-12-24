@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "point": { "type": "string", "enum": ["drawing", "material", "thickness", "quantity", "country"] },
+          "question": { "type": "string" }
+        },
+        "required": ["point", "question"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["questions"],
+  "additionalProperties": false
+}

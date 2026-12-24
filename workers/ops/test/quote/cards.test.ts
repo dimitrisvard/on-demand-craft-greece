@@ -1,7 +1,7 @@
 // Quote cards (approval, reply confirmation, notices): business fields only, within the card limits, Telegram
 // buttons for approve/reject and won/lost/counter/ignore; and reprice() of approved edits on the draft's basis.
 import { describe, expect, it } from 'vitest';
-import { renderTelegram } from '../../src/agents/cards/index';
+import { CARD_LINES_MAX, decidedCard, renderTelegram } from '../../src/agents/cards/index';
 import { quoteCard, quoteNotice, quoteReplyCard } from '../../src/agents/cards/quote';
 import { calculateQuote, reprice } from '../../src/pricing/calc';
 import type { CatalogMaterialRow, LineInput, PricingRuleRow } from '../../src/pricing/types';
@@ -63,7 +63,7 @@ describe('quote approval card', () => {
     const text = linesOf(three).filter((l) => /^(Line \d|Cost per line)/.test(l.label)).map((l) => l.value).join('; ');
     for (const part of ['cost EUR 7 · margin 30 % · price EUR 10.00', 'cost EUR 7 · margin -40 % · price EUR 5.00', 'cost not known · price open']) expect(text).toContain(part);
     const many = linesOf(quoteOf(40, Array.from({ length: 40 }, (_, i) => i + 1)));
-    expect(many.length).toBeLessThanOrEqual(12);
+    expect(many.length).toBeLessThanOrEqual(CARD_LINES_MAX);
     const packed = many.filter((l) => l.label === 'Cost per line').map((l) => l.value);
     expect(packed.join()).toMatch(/1: cost EUR 7 .*; \d+ more on the dashboard$/);
     expect(packed.every((v) => v.length <= 200)).toBe(true);
@@ -80,11 +80,13 @@ describe('quote approval card', () => {
     const lines = [line({ line_no: 1, part_id: 'p1' }), line({ line_no: 2, part_id: 'p2' }), line({ line_no: 3, part_id: 'p3', geometry: null, geometry_problem: 'cad_failed' })];
     const pricing = reprice(calculateQuote({ lines, rules: [...rules, ...more], catalog, rules_version: 'v', country: 'GR', partner_costs: [cost] }), { overrides: [{ line_no: 3, unit_price: 5 }] });
     const card = quoteCard({ ...cardInput(), pricing: { ...pricing, vat: { ...pricing.vat, mode: 'to_be_confirmed' } }, notes: { assumptions: 1, risks: 1, suggestions: 1, injection_suspected: false }, follow_ups: { days: [2, 5, 10], closing: true, confirm: false }, variant: 'repriced' });
-    const shown = card.lines.slice(0, 11).map((l) => l.label); // decidedCard() keeps 11 and adds the decision
-    expect(card.lines.length).toBeGreaterThan(12);
+    const shown = decidedCard(card, { label: 'Approved', actor: 'user:x', at: new Date('2026-10-05T10:00:00Z') }).lines.map((l) => l.label);
+    // Every row is kept, and the line of the decision still has room.
+    expect(shown.slice(0, card.lines.length)).toEqual(card.lines.map((l) => l.label));
+    expect(shown.length).toBeGreaterThan(card.lines.length);
     expect(shown.slice(0, 4)).toEqual(['Offer', 'Lines', 'Action', 'Follow-ups']);
     expect(shown).toContain('Total net');
-    expect(shown).toContain('Cost per line');
+    expect(shown).toEqual(expect.arrayContaining(['Line 1', 'Line 2', 'Line 3', 'VAT', 'PDF']));
   });
 
   function cardInput() {

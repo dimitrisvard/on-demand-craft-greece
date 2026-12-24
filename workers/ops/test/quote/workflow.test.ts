@@ -284,7 +284,7 @@ describe('price from the cost of a partner (roadmap WP 4.2)', () => {
     };
     await runCase(h, { step });
     expect(titles(h)).toEqual(['Quote draft', 'New prices: quote draft']);
-    expect(h.ports.telegram.cards[1].card.lines.find((l) => l.label === 'Cost per line')?.value).toContain('2: cost EUR 9.19 · margin 37 % · price EUR 14.59');
+    expect(h.ports.telegram.cards[1].card.lines.find((l) => l.label === 'Line 2')?.value).toBe('cost EUR 9.19 · margin 37 % · price EUR 14.59');
     expect(pricingOf(h)).toMatchObject({ revision: 1, lines: [{ unit_price: 8.62 }, { unit_price: 14.59 }] });
     expect(await sentPdf(h)).toMatch(/14[.,]59/);
     expect(quoteRow(h)).toMatchObject({ approved_by: 'telegram:4242' });

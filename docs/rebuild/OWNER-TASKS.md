@@ -202,6 +202,10 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   2. Enter your minimum order value, or leave it empty for none. It counts for every quote, also without a partner.
   3. Tap **Save**. Until a margin is stored, a partner's cost is only shown and you enter each price yourself.
   4. Test it with yourself as the partner: enter a cost, then compare cost, margin and price on the approval card.
+- **C16 Fit score and questions to the customer:** Settings → Automation flags → **Ask for missing information**. Enter your real limits
+  (largest part, quantities, tightest tolerance, countries); an empty field means "not checked". Then switch it on: when a new
+  request lacks something, a draft with the questions waits for your approval. Nothing goes out without it. Try it first with a request
+  of your own that has no drawing, and check that the answer arrives in the same mail thread.
 
 ## D. After each deploy (5 minutes)
 

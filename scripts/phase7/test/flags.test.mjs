@@ -11,7 +11,7 @@ import { call, collectIo, d1Json, fakeRunner, sqliteRunner, sqliteWithMigrations
 
 const LOCAL = ['--database', 'microns-db', '--local'];
 const flagRows = (db) => db.prepare('SELECT "key", "enabled", "rev", "kv_seed_pending", "updated_at" FROM "feature_flags" ORDER BY "key"').all().map((r) => ({ ...r }));
-// The seed takes flag revisions 1…13; migrations 0008 (SEO work order: content_daily paused) 0014 (resumed) and 0016 (seo.strict_404 on) take 14, 15 and 16, and 0311 (agent.daily_digest, new and off) 17, 0313 (agent.rfq_intake: value.routes) 18, 0315 (agent.site_repair, new and off) 19, 0317 (quote.partner_cost_link, new and off) 20, 0319 (agent.site_index, new and off) 21, 0321 (quote.no_account, quote.turnstile_enforce; new and off) 22 and 23, 0322 (agent.rfq_suggest, new and off) 24, 0325 (agent.order_updates, new and off) 25, 0327 (agent.quote: value.follow_up_days) 26.
+// The seed takes flag revisions 1…13; migrations 0008 (SEO work order: content_daily paused) 0014 (resumed) and 0016 (seo.strict_404 on) take 14, 15 and 16, and 0311 (agent.daily_digest, new and off) 17, 0313 (agent.rfq_intake: value.routes) 18, 0315 (agent.site_repair, new and off) 19, 0317 (quote.partner_cost_link, new and off) 20, 0319 (agent.site_index, new and off) 21, 0321 (quote.no_account, quote.turnstile_enforce; new and off) 22 and 23, 0322 (agent.rfq_suggest, new and off) 24, 0325 (agent.order_updates, new and off) 25, 0327 (agent.quote: value.follow_up_days) 26, 0328 (agent.missing_info, new and off) 27.
 const seq = (db) => db.prepare('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'').get().value;
 
 test('the six per-job flags of the seed', () => {
@@ -39,10 +39,10 @@ test('off then on: each changed row takes the next revision; repeating a state c
   const db = await sqliteWithMigrations();
   const run = sqliteRunner(db);
   const before = flagRows(db);
-  assert.equal(before.length, 21);
-  assert.equal(seq(db), 26);
+  assert.equal(before.length, 22);
+  assert.equal(seq(db), 27);
   const others = before.filter((r) => !PER_JOB_FLAGS.includes(r.key));
-  assert.equal(others.length, 15);
+  assert.equal(others.length, 16);
 
   let io = collectIo();
   assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
@@ -51,15 +51,15 @@ test('off then on: each changed row takes the next revision; repeating a state c
   let after = flagRows(db);
   const jobs = after.filter((r) => PER_JOB_FLAGS.includes(r.key));
   assert.ok(jobs.every((r) => r.enabled === 0 && r.kv_seed_pending === 0));
-  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [27, 28, 29, 30, 31, 32], 'one new revision per changed row');
-  assert.equal(seq(db), 32);
+  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [28, 29, 30, 31, 32, 33], 'one new revision per changed row');
+  assert.equal(seq(db), 33);
   assert.ok(jobs.every((r) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?\+00:00$/.test(r.updated_at)), 'canonical now');
   assert.deepEqual(after.filter((r) => !PER_JOB_FLAGS.includes(r.key)), others, 'other flags untouched');
 
   io = collectIo();
   assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
   assert.ok(io.lines.out.includes('flags off: rows changed 0'));
-  assert.equal(seq(db), 32, 'no revision taken when nothing changes');
+  assert.equal(seq(db), 33, 'no revision taken when nothing changes');
   assert.deepEqual(flagRows(db), after);
 
   // One flag on by hand (as the dashboard would), then all on: only the five others change.
@@ -70,7 +70,7 @@ test('off then on: each changed row takes the next revision; repeating a state c
   after = flagRows(db);
   assert.ok(after.filter((r) => PER_JOB_FLAGS.includes(r.key)).every((r) => r.enabled === 1));
   assert.equal(after.find((r) => r.key === 'agent.growth.hn').rev, jobs.find((r) => r.key === 'agent.growth.hn').rev, 'the row already on keeps its revision');
-  assert.equal(seq(db), 37);
+  assert.equal(seq(db), 38);
 });
 
 test('a lagging or missing revision counter: each changed row still gets a revision above every earlier one', async () => {
@@ -80,14 +80,14 @@ test('a lagging or missing revision counter: each changed row still gets a revis
   ]) {
     const db = await sqliteWithMigrations();
     const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
-    assert.equal(top, 26, label);
+    assert.equal(top, 27, label);
     damage(db);
     const io = collectIo();
     assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), 0, `${label}: ${io.text()}`);
     assert.ok(io.lines.out.includes('flags off: rows changed 6'), label);
     const revs = flagRows(db).filter((r) => PER_JOB_FLAGS.includes(r.key)).map((r) => r.rev).sort((a, b) => a - b);
-    assert.deepEqual(revs, [27, 28, 29, 30, 31, 32], label);
-    assert.equal(seq(db), 32, `${label}: the counter is at the last revision again`);
+    assert.deepEqual(revs, [28, 29, 30, 31, 32, 33], label);
+    assert.equal(seq(db), 33, `${label}: the counter is at the last revision again`);
   }
 });
 

@@ -15,14 +15,15 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
-| 9 | WP 1.7 Monday brief additions | done | |
+| 9 | WP 1.7 Monday brief additions | done | 24 Dec, ops `a96ec8af` |
 | 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | |
-| 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
+| 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | |
+| 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -185,6 +186,20 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
 
+- **Does a request fit?** `fitScore(facts, limits)` in `workers/shared/src/business/fit-score.ts`: pure, fixed rules, no model. Gives
+  `score` (0 to 100, average of the checked rules, null when none), `checked` and `rules` (result, share, reason of each rule). A rule
+  without a confirmed limit or without the value is `not_checked` and does not count. Limits: `limitsOf(value)` of the flag
+  `agent.missing_info`, also while it is off; `NO_LIMITS` without it. Never write a limit into code. A new rule = one entry in `FIT_RULES`.
+- **What is missing in a request?** `missingPoints(facts)` in `workers/shared/src/business/missing-info.ts` (drawing, material,
+  sheet thickness, quantity, country; with part numbers), `missingState()` = key of that state, `missingText()` = one English line.
+  A new point = one entry in `MISSING_POINTS`, its text in the group `missing_info` of `customer-messages.js` and a new prompt version.
+- Both read `RequestFacts` (`business/request-facts.ts`): `factsOfRequest(rfq, files, sizes)` for a stored request, `factsOfMail(...)` for a
+  mail. WP 6.1, 10.1 and 10.2 fill the same shape from their source. Material names: `business/material-names.ts`:
+  `recogniseMaterial()` = a grade we price, `isMetalName()` = any common metal designation (never for pricing).
+- Draft the questions again after a change of a request: `askForMissing(env, ports, rfq_id)` in `workers/ops/src/missing-info/index.ts`;
+  safe to repeat, once per state. Automatic senders: `isAutomaticAddress()` and `automaticMail()`; reply headers of a stored mail:
+  `threadHeaders()` (`missing-info/recipient.ts`). Dashboard block: `src/components/rfq/FitBlock.tsx`.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -204,14 +219,59 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 2.3, WP 4.2 and WP 4.3 landed after WP 2.2 and WP 4.4
+
+What holds only together:
+
+- **Acknowledgement (2.2) and questions (4.3) both on:** the acknowledgement goes out at once after the confirmation, says that a quote or
+  questions follow, and asks nothing. The questions are a second reply in the same thread, only after the owner's approval. One switch
+  alone works alone. Whoever counts as an automatic sender for one mail now counts as one for the other.
+- **No questions** for a request that is already an order or was declined (a direct order of the form): its customer gets the mails of
+  WP 4.4. Checked when drafting and again when sending (`request_closed`).
+- **Drawings of a web request (2.2) and questions:** when `agent.rfq_suggest` is on and material or quantity is open, the card says
+  to look at the suggestion first. The questions themselves do not use the suggestion.
+- **Closing question (2.3):** not sent to somebody whose wish for no more such mails is recorded (4.4).
+- **"Quoted" (4.4)** stays true for a sent quote that is lost, expired or won on the portal.
+- **Company on a card or in a title:** `companyName()` in `workers/ops/src/business/company.ts`; a request without a company carries the
+  customer's address in that field, and no card shows it.
+- **Weekly report (1.7):** waiting drafts of all channels are no stale runs; the cost and a blocked step of `agent.missing_info` are named.
+- **Tests changed on purpose:** three quote card tests knew the limit of 12 rows; now 24, so each line has its own cost row.
+
+### WP 4.3 Fit score and missing-information questions
+
+- **Fit score:** seven fixed rules (process, material, size, quantity, tolerance, country, drawing). It shows on the intake card on
+  Telegram (lines "Fit" and "Missing"), on a mail in the RFQ inbox and on the page of a request, with the reason of each rule.
+- **Limits:** `FACTS.md` confirms no size, quantity, tolerance or country, so these four rules say "not checked" until the owner enters
+  limits. The size also needs a CAD analysis. Metal 3D printing is offered on the form but not confirmed: "not checked".
+- **Questions:** with `agent.missing_info` on, a new request (form, mail, directory, platform) with gaps gives one draft in the customer's
+  language on the Approvals page. The model only words the points of the fixed list; it sees part names in a data block, no contact. Its answer
+  counts only as a whole (every point once, no numbers, links or addresses); else, and at the cap, the fixed text (14 languages) is used.
+- **Sending after approval:** a reply in the thread of the customer's own mail (`In-Reply-To`, `References`), else a normal mail. Never to
+  automatic addresses or as an answer to an automatic mail. Switch, quote state and address (by a hash, not the masked form) are checked again; if one changed, the card comes back with the reason.
+- **Not a gap:** a material that is written but not on our lists (a person prices it; the fit rule says "not recognised"), and a drawing that
+  the mail names for several parts.
+- **Once per state:** the same gaps are never drafted twice, also after a refusal; a draft whose card could not be stored is finished by the retry. A later message of the customer does not start a new
+  draft by itself. Not asked: process, tolerance, and a material for which the customer chose "not sure".
+- **Changed on the way:** the intake now marks a quantity that the mail does not name (it stores 1, as before, with confidence 0), so that
+  it can be asked. A Telegram card may have 24 lines (22 before), so that "Fit" and "Missing" fit under the reading of WP 2.2.
+- **Checked:** request to sent mail over the migrated database with the real queue consumer, approval and sender (model, Resend and Telegram
+  are fakes); rules and facts; the lists against the quote form; frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed
+  backend: no sideways scrolling (`screenshots/wp-4-3-fit-390.png`, made-up data). Resend's guide for replies read on 24 December 2026.
+- **Flags:** `agent.missing_info`, off, cap 2 USD a month. The score needs no switch; only staff see it. **Migrations:** 0328 (flag).
+  **Deploy:** pending; ops first (the seed row).
+- **Tests changed on purpose:** counts of flags and revisions; the first registered draft sender; the length of the card; the weekly report's
+  oracle test names the cost row of the new flag (the vector file is untouched).
+- **Not checked:** a real model answer, a real mail and its threading in a mail program; the 13 translations were not read by native speakers.
+- **Owner:** `OWNER-TASKS.md` C16.
+
 ### WP 2.3 and WP 4.2 joined
 
 Both packages change the quote Workflow, so they became one branch. What holds only together:
 
 - A quote priced from a partner's cost, also one that was priced again while its card waited, gets the same three follow-ups and
   the closing question. Those mails, their drafts and the model input have no cost, margin or partner note (tested).
-- The approval card says "Follow-ups" and "Cost per line". With both, a long card could lose the row that says why it asks again,
-  because a card keeps 12 rows. That row now stands third.
+- The approval card says "Follow-ups" and "Cost per line". With both, a long card could lose the row that says why it asks again.
+  That row now stands third, and a card keeps 24 rows.
 - The second check of a switched-off flag now has its own step name (`flag-<step>-on2`). Before, it had the name of the next
   round's first check (`flag-approval-2`, `flag-fu1-2`), and "Retry" restarts a run by step name.
 - **Checked:** `workers/ops/test/quote/partner-price-follow-ups.test.ts` (new price while the card waits, one tap each, a "no", a crash and
@@ -313,7 +373,8 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   stubbed backend (`screenshots/wp-4-4-panel-390.png`, `screenshots/wp-7-5-rating-390.png`). The full check
   script is green.
 - **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0324 (columns, three tables),
-  0325 (flag row). **Deploy:** pending; ops first (the pages read the new function), together with WP 1.7
+  0325 (flag row). **Deploy:** 24 Dec, ops `a96ec8af`, site
+  `bf434b28-2160-4b2c-b374-b0b4c86070e0`; ops first (the pages read the new function), together with WP 1.7
 - **Link to the portal:** the mails name the sign-in page, not a link of WP 2.1. Such a link lives 7 days, works once and may only be
   stored as a hash, but the text waits on a card, is stored and can be sent again under the same key; and its first opening can
   end the password of a customer who has one. With `quote.no_account` on, that page offers a sign-in link by e-mail.
@@ -344,7 +405,8 @@ Both packages change the quote Workflow, so they became one branch. What holds o
 - **Checked:** figures and list against version 2 over the migrated database, the SQL against the Worker's code, each rule, the counter through the real
   data plane, the stuck section of version 1 with the new rows; tests of the digest, data plane, business events, flags, schema and policies; typecheck of all Workers.
 - **Flags:** none new; the weekly report stays off (`agent.ops_digest`), so nothing is sent. The counter runs without a switch; visitors
-  cannot notice it. **Migrations:** 0323 (one new table). **Deploy:** pending; ops only.
+  cannot notice it. **Migrations:** 0323 (one new table). **Deploy:** 24 Dec, ops `a96ec8af`, site
+  `bf434b28-2160-4b2c-b374-b0b4c86070e0`; needs ops only.
 - **Tests changed on purpose:** lists of tables; the sections of the report; a refused quote request now leaves one write (the counter).
 - **Not checked:** a real e-mail; `test/t2-jobs/p5-digest.jobs.ts` and `scripts.test.mjs` (need their own setup; the files they read did not change, except that
   waiting drafts are left out).

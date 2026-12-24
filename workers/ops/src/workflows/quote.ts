@@ -65,7 +65,7 @@
 //                       row status, Vectorize outcome update; the reason a declining customer gave goes to
 //                       quote_outcomes (source 'reply')
 //   closing             a lost or expired quote gets one question, with four answer links (src/outcomes/), unless the
-//                       reason is known, the customer wants no further mail, or the request was ordered after all.
+//                       reason is known, the customer wants no further mail (said in a reply, or recorded in consents), or the request was ordered after all.
 //                       With value.follow_up_confirm, when a person was in contact with the customer, or when it was not the
 //                       customer who declined on the portal but the team that rejected the request, it waits for the
 //                       owner's tap; with the flag off it is not sent. The outcome of the quote never depends on it
@@ -103,6 +103,7 @@ import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, type OpenRun, type UsageAcc } from '../agents/runs';
 import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
 import { isLostReason, type LostReason } from '../../../shared/src/business/quote-outcomes';
+import { companyName } from '../business/company';
 import { emitEvent, quoteWon } from '../business/events';
 import { cadKindOf, isFinalCadStatus } from '../cad/types';
 import { DbError, type Db } from '../db/postgrest';
@@ -131,6 +132,7 @@ import { uuidV5 } from '../mail-in/safe-name';
 import { Sha256 } from '../mail-in/sha256';
 import { CLOSING_NO, isMailAddress, quoteMailText, readContact, recordQuoteMail, sendQuoteMail, type FollowUpNo, type MailText, type QuoteDrafts, type QuoteMailNo, type QuoteRef } from '../mail-out/quote-send';
 import { cleanSubject } from '../mail-out/templates';
+import { withdrawn } from '../orders/consent';
 import { declinedOnPortal, requestState, type RequestState } from '../outcomes/request-state';
 import { hasOutcome, recordOutcome } from '../outcomes/store';
 import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
@@ -781,7 +783,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         final,
         quote_date: row.created_at,
         rfq_number: rfq.rfq_number ?? `RFQ-${rfqId.slice(0, 8)}`,
-        company: rfq.company_name,
+        company: companyName(rfq.company_name),
         country: rfq.country,
         inquiry_date: rfq.created_at ?? row.created_at,
         process: row.process,
@@ -927,7 +929,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           // does not have (Greek, from the intake or the country) still gets a cover e-mail in it; the PDF is English then.
           language: coverLanguage(snap.country, await intakeLanguage(db, snap.inbound_email_id), snap.parts),
           offer_no: offerNo,
-          company: contact.company,
+          company: companyName(contact.company),
           first_name: contact.first_name,
           last_name: contact.last_name,
           parts: draft.lines.length,
@@ -1289,14 +1291,16 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       if (!asksReason || noContact) return;
       const { ctx, final } = await openPhaseRun('closing', 'closing');
       if (final) return;
-      const how = await run<'send' | 'ask' | 'flag_off' | 'closed' | 'answered' | 'no_text' | 'no_recipient'>('closing-check', DB, async () => {
+      const how = await run<'send' | 'ask' | 'flag_off' | 'closed' | 'answered' | 'no_text' | 'no_recipient' | 'no_contact'>('closing-check', DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
         if (!flag.enabled) return 'flag_off';
         const row = await getQuoteWorkflow(db, snap.qwid);
         if ((row?.status !== 'lost' && row?.status !== 'expired') || (await requestState(db, rfqId)).state === 'accepted') return 'closed';
         if (await hasOutcome(db, row)) return 'answered';
         if (!quoteMailText(row.drafts as unknown as QuoteDrafts | null, CLOSING_NO)) return 'no_text';
-        if (!isMailAddress((await readContact(db, rfqId)).email)) return 'no_recipient';
+        const { email } = await readContact(db, rfqId);
+        if (!isMailAddress(email)) return 'no_recipient';
+        if (await withdrawn(db, email)) return 'no_contact';
         if (inContact || flag.value.follow_up_confirm === true) return 'ask';
         return row.outcome_reason === 'rfq_declined' && !(await declinedOnPortal(db, rfqId, row.sent_at)) ? 'ask' : 'send';
       });

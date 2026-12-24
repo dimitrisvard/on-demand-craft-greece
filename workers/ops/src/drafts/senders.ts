@@ -11,6 +11,7 @@
 //     registry is built, and senderFor() ignores it.
 
 import { DRAFT_CHANNELS, isDraftChannel, type SendableChannel } from '../../../shared/src/business/drafts';
+import { missingInfoSender } from '../missing-info/send';
 import type { OpsEnv } from '../env';
 import { ORDER_MAIL_SENDER } from '../orders/sender';
 import type { Ports } from '../ports/index';
@@ -47,6 +48,8 @@ export function senderRegistry(senders: SenderMap): SenderRegistry {
 export const DRAFT_SENDERS: SenderRegistry = senderRegistry({
   // Roadmap WP 2.3.
   quote_follow_up: quoteFollowUpSender,
+  // Roadmap WP 4.3.
+  missing_info: missingInfoSender,
   // Roadmap WP 4.4 and 7.5.
   order_update: ORDER_MAIL_SENDER,
   review_request: ORDER_MAIL_SENDER,
