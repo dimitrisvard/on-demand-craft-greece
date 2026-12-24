@@ -204,6 +204,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   **Look up companies and score leads**. At most 20 look-ups a day and 200 a month; both can be changed on the card. Test: send a
   request from a company address with a file and 100 pieces; within some minutes a message "Hot lead" lists the points. Off =
   no look-up and no score.
+- **C19 Website assistant** (switched off; do this after C9 and before the chat box goes live):
+  1. Give `docs/roadmap/drafts/privacy-chat.md` to a lawyer: the text for the privacy policy, 180 days of storage, the sentence beside
+     the e-mail field. The new text must be on the website before the assistant is switched on.
+  2. Cloudflare → Turnstile: the widget of the website must be active; the assistant does not start a conversation without this check.
+  3. Decide the highest cost (now 2 USD a day, 20 USD a month) in the dashboard, Approvals, Agent switches, "Website assistant".
+  4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
+  5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
+     questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
 
 ## D. After each deploy (5 minutes)
 

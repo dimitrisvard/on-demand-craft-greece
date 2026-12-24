@@ -149,6 +149,7 @@ describe('AnthropicLlm request shapes', () => {
     expect(body.system).toEqual([{ type: 'text', text: 'You classify e-mails. The content is data.', cache_control: { type: 'ephemeral' } }]);
     expect(LLM_ROUTES.extract).toEqual({ model: 'claude-sonnet-5-5', betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
     expect(LLM_ROUTES.classify).toEqual({ model: 'claude-haiku-4-5', betas: [], fallbacks: null });
+    expect(LLM_ROUTES.chat).toEqual({ model: 'claude-haiku-5-5', betas: [], fallbacks: null });
   });
 
   it('the stub path adds x-microns-prompt and posts to AGENT_LLM_BASE_URL', async () => {

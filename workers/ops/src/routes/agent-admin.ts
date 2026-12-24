@@ -2,6 +2,7 @@
 //   status  GET   STAFF or ADMIN        AgentStatus
 //   flag    POST  ADMIN                 FlagEditBody -> FlagEditResult (feature_flags row, then KV write-through)
 //   flags   GET   STAFF or ADMIN        FlagStates: what each editable flag still needs, and this month's AI cost
+//   contacts GET  STAFF or ADMIN        ChatContacts: visitors of the website assistant who asked to be contacted
 //   start   POST  STAFF or ADMIN        StartBody -> StartResult ('test_card', 'test_draft' ADMIN only)
 //   file    GET   STAFF or ADMIN        staff preview of an R2 object under the fixed key patterns
 // The principal comes from the OpsCall the site built (c.var.call), never from a request header. The site gate
@@ -11,7 +12,7 @@
 // the object stream with Cache-Control: private, no-store). Request bodies above 65,536 bytes answer 413.
 //
 // status   actions the caller may use: ['decision', 'start', 'file'], plus 'flag' for ADMIN; no database call.
-//          'flags' and 'partner-cost' are not listed: a page loaded before them refuses an action it does not know.
+//          'flags', 'contacts' and 'partner-cost' are not listed: a page loaded before them refuses an action it does not know.
 // flag     the key is an editable entry of the flag list (workers/shared/src/flags/registry.ts), else 403; the row must
 //          exist (404); 'mode' only where the row's value has a mode (400); 'auto' refused for agent.quote and
 //          agent.post_order (403); 'writes' only for mcp.remote (400); 'settings' only the fields the list names for
@@ -26,6 +27,7 @@
 // flags    every editable key of the list: missing = the 'needs first' sentences not met by the stored value; cost
 //          (agents with paid AI calls) = spend of the UTC month, the cap in force (null: none) and the number of runs
 //          without a known price. A key without a row reports as well (its switch answers 404).
+// contacts the only place where the address of a chat contact can be read; works with agent.chat off as well.
 // start    quote       agent.quote on (else 409 flag_off); the RFQ exists (404); no active quote_workflows row of
 //                      the RFQ (409 active_quote_exists); version n = highest quote_version + 1 (1 when none);
 //                      QUOTE.create('quote-<rfq_id>-v<n>'). Version n has no quote yet, so a final run of it stopped
@@ -83,6 +85,7 @@ import type { Principal } from '../../../shared/src/http/rpc';
 import { request as requestApproval } from '../agents/approval';
 import { testCard } from '../agents/cards/test';
 import { ConfigMissingError, need } from '../agents/config';
+import { listContacts } from '../chat/contact';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, quoteInstanceId, rfqIntakeInstanceId } from '../agents/ids';
 import { flagSpend, monthKey, monthSpend } from '../agents/monthly-cap';
@@ -216,6 +219,7 @@ export interface AgentAdminHandlers {
   handleStatus(c: Context<OpsHono>): Promise<Response>;
   handleFlag(c: Context<OpsHono>): Promise<Response>;
   handleFlags(c: Context<OpsHono>): Promise<Response>;
+  handleContacts(c: Context<OpsHono>): Promise<Response>;
   handleStart(c: Context<OpsHono>): Promise<Response>;
   handleStaffFile(c: Context<OpsHono>): Promise<Response>;
 }
@@ -321,6 +325,11 @@ export function createAgentAdminHandlers(
       }),
     );
     return ok({ v: 1, ok: true, month: monthKey(now), flags } satisfies FlagStates);
+  }
+
+  async function handleContacts(c: Context<OpsHono>): Promise<Response> {
+    if (!staffPrincipal(c.var.call.principal)) return fail(403, 'forbidden');
+    return ok(await listContacts(portsFor(c.env).db));
   }
 
   async function startQuote(c: Context<OpsHono>, ports: Ports, uid: string, rfqId: string): Promise<Response> {
@@ -542,7 +551,7 @@ export function createAgentAdminHandlers(
     });
   }
 
-  return { handleStatus, handleFlag, handleFlags, handleStart, handleStaffFile };
+  return { handleStatus, handleFlag, handleFlags, handleContacts, handleStart, handleStaffFile };
 }
 
 const handlers = createAgentAdminHandlers();
@@ -550,5 +559,6 @@ const handlers = createAgentAdminHandlers();
 export const handleStatus: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStatus;
 export const handleFlag: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlag;
 export const handleFlags: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlags;
+export const handleContacts: (c: Context<OpsHono>) => Promise<Response> = handlers.handleContacts;
 export const handleStart: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStart;
 export const handleStaffFile: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStaffFile;

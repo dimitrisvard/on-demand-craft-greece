@@ -265,6 +265,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   company_profiles: SERVER,
   company_lookups: SERVER,
   lead_scores: SERVER,
+  // Roadmap WP 3.2: conversations with the website assistant and its counters (server only).
+  chat_sessions: SERVER,
+  chat_messages: SERVER,
+  chat_limits: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },
