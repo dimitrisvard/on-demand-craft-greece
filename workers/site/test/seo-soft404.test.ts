@@ -243,17 +243,33 @@ describe('seo.strict_404 on', () => {
     expect(noKey.result).toBeNull();
   });
 
-  it('a cached failure (30 s isolate negative tagged failed) is not a 404 either', async () => {
+  // Roadmap WP 1.6 (changed on purpose): a failure, cached or not, is followed by one more lookup. Before, a wrong address
+  // got the shell with 200 for as long as the isolate kept the failure.
+  it('after a failed lookup, cached or not, a wrong address is looked up once more and answers 404', async () => {
     const handler = createSeoHandler();
     const seoCache = new MemoryKV();
     await runWorker('/en/zz-parity-404', { handler, emptyForUnknown: true, seoCache, failures: [{ match: 'content_pages?or=', mode: 'status500' }] });
     const run = await runWorker('/en/zz-parity-404', { handler, emptyForUnknown: true, seoCache, flags: flagsWith(true) });
-    expect(run.fixture.calls.some((c) => c.includes('content_pages?or='))).toBe(false);
-    expect(run.result).toBeNull();
+    expect(run.fixture.calls.filter((c) => c.includes('content_pages?or='))).toHaveLength(1);
+    expect(run.outcome?.status).toBe(404);
     // Another isolate does not inherit the failure: it asks Supabase, gets "no row" and answers 404.
     const other = await runWorker('/en/zz-parity-404', { emptyForUnknown: true, seoCache, flags: flagsWith(true) });
     expect(other.fixture.calls.some((c) => c.includes('content_pages?or='))).toBe(true);
     expect(other.outcome?.status).toBe(404);
+  });
+
+  it('one failed lookup: the second one decides, 404 for a wrong address and the page for a real one', async () => {
+    const failures = [{ match: 'content_pages?or=', mode: 'status500' as const, times: 1 }];
+    const wrong = await runWorker('/en/zz-parity-404', { env: { SEO_STRICT_404: 'true' }, emptyForUnknown: true, failures });
+    expect(wrong.outcome?.status).toBe(404);
+    // A page added in the database only: no table of the code knows its address.
+    const row = { slug: 'zz-new-page', language: 'en', localized_slug: null, title: 'New page', meta_description: 'About it.', h1: 'New page', tagline: null, lead_paragraph: 'Text of the page.', sections: [], faq: [], cross_links: [], internal_links: [], schema_type: null, structured_data: null };
+    const page = { env: { SEO_STRICT_404: 'true' }, emptyForUnknown: true, overrides: [{ match: 'content_pages?or=', body: [row] }] };
+    const healthy = await runWorker('/en/zz-new-page', page);
+    const real = await runWorker('/en/zz-new-page', { ...page, failures: [{ ...failures[0] }] });
+    expect(healthy.outcome?.status).toBe(200);
+    expect(healthy.outcome?.body).toContain('Text of the page.');
+    expect(real.outcome?.body).toBe(healthy.outcome?.body);
   });
 
   it('a stalled FLAGS read cannot stall a would-be 404: SEO_STRICT_404 fallback after FLAG_READ_TIMEOUT_MS', async () => {

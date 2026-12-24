@@ -13,8 +13,9 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
-| 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
-| 36 | WP 7.6 Calculators and translation checker | partial (findings wait for the table of WP 1.6) | |
+| 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
+| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
+| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -102,11 +103,19 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   Live tools: `readTools(env)` on the site, `liveTools(env, db)` in ops, `useTools()` in React.
 - A need of a flag may depend on a setting: `when: { field, includes }` in `needs`.
 - Checks on public pages: `checkPage(html, lang)` in `workers/ops/src/content/translation-check.ts` (pure). The run
-  (`translation-check-run.ts`) hands its findings to `SiteFindings.record()`; give it a writer for `site_findings`.
+  (`translation-check-run.ts`) stores addresses through `pageFindings(db, origin)` (`site-findings/record.ts`). Another writer of
+  `site_findings` = its own list of names next to `PAGE_CHECKS` (`checks.ts`); a writer closes only its own checks, and only
+  what it looked at.
 - microns-ops may request pages of our own site: `global_fetch_strictly_public` in its `wrangler.jsonc`.
-
-Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
-pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
+- **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
+  recorded in `baseline.json`. Look at the job summary, fix the cause; never raise a limit or remove a key to get green.
+  Try it before a push: `node scripts/seo-audit/audit.ts --fast --strict scripts/seo-audit/baseline.json --out <dir>`
+  (about 80 s, reads production). Another check = one entry in `audit.ts` and one in `SITE_CHECKS`
+  (`workers/ops/src/site-findings/checks.ts`: name for messages, automatic repair or null); a test compares the lists.
+- What the nightly audit found: table `site_findings` (open while `fixed_at` is null; only the audit
+  sets it, and the weekly translation check for its own checks). Drop a page from the site's cache after a repair: `pageCacheKeys(route, slugs)` with `purgeSeoKeys()` (`content/seo-purge.ts`).
+- GitHub Actions has no Telegram token. A message from a workflow = a Workflow of microns-ops started with `wrangler
+  workflows trigger` (pattern: job `alert` in `seo-audit.yml`, `workflows/site-alert.ts`); it takes codes, never text.
 
 ## Unflagged public changes
 
@@ -114,6 +123,8 @@ What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
+- WP 1.6: a wrong one-word address (`/en/no-such-page`) answers 404 also when the first database read fails; before, it showed
+  the app with status 200 for up to 30 s. The page of a real address is unchanged.
 - WP 7.6: a new address `GET /api/tools` answers the list of live calculators (empty today). The site asks it only on a calculator page.
   `robots.txt` allows crawlers to read it.
 
@@ -127,11 +138,13 @@ formula and source printed. The button "quote with these values" opens the quote
 estimated price is never carried over. New `GET /api/tools` names the live tools and the rates. Table
 `public_estimate_rules`, empty: without a rate the cost estimate is not live and the dashboard refuses to put it live.
 Weekly job `translation-check` (Tuesday 05:10 UTC): 12 pages per language, another part of the sitemap each week.
-Partial: WP 1.6 (`site_findings`) had not landed. The checker writes through the interface `SiteFindings`; until a writer
-is passed in `run-schedule.ts`, the first 18 findings are kept in the output of the run, and nothing goes to the digest.
+Its findings go to `site_findings` as check names and addresses; the daily digest counts them under "needs a look", the nightly
+repair leaves them alone. The texts found stay in the output of the run (first 18). A finding is marked fixed only when the
+run read that page again and, for a link, got an answer; so up to 60 pages with open findings are read again each week.
+A broken link of a menu is stored for the home page only. A check with more than 200 findings closes nothing that week.
 Checked: values against the files in `middleware/tools/expected/` (each names its source); Worker pages in 14 languages;
-flag, rates and sitemap on the migrated test database; React page, hand-over and menu. Local Worker with local D1 and KV
-in a browser at 390 and 1280 px, German: all pages, prefilled form, menu, change to French
+flag, rates, sitemap and stored findings (also next to audit and repair) on the migrated test database; React page,
+hand-over and menu. Local Worker with local D1 and KV in a browser at 390 and 1280 px, German: all pages, prefilled form, menu, change to French
 (`screenshots/wp-7-6-calculator-390.png`). The page checks ran read-only over about 200 live pages in all languages.
 Flags: `site.calculators` (`value.live` = the tools that answer) and `agent.translation_check`, both off.
 Migrations: three: table `public_estimate_rules`, the two flags.
@@ -146,6 +159,33 @@ the 404 page; only a rate the page can use puts the estimate live (site, sitemap
 from the rates, a thickness without a rate is marked; small results show grams, cents and more digits instead of zero.
 Rates: `material` must be one of `LASER_MATERIALS` in `middleware/tools/rates.ts` (`aluminum`, not `aluminium`).
 Owner: C7 in `OWNER-TASKS.md`.
+
+### WP 1.6 Site correction: fix loop and deploy gate
+
+- **Why the audit was always red:** `og_image` asked for one picture per page, but since 18 December the 14 versions of an
+  article share its photo by design. The check now counts pages without a picture or with one of another page or article:
+  0 today, recorded limit 0. The old numbers (694 for 1,638 pages) stay in the report. The pages did not change.
+- **`unknown_404` was not permanent:** it was red in the nightly run of 24 December only. The three addresses need a database read to
+  know that they do not exist, and a failed read answered 200. The site Worker now asks once more; fails that too, it stays
+  as before, because nobody knows whether the page exists. The audit looks a second time after 35 s at such answers.
+- **Gate:** red only when a check is worse than `scripts/seo-audit/baseline.json`; also red when the sitemap falls below 90 % of its
+  recorded size, a page answers with a server error, or a recorded check is no longer measured. Articles younger
+  than a day are left out of the sitemap and language list checks. After a deploy a red audit starts the Workflow `site-alert`: one
+  Telegram message with the checks, the run and the rollback page. A refused message changes nothing about the red run.
+- **Fix loop:** the nightly full audit writes check names and addresses to `site_findings`, after a red audit too. With `agent.site_repair` on, job
+  `site-repair` (04:10 UTC) compiles the links of an article again, drops cached pages, requests missing translations or
+  rebuilds the sitemap; at most 20 repairs a night (field `max_per_night`), three tries per finding, then a person. Links, translations and
+  sitemap also need `agent.content_daily` (translations also its step `translate`); until then the digest lists them as "needs a look".
+  A translation whose address belongs to another article is asked for once, then it stays closed. The digest lists what needs a look, what waits for the night and what was fixed.
+- **Checked:** new audit against production, full (all 35 checks ok, 2 min 44 s) and fast (exit 0); in tests a broken link turns the
+  real audit script red, and a broken link is found, repaired and marked fixed over the migrated database; the SQL
+  statements, one command each as in the CI job, with a local D1 through wrangler (never `--file` on the live database: an
+  import blocks it). Suite `check.sh` green.
+- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** pending; ops first (table, Workflow)
+- **Tests changed on purpose:** lists of tables, jobs, flags and revisions; a wrong address after a cached failure is now 404.
+- **Not checked:** the two new CI jobs and the Telegram message in production (first red deploy, first nightly run). GitHub starts the
+  04:40 audit hours late (10 to 12 UTC lately), so a repair is confirmed the following midday. `import-plan.test.mjs` as in WP 1.5.
+- **Owner:** `OWNER-TASKS.md` C7.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
 
@@ -175,7 +215,7 @@ Owner: C7 in `OWNER-TASKS.md`.
   with a route. Inbox at 390 and 1280 px with a stubbed backend (`screenshots/wp-1-5-route-390.png`). Both migrations on a
   small local D1 and, with all others, on the SQLite test database. Suite `check.sh` green.
 - **Flags:** `agent.rfq_intake` (existing, not switched), new field `routes: true`. **Migrations:** 0312 (table), 0313 (rules,
-  field). **Deploy:** pending; ops first (the inbox form needs the new start API)
+  field). **Deploy:** 24 Dec, ops `1c2ccc17`; ops first (the inbox form needs the new start API)
 - **Tests changed on purpose:** lists of tables, flag revisions, instant notices, mail fixtures; the seeded value of the flag.
 - **Not checked:** real mail, real Telegram. The local import test (`import-plan.test.mjs`, not in the suite) times out in this
   container while wrangler applies the older migrations, without the two new files as well.

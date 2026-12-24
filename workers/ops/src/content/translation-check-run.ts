@@ -3,16 +3,21 @@
 //
 //   pages    from the sitemap file in R2 (the one the sitemap job writes). Per language the home page and
 //            PAGES_PER_LANGUAGE - 1 others; the sample moves on every week, so each page has its turn
-//   links    the internal links of those pages, asked with HEAD; addresses that are not in the sitemap first, at most
-//            MAX_LINKS a run. External addresses are checked by pool-check.ts
+//            At most MAX_REREAD pages with an open finding are read as well, so that a repair shows the week after
+//   links    the internal links of those pages, asked with HEAD; targets of open findings first, then
+//            addresses that are not in the sitemap, at most MAX_LINKS a run. External addresses are checked by pool-check.ts
 //
 // Rules
 //   - Only reads the site. A page counts as wrong only for an answer it gave twice (404, 410, 5xx); a request without
 //     an answer is counted (no_answer), not reported.
 //   - More than half of the pages without an answer: the run fails (site_unreachable) and reports nothing. Our own
 //     outage is no translation error, and it must not mark old findings as fixed.
-//   - Findings go to SiteFindings. The table site_findings belongs to WP 1.6; until its writer is passed in, the run
-//     keeps the first KEPT findings in its output, where the dashboard shows them.
+//   - Findings go to SiteFindings (site-findings/record.ts, table site_findings) as check names and addresses. The
+//     texts stay in the output of the run, which keeps the first KEPT findings for the dashboard.
+//   - The store may only close what this run looked at: `read` names the pages per check, `unsure` the links on them that
+//     were not asked or gave no answer. A page that left the sitemap and does not open any more has no findings left.
+//   - A broken link that a home page of the sample has is stored for the home page only (menu, footer); any other for
+//     every page of the sample that has it.
 //   - The requests need the compatibility flag global_fetch_strictly_public (wrangler.jsonc): without it a request to
 //     our own zone passes the site Worker by.
 
@@ -26,6 +31,7 @@ import { checkPage, internalLinks, type SiteCheck } from './translation-check';
 export const TRANSLATION_CHECK_AGENT = 'translation_check' as const;
 export const PAGES_PER_LANGUAGE = 12;
 export const MAX_LINKS = 600;
+export const MAX_REREAD = 60;
 export const KEPT = 18;
 /** The output of a run is at most 8 KB. */
 const KEPT_EXAMPLE = 80;
@@ -41,13 +47,30 @@ export interface SiteFinding {
   example: string;
 }
 
-/** Where findings are kept: a (check, url) pair is one row with first and last seen. */
-export interface SiteFindings {
-  /** Stores the findings of one run; a stored one of these checks on a page of `pages` that is not found again is fixed. */
-  record(run: { at: Date; checks: readonly SiteCheck[]; pages: readonly string[]; findings: readonly SiteFinding[] }): Promise<void>;
+/** A finding as it is stored: addresses only. */
+export interface StoredFinding {
+  check: SiteCheck;
+  url: string;
+  /** The broken link, or ''. */
+  target: string;
 }
 
-export const CHECKS: readonly SiteCheck[] = ['english_leftover', 'decimal_separator', 'unit', 'link_broken', 'page_status'];
+export interface CheckedRun {
+  at: Date;
+  /** The pages each check looked at. */
+  read: Readonly<Record<SiteCheck, readonly string[]>>;
+  /** Links on those pages of which this run cannot tell whether they work. */
+  unsure: ReadonlyArray<Omit<StoredFinding, 'check'>>;
+  findings: readonly StoredFinding[];
+}
+
+/** Where findings are kept (site-findings/record.ts). */
+export interface SiteFindings {
+  /** The open findings, the one that was not looked at for the longest time first. */
+  open(): Promise<StoredFinding[]>;
+  /** Stores the findings of one run and closes the open ones that this run looked for and did not see. */
+  record(run: CheckedRun): Promise<void>;
+}
 
 export interface TranslationCheckDeps {
   at: Date;
@@ -121,16 +144,33 @@ export async function runTranslationCheck(env: OpsEnv, d: TranslationCheckDeps):
 
   const inSitemap = new Set<string>();
   const sample: Array<{ lang: Lang; url: string }> = [];
+  const homes = new Set<string>();
   for (const [lang, urls] of pagesByLanguage(await file.text(), origin)) {
     for (const u of urls) inSitemap.add(u);
-    for (const url of sampleOf(urls, week)) sample.push({ lang, url });
+    const pages = sampleOf(urls, week);
+    if (pages[0]) homes.add(pages[0]);
+    for (const url of pages) sample.push({ lang, url });
+  }
+
+  const open = (await d.findings?.open()) ?? [];
+  const asked = new Set(sample.map((s) => s.url));
+  let reread = 0;
+  for (const { url } of open) {
+    const lang = url.slice(origin.length + 1).split(/[/?#]/)[0] as Lang;
+    if (reread === MAX_REREAD || asked.has(url) || !url.startsWith(`${origin}/`) || !LANGUAGES.includes(lang)) continue;
+    asked.add(url);
+    sample.push({ lang, url });
+    reread++;
   }
 
   const findings: SiteFinding[] = [];
+  /** Pages that answered, pages whose text was read, and pages that no longer exist. */
   const checked: string[] = [];
+  const texts: string[] = [];
+  const gone: string[] = [];
   let noAnswer = 0;
-  /** Link -> the first page that has it. */
-  const links = new Map<string, string>();
+  /** Link -> the pages that have it. */
+  const links = new Map<string, string[]>();
   await eachOf(sample, async ({ lang, url }) => {
     const page = await ask(f, url, 'GET');
     if (!page) {
@@ -138,32 +178,61 @@ export async function runTranslationCheck(env: OpsEnv, d: TranslationCheckDeps):
       return;
     }
     checked.push(url);
+    if (page.status !== 200 && page.status < 500 && !inSitemap.has(url)) {
+      gone.push(url);
+      return;
+    }
     if (page.status !== 200) {
       findings.push({ check: 'page_status', url, count: 1, example: String(page.status) });
       return;
     }
+    texts.push(url);
     for (const found of checkPage(page.html, lang)) findings.push({ ...found, url });
-    for (const link of internalLinks(page.html, origin, url)) if (!links.has(link)) links.set(link, url);
+    for (const link of internalLinks(page.html, origin, url)) links.set(link, [...(links.get(link) ?? []), url]);
   });
   if (sample.length === 0 || noAnswer * 2 > sample.length) throw new SiteUnreachable();
 
-  const asked = new Set(sample.map((s) => s.url));
-  const toAsk = [...links.keys()].filter((l) => !asked.has(l)).sort((a, b) => Number(inSitemap.has(a)) - Number(inSitemap.has(b)) || (a < b ? -1 : 1));
-  const broken = new Map<string, SiteFinding>();
+  const wasBroken = new Set(open.map((o) => o.target));
+  const turn = (l: string): number => (wasBroken.has(l) ? 0 : inSitemap.has(l) ? 2 : 1);
+  const toAsk = [...links.keys()].filter((l) => !asked.has(l)).sort((a, b) => turn(a) - turn(b) || (a < b ? -1 : 1));
+  /** Links that work, and the status of those that do not. A page of the sample answered already. */
+  const works = new Set(texts);
+  const broken = new Map<string, number>();
   await eachOf(toAsk.slice(0, MAX_LINKS), async (link) => {
     const answer = await ask(f, link, 'HEAD');
     if (!answer) noAnswer++;
-    else if (isWrong(answer.status)) {
-      const url = links.get(link) as string;
-      const row = broken.get(url);
-      if (row) row.count++;
-      else broken.set(url, { check: 'link_broken', url, count: 1, example: `${answer.status} ${link}` });
-    }
+    else if (isWrong(answer.status)) broken.set(link, answer.status);
+    else works.add(link);
   });
-  findings.push(...broken.values());
+  const stored: StoredFinding[] = findings.map(({ check, url }) => ({ check, url, target: '' }));
+  const unsure: Array<{ url: string; target: string }> = [];
+  const byPage = new Map<string, SiteFinding>();
+  for (const target of [...links.keys()].sort()) {
+    if (works.has(target)) continue;
+    const pages = links.get(target) as string[];
+    const status = broken.get(target);
+    if (status === undefined) {
+      unsure.push(...pages.map((url) => ({ url, target })));
+      continue;
+    }
+    const onHome = pages.filter((url) => homes.has(url));
+    for (const url of onHome.length > 0 ? onHome : pages) {
+      stored.push({ check: 'link_broken', url, target });
+      const row = byPage.get(url);
+      if (row) row.count++;
+      else byPage.set(url, { check: 'link_broken', url, count: 1, example: `${status} ${target}` });
+    }
+  }
+  findings.push(...byPage.values());
   findings.sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : a.check < b.check ? -1 : 1));
 
-  await d.findings?.record({ at: d.at, checks: CHECKS, pages: checked, findings });
+  const read = [...texts, ...gone];
+  await d.findings?.record({
+    at: d.at,
+    read: { english_leftover: read, decimal_separator: read, unit: read, link_broken: read, page_status: checked },
+    unsure,
+    findings: stored,
+  });
   const by: Record<string, number> = {};
   for (const x of findings) by[x.check] = (by[x.check] ?? 0) + 1;
   return {

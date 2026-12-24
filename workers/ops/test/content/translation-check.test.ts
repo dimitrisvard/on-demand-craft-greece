@@ -112,7 +112,7 @@ describe('the run', () => {
       '/de/silent': 0,
     });
     const record = vi.fn<SiteFindings['record']>(async () => {});
-    const out = await runTranslationCheck(env(['/de', '/fr', '/it']), { at, fetch: s.fetchStub, findings: { record } });
+    const out = await runTranslationCheck(env(['/de', '/fr', '/it']), { at, fetch: s.fetchStub, findings: { open: async () => [], record } });
     const findings = [
       { check: 'english_leftover', url: `${ORIGIN}/de`, count: 1, example: ENGLISH },
       { check: 'link_broken', url: `${ORIGIN}/de`, count: 2, example: `404 ${ORIGIN}/de/also-gone` },
@@ -121,7 +121,21 @@ describe('the run', () => {
     ];
     expect(out).toMatchObject({ pages: 3, links: 4, no_answer: 1, found: 4, by_check: { english_leftover: 1, link_broken: 1, decimal_separator: 1, page_status: 1 }, findings });
     expect(record).toHaveBeenCalledTimes(1);
-    expect(record.mock.calls[0]![0]).toMatchObject({ at, pages: expect.arrayContaining([`${ORIGIN}/de`, `${ORIGIN}/fr`, `${ORIGIN}/it`]), findings });
+    const run = record.mock.calls[0]![0];
+    expect(run.at).toBe(at);
+    expect([...run.read.page_status].sort()).toEqual([`${ORIGIN}/de`, `${ORIGIN}/fr`, `${ORIGIN}/it`]);
+    // The text of a page that did not open was not read.
+    expect([...run.read.english_leftover].sort()).toEqual([`${ORIGIN}/de`, `${ORIGIN}/fr`]);
+    expect(run.unsure).toEqual([{ url: `${ORIGIN}/de`, target: `${ORIGIN}/de/silent` }]);
+    // Addresses only: the example stays in the output of the run.
+    expect(run.findings).toHaveLength(5);
+    expect(run.findings).toEqual(expect.arrayContaining([
+      { check: 'english_leftover', url: `${ORIGIN}/de`, target: '' },
+      { check: 'link_broken', url: `${ORIGIN}/de`, target: `${ORIGIN}/de/also-gone` },
+      { check: 'link_broken', url: `${ORIGIN}/de`, target: `${ORIGIN}/de/gone` },
+      { check: 'decimal_separator', url: `${ORIGIN}/fr`, target: '' },
+      { check: 'page_status', url: `${ORIGIN}/it`, target: '' },
+    ]));
     // A wrong answer is asked for twice before it counts; only GET and HEAD are ever sent.
     expect(s.calls.filter((c) => c === 'HEAD /de/gone')).toHaveLength(2);
     expect(s.calls.every((c) => /^(GET|HEAD) /.test(c))).toBe(true);
@@ -130,7 +144,7 @@ describe('the run', () => {
   it('our own outage is not a finding: the run fails and stores nothing', async () => {
     const record = vi.fn<SiteFindings['record']>(async () => {});
     const s = site({ '/de': 0, '/fr': 0, '/it': page('<p>ok</p>') });
-    await expect(runTranslationCheck(env(['/de', '/fr', '/it']), { at, fetch: s.fetchStub, findings: { record } })).rejects.toMatchObject({ name: 'site_unreachable' });
+    await expect(runTranslationCheck(env(['/de', '/fr', '/it']), { at, fetch: s.fetchStub, findings: { open: async () => [], record } })).rejects.toMatchObject({ name: 'site_unreachable' });
     await expect(runTranslationCheck(env([]), { at, fetch: s.fetchStub })).rejects.toMatchObject({ name: 'site_unreachable' });
     await expect(runTranslationCheck(env(null), { at, fetch: s.fetchStub })).rejects.toMatchObject({ code: 'config_missing' });
     expect(record).not.toHaveBeenCalled();

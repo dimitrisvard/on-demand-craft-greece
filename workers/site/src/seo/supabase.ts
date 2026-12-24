@@ -423,6 +423,19 @@ export async function fetchContentPage(c: SeoCaches, io: SupabaseIo, lang: strin
   return row;
 }
 
+/**
+ * A second lookup after a failed one, for an address that is no known page (roadmap WP 1.6). One failed database read used
+ * to answer such an address with the app shell and 200, for the 30 s the isolate keeps the failure. undefined = the
+ * second lookup failed as well; then nobody knows whether the page exists.
+ */
+export async function retryContentPage(c: SeoCaches, io: SupabaseIo, lang: string, slug: string): Promise<ContentPageRow | null | undefined> {
+  const failure: RawResult<ContentPageRow | null> = { data: null, failed: true };
+  const { data: row, failed } = await raceTimeout(fetchContentPageRaw(io, lang, slug), failure);
+  if (failed) return undefined;
+  cacheLookup(c.cp, [lang, slug], row, !!row && (slug === row.slug || slug === row.localized_slug), io);
+  return row;
+}
+
 // middleware.ts:377-404
 export async function fetchContentPageAlternates(c: SeoCaches, io: SupabaseIo, canonical: string): Promise<Record<string, string | null>> {
   const parts = [canonical];

@@ -19,6 +19,8 @@ waits for one click until you remove that rule:
 
 Rollback stays one action: Actions → "Cloudflare production (microns-site)" → Run workflow → action `deploy`,
 an older version ID (every run prints its version ID in the summary), confirm `production`.
+When the site check after a deploy finds something worse than before, the run is red and a Telegram message links to
+this page. The new version stays live until you go back.
 
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
@@ -136,11 +138,16 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
+- **C7 Repair site errors at night:** the site is checked every night, and the daily digest lists what was found. After a few
+  nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
+  articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
+  Off = findings are only listed.
 - **C7 Calculators:** Settings → Automation flags → **Calculators**: choose the calculators visitors may use and switch it on.
   Read the pages in the languages you know first. They enter the sitemap with its next daily build.
   - The laser cutting estimate stays off until it has rates. Send them for each material and thickness range as a lowest
     and a highest price in EUR per square metre of sheet, and a minimum order value if there is one. Visitors can see these rates.
-  - **Translation check** on the same page reads some pages of each language every Tuesday and lists what looks wrong. It sends nothing.
+  - **Translation check** on the same page reads some pages of each language every Tuesday. The daily digest
+    counts what looks wrong under "needs a look"; the texts are in the run. It repairs nothing.
 
 ## D. After each deploy (5 minutes)
 
