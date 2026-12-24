@@ -3,7 +3,8 @@
 // Rules
 //   - A card carries business fields only: RFQ/PO number, company, country, language, masked sender, parts count,
 //     file kinds, totals, confidence, flags and the dashboard link. Never an e-mail body, a full e-mail address, a
-//     model's free text or a token.
+//     model's free text or a token. The one exception is card.text of a draft card (draft.ts): the owner approves that
+//     text, so Telegram shows it; approval.request() never stores it in agent_runs.
 //   - title <= 120 characters, at most 12 lines, each value <= 200 characters; allowed_verbs is a subset of the keys
 //     of VERB_CODES[kind].
 //   - The Telegram rendering uses HTML parse mode with every value escaped, stays within 4,096 characters and has
@@ -29,12 +30,21 @@ export interface CardV1 {
   allowed_verbs: string[];
   /** `${SITE_ORIGIN}/dashboard/approvals?run=<run_id>` (intake: /dashboard/rfq-inbox?email=<id>). */
   open_url: string;
+  /** Button texts that differ from VERB_LABELS. */
+  verb_labels?: Record<string, string>;
+  /** A second link button above "Open" (http or https). */
+  link?: { label: string; url: string };
+  /** draft cards only, never stored: the text to approve; copy = shown as a block that Telegram copies on a tap. */
+  text?: { body: string; copy: boolean };
 }
 
 export const CARD_TITLE_MAX = 120;
 export const CARD_LINES_MAX = 12;
 export const CARD_VALUE_MAX = 200;
 export const TELEGRAM_TEXT_MAX = 4096;
+
+/** Added to a text that does not fit; the card then has no approve button, because nobody approves half a text. */
+export const TEXT_CUT_NOTICE = 'The text is longer than a Telegram message. Read and copy it on the dashboard.';
 
 export interface TelegramCardMessage {
   text: string;
@@ -106,15 +116,30 @@ export function renderTelegram(c: CardV1, token: string | null): TelegramCardMes
     if (shortened) body += prefix + shortened;
     break;
   }
+  let cut = false;
+  if (card.text) {
+    const [open, close] = card.text.copy ? ['<pre>', '</pre>'] : ['', ''];
+    const value = escapeHtml(card.text.body);
+    const room = budget - open.length - close.length - 2;
+    if (value.length <= room) body += `\n\n${open}${value}${close}`;
+    else {
+      cut = true;
+      const start = card.text.copy ? '' : escapedPrefix(card.text.body, room - TEXT_CUT_NOTICE.length - 9);
+      const parts = `${start ? `\n\n${start}` : ''}\n\n<i>${TEXT_CUT_NOTICE}</i>`;
+      if (parts.length <= budget) body += parts;
+    }
+  }
   const text = head + body + tail;
   const keyboard: unknown[][] = [];
   if (token !== null) {
     const row = card.allowed_verbs
+      .filter((verb) => !(cut && verb === 'approve'))
       .map((verb) => ({ verb, code: VERB_CODES[card.kind]?.[verb] ?? null }))
       .filter((b): b is { verb: string; code: string } => b.code !== null)
-      .map((b) => ({ text: VERB_LABELS[b.verb] ?? b.verb, callback_data: callbackData(token, b.code) }));
+      .map((b) => ({ text: card.verb_labels?.[b.verb] ?? VERB_LABELS[b.verb] ?? b.verb, callback_data: callbackData(token, b.code) }));
     if (row.length) keyboard.push(row);
   }
+  if (card.link) keyboard.push([{ text: card.link.label, url: card.link.url }]);
   keyboard.push([{ text: 'Open', url: card.open_url }]);
   return { text, reply_markup: { inline_keyboard: keyboard } };
 }
@@ -124,7 +149,8 @@ export function decidedCard(c: CardV1, decision: { label: string; actor: string;
   const at = decision.at.toISOString().slice(0, 16).replace('T', ' ');
   const lines = c.lines.slice(0, CARD_LINES_MAX - 1);
   lines.push({ label: 'Decision', value: `${decision.label} by ${decision.actor} at ${at} UTC` });
-  return { ...c, lines, allowed_verbs: [] };
+  const { text: _text, link: _link, ...rest } = c;
+  return { ...rest, lines, allowed_verbs: [] };
 }
 
 /** Dashboard link of a card: approvals page by run, the inbox page by inbound e-mail for intake cards. */

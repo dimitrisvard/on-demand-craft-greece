@@ -601,6 +601,19 @@ describe('start test_card', () => {
   });
 });
 
+describe('start test_draft', () => {
+  it('ADMIN only: one hand-over draft with its card; nothing is queued', async () => {
+    const s = setup();
+    const start = (who: typeof ADMIN) => app(s.ports, who, 'start').request('https://x/api/agent/start', post({ v: 1, kind: 'test_draft' }), s.env);
+    expect((await start(STAFF as typeof ADMIN)).status).toBe(403);
+    expect(s.ports.db.rows('drafts')).toEqual([]);
+    const result = await body(await start(ADMIN));
+    expect(isStartResult(result)).toBe(true);
+    expect(s.ports.db.rows('drafts')).toMatchObject([{ channel: 'test', status: 'pending', agent_run_id: result.instance_id }]);
+    expect(s.ports.telegram.cards[0].card).toMatchObject({ kind: 'draft', allowed_verbs: ['approve', 'edit', 'reject'], verb_labels: { approve: 'Approve' } });
+  });
+});
+
 // ----- staff file previews -----
 
 const QUOTE_KEY = `quotes/${RFQ}/v2/quote.pdf`;

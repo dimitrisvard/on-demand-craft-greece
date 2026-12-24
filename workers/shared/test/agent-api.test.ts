@@ -65,10 +65,10 @@ describe('VERB_CODES', () => {
     }
   });
 
-  it('has no edit verb (a quote is approved with optional edits) and only dashboard-only change_partner', () => {
+  it('has no edit verb (a quote is approved with optional edits) and only change_partner and the edit of a draft are dashboard-only', () => {
     expect(Object.keys(VERB_CODES.quote)).toEqual(['approve', 'reject']);
     const dashboardOnly = CARD_KINDS.flatMap((k) => Object.entries(VERB_CODES[k]).filter(([, c]) => c === null).map(([v]) => `${k}.${v}`));
-    expect(dashboardOnly).toEqual(['handoff.change_partner']);
+    expect(dashboardOnly).toEqual(['handoff.change_partner', 'draft.edit']);
   });
 
   it('answers null for an unknown code or a code of another kind', () => {
@@ -159,6 +159,8 @@ describe('type guards', () => {
 
   it('start body: one shape per kind', () => {
     expect(isStartBody({ v: 1, kind: 'test_card' })).toBe(true);
+    expect(isStartBody({ v: 1, kind: 'test_draft' })).toBe(true);
+    expect(isStartBody({ v: 1, kind: 'test_draft', body: 'x' })).toBe(false);
     expect(isStartBody({ v: 1, kind: 'quote', rfq_id: 'x' })).toBe(false);
     expect(isStartBody({ v: 1, kind: 'quote' })).toBe(false);
   });

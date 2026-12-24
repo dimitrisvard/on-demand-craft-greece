@@ -16,6 +16,7 @@
 //   - The reminder replaces only the card fields of output: every other output field the request step stored
 //     (line_count, quote_workflow_id, order_id, candidates, ...) is kept, so decide() applies the same limits to the
 //     reminder card as to the first one.
+//   - card.text (the text of a draft, roadmap WP 1.2) goes to Telegram and is never stored in output.
 //   - The reminder is issued only while the run still waits on the token it had when the step started: the PATCH is
 //     conditional on status 'waiting_human' and that token hash. A run decided in the meantime keeps its decision
 //     (its event is already buffered for the second wait): no new token is stored and the reminder card that was
@@ -35,6 +36,8 @@ export interface RequestExtra {
   patch?: AgentRunPatch;
   /** Further output fields stored beside the card fields (e.g. candidates of a reply_pick card). */
   output?: Record<string, unknown>;
+  /** Turn this Telegram message into the new card instead of sending another one (a new one when that fails). */
+  replace_message_id?: number | null;
 }
 
 /** Output fields request() writes for the card; every other output field belongs to the caller. */
@@ -63,12 +66,24 @@ async function issue(env: OpsEnv, ports: Ports, r: { run_id: string; card: CardV
   const { token, sha256 } = newApprovalToken();
   const tokenHash = await sha256;
   let telegram_message_id: number | null = null;
-  try {
-    const sent = await ports.telegram.sendCard(card, env.AGENT_APPROVAL_SECRET ? token : null);
-    telegram_message_id = sent.message_id;
-  } catch {
-    console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: r.run_id, kind: card.kind }));
+  const buttonToken = env.AGENT_APPROVAL_SECRET ? token : null;
+  if (typeof extra.replace_message_id === 'number') {
+    try {
+      await ports.telegram.editCard(extra.replace_message_id, card, buttonToken);
+      telegram_message_id = extra.replace_message_id;
+    } catch {
+      console.error(formatLogLine(LOG_PREFIX, 'card edit failed', { run_id: r.run_id }));
+    }
   }
+  if (telegram_message_id === null) {
+    try {
+      const sent = await ports.telegram.sendCard(card, buttonToken);
+      telegram_message_id = sent.message_id;
+    } catch {
+      console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: r.run_id, kind: card.kind }));
+    }
+  }
+  const { text: _text, ...storedCard } = card;
   const patch: AgentRunPatch = {
     ...extra.patch,
     status: 'waiting_human',
@@ -78,7 +93,7 @@ async function issue(env: OpsEnv, ports: Ports, r: { run_id: string; card: CardV
       ...extra.output,
       card_kind: card.kind,
       allowed_verbs: card.allowed_verbs,
-      card,
+      card: storedCard,
       telegram_message_id,
     },
   };
@@ -118,10 +133,10 @@ export function isWaitTimeout(e: unknown): boolean {
 }
 
 /** Removes the buttons of a Telegram card (best effort; the stored hash decides what is accepted anyway). */
-async function retireCard(ports: Ports, runId: string, messageId: unknown, card: unknown, label: string): Promise<void> {
+export async function retireCard(ports: Ports, runId: string, messageId: unknown, card: unknown, label: string, actor = 'system'): Promise<void> {
   if (typeof messageId !== 'number' || !card || typeof card !== 'object') return;
   try {
-    await ports.telegram.editCard(messageId, decidedCard(card as CardV1, { label, actor: 'system', at: ports.clock.now() }));
+    await ports.telegram.editCard(messageId, decidedCard(card as CardV1, { label, actor, at: ports.clock.now() }));
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'card edit failed', { run_id: runId }));
   }

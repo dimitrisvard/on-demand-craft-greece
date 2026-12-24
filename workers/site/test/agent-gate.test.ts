@@ -326,9 +326,11 @@ describe('AG-4 flag edits (ADMIN)', () => {
 describe('AG-6 start', () => {
   const call = (body: unknown, user: FakeUser): ApiCall => ({ endpoint: 'agent', action: 'start', functionUrl: '/api/agent/start', body, headers: bearer(user) });
 
-  it("'test_card' is ADMIN only; quote and rfq_intake for STAFF", async () => {
+  it("'test_card' and 'test_draft' are ADMIN only; quote and rfq_intake for STAFF", async () => {
     await expectDeny(await gate(call({ v: 1, kind: 'test_card' }, users.STAFF)), 403, 'forbidden');
     expectAllow(await gate(call({ v: 1, kind: 'test_card' }, users.ADMIN)));
+    await expectDeny(await gate(call({ v: 1, kind: 'test_draft' }, users.STAFF)), 403, 'forbidden');
+    expectAllow(await gate(call({ v: 1, kind: 'test_draft' }, users.ADMIN)));
     expectAllow(await gate(call({ v: 1, kind: 'rfq_intake', inbound_email_id: RUN }, users.STAFF)));
   });
 

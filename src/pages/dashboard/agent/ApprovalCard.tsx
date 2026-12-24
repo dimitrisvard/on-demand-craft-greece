@@ -110,14 +110,14 @@ export function ApprovalCard({ run, api, highlighted = false, onChanged }: Appro
           {verbs.map((verb) => {
             if (INPUT_VERBS[verb]) {
               return (
-                <Button key={verb} size="sm" variant="outline" disabled title={INPUT_VERBS[verb]}>
+                <Button key={verb} size="sm" className="h-11 sm:h-9" variant="outline" disabled title={INPUT_VERBS[verb]}>
                   {VERB_LABELS[verb] ?? verb}
                 </Button>
               );
             }
             if (kind === 'quote' && verb === 'approve') {
               return (
-                <Button key={verb} size="sm" disabled={disabled} onClick={() => setEditorOpen(true)} data-testid="verb-approve-review">
+                <Button key={verb} size="sm" className="h-11 sm:h-9" disabled={disabled} onClick={() => setEditorOpen(true)} data-testid="verb-approve-review">
                   Review and approve
                 </Button>
               );
@@ -126,6 +126,7 @@ export function ApprovalCard({ run, api, highlighted = false, onChanged }: Appro
               <Button
                 key={verb}
                 size="sm"
+                className="h-11 sm:h-9"
                 variant={verb === 'reject' || verb === 'not_rfq' || verb === 'dismiss' ? 'outline' : 'default'}
                 disabled={disabled}
                 onClick={() => decide.mutate(verb)}

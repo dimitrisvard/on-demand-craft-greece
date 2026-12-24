@@ -60,7 +60,9 @@ export type AgentKey =
   | 'marketing.send'
   | 'marketing.followups'
   | 'marketing.warmup'
-  | 'ops_digest';
+  | 'ops_digest'
+  /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
+  | 'drafts';
 
 /** = agent_runs_trigger_check. */
 export type RunTrigger = 'email' | 'cron' | 'queue' | 'workflow' | 'dashboard' | 'telegram' | 'mcp' | 'manual';

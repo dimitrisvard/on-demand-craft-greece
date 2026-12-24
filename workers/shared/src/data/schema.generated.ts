@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0308_attribution_consent_events+6c207f20616d',
+  version: '0309_drafts+49ce57d2a9ad',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -594,6 +594,41 @@ export const SCHEMA: SchemaMeta = {
         { name: 'mobile', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
         { name: 'user_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+      ],
+    },
+    drafts: {
+      name: 'drafts', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['channel', 'dedupe_key']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'channel', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'dedupe_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
+        { name: 'title', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'subject', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'body', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'version', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '1', json: 1 } },
+        { name: 'versions', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'target', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'target_url', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'details', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'meta', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'subject_type', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'subject_id', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'agent_run_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'decided_by', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'decided_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'send_started_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'sent_ref', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'finished_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     feature_flags: {
@@ -2306,6 +2341,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'customers_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'customers_email_unique', columns: ['email'], primary: false, where: null, expression: false },
     { name: 'customers_email_unique_idx', columns: ['email'], primary: false, where: '"email" IS NOT NULL', expression: true },
+  ],
+  drafts: [
+    { name: 'drafts_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'drafts_channel_dedupe_key', columns: ['channel', 'dedupe_key'], primary: false, where: null, expression: false },
   ],
   feature_flags: [
     { name: 'feature_flags_pkey', columns: ['key', 'tenant_id'], primary: true, where: null, expression: false },

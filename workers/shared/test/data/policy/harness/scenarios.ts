@@ -311,6 +311,9 @@ export const SCENARIOS: readonly Scenario[] = [
   // Source of each request (roadmap WP 1.1).
   single('lead_attribution', () => ({ id: newId(), subject_type: 'rfq', subject_id: newId(), channel: 'web_form' }),
     () => ({ id: newId(), subject_type: 'rfq', subject_id: newId(), channel: 'email' }), { language: 'de' }),
+  // Texts waiting for approval (roadmap WP 1.2).
+  single('drafts', () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'Seeded', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }),
+    () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'New', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }), { title: 'touched' }),
   // Outbound link pool and its article assignments (SEO work order 15 Dec 2026, Phase 2.4).
   single('outbound_link_pool', () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'Seeded', url: 'https://www.iso.org/standard/1.html' }),
     () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'New', url: 'https://www.iso.org/standard/2.html' }), { note: 'touched' }),

@@ -5,7 +5,8 @@
 //   2 Load    agent_runs?approval_token_sha256=eq.<h>&status=eq.waiting_human; none -> already_decided;
 //             run_id given and different -> not_found
 //   3 Verb    telegram: verb from VERB_CODES[output.card_kind] by code; every channel: verb in output.allowed_verbs,
-//             else verb_not_allowed; edits only with card kind 'quote', verb 'approve', channel 'dashboard'
+//             else verb_not_allowed; edits only on the dashboard, with kind 'quote' + 'approve' or kind 'draft' +
+//             'approve' or 'edit' (which needs them); a draft card is not decided over MCP (the owner reads the text)
 //   4 Claim   rpc/agent_run_claim_approval(h, {channel, actor, verb, note?}); no row -> already_decided
 //   5 Act     Workflow event, terminate (reject), restart from the failed step (retry on a failure card) or dismiss
 //   6 Card    the Telegram card is edited for every channel ("<label> by <actor> at <time>", buttons removed)
@@ -19,6 +20,8 @@
 //   test + dismiss      close 'succeeded' ('dismissed')
 //   intake + not_rfq    inbound_emails row 'rejected', instance terminated, run closed 'cancelled' ('terminated')
 //   quote + reject      quote_workflows row 'rejected', instance terminated, run closed 'cancelled' ('terminated')
+//   draft (any verb)    decideDraft() of src/drafts/, which also changes the Telegram card (step 6 is left out);
+//                       'event_sent' when the card stays open or the draft is on its way, else 'dismissed'
 //   other verbs         Workflow run: the card kind's event (DECISION_EVENTS) with a DecisionEventPayload
 //                       ('event_sent'); a run without a Workflow instance (cards of queue consumers): an
 //                       agent-events message {type: 'decision'} for the consumer that owns the card ('event_sent');
@@ -27,6 +30,7 @@
 //                       parked_reason 'failed' for a failure card, human_action cleared; written only while the run
 //                       is still in the claimed state) and the error is rethrown, so the same card can be decided
 //                       again; the Telegram card keeps its buttons
+// Edits of a draft: subject and text within the limits of shared/src/business/drafts.ts, nothing else.
 // Edits (dashboard, quote approve): line numbers 1..output.line_count (1..1,000 when the card does not say), unique;
 // prices and shipping 0..10,000,000; notes <= 500 chars; draft subject <= 200 and body <= 10,000 chars; no HTML.
 
@@ -44,8 +48,10 @@ import {
   type DecisionResult,
   type QuoteEdits,
 } from '../../../shared/src/agent-api';
+import { draftTextProblem } from '../../../shared/src/business/drafts';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { findWaitingRunByTokenHash, reopenClaimedRun, type WaitingRun } from '../db/repos/agent-runs';
+import { decideDraft } from '../drafts/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { AgentEventV1 } from '../queues/messages';
 import type { Ports } from '../ports/index';
@@ -160,6 +166,12 @@ export function editsProblem(edits: QuoteEdits, lineCount: number | null): strin
   if (d?.subject !== undefined && (d.subject.length > SUBJECT_MAX || HTML_RE.test(d.subject))) return 'subject';
   if (d?.body_text !== undefined && (d.body_text.length > BODY_MAX || HTML_RE.test(d.body_text))) return 'body_text';
   return null;
+}
+
+/** Edits of a draft card: a changed subject or text only. */
+export function draftEditsProblem(edits: QuoteEdits): string | null {
+  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined) return 'shape';
+  return draftTextProblem({ subject: edits.drafts.subject, body: edits.drafts.body_text });
 }
 
 /** The Workflow binding of a run (by instance id prefix). */
@@ -293,7 +305,11 @@ export async function decide(env: OpsEnv, ports: Ports, i: DecideInput): Promise
   // 3 Verb
   const verb = i.channel === 'telegram' ? verbForCode(kind, i.code as string) : (i.verb as string);
   if (!verb || !allowedVerbsOf(output).includes(verb)) return fail('verb_not_allowed');
-  if (i.edits !== undefined) {
+  if (kind === 'draft') {
+    if (i.channel === 'mcp') return fail('verb_not_allowed');
+    if (verb === 'edit' ? i.edits === undefined : i.edits !== undefined && verb !== 'approve') return fail('bad_request');
+    if (i.edits !== undefined && (i.channel !== 'dashboard' || draftEditsProblem(i.edits))) return fail('bad_request');
+  } else if (i.edits !== undefined) {
     if (kind !== 'quote' || verb !== 'approve' || i.channel !== 'dashboard') return fail('bad_request');
     const lineCount = typeof output.line_count === 'number' && Number.isSafeInteger(output.line_count) && output.line_count > 0 ? output.line_count : null;
     if (editsProblem(i.edits, lineCount)) return fail('bad_request');
@@ -308,19 +324,21 @@ export async function decide(env: OpsEnv, ports: Ports, i: DecideInput): Promise
 
   // 5 Act (a decision that cannot be carried out puts the run back to waiting on the same token, then rethrows)
   let outcome: DecisionOutcome;
+  let draftLabel: string | null = null;
   try {
-    outcome = await act(env, ports, run, kind, verb, i, output);
+    if (kind === 'draft') ({ outcome, label: draftLabel } = await decideDraft(env, ports, run, output, { verb, actor: i.actor, channel: i.channel, edits: i.edits }));
+    else outcome = await act(env, ports, run, kind, verb, i, output);
   } catch (error) {
     await reopen(ports, run.id, tokenHash, kind);
     console.error(formatLogLine(LOG_PREFIX, 'decision not applied', { run_id: run.id, kind, verb, channel: i.channel }));
     throw error;
   }
-  const text = outcome === 'dismissed' && verb === 'retry' ? 'Retry not possible; closed' : label(verb);
+  const text = draftLabel ?? (outcome === 'dismissed' && verb === 'retry' ? 'Retry not possible; closed' : label(verb));
 
   // 6 Card
   const messageId = output.telegram_message_id;
   const card = output.card as CardV1 | undefined;
-  if (typeof messageId === 'number' && card && typeof card === 'object') {
+  if (kind !== 'draft' && typeof messageId === 'number' && card && typeof card === 'object') {
     try {
       await ports.telegram.editCard(messageId, decidedCard(card, { label: text, actor: i.actor, at: ports.clock.now() }));
     } catch {

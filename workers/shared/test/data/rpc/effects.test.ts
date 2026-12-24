@@ -128,4 +128,17 @@ describe('retention', () => {
     expect(await w.rpc('agent_retention_purge', {})).toEqual({ runs_deleted: 0, emails_deleted: 0, excerpts_cleared: 0, run_outputs_cleared: 0 });
     expect(w.rows('lead_attribution').map((r) => [r.subject_id, r.landing_path, r.gclid])).toEqual([[RFQ, '/de', null], [second, '/de', 'Cj0KCQiA_abc-123']]);
   });
+
+  it('the purge deletes closed drafts after 13 months and the drafts of deleted requests; open ones stay', async () => {
+    const { w } = world();
+    await w.insert('rfqs', [rfqRow('draft')]);
+    const old = new Date(w.now.getTime() - 400 * 86_400_000).toISOString();
+    const draft = (dedupe_key: string, o: Record<string, unknown>) => ({ dedupe_key, channel: 'test', source: 'test', title: 't', body: 'b', status: 'sent', expires_at: old, subject_type: null, subject_id: null, created_at: w.now.toISOString(), ...o });
+    await w.insert('drafts', [
+      draft('old', { created_at: old }), draft('old-open', { created_at: old, status: 'pending' }), draft('new', {}),
+      draft('gone', { subject_type: 'rfq', subject_id: RFQ.replace(/1$/, '3') }), draft('kept', { subject_type: 'rfq', subject_id: RFQ }),
+    ]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('drafts').map((r) => r.dedupe_key).sort()).toEqual(['kept', 'new', 'old-open']);
+  });
 });

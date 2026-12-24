@@ -1,7 +1,7 @@
 // Staff and admin actions of /api/agent/* served by microns-ops (called from src/routes/agent.ts):
 //   status  GET   STAFF or ADMIN        AgentStatus
 //   flag    POST  ADMIN                 FlagEditBody -> FlagEditResult (feature_flags row, then KV write-through)
-//   start   POST  STAFF or ADMIN        StartBody -> StartResult ('test_card' ADMIN only)
+//   start   POST  STAFF or ADMIN        StartBody -> StartResult ('test_card', 'test_draft' ADMIN only)
 //   file    GET   STAFF or ADMIN        staff preview of an R2 object under the fixed key patterns
 // The principal comes from the OpsCall the site built (c.var.call), never from a request header. The site gate
 // checks the same rules first (workers/site/src/auth/gate.ts, AG-4…AG-7); every rule is checked here again.
@@ -33,6 +33,8 @@
 //                      on updated_at); a failure then answers 500.
 //          test_card   ADMIN; one 'eval' run (trigger dashboard, key 'test-card:<uuid>') waiting on a 'test' card
 //                      with the single verb 'dismiss' (approval.request sends it to Telegram); instance_id = run id.
+//          test_draft  ADMIN; one draft of the hand-over channel 'test' (src/drafts/), to try approve, edit and
+//                      hand-over on Telegram and the dashboard; it is sent nowhere
 // file     key in parameter k: exactly one, no encoded slash or backslash, no '..' or backslash, and one of the
 //          patterns of STAFF_FILE_KEY_RE, else 403 {"error":"forbidden"} without detail; a missing object 404.
 //          PDFs are served inline (dashboard preview), everything else as an attachment; .eml files as
@@ -65,6 +67,7 @@ import { openRun, type RunStatus } from '../agents/runs';
 import type { Filter } from '../db/postgrest';
 import { DEFAULT_TENANT_ID, getFlagRow, updateFlagIfRev, writeThrough } from '../db/repos/feature-flags';
 import { getInboundEmail, type InboundStatus } from '../db/repos/inbound-emails';
+import { createDraft } from '../drafts/index';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 
@@ -353,6 +356,21 @@ export function createAgentAdminHandlers(portsFor: (env: OpsEnv) => Ports = (env
     return ok({ v: 1, ok: true, instance_id: opened.run_id, created: true } satisfies StartResult);
   }
 
+  async function startTestDraft(c: Context<OpsHono>, ports: Ports): Promise<Response> {
+    const draft = await createDraft(c.env, ports, {
+      channel: 'test',
+      source: 'dashboard',
+      dedupe_key: crypto.randomUUID(),
+      title: 'Test draft',
+      body: 'This is a test. Nothing is sent.\n\nChange this text on the dashboard, approve it, copy it, then mark it as posted.',
+      target_url: `${c.env.SITE_ORIGIN.replace(/\/+$/, '')}/dashboard/approvals`,
+      trigger: 'dashboard',
+      tenant_id: tenantOf(c.env),
+    });
+    log('agent start', { kind: 'test_draft', outcome: 'created' });
+    return ok({ v: 1, ok: true, instance_id: draft.run_id, created: true } satisfies StartResult);
+  }
+
   async function handleStart(c: Context<OpsHono>): Promise<Response> {
     const principal = c.var.call.principal;
     if (!staffPrincipal(principal)) return fail(403, 'forbidden');
@@ -360,7 +378,7 @@ export function createAgentAdminHandlers(portsFor: (env: OpsEnv) => Ports = (env
     if (!read.ok) return read.response;
     if (!isStartBody(read.body)) return fail(400, 'bad_request');
     const body = read.body;
-    if (body.kind === 'test_card' && principal.class !== 'ADMIN') return fail(403, 'forbidden');
+    if ((body.kind === 'test_card' || body.kind === 'test_draft') && principal.class !== 'ADMIN') return fail(403, 'forbidden');
     const ports = portsFor(c.env);
     try {
       switch (body.kind) {
@@ -370,6 +388,8 @@ export function createAgentAdminHandlers(portsFor: (env: OpsEnv) => Ports = (env
           return await startIntake(c, ports, principal.uid, body.inbound_email_id);
         case 'test_card':
           return await startTestCard(c, ports);
+        case 'test_draft':
+          return await startTestDraft(c, ports);
       }
     } catch (error) {
       if (error instanceof ConfigMissingError) return configError(LOG_PREFIX, error.names);

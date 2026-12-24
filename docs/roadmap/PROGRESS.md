@@ -9,7 +9,8 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 |---|---|---|---|
 | 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
 | 2 | WP 0.1 Secret scan | done | |
-| 3 | WP 1.1 Source on every lead, consent, activity log | done | |
+| 3 | WP 1.1 Source on every lead, consent, activity log | done | 24 Dec, ops `a272ab1c` |
+| 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -43,11 +44,50 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Visitor values that need consent: `src/lib/attribution.ts` keeps them in memory; `applyVisitConsent()` stores or removes
   them after each click on the banner. A new stored entry also goes into `cookieTables()` (`middleware/labels/legalLabels.ts`).
 - A table hook may add statements to a delete: `afterDelete` in `workers/shared/src/data/hooks.ts`.
+- A text that needs the owner's yes (`drafts`): `createDraft(env, ports, { channel, source, dedupe_key, title, body, ... })`
+  in `workers/ops/src/drafts/index.ts` stores it and puts the card on Telegram and the Approvals page. One draft per
+  channel and `dedupe_key`, for ever; safe to repeat. Never put an address in `target`, `details` or `meta`
+  (`maskEmail`); set `subject_type: 'rfq'` for a request's draft, so that it is deleted with the request.
+  The producer checks its own flag first.
+- New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
+  approved draft = one entry in `DRAFT_SENDERS` (`workers/ops/src/drafts/senders.ts`); without it the channel is
+  hand-over. `hand_over_only` channels cannot get a sender (type, registry and lookup refuse it).
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
 
+## Unflagged public changes
+
+What visitors can see without a switch; newest last.
+
+- WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
+
 ## Entries
+
+### WP 1.2 Approval inbox for drafts
+
+- **Changed:** table `drafts`, card kind `draft`, one producer function, a sender registry (see the Map). Approving a
+  hand-over draft turns its card into "Open and paste" (text to copy, link), then "Mark as posted" or "Not posted".
+  A text can be changed on the dashboard; every version is kept and the old Telegram buttons stop working.
+  The Approvals page is one list, newest first, with a filter by channel. Admins have "Send test draft".
+- **No sender is registered yet**, so every channel is hand-over today. Hand-over only for good: Reddit, Techpilot,
+  directories, outreach e-mail, social scripts, test.
+- **Differs from the plan text:** only a real send goes through the agent-events queue. Hand-over, save, reject and posted
+  are done at once in `decide()`, so the card changes while the owner looks at it.
+- **Rules worth knowing:** a card approves only the version it shows. A text too long for Telegram cannot be approved
+  there. Drafts cannot be decided over MCP. A failed send brings the card back; a sender that cannot repeat safely is
+  started once per approval. No answer for 7 days: `expired`, no reminder. Closed drafts are deleted after 13 months.
+- **Checked:** approval from a Telegram code and from the dashboard, each exactly once; hand-over never queues or sends,
+  also with a forged queue message; send, retry, refusal, unclear end, expiry (real engine, migrated schema, test senders).
+  Page in the browser at 390 and 1280 px with a stubbed backend: no sideways scrolling, buttons 44 px at 390, edit, copy
+  and open: [list](screenshots/wp-1-2-approvals-390.png), [open and paste](screenshots/wp-1-2-open-and-paste-390.png)
+  (made-up data). Telegram limits read in the Bot API page on 24 December.
+- **Flags:** none; each producer brings its own. **Migrations:** 0309 (one new table). **Deploy:** pending; ops first
+- **Tests changed on purpose:** the lists of tables, verbs and start kinds; the pending list is now newest first.
+- **Not checked:** a real Telegram chat and the real queue; copying on a real phone; `tests/e2e/agent-dashboard.spec.ts`
+  (its runner is not installed here).
+- **For WP 1.7:** the weekly digest counts a draft that waits longer than 48 hours as a stale run.
+- **Owner:** the test draft, `OWNER-TASKS.md` D6.
 
 ### WP 1.1 Source on every lead, consent, activity log
 
@@ -66,7 +106,8 @@ pictures); it was red before this run. The nightly full audit also reports `unkn
 - **Checked:** web request, e-mail request and won quote each leave one attribution row and the right events (real
   engine on the migrated schema); missing tables, a dead queue and a hanging database change no answer. Requests list at
   390 and 1280 px and the capture in the browser, both with a stubbed backend. Full suite green.
-- **Flags:** none. **Migrations:** 0308 (three new tables, nothing changed). **Deploy:** pending; ops first
+- **Flags:** none. **Migrations:** 0308 (three new tables, nothing changed). **Deploy:** 24 December, live; ops version
+  `a272ab1c-2405-4937-ae7d-ace4673f3f00`, site released in run 51605061817 (its version id is not in the log)
 - **Tests changed on purpose:** the lists of tables and hooks; a request in status `sent` that staff reject is now a lost quote; two quote Workflow tests now expect the events on the queue. The local D1 test in
   `scripts/phase7/test/schema.test.mjs` was already failing (its output buffer was too small for 300 migrations); it
   runs again, about 3 minutes.
