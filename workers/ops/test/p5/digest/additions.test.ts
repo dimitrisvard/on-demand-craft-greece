@@ -50,6 +50,14 @@ const run = (n: number, o: Row): Row => {
   const r: Row = { id: rid(n), agent: 'quote', trigger: 'cron', idempotency_key: `t:${n}`, status: 'waiting_human', started_at: '2026-10-10T08:00:00Z', ...o };
   return { ...r, finished_at: ['running', 'waiting_human'].includes(String(r.status)) ? null : r.started_at };
 };
+/** Switches flags on and fills in what they need from this Worker, so that only the runs can block. */
+const switchOn = (...keys: string[]): void => {
+  if (keys.includes('agent.quote')) sqlite.exec("INSERT INTO pricing_rules (process, rule_key, value, unit, is_active) VALUES ('cnc', 'test_rule', 1, 'eur', 1)");
+  for (const key of keys) {
+    sqlite.exec(`UPDATE feature_flags SET enabled = 1 WHERE key = '${key}'`);
+    for (const n of FLAG_REGISTRY[key].needs ?? []) if (n.kind === 'env') for (const name of n.names) (env as unknown as Record<string, unknown>)[name] ||= 'set';
+  }
+};
 const token = (c: string) => c.repeat(64);
 
 describe('oracle version 2', () => {
@@ -135,13 +143,72 @@ describe('needs you: a blocked step', () => {
   });
 
   it('a job whose newest finished run stopped for a missing setting; gone after a good run or a week', async () => {
+    switchOn('agent.growth.tenders', 'agent.growth.hn', 'agent.growth.reddit');
     await db.insert('agent_runs', [failed(1), failed(2, { agent: 'growth.hn', error: 'timeout' }), failed(3, { agent: 'growth.reddit', started_at: '2026-10-01T08:00:00Z' })]);
     expect(await needs()).toEqual([{ rule: 'blocked', text: 'The job "growth.tenders" stopped because a setting is missing; the run names it', path: `/dashboard/approvals?run=${rid(1)}` }]);
     await db.insert('agent_runs', [failed(4, { status: 'succeeded', error: null, started_at: '2026-10-11T10:00:00Z' })]);
     expect(await needs()).toEqual([]);
   });
 
+  it('a Workflow run that waits on its failure card for a missing setting, however old; gone after a newer good run', async () => {
+    switchOn('agent.quote');
+    const card = (n: number, o: Row): Row => run(n, { approval_token_sha256: token(String(n)), parked_reason: 'failed', output: { card_kind: 'failure' }, ...o });
+    await db.insert('agent_runs', [
+      run(1, { agent: 'drafts', started_at: '2026-09-20T08:00:00Z', approval_token_sha256: token('a'), output: { card_kind: 'draft' } }),
+      card(2, { error: 'config_missing: QUOTE_FROM', started_at: '2026-09-28T08:00:00Z', updated_at: '2026-10-11T08:00:00Z' }),
+      // Started later, but it stopped before the card came.
+      run(3, { status: 'cancelled', started_at: '2026-10-09T08:00:00Z' }),
+    ]);
+    expect((await needs()).map((x) => [x.rule, x.path])).toEqual([['approval', `/dashboard/approvals?run=${rid(1)}`], ['blocked', `/dashboard/approvals?run=${rid(2)}`]]);
+    await db.insert('agent_runs', [run(4, { status: 'succeeded', started_at: '2026-10-11T10:00:00Z' })]);
+    expect((await needs()).map((x) => x.rule)).toEqual(['approval']);
+    await db.insert('agent_runs', [card(5, { error: 'llm_timeout', started_at: '2026-10-11T11:00:00Z', updated_at: '2026-10-11T11:00:00Z' })]);
+    expect((await needs()).map((x) => x.rule)).toEqual(['approval']);
+  });
+
+  it('a job that is switched off is left out, also one under the switch of another job', async () => {
+    await db.insert('agent_runs', [
+      failed(1),
+      failed(2, { agent: 'content_daily.translate' }),
+      failed(3, { agent: 'marketing.followups' }),
+      run(4, { agent: 'growth.xometry', status: 'failed', error: 'token_rejected', output: { auth: 'rejected' } }),
+      run(5, { agent: 'quote.reply_poller', status: 'succeeded', output: { accounts: { a1: { errors: ['invalid_grant'] } } } }),
+    ]);
+    expect(await needs()).toEqual([]);
+    // The poller also runs for campaign replies while the quote job is off.
+    sqlite.exec(`UPDATE feature_flags SET value = '{"campaign_replies":true}' WHERE key = 'agent.quote'`);
+    expect((await needs())[0].text).toContain('Gmail');
+    switchOn('agent.content_daily');
+    expect((await needs())[0].path).toContain(rid(2));
+    sqlite.exec('UPDATE feature_flags SET enabled = 0');
+    env.MARKETING_FOLLOWUPS_ENABLED = 'true';
+    expect((await needs())[0].path).toContain(rid(3));
+  });
+
+  it('a refused mail account stays named after a reply run and an interrupted poll; gone after a good poll', async () => {
+    switchOn('agent.quote');
+    const poll = (n: number, at: string, o: Row): Row => run(n, { agent: 'quote.reply_poller', status: 'succeeded', started_at: at, ...o });
+    await db.insert('agent_runs', [
+      poll(1, '2026-10-12T04:20:00Z', { output: { accounts: { a1: { errors: ['invalid_grant'] }, a2: { errors: [] } } } }),
+      poll(2, '2026-10-12T04:21:00Z', { trigger: 'queue', output: { already: 'attached' } }),
+      poll(3, '2026-10-12T04:22:00Z', { status: 'failed', error: 'interrupted' }),
+    ]);
+    expect((await needs()).map((x) => x.text)).toEqual(['Connect the Gmail account again: customer replies in it are not read until then']);
+    await db.insert('agent_runs', [poll(4, '2026-10-12T04:30:00Z', { output: { accounts: { a1: { errors: [] }, a2: { errors: [] } } } })]);
+    expect(await needs()).toEqual([]);
+  });
+
+  it('a refused Xometry account stays named after a scan without an answer; gone after a good answer', async () => {
+    switchOn('agent.growth.xometry');
+    const scan = (n: number, output: Row): Row => run(n, { agent: 'growth.xometry', status: 'skipped', started_at: `2026-10-11T${10 + n}:00:00Z`, output });
+    await db.insert('agent_runs', [scan(1, { auth: 'rejected' }), scan(2, { reason: 'overlap' }), scan(3, { auth: 'unknown' })]);
+    expect((await needs()).map((x) => x.text)).toEqual(['Renew the access of the Xometry account: its jobs are not read until then']);
+    await db.insert('agent_runs', [scan(4, { auth: 'ok' })]);
+    expect(await needs()).toEqual([]);
+  });
+
   it('a refused mail account, then a refused Xometry account', async () => {
+    switchOn('agent.quote', 'agent.growth.xometry');
     await db.insert('agent_runs', [run(1, { agent: 'growth.xometry', status: 'succeeded', output: { auth: 'rejected' } })]);
     expect((await needs()).map((x) => x.text)).toEqual(['Renew the access of the Xometry account: its jobs are not read until then']);
     await db.insert('agent_runs', [run(2, { agent: 'quote.reply_poller', status: 'succeeded', output: { accounts: { a1: { errors: ['invalid_grant'] } } } })]);
@@ -150,6 +217,7 @@ describe('needs you: a blocked step', () => {
 
   it('three rules, three items, always in the same order', async () => {
     await seed();
+    switchOn('agent.growth.tenders');
     await db.insert('agent_runs', [failed(1)]);
     expect((await needs()).map((x) => x.rule)).toEqual(['approval', 'request', 'blocked']);
   });

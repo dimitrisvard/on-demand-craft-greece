@@ -131,9 +131,9 @@ What visitors can see without a switch; newest last.
 - **Added to the weekly report:** "Needs you" on top (oldest open approval, oldest request of the last 60 days without a quote, first
   blocked step; each with its link), AI cost of the month against each cap, bounced and spam-marked mails, failed attempts of the
   quote form by reason, and the open and fixed findings of the site check. All by fixed rules; the prompt of the summary is unchanged.
-- **Blocked step** = one of four facts: a switch that is on while something it needs is missing; a job whose newest run ended for a
-  missing setting; a Gmail account or the Xometry account that refuses its access. Results of the provider check are not stored
-  in the database, so they are not a source.
+- **Blocked step** = one of four facts: a switch that is on while something it needs is missing; a job whose newest run stopped for a
+  missing setting (also one that waits on its failure card); a Gmail account or the Xometry account that refuses its access. A job
+  that is switched off is left out. Results of the provider check are not stored in the database, so they are not a source.
 - **Failed form calls** were recorded nowhere. microns-ops now counts them in `form_errors` per day and reason: at most
   three rows a day and ten writes a minute per isolate, after the answer, nothing about the caller. In a flood the number is a lower
   limit. Requests that never reach microns-ops are not seen, and a stranger who posts nonsense counts as "refused".

@@ -16,9 +16,12 @@
 //               forgotten request would hide every new one.
 //   3 blocked   the first of these facts, each of which only a person can change:
 //                 a flag that is on while something it needs is missing (flags/needs.ts, order of the flag list);
-//                 a job whose newest finished run of the last BLOCKED_LOOKBACK_DAYS days ended with config_missing;
-//                 the newest run of the mail reader says that a Gmail account refuses its access;
-//                 the newest run of the Xometry reader says that the account refuses its access
+//                 a job whose newest stopped run ended with config_missing: a run finished in the last
+//                 BLOCKED_LOOKBACK_DAYS days, or a Workflow run that waits on its failure card, however old
+//                 (agents/runs.ts failRun);
+//                 the newest completed poll of the mail reader says that a Gmail account refuses its access;
+//                 the newest answer of Xometry to its reader is a refusal
+//               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
 //   - The result is a step result: figures, ids, dates and fixed sentences. No name, address or text of a customer;
@@ -29,12 +32,15 @@ import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagRegistry } from '../
 import { DEFAULT_TENANT_ID } from '../agents/flags';
 import { flagSpend, monthSpend } from '../agents/monthly-cap';
 import { wasQuoted } from '../business/row-events';
+import { flagKeyFor } from '../cron/dispatcher';
+import { POLLER_AGENT } from '../cron/gmail-poller';
 import { FORM_ERRORS_TABLE, QUOTE_FORM } from '../data-plane/form-errors';
-import type { Db, Filter, Row } from '../db/postgrest';
+import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
 import { siteFindings, type SiteFindingsSummary } from '../site-findings/repair';
+import { XOMETRY_AGENT, XOMETRY_FLAG } from '../xometry/tick';
 import { readAll, type DigestWindow } from './collect';
 
 const DAY_MS = 86_400_000;
@@ -134,20 +140,68 @@ async function oldestRequest(db: Db, now: Date): Promise<NeedItem | null> {
   return null;
 }
 
-/** The newest finished run of an agent since `since`. */
-async function newestRun(db: Db, agent: string, since: Filter): Promise<Row | null> {
-  const rows = await db.select<Row>('agent_runs', {
-    columns: 'id,status,error,output,started_at',
-    filters: [['agent', 'eq', agent], ['status', 'in', ['succeeded', 'failed', 'skipped', 'cancelled']], since],
-    order: [{ column: 'started_at', ascending: false }],
-    limit: 1,
-  });
-  return rows[0] ?? null;
-}
-
 interface FlagState {
   on: ReadonlySet<string>;
   values: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
+}
+
+const isBlocked = (r: Row): boolean => /\bconfig_missing\b/.test(String(r.error));
+
+/** Whether the switch of a job is on; a job without a switch counts as on. */
+function jobIsOn(agent: string, env: OpsEnv, flags: FlagState): boolean {
+  // The gates of cron/gmail-poller.ts and, for the two marketing jobs, of cron/schedule.ts.
+  if (agent === POLLER_AGENT) return flags.on.has('agent.quote') || flags.values.get('agent.quote')?.campaign_replies === true;
+  if (agent === 'marketing.followups') return env.MARKETING_FOLLOWUPS_ENABLED === 'true';
+  if (agent === 'marketing.warmup') return env.MARKETING_WARMUP_ENABLED === 'true';
+  // 'content_daily.translate' and the like run under the switch of 'content_daily'.
+  const key = flagKeyFor(agent) ?? flagKeyFor(agent.split('.')[0]);
+  return key === null || flags.on.has(key);
+}
+
+/** The newest stopped run of the first job (by name) that is on and stopped for a missing setting. Runs count from the
+ *  moment they stopped: a quote run can be open for days. */
+async function jobWithoutSetting(env: OpsEnv, db: Db, flags: FlagState, since: string): Promise<Row | null> {
+  const failed = await readAll<Row>(db, 'agent_runs', 'id,agent,error,finished_at', [['status', 'eq', 'failed'], ['finished_at', 'gte', since]]);
+  const cards = await readAll<Row>(db, 'agent_runs', 'id,agent,error,updated_at', [['status', 'eq', 'waiting_human'], ['parked_reason', 'eq', 'failed']]);
+  const agents = [...new Set([...failed, ...cards].filter(isBlocked).map((r) => String(r.agent)))].sort();
+  for (const agent of agents) {
+    if (!jobIsOn(agent, env, flags)) continue;
+    const finished = await db.select<Row>('agent_runs', {
+      columns: 'id,error,finished_at',
+      filters: [['agent', 'eq', agent], ['status', 'in', ['succeeded', 'failed', 'skipped', 'cancelled']], ['finished_at', 'gte', since]],
+      order: [{ column: 'finished_at', ascending: false }],
+      limit: 1,
+    });
+    const stopped = [...finished, ...cards.filter((r) => r.agent === agent)].map((r): Row => ({ ...r, stopped_at: r.finished_at ?? r.updated_at }));
+    const newest = stopped.sort(byTime('stopped_at')).at(-1);
+    if (newest && isBlocked(newest)) return { ...newest, agent };
+  }
+  return null;
+}
+
+/** True when the newest completed poll found a Gmail account that refuses its access. Replies share the agent key of the
+ *  poller (trigger 'queue') and an interrupted poll has no accounts, hence the filters (as previousAccounts() there). */
+async function gmailRefused(db: Db, since: string): Promise<boolean> {
+  const [poll] = await db.select<Row>('agent_runs', {
+    columns: 'output',
+    filters: [['agent', 'eq', POLLER_AGENT], ['trigger', 'eq', 'cron'], ['status', 'eq', 'succeeded'], ['started_at', 'gte', since]],
+    order: [{ column: 'started_at', ascending: false }],
+    limit: 1,
+  });
+  const accounts = Object.values((poll?.output as { accounts?: Record<string, { errors?: unknown } | null> } | null | undefined)?.accounts ?? {});
+  return accounts.some((a) => Array.isArray(a?.errors) && a.errors.includes('invalid_grant'));
+}
+
+/** True when Xometry refused the access the last time it answered; a scan that got no answer does not tell. */
+async function xometryRefused(db: Db, since: string): Promise<boolean> {
+  const runs = await db.select<Row>('agent_runs', {
+    columns: 'output',
+    filters: [['agent', 'eq', XOMETRY_AGENT], ['started_at', 'gte', since]],
+    order: [{ column: 'started_at', ascending: false }],
+    limit: 20,
+  });
+  const answers = runs.map((r) => (r.output as { auth?: unknown } | null)?.auth).filter((auth) => auth === 'ok' || auth === 'rejected');
+  return answers[0] === 'rejected';
 }
 
 async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, registry: FlagRegistry): Promise<NeedItem | null> {
@@ -160,20 +214,11 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
     if (first) return item(`"${spec?.label ?? key}" is switched on, but something is missing. ${first}`);
   }
 
-  const since: Filter = ['started_at', 'gte', new Date(now.getTime() - BLOCKED_LOOKBACK_DAYS * DAY_MS).toISOString()];
-  const failed = await readAll<Row>(db, 'agent_runs', 'id,agent,error', [['status', 'eq', 'failed'], since]);
-  const agents = [...new Set(failed.filter((r) => /\bconfig_missing\b/.test(String(r.error))).map((r) => String(r.agent)))].sort();
-  for (const agent of agents) {
-    const run = await newestRun(db, agent, since);
-    if (run && /\bconfig_missing\b/.test(String(run.error))) return item(`The job "${agent}" stopped because a setting is missing; the run names it`, run);
-  }
-
-  const mail = await newestRun(db, 'quote.reply_poller', since);
-  const accounts = Object.values((mail?.output as { accounts?: Record<string, { errors?: unknown } | null> } | null | undefined)?.accounts ?? {});
-  if (accounts.some((a) => Array.isArray(a?.errors) && a.errors.includes('invalid_grant'))) return item('Connect the Gmail account again: customer replies in it are not read until then');
-
-  const xometry = await newestRun(db, 'growth.xometry', since);
-  if ((xometry?.output as { auth?: unknown } | null | undefined)?.auth === 'rejected') return item('Renew the access of the Xometry account: its jobs are not read until then');
+  const since = new Date(now.getTime() - BLOCKED_LOOKBACK_DAYS * DAY_MS).toISOString();
+  const run = await jobWithoutSetting(env, db, flags, since);
+  if (run) return item(`The job "${String(run.agent)}" stopped because a setting is missing; the run names it`, run);
+  if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
+  if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   return null;
 }
 
