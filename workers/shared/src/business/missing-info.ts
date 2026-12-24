@@ -3,7 +3,8 @@
 //
 // Rules
 //   - drawing    no drawing, picture or CAD file for the part
-//   - material   not named, or named in words nobody can price ("metal"); not when the customer asked for advice
+//   - material   not named, or named in words nobody can price ("metal"); not when the customer asked for advice. A
+//                material that is written but not on our lists is no gap: a person prices it.
 //   - thickness  sheet and laser parts without one, unless a 3D file carries it
 //   - quantity, country   not said
 //   - Not asked: the process (a person decides it on the intake card) and the tolerance (general tolerances apply when
@@ -27,7 +28,7 @@ export function missingPoints(facts: RequestFacts): MissingPoint[] {
   const { parts } = facts;
   const found: Record<MissingCode, number[] | null> = {
     drawing: parts.filter((p) => !p.drawing).map((p) => p.no),
-    material: parts.filter((p) => !p.material_known && !p.material_open).map((p) => p.no),
+    material: parts.filter((p) => !p.material_named && !p.material_open).map((p) => p.no),
     thickness: parts.filter((p) => (SHEET_PROCESSES as readonly string[]).includes(p.process ?? '') && p.thickness_mm === null && !p.model_3d).map((p) => p.no),
     quantity: parts.filter((p) => p.quantity === null).map((p) => p.no),
     country: facts.country === null ? [] : null,

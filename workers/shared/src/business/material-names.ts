@@ -1,6 +1,9 @@
 // Material names in a request text: canonical grades with their common aliases (EN numbers, AISI, DIN short names,
 // trade names) and the material family. Pure; used by pricing (workers/ops/src/pricing/materials.ts, which holds the
 // matching rules' documentation) and by the fit rules (request-facts.ts), on the server and in the dashboard.
+//
+// Two questions, two functions: recogniseMaterial() finds a grade we hold prices for; isMetalName() is wider (any common
+// designation, family words of the 14 site languages) and only says "this names a metal". Pricing never uses the second.
 
 export type MaterialFamily = 'steel' | 'stainless' | 'aluminium' | 'copper' | 'brass' | 'titanium';
 
@@ -68,4 +71,44 @@ export function recogniseMaterial(text: string): { grade: string | null; family:
   }
   for (const [family, re] of FAMILY_WORDS) if (re.test(raw)) return { grade: null, family };
   return { grade: null, family: null };
+}
+
+/** Lower case without accents, so that one spelling covers "stål", "stal" and "STÅL". */
+const fold = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Designations of metals, on folded text: material numbers, EN, DIN, AISI and trade names. */
+const METAL_DESIGNATIONS: readonly RegExp[] = [
+  /\b[0-3]\.\d{4}\b/, // 1.7225, 3.3206, 2.1020
+  /\b[1-8]\d{3}[a-z]?\b/, // aluminium 6060, 2017A; steel AISI 4140
+  /\b(20[1-5]|30[1-9]|310|314|316|317|321|329|330|347|40[3-9]|41[046]|420|430|431|434|436|439|44[0-6]|630|631|904)[a-z]{0,2}\b/, // AISI 303, 904L
+  /\bal[ -]?(mg|si|cu|zn|mn|fe|9)|\baw[ -]?\d{4}/, // AlMgSi0,5
+  /\bcu-?(zn|sn|al|ni|cr|be|te|etp|of|dhp|hcp)|\bcw\d{3}[a-z]/, // CuSn8
+  /\bx?\d{1,3}(cr|mn|ni|mo|si|nicr|v|w|s)[a-z]*-?\d/, // 42CrMo4, X153CrMoV12, 11SMn30
+  /\b(s\d{3}|e\d{3}|p\d{3}|l\d{3}|hc\d{3}|hx\d{3}|dp\d{3})[a-z0-9+]*\b/, // S700MC, E295, P265GH
+  /\b(c|ck|cf)\d{2}[a-z]?\b|\b(dc|dd|dx)\d{2}[a-z]*\b|\bst ?\d{2}\b/, // C35, C45U, DC05, St 60
+  /\ben-?gj[lsmn]|\bg?gg-?\d{2}\b|\bgj[ls]-?\d{3}/, // EN-GJL-250, GG25
+  /\bti-?6|\b(ti|titan\w*)? ?(grade|gr\.?) ?\d{1,2}\b/,
+  /hardox|weldox|strenx|domex|raex|docol|corten|inconel|incoloy|hastelloy|monel|nimonic|invar|toolox|creusabro|zamak|ampco|\b(v2a|v4a|rvs|az\d{2}[a-z]?)\b/,
+];
+
+/** Words for metal families in the site languages, on folded text (ł and ø have no accent to remove). */
+const METAL_WORDS =
+  /steel|stahl|stal\b|\bstal|staal|teras|\bacel|acel\b|ocel|acier|acciaio|acero|\baco\b|inox|rostfri|rustfri|ruostumat|haponkest|rozsdament|nerez|roestvrij|allumin|alumin|alumiin|\balu\b|hlinik|brass|messing|messink|massing|mosi[aą]dz|mosaz|laiton|ottone|\blaton\b|\blatao\b|sargarez|copper|kupfer|cuivre|\brame\b|cobre|\bkoper|kobber|koppar|kupari|vorosrez|\brez\b|^med$|miedz|bronz|bronce|\bbrons|pronss|\bbraz\b|titan|titaan|titaani|cast iron|gusseisen|\bfonte\b|ghisa|fundicion|gietijzer|gjutjarn|stobejern|støbejern|støpejern|valurau|ontottvas|litina|zeliwo|żeliwo|ferro fundido|zinc\b|\bzink|magnesium|magnesio|\bnickel|tungsten|wolfram/;
+
+/** True when the text names a metal: a grade of the list above, a common designation or a family word. */
+export function isMetalName(text: string): boolean {
+  const t = fold(String(text ?? '').slice(0, 200));
+  return recogniseMaterial(text).family !== null || METAL_WORDS.test(t) || METAL_DESIGNATIONS.some((re) => re.test(t));
+}
+
+/** Words that name no material: "metal", "sheet", "material" in the site languages, folded. */
+const VAGUE = new Set(
+  ('metal metall metaal metallo metalli metalico metallic metaux metalen metalowy fem kov kovovy metallisch sheet plate plaat plade plat blech tole lamiera chapa blacha '
+    + 'plech lemez levy metallblech plechovy material materiaal materiau materiale materialet werkstoff anyag materiaali standard normal mm x the a of in en de').split(' '),
+);
+
+/** True when a written text says nothing about the material ("Metal", "Blech 2 mm"). */
+export function isVagueMaterial(text: string): boolean {
+  const words = fold(String(text ?? '').slice(0, 200)).split(/[^\p{L}]+/u).filter(Boolean);
+  return words.every((w) => VAGUE.has(w));
 }

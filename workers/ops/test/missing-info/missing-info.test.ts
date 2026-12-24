@@ -138,6 +138,16 @@ describe('from the request to the mail', () => {
   });
 });
 
+it('one drawing for two parts of a mail is not asked for again, before and after its copy is stored', async () => {
+  await mail({ row: { attachments: [{ n: 1, filename: 'assembly.pdf', kind: 'pdf' }] } });
+  const p = (id: string) => part({ thickness: '2', files: undefined, attachment_refs: [1] }, { id });
+  const [a, b] = ['0d000000-0000-4000-8000-000000000001', '0d000000-0000-4000-8000-000000000002'];
+  await request({ source: 'email', inbound_email_id: MAIL, parts_details: [p(a), p(b)] });
+  expect(await askForMissing(env, ports, RFQ)).toBe('complete');
+  await ports.db.insert('rfq_files', { id: '0f000000-0000-4000-8000-000000000001', rfq_id: RFQ, file_name: 'assembly.pdf', file_path: 'x/assembly.pdf', file_type: 'application/pdf', file_size: 1, part_id: a, tenant_id: TENANT });
+  expect(await askForMissing(env, ports, RFQ)).toBe('complete');
+});
+
 describe('who and when not', () => {
   it.each<[string, Record<string, unknown>, Parameters<typeof mail>[0] | null]>([
     ['complete', { parts_details: [part({ thickness: '2' })] }, null],
@@ -193,6 +203,60 @@ describe('who and when not', () => {
     expect(status()).toEqual(['failed']);
   });
 
+  // The first update of agent_runs that sets this status fails, once.
+  function failOnce(status: string) {
+    const update = ports.db.update.bind(ports.db);
+    let failed = false;
+    ports.db.update = (async (table: string, patch: Record<string, unknown>, ...rest: unknown[]) => {
+      if (!failed && table === 'agent_runs' && patch.status === status) { failed = true; throw new Error('down'); }
+      return (update as (...a: unknown[]) => unknown)(table, patch, ...rest);
+    }) as never;
+  }
+  const runsOf = (agent: string) => sqlite.rows(`SELECT status, llm_calls, output FROM agent_runs WHERE agent = '${agent}'`).map((r) => [r.status, r.llm_calls]);
+  const wordedOnce = () => { llm.answer = { questions: [{ point: 'thickness', question: 'Welche Blechdicke dürfen wir einplanen?' }] }; };
+
+  it('the card could not be stored: the next attempt finishes the same draft', async () => {
+    wordedOnce();
+    await request();
+    failOnce('waiting_human');
+    expect((await deliver(event(), 1)).retried).toBe(true);
+    expect([drafts().length, runsOf('drafts')[0][0]]).toEqual([1, 'running']);
+    expect((await deliver(event(), 2)).acked).toBe(true);
+    expect([drafts().length, llm.calls.length, runsOf('drafts')[0][0], runsOf('missing_info')]).toEqual([1, 1, 'waiting_human', [['succeeded', 1]]]);
+    await approve();
+    expect(ports.mailer.sent).toHaveLength(1);
+    expect(ports.mailer.sent[0].text).toContain('Welche Blechdicke dürfen wir einplanen?');
+  });
+
+  it('the same after the last attempt has failed: a later call finishes it', async () => {
+    await request();
+    failOnce('waiting_human');
+    await deliver(event(), 4);
+    expect(runsOf('missing_info')[0][0]).toBe('failed');
+    expect(await askForMissing(env, ports, RFQ)).toBe('drafted');
+    expect([runsOf('drafts')[0][0], runsOf('missing_info')[0][0]]).toEqual(['waiting_human', 'succeeded']);
+  });
+
+  it('the run could not be closed: the next attempt closes it and keeps its cost', async () => {
+    wordedOnce();
+    await request();
+    failOnce('succeeded');
+    expect((await deliver(event(), 1)).retried).toBe(true);
+    expect(runsOf('missing_info')).toEqual([['running', 1]]);
+    expect(await askForMissing(env, ports, RFQ)).toBe('asked_before');
+    expect([runsOf('missing_info'), runsOf('drafts')[0][0], llm.calls.length]).toEqual([[['succeeded', 1]], 'waiting_human', 1]);
+  });
+
+  it('another person with the same first letter and domain does not get the approved mail', async () => {
+    await request();
+    await deliver(event());
+    expect(JSON.stringify(drafts()[0])).not.toContain(CUSTOMER);
+    sqlite.exec("UPDATE rfqs SET contact_email = 'emil@example.de'");
+    await approve();
+    expect(ports.mailer.sent).toEqual([]);
+    expect(JSON.stringify(ports.telegram.cards.at(-1))).toContain('Not sent (contact_changed)');
+  });
+
   it('automatic addresses', () => {
     for (const a of ['noreply', 'no-reply', 'no_reply', 'do-not-reply', 'donotreply', 'shop-noreply', 'noreply+x', 'mailer-daemon', 'postmaster', 'bounce', 'notifications', 'newsletter']) expect(isAutomaticAddress(`${a}@example.de`), a).toBe(true);
     for (const a of ['erika', 'info', 'einkauf', 'norbert', 'noreen.reply', 'botond', 'purchasing', 'alertino']) expect(isAutomaticAddress(`${a}@example.de`), a).toBe(false);
@@ -242,6 +306,30 @@ describe('the model words, nothing else', () => {
     const named: Point[] = [{ code: 'thickness', parts: ['Plate 12.5', '#2'] }];
     expect(checkedQuestions(q('Which thickness for Plate 12.5 and #2?'), named)).not.toBeNull();
     expect(checkedQuestions(q('Which thickness for Plate 12.5, by day 9?'), named)).toBeNull();
+  });
+
+  it('a name with characters of markup may be repeated, but only as the name', () => {
+    const named: Point[] = [{ code: 'thickness', parts: ['bracket_v2', 'Plate [A]'] }];
+    expect(checkedQuestions(q('Which thickness do you need for bracket_v2 and Plate [A]?'), named)).not.toBeNull();
+    for (const bad of ['Which _thickness_ for bracket_v2?', 'Which [thickness] for Plate [A]?', 'Which thickness for bracket_v2 at evil.com?']) expect(checkedQuestions(q(bad), named), bad).toBeNull();
+  });
+
+  it('the names the system gives are no names: no request number in the mail or the model input', async () => {
+    const names = ['Part 1 RFQ-24122026-1-1', 'Part 2 RFQ-24122026-1-2'];
+    expect(names.map((name, i) => partLabel({ no: i + 1, name }))).toEqual(['#1', '#2']);
+    await request({ parts_details: [part({}, { product_name: names[0] }), part({}, { id: '0d000000-0000-4000-8000-000000000002', product_name: names[1] })] });
+    await deliver(event());
+    expect(drafts()[0].body).toContain(`${customerText('de', 'missing_info', 'thickness')} (#1, #2)`);
+    expect(JSON.stringify(llm.calls[0].user)).not.toContain('RFQ-');
+  });
+
+  it('a name of 250 KB costs no time', () => {
+    const start = Date.now();
+    for (const long of ['a-'.repeat(125_000), 'a.'.repeat(125_000), ' '.repeat(250_000)]) {
+      partLabel({ no: 1, name: long });
+      mailBody({ language: 'de', name: long, number: NUMBER, points: [{ code: 'country', parts: [] }], questions: null });
+    }
+    expect(Date.now() - start).toBeLessThan(1000);
   });
 
   it('part names from strangers never carry a link or an address', () => {

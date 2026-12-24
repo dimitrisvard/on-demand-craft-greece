@@ -7,13 +7,14 @@
 // Rules
 //   - Nothing reaches the customer without an approval.
 //   - Once per state of a request: the draft's key is the request and a hash of its missing points. The same gaps are
-//     never asked twice, whatever became of the first draft.
+//     never asked twice, whatever became of the first draft. A draft that never got its card is finished by the next
+//     call, with its stored text and without a second model call; so is a run that ended 'failed'.
 //   - Not for a request that was quoted already, and not for an automatic sender.
 //   - The model words the questions only. Off, capped, failed or refused by the checks: the fixed text is used.
 //   - Runs, results and logs hold ids, point codes and outcomes only.
 
 import { factsOfRequest, type FactFile, type RequestFacts } from '../../../shared/src/business/request-facts';
-import { missingPoints, missingState, missingText } from '../../../shared/src/business/missing-info';
+import { missingPoints, missingState, missingText, type MissingPoint } from '../../../shared/src/business/missing-info';
 import { requestLanguage, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { UUID_RE } from '../../../shared/src/agent-api';
 import { maskEmail } from '../agents/cards/index';
@@ -28,11 +29,11 @@ import { wasQuoted } from '../business/row-events';
 import { getRun } from '../db/repos/agent-runs';
 import { getInboundEmail, type InboundEmailRow } from '../db/repos/inbound-emails';
 import { createDraft } from '../drafts/index';
-import { draftByKey } from '../drafts/store';
+import { draftByKey, type DraftRow } from '../drafts/store';
 import type { OpsEnv } from '../env';
 import type { JsonSchemaObject, Ports } from '../ports/index';
 import { automaticMail, contactOf, recipientProblem, threadHeaders, wroteIt } from './recipient';
-import { MISSING_INFO_FLAG, RFQ_COLUMNS } from './send';
+import { MISSING_INFO_FLAG, recipientHash, RFQ_COLUMNS } from './send';
 import { checkedQuestions, mailBody, mailSubject, pointsForText, questionsInput, type Point } from './text';
 
 registerPromptSource('missing_info.questions@v1', questionsPrompt, questionsSchema as Record<string, unknown>);
@@ -41,15 +42,15 @@ export type AskOutcome =
   | 'bad_input' | 'flag_off' | 'request_gone' | 'already_quoted' | 'complete' | 'asked_before' | 'daily_cap' | 'drafted'
   | 'no_recipient' | 'automatic_address' | 'automatic_mail' | 'mail_gone';
 
-/** Files of a request: those of its mail (the copies may not be stored yet), else the uploaded ones. */
+/** Files of a request: those of its mail (the copies may not be stored yet), else the uploaded ones. The numbers of the
+ *  mail's attachments say which parts name a file; a stored row holds only the first of them. */
 async function filesOf(ports: Ports, rfq: Record<string, unknown>, inbound: InboundEmailRow | null): Promise<FactFile[]> {
   const stored = await ports.db.select<Record<string, unknown>>('rfq_files', { columns: 'id,file_name,part_id', filters: [['rfq_id', 'eq', String(rfq.id)]], limit: 500 });
   const files: FactFile[] = stored.map((f) => ({ id: String(f.id), name: String(f.file_name ?? ''), part_id: typeof f.part_id === 'string' ? f.part_id : null }));
-  const parts = Array.isArray(rfq.parts_details) ? (rfq.parts_details as Array<{ id?: string; original_values?: { attachment_refs?: unknown } }>) : [];
-  for (const a of inbound?.attachments ?? []) {
-    if (a.inline || files.some((f) => f.name === a.filename)) continue;
-    const owner = parts.find((p) => Array.isArray(p.original_values?.attachment_refs) && p.original_values.attachment_refs.includes(a.n));
-    files.push({ name: a.filename, part_id: owner?.id ?? null });
+  for (const a of (inbound?.attachments ?? []).filter((x) => !x.inline)) {
+    const same = files.filter((f) => f.name === a.filename);
+    if (same.length === 0) files.push({ name: a.filename, refs: [a.n] });
+    for (const f of same) f.refs = [...(f.refs ?? []), a.n];
   }
   return files;
 }
@@ -81,6 +82,14 @@ async function wording(env: OpsEnv, ports: Ports, flag: AgentFlag, run_id: strin
   }
 }
 
+/** Has the owner been asked with this draft? No = it still waits for its card. */
+async function wasShown(db: Ports['db'], draft: DraftRow): Promise<boolean> {
+  if (draft.status !== 'pending') return true;
+  return Boolean(draft.agent_run_id && (await getRun(db, draft.agent_run_id))?.output?.card_kind);
+}
+
+const summary = (rfqId: string, draftId: string, missing: readonly MissingPoint[]) => ({ rfq_id: rfqId, draft_id: draftId, points: missing.map((p) => p.code) });
+
 export async function askForMissing(env: OpsEnv, ports: Ports, rfqId: string, o: { last?: boolean } = {}): Promise<AskOutcome> {
   if (!UUID_RE.test(rfqId ?? '')) return 'bad_input';
   const { db } = ports;
@@ -98,8 +107,14 @@ export async function askForMissing(env: OpsEnv, ports: Ports, rfqId: string, o:
   if (missing.length === 0) return 'complete';
   const key = `${rfqId}:${(await sha256hex(missingState(missing))).slice(0, 16)}`;
   const known = await draftByKey(db, 'missing_info', key);
-  // A draft without its card is finished by createDraft() below.
-  if (known?.agent_run_id) return 'asked_before';
+  const runKey = `missing_info:${key}`;
+  if (known && (await wasShown(db, known))) {
+    // An earlier attempt may have ended before it closed its run; the cost it stored stays.
+    await db.update('agent_runs', { status: 'succeeded', error: null, finished_at: ports.clock.now().toISOString(), output: summary(rfqId, known.id, missing) }, {
+      filters: [['agent', 'eq', 'missing_info'], ['idempotency_key', 'eq', runKey], ['status', 'eq', 'running']],
+    });
+    return 'asked_before';
+  }
   if (await wasQuoted(db, rfqId, rfq)) return 'already_quoted';
 
   const contact = await contactOf(db, rfq);
@@ -112,17 +127,19 @@ export async function askForMissing(env: OpsEnv, ports: Ports, rfqId: string, o:
   }
   const inThread = own !== null && threadHeaders(own) !== null;
 
-  const run = await openRun(db, { agent: 'missing_info', trigger: 'queue', idempotency_key: `missing_info:${key}`, subject_type: 'rfq', subject_id: rfqId, tenant_id: tenant });
-  if (!run.created && isFinal(run.status)) return 'asked_before';
+  const run = await openRun(db, { agent: 'missing_info', trigger: 'queue', idempotency_key: runKey, subject_type: 'rfq', subject_id: rfqId, tenant_id: tenant });
+  if (!run.created && isFinal(run.status) && run.status !== 'failed') return 'asked_before';
   // A second attempt keeps the cost the first one recorded.
   const before = run.created ? null : await getRun(db, run.run_id);
   let usage: UsageAcc = before ? usageFromRow(before) : { ...EMPTY_USAGE, by_step: {} };
+  let output: Record<string, unknown> | null = null;
   try {
-    if (await applyDailyCap(env, ports, { run_id: run.run_id, agent: 'missing_info', flag })) return 'daily_cap';
+    if (!known && await applyDailyCap(env, ports, { run_id: run.run_id, agent: 'missing_info', flag })) return 'daily_cap';
     const language = await languageFor(ports, rfq, inbound);
     const points = pointsForText(missing, facts.parts);
     const number = String(rfq.rfq_number ?? '');
-    const worded = await wording(env, ports, flag, run.run_id, tenant, language, points);
+    // createDraft() keeps the text of a stored draft, so nothing has to be worded again.
+    const worded = known ? { questions: null, usage: EMPTY_USAGE, by: 'stored' } : await wording(env, ports, flag, run.run_id, tenant, language, points);
     usage = mergeUsage(usage, worded.usage);
     const company = typeof rfq.company_name === 'string' ? rfq.company_name.trim() : '';
     const { draft_id } = await createDraft(env, ports, {
@@ -141,15 +158,16 @@ export async function askForMissing(env: OpsEnv, ports: Ports, rfqId: string, o:
       ],
       subject_type: 'rfq',
       subject_id: rfqId,
-      meta: { thread: inThread },
+      meta: { thread: inThread, recipient: await recipientHash(key, contact.email) },
       parent_run_id: run.run_id,
       trigger: 'queue',
       tenant_id: tenant,
     });
-    await closeRun(db, run.run_id, { status: 'succeeded', output: { rfq_id: rfqId, draft_id, points: missing.map((p) => p.code), wording: worded.by, thread: inThread } }, usage);
+    output = { ...summary(rfqId, draft_id, missing), wording: worded.by, thread: inThread };
+    await closeRun(db, run.run_id, { status: 'succeeded', output }, usage);
     return 'drafted';
   } catch (error) {
-    if (o.last) await closeRun(db, run.run_id, { status: 'failed', error: 'draft_failed' }, usage);
+    if (o.last) await closeRun(db, run.run_id, output ? { status: 'succeeded', output } : { status: 'failed', error: 'draft_failed' }, usage);
     else await checkpointRun(db, run.run_id, usage);
     throw error;
   }

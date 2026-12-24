@@ -124,7 +124,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   sheet thickness, quantity, country; with part numbers), `missingState()` = key of that state, `missingText()` = one English line.
   A new point = one entry in `MISSING_POINTS`, its text in the group `missing_info` of `customer-messages.js` and a new prompt version.
 - Both read `RequestFacts` (`business/request-facts.ts`): `factsOfRequest(rfq, files, sizes)` for a stored request, `factsOfMail(...)` for a
-  mail. WP 6.1, 10.1 and 10.2 fill the same shape from their source. Material names: `business/material-names.ts` (pricing uses it too).
+  mail. WP 6.1, 10.1 and 10.2 fill the same shape from their source. Material names: `business/material-names.ts`:
+  `recogniseMaterial()` = a grade we price, `isMetalName()` = any common metal designation (never for pricing).
 - Draft the questions again after a change of a request: `askForMissing(env, ports, rfq_id)` in `workers/ops/src/missing-info/index.ts`;
   safe to repeat, once per state. Automatic senders: `isAutomaticAddress()` and `automaticMail()`; reply headers of a stored mail:
   `threadHeaders()` (`missing-info/recipient.ts`). Dashboard block: `src/components/rfq/FitBlock.tsx`.
@@ -150,8 +151,10 @@ What visitors can see without a switch; newest last.
   language on the Approvals page. The model only words the points of the fixed list; it sees part names in a data block, no contact. Its answer
   counts only as a whole (every point once, no numbers, links or addresses); else, and at the cap, the fixed text (14 languages) is used.
 - **Sending after approval:** a reply in the thread of the customer's own mail (`In-Reply-To`, `References`), else a normal mail. Never to
-  automatic addresses or as an answer to an automatic mail. Switch, quote state and address are checked again; then the card comes back with the reason.
-- **Once per state:** the same gaps are never drafted twice, also after a refusal. A later message of the customer does not start a new
+  automatic addresses or as an answer to an automatic mail. Switch, quote state and address (by a hash, not the masked form) are checked again; if one changed, the card comes back with the reason.
+- **Not a gap:** a material that is written but not on our lists (a person prices it; the fit rule says "not recognised"), and a drawing that
+  the mail names for several parts.
+- **Once per state:** the same gaps are never drafted twice, also after a refusal; a draft whose card could not be stored is finished by the retry. A later message of the customer does not start a new
   draft by itself. Not asked: process, tolerance, and a material for which the customer chose "not sure".
 - **Changed on the way:** the intake now marks a quantity that the mail does not name (it stores 1, as before, with confidence 0), so that
   it can be asked. The Telegram card may have 14 lines (12 before).

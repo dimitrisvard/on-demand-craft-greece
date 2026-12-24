@@ -2,11 +2,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { countries } from '../../../../src/components/quote-form/countries';
+import { gradeLabel, gradesFor, MATERIAL_FAMILIES } from '../../../../src/components/quote-form/quoteOptions';
+import { recogniseMaterial } from '../../src/business/material-names';
 import { factsOfMail, factsOfRequest, OFFERED_PROCESSES, toleranceMm, type PartFacts, type RequestFacts } from '../../src/business/request-facts';
 import { countryKey, fitScore, limitsOf, NO_LIMITS, type FitLimits } from '../../src/business/fit-score';
 import { missingPoints, missingState, missingText } from '../../src/business/missing-info';
 
-const part = (o: Partial<PartFacts> = {}): PartFacts => ({ no: 1, name: 'Bracket', process: 'sheet-metal', material: 'S235', material_known: true, material_open: false, quantity: 10, thickness_mm: 2, size_mm: null, tolerance_mm: null, drawing: true, model_3d: false, ...o });
+const part = (o: Partial<PartFacts> = {}): PartFacts => ({ no: 1, name: 'Bracket', process: 'sheet-metal', material: 'S235', material_known: true, material_named: true, material_open: false, quantity: 10, thickness_mm: 2, size_mm: null, tolerance_mm: null, drawing: true, model_3d: false, ...o });
 const facts = (parts: PartFacts[], country: string | null = 'Germany'): RequestFacts => ({ parts: parts.map((p, i) => ({ ...p, no: i + 1 })), country });
 const limits = (o: Partial<FitLimits>): FitLimits => ({ ...NO_LIMITS, ...o });
 const rule = (f: RequestFacts, l: FitLimits, r: string) => fitScore(f, l).rules.find((x) => x.rule === r)!;
@@ -68,13 +70,13 @@ describe('fit score', () => {
 describe('missing information', () => {
   it('nothing for a complete request; every gap once, in fixed order, with the parts', () => {
     expect(missingPoints(facts([part()]))).toEqual([]);
-    const f = facts([part({ drawing: false, thickness_mm: null }), part({ quantity: null, material_known: false, thickness_mm: null, model_3d: true })], null);
+    const f = facts([part({ drawing: false, thickness_mm: null }), part({ quantity: null, material_known: false, material_named: false, thickness_mm: null, model_3d: true })], null);
     const m = missingPoints(f);
     expect(missingState(m)).toBe('drawing:1;material:2;thickness:1;quantity:2;country');
     expect(missingText(m, 2)).toBe('Drawing or CAD file (part 1), Material (part 2), Sheet thickness (part 1), Quantity (part 2), Delivery country');
   });
   it('does not ask for a material the customer wants advice on, nor for the thickness of a milled part', () => {
-    expect(missingPoints(facts([part({ material_known: false, material_open: true, process: 'cnc-milling', thickness_mm: null })]))).toEqual([]);
+    expect(missingPoints(facts([part({ material_known: false, material_named: false, material_open: true, process: 'cnc-milling', thickness_mm: null })]))).toEqual([]);
   });
 });
 
@@ -82,7 +84,7 @@ describe('facts', () => {
   const web = (ov: Record<string, unknown>, more: Record<string, unknown> = {}) => ({ country: 'Germany', parts_details: [{ id: 'p1', product_name: 'Plate', quantity: 5, original_values: { process: 'laser-cutting', material: 'steel', thickness: '2', tolerance: 'iso2768-m', files: ['a.step'], ...ov }, ...more }] });
 
   it('a request of the form', () => {
-    expect(factsOfRequest(web({ dimensions: { x: 10, y: 20, z: 2 } })).parts[0]).toEqual({ no: 1, name: 'Plate', process: 'laser-cutting', material: 'steel', material_known: true, material_open: false, quantity: 5, thickness_mm: 2, size_mm: [10, 20, 2], tolerance_mm: null, drawing: true, model_3d: true });
+    expect(factsOfRequest(web({ dimensions: { x: 10, y: 20, z: 2 } })).parts[0]).toEqual({ no: 1, name: 'Plate', process: 'laser-cutting', material: 'steel', material_known: true, material_named: true, material_open: false, quantity: 5, thickness_mm: 2, size_mm: [10, 20, 2], tolerance_mm: null, drawing: true, model_3d: true });
     expect(factsOfRequest({ ...web({}), parts_details: JSON.stringify(web({}).parts_details) }).parts).toHaveLength(1);
     for (const m of ['aluminum', 'stainless-steel', 'copper', 'brass', 'titanium', 'plastic', 'pom', '3dp-plastic']) expect(factsOfRequest(web({ material: m })).parts[0].material_known, m).toBe(true);
     expect(factsOfRequest(web({ material: 'not-sure', materialLabel: 'Nicht sicher', process: 'not-sure' })).parts[0]).toMatchObject({ material: null, material_known: false, material_open: true, process: null });
@@ -96,6 +98,55 @@ describe('facts', () => {
     expect(one.map((p) => [p.drawing, p.size_mm])).toEqual([[true, [5, 6, 7]], [false, null]]);
     expect(factsOfRequest(rfq, [{ id: 'f1', name: 'a.stp', part_id: null }]).parts.map((p) => p.model_3d)).toEqual([true, true]);
     expect(factsOfRequest(rfq, [{ id: 'f1', name: 'terms.docx', part_id: null }]).parts.map((p) => p.drawing)).toEqual([false, false]);
+  });
+
+  it('one file named by several parts belongs to each of them', () => {
+    const p = (id: string, attachment_refs: number[]) => ({ id, original_values: { attachment_refs } });
+    const rfq = { country: null, parts_details: [p('p1', [1]), p('p2', [1, 2]), p('p3', [3]), p('p4', [])] };
+    // With the attachment numbers (ops), and as the dashboard has it: the stored row names the first part only.
+    for (const files of [
+      [{ id: 'f1', name: 'assembly.pdf', part_id: 'p1', refs: [1] }, { id: 'f2', name: 'b.step', part_id: 'p2', refs: [2] }],
+      [{ id: 'f1', name: 'assembly.pdf', part_id: 'p1' }, { id: 'f2', name: 'b.step', part_id: 'p2' }],
+      [{ name: 'assembly.pdf', refs: [1] }, { name: 'b.step', refs: [2] }],
+    ]) expect(factsOfRequest(rfq, files).parts.map((x) => [x.drawing, x.model_3d]), JSON.stringify(files)).toEqual([[true, false], [true, true], [false, false], [false, false]]);
+    // A size is not passed on without the numbers.
+    const size = [{ file_id: 'f1', size_mm: [9, 9, 9] }];
+    expect(factsOfRequest(rfq, [{ id: 'f1', name: 'a.step', part_id: 'p1' }], size).parts.map((x) => x.size_mm)).toEqual([[9, 9, 9], null, null, null]);
+    expect(factsOfRequest(rfq, [{ id: 'f1', name: 'a.step', part_id: 'p1', refs: [1] }], size).parts.map((x) => x.size_mm)).toEqual([[9, 9, 9], [9, 9, 9], null, null]);
+  });
+
+  const said = (material: string) => factsOfRequest({ country: 'DE', parts_details: [{ id: 'p1', quantity: 1, original_values: { process: 'cnc-milling', material, files: ['a.pdf'] } }] });
+  it('every grade of the quote form is known, by each of its names', () => {
+    let n = 0;
+    for (const family of MATERIAL_FAMILIES) for (const grade of gradesFor(family, 'not-sure')) {
+      if (grade === 'any' || grade === 'not-sure') continue;
+      for (const name of gradeLabel((_, fallback) => fallback, family, grade).split(' / ')) {
+        expect(said(name).parts[0].material_known, name).toBe(true);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(90);
+  });
+
+  it.each(['42CrMo4', '16MnCr5', 'C35', '1.4305', 'AISI 303', '1.2379', 'EN AW-6060', 'AlMgSi0,5', 'Hardox 450', 'S700MC', 'EN-GJL-250', 'CuSn8', '100Cr6', '11SMn30', 'bronze', 'alluminio', 'alumínium', 'rustfritt stål', 'staal', 'RVS', 'teräs', 'acél', 'ocel', 'aço inox', 'acier', 'latón', 'mosiądz', 'miedź', 'hliník', 'plástico', 'műanyag', 'muovi', 'kunststof', 'PEEK GF30'])('%s is known and not asked', (m) => {
+    expect(said(m).parts[0].material_known).toBe(true);
+    expect(missingPoints(said(m))).toEqual([]);
+  });
+
+  it('a material off the lists is not asked, an empty phrase is', () => {
+    const f = said('Unobtainium X');
+    expect(f.parts[0]).toMatchObject({ material_known: false, material_named: true });
+    expect(missingPoints(f)).toEqual([]);
+    for (const m of ['', 'metal', 'Metall', 'Blech 2 mm', 'tôle', 'fém', '-', 'TBD']) expect(missingState(missingPoints(said(m))), m).toBe('material:1');
+    // Pricing keeps its own, narrower list.
+    expect(recogniseMaterial('42CrMo4')).toEqual({ grade: null, family: null });
+  });
+
+  it('values of any length are read in no time', () => {
+    const start = Date.now();
+    const long = `1${' '.repeat(250_000)}x`;
+    factsOfRequest({ country: long, parts_details: [{ id: long, product_name: long, quantity: long, original_values: { process: long, material: `a${'-a'.repeat(125_000)}`, thickness: long, tolerance: '±'.repeat(250_000), dimensions: { x: long, y: long, z: long } } }] });
+    expect(Date.now() - start).toBeLessThan(1500);
   });
 
   it('a quantity the intake filled in counts as not said', () => {

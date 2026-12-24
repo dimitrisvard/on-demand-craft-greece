@@ -6,7 +6,9 @@
 //     contact, no company, no mail text.
 //   - Its answer counts only as a whole: exactly the given points, each once, one line, no link, address, markup or
 //     price, and no number that was not in the data (so no invented size, date or limit).
-//   - Part names are the customer's text: one line, 60 characters, and left out ("#2") when they look like a link or address.
+//   - Part names are the customer's text: one line, 60 characters, and left out ("#2") when they look like a link or
+//     address, or are the name the system gave ("Part 2", "Part 2 RFQ-<date>-<n>-2").
+//   - Names come from a public form without a length limit per field: they are cut before any pattern is tried on them.
 
 import { MISSING_CODES, type MissingCode, type MissingPoint } from '../../../shared/src/business/missing-info';
 import type { PartFacts } from '../../../shared/src/business/request-facts';
@@ -16,12 +18,18 @@ export const QUESTION_MAX = 300;
 const NAMES_MAX = 8;
 const NAME_MAX = 60;
 
-const LINK_LIKE = /@|:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|info|biz|io|ru|cn|xyz|top|site|online|shop|link|click|eu|de|uk|me|co)\b/i;
+/** Characters of a name that are looked at. */
+const RAW_MAX = 200;
+
+const LINK_LIKE = /@|:\/\/|www\.|\b[a-z0-9-]{1,63}\.(com|net|org|info|biz|io|ru|cn|xyz|top|site|online|shop|link|click|eu|de|uk|me|co)\b/i;
+
+/** The names the intake ('Part 2') and create_public_rfq ('Part 2 RFQ-24122026-1-2') give a part. */
+const DEFAULT_NAME = /^(part|teil)?\s?\d*(\s(RFQ|ORD)-[\d-]+)?$/i;
 
 /** A part as the mail names it. */
 export function partLabel(p: Pick<PartFacts, 'no' | 'name'>): string {
-  const name = p.name.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!name || /^(part|teil)? ?\d*$/i.test(name) || LINK_LIKE.test(name)) return `#${p.no}`;
+  const name = p.name.slice(0, RAW_MAX).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!name || DEFAULT_NAME.test(name) || LINK_LIKE.test(name)) return `#${p.no}`;
   const chars = [...name];
   return chars.length > NAME_MAX ? `${chars.slice(0, NAME_MAX - 1).join('')}…` : name;
 }
@@ -56,10 +64,11 @@ export function checkedQuestions(value: unknown, points: readonly Point[]): Map<
     const text = typeof q?.question === 'string' ? q.question.trim() : '';
     if (!MISSING_CODES.includes(code) || !points.some((p) => p.code === code) || out.has(code)) return null;
     if (text.length < 8 || text.length > QUESTION_MAX || !text.includes('?')) return null;
-    if (/[\u0000-\u001f\u007f<>{}*_`[\]|€$£]/.test(text)) return null;
-    // Names from the data may contain anything the label rules allow; everything else must be plain words.
+    // No name from the data contains one of these, so they are refused anywhere.
+    if (/[\u0000-\u001f\u007f<>]/.test(text) || LINK_LIKE.test(text)) return null;
+    // Names may contain anything else (bracket_v2, Plate 12.5); the words around them must be plain.
     const rest = points.flatMap((p) => p.parts).filter((n) => n !== '…').sort((a, b) => b.length - a.length).reduce((t, n) => t.split(n).join(' '), text);
-    if (LINK_LIKE.test(rest) || (rest.match(/\d+/g) ?? []).some((n) => !known.has(n))) return null;
+    if (/[{}*_`[\]|€$£]/.test(rest) || (rest.match(/\d+/g) ?? []).some((n) => !known.has(n))) return null;
     out.set(code, text);
   }
   return out;
@@ -71,7 +80,8 @@ function fixedQuestion(lang: CustomerLanguage, p: Point): string {
 
 export function mailBody(o: { language: CustomerLanguage; name: string; number: string; points: readonly Point[]; questions: ReadonlyMap<MissingCode, string> | null }): string {
   const { language: lang, points } = o;
-  const name = LINK_LIKE.test(o.name) ? '' : o.name.replace(/[\u0000-\u001f\u007f<>]+/g, ' ').slice(0, 100);
+  const given = o.name.slice(0, RAW_MAX);
+  const name = LINK_LIKE.test(given) ? '' : given.replace(/[\u0000-\u001f\u007f<>]+/g, ' ').slice(0, 100);
   return [
     greeting(lang, name),
     '',
