@@ -10,6 +10,7 @@
 //   - The "Open" link of an intake card goes to the inbox row (/dashboard/rfq-inbox?email=<id>); the RFQ-created
 //     notice links the RFQ page (/rfq/<rfq_id>).
 
+import { INTAKE_ROUTES, type IntakeRoute } from '../../../../shared/src/business/intake-routes';
 import { cardOpenUrl, maskEmail, type CardFlag, type CardV1 } from './index';
 
 export const INTAKE_VERBS = ['confirm_sheet_metal', 'confirm_cnc', 'confirm_mixed', 'not_rfq'] as const;
@@ -53,6 +54,8 @@ export interface IntakeCardInput {
   reasons: string[];
   dmarc_pass: boolean;
   injection_suspected: boolean;
+  /** The mail comes from a supplier directory; the customer is the contact named in its text. */
+  directory?: boolean;
   /** Attachments that could not be read (encrypted or broken PDFs, rejected archive entries). */
   unreadable: number;
 }
@@ -76,7 +79,7 @@ function flagsOf(i: Pick<IntakeCardInput, 'dmarc_pass' | 'injection_suspected' |
 
 function linesOf(i: IntakeCardInput): CardV1['lines'] {
   const lines: CardV1['lines'] = [
-    { label: 'Source', value: i.kind === 'techpilot' ? 'platform notification' : 'e-mail' },
+    { label: 'Source', value: i.directory ? 'directory enquiry' : i.kind === 'techpilot' ? 'platform notification' : 'e-mail' },
     { label: 'Sender', value: i.sender_masked ? maskEmail(i.sender_masked) : 'unknown' },
     { label: 'Language', value: i.language || 'unknown' },
     { label: 'Parts', value: String(i.parts) },
@@ -121,10 +124,54 @@ export function notRfqCard(i: { run_id: string; site_origin: string; inbound_ema
     lines: [
       { label: 'Language', value: i.language || 'unknown' },
       { label: 'Files', value: i.file_kinds.length ? i.file_kinds.join(', ') : 'none' },
-      { label: 'Next', value: 'check it in the inbox; it can be started as an RFQ there' },
+      { label: 'Next', value: 'check it in the inbox; choose "Quote request" there to handle it as one' },
     ],
     flags: [],
     allowed_verbs: [],
+    open_url: cardOpenUrl(i.site_origin, i.run_id, i.inbound_email_id),
+  };
+}
+
+/** A mail with its own route (roadmap WP 1.5); no buttons. next = one fixed sentence, never text of the mail. */
+export function routedMailCard(i: { run_id: string; site_origin: string; inbound_email_id: string; route: IntakeRoute; sender_email: string | null; next: string }): CardV1 {
+  return {
+    v: 1,
+    kind: 'intake',
+    run_id: i.run_id,
+    title: `${INTAKE_ROUTES[i.route]} · ${i.sender_email ? maskEmail(i.sender_email) : 'unknown sender'}`,
+    lines: [{ label: 'Next', value: i.next }],
+    flags: [],
+    allowed_verbs: [],
+    open_url: cardOpenUrl(i.site_origin, i.run_id, i.inbound_email_id),
+  };
+}
+
+export interface RouteItemsCardInput {
+  run_id: string;
+  site_origin: string;
+  inbound_email_id: string;
+  route: IntakeRoute;
+  sender_masked: string;
+  count: number;
+  /** Plural noun, e.g. 'tender notices'. */
+  what: string;
+  dmarc_pass: boolean;
+  shadow?: boolean;
+}
+
+/** An alert mail whose entries wait for a yes before they are stored; in shadow mode without buttons. */
+export function routeItemsCard(i: RouteItemsCardInput, o: { reminder?: boolean } = {}): CardV1 {
+  return {
+    v: 1,
+    kind: 'intake',
+    run_id: i.run_id,
+    title: `${i.shadow ? 'Shadow: ' : o.reminder ? 'Reminder: ' : ''}${INTAKE_ROUTES[i.route]} · ${i.count} ${i.what}`,
+    lines: [
+      { label: 'Sender', value: i.sender_masked },
+      i.shadow ? { label: 'Shadow result', value: 'nothing stored' } : { label: 'Next', value: 'open the mail to see them, then add them or ignore the mail' },
+    ],
+    flags: i.dmarc_pass ? [] : ['dmarc_fail'],
+    allowed_verbs: i.shadow ? [] : ['add_items', 'ignore'],
     open_url: cardOpenUrl(i.site_origin, i.run_id, i.inbound_email_id),
   };
 }

@@ -1,0 +1,83 @@
+{
+  "description": "Roadmap WP 1.5: intake_routes (which sender's mail takes which way through the intake; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "intake_routes",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 1.5",
+        "notes": [
+          "sender_pattern: a full address or a domain (with subdomains), lower case. subject_pattern: a text the subject contains, '' = any. route has no CHECK; the known values are in workers/shared/src/business/intake-routes.ts. A match sorts a mail, it never proves the sender."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "sender_pattern",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "subject_pattern",
+            "type": "text",
+            "nullable": false,
+            "default": "''::text"
+          },
+          {
+            "name": "route",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "nullable": false,
+            "default": "true"
+          },
+          {
+            "name": "note",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "intake_routes_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "intake_routes_sender_subject_key",
+            "columns": [
+              "sender_pattern",
+              "subject_pattern"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    }
+  ]
+}

@@ -126,6 +126,16 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   (start, end, time zone), then switch it on. Before you do, tap **Send test card** on the Approvals page and check that the card arrives:
   with the digest on, less important news comes only in the daily message at 16:30 UTC. A failed background job is
   named within about 10 minutes, one that keeps failing once a day. Off = every message comes at once, as now.
+- **C6 Forward mail to the request mailbox:** do this only while the RFQ intake is on (Settings → Automation flags), because
+  the confirmation message comes from it.
+  1. Gmail → Settings → **Forwarding and POP/IMAP** → **Add a forwarding address** → `rfq@rfq.micronshub.eu`.
+  2. A Telegram message "Gmail asks: confirm a forwarding address?" arrives. Open its link and press Confirm **only because you
+     added the address just now**. Never do it for a message that comes on another day. No message? Look in Dashboard → RFQ inbox.
+  3. Gmail → Settings → **Filters** → create one filter each for customer requests, Techpilot notifications and alert mails
+     (F5Bot, TED saved searches, wlw, Europages), with the action "Forward it to `rfq@rfq.micronshub.eu`". Do not forward all mail.
+  4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
+     mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
+     whose sender is a customer.
 
 ## D. After each deploy (5 minutes)
 

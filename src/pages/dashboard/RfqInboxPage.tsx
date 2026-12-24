@@ -8,6 +8,8 @@
 //     HTML. The excerpt is read only when one message is opened.
 //   - Actions (decision, "Run intake again", downloads) are enabled only after GET /api/agent/status answered as
 //     specified (src/utils/agentApi.ts).
+//   - "Handle this mail as" gives a mail another route (roadmap WP 1.5) while nothing was created from it; an admin may
+//     keep the choice for every later mail of the sender. The server checks all of it again.
 //   - ?email=<id> (the "Open" button of an intake card) opens that message.
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
@@ -27,6 +29,7 @@ import { agentQueries, agentRetry, INBOX_PAGE_SIZE, isNotInstalled, maskEmail, p
 import { INBOUND_KINDS, INBOUND_MAILBOXES, INBOUND_STATUSES, RERUNNABLE_INBOUND, type InboundEmailRow } from '@/types/agent';
 import { describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
+import { INTAKE_ROUTE_KEYS, INTAKE_ROUTES, isIntakeRoute, REROUTABLE_STATUSES, type IntakeRoute } from '../../../workers/shared/src/business/intake-routes';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
 import { CARD, ICON_TILE, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, TABLE, TAG, TD, TH, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
@@ -67,10 +70,63 @@ function RowBadges({ row }: { row: InboundEmailRow }) {
     <div className="flex flex-wrap gap-1">
       <Badge className={pill(STATUS_TONE[row.status] ?? 'slate')}>{row.status}</Badge>
       {row.kind && <Badge variant="outline" className={TAG}>{row.kind}</Badge>}
+      {isIntakeRoute(row.classification?.route) && <Badge className={pill('violet')}>{INTAKE_ROUTES[row.classification.route]}</Badge>}
       <ConfidenceBadge value={row.parse_confidence} />
       {row.classification?.process && <Badge variant="outline" className={TAG}>{row.classification.process}</Badge>}
       {dmarc && <Badge className={pill(dmarc === 'pass' ? 'green' : 'red')}>{`DMARC ${dmarc}`}</Badge>}
       {injection && <Badge className={pill('red')}>Injection suspected</Badge>}
+    </div>
+  );
+}
+
+/** Staff choose where a mail goes; the intake then runs again with that route. */
+function RouteForm({ row, api, onChanged }: { row: InboundEmailRow; api: AgentApiClient | null; onChanged: () => void }) {
+  const current = isIntakeRoute(row.classification?.route) ? row.classification.route : null;
+  const [route, setRoute] = useState<IntakeRoute | ''>('');
+  const [remember, setRemember] = useState(false);
+  const start = useMutation({
+    mutationFn: () => {
+      if (!api || !route) throw new Error('Agent API unavailable');
+      return api.start({ v: 1, kind: 'rfq_intake', inbound_email_id: row.id, route, ...(remember ? { remember: true as const } : {}) });
+    },
+    onSuccess: () => {
+      toast.success(`Started again as: ${route ? INTAKE_ROUTES[route] : ''}`);
+      setRoute('');
+      setRemember(false);
+      onChanged();
+    },
+    onError: (error) => {
+      const message = describeAgentError(error);
+      toast.error(message.title);
+      if (message.refetch) onChanged();
+    },
+  });
+  return (
+    <div className="space-y-2 rounded-[10px] border border-mh-rule bg-white p-3" data-testid="route-form">
+      <h3 className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">Handle this mail as</h3>
+      <div className="flex flex-wrap gap-2">
+        <Select value={route} onValueChange={(v) => setRoute(v as IntakeRoute)}>
+          <SelectTrigger className="h-11 w-full rounded-lg border-mh-control sm:w-60" aria-label="Handle this mail as">
+            <SelectValue placeholder={current ? `Now: ${INTAKE_ROUTES[current]}` : 'Choose'} />
+          </SelectTrigger>
+          <SelectContent>
+            {INTAKE_ROUTE_KEYS.map((key) => (
+              <SelectItem key={key} value={key}>
+                {INTAKE_ROUTES[key]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button className="h-11" disabled={!api || !route || start.isPending} onClick={() => start.mutate()} data-testid="route-apply">
+          Start again
+        </Button>
+      </div>
+      {api?.canEditFlags && (
+        <label className="flex min-h-[44px] items-center gap-2 text-sm text-mh-slate">
+          <input type="checkbox" className="h-5 w-5" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          Do this for every later mail from this address
+        </label>
+      )}
     </div>
   );
 }
@@ -118,6 +174,7 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
   }
   const parsed = (row.parsed ?? {}) as Record<string, unknown>;
   const confidences = (typeof parsed.field_confidence === 'object' && parsed.field_confidence !== null ? parsed.field_confidence : {}) as Record<string, unknown>;
+  const canRoute = row.mailbox === 'rfq' && !row.rfq_id && (REROUTABLE_STATUSES as readonly string[]).includes(row.status) && pending.isSuccess && pending.data === null;
   const canRerun = row.mailbox === 'rfq' && RERUNNABLE_INBOUND.includes(row.status) && pending.isSuccess && pending.data === null;
 
   return (
@@ -148,6 +205,8 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
           Run intake again
         </Button>
       )}
+
+      {canRoute && <RouteForm key={row.id} row={row} api={api} onChanged={refresh} />}
 
       {Object.keys(parsed).length > 0 && (
         <div>

@@ -90,6 +90,7 @@ export const FLAG_REGISTRY = {
     summary: 'Turns a quote request that arrives by e-mail into a request in the dashboard and asks you to confirm it.',
     edit: true,
     needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
+    settings: [{ field: 'routes', label: 'Sort platform mails and alerts', type: 'boolean', help: 'Techpilot, tender and Reddit alerts, directory enquiries and forwarding confirmations each take their own way.' }],
     cost: { agents: ['rfq_intake'], default_cap_cents: 2000 },
   },
   'agent.quote': {

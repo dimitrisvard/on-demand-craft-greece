@@ -37,6 +37,8 @@ export const NOTICE_TYPES = [
   'customer_reply',
   /** A mail that needed no decision: not a request, attached to one, held back. */
   'mail_notice',
+  /** Gmail's link to confirm a forwarding address; it is of use only right after the owner asked for it. */
+  'forward_confirmation',
   'order_update',
   'stock_notice',
   /** A daily run limit or the monthly AI cost cap. */
@@ -105,6 +107,7 @@ export const NOTIFY_RULES = {
   quote_update: { route: 'digest', label: 'Quote updates', path: P.requests },
   customer_reply: { route: 'digest', label: 'Customer replies', path: P.inbox },
   mail_notice: { route: 'digest', label: 'Mails sorted without a question', path: P.inbox },
+  forward_confirmation: { route: 'instant', label: 'Forwarding confirmations', path: P.inbox },
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },
   stock_notice: { route: 'digest', label: 'Stock notices', path: P.stock },
   ai_limit: { route: 'digest', label: 'AI limits reached', path: P.approvals },

@@ -30,6 +30,8 @@ export interface ParsedHeaders {
   precedence: string | null;
   list_id: string | null;
   content_type: string | null;
+  /** The mail names an earlier recipient (X-Forwarded-*, Resent-*), as an automatic forward does. No trust in it. */
+  forwarded?: boolean;
   /** Every Authentication-Results value, top to bottom. */
   authentication_results?: string[];
 }
@@ -52,7 +54,16 @@ export interface ParsedMail {
   /** True when text was derived from the HTML part. */
   from_html: boolean;
   attachments: ParsedAttachment[];
+  /** http(s) links of the HTML part (untrusted). */
+  links: MailLink[];
 }
+
+export interface MailLink {
+  href: string;
+  text: string;
+}
+
+const MAX_LINKS = 200;
 
 export const MAX_REFERENCES = 100;
 /** Largest image treated as a signature or logo when the HTML part references it by Content-ID. */
@@ -132,6 +143,18 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
+/** The http(s) links of an HTML part with their plain text, at most MAX_LINKS. */
+export function htmlLinks(html: string | null | undefined): MailLink[] {
+  const out: MailLink[] = [];
+  for (const m of String(html ?? '').matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a\s*>/gi)) {
+    const href = decodeEntities(m[1] ?? m[2] ?? '').trim();
+    if (!/^https?:\/\//i.test(href)) continue;
+    out.push({ href, text: htmlToText(m[3]).replace(/\s+/g, ' ') });
+    if (out.length >= MAX_LINKS) break;
+  }
+  return out;
+}
+
 function headerValue(headers: Array<{ key: string; value: string }>, key: string): string | null {
   const hit = headers.find((h) => h.key === key);
   const value = hit?.value?.trim();
@@ -183,10 +206,12 @@ export async function parseMime(raw: ArrayBuffer | Uint8Array): Promise<ParsedMa
       precedence: headerValue(headers, 'precedence'),
       list_id: headerValue(headers, 'list-id'),
       content_type: headerValue(headers, 'content-type'),
+      forwarded: headers.some((h) => /^(x-forwarded-(to|for)|resent-(from|to))$/.test(h.key)),
       authentication_results: headers.filter((h) => h.key === 'authentication-results').map((h) => h.value),
     },
     text,
     from_html: fromHtml,
     attachments,
+    links: htmlLinks(email.html),
   };
 }

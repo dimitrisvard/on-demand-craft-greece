@@ -1,0 +1,13 @@
+From: Jane Example <jane@example.gr>
+To: rfq@example.com
+Subject: Quote for 50 brackets
+Date: Mon, 05 Oct 2026 14:30:00 +0100
+Message-ID: <fw-1@mail.example.com>
+Authentication-Results: mx.example.net; spf=fail smtp.mailfrom=example.gr; dkim=fail header.d=example.gr; dmarc=fail header.from=example.gr
+X-Forwarded-To: rfq@example.com
+X-Forwarded-For: office@example.com rfq@example.com
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Please quote 50 brackets, aluminium 6082, milled.
+Jane Example, Example Pumps Ltd

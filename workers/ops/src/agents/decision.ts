@@ -105,6 +105,7 @@ export const DECISION_LABELS: Readonly<Record<string, string>> = Object.freeze({
   confirm_cnc: 'Confirmed: CNC',
   confirm_mixed: 'Confirmed: mixed',
   not_rfq: 'Marked not an RFQ',
+  add_items: 'Added to the list',
   approve: 'Approved',
   reject: 'Rejected',
   won: 'Marked won',

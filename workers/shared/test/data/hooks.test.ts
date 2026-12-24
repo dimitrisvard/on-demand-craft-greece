@@ -342,8 +342,8 @@ function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
     + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
 }
 
-/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on) and 0311 (agent.daily_digest). */
-const SEED_REV = 17;
+/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest) and 0313 (agent.rfq_intake: value.routes). */
+const SEED_REV = 18;
 
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
@@ -358,9 +358,9 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     return w;
   }
 
-  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, the counter follows', () => {
+  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, the counter follows', () => {
     const w = makeWorld();
-    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, SEED_REV]);
+    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, 17, SEED_REV]);
     expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);
   });
 
@@ -504,12 +504,12 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     const w = await flags();
     const key = 'agent.rfq_intake';
     // The seed text is neither in jsonb key order nor in the order the patch sends; the row waits for the KV import.
-    const seeded = '{"mode":"shadow","min_confidence":0.7,"ack":false}';
+    const seeded = '{"mode":"shadow","min_confidence":0.7,"ack":false,"routes":true}';
     expect(storedValue(w, key)).toBe(seeded);
     const before = flag(w, key);
     expect(before.kv_seed_pending).toBe(true);
     later(w);
-    await w.update('feature_flags', { value: { min_confidence: 0.7, ack: false, mode: 'shadow' } }, { key });
+    await w.update('feature_flags', { value: { min_confidence: 0.7, routes: true, ack: false, mode: 'shadow' } }, { key });
     expect(flag(w, key)).toEqual(before);
     expect(storedValue(w, key)).toBe(seeded);
   });

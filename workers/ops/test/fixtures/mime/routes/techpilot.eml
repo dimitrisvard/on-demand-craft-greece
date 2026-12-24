@@ -1,0 +1,14 @@
+From: Techpilot <notifications@techpilot.net>
+To: rfq@example.com
+Subject: New enquiry for turned parts
+Date: Mon, 05 Oct 2026 14:30:00 +0100
+Message-ID: <tp-1@mail.example.com>
+Authentication-Results: mx.example.net; spf=pass smtp.mailfrom=techpilot.net; dkim=pass header.d=techpilot.net; dmarc=pass header.from=techpilot.net
+List-Id: <notifications.example.com>
+Precedence: bulk
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+A new enquiry matches your profile.
+Turned parts, 1.0718, 1000 pieces.
+Sign in to see the drawing.

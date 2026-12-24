@@ -8,7 +8,8 @@
 //           false, QUOTE missing 500; rfq_intake: flag off, mailbox, status and waiting-run rules, create, running
 //           instance left alone, ended instance restarted after its final run row is reopened, a final run reopened
 //           before create() too (instance past retention), a failed create/restart or a live instance gives the
-//           run back its previous columns (only while it still carries this request's rerun); test_card: ADMIN
+//           run back its previous columns (only while it still carries this request's rerun); a new route (WP 1.5):
+//           allowed statuses, remember for ADMIN only, the mail as before when nothing started; test_card: ADMIN
 //           only, one waiting 'test' run with the verb 'dismiss' sent to Telegram
 //   file    key regex table, encoded separators and dot segments refused, headers per type, 404, 500 without R2
 // Plus the CHECK-LISTS rule: the status lists the handlers use equal the migration's lists.
@@ -402,6 +403,8 @@ function seedInbound(ports: AgentTestPorts, o: { status?: InboundStatus; mailbox
       tenant_id: DEFAULT_TENANT,
       mailbox: o.mailbox ?? 'rfq',
       source: 'email_routing',
+      message_id: '<mail-1@example.com>',
+      from_email: 'sender@example.com',
       message_id_sha256: SHA,
       raw_r2_key: `email/${SHA}/raw.eml`,
       status: o.status ?? 'needs_review',
@@ -434,6 +437,62 @@ const RERUN_COLUMNS = ['status', 'started_at', 'finished_at', 'error', 'parked_r
 function rerunView(row: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(RERUN_COLUMNS.map((k) => [k, row[k] ?? null]));
 }
+
+describe('start rfq_intake with a route (roadmap WP 1.5)', () => {
+  const instanceId = `rfq-intake-${SHA.slice(0, 32)}`;
+  const body = (o: Record<string, unknown> = {}) => ({ v: 1, kind: 'rfq_intake', inbound_email_id: INBOUND, route: 'directory_enquiry', ...o });
+  const mail = (s: Setup) => s.ports.db.rows('inbound_emails', ['id', 'eq', INBOUND])[0];
+  const send = (s: Setup, b: unknown, who: Principal = STAFF) => app(s.ports, who, 'start').request('https://x/api/agent/start', post(b), s.env);
+  function ready(status: InboundStatus): Setup {
+    const s = setup();
+    kvFlag(s, 'agent.rfq_intake', true);
+    seedInbound(s.ports, { status });
+    return s;
+  }
+
+  it('from every status without a result: the choice is stored and the intake starts', async () => {
+    for (const status of ['received', 'parsed', 'needs_review', 'rejected', 'spam', 'failed'] as const) {
+      const s = ready(status);
+      expect((await send(s, body())).status, status).toBe(200);
+      expect(mail(s)).toMatchObject({ status: 'received', kind: null, classification: { route: 'directory_enquiry', route_by: 'staff' } });
+      expect(s.intake.created).toHaveLength(1);
+      expect(s.ports.db.rows('intake_routes')).toEqual([]);
+    }
+  });
+
+  it('a mail with a result, a waiting or a running run -> 409 stale, the mail untouched', async () => {
+    const cases = [...(['rfq_created', 'attached', 'matched', 'duplicate'] as const).map((status) => ({ status, run: null })), { status: 'parsed' as const, run: 'waiting_human' as const }, { status: 'received' as const, run: 'running' as const }];
+    for (const c of cases) {
+      const s = ready(c.status);
+      if (c.run) seedIntakeRun(s.ports, c.run);
+      const res = await send(s, body());
+      expect([res.status, await res.json()]).toEqual([409, { error: 'stale' }]);
+      expect(mail(s).status).toBe(c.status);
+      expect(s.intake.created).toEqual([]);
+    }
+  });
+
+  it('an instance that is still running -> 409, the mail as before', async () => {
+    const s = ready('needs_review');
+    s.intake.ensure(instanceId).status_ = 'waiting';
+    expect((await send(s, body({ remember: true }), ADMIN)).status).toBe(409);
+    expect(mail(s).status).toBe('needs_review');
+    expect(mail(s).classification ?? {}).toEqual({});
+    expect(s.ports.db.rows('intake_routes')).toEqual([]);
+  });
+
+  it('remember: ADMIN stores one rule per address, a later choice replaces it; STAFF 403', async () => {
+    const s = ready('parsed');
+    await s.ports.db.update('inbound_emails', { from_email: 'Alerts@Example.com' }, { filters: [['id', 'eq', INBOUND]] });
+    expect((await send(s, body({ remember: true }))).status).toBe(403);
+    expect(mail(s).status).toBe('parsed');
+    expect((await send(s, body({ remember: true }), ADMIN)).status).toBe(200);
+    await s.ports.db.update('inbound_emails', { status: 'parsed' }, { filters: [['id', 'eq', INBOUND]] });
+    s.intake.ensure(instanceId).status_ = 'complete';
+    expect((await send(s, body({ route: 'ignore', remember: true }), ADMIN)).status).toBe(200);
+    expect(s.ports.db.rows('intake_routes').map((r) => [r.sender_pattern, r.subject_pattern, r.route])).toEqual([['alerts@example.com', '', 'ignore']]);
+  });
+});
 
 describe('start rfq_intake', () => {
   const body = { v: 1, kind: 'rfq_intake', inbound_email_id: INBOUND };

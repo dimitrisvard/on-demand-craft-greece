@@ -127,7 +127,7 @@ export function ApprovalCard({ run, api, highlighted = false, onChanged }: Appro
                 key={verb}
                 size="sm"
                 className="h-11 sm:h-9"
-                variant={verb === 'reject' || verb === 'not_rfq' || verb === 'dismiss' ? 'outline' : 'default'}
+                variant={verb === 'reject' || verb === 'not_rfq' || verb === 'ignore' || verb === 'dismiss' ? 'outline' : 'default'}
                 disabled={disabled}
                 onClick={() => decide.mutate(verb)}
                 data-testid={`verb-${verb}`}
