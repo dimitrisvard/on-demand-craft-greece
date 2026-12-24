@@ -12,7 +12,7 @@
 //
 // Rules
 //   - A wrong token answers 404 without a body text: the site then serves what it served there before.
-//   - Flag off, withdrawn or expired: 410 and a page that says so, without the request. The sample works with the flag
+//   - Flag off, withdrawn, expired, or the partner no longer active: 410 and a page that says so, without the request. The sample works with the flag
 //     off, reads no row and stores nothing.
 //   - A file is named by its number on the page, never by a key; only pictures and PDFs open in the browser.
 //   - Nothing here logs a token, an address, a file or a value.
@@ -28,7 +28,7 @@ import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { formValues, readAnswers, valuesOf, type FormErrors, type FormValues } from '../partner-cost/form';
 import { closedPage, costPage, PAGE_HEADERS, pageFiles, type PageInput } from '../partner-cost/page';
 import { SAMPLE_CONTENT, sampleFile } from '../partner-cost/sample';
-import { ask, cancel, isOpen, linkEnabled, loadState, submit } from '../partner-cost/service';
+import { ask, cancel, isOpen, linkEnabled, loadState, partnerActive, submit } from '../partner-cost/service';
 import { linkExpiry, pageLanguage } from '../partner-cost/texts';
 import { PARTNER_COST_PATH, partnerUrl, readPartnerToken } from '../partner-cost/token';
 import { makePorts, type Ports } from '../ports/index';
@@ -129,7 +129,7 @@ export async function partnerPage(request: Request, env: OpsEnv, ports: Ports): 
     language: pageLanguage(asked && PARTNER_LANGUAGES.includes(asked) ? asked : row?.language),
     sample: link.kind === 'sample',
   };
-  if (link.kind === 'request' && (!row || !isOpen(row, now) || !(await linkEnabled(env, row.tenant_id)))) return html(410, closedPage(page));
+  if (link.kind === 'request' && (!row || !isOpen(row, now) || !(await linkEnabled(env, row.tenant_id)) || !(await partnerActive(ports, row)))) return html(410, closedPage(page));
   const content = row ? row.content : SAMPLE_CONTENT;
   if (m[2] !== undefined) return method === 'POST' ? gone() : serveFile(ports, pageFiles(content), Number(m[2]), page.sample);
 

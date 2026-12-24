@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OpsCall } from '../../shared/src/http/rpc';
 import type { Env } from '../src/env';
+import worker from '../src/index';
 import { handlePartnerCostPage, PARTNER_BODY_MAX_BYTES } from '../src/partner-cost';
 
 const TOKEN = `${'0a'.repeat(16)}-${'A'.repeat(43)}`;
@@ -74,6 +75,17 @@ describe('partner cost page', () => {
     expect((await visit(`/partner/cost/${TOKEN}/file/1`))?.status).toBe(200);
     limited.clear();
     expect((await visit(`/partner/cost/${TOKEN}`, { method: 'POST', body: 'x'.repeat(PARTNER_BODY_MAX_BYTES + 1) }))?.status).toBe(413);
+  });
+
+  it('a connection lost while the form is sent answers 500; no log line of the whole Worker has the token', async () => {
+    const body = new ReadableStream({ pull: (c) => c.error(new Error('Network connection lost.')) });
+    const request = new Request(`https://www.micronshub.eu/partner/cost/${TOKEN}`, { method: 'POST', body, duplex: 'half' } as RequestInit);
+    const lines = (['log', 'warn'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => undefined));
+    const res = await worker.fetch(request, env(), { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext);
+    expect(res.status).toBe(500);
+    expect(calls).toEqual([]);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify([error, ...lines].map((l) => l.mock.calls))).not.toContain(TOKEN);
   });
 
   it('a failure answers 500 and logs neither path nor token', async () => {

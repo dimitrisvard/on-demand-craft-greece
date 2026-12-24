@@ -7,7 +7,7 @@ import { fileLinkKey } from '../../src/routes/agent';
 import { partnerPage } from '../../src/routes/partner-cost';
 import { costField, parseAmount, readAnswers, valuesOf } from '../../src/partner-cost/form';
 import { SAMPLE_CONTENT } from '../../src/partner-cost/sample';
-import { dayText, LANGUAGE_NAMES, linkExpiry, mailTexts } from '../../src/partner-cost/texts';
+import { countryLanguage, dayText, LANGUAGE_NAMES, linkExpiry, mailTexts } from '../../src/partner-cost/texts';
 import { partnerToken, partnerUrl, readPartnerToken } from '../../src/partner-cost/token';
 import type { OpsEnv } from '../../src/env';
 import type { Ports } from '../../src/ports/index';
@@ -73,6 +73,10 @@ describe('texts', () => {
       for (const t of [m.text, m.reminder_text]) for (const v of ['RFQ-1', 'https://x.test/y', '31 X']) expect(t, l).toContain(v);
       expect(JSON.stringify(m), l).not.toMatch(/\{[a-z]+\}/);
     }
+  });
+
+  it('proposes the language of the country, also those the traveller notes do not have', () => {
+    expect(['Portugal', 'SE', 'Danmark', 'Finland', 'Norway', 'hungary', 'Greece', 'DE', 'Bulgaria', '', null].map(countryLanguage)).toEqual(['pt', 'sv', 'da', 'fi', 'nb', 'hu', 'el', 'de', 'en', 'en', 'en']);
   });
 
   it('a link ends with the day it names', () => {

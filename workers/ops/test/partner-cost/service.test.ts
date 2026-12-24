@@ -9,10 +9,10 @@ import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/
 import { dispatcherTick } from '../../src/cron/dispatcher';
 import { dbFromEnv } from '../../src/db/factory';
 import type { Db } from '../../src/db/postgrest';
-import { answeredLineCosts, getPartnerCost } from '../../src/db/repos/partner-costs';
+import { answeredLineCosts, getPartnerCost, type PartnerCostRow } from '../../src/db/repos/partner-costs';
 import type { OpsEnv, OpsHono } from '../../src/env';
 import { addPartnerCosts } from '../../src/partner-cost/quote';
-import { ask, cancel, loadState, sendReminders } from '../../src/partner-cost/service';
+import { ask, cancel, loadState, sendReminders, submit } from '../../src/partner-cost/service';
 import { partnerToken } from '../../src/partner-cost/token';
 import type { Ports } from '../../src/ports/index';
 import type { PricingV1 } from '../../src/pricing/types';
@@ -175,6 +175,33 @@ describe('the page', () => {
     expect((await state()).requests[0]).toMatchObject({ status: 'answered', partner: 'Example Metal Shop' });
   });
 
+  it('the same answer twice, also at the same moment, is stored and told once', async () => {
+    const both = await Promise.all([answer(GOOD), answer(GOOD)]);
+    expect(both.map((r) => r.status)).toEqual([303, 303]);
+    expect((await answer(GOOD)).status).toBe(303);
+    expect((await getPartnerCost(db, ASK))?.answer_version).toBe(1);
+    expect(test.telegram.texts).toHaveLength(1);
+  });
+
+  it('two posts from the same state: the same answer is a success, another one is not', async () => {
+    const row = (await getPartnerCost(db, ASK)) as PartnerCostRow;
+    const given = (unit_cost: number) => [{ line_no: 1, part_id: P1, cannot_make: false, costs: [{ quantity: 50, unit_cost }], lead_time_days: 6, note: '' }];
+    expect(await submit(env, ports, row, given(3))).toBe(true);
+    expect(await submit(env, ports, row, given(3))).toBe(true);
+    expect(await submit(env, ports, row, given(4))).toBe(false);
+    expect(test.telegram.texts).toHaveLength(1);
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['inactive', () => db.update('production_partners', { active: false }, { filters: [['id', 'eq', PARTNER]] })],
+    ['deleted', async () => sqlite.exec(`DELETE FROM production_partners WHERE id = '${PARTNER}'`)],
+  ])('closes and is not reminded when the partner is %s', async (_n, change) => {
+    await change();
+    expect([(await page()).status, (await page('/file/1')).status, (await answer(GOOD)).status]).toEqual([410, 410, 410]);
+    expect(await sendReminders(env, ports, new Date(now + 25 * HOUR))).toBe(0);
+    expect(test.mailer.sent).toHaveLength(1);
+  });
+
   it('a wrong field stores nothing', async () => {
     expect((await answer({ c_1_0: 'x', t_1: '' })).status).toBe(422);
     expect((await getPartnerCost(db, ASK))?.status).toBe('sent');
@@ -227,7 +254,14 @@ describe('the reminder', () => {
     expect(await tick(25)).toBe(1);
     expect(await tick(50)).toBe(0);
     expect(test.mailer.sent).toHaveLength(2);
-    expect((await state()).requests[0].reminded_at).not.toBeNull();
+    expect((await state()).requests[0]).toMatchObject({ reminded_at: expect.any(String), reminder_failed: false });
+  });
+
+  it('says when it could not be sent', async () => {
+    await ask(env, ports, bodyFrom(await state()), null);
+    await db.update('production_partners', { email: 'no address' }, { filters: [['id', 'eq', PARTNER]] });
+    expect(await tick(25)).toBe(0);
+    expect((await state()).requests[0]).toMatchObject({ status: 'sent', reminder_failed: true });
   });
 
   it.each<[string, () => Promise<unknown>]>([

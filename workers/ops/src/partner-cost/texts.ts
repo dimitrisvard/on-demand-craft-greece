@@ -6,6 +6,7 @@
 //   - No claim about us, no reply time and nothing about a customer. Staff see the two mails before they press "Send".
 
 import { PARTNER_LANGUAGES } from '../../../shared/src/business/partner-cost';
+import { partnerLanguage } from '../db/repos/partners';
 
 export type PartnerTextKey =
   | 'title'
@@ -658,6 +659,23 @@ export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
 /** A language the page has, else English. */
 export function pageLanguage(language: string | null | undefined): string {
   return language && PARTNER_LANGUAGES.includes(language) ? language : 'en';
+}
+
+/** Countries the partner page has a language for and partnerLanguage() does not know. They are kept here because that
+ *  function also sets the language of the traveller notes. */
+const MORE_COUNTRIES: ReadonlyArray<[RegExp, string]> = [
+  [/^(pt|prt|portugal)$/i, 'pt'],
+  [/^(se|swe|sweden|sverige)$/i, 'sv'],
+  [/^(dk|dnk|denmark|danmark)$/i, 'da'],
+  [/^(fi|fin|finland|suomi)$/i, 'fi'],
+  [/^(no|nor|norway|norge|noreg)$/i, 'nb'],
+  [/^(hu|hun|hungary|magyarország|magyarorszag)$/i, 'hu'],
+];
+
+/** The language proposed for a partner of this country; English when the page has none for it. */
+export function countryLanguage(country: string | null | undefined): string {
+  const c = String(country ?? '').trim();
+  return MORE_COUNTRIES.find(([re]) => re.test(c))?.[1] ?? pageLanguage(partnerLanguage(c));
 }
 
 export function partnerText(language: string, key: PartnerTextKey, values: Readonly<Record<string, string | number>> = {}): string {

@@ -7,7 +7,8 @@
 //   - The caller is always ANON: a session or any other header of the browser gives no rights here.
 //   - Limits per client address: 30 page views and answers a minute, files 300 (keys 'partner:<ip>', ':r' for files).
 //     Without a limiter the page still opens: the token is the protection.
-//   - The token is never logged, and the page is not indexed (X-Robots-Tag from ops; /partner is closed in robots.txt).
+//   - The token is never logged: everything that can fail is inside the try below, because the router's own error line
+//     (index.ts) holds the path. And the page is not indexed (X-Robots-Tag from ops; /partner is closed in robots.txt).
 
 import { describeError } from '../../shared/src/compat/vercel-node';
 import { textResponse } from '../../shared/src/http/json';
@@ -58,25 +59,29 @@ export async function handlePartnerCostPage(request: Request, url: URL, env: Env
   const m = PATH_RE.exec(url.pathname);
   const ops = env.OPS as (Fetcher & OpsApiRpc) | undefined;
   if (!m || !ops || !['GET', 'HEAD', 'POST'].includes(request.method)) return null;
+  const requestId = crypto.randomUUID();
+  try {
+    return await answerFrom(ops, m[1], m[2] ?? '', request, url, env, requestId);
+  } catch (err) {
+    console.error(formatLogLine(LOG_PREFIX, 'partner page failed', { requestId }), describeError(err));
+    return refused(500, 'Internal Server Error');
+  }
+}
+
+async function answerFrom(ops: OpsApiRpc, token: string, file: string, request: Request, url: URL, env: Env, requestId: string): Promise<Response | null> {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  if ((await checkRate(env, m[2] ? `partner:${ip}:r` : `partner:${ip}`)).kind === 'limited') return refused(429, 'Too many requests. Please try again in a minute.');
+  if ((await checkRate(env, file ? `partner:${ip}:r` : `partner:${ip}`)).kind === 'limited') return refused(429, 'Too many requests. Please try again in a minute.');
   let body: Uint8Array | null = null;
   if (request.method === 'POST') {
     body = await boundedBody(request);
     if (body === null) return refused(413, 'Payload Too Large');
   }
-  const functionUrl = `/partner-cost-page/${m[1]}${m[2] ?? ''}${url.search}`;
-  const requestId = crypto.randomUUID();
+  const functionUrl = `/partner-cost-page/${token}${file}${url.search}`;
   const call: OpsCall = { v: 1, requestId, endpoint: 'agent', action: 'partner-page', functionUrl, principal: { class: 'ANON' } };
-  try {
-    const headers = opsHeaders(request.headers);
-    headers.delete('authorization');
-    const res = await ops.handle(new Request(new URL(functionUrl, request.url), { method: request.method, headers, body: body as BodyInit | null, redirect: 'manual' }), call);
-    if (res.status !== 404) return res;
-    await res.body?.cancel();
-    return request.method === 'POST' ? refused(404, 'Not Found') : null;
-  } catch (err) {
-    console.error(formatLogLine(LOG_PREFIX, 'partner page failed', { requestId }), describeError(err));
-    return refused(500, 'Internal Server Error');
-  }
+  const headers = opsHeaders(request.headers);
+  headers.delete('authorization');
+  const res = await ops.handle(new Request(new URL(functionUrl, request.url), { method: request.method, headers, body: body as BodyInit | null, redirect: 'manual' }), call);
+  if (res.status !== 404) return res;
+  await res.body?.cancel();
+  return request.method === 'POST' ? refused(404, 'Not Found') : null;
 }

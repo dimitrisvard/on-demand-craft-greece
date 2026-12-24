@@ -3,9 +3,9 @@
 // Rows and the API client are fakes; every name is invented.
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { answerText, AskPartnerButton, PartnerCostCard, PartnerSampleLink, quantitiesOf } from '@/components/partner-cost/PartnerCost';
+import { answerText, AskPartnerButton, PartnerCostCard, PartnerSampleLink, quantitiesOf, RequestRow } from '@/components/partner-cost/PartnerCost';
 import { AgentApiRequestError, type AgentApiClient } from '@/utils/agentApi';
-import type { PartnerAskBody, PartnerCostState } from '../../workers/shared/src/business/partner-cost';
+import type { PartnerAskBody, PartnerCostState, PartnerRequestView } from '../../workers/shared/src/business/partner-cost';
 import { isPartnerCostBody } from '../../workers/shared/src/business/partner-cost';
 import { act, flush, render, typeInto, type Mounted } from './helpers';
 
@@ -102,6 +102,15 @@ describe('Ask partner for cost', () => {
     await tick('I looked at the ticked files');
     await click(button('Send to partner'));
     expect(document.body.querySelector('[role=alert]')?.textContent).toBe("Line 1: take the customer's name out of the text.");
+  });
+});
+
+describe('a request on the card', () => {
+  it.each([[false, ', reminded'], [true, ', reminder could not be sent']])('reminder failed: %s', async (reminder_failed, text) => {
+    const at = '2026-12-24T10:00:00Z';
+    const r: PartnerRequestView = { id: id(5), partner: 'Example Shop', status: 'sent', language: 'el', sent_at: at, reminded_at: at, reminder_failed, submitted_at: null, expires_at: at, lines: [], answers: [] };
+    await show(createElement(RequestRow, { r, busy: false, onCancel: () => undefined }));
+    expect(document.body.querySelector('li span:last-of-type')?.parentElement?.textContent).toContain(`open until 24 Dec 2026${text}`);
   });
 });
 

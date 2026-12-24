@@ -102,7 +102,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `attachToOpenQuote`. It is staff data: never print it on the PDF, in a mail or on a public page.
 - A page flag that visitors must not learn of has `internal: true` in `FLAG_REGISTRY`; `GET /api/site-flags` leaves it out.
 - `customerDataIn(text, customerNames(...))` (same business file) finds a customer's name, mail, phone or web address in a
-  text that goes to a third party.
+  text that goes to a third party. It misses national numbers without a leading 0 and other spellings: a person still reads it.
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
@@ -125,9 +125,12 @@ What visitors can see without a switch; newest last.
   partner" sends. The partner opens a signed link (open 7 days, to the end of the last day, no login) and enters cost per
   piece, lead time, note or "cannot make this". He can correct his answer until the link closes. Staff can withdraw a link.
 - **After an answer:** one Telegram message, and cost, lead time and note stand beside the line of the open quote draft. The
-  price is not changed (that is WP 4.2). One reminder after 24 hours, when staff left it ticked.
-- **Customer data:** the page has only the technical fields of the dialog. The server refuses a text with the customer's name, a
-  mail, phone or web address. Files get neutral names. What is inside a file is not checked by code: staff confirm it.
+  price is not changed (that is WP 4.2). A partner asked twice counts with his newest answer; the same answer sent twice is
+  told once. One reminder after 24 hours, when staff left it ticked; the card says when it could not be sent.
+- **Partner set inactive or deleted:** no mail, no reminder, his open links answer 410.
+- **Customer data:** the page has only the technical fields of the dialog. The server refuses a text in which it finds the
+  customer's company or contact name, a mail, phone or web address; it cannot know every spelling, so staff read the texts.
+  Files get neutral names. What is inside a file is not checked by code: staff confirm it.
 - **Languages:** the 14 of the site and Greek, for page and mails. Proposed from the partner's country; Greece gets Greek.
 - **Example page:** the same page with two invented parts, signed with a key derived from a server secret. The address is on the
   card of the switch (admin only). Works with the flag off, stores nothing. The page runs no script.

@@ -9,6 +9,8 @@
 //   - costForQuantity(): the cost of a line's quantity is the one asked for that quantity, else the one of the next
 //     smaller asked quantity (a smaller batch never costs less per piece). A larger quantity is never used: its cost
 //     would be too low.
+//   - A partner who was asked twice counts with his newest answer that says something about the line's quantity, also
+//     when that is dearer or 'cannot make it' (lineCostOf).
 //   - The status column has no CHECK; 'expired' is not stored, it follows from expires_at.
 
 import { CUSTOMER_LANGUAGES } from '../mail/customer-messages.js';
@@ -111,13 +113,21 @@ export function costForQuantity(costs: ReadonlyArray<{ quantity: number; unit_co
   return best;
 }
 
-/** The cost that counts for a line: the cheapest usable one of all partners, the newer one when two are equal. */
+/** The cost that counts for a line: the newest word of each partner about this quantity, then the cheapest of those, the
+ *  newer one when two are equal. An answer that names no usable quantity replaces nothing. */
 export function lineCostOf(line: { line_no: number; part_id: string | null; qty: number }, all: readonly PartnerLineCost[]): LinePartnerCost | null {
-  let best: (LinePartnerCost & { at: string }) | null = null;
+  const newest = new Map<string, PartnerLineCost>();
   for (const a of all) {
     const same = a.part_id !== null && line.part_id !== null ? a.part_id === line.part_id : a.line_no === line.line_no;
-    if (!same || a.cannot_make) continue;
-    const c = costForQuantity(a.costs, line.qty);
+    if (!same || (!a.cannot_make && !costForQuantity(a.costs, line.qty))) continue;
+    // A deleted partner has no id any more: his requests cannot be told apart from another one's, so each stands alone.
+    const who = a.partner_id ?? `request:${a.request_id}`;
+    const known = newest.get(who);
+    if (!known || a.submitted_at > known.submitted_at) newest.set(who, a);
+  }
+  let best: (LinePartnerCost & { at: string }) | null = null;
+  for (const a of newest.values()) {
+    const c = a.cannot_make ? null : costForQuantity(a.costs, line.qty);
     if (!c) continue;
     if (best && (c.unit_cost > best.unit_cost || (c.unit_cost === best.unit_cost && a.submitted_at <= best.at))) continue;
     best = { request_id: a.request_id, partner_id: a.partner_id, currency: 'EUR', quantity: c.quantity, unit_cost: c.unit_cost, lead_time_days: a.lead_time_days, note: a.note, at: a.submitted_at };
@@ -174,6 +184,8 @@ export interface PartnerRequestView {
   language: string;
   sent_at: string | null;
   reminded_at: string | null;
+  /** The reminder was tried and could not be sent; reminded_at is then the time of the try. */
+  reminder_failed: boolean;
   submitted_at: string | null;
   expires_at: string;
   lines: Array<{ line_no: number; name: string }>;
@@ -285,21 +297,46 @@ function words(text: string): string {
   return ` ${text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 }
 
-/** The names of a customer that a partner text must not hold: the company, also without its legal form, and the full name
- *  of the contact. A short company name without its legal form is left out: it may be an ordinary word. */
+/** Last names that are ordinary words of a part text ("RAL 9005 schwarz"); alone they are not taken for a person. */
+const PART_WORDS = new Set('stahl eisen kupfer silber gold blech metall schwarz weiss weiß grau grün gruen blau braun roth steel iron copper silver metal black white grey gray green blue brown sharp short long round flat cross'.split(' '));
+
+/** The names of a customer that a partner text must not hold: the company, also without its legal form, the full name of
+ *  the contact, and his last name alone from 4 letters on. A short company name without its legal form and a last name out
+ *  of PART_WORDS are left out: they may be ordinary words. */
 export function customerNames(c: { company?: string | null; first_name?: string | null; last_name?: string | null }): string[] {
   const company = (c.company ?? '').trim();
   const core = company.replace(LEGAL_FORM_RE, '').trim();
   const contact = c.first_name?.trim() && c.last_name?.trim() ? `${c.first_name.trim()} ${c.last_name.trim()}` : '';
-  return [...new Set([company, core.length >= 6 ? core : '', contact])].filter((n) => words(n).trim().length >= 3);
+  const last = (c.last_name ?? '').trim();
+  const alone = last.replace(/[^\p{L}]/gu, '').length >= 4 && !PART_WORDS.has(last.toLowerCase()) ? last : '';
+  return [...new Set([company, core.length >= 6 ? core : '', contact, alone])].filter((n) => words(n).trim().length >= 3);
 }
 
-/** Why a text may not go to a partner, or null: an e-mail address, a web address, a phone number or the customer's name. */
+// A web address without www: a name with a letter, then a usual ending. The ending is in one case, so a missing space
+// after a full stop ("edges.It must") is no address.
+const TLDS = 'com net org info biz eu de at ch fr es it nl be lu pl pt se dk fi no hu cz sk si gr cy ro bg hr ie uk io'.split(' ');
+const DOMAIN = new RegExp(`(?<![\\p{L}\\p{N}])[\\p{L}\\p{N}-]*\\p{L}[\\p{L}\\p{N}-]*\\.(?:${[...TLDS, ...TLDS.map((t) => t.toUpperCase())].join('|')})(?![\\p{L}\\p{N}])`, 'u');
+const DATE_RE = /(?<![\d./-])\d{1,2}[./-]\d{1,2}[./-](?:19|20)\d{2}(?![\d./-]*\d)/g;
+// A national phone number: a 0 before another digit, not inside a number or after a decimal point.
+const NATIONAL_RE = /(?<![\p{L}\d.,]|\d[/-])0[1-9][\d ()/.-]{5,}\d/gu;
+
+/** 8 digits or more in groups, or 10 in one piece: a shorter single piece is more likely a drawing number. */
+function hasNationalNumber(text: string): boolean {
+  for (const m of text.replace(DATE_RE, ' ').matchAll(NATIONAL_RE)) {
+    const digits = m[0].replace(/\D/g, '').length;
+    if (digits >= (digits === m[0].length ? 10 : 8)) return true;
+  }
+  return false;
+}
+
+/** Why a text may not go to a partner, or null: an e-mail address, a web address, a phone number or the customer's name.
+ *  A help for staff, not a proof: a national number without a leading 0, or a name spelled another way, is not found. */
 export function customerDataIn(text: string, names: readonly string[]): 'contact' | 'name' | null {
   const t = text.normalize('NFKC');
-  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t) || /\bhttps?:\/\/|\bwww\.\S/i.test(t)) return 'contact';
+  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t) || /\bhttps?:\/\/|\bwww\.\S/i.test(t) || DOMAIN.test(t)) return 'contact';
   // An international phone number: + or 00, a country code (never 0, so '+0.1/-0.05' stays a tolerance), 9 digits or more.
   for (const m of t.matchAll(/(?:\+|\b00)\s*[1-9][\d\s()/.-]{7,}/g)) if (m[0].replace(/\D/g, '').length >= 9) return 'contact';
+  if (hasNationalNumber(t)) return 'contact';
   const plain = words(t);
   return names.some((n) => plain.includes(words(n))) ? 'name' : null;
 }

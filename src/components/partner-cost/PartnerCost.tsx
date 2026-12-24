@@ -347,7 +347,7 @@ const STATUS: Record<PartnerRequestView['status'], [PillTone, string]> = {
 };
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-function RequestRow({ r, busy, onCancel }: { r: PartnerRequestView; busy: boolean; onCancel: () => void }) {
+export function RequestRow({ r, busy, onCancel }: { r: PartnerRequestView; busy: boolean; onCancel: () => void }) {
   const [tone, word] = STATUS[r.status];
   const names = new Map(r.lines.map((l) => [l.line_no, l.name]));
   return (
@@ -357,7 +357,7 @@ function RequestRow({ r, busy, onCancel }: { r: PartnerRequestView; busy: boolea
         <Badge className={pill(tone)}>{word}</Badge>
         <span className="text-[13px] text-mh-muted">
           {r.submitted_at ? `answered ${day(r.submitted_at)}` : r.sent_at ? `sent ${day(r.sent_at)}, open until ${day(r.expires_at)}` : ''}
-          {r.reminded_at && !r.submitted_at ? ', reminded' : ''}
+          {r.reminded_at && !r.submitted_at ? (r.reminder_failed ? ', reminder could not be sent' : ', reminded') : ''}
         </span>
         {(r.status === 'sent' || r.status === 'answered' || r.status === 'failed' || r.status === 'draft') && (
           <Button size="sm" variant="ghost" className="ml-auto h-11" disabled={busy} onClick={onCancel}>

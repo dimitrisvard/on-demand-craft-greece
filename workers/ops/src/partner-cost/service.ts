@@ -4,8 +4,11 @@
 // Rules
 //   - Nothing goes to a partner without a person: ask() is the button "Send" of the dialog, which showed the mail, the
 //     reminder and every text and file of the page. The reminder goes only when staff left it ticked there.
-//   - A text that names the customer, or holds an address or a phone number, is refused with the line it is in. Files go
-//     only after staff confirmed that they looked at them.
+//   - A text in which customerDataIn() finds the customer's name, an address or a phone number is refused with the line it
+//     is in. It does not find every spelling: staff read the texts before they send. Files go only after staff confirmed
+//     that they looked at them.
+//   - A partner who is set inactive or deleted gets no mail and no reminder, and his links are closed.
+//   - The same answer sent twice (a double tap) is stored and told once.
 //   - One mail per request: the row comes first, the mail carries an Idempotency-Key of the row, and an id that exists
 //     already is sent as it was stored, whatever the second call says.
 //   - Flag quote.partner_cost_link off: no mail, no reminder, links closed. The sample page works all the same.
@@ -30,14 +33,14 @@ import {
 import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { claimReminder, dueReminders, getPartnerCost, insertPartnerCost, partnerCostsOf, patchPartnerCost, REQUESTS_MAX, type PartnerCostRow } from '../db/repos/partner-costs';
-import { activePartners, getPartner, partnerAddress, partnerLanguage, suggestPartner } from '../db/repos/partners';
+import { activePartners, getPartner, partnerAddress, suggestPartner } from '../db/repos/partners';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { plainMail } from '../mail-out/templates';
 import { notifyVia } from '../notify/index';
 import type { Ports } from '../ports/index';
 import { partnerFiles, readOffer, readOfferRfq, type StoredOffer } from './offer';
 import { attachToOpenQuote } from './quote';
-import { dayText, linkExpiry, mailTexts, pageLanguage } from './texts';
+import { countryLanguage, dayText, linkExpiry, mailTexts } from './texts';
 import { partnerUrl } from './token';
 
 const REMINDERS_PER_TICK = 20;
@@ -56,7 +59,7 @@ export async function loadState(env: OpsEnv, ports: Ports, rfqId: string): Promi
   if (!rfq) return null;
   const now = ports.clock.now();
   const [offer, partners, rows, enabled] = await Promise.all([readOffer(ports, rfq), activePartners(ports.db), partnerCostsOf(ports.db, rfqId), linkEnabled(env, rfq.tenant_id)]);
-  const withAddress = await Promise.all(partners.map(async (p) => ({ id: p.id, name: p.company_name, language: pageLanguage(partnerLanguage(p.country)), has_address: (await partnerAddress(ports.db, p.id)) !== null })));
+  const withAddress = await Promise.all(partners.map(async (p) => ({ id: p.id, name: p.company_name, language: countryLanguage(p.country), has_address: (await partnerAddress(ports.db, p.id)) !== null })));
   const nameOf = async (id: string | null) => (id === null ? null : (partners.find((p) => p.id === id)?.company_name ?? (await getPartner(ports.db, id))?.company_name ?? null));
   const requests: PartnerRequestView[] = [];
   for (const r of rows) {
@@ -67,6 +70,8 @@ export async function loadState(env: OpsEnv, ports: Ports, rfqId: string): Promi
       language: r.language,
       sent_at: r.sent_at,
       reminded_at: r.reminded_at,
+      // Sending the first mail clears last_error, so with reminded_at it is the reminder's.
+      reminder_failed: r.reminded_at !== null && r.last_error !== null,
       submitted_at: r.submitted_at,
       expires_at: r.expires_at,
       lines: r.content.lines.map((l) => ({ line_no: l.line_no, name: l.name })),
@@ -114,8 +119,15 @@ async function contentOf(ports: Ports, body: PartnerAskBody): Promise<{ tenant_i
   return { tenant_id: rfq.tenant_id, content: { v: 1, reference: rfq.rfq_number, lines, files } };
 }
 
+/** False once staff set the partner inactive or deleted him. */
+export async function partnerActive(ports: Ports, row: PartnerCostRow): Promise<boolean> {
+  const partner = row.partner_id ? await getPartner(ports.db, row.partner_id) : null;
+  return partner !== null && partner.active !== false;
+}
+
 async function mailTo(env: OpsEnv, ports: Ports, row: PartnerCostRow, kind: 'ask' | 'remind'): Promise<{ ok: true } | { ok: false; retryable: boolean; code: string }> {
   need(env, 'AGENT_APPROVAL_SECRET', 'QUOTE_FROM');
+  if (!(await partnerActive(ports, row))) return { ok: false, retryable: false, code: 'partner_inactive' };
   const to = row.partner_id ? await partnerAddress(ports.db, row.partner_id) : null;
   if (!to) return { ok: false, retryable: false, code: 'no_address' };
   const m = mailTexts(row.language, { number: row.content.reference, link: await partnerUrl(env, { kind: 'request', id: row.id }), date: dayText(row.language, new Date(row.expires_at)) });
@@ -206,12 +218,21 @@ export function isOpen(row: PartnerCostRow, now: Date): boolean {
   return row.status !== 'cancelled' && Date.parse(row.expires_at) >= now.getTime();
 }
 
-/** Stores an answer, tells the owner and fills the open quote draft; false when it could not be stored. */
+/** An answer as a text to compare: the database may return the keys in another order. */
+const answerKey = (answers: readonly PartnerAnswer[]): string =>
+  JSON.stringify(answers.map((a) => [a.line_no, a.part_id, a.cannot_make, a.costs.map((c) => [c.quantity, c.unit_cost]), a.lead_time_days, a.note]));
+
+const holds = (row: PartnerCostRow | null, answers: readonly PartnerAnswer[]): boolean => row?.status === 'answered' && answerKey(row.answers) === answerKey(answers);
+
+/** Stores an answer, tells the owner and fills the open quote draft; false when it could not be stored. An answer that is
+ *  stored already changes nothing and tells nobody. */
 export async function submit(env: OpsEnv, ports: Ports, row: PartnerCostRow, answers: PartnerAnswer[]): Promise<boolean> {
+  if (holds(row, answers)) return true;
   if (row.answer_version >= LIMITS.answers) return false;
   const version = row.answer_version + 1;
   const stored = await patchPartnerCost(ports.db, row.id, { status: 'answered', answers, answer_version: version, submitted_at: ports.clock.now().toISOString() }, ['draft', 'failed', 'sent', 'answered'], row.answer_version);
-  if (!stored) return false;
+  // Another post was faster: the same form sent twice is stored, anything else must be looked at again.
+  if (!stored) return holds(await getPartnerCost(ports.db, row.id), answers);
   // The answer is safe now; what follows must not make the partner send it again.
   try {
     await attachToOpenQuote(ports.db, row.rfq_id);

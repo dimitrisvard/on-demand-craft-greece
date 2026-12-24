@@ -15,9 +15,21 @@ describe('which cost counts', () => {
 
   it('the cheapest partner, the newer answer when equal; not one who cannot make it', () => {
     const line = { line_no: 1, part_id: 'p1', qty: 10 };
-    const all = [cost({}), cost({ request_id: 'r2', costs: [{ quantity: 10, unit_cost: 4 }] }), cost({ request_id: 'r3', costs: [{ quantity: 10, unit_cost: 4 }], submitted_at: '2026-12-24T11:00:00Z' }), cost({ request_id: 'r4', cannot_make: true, costs: [] })];
-    expect(lineCostOf(line, all)).toEqual({ request_id: 'r3', partner_id: 'x', currency: 'EUR', quantity: 10, unit_cost: 4, lead_time_days: 7, note: '' });
+    const all = [cost({}), cost({ request_id: 'r2', partner_id: 'y', costs: [{ quantity: 10, unit_cost: 4 }] }), cost({ request_id: 'r3', partner_id: 'z', costs: [{ quantity: 10, unit_cost: 4 }], submitted_at: '2026-12-24T11:00:00Z' }), cost({ request_id: 'r4', partner_id: 'w', cannot_make: true, costs: [] })];
+    expect(lineCostOf(line, all)).toEqual({ request_id: 'r3', partner_id: 'z', currency: 'EUR', quantity: 10, unit_cost: 4, lead_time_days: 7, note: '' });
     expect(lineCostOf(line, [all[3]])).toBeNull();
+  });
+
+  it('a partner asked twice counts with his newest answer about the quantity, dearer or not', () => {
+    const line = { line_no: 1, part_id: 'p1', qty: 50 };
+    const at = (h: number) => `2026-12-24T${h}:00:00Z`;
+    const first = cost({ costs: [{ quantity: 50, unit_cost: 3.2 }] });
+    const second = (o: Partial<PartnerLineCost>) => cost({ request_id: 'r2', submitted_at: at(12), costs: [{ quantity: 50, unit_cost: 5 }], ...o });
+    for (const all of [[first, second({})], [second({}), first]]) expect(lineCostOf(line, all)).toMatchObject({ request_id: 'r2', unit_cost: 5 });
+    expect(lineCostOf(line, [first, second({ cannot_make: true, costs: [] })])).toBeNull();
+    expect(lineCostOf(line, [first, second({ costs: [{ quantity: 500, unit_cost: 2 }] })])).toMatchObject({ request_id: 'r1', unit_cost: 3.2 });
+    expect(lineCostOf(line, [first, second({}), cost({ request_id: 'r3', partner_id: 'y', costs: [{ quantity: 50, unit_cost: 4 }] })])).toMatchObject({ request_id: 'r3' });
+    expect(lineCostOf(line, [{ ...first, partner_id: null }, second({ partner_id: null })])).toMatchObject({ request_id: 'r1' });
   });
 
   it('a line is found by its part, by its number only without one', () => {
@@ -37,6 +49,16 @@ describe('what may not go to a partner', () => {
     ['see www.example.test', 'contact'],
     ['call +49 30 1234567', 'contact'],
     ['call 0049 (30) 123-4567', 'contact'],
+    ['Mr Example approves', 'name'],
+    ['Tel. 0171 2345678', 'contact'],
+    ['call 030-12345678', 'contact'],
+    ['01712345678', 'contact'],
+    ['01.23.45.67.89', 'contact'],
+    ['see acme-parts.de', 'contact'],
+    ['ACME.COM', 'contact'],
+    ['tolerance 0.12345678, 0,05 to 0,10', null],
+    ['drawing 01234567 of 01.02.2026', null],
+    ['break edges.It must be flat, see part.step', null],
     ['tolerance +0.1/-0.05 on 40.000 mm', null],
     ['+1.5/-0.5, 4 x M6, DIN EN 10025-2', null],
     ['Ada', null],
@@ -45,6 +67,12 @@ describe('what may not go to a partner', () => {
   it('a short company name is refused with its legal form only: it may be an ordinary word', () => {
     expect(customerNames({ company: 'Stahl GmbH' })).toEqual(['Stahl GmbH']);
     expect(customerNames({ company: '', first_name: 'A', last_name: null })).toEqual([]);
+  });
+
+  it('a last name counts alone, unless it is short or a word of part texts', () => {
+    expect(customerNames({ company: null, last_name: 'Papadakis' })).toEqual(['Papadakis']);
+    expect(customerNames({ last_name: 'Ek' })).toEqual([]);
+    expect(customerDataIn('RAL 9005 schwarz', customerNames({ first_name: 'Eva', last_name: 'Schwarz' }))).toBeNull();
   });
 
   it('prefilled texts lose the lines with such data', () => {
