@@ -10,6 +10,7 @@ import { translateRunKey } from '../../../src/content/report';
 import { failText, okText } from '../../../src/ports/p5-stub/index';
 import type { TranslationMessageV1 } from '../../../src/queues/messages';
 import { contentAlerts, runContentDaily, waitTimeoutOf, type ContentDailyResult } from '../../../src/workflows/content-daily';
+import { FakeWorkflow } from '../../helpers/agent-env';
 import { FakeStep } from '../../helpers/fake-step';
 import { articleHtml, modelJson } from './fixtures';
 import { contentHarness, DATE, HookedStep, runByKey, T0, uuid, type ContentHarness } from './helpers';
@@ -439,9 +440,22 @@ describe('ContentDailyWorkflow', () => {
     h.setFlag({ value: { steps: ['fix_links'] } });
     const { r, step } = await run(h);
     expect(r.outcome).toBe('succeeded');
-    expect(step.trace().map((t) => t.split(':')[0])).toEqual(['open-run', 'flag', ...TARGET_LANGS.map((l) => `fix-links-${l}`), 'report', 'close-run']);
+    expect(step.trace().map((t) => t.split(':')[0])).toEqual(['open-run', 'flag', ...TARGET_LANGS.map((l) => `fix-links-${l}`), 'site-index', 'report', 'close-run']);
     expect(sent(h)).toEqual([]);
     const updated = h.db.calls.filter((c) => c.method === 'update' && c.target === 'articles').length;
     expect(updated).toBeGreaterThan(0);
+  });
+
+  it('starts the site index at the end only while agent.site_index is on; a start that fails changes nothing', async () => {
+    for (const [on, failing] of [[false, false], [true, false], [true, true]]) {
+      const h = setup();
+      h.setFlag({ value: { steps: ['fix_links'] } });
+      const indexer = new FakeWorkflow();
+      if (failing) indexer.create = async () => Promise.reject(new Error('no'));
+      h.env.SITE_INDEXER = indexer as unknown as typeof h.env.SITE_INDEXER;
+      if (on) h.flags.setJson('agent.site_index', { enabled: true, value: {}, rev: 1 });
+      expect((await run(h)).r.outcome).toBe('succeeded');
+      expect(indexer.created).toEqual(on && !failing ? [{ id: `site-index-${DATE}-content`, params: { date: DATE, refresh: 'content' } }] : []);
+    }
   });
 });

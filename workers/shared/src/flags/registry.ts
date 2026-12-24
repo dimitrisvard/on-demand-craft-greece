@@ -179,6 +179,17 @@ export const FLAG_REGISTRY = {
     needs: [{ kind: 'env', names: ['SEO_CACHE', 'SITEMAP'], first: 'Connect the page cache and the sitemap job to the background worker.' }],
     settings: [{ field: 'max_per_night', label: 'Repairs a night at most', type: 'number', min: 1, max: 50, help: 'Each missing translation counts as one repair and costs one AI call. Links, translations and sitemap also need "Daily article" to be on.' }],
   },
+  'agent.site_index': {
+    group: 'content',
+    label: 'Search index of the website',
+    summary: 'Keeps an AI search index of all published pages up to date, which the website assistant answers from.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['AI', 'AI_GATEWAY_ID'], first: 'Set up the AI gateway for the background worker.' },
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Run the GitHub workflow "Site index setup" and then deploy the background worker once.' },
+    ],
+    cost: { agents: ['site_index'], default_cap_cents: 200 },
+  },
   'agent.ops_digest': {
     group: 'reports',
     label: 'Weekly report',

@@ -40,8 +40,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 describe('makePorts', () => {
   it('throws when AGENT_STUBS is set while AI or QUOTES_INDEX is bound', () => {
-    expect(() => makePorts(opsEnv({ ...agentBindings(), AGENT_STUBS: 'llm', AI: {} as Ai }))).toThrow(/AGENT_STUBS is set while AI or QUOTES_INDEX is bound/);
+    expect(() => makePorts(opsEnv({ ...agentBindings(), AGENT_STUBS: 'llm', AI: {} as Ai }))).toThrow(/AGENT_STUBS is set while AI, QUOTES_INDEX or SITE_INDEX is bound/);
     expect(() => makePorts(opsEnv({ ...agentBindings(), AGENT_STUBS: 'vector', QUOTES_INDEX: {} as VectorizeIndex }))).toThrow(/AGENT_STUBS/);
+    expect(() => makePorts(opsEnv({ ...agentBindings(), AGENT_STUBS: 'vector', SITE_INDEX: {} as Vectorize }))).toThrow(/AGENT_STUBS/);
   });
 
   it('refuses an unknown stub token', () => {
