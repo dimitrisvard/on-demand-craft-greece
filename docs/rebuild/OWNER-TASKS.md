@@ -122,6 +122,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   "Needs first" says what to do before that switch works. The daily article has no cost cap; if you want one, tap
   **Change cap**. When a cap is reached, you get one Telegram message and that agent makes no AI calls until next month or
   until you raise the cap. New quotes and orders wait meanwhile and then go on by themselves.
+- **C5 Daily digest:** Settings → Automation flags → **Daily digest on Telegram**. Set your quiet hours first if you want any
+  (start, end, time zone), then switch it on. Before you do, tap **Send test card** on the Approvals page and check that the card arrives:
+  with the digest on, less important news comes only in the daily message at 16:30 UTC. Off = every message comes at once, as now.
 
 ## D. After each deploy (5 minutes)
 

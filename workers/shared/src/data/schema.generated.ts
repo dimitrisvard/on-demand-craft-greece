@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0309_drafts+49ce57d2a9ad',
+  version: '0310_notice_log+0a9468cd09ea',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1388,6 +1388,24 @@ export const SCHEMA: SchemaMeta = {
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
+    notice_log: {
+      name: 'notice_log', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['notice_key']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'notice_type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'channel', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'outcome', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'subject_type', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'subject_id', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'notice_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     order_items: {
       name: 'order_items', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -2462,6 +2480,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   nesting_sessions: [
     { name: 'nesting_sessions_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  notice_log: [
+    { name: 'notice_log_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'notice_log_notice_key_key', columns: ['notice_key'], primary: false, where: null, expression: false },
   ],
   order_items: [
     { name: 'order_items_pkey', columns: ['id'], primary: true, where: null, expression: false },

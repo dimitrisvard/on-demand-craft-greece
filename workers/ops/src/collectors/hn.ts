@@ -38,6 +38,7 @@ import {
   type CollectorOptions,
 } from './common';
 import { loadKeywords, matchKeywords } from './keywords';
+import { notifyText } from '../notify/index';
 import { hnLeadAlert } from './telegram-lead';
 
 export const HN_FLAG = 'agent.growth.hn' as const;
@@ -214,7 +215,7 @@ export function makeHnScanHandler(o: CollectorOptions = {}): P5ScrapeHandler {
         out.leads_new++;
         if (m.score === 'high' || m.score === 'medium') {
           out.high_or_medium++;
-          await p5.telegramText.send(hnLeadAlert(hit, m, ports.clock.now().getTime()), { disableWebPagePreview: true });
+          await notifyText(env, db, p5.telegramText, m.score === 'high' ? 'hot_lead' : 'lead_found', hnLeadAlert(hit, m, ports.clock.now().getTime()), { preview_off: true, now: () => ports.clock.now() });
         }
       }
     } catch (e) {

@@ -80,6 +80,9 @@ export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 /** What every agent that calls a model needs. */
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
+/** '00:00' to '23:00'. */
+const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+
 export const FLAG_REGISTRY = {
   'agent.rfq_intake': {
     group: 'sales',
@@ -164,6 +167,18 @@ export const FLAG_REGISTRY = {
     ],
     settings: [{ field: 'recipient', label: 'Send the report to', type: 'email' }],
     cost: { agents: ['ops_digest'], default_cap_cents: 200 },
+  },
+  'agent.daily_digest': {
+    group: 'reports',
+    label: 'Daily digest on Telegram',
+    summary: 'Sends one message a day with counts and links; only requests, won orders, approvals, hot leads, missed calls and failures still come at once.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' }],
+    settings: [
+      { field: 'quiet_from', label: 'Quiet hours start', type: 'choice', options: FULL_HOURS },
+      { field: 'quiet_to', label: 'Quiet hours end', type: 'choice', options: FULL_HOURS, help: 'Between these hours only failures come at once; the rest is named in one message afterwards.' },
+      { field: 'time_zone', label: 'Time zone of the quiet hours', type: 'choice', options: ['Europe/Athens', 'Europe/Berlin', 'Europe/London', 'UTC'] },
+    ],
   },
   'mcp.remote': {
     group: 'reports',

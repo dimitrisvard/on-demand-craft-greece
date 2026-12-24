@@ -3,7 +3,7 @@
 //
 //   admin     one mail to RFQ_NOTIFY_TO (comma list; default info@micronshub.eu) with the request, its parts and the
 //             files the visitor attached, and one plain Telegram message when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID
-//             are set
+//             are set, through notify() (src/notify/index.ts)
 //   customer  one confirmation to the request's contact e-mail: number, parts, files and what happens next, in the
 //             page language the form sent (p_payload.language; shared/src/mail/customer-messages.js, English
 //             fallback). The admin alert and Telegram stay in English.
@@ -19,7 +19,9 @@
 
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
+import type { Db } from '../db/postgrest';
 import { LOG_PREFIX } from '../env';
+import { notify, type NotifyChannel, type NotifyOutcome } from '../notify/index';
 import type { MailerPort } from '../ports/index';
 import { customerLanguage, customerText, greeting, type CustomerKey, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 
@@ -33,12 +35,16 @@ export interface NotifyEnv {
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
   TELEGRAM_API_BASE?: string;
+  /** The flag mirror (agent.daily_digest: quiet hours). */
+  FLAGS?: KVNamespace;
 }
 
 export interface NotifyDeps {
   env: NotifyEnv;
   driver: SqlDriver;
   mailer: MailerPort;
+  /** The log of notify(); without it a failed Telegram message is only in the log line. */
+  db?: Db;
   fetch?: typeof fetch;
 }
 
@@ -65,7 +71,8 @@ export interface RfqForMail {
 export interface NotifyResult {
   admin: 'sent' | 'failed' | 'skipped';
   customer: 'sent' | 'failed' | 'skipped';
-  telegram: 'sent' | 'failed' | 'skipped';
+  /** The outcome of notify(); 'skipped' when Telegram is not set up. */
+  telegram: NotifyOutcome | 'skipped';
 }
 
 function log(event: string, fields: Record<string, string | number>): void {
@@ -225,21 +232,36 @@ export function customerMail(r: RfqForMail, hints: SubmitHints): Parameters<Mail
   };
 }
 
-async function sendTelegram(deps: NotifyDeps, text: string): Promise<'sent' | 'failed' | 'skipped'> {
-  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat } = deps.env;
-  if (!token || !chat) return 'skipped';
-  const base = (deps.env.TELEGRAM_API_BASE || TELEGRAM_API).replace(/\/+$/, '');
-  const fetchImpl = deps.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => fetch(i, init));
-  try {
-    const res = await fetchImpl(`${base}/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), disable_web_page_preview: true }),
-    });
-    return res.ok ? 'sent' : 'failed';
-  } catch {
-    return 'failed';
-  }
+/** Telegram with this module's own request: the data plane holds no agent ports. */
+function telegramOf(deps: NotifyDeps): NotifyChannel {
+  return {
+    name: 'telegram',
+    async send(content) {
+      const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat } = deps.env;
+      if (!token || !chat) return { ok: false, error: 'not_configured' };
+      if (!('text' in content)) return { ok: false, error: 'unsupported' };
+      const base = (deps.env.TELEGRAM_API_BASE || TELEGRAM_API).replace(/\/+$/, '');
+      const fetchImpl = deps.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => fetch(i, init));
+      try {
+        const res = await fetchImpl(`${base}/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chat, text: content.text.slice(0, 4000), disable_web_page_preview: true }),
+        });
+        await res.body?.cancel().catch(() => {});
+        return res.ok ? { ok: true, message_id: null } : { ok: false, error: `http_${res.status}` };
+      } catch {
+        return { ok: false, error: 'network' };
+      }
+    },
+  };
+}
+
+async function sendTelegram(deps: NotifyDeps, rfqId: string, text: string): Promise<NotifyResult['telegram']> {
+  if (!deps.env.TELEGRAM_BOT_TOKEN || !deps.env.TELEGRAM_CHAT_ID) return 'skipped';
+  const env = deps.env as Parameters<typeof notify>[0]['env'];
+  const sent = await notify({ env, db: deps.db ?? null, channel: telegramOf(deps) }, { type: 'rfq_received', content: { text }, subject: { type: 'rfq', id: rfqId }, key: `rfq_received:${rfqId}` });
+  return sent.outcome;
 }
 
 /** Sends the admin alert, the customer confirmation and the Telegram message for one new RFQ. Never throws. */
@@ -284,7 +306,7 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
     `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,
   ].filter(Boolean).join('\n');
-  result.telegram = await sendTelegram(deps, tg);
+  result.telegram = await sendTelegram(deps, r.id, tg);
   log('rfq notify', { rfq_id: rfqId, admin: result.admin, customer: result.customer, telegram: result.telegram });
   return result;
 }

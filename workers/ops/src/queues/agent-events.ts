@@ -7,13 +7,14 @@
 //   resume-parked   a run parked on flag_off, budget or llm_unavailable: event 'agent-resumed' to its Workflow
 //                   instance; an instance that has ended (or that the runtime reports as not found) closes the run
 //                   'cancelled' (instance_ended); any other Workflows error is retried
-//   card            a notice card of a consumer or cron unit: Telegram sendMessage without buttons
+//   card            a notice card of a consumer or cron unit, without buttons, through notify(); a passing failure is
+//                   retried, any other or the last one is acked, logged and counted in the daily digest
 //   decision        a decision on a card of a run without a Workflow instance (decide() sends it): reply_pick cards
 //                   are handled by src/replies/inbound.ts, an approved draft is sent by src/drafts/; for any other kind no consumer acts on the decision, so a
 //                   claimed run of that kind without a Workflow instance closes 'cancelled' (error
 //                   'unhandled_decision') instead of staying 'running'
 //   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
-//                   consumers that care, none so far
+//                   consumers that care: the notification rules (src/notify/digest.ts announceEvent)
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -36,6 +37,9 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
+import { announceEvent } from '../notify/digest';
+import { isTransient, notifyVia, type Notice } from '../notify/index';
+import type { NotifyType } from '../notify/rules';
 import type { AgentEventV1, BusinessEventMessageV1, DecisionMessageV1 } from './messages';
 
 /** Attempts of one message (first delivery + max_retries 3 of wrangler.jsonc). */
@@ -109,12 +113,19 @@ async function resumeParked(env: OpsEnv, ports: Ports, m: Extract<AgentEventV1, 
   return 'resumed';
 }
 
-async function sendCard(ports: Ports, m: Extract<AgentEventV1, { type: 'card' }>): Promise<string> {
+/** The notification rule of a card that names none (src/notify/rules.ts). */
+const CARD_NOTICE: Partial<Record<CardV1['kind'], NotifyType>> = { reorder: 'stock_notice', reply: 'customer_reply', failure: 'run_failed', handoff: 'order_update', quote: 'quote_update' };
+
+async function sendCard(env: OpsEnv, ports: Ports, m: Extract<AgentEventV1, { type: 'card' }>, attempts: number): Promise<string> {
   const card = m.card as CardV1 | undefined;
   if (!card || typeof card !== 'object' || card.v !== 1 || !Array.isArray(card.lines)) return 'bad_input';
   // Notices travel without a token: the card renders with its "Open" button only.
-  await ports.telegram.sendCard(card, null);
-  return 'sent';
+  const again = attempts < MAX_ATTEMPTS;
+  const notice: Notice = { type: m.notice ?? CARD_NOTICE[card.kind] ?? 'mail_notice', content: { card }, subject: { type: 'run', id: String(m.run_id) } };
+  const sent = await notifyVia(env, ports, { ...notice, retried: again });
+  if (sent.outcome !== 'failed') return sent.outcome;
+  if (again && isTransient(sent.error)) throw new Error(`card not delivered: ${sent.error}`);
+  return 'failed';
 }
 
 async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, senders?: SenderRegistry): Promise<string> {
@@ -130,10 +141,10 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
   return 'unhandled_kind';
 }
 
-/** The place where consumers of business events hook in (notification rules, order mails). A handler must be safe to
- *  run twice: a thrown error retries the message. */
-async function businessEvent(m: BusinessEventMessageV1): Promise<string> {
-  return typeof m.event === 'string' && UUID_RE.test(m.event_id ?? '') ? 'noted' : 'bad_input';
+/** The place where consumers of business events hook in (notification rules; later order mails). A handler must be safe
+ *  to run twice: a thrown error retries the message. */
+async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1): Promise<string> {
+  return announceEvent(env, ports, m);
 }
 
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {
@@ -152,7 +163,7 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
     case 'resume-parked':
       return resumeParked(env, ports, body);
     case 'card':
-      return sendCard(ports, body);
+      return sendCard(env, ports, body, attempts);
     case 'decision':
       try {
         return await decision(d, body, attempts, deps.senders);
@@ -167,7 +178,7 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
         return 'failed';
       }
     case 'business-event':
-      return businessEvent(body);
+      return businessEvent(env, ports, body);
     default:
       return 'unknown';
   }

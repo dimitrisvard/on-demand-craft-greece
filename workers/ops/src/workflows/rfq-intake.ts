@@ -64,7 +64,7 @@ import {
   type FollowUpCardInput,
   type IntakeCardInput,
 } from '../agents/cards/intake';
-import { maskEmail } from '../agents/cards/index';
+import { maskEmail, type CardV1 } from '../agents/cards/index';
 import { isConfigMissing, need } from '../agents/config';
 import type { DecisionEventPayload } from '../agents/decision';
 import { readFlag } from '../agents/flags';
@@ -119,6 +119,7 @@ import { stripQuoted } from '../mail-in/quote-strip';
 import { bodyTextKey, rawKey, uuidV5 } from '../mail-in/safe-name';
 import { CAD_KINDS, RFQ_FILE_KINDS } from '../mail-in/sniff';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
+import { notifyVia } from '../notify/index';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports } from '../ports/index';
 import { matchReply, type ReplyHeaders, type ReplyMatch } from '../replies/match';
 import { BLOB, DB, LLM_CLASSIFY, LLM_EXTRACT, PURE } from './steps';
@@ -473,7 +474,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         await closeRun(db, run_id, { status: 'skipped', output: { kind, reason: rules.kind ? rules.reason : 'model' } }, acc);
         if (kind === 'other') {
           const row = await readRow();
-          await sendNotice(ports, notRfqCard({ run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, sender_email: row.from_email, language: triage.language, file_kinds: fileKinds(records) }), run_id);
+          await sendNotice(env, ports, 'mail_notice', notRfqCard({ run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, sender_email: row.from_email, language: triage.language, file_kinds: fileKinds(records) }), run_id);
         }
         return true;
       });
@@ -489,7 +490,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
           await updateInboundEmail(db, id, { kind: 'reply', status: 'needs_review', error: 'quote_agent_off' });
           await closeRun(db, run_id, { status: 'skipped', error: 'quote_agent_off', output: { kind: 'reply' } }, acc);
           const row = await readRow();
-          await sendNotice(ports, replyHeldCard({ run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, sender_email: row.from_email }), run_id);
+          await sendNotice(env, ports, 'customer_reply', replyHeldCard({ run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, sender_email: row.from_email }), run_id);
           return { queued: false };
         }
         need(env, 'AGENT_EVENTS');
@@ -542,7 +543,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         await run('shadow-follow-up', DB, async () => {
           await updateInboundEmail(db, id, { kind, classification: { triage: 'model', follow_up_rule: thread.rule, confidence: thread.confidence } });
           await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', follow_up: true, rule: thread.rule, rfq_id: thread.rfq_id, needs_card: check.needs_card, reasons: check.reasons } }, acc);
-          await sendNotice(ports, followUpShadowCard(check.card, check.needs_card), run_id);
+          await sendNotice(env, ports, 'mail_notice', followUpShadowCard(check.card, check.needs_card), run_id);
           return true;
         });
         log('shadow');
@@ -609,7 +610,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       await run('attach-close', DB, async () => {
         await closeRun(db, run_id, { status: 'succeeded', output: { kind, attached_to: rfqId, rule: thread.rule, files: files.length, cad_jobs: jobs.length } }, acc);
         const row = await readRow();
-        await sendNotice(ports, attachedCard({ run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, rfq_number: attached.rfq_number, sender_email: row.from_email, files: files.length, cad_jobs: jobs.length }), run_id);
+        await sendNotice(env, ports, 'customer_reply', attachedCard({ run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, rfq_number: attached.rfq_number, sender_email: row.from_email, files: files.length, cad_jobs: jobs.length }), run_id);
         return true;
       });
       log('attached');
@@ -696,7 +697,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     if (decision.mode === 'shadow') {
       await run('shadow-notice', DB, async () => {
         await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', needs_card: decision.needs_card, reasons: decision.reasons, process: proc.process, confidence: extract.confidence, parts: decision.card.parts } }, acc);
-        await sendNotice(ports, shadowCard(decision.card, decision.needs_card), run_id);
+        await sendNotice(env, ports, 'mail_notice', shadowCard(decision.card, decision.needs_card), run_id);
         return true;
       });
       log('shadow');
@@ -825,7 +826,9 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         acc,
       );
       await sendNotice(
+        env,
         ports,
+        'rfq_received',
         createdCard({ run_id, site_origin: env.SITE_ORIGIN, rfq_id: created.rfq_id, rfq_number: created.rfq_number, company: extract.company, country: extract.country, parts: created.parts.length, files: files.length, cad_jobs: jobs.length, quote_started: quote.started }),
         run_id,
       );
@@ -944,12 +947,9 @@ function summaryOf(x: RfqExtractV1, confidence: number, unreadable: number): Ext
 }
 
 /** A notice card without buttons; a Telegram failure is logged and ignored (the dashboard lists the run). */
-async function sendNotice(ports: Ports, card: Parameters<Ports['telegram']['sendCard']>[0], runId: string): Promise<void> {
-  try {
-    await ports.telegram.sendCard(card, null);
-  } catch {
-    console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: runId, kind: card.kind }));
-  }
+async function sendNotice(env: OpsEnv, ports: Ports, type: 'mail_notice' | 'customer_reply' | 'rfq_received', card: CardV1, runId: string): Promise<void> {
+  const sent = await notifyVia(env, ports, { type, content: { card }, subject: { type: 'run', id: runId } });
+  if (sent.outcome === 'failed') console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: runId, kind: card.kind }));
 }
 
 /**

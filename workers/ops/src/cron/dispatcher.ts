@@ -49,6 +49,7 @@ import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
 import { startIntakeFor } from '../entrypoints/mail-ingest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { releaseHeld } from '../notify/digest';
 import { makePorts, type Ports } from '../ports/index';
 import type { AgentEventV1 } from '../queues/messages';
 import { REPLY_AGENT, replyRunKey } from '../replies/inbound';
@@ -78,6 +79,7 @@ export interface DispatcherReport {
   failures_closed: number;
   drafts_repaired: number;
   drafts_expired: number;
+  notices_released: number;
   cad_dead_lettered: number;
   errors: string[];
 }
@@ -86,7 +88,7 @@ export interface DispatcherReport {
 export function flagKeyFor(agent: string): AgentFlagKey | null {
   if (agent === 'quote.reply_poller') return 'agent.quote';
   const key = `agent.${agent}`;
-  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest'];
+  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest'];
   return (known as readonly string[]).includes(key) ? (key as AgentFlagKey) : null;
 }
 
@@ -339,7 +341,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, cad_dead_lettered: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, notices_released: 0, cad_dead_lettered: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -348,6 +350,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['failures', () => failures(ports, now, report)],
     ['draft_repair', async () => { report.drafts_repaired = await repairDrafts(env, ports, now); }],
     ['drafts', async () => { report.drafts_expired = await expireDrafts(ports, now); }],
+    ['notices', async () => { report.notices_released = await releaseHeld(env, ports, now); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {
       const p = await gmailPollerTick(env, controller, { ports });

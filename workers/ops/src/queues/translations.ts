@@ -39,6 +39,7 @@ import { loadLinkData } from '../content/link-pass-db';
 import { TRANSLATE_META_PROMPT_ID, TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage } from '../content/translate';
 import { DbError } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { notifyText } from '../notify/index';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import type { TranslationMessageV1 } from './messages';
@@ -267,7 +268,7 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
       inserted = false;
       const landed = await db.select<{ id: string }>('articles', { columns: 'id', filters: [['translation_id', 'eq', master.translation_id], ['language', 'eq', m.language]], limit: 1 });
       if (landed.length === 0) {
-        await p5.telegramText.send(translationAlerts.slugConflict(m.language, master.slug, translation.slug));
+        await notifyText(env, db, p5.telegramText, 'content_notice', translationAlerts.slugConflict(m.language, master.slug, translation.slug));
         throw new Done('failed', { language: m.language, origin: m.origin, slug: translation.slug, model: modelUsed, tables_translated: translation.tablesTranslated }, SLUG_CONFLICT);
       }
     }
@@ -338,7 +339,7 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
         }
       }
       if (!isProviderRefusal(code) || !(await recentlyFailedWith(db, code, runId, now))) {
-        await p5.telegramText.send(translationAlerts.failed(m.language, slug, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', translationAlerts.failed(m.language, slug, code));
       }
       msg.retry();
       return;

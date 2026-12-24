@@ -46,3 +46,8 @@ declare module '*/api/scan-directory.js' {
   const handler: (req: any, res: any) => unknown;
   export default handler;
 }
+
+declare module '*/lib/notice.js' {
+  export function setNoticeRouter(fn: ((type: string, text: string) => Promise<void>) | null): void;
+  export function sendOwnerNotice(type: string, text: string): Promise<void>;
+}

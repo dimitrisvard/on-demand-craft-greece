@@ -69,6 +69,7 @@ import {
 } from '../cad/types';
 import { claimCadJob, findReusable, getCadJob, patchCadJob, type CadJobRow } from '../db/repos/cad-jobs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { noticePort } from '../notify/index';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type TelegramTextPort } from '../ports/p5';
 import { sendCadAlert } from '../cad-container/alerts';
@@ -344,7 +345,7 @@ class Job {
 
     await blob.put(cadOutputKey(row.id, 'log.txt'), new TextEncoder().encode(errorText(outcome)).buffer as ArrayBuffer, { contentType: 'text/plain; charset=utf-8' });
     await this.releaseLease({ ok: false, retryable: outcome.retryable, backend_down: isBackendDown(outcome), ...(outcome.recycle ? { recycle: true } : {}) });
-    if (outcome.alert) await sendCadAlert(this.deps.telegramText, outcome.alert, backendName, this.now().getTime());
+    if (outcome.alert) await sendCadAlert(() => noticePort(this.env, this.ports.db, this.deps.telegramText(), 'service_problem'), outcome.alert, backendName, this.now().getTime());
     // A crash is retried once: the second crash of the same job is final.
     if (isCrashOutcome(outcome) && isCrashError(row.error)) outcome = { ...outcome, retryable: false };
     if (outcome.retryable && this.message.attempts < MAX_DELIVERIES) {

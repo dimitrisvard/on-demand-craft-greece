@@ -241,6 +241,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   business_events: SERVER,
   // Roadmap WP 1.2: texts waiting for approval (staff read them on the Approvals page).
   drafts: STAFF_READ,
+  // Roadmap WP 1.4: messages to the owner that waited or failed (server only).
+  notice_log: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

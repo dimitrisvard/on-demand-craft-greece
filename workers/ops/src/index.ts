@@ -49,6 +49,7 @@ import { LOG_PREFIX, type OpsEnv } from './env';
 import { handleDataPlane } from './data-plane/app';
 import { installOpsData } from './data-plane/inprocess';
 import { handleMcp } from './mcp/index';
+import { installLegacyNotices } from './notify/legacy';
 import { agentEventsConsumer } from './queues/agent-events';
 import { cadJobsConsumer } from './queues/cad-jobs';
 import { directoryScanConsumer } from './queues/directory-scan';
@@ -89,6 +90,8 @@ const PRINCIPAL_CLASSES: ReadonlySet<PrincipalClass> = new Set(['ANON', 'CUSTOME
 // Phase 7 (D7-5, F7-3): requests of server code to the in-process or the legacy data origin are answered in-process
 // by the data-plane app (no-op outside workerd; the env is read lazily per call).
 installOpsData();
+// Roadmap WP 1.4: the alerts of the api/*.js handlers go through notify().
+installLegacyNotices();
 
 /** The prefixes OpsApi.fetch hands to the data-plane app (F7-1; /realtime/v1 is served by the site, F7-2). */
 const OPS_DATA_PREFIXES: readonly string[] = [REST_PREFIX, AUTH_PREFIX, STORAGE_PREFIX, FUNCTIONS_PREFIX];

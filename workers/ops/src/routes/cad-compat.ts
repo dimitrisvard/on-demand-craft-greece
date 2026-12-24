@@ -37,6 +37,8 @@ import type { OpsCall } from '../../../shared/src/http/rpc';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { writeEvent, type AgentEventName, type AgentEventPoint } from '../agents/events';
 import { sendCadAlert } from '../cad-container/alerts';
+import { dbFromEnv } from '../db/factory';
+import { noticePort } from '../notify/index';
 import { encodeInputUrl, isAllowedInputUrl } from '../cad-container/input-proxy';
 import { ANSWER_PREFIX_BYTES, isBackendDown, serviceAnswerOutcome } from '../cad/backends/http-unfold';
 import { CONTAINER_BASE_URL } from '../cad/backends/container';
@@ -299,7 +301,7 @@ export async function handleCadCompat(req: Request, env: OpsEnv, call: OpsCall, 
       release = { ok: false, retryable: outcome.retryable, backend_down: isBackendDown(outcome), ...(outcome.recycle ? { recycle: true } : {}) };
       if (outcome.alert) {
         let telegram = deps.telegramText;
-        await sendCadAlert(() => (telegram ??= makeP5Ports(env).telegramText), outcome.alert, 'container', now());
+        await sendCadAlert(() => noticePort(env, dbFromEnv(env), (telegram ??= makeP5Ports(env).telegramText), 'service_problem'), outcome.alert, 'container', now());
       }
     }
     log('cad compat answered', { slot, status, ms: now() - started, bytes: bytes.byteLength });

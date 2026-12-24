@@ -11,7 +11,8 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 2 | WP 0.1 Secret scan | done | |
 | 3 | WP 1.1 Source on every lead, consent, activity log | done | 24 Dec, ops `a272ab1c` |
 | 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
-| 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | |
+| 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
+| 6 | WP 1.4 Notification rules and the daily digest | done | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -54,9 +55,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   approved draft = one entry in `DRAFT_SENDERS` (`workers/ops/src/drafts/senders.ts`); without it the channel is
   hand-over. `hand_over_only` channels cannot get a sender (type, registry and lookup refuse it).
 - **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
-  `edit`, `needs` with a `first` sentence each, `cost`, `settings`, `public_values`) **plus one seed row**:
-  `insert_rows` into `feature_flags` with `key`, `enabled: false`, `value`, `description`; leave `rev` and
-  `kv_seed_pending` out. Key type, server refusal, dashboard card, cap and page state follow from the entry; tests in
+  `edit`, `needs` with a `first` sentence each, `cost`, `settings`, `public_values`) **plus one seed row** in a data
+  migration of its own: copy `workers/ops/migrations/0311_daily_digest_flag.sql` (it takes the next flag revision) and list
+  the file in `scripts/phase7/schema/data-migrations.json`. Not `insert_rows` in a schema change: the policy tests load
+  those files without a tenant. The tests that count flags and revisions name themselves. Key type, server refusal, dashboard card, cap and page state follow from the entry; tests in
   `workers/shared/test/flags/registry.test.ts` name what is missing. A key without an entry is refused, whatever its prefix.
 - Kinds of `needs`: `env` (secret, var or binding; `any: true`; `worker: 'site'` for a name that only microns-site has),
   `value` (field of the flag; declare it in `settings` too), `table` (one row, optional `where`), `data_file` (add the
@@ -73,6 +75,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   one to two minutes (KV and browser cache). Never decide a permission with it: check the flag again in the server route.
   In a public page import only types from the registry. microns-ops reads the same flags with `readFlag(env, key)`.
 
+- **A message to the owner = `notify()`** (`workers/ops/src/notify/index.ts`): `notifyVia(env, ports, { type, content, subject?,
+  key? })` with agent ports, `notifyText(env, db, p5.telegramText, type, text)` in scheduled jobs. It never throws; look at
+  `outcome`. Never call the Telegram ports directly (a test looks for it). Another channel = another `NotifyChannel`.
+- Its rule = one entry in `NOTIFY_RULES` (`workers/ops/src/notify/rules.ts`): `instant` or `digest`, label, dashboard page. A
+  new business event type does not compile without one. A lead with a high score uses `hot_lead`. An instant business
+  event that no other code announces also needs its line in `EVENT_TEXTS` (`notify/digest.ts`).
+- What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
+
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
 
@@ -84,6 +94,31 @@ What visitors can see without a switch; newest last.
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 
 ## Entries
+
+### WP 1.4 Notification rules and the daily digest
+
+- **Changed:** every message to the owner goes through `notify()` (see the Map). With `agent.daily_digest` on, these come at
+  once: new request, order won, missed call, approval waiting, hot lead, failed run, broken connection. Everything else is
+  counted in one message at 16:30 UTC: counts and dashboard links per page, open approvals, failed runs, messages that did
+  not get through. "Won" and "missed call" messages are new and only come with the digest on.
+- **With the flag off** every message goes out at once with the same text and buttons as before. The only new thing is
+  that a failed message leaves a log line and a row in `notice_log` (type, code, ids).
+- **Quiet hours** (none set): `quiet_from`, `quiet_to`, `time_zone` on the flag card. Instant messages are held and named in
+  one message within 10 minutes of the end; failures still come. A held approval card is decided on the dashboard.
+- **A digest that does not arrive** closes its run `failed`; the next one covers its time too, up to 7 days. A quiet day
+  sends "Nothing new.".
+- **Changed on failure:** a notice card from the queue is retried only when another attempt can help (no connection, 429,
+  5xx), not after a refusal. Alerts of the tender and startup scans now log a refused message; it was silent before.
+- **Rules to know:** tenders count as digest items at any score; a Hacker News lead of medium score waits, a high one does not.
+  `hot_lead` is the type WP 6.4 uses. Bot answers to commands and an inventory tenant's own bot are not notices.
+- **Checked:** one rule per type both ways, unknown type = digest, every type with the flag off, quiet hours over midnight in
+  summer and winter time, refused / unreachable / not set up / unexpected error on the paths without personal data in log or
+  row, duplicate event, failed digest and its next window, held messages, no direct Telegram call left (source scan). Flag card at 390 and 1280 px with a stubbed backend.
+  Both migrations applied to a fresh local D1. Full suite green.
+- **Flags:** `agent.daily_digest` (off). **Migrations:** 0310 (table), 0311 (flag row). **Deploy:** pending; ops first
+- **Tests changed on purpose:** lists of tables, flags, flag revisions and jobs; line numbers of the call-shape fixture.
+- **Not checked:** a real Telegram message, real KV, the message layout on a phone.
+- **Owner:** `OWNER-TASKS.md` C5.
 
 ### WP 1.3 Monthly AI cost cap and switches for every new flag
 
@@ -107,7 +142,7 @@ What visitors can see without a switch; newest last.
   flag goes on and off through the handler into KV; every kind of need refuses with its reason (real engine, migrated
   schema). Page at 390 and 1280 px with a stubbed backend: no sideways scrolling, targets 44 px
   ([picture](screenshots/wp-1-3-switches-390.png), made-up data). Full suite green.
-- **Flags:** none new. **Migrations:** none. **Deploy:** pending; ops first (an old ops only leaves costs and needs empty)
+- **Flags:** none new. **Migrations:** none. **Deploy:** 24 Dec, ops `fd023790`
 - **Tests changed on purpose:** agent-admin tests (needs filled in, an unlisted key is 403 instead of 404), the RPC list, the call contract,
   the seed list of the first migration no longer follows the key type.
 - **Not checked:** a real Telegram notice, real KV, `tests/e2e/agent-dashboard.spec.ts` (its runner is not installed here).

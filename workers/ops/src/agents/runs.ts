@@ -32,6 +32,7 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import { LOG_PREFIX } from '../env';
 import { request } from './approval';
 import { failureCard } from './cards/failure';
+import { notifyVia } from '../notify/index';
 import { costCents, PRICES_VERSION } from './prices';
 
 export { isAlreadyExists } from './ids';
@@ -63,6 +64,8 @@ export type AgentKey =
   | 'marketing.followups'
   | 'marketing.warmup'
   | 'ops_digest'
+  /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
+  | 'daily_digest'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
   | 'drafts';
 
@@ -364,11 +367,9 @@ export async function applyDailyCap(env: OpsEnv, ports: Ports, r: { run_id: stri
   const row = await getRun(ports.db, r.run_id);
   await closeRun(ports.db, r.run_id, { status: 'skipped', error: 'daily_cap', output: { daily_cap: cap.cap } }, row ? usageFromRow(row) : { ...EMPTY_USAGE, by_step: {} });
   if (cap.first) {
-    try {
-      await ports.telegram.sendText(`Agent ${r.agent}: daily run cap of ${cap.cap} reached for ${now.toISOString().slice(0, 10)} (UTC). Further runs today are skipped.`);
-    } catch {
-      console.error(formatLogLine(LOG_PREFIX, 'daily cap notice failed', { agent: r.agent }));
-    }
+    const text = `Agent ${r.agent}: daily run cap of ${cap.cap} reached for ${now.toISOString().slice(0, 10)} (UTC). Further runs today are skipped.`;
+    const sent = await notifyVia(env, ports, { type: 'ai_limit', content: { text }, subject: { type: 'run', id: r.run_id } });
+    if (sent.outcome === 'failed') console.error(formatLogLine(LOG_PREFIX, 'daily cap notice failed', { agent: r.agent }));
   }
   return true;
 }

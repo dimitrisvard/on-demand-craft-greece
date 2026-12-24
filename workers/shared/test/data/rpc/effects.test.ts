@@ -141,4 +141,13 @@ describe('retention', () => {
     await w.rpc('agent_retention_purge', {});
     expect(w.rows('drafts').map((r) => r.dedupe_key).sort()).toEqual(['kept', 'new', 'old-open']);
   });
+
+  it('the purge deletes rows of the notice log after 90 days', async () => {
+    const { w } = world();
+    const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();
+    const row = (notice_key: string, days: number) => ({ notice_key, notice_type: 'tender_found', channel: 'telegram', outcome: 'digest', created_at: at(days) });
+    await w.insert('notice_log', [row('old', 91), row('new', 89)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('notice_log').map((r) => r.notice_key)).toEqual(['new']);
+  });
 });

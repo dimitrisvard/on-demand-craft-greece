@@ -28,6 +28,7 @@ import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf } from
 import { exactBuffer, selectAll } from '../content/paged';
 import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_PAGE_COLUMNS, sortLikeLive, STATIC_URL_COUNT, type SitemapArticle, type SitemapPageRow } from '../content/sitemap-xml';
 import { LOG_PREFIX, type OpsEnv, type SitemapParams } from '../env';
+import { notifyText } from '../notify/index';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import { DB, NOTIFY } from './steps';
@@ -188,7 +189,7 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
     if (built.regression) {
       if (!shadow) {
         await run('alert-regression', NOTIFY, async () => {
-          await p5.telegramText.send(sitemapAlerts.regression(date, built.guarded, built.min ?? 0));
+          await notifyText(env, db, p5.telegramText, 'run_failed', sitemapAlerts.regression(date, built.guarded, built.min ?? 0));
           return true;
         });
       }
@@ -222,7 +223,7 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
     await run('close-failed', DB, () => closeRun(db, runId, { status: 'failed', error: `${failedStep}: ${code}`, output: shadow ? { shadow: true } : undefined }, acc));
     if (!shadow) {
       await run('alert-failed', NOTIFY, async () => {
-        await p5.telegramText.send(sitemapAlerts.failed(date, failedStep, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', sitemapAlerts.failed(date, failedStep, code));
         return true;
       });
     }

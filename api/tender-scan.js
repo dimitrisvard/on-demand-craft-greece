@@ -12,6 +12,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { scoreTender } from '../lib/scoring.js';
+import { sendOwnerNotice } from '../lib/notice.js';
 import { fetchNetherlands } from '../lib/connectors/netherlands.js';
 import { fetchIreland } from '../lib/connectors/ireland.js';
 import { fetchFrance } from '../lib/connectors/france.js';
@@ -288,11 +289,7 @@ async function sendHighScoreAlerts(countryCode) {
 
       const msg = `🏛 HIGH-RELEVANCE TENDER\n\n${flag} Country: ${t.country_name}\n📋 Title: ${t.title.substring(0, 150)}\n🏢 Buyer: ${t.buyer_name || 'Unknown'}\n💰 Value: ${value}\n📅 Deadline: ${deadline}\n${scoreEmoji} Score: ${t.relevance_score}/100\n🏷 CPV: ${(t.cpv_codes || []).slice(0, 2).join(', ') || 'N/A'}\n🔑 Keywords: ${(t.matched_keywords || []).slice(0, 4).join(', ') || 'N/A'}\n\n🔗 ${t.portal_url || `https://micronshub.eu/dashboard/tenders`}\n\n/tender_${t.id.substring(0, 8)}`;
 
-      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text: msg, disable_web_page_preview: true }),
-      });
+      await sendOwnerNotice('tender_found', msg);
 
       // Small delay between messages
       await new Promise(r => setTimeout(r, 300));

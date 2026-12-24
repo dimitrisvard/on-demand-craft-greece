@@ -27,6 +27,7 @@ export type JobId =
   | 'content-links'
   | 'retranslate'
   | 'ops-digest'
+  | 'daily-digest'
   | 'marketing-followups'
   | 'marketing-warmup';
 
@@ -61,6 +62,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   // SEO work order 2026-12-15, Phase 8: article_retranslate_requests into the translations queue (src/content/retranslate.ts).
   { job: 'retranslate', cron: '7,22,37,52 * * * *', gate: { flag: 'agent.content_daily' }, action: 'inline' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
+  // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
+  { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },
   { job: 'marketing-followups', cron: '5 * * * *', gate: { varName: 'MARKETING_FOLLOWUPS_ENABLED' }, action: 'inline' },
   { job: 'marketing-warmup', cron: '5 0 * * *', gate: { varName: 'MARKETING_WARMUP_ENABLED' }, action: 'inline' },
 ] satisfies ScheduleEntry[]);

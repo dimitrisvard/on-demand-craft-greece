@@ -1,0 +1,111 @@
+{
+  "description": "Roadmap WP 1.4: notice_log (what notify() held, collected or could not deliver; ids and codes only, server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "notice_log",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 1.4",
+        "notes": [
+          "One row per message to the owner that waited or failed, and per message sent while agent.daily_digest is on. Never a text, name or address. notice_type and outcome have no CHECK; the known values are in workers/ops/src/notify/."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "notice_type",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "channel",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "outcome",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "error",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "subject_type",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "subject_id",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "notice_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "notice_log_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "notice_log_notice_key_key",
+            "columns": [
+              "notice_key"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "notice_log",
+      "index": {
+        "name": "idx_notice_log_created",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "notice_log",
+      "index": {
+        "name": "idx_notice_log_outcome",
+        "unique": false,
+        "keys": [
+          "outcome",
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

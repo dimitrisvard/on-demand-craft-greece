@@ -50,6 +50,7 @@ import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
 import { sha256hex } from '../agents/ids';
 import { checkpointRun, closeRun, EMPTY_USAGE, isFinal, openRun, type UsageAcc } from '../agents/runs';
 import { activeGoogleAccounts, campaignSubscriber, GmailTokenStore, recordCampaignReply, type SenderAccount } from '../db/repos/senders';
+import type { NotifyType } from '../notify/rules';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { rawKey } from '../mail-in/safe-name';
 import type { GmailHeaders, Ports } from '../ports/index';
@@ -212,9 +213,9 @@ interface AccountTick {
   match: typeof matchReply;
 }
 
-async function queueCard(env: OpsEnv, run_id: string, card: CardV1): Promise<void> {
+async function queueCard(env: OpsEnv, run_id: string, card: CardV1, notice: NotifyType): Promise<void> {
   if (!env.AGENT_EVENTS) return;
-  await env.AGENT_EVENTS.send({ v: 1, type: 'card', card, run_id }, { contentType: 'json' });
+  await env.AGENT_EVENTS.send({ v: 1, type: 'card', card, run_id, notice }, { contentType: 'json' });
 }
 
 /** Passes a message over: counted, remembered for this listing, reported once on a notice card. */
@@ -223,7 +224,7 @@ async function giveUp(t: AccountTick, gmailId: string, reason: 'too_large' | 'un
   if (t.state.given_up.includes(gmailId)) return;
   t.state.given_up = track(t.state.given_up, gmailId);
   const sizeMb = size !== null ? Math.ceil(size / (1024 * 1024)) : null;
-  await queueCard(t.env, t.run_id, gmailMessageSkippedCard({ run_id: t.run_id, site_origin: t.env.SITE_ORIGIN, account_masked: maskEmail(t.account.email), reason, size_mb: sizeMb }));
+  await queueCard(t.env, t.run_id, gmailMessageSkippedCard({ run_id: t.run_id, site_origin: t.env.SITE_ORIGIN, account_masked: maskEmail(t.account.email), reason, size_mb: sizeMb }), 'mail_notice');
 }
 
 /** One more failed attempt of a message: 'retry' (the tick of this account stops here) or 'done' (passed over). */
@@ -374,13 +375,13 @@ export async function gmailPollerTick(env: OpsEnv, controller: Pick<ScheduledCon
         if ('error' in auth) {
           state.errors.push(auth.error);
           if (auth.error === 'invalid_grant' && state.notice_day !== today && env.AGENT_EVENTS) {
-            await queueCard(env, run.run_id, gmailReconnectCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, account_masked: maskEmail(account.email) }));
+            await queueCard(env, run.run_id, gmailReconnectCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, account_masked: maskEmail(account.email) }), 'service_problem');
             state.notice_day = today;
           }
           continue;
         }
         if (auth.rotated === true && state.rotation_notice_day !== today && env.AGENT_EVENTS) {
-          await queueCard(env, run.run_id, gmailReconnectRecommendedCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, account_masked: maskEmail(account.email) }));
+          await queueCard(env, run.run_id, gmailReconnectRecommendedCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, account_masked: maskEmail(account.email) }), 'mail_notice');
           state.rotation_notice_day = today;
         }
         const t: AccountTick = { env, ports, run_id: run.run_id, tenant, account, token: auth.token, state, accounts, usage, now, quotePath, campaignPath, match: deps.match ?? matchReply };

@@ -11,6 +11,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import { sendOwnerNotice } from '../lib/notice.js';
 
 // ─── CORS ─────────────────────────────────────────────────────
 function setCors(res) {
@@ -509,15 +510,7 @@ async function sendTelegramAlert(startup) {
     `🔗 https://micronshub.eu/dashboard/funded-startups`,
   ].filter(Boolean).join('\n');
 
-  try {
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: msg, disable_web_page_preview: true }),
-    });
-  } catch (err) {
-    console.error('[funded-startups] Telegram alert error:', err.message);
-  }
+  await sendOwnerNotice('startup_found', msg);
 }
 
 async function handleScan(req, res) {

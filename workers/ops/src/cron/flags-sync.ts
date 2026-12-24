@@ -48,6 +48,7 @@ import {
 } from '../db/repos/feature-flags';
 import type { Db } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { notifyVia } from '../notify/index';
 import { makePorts, type Ports } from '../ports/index';
 
 /** Keys per bulk KV read (KV limit). */
@@ -275,11 +276,8 @@ export async function flagsSyncTick(env: OpsEnv, controller: ScheduledController
       + `drift=${s.drift?.length ?? '-'}${error ? ` error=${error}` : ''}`);
   }
   if (hourly && ((s.drift?.length ?? 0) > 0 || s.invalid.length > 0 || s.seed_failed.length > 0)) {
-    try {
-      await ports.telegram.sendText(notice(s));
-    } catch (e) {
-      console.error(`${LOG_PREFIX} flags-sync notice failed ${errorCode(e)}`);
-    }
+    const sent = await notifyVia(env, ports, { type: 'settings_check', content: { text: notice(s) } });
+    if (sent.outcome === 'failed') console.error(`${LOG_PREFIX} flags-sync notice failed ${sent.error}`);
   }
   if (failure !== null) throw failure;
   return s;

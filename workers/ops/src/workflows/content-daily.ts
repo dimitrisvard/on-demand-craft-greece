@@ -68,6 +68,7 @@ import { listKey, purgeSeoKeys, translationsKey } from '../content/seo-purge';
 import { DbError } from '../db/postgrest';
 import { getRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type ContentDailyParams, type OpsEnv } from '../env';
+import { notifyText } from '../notify/index';
 import { makePorts, type LlmUsage, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import type { TargetLang, TranslationMessageV1 } from '../queues/messages';
@@ -290,7 +291,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
         if (!enq.queue_id) {
           out.no_titles = true;
           await run('alert-no-titles', NOTIFY, async () => {
-            await p5.telegramText.send(contentAlerts.noTitles(date));
+            await notifyText(env, db, p5.telegramText, 'content_notice', contentAlerts.noTitles(date));
             return true;
           });
         } else {
@@ -344,7 +345,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
               return true;
             });
             await run('alert-generate-failed', NOTIFY, async () => {
-              await p5.telegramText.send(contentAlerts.generateFailed(date, code));
+              await notifyText(env, db, p5.telegramText, 'run_failed', contentAlerts.generateFailed(date, code));
               return true;
             });
           }
@@ -431,7 +432,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
       if (fan.incomplete.groups > 0) {
         out.incomplete_groups = fan.incomplete.groups;
         await run('alert-incomplete', NOTIFY, async () => {
-          await p5.telegramText.send(contentAlerts.incomplete(date, fan.incomplete.groups, fan.incomplete.versions));
+          await notifyText(env, db, p5.telegramText, 'content_notice', contentAlerts.incomplete(date, fan.incomplete.groups, fan.incomplete.versions));
           return true;
         });
       }
@@ -544,7 +545,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
     await run('close-failed', DB, () => closeRun(db, runId, { status: 'failed', error: `${failedStep}: ${code}`, output: out }, acc));
     if (!out.shadow) {
       await run('alert-failed', NOTIFY, async () => {
-        await p5.telegramText.send(contentAlerts.runFailed(date, failedStep, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', contentAlerts.runFailed(date, failedStep, code));
         return true;
       });
     }
