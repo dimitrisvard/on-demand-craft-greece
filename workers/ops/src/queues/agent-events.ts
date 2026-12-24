@@ -15,7 +15,8 @@
 //                   'unhandled_decision') instead of staying 'running'
 //   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
 //                   consumers that care: the notification rules (src/notify/digest.ts announceEvent; a
-//                   passing failure is retried like a card's)
+//                   passing failure is retried like a card's), and the lead score (src/enrichment/leads.ts), which
+//                   runs on the queue "scrapes" so that no message here waits for an outside service
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -38,6 +39,7 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
+import { queueLeadScore } from '../enrichment/leads';
 import { announceEvent } from '../notify/digest';
 import { isTransient, notifyVia, type Notice } from '../notify/index';
 import type { NotifyType } from '../notify/rules';
@@ -145,7 +147,9 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
 /** The place where consumers of business events hook in (notification rules; later order mails). A handler must be safe
  *  to run twice: a thrown error retries the message. */
 async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1, attempts: number): Promise<string> {
-  return announceEvent(env, ports, m, attempts < MAX_ATTEMPTS);
+  const outcome = await announceEvent(env, ports, m, attempts < MAX_ATTEMPTS);
+  await queueLeadScore(env, m);
+  return outcome;
 }
 
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {

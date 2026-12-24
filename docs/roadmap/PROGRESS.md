@@ -15,6 +15,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
+| 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -105,6 +106,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - GitHub Actions has no Telegram token. A message from a workflow = a Workflow of microns-ops started with `wrangler
   workflows trigger` (pattern: job `alert` in `seo-audit.yml`, `workflows/site-alert.ts`); it takes codes, never text.
 
+- **Score a lead** (`workers/ops/src/enrichment/leads.ts`): `scoreLead(env, ports, { subject, email, facts, title, path })` looks
+  the company up, stores the score in `lead_scores` and sends `hot_lead` once. It never throws and is safe to repeat; call it
+  only from a queue consumer or a Workflow step. **Chat (WP 3.3) and calls (WP 5.x):** add one entry to `LEAD_LOADERS` for their
+  business event; the event then goes to the queue `scrapes` by itself. A fact nobody asked about is null, not false.
+- Weights and the limit for "hot": one table in `enrichment/score.ts`; `scoreFacts(facts)` is pure and lists what gave how much.
+- **Company behind a domain** (WP 6.2, 10.2, 10.8): `lookupCompany(env, { db }, { domain, purpose: 'prospecting' })` in
+  `enrichment/companies.ts`: flag, skipped domains, cache of 90 days, caps and pause are inside. `again: true` = try later.
+  Leads and prospecting share the caps. Never call the provider past it.
+- Which domain is a company: `companyDomain(email)` and `domainKind(domain)` in `workers/shared/src/business/company-domain.ts`
+  (free mail, disposable, ours, marketplaces). A new provider goes into that list only.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -115,6 +127,30 @@ What visitors can see without a switch; newest last.
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
 
 ## Entries
+
+### WP 6.4 Enrichment and scoring
+
+- **Changed:** with `agent.enrichment` on, a new request (form or e-mail) is scored after it was stored and announced. The event
+  `rfq_received` puts its id on the queue `scrapes`; there the company is looked up by e-mail domain and the score written
+  to `lead_scores` with its reasons. A hot one sends one `hot_lead` message with the points. Off: no message, row or request.
+- **Look-up:** only the registrable domain leaves (no name, address, text or id). Not looked up: free mail, throw-away mailboxes, marketplaces, ours,
+  partners (`production_partners`). Stored: name, website, industry, employees, country. "Nothing found" is kept 90 days too.
+- **Caps:** 20 a day, 200 a month (flag fields; technical limits, not business numbers). Failed requests count; parallel jobs cannot go over.
+- **Failures:** the score is stored and announced without the company first. No answer, 5xx or 429: again after 5 minutes or the
+  time the provider names, 4 attempts. Refused key or no credit: no request for an hour, no second attempt.
+- **Score:** share of the points that the known facts could give, so an unknown company neither lowers nor raises it. Hot from
+  70 with at least 40 points known. The weights are a starting point, not measured.
+- **Differs from the plan text:** a side table by domain instead of columns on `customers`. The older staff button "Apollo" in e-mail marketing is
+  unchanged and not under this flag. The score is not shown on the dashboard yet; it is in the message and in the table.
+- **Also changed:** the "same domain" suggestion of the RFQ intake uses the new domain list (it knew 15 free-mail domains).
+- **Checked:** mocked provider over the real engine and migrated schema: what leaves, off, off while waiting, each kind of domain, cache
+  end, caps, parallel calls, 401, 402, 403, 422, 429, 5xx, no connection, broken database, delivered twice, deleted request, retention.
+  Apollo's pages for organization enrichment, status codes and rate limits read on 24 December.
+- **Assumptions:** used-up credits answer 402 or a 4xx naming credits, an unknown domain answers 200 without a company (not documented).
+- **Flags:** `agent.enrichment`, off. **Migrations:** 0316 (three tables), 0317 (flag). **Deploy:** pending; ops only
+- **Tests changed on purpose:** lists of tables, flags and flag revisions; the test of a deleted request also covers its score.
+- **Not checked:** a real look-up, the real queue, a real Telegram message.
+- **Owner:** `OWNER-TASKS.md` C8 and B-legal; privacy draft `drafts/company-lookup.md`.
 
 ### WP 1.6 Site correction: fix loop and deploy gate
 

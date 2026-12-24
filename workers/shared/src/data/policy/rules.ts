@@ -247,6 +247,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   intake_routes: SERVER,
   // Roadmap WP 1.6: findings of the nightly site audit (server only).
   site_findings: SERVER,
+  // Roadmap WP 6.4: company look-ups by domain, their count and the lead scores (server only).
+  company_profiles: SERVER,
+  company_lookups: SERVER,
+  lead_scores: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

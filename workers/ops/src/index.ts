@@ -28,7 +28,7 @@
 //   - Phase 5: "translations" -> translationsConsumer; "outbound-mail" -> outboundMailConsumer.
 //   - "scrapes" (and any other queue): a non-empty batch whose every message has a Phase 5 kind (P5_SCRAPE_KINDS) ->
 //     scrapesP5Consumer (Phase 5, checked first); else a non-empty batch whose every message is a
-//     DirectoryScanMessage -> directoryScanConsumer; otherwise the Phase 2 scrapesConsumer, unchanged (batches hold
+//     DirectoryScanMessage -> directoryScanConsumer, or a ScoreLeadMessage -> scoreLeadConsumer; otherwise the Phase 2 scrapesConsumer, unchanged (batches hold
 //     one message).
 //
 // Rules for scheduled()
@@ -53,14 +53,17 @@ import { handleMcp } from './mcp/index';
 import { installLegacyNotices } from './notify/legacy';
 import { agentEventsConsumer } from './queues/agent-events';
 import { cadJobsConsumer } from './queues/cad-jobs';
+import { scoreLeadConsumer } from './enrichment/leads';
 import { directoryScanConsumer } from './queues/directory-scan';
 import {
   isDirectoryScanMessage,
+  isScoreLeadMessage,
   P5_SCRAPE_KINDS,
   type AgentEventV1,
   type CadJobMessageV1,
   type DirectoryScanMessage,
   type OutboundMailV1,
+  type ScoreLeadMessage,
   type ScrapeMessage,
   type TranslationMessageV1,
 } from './queues/messages';
@@ -194,6 +197,9 @@ async function queueHandler(batch: MessageBatch<unknown>, env: OpsEnv, ctx: Exec
       }
       if (batch.messages.length > 0 && batch.messages.every((message) => isDirectoryScanMessage(message.body))) {
         return directoryScanConsumer(batch as MessageBatch<DirectoryScanMessage>, env, ctx);
+      }
+      if (batch.messages.length > 0 && batch.messages.every((message) => isScoreLeadMessage(message.body))) {
+        return scoreLeadConsumer(batch as MessageBatch<ScoreLeadMessage>, env, ctx);
       }
       return scrapesConsumer(batch as MessageBatch<ScrapeMessage>, env, ctx);
   }

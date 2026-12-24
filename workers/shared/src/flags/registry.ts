@@ -148,6 +148,17 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
   },
+  'agent.enrichment': {
+    group: 'leads',
+    label: 'Look up companies and score leads',
+    summary: 'Looks up size and industry of the company behind a new request by its e-mail domain, scores the request and tells you at once about a hot one.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['APOLLO_API_KEY'], first: 'Store the access key of the company data service (APOLLO_API_KEY).' }],
+    settings: [
+      { field: 'max_per_day', label: 'Look-ups a day at most', type: 'number', min: 0, max: 900, help: 'Only the domain is sent, never a name or an address. A company is looked up once in 90 days; each one found costs one credit.' },
+      { field: 'max_per_month', label: 'Look-ups a month at most', type: 'number', min: 0, max: 900 },
+    ],
+  },
   'agent.content_daily': {
     group: 'content',
     label: 'Daily article',
