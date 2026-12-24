@@ -28,6 +28,7 @@
 //   suggest       web requests of the last 48 hours with an empty material, quantity or tolerance and a readable file
 //                 -> agent-events 'rfq-suggest' (src/rfq-suggest/); nothing is read while agent.rfq_suggest is off
 //   partner_reminders  one mail to a partner who has not answered for 24 hours (src/partner-cost/service.ts)
+//   nda_mails     mails with an accepted non-disclosure agreement that are still open (src/nda/index.ts)
 //   stuck CAD     cad_jobs 'dispatched' or 'running' for more than 30 minutes -> 'dead_letter' (only while still in
 //                 that status), RfqThread.cadJobFinal(job, 'dead_letter'), the job's 'cad' run closed 'failed'.
 //                 Each CAD job is handled on its own: a failing RfqThread call is logged by job id and the next job
@@ -54,6 +55,7 @@ import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
 import { startIntakeFor } from '../entrypoints/mail-ingest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { deliverPending } from '../nda/index';
 import { releaseHeld } from '../notify/digest';
 import { announceFailedRuns } from '../notify/failed-runs';
 import { sendReminders } from '../partner-cost/service';
@@ -91,6 +93,7 @@ export interface DispatcherReport {
   failed_runs_named: number;
   suggestions_queued: number;
   partner_reminders: number;
+  nda_mails: number;
   cad_dead_lettered: number;
   errors: string[];
 }
@@ -352,7 +355,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, partner_reminders: 0, cad_dead_lettered: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -364,6 +367,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['notices', async () => { report.notices_released = await releaseHeld(env, ports, now); }],
     ['failed_runs', async () => { report.failed_runs_named = await announceFailedRuns(env, ports, now); }],
     ['partner_reminders', async () => { report.partner_reminders = await sendReminders(env, ports, now); }],
+    ['nda_mails', async () => { report.nda_mails = await deliverPending(env, ports, now); }],
     ['suggest', async () => { report.suggestions_queued = await queueSuggestions(env, ports, now); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {

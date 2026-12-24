@@ -2224,5 +2224,20 @@
   "mh_portal_details_delivery": "Toimitusosoite",
   "mh_portal_details_same": "Toimitus laskutusosoitteeseen",
   "mh_portal_details_no_vat": "Ei ALV-tunnusta? Kirjoita meille ennen hyväksymistä.",
-  "mh_portal_err_details": "Täytä yritys, ALV-tunnus ja osoitteet kokonaan."
+  "mh_portal_err_details": "Täytä yritys, ALV-tunnus ja osoitteet kokonaan.",
+  "mh_nda_line": "Luottamuksellisia osia? Voit hyväksyä salassapitosopimuksemme ennen tiedostojen lähettämistä.",
+  "mh_nda_open": "Pyydä ensin salassapitosopimus",
+  "mh_nda_title": "Salassapitosopimus",
+  "mh_nda_intro": "Täytä tietosi, lue sopimus ja rastita ruutu. Lähetämme sinulle PDF-kopion sähköpostitse.",
+  "mh_nda_loading": "Sopimusta ladataan…",
+  "mh_nda_english": "Sopimus on saatavilla englanniksi.",
+  "mh_nda_err_name": "Anna nimesi ilman linkkejä tai erikoismerkkejä.",
+  "mh_nda_err_company": "Anna yrityksesi ilman linkkejä tai erikoismerkkejä.",
+  "mh_nda_err_tick": "Hyväksy sopimus rastittamalla ruutu.",
+  "mh_nda_accept": "Hyväksy sopimus",
+  "mh_nda_changed": "Sopimus on muuttunut. Lue uusi teksti ja rastita ruutu uudelleen.",
+  "mh_nda_failed": "Hyväksyntääsi ei tallennettu. Yritä myöhemmin uudelleen tai kirjoita osoitteeseen info@micronshub.eu.",
+  "mh_nda_done": "Sopimus hyväksytty (versio {{version}}). Lähetämme PDF-kopion osoitteeseen {{email}}. Nyt lähettämäsi pyyntö liitetään siihen.",
+  "mh_nda_success": "Tämä pyyntö on liitetty hyväksymääsi salassapitosopimukseen (versio {{version}}).",
+  "mh_nda_confidential": "Käsittelemme tiedostojasi luottamuksellisesti."
 }

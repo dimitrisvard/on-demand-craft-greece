@@ -2223,5 +2223,20 @@
   "mh_portal_details_delivery": "Afleveradres",
   "mh_portal_details_same": "Leveren op het factuuradres",
   "mh_portal_details_no_vat": "Geen btw-nummer? Schrijf ons voordat u accepteert.",
-  "mh_portal_err_details": "Vul het bedrijf, het btw-nummer en de volledige adressen in."
+  "mh_portal_err_details": "Vul het bedrijf, het btw-nummer en de volledige adressen in.",
+  "mh_nda_line": "Vertrouwelijke onderdelen? U kunt onze geheimhoudingsovereenkomst accepteren voordat u bestanden uploadt.",
+  "mh_nda_open": "Eerst een NDA aanvragen",
+  "mh_nda_title": "Geheimhoudingsovereenkomst",
+  "mh_nda_intro": "Vul uw gegevens in, lees de overeenkomst en vink het vakje aan. Wij sturen u een pdf-kopie per e-mail.",
+  "mh_nda_loading": "Overeenkomst wordt geladen…",
+  "mh_nda_english": "De overeenkomst is beschikbaar in het Engels.",
+  "mh_nda_err_name": "Vul uw naam in, zonder links of speciale tekens.",
+  "mh_nda_err_company": "Vul uw bedrijf in, zonder links of speciale tekens.",
+  "mh_nda_err_tick": "Vink het vakje aan om de overeenkomst te accepteren.",
+  "mh_nda_accept": "Overeenkomst accepteren",
+  "mh_nda_changed": "De overeenkomst is gewijzigd. Lees de nieuwe tekst en vink het vakje opnieuw aan.",
+  "mh_nda_failed": "Uw acceptatie is niet opgeslagen. Probeer het later opnieuw of schrijf naar info@micronshub.eu.",
+  "mh_nda_done": "Overeenkomst geaccepteerd (versie {{version}}). Wij sturen een pdf-kopie naar {{email}}. De aanvraag die u nu verstuurt, wordt eraan gekoppeld.",
+  "mh_nda_success": "Deze aanvraag is gekoppeld aan de geheimhoudingsovereenkomst die u hebt geaccepteerd (versie {{version}}).",
+  "mh_nda_confidential": "Wij behandelen uw bestanden vertrouwelijk."
 }

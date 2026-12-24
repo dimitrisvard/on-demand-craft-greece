@@ -2224,5 +2224,20 @@
   "mh_portal_details_delivery": "Leveringsadresse",
   "mh_portal_details_same": "Levér til faktureringsadressen",
   "mh_portal_details_no_vat": "Intet momsnummer? Skriv til os, før du accepterer.",
-  "mh_portal_err_details": "Udfyld virksomhed, momsnummer og de fulde adresser."
+  "mh_portal_err_details": "Udfyld virksomhed, momsnummer og de fulde adresser.",
+  "mh_nda_line": "Fortrolige emner? Du kan acceptere vores fortrolighedsaftale, før du uploader filer.",
+  "mh_nda_open": "Bed om en fortrolighedsaftale først",
+  "mh_nda_title": "Fortrolighedsaftale",
+  "mh_nda_intro": "Udfyld dine oplysninger, læs aftalen, og sæt kryds i feltet. Vi sender dig en PDF-kopi på e-mail.",
+  "mh_nda_loading": "Aftalen indlæses…",
+  "mh_nda_english": "Aftalen findes på engelsk.",
+  "mh_nda_err_name": "Skriv dit navn uden links eller specialtegn.",
+  "mh_nda_err_company": "Skriv din virksomhed uden links eller specialtegn.",
+  "mh_nda_err_tick": "Sæt kryds i feltet for at acceptere aftalen.",
+  "mh_nda_accept": "Acceptér aftalen",
+  "mh_nda_changed": "Aftalen er ændret. Læs den nye tekst, og sæt kryds i feltet igen.",
+  "mh_nda_failed": "Din accept blev ikke gemt. Prøv igen senere, eller skriv til info@micronshub.eu.",
+  "mh_nda_done": "Aftalen er accepteret (version {{version}}). Vi sender en PDF-kopi til {{email}}. Den forespørgsel, du sender nu, bliver knyttet til aftalen.",
+  "mh_nda_success": "Denne forespørgsel er knyttet til den fortrolighedsaftale, du accepterede (version {{version}}).",
+  "mh_nda_confidential": "Vi behandler dine filer fortroligt."
 }

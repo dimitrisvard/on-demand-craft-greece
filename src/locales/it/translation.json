@@ -2223,5 +2223,20 @@
   "mh_portal_details_delivery": "Indirizzo di consegna",
   "mh_portal_details_same": "Consegna all’indirizzo di fatturazione",
   "mh_portal_details_no_vat": "Nessuna partita IVA? Scrivici prima di accettare.",
-  "mh_portal_err_details": "Inserisci l’azienda, la partita IVA e gli indirizzi completi."
+  "mh_portal_err_details": "Inserisci l’azienda, la partita IVA e gli indirizzi completi.",
+  "mh_nda_line": "Componenti riservati? Può accettare il nostro accordo di riservatezza prima di caricare i file.",
+  "mh_nda_open": "Richiedere prima un accordo di riservatezza",
+  "mh_nda_title": "Accordo di riservatezza",
+  "mh_nda_intro": "Inserisca i Suoi dati, legga l’accordo e spunti la casella. Le inviamo una copia PDF via e-mail.",
+  "mh_nda_loading": "Caricamento dell’accordo…",
+  "mh_nda_english": "L’accordo è disponibile in inglese.",
+  "mh_nda_err_name": "Inserisca il Suo nome, senza link o caratteri speciali.",
+  "mh_nda_err_company": "Inserisca la Sua azienda, senza link o caratteri speciali.",
+  "mh_nda_err_tick": "Spunti la casella per accettare l’accordo.",
+  "mh_nda_accept": "Accettare l’accordo",
+  "mh_nda_changed": "L’accordo è cambiato. Legga il nuovo testo e spunti di nuovo la casella.",
+  "mh_nda_failed": "La Sua accettazione non è stata salvata. Riprovi più tardi o scriva a info@micronshub.eu.",
+  "mh_nda_done": "Accordo accettato (versione {{version}}). Inviamo una copia PDF a {{email}}. La richiesta che invia ora vi sarà collegata.",
+  "mh_nda_success": "Questa richiesta è collegata all’accordo di riservatezza che ha accettato (versione {{version}}).",
+  "mh_nda_confidential": "Trattiamo i Suoi file in modo riservato."
 }

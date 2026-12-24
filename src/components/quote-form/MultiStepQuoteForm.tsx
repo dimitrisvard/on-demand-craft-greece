@@ -27,6 +27,8 @@ import { TURNSTILE_HEADER } from '@/utils/turnstile';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
+import NdaBox, { type NdaParty } from './NdaBox';
+import { acceptedNda } from './ndaVisit';
 import { QuoteSummary } from './QuoteSummary';
 import { buildSchemas, errorsFromYup, type StepKey } from './validation';
 import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
@@ -308,7 +310,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
       return;
     }
     navigate(getLocalizedPath('/quote/success'), {
-      state: { rfqNumber: done.rfqNumber, partCount: done.partCount, stored, missing },
+      state: { rfqNumber: done.rfqNumber, partCount: done.partCount, stored, missing, ...(acceptedNda() ? { ndaVersion: acceptedNda()?.version } : {}) },
     });
   };
   const handleSubmit = async (values: FormValues, { setSubmitting, setErrors, setTouched }: FormikHelpers<FormValues>) => {
@@ -439,6 +441,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         // Where the visit began; the server checks it and a request without it is just as good.
         attribution: firstVisit(),
         parts: partsDetails,
+        // Accepted in this visit; only possible while quote.nda is on.
+        ...(acceptedNda() ? { nda_acceptance: acceptedNda()?.id } : {}),
         ...(marketingBox && values.marketingOptIn === true ? { marketing_opt_in: true } : {}),
       };
       const send = async (token: string | null) => {
@@ -558,9 +562,16 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
     setFormKey((k) => k + 1);
   };
 
+  const ndaPrefill = (v: FormValues): NdaParty => ({ name: [v.contact.firstName, v.contact.lastName].filter(Boolean).join(' '), company: v.companyName, email: v.contact.email });
+  /** Company and address of the agreement go into fields that are still empty, so nobody types them twice. */
+  const fillFromNda = (f: FormikProps<FormValues>, p: NdaParty) => {
+    if (!f.values.companyName) void f.setFieldValue('companyName', p.company, false);
+    if (!f.values.contact.email) void f.setFieldValue('contact.email', p.email, false);
+  };
+
   const renderStep = (formikProps: FormikProps<FormValues>) => {
     switch (stepKey) {
-      case 'parts': return <StepPartDetails formikProps={formikProps} />;
+      case 'parts': return <StepPartDetails formikProps={formikProps} underUpload={<NdaBox prefill={ndaPrefill(formikProps.values)} onAccepted={(p) => fillFromNda(formikProps, p)} />} />;
       case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} />;
       default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
     }

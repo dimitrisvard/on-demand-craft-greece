@@ -31,7 +31,7 @@ function extOf(name: string): string {
   return name.toLowerCase().split('.').pop() ?? '';
 }
 
-const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
+const StepPartDetails: React.FC<StepComponentProps & { underUpload?: React.ReactNode }> = ({ formikProps, underUpload }) => {
   const { values, errors, touched, setFieldValue, handleBlur } = formikProps;
   const { t } = useTranslation();
   const tr = t as unknown as Translate;
@@ -192,6 +192,7 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
         />
       </div>
       <FieldError id="q-parts" error={listError} />
+      {underUpload}
       {rejected.length > 0 && (
         <ul className="m-0 list-none p-0 text-[14px] text-mh-problem" aria-live="polite">
           {rejected.map((r) => <li key={r}>{r}</li>)}

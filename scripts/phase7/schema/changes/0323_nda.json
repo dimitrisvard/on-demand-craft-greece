@@ -1,0 +1,291 @@
+{
+  "description": "Roadmap WP 2.5: nda_texts (approved wordings, append-only), nda_acceptances and nda_requests (staff read, server writes).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "nda_texts",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 2.5",
+        "notes": [
+          "The approved wordings of the non-disclosure agreement, one row per version and language; never changed or deleted, so the text of every acceptance can be read again. id = '<text_id>.<language>' (consents.text_version). A row is added only by a data migration after the owner approved that wording (approved_at); there is none in the first migration. accept_label is the sentence beside the box."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "text_id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "body",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "accept_label",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "approved_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "nda_texts_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "nda_texts_id_check",
+            "sqlite": "\"id\" = \"text_id\" || '.' || \"language\""
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "nda_acceptances",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 2.5",
+        "notes": [
+          "One accepted non-disclosure agreement (src/nda in microns-ops). id is chosen by the browser, so a repeated request is the same acceptance. Name, company and address are what the visitor typed (cleaned); the address is not proven. consent_id is the row in consents. The columns that say what was accepted never change; the others follow the PDF and the two mails (pending, sent, unclear, failed)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "consent_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "text_version",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "company",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "ip_country",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "accepted_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "pdf_key",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "pdf_sha256",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "visitor_mail",
+            "type": "text",
+            "nullable": false,
+            "default": "'pending'::text"
+          },
+          {
+            "name": "owner_mail",
+            "type": "text",
+            "nullable": false,
+            "default": "'pending'::text"
+          }
+        ],
+        "primary_key": {
+          "name": "nda_acceptances_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "nda_acceptances_text_version_fkey",
+            "columns": [
+              "text_version"
+            ],
+            "ref_schema": "public",
+            "ref_table": "nda_texts",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "NO ACTION"
+          }
+        ],
+        "checks": [
+          {
+            "name": "nda_acceptances_email_lower_check",
+            "sqlite": "\"email\" = lower(\"email\") AND \"email\" <> ''"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "nda_requests",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 2.5",
+        "notes": [
+          "Which quote request was sent after which acceptance in the same visit; written with the request (create_public_rfq). Deleted with the request; the acceptance stays."
+        ],
+        "columns": [
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "acceptance_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "nda_requests_pkey",
+          "columns": [
+            "rfq_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "nda_requests_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          },
+          {
+            "name": "nda_requests_acceptance_id_fkey",
+            "columns": [
+              "acceptance_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "nda_acceptances",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "NO ACTION"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "nda_acceptances",
+      "index": {
+        "name": "idx_nda_acceptances_email",
+        "unique": false,
+        "keys": [
+          "email",
+          "accepted_at DESC"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "nda_acceptances",
+      "index": {
+        "name": "idx_nda_acceptances_accepted_at",
+        "unique": false,
+        "keys": [
+          "accepted_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "nda_requests",
+      "index": {
+        "name": "idx_nda_requests_acceptance_id",
+        "unique": false,
+        "keys": [
+          "acceptance_id"
+        ]
+      }
+    }
+  ]
+}

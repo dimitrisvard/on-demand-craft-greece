@@ -2231,5 +2231,20 @@
   "mh_portal_details_delivery": "Lieferadresse",
   "mh_portal_details_same": "An die Rechnungsadresse liefern",
   "mh_portal_details_no_vat": "Keine USt-IdNr.? Schreiben Sie uns, bevor Sie annehmen.",
-  "mh_portal_err_details": "Bitte geben Sie Firma, USt-IdNr. und die vollständigen Adressen an."
+  "mh_portal_err_details": "Bitte geben Sie Firma, USt-IdNr. und die vollständigen Adressen an.",
+  "mh_nda_line": "Vertrauliche Teile? Sie können vor dem Hochladen unsere Geheimhaltungsvereinbarung annehmen.",
+  "mh_nda_open": "Zuerst ein NDA anfordern",
+  "mh_nda_title": "Geheimhaltungsvereinbarung",
+  "mh_nda_intro": "Geben Sie Ihre Daten ein, lesen Sie die Vereinbarung und kreuzen Sie das Kästchen an. Wir senden Ihnen eine PDF-Kopie per E-Mail.",
+  "mh_nda_loading": "Vereinbarung wird geladen…",
+  "mh_nda_english": "Die Vereinbarung liegt auf Englisch vor.",
+  "mh_nda_err_name": "Geben Sie Ihren Namen ein, ohne Links oder Sonderzeichen.",
+  "mh_nda_err_company": "Geben Sie Ihre Firma ein, ohne Links oder Sonderzeichen.",
+  "mh_nda_err_tick": "Kreuzen Sie das Kästchen an, um die Vereinbarung anzunehmen.",
+  "mh_nda_accept": "Vereinbarung annehmen",
+  "mh_nda_changed": "Die Vereinbarung hat sich geändert. Bitte lesen Sie den neuen Text und kreuzen Sie das Kästchen erneut an.",
+  "mh_nda_failed": "Ihre Annahme wurde nicht gespeichert. Bitte versuchen Sie es später erneut oder schreiben Sie an info@micronshub.eu.",
+  "mh_nda_done": "Vereinbarung angenommen (Version {{version}}). Wir senden eine PDF-Kopie an {{email}}. Die Anfrage, die Sie jetzt senden, wird damit verknüpft.",
+  "mh_nda_success": "Diese Anfrage ist mit der von Ihnen angenommenen Geheimhaltungsvereinbarung (Version {{version}}) verknüpft.",
+  "mh_nda_confidential": "Wir behandeln Ihre Dateien vertraulich."
 }

@@ -76,6 +76,8 @@ export interface RfqForMail {
   delivery_speed: string | null;
   description: string | null;
   parts: Array<{ name: string; quantity: number | null; process: string | null; material: string | null; files: string[] }>;
+  /** Text version of the non-disclosure agreement accepted in the same visit (roadmap WP 2.5). */
+  nda_version?: string | null;
 }
 
 export interface NotifyResult {
@@ -127,7 +129,8 @@ export function partsOf(raw: unknown): RfqForMail['parts'] {
 export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail | null> {
   const r = await driver.all({
     sql: 'SELECT "id", "rfq_number", "company_name", "contact_first_name", "contact_last_name", "contact_email", "contact_phone", '
-      + '"country", "delivery_speed", "description", "parts_details" FROM "rfqs" WHERE "id" = ?',
+      + '"country", "delivery_speed", "description", "parts_details", '
+      + '(SELECT a."text_version" FROM "nda_requests" n JOIN "nda_acceptances" a ON a."id" = n."acceptance_id" WHERE n."rfq_id" = "rfqs"."id") AS "nda_version" FROM "rfqs" WHERE "id" = ?',
     params: [id],
   });
   const row = r.rows[0];
@@ -144,6 +147,7 @@ export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail
     delivery_speed: str(row.delivery_speed),
     description: str(row.description),
     parts: partsOf(row.parts_details),
+    nda_version: str(row.nda_version),
   };
 }
 
@@ -181,6 +185,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     `Country: ${r.country ?? 'not given'}`,
     `Lead time: ${r.delivery_speed ? SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed : 'not chosen'}`,
     `Language: ${hints.language ?? 'unknown'}`,
+    ...(r.nda_version ? [`Non-disclosure agreement accepted before the upload: ${r.nda_version}`] : []),
     '',
     'Parts:',
     ...partLines(r, hints),

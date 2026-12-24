@@ -17,6 +17,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 10 | WP 2.1 Quote without an account | done, needs owner test | |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | |
+| 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C12) | |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 
@@ -67,7 +68,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   those files without a tenant. The tests that count flags and revisions name themselves. Key type, server refusal, dashboard card, cap and page state follow from the entry; tests in
   `workers/shared/test/flags/registry.test.ts` name what is missing. A key without an entry is refused, whatever its prefix.
 - Kinds of `needs`: `env` (secret, var or binding; `any: true`; `worker: 'site'` for a name that only microns-site has),
-  `value` (field of the flag; declare it in `settings` too), `table` (one row, optional `where`), `data_file` (add the
+  `value` (field of the flag; declare it in `settings` too), `value_row` (that field names a stored row, for example an
+  approved text), `table` (one row, optional `where`), `data_file` (add the
   import to `FLAG_DATA_FILES` in `workers/ops/src/flags/data-files.ts`; not ready while marked `"status": "example"`).
 - Monthly AI cost cap (`workers/ops/src/agents/monthly-cap.ts`): a flag with paid AI calls has `cost: { agents,
   default_cap_cents }`. Before the first model call: `applyDailyCap` after `openRun`, then
@@ -139,6 +141,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - GitHub Actions has no Telegram token. A message from a workflow = a Workflow of microns-ops started with `wrangler
   workflows trigger` (pattern: job `alert` in `seo-audit.yml`, `workflows/site-alert.ts`); it takes codes, never text.
 
+- Non-disclosure agreement (WP 2.5): `workers/ops/src/nda/`. An approved text = rows in `nda_texts` through a data migration
+  (`docs/roadmap/drafts/nda.md`, section 4), never changed afterwards. The id accepted in the visit: `acceptedNda()` in
+  `src/components/quote-form/ndaVisit.ts`; the request's agreement: table `nda_requests`.
+- A visitor's name that we print or mail: `cleanPartyText()` in `workers/shared/src/business/nda.ts` (one line, only signs the PDF font has, no links).
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -155,6 +162,29 @@ What visitors can see without a switch; newest last.
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
+
+### WP 2.5 NDA and confidentiality
+
+- **Quote page** (`quote.nda` on): a line and the link "Request an NDA first" under the upload box, 14 languages. A dialog takes name,
+  company and e-mail, shows the approved text and a box to tick. The text is in the page language if approved in it, else English.
+- **Acceptance** (`/api/nda`, microns-site to microns-ops): one row in `nda_acceptances` and one in `consents` (purpose `nda`, version
+  with language, for example `nda_v1.en`), a PDF with both parties, version, time and full text (R2 `nda/<id>.pdf`), one mail to the
+  visitor and one to us. A repeat changes and sends nothing. Failed mails are tried again every 10 minutes for 23 h; then the owner gets a message.
+- **Protection:** 5 posts a minute per IP address, 5 a minute and 3 in 24 h per e-mail address, Turnstile while `quote.turnstile_enforce` is
+  on, JSON from our own pages only. The visitor's mail repeats nothing he typed; name and company are only in the PDF.
+- **Request:** the id goes with every request sent in the same page visit (memory only; a reload ends it). The request page shows the
+  agreement and warns when its address differs from the request's; the request mail to us names the version.
+- **No text is live.** `quote.nda` refuses to be switched on until `value.text_id` names a stored English text (new kind of need,
+  `value_row`), and the endpoint answers as an unknown address until then. Draft: `docs/roadmap/drafts/nda.md`.
+- **Confidentiality sentence:** not confirmed in `FACTS.md` (new F-20), so it has its own setting, off. No deletion period anywhere (F-21, D-6).
+- **Checked:** the whole way over the real engine and schema (32 tests: repeats, parallel requests, limits, texts that change, failing
+  mails, bad input, PDF in 14 languages). In Chromium at 390 and 1280 px with stubbed answers: dialog, acceptance, and at 1280 px the request
+  with the id up to the success page (`screenshots/wp-2-5-nda-390.png`).
+- **Not checked:** a real mail, a real Turnstile check in the dialog, the staff card in a browser (component test only), the
+  translations by native speakers.
+- **Flags:** `quote.nda` off. **Migrations:** 0323 (three tables), 0324 (flag row). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** lists and counts of tables, flags and revisions; policy matrix; the pattern of files staff may open (`nda/<id>.pdf` added).
+- **Owner:** `OWNER-TASKS.md` C12.
 
 ### WP 2.2 Switch on e-mail to RFQ
 

@@ -31,3 +31,10 @@ Positioning (M-07) is decided: direct manufacturer. The lead-time table (M-09) i
 | F-17 | Parts are made in Heraklion. "Direct manufacturer" wording stays everywhere, as one sentence: "Microns Hub is a direct manufacturer: we make your parts ourselves in Heraklion." | **confirmed** |
 | F-18 | A quote within 24 hours is a standing promise and may be stated (template call-to-action and quote page; not repeated inside article bodies). | **confirmed** |
 | F-19 | Microns Hub holds **no** ISO, AS, IATF or other certificate. No copy may state or imply one (no "ISO 9001-certified", "AS9100-compliant", "IATF 16949 approved" or similar about Microns Hub, in any language). Naming a standard neutrally ("ISO 2768 general tolerances") is allowed. | **confirmed** |
+
+## Waiting for the owner (roadmap WP 2.5, `docs/roadmap/drafts/nda.md`)
+
+| # | Fact | Status |
+|---|---|---|
+| F-20 | "We treat your files as confidential." Shown only while `quote.nda` is on and its setting "Show the confidentiality sentence" is ticked. | pending |
+| F-21 | Number of days after which files of a request are deleted (decision D-6). No page names a period until then. | pending |

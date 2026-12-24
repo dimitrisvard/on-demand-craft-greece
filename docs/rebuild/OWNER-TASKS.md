@@ -176,6 +176,17 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      one mail in the language of your request must arrive. Platform mails such as Techpilot get none; write to those contacts yourself.
   5. **Read drawings of web requests** is separate: it shows a suggestion on the request page when a customer left material,
      quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
+- **C12 Non-disclosure agreement before the upload:** Settings → Automation flags → **Non-disclosure agreement before the upload**. It is
+  off and cannot be switched on before your text is stored.
+  1. Read `docs/roadmap/drafts/nda.md`, let a lawyer check it, answer the questions there and send the final English text. We then
+     store it and translate it. The privacy policy needs the addition of section 3 there.
+  2. Enter the id you get (for example `nda_v1`) as **Id of the approved text** and switch it on.
+  3. On the quote page open **Request an NDA first** and accept it with a private e-mail address. One PDF must arrive there and one at
+     info@micronshub.eu. Then send a request in the same visit: the request page in the dashboard shows the agreement.
+  4. Tick **Show the confidentiality sentence** only if you confirm it (F-20 in `docs/rebuild/FACTS.md`).
+  5. Deletion of old files: tell us a number of days (F-21). Then set a lifecycle rule for the folder of request files (`rfq/`) in the
+     private file storage (Cloudflare → R2 → bucket → Settings → Object lifecycle rules). Do not include `nda/`: those
+     PDFs are your proof. Only after that may a page name the period.
 
 ## D. After each deploy (5 minutes)
 

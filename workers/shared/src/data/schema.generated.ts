@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0320_customer_access_links+37a62cc0525c',
+  version: '0323_nda+dc4a1a8f58b9',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1352,6 +1352,61 @@ export const SCHEMA: SchemaMeta = {
         { name: 'source', kind: 'text', pgType: 'character varying(20)', nullable: true, default: { kind: 'literal', sql: '\'reddit\'', json: 'reddit' }, maxLength: 20 },
       ],
     },
+    nda_acceptances: {
+      name: 'nda_acceptances', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'nda_acceptances_text_version_fkey', columns: ['text_version'], refTable: 'nda_texts', refColumns: ['id'], onDelete: 'NO ACTION' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'consent_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'text_version', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'company', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'ip_country', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'accepted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'pdf_key', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'pdf_sha256', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'visitor_mail', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
+        { name: 'owner_mail', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
+      ],
+    },
+    nda_requests: {
+      name: 'nda_requests', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'nda_requests_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+        { name: 'nda_requests_acceptance_id_fkey', columns: ['acceptance_id'], refTable: 'nda_acceptances', refColumns: ['id'], onDelete: 'NO ACTION' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'acceptance_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    nda_texts: {
+      name: 'nda_texts', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'text_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'title', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'body', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'accept_label', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'approved_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     nesting_session_jobs: {
       name: 'nesting_session_jobs', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -2580,6 +2635,15 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   monitored_subreddits: [
     { name: 'monitored_subreddits_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'monitored_subreddits_subreddit_key', columns: ['subreddit'], primary: false, where: null, expression: false },
+  ],
+  nda_acceptances: [
+    { name: 'nda_acceptances_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  nda_requests: [
+    { name: 'nda_requests_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
+  ],
+  nda_texts: [
+    { name: 'nda_texts_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   nesting_session_jobs: [
     { name: 'nesting_session_jobs_pkey', columns: ['id'], primary: true, where: null, expression: false },

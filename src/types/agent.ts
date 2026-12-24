@@ -514,6 +514,20 @@ export interface InboundEmailRow {
   error?: string | null;
 }
 
+/** The non-disclosure agreement accepted before a request (table nda_acceptances, roadmap WP 2.5). */
+export interface RfqNda {
+  id: string;
+  text_version: string;
+  name: string;
+  company: string;
+  /** As typed in; nobody checked it. */
+  email: string;
+  accepted_at: string;
+  pdf_key: string | null;
+  visitor_mail: string;
+  owner_mail: string;
+}
+
 /** The reading of the files of a web request (agent_runs.output.suggestion, workers/ops/src/rfq-suggest/). */
 export interface RfqSuggestion {
   open: Array<{ part: number; fields: Array<'material' | 'quantity' | 'tolerance'> }>;

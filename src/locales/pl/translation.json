@@ -2223,5 +2223,20 @@
   "mh_portal_details_delivery": "Adres dostawy",
   "mh_portal_details_same": "Dostawa na adres do faktury",
   "mh_portal_details_no_vat": "Nie masz numeru VAT? Napisz do nas przed akceptacją.",
-  "mh_portal_err_details": "Podaj firmę, numer VAT i pełne adresy."
+  "mh_portal_err_details": "Podaj firmę, numer VAT i pełne adresy.",
+  "mh_nda_line": "Poufne części? Przed przesłaniem plików można zaakceptować naszą umowę o zachowaniu poufności.",
+  "mh_nda_open": "Najpierw umowa NDA",
+  "mh_nda_title": "Umowa o zachowaniu poufności",
+  "mh_nda_intro": "Proszę podać swoje dane, przeczytać umowę i zaznaczyć pole. Kopię w formacie PDF wyślemy e-mailem.",
+  "mh_nda_loading": "Wczytywanie umowy…",
+  "mh_nda_english": "Umowa jest dostępna w języku angielskim.",
+  "mh_nda_err_name": "Proszę podać imię i nazwisko, bez linków i znaków specjalnych.",
+  "mh_nda_err_company": "Proszę podać nazwę firmy, bez linków i znaków specjalnych.",
+  "mh_nda_err_tick": "Proszę zaznaczyć pole, aby zaakceptować umowę.",
+  "mh_nda_accept": "Akceptuję umowę",
+  "mh_nda_changed": "Umowa została zmieniona. Proszę przeczytać nowy tekst i ponownie zaznaczyć pole.",
+  "mh_nda_failed": "Akceptacja nie została zapisana. Proszę spróbować później lub napisać na info@micronshub.eu.",
+  "mh_nda_done": "Umowa zaakceptowana (wersja {{version}}). Kopię PDF wysyłamy na adres {{email}}. Wysłane teraz zapytanie zostanie z nią powiązane.",
+  "mh_nda_success": "To zapytanie jest powiązane z zaakceptowaną umową o zachowaniu poufności (wersja {{version}}).",
+  "mh_nda_confidential": "Państwa pliki traktujemy jako poufne."
 }

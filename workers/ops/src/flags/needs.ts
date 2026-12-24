@@ -26,7 +26,7 @@ export function isEnvSet(value: unknown): boolean {
   return text !== '' && text !== '{}' && text !== '[]' && !/^<[^<>]*>$/.test(text);
 }
 
-async function hasRow(db: Db, need: Extract<FlagNeed, { kind: 'table' }>): Promise<boolean> {
+async function hasRow(db: Db, need: { table: string; where?: Readonly<Record<string, string | boolean>> }): Promise<boolean> {
   const filters = Object.entries(need.where ?? {}).map(([column, v]): Filter => (typeof v === 'boolean' ? [column, 'is', v] : [column, 'eq', v]));
   try {
     return (await db.select(need.table, { columns: '*', filters, limit: 1 })).length > 0;
@@ -45,6 +45,10 @@ async function isMet(need: FlagNeed, value: Readonly<Record<string, unknown>>, c
       return isFieldSet(value[need.field]);
     case 'table':
       return hasRow(c.db, need);
+    case 'value_row': {
+      const wanted = value[need.field];
+      return typeof wanted === 'string' && wanted.trim() !== '' && hasRow(c.db, { table: need.table, where: { ...need.where, [need.column]: wanted.trim() } });
+    }
     case 'data_file':
       return isDataFileReady(need.file, c.dataFiles ?? FLAG_DATA_FILES);
   }

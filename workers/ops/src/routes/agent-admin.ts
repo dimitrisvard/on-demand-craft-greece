@@ -100,7 +100,7 @@ export const AGENT_ADMIN_BODY_MAX_BYTES = 65_536;
 
 /** Staff previews: quote PDFs, traveller PDFs, CAD outputs, stored raw e-mails and their attachments. */
 export const STAFF_FILE_KEY_RE =
-  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
+  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|nda\/[0-9a-f-]{36}\.pdf|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
 
 /** inbound_emails statuses from which an intake may be started again. */
 export const RERUNNABLE_INBOUND: readonly InboundStatus[] = ['received', 'needs_review', 'failed'];
@@ -276,7 +276,7 @@ export function createAgentAdminHandlers(
     if (edit.enabled) {
       const all = registry[edit.key].needs ?? [];
       const touched = new Set(settings.map(([field]) => field));
-      const needs = row.enabled ? all.filter((n) => n.kind === 'value' && touched.has(n.field)) : all;
+      const needs = row.enabled ? all.filter((n) => (n.kind === 'value' || n.kind === 'value_row') && touched.has(n.field)) : all;
       const missing = await missingNeeds({ needs }, value, { env: c.env, siteNames: c.var.call.siteNames, db: ports.db });
       if (missing.length > 0) {
         log('agent flag', { key: edit.key, outcome: 'needs_first' });

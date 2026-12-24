@@ -9,6 +9,7 @@
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
 //      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
+//      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
@@ -41,6 +42,7 @@ import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
 import { LOG_PREFIX } from './env';
+import { handleNda, NDA_PATH } from './nda';
 import { handlePartnerCostPage } from './partner-cost';
 import { finalise } from './preview';
 import { matchRedirect } from './redirects';
@@ -126,6 +128,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === VISITOR_COUNTRY_PATH) {
       const country = await handleVisitorCountry(request, env);
       if (country) return country;
+    }
+    // 3a4. The non-disclosure agreement of the quote form (src/nda.ts); the path continues below while its flag is off.
+    if (url.pathname === NDA_PATH) {
+      const nda = await handleNda(request, url, env);
+      if (nda) return nda;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 

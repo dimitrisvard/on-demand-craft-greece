@@ -2224,5 +2224,20 @@
   "mh_portal_details_delivery": "Dirección de entrega",
   "mh_portal_details_same": "Entregar en la dirección de facturación",
   "mh_portal_details_no_vat": "¿No tiene NIF-IVA? Escríbanos antes de aceptar.",
-  "mh_portal_err_details": "Indique la empresa, el NIF-IVA y las direcciones completas."
+  "mh_portal_err_details": "Indique la empresa, el NIF-IVA y las direcciones completas.",
+  "mh_nda_line": "¿Piezas confidenciales? Puede aceptar nuestro acuerdo de confidencialidad antes de subir los archivos.",
+  "mh_nda_open": "Solicitar primero un acuerdo de confidencialidad",
+  "mh_nda_title": "Acuerdo de confidencialidad",
+  "mh_nda_intro": "Introduzca sus datos, lea el acuerdo y marque la casilla. Le enviamos una copia en PDF por correo electrónico.",
+  "mh_nda_loading": "Cargando el acuerdo…",
+  "mh_nda_english": "El acuerdo está disponible en inglés.",
+  "mh_nda_err_name": "Introduzca su nombre, sin enlaces ni caracteres especiales.",
+  "mh_nda_err_company": "Introduzca su empresa, sin enlaces ni caracteres especiales.",
+  "mh_nda_err_tick": "Marque la casilla para aceptar el acuerdo.",
+  "mh_nda_accept": "Aceptar el acuerdo",
+  "mh_nda_changed": "El acuerdo ha cambiado. Lea el nuevo texto y vuelva a marcar la casilla.",
+  "mh_nda_failed": "Su aceptación no se ha guardado. Inténtelo de nuevo más tarde o escriba a info@micronshub.eu.",
+  "mh_nda_done": "Acuerdo aceptado (versión {{version}}). Enviamos una copia en PDF a {{email}}. La solicitud que envíe ahora quedará vinculada a él.",
+  "mh_nda_success": "Esta solicitud está vinculada al acuerdo de confidencialidad que aceptó (versión {{version}}).",
+  "mh_nda_confidential": "Tratamos sus archivos de forma confidencial."
 }

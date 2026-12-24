@@ -44,6 +44,8 @@ export type FlagNeed =
   | { kind: 'value'; field: string; first: string }
   /** A table with at least one row, or one row that matches `where`. */
   | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; first: string }
+  /** A row whose `column` is the text in `field` of the flag's value, and that also matches `where`. */
+  | { kind: 'value_row'; field: string; table: string; column: string; where?: Readonly<Record<string, string | boolean>>; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
 
@@ -244,6 +246,23 @@ export const FLAG_REGISTRY = {
       { kind: 'value', field: 'widget_seen', first: 'Check on the live contact page that the security check appears there, then tick the box.' },
     ],
     settings: [{ field: 'widget_seen', label: 'The security check appears on the contact page', type: 'boolean' }],
+  },
+  'quote.nda': {
+    group: 'quotes',
+    label: 'Non-disclosure agreement before the upload',
+    summary: 'Visitors can accept your non-disclosure agreement before they send files; they and you get a PDF copy by e-mail, and the request shows it.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'text_id', first: 'Approve the text of the agreement and enter its id.' },
+      { kind: 'value_row', field: 'text_id', table: 'nda_texts', column: 'text_id', where: { language: 'en' }, first: 'The approved text with this id is not stored yet.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the copies.' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+    ],
+    settings: [
+      { field: 'text_id', label: 'Id of the approved text', type: 'text', help: 'You get the id when your approved text has been stored. A new wording gets a new id; earlier acceptances keep their text.' },
+      { field: 'confidential_line', label: 'Show the confidentiality sentence', type: 'boolean', help: 'A public promise under the upload box and on the success page. Switch it on only after you confirmed it (FACTS.md F-20).' },
+    ],
+    public_values: ['confidential_line'],
   },
   'mcp.remote': {
     group: 'reports',

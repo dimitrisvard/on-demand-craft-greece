@@ -2223,5 +2223,20 @@
   "mh_portal_details_delivery": "Leveransadress",
   "mh_portal_details_same": "Leverera till fakturaadressen",
   "mh_portal_details_no_vat": "Inget momsregistreringsnummer? Skriv till oss innan du godkänner.",
-  "mh_portal_err_details": "Fyll i företag, momsregistreringsnummer och fullständiga adresser."
+  "mh_portal_err_details": "Fyll i företag, momsregistreringsnummer och fullständiga adresser.",
+  "mh_nda_line": "Konfidentiella detaljer? Du kan godkänna vårt sekretessavtal innan du laddar upp filer.",
+  "mh_nda_open": "Begär ett sekretessavtal först",
+  "mh_nda_title": "Sekretessavtal",
+  "mh_nda_intro": "Fyll i dina uppgifter, läs avtalet och kryssa i rutan. Vi skickar en PDF-kopia via e-post.",
+  "mh_nda_loading": "Avtalet läses in…",
+  "mh_nda_english": "Avtalet finns på engelska.",
+  "mh_nda_err_name": "Ange ditt namn, utan länkar eller specialtecken.",
+  "mh_nda_err_company": "Ange ditt företag, utan länkar eller specialtecken.",
+  "mh_nda_err_tick": "Kryssa i rutan för att godkänna avtalet.",
+  "mh_nda_accept": "Godkänn avtalet",
+  "mh_nda_changed": "Avtalet har ändrats. Läs den nya texten och kryssa i rutan igen.",
+  "mh_nda_failed": "Ditt godkännande sparades inte. Försök igen senare eller skriv till info@micronshub.eu.",
+  "mh_nda_done": "Avtalet är godkänt (version {{version}}). Vi skickar en PDF-kopia till {{email}}. Förfrågan som du skickar nu kopplas till avtalet.",
+  "mh_nda_success": "Den här förfrågan är kopplad till sekretessavtalet som du godkände (version {{version}}).",
+  "mh_nda_confidential": "Vi behandlar dina filer konfidentiellt."
 }

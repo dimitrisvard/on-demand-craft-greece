@@ -253,6 +253,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   site_index_pages: SERVER,
   // Roadmap WP 2.1: sign-in links for customers without a password (server only; token hashes).
   customer_access_links: SERVER,
+  // Roadmap WP 2.5: non-disclosure agreements (staff see an acceptance on the request page; the server does the rest).
+  nda_texts: SERVER,
+  nda_acceptances: STAFF_READ,
+  nda_requests: STAFF_READ,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },
