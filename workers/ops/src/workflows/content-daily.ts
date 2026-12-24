@@ -345,7 +345,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
               return true;
             });
             await run('alert-generate-failed', NOTIFY, async () => {
-              await notifyText(env, db, p5.telegramText, 'run_failed', contentAlerts.generateFailed(date, code));
+              await notifyText(env, db, p5.telegramText, 'run_failed', contentAlerts.generateFailed(date, code), { subject: { type: 'run', id: runId } });
               return true;
             });
           }
@@ -545,7 +545,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
     await run('close-failed', DB, () => closeRun(db, runId, { status: 'failed', error: `${failedStep}: ${code}`, output: out }, acc));
     if (!out.shadow) {
       await run('alert-failed', NOTIFY, async () => {
-        await notifyText(env, db, p5.telegramText, 'run_failed', contentAlerts.runFailed(date, failedStep, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', contentAlerts.runFailed(date, failedStep, code), { subject: { type: 'run', id: runId } });
         return true;
       });
     }

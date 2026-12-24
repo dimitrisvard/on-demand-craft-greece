@@ -81,6 +81,9 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Its rule = one entry in `NOTIFY_RULES` (`workers/ops/src/notify/rules.ts`): `instant` or `digest`, label, dashboard page. A
   new business event type does not compile without one. A lead with a high score uses `hot_lead`. An instant business
   event that no other code announces also needs its line in `EVENT_TEXTS` (`notify/digest.ts`).
+- A run closed `failed` without a message of its own is named by the dispatcher within about 10 minutes
+  (`notify/failed-runs.ts`). A job that sends its own `run_failed` message passes `subject: { type: 'run', id }`, else the
+  owner reads it twice. `output.shadow: true` keeps a trial run silent.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
@@ -104,7 +107,13 @@ What visitors can see without a switch; newest last.
 - **With the flag off** every message goes out at once with the same text and buttons as before. The only new thing is
   that a failed message leaves a log line and a row in `notice_log` (type, code, ids).
 - **Quiet hours** (none set): `quiet_from`, `quiet_to`, `time_zone` on the flag card. Instant messages are held and named in
-  one message within 10 minutes of the end; failures still come. A held approval card is decided on the dashboard.
+  one message within 10 minutes of the end; failures still come, a failed CAD file or scan too. A held approval card is decided on the dashboard.
+- **Failed runs:** those with their own message or failure card come as before. The others (a reply mail, a scan, the mail
+  poller, a stuck CAD job) are named by agent in one message on the next 10-minute tick; a job that starts again by itself at
+  most once a day. Older than an hour, a trial run, or an error shown on the screen: only in the digest's number.
+- **A passing Telegram error** (no connection, 429, 5xx): "won" and "missed call" are retried by the queue, the digest is
+  sent again after 5 and 20 seconds, the message after the quiet hours on each tick for an hour. What is lost after that
+  is counted in the next digest. The digest also says what the quiet hours hold back at that moment.
 - **A digest that does not arrive** closes its run `failed`; the next one covers its time too, up to 7 days. A quiet day
   sends "Nothing new.".
 - **Changed on failure:** a notice card from the queue is retried only when another attempt can help (no connection, 429,
@@ -113,7 +122,7 @@ What visitors can see without a switch; newest last.
   `hot_lead` is the type WP 6.4 uses. Bot answers to commands and an inventory tenant's own bot are not notices.
 - **Checked:** one rule per type both ways, unknown type = digest, every type with the flag off, quiet hours over midnight in
   summer and winter time, refused / unreachable / not set up / unexpected error on the paths without personal data in log or
-  row, duplicate event, failed digest and its next window, held messages, no direct Telegram call left (source scan). Flag card at 390 and 1280 px with a stubbed backend.
+  row, duplicate event, one error then success on each of these paths, failed digest and its next window, held messages, failed runs over the real SQL schema, no direct Telegram call left (source scan). Flag card at 390 and 1280 px with a stubbed backend.
   Both migrations applied to a fresh local D1. Full suite green.
 - **Flags:** `agent.daily_digest` (off). **Migrations:** 0310 (table), 0311 (flag row). **Deploy:** pending; ops first
 - **Tests changed on purpose:** lists of tables, flags, flag revisions and jobs; line numbers of the call-shape fixture.

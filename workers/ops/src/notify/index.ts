@@ -17,7 +17,8 @@
 //   - Flag off: a delivered message writes no row. Flag on: every notice writes one.
 //   - Nothing is lost through the log: a notice that should wait but cannot be stored goes out at once.
 //   - key: the same fact reported twice (a repeated queue message) is one message. It is checked only while the flag
-//     is on. Two deliveries at the same moment can both send.
+//     is on. Two deliveries at the same moment can both send. A message that failed does not count as reported: the
+//     next one with its key is sent and takes over its row.
 //   - A failed flag read counts as off (readFlag), so a message rather goes out than waits.
 
 import { formatLogLine } from '../../../shared/src/http/log';
@@ -130,7 +131,7 @@ async function record(d: NotifyDeps, n: Notice, outcome: NotifyOutcome, error: s
   };
   const write = async (): Promise<boolean> => {
     try {
-      await db.insert(NOTICE_TABLE, row, { onConflict: ['notice_key'], ignoreDuplicates: true });
+      await db.insert(NOTICE_TABLE, row, { onConflict: ['notice_key'], ignoreDuplicates: outcome === 'failed' });
       return true;
     } catch {
       return false;
@@ -143,7 +144,7 @@ async function record(d: NotifyDeps, n: Notice, outcome: NotifyOutcome, error: s
 
 async function seenBefore(db: Db, key: string): Promise<boolean> {
   try {
-    const read = db.select(NOTICE_TABLE, { columns: 'id', filters: [['notice_key', 'eq', key]], limit: 1 }).then((r) => r.length > 0, () => false);
+    const read = db.select(NOTICE_TABLE, { columns: 'id,outcome', filters: [['notice_key', 'eq', key]], limit: 1 }).then((r) => r.length > 0 && r[0].outcome !== 'failed', () => false);
     return await bounded(read, false, RECORD_TIMEOUT_MS);
   } catch {
     return false;

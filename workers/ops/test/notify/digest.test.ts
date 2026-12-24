@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUSINESS_EVENT_TYPES } from '../../../shared/src/business/events';
 import { runSchedule } from '../../src/cron/run-schedule';
 import type { OpsEnv } from '../../src/env';
-import { releaseHeld, renderDigest, runDailyDigest, windowStart, type DigestFacts } from '../../src/notify/digest';
+import { releaseHeld, renderDigest, RESEND_AFTER_MS, runDailyDigest, windowStart, type DigestFacts } from '../../src/notify/digest';
 import { notifyVia } from '../../src/notify/index';
 import { NOTICE_TYPES, ruleFor } from '../../src/notify/rules';
 import { agentBindings, agentPorts, FakeKV, type AgentTestPorts } from '../helpers/agent-env';
@@ -17,11 +17,13 @@ const hoursAgo = (h: number) => new Date(DUE.getTime() - h * 3_600_000).toISOStr
 let kv: FakeKV;
 let env: OpsEnv;
 let ports: AgentTestPorts;
+let waits: number[];
 
 beforeEach(() => {
   kv = new FakeKV();
   env = opsEnv({ ...agentBindings({ FLAGS: kv as unknown as KVNamespace }) });
   ports = agentPorts();
+  waits = [];
   ports.clock.now = () => DUE;
   for (const m of ['log', 'warn', 'error'] as const) vi.spyOn(console, m).mockImplementation(() => undefined);
 });
@@ -33,7 +35,7 @@ const uuid = () => `d0000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 const notice = (notice_type: string, outcome: string, created_at: string) => ({ id: uuid(), notice_type, channel: 'telegram', outcome, error: null, subject_type: null, subject_id: null, notice_key: uuid(), created_at });
 const event = (type: string, created_at: string) => ({ id: uuid(), type, subject_type: 'rfq', subject_id: uuid(), payload: { note: 'Ada Example ada@example.test' }, created_at });
 const agentRun = (o: Record<string, unknown>) => ({ id: uuid(), tenant_id: env.AGENT_TENANT_ID, agent: 'quote', trigger: 'cron', idempotency_key: uuid(), status: 'failed', output: null, started_at: hoursAgo(2), finished_at: hoursAgo(2), approval_token_sha256: null, ...o });
-const facts = (o: Partial<DigestFacts> = {}): DigestFacts => ({ since: new Date(hoursAgo(24)), until: DUE, events: {}, waited: {}, undelivered: {}, failed_runs: {}, open_approvals: 0, ...o });
+const facts = (o: Partial<DigestFacts> = {}): DigestFacts => ({ since: new Date(hoursAgo(24)), until: DUE, events: {}, waited: {}, undelivered: {}, failed_runs: {}, open_approvals: 0, held: {}, ...o });
 
 function seedDay(): void {
   ports.db.seed('business_events', [event('rfq_received', hoursAgo(3)), event('rfq_received', hoursAgo(4)), event('quote_won', hoursAgo(5)), event('order_created', hoursAgo(5)), event('rfq_received', hoursAgo(30))]);
@@ -95,7 +97,7 @@ describe('the window', () => {
 });
 
 describe('the job', () => {
-  const tick = () => runSchedule(env, DUE.getTime(), { ports, memo: new Set() });
+  const tick = () => runSchedule(env, DUE.getTime(), { ports, memo: new Set(), sleep: async (ms) => void waits.push(ms) });
   const outcome = async () => (await tick()).fired.find((f) => f.job === 'daily-digest')?.outcome;
   const run = () => ports.db.rows('agent_runs', ['agent', 'eq', 'daily_digest'])[0];
 
@@ -113,10 +115,28 @@ describe('the job', () => {
     expect(run()).toMatchObject({ status: 'succeeded', idempotency_key: 'daily_digest:2026-12-24', output: { events: 0, until_ms: DUE.getTime() - 60_000 } });
   });
 
+  it('a passing error is not the end of the day: sent again after a short wait, no row for the first try', async () => {
+    setFlag(true);
+    ports.telegram.failNext(2);
+    await outcome();
+    expect(waits).toEqual([...RESEND_AFTER_MS]);
+    expect(ports.telegram.texts).toHaveLength(1);
+    expect(run()).toMatchObject({ status: 'succeeded' });
+    expect(ports.db.rows('notice_log', ['notice_type', 'eq', 'summary'])).toMatchObject([{ outcome: 'sent' }]);
+  });
+
+  it('a refusal is not repeated', async () => {
+    setFlag(true);
+    ports.telegram.sendText = async () => { throw new Error('telegram sendMessage: 401'); };
+    await outcome();
+    expect(waits).toEqual([]);
+    expect(run()).toMatchObject({ status: 'failed', error: 'digest_not_delivered' });
+  });
+
   it('not delivered: the run fails with its counts, the row says why, nothing is thrown', async () => {
     setFlag(true);
     seedDay();
-    ports.telegram.failNext(1);
+    ports.telegram.failNext(3);
     await outcome();
     expect(run()).toMatchObject({ status: 'failed', error: 'digest_not_delivered', output: { events: 4, undelivered: 1 } });
     expect(ports.db.rows('notice_log', ['notice_type', 'eq', 'summary'])).toMatchObject([{ outcome: 'failed', error: 'http_502' }]);
@@ -150,12 +170,56 @@ describe('after the quiet hours', () => {
     expect(ports.telegram.texts).toHaveLength(1);
   });
 
-  it('a failure is not repeated every ten minutes; the digest counts it', async () => {
+  const outcomes = () => ports.db.rows('notice_log').map((r) => [r.notice_type, r.outcome]);
+
+  it('a passing error leaves them held for the next tick', async () => {
     await hold();
     ports.clock.now = () => morning;
     ports.telegram.failNext(1);
-    expect(await releaseHeld(env, ports, morning)).toBe(3);
     expect(await releaseHeld(env, ports, morning)).toBe(0);
+    expect(outcomes().every(([, o]) => o === 'held')).toBe(true);
+    expect(await releaseHeld(env, ports, new Date(morning.getTime() + 600_000))).toBe(3);
+    expect(ports.telegram.texts).toHaveLength(1);
+    expect(outcomes().every(([, o]) => o === 'sent')).toBe(true);
+  });
+
+  it('for an hour after the quiet hours; then, and after a refusal, the digest counts them', async () => {
+    await hold();
+    const late = new Date(morning.getTime() + 3_600_000);
+    ports.clock.now = () => late;
+    ports.telegram.failNext(1);
+    expect(await releaseHeld(env, ports, late)).toBe(3);
+    expect(await releaseHeld(env, ports, late)).toBe(0);
     expect(ports.db.rows('notice_log', ['outcome', 'eq', 'failed'])).toHaveLength(4);
+    ports.db.tables.notice_log = [];
+    await hold();
+    ports.clock.now = () => morning;
+    ports.telegram.sendText = async () => { throw new Error('telegram sendMessage: 403'); };
+    expect(await releaseHeld(env, ports, morning)).toBe(3);
+    expect(ports.db.rows('notice_log', ['outcome', 'eq', 'failed'])).toMatchObject(Array(4).fill({ error: 'http_403' }));
+  });
+
+  it('with the digest switched off a passing error keeps them for a day', async () => {
+    await hold();
+    setFlag(false, NIGHT);
+    ports.telegram.failNext(2);
+    expect(await releaseHeld(env, ports, new Date(night.getTime() + 3 * 3_600_000))).toBe(0);
+    expect(await releaseHeld(env, ports, new Date(night.getTime() + 25 * 3_600_000))).toBe(3);
+  });
+
+  it('held before the digest and lost after it: named as held in that digest, as not delivered in the next', async () => {
+    setFlag(true, { quiet_from: '18:00', quiet_to: '08:00', time_zone: 'Europe/Athens' });
+    ports.clock.now = () => new Date('2026-12-24T16:10:00Z');
+    await notifyVia(env, ports, { type: 'hot_lead', content: { text: 'Ada Example' } });
+    await runSchedule(env, DUE.getTime(), { ports: Object.assign(ports, { clock: { now: () => DUE } }), memo: new Set() });
+    expect(ports.telegram.texts[0].text).toContain('Held until your quiet hours end: 1 (leads with a high score 1)');
+    const after = new Date('2026-12-25T07:00:00Z');
+    ports.clock.now = () => after;
+    ports.telegram.failNext(1);
+    expect(await releaseHeld(env, ports, after)).toBe(1);
+    ports.clock.now = () => new Date('2026-12-25T16:30:00Z');
+    await runDailyDigest(env, ports);
+    expect(ports.telegram.texts[1].text).toContain('leads with a high score 1');
+    expect(ports.telegram.texts[1].text).not.toContain('Held until');
   });
 });

@@ -189,7 +189,7 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
     if (built.regression) {
       if (!shadow) {
         await run('alert-regression', NOTIFY, async () => {
-          await notifyText(env, db, p5.telegramText, 'run_failed', sitemapAlerts.regression(date, built.guarded, built.min ?? 0));
+          await notifyText(env, db, p5.telegramText, 'run_failed', sitemapAlerts.regression(date, built.guarded, built.min ?? 0), { subject: { type: 'run', id: runId } });
           return true;
         });
       }
@@ -223,7 +223,7 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
     await run('close-failed', DB, () => closeRun(db, runId, { status: 'failed', error: `${failedStep}: ${code}`, output: shadow ? { shadow: true } : undefined }, acc));
     if (!shadow) {
       await run('alert-failed', NOTIFY, async () => {
-        await notifyText(env, db, p5.telegramText, 'run_failed', sitemapAlerts.failed(date, failedStep, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', sitemapAlerts.failed(date, failedStep, code), { subject: { type: 'run', id: runId } });
         return true;
       });
     }

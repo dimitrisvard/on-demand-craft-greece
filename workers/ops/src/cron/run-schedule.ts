@@ -125,6 +125,8 @@ interface TickContext {
   scheduledTime: number;
   ports(): Ports;
   flag(key: AgentFlagKey): Promise<AgentFlag>;
+  /** Waits of the daily digest (tests pass their own). */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 /** The scrapes job of an entry: agent key, run key, message kind and params. */
@@ -249,7 +251,7 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
       : job === 'retranslate'
         ? { agent: 'content_daily.retranslate_queue' as const, key: `content_daily.retranslate_queue:${slot}`, run: (run_id: string) => enqueueRetranslations(t.env, date, { run_id, ports }) }
         : job === 'daily-digest'
-          ? { agent: DIGEST_AGENT, key: `${DIGEST_AGENT}:${date}`, run: () => runDailyDigest(t.env, ports) }
+          ? { agent: DIGEST_AGENT, key: `${DIGEST_AGENT}:${date}`, run: () => runDailyDigest(t.env, ports, t.sleep) }
           : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });
@@ -294,7 +296,7 @@ function settled(outcome: ScheduleOutcome, e?: unknown): boolean {
 export async function runSchedule(
   env: OpsEnv,
   scheduledTime: number,
-  deps: { ports?: Ports; p5?: P5Ports; memo?: Set<string> } = {},
+  deps: { ports?: Ports; p5?: P5Ports; memo?: Set<string>; sleep?: (ms: number) => Promise<void> } = {},
 ): Promise<ScheduleTickResult> {
   const fired: ScheduleTickResult['fired'] = [];
   let due: ReturnType<typeof dueJobs>;
@@ -311,6 +313,7 @@ export async function runSchedule(
   const t: TickContext = {
     env,
     scheduledTime,
+    ...(deps.sleep ? { sleep: deps.sleep } : {}),
     ports: () => (ports ??= makePorts(env)),
     flag: (key) => {
       let read = flags.get(key);

@@ -288,7 +288,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
     );
     if (!shadow) {
       await run('alert-failed', NOTIFY, async () => {
-        await notifyText(env, db, p5.telegramText, 'run_failed', digestAlerts.failed(win.report_week, failedStep, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', digestAlerts.failed(win.report_week, failedStep, code), { subject: { type: 'run', id: runId } });
         return true;
       });
     }

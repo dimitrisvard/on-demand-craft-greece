@@ -211,6 +211,27 @@ describe('queue messages', () => {
     expect(ports.telegram.texts).toHaveLength(3);
     expect(await announceEvent(env, ports, event('quote_won', 'no-id'))).toBe('bad_input');
   });
+
+  it('a won order survives a passing error: retried, sent once, one row', async () => {
+    digestOn();
+    ports.telegram.failNext(1);
+    expect(await deliver(event('quote_won') as AgentEventV1)).toMatchObject({ acked: 0, retried: 1 });
+    expect(log()).toEqual([]);
+    expect(await deliver(event('quote_won') as AgentEventV1, 2)).toMatchObject({ acked: 1, retried: 0 });
+    expect((await deliver(event('quote_won') as AgentEventV1, 3)).acked).toBe(1);
+    expect(ports.telegram.texts).toHaveLength(1);
+    expect(log()).toMatchObject([{ notice_type: 'quote_won', outcome: 'sent' }]);
+  });
+
+  it('the last attempt is acked and recorded; the same event delivered later is sent and takes over the row', async () => {
+    digestOn();
+    ports.telegram.failNext(1);
+    expect((await deliver(event('call_missed') as AgentEventV1, MAX_ATTEMPTS)).acked).toBe(1);
+    expect(log()).toMatchObject([{ outcome: 'failed', error: 'http_502' }]);
+    expect((await deliver(event('call_missed') as AgentEventV1)).acked).toBe(1);
+    expect(ports.telegram.texts).toHaveLength(1);
+    expect(log()).toMatchObject([{ outcome: 'sent', error: null }]);
+  });
 });
 
 describe('approval cards', () => {

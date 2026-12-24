@@ -276,7 +276,7 @@ export async function runXometryTick(env: OpsEnv, ports: Ports, p5: P5Ports, inp
   if (!shadow) {
     for (const alert of outcome.alerts) {
       budget.count();
-      await notifyText(env, ports.db, p5.telegramText, noticeTypeOf(alert.kind), alert.text, { now: () => ports.clock.now() });
+      await notifyText(env, ports.db, p5.telegramText, noticeTypeOf(alert.kind), alert.text, { subject: { type: 'run', id: run_id }, now: () => ports.clock.now() });
     }
   }
   ports.events.point({

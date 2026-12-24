@@ -14,7 +14,8 @@
 //                   claimed run of that kind without a Workflow instance closes 'cancelled' (error
 //                   'unhandled_decision') instead of staying 'running'
 //   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
-//                   consumers that care: the notification rules (src/notify/digest.ts announceEvent)
+//                   consumers that care: the notification rules (src/notify/digest.ts announceEvent; a
+//                   passing failure is retried like a card's)
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -143,8 +144,8 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
 
 /** The place where consumers of business events hook in (notification rules; later order mails). A handler must be safe
  *  to run twice: a thrown error retries the message. */
-async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1): Promise<string> {
-  return announceEvent(env, ports, m);
+async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1, attempts: number): Promise<string> {
+  return announceEvent(env, ports, m, attempts < MAX_ATTEMPTS);
 }
 
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {
@@ -178,7 +179,7 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
         return 'failed';
       }
     case 'business-event':
-      return businessEvent(env, ports, body);
+      return businessEvent(env, ports, body, attempts);
     default:
       return 'unknown';
   }

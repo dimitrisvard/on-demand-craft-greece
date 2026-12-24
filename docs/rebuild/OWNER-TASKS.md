@@ -124,7 +124,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   until you raise the cap. New quotes and orders wait meanwhile and then go on by themselves.
 - **C5 Daily digest:** Settings → Automation flags → **Daily digest on Telegram**. Set your quiet hours first if you want any
   (start, end, time zone), then switch it on. Before you do, tap **Send test card** on the Approvals page and check that the card arrives:
-  with the digest on, less important news comes only in the daily message at 16:30 UTC. Off = every message comes at once, as now.
+  with the digest on, less important news comes only in the daily message at 16:30 UTC. A failed background job is
+  named within about 10 minutes, one that keeps failing once a day. Off = every message comes at once, as now.
 
 ## D. After each deploy (5 minutes)
 

@@ -339,7 +339,7 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
         }
       }
       if (!isProviderRefusal(code) || !(await recentlyFailedWith(db, code, runId, now))) {
-        await notifyText(env, db, p5.telegramText, 'run_failed', translationAlerts.failed(m.language, slug, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', translationAlerts.failed(m.language, slug, code), { subject: { type: 'run', id: runId } });
       }
       msg.retry();
       return;
