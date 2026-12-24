@@ -245,6 +245,13 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   notice_log: SERVER,
   // Roadmap WP 1.5: sender rules of the mail routing (server only; staff change them through /api/agent/start).
   intake_routes: SERVER,
+  // Roadmap WP 2.3: why a quote was not ordered (codes only). Staff add and correct their own answer; the customer's
+  // answers (source 'reply', 'link') are written by the server.
+  quote_outcomes: browser({
+    select: { staff: true },
+    insert: { staff: sqlTrue((r) => `${r}.source = 'staff'`) },
+    update: { staff: { using: sqlTrue((r) => `${r}.source = 'staff'`), check: sqlTrue((r) => `${r}.source = 'staff'`) } },
+  }),
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

@@ -559,7 +559,13 @@ export interface QuoteWorkflowRow {
   total_amount?: number | string | null;
   currency?: string;
   quote_pdf_r2_key?: string | null;
-  drafts?: { subject?: string; body_text?: string; language?: string } | null;
+  drafts?: {
+    subject?: string;
+    body_text?: string;
+    language?: string;
+    followups?: Array<{ subject?: string; body_text?: string }>;
+    closing?: { subject?: string; body_text?: string };
+  } | null;
   error?: string | null;
 }
 

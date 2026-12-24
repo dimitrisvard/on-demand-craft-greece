@@ -136,6 +136,10 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
+- **C7 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
+  (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
+  on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
+  check Dashboard → Analytics → **Lost reasons by month**. There you can also set the reason yourself.
 
 ## D. After each deploy (5 minutes)
 

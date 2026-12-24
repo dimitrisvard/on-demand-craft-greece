@@ -43,6 +43,9 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'quote.price_notes@v1': { file: 'quote/price_notes.v1.md', schema: 'quote/price_notes.v1.schema.json', route: 'extract', max_tokens: 2048, effort: 'medium' },
   'quote.cover_email@v1': { file: 'quote/cover_email.v1.md', schema: 'quote/cover_email.v1.schema.json', route: 'extract', max_tokens: 2048, effort: 'low' },
   'quote.classify_reply@v1': { file: 'quote/classify_reply.v1.md', schema: 'quote/classify_reply.v1.schema.json', route: 'classify', max_tokens: 256, effort: null },
+  // Roadmap WP 2.3: three follow-ups and the closing question; the reason of a lost quote.
+  'quote.cover_email@v2': { file: 'quote/cover_email.v2.md', schema: 'quote/cover_email.v2.schema.json', route: 'extract', max_tokens: 3072, effort: 'low' },
+  'quote.classify_reply@v2': { file: 'quote/classify_reply.v2.md', schema: 'quote/classify_reply.v2.schema.json', route: 'classify', max_tokens: 256, effort: null },
   'post_order.traveller_notes@v1': { file: 'post_order/traveller_notes.v1.md', schema: 'post_order/traveller_notes.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   'post_order.reorder_draft@v1': { file: 'post_order/reorder_draft.v1.md', schema: 'post_order/reorder_draft.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   // Phase 5: the weekly ops digest narrative (input = the metrics JSON only).

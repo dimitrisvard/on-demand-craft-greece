@@ -14,6 +14,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
+| 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -92,6 +93,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
+- **Why a quote was not ordered** (`quote_outcomes`, one row per request, quote version and source `reply`, `link`, `staff`):
+  codes, precedence and sums by month in `workers/shared/src/business/quote-outcomes.ts`; a new reason = one entry in
+  `LOST_REASONS`, no migration. Server: `recordOutcome` and `hasOutcome` in `workers/ops/src/outcomes/store.ts`.
+- **A mail of a quote** (quote, follow-ups, closing question): `sendQuoteMail` and `recordQuoteMail` in
+  `workers/ops/src/mail-out/quote-send.ts`. "Ordered or declined elsewhere?": `requestState()` in `outcomes/request-state.ts`.
+- **A link in a mail that records something:** as `outcomes/links.ts` (own HKDF info text, expiry) and `outcomes/page.ts`:
+  GET shows one button, only POST writes. `withdrawDraft()` takes a draft back that is out of date. First real entry of
+  `DRAFT_SENDERS`: `workers/ops/src/drafts/quote-follow-up.ts`.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
@@ -103,8 +112,35 @@ What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
+- WP 2.3: new addresses `/api/quote-reason/<signed link>`. They work only for links in the closing question, which goes out
+  only with `agent.quote` on; anything else answers 404 with a short page.
 
 ## Entries
+
+### WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason
+
+- **Changed (all behind `agent.quote`, off):** three follow-ups instead of two, waits of 2, 3 and 5 days. The quote expires
+  when the offer is over (day 15; before, day 14). Then, and after a "no", one question with four answer links.
+- **Not asked** when the reason is known, the customer wants no more mail, the request was ordered after all, or the flag is off.
+- **Answer link:** signed, 120 days, no login. Opening it shows one button; only the button records, once per quote.
+- **Stops:** order or acceptance on the portal = won; declined there = lost (new). After a customer's question or an undecided
+  reply card no follow-up goes out any more (before, they went on), and the closing question becomes a draft. An automatic
+  reply or "Ignore" lets them go on. No follow-up after the offer's validity.
+- **One tap each (D-4):** "Ask before each follow-up" on the flag card. Each one is then a draft; it is withdrawn when the customer
+  writes, orders, or the next one is due. Checked again at the tap.
+- **Lost by e-mail:** the reason in the mail is stored as a code. A reply to a quote that is over now gives a Telegram notice.
+- **Dashboard:** Analytics → "Lost reasons by month" and the quotes that ended, with a choice of reason (staff wins over
+  link, link over e-mail); declined requests without an agent quote are listed too. The approval window shows the later mails.
+- **Checked:** three waits on a virtual clock, stop on reply, on portal acceptance in each wait and on decline; GET and HEAD
+  write nothing, one row whichever links are pressed, forged and expired links; drafts, withdrawal, refusals; migration on a
+  flag that is off, on, or has own days. Browser at 390 and 1280 px with stubs ([reasons](screenshots/wp-2-3-lost-reasons-390.png),
+  [answer page](screenshots/wp-2-3-answer-page-390.png)). Suite `check.sh` green.
+- **Flags:** `agent.quote` (not switched), new field `follow_up_confirm` (off). `value.prompts` `{"cover_email": "v1"}` goes back to two
+  follow-ups. **Migrations:** 0314 (table), 0315 (days). **Deploy:** pending; ops first (the site passes the links on)
+- **Tests changed on purpose:** number of follow-ups, a question now stops them, last wait and expiry, prompt versions and the
+  model fixture, "no sender registered", lists of tables and policies.
+- **Not checked:** the texts of the real model, real mail, `test/t2/*` (prompt versions updated, not run), translations by native speakers.
+- **Owner:** `OWNER-TASKS.md` C7.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
 

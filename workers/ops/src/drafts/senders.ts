@@ -13,6 +13,7 @@
 import { DRAFT_CHANNELS, isDraftChannel, type SendableChannel } from '../../../shared/src/business/drafts';
 import type { OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
+import { quoteFollowUpSender } from './quote-follow-up';
 import type { DraftRow } from './store';
 
 export interface SendInput {
@@ -42,7 +43,9 @@ export function senderRegistry(senders: SenderMap): SenderRegistry {
   return new Map(Object.entries(senders));
 }
 
-export const DRAFT_SENDERS: SenderRegistry = senderRegistry({});
+export const DRAFT_SENDERS: SenderRegistry = senderRegistry({
+  quote_follow_up: quoteFollowUpSender,
+});
 
 export function senderFor(channel: string, registry: SenderRegistry = DRAFT_SENDERS): DraftSender | null {
   if (!isDraftChannel(channel) || DRAFT_CHANNELS[channel].hand_over_only) return null;

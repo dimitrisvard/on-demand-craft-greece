@@ -285,7 +285,7 @@ function expectedDefault(col) {
 // Change 0007 (SEO work order, 15 Dec 2026) adds three internal tables: article_revisions, outbound_link_pool, article_outbound_links.
 const SEO_TABLES = ['article_outbound_links', 'article_revisions', 'outbound_link_pool'];
 // Change 0018 adds article_retranslate_requests, change 0308 (roadmap WP 1.1, 24 Dec 2026) three more.
-const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes'];
+const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes', 'quote_outcomes'];
 
 test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 11 internal tables and 1 view', () => {
   const by = (pred) => Object.values(SCHEMA.tables).filter(pred).map((t) => t.name).sort();
@@ -296,7 +296,7 @@ test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings,
   assert.deepEqual(by((t) => t.origin === 'auth'), [...AUTH_TABLES].sort());
   assert.deepEqual(by((t) => t.origin === 'internal'), [...INTERNAL_TABLES, ...LATER_TABLES].sort());
   assert.deepEqual(by((t) => t.kind === 'view'), ['gsc_latest_submissions']);
-  assert.equal(Object.keys(SCHEMA.tables).length, 98);
+  assert.equal(Object.keys(SCHEMA.tables).length, 99);
   assert.equal((SQL_0001.match(/^CREATE TABLE /gm) ?? []).length, 87);
   assert.equal((SQL_0001.match(/^CREATE VIEW /gm) ?? []).length, 1);
   const db = migrated();
@@ -1326,7 +1326,7 @@ test('the migrations apply to a local D1 database and leave no foreign-key viola
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', "SELECT name FROM sqlite_master WHERE type = 'table'"], opts);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const names = json(r.stdout)[0].results.map((x) => x.name).filter((n) => Object.hasOwn(SCHEMA.tables, n));
-    assert.equal(names.length, 97); // 87 of 0001 plus LATER_TABLES
+    assert.equal(names.length, 98); // 87 of 0001 plus LATER_TABLES
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', 'SELECT count(*) AS n FROM feature_flags WHERE enabled = 1'], opts);
     assert.equal(json(r.stdout)[0].results[0].n, 7); // the seed's 6 plus seo.strict_404 (migration 0016)
   } finally {

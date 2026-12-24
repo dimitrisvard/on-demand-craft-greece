@@ -195,7 +195,11 @@ export const COVER_ANSWER = {
   body_text: `Sehr geehrte Frau Beispiel,\n\nvielen Dank fuer Ihre Anfrage. Im Anhang finden Sie unser Angebot ${RFQ_NUMBER}, gueltig bis 2026-10-19.\n\nBitte antworten Sie auf diese E-Mail, um das Angebot anzunehmen oder Aenderungen zu besprechen.\n\nMicrons Hub`,
   followup_1: { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\nist unser Angebot gut angekommen? Wir beantworten gern Ihre Fragen.\n\nMicrons Hub' },
   followup_2: { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\nunser Angebot ist bis 2026-10-19 gueltig. Melden Sie sich gern bei Fragen.\n\nMicrons Hub' },
+  followup_3: { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\ndies ist unsere letzte Erinnerung an das Angebot. Eine kurze Antwort genuegt.\n\nMicrons Hub' },
+  closing: { subject: `Eine Frage zu unserem Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\nvielen Dank fuer Ihre Anfrage. Was war ausschlaggebend? Bitte waehlen Sie unten eine Antwort oder schreiben Sie uns.' },
 };
+/** The answer of quote.cover_email@v1 (value.prompts can pin it). */
+export const COVER_ANSWER_V1 = { language: COVER_ANSWER.language, subject: COVER_ANSWER.subject, body_text: COVER_ANSWER.body_text, followup_1: COVER_ANSWER.followup_1, followup_2: COVER_ANSWER.followup_2 };
 
 /** A customer reply stored as microns-mail would (raw MIME in R2 + inbound_emails row). */
 export function replyMime(o: { subject: string; text: string; messageId?: string; inReplyTo?: string | null }): string {

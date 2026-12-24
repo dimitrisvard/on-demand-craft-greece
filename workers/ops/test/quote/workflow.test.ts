@@ -23,7 +23,7 @@ const mainRun = (h: QuoteHarness) => runs(h).find((r) => r.idempotency_key === `
 const pricingOf = (h: QuoteHarness) => quoteRow(h).pricing as PricingV1;
 
 describe('happy path', () => {
-  it('draft -> approval card -> approve -> RFQ priced -> sent with PDF -> follow-ups 1 and 2 -> expired', async () => {
+  it('draft -> approval card -> approve -> RFQ priced -> sent with PDF -> follow-ups 1 to 3 -> expired -> closing question', async () => {
     const h = harness();
     const { result, step } = await runCase(h, { decisions: { 'quote-approved': [{ verb: 'approve' }] } });
     expect(result).toMatchObject({ outcome: 'expired', quote_workflow_id: QWID });
@@ -51,9 +51,9 @@ describe('happy path', () => {
     expect(rfq.shipping_cost).toBe(35);
     expect(rfq.status).toBe('sent');
 
-    // three mails: quote (PDF attached, Reply-To, our Message-ID), then two follow-ups in the thread
+    // five mails: quote (PDF attached, Reply-To, our Message-ID), three follow-ups and the closing question in the thread
     const [quote, fu1, fu2] = h.ports.mailer.sent;
-    expect(h.ports.mailer.sent).toHaveLength(3);
+    expect(h.ports.mailer.sent).toHaveLength(5);
     expect(quote).toMatchObject({ from: 'MicronsHub Quotations <info@micronshub.eu>', to: [CONTACT_EMAIL], reply_to: 'replies@rfq.micronshub.eu', subject: `Ihr Angebot ${RFQ_NUMBER}`, idempotency_key: `quote/${QWID}/send` });
     expect(quote.headers).toEqual({ 'Message-ID': `<q.${QWID}.0@rfq.micronshub.eu>` });
     expect(quote.attachments?.[0]).toMatchObject({ filename: `Offer_${RFQ_NUMBER}_v1.pdf`, content_type: 'application/pdf' });
@@ -66,23 +66,23 @@ describe('happy path', () => {
 
     // the row: approval, ids, follow-ups, PDF key and hash, final status
     const row = quoteRow(h);
-    expect(row).toMatchObject({ status: 'expired', outcome_reason: 'no_reply', approved_by: STAFF, approved_via: 'dashboard', follow_ups_sent: 2, quote_pdf_r2_key: `quotes/${RFQ_ID}/v1/quote.pdf`, resend_email_ids: ['resend-1', 'resend-2', 'resend-3'] });
-    expect(row.outbound_message_ids).toHaveLength(6);
+    expect(row).toMatchObject({ status: 'expired', outcome_reason: 'no_reply', approved_by: STAFF, approved_via: 'dashboard', follow_ups_sent: 3, quote_pdf_r2_key: `quotes/${RFQ_ID}/v1/quote.pdf`, resend_email_ids: ['resend-1', 'resend-2', 'resend-3', 'resend-4', 'resend-5'] });
+    expect(row.outbound_message_ids).toHaveLength(10);
     expect(row.pdf_sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect((row.drafts as unknown as QuoteDrafts).followups).toHaveLength(2);
+    expect((row.drafts as unknown as QuoteDrafts).followups).toHaveLength(3);
     expect(h.bucket.objects.has(`quotes/${RFQ_ID}/v1/quote.pdf`)).toBe(true);
 
-    // runs: the quote run (2 model calls, priced), one per follow-up, one for the expiry; nothing left running
+    // runs: the quote run (2 model calls, priced), one per follow-up, one for the expiry, one for the closing question; nothing left running
     const main = mainRun(h);
     expect(main).toMatchObject({ status: 'succeeded', llm_calls: 2, workflow_instance_id: INSTANCE, approval_token_sha256: null });
     expect(Number(main?.cost_cents)).toBeGreaterThan(0);
-    expect(runs(h).map((r) => r.idempotency_key).sort()).toEqual([`${RFQ_ID}:v1`, `${RFQ_ID}:v1:expire`, `${RFQ_ID}:v1:fu1`, `${RFQ_ID}:v1:fu2`].sort());
+    expect(runs(h).map((r) => r.idempotency_key).sort()).toEqual([`${RFQ_ID}:v1`, `${RFQ_ID}:v1:closing`, `${RFQ_ID}:v1:expire`, `${RFQ_ID}:v1:fu1`, `${RFQ_ID}:v1:fu2`, `${RFQ_ID}:v1:fu3`].sort());
     expect(runs(h).every((r) => r.status === 'succeeded' && r.parent_run_id === (r.id === main?.id ? null : main?.id))).toBe(true);
 
     // RfqThread: bound to this instance, outbound ids mirrored
     const thread = (h.env.RFQ_THREAD as unknown as { calls: Array<{ name: string; method: string; args: unknown[] }> }).calls;
     expect(thread.find((c) => c.method === 'bindQuote')).toMatchObject({ name: RFQ_ID, args: [INSTANCE, QWID] });
-    expect(thread.filter((c) => c.method === 'registerOutbound')).toHaveLength(3);
+    expect(thread.filter((c) => c.method === 'registerOutbound')).toHaveLength(5);
 
     // vectors: one per line, final outcome expired
     const stored = [...(h.ports.vector.namespaces.get(TENANT)?.values() ?? [])];
@@ -210,7 +210,7 @@ describe('customer replies', () => {
 
   async function replyCase(o: { answer: Record<string, unknown>; decisions?: Record<string, Array<{ verb: string }>> }) {
     const h = harness();
-    h.llm.answer('quote.classify_reply@v1', o.answer);
+    h.llm.answer('quote.classify_reply@v2', o.answer);
     const inboundId = await seedReply(h, { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, text: 'Wir nehmen das Angebot an. Bitte fertigen.' });
     const step = new DecidingStep();
     step.sendEvent('customer-reply', { inbound_email_id: inboundId });
@@ -244,7 +244,7 @@ describe('customer replies', () => {
     const classified = h.ports.db.rows('inbound_emails', ['id', 'eq', inboundId])[0];
     expect(classified.classification).toMatchObject({ quote_reply: { outcome: 'won', confidence: 0.95, injection_suspected: false } });
     // the model saw the reply text without the quoted history and without the sender's address
-    const user = h.llm.users.find((u) => u.prompt === 'quote.classify_reply@v1')?.user[0];
+    const user = h.llm.users.find((u) => u.prompt === 'quote.classify_reply@v2')?.user[0];
     expect(user && user.type === 'text' ? user.text : '').toContain('Wir nehmen das Angebot an.');
     expect(user && user.type === 'text' ? user.text : '').not.toContain('> Sehr geehrte');
     expect(h.ports.telegram.cards.some((c) => c.card.lines.some((l) => /order PO-/.test(l.value)))).toBe(true);
@@ -253,7 +253,7 @@ describe('customer replies', () => {
 
   it('won survives a retried outcome step: the order step is not repeated, one RPC call, one order and one event', async () => {
     const h = harness();
-    h.llm.answer('quote.classify_reply@v1', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
+    h.llm.answer('quote.classify_reply@v2', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
     const inboundId = await seedReply(h, { subject: 'Re: offer', text: 'Accepted.' });
     const queue = h.env.AGENT_EVENTS as unknown as FakeQueue;
     const send = queue.send.bind(queue);
@@ -279,7 +279,7 @@ describe('customer replies', () => {
 
   it('events that cannot be written or queued change neither the send nor the order', async () => {
     const h = harness();
-    h.llm.answer('quote.classify_reply@v1', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
+    h.llm.answer('quote.classify_reply@v2', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
     const inboundId = await seedReply(h, { subject: 'Re: offer', text: 'Accepted.' });
     const insert = h.ports.db.insert.bind(h.ports.db);
     h.ports.db.insert = (async (table: string, ...rest: [never, never]) => {
@@ -321,12 +321,13 @@ describe('customer replies', () => {
     expect(h.ports.telegram.cards.find((c) => c.card.kind === 'reply')?.card.flags).toEqual(['low_confidence']);
   });
 
-  it('a question is a notice; the quote keeps waiting and expires after the follow-ups', async () => {
+  it('a question is a notice; the follow-ups stop, the quote keeps waiting and expires', async () => {
     const { h, result, step } = await replyCase({ answer: { outcome: 'question', confidence: 0.9, summary: 'Asks about the coating.' } });
     expect(result.outcome).toBe('expired');
     expect(step.trace()).toContain('reply-notice-1:ok');
     expect(h.ports.telegram.cards.some((c) => c.card.kind === 'reply' && c.card.allowed_verbs.length === 0)).toBe(true);
-    expect(h.ports.mailer.sent).toHaveLength(3);
+    expect(h.ports.mailer.sent).toHaveLength(1);
+    expect(quoteRow(h)).toMatchObject({ status: 'expired', outcome_reason: 'no_decision', follow_ups_sent: 0 });
     expect(runs(h).find((r) => String(r.idempotency_key).includes(':reply:'))).toMatchObject({ status: 'succeeded', output: expect.objectContaining({ outcome: 'ignore' }) });
   });
 
@@ -346,7 +347,7 @@ describe('customer replies', () => {
     step.sendEvent('customer-reply', { inbound_email_id: inboundId });
     const { result } = await runCase(h, { step, decisions: { ...approve, 'reply-confirmed': [{ verb: 'won' }] } });
     expect(result.outcome).toBe('won');
-    expect(h.llm.users.some((u) => u.prompt === 'quote.classify_reply@v1')).toBe(false);
+    expect(h.llm.users.some((u) => u.prompt === 'quote.classify_reply@v2')).toBe(false);
     const card = h.ports.telegram.cards.find((c) => c.card.kind === 'reply' && c.card.allowed_verbs.length)?.card as CardV1;
     expect(card.title).toContain('not classified');
     expect(card.lines.find((l) => l.label === 'Classified')?.value).toContain('monthly AI cost cap');
@@ -357,7 +358,7 @@ describe('customer replies', () => {
 describe('replay', () => {
   it('a crash at any step, then a restart, sends each mail at most once per idempotency key and creates one order', async () => {
     const probe = harness();
-    probe.llm.answer('quote.classify_reply@v1', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
+    probe.llm.answer('quote.classify_reply@v2', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
     const probeReply = await seedReply(probe, { subject: 'Re', text: 'Accepted.' });
     const first = new FakeStep();
     first.sendEvent('quote-approved', { verb: 'approve', actor: STAFF, channel: 'dashboard' });
@@ -369,7 +370,7 @@ describe('replay', () => {
 
     for (const name of names) {
       const h = harness();
-      h.llm.answer('quote.classify_reply@v1', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
+      h.llm.answer('quote.classify_reply@v2', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
       const reply = await seedReply(h, { subject: 'Re', text: 'Accepted.' });
       const step = new FakeStep();
       step.sendEvent('quote-approved', { verb: 'approve', actor: STAFF, channel: 'dashboard' });
@@ -430,7 +431,7 @@ describe('modes, flags, limits and failures', () => {
     const { result } = await runCase(h, { step });
     expect(result.outcome).toBe('expired');
     expect(step.trace()).toContain('park-flag-write-rfq:ok');
-    expect(h.ports.mailer.sent).toHaveLength(3);
+    expect(h.ports.mailer.sent).toHaveLength(5);
   });
 
   it('flag off and never resumed: cancelled after 7 days, nothing sent', async () => {

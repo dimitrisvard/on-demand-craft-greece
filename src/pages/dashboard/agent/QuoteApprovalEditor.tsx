@@ -67,6 +67,30 @@ function editsFrom(
   return { edits, invalid: null };
 }
 
+/** The mails that go out later when the customer does not answer (read only): approving the quote covers them. */
+function LaterMails({ drafts }: { drafts: NonNullable<QuoteWorkflowRow['drafts']> }) {
+  const mails = [
+    ...(drafts.followups ?? []).map((m, i) => ({ label: `Follow-up ${i + 1}`, ...m })),
+    ...(drafts.closing ? [{ label: 'Closing question, with four answer links, when the quote is lost or expires', ...drafts.closing }] : []),
+  ].filter((m) => m.body_text);
+  if (mails.length === 0) return null;
+  return (
+    <details className="rounded-[10px] border border-mh-rule px-4 text-sm" data-testid="quote-later-mails">
+      <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-mh-graphite">Mails that follow when there is no answer ({mails.length})</summary>
+      <div className="space-y-4 pb-4">
+        <p className="m-0 text-mh-muted">Your approval covers these too, unless follow-ups are set to wait for a tap (Settings, Automation flags).</p>
+        {mails.map((m) => (
+          <div key={m.label}>
+            <div className="text-xs text-mh-muted">{m.label}</div>
+            <div className="font-semibold text-mh-graphite break-words">{m.subject}</div>
+            <p className="m-0 mt-1 whitespace-pre-wrap break-words text-mh-slate">{m.body_text}</p>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 export interface QuoteApprovalEditorProps {
   run: AgentRunRow;
   api: AgentApiClient | null;
@@ -159,7 +183,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
           {quote.isError && <p className="text-sm text-destructive">{isNotInstalled(quote.error) ? 'The agent layer is not installed yet (database).' : 'The quote could not be loaded.'}</p>}
           {!quote.isLoading && !quote.isError && quoteId === null && <p className="text-sm text-mh-muted">This card has no quote attached.</p>}
           {row && (
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <Badge className={pill('slate')}>Version <span className="font-mono">{row.quote_version}</span></Badge>
                 <Badge className={pill('blue')}>{row.status}</Badge>
@@ -248,6 +272,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                     <Label htmlFor="agent-quote-body">E-mail text</Label>
                     <Textarea id="agent-quote-body" rows={8} maxLength={10_000} value={body} onChange={(e) => setBody(e.target.value)} />
                   </div>
+                  <LaterMails drafts={row.drafts} />
                 </div>
               )}
               {problem && (

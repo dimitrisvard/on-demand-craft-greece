@@ -73,11 +73,11 @@ describe('accepted outside the quote e-mails', () => {
     const h = harness();
     let orderId = '';
     const step = approvingStep(h, async (name) => {
-      if (name === 'wait-reply-s3-r0') orderId = await portalAccept(h);
+      if (name === 'wait-reply-s4-r0') orderId = await portalAccept(h);
     });
     const { result } = await runCase(h, { step });
     expect(result).toMatchObject({ outcome: 'won', order_id: orderId });
-    expect(mails(h)).toEqual([`quote/${QWID}/send`, `quote/${QWID}/fu1`, `quote/${QWID}/fu2`]);
+    expect(mails(h)).toEqual([`quote/${QWID}/send`, `quote/${QWID}/fu1`, `quote/${QWID}/fu2`, `quote/${QWID}/fu3`]);
     expect(quoteRow(h)).toMatchObject({ status: 'won', outcome_reason: 'rfq_approved' });
     expect(runByKey(h, ':expire')).toMatchObject({ status: 'succeeded', output: expect.objectContaining({ outcome: 'won' }) });
     expect([...(h.ports.vector.namespaces.get(TENANT)?.values() ?? [])].map((v) => v.metadata.outcome)).toEqual(['won']);
@@ -111,7 +111,7 @@ describe('failures after the send', () => {
     expect(openRuns(h)).toEqual([]);
     expect(runByKey(h, '')).toMatchObject({ status: 'succeeded' });
     expect(runByKey(h, ':fu1')).toMatchObject({ status: 'succeeded' });
-    expect(mails(h)).toEqual([`quote/${QWID}/send`, `quote/${QWID}/fu1`, `quote/${QWID}/fu2`]);
+    expect(mails(h)).toEqual([`quote/${QWID}/send`, `quote/${QWID}/fu1`, `quote/${QWID}/fu2`, `quote/${QWID}/fu3`, `quote/${QWID}/closing`]);
     expect(quoteRow(h)).toMatchObject({ status: 'expired' });
   });
 
@@ -174,7 +174,7 @@ describe('agent.quote re-read before side effects', () => {
     expect(result.outcome).toBe('cancelled');
     expect(step.trace()).toEqual(expect.arrayContaining(['park-price-notes:ok', 'park-flag-price-notes-r2:ok']));
     expect(h.llm.users.filter((u) => u.prompt === 'quote.price_notes@v1')).toHaveLength(1);
-    expect(h.llm.users.filter((u) => u.prompt === 'quote.cover_email@v1')).toHaveLength(0);
+    expect(h.llm.users.filter((u) => u.prompt === 'quote.cover_email@v2')).toHaveLength(0);
   });
 
   it('switched off between write-rfq and the send: nothing is sent', async () => {
@@ -207,7 +207,7 @@ describe('agent.quote re-read before side effects', () => {
 
   it('switched off before a decided "won" takes effect: no order is created', async () => {
     const h = harness();
-    h.llm.answer('quote.classify_reply@v1', { outcome: 'won', confidence: 0.95, summary: 'Accepts.' });
+    h.llm.answer('quote.classify_reply@v2', { outcome: 'won', confidence: 0.95, summary: 'Accepts.' });
     const inboundId = await seedReply(h, { subject: `Re: ${RFQ_NUMBER}`, text: 'We accept.' });
     const step = new DecidingStep();
     step.sendEvent('customer-reply', { inbound_email_id: inboundId });

@@ -34,6 +34,8 @@ export interface QuoteCardInput {
   notes: { assumptions: number; risks: number; suggestions: number; injection_suspected: boolean } | null;
   similar: { lines: number; won: number; lost: number };
   pdf_pages: number;
+  /** What goes out after the quote when the customer does not answer: days after the send, the closing question. */
+  follow_ups?: { days: number[]; closing: boolean; confirm: boolean };
   /** 'reminder' after the first wait, 'incomplete' when an approval left lines without a price. */
   variant?: 'first' | 'reminder' | 'incomplete';
 }
@@ -54,6 +56,13 @@ function companyTitle(company: string | null, country: string | null): string {
   const name = (company ?? '').trim() || 'unknown company';
   const c = (country ?? '').trim();
   return c ? `${name} (${c})` : name;
+}
+
+/** e.g. 'day 2, 5 and 10 without an answer, then one closing question; sent with this approval'. */
+function followUpLine(f: NonNullable<QuoteCardInput['follow_ups']>): string {
+  const days = f.days.map(String);
+  const list = days.length > 1 ? `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}` : days[0];
+  return `day ${list} without an answer${f.closing ? ', then one closing question' : ''}; ${f.confirm ? 'each waits for your tap' : 'covered by this approval'}`;
 }
 
 const GEOMETRY_REASONS = new Set(['geometry_missing', 'cad_failed', 'cad_pending', 'inline_too_large', 'flat_size_missing', 'bbox_or_volume_missing']);
@@ -80,6 +89,7 @@ export function quoteCard(i: QuoteCardInput): CardV1 {
   if (p.vat.mode === 'to_be_confirmed') lines.push({ label: 'VAT', value: 'to be confirmed (customer in Greece)' });
   if (i.variant === 'incomplete') lines.push({ label: 'Action', value: 'Set the missing prices and shipping on the dashboard, then approve' });
   lines.push({ label: 'PDF', value: `${i.pdf_pages} page(s)` });
+  if (i.follow_ups?.days.length) lines.splice(2, 0, { label: 'Follow-ups', value: followUpLine(i.follow_ups) });
   const flags: CardFlag[] = [];
   if (manual || !p.complete) flags.push('manual_lines');
   if (i.notes?.injection_suspected) flags.push('injection_suspected');

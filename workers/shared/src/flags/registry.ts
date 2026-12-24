@@ -104,6 +104,7 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
     ],
     cost: { agents: ['quote'], default_cap_cents: 2000 },
+    settings: [{ field: 'follow_up_confirm', label: 'Ask before each follow-up', type: 'boolean', help: 'No: the three follow-ups and the closing question go out by themselves once you have approved the quote. Yes: each one waits for your tap.' }],
   },
   'agent.post_order': {
     group: 'sales',
