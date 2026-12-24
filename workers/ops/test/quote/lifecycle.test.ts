@@ -34,7 +34,7 @@ function approvingStep(h: QuoteHarness, onReplyWait?: (name: string) => Promise<
 }
 
 describe('accepted outside the quote e-mails', () => {
-  it('portal acceptance during the first wait: no follow-up, quote won with the portal order, no RPC call and no event', async () => {
+  it('portal acceptance during the first wait: no follow-up, quote won with the portal order, no RPC call and no order-created', async () => {
     const h = harness();
     let orderId = '';
     const step = approvingStep(h, async (name) => {
@@ -46,7 +46,9 @@ describe('accepted outside the quote e-mails', () => {
     expect(quoteRow(h)).toMatchObject({ status: 'won', outcome_reason: 'rfq_approved' });
     expect(h.ports.db.rows('orders')).toHaveLength(1);
     expect(rpcCalls(h)).toHaveLength(0);
-    expect((h.env.AGENT_EVENTS as unknown as FakeQueue).sent).toEqual([]);
+    // the business events quote_sent and quote_won travel on the same queue
+    expect((h.env.AGENT_EVENTS as unknown as FakeQueue<{ type: string; event?: string }>).sent.map((s) => [s.body.type, s.body.event])).toEqual([['business-event', 'quote_sent'], ['business-event', 'quote_won']]);
+    expect(h.ports.db.rows('business_events').map((e) => [e.type, e.subject_id, (e.payload as { order_id?: string }).order_id])).toEqual([['quote_sent', RFQ_ID, undefined], ['quote_won', RFQ_ID, orderId]]);
     expect([...(h.ports.vector.namespaces.get(TENANT)?.values() ?? [])].map((v) => v.metadata.outcome)).toEqual(['won']);
     expect(runByKey(h, ':fu1')).toMatchObject({ status: 'succeeded', output: expect.objectContaining({ outcome: 'won', reason: 'rfq_approved', order_id: orderId }) });
     expect(h.ports.telegram.cards.some((c) => c.card.lines.some((l) => l.value.includes('RFQ accepted on the portal or dashboard (order PO-PORTAL-1)')))).toBe(true);

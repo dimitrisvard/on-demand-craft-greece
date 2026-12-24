@@ -635,6 +635,23 @@ const ARTICLE_REVISIONS: TableSpec = {
   unique: [pkey('article_revisions'), plainKey('article_revisions_once_key', ['article_id', 'field', 'change_set'])],
 };
 
+// Roadmap WP 1.1 (schema change 0308): source of a request, consents, activity log.
+const LEAD_ATTRIBUTION: TableSpec = {
+  id: true,
+  defaults: (now) => ({ created_at: iso(now) }),
+  notNull: ['id', 'subject_type', 'subject_id', 'channel'],
+  checks: [],
+  unique: [pkey('lead_attribution'), plainKey('lead_attribution_subject_key', ['subject_type', 'subject_id'])],
+};
+const CONSENTS: TableSpec = { id: true, defaults: (now) => ({ created_at: iso(now) }), notNull: ['id', 'email', 'purpose', 'granted', 'source', 'text_version'], checks: [], unique: [pkey('consents')] };
+const BUSINESS_EVENTS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ created_at: iso(now), payload: {} }),
+  notNull: ['id', 'type', 'subject_type', 'subject_id', 'event_key'],
+  checks: [],
+  unique: [pkey('business_events'), plainKey('business_events_event_key_key', ['event_key'])],
+};
+
 /** Columns of the seven agent tables (writes naming another column are refused, as PostgREST does). */
 function withColumns(spec: TableSpec, required: readonly string[]): TableSpec {
   const cols = new Set<string>([...(spec.id ? ['id'] : []), ...Object.keys(spec.defaults(new Date(0))), ...required, ...spec.notNull]);
@@ -660,6 +677,9 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   nesting_sessions: NESTING_SESSIONS,
   user_roles: USER_ROLES,
   article_revisions: ARTICLE_REVISIONS,
+  lead_attribution: LEAD_ATTRIBUTION,
+  consents: CONSENTS,
+  business_events: BUSINESS_EVENTS,
 };
 
 /** Seven tables created by the agent-layer migration. */
@@ -689,6 +709,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   nesting_sessions: [['id']],
   user_roles: [['id'], ['user_id', 'role']],
   article_revisions: [['id'], ['article_id', 'field', 'change_set']],
+  lead_attribution: [['id'], ['subject_type', 'subject_id']],
+  consents: [['id']],
+  business_events: [['id'], ['event_key']],
 };
 
 /** Foreign-key actions on delete of a parent row that the RPCs and the retention purge exercise. */
@@ -1307,6 +1330,10 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   }
   const outputs = indexWhere(tables, 'agent_runs', (r) => nn(r.output) && before(r.started_at, addMs(at, -90 * DAY_MS)) && !inList(r.status, open));
   for (const i of outputs) updateRow(tables, 'agent_runs', i, { output: null }, now);
+  const clicks = indexWhere(tables, 'lead_attribution', (r) => nn(r.gclid) && before(r.created_at, addMs(at, -90 * DAY_MS)));
+  for (const i of clicks) updateRow(tables, 'lead_attribution', i, { gclid: null }, now);
+  const requests = new Set(rowsOf(tables, 'rfqs').map((r) => r.id));
+  for (const i of indexWhere(tables, 'lead_attribution', (r) => r.subject_type === 'rfq' && !requests.has(r.subject_id)).reverse()) deleteRow(tables, 'lead_attribution', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { applyVisitConsent } from '@/lib/attribution';
 import { legalPath } from '../../middleware/legal';
 
 const COOKIE_CONSENT_KEY = 'cookie_consent_choice';
@@ -100,6 +101,7 @@ export const CookieConsentBanner: React.FC = () => {
   const handleConsent = (choice: 'accepted' | 'declined') => {
     try { localStorage.setItem(COOKIE_CONSENT_KEY, choice); } catch { /* storage blocked */ }
     updateGoogleConsent(choice);
+    applyVisitConsent();
     setVisible(false);
   };
 

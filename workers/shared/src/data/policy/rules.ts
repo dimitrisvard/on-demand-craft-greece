@@ -235,6 +235,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   article_revisions: SERVER,
   // Re-translation requests the article repair writes for each language (server only: the ops cron drains them).
   article_retranslate_requests: SERVER,
+  // Roadmap WP 1.1: the source of each request (staff see it in the Requests list), consents and the activity log.
+  lead_attribution: STAFF_READ,
+  consents: SERVER,
+  business_events: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

@@ -37,8 +37,8 @@ async function refusal(fn: () => Promise<unknown>): Promise<{ status: number; co
 const STAFF = '1a000000-0000-4000-8000-000000000001';
 
 describe('hook registry', () => {
-  it('holds a hook for every ported trigger table and no other', () => {
-    expect(Object.keys(HOOKS).sort()).toEqual(['customers', 'feature_flags', 'marketing_events', 'stock_items', 'tender_connectors']);
+  it('holds a hook for every ported trigger table, the append-only consents, the requests and no other', () => {
+    expect(Object.keys(HOOKS).sort()).toEqual(['consents', 'customers', 'feature_flags', 'marketing_events', 'rfqs', 'stock_items', 'tender_connectors']);
   });
 });
 

@@ -197,6 +197,13 @@ describe('inbound-reply', () => {
     expect(runs(h)[0]).toMatchObject({ status: 'skipped', output: { rule: 5, action: 'ignored' } });
   });
 
+  it('a business event is acked without effect; no rule reads it yet', async () => {
+    const h = harness();
+    const m = { v: 1, type: 'business-event', event_id: '5a000000-0000-4000-8000-000000000001', event: 'quote_won', subject_type: 'rfq', subject_id: 'r-1', payload: {} } as const;
+    expect((await deliver(h, m)).acked).toBe(true);
+    expect(runs(h)).toHaveLength(0);
+  });
+
   it('an unknown or malformed message is acked without effect', async () => {
     const h = harness();
     const a = await deliver(h, { v: 1, type: 'inbound-reply', inbound_email_id: 'nope', tenant_id: TENANT });

@@ -162,6 +162,16 @@
       "tenant_admin": { "S": "all", "I": [], "U": [], "D": [] },
       "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
     },
+    "lead_attribution": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
     "article_outbound_links": {
       "anon":         { "S": "all", "I": [], "U": [], "D": [] },
       "customer":     { "S": "all", "I": [], "U": [], "D": [] },
@@ -594,7 +604,7 @@
     }
   },
   "server_tables": [
-    "article_generation_queue", "article_retranslate_requests", "article_revisions", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
+    "article_generation_queue", "article_retranslate_requests", "article_revisions", "business_events", "consents", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
     "gsc_index_log", "gsc_indexing_log", "inventory_settings", "lead_activity", "lead_notifications", "logs", "low_stock_alerts",
     "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "rfq_part_files", "rfq_parts", "scan_logs", "stock_items",
     "stock_transactions", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",

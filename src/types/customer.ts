@@ -37,6 +37,8 @@ export type Contact = {
 };
 
 export type RFQ = {
+  /** rfqs.source: web, email, techpilot, manual. */
+  source?: string;
   id: string;
   title: string;
   customer_id: string;

@@ -3,7 +3,7 @@
 //
 // quote_decline(p_rfq_id)     signed-in customer of the RFQ, or staff
 //   - a quoted request (status 'sent') becomes 'rejected'; an already declined request answers again (idempotent);
-//     anything else is refused with P0001 and a plain message. Answers [{rfq_id, status}].
+//     anything else is refused with P0001 and a plain message. Answers [{rfq_id, status}]. Reports quote_lost.
 // my_quote_offer(p_rfq_id)    signed-in customer of the RFQ, or staff
 //   - the latest quote of the request that was e-mailed (quote_workflows with sent_at), read only:
 //     [{quote_version, offer_date, valid_until, sent_at, pdf_emailed}] (a cancelled, e.g. superseded, quote is skipped)
@@ -13,6 +13,7 @@
 //     e-mail attachment; no download URL is given here.
 
 import type { RpcContext, RpcSpec } from './registry';
+import { quoteLostEvent } from '../../business/events';
 import { DAY_MS, nowText, raise, RpcError, runOne, uuidArg } from './util';
 
 /** Days an offer is valid, as printed on the offer PDF (workers/ops/src/pdf/quote-pdf.ts VALIDITY_DAYS). */
@@ -47,10 +48,11 @@ export const quoteDecline: RpcSpec = {
     const rfq = await ownedRfq(rc, uuidArg(args.p_rfq_id));
     if (rfq.status === 'rejected') return [{ rfq_id: rfq.id, status: 'rejected' }];
     if (rfq.status !== 'sent') raise('This request has no quote to decline.');
-    await runOne(rc.driver, {
+    const changed = await runOne(rc.driver, {
       sql: 'UPDATE "rfqs" SET "status" = \'rejected\', "updated_at" = ? WHERE "id" = ? AND "status" = \'sent\'',
       params: [nowText(rc.now), rfq.id],
     });
+    if (changed.changes > 0) rc.effect?.({ kind: 'event', event: quoteLostEvent(String(rfq.id), { via: rc.ctx.staff ? 'staff' : 'portal' }) });
     return [{ rfq_id: rfq.id, status: 'rejected' }];
   },
 };

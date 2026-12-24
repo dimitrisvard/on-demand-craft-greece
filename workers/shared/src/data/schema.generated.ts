@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0018_seo_retranslate_requests+441a9f2d29f2',
+  version: '0308_attribution_consent_events+6c207f20616d',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -314,6 +314,22 @@ export const SCHEMA: SchemaMeta = {
         { name: 'deleted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
       ],
     },
+    business_events: {
+      name: 'business_events', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['event_key']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'subject_type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'subject_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'event_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'payload', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     cad_jobs: {
       name: 'cad_jobs', kind: 'table', origin: 'agent_layer', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -462,6 +478,23 @@ export const SCHEMA: SchemaMeta = {
         { name: 'contacted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
+      ],
+    },
+    consents: {
+      name: 'consents', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'purpose', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'granted', kind: 'bool', pgType: 'boolean', nullable: false, default: null },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'text_version', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'ip_country', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     content_pages: {
@@ -863,6 +896,28 @@ export const SCHEMA: SchemaMeta = {
         { name: 'action', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'details', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
+      ],
+    },
+    lead_attribution: {
+      name: 'lead_attribution', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['subject_type', 'subject_id']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'subject_type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'subject_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'channel', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'landing_path', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'referrer_host', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'utm_source', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'utm_medium', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'utm_campaign', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'gclid', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'first_seen_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     lead_keywords: {
@@ -2211,6 +2266,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'auth_users_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'auth_users_email_key', columns: ['email'], primary: false, where: null, expression: false },
   ],
+  business_events: [
+    { name: 'business_events_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'business_events_event_key_key', columns: ['event_key'], primary: false, where: null, expression: false },
+  ],
   cad_jobs: [
     { name: 'cad_jobs_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'cad_jobs_idem_key', columns: ['rfq_id', 'idempotency_key'], primary: false, where: null, expression: false, nullsNotDistinct: true },
@@ -2228,6 +2287,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   company_leads: [
     { name: 'company_leads_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'company_leads_source_source_url_key', columns: ['source', 'source_url'], primary: false, where: null, expression: false },
+  ],
+  consents: [
+    { name: 'consents_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   content_pages: [
     { name: 'content_pages_pkey', columns: ['id'], primary: true, where: null, expression: false },
@@ -2288,6 +2350,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   lead_activity: [
     { name: 'lead_activity_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  lead_attribution: [
+    { name: 'lead_attribution_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'lead_attribution_subject_key', columns: ['subject_type', 'subject_id'], primary: false, where: null, expression: false },
   ],
   lead_keywords: [
     { name: 'lead_keywords_pkey', columns: ['id'], primary: true, where: null, expression: false },

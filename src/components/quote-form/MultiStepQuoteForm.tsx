@@ -20,6 +20,7 @@ import { FormValues } from './types';
 import { materialOptions, surfaceRoughnessOptions, toleranceOptions, surfaceTreatmentOptions } from './constants/materialOptions';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { firstVisit } from '@/lib/attribution';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import { QuoteSummary } from './QuoteSummary';
@@ -428,6 +429,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           internal_request_number: values.internalRequestNumber || null,
           language: currentLanguage,
           is_order: isOrder,
+          // Where the visit began; the server checks it and a request without it is just as good.
+          attribution: firstVisit(),
           parts: partsDetails,
         },
       });

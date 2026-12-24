@@ -16,10 +16,15 @@
 //     linked to an account whose own e-mail address is the same (case-insensitive); a new unlinked row when no row has
 //     that address; no customer when the row of that address is linked to an account with another address (the
 //     contact fields stay on the RFQ). Nothing is linked.
+//
+// Source (roadmap WP 1.1): reportNewRfq() reports the attribution (payload.attribution, checked and cut in
+// business/attribution.ts) and the event rfq_received once the RFQ is written; the host stores both afterwards.
 
 import { MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
 import { hookedInsert, type HookContext } from '../hooks';
 import type { RpcContext, RpcSpec } from './registry';
+import { rfqAttribution, type LeadChannel } from '../../business/attribution';
+import { eventKey } from '../../business/events';
 import type { SqlStatement, SqlValue } from '../types';
 import {
   boolText,
@@ -274,6 +279,24 @@ async function accountEmail(rc: RpcContext, uid: string): Promise<string | null>
   return typeof email === 'string' && email !== '' ? email : null;
 }
 
+/**
+ * Reports the source and the arrival of a new RFQ. A browser may name only a public channel; a server-side caller
+ * (service principal: chat, phone, e-mail intake) any known one. Never throws: the RFQ is already written.
+ */
+export function reportNewRfq(rc: RpcContext, rfqId: string, payload: unknown, fallback: LeadChannel): void {
+  try {
+    const attribution = rfqAttribution(rfqId, payload, { fallback, trusted: rc.ctx.principal.kind === 'service', now: rc.now });
+    const parts = isObject(payload) && Array.isArray(payload.parts) ? payload.parts.length : 0;
+    rc.effect?.({ kind: 'attribution', attribution });
+    rc.effect?.({
+      kind: 'event',
+      event: { type: 'rfq_received', subject_type: 'rfq', subject_id: rfqId, payload: { channel: attribution.channel, parts }, key: eventKey('rfq_received', rfqId) },
+    });
+  } catch {
+    // the request itself is stored; its source is only a statistic
+  }
+}
+
 /** create_public_rfq(p_payload jsonb) → rows [{id, rfq_number, customer_id}]. */
 export const createPublicRfq: RpcSpec = {
   name: 'create_public_rfq',
@@ -290,6 +313,7 @@ export const createPublicRfq: RpcSpec = {
     const results = await runBatch(rc.driver, w.statements);
     const row = results[w.rfqIndex].rows[0];
     if (!row) throw new Error('create_public_rfq: the RFQ insert returned no row');
+    reportNewRfq(rc, String(row.id), payload, 'web_form');
     return [{ id: row.id, rfq_number: row.rfq_number, customer_id: row.customer_id ?? null }];
   },
 };

@@ -7,8 +7,9 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 
 | # | Package | State | Deployed |
 |---|---|---|---|
-| 1 | WP 0 Ground truth | in progress | |
+| 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
 | 2 | WP 0.1 Secret scan | done | |
+| 3 | WP 1.1 Source on every lead, consent, activity log | done | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -21,8 +22,57 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `redact()` or `label()`.
 - Provider keys: Workflow `provider-check` (`workers/ops/src/workflows/provider-check.ts`). A new provider = one entry in
   `checks` there and its name in `PROVIDERS` of `diagnostics.mjs`.
+- Where a lead came from (`lead_attribution`, one row per subject, the first one stays):
+  `recordAttribution(db, { subject_type, subject_id, channel, ... })` in `workers/ops/src/business/records.ts`.
+  Channels and value rules: `workers/shared/src/business/attribution.ts`; a new channel = one line in `LEAD_CHANNELS`
+  (no CHECK in the database). A request made through `create_public_rfq` or `create_email_rfq` needs no call: the RPC
+  reports it. Server code names its channel in `p_payload.attribution.channel`; a browser may only be `PUBLIC_CHANNELS`.
+- Consent (`consents`, append-only; a withdrawal is a new row with `granted: false`): `recordConsent(db, ...)` answers
+  true only when the row is stored; `hasConsent(db, email, purpose)` reads the newest row, false when unreadable. Same
+  file; purposes in `workers/shared/src/business/consent.ts`.
+- Activity log (`business_events`): `emitEvent(env, db, { type, subject_type, subject_id, payload?, key? })` in
+  `workers/ops/src/business/events.ts` writes the row, an Analytics Engine point and a `business-event` message. It
+  never throws and ends after 3 s. Give `key: eventKey(type, id)` when a step can repeat. New type = one entry in
+  `BUSINESS_EVENT_TYPES` (`workers/shared/src/business/events.ts`). Payload: ids, numbers and codes only.
+- An RPC reports events with `rc.effect?.(...)`; the host stores them after the commit. Consumers of events hook in at
+  `businessEvent()` in `workers/ops/src/queues/agent-events.ts` and must be safe to run twice.
+- The dashboard changes `rfqs` and `orders` by direct REST writes, not by RPC: `workers/ops/src/business/row-events.ts`
+  turns those into events. Only a change counts (the row is read before the write). `order_status_changed` carries
+  `{ status | production_status, previous }`, one event per change, returns included: a consumer that mails keeps its own
+  key per order and status. "Was it quoted?": `workers/shared/src/business/quoted.ts`.
+- Visitor values that need consent: `src/lib/attribution.ts` keeps them in memory; `applyVisitConsent()` stores or removes
+  them after each click on the banner. A new stored entry also goes into `cookieTables()` (`middleware/labels/legalLabels.ts`).
+- A table hook may add statements to a delete: `afterDelete` in `workers/shared/src/data/hooks.ts`.
+
+Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
+pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
 
 ## Entries
+
+### WP 1.1 Source on every lead, consent, activity log
+
+- **Changed:** tables `lead_attribution`, `consents`, `business_events` and their writers (see the Map). The quote form
+  sends where the visit began (`src/lib/attribution.ts`: landing path, referring host, utm, gclid; first page of the
+  visit). Nothing is stored in the browser, and utm and gclid are not sent, unless the visitor accepted cookies; without
+  that a full page load starts the visit again. The server cleans every value; a request without them (old open tab) works as before.
+  The Requests list shows the channel; older requests show what their own data tells.
+- **Events written now:** `rfq_received`, `quote_sent`, `quote_won`, `quote_lost`, `quote_expired`,
+  `quote_counter_offer`, `order_created`, `order_status_changed`, `mail_bounced`, `mail_complained`.
+- **Differs from the plan text:** `rfq_received` comes from the RPC that stores the request, not from `rfq-notify.ts`,
+  so form and e-mail share one place. The dashboard's direct writes are covered too, because staff quotes go that way.
+- **Privacy:** the cookie policy (14 languages) lists the new entry `mh_first_visit`; this text is visible without a flag.
+  Deleting a request deletes its source row; the monthly purge of the digest job clears click ids after 90 days (only
+  while that job and its purge are switched on).
+- **Checked:** web request, e-mail request and won quote each leave one attribution row and the right events (real
+  engine on the migrated schema); missing tables, a dead queue and a hanging database change no answer. Requests list at
+  390 and 1280 px and the capture in the browser, both with a stubbed backend. Full suite green.
+- **Flags:** none. **Migrations:** 0308 (three new tables, nothing changed). **Deploy:** pending; ops first
+- **Tests changed on purpose:** the lists of tables and hooks; a request in status `sent` that staff reject is now a lost quote; two quote Workflow tests now expect the events on the queue. The local D1 test in
+  `scripts/phase7/test/schema.test.mjs` was already failing (its output buffer was too small for 300 migrations); it
+  runs again, about 3 minutes.
+- **Not checked:** the real queue and Analytics Engine; a real bounce.
+- **Open for later packages:** nothing writes `consents` yet (WP 2.1) and nothing acts on `business-event` yet (WP 1.4).
+- **Owner:** the privacy text, `OWNER-TASKS.md` B-legal.
 
 ### WP 0.1 Secret scan
 
@@ -43,21 +93,22 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   New Workflow `provider-check` in microns-ops, started by hand only, one call per provider, fixed words as result.
 - **Checked:** unit tests of every answer mapping and of the log filters; the queries run on the migrated test schema.
   Against Cloudflare itself only after the deploy: the API paths and what the token may read.
-- **Flags:** none. **Migrations:** none. **Deploy:** pending
+- **Flags:** none. **Migrations:** none. **Deploy:** 24 December, live
 - **Provider key results** go into the message to the owner, not into this file (PLAN rule 12).
 
-State on 24 December 2026 (`pending` = to be filled from the first diagnostics run):
+State on 24 December 2026 (diagnostics run 51596688462):
 
 | # | Item | State |
 |---|---|---|
-| 1 | Commit each Worker runs | pending |
-| 2 | Feature flags (enabled, value) and KV mirror | pending |
-| 3 | Optional secrets present on microns-ops (names) | pending |
+| 1 | Commit each Worker runs | main `2d9ec5a` on both. ops version `86b6c28b-f570-449d-9034-fd19e5010549`. Site version of 18 December (rollback target before this run): `cc7f125f-a25d-4a8a-8d30-7e506bc16bc1` |
+| 2 | Feature flags (enabled, value) and KV mirror | on: `agent.content_daily` (assist; generate, translate, fix_links, sitemap), `seo.strict_404`. All other 11 off. KV mirror: 7 match, 6 absent and off, 0 differ |
+| 3 | Optional secrets present on microns-ops (names) | read; in the message to the owner (rule 12) |
 | 4 | Provider keys | in the message to the owner |
-| 5 | AI Gateway: Gemini route, one Anthropic call | pending |
-| 6 | Email Routing on `rfq.micronshub.eu`, authserv-id | pending |
-| 7 | Counts: inbound mail, agent runs, quotes, pricing rules, leads, requests, orders | pending |
-| 8 | Deploy result visible from the session | pending |
-| 9 | Open rows of `OWNER-TASKS.md` and `MANUAL_STEPS.md` OW-9 to OW-26 | pending |
+| 5 | AI Gateway: Gemini route, one Anthropic call | Anthropic call passes. Gemini route still answers 402: nothing in this run may depend on Gemini |
+| 6 | Email Routing on `rfq.micronshub.eu`, authserv-id | OW-9 open: the subdomain has no MX record. authserv-id not pinned (`CF_AUTHSERV_ID = null`), so every sender counts as unverified. The CI token may not read Email Routing |
+| 7 | Counts: inbound mail, agent runs, quotes, pricing rules, leads, requests, orders | inbound mail 0, quote workflows 0, pricing rules 0 (OW-13 open), requests since 11 December 0, orders 2, leads of 30 days 50 (Hacker News, before 24 Dec), 3,794 failed translation runs up to 17 December (the 402) |
+| 8 | Deploy result visible from the session | yes: job results, logs and production pages |
+| 9 | Open rows of `OWNER-TASKS.md` and `MANUAL_STEPS.md` OW-9 to OW-26 | done: OW-2, 3, 4, 5, 8, 12 (lifecycle `email/` 90 days). Open: OW-9, 10 (reply attribution), 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 26. Superseded: OW-11, 21. When reported: OW-25. OWNER-TASKS: A3 done, A1 done in effect (deploys run without a click), section B open except what `FACTS.md` confirms |
 
-Owner steps that block stages 1 and 2: pending
+Owner steps that block switching on (not building) stages 1 and 2: provider keys, OW-9, OW-13, OW-14, OW-18, OW-19.
+CI token: can list Vectorize indexes, queues and lifecycle rules; creating is untested; Email Routing is not permitted.

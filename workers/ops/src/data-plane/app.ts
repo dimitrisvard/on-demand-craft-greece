@@ -16,6 +16,9 @@
 //                      built before the router (BA7 WP7-8a); FnContext carries the driver, the checker, the clock
 //                      and the id source of this request (BA7-2)
 //        anything else (also /realtime/v1, served by the site, F7-2) → 404 with no body
+//        Business records (roadmap WP 1.1): what an RPC reports (attribution, events) and the events of a direct write
+//        to rfqs or orders are stored after the answer, through ctx.waitUntil (src/business/); a write that names a
+//        status costs one read of the row before it
 //   6. CORS headers for a matching origin; one log line `data <surface> <target> <method> <status> <ms>` (G7-8).
 // Any throw on the way answers the surface's 503 of §4.14 (never 500) and logs `data <surface> - - 503 <ms>`.
 
@@ -28,6 +31,9 @@ import type { DataPrincipal } from '../../../shared/src/data/types';
 import { AUTH_PREFIX, FUNCTIONS_PREFIX, RATE_LIMIT_KEY_PREFIX, REST_PREFIX, STORAGE_PREFIX, T2_ADMIN_PATH } from '../../../shared/src/data/constants';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { StorageError, storageErrorResponse } from '../../../shared/src/storage/compat/keys';
+import { storeEffects } from '../business/events';
+import { emitRowEvents, prepareRowWrite, rowWriteOf } from '../business/row-events';
+import { D1Db } from '../db/d1';
 import { LOG_PREFIX } from '../env';
 import { resendMailer } from '../mail-out/resend';
 import { handleAuth } from './auth/router';
@@ -101,15 +107,21 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
     return handleAuth(request, rest, { env, ctx, driver, sessions, mailer, now, uuid });
   }
 
-  const engine = createEngine({ driver, now, uuid });
+  const engine = createEngine({ driver, now, uuid, onEffects: (effects) => ctx.waitUntil(storeEffects(env, records(), effects)) });
+  const records = (): D1Db => new D1Db(engine);
   const resolved = await resolveDataPrincipal(request, env, sessions, service);
 
   if (surface === REST_PREFIX) {
     if (!resolved.ok) return errorResponse(pgError(resolved.status, resolved.code, resolved.message));
     const isNewRfq = request.method.toUpperCase() === 'POST' && rest === NEW_RFQ_RPC_PATH;
+    const rowWrite = rowWriteOf(request.method.toUpperCase(), rest, url.searchParams);
     const requestCopy = isNewRfq ? request.clone() : null;
+    const prepared = rowWrite ? await prepareRowWrite(records(), rowWrite, request.clone()) : null;
+    const startedMs = Date.now();
     const response = await handleRest(request, rest, { engine, principal: resolved.principal, publicRpcAllowed: publicRpcLimiter(request, env) });
-    if (requestCopy && response.status >= 200 && response.status < 300) {
+    const ok = response.status >= 200 && response.status < 300;
+    if (prepared && ok) ctx.waitUntil(emitRowEvents(env, records(), prepared, response.clone(), startedMs));
+    if (isNewRfq && requestCopy && ok) {
       ctx.waitUntil(notifyAfterCreate(env, driver, requestCopy, response.clone()));
     }
     return response;

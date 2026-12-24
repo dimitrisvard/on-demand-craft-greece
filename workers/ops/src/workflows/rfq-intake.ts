@@ -46,6 +46,7 @@
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig, type WorkflowTimeoutDuration } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
+import { cleanLanguage } from '../../../shared/src/business/attribution';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { request, isWaitTimeout, waitWithReminder } from '../agents/approval';
 import {
@@ -752,7 +753,8 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         part_ids: partIds,
         cad_files: cadFiles.map((f) => ({ n: f.n, filename: f.filename })),
       });
-      const r = await createEmailRfq(db, id, payload, source);
+      const language = cleanLanguage(x.language) ?? cleanLanguage(triage.language);
+      const r = await createEmailRfq(db, id, language ? { ...payload, language } : payload, source);
       return {
         rfq_id: r.rfq_id,
         rfq_number: r.rfq_number,

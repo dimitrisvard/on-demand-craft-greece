@@ -1,8 +1,10 @@
 // agent_retention_purge (PHASE7_SPEC.md §4.7.2; agent layer, service only): inbound e-mails older than 24 months are
 // deleted and excerpts older than 90 days cleared; finished runs older than 13 months are deleted and their outputs
-// cleared after 90 days. Four statements in one batch; the counts are the rows each statement changed itself (the
+// cleared after 90 days. Roadmap WP 1.1: ad click ids older than 90 days are cleared and the source rows of deleted
+// requests removed (not counted: the answer keeps the shape its callers know). One batch; the counts are the rows each statement changed itself (the
 // foreign-key actions of a delete are not counted, as ROW_COUNT does not count them).
 
+import { RFQ_ATTRIBUTION_SWEEP } from '../hooks';
 import type { RpcSpec } from './registry';
 import { addMonths, DAY_MS, nowText, runBatch, timestampArg } from './util';
 
@@ -31,6 +33,11 @@ export const agentRetentionPurge: RpcSpec = {
         sql: `UPDATE "agent_runs" SET "output" = NULL, "updated_at" = ? WHERE "output" IS NOT NULL AND "started_at" < ? AND NOT ${OPEN_RUN}`,
         params: [now, before(new Date(at.getTime() - 90 * DAY_MS))],
       },
+      {
+        sql: 'UPDATE "lead_attribution" SET "gclid" = NULL WHERE "gclid" IS NOT NULL AND "created_at" < ?',
+        params: [before(new Date(at.getTime() - 90 * DAY_MS))],
+      },
+      { ...RFQ_ATTRIBUTION_SWEEP },
     ]);
     // jsonb key order (shorter keys first).
     return {

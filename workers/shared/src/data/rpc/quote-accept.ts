@@ -11,6 +11,7 @@
 // Both answer rows [{order_id, po_number, created}].
 
 import type { RpcContext, RpcSpec } from './registry';
+import { partsTotal } from '../../business/quoted';
 import { writeOrderFromRfq } from './order-from-quote';
 import { boolArg, raise, RpcError, runOne, uuidArg } from './util';
 
@@ -19,22 +20,6 @@ export const DELIVERY_DAYS: Readonly<Record<string, number>> = { urgent: 7, expr
 
 function deliveryDaysOf(speed: unknown): number {
   return typeof speed === 'string' && DELIVERY_DAYS[speed] !== undefined ? DELIVERY_DAYS[speed] : 14;
-}
-
-function priceOf(partsDetails: unknown): number {
-  let parts: unknown = partsDetails;
-  if (typeof parts === 'string') {
-    try {
-      parts = JSON.parse(parts);
-    } catch {
-      return 0;
-    }
-  }
-  if (!Array.isArray(parts)) return 0;
-  return parts.reduce((sum: number, p) => {
-    const v = p && typeof p === 'object' ? Number((p as Record<string, unknown>).total_price) : 0;
-    return sum + (Number.isFinite(v) ? v : 0);
-  }, 0);
 }
 
 async function loadRfq(rc: RpcContext, id: string | null) {
@@ -72,7 +57,7 @@ export const quoteAccept: RpcSpec = {
       if (order) return [{ order_id: order.id, po_number: order.po_number ?? null, created: false }];
     }
     if (rfq.status !== 'sent') raise('This request has no quote to accept yet.');
-    if (!(priceOf(rfq.parts_details) > 0)) raise('This quote has no price yet.');
+    if (!(partsTotal(rfq.parts_details) > 0)) raise('This quote has no price yet.');
     return writeOrderFromRfq(rc, String(rfq.id), rfq.tenant_id ?? null, { deliveryDays: deliveryDaysOf(rfq.delivery_speed) });
   },
 };
