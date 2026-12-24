@@ -330,7 +330,10 @@ describe('the call to the container', () => {
   });
 
   it('the 110 s deadline counts from the start of the request: no answer in time -> 502, lease released as down', async () => {
+    // Node holds the signal of a Request only weakly: a collected request never delivers its abort and the test hangs.
+    const held: Request[] = [];
     const h = harness(async (_slot, req) => {
+      held.push(req);
       // The deadline is 50 ms away: on a slow runner it can fire before this handler runs, and an abort event that
       // already happened is never delivered to a new listener, so an aborted signal is checked first.
       await new Promise((_r, reject) => {
@@ -349,6 +352,7 @@ describe('the call to the container', () => {
     expect(await res.json()).toEqual({ detail: 'CAD unavailable' });
     expect(h.router.releases[0].o).toEqual({ ok: false, retryable: true, backend_down: true });
     expect(logs.join('\n')).toContain('reason=timeout');
+    expect(held).toHaveLength(1);
   });
 
   it('a lease granted at 110 s or later answers 502 without calling the container; one second before still calls it', async () => {
