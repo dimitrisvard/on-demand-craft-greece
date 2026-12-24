@@ -9,6 +9,7 @@ const load = async () => {
 
 beforeEach(() => {
   sessionStorage.clear();
+  localStorage.clear();
   window.history.replaceState({}, '', '/');
 });
 
@@ -22,7 +23,8 @@ describe('first visit', () => {
     expect(visitOf('https://www.micronshub.eu/en?gclid=' + 'a'.repeat(600), 'not a url', now)).toEqual({ landing_path: '/en', first_seen_at: '2026-12-24T10:00:00.000Z' });
   });
 
-  it('the first page of the session wins, also after a reload', async () => {
+  it('after consent the first page of the session wins, also after a reload', async () => {
+    localStorage.setItem('cookie_consent_choice', 'accepted');
     window.history.replaceState({}, '', '/de/first?utm_source=news');
     const a = await load();
     a.captureFirstVisit();
@@ -33,17 +35,48 @@ describe('first visit', () => {
     expect(b.firstVisit()).toMatchObject({ landing_path: '/de/first', utm_source: 'news' });
   });
 
+  it('without consent nothing is stored and neither campaign values nor the click id are sent', async () => {
+    window.history.replaceState({}, '', '/de/first?utm_source=news&gclid=abc_1');
+    const a = await load();
+    a.captureFirstVisit();
+    for (const choice of [null, 'declined']) {
+      if (choice) localStorage.setItem('cookie_consent_choice', choice);
+      a.applyVisitConsent();
+      expect(sessionStorage.length).toBe(0);
+      expect(a.firstVisit()).toEqual({ landing_path: '/de/first', first_seen_at: expect.any(String) });
+    }
+  });
+
+  it('accepting on a later page keeps the first page; declining afterwards removes it again', async () => {
+    window.history.replaceState({}, '', '/de/first?gclid=abc_1');
+    const a = await load();
+    a.captureFirstVisit();
+    window.history.replaceState({}, '', '/en/quote');
+    localStorage.setItem('cookie_consent_choice', 'accepted');
+    a.applyVisitConsent();
+    expect(a.firstVisit()).toMatchObject({ landing_path: '/de/first', gclid: 'abc_1' });
+    expect(sessionStorage.getItem('mh_first_visit')).toContain('abc_1');
+    localStorage.setItem('cookie_consent_choice', 'declined');
+    expect(a.firstVisit()).not.toHaveProperty('gclid');
+    const b = await load(); // a page load with a leftover entry
+    b.captureFirstVisit();
+    expect([b.firstVisit()?.landing_path, sessionStorage.length]).toEqual(['/en/quote', 0]);
+  });
+
   it('blocked or broken storage never throws', async () => {
+    localStorage.setItem('cookie_consent_choice', 'accepted');
     sessionStorage.setItem('mh_first_visit', '{broken');
     window.history.replaceState({}, '', '/en/a');
     const a = await load();
     expect(a.firstVisit()).toBeUndefined();
     a.captureFirstVisit();
     expect(a.firstVisit()).toMatchObject({ landing_path: '/en/a' });
-    vi.stubGlobal('sessionStorage', { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } });
+    const blocked = () => { throw new Error('blocked'); };
+    for (const name of ['sessionStorage', 'localStorage']) vi.stubGlobal(name, { getItem: blocked, setItem: blocked, removeItem: blocked });
     const b = await load();
     b.captureFirstVisit();
     expect(b.firstVisit()).toMatchObject({ landing_path: '/en/a' });
+    vi.unstubAllGlobals();
   });
 });
 

@@ -86,6 +86,8 @@ describe('every MIME fixture reaches its terminal status (assist mode, confirmat
       expect(rfqs).toHaveLength(1);
       expect(rfqs[0]).toMatchObject({ source: c.source ?? 'email', inbound_email_id: mail.id, status: 'draft' });
       expect(result.rfq_id).toBe(rfqs[0].id);
+      const created = h.ports.db.calls.filter((x) => x.method === 'rpc' && x.target === 'create_email_rfq');
+      expect(created[0].args?.p_payload).toMatchObject({ language: c.extract?.language });
       expect(inbound).toMatchObject({ status: 'rfq_created', rfq_id: rfqs[0].id, kind: c.source === 'techpilot' ? 'techpilot' : 'rfq' });
       expect(String(inbound.body_excerpt).length).toBeGreaterThan(10);
       expect(rows(h, 'rfq_files')).toHaveLength(c.files ?? 0);

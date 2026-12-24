@@ -38,6 +38,8 @@ export interface EmailRfqPayload {
   /** ISO date or timestamp; empty -> now + 7 days (create_public_rfq). */
   due_date?: string;
   description?: string;
+  /** ISO 639-1 code of the customer's language (stored with the attribution only). */
+  language?: string;
   is_order: false;
   parts: RfqPart[];
 }

@@ -13,7 +13,7 @@ import './styles/blog-content.css'
 // keys or wrong-language text are painted while the catalogue chunk loads.
 // Keep the Worker's server-rendered body before React renders (src/lib/serverContent.ts).
 captureServerContent();
-// Remember where the visit began before the router changes the address (src/lib/attribution.ts).
+// Note where the visit began before the router changes the address (src/lib/attribution.ts; stored only after consent).
 captureFirstVisit();
 
 i18nReady.finally(() => {

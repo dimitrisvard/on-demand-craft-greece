@@ -8,12 +8,14 @@
 // staff and customers may still create further orders for an RFQ (§4.3.6).
 //
 // Business events (roadmap WP 1.1): a call that wrote an order reports order_created, and quote_won when the RFQ was
-// quoted (status 'sent') or the call came from a quote. Reported after the batch, so they can never fail the order.
+// quoted and not approved yet (an approval in the dashboard has reported it) or the call came from a quote. Reported
+// after the batch, so they can never fail the order.
 
 import { roundNumeric } from '../codec';
 import type { RpcContext, RpcSpec } from './registry';
 import { poNumberSql } from './po-number';
 import { orderCreatedEvent, quoteWonEvent } from '../../business/events';
+import { quotedByStatus } from '../../business/quoted';
 import {
   columnMeta,
   DAY_MS,
@@ -58,6 +60,22 @@ export const createOrderFromQuote: RpcSpec = {
     return writeOrderFromRfq(rc, qw.rfq_id as string, qw.tenant_id ?? null, { quoteWorkflowId: qwId as string });
   },
 };
+
+/** Was the request quoted before this order (its row as read before the order)? Never throws. */
+async function winsQuote(rc: RpcContext, rfqId: string, rfq: Record<string, unknown>): Promise<boolean> {
+  if (rfq.status === 'approved') return false;
+  if (quotedByStatus(rfq.status, rfq.parts_details)) return true;
+  try {
+    const r = await runOne(rc.driver, {
+      sql: 'SELECT EXISTS (SELECT 1 FROM "quote_workflows" q WHERE q."rfq_id" = ? AND q."sent_at" IS NOT NULL) '
+        + 'OR EXISTS (SELECT 1 FROM "business_events" e WHERE e."subject_type" = \'rfq\' AND e."subject_id" = ? AND e."type" = \'quote_sent\') AS "quoted"',
+      params: [rfqId, rfqId],
+    });
+    return Number(r.rows[0]?.quoted) === 1;
+  } catch {
+    return false; // the order is written; its events are only a record
+  }
+}
 
 export interface OrderWriteOptions {
   /** Days from now to the order's delivery date (default 14, as the portal's Accept Quote). */
@@ -138,7 +156,7 @@ export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFal
     const inserted = results[1].rows[0];
     if (inserted) {
       rc.effect?.({ kind: 'event', event: orderCreatedEvent(String(inserted.id), rfqId) });
-      if (rfq.status === 'sent' || o.quoteWorkflowId) {
+      if (o.quoteWorkflowId || (await winsQuote(rc, rfqId, rfq))) {
         rc.effect?.({ kind: 'event', event: quoteWonEvent(rfqId, { order_id: String(inserted.id), ...(o.quoteWorkflowId ? { quote_workflow_id: o.quoteWorkflowId } : {}) }) });
       }
       return [{ order_id: inserted.id, po_number: inserted.po_number, created: true }];

@@ -72,6 +72,23 @@ describe('orders', () => {
     expect(seen[1]).toMatchObject({ event: { subject_id: RFQ, payload: { order_id: o.order_id }, key: `quote_won:${RFQ}` } });
   });
 
+  it('a quoted request marked as received wins as well, by its price or by its e-mailed quote; an approved one was won before', async () => {
+    const { w, seen } = world();
+    const staff = w.ctx({ kind: 'user', uid: '10000000-0000-4000-8000-000000000001', email: null, sessionId: '99999999-0000-4000-8000-000000000001' }, { staff: true });
+    const create = async (n: number, row: Record<string, unknown>, sentAt?: string) => {
+      const id = RFQ.replace(/1$/, String(n));
+      await w.insert('rfqs', { ...rfqRow('received'), ...row, id, rfq_number: `RFQ-${n}` });
+      if (sentAt) await w.insert('quote_workflows', { rfq_id: id, quote_version: 1, workflow_instance_id: `quote-${id}-v1`, sent_at: sentAt });
+      seen.length = 0;
+      await w.rpc('order_create_from_rfq', { p_rfq_id: id }, staff, 'rest');
+      return summary(seen);
+    };
+    expect(await create(1, {})).toEqual(['order_created', 'quote_won']);
+    expect(await create(2, { parts_details: [] })).toEqual(['order_created']);
+    expect(await create(3, { parts_details: [] }, '2026-11-01T09:00:00Z')).toEqual(['order_created', 'quote_won']);
+    expect(await create(4, { status: 'approved' }, '2026-11-01T09:00:00Z')).toEqual(['order_created']);
+  });
+
   it('an order without a quote wins nothing; a declined quote is lost once', async () => {
     const { w, seen } = world();
     const staff = w.ctx({ kind: 'user', uid: '10000000-0000-4000-8000-000000000001', email: null, sessionId: '99999999-0000-4000-8000-000000000001' }, { staff: true });
@@ -97,5 +114,18 @@ describe('append-only tables', () => {
     expect(await attempt(() => w.update('business_events', { type: 'quote_lost' }, { id: e.id as string }))).toMatchObject({ error: { code: '42501' } });
     expect(w.rows('consents')).toHaveLength(1);
     expect(w.rows('consents')[0].granted).toBe(true);
+  });
+});
+
+describe('retention', () => {
+  it('the purge clears click ids after 90 days and removes the source of deleted requests; its answer keeps its shape', async () => {
+    const { w } = world();
+    const days = (n: number) => new Date(w.now.getTime() - n * 86_400_000).toISOString();
+    const row = (subject_id: string, age: number) => ({ subject_type: 'rfq', subject_id, channel: 'web_form', landing_path: '/de', gclid: 'Cj0KCQiA_abc-123', created_at: days(age) });
+    const second = RFQ.replace(/1$/, '2');
+    await w.insert('rfqs', [rfqRow('draft'), { ...rfqRow('draft'), id: second, rfq_number: 'RFQ-2' }]);
+    await w.insert('lead_attribution', [row(RFQ, 91), row(second, 89), row(RFQ.replace(/1$/, '3'), 1)]);
+    expect(await w.rpc('agent_retention_purge', {})).toEqual({ runs_deleted: 0, emails_deleted: 0, excerpts_cleared: 0, run_outputs_cleared: 0 });
+    expect(w.rows('lead_attribution').map((r) => [r.subject_id, r.landing_path, r.gclid])).toEqual([[RFQ, '/de', null], [second, '/de', 'Cj0KCQiA_abc-123']]);
   });
 });

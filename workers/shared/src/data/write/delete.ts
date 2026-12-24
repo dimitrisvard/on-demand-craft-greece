@@ -1,7 +1,8 @@
 // Delete path (PHASE7_SPEC.md §4.4.6, §4.6.4, §4.8 deny rules).
 //
 // `DELETE FROM <t> AS r WHERE <filters> AND <delete rule> RETURNING …`; without a filter → 400 21000. A table whose
-// hooks refuse deletes answers 403 42501 for every principal, the service principal included.
+// hooks refuse deletes (deny) answers 403 42501 for every principal, the service principal included. The
+// table's afterDelete hook statements follow in the same batch.
 
 import { pgError } from '../errors';
 import { hookDenial } from '../hooks';
@@ -26,7 +27,7 @@ export async function runDelete(core: WriteCore, bc: BuildContext, table: string
   if (where.length === 0) throw missingWhere('DELETE');
   const rule = policy(bc, table, 'delete', ROW_ALIAS);
   const stmt = deleteStatement(meta, andAll([whereFrag(bc, table, where, ROW_ALIAS), policyTerm(rule)]), returningFrag(bc, meta, o.returning));
-  const results = await core.batch([stmt], { table, command: 'delete' }, bc);
+  const results = await core.batch([stmt, ...(hooksOf(table)?.afterDelete?.() ?? [])], { table, command: 'delete' }, bc);
   const written = writtenRows(results);
   return { rows: await representation(core, bc, meta, o.returning, written, o.single), changes: written.length };
 }

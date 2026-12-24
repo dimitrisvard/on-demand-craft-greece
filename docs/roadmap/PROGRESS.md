@@ -37,7 +37,12 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - An RPC reports events with `rc.effect?.(...)`; the host stores them after the commit. Consumers of events hook in at
   `businessEvent()` in `workers/ops/src/queues/agent-events.ts` and must be safe to run twice.
 - The dashboard changes `rfqs` and `orders` by direct REST writes, not by RPC: `workers/ops/src/business/row-events.ts`
-  turns those into events.
+  turns those into events. Only a change counts (the row is read before the write). `order_status_changed` carries
+  `{ status | production_status, previous }`, one event per change, returns included: a consumer that mails keeps its own
+  key per order and status. "Was it quoted?": `workers/shared/src/business/quoted.ts`.
+- Visitor values that need consent: `src/lib/attribution.ts` keeps them in memory; `applyVisitConsent()` stores or removes
+  them after each click on the banner. A new stored entry also goes into `cookieTables()` (`middleware/labels/legalLabels.ts`).
+- A table hook may add statements to a delete: `afterDelete` in `workers/shared/src/data/hooks.ts`.
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
@@ -48,17 +53,21 @@ pictures); it was red before this run. The nightly full audit also reports `unkn
 
 - **Changed:** tables `lead_attribution`, `consents`, `business_events` and their writers (see the Map). The quote form
   sends where the visit began (`src/lib/attribution.ts`: landing path, referring host, utm, gclid; first page of the
-  browser session). The server cleans every value; a request without them (old open tab) works as before.
+  visit). Nothing is stored in the browser, and utm and gclid are not sent, unless the visitor accepted cookies; without
+  that a full page load starts the visit again. The server cleans every value; a request without them (old open tab) works as before.
   The Requests list shows the channel; older requests show what their own data tells.
 - **Events written now:** `rfq_received`, `quote_sent`, `quote_won`, `quote_lost`, `quote_expired`,
   `quote_counter_offer`, `order_created`, `order_status_changed`, `mail_bounced`, `mail_complained`.
 - **Differs from the plan text:** `rfq_received` comes from the RPC that stores the request, not from `rfq-notify.ts`,
   so form and e-mail share one place. The dashboard's direct writes are covered too, because staff quotes go that way.
+- **Privacy:** the cookie policy (14 languages) lists the new entry `mh_first_visit`; this text is visible without a flag.
+  Deleting a request deletes its source row; the monthly purge of the digest job clears click ids after 90 days (only
+  while that job and its purge are switched on).
 - **Checked:** web request, e-mail request and won quote each leave one attribution row and the right events (real
   engine on the migrated schema); missing tables, a dead queue and a hanging database change no answer. Requests list at
   390 and 1280 px and the capture in the browser, both with a stubbed backend. Full suite green.
 - **Flags:** none. **Migrations:** 0308 (three new tables, nothing changed). **Deploy:** pending; ops first
-- **Tests changed on purpose:** the lists of tables and hooks; two quote Workflow tests now expect the events on the queue. The local D1 test in
+- **Tests changed on purpose:** the lists of tables and hooks; a request in status `sent` that staff reject is now a lost quote; two quote Workflow tests now expect the events on the queue. The local D1 test in
   `scripts/phase7/test/schema.test.mjs` was already failing (its output buffer was too small for 300 migrations); it
   runs again, about 3 minutes.
 - **Not checked:** the real queue and Analytics Engine; a real bounce.

@@ -14,6 +14,8 @@
 //   - afterUpdate(patch) (optional, additive; BA7 with WP7-2): statements appended to the same batch right after the
 //     UPDATE statement (update path: once per call with the patch; merge upsert: once per row with that row's patch,
 //     after the row statements), before the policy guard. They must be harmless when no row changed.
+//   - afterDelete() (optional, additive; roadmap WP 1.1): statements appended to the same batch after the DELETE. They do
+//     not learn which rows went, so they must be harmless when none did, and they return no rows.
 //   - HookContext.schema (optional, additive): the engine's schema; the hook bodies encode with it (the generated
 //     schema when absent). updateClause() and hookedInsert() pass their schema argument.
 //   - deny: commands refused for every principal, the service principal included; hookDenial() gives the error.
@@ -49,6 +51,8 @@ export interface TableHooks {
   afterInsert?(row: Record<string, unknown>, hc: HookContext): SqlStatement[];
   /** Appended to the same batch right after the UPDATE (and after the row statements of a merge upsert); additive. */
   afterUpdate?(patch: Record<string, unknown>, hc: HookContext): SqlStatement[];
+  /** Appended to the same batch right after the DELETE; additive. */
+  afterDelete?(): SqlStatement[];
   /** RpcError code for refused commands. */
   deny?: { delete?: string; truncate?: string };
 }
@@ -379,6 +383,22 @@ const tenderConnectorsHooks: TableHooks = {
   },
 };
 
+// ===== rfqs (roadmap WP 1.1) =====
+
+/**
+ * Removes the source rows (landing path, click id) of requests that no longer exist. Attribution has no foreign key
+ * because its subject may be a request, a lead or a customer.
+ */
+export const RFQ_ATTRIBUTION_SWEEP: Readonly<SqlStatement> = Object.freeze({
+  sql: 'DELETE FROM "lead_attribution" WHERE "subject_type" = \'rfq\' AND NOT EXISTS (SELECT 1 FROM "rfqs" r WHERE r."id" = "lead_attribution"."subject_id")',
+  params: [],
+});
+
+const rfqsHooks: TableHooks = {
+  // Erasing a request erases where it came from.
+  afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }],
+};
+
 /** Hooks by table (§4.8). H-upd is not listed here: it applies to every table of updatedAtTables(). */
 export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
   // Append-only (roadmap WP 1.1): a withdrawal of a consent is a new row.
@@ -386,6 +406,7 @@ export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
   customers: customersHooks,
   feature_flags: featureFlagsHooks,
   marketing_events: marketingEventsHooks,
+  rfqs: rfqsHooks,
   stock_items: stockItemsHooks,
   tender_connectors: tenderConnectorsHooks,
 });

@@ -94,8 +94,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   file storage) and the e-mail provider (Resend). It should also say that an unfinished quote form, including name, e-mail and
   phone, is kept in the visitor's browser for up to 30 days. Send me "approved" and I will write the change in all 14 languages.
 - **Privacy policy, source of a request:** a quote request now also stores where the visit began: first page, referring
-  website, campaign values and the Google Ads click id. They are kept in the browser until the tab closes and are sent
-  only with the request. The policy should say so. Please also decide whether the click id may be kept without cookie consent.
+  website and, only when the visitor accepted cookies, campaign values and the Google Ads click id. Without that consent
+  nothing of it is stored in the browser. The privacy policy should say so. The cookie policy already lists the new entry
+  `mh_first_visit` in all 14 languages: please read that line.
 - **Legal notice section 2 and privacy section 5** were rewritten to describe Microns Hub as the manufacturer (the old text
   said "intermediation service that does not produce parts"). Please read them in English.
 - **Cookie policy** (new page `/{lang}/cookie-policy`): read it, including Google's cookie lifetimes (2 years and 90 days)

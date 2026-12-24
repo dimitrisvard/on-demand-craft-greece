@@ -7,7 +7,7 @@ import { signAccessToken } from '../../../shared/src/auth/session-token';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { emitEvent } from '../../src/business/events';
 import { ensureRfqAttribution, hasConsent, recordAttribution, recordConsent } from '../../src/business/records';
-import { rowWriteOf } from '../../src/business/row-events';
+import { prepareRowWrite, rowWriteOf } from '../../src/business/row-events';
 import { handleDataPlane } from '../../src/data-plane/app';
 import type { DataPlaneEnv } from '../../src/data-plane/env';
 import { dbFromEnv } from '../../src/db/factory';
@@ -91,10 +91,10 @@ describe('acceptance of WP 1.1', () => {
 
   it('an e-mail request leaves one attribution row and rfq_received, once', async () => {
     await db.insert('inbound_emails', { id: MAIL, message_id: '<m@example.test>', message_id_sha256: 'a'.repeat(64), mailbox: 'rfq', from_email: 'a@example.test', received_at: '2026-12-06T09:00:00Z' });
-    const payload = { company_name: 'Example', is_order: false as const, parts: [] };
+    const payload = { company_name: 'Example', is_order: false as const, parts: [], language: 'de' };
     const { rfq_id } = await createEmailRfq(db, MAIL, payload, 'techpilot');
     await createEmailRfq(db, MAIL, payload, 'techpilot');
-    expect(attributions()).toMatchObject([{ subject_id: rfq_id, channel: 'techpilot', landing_path: null }]);
+    expect(attributions()).toMatchObject([{ subject_id: rfq_id, channel: 'techpilot', language: 'de', landing_path: null }]);
     expect(events().map((e) => e.type)).toEqual(['rfq_received']);
   });
 
@@ -123,6 +123,7 @@ describe('acceptance of WP 1.1', () => {
     await setRfq('approved');
     const r = await call('POST', '/rest/v1/orders?select=*', [{ rfq_id: RFQ, status: 'new', title: 'x' }], { ...auth, prefer: 'return=representation' });
     const [order] = (await r.json()) as Array<{ id: string }>;
+    await call('PATCH', `/rest/v1/orders?id=eq.${order.id}`, { title: 'z', status: 'new' }, auth); // unchanged: no event
     for (const status of ['in_production', 'in_production']) await call('PATCH', `/rest/v1/orders?id=eq.${order.id}`, { status }, auth);
     await call('PATCH', `/rest/v1/orders?id=eq.${order.id}`, { title: 'y' }, auth);
     expect(events().map((e) => [e.type, e.subject_id])).toEqual([['quote_sent', RFQ], ['quote_won', RFQ], ['order_created', order.id], ['order_status_changed', order.id]]);
@@ -130,7 +131,7 @@ describe('acceptance of WP 1.1', () => {
   });
 
   it('a request declined before any offer is no lost quote; a write the row rules filter out leaves nothing', async () => {
-    await seedRfq({ status: 'sent' });
+    await seedRfq({ parts_details: [] });
     await new Promise((r) => setTimeout(r, 5)); // the row must be older than the request, which reads whole milliseconds
     await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status: 'sent' });
     expect(events()).toEqual([]);
@@ -140,6 +141,72 @@ describe('acceptance of WP 1.1', () => {
     await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status: 'sent' }, auth);
     await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status: 'rejected' }, auth);
     expect(events().map((e) => e.type)).toEqual(['quote_sent', 'quote_lost']);
+  });
+
+  it('a quote marked as received still wins: through the RPC and through the direct insert of "Convert to Order"', async () => {
+    const auth = await staff();
+    await seedRfq({ parts_details: [] }); // an offer whose prices are only in its PDF: the quote_sent event tells it
+    for (const status of ['sent', 'received']) await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status }, auth);
+    await call('POST', '/rest/v1/rpc/order_create_from_rfq', { p_rfq_id: RFQ }, auth);
+    expect(events().map((e) => e.type)).toEqual(['quote_sent', 'order_created', 'quote_won']);
+
+    const second = RFQ.replace(/1$/, '2');
+    await seedRfq({ id: second, rfq_number: 'RFQ-2', status: 'received' });
+    const r = await call('POST', '/rest/v1/orders?select=*', [{ rfq_id: second, status: 'new', title: 'x' }], { ...auth, prefer: 'return=representation' });
+    const [order] = (await r.json()) as Array<{ id: string }>;
+    expect(events().slice(3)).toMatchObject([{ type: 'order_created', subject_id: order.id }, { type: 'quote_won', subject_id: second, payload: { order_id: order.id } }]);
+    expect(attributions().map((a) => a.subject_id)).toEqual([RFQ, second]);
+  });
+
+  it('a quote sent before this log existed is lost when staff reject it', async () => {
+    const auth = await staff();
+    await seedRfq({ status: 'received' });
+    const second = RFQ.replace(/1$/, '2');
+    await seedRfq({ id: second, rfq_number: 'RFQ-2', status: 'received', parts_details: [] });
+    await db.insert('quote_workflows', { rfq_id: second, quote_version: 1, workflow_instance_id: `quote-${second}-v1`, sent_at: '2026-11-01T09:00:00Z' });
+    const third = RFQ.replace(/1$/, '3');
+    await seedRfq({ id: third, rfq_number: 'RFQ-3', status: 'received', parts_details: [] });
+    for (const id of [RFQ, second, third]) await call('PATCH', `/rest/v1/rfqs?id=eq.${id}`, { status: 'rejected' }, auth);
+    expect(events().map((e) => [e.type, e.subject_id])).toEqual([['quote_lost', RFQ], ['quote_lost', second]]);
+  });
+
+  it('every change of an order is one event with the value before it: status, production status, a return', async () => {
+    const auth = await staff();
+    const [o] = await db.insert('orders', { status: 'new', title: 'x' }, { returning: 'id' });
+    const patch = async (body: Record<string, unknown>) => {
+      await call('PATCH', `/rest/v1/orders?id=eq.${o.id}`, body, auth);
+      await new Promise((r) => setTimeout(r, 3)); // the time of the change is part of its key
+    };
+    await patch({ production_status: 'in_production', start_date: '2026-12-24T00:00:00Z' });
+    await patch({ production_status: 'in_production' });
+    await patch({ status: 'completed', production_status: 'completed' });
+    await patch({ status: 'new' });
+    await patch({ status: 'completed' });
+    expect(events().map((e) => e.payload)).toEqual([
+      { production_status: 'in_production', previous: 'pending' },
+      { status: 'completed', previous: 'new' },
+      { production_status: 'completed', previous: 'in_production' },
+      { status: 'new', previous: 'completed' },
+      { status: 'completed', previous: 'new' },
+    ]);
+  });
+
+  it('a direct order of the public form, which asks for no rows back, leaves order_created and no won quote', async () => {
+    const r = await call('POST', '/rest/v1/rpc/create_public_rfq', { p_payload: { ...PAYLOAD, is_order: true } });
+    const [rfq] = (await r.json()) as Array<{ id: string }>;
+    expect((await call('POST', '/rest/v1/orders', [{ rfq_id: rfq.id, status: 'new', title: 'x', total_amount: 0 }], { prefer: 'return=minimal' })).status).toBe(201);
+    const [order] = sqlite.rows('SELECT id FROM orders');
+    expect(events().slice(1)).toEqual([{ type: 'order_created', subject_type: 'order', subject_id: order.id, payload: { rfq_id: rfq.id } }]);
+  });
+
+  it('deleting a request deletes its source, and only its own', async () => {
+    const auth = await staff();
+    const second = RFQ.replace(/1$/, '2');
+    for (const [id, n] of [[RFQ, 1], [second, 2]] as const) await seedRfq({ id, rfq_number: `RFQ-${n}` });
+    for (const subject_id of [RFQ, second]) await recordAttribution(db, { subject_type: 'rfq', subject_id, channel: 'web_form', gclid: 'Cj0KCQiA_abc-123' });
+    await recordAttribution(db, { subject_type: 'lead', subject_id: 'l-1', channel: 'reddit' });
+    expect((await call('DELETE', `/rest/v1/rfqs?id=eq.${RFQ}`, undefined, auth)).status).toBe(204);
+    expect(attributions().map((a) => a.subject_id)).toEqual([second, 'l-1']);
   });
 });
 
@@ -159,6 +226,16 @@ describe('nothing here can fail or delay the work', () => {
     queue.send = () => new Promise(() => undefined);
     const r = await handleDataPlane(new Request(`${BASE}/rest/v1/rpc/create_public_rfq`, { method: 'POST', headers: { apikey: 'anon' }, body: JSON.stringify({ p_payload: PAYLOAD }) }), env, ctx);
     expect([r.status, waiting > 0]).toEqual([200, true]);
+  });
+
+  it('the read before a direct write: bad body, failing or hanging database give no event and hold nothing up', async () => {
+    const w = { kind: 'order_status' as const, id: RFQ };
+    const request = (body: string) => new Request(BASE, { method: 'PATCH', body });
+    const status = '{"status":"completed"}';
+    expect(await prepareRowWrite(db, w, request('{'))).toBeNull();
+    expect(await prepareRowWrite(db, w, request('{"title":"x"}'))).toBeNull();
+    expect(await prepareRowWrite({ select: async () => { throw new Error('x'); } } as unknown as Db, w, request(status))).toBeNull();
+    expect(await prepareRowWrite({ select: () => new Promise(() => undefined) } as unknown as Db, w, request(status), 20)).toBeNull();
   });
 
   it('emitEvent: a hanging database ends as late, a dead queue keeps the row, bad input is refused', async () => {

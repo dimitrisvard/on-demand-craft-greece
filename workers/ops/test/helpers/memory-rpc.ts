@@ -1330,6 +1330,10 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   }
   const outputs = indexWhere(tables, 'agent_runs', (r) => nn(r.output) && before(r.started_at, addMs(at, -90 * DAY_MS)) && !inList(r.status, open));
   for (const i of outputs) updateRow(tables, 'agent_runs', i, { output: null }, now);
+  const clicks = indexWhere(tables, 'lead_attribution', (r) => nn(r.gclid) && before(r.created_at, addMs(at, -90 * DAY_MS)));
+  for (const i of clicks) updateRow(tables, 'lead_attribution', i, { gclid: null }, now);
+  const requests = new Set(rowsOf(tables, 'rfqs').map((r) => r.id));
+  for (const i of indexWhere(tables, 'lead_attribution', (r) => r.subject_type === 'rfq' && !requests.has(r.subject_id)).reverse()) deleteRow(tables, 'lead_attribution', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 
