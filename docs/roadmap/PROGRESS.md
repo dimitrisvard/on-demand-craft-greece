@@ -16,9 +16,9 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 9 | WP 1.7 Monday brief additions | done | |
-| 10 | WP 2.1 Quote without an account | done, needs owner test | |
-| 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | |
-| 16 | WP 3.1 Site index | done, index still to be filled in production | |
+| 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
+| 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
+| 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
 
@@ -267,7 +267,8 @@ What visitors can see without a switch; newest last.
   Chromium with stubbed data (`screenshots/wp-2-2-reading-390.png`). Resend documentation (key kept 24 h, 409 for another content) and the image limits of the AI
   provider read on 24 Dec.
 - **Not checked:** a real model answer and its cost per mail (the run and Settings show it), a real mail.
-- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0322 (flag row). **Deploy:** pending; ops first.
+- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0322 (flag row). **Deploy:** 24 Dec, ops `5ab9530a`, site
+  `cc2b124c-6704-406b-85cd-e2735635cd5c`; ops first.
 - **Tests changed on purpose:** card limit 12 to 22, number of sample mails, counts of flags and revisions (two of them were
   already behind since WP 2.1).
 - **Owner:** `OWNER-TASKS.md` C11; text in `docs/roadmap/drafts/reading-requests-with-ai.md`.
@@ -294,7 +295,8 @@ What visitors can see without a switch; newest last.
 - **Checked:** tests over the real data plane and migrated schema (acceptance path, three-case comparison byte for byte, roles,
   double use, cross-site posts, no secret in logs or tables). In Chromium at 390 px with the real page, ops code and SQLite: form,
   mail, link, portal, second use, acceptance with details, link from `/login`; file storage and mail sending were stubs.
-- **Flags:** `quote.no_account`, `quote.turnstile_enforce`, both off. **Migrations:** 0320 (table), 0321 (flags). **Deploy:** pending; ops first.
+- **Flags:** `quote.no_account`, `quote.turnstile_enforce`, both off. **Migrations:** 0320 (table), 0321 (flags). **Deploy:** 24 Dec, ops `5ab9530a`, site
+  `cc2b124c-6704-406b-85cd-e2735635cd5c`; ops first.
 - **Tests changed on purpose:** answer of `create_public_rfq` for visitors, lists and counts of tables and flags, names
   of site settings in the flag list, the rule that the quote form never waits for a security check (now: only with its flag).
 - **Not checked:** real mail, a real Turnstile widget on the quote form, the country header in production.
@@ -325,7 +327,8 @@ What visitors can see without a switch; newest last.
   nothing; one changed sentence embeds one section; unpublish and publish again; new empty index; flag off in the middle; cap
   reached; no binding; a batch stopped at each write and the page changed before the next try; an interrupted refill; home page FAQ;
   setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green before the review; after it the tests concerned.
-- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** 0318 (table `site_index_pages`), 0319 (flag row). **Deploy:** pending; ops only
+- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** 0318 (table `site_index_pages`), 0319 (flag row). **Deploy:** 24 Dec, ops `b885ba9f`, site
+  `82814aec-acae-4b93-bfdc-26286d757474`
 - **Tests changed on purpose:** lists of tables, flag revisions, schedule, the last steps of `content-daily`, the stub guard text.
 - **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index. Vectorize takes at most 100 ids per
   deletion according to several public projects; its documentation does not say so.
