@@ -117,6 +117,13 @@
         "form": "quote",
         "reason": "server",
         "count": 7
+      },
+      {
+        "id": "f7000000-0000-4000-8000-000000000006",
+        "day": "2026-10-09",
+        "form": "quote",
+        "reason": "security_check",
+        "count": 1
       }
     ],
     "site_findings": [
@@ -185,6 +192,11 @@
     },
     {
       "section": "costs",
+      "figure": "Read drawings of web requests: this month so far (now)",
+      "value": "0.00 USD of 10.00 USD"
+    },
+    {
+      "section": "costs",
       "figure": "Prepare quotes: this month so far (now)",
       "value": "0.08 USD (no cap)"
     },
@@ -197,6 +209,11 @@
       "section": "costs",
       "figure": "Daily article: this month so far (now)",
       "value": "0.13 USD (no cap)"
+    },
+    {
+      "section": "costs",
+      "figure": "Search index of the website: this month so far (now)",
+      "value": "0.00 USD of 2.00 USD"
     },
     {
       "section": "costs",
@@ -216,7 +233,7 @@
     {
       "section": "mail_forms",
       "figure": "quote form: failed attempts",
-      "value": "9"
+      "value": "10"
     },
     {
       "section": "mail_forms",
@@ -227,6 +244,11 @@
       "section": "mail_forms",
       "figure": "quote form: too many in a short time",
       "value": "4"
+    },
+    {
+      "section": "mail_forms",
+      "figure": "quote form: security check not passed",
+      "value": "1"
     },
     {
       "section": "site",

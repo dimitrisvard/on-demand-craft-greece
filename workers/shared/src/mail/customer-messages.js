@@ -3,7 +3,11 @@
 //
 // Used by
 //   - workers/ops/src/data-plane/rfq-notify.ts   request confirmation after the quote form (rfq_received)
-//   - workers/ops/src/data-plane/auth/mail.ts    password reset (password_reset) and account link (account_link)
+//   - workers/ops/src/mail-out/rfq-ack.ts         acknowledgement of a request that came by e-mail (rfq_received_email,
+//                                                with the steps and the portal texts of rfq_received)
+//   - workers/ops/src/data-plane/auth/mail.ts    password reset (password_reset), account link (account_link) and
+//                                                the requested portal link (portal_link)
+//   - workers/ops/src/data-plane/auth/access-page.ts  the page behind a portal link (access_page)
 //   - api/emails.js (run by the site Worker)      contact-form auto-reply (contact_reply), quote sent from the
 //                                                 dashboard with the offer PDF (quote_sent), legacy confirmation
 //   - workers/ops/src/orders/                    order status mails, review request, reorder reminder (order*) and
@@ -14,8 +18,8 @@
 //     both the site Worker and the Vercel rollback, imports the same file as the TypeScript Workers.
 //   - Staff alerts stay in English and are not in this file.
 //   - No reply-time promise, lead time, certification or customer name (docs/rebuild/FACTS.md, rule 8). The only
-//     durations are the validity of the auth links (one hour, 24 hours), which the auth code enforces.
-//   - Placeholders are {name}, {number}, {qty}, {files}, {phone}, {link}, {carrier}, {tracking} and {stars}. The texts hold no HTML; callers escape them.
+//     durations are the validity of the auth links (one hour, 24 hours, 7 days), which the auth code enforces.
+//   - Placeholders are {name}, {number}, {qty}, {files}, {count}, {phone}, {link}, {carrier}, {tracking} and {stars}. The texts hold no HTML; callers escape them.
 //   - A key missing in a language falls back to the English text of that key.
 
 /** The site languages (src/i18n, middleware/labels). */
@@ -41,6 +45,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. We reply with a quote, or with questions if something is unclear.',
       step3: '3. You accept the quote and we start production.',
       add: 'If a file is missing or you want to add notes, reply to this e-mail and mention {number}.',
+      portal: 'You can follow this request and see our quote in your customer portal. You need no password; the link works once and for 7 days:',
+      portal_button: 'Open my customer portal',
+    },
+    rfq_received_email: {
+      subject: 'We received your quote request {number}',
+      thanks: 'Thank you for your e-mail. We have received your quote request and registered it under the number {number}.',
+      files_count: 'Files received: {count}',
+      add: 'If you sent more files or something in your request changes, reply to this e-mail and mention {number}.',
     },
     contact_reply: {
       subject: 'Thank you for contacting Microns Hub',
@@ -131,6 +143,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'To order the same parts again, open this page:',
       changes: 'If something has changed, reply to this e-mail and tell us what is different.',
     },
+    portal_link: {
+      subject: 'Your link to the Microns Hub customer portal',
+      intro: 'You asked for a link to sign in to your Microns Hub customer portal.',
+      action: 'Open this link within 7 days; it works once:',
+      button: 'Open my customer portal',
+      outro: 'If you did not ask for this, you can ignore this e-mail.',
+    },
+    access_page: {
+      title: 'Microns Hub customer portal',
+      open: 'Your requests, quotes and orders are one click away.',
+      open_button: 'Open my customer portal',
+      first_link: 'If you set a password earlier, the first link you open may end it. You can choose a new one on the sign-in page with “Forgot your password?”.',
+      expired: 'This link has already been used or is no longer valid. We can e-mail you a new one.',
+      email: 'E-mail address',
+      send: 'Send me a new link',
+      sent: 'If we have a request or an account for this address, a new link is on its way to you.',
+      busy: 'Too many attempts. Wait a minute and try again.',
+      script: 'Turn on JavaScript in your browser to open this link.',
+    },
   },
 
   cs: {
@@ -147,6 +178,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Pošleme Vám cenovou nabídku, nebo se zeptáme, pokud bude něco nejasné.',
       step3: '3. Nabídku přijmete a my zahájíme výrobu.',
       add: 'Pokud chybí některý soubor nebo chcete doplnit poznámky, odpovězte na tento e-mail a uveďte číslo {number}.',
+      portal: 'Tuto poptávku i naši nabídku můžete sledovat ve svém zákaznickém portálu. Heslo nepotřebujete; odkaz funguje jednou a po dobu 7 dnů:',
+      portal_button: 'Otevřít zákaznický portál',
+    },
+    rfq_received_email: {
+      subject: 'Vaši poptávku {number} jsme přijali',
+      thanks: 'Děkujeme za Váš e-mail. Poptávku jsme přijali a vedeme ji pod číslem {number}.',
+      files_count: 'Počet přijatých souborů: {count}',
+      add: 'Pokud jste poslali více souborů nebo se ve Vaší poptávce něco změní, odpovězte na tento e-mail a uveďte číslo {number}.',
     },
     contact_reply: {
       subject: 'Děkujeme, že jste kontaktovali Microns Hub',
@@ -237,6 +276,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Chcete-li stejné díly objednat znovu, otevřete tuto stránku:',
       changes: 'Pokud se něco změnilo, odpovězte na tento e-mail a napište nám, co je jinak.',
     },
+    portal_link: {
+      subject: 'Váš odkaz do zákaznického portálu Microns Hub',
+      intro: 'Požádali jste o odkaz pro přihlášení do zákaznického portálu Microns Hub.',
+      action: 'Otevřete tento odkaz do 7 dnů; funguje jednou:',
+      button: 'Otevřít zákaznický portál',
+      outro: 'Pokud jste o odkaz nežádali, můžete tento e-mail ignorovat.',
+    },
+    access_page: {
+      title: 'Zákaznický portál Microns Hub',
+      open: 'Vaše poptávky, nabídky a objednávky jsou na jedno kliknutí.',
+      open_button: 'Otevřít zákaznický portál',
+      first_link: 'Pokud jste si dříve nastavili heslo, může přestat platit po otevření prvního odkazu. Nové si zvolíte na přihlašovací stránce přes „Zapomněli jste heslo?“.',
+      expired: 'Tento odkaz už byl použit nebo přestal platit. Můžeme Vám poslat nový e-mailem.',
+      email: 'E-mailová adresa',
+      send: 'Poslat nový odkaz',
+      sent: 'Pokud pro tuto adresu máme poptávku nebo účet, nový odkaz je na cestě k Vám.',
+      busy: 'Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.',
+      script: 'Pro otevření odkazu zapněte v prohlížeči JavaScript.',
+    },
   },
 
   da: {
@@ -253,6 +311,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Vi svarer med et tilbud eller med spørgsmål, hvis noget er uklart.',
       step3: '3. Du accepterer tilbuddet, og vi går i gang med produktionen.',
       add: 'Hvis en fil mangler, eller du vil tilføje bemærkninger, så svar på denne e-mail og angiv nummer {number}.',
+      portal: 'Du kan følge denne forespørgsel og se vores tilbud i din kundeportal. Du behøver ingen adgangskode; linket virker én gang og i 7 dage:',
+      portal_button: 'Åbn min kundeportal',
+    },
+    rfq_received_email: {
+      subject: 'Vi har modtaget din tilbudsforespørgsel {number}',
+      thanks: 'Tak for din e-mail. Vi har modtaget din tilbudsforespørgsel og registreret den under nummer {number}.',
+      files_count: 'Antal modtagne filer: {count}',
+      add: 'Hvis du har sendt flere filer, eller noget i din forespørgsel ændrer sig, så svar på denne e-mail og angiv nummer {number}.',
     },
     contact_reply: {
       subject: 'Tak for din henvendelse til Microns Hub',
@@ -343,6 +409,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Åbn denne side for at bestille de samme emner igen:',
       changes: 'Hvis noget har ændret sig, så svar på denne e-mail, og fortæl os, hvad der er anderledes.',
     },
+    portal_link: {
+      subject: 'Dit link til Microns Hubs kundeportal',
+      intro: 'Du har bedt om et link til at logge ind i din kundeportal hos Microns Hub.',
+      action: 'Åbn dette link inden for 7 dage; det virker én gang:',
+      button: 'Åbn min kundeportal',
+      outro: 'Hvis du ikke har bedt om dette, kan du se bort fra denne e-mail.',
+    },
+    access_page: {
+      title: 'Microns Hubs kundeportal',
+      open: 'Dine forespørgsler, tilbud og ordrer er kun ét klik væk.',
+      open_button: 'Åbn min kundeportal',
+      first_link: 'Hvis du tidligere har valgt en adgangskode, kan den holde op med at gælde, når du åbner det første link. Du kan vælge en ny på login-siden under „Har du glemt din adgangskode?“.',
+      expired: 'Dette link er allerede brugt eller gælder ikke længere. Vi kan sende dig et nyt på e-mail.',
+      email: 'E-mailadresse',
+      send: 'Send mig et nyt link',
+      sent: 'Hvis vi har en forespørgsel eller en konto med denne adresse, er et nyt link på vej til dig.',
+      busy: 'For mange forsøg. Vent et minut, og prøv igen.',
+      script: 'Slå JavaScript til i din browser for at åbne linket.',
+    },
   },
 
   de: {
@@ -359,6 +444,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Wir senden Ihnen ein Angebot oder melden uns mit Rückfragen, falls etwas unklar ist.',
       step3: '3. Sie nehmen das Angebot an, und wir beginnen mit der Fertigung.',
       add: 'Fehlt eine Datei oder möchten Sie Hinweise ergänzen, antworten Sie einfach auf diese E-Mail und nennen Sie die Nummer {number}.',
+      portal: 'Sie können diese Anfrage und unser Angebot in Ihrem Kundenportal verfolgen. Ein Passwort ist nicht nötig; der Link gilt 7 Tage und funktioniert einmal:',
+      portal_button: 'Kundenportal öffnen',
+    },
+    rfq_received_email: {
+      subject: 'Wir haben Ihre Angebotsanfrage {number} erhalten',
+      thanks: 'Vielen Dank für Ihre E-Mail. Wir haben Ihre Angebotsanfrage erhalten und führen sie unter der Nummer {number}.',
+      files_count: 'Erhaltene Dateien: {count}',
+      add: 'Haben Sie mehr Dateien gesendet oder ändert sich etwas an Ihrer Anfrage, antworten Sie einfach auf diese E-Mail und nennen Sie die Nummer {number}.',
     },
     contact_reply: {
       subject: 'Vielen Dank für Ihre Nachricht an Microns Hub',
@@ -449,6 +542,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Um dieselben Teile erneut zu bestellen, öffnen Sie diese Seite:',
       changes: 'Wenn sich etwas geändert hat, antworten Sie auf diese E-Mail und schreiben Sie uns, was anders ist.',
     },
+    portal_link: {
+      subject: 'Ihr Link zum Microns Hub Kundenportal',
+      intro: 'Sie haben einen Link zur Anmeldung in Ihrem Microns Hub Kundenportal angefordert.',
+      action: 'Öffnen Sie diesen Link innerhalb von 7 Tagen; er funktioniert einmal:',
+      button: 'Kundenportal öffnen',
+      outro: 'Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren.',
+    },
+    access_page: {
+      title: 'Microns Hub Kundenportal',
+      open: 'Ihre Anfragen, Angebote und Aufträge sind nur einen Klick entfernt.',
+      open_button: 'Kundenportal öffnen',
+      first_link: 'Falls Sie früher ein Passwort festgelegt haben, kann es mit dem ersten geöffneten Link ungültig werden. Ein neues legen Sie auf der Anmeldeseite über „Passwort vergessen?“ fest.',
+      expired: 'Dieser Link wurde bereits verwendet oder ist nicht mehr gültig. Wir können Ihnen einen neuen per E-Mail senden.',
+      email: 'E-Mail-Adresse',
+      send: 'Neuen Link senden',
+      sent: 'Wenn uns zu dieser Adresse eine Anfrage oder ein Konto vorliegt, ist ein neuer Link unterwegs zu Ihnen.',
+      busy: 'Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.',
+      script: 'Aktivieren Sie JavaScript in Ihrem Browser, um diesen Link zu öffnen.',
+    },
   },
 
   es: {
@@ -465,6 +577,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Le respondemos con un presupuesto o con preguntas si algo no está claro.',
       step3: '3. Usted acepta el presupuesto y comenzamos la fabricación.',
       add: 'Si falta algún archivo o desea añadir comentarios, responda a este correo indicando el número {number}.',
+      portal: 'Puede seguir esta solicitud y ver nuestro presupuesto en su portal de cliente. No necesita contraseña; el enlace funciona una sola vez y durante 7 días:',
+      portal_button: 'Abrir mi portal de cliente',
+    },
+    rfq_received_email: {
+      subject: 'Hemos recibido su solicitud de presupuesto {number}',
+      thanks: 'Gracias por su correo. Hemos recibido su solicitud de presupuesto y la hemos registrado con el número {number}.',
+      files_count: 'Archivos recibidos: {count}',
+      add: 'Si nos envió más archivos o cambia algo en su solicitud, responda a este correo indicando el número {number}.',
     },
     contact_reply: {
       subject: 'Gracias por contactar con Microns Hub',
@@ -555,6 +675,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Para volver a pedir las mismas piezas, abra esta página:',
       changes: 'Si algo ha cambiado, responda a este correo y díganos qué es diferente.',
     },
+    portal_link: {
+      subject: 'Su enlace al portal de cliente de Microns Hub',
+      intro: 'Ha solicitado un enlace para entrar en su portal de cliente de Microns Hub.',
+      action: 'Abra este enlace en un plazo de 7 días; funciona una sola vez:',
+      button: 'Abrir mi portal de cliente',
+      outro: 'Si no lo ha solicitado, puede ignorar este correo.',
+    },
+    access_page: {
+      title: 'Portal de cliente de Microns Hub',
+      open: 'Sus solicitudes, presupuestos y pedidos están a un clic.',
+      open_button: 'Abrir mi portal de cliente',
+      first_link: 'Si estableció una contraseña anteriormente, puede dejar de ser válida al abrir el primer enlace. Puede elegir una nueva en la página de inicio de sesión, en «¿Ha olvidado su contraseña?».',
+      expired: 'Este enlace ya se ha utilizado o ha dejado de ser válido. Podemos enviarle uno nuevo por correo.',
+      email: 'Correo electrónico',
+      send: 'Enviarme un enlace nuevo',
+      sent: 'Si tenemos una solicitud o una cuenta con esta dirección, recibirá un enlace nuevo en breve.',
+      busy: 'Demasiados intentos. Espere un minuto y vuelva a intentarlo.',
+      script: 'Active JavaScript en su navegador para abrir este enlace.',
+    },
   },
 
   fi: {
@@ -571,6 +710,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Lähetämme sinulle tarjouksen tai kysymyksiä, jos jokin on epäselvää.',
       step3: '3. Hyväksyt tarjouksen, ja aloitamme valmistuksen.',
       add: 'Jos tiedosto puuttuu tai haluat lisätä huomautuksia, vastaa tähän sähköpostiin ja mainitse numero {number}.',
+      portal: 'Voit seurata tätä tarjouspyyntöä ja nähdä tarjouksemme asiakasportaalissasi. Salasanaa ei tarvita; linkki toimii kerran ja on voimassa 7 päivää:',
+      portal_button: 'Avaa asiakasportaali',
+    },
+    rfq_received_email: {
+      subject: 'Olemme vastaanottaneet tarjouspyyntösi {number}',
+      thanks: 'Kiitos sähköpostistasi. Olemme vastaanottaneet tarjouspyyntösi ja kirjanneet sen numerolla {number}.',
+      files_count: 'Vastaanotettuja tiedostoja: {count}',
+      add: 'Jos lähetit useampia tiedostoja tai jokin tarjouspyynnössäsi muuttuu, vastaa tähän sähköpostiin ja mainitse numero {number}.',
     },
     contact_reply: {
       subject: 'Kiitos, että otit yhteyttä Microns Hubiin',
@@ -661,6 +808,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Jos haluat tilata samat osat uudelleen, avaa tämä sivu:',
       changes: 'Jos jokin on muuttunut, vastaa tähän sähköpostiin ja kerro, mikä on toisin.',
     },
+    portal_link: {
+      subject: 'Linkkisi Microns Hubin asiakasportaaliin',
+      intro: 'Pyysit linkkiä, jolla kirjaudut Microns Hubin asiakasportaaliin.',
+      action: 'Avaa tämä linkki 7 päivän kuluessa; se toimii kerran:',
+      button: 'Avaa asiakasportaali',
+      outro: 'Jos et pyytänyt tätä, voit jättää tämän sähköpostin huomiotta.',
+    },
+    access_page: {
+      title: 'Microns Hubin asiakasportaali',
+      open: 'Tarjouspyyntösi, tarjouksesi ja tilauksesi ovat yhden napsautuksen päässä.',
+      open_button: 'Avaa asiakasportaali',
+      first_link: 'Jos olet aiemmin asettanut salasanan, se voi lakata toimimasta, kun avaat ensimmäisen linkin. Voit valita uuden kirjautumissivulla kohdasta ”Unohditko salasanasi?”.',
+      expired: 'Tämä linkki on jo käytetty tai se ei ole enää voimassa. Voimme lähettää sinulle uuden sähköpostitse.',
+      email: 'Sähköpostiosoite',
+      send: 'Lähetä uusi linkki',
+      sent: 'Jos meillä on tälle osoitteelle tarjouspyyntö tai tili, uusi linkki on matkalla sinulle.',
+      busy: 'Liian monta yritystä. Odota minuutti ja yritä uudelleen.',
+      script: 'Ota JavaScript käyttöön selaimessasi, jotta voit avata linkin.',
+    },
   },
 
   fr: {
@@ -677,6 +843,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: "2. Nous vous répondons avec un devis, ou avec des questions si un point n'est pas clair.",
       step3: '3. Vous acceptez le devis et nous lançons la fabrication.',
       add: "S'il manque un fichier ou si vous souhaitez ajouter des remarques, répondez à cet e-mail en indiquant le numéro {number}.",
+      portal: 'Vous pouvez suivre cette demande et consulter notre devis dans votre espace client. Aucun mot de passe n’est nécessaire ; le lien fonctionne une seule fois, pendant 7 jours :',
+      portal_button: 'Ouvrir mon espace client',
+    },
+    rfq_received_email: {
+      subject: 'Nous avons bien reçu votre demande de devis {number}',
+      thanks: 'Merci pour votre e-mail. Nous avons bien reçu votre demande de devis et l’avons enregistrée sous le numéro {number}.',
+      files_count: 'Fichiers reçus : {count}',
+      add: 'Si vous avez envoyé d’autres fichiers ou si un point de votre demande change, répondez à cet e-mail en indiquant le numéro {number}.',
     },
     contact_reply: {
       subject: "Merci d'avoir contacté Microns Hub",
@@ -767,6 +941,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Pour commander à nouveau les mêmes pièces, ouvrez cette page :',
       changes: 'Si quelque chose a changé, répondez à cet e-mail en nous indiquant ce qui est différent.',
     },
+    portal_link: {
+      subject: 'Votre lien vers l’espace client Microns Hub',
+      intro: 'Vous avez demandé un lien pour vous connecter à votre espace client Microns Hub.',
+      action: 'Ouvrez ce lien dans les 7 jours ; il fonctionne une seule fois :',
+      button: 'Ouvrir mon espace client',
+      outro: 'Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail.',
+    },
+    access_page: {
+      title: 'Espace client Microns Hub',
+      open: 'Vos demandes, devis et commandes sont à portée de clic.',
+      open_button: 'Ouvrir mon espace client',
+      first_link: 'Si vous aviez déjà défini un mot de passe, il peut cesser d’être valable à l’ouverture du premier lien. Vous pourrez en choisir un nouveau sur la page de connexion, via « Mot de passe oublié ? ».',
+      expired: 'Ce lien a déjà été utilisé ou n’est plus valable. Nous pouvons vous en envoyer un nouveau par e-mail.',
+      email: 'Adresse e-mail',
+      send: 'M’envoyer un nouveau lien',
+      sent: 'Si nous avons une demande ou un compte pour cette adresse, un nouveau lien est en route vers vous.',
+      busy: 'Trop de tentatives. Patientez une minute, puis réessayez.',
+      script: 'Activez JavaScript dans votre navigateur pour ouvrir ce lien.',
+    },
   },
 
   hu: {
@@ -783,6 +976,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Árajánlattal válaszolunk, vagy kérdéseket teszünk fel, ha valami nem egyértelmű.',
       step3: '3. Ön elfogadja az árajánlatot, mi pedig megkezdjük a gyártást.',
       add: 'Ha hiányzik egy fájl, vagy megjegyzést szeretne hozzáadni, válaszoljon erre az e-mailre, és adja meg a(z) {number} számot.',
+      portal: 'Ezt az ajánlatkérést és az árajánlatunkat az ügyfélportálon követheti. Jelszóra nincs szükség; a hivatkozás egyszer használható, 7 napig:',
+      portal_button: 'Ügyfélportál megnyitása',
+    },
+    rfq_received_email: {
+      subject: 'Megkaptuk ajánlatkérését ({number})',
+      thanks: 'Köszönjük e-mailjét. Ajánlatkérését megkaptuk, és {number} számon rögzítettük.',
+      files_count: 'Beérkezett fájlok száma: {count}',
+      add: 'Ha ennél több fájlt küldött, vagy valami változik az ajánlatkérésében, válaszoljon erre az e-mailre, és adja meg a(z) {number} számot.',
     },
     contact_reply: {
       subject: 'Köszönjük, hogy felvette a kapcsolatot a Microns Hubbal',
@@ -873,6 +1074,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Ha ugyanezeket az alkatrészeket újra megrendelné, nyissa meg ezt az oldalt:',
       changes: 'Ha valami megváltozott, válaszoljon erre az e-mailre, és írja meg, mi más.',
     },
+    portal_link: {
+      subject: 'Az Ön hivatkozása a Microns Hub ügyfélportálhoz',
+      intro: 'Ön hivatkozást kért a Microns Hub ügyfélportálra való belépéshez.',
+      action: 'Nyissa meg ezt a hivatkozást 7 napon belül; egyszer használható:',
+      button: 'Ügyfélportál megnyitása',
+      outro: 'Ha nem Ön kérte, hagyja figyelmen kívül ezt az e-mailt.',
+    },
+    access_page: {
+      title: 'Microns Hub ügyfélportál',
+      open: 'Ajánlatkérései, árajánlatai és rendelései egy kattintásra vannak.',
+      open_button: 'Ügyfélportál megnyitása',
+      first_link: 'Ha korábban már beállított jelszót, az az első hivatkozás megnyitásakor érvényét veszítheti. Újat a bejelentkezési oldalon, az „Elfelejtette a jelszavát?” lehetőséggel adhat meg.',
+      expired: 'Ezt a hivatkozást már felhasználták, vagy lejárt. E-mailben tudunk újat küldeni Önnek.',
+      email: 'E-mail-cím',
+      send: 'Új hivatkozást kérek',
+      sent: 'Ha ehhez a címhez tartozik nálunk ajánlatkérés vagy fiók, az új hivatkozás már úton van Önhöz.',
+      busy: 'Túl sok próbálkozás. Várjon egy percet, majd próbálja újra.',
+      script: 'A hivatkozás megnyitásához kapcsolja be a JavaScriptet a böngészőjében.',
+    },
   },
 
   it: {
@@ -889,6 +1109,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Le rispondiamo con un preventivo, oppure con delle domande se qualcosa non è chiaro.',
       step3: '3. Lei accetta il preventivo e avviamo la produzione.',
       add: 'Se manca un file o desidera aggiungere delle note, risponda a questa e-mail indicando il numero {number}.',
+      portal: 'Può seguire questa richiesta e vedere il nostro preventivo nella Sua area clienti. Non serve alcuna password; il link funziona una sola volta, per 7 giorni:',
+      portal_button: 'Aprire la mia area clienti',
+    },
+    rfq_received_email: {
+      subject: 'Abbiamo ricevuto la Sua richiesta di preventivo {number}',
+      thanks: 'Grazie per la Sua e-mail. Abbiamo ricevuto la Sua richiesta di preventivo e l’abbiamo registrata con il numero {number}.',
+      files_count: 'File ricevuti: {count}',
+      add: 'Se ha inviato altri file o se qualcosa nella Sua richiesta cambia, risponda a questa e-mail indicando il numero {number}.',
     },
     contact_reply: {
       subject: 'Grazie per aver contattato Microns Hub',
@@ -979,6 +1207,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Per ordinare di nuovo gli stessi pezzi, apra questa pagina:',
       changes: 'Se qualcosa è cambiato, risponda a questa e-mail e ci dica che cosa è diverso.',
     },
+    portal_link: {
+      subject: 'Il Suo link per l’area clienti Microns Hub',
+      intro: 'Ha chiesto un link per accedere alla Sua area clienti Microns Hub.',
+      action: 'Apra questo link entro 7 giorni; funziona una sola volta:',
+      button: 'Aprire la mia area clienti',
+      outro: 'Se non lo ha chiesto Lei, può ignorare questa e-mail.',
+    },
+    access_page: {
+      title: 'Area clienti Microns Hub',
+      open: 'Le Sue richieste, i preventivi e gli ordini sono a portata di clic.',
+      open_button: 'Aprire la mia area clienti',
+      first_link: 'Se in precedenza ha impostato una password, potrebbe non essere più valida dopo l’apertura del primo link. Può sceglierne una nuova nella pagina di accesso, con «Hai dimenticato la password?».',
+      expired: 'Questo link è già stato usato o non è più valido. Possiamo inviarLe un nuovo link via e-mail.',
+      email: 'Indirizzo e-mail',
+      send: 'Inviarmi un nuovo link',
+      sent: 'Se abbiamo una richiesta o un account per questo indirizzo, un nuovo link è in arrivo.',
+      busy: 'Troppi tentativi. Attenda un minuto e riprovi.',
+      script: 'Attivi JavaScript nel browser per aprire questo link.',
+    },
   },
 
   nb: {
@@ -995,6 +1242,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Vi svarer med et tilbud, eller med spørsmål hvis noe er uklart.',
       step3: '3. Du godtar tilbudet, og vi starter produksjonen.',
       add: 'Hvis en fil mangler eller du vil legge til merknader, kan du svare på denne e-posten og oppgi nummer {number}.',
+      portal: 'Du kan følge denne forespørselen og se tilbudet vårt i kundeportalen din. Du trenger ikke passord; lenken virker én gang og i 7 dager:',
+      portal_button: 'Åpne kundeportalen min',
+    },
+    rfq_received_email: {
+      subject: 'Vi har mottatt din tilbudsforespørsel {number}',
+      thanks: 'Takk for e-posten. Vi har mottatt tilbudsforespørselen din og registrert den med nummer {number}.',
+      files_count: 'Antall mottatte filer: {count}',
+      add: 'Hvis du sendte flere filer, eller noe i forespørselen endrer seg, kan du svare på denne e-posten og oppgi nummer {number}.',
     },
     contact_reply: {
       subject: 'Takk for at du kontaktet Microns Hub',
@@ -1085,6 +1340,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Åpne denne siden for å bestille de samme delene igjen:',
       changes: 'Hvis noe er endret, kan du svare på denne e-posten og fortelle oss hva som er annerledes.',
     },
+    portal_link: {
+      subject: 'Lenken din til Microns Hubs kundeportal',
+      intro: 'Du ba om en lenke for å logge inn i kundeportalen din hos Microns Hub.',
+      action: 'Åpne denne lenken innen 7 dager; den virker én gang:',
+      button: 'Åpne kundeportalen min',
+      outro: 'Hvis du ikke ba om dette, kan du se bort fra denne e-posten.',
+    },
+    access_page: {
+      title: 'Microns Hubs kundeportal',
+      open: 'Forespørslene, tilbudene og ordrene dine er bare ett klikk unna.',
+      open_button: 'Åpne kundeportalen min',
+      first_link: 'Hvis du har valgt et passord tidligere, kan det slutte å gjelde når du åpner den første lenken. Du kan velge et nytt på innloggingssiden under «Glemt passordet?».',
+      expired: 'Denne lenken er allerede brukt eller gjelder ikke lenger. Vi kan sende deg en ny på e-post.',
+      email: 'E-postadresse',
+      send: 'Send meg en ny lenke',
+      sent: 'Hvis vi har en forespørsel eller en konto på denne adressen, er en ny lenke på vei til deg.',
+      busy: 'For mange forsøk. Vent et minutt, og prøv igjen.',
+      script: 'Slå på JavaScript i nettleseren for å åpne lenken.',
+    },
   },
 
   nl: {
@@ -1101,6 +1375,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. We sturen u een offerte, of stellen vragen als iets niet duidelijk is.',
       step3: '3. U gaat akkoord met de offerte en wij starten de productie.',
       add: 'Ontbreekt er een bestand of wilt u opmerkingen toevoegen? Beantwoord dan deze e-mail en vermeld nummer {number}.',
+      portal: 'U kunt deze aanvraag volgen en onze offerte bekijken in uw klantportaal. U hebt geen wachtwoord nodig; de link werkt één keer en is 7 dagen geldig:',
+      portal_button: 'Mijn klantportaal openen',
+    },
+    rfq_received_email: {
+      subject: 'We hebben uw offerteaanvraag {number} ontvangen',
+      thanks: 'Hartelijk dank voor uw e-mail. We hebben uw offerteaanvraag ontvangen en geregistreerd onder nummer {number}.',
+      files_count: 'Ontvangen bestanden: {count}',
+      add: 'Hebt u meer bestanden gestuurd of verandert er iets aan uw aanvraag? Beantwoord dan deze e-mail en vermeld nummer {number}.',
     },
     contact_reply: {
       subject: 'Bedankt voor uw bericht aan Microns Hub',
@@ -1191,6 +1473,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Open deze pagina om dezelfde onderdelen opnieuw te bestellen:',
       changes: 'Is er iets veranderd? Beantwoord dan deze e-mail en laat ons weten wat er anders is.',
     },
+    portal_link: {
+      subject: 'Uw link naar het klantportaal van Microns Hub',
+      intro: 'U hebt gevraagd om een link om in te loggen op uw klantportaal van Microns Hub.',
+      action: 'Open deze link binnen 7 dagen; hij werkt één keer:',
+      button: 'Mijn klantportaal openen',
+      outro: 'Hebt u hier niet om gevraagd? Dan kunt u deze e-mail negeren.',
+    },
+    access_page: {
+      title: 'Klantportaal van Microns Hub',
+      open: 'Uw aanvragen, offertes en bestellingen zijn één klik verwijderd.',
+      open_button: 'Mijn klantportaal openen',
+      first_link: 'Als u eerder een wachtwoord hebt ingesteld, kan dat vervallen zodra u de eerste link opent. Op de inlogpagina kiest u een nieuw wachtwoord via ‘Wachtwoord vergeten?’.',
+      expired: 'Deze link is al gebruikt of niet meer geldig. We kunnen u per e-mail een nieuwe sturen.',
+      email: 'E-mailadres',
+      send: 'Stuur mij een nieuwe link',
+      sent: 'Als we een aanvraag of account voor dit adres hebben, is er een nieuwe link naar u onderweg.',
+      busy: 'Te veel pogingen. Wacht een minuut en probeer het opnieuw.',
+      script: 'Zet JavaScript aan in uw browser om deze link te openen.',
+    },
   },
 
   pl: {
@@ -1207,6 +1508,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Odpowiadamy ofertą lub pytaniami, jeśli coś jest niejasne.',
       step3: '3. Po akceptacji oferty rozpoczynamy produkcję.',
       add: 'Jeśli brakuje pliku lub chcą Państwo dodać uwagi, prosimy odpowiedzieć na tę wiadomość, podając numer {number}.',
+      portal: 'To zapytanie i naszą ofertę mogą Państwo śledzić w portalu klienta. Hasło nie jest potrzebne; link działa jeden raz i jest ważny przez 7 dni:',
+      portal_button: 'Otwórz portal klienta',
+    },
+    rfq_received_email: {
+      subject: 'Otrzymaliśmy Państwa zapytanie ofertowe {number}',
+      thanks: 'Dziękujemy za wiadomość. Otrzymaliśmy Państwa zapytanie ofertowe i zarejestrowaliśmy je pod numerem {number}.',
+      files_count: 'Liczba otrzymanych plików: {count}',
+      add: 'Jeśli wysłali Państwo więcej plików lub coś w zapytaniu się zmieni, prosimy odpowiedzieć na tę wiadomość, podając numer {number}.',
     },
     contact_reply: {
       subject: 'Dziękujemy za kontakt z Microns Hub',
@@ -1297,6 +1606,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Aby ponownie zamówić te same części, otwórz tę stronę:',
       changes: 'Jeśli coś się zmieniło, odpowiedz na tę wiadomość i napisz, co jest inne.',
     },
+    portal_link: {
+      subject: 'Link do portalu klienta Microns Hub',
+      intro: 'Otrzymaliśmy prośbę o link do zalogowania się w portalu klienta Microns Hub.',
+      action: 'Prosimy otworzyć ten link w ciągu 7 dni; działa jeden raz:',
+      button: 'Otwórz portal klienta',
+      outro: 'Jeśli to nie Państwo prosili o link, można zignorować tę wiadomość.',
+    },
+    access_page: {
+      title: 'Portal klienta Microns Hub',
+      open: 'Państwa zapytania, oferty i zamówienia są o jedno kliknięcie stąd.',
+      open_button: 'Otwórz portal klienta',
+      first_link: 'Jeśli wcześniej ustawili Państwo hasło, może ono stracić ważność po otwarciu pierwszego linku. Nowe można ustawić na stronie logowania, wybierając „Nie pamiętasz hasła?”.',
+      expired: 'Ten link został już użyty lub stracił ważność. Możemy wysłać nowy e-mailem.',
+      email: 'Adres e-mail',
+      send: 'Wyślij nowy link',
+      sent: 'Jeśli mamy zapytanie lub konto z tym adresem, nowy link jest już w drodze.',
+      busy: 'Zbyt wiele prób. Prosimy odczekać minutę i spróbować ponownie.',
+      script: 'Aby otworzyć ten link, prosimy włączyć JavaScript w przeglądarce.',
+    },
   },
 
   pt: {
@@ -1313,6 +1641,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Respondemos com um orçamento ou com perguntas, caso algo não esteja claro.',
       step3: '3. Aceita o orçamento e iniciamos a produção.',
       add: 'Se faltar algum ficheiro ou quiser acrescentar observações, responda a este e-mail indicando o número {number}.',
+      portal: 'Pode acompanhar este pedido e ver o nosso orçamento no seu portal de cliente. Não precisa de palavra-passe; a ligação funciona uma única vez, durante 7 dias:',
+      portal_button: 'Abrir o meu portal de cliente',
+    },
+    rfq_received_email: {
+      subject: 'Recebemos o seu pedido de orçamento {number}',
+      thanks: 'Obrigado pelo seu e-mail. Recebemos o seu pedido de orçamento e registámo-lo com o número {number}.',
+      files_count: 'Ficheiros recebidos: {count}',
+      add: 'Se enviou mais ficheiros ou se algo mudar no seu pedido, responda a este e-mail indicando o número {number}.',
     },
     contact_reply: {
       subject: 'Obrigado por contactar a Microns Hub',
@@ -1403,6 +1739,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       action: 'Para voltar a encomendar as mesmas peças, abra esta página:',
       changes: 'Se algo mudou, responda a este e-mail e diga-nos o que é diferente.',
     },
+    portal_link: {
+      subject: 'A sua ligação ao portal de cliente da Microns Hub',
+      intro: 'Pediu uma ligação para entrar no seu portal de cliente da Microns Hub.',
+      action: 'Abra esta ligação no prazo de 7 dias; funciona uma única vez:',
+      button: 'Abrir o meu portal de cliente',
+      outro: 'Se não fez este pedido, pode ignorar este e-mail.',
+    },
+    access_page: {
+      title: 'Portal de cliente da Microns Hub',
+      open: 'Os seus pedidos, orçamentos e encomendas estão à distância de um clique.',
+      open_button: 'Abrir o meu portal de cliente',
+      first_link: 'Se já tinha definido uma palavra-passe, esta pode deixar de ser válida ao abrir a primeira ligação. Pode escolher uma nova na página de início de sessão, em «Esqueceu-se da palavra-passe?».',
+      expired: 'Esta ligação já foi usada ou deixou de ser válida. Podemos enviar-lhe uma nova por e-mail.',
+      email: 'Endereço de e-mail',
+      send: 'Enviar-me uma nova ligação',
+      sent: 'Se tivermos um pedido ou uma conta com este endereço, uma nova ligação já vai a caminho.',
+      busy: 'Demasiadas tentativas. Aguarde um minuto e tente novamente.',
+      script: 'Ative o JavaScript no seu navegador para abrir esta ligação.',
+    },
   },
 
   sv: {
@@ -1419,6 +1774,14 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Vi svarar med en offert, eller med frågor om något är oklart.',
       step3: '3. Du godkänner offerten och vi startar tillverkningen.',
       add: 'Om en fil saknas eller om du vill lägga till kommentarer kan du svara på det här e-postmeddelandet och ange nummer {number}.',
+      portal: 'Du kan följa den här förfrågan och se vår offert i din kundportal. Du behöver inget lösenord; länken fungerar en gång och gäller i 7 dagar:',
+      portal_button: 'Öppna min kundportal',
+    },
+    rfq_received_email: {
+      subject: 'Vi har tagit emot din offertförfrågan {number}',
+      thanks: 'Tack för ditt e-postmeddelande. Vi har tagit emot din offertförfrågan och registrerat den med nummer {number}.',
+      files_count: 'Antal mottagna filer: {count}',
+      add: 'Om du skickade fler filer eller om något i din förfrågan ändras kan du svara på det här e-postmeddelandet och ange nummer {number}.',
     },
     contact_reply: {
       subject: 'Tack för att du kontaktade Microns Hub',
@@ -1508,6 +1871,25 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       intro: 'För en tid sedan tillverkade vi delarna i order {number} åt dig. Vi har kvar uppgifterna om den ordern.',
       action: 'Öppna den här sidan för att beställa samma delar igen:',
       changes: 'Om något har ändrats, svara på det här e-postmeddelandet och berätta vad som är annorlunda.',
+    },
+    portal_link: {
+      subject: 'Din länk till Microns Hubs kundportal',
+      intro: 'Du har bett om en länk för att logga in i din kundportal hos Microns Hub.',
+      action: 'Öppna länken inom 7 dagar; den fungerar en gång:',
+      button: 'Öppna min kundportal',
+      outro: 'Om du inte har bett om detta kan du bortse från det här e-postmeddelandet.',
+    },
+    access_page: {
+      title: 'Microns Hubs kundportal',
+      open: 'Dina förfrågningar, offerter och beställningar är bara ett klick bort.',
+      open_button: 'Öppna min kundportal',
+      first_link: 'Om du har valt ett lösenord tidigare kan det sluta gälla när du öppnar den första länken. Du kan välja ett nytt på inloggningssidan under ”Glömt lösenordet?”.',
+      expired: 'Länken har redan använts eller gäller inte längre. Vi kan skicka en ny till dig via e-post.',
+      email: 'E-postadress',
+      send: 'Skicka en ny länk',
+      sent: 'Om vi har en förfrågan eller ett konto med den här adressen är en ny länk på väg till dig.',
+      busy: 'För många försök. Vänta en minut och försök igen.',
+      script: 'Slå på JavaScript i webbläsaren för att öppna länken.',
     },
   },
 });

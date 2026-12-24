@@ -59,6 +59,47 @@ describe('quote_accept', () => {
   });
 });
 
+describe('quote_accept with quote.no_account on: the details', () => {
+  const billing = { address: 'Street 1', city: 'Town', zip_code: '12345', country: 'Germany' };
+  const details = { company_name: ' Cust  GmbH ', vat_id: 'DE 123 456 789', billing };
+  const MISSING = { error: { code: 'P0001', message: 'Company, VAT number and addresses are required to accept.' } };
+  const on = (w: World): World => {
+    w.exec(`UPDATE "feature_flags" SET "enabled" = 1 WHERE "key" = 'quote.no_account'`);
+    return w;
+  };
+
+  it('refuses without one of them and creates nothing', async () => {
+    const w = on(await world('sent', priced));
+    const bad = [undefined, null, {}, 'x', { ...details, company_name: ' ' }, { ...details, vat_id: '-' }, { ...details, vat_id: undefined },
+      { ...details, billing: { ...billing, city: '' } }, { ...details, delivery: { address: 'Street 2' } }, { ...details, delivery: 'x' }, { ...details, company_name: 'x'.repeat(201) }];
+    for (const p_details of bad) {
+      expect(await attempt(() => w.rpc('quote_accept', { p_rfq_id: RFQ, ...(p_details === undefined ? {} : { p_details }) }, asCustomer(w), 'rest')), JSON.stringify(p_details)).toEqual(MISSING);
+    }
+    expect([w.rows('orders').length, w.rows('rfqs')[0].status, w.rows('customers')[0].company_name]).toEqual([0, 'sent', 'Cust']);
+  });
+
+  it('stores the billing address on the customer and the delivery address on the request, then creates the order', async () => {
+    const w = on(await world('sent', priced));
+    const delivery = { address: 'Dock 2', city: 'Port', zip_code: '99999', country: 'Austria' };
+    const [r] = (await w.rpc('quote_accept', { p_rfq_id: RFQ, p_details: { ...details, delivery } }, asCustomer(w), 'rest')) as Array<Record<string, unknown>>;
+    expect(r).toMatchObject({ created: true });
+    expect(w.rows('customers')[0]).toMatchObject({ company_name: 'Cust GmbH', vat_tax_id: 'DE 123 456 789', street_address: 'Street 1', ...billing });
+    expect(w.rows('rfqs')[0]).toMatchObject({ company_name: 'Cust GmbH', vat_id: 'DE 123 456 789', status: 'approved', ...delivery });
+    // Accepted before: the same order again, without details.
+    expect(await w.rpc('quote_accept', { p_rfq_id: RFQ }, asCustomer(w), 'rest')).toMatchObject([{ order_id: r.order_id, created: false }]);
+  });
+
+  it('another customer stores nothing; staff accept without details; with the flag off nothing is asked or stored', async () => {
+    const w = on(await world('sent', priced));
+    expect(await attempt(() => w.rpc('quote_accept', { p_rfq_id: RFQ, p_details: details }, asOther(w), 'rest'))).toEqual({ error: { code: '42501', message: 'permission denied' } });
+    expect(w.rows('customers')[0]).toMatchObject({ company_name: 'Cust', vat_tax_id: '' });
+    expect(await w.rpc('quote_accept', { p_rfq_id: RFQ }, asStaff(w), 'rest')).toMatchObject([{ created: true }]);
+    const off = await world('sent', priced);
+    expect(await off.rpc('quote_accept', { p_rfq_id: RFQ, p_details: details }, asCustomer(off), 'rest')).toMatchObject([{ created: true }]);
+    expect(off.rows('customers')[0]).toMatchObject({ company_name: 'Cust', vat_tax_id: '' });
+  });
+});
+
 describe('order_create_from_rfq', () => {
   it('is staff only', async () => {
     const w = await world('draft', priced);

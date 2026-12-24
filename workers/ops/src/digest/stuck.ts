@@ -3,7 +3,7 @@
 // Rules
 //   - Point in time (read when the digest runs): agent_runs 'running' or 'waiting_human' that started more than
 //     48 h before `now`; quote_workflows in 'awaiting_approval'. Not stale: a draft that waits for the owner's yes
-//     (isWaitingDraft; it has 7 days, and the "Needs you" list names the oldest approval). Q12b counts it still;
+//     (mayWait; it has 7 days, and the "Needs you" list names the oldest approval). Q12b counts it still;
 //     scripts/roadmap/digest-figures.v2.sql has the rule of today.
 //   - Week-bound (the reported window, same rules as scripts/phase5/parity.sql Q12b): final failures of the queue
 //     consumers = agent_runs with status 'failed' that a queue consumer finishes: every run with trigger 'queue',
@@ -21,17 +21,18 @@ export const CAD_FAILED_STATUSES = ['failed', 'timed_out', 'dead_letter'] as con
 /** Agents whose runs the dispatcher opens with trigger 'cron' and the scrapes queue consumer finishes. */
 export const QUEUE_FINISHED_AGENTS: readonly string[] = ['growth.hn', 'growth.reddit', 'growth.xometry'];
 
-/** Cards that wait for something in the real world (a parcel on its way), not for an answer that is overdue. */
-export const WAITS_BY_NATURE: readonly string[] = ['order_status'];
-
 /** A failed run counts as a queue final failure when a queue consumer finishes runs of its kind. */
 export function isQueueFinalFailure(r: { agent?: unknown; trigger?: unknown; status?: unknown }): boolean {
   return r.status === 'failed' && (r.trigger === 'queue' || QUEUE_FINISHED_AGENTS.includes(String(r.agent)));
 }
 
-/** The card of a drafted text that waits for a decision (src/drafts/). A draft whose decision died is 'running'. */
-export function isWaitingDraft(r: { agent?: unknown; status?: unknown }): boolean {
-  return r.agent === 'drafts' && r.status === 'waiting_human';
+/** Cards that wait for something in the real world (a parcel on its way), not for an answer that is overdue. */
+export const WAITS_BY_NATURE: readonly string[] = ['order_status'];
+
+/** A card that may wait longer than STALE_AFTER_MS: a drafted text (src/drafts/) or one of WAITS_BY_NATURE. A run whose
+ *  decision died is 'running' and does count. */
+export function mayWait(r: { agent?: unknown; status?: unknown }): boolean {
+  return r.status === 'waiting_human' && (r.agent === 'drafts' || WAITS_BY_NATURE.includes(String(r.agent)));
 }
 
 export interface StuckReport {
@@ -53,7 +54,7 @@ export async function collectStuck(db: Db, w: DigestWindow, now: Date): Promise<
     ['started_at', 'lt', staleBefore],
   ]);
   const staleItems = stale
-    .filter((r) => !WAITS_BY_NATURE.includes(String(r.agent)) && !isWaitingDraft(r))
+    .filter((r) => !mayWait(r))
     .map((r) => ({ run_id: String(r.id), agent: String(r.agent), status: String(r.status), started_at: String(r.started_at) }))
     .sort(byTime((x) => x.started_at));
 

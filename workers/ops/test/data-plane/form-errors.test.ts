@@ -4,6 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signAccessToken } from '../../../shared/src/auth/session-token';
+import { TURNSTILE_RESULT_HEADER } from '../../../shared/src/data/constants';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { handleDataPlane } from '../../src/data-plane/app';
 import type { DataPlaneEnv } from '../../src/data-plane/env';
@@ -41,8 +42,14 @@ async function note(status: number, now = NOW, method = 'POST', path = PATH, db:
 }
 
 describe('noteFormResult', () => {
+  it('knows the call in every spelling that runs it, as the security check does', async () => {
+    for (const p of ['rpc/create_public_rfq/', 'rpc/create%5Fpublic_rfq', '/rpc/create_public_rfq', 'rpc%2Fcreate_public_rfq']) await note(400, NOW, 'POST', `/rest/v1/${p}`);
+    for (const p of ['/auth/v1/rpc/create_public_rfq', '/rest/v1/rpc/create_public_rfq/x', '/rest/v1/%', '/rest/v1']) await note(400, NOW, 'POST', p);
+    expect(counted()).toMatchObject([{ reason: 'refused', count: 4 }]);
+  });
+
   it('counts per UTC day and reason; good answers, other methods and other paths do not count', async () => {
-    expect([200, 201, 429, 500, 503, 400, 401, 404].map(formErrorReason)).toEqual([null, null, 'rate_limited', 'server', 'server', 'refused', 'refused', 'refused']);
+    expect([200, 201, 429, 403, 500, 503, 400, 401, 404].map(formErrorReason)).toEqual([null, null, 'rate_limited', 'security_check', 'server', 'server', 'refused', 'refused', 'refused']);
     for (const status of [400, 401, 429, 503, 200]) await note(status);
     await note(400, new Date('2026-12-25T00:00:00Z'));
     await note(405, NOW, 'GET');
@@ -88,6 +95,17 @@ describe('through handleDataPlane', () => {
     await settle(ctx);
     return r.status;
   };
+
+  it('the refusals of the gate for visitors: security check failed, not reachable, too many for one address', async () => {
+    const flags = { get: async (key: string) => (key === 'quote.turnstile_enforce' ? { enabled: true, value: {} } : null) } as unknown as KVNamespace;
+    const limiter = { limit: async () => ({ success: false }) } as unknown as RateLimit;
+    const payload = { contact_email: 'buyer@example.test', parts: [] };
+    expect(await post(env({ FLAGS: flags }), payload)).toBe(403);
+    expect(await post(env({ FLAGS: flags }), payload, { [TURNSTILE_RESULT_HEADER]: 'unavailable' })).toBe(503);
+    expect(await post(env({ FLAGS: flags, AUTH_RATE_LIMIT_EMAIL: limiter }), payload, { [TURNSTILE_RESULT_HEADER]: 'ok' })).toBe(429);
+    expect(counted().map((r) => [r.reason, r.count])).toEqual([['rate_limited', 1], ['security_check', 1], ['server', 1]]);
+    expect(JSON.stringify(sqlite.rows('SELECT * FROM form_errors')) + printed.join('\n')).not.toMatch(/buyer|203\.0\.113/);
+  });
 
   it('a refused payload, the limiter and an expired sign-in count; nothing of the request is stored or logged', async () => {
     const limiter = { limit: async () => ({ success: false }) } as unknown as RateLimit;

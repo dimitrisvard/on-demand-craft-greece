@@ -20,6 +20,7 @@
 //   - settings: fields of `value` an admin may change on the dashboard. Everything else in `value` stays as it is.
 //   - public_values: fields of `value` that anybody may read through GET /api/site-flags. Only for quote.*, site.* and
 //     portal.* keys. Never name a field here that holds a price rule, an address or an internal note.
+//   - internal: the flag is about our own work, so GET /api/site-flags never names it, whatever its key.
 
 /** Flags of one dashboard section, in this order. */
 export const FLAG_GROUPS = {
@@ -73,6 +74,7 @@ export interface FlagSpec {
   cost?: FlagCost;
   settings?: readonly FlagSetting[];
   public_values?: readonly string[];
+  internal?: true;
 }
 
 export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
@@ -90,8 +92,19 @@ export const FLAG_REGISTRY = {
     summary: 'Turns a quote request that arrives by e-mail into a request in the dashboard and asks you to confirm it.',
     edit: true,
     needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
-    settings: [{ field: 'routes', label: 'Sort platform mails and alerts', type: 'boolean', help: 'Techpilot, tender and Reddit alerts, directory enquiries and forwarding confirmations each take their own way.' }],
+    settings: [
+      { field: 'routes', label: 'Sort platform mails and alerts', type: 'boolean', help: 'Techpilot, tender and Reddit alerts, directory enquiries and forwarding confirmations each take their own way.' },
+      { field: 'ack', label: 'Send the customer a confirmation mail', type: 'boolean', help: 'Only in assist mode and only after you confirmed the request; in the language of the mail, never to platforms or no-reply addresses.' },
+    ],
     cost: { agents: ['rfq_intake'], default_cap_cents: 2000 },
+  },
+  'agent.rfq_suggest': {
+    group: 'sales',
+    label: 'Read drawings of web requests',
+    summary: 'When a customer leaves material, quantity or tolerance open on the website, the AI reads the attached drawing or photo and shows you a suggestion on the request page.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
+    cost: { agents: ['rfq_suggest'], default_cap_cents: 1000 },
   },
   'agent.quote': {
     group: 'sales',
@@ -104,6 +117,17 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
     ],
     cost: { agents: ['quote'], default_cap_cents: 2000 },
+  },
+  'quote.partner_cost_link': {
+    group: 'sales',
+    label: 'Ask partners for cost',
+    summary: 'You can send a production partner a link where he enters his cost and lead time; nothing goes out until you press "Send".',
+    edit: true,
+    internal: true,
+    needs: [
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET', 'RESEND_API_KEY', 'QUOTE_FROM'], first: 'Set up the sending of quote e-mails.' },
+      { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
+    ],
   },
   'agent.post_order': {
     group: 'sales',
@@ -184,6 +208,17 @@ export const FLAG_REGISTRY = {
     needs: [{ kind: 'env', names: ['SEO_CACHE', 'SITEMAP'], first: 'Connect the page cache and the sitemap job to the background worker.' }],
     settings: [{ field: 'max_per_night', label: 'Repairs a night at most', type: 'number', min: 1, max: 50, help: 'Each missing translation counts as one repair and costs one AI call. Links, translations and sitemap also need "Daily article" to be on.' }],
   },
+  'agent.site_index': {
+    group: 'content',
+    label: 'Search index of the website',
+    summary: 'Keeps an AI search index of all published pages up to date, which the website assistant answers from.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['AI', 'AI_GATEWAY_ID'], first: 'Set up the AI gateway for the background worker.' },
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Run the GitHub workflow "Site index setup" and then deploy the background worker once.' },
+    ],
+    cost: { agents: ['site_index'], default_cap_cents: 200 },
+  },
   'agent.ops_digest': {
     group: 'reports',
     label: 'Weekly report',
@@ -207,6 +242,26 @@ export const FLAG_REGISTRY = {
       { field: 'quiet_to', label: 'Quiet hours end', type: 'choice', options: FULL_HOURS, help: 'Between these hours only failures come at once; the rest is named in one message afterwards.' },
       { field: 'time_zone', label: 'Time zone of the quiet hours', type: 'choice', options: ['Europe/Athens', 'Europe/Berlin', 'Europe/London', 'UTC'] },
     ],
+  },
+  'quote.no_account': {
+    group: 'quotes',
+    label: 'Quote request with an e-mail address only',
+    summary: 'Customers send files with only an e-mail address and open their portal with a link in the confirmation mail, without a password.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the confirmation mails.' }],
+    settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],
+    public_values: ['marketing_box'],
+  },
+  'quote.turnstile_enforce': {
+    group: 'quotes',
+    label: 'Security check for quote requests',
+    summary: 'A visitor who is not signed in can send a quote request only after the security check of the page has passed.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the security check for the website.' },
+      { kind: 'value', field: 'widget_seen', first: 'Check on the live contact page that the security check appears there, then tick the box.' },
+    ],
+    settings: [{ field: 'widget_seen', label: 'The security check appears on the contact page', type: 'boolean' }],
   },
   'mcp.remote': {
     group: 'reports',
@@ -252,9 +307,9 @@ export function isEditableFlag(key: string, registry: FlagRegistry = FLAG_REGIST
   return flagSpec(key, registry)?.edit === true && !/^(seo|api)\./.test(key);
 }
 
-/** The keys whose state a page may read (quote.*, site.*, portal.*), sorted. */
+/** The keys whose state a page may read (quote.*, site.* and portal.* without `internal`), sorted. */
 export function publicFlagKeys(registry: FlagRegistry = FLAG_REGISTRY): string[] {
-  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key)).sort();
+  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key) && !registry[key].internal).sort();
 }
 
 /** The monthly cap in US cents, or null for no cap: the value of the row, else the default of the list. */

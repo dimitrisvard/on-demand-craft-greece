@@ -2228,5 +2228,19 @@
   "mh_article_related_services": "Relaterte tjenester",
   "mh_home_materials_title": "Materialer vi arbeider med",
   "mh_home_materials_intro": "Metaller og plast med egne datasider: egenskaper, råd om bearbeiding og vanlige toleranser.",
-  "mh_home_all_materials": "Alle materialer"
+  "mh_home_all_materials": "Alle materialer",
+  "mh_q_details_later": "Alt her er valgfritt. Vi ber om hele adressen når du godtar et tilbud.",
+  "mh_q_marketing": "Send meg også nyheter og tilbud fra Microns Hub på e-post av og til. Jeg kan melde meg av når som helst.",
+  "mh_q_err_security": "Sikkerhetskontrollen mislyktes, og ingenting er lagret. Prøv igjen om et minutt, eller send filene til info@micronshub.eu.",
+  "mh_quote_success_link": "Vi har sendt deg en lenke på e-post som åpner forespørselen i portalen din. Den virker én gang, innen 7 dager, uten passord.",
+  "mh_auth_link_title": "Eller logg inn uten passord",
+  "mh_auth_link_button": "Send meg en lenke",
+  "mh_auth_link_sent": "Hvis det er mulig å logge inn med lenke for denne adressen, har vi sendt en. Lenken virker én gang. Sjekk søppelpostmappen hvis den ikke kommer.",
+  "mh_portal_details_title": "Opplysninger til bestillingen",
+  "mh_portal_details_intro": "Vi trenger dem til fakturaen og leveringen.",
+  "mh_portal_details_billing": "Fakturaadresse",
+  "mh_portal_details_delivery": "Leveringsadresse",
+  "mh_portal_details_same": "Lever til fakturaadressen",
+  "mh_portal_details_no_vat": "Ikke MVA-nummer? Skriv til oss før du godtar.",
+  "mh_portal_err_details": "Fyll inn firma, MVA-nummer og fullstendige adresser."
 }

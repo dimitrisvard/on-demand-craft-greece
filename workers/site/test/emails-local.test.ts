@@ -231,6 +231,9 @@ describe('customer e-mails in the customer\'s language (step i18n-emails)', () =
     expect(pl.subject).toBe('Oferta RFQ-1 od Microns Hub');
     expect(pl.html).toContain('W załączniku przesyłamy naszą ofertę RFQ-1 w formacie PDF.');
     expect(sentTo('b@example.test').subject).toBe('Ihr Angebot RFQ-1 von Microns Hub');
+    // A customer without a name (roadmap WP 2.1): the blank name of the dashboard gives the greeting without one.
+    await handleEmails(input('POST', '/api/emails', JSON.stringify({ ...base, customerName: ' ', customerEmail: 'c@example.test', language: 'en' })));
+    expect(sentTo('c@example.test').html).toContain('>Hello,</h2>');
     for (const m of [pl, sentTo('b@example.test')]) expect(m.html).not.toMatch(/\b(24|48)\s*(h|hours)\b|Stunden|godzin/);
   });
 });

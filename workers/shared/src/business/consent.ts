@@ -31,6 +31,12 @@ export interface ConsentRow {
   ip_country: string | null;
 }
 
+/**
+ * The news box of the quote form (roadmap WP 2.1): the version of its text in src/locales, key
+ * mh_q_marketing. A changed text needs a new version (a test compares the texts with this one).
+ */
+export const QUOTE_MARKETING_VERSION = 'quote_marketing_v1';
+
 const CODE_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
 
 /** The address as consents store and look it up, or null when it is none. */

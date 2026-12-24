@@ -1,4 +1,4 @@
-// Recovery and link mails of the auth surface, sent through the ops mailer (PHASE7_SPEC.md §4.9.3).
+// Recovery, link and portal-link mails of the auth surface, sent through the ops mailer (PHASE7_SPEC.md §4.9.3).
 //
 // Rules
 //   - `from` is the ops var AUTH_MAIL_FROM; a missing var skips the mail and logs once.
@@ -14,13 +14,13 @@ import { LOG_PREFIX } from '../../env';
 import type { MailerPort, OutboundMail } from '../../ports/index';
 import { customerLanguage, customerText, languageOf, type CustomerLanguage } from '../../../../shared/src/mail/customer-messages.js';
 
-export type AuthMailKind = 'recovery' | 'link';
+export type AuthMailKind = 'recovery' | 'link' | 'portal';
 
 export interface AuthMailInput {
   from: string;
   to: string;
   link: string;
-  /** auth_one_time_tokens.id of the token the link carries. */
+  /** Id of the row that holds the hash of the link's token. */
   tokenId: string;
   /** Language of the texts (any value; unknown or missing means English). */
   language?: string | null;
@@ -66,6 +66,20 @@ export function linkMail(m: AuthMailInput): OutboundMail {
     text: `${intro}\n\n${action}\n\n${m.link}\n\n${next}\n\n${outro}\n`,
     html: html([intro, action, '{link}', next, outro], m.link, tx('button'), lang),
     idempotency_key: `auth-link:${m.tokenId}`,
+  };
+}
+
+/** The requested sign-in link to the customer portal (access.ts); tokenId is the customer_access_links row. */
+export function portalLinkMail(m: AuthMailInput): OutboundMail {
+  const lang = customerLanguage(m.language);
+  const tx = (key: 'subject' | 'intro' | 'action' | 'button' | 'outro') => customerText(lang, 'portal_link', key);
+  return {
+    from: m.from,
+    to: [m.to],
+    subject: tx('subject'),
+    text: `${tx('intro')}\n\n${tx('action')}\n\n${m.link}\n\n${tx('outro')}\n`,
+    html: html([tx('intro'), tx('action'), '{link}', tx('outro')], m.link, tx('button'), lang),
+    idempotency_key: `auth-portal:${m.tokenId}`,
   };
 }
 

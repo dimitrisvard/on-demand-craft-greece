@@ -22,6 +22,7 @@ import type {
   InboundStatus,
   QuoteWorkflowRow,
   RfqStartRow,
+  RfqSuggestion,
 } from '@/types/agent';
 
 /** Untyped access to the agent tables until types.ts is regenerated after the agent-layer migration. */
@@ -127,6 +128,8 @@ export interface AgentQueries {
   pendingIntakeRun(inboundEmailId: string): Promise<AgentRunRow | null>;
   /** Runs waiting on a card (a token hash is present), newest first. */
   listPendingApprovals(): Promise<AgentRunRow[]>;
+  /** What the AI read in the files of a web request, or null. */
+  rfqSuggestion(rfqId: string): Promise<RfqSuggestion | null>;
   /** The texts of the draft cards. */
   listDrafts(ids: string[]): Promise<DraftCardRow[]>;
   getQuoteWorkflow(id: string): Promise<QuoteWorkflowRow | null>;
@@ -215,6 +218,12 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
         .not('status', 'in', `(${QUOTE_FINAL_STATUSES.join(',')})`);
       const active = new Set(rowsOf<{ rfq_id: string }>(quoteAnswer as Answer<Array<{ rfq_id: string }>>).map((q) => q.rfq_id));
       return rfqs.filter((r) => !active.has(r.id));
+    },
+
+    async rfqSuggestion(rfqId) {
+      const answer = await client.from('agent_runs').select('output').eq('agent', 'rfq_suggest').eq('idempotency_key', rfqId).eq('status', 'succeeded').maybeSingle();
+      const s = (oneOf(answer as Answer<{ output: { suggestion?: RfqSuggestion } | null }>)?.output?.suggestion ?? null) as RfqSuggestion | null;
+      return s && Array.isArray(s.parts) && Array.isArray(s.open) ? s : null;
     },
 
     async listFlags() {

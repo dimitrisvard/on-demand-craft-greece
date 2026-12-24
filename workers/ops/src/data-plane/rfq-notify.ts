@@ -19,8 +19,12 @@
 
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
+import { QUOTE_MARKETING_VERSION } from '../../../shared/src/business/consent';
+import { readFlag } from '../agents/flags';
+import { recordConsent } from '../business/records';
 import type { Db } from '../db/postgrest';
-import { LOG_PREFIX } from '../env';
+import { LOG_PREFIX, type OpsEnv } from '../env';
+import { createAccessLink } from './auth/access-link';
 import { notify, type NotifyChannel, type NotifyOutcome } from '../notify/index';
 import type { MailerPort } from '../ports/index';
 import { customerLanguage, customerText, greeting, type CustomerKey, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
@@ -35,8 +39,9 @@ export interface NotifyEnv {
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
   TELEGRAM_API_BASE?: string;
-  /** The flag mirror (agent.daily_digest: quiet hours). */
+  /** The flag mirror (agent.daily_digest: quiet hours; quote.no_account: the portal link). */
   FLAGS?: KVNamespace;
+  SITE_ORIGIN?: string;
 }
 
 export interface NotifyDeps {
@@ -52,6 +57,11 @@ export interface NotifyDeps {
 export interface SubmitHints {
   files?: string[];
   language?: string;
+  /** Sent without signing in: the confirmation may carry the portal link. */
+  anonymous?: boolean;
+  /** The visitor ticked the news box. */
+  marketing?: boolean;
+  contactEmail?: string;
 }
 
 export interface RfqForMail {
@@ -193,7 +203,12 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
   };
 }
 
-export function customerMail(r: RfqForMail, hints: SubmitHints): Parameters<MailerPort['send']>[0] | null {
+export function portalButton(url: string, label: string): string {
+  return `<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;background:#007C7C;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold">${escapeHtml(label)}</a></p>`;
+}
+
+/** The confirmation; `portalUrl` (roadmap WP 2.1) adds the link that opens the request in the customer portal. */
+export function customerMail(r: RfqForMail, hints: SubmitHints, portalUrl?: string): Parameters<MailerPort['send']>[0] | null {
   if (!r.contact_email) return null;
   const lang = customerLanguage(hints.language);
   const tx = (key: CustomerKey<'rfq_received'>) => customerText(lang, 'rfq_received', key, { number: r.rfq_number });
@@ -212,6 +227,7 @@ export function customerMail(r: RfqForMail, hints: SubmitHints): Parameters<Mail
     tx('step2'),
     tx('step3'),
     '',
+    ...(portalUrl ? [tx('portal'), portalUrl, ''] : []),
     tx('add'),
     '',
     customerText(lang, 'common', 'regards'),
@@ -220,7 +236,7 @@ export function customerMail(r: RfqForMail, hints: SubmitHints): Parameters<Mail
   ];
   const text = lines.join('\n');
   const html = `<div lang="${lang}" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23282B">`
-    + lines.map((l) => (l === '' ? '<br>' : `<div>${escapeHtml(l)}</div>`)).join('') + '</div>';
+    + lines.map((l) => (l === '' ? '<br>' : l === portalUrl ? portalButton(l, tx('portal_button')) : `<div>${escapeHtml(l)}</div>`)).join('') + '</div>';
   return {
     from: NOTIFY_FROM,
     to: [r.contact_email],
@@ -294,7 +310,11 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
   };
 
   result.admin = await send('admin', adminMail(r, hints, to));
-  result.customer = await send('customer', customerMail(r, hints));
+  // Null while quote.no_account is off, and for an address that must sign in with a password (auth/access-link.ts).
+  const link = hints.anonymous && r.contact_email
+    ? await createAccessLink({ env: deps.env, driver: deps.driver }, { email: r.contact_email, purpose: 'portal', subject: { type: 'rfq', id: r.id }, language: hints.language })
+    : null;
+  result.customer = await send('customer', customerMail(r, hints, link?.url));
 
   const fileCount = r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
   const tg = [
@@ -324,5 +344,19 @@ export function hintsOfRequest(body: unknown): SubmitHints {
   if (!payload || typeof payload !== 'object') return {};
   const p = payload as Record<string, unknown>;
   const language = typeof p.language === 'string' && /^[a-z]{2}$/.test(p.language) ? p.language : undefined;
-  return { language };
+  const contactEmail = typeof p.contact_email === 'string' ? p.contact_email : undefined;
+  return { language, ...(p.marketing_opt_in === true ? { marketing: true, contactEmail } : {}) };
+}
+
+/**
+ * Stores the ticked news box as a consent (roadmap WP 2.1), only while the box is shown: quote.no_account is on and its
+ * value has marketing_box. The address is not proven by the form; a newsletter must ask it to confirm first.
+ */
+export async function recordQuoteConsent(env: NotifyEnv, db: Db, hints: SubmitHints, country: string | null): Promise<void> {
+  const flag = await readFlag(env as OpsEnv, 'quote.no_account');
+  if (!flag.enabled || flag.value.marketing_box !== true) return;
+  await recordConsent(db, {
+    email: hints.contactEmail ?? '', purpose: 'marketing_email', granted: true, source: 'quote_form',
+    text_version: `${QUOTE_MARKETING_VERSION}.${customerLanguage(hints.language)}`, ip_country: country,
+  });
 }

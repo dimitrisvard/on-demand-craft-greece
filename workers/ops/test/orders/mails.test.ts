@@ -67,6 +67,24 @@ describe('acceptance: each status once, in the language of the customer', () => 
     expect(w.ports.mailer.sent[2].text).toMatch(/^Bonjour Erika Beispiel,/);
   });
 
+  it('a request with an e-mail address only (WP 2.1): no address on the card, a greeting without a name', async () => {
+    w.sqlite.exec(`UPDATE rfqs SET company_name = contact_email, contact_first_name = '', contact_last_name = NULL WHERE id = '${RFQ}'`);
+    w.sqlite.exec(`UPDATE customers SET company_name = email WHERE id = '${CUSTOMER}'`);
+    flagOn(w);
+    await quoted(w);
+    await ship('shipped');
+    await drain(w);
+    const card = w.ports.telegram.cards.find((c) => c.card.kind === 'draft')!.card;
+    expect(card.title).toContain('PO-1');
+    expect(JSON.stringify(w.ports.telegram.cards)).not.toContain('buyer@example.test');
+    expect(JSON.stringify(w.ports.telegram.cards)).not.toContain('account@example.test');
+    await approve();
+    await drain(w);
+    expect(w.ports.mailer.sent).toHaveLength(1);
+    expect(w.ports.mailer.sent[0].to).toEqual(['buyer@example.test']);
+    expect(w.ports.mailer.sent[0].text).toMatch(/^Bonjour,\n/);
+  });
+
   it('the same message twice, or a crash after the send, is one mail', async () => {
     flagOn(w, { confirm: false });
     await ship('shipped');

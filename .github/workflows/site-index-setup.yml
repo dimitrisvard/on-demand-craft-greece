@@ -1,0 +1,36 @@
+name: Site index setup
+
+# Roadmap WP 3.1: creates the Vectorize index site-v1 (1,024 dimensions, cosine) and its metadata indexes lang, page and
+# kind. Running it again changes nothing and prints what is there and how many vectors the index holds.
+# The next deploy of microns-ops then binds the index (cf-ops.yml, step "Site index binding"); that step also creates the
+# index by itself when it can, so this workflow is the way to see why it could not.
+# Filling the index is the job of the Workflow "site-index" while the flag agent.site_index is on.
+# Repository secrets: CLOUDFLARE_API_TOKEN (needs "Vectorize: Edit"), CLOUDFLARE_ACCOUNT_ID (as cf-ops.yml).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-index-setup
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create or check the index
+        working-directory: workers/ops
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/site-index-setup.mjs

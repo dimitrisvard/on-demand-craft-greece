@@ -25,9 +25,10 @@ this page. The new version stays live until you go back.
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
 - **D1: Edit** (so new database migrations, such as the new page titles and descriptions, are applied automatically),
-- **Workers R2 Storage: Edit** (for A3).
+- **Workers R2 Storage: Edit** (for A3),
+- **Vectorize: Edit** (for C9).
 
-Cloudflare dashboard → My Profile → API Tokens → edit the token → add the two permissions → Save. The token value stays the same.
+Cloudflare dashboard → My Profile → API Tokens → edit the token → add the missing permissions → Save. The token value stays the same.
 
 ### A3. R2 upload settings (manual item M-01) — done 13 Dec (you ran the one-click workflow; it succeeded)
 Left for reference and for the check below.
@@ -142,10 +143,43 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
   articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
   Off = findings are only listed.
-- **C8 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
+- **C8 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
+  1. Tap **Show the example address**, choose Greek and open it. The parts are invented and nothing is saved.
+  2. Send the address to your partner and ask him what is unclear or missing. The switch can stay off for this.
+  3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,
+     **Ask partner for cost** shows the whole mail and every file before anything is sent. Look into the files: a drawing often
+     has the customer's name in its title block. Try it first with yourself as the partner.
+- **C9 Search index of the website** (the website assistant will answer from it):
+  1. GitHub → Actions → **Site index setup** → Run workflow. Green: the index is there. Red with "not permitted": add the
+     permission **Vectorize: Edit** to the Cloudflare API token (A2) and run it again, or run on your computer in `workers/ops`:
+     `npx wrangler vectorize create site-v1 --dimensions=1024 --metric=cosine`, then
+     `npx wrangler vectorize create-metadata-index site-v1 --property-name=<p> --type=string` for `lang`, `page` and `kind`.
+     The token must at least be able to read Vectorize: the deploy looks for the index before it connects it.
+  2. After the next deploy of the background worker, switch on **Search index of the website** in the dashboard
+     (Settings → Automation flags). The next night fills it once (about 0.20 to 0.30 USD), later nights cost about 0.001 USD. Visitors see nothing of it.
+- **C10 Quote without an account:** Settings → Automation flags → **Quote request with an e-mail address only**. Both switches are off.
+  1. Read `docs/roadmap/drafts/quote-without-account.md` and answer "approved" or send changes (privacy policy and news box).
+  2. Switch it on, then send a request in a private window with only a private e-mail address and one file. One mail must arrive;
+     its button opens the portal with the request. Click the link in the mail again: the page must offer a new link.
+  3. Tick **Show the news box** only after you approved its text.
+  4. Later, if spam requests arrive: **Security check for quote requests**. First check that the security check shows on the contact page.
+  5. To accept a quote, customers must then give a VAT number. Those without one write to you; you can accept for them in the dashboard.
+- **C11 Requests by e-mail:** Settings → Automation flags → **Read quote requests from e-mail**. Everything is off. C6 comes
+  with step 2.
+  1. Read `docs/roadmap/drafts/reading-requests-with-ai.md` (privacy policy) and answer "approved" or send
+     changes. Then do OW-9 of `docs/migration/MANUAL_STEPS.md` (mail routing). OW-18 is step 2 here; OW-19 (comparison with past
+     request mails) comes before step 3.
+  2. Leave the mode on `shadow` and switch it on for one week. Each mail gives a card without buttons and creates nothing. Compare
+     the cards with the real mails: "Open drawing" shows the drawing beside what was read.
+  3. If the cards are right, set the mode to `assist`: you confirm each request with a button. Do not use `auto`.
+  4. Then tick **Send the customer a confirmation mail**. Send a request with a drawing from a private address, confirm the card:
+     one mail in the language of your request must arrive. Platform mails such as Techpilot get none; write to those contacts yourself.
+  5. **Read drawings of web requests** is separate: it shows a suggestion on the request page when a customer left material,
+     quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
+- **C12 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
   on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
   summary in it has a cap of 2 USD a month. Off = no report, as now.
-- **C9 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
+- **C13 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
   1. Enter your Google and Trustpilot review addresses if you want them in the mail. Without them that part is left out.
   2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
   3. Ask your lawyer once: in some countries a request for a rating counts as advertising. If in doubt, clear the number of days;

@@ -10,7 +10,8 @@
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
-//   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none)
+//   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
+//               button that waits for a parcel (WAITS_BY_NATURE of stuck.ts) is no overdue decision.
 //   2 request   the oldest request of the last REQUEST_LOOKBACK_DAYS days in status draft or received that nobody quoted
 //               (wasQuoted: status and prices, an e-mailed quote, a quote_sent event). Older ones are left out: one
 //               forgotten request would hide every new one.
@@ -28,7 +29,7 @@
 //     the title of a card and the parts of a request are read or compared here and stay here.
 //   - Needs that only microns-site can answer (worker 'site') are skipped: this Worker does not know them.
 
-import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagRegistry } from '../../../shared/src/flags/registry';
+import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
 import { flagSpend, monthSpend } from '../agents/monthly-cap';
 import { wasQuoted } from '../business/row-events';
@@ -39,9 +40,12 @@ import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
+import { ORDER_FLAG } from '../orders/facts';
+import { STATUS_AGENT } from '../orders/status-card';
 import { siteFindings, type SiteFindingsSummary } from '../site-findings/repair';
 import { XOMETRY_AGENT, XOMETRY_FLAG } from '../xometry/tick';
 import { readAll, type DigestWindow } from './collect';
+import { WAITS_BY_NATURE } from './stuck';
 
 const DAY_MS = 86_400_000;
 export const REQUEST_LOOKBACK_DAYS = 60;
@@ -118,7 +122,7 @@ export async function collectCosts(db: Db, values: ReadonlyMap<string, Readonly<
 
 async function oldestApproval(db: Db): Promise<NeedItem | null> {
   const waiting = await readAll<Row>(db, 'agent_runs', 'id,agent,started_at,approval_token_sha256', [['status', 'eq', 'waiting_human']]);
-  const run = waiting.filter((r) => typeof r.approval_token_sha256 === 'string').sort(byTime('started_at'))[0];
+  const run = waiting.filter((r) => typeof r.approval_token_sha256 === 'string' && !WAITS_BY_NATURE.includes(String(r.agent))).sort(byTime('started_at'))[0];
   if (!run) return null;
   const [full] = await db.select<Row>('agent_runs', { columns: 'output', filters: [['id', 'eq', String(run.id)]], limit: 1 });
   const kind = String((full?.output as { card_kind?: unknown } | null | undefined)?.card_kind);
@@ -147,6 +151,15 @@ interface FlagState {
 
 const isBlocked = (r: Row): boolean => /\bconfig_missing\b/.test(String(r.error));
 
+/** Jobs whose switch has another name than the job. */
+const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG };
+
+/** The switch of a job: as the dispatcher knows it, else 'agent.<job>' of the flag list (rfq_suggest, site_index). */
+function switchOf(agent: string): string | null {
+  const own = `agent.${agent}`;
+  return flagKeyFor(agent) ?? (flagSpec(own) ? own : (SWITCH_OF[agent] ?? null));
+}
+
 /** Whether the switch of a job is on; a job without a switch counts as on. */
 function jobIsOn(agent: string, env: OpsEnv, flags: FlagState): boolean {
   // The gates of cron/gmail-poller.ts and, for the two marketing jobs, of cron/schedule.ts.
@@ -154,7 +167,7 @@ function jobIsOn(agent: string, env: OpsEnv, flags: FlagState): boolean {
   if (agent === 'marketing.followups') return env.MARKETING_FOLLOWUPS_ENABLED === 'true';
   if (agent === 'marketing.warmup') return env.MARKETING_WARMUP_ENABLED === 'true';
   // 'content_daily.translate' and the like run under the switch of 'content_daily'.
-  const key = flagKeyFor(agent) ?? flagKeyFor(agent.split('.')[0]);
+  const key = switchOf(agent) ?? switchOf(agent.split('.')[0]);
   return key === null || flags.on.has(key);
 }
 

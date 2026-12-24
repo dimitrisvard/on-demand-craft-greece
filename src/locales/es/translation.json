@@ -2228,5 +2228,19 @@
   "mh_article_related_services": "Servicios relacionados",
   "mh_home_materials_title": "Materiales con los que trabajamos",
   "mh_home_materials_intro": "Metales y plásticos con su propia ficha: propiedades, notas de mecanizado y tolerancias habituales.",
-  "mh_home_all_materials": "Todos los materiales"
+  "mh_home_all_materials": "Todos los materiales",
+  "mh_q_details_later": "Aquí todo es opcional. Le pediremos la dirección completa cuando acepte una oferta.",
+  "mh_q_marketing": "Envíenme también de vez en cuando novedades y ofertas de Microns Hub por correo electrónico. Puedo darme de baja en cualquier momento.",
+  "mh_q_err_security": "La comprobación de seguridad ha fallado y no se ha guardado nada. Inténtelo de nuevo en un minuto o envíe sus archivos a info@micronshub.eu.",
+  "mh_quote_success_link": "Le hemos enviado por correo un enlace que abre esta solicitud en su portal. Funciona una sola vez, durante 7 días, y sin contraseña.",
+  "mh_auth_link_title": "O inicie sesión sin contraseña",
+  "mh_auth_link_button": "Enviarme un enlace",
+  "mh_auth_link_sent": "Si esta dirección puede iniciar sesión con un enlace, se lo hemos enviado. Funciona una sola vez. Revise la carpeta de spam si no llega.",
+  "mh_portal_details_title": "Datos para el pedido",
+  "mh_portal_details_intro": "Los necesitamos para la factura y la entrega.",
+  "mh_portal_details_billing": "Dirección de facturación",
+  "mh_portal_details_delivery": "Dirección de entrega",
+  "mh_portal_details_same": "Entregar en la dirección de facturación",
+  "mh_portal_details_no_vat": "¿No tiene NIF-IVA? Escríbanos antes de aceptar.",
+  "mh_portal_err_details": "Indique la empresa, el NIF-IVA y las direcciones completas."
 }

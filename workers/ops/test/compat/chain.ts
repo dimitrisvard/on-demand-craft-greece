@@ -462,8 +462,8 @@ export interface RunResult {
 /** The quote form's follow-up writes (F7-12): the RFQ comes from create_public_rfq of the same caller. */
 const QUOTE_FLOW: ReadonlySet<string> = new Set(['F069', 'F070', 'F071']);
 
-/** A public quote as the form creates it (an order: status approved); its RPC row {id, rfq_number, customer_id}. */
-export async function publicQuote(sb: SupabaseClient, o: { isOrder: boolean; email?: string } = { isOrder: true }): Promise<{ id: string; rfq_number: string; customer_id: string | null }> {
+/** A public quote as the form creates it (an order: status approved); its RPC row {id, rfq_number} and, signed in, customer_id. */
+export async function publicQuote(sb: SupabaseClient, o: { isOrder: boolean; email?: string } = { isOrder: true }): Promise<{ id: string; rfq_number: string; customer_id?: string | null }> {
   const { data, error } = await sb.rpc('create_public_rfq', {
     p_payload: {
       company_name: 'Compat Quote GmbH', country: 'DE', contact_first_name: 'Quinn', contact_last_name: 'Quote',
@@ -472,7 +472,7 @@ export async function publicQuote(sb: SupabaseClient, o: { isOrder: boolean; ema
     },
   });
   if (error) throw new Error(`create_public_rfq: ${JSON.stringify(error)}`);
-  return (Array.isArray(data) ? data[0] : data) as { id: string; rfq_number: string; customer_id: string | null };
+  return (Array.isArray(data) ? data[0] : data) as { id: string; rfq_number: string; customer_id?: string | null };
 }
 
 async function runQuoteFlow(w: World, c: CallShape, sb: SupabaseClient): Promise<RunResult> {

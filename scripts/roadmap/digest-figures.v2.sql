@@ -1,6 +1,7 @@
 -- Spot check of the weekly report, version 2 (roadmap WP 1.7), for D1. Read only.
 -- Version 1 is Q12b of scripts/phase5/parity.sql (written for Postgres, unchanged). This file adds the figures that came
--- after it, and the one rule that changed: a drafted text that waits for the owner is not a stale run.
+-- after it, and the one rule that changed: a drafted text that waits for the owner, or a button that waits for a
+-- parcel, is not a stale run.
 -- Run it on the day of the e-mail, in the D1 console of the Cloudflare dashboard. The report sent on Monday M covers
 -- [M - 7 days, M) in UTC. Rows marked 'now' are point-in-time figures.
 -- Not here: the AI cost per flag (its caps are partly in the code; the dashboard page "Agent switches" shows the same
@@ -18,7 +19,8 @@ UNION ALL
 SELECT 'mail_forms', 'quote form: failed attempts', CAST(coalesce(sum(n), 0) AS TEXT) FROM errors WHERE "form" = 'quote'
 UNION ALL
 SELECT 'mail_forms', 'quote form: ' || CASE "reason" WHEN 'refused' THEN 'refused (missing or invalid data, expired sign-in)'
-    WHEN 'rate_limited' THEN 'too many in a short time' WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
+    WHEN 'rate_limited' THEN 'too many in a short time' WHEN 'security_check' THEN 'security check not passed'
+    WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
   FROM errors WHERE "form" = 'quote'
 UNION ALL
 SELECT 'site', 'open findings (now)', CAST(count(*) AS TEXT) FROM "site_findings" WHERE "fixed_at" IS NULL
@@ -27,6 +29,6 @@ SELECT 'site', 'fixed in the week', CAST(count(*) AS TEXT) FROM "site_findings",
 UNION ALL
 SELECT 'stuck', 'runs running or waiting > 48 h (now)', CAST(count(*) AS TEXT)
   FROM "agent_runs"
-  WHERE "status" IN ('running', 'waiting_human') AND NOT ("agent" = 'drafts' AND "status" = 'waiting_human')
+  WHERE "status" IN ('running', 'waiting_human') AND NOT ("agent" IN ('drafts', 'order_status') AND "status" = 'waiting_human')
     AND "started_at" < strftime('%Y-%m-%dT%H:%M:%f', 'now', '-48 hours')
 ORDER BY 1, 2;

@@ -9,7 +9,8 @@
 //   5. Per surface, on one engine over d1Driver(DB) with one clock and id source per request:
 //        /auth/v1      handleAuth (it reads its own bearer) with the per-isolate SessionChecker and the Resend mailer
 //        /rest/v1      principal (§4.5): a refused bearer → 401 PGRST301, unavailable → 503 PGRST000; then
-//                      handleRest, the anonymous create_public_rfq counted against DATA_RATE_LIMIT_PUBLIC (F7-12)
+//                      handleRest, the anonymous create_public_rfq after refuseAnonymousRfq (public-rfq-gate.ts, WP 2.1)
+//                      and counted against DATA_RATE_LIMIT_PUBLIC (F7-12); its path is recognised as handleRest reads it
 //        /storage/v1   principal as above (refusals in the storage error shape); then handleStorage
 //        /functions/v1 principal from the access token: a refused bearer is the anonymous principal (the function's
 //                      own role gate answers 401 with its own body), unavailable → 503; the user's auth context is
@@ -27,6 +28,7 @@
 import { d1Driver } from '../../../shared/src/data/driver';
 import { createEngine } from '../../../shared/src/data/engine';
 import { errorResponse, pgError, surfaceUnavailable } from '../../../shared/src/data/errors';
+import { isNewRfqPath } from '../../../shared/src/data/query/parse-request';
 import { handleRest } from '../../../shared/src/data/rest';
 import { t2SeamsAllowed } from '../../../shared/src/data/t2-bridge';
 import type { DataPrincipal } from '../../../shared/src/data/types';
@@ -41,13 +43,14 @@ import { resendMailer } from '../mail-out/resend';
 import { handleAuth } from './auth/router';
 import { corsOrigin, isPreflight, preflightResponse, withCors } from './cors';
 import type { DataPlaneEnv } from './env';
-import { NEW_RFQ_RPC_PATH, noteFormResult } from './form-errors';
+import { noteFormResult } from './form-errors';
 import { handleFunctions } from './functions/router';
 import { describeDataPath, logDataRequest } from './log';
 import { resolveDataPrincipal, sessionCheckerFor } from './principal';
 import { handleStorage } from './storage/router';
 import { handleT2Admin, t2FaultFor } from './t2-admin';
-import { hintsOfRequest, notifyNewRfq, rfqIdOfAnswer } from './rfq-notify';
+import { refuseAnonymousRfq } from './public-rfq-gate';
+import { hintsOfRequest, notifyNewRfq, recordQuoteConsent, rfqIdOfAnswer, type SubmitHints } from './rfq-notify';
 
 const notFound = (): Response => new Response(null, { status: 404 });
 
@@ -118,16 +121,20 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
 
   if (surface === REST_PREFIX) {
     if (!resolved.ok) return errorResponse(pgError(resolved.status, resolved.code, resolved.message));
-    const isNewRfq = request.method.toUpperCase() === 'POST' && rest === NEW_RFQ_RPC_PATH;
+    const isNewRfq = request.method.toUpperCase() === 'POST' && isNewRfqPath(rest);
     const rowWrite = rowWriteOf(request.method.toUpperCase(), rest, url.searchParams);
     const requestCopy = isNewRfq ? request.clone() : null;
     const prepared = rowWrite ? await prepareRowWrite(records(), rowWrite, request.clone()) : null;
+    if (isNewRfq && resolved.principal.kind === 'anon') {
+      const refused = await refuseAnonymousRfq(request.clone(), env, driver, now());
+      if (refused) return refused;
+    }
     const startedMs = Date.now();
     const response = await handleRest(request, rest, { engine, principal: resolved.principal, publicRpcAllowed: publicRpcLimiter(request, env) });
     const ok = response.status >= 200 && response.status < 300;
     if (prepared && ok) ctx.waitUntil(emitRowEvents(env, records(), prepared, response.clone(), startedMs));
     if (isNewRfq && requestCopy && ok) {
-      ctx.waitUntil(notifyAfterCreate(env, driver, records(), requestCopy, response.clone()));
+      ctx.waitUntil(notifyAfterCreate(env, driver, records(), requestCopy, response.clone(), resolved.principal.kind === 'anon'));
     }
     return response;
   }
@@ -148,17 +155,18 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
 }
 
 /** Reads the new RFQ id from the answer and sends the notifications of src/data-plane/rfq-notify.ts. Never throws. */
-async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, db: D1Db, request: Request, response: Response): Promise<void> {
+async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, db: D1Db, request: Request, response: Response, anonymous: boolean): Promise<void> {
   try {
     const id = rfqIdOfAnswer(await response.json());
     if (!id) return;
-    let hints = {};
+    let hints: SubmitHints = {};
     try {
-      hints = hintsOfRequest(await request.json());
+      hints = { ...hintsOfRequest(await request.json()), anonymous };
     } catch {
       /* the RPC already accepted the body; hints are optional */
     }
     const mailer = resendMailer({ apiKey: env.RESEND_API_KEY, baseUrl: env.RESEND_API_BASE });
+    if (hints.marketing && hints.contactEmail) await recordQuoteConsent(env, db, hints, request.headers.get('cf-ipcountry'));
     await notifyNewRfq({ env, driver, db, mailer }, id, hints);
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'rfq notify failed', { step: 'hook' }));

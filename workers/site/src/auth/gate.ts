@@ -37,6 +37,7 @@ import {
   isFlagEditBody,
   isStartBody,
 } from '../../../shared/src/agent-api';
+import { isPartnerCostBody } from '../../../shared/src/business/partner-cost';
 import { isEditableFlag } from '../../../shared/src/flags/registry';
 import { rateKey } from '../../../shared/src/auth/rate-limit';
 import { isAllowedOrigin } from '../../../shared/src/http/cors';
@@ -717,6 +718,16 @@ async function staffFileGate(c: Ctx): Promise<GateOutcome> {
   return allowWith(c, caller.principal);
 }
 
+/** AG-8: staff asking a production partner for a cost; the address of the sample page is admin only. */
+async function partnerCostGate(c: Ctx): Promise<GateOutcome> {
+  const caller = await callerWithRate(c, 'STAFF');
+  if (caller.kind === 'stop') return caller.outcome;
+  const body = agentJsonBody(c.r);
+  if (!isPartnerCostBody(body)) return badAgentBody(c);
+  if (body.op === 'sample' && caller.principal.class !== 'ADMIN') return refuse(c, 'auth', 403, 'forbidden') ?? allowWith(c, caller.principal);
+  return allowWith(c, caller.principal);
+}
+
 // ----- Phase 5: marketing send-campaign (MK-8), CAD compat path (CD-1) -----
 
 const CAD_COMPAT: Principal = { class: 'MACHINE', machine: 'cad-compat' };
@@ -838,6 +849,8 @@ export async function applyGate(r: ResolvedApi, request: Request, env: Env, ctx:
       return startGate(c);
     case 'AG-7':
       return staffFileGate(c);
+    case 'AG-8':
+      return partnerCostGate(c);
     case 'MK-8':
       return sendCampaignGate(c);
     case 'CD-1':

@@ -72,7 +72,7 @@ describe('oracle version 2', () => {
     await seed();
     const rows = sqlite.rows(SQL.replaceAll("'now'", `'${VECTORS.now}'`)).map((r) => ({ ...r }));
     const own = [...additionRows(await collect()), ...figureRows(await collectMetrics(digestHarness().db, W), await collectStuck(db, W, NOW))];
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(9);
     for (const r of rows) expect(own, String(r.figure)).toContainEqual(r);
   });
 
@@ -104,6 +104,20 @@ describe('needs you: approval', () => {
     ]);
     const items = await needs();
     expect(items).toEqual([{ rule: 'approval', text: 'Decide about a quote: the oldest open approval, from 2026-10-03 08:00 UTC', path: `/dashboard/approvals?run=${rid(2)}` }]);
+  });
+});
+
+describe('orders on their way', () => {
+  it('a button that waits for a parcel is neither an overdue approval nor a stale run; one whose decision died is stale', async () => {
+    const card = { agent: 'order_status', started_at: '2026-09-01T08:00:00Z', approval_token_sha256: token('a'), output: { card_kind: 'order_status' } };
+    await db.insert('agent_runs', [run(1, card)]);
+    expect(await needs()).toEqual([]);
+    expect((await collectStuck(db, W, NOW)).stale_runs.count).toBe(0);
+    const count = () => sqlite.rows(SQL.replaceAll("'now'", `'${VECTORS.now}'`)).find((r) => r.section === 'stuck')?.value;
+    expect(count()).toBe('0');
+    await db.insert('agent_runs', [run(2, { ...card, status: 'running', approval_token_sha256: null })]);
+    expect((await collectStuck(db, W, NOW)).stale_runs.count).toBe(1);
+    expect(count()).toBe('1');
   });
 });
 
@@ -183,6 +197,19 @@ describe('needs you: a blocked step', () => {
     sqlite.exec('UPDATE feature_flags SET enabled = 0');
     env.MARKETING_FOLLOWUPS_ENABLED = 'true';
     expect((await needs())[0].path).toContain(rid(3));
+  });
+
+  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake']])('the job %s counts only while %s is on', async (agent, key) => {
+    await db.insert('agent_runs', [failed(1, { agent })]);
+    expect(await needs()).toEqual([]);
+    switchOn(key);
+    expect((await needs()).map((x) => x.path)).toEqual([`/dashboard/approvals?run=${rid(1)}`]);
+  });
+
+  it('"Ask partners for cost" on without an active partner is named', async () => {
+    switchOn('quote.partner_cost_link');
+    sqlite.exec('UPDATE production_partners SET active = 0');
+    expect((await needs()).map((x) => x.text)).toEqual(['"Ask partners for cost" is switched on, but something is missing. Add a production partner with an e-mail address.']);
   });
 
   it('a refused mail account stays named after a reply run and an interrupted poll; gone after a good poll', async () => {

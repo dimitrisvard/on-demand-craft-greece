@@ -8,14 +8,18 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | # | Package | State | Deployed |
 |---|---|---|---|
 | 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
-| 2 | WP 0.1 Secret scan | done | |
+| 2 | WP 0.1 Secret scan | done | 24 Dec, ops `31f79dcc` |
 | 3 | WP 1.1 Source on every lead, consent, activity log | done | 24 Dec, ops `a272ab1c` |
 | 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
-| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
+| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 9 | WP 1.7 Monday brief additions | done | |
+| 10 | WP 2.1 Quote without an account | done, needs owner test | |
+| 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | |
+| 16 | WP 3.1 Site index | done, index still to be filled in production | |
+| 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -97,7 +101,37 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
+- **A link in a mail that opens a page without a password = `createAccessLink({ env, driver }, { email, purpose, subject?,
+  language? })`** (`workers/ops/src/data-plane/auth/access-link.ts`), gives `{ id, url, expires_at }` or null and never
+  throws: null = write the mail without the link. A new kind of link = one entry in `ACCESS_PURPOSES` (days, flag,
+  `customersOnly`, page) and its own page, which checks with `readAccessLink()` on GET and uses it up with
+  `consumeAccessLink()` on POST. The secret stands behind `#` in the address and as a hash in `customer_access_links`; never
+  log the url. Only `portal` starts a session; `portal` with `subject: { type: 'rfq', id }` opens that request. An address
+  with a staff, admin, partner or tenant role gets null for `customersOnly` purposes: never show the difference.
+- **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
+  model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
+  No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. **WP 2.6:** uploads get their suggestion from the existing job
+  as soon as the form allows them (a request with an open field); HEIC must become JPEG before the upload.
+- An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
+  (`mail-out/rfq-ack.ts`) first, send `Auto-Submitted: auto-replied`, one `agent_runs` row as the claim.
+- Staff see read values with `FieldValue` / `ReadingTable` / `DrawingPreview` (`src/pages/dashboard/agent/ReadingTable.tsx`).
+- **Search in the published pages:** `searchSite({ db, embed: ports.embed, vectors: makeSiteVectors(env) }, { question, lang, page?,
+  topK?, minScore? }, meta)` in `workers/ops/src/site-index/search.ts`: the visitor's page first (path as in the address bar, at most
+  half of the places), then the page language, then English. English comes only when places are left: set `minScore`, after
+  looking at real scores. Each hit has `url`, `title`, `heading`, `text`. Tests: `MemorySiteVectors` with `HashEmbed`
+  (`test/site-index/site-index.test.ts`). Vectorize filters only on `lang`, `page` and `kind`.
+- The text a visitor reads on a service, content, material or sub-page, claim filters applied: `readPages()` in
+  `site-index/pages.ts`. Its renderers are loaded by a dynamic `import()`: keep it so, they hold all 14 languages.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
+- **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
+  gives every answered line (`costs: [{ quantity, unit_cost }]` in EUR without VAT, `lead_time_days`, `note`, `cannot_make`);
+  `lineCostOf(line, costs)` in `workers/shared/src/business/partner-cost.ts` picks the one that counts. **WP 4.2 reads
+  `partner_cost` of a pricing line**: it is set after the step `price`, before the draft PDF and on the open draft when an
+  answer comes. A rule that turns it into a price must run `addPartnerCosts` before `calculateQuote`, and reprice in
+  `attachToOpenQuote`. It is staff data: never print it on the PDF, in a mail or on a public page.
+- A page flag that visitors must not learn of has `internal: true` in `FLAG_REGISTRY`; `GET /api/site-flags` leaves it out.
+- `customerDataIn(text, customerNames(...))` (same business file) finds a customer's name, mail, phone or web address in a
+  text that goes to a third party. It misses national numbers without a leading 0 and other spellings: a person still reads it.
 - **Mails about an order** (`workers/ops/src/orders/`, limits and labels in `workers/shared/src/business/order-mails.ts`): one row
   per order and kind in `order_mails`, for ever; that row is what "once" means. What comes after production is
   `orders.shipping_status` (`shipped`, `delivered`, written by `setShipping()` only). Production photos: `order_photos`, use only
@@ -121,7 +155,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   (`digest/render.ts`), add it to `scripts/roadmap/digest-figures.v2.sql`, and add a **new** vector file next to
   `supabase/tests/phase5/vectors/digest.v2.json`; never edit an old one. The narrative prompt v1 knows only the figures of `collect.ts`.
 - **"Needs you"** (`additions.ts`): one item per rule, three rules, fixed order. A new blocked step = another fact in
-  `blockedStep()`, one that the system can read itself.
+  `blockedStep()`, one that the system can read itself. A job whose switch is not called `agent.<job>` gets a line in `SWITCH_OF`;
+  cards that wait for something in the real world go into `WAITS_BY_NATURE` (`digest/stuck.ts`).
 - Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
@@ -132,8 +167,14 @@ What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
+- WP 2.1: `create_public_rfq` no longer returns `customer_id` to a visitor who is not signed in, so the answer is the same
+  whether we know the address or not. Nothing on the page used it. The quote form, its success page, `/login` and the portal
+  quote page now ask `GET /api/site-flags`; they look and work as before while the flags are off.
+  The quote mail to a customer without a name begins with the greeting without a name, not with an empty one.
 - WP 1.6: a wrong one-word address (`/en/no-such-page`) answers 404 also when the first database read fails; before, it showed
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
+- WP 4.1: one example page for production partners with invented data, under a signed address that only an admin sees in the
+  dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
 
@@ -169,14 +210,18 @@ What visitors can see without a switch; newest last.
   schema; roles, equal links, scanner GET, lost message, crash after the send. Panel and rating page at 390 px in Chromium with a
   stubbed backend (`screenshots/wp-4-4-panel-390.png`, `screenshots/wp-7-5-rating-390.png`). The full check
   script is green.
-- **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0317 (columns, three tables),
-  0318 (flag row). **Deploy:** pending; ops first (the pages read the new function)
+- **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0324 (columns, three tables),
+  0325 (flag row). **Deploy:** pending; ops first (the pages read the new function), together with WP 1.7
+- **Link to the portal:** the mails name the sign-in page, not a link of WP 2.1. Such a link lives 7 days, works once and may only be
+  stored as a hash, but the text waits on a card, is stored and can be sent again under the same key; and its first opening can
+  end the password of a customer who has one. With `quote.no_account` on, that page offers a sign-in link by e-mail.
+- **A request with an e-mail address only** (WP 2.1) has the address in its company field: cards and messages leave it out.
 - **Tests changed on purpose:** lists of tables, guards, hooks, flags, flag revisions, functions and instant notices; the drafts
   tests expected that no sender exists.
 - **Not checked:** real mail, real Telegram, a real phone photo. `import-plan.test.mjs`: its wrangler case times out in this
   container, as noted under WP 1.5.
 - **Known limit:** deleting an order deletes its rows, but the photo files stay in the private bucket.
-- **Owner:** `OWNER-TASKS.md` C9.
+- **Owner:** `OWNER-TASKS.md` C13.
 
 ### WP 1.7 Monday brief additions
 
@@ -187,19 +232,131 @@ What visitors can see without a switch; newest last.
   missing setting (also one that waits on its failure card); a Gmail account or the Xometry account that refuses its access. A job
   that is switched off is left out. Results of the provider check are not stored in the database, so they are not a source.
 - **Failed form calls** were recorded nowhere. microns-ops now counts them in `form_errors` per day and reason: at most
-  three rows a day and ten writes a minute per isolate, after the answer, nothing about the caller. In a flood the number is a lower
+  four rows a day and ten writes a minute per isolate, after the answer, nothing about the caller. In a flood the number is a lower
   limit. Requests that never reach microns-ops are not seen, and a stranger who posts nonsense counts as "refused".
+  The refusals of the gate of WP 2.1 count too, in every spelling of the path: 403 as `security_check`, 429 as `rate_limited`, 503 as `server`.
 - **Stale runs:** a draft that waits for approval no longer counts, however long it waits; one stuck in the middle of a decision still does.
+  The same holds for the buttons "Mark as shipped" and "Mark as delivered" of WP 4.4, which are no overdue approval either.
 - **Oracle:** `vectors/digest.v2.json` and `scripts/roadmap/digest-figures.v2.sql` (D1) are new; `digest.json` and Q12b are
   untouched. The AI cost is not in the SQL, because default caps are in the code: compare it with the page Agent switches.
 - **Checked:** figures and list against version 2 over the migrated database, the SQL against the Worker's code, each rule, the counter through the real
   data plane, the stuck section of version 1 with the new rows; tests of the digest, data plane, business events, flags, schema and policies; typecheck of all Workers.
 - **Flags:** none new; the weekly report stays off (`agent.ops_digest`), so nothing is sent. The counter runs without a switch; visitors
-  cannot notice it. **Migrations:** 0316 (one new table). **Deploy:** pending; ops only.
+  cannot notice it. **Migrations:** 0323 (one new table). **Deploy:** pending; ops only.
 - **Tests changed on purpose:** lists of tables; the sections of the report; a refused quote request now leaves one write (the counter).
 - **Not checked:** a real e-mail; `test/t2-jobs/p5-digest.jobs.ts` and `scripts.test.mjs` (need their own setup; the files they read did not change, except that
   waiting drafts are left out).
-- **Owner:** `OWNER-TASKS.md` C8.
+- **Owner:** `OWNER-TASKS.md` C12.
+### WP 2.2 Switch on e-mail to RFQ
+
+- **Acknowledgement** (`value.ack` of `agent.rfq_intake`, false): after a person confirmed the request in mode `assist`, one mail
+  in the language of the request (14, else English) with the number, the number of files and, while `quote.no_account` is on, the
+  sign-in link. Nothing the sender wrote is repeated. Never in `shadow` or `auto`, to automatic, list, bounce or no-reply senders, to
+  our own addresses, or for platform and directory mails (their contact is only a text in the mail). The "RFQ created"
+  notice says whether it went out. Once per request; an unclear send is not repeated.
+- **Card:** each value the model read with its confidence, low ones "check", and a button "Open drawing": RFQ inbox with the
+  drawing beside the fields. Company, country and deadline too; an uncertain contact field or VAT number is named without its
+  value. Preview only for PDF, PNG and JPEG, with a type set by us. Cards may have 22 lines (were 12).
+- **Suggestion for web requests** (`agent.rfq_suggest`, new, off): material or grade empty or "Not sure", quantity missing, or
+  tolerance "as on the drawing", plus a drawing or photo: the files are read once and the request page shows "Suggested from the
+  files". Stored in the run (`agent_runs`, 90 days); the request is never changed. 40 a day, $10 a month. Only parts of the quote
+  form count (`original_values`), not parts typed in by staff. One request per 10-minute tick, and last in its queue batch,
+  because `agent-events` also carries the owner's decisions. A run stopped by the switch or the cap is taken up again within 48 h.
+- **Checked:** the recorded samples from mail to card (plain, PDF drawing, photo, Techpilot, spam; all invented, model answers
+  **written by hand**), loops, repeats, failed sends, injection text, foreign file paths. Dashboard parts at 390 and 1280 px in
+  Chromium with stubbed data (`screenshots/wp-2-2-reading-390.png`). Resend documentation (key kept 24 h, 409 for another content) and the image limits of the AI
+  provider read on 24 Dec.
+- **Not checked:** a real model answer and its cost per mail (the run and Settings show it), a real mail.
+- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0322 (flag row). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** card limit 12 to 22, number of sample mails, counts of flags and revisions (two of them were
+  already behind since WP 2.1).
+- **Owner:** `OWNER-TASKS.md` C11; text in `docs/roadmap/drafts/reading-requests-with-ai.md`.
+
+### WP 2.1 Quote without an account
+
+- **Form** (`quote.no_account`): only the e-mail address is required. The country starts with the visitor's
+  (`GET /api/visitor-country`, answers only while the flag is on), else the page language's. Quote PDF, dashboard and portal cope with
+  empty names; the company falls back to the name or the address.
+- **Mail and link:** the one confirmation mail gets a button. A GET shows a page and changes nothing; its button (POST) uses
+  the link up, creates or finds the account, links customer rows and requests of that address and opens the request.
+  Used or expired: a page that sends a new link, with the same answer for every address (one a minute, five a day, per IP).
+- **First opening of a link:** an account whose mailbox was never proven loses its old password, sessions and open mails
+  once, because somebody else may have registered the address. Proof = an earlier link, or a password chosen through a
+  recovery mail **from this version on**; older recoveries left no safe trace, so those accounts lose it once too. The page
+  says so to everybody alike; a new password comes from "Forgot your password?".
+- **Never by link:** staff, admin, partner and tenant roles, production partners, deleted accounts. Checked when the link is
+  created and again when it is used.
+- **`/login`:** "E-mail me a link" beside the password. **Accepting:** the portal asks for company, VAT number and addresses;
+  `quote_accept` refuses a customer without them. The VAT number is required; without one the page says to write to us.
+- **News box:** separate, unticked, hidden until its text is approved (`marketing_box`); stored in `consents` with version.
+- **Security check** (`quote.turnstile_enforce`): microns-site verifies the token and tells microns-ops the result in a header that it
+  removes from every visitor's request on every path. The RPC is recognised in every spelling (`isNewRfqPath()`). With either flag: at most 20 requests a day for one address.
+- **Checked:** tests over the real data plane and migrated schema (acceptance path, three-case comparison byte for byte, roles,
+  double use, cross-site posts, no secret in logs or tables). In Chromium at 390 px with the real page, ops code and SQLite: form,
+  mail, link, portal, second use, acceptance with details, link from `/login`; file storage and mail sending were stubs.
+- **Flags:** `quote.no_account`, `quote.turnstile_enforce`, both off. **Migrations:** 0320 (table), 0321 (flags). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** answer of `create_public_rfq` for visitors, lists and counts of tables and flags, names
+  of site settings in the flag list, the rule that the quote form never waits for a security check (now: only with its flag).
+- **Not checked:** real mail, a real Turnstile widget on the quote form, the country header in production.
+- **Owner:** `OWNER-TASKS.md` C10; texts in `docs/roadmap/drafts/quote-without-account.md`.
+
+### WP 3.1 Site index
+
+- **Changed:** Vectorize index `site-v1` (bge-m3, 1,024 dimensions, cosine): one vector per section of every published article,
+  `service_pages` and `content_pages` row, material page and service sub-page, with path, language, title, heading and text.
+  Rows go through the website's own renderers, so a claim the pages hide is not in the index either.
+- **Runs** (Workflow `site-index`): nightly 04:40 UTC, after `content-daily`, and after a deploy with new migrations. Every
+  run compares all pages by content hash (`site_index_pages`) and embeds only new or changed sections. Unpublished pages
+  leave at the next run. An index that was deleted and made again is filled again by itself, also after an interruption. The table
+  names every vector before it is written or deleted (`pending`), so a run that stops leaves no text behind. One run at a time:
+  the later of two gives way (`skipped`, `busy`).
+- **A missing index cannot break the deploy:** the binding `SITE_INDEX` is not in `wrangler.jsonc`. Before `wrangler deploy`,
+  `cf-ops.yml` runs `scripts/site-index-setup.mjs --bind`: it creates the index when it can and adds the binding to that
+  checkout only when the API confirms index and metadata indexes. Index missing: a warning, and the deploy goes on without it; the flag
+  then cannot be switched on. API trouble: four attempts, then a binding the deployed Worker has is kept. Only when its settings cannot be
+  read either does the job stop before the deploy (run it again), because a deploy would remove a live binding. "Site index setup" (`site-index-setup.yml`, by hand, repeatable) does the same and fails visibly.
+- **Size and cost, calculated** (117 production articles in 7 languages, all static pages, 47 other pages; list prices of 24 Dec 2026):
+  3,300 pages, about 58,700 sections, 65 million characters, 16 million tokens at 4 characters each (22 million at 3).
+  Full fill **0.19 to 0.26 USD**, once. Night with one new article in 14 languages: 273 sections, **0.001 USD**; without changes 0.
+  Storage 60 million dimensions, 0.03 USD a month. Searches: 10,000 questions a month, three queries each, about 0.41 USD.
+- **Deploys:** ops now bundles the page renderers (gzip 2.2 to 3.6 MB, loaded only by this job), so `cf-deploy-main.yml` also deploys
+  ops when `middleware/`, `src/locales/` or `workers/site/src/og/` change.
+- **Checked:** a German question returns German sections first although the English one scores higher; second run embeds
+  nothing; one changed sentence embeds one section; unpublish and publish again; new empty index; flag off in the middle; cap
+  reached; no binding; a batch stopped at each write and the page changed before the next try; an interrupted refill; home page FAQ;
+  setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green before the review; after it the tests concerned.
+- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** 0318 (table `site_index_pages`), 0319 (flag row). **Deploy:** pending; ops only
+- **Tests changed on purpose:** lists of tables, flag revisions, schedule, the last steps of `content-daily`, the stub guard text.
+- **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index. Vectorize takes at most 100 ids per
+  deletion according to several public projects; its documentation does not say so.
+- **Owner:** `OWNER-TASKS.md` C9.
+
+### WP 4.1 Partner cost link
+
+- **Changed:** "Ask partner for cost" on a request and in the quote editor. The dialog shows every text, file and mail; staff
+  choose partner, language, lines, up to 5 quantities and files, and confirm that they looked at the files. Only "Send to
+  partner" sends. The partner opens a signed link (open 7 days, to the end of the last day, no login) and enters cost per
+  piece, lead time, note or "cannot make this". He can correct his answer until the link closes. Staff can withdraw a link.
+- **After an answer:** one Telegram message, and cost, lead time and note stand beside the line of the open quote draft. The
+  price is not changed (that is WP 4.2). A partner asked twice counts with his newest answer; the same answer sent twice is
+  told once. One reminder after 24 hours, when staff left it ticked; the card says when it could not be sent.
+- **Partner set inactive or deleted:** no mail, no reminder, his open links answer 410.
+- **Customer data:** the page has only the technical fields of the dialog. The server refuses a text in which it finds the
+  customer's company or contact name, a mail, phone or web address; it cannot know every spelling, so staff read the texts.
+  Files get neutral names. What is inside a file is not checked by code: staff confirm it.
+- **Languages:** the 14 of the site and Greek, for page and mails. Proposed from the partner's country; Greece gets Greek.
+- **Example page:** the same page with two invented parts, signed with a key derived from a server secret. The address is on the
+  card of the switch (admin only). Works with the flag off, stores nothing. The page runs no script.
+- **Flags:** `quote.partner_cost_link`, off. Off again: no mail, no reminder, open links close.
+- **Migrations:** 0316 (table `partner_cost_requests`), 0317 (flag row). Additive.
+- **Deploy:** 24 Dec, ops `25d5161f`, site `c8ad939c-87ac-4f41-b782-3e959aa3a2bc`. microns-ops first; an older ops answers 404 and the site then serves what it served before.
+- **Checked:** tests of the shared rules, ops (asking, page, answer, draft, reminder, switch over the migrated database), site
+  gate and route, dashboard component; type checks; build. Browser at 390 and 1280 px: page in 6 languages (server output,
+  answered from files) and dashboard (all server answers were made up). Screenshots `wp-4-1-*`.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, action IDs (AG-8) and instant notices.
+- **Not checked:** a real mail to a partner, a real request, a PDF preview on a phone. The 15 translations, Greek included, were
+  not read by a native speaker.
+- **Owner:** C8 in `docs/rebuild/OWNER-TASKS.md`.
 
 ### WP 1.6 Site correction: fix loop and deploy gate
 
@@ -222,7 +379,8 @@ What visitors can see without a switch; newest last.
   real audit script red, and a broken link is found, repaired and marked fixed over the migrated database; the SQL
   statements, one command each as in the CI job, with a local D1 through wrangler (never `--file` on the live database: an
   import blocks it). Suite `check.sh` green.
-- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** pending; ops first (table, Workflow)
+- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** 24 Dec, ops `8a8bd8f1`, site
+  `9b52d6e6-86e8-40a5-b254-0f08c6af0541`; ops first (table, Workflow)
 - **Tests changed on purpose:** lists of tables, jobs, flags and revisions; a wrong address after a cached failure is now 404.
 - **Not checked:** the two new CI jobs and the Telegram message in production (first red deploy, first nightly run). GitHub starts the
   04:40 audit hours late (10 to 12 UTC lately), so a repair is confirmed the following midday. `import-plan.test.mjs` as in WP 1.5.
@@ -386,7 +544,8 @@ What visitors can see without a switch; newest last.
   findings; each read by hand. On `main`: 0 credentials (all placeholders, header names or synthetic test values). In
   older commits: 3 credentials and 1 public browser key. Which ones: only in the message to the owner.
 - **Checked:** the current tree is clean; a file with three generated keys is found; `git` mode over `origin/main..HEAD`.
-- **Flags:** none. **Migrations:** none. **Deploy:** pending
+- **Flags:** none. **Migrations:** none. **Deploy:** 24 December, live; ops `31f79dcc`, site
+  `0fb8e052-243a-498f-8906-5acac7af2269`
 - **Not checked:** whether the old credentials still work. They were not tried; they are to be treated as valid.
 - **Owner:** rotate the credentials named in the message.
 

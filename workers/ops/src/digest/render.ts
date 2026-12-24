@@ -80,6 +80,7 @@ const usd = (cents: number): string => `${fixed(divRound(toMicro(cents) ?? 0n, 1
 const REASON_LABELS: Readonly<Record<string, string>> = {
   refused: 'refused (missing or invalid data, expired sign-in)',
   rate_limited: 'too many in a short time',
+  security_check: 'security check not passed',
   server: 'our server failed',
 };
 

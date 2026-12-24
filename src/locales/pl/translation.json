@@ -2227,5 +2227,19 @@
   "mh_article_related_services": "Powiązane usługi",
   "mh_home_materials_title": "Materiały, z którymi pracujemy",
   "mh_home_materials_intro": "Metale i tworzywa z własnymi kartami: właściwości, wskazówki obróbki i typowe tolerancje.",
-  "mh_home_all_materials": "Wszystkie materiały"
+  "mh_home_all_materials": "Wszystkie materiały",
+  "mh_q_details_later": "Wszystko tutaj jest opcjonalne. O pełny adres poprosimy, gdy zaakceptujesz ofertę.",
+  "mh_q_marketing": "Przysyłajcie mi też od czasu do czasu nowości i oferty Microns Hub e-mailem. Mogę zrezygnować w każdej chwili.",
+  "mh_q_err_security": "Kontrola bezpieczeństwa nie powiodła się i nic nie zostało zapisane. Spróbuj ponownie za minutę lub wyślij pliki na info@micronshub.eu.",
+  "mh_quote_success_link": "Wysłaliśmy Ci e-mailem link, który otwiera to zapytanie w Twoim portalu. Działa raz, przez 7 dni, bez hasła.",
+  "mh_auth_link_title": "Albo zaloguj się bez hasła",
+  "mh_auth_link_button": "Wyślij mi link e-mailem",
+  "mh_auth_link_sent": "Jeśli na ten adres można zalogować się linkiem, właśnie go wysłaliśmy. Link działa raz. Jeśli nie dotrze, sprawdź folder spamu.",
+  "mh_portal_details_title": "Dane do zamówienia",
+  "mh_portal_details_intro": "Potrzebujemy ich do faktury i dostawy.",
+  "mh_portal_details_billing": "Adres do faktury",
+  "mh_portal_details_delivery": "Adres dostawy",
+  "mh_portal_details_same": "Dostawa na adres do faktury",
+  "mh_portal_details_no_vat": "Nie masz numeru VAT? Napisz do nas przed akceptacją.",
+  "mh_portal_err_details": "Podaj firmę, numer VAT i pełne adresy."
 }
