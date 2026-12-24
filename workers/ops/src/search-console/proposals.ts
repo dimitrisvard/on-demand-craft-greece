@@ -2,8 +2,8 @@
 // change; the model only words the text; a person decides on the card.
 //
 //   nearPages()       average position 8 to 20 and enough impressions, most impressions first
-//   planProposals()   per page: the published article behind it and the search with the most impressions, or the reason
-//                     why there is no proposal
+//   planProposals()   per page: the published article behind it and, among the searches that are themselves on
+//                     positions 8 to 20, the one with the most impressions; or the reason why there is no proposal
 //   chooseChange()    a word of the search is missing in the page title -> title; else a paragraph under the h2 that fits
 //                     the search best
 //   proposeChange()   at most two model calls (the second one names what was wrong with the first), the checks, the card
@@ -51,6 +51,7 @@ export interface ProposalJob {
   article_id: string;
   page: string;
   query: string;
+  /** Of this search on this page, not of the page. */
   position: number;
   impressions: number;
 }
@@ -59,7 +60,7 @@ export async function planProposals(db: Db, rows: readonly PageRow[], o: { max: 
   const near: NearPage[] = [];
   const jobs: ProposalJob[] = [];
   for (const r of rows) {
-    const [top] = await latestQueries(db, { page: r.page, min_impressions: Math.max(1, Math.round(o.min_impressions * QUERY_SHARE)), limit: 1 });
+    const [top] = await latestQueries(db, { page: r.page, position: [NEAR_FROM, NEAR_TO], min_impressions: Math.max(1, Math.round(o.min_impressions * QUERY_SHARE)), limit: 1 });
     const query = top?.query ?? null;
     const route = pageOf(r.page);
     let outcome: string;
@@ -78,7 +79,7 @@ export async function planProposals(db: Db, rows: readonly PageRow[], o: { max: 
         outcome = earlier.length > 0 ? 'recent' : 'planned';
       }
     }
-    if (outcome === 'planned' && query) jobs.push({ near: near.length, article_id: articleId, page: r.page, query, position: round1(r.position), impressions: r.impressions });
+    if (outcome === 'planned' && top) jobs.push({ near: near.length, article_id: articleId, page: r.page, query: top.query, position: top.position, impressions: top.impressions });
     near.push({ page: r.page, impressions: r.impressions, clicks: r.clicks, position: round1(r.position), query, outcome });
   }
   return { near, jobs };
@@ -120,7 +121,7 @@ const numbers = (s: string): string[] => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map
 export function proposalProblem(kind: ChangeKind, text: string, article: Pick<ArticleRow, 'title' | 'meta_title' | 'content'>, query: string): string | null {
   const problem = changeProblem(kind, text);
   if (problem) return problem;
-  if (/[*_#`[\]{}|]{2,}|\[[^\]]*\]\(/.test(text) || /\n/.test(text)) return 'not_plain_text';
+  if (/\n/.test(text)) return 'not_plain_text';
   const known = new Set(numbers(`${article.title ?? ''} ${article.meta_title ?? ''} ${(article.content ?? '').replace(/<[^>]+>/g, ' ')}`));
   if (numbers(text).some((n) => !known.has(n))) return 'number_not_in_article';
   if (kind === 'title') {

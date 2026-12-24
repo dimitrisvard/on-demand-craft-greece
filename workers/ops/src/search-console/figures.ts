@@ -200,10 +200,10 @@ export async function latestQueries(db: Db, o: { position?: readonly [from: numb
   if (o.min_impressions) filters.push(['impressions', 'gte', o.min_impressions]);
   if (o.page) filters.push(['page', 'eq', o.page]);
   if (o.language) filters.push(['language', 'eq', o.language]);
-  if (o.position) filters.push(['position', 'gte', o.position[0]]);
+  // Both ends in the query, or rows outside the range would use up the limit. Stored positions have one decimal.
+  if (o.position) filters.push(['position', 'gte', o.position[0]], ['position', 'lt', round1(o.position[1]) + 0.05]);
   const rows = await db.select<StoredQuery & Record<string, unknown>>('gsc_query_stats', {
-    columns: 'query,page,language,clicks,impressions,position', filters, order: [{ column: 'impressions', ascending: false }, { column: 'query' }], limit: PAGE,
+    columns: 'query,page,language,clicks,impressions,position', filters, order: [{ column: 'impressions', ascending: false }, { column: 'query' }], limit: Math.min(o.limit ?? PAGE, PAGE),
   });
-  const to = o.position?.[1] ?? Infinity;
-  return rows.map((r) => ({ ...r, position: Number(r.position) })).filter((r) => r.position <= to).slice(0, o.limit ?? PAGE);
+  return rows.map((r) => ({ ...r, position: Number(r.position) }));
 }

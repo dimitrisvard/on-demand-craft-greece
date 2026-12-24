@@ -380,7 +380,8 @@ async function connectMailbox(env: OpsEnv, state: OAuthState, grant: Grant): Pro
   const write = id
     ? await restRequest(serviceDb(env), `marketing_sender_accounts?id=eq.${filterValue(id)}`, {
       method: 'PATCH',
-      body: { provider_config: providerConfig, updated_at: new Date().toISOString() },
+      // "Connect Google Account" in Email marketing makes the address a sender again; any other way leaves the switch alone.
+      body: { provider_config: providerConfig, updated_at: new Date().toISOString(), ...(state.t === 'mailbox' && state.aid === 'new' ? { is_active: true } : {}) },
       prefer: 'return=minimal',
     })
     : await restRequest(serviceDb(env), 'marketing_sender_accounts', {

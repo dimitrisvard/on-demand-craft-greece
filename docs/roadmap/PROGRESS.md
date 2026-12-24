@@ -153,10 +153,12 @@ What visitors can see without a switch; newest last.
   is not touched.
 - **No access:** the run ends once with a state (not connected, new sign-in needed, no access to the website, limit reached, no answer),
   shown in Settings and the SEO Console. One message when the state is new; nothing is tried again before the next Monday.
-- **Connect Google:** Settings, Integrations, administrators only. Search Console (read) and Gmail as before, one sign-in. The
+- **Connect Google:** Settings, Integrations, administrators only. Search Console and Gmail as before, one sign-in. The
   state is signed, tied to the browser by a 10-minute HttpOnly cookie and usable once; the return address is fixed. The card
   lists the permissions of the stored connection. A mailbox added here starts switched off for campaigns.
-- **Note:** a connection made here can read Search Console only; sending or removing a sitemap needs Google's own page.
+- **Index figures** count what the sitemap holds on that day (static, material and category pages, published articles).
+- **Search Console permission** is the one the old terminal script asked for (read, and send or remove sitemaps): the
+  sitemap buttons of the SEO Console need it. A connection that may only read is shown as "not allowed".
 - **Flags:** `agent.gsc_weekly`, off, cap 200 cents a month. The Connect Google card has no flag (dashboard, administrators).
 - **Migrations:** 0318 (tables `gsc_query_stats`, `gsc_weekly_reports`, `oauth_state_uses`; two columns on `gsc_config`), 0319 (flag
   row). Additive.

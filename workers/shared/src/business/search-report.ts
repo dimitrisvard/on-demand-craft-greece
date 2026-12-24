@@ -33,7 +33,7 @@ export interface NearPage {
   impressions: number;
   clicks: number;
   position: number;
-  /** The query with the most impressions on this page. */
+  /** The most shown search among those on positions 8 to 20 for this page. */
   query: string | null;
   /** 'proposed' = a card was made; otherwise why not (PROPOSAL_NOTES). */
   outcome: string;
@@ -45,7 +45,7 @@ export interface SearchSummary {
   clicks_before: number;
   impressions_before: number;
   queries: number;
-  /** Pages of the sitemap list by what Google last said about them. */
+  /** Pages of the current sitemap (static pages and published articles) by what Google last said about them. */
   index: {
     known: number;
     indexed: number;
@@ -67,7 +67,7 @@ export const PROPOSAL_NOTES: Readonly<Record<string, string>> = Object.freeze({
   recent: 'Had a proposal in the last 8 weeks',
   not_an_article: 'Not an article',
   not_found: 'Not a published article',
-  no_query: 'No single search stands out',
+  no_query: 'No search on positions 8 to 20 was shown often enough',
   no_place: 'No heading fits the search',
   limit: 'More pages than proposals a week',
   shadow: 'Trial mode: no proposal',

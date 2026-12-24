@@ -18,7 +18,7 @@ const ADMIN: Principal = { class: 'ADMIN', uid: 'b7e1c2d3-0000-4000-8000-0000000
 const PREVIEW_ORIGIN = 'https://abc123-microns-site.example-sub.workers.dev';
 
 const GMAIL = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
-const SEARCH = 'https://www.googleapis.com/auth/webmasters.readonly';
+const SEARCH = 'https://www.googleapis.com/auth/webmasters';
 /** The one-time cookie value of the browser that started the sign-in. */
 const BINDING = 'b'.repeat(43);
 
@@ -229,7 +229,7 @@ describe('callback (MK-4, T17)', () => {
     expect(text).not.toContain('at-new');
   });
 
-  it('aid "new": a new address gets an account; a known Google mailbox only new tokens; another provider is left alone', async () => {
+  it('aid "new": a new address gets an account; a known Google mailbox new tokens and is switched on; another provider is left alone', async () => {
     const go = async () => (await run(`/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(await validState({ aid: 'new' }))}`)).text;
     const writes = () => calls.filter((c) => c.url.includes('marketing_sender_accounts') && c.method !== 'GET');
     await go();
@@ -240,7 +240,7 @@ describe('callback (MK-4, T17)', () => {
     calls = [];
     accounts = [{ id: ACCOUNT_ID, email: 'box@example.test', provider: 'google_workspace' }];
     await go();
-    expect(writes().map((w) => [w.method, new URL(w.url).searchParams.get('id'), Object.keys(JSON.parse(w.body))])).toEqual([['PATCH', `eq.${ACCOUNT_ID}`, ['provider_config', 'updated_at']]]);
+    expect(writes().map((w) => [w.method, new URL(w.url).searchParams.get('id'), JSON.parse(w.body)])).toEqual([['PATCH', `eq.${ACCOUNT_ID}`, { provider_config: expect.any(Object), updated_at: expect.any(String), is_active: true }]]);
 
     calls = [];
     accounts[0].provider = 'resend';
@@ -327,6 +327,12 @@ describe('Connect Google in Settings (WP 7.2)', () => {
     expect(writes('marketing_sender_accounts')[0].body).toMatchObject({ is_active: false });
   });
 
+  it('a mailbox that is stored and switched off stays switched off', async () => {
+    accounts = [{ id: ACCOUNT_ID, email: 'box@example.test', provider: 'google_workspace', is_active: false }];
+    await go(`${SEARCH} ${GMAIL}`);
+    expect(Object.keys(writes('marketing_sender_accounts')[0].body)).toEqual(['provider_config', 'updated_at']);
+  });
+
   it('the first connection creates the row', async () => {
     gscConfig = null;
     await go();
@@ -374,7 +380,7 @@ describe('status (MK-9)', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     expect(text).not.toMatch(/rt-|at-old|client_secret|refresh_token/);
     const body = JSON.parse(text);
-    expect(body).toMatchObject({ ready: true, search_console: { connected: true, account: 'box@example.test', permissions: [{ key: 'search_read', granted: true }] }, last_report: { iso_week: '2026-W52', state: 'ok' } });
+    expect(body).toMatchObject({ ready: true, search_console: { connected: true, account: 'box@example.test', permissions: [{ key: 'search_console', granted: true }] }, last_report: { iso_week: '2026-W52', state: 'ok' } });
     expect(body.mailboxes).toMatchObject([{ email: 'box@example.test', active: true, connected: true, permissions: [{ key: 'gmail_send', granted: true }, { key: 'gmail_read', granted: false }] }, { connected: true, permissions: null }]);
     // Only named columns leave the database for Search Console.
     expect(calls.find((c) => c.url.includes('gsc_config'))!.url).not.toMatch(/refresh_token|client_/);
@@ -387,7 +393,9 @@ describe('status (MK-9)', () => {
   });
 
   it('a wider scope covers a narrower one', () => {
-    expect(permissionsOf('search_console', 'https://www.googleapis.com/auth/webmasters')).toMatchObject([{ granted: true }]);
+    expect(permissionsOf('gmail', 'https://mail.google.com/')).toMatchObject([{ granted: true }, { granted: true }]);
+    // Reading alone is not enough: the sitemap buttons write.
+    expect(permissionsOf('search_console', 'https://www.googleapis.com/auth/webmasters.readonly')).toMatchObject([{ granted: false }]);
     expect(permissionsOf('gmail', '')).toBeNull();
   });
 });

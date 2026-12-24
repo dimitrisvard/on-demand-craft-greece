@@ -33,8 +33,9 @@ export const GOOGLE_PERMISSIONS: readonly GooglePermission[] = Object.freeze([
     label: 'Read mail', use: 'Finds answers to our quotes and campaigns. Nothing is moved or deleted.',
   },
   {
-    key: 'search_read', service: 'search_console', scope: `${AUTH}webmasters.readonly`, covers: [`${AUTH}webmasters`],
-    label: 'Read Search Console', use: 'Reads search queries, positions and which pages Google has in its index.',
+    // Not webmasters.readonly: the sitemap buttons of the SEO Console and the MCP tool gsc_submit_sitemap write.
+    key: 'search_console', service: 'search_console', scope: `${AUTH}webmasters`, covers: [],
+    label: 'Search Console', use: 'Reads search queries, positions and which pages Google has in its index. Sends or removes a sitemap when somebody presses that button in the SEO Console.',
   },
 ] satisfies GooglePermission[]);
 

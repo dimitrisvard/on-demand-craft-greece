@@ -3,7 +3,8 @@
 //
 // Rules
 //   - Nothing else can be changed: not the address, not the H1, no styling, no existing sentence.
-//   - Plain text only. The text goes into the page escaped, as a <p> of the same kind as every other one.
+//   - Plain text only: no HTML and no Markdown. The text goes into the page escaped, as a <p> of the same kind as every
+//     other one. The save would turn **x** into <strong>, and a second attempt would not find its own paragraph.
 //   - Every sentence passes the claim filter of the public pages (middleware/labels): no lead times, prices,
 //     certificates, guarantees or comparisons.
 //   - A title follows the title rule of the articles (content/meta-rules.ts) and is never cut.
@@ -32,7 +33,7 @@ export type ChangeProblem = 'unconfirmed_claim' | 'title_too_long' | 'text_lengt
 const oneLine = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
 export function changeProblem(kind: ChangeKind, text: string): ChangeProblem | null {
-  if (/[<>]/.test(text)) return 'not_plain_text';
+  if (/[<>]|[*_#`[\]{}|]{2,}|\[[^\]]*\]\(/.test(text)) return 'not_plain_text';
   if (/@|https?:|www\.|(?<![\p{L}\d])[a-z0-9-]+\.(?:com|eu|net|org|de|gr|io)(?![\p{L}])/iu.test(text)) return 'address_in_text';
   if (hasContentClaim(text)) return 'unconfirmed_claim';
   if (kind === 'title') return fitMetaTitle(text) ? null : 'title_too_long';
