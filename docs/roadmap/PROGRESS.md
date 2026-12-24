@@ -16,7 +16,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | |
-| 19 | WP 4.1 Partner cost link | done, needs owner test | |
+| 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -185,7 +185,7 @@ What visitors can see without a switch; newest last.
   card of the switch (admin only). Works with the flag off, stores nothing. The page runs no script.
 - **Flags:** `quote.partner_cost_link`, off. Off again: no mail, no reminder, open links close.
 - **Migrations:** 0316 (table `partner_cost_requests`), 0317 (flag row). Additive.
-- **Deploy:** pending. microns-ops first; an older ops answers 404 and the site then serves what it served before.
+- **Deploy:** 24 Dec, ops `25d5161f`, site `c8ad939c-87ac-4f41-b782-3e959aa3a2bc`. microns-ops first; an older ops answers 404 and the site then serves what it served before.
 - **Checked:** tests of the shared rules, ops (asking, page, answer, draft, reminder, switch over the migrated database), site
   gate and route, dashboard component; type checks; build. Browser at 390 and 1280 px: page in 6 languages (server output,
   answered from files) and dashboard (all server answers were made up). Screenshots `wp-4-1-*`.
