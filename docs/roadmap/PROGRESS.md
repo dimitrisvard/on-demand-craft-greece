@@ -14,6 +14,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
+| 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -93,6 +94,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
+- **Mails about an order** (`workers/ops/src/orders/`, limits and labels in `workers/shared/src/business/order-mails.ts`): one row
+  per order and kind in `order_mails`, for ever; that row is what "once" means. What comes after production is
+  `orders.shipping_status` (`shipped`, `delivered`, written by `setShipping()` only). Production photos: `order_photos`, use only
+  rows with `approved_at`. **WP 8.1:** make `reorderLink()` in `orders/index.ts` return the address of the reorder page; the
+  reminders with status `prepared` are then sent by the next runs of the dispatcher.
+- A setting of type `url` in `FLAG_REGISTRY` accepts https addresses only (`isHttpsUrl`).
+- A photo from a browser: `cleanJpeg()` (`workers/ops/src/orders/photo.ts`) removes place, time and comments and refuses
+  what is not a JPEG.
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
@@ -105,6 +114,38 @@ What visitors can see without a switch; newest last.
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 
 ## Entries
+
+### WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection
+
+- **Changed:** with the flag on, a customer gets one mail each when the order is confirmed, in production (with the newest
+  approved photo), shipped (carrier, tracking number) and delivered, in the language of his request. A status that goes back
+  and forth sends nothing twice. A status taken back before the mail left stops it.
+- **Older orders** get nothing for what happened before the switch, only for a new change. A message the queue lost is found
+  by the dispatcher (ops cron), for events since the switch was turned on.
+- **Approval:** `confirm: true` puts every mail on a card first. With `confirm` off, an order that follows no accepted quote is
+  still confirmed by a person only. The address, the status and the photo are read again just before the mail leaves.
+- **Shipped and delivered** are set on the order page (staff), in the partner portal (own orders, forward only) or with a
+  button on a Telegram card that comes when production is ready. These columns cannot be written by a direct REST call. An
+  assistant (MCP) cannot press these buttons.
+- **Photos:** JPEG, 5 per order, metadata removed; a partner's photo needs a yes from staff.
+- **Rating** (`/functions/v1/order-review`): opening the link records nothing (mail scanners), the button on the page does.
+  Google and Trustpilot links are the same for every rating and left out while they are not set. Three or fewer: a message to
+  the owner at once and a short form, once. A link works for one year. With the flag off the address answers as before (404).
+- **After a withdrawal of the marketing consent** no rating request and no reorder reminder goes out.
+- **Reorder reminder:** recorded as `prepared`, not sent, until WP 8.1 builds its page.
+- **Outside documents read:** Resend send API (Idempotency-Key 24 h and 256 characters, attachments 40 MB). Google and Trustpilot
+  rules on choosing whom to ask were checked in search results only, not on their policy pages.
+- **Checked:** the status steps through the real REST write, queue consumer, drafts, sender and data plane on the migrated
+  schema; roles, equal links, scanner GET, lost message, crash after the send. Panel and rating page at 390 px in Chromium with a
+  stubbed backend (`screenshots/wp-4-4-panel-390.png`, `screenshots/wp-7-5-rating-390.png`). Not run: `check.sh` as a whole.
+- **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0314 (columns, three tables),
+  0315 (flag row). **Deploy:** pending; ops first (the pages read the new function)
+- **Tests changed on purpose:** lists of tables, guards, hooks, flags, flag revisions, functions and instant notices; the drafts
+  tests expected that no sender exists.
+- **Not checked:** real mail, real Telegram, a real phone photo. `import-plan.test.mjs`: its wrangler case times out in this
+  container, as noted under WP 1.5.
+- **Known limit:** deleting an order deletes its rows, but the photo files stay in the private bucket.
+- **Owner:** `OWNER-TASKS.md` C7.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
 

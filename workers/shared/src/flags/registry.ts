@@ -49,7 +49,7 @@ export type FlagNeed =
 export interface FlagSetting {
   field: string;
   label: string;
-  type: 'text' | 'email' | 'number' | 'boolean' | 'list' | 'choice';
+  type: 'text' | 'email' | 'url' | 'number' | 'boolean' | 'list' | 'choice';
   /** Allowed values of a choice, or of the entries of a list. */
   options?: readonly string[];
   min?: number;
@@ -112,6 +112,24 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [AI_ACCESS, { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the file links for partners (AGENT_APPROVAL_SECRET).' }],
     cost: { agents: ['post_order'], default_cap_cents: 1000 },
+  },
+  'agent.order_updates': {
+    group: 'sales',
+    label: 'Order status mails and ratings',
+    summary: 'Writes to the customer when an order is confirmed, in production, shipped or delivered, and asks once for a rating afterwards.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the rating links (AGENT_APPROVAL_SECRET).' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+    ],
+    settings: [
+      { field: 'confirm', label: 'Show me every mail before it goes out', type: 'boolean', help: 'When this is off, the mails go out at once; an order without an accepted quote still waits for you.' },
+      { field: 'review_after_days', label: 'Ask for a rating after this many days', type: 'number', min: 1, max: 60, help: 'Empty: no request is sent.' },
+      { field: 'google_review_url', label: 'Link to your Google reviews', type: 'url', help: 'Every customer sees the same links, whatever the rating. Without a link the line is left out.' },
+      { field: 'trustpilot_review_url', label: 'Link to your Trustpilot page', type: 'url' },
+      { field: 'reorder_after_months', label: 'Remind of an order after this many months', type: 'number', min: 1, max: 36, help: 'The reminder is only prepared for now; it is sent once the reorder page exists.' },
+    ],
   },
   'agent.growth.reddit': {
     group: 'leads',
@@ -248,6 +266,17 @@ export function isFieldSet(v: unknown): boolean {
 
 const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
+/** A plain https address of a named host, without a user name in it. */
+export function isHttpsUrl(v: unknown): v is string {
+  if (typeof v !== 'string' || v.length > 500 || !/^https:\/\/[^\s"'<>\\]+$/.test(v)) return false;
+  try {
+    const url = new URL(v);
+    return url.username === '' && url.password === '' && url.hostname.includes('.');
+  } catch {
+    return false;
+  }
+}
+
 /** Why a value is not allowed for a setting, or null when it is. null (remove the field) is always allowed. */
 export function settingProblem(setting: FlagSetting, v: unknown): string | null {
   if (v === null) return null;
@@ -256,6 +285,8 @@ export function settingProblem(setting: FlagSetting, v: unknown): string | null 
       return typeof v === 'string' && v.trim() !== '' && v.length <= 500 ? null : 'a text of at most 500 characters';
     case 'email':
       return typeof v === 'string' && v.length <= 254 && EMAIL_RE.test(v) ? null : 'an e-mail address';
+    case 'url':
+      return isHttpsUrl(v) ? null : 'a web address that starts with https://';
     case 'number':
       return typeof v === 'number' && Number.isFinite(v) && v >= (setting.min ?? -Infinity) && v <= (setting.max ?? Infinity) ? null : 'a number in the allowed range';
     case 'boolean':

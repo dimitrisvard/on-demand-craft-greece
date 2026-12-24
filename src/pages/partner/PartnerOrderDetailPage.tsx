@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
 import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
+import OrderUpdatesPanel from '@/components/shared/OrderUpdatesPanel';
 import type { Order, RFQ, RfqItem } from '@/types/customer';
 
 const ThreeDViewerModal = lazy(() => import('@/components/ThreeDViewerModal'));
@@ -242,6 +243,9 @@ export default function PartnerOrderDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Photo and shipping; renders nothing while agent.order_updates is off */}
+      <OrderUpdatesPanel orderId={order.id} />
 
       {/* Production Documents */}
       <Collapsible open={productionOpen} onOpenChange={setProductionOpen}>

@@ -19,6 +19,9 @@ export const CAD_FAILED_STATUSES = ['failed', 'timed_out', 'dead_letter'] as con
 /** Agents whose runs the dispatcher opens with trigger 'cron' and the scrapes queue consumer finishes. */
 export const QUEUE_FINISHED_AGENTS: readonly string[] = ['growth.hn', 'growth.reddit', 'growth.xometry'];
 
+/** Cards that wait for something in the real world (a parcel on its way), not for an answer that is overdue. */
+export const WAITS_BY_NATURE: readonly string[] = ['order_status'];
+
 /** A failed run counts as a queue final failure when a queue consumer finishes runs of its kind. */
 export function isQueueFinalFailure(r: { agent?: unknown; trigger?: unknown; status?: unknown }): boolean {
   return r.status === 'failed' && (r.trigger === 'queue' || QUEUE_FINISHED_AGENTS.includes(String(r.agent)));
@@ -43,6 +46,7 @@ export async function collectStuck(db: Db, w: DigestWindow, now: Date): Promise<
     ['started_at', 'lt', staleBefore],
   ]);
   const staleItems = stale
+    .filter((r) => !WAITS_BY_NATURE.includes(String(r.agent)))
     .map((r) => ({ run_id: String(r.id), agent: String(r.agent), status: String(r.status), started_at: String(r.started_at) }))
     .sort(byTime((x) => x.started_at));
 

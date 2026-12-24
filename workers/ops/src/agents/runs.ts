@@ -67,7 +67,9 @@ export type AgentKey =
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
-  | 'drafts';
+  | 'drafts'
+  /** The buttons "Mark as shipped" and "Mark as delivered" (src/orders/status-card.ts). */
+  | 'order_status';
 
 /** = agent_runs_trigger_check. */
 export type RunTrigger = 'email' | 'cron' | 'queue' | 'workflow' | 'dashboard' | 'telegram' | 'mcp' | 'manual';

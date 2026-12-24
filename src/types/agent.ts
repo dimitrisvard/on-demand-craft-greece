@@ -15,8 +15,8 @@ import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/busine
 
 export const AGENT_API_VERSION = 1 as const;
 
-export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'draft' | 'failure' | 'test';
-export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'draft', 'failure', 'test'];
+export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'order_status' | 'draft' | 'failure' | 'test';
+export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
 export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'start' | 'file';
 export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'start', 'file'];
@@ -29,6 +29,7 @@ export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, strin
   reply_pick: { attach_1: 'a1', attach_2: 'a2', attach_3: 'a3', new_rfq: 'new', ignore: 'ign' },
   handoff: { send_partner: 'sp', hold: 'hold', change_partner: null },
   reorder: { approve_draft: 'apd', dismiss: 'dis' },
+  order_status: { shipped: 'shp', delivered: 'dlv', dismiss: 'dis' },
   draft: { approve: 'ok', edit: null, posted: 'pst', reject: 'rej' },
   failure: { retry: 'rty', dismiss: 'dis' },
   test: { dismiss: 'dis' },
@@ -55,6 +56,8 @@ export const VERB_LABELS: Readonly<Record<string, string>> = {
   hold: 'Hold',
   change_partner: 'Change partner',
   approve_draft: 'Approve draft',
+  shipped: 'Mark as shipped',
+  delivered: 'Mark as delivered',
   edit: 'Save text',
   posted: 'Mark as posted',
   dismiss: 'Dismiss',

@@ -37,8 +37,8 @@ async function refusal(fn: () => Promise<unknown>): Promise<{ status: number; co
 const STAFF = '1a000000-0000-4000-8000-000000000001';
 
 describe('hook registry', () => {
-  it('holds a hook for every ported trigger table, the append-only consents, the requests and no other', () => {
-    expect(Object.keys(HOOKS).sort()).toEqual(['consents', 'customers', 'feature_flags', 'marketing_events', 'rfqs', 'stock_items', 'tender_connectors']);
+  it('holds a hook for every ported trigger table, the append-only consents, the requests, the orders and no other', () => {
+    expect(Object.keys(HOOKS).sort()).toEqual(['consents', 'customers', 'feature_flags', 'marketing_events', 'orders', 'rfqs', 'stock_items', 'tender_connectors']);
   });
 });
 
@@ -342,8 +342,8 @@ function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
     + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
 }
 
-/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest) and 0313 (agent.rfq_intake: value.routes). */
-const SEED_REV = 18;
+/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest), 0313 (agent.rfq_intake: value.routes) and 0315 (agent.order_updates). */
+const SEED_REV = 19;
 
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
@@ -358,9 +358,9 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     return w;
   }
 
-  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, the counter follows', () => {
+  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.order_updates, the counter follows', () => {
     const w = makeWorld();
-    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, 17, SEED_REV]);
+    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, SEED_REV]);
     expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);
   });
 
@@ -466,7 +466,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     addUser(w, STAFF, 'staff@example.test', ['admin']);
     const staff = w.ctx(user(STAFF, 'staff@example.test'), { roles: ['admin'], staff: true, admin: true });
     expect(await refusal(() => w.remove('feature_flags', { key: KEY }, staff))).toEqual(expected);
-    expect(w.rows('feature_flags')).toHaveLength(14);
+    expect(w.rows('feature_flags')).toHaveLength(15);
   });
 
   it('upsert: a new row takes a revision, an existing one follows the update rule, ignore-duplicates changes nothing', async () => {

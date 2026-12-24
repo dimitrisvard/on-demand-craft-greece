@@ -188,6 +188,12 @@ export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = O
     guard('total_amount', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
     guard('currency', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
     guard('tenant_id', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
+    // Set by the function order-updates and the Telegram buttons only: each change must leave its event.
+    guard('shipping_status', NONE, absentOrNull, 'unchanged'),
+    guard('carrier', NONE, absentOrNull, 'unchanged'),
+    guard('tracking_number', NONE, absentOrNull, 'unchanged'),
+    guard('shipped_at', NONE, absentOrNull, 'unchanged'),
+    guard('delivered_at', NONE, absentOrNull, 'unchanged'),
   ]),
   app_settings: Object.freeze([guard('is_secret', NONE, 'free', protectOnlyOnUpdate)]),
 });
