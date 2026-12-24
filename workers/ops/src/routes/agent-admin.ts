@@ -28,17 +28,21 @@
 //          without a known price. A key without a row reports as well (its switch answers 404).
 // start    quote       agent.quote on (else 409 flag_off); the RFQ exists (404); no active quote_workflows row of
 //                      the RFQ (409 active_quote_exists); version n = highest quote_version + 1 (1 when none);
-//                      QUOTE.create('quote-<rfq_id>-v<n>'); "already exists" -> created false.
+//                      QUOTE.create('quote-<rfq_id>-v<n>'). Version n has no quote yet, so a final run of it stopped
+//                      before any work (daily cap, flag off for too long): it is reopened and its ended instance
+//                      restarted, as for rfq_intake. A run that waits behind the monthly AI cost cap is woken and
+//                      checks the cap again. Anything else that exists already -> created false.
 //          rfq_intake  agent.rfq_intake on (409 flag_off); the inbound_emails row exists (404) in mailbox 'rfq'
 //                      (400) with status received, needs_review or failed (409 stale); its intake run, when one
 //                      exists, is not waiting for a human (409 stale). The intake's first step exits on a final
-//                      run, so a final run row is reopened first (status running, human_action {channel
+//                      run, so a final run row is reopened first (status running, started_at now, so that all its
+//                      cost counts in the current month, human_action {channel
 //                      dashboard, actor, verb 'rerun', decided_at}), before any instance is created or restarted.
 //                      Then RFQ_INTAKE.create('rfq-intake-<32 hex>') (a new instance, also for a message whose
 //                      earlier instance is past its retention period); "already exists": an instance that has
 //                      ended is restarted from the beginning, a live instance is left alone. created is true only
 //                      for a new instance. When nothing was started (live instance) or create/restart fails, the
-//                      reopened row gets back its previous status, finished_at, error, parked_reason and
+//                      reopened row gets back its previous status, started_at, finished_at, error, parked_reason and
 //                      human_action, only while it is still running with this request's rerun (compare-and-set
 //                      on updated_at); a failure then answers 500.
 //          test_card   ADMIN; one 'eval' run (trigger dashboard, key 'test-card:<uuid>') waiting on a 'test' card
@@ -76,7 +80,7 @@ import { ConfigMissingError, need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, quoteInstanceId, rfqIntakeInstanceId } from '../agents/ids';
 import { flagSpend, monthKey, monthSpend } from '../agents/monthly-cap';
-import { openRun, type RunStatus } from '../agents/runs';
+import { MONTHLY_CAP, openRun, type RunStatus } from '../agents/runs';
 import type { Filter } from '../db/postgrest';
 import { DEFAULT_TENANT_ID, getFlagRow, listFlags, updateFlagIfRev, writeThrough } from '../db/repos/feature-flags';
 import { getInboundEmail, type InboundStatus } from '../db/repos/inbound-emails';
@@ -105,23 +109,24 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 /** Limit of feature_flags_value_check. */
 const FLAG_VALUE_MAX_BYTES = 8192;
 
-/** The intake run columns a rerun changes, as read before it. */
-type IntakeRunRow = {
+/** The run columns a rerun changes, as read before it. */
+type RerunRow = {
   id: string;
   status: RunStatus;
+  started_at: string;
   finished_at: string | null;
   error: string | null;
   parked_reason: string | null;
   human_action: Record<string, unknown> | null;
 };
 
-/** A final intake run reopened by this request: its previous columns and the rerun written. */
+/** A final run reopened by this request: its previous columns and the rerun written. */
 interface ReopenedRun {
-  previous: IntakeRunRow;
+  previous: RerunRow;
   human_action: { channel: 'dashboard'; actor: string; verb: 'rerun'; decided_at: string };
 }
 
-type IntakeStart = 'created' | 'running' | 'restarted';
+type InstanceStart = 'created' | 'running' | 'restarted';
 
 function ok(body: unknown): Response {
   return jsonResponse(200, body, NO_STORE);
@@ -183,10 +188,10 @@ async function instanceStatus(instance: WorkflowInstance): Promise<string | null
 }
 
 /**
- * A new intake instance ('created'); when the id already exists, an ended instance is restarted from the beginning
+ * A new instance ('created'); when the id already exists, an ended instance is restarted from the beginning
  * ('restarted') and a live or unreadable one is left alone ('running'). Throws what create, get or restart throw.
  */
-async function createOrRestart<P>(workflow: Workflow<P>, id: string, params: P): Promise<IntakeStart> {
+async function createOrRestart<P>(workflow: Workflow<P>, id: string, params: P): Promise<InstanceStart> {
   try {
     await workflow.create({ id, params });
     return 'created';
@@ -328,16 +333,47 @@ export function createAgentAdminHandlers(
     need(env, 'QUOTE');
     const instance_id = quoteInstanceId(rfqId, version);
     const tenant_id = rfqs[0].tenant_id ?? tenantOf(env);
-    let created = true;
-    try {
-      await env.QUOTE.create({ id: instance_id, params: { v: 1, rfq_id: rfqId, quote_version: version, tenant_id, trigger: 'dashboard', requested_by: `user:${uid}` } });
-    } catch (error) {
-      if (!isAlreadyExists(error)) throw error;
-      created = false;
+    const run = await readRerun(ports, 'quote', `${rfqId}:v${version}`);
+    if (run?.status === 'waiting_human') {
+      const capped = run.error === MONTHLY_CAP;
+      if (capped) {
+        need(env, 'AGENT_EVENTS');
+        await env.AGENT_EVENTS.send({ v: 1, type: 'resume-parked', run_id: run.id }, { contentType: 'json' });
+      }
+      log('agent start', { kind: 'quote', version, outcome: capped ? 'woken' : 'exists' });
+      return ok({ v: 1, ok: true, instance_id, created: false } satisfies StartResult);
     }
-    log('agent start', { kind: 'quote', version, outcome: created ? 'created' : 'exists' });
-    const result: StartResult = { v: 1, ok: true, instance_id, created };
-    return ok(result);
+    const started = await startReopened('quote', ports, run, uid, () =>
+      createOrRestart(env.QUOTE as NonNullable<OpsEnv['QUOTE']>, instance_id, { v: 1, rfq_id: rfqId, quote_version: version, tenant_id, trigger: 'dashboard', requested_by: `user:${uid}` }));
+    // for the caller a restarted quote has started like a new one
+    return ok({ v: 1, ok: true, instance_id, created: started !== 'running' } satisfies StartResult);
+  }
+
+  /** The run of an agent and key with the columns a rerun changes. */
+  async function readRerun(ports: Ports, agent: 'quote' | 'rfq_intake', key: string): Promise<RerunRow | null> {
+    const runs = await ports.db.select<RerunRow>('agent_runs', {
+      columns: 'id,status,started_at,finished_at,error,parked_reason,human_action',
+      filters: [['agent', 'eq', agent], ['idempotency_key', 'eq', key]],
+      limit: 1,
+    });
+    return runs[0] ?? null;
+  }
+
+  /** Reopens a final run, then starts its instance (the instance's first step reads the run). When nothing was started
+   *  the run gets its previous columns back. */
+  async function startReopened(kind: 'quote' | 'rfq_intake', ports: Ports, run: RerunRow | null, uid: string, start: () => Promise<InstanceStart>): Promise<InstanceStart> {
+    const reopened = run && FINAL_RUN.includes(run.status) ? await reopenRun(ports, run, uid) : null;
+    let started: InstanceStart;
+    try {
+      started = await start();
+    } catch (error) {
+      if (reopened) await restoreRun(kind, ports, reopened);
+      log('agent start', { kind, outcome: 'start_failed' });
+      throw error;
+    }
+    if (started === 'running' && reopened) await restoreRun(kind, ports, reopened);
+    log('agent start', { kind, outcome: started });
+    return started;
   }
 
   async function startIntake(c: Context<OpsHono>, ports: Ports, uid: string, inboundId: string): Promise<Response> {
@@ -348,36 +384,22 @@ export function createAgentAdminHandlers(
     if (!row) return fail(404, 'not_found');
     if (row.mailbox !== 'rfq') return fail(400, 'bad_request');
     if (!RERUNNABLE_INBOUND.includes(row.status)) return fail(409, 'stale');
-    const runs = await ports.db.select<IntakeRunRow>('agent_runs', {
-      columns: 'id,status,finished_at,error,parked_reason,human_action',
-      filters: [['agent', 'eq', 'rfq_intake'], ['idempotency_key', 'eq', row.message_id_sha256]],
-      limit: 1,
-    });
-    const run = runs[0] ?? null;
+    const run = await readRerun(ports, 'rfq_intake', row.message_id_sha256);
     if (run?.status === 'waiting_human') return fail(409, 'stale');
     need(env, 'RFQ_INTAKE');
     const instance_id = rfqIntakeInstanceId(row.message_id_sha256);
-    // Reopened before the instance starts: its first step reads the run.
-    const reopened = run && FINAL_RUN.includes(run.status) ? await reopenRun(ports, run, uid) : null;
-    let started: IntakeStart;
-    try {
-      started = await createOrRestart(env.RFQ_INTAKE, instance_id, { v: 1, inbound_email_id: row.id, message_id_sha256: row.message_id_sha256, tenant_id: row.tenant_id });
-    } catch (error) {
-      if (reopened) await restoreRun(ports, reopened);
-      log('agent start', { kind: 'rfq_intake', outcome: 'start_failed' });
-      throw error;
-    }
-    if (started === 'running' && reopened) await restoreRun(ports, reopened);
-    log('agent start', { kind: 'rfq_intake', outcome: started });
+    const started = await startReopened('rfq_intake', ports, run, uid, () =>
+      createOrRestart(env.RFQ_INTAKE as NonNullable<OpsEnv['RFQ_INTAKE']>, instance_id, { v: 1, inbound_email_id: row.id, message_id_sha256: row.message_id_sha256, tenant_id: row.tenant_id }));
     return ok({ v: 1, ok: true, instance_id, created: started === 'created' } satisfies StartResult);
   }
 
-  /** Sets a final intake run back to running with this user's rerun; null when the row is no longer final. */
-  async function reopenRun(ports: Ports, run: IntakeRunRow, uid: string): Promise<ReopenedRun | null> {
-    const human_action: ReopenedRun['human_action'] = { channel: 'dashboard', actor: `user:${uid}`, verb: 'rerun', decided_at: ports.clock.now().toISOString() };
+  /** Sets a final run back to running with this user's rerun; null when the row is no longer final. */
+  async function reopenRun(ports: Ports, run: RerunRow, uid: string): Promise<ReopenedRun | null> {
+    const now = ports.clock.now().toISOString();
+    const human_action: ReopenedRun['human_action'] = { channel: 'dashboard', actor: `user:${uid}`, verb: 'rerun', decided_at: now };
     const written = await ports.db.update(
       'agent_runs',
-      { status: 'running', finished_at: null, error: null, parked_reason: null, approval_token_sha256: null, human_action },
+      { status: 'running', started_at: now, finished_at: null, error: null, parked_reason: null, approval_token_sha256: null, human_action },
       { filters: [['id', 'eq', run.id], ['status', 'in', FINAL_RUN]], returning: 'id' },
     );
     return written.length > 0 ? { previous: run, human_action } : null;
@@ -387,7 +409,7 @@ export function createAgentAdminHandlers(
    * Gives a reopened run back its previous columns, only while it is still running with the rerun this request
    * wrote (read, then a PATCH conditional on the updated_at read). Never throws: the caller's outcome stands.
    */
-  async function restoreRun(ports: Ports, reopened: ReopenedRun): Promise<void> {
+  async function restoreRun(kind: 'quote' | 'rfq_intake', ports: Ports, reopened: ReopenedRun): Promise<void> {
     const { previous, human_action } = reopened;
     try {
       const [current] = await ports.db.select<{ status: string; human_action: Record<string, unknown> | null; updated_at: string | null }>('agent_runs', {
@@ -401,19 +423,19 @@ export function createAgentAdminHandlers(
         current.human_action?.actor === human_action.actor &&
         current.human_action?.decided_at === human_action.decided_at;
       if (!ours) {
-        log('agent start', { kind: 'rfq_intake', outcome: 'restore_skipped' });
+        log('agent start', { kind, outcome: 'restore_skipped' });
         return;
       }
       const filters: [Filter, ...Filter[]] = [['id', 'eq', previous.id], ['status', 'eq', 'running']];
       if (typeof current.updated_at === 'string') filters.push(['updated_at', 'eq', current.updated_at]);
       const written = await ports.db.update(
         'agent_runs',
-        { status: previous.status, finished_at: previous.finished_at, error: previous.error, parked_reason: previous.parked_reason, human_action: previous.human_action },
+        { status: previous.status, started_at: previous.started_at, finished_at: previous.finished_at, error: previous.error, parked_reason: previous.parked_reason, human_action: previous.human_action },
         { filters, returning: 'id' },
       );
-      log('agent start', { kind: 'rfq_intake', outcome: written.length > 0 ? 'run_restored' : 'restore_skipped' });
+      log('agent start', { kind, outcome: written.length > 0 ? 'run_restored' : 'restore_skipped' });
     } catch {
-      log('agent start', { kind: 'rfq_intake', outcome: 'restore_failed' });
+      log('agent start', { kind, outcome: 'restore_failed' });
     }
   }
 

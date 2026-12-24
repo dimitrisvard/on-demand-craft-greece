@@ -1,10 +1,11 @@
 // RfqIntakeWorkflow ('rfq-intake'): one instance per inbound RFQ e-mail (id 'rfq-intake-<32 hex of
 // message_id_sha256>', started by MailIngest.startIntake or the dispatcher). Params carry ids only.
 //
-//   open-run            agent_runs row (agent rfq_intake, key = message_id_sha256); a final run exits; prompts pinned
-//   daily-cap           above value.max_runs_per_day (daily_cap) or the monthly AI cost cap (monthly_cap): run
-//                       'skipped', mail 'needs_review', no LLM call
+//   open-run            agent_runs row (agent rfq_intake, key = message_id_sha256); a final run exits; prompts pinned.
+//                       A run that starts over adds to the usage already on its row
+//   daily-cap           above value.max_runs_per_day (daily_cap): run 'skipped', mail 'needs_review', no LLM call
 //   flag-start          agent.rfq_intake off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled);
+//                       monthly AI cost cap reached (monthly_cap): run 'skipped', mail 'needs_review', no LLM call;
 //                       every later flag-<name> step does the same, and a run that resumes from any other park reads
 //                       the flag again (flag-resumed-<step>) before it goes on
 //   parse-and-store     raw MIME from R2, attachments to email/<sha>/att/<n>-<safe> (ZIP entries streamed), the
@@ -69,9 +70,10 @@ import type { DecisionEventPayload } from '../agents/decision';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, quoteInstanceId } from '../agents/ids';
 import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '../agents/prompts/registry';
-import { applyCaps, type CapStop } from '../agents/monthly-cap';
-import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, usageColumns, type UsageAcc } from '../agents/runs';
+import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
+import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, usageColumns, usageFromRow, type UsageAcc } from '../agents/runs';
 import { DbError } from '../db/postgrest';
+import { getRun } from '../db/repos/agent-runs';
 import { enqueueCadJob } from '../db/repos/cad-jobs';
 import { bodyExcerpt, getInboundEmail, updateInboundEmail, type InboundEmailRow, type InboundKind } from '../db/repos/inbound-emails';
 import { agentFileRow, insertAgentFiles, type RfqFileRow } from '../db/repos/rfq-files';
@@ -140,7 +142,8 @@ export interface RfqIntakeParams {
 
 export type IntakeOutcome =
   | 'exists'
-  | CapStop
+  | 'daily_cap'
+  | typeof MONTHLY_CAP
   | 'cancelled'
   | 'spam'
   | 'auto_reply'
@@ -297,13 +300,15 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       tenant_id: tenant,
     });
     if (!isFinal(r.status)) await updateInboundEmail(db, id, { agent_run_id: r.run_id });
-    return { run_id: r.run_id, final: isFinal(r.status), prompts };
+    const row = r.created || isFinal(r.status) ? null : await getRun(db, r.run_id);
+    return { run_id: r.run_id, final: isFinal(r.status), prompts, usage: row ? usageFromRow(row) : null };
   });
   const run_id = opened.run_id;
   if (opened.final) {
     log('exists');
     return { outcome: 'exists', run_id };
   }
+  if (opened.usage) acc = opened.usage;
   const prompts = opened.prompts as { triage: PromptId; extract: PromptId; classify: PromptId };
 
   // ----- helpers that need the run -----
@@ -352,21 +357,31 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       throw new Halt({ outcome: 'cancelled', run_id });
     }
     await run(`resumed-${name}`, DB, async () => {
-      await checkpointRun(db, run_id, acc, { status: 'running' });
+      await resumeRun(db, run_id, acc, ports.clock.now());
       return true;
     });
     // The flag_off park is resumed by flagGate's own loop, which reads the flag again.
     if (reason !== 'flag_off') await flagGate(`resumed-${name}`);
   };
 
-  /** Re-reads agent.rfq_intake; while it is off the run is parked (flag_off). Returns mode and threshold. */
+  /** Re-reads agent.rfq_intake; while it is off the run is parked (flag_off). Returns mode and threshold. 'start' ends
+   *  the run (Halt) when the monthly AI cost cap is reached: the mail waits for a person. */
   const flagGate = async (name: string): Promise<{ mode: 'shadow' | 'assist' | 'auto'; min_confidence: number }> => {
     for (let k = 1; ; k++) {
       const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
-        return { enabled: flag.enabled, mode: flag.mode, min_confidence: minConfidenceOf(flag.value) };
+        const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));
+        if (over) {
+          await closeRun(db, run_id, { status: 'skipped', error: MONTHLY_CAP, output: { reason: MONTHLY_CAP } }, acc);
+          await updateInboundEmail(db, id, { status: 'needs_review', error: MONTHLY_CAP });
+        }
+        return { enabled: flag.enabled, mode: flag.mode, min_confidence: minConfidenceOf(flag.value), over };
       });
+      if (r.over) {
+        log(MONTHLY_CAP);
+        throw new Halt({ outcome: MONTHLY_CAP, run_id });
+      }
       if (r.enabled) {
         latest = { mode: r.mode, min_confidence: r.min_confidence };
         return latest;
@@ -413,13 +428,13 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     // 0b daily-cap (flood control, before any LLM call)
     const capped = await run('daily-cap', DB, async () => {
       const flag = await readFlag(env, FLAG, tenant);
-      const stop = await applyCaps(env, ports, { run_id, agent: AGENT, key: FLAG, flag });
-      if (stop) await updateInboundEmail(db, id, { status: 'needs_review', error: stop });
+      const stop = await applyDailyCap(env, ports, { run_id, agent: AGENT, flag });
+      if (stop) await updateInboundEmail(db, id, { status: 'needs_review', error: 'daily_cap' });
       return stop;
     });
     if (capped) {
-      log(capped);
-      return { outcome: capped, run_id };
+      log('daily_cap');
+      return { outcome: 'daily_cap', run_id };
     }
 
     await flagGate('start');

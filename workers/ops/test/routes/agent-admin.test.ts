@@ -346,6 +346,45 @@ describe('start quote', () => {
     expect([res.status, await res.json()]).toEqual([200, { v: 1, ok: true, instance_id: `quote-${RFQ}-v1`, created: false }]);
   });
 
+  const seedQuoteRun = (ports: AgentTestPorts, extra: Record<string, unknown>) =>
+    ports.db.seed('agent_runs', [{ agent: 'quote', trigger: 'dashboard', idempotency_key: `${RFQ}:v1`, workflow_instance_id: `quote-${RFQ}-v1`, started_at: '2026-09-20T08:00:00.000Z', ...extra }])[0].id as string;
+
+  it('a run that ended before it made a quote (daily cap, flag off too long) is reopened and its ended instance restarted', async () => {
+    for (const end of [{ status: 'skipped', error: 'daily_cap' }, { status: 'cancelled', error: 'flag_off' }]) {
+      const s = setup();
+      kvFlag(s, 'agent.quote', true);
+      seedRfq(s.ports);
+      const id = seedQuoteRun(s.ports, { ...end, finished_at: '2026-09-20T08:01:00.000Z' });
+      const before = rerunView(s.ports.db.rows('agent_runs', ['id', 'eq', id])[0]);
+      const instance = s.quote.ensure(`quote-${RFQ}-v1`);
+      const start = () => app(s.ports, STAFF, 'start').request('https://x/api/agent/start', post({ v: 1, kind: 'quote', rfq_id: RFQ }), s.env);
+      // still ending: nothing started, the run gets its columns back
+      instance.status_ = 'running';
+      expect(await (await start()).json()).toMatchObject({ created: false });
+      expect(rerunView(s.ports.db.rows('agent_runs', ['id', 'eq', id])[0])).toEqual(before);
+      instance.status_ = 'complete';
+      expect(await (await start()).json()).toMatchObject({ instance_id: `quote-${RFQ}-v1`, created: true });
+      expect(instance.calls.filter((c) => c.method === 'restart')).toHaveLength(1);
+      expect(s.ports.db.rows('agent_runs', ['id', 'eq', id])[0]).toMatchObject({ status: 'running', error: null, finished_at: null, started_at: s.ports.clock.now().toISOString() });
+    }
+  });
+
+  it('a quote that waits behind the monthly AI cost cap is woken; one that waits on a card is left alone', async () => {
+    for (const [extra, woken] of [[{ parked_reason: 'budget', error: 'monthly_cap' }, true], [{ parked_reason: 'failed', error: 'db_error' }, false]] as const) {
+      const sent: unknown[] = [];
+      const s = setup({ AGENT_EVENTS: { send: async (m: unknown) => void sent.push(m) } as never });
+      kvFlag(s, 'agent.quote', true);
+      seedRfq(s.ports);
+      const id = seedQuoteRun(s.ports, { status: 'waiting_human', ...extra });
+      const instance = s.quote.ensure(`quote-${RFQ}-v1`);
+      instance.status_ = 'complete';
+      const res = await app(s.ports, STAFF, 'start').request('https://x/api/agent/start', post({ v: 1, kind: 'quote', rfq_id: RFQ }), s.env);
+      expect([res.status, await res.json()]).toEqual([200, { v: 1, ok: true, instance_id: `quote-${RFQ}-v1`, created: false }]);
+      expect(sent).toEqual(woken ? [{ v: 1, type: 'resume-parked', run_id: id }] : []);
+      expect(instance.calls.filter((c) => c.method === 'restart')).toEqual([]);
+    }
+  });
+
   it('QUOTE not bound -> 500 config error for this request only', async () => {
     const s = setup({ QUOTE: undefined });
     kvFlag(s, 'agent.quote', true);
@@ -390,7 +429,7 @@ function seedIntakeRun(ports: AgentTestPorts, status: RunStatus, extra: Record<s
 }
 
 /** The columns a rerun changes and a failed start must give back. */
-const RERUN_COLUMNS = ['status', 'finished_at', 'error', 'parked_reason', 'human_action', 'approval_token_sha256'] as const;
+const RERUN_COLUMNS = ['status', 'started_at', 'finished_at', 'error', 'parked_reason', 'human_action', 'approval_token_sha256'] as const;
 
 function rerunView(row: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(RERUN_COLUMNS.map((k) => [k, row[k] ?? null]));

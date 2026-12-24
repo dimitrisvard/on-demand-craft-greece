@@ -106,7 +106,7 @@ function ApprovalsContent() {
     onSuccess: (result, body) => {
       if (body.kind === 'test_card') toast.success('Test card sent; tap Dismiss on Telegram');
       else if (body.kind === 'test_draft') toast.success('Test draft created');
-      else toast.success(result.created ? 'Quote started' : 'This quote is already running');
+      else toast.success(result.created ? 'Quote started' : 'This quote has started already. It may wait for the monthly AI cost cap.');
       refresh();
     },
     onError: (error) => {

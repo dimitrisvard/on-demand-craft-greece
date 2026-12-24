@@ -62,9 +62,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `value` (field of the flag; declare it in `settings` too), `table` (one row, optional `where`), `data_file` (add the
   import to `FLAG_DATA_FILES` in `workers/ops/src/flags/data-files.ts`; not ready while marked `"status": "example"`).
 - Monthly AI cost cap (`workers/ops/src/agents/monthly-cap.ts`): a flag with paid AI calls has `cost: { agents,
-  default_cap_cents }`. A run calls `applyCaps(env, ports, { run_id, agent, key, flag })` after `openRun` (daily, then
-  monthly); a single answer (chat turn, reply) calls `monthlyCapReached(env, ports, key, flag)`. Both before the first
-  model call. Seed rows of public agents also carry `max_cost_cents_per_month` in `value`; null = no cap.
+  default_cap_cents }`. Before the first model call: `applyDailyCap` after `openRun`, then
+  `flag.enabled && monthlyCapReached(env, ports, key, flag)` in the step that reads the flag. Work that nobody else picks
+  up waits: `parkRun(db, run_id, 'monthly_cap')`, wait for `agent-resumed`, `resumeRun`, check again (`flagGate('start')`
+  in `quote.ts`); the dispatcher wakes it. A run that starts over keeps the cost on its row (`usageFromRow`). Seed rows of public agents also carry `max_cost_cents_per_month` in `value`; null = no cap.
 - Page flags (`quote.*`, `site.*`, `portal.*`), off after any failure. Worker renderer: `readSiteFlags(env, keys)` in
   `workers/site/src/site-flags.ts`, once per request with all keys, only on pages that need one. React:
   `useSiteFlag(key)` in `src/lib/siteFlags.ts`, gives `{ ready, on, value }`; it reads `GET /api/site-flags` after the
@@ -93,12 +94,16 @@ What visitors can see without a switch; newest last.
 - **Caps now (US dollars a month):** quote requests by mail 20, quotes 20, after an order 10, weekly report 2. These are
   technical safety limits, not business numbers. **Daily article: no cap**, because it runs already; about 3 to 11 a
   month by `docs/migration/COSTS.md`. The Reddit, Hacker News, tender, directory and Xometry collectors make no paid AI calls.
-- **What a cap does:** a mail goes to "needs review"; a customer's reply comes to you unread by the AI; the weekly report
+- **What a cap does:** a new quote or order waits and goes on by itself when the cap is raised or the month changes (checked
+  every 10 minutes, 5 per agent at a time); "Start quote" wakes it at once. A mail goes to "needs review"; a customer's reply comes to you unread by the AI; the weekly report
   is sent without its summary; articles and translations pause, links and sitemap go on.
 - **Limits:** costs are list prices of runs already recorded. A model without a known price cannot be counted; the
   dashboard says how many such runs there are. Runs in progress may end a little above the cap.
+- **After the review:** capped quotes and orders were closed for good, now they wait; a rerun no longer erases recorded
+  cost and counts in the current month; a failed flag read no longer counts as a reached cap; "Start quote" also works
+  again after a run that ended before making a quote (daily cap, switched off for 7 days).
 - **Stricter than before:** switching on an agent now fails while something it needs is missing. Agents that are on stay on.
-- **Checked:** below, equal, above, zero, no cap, month change; every capped agent makes no model call; a test `quote.*`
+- **Checked:** below, equal, above, zero, no cap, month change; capped, cap raised, quote drafted; every capped agent makes no model call; a test `quote.*`
   flag goes on and off through the handler into KV; every kind of need refuses with its reason (real engine, migrated
   schema). Page at 390 and 1280 px with a stubbed backend: no sideways scrolling, targets 44 px
   ([picture](screenshots/wp-1-3-switches-390.png), made-up data). Full suite green.

@@ -36,7 +36,8 @@ export interface AgentRunRow {
   finished_at: string | null;
 }
 
-/** Columns a PATCH may set (never id, agent, idempotency_key or the timestamps the database owns). */
+/** Columns a PATCH may set (never id, agent, idempotency_key or the timestamps the database owns). started_at only when
+ *  a run starts over (resumeRun, a rerun): it says in which day and month the run counts. */
 export type AgentRunPatch = Partial<
   Pick<
     AgentRunRow,
@@ -51,6 +52,7 @@ export type AgentRunPatch = Partial<
     | 'approval_token_sha256'
     | 'output'
     | 'error'
+    | 'started_at'
     | 'finished_at'
   >
 >;

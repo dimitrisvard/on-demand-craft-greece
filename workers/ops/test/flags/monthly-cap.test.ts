@@ -1,11 +1,11 @@
 // The monthly AI cost cap (src/agents/monthly-cap.ts, roadmap WP 1.3): the boundary, the month, no cap, the one notice
-// per month, and applyCaps next to the daily cap. That each agent makes no model call once capped is tested in the
+// per month, and that recorded cost is never lowered. That each agent makes no model call once capped is tested in the
 // suite of its Workflow or function.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentFlag } from '../../src/agents/flags';
-import { applyCaps, CAP_FIELD, capNotice, checkMonthlyCap, monthKey, monthlyCapReached, monthStart, usd } from '../../src/agents/monthly-cap';
-import { openRun } from '../../src/agents/runs';
+import { CAP_FIELD, capNotice, checkMonthlyCap, monthKey, monthlyCapReached, monthStart, usd } from '../../src/agents/monthly-cap';
+import { applyDailyCap, EMPTY_USAGE, MONTHLY_CAP, parkRun, resumeRun } from '../../src/agents/runs';
 import { DEFAULT_TENANT_ID } from '../../src/agents/flags';
 import { agentBindings, agentPorts } from '../helpers/agent-env';
 import { opsEnv } from '../helpers/ops';
@@ -89,7 +89,8 @@ describe('the notice', () => {
     s.spend(100);
     const f = flag({ [CAP_FIELD]: 100 });
     for (let i = 0; i < 3; i++) expect(await monthlyCapReached(s.env, s.ports, 'agent.quote', f)).toBe(true);
-    expect(s.ports.telegram.texts.map((t) => t.text)).toEqual([capNotice('Prepare quotes', 100, '2026-12')]);
+    expect(s.ports.telegram.texts.map((t) => t.text)).toEqual([capNotice('agent.quote', 'Prepare quotes', 100, '2026-12')]);
+    expect(s.ports.telegram.texts[0].text).toContain('New quotes wait and start by themselves');
     s.spend(100, { at: '2027-01-02T00:00:00.000Z' });
     s.ports.clock.set(new Date('2027-01-03T00:00:00.000Z'));
     expect(await monthlyCapReached(s.env, s.ports, 'agent.quote', f)).toBe(true);
@@ -121,27 +122,27 @@ describe('the notice', () => {
   });
 });
 
-describe('applyCaps', () => {
-  const start = (s: ReturnType<typeof setup>) => openRun(s.ports.db, { agent: 'quote', trigger: 'workflow', idempotency_key: 'this-run', tenant_id: DEFAULT_TENANT_ID });
+describe('recorded cost is never lowered', () => {
+  const RUN = '5e6f7081-92a3-4b4c-8d5e-6f708192a3b4';
+  const row = (s: ReturnType<typeof setup>) => s.ports.db.rows('agent_runs', ['id', 'eq', RUN])[0];
 
-  it('closes the run skipped with the name of the cap; the daily cap is checked first', async () => {
+  it('the daily cap closes a run that starts over with the usage already on its row', async () => {
     const s = setup();
-    s.spend(100);
-    const run = await start(s);
-    expect(await applyCaps(s.env, s.ports, { run_id: run.run_id, agent: 'quote', key: 'agent.quote', flag: flag({ [CAP_FIELD]: 100 }) })).toBe('monthly_cap');
-    expect(s.ports.db.rows('agent_runs', ['id', 'eq', run.run_id])[0]).toMatchObject({ status: 'skipped', error: 'monthly_cap', llm_calls: 0, output: { reason: 'monthly_cap' } });
-
-    const d = setup();
-    d.spend(100, { at: '2026-12-24T01:00:00.000Z' });
-    const other = await start(d);
-    expect(await applyCaps(d.env, d.ports, { run_id: other.run_id, agent: 'quote', key: 'agent.quote', flag: flag({ [CAP_FIELD]: 100, max_runs_per_day: 1 }) })).toBe('daily_cap');
+    s.spend(100, { at: '2026-12-24T01:00:00.000Z' });
+    s.ports.db.seed('agent_runs', [{ id: RUN, agent: 'quote', trigger: 'workflow', idempotency_key: 'again', status: 'running', started_at: NOW, cost_cents: 60, llm_calls: 2, input_tokens: 900, output_tokens: 80 }]);
+    expect(await applyDailyCap(s.env, s.ports, { run_id: RUN, agent: 'quote', flag: flag({ max_runs_per_day: 1 }) })).toBe(true);
+    expect(row(s)).toMatchObject({ status: 'skipped', error: 'daily_cap', cost_cents: 60, llm_calls: 2, input_tokens: 900, output_tokens: 80 });
+    expect((await s.check({})).spent_cents).toBe(160);
   });
 
-  it('leaves the run open below both caps', async () => {
+  it('a parked run that has spent nothing counts in the month it goes on; one that has spent keeps its start', async () => {
     const s = setup();
-    s.spend(99);
-    const run = await start(s);
-    expect(await applyCaps(s.env, s.ports, { run_id: run.run_id, agent: 'quote', key: 'agent.quote', flag: flag({ [CAP_FIELD]: 100 }) })).toBe(false);
-    expect(s.ports.db.rows('agent_runs', ['id', 'eq', run.run_id])[0]).toMatchObject({ status: 'running' });
+    s.ports.db.seed('agent_runs', [{ id: RUN, agent: 'quote', trigger: 'workflow', idempotency_key: 'waits', status: 'running', started_at: '2026-11-20T08:00:00.000Z' }]);
+    await parkRun(s.ports.db, RUN, MONTHLY_CAP);
+    expect(row(s)).toMatchObject({ status: 'waiting_human', parked_reason: 'budget', error: 'monthly_cap' });
+    await resumeRun(s.ports.db, RUN, { ...EMPTY_USAGE, by_step: {} }, new Date(NOW));
+    expect(row(s)).toMatchObject({ status: 'running', parked_reason: null, error: null, started_at: NOW });
+    await resumeRun(s.ports.db, RUN, { ...EMPTY_USAGE, by_step: {}, llm_calls: 1, cost_usd: 0.1 }, new Date('2027-01-05T00:00:00.000Z'));
+    expect(row(s)).toMatchObject({ started_at: NOW, cost_cents: 10 });
   });
 });

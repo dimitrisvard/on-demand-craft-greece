@@ -307,6 +307,28 @@ describe('monthly AI cost cap', () => {
     await runCase(below, await seedMail(below, 'de-sheet-metal-step.eml'));
     expect((below.ports.llm as FakeLlm).calls.length).toBeGreaterThan(0);
   });
+
+  it('a mail that is run again keeps the cost of its first run: stopped by the cap, and added to when it goes on', async () => {
+    const again = async (cap: number) => {
+      const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: cap }, rev: 1 } });
+      const mail = await seedMail(h, 'de-sheet-metal-step.eml');
+      h.ports.db.seed('agent_runs', [
+        { agent: 'rfq_intake', trigger: 'email', idempotency_key: 'earlier', status: 'succeeded', started_at: '2026-10-01T00:00:00.000Z', cost_cents: 450 },
+        { agent: 'rfq_intake', trigger: 'email', idempotency_key: mail.sha, status: 'running', started_at: '2026-10-02T00:00:00.000Z', cost_cents: 60, llm_calls: 2 },
+      ]);
+      const { result } = await runCase(h, mail);
+      return { h, result, run: rows(h, 'agent_runs', ['idempotency_key', 'eq', mail.sha])[0] };
+    };
+    const stopped = await again(500);
+    expect(stopped.result.outcome).toBe('monthly_cap');
+    expect(stopped.run).toMatchObject({ status: 'skipped', cost_cents: 60, llm_calls: 2 });
+
+    const on = await again(5000);
+    const calls = (on.h.ports.llm as FakeLlm).calls.length;
+    expect(calls).toBeGreaterThan(0);
+    expect(on.run.llm_calls).toBe(2 + calls);
+    expect(Number(on.run.cost_cents)).toBeGreaterThan(60);
+  });
 });
 
 describe('parks', () => {

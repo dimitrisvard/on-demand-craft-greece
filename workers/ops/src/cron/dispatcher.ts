@@ -11,9 +11,13 @@
 //                 (key = order id) -> agent-events 'order-created' (source 'quote' when the RFQ has a won quote, else
 //                 'portal'); skipped while agent.post_order is off
 //   parked        runs 'waiting_human' with parked_reason flag_off whose agent flag is on again, or llm_unavailable
-//                 parked for more than 30 minutes, oldest first -> agent-events 'resume-parked'. budget parks wait
-//                 for their Workflow's own timeout. Runs behind a failure card (parked_reason 'failed') are never
+//                 parked for more than 30 minutes, oldest first -> agent-events 'resume-parked'. budget parks (gateway
+//                 limit) wait for their Workflow's own timeout. Runs behind a failure card (parked_reason 'failed') are never
 //                 resumed
+//   cap_parked    runs the monthly AI cost cap holds (parked_reason budget, error monthly_cap) -> 'resume-parked' once the
+//                 flag is on and the month's cost is below the cap again (cap raised, new month), oldest first, at
+//                 most CAP_RESUMES per flag and tick: the cost of a resumed run is known only when it has run, so a
+//                 long queue must not pass the cap at once. The Workflow checks the cap again itself
 //   failures      runs behind a failure card for more than 14 days -> closed 'failed' (error kept, token and
 //                 parked_reason cleared, only while still waiting) and their Telegram card loses its buttons
 //   draft_repair  cards of deleted drafts are closed; a claimed draft card that has not moved for an hour comes back
@@ -38,7 +42,8 @@ import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { decidedCard, type CardV1 } from '../agents/cards/index';
 import { DEFAULT_TENANT_ID, readFlag, type AgentFlagKey } from '../agents/flags';
-import { closeRun, usageFromRow } from '../agents/runs';
+import { checkMonthlyCap } from '../agents/monthly-cap';
+import { closeRun, MONTHLY_CAP, usageFromRow } from '../agents/runs';
 import type { Db } from '../db/postgrest';
 import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
@@ -55,6 +60,8 @@ export const ORDER_WINDOW_MS = 30 * 86_400_000;
 export const LLM_PARK_AGE_MS = 30 * MINUTE;
 export const FAILURE_CARD_MAX_AGE_MS = 14 * 86_400_000;
 export const STUCK_CAD_AGE_MS = 30 * MINUTE;
+/** Runs behind the monthly AI cost cap resumed per flag and tick. */
+export const CAP_RESUMES = 5;
 /** Rows acted on per job and tick. */
 export const BATCH = 50;
 /** Rows read per page of a window. */
@@ -224,6 +231,36 @@ async function parked(env: OpsEnv, ports: Ports, now: Date, enabled: ReturnType<
   }
 }
 
+async function capParked(env: OpsEnv, ports: Ports, now: Date, r: DispatcherReport): Promise<void> {
+  const page = (since: string | null) =>
+    ports.db.select<ParkedRow & Record<string, unknown>>('agent_runs', {
+      columns: 'id,agent,parked_reason,updated_at,tenant_id',
+      filters: [['status', 'eq', 'waiting_human'], ['parked_reason', 'eq', 'budget'], ['error', 'eq', MONTHLY_CAP], ...(since ? [['updated_at', 'gte', since] as const] : [])],
+      order: [{ column: 'updated_at', ascending: true }, { column: 'id', ascending: true }],
+      limit: PAGE,
+    });
+  /** Resumes left in this tick per (flag, tenant); 0 while the flag is off or the cap is reached. */
+  const left = new Map<string, number>();
+  for await (const rows of windowPages(page, (run) => run.updated_at)) {
+    for (const run of rows) {
+      const key = flagKeyFor(run.agent);
+      if (key === null) continue;
+      const tenant = run.tenant_id ?? DEFAULT_TENANT_ID;
+      const slot = `${key}|${tenant}`;
+      if (!left.has(slot)) {
+        const flag = await readFlag(env, key, tenant);
+        const open = flag.enabled && !(await checkMonthlyCap(ports.db, key, flag, now, env.AGENT_TENANT_ID || DEFAULT_TENANT_ID)).reached;
+        left.set(slot, open ? CAP_RESUMES : 0);
+      }
+      const n = left.get(slot) ?? 0;
+      if (n === 0) continue;
+      await send(env, { v: 1, type: 'resume-parked', run_id: run.id });
+      left.set(slot, n - 1);
+      r.resumed++;
+    }
+  }
+}
+
 async function failures(ports: Ports, now: Date, r: DispatcherReport): Promise<void> {
   const db = ports.db;
   const rows = await db.select<{ id: string; output: Record<string, unknown> | null }>('agent_runs', {
@@ -307,6 +344,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
     ['parked', () => parked(env, ports, now, enabled, report)],
+    ['cap_parked', () => capParked(env, ports, now, report)],
     ['failures', () => failures(ports, now, report)],
     ['draft_repair', async () => { report.drafts_repaired = await repairDrafts(env, ports, now); }],
     ['drafts', async () => { report.drafts_expired = await expireDrafts(ports, now); }],

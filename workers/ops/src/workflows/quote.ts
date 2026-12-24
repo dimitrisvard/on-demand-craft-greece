@@ -2,9 +2,9 @@
 // draft, notes and cover e-mail, PDF, human approval, send, follow-ups and the customer's reply (won -> order).
 //
 //   open-run            agent_runs row (agent quote, key '<rfq_id>:v<n>'); a final run exits; prompts pinned
-//   daily-cap           above value.max_runs_per_day (daily_cap) or the monthly AI cost cap (monthly_cap): run 'skipped',
-//                       no LLM call
-//   flag-start          agent.quote off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled)
+//   daily-cap           above value.max_runs_per_day (daily_cap): run 'skipped', no LLM call
+//   flag-start          agent.quote off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled); monthly AI
+//                       cost cap reached -> parked (monthly_cap) for as long as it is reached, no LLM call before
 //   supersede           version > 1: the active quote of the RFQ is cancelled and its instance terminated
 //   load                quote_workflows row (on_conflict rfq_id,quote_version); RFQ parts and files (no address)
 //   ensure-cad          'analyse' jobs for R2-stored CAD files that have none; RfqThread.expectCadJobs/bindQuote
@@ -73,8 +73,8 @@ import type { DecisionEventPayload } from '../agents/decision';
 import { readFlag, type AgentFlag } from '../agents/flags';
 import { quoteInstanceId } from '../agents/ids';
 import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '../agents/prompts/registry';
-import { applyCaps, monthlyCapReached, type CapStop } from '../agents/monthly-cap';
-import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, type OpenRun, type UsageAcc } from '../agents/runs';
+import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
+import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, type OpenRun, type UsageAcc } from '../agents/runs';
 import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
 import { emitEvent, quoteWon } from '../business/events';
 import { cadKindOf, isFinalCadStatus } from '../cad/types';
@@ -134,7 +134,7 @@ export interface QuoteParams {
   requested_by?: string;
 }
 
-export type QuoteOutcome = 'exists' | CapStop | 'cancelled' | 'shadow' | 'expired' | 'pricing_incomplete' | 'won' | 'lost' | 'counter_offer' | 'failed';
+export type QuoteOutcome = 'exists' | 'daily_cap' | 'cancelled' | 'shadow' | 'expired' | 'pricing_incomplete' | 'won' | 'lost' | 'counter_offer' | 'failed';
 
 /** Return value of an instance (kept by Workflows for 30 days): ids and the outcome only. */
 export interface QuoteResult {
@@ -611,10 +611,10 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
   const prompts = opened.prompts as { notes: PromptId; cover: PromptId; reply: PromptId };
 
   // 0b daily-cap
-  const capped = await run('daily-cap', DB, async () => applyCaps(env, ports, { run_id: main.id, agent: AGENT, key: FLAG, flag: await readFlag(env, FLAG, tenant) }));
+  const capped = await run('daily-cap', DB, async () => applyDailyCap(env, ports, { run_id: main.id, agent: AGENT, flag: await readFlag(env, FLAG, tenant) }));
   if (capped) {
-    log(capped);
-    return { outcome: capped, run_id: main.id };
+    log('daily_cap');
+    return { outcome: 'daily_cap', run_id: main.id };
   }
 
   // ----- helpers that need the run -----
@@ -632,8 +632,9 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     }
   };
 
-  /** Parks the current run, waits for 'agent-resumed' and resumes it; on timeout the run is cancelled (Halt). */
-  const parkAndWait = async (name: string, reason: 'flag_off' | 'budget' | 'llm_unavailable'): Promise<void> => {
+  /** Parks the current run, waits for 'agent-resumed' and resumes it; on timeout the run is cancelled (Halt), except
+   *  behind the monthly cap: there the caller checks the cap again and the run may wait on. */
+  const parkAndWait = async (name: string, reason: 'flag_off' | 'budget' | 'llm_unavailable' | typeof MONTHLY_CAP): Promise<void> => {
     const ctx = cur;
     await run(`park-${name}`, DB, async () => {
       await checkpointRun(db, ctx.id, ctx.acc);
@@ -644,30 +645,34 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       await step.waitForEvent(`resume-${name}`, { type: 'agent-resumed', timeout: PARK_TIMEOUT });
     } catch (error) {
       if (!isWaitTimeout(error)) throw error;
-      await run(`park-expired-${name}`, DB, async () => {
-        await closeRun(db, ctx.id, { status: 'cancelled', error: reason }, ctx.acc);
-        await patchQuote({ status: 'cancelled', outcome_reason: reason }, LIVE_STATUSES);
-        return true;
-      });
-      log('cancelled');
-      throw new Halt({ outcome: 'cancelled', run_id: ctx.id, ...(qwid ? { quote_workflow_id: qwid } : {}) });
+      if (reason !== MONTHLY_CAP) {
+        await run(`park-expired-${name}`, DB, async () => {
+          await closeRun(db, ctx.id, { status: 'cancelled', error: reason }, ctx.acc);
+          await patchQuote({ status: 'cancelled', outcome_reason: reason }, LIVE_STATUSES);
+          return true;
+        });
+        log('cancelled');
+        throw new Halt({ outcome: 'cancelled', run_id: ctx.id, ...(qwid ? { quote_workflow_id: qwid } : {}) });
+      }
     }
     await run(`resumed-${name}`, DB, async () => {
-      await checkpointRun(db, ctx.id, ctx.acc, { status: 'running' });
+      await resumeRun(db, ctx.id, ctx.acc, ports.clock.now());
       return true;
     });
   };
 
-  /** Re-reads agent.quote; while it is off the current run is parked (flag_off). Returns the mode. */
+  /** Re-reads agent.quote; while it is off the current run is parked (flag_off). 'start' also waits while the monthly
+   *  AI cost cap is reached. Returns the mode. */
   const flagGate = async (name: string): Promise<AgentFlag['mode']> => {
     for (let k = 1; ; k++) {
       const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
-        return { enabled: flag.enabled, mode: flag.mode };
+        const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));
+        return { enabled: flag.enabled, mode: flag.mode, over };
       });
-      if (r.enabled) return r.mode;
-      await parkAndWait(stepName, 'flag_off');
+      if (r.enabled && !r.over) return r.mode;
+      await parkAndWait(stepName, r.enabled ? MONTHLY_CAP : 'flag_off');
     }
   };
 

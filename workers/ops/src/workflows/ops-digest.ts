@@ -175,7 +175,8 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
     let narrative: NarrativeResult;
     try {
       const r = await run<{ ok: true; lines: string[]; usage: LlmUsage } | { ok: false; code: string; usage: LlmUsage | null }>('narrative', LLM_EXTRACT, async () => {
-        if (await monthlyCapReached(env, ports, DIGEST_FLAG, await readFlag(env, DIGEST_FLAG, tenant))) return { ok: false as const, code: MONTHLY_CAP, usage: null };
+        const now = await readFlag(env, DIGEST_FLAG, tenant);
+        if (now.enabled && (await monthlyCapReached(env, ports, DIGEST_FLAG, now))) return { ok: false as const, code: MONTHLY_CAP, usage: null };
         const loaded = await loadPrompt(NARRATIVE_PROMPT);
         const res = await ports.llm.call<{ lines: string[] }>({
           prompt: NARRATIVE_PROMPT,

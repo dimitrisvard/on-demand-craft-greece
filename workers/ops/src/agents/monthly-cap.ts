@@ -5,8 +5,14 @@
 //   - Spent = sum of agent_runs.cost_cents of the agents the flag's entry names (cost.agents), runs started since the
 //     first of the month (rpc/agent_costs_since). The cap is reached when spent >= cap, so a cap of 0 allows no paid
 //     call at all. No cap (null) reads nothing: an agent without a cap cannot be stopped by this check or its errors.
-//   - The check runs before a run's first model call, next to the daily cap (applyCaps). A run that has started is
-//     finished, so the month can end above the cap by the cost of the runs that were in progress.
+//   - The check runs before a run's first model call. A run that has started is finished, so the month can end above the
+//     cap by the cost of the runs that were in progress.
+//   - Check it only with a flag that reads as on: a failed flag read has no value, so the owner's cap would be unknown.
+//     In a Workflow the check is part of the step that reads the flag (flag-start), after a flag_off park too.
+//   - What a capped run does: quote and post-order wait (parkRun 'monthly_cap'), because nobody else would pick up the
+//     request or order; the dispatcher resumes them, oldest first, when the cap is raised or the month changes. A mail
+//     goes to 'needs_review' and its run closes 'skipped' (a person can start it again). Every other caller leaves the
+//     AI part out.
 //   - The sum holds what prices.ts can price. A run whose model has no known price is stored with 0.0001 cents and
 //     output.price_missing: the cap cannot see that money. The dashboard shows how many such runs there are.
 //   - One Telegram notice per flag and month, through an agent_runs row (agent 'flags', key
@@ -19,13 +25,10 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import type { Db } from '../db/postgrest';
 import { patchRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
-import type { Ports } from '../ports/index';
 import { DEFAULT_TENANT_ID, type AgentFlag } from './flags';
-import { applyDailyCap, closeRun, EMPTY_USAGE, openRun, type AgentKey } from './runs';
+import { closeRun, EMPTY_USAGE, MONTHLY_CAP, openRun } from './runs';
 
-/** agent_runs.error and output.reason of a run the cap stopped. */
-export const MONTHLY_CAP = 'monthly_cap' as const;
-export { CAP_FIELD };
+export { CAP_FIELD, MONTHLY_CAP };
 
 /** What the check needs of the ports (Ports fits; the dashboard functions build it from their own). */
 export interface CapPorts {
@@ -96,9 +99,16 @@ export function usd(cents: number): string {
   return `${(cents / 100).toFixed(2)} USD`;
 }
 
+/** What happens to the work that arrives while the cap is reached (the notice says it, so that nothing looks lost). */
+const MEANWHILE: Partial<Record<string, string>> = {
+  'agent.quote': ' New quotes wait and start by themselves as soon as the cap allows it.',
+  'agent.post_order': ' New orders wait and are prepared by themselves as soon as the cap allows it.',
+  'agent.rfq_intake': ' New request mails are marked "needs review" and are not read by the AI.',
+};
+
 /** The one notice of a flag and month. */
-export function capNotice(label: string, cap: number, month: string): string {
-  return `AI cost cap reached: "${label}" may spend ${usd(cap)} a month and has used it for ${month}. It makes no more AI calls until the 1st of next month (UTC). You can change the cap in the dashboard: Approvals, Agent switches.`;
+export function capNotice(key: string, label: string, cap: number, month: string): string {
+  return `AI cost cap reached: "${label}" may spend ${usd(cap)} a month and has used it for ${month}. It makes no more AI calls until the 1st of next month (UTC).${MEANWHILE[key] ?? ''} You can change the cap in the dashboard: Approvals, Agent switches.`;
 }
 
 async function sendNotice(ports: CapPorts, key: string, cap: number, month: string, tenant: string): Promise<void> {
@@ -111,7 +121,7 @@ async function sendNotice(ports: CapPorts, key: string, cap: number, month: stri
     const none = { ...EMPTY_USAGE, by_step: {} };
     const output = { flag: key, month, cap_cents: cap };
     try {
-      await ports.telegram.sendText(capNotice(flagSpec(key)?.label ?? key, cap, month));
+      await ports.telegram.sendText(capNotice(key, flagSpec(key)?.label ?? key, cap, month));
     } catch {
       console.error(formatLogLine(LOG_PREFIX, 'monthly cap notice failed', { flag: key }));
       await closeRun(ports.db, run.run_id, { status: 'failed', error: 'notice_failed', output }, none);
@@ -132,17 +142,4 @@ export async function monthlyCapReached(env: Pick<OpsEnv, 'AGENT_TENANT_ID'>, po
   console.log(formatLogLine(LOG_PREFIX, 'monthly cap reached', { flag: key, cap_cents: c.cap_cents }));
   await sendNotice(ports, key, c.cap_cents, monthKey(now), tenant);
   return true;
-}
-
-export type CapStop = 'daily_cap' | typeof MONTHLY_CAP;
-
-/**
- * The caps of an agent run, checked before its first model call: the daily run cap, then the monthly cost cap. A
- * stopped run is closed 'skipped' with the cap's name as error. Returns the cap that stopped the run, or false.
- */
-export async function applyCaps(env: OpsEnv, ports: Ports, r: { run_id: string; agent: AgentKey; key: FlagKey; flag: AgentFlag }): Promise<CapStop | false> {
-  if (await applyDailyCap(env, ports, { run_id: r.run_id, agent: r.agent, flag: r.flag })) return 'daily_cap';
-  if (!(await monthlyCapReached(env, ports, r.key, r.flag))) return false;
-  await closeRun(ports.db, r.run_id, { status: 'skipped', error: MONTHLY_CAP, output: { reason: MONTHLY_CAP } }, { ...EMPTY_USAGE, by_step: {} });
-  return MONTHLY_CAP;
 }

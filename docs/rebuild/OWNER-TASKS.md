@@ -120,7 +120,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   `INSERT INTO feature_flags (key, enabled, value, description) VALUES ('dashboard.growth_tools', 1, '{}', 'Show the growth tools');`
 - **C4 Agent switches and AI cost caps:** Dashboard → Settings → Automation flags. Look at each card once. A yellow box
   "Needs first" says what to do before that switch works. The daily article has no cost cap; if you want one, tap
-  **Change cap**. When a cap is reached, you get one Telegram message and that agent makes no AI calls until next month.
+  **Change cap**. When a cap is reached, you get one Telegram message and that agent makes no AI calls until next month or
+  until you raise the cap. New quotes and orders wait meanwhile and then go on by themselves.
 
 ## D. After each deploy (5 minutes)
 
