@@ -1,0 +1,49 @@
+# Secret scan (WP 0.1). Used by .github/workflows/auto-merge-claude.yml on every claude/** push and locally:
+#   gitleaks dir . --config .gitleaks.toml --redact=100
+# Extends the default rules with the key formats this project uses. The allow-list holds synthetic test values only;
+# a real value is never added here: it is removed from the code and rotated.
+title = "microns-hub"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "resend-api-key"
+description = "Resend API key"
+regex = '''\bre_[A-Za-z0-9]{6,}_[A-Za-z0-9]{10,}\b'''
+keywords = ["re_"]
+
+[[rules]]
+id = "telegram-bot-token-any"
+description = "Telegram bot token"
+regex = '''\b\d{8,10}:AA[A-Za-z0-9_\-]{30,}\b'''
+keywords = [":aa"]
+
+[[rules]]
+id = "google-api-key-any"
+description = "Google API key"
+regex = '''\bAIza[0-9A-Za-z_\-]{35}\b'''
+keywords = ["aiza"]
+
+[[allowlists]]
+description = "Dependencies, build output, synthetic fixtures (generated values, see the header of each test)"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''(^|/)\.wrangler/''',
+  '''package-lock\.json$''',
+  '''bun\.lockb$''',
+  '''^workers/shared/test/fixtures/agent-api/''',
+]
+
+[[allowlists]]
+description = "Documentation placeholders and header names that look like a key"
+condition = "AND"
+regexTarget = "line"
+paths = ['''\.md$''', '''^workers/shared/src/data/query/parse-request\.ts$''']
+regexes = ['''(?i)your[-_ ]|<[a-z_ -]+>|\$\{?[A-Z_]+|\.\.\.|'[a-z-]+'\s*[,\]]''']
+
+[[allowlists]]
+description = "Synthetic ids and hashes in unit tests (only the entropy rule; the key-format rules still apply there)"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)tests?/.*\.test\.tsx?$''']
