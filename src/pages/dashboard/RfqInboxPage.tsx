@@ -30,6 +30,7 @@ import { INBOUND_KINDS, INBOUND_MAILBOXES, INBOUND_STATUSES, RERUNNABLE_INBOUND,
 import { describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { INTAKE_ROUTE_KEYS, INTAKE_ROUTES, isIntakeRoute, REROUTABLE_STATUSES, type IntakeRoute } from '../../../workers/shared/src/business/intake-routes';
+import { MailFitBlock } from '@/components/rfq/FitBlock';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
 import { CARD, ICON_TILE, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, TABLE, TAG, TD, TH, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
@@ -207,6 +208,8 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
       )}
 
       {canRoute && <RouteForm key={row.id} row={row} api={api} onChanged={refresh} />}
+
+      <MailFitBlock parsed={parsed} attachments={row.attachments ?? []} process={row.classification?.process ?? null} />
 
       {Object.keys(parsed).length > 0 && (
         <div>

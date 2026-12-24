@@ -14,6 +14,7 @@ import { getSignedUrl } from '@/utils/awsS3Storage';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { RequestFitCard } from '@/components/rfq/FitBlock';
 import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -2012,6 +2013,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
           <div className="min-w-0 space-y-4">
             {/* Customer Information */}
             <div className="grid grid-cols-1 gap-4">
+              <RequestFitCard rfq={rfq} />
               <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />
               <Card className={`${CARD} h-fit shadow-none`}>
                 <CardHeader className="border-b border-mh-rule px-4 py-3.5">

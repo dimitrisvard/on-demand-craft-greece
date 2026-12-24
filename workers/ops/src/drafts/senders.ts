@@ -11,6 +11,7 @@
 //     registry is built, and senderFor() ignores it.
 
 import { DRAFT_CHANNELS, isDraftChannel, type SendableChannel } from '../../../shared/src/business/drafts';
+import { missingInfoSender } from '../missing-info/send';
 import type { OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import type { DraftRow } from './store';
@@ -42,7 +43,7 @@ export function senderRegistry(senders: SenderMap): SenderRegistry {
   return new Map(Object.entries(senders));
 }
 
-export const DRAFT_SENDERS: SenderRegistry = senderRegistry({});
+export const DRAFT_SENDERS: SenderRegistry = senderRegistry({ missing_info: missingInfoSender });
 
 export function senderFor(channel: string, registry: SenderRegistry = DRAFT_SENDERS): DraftSender | null {
   if (!isDraftChannel(channel) || DRAFT_CHANNELS[channel].hand_over_only) return null;

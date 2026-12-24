@@ -110,6 +110,9 @@ describe('every MIME fixture reaches its terminal status (assist mode, confirmat
         ['intake', 4, true],
         ['intake', 0, true],
       ]);
+      // fit score and missing points (roadmap WP 4.3): rule names and part numbers only, no limit is confirmed here
+      expect(cards[0].card.lines.find((l) => l.label === 'Fit')?.value).toMatch(/^\d+ of 100, 3 of 7 rules checked/);
+      expect(cards[0].card.lines.find((l) => l.label === 'Missing')?.value).toMatch(/^(nothing|(Drawing|Material|Sheet|Quantity|Delivery))/);
       expect(cards[1].card.open_url).toBe(`https://www.micronshub.eu/rfq/${String(rfqs[0].id)}`);
       expect(llm.calls.map((x) => x.prompt)).toEqual(['rfq_intake.triage@v1', 'rfq_intake.extract@v1', 'rfq_intake.classify_process@v1']);
       // contact: the From address (a platform notice: the address written in its text)

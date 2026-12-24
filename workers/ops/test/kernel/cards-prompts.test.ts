@@ -64,7 +64,7 @@ describe('renderTelegram', () => {
     expect(big.text.length).toBeLessThanOrEqual(4096);
     const clamped = clampCard(card({ title: 't'.repeat(500), lines: Array.from({ length: 30 }, () => ({ label: 'L', value: 'v'.repeat(400) })) }));
     expect(clamped.title).toHaveLength(120);
-    expect(clamped.lines).toHaveLength(12);
+    expect(clamped.lines).toHaveLength(14);
     expect(clamped.lines[0].value).toHaveLength(200);
   });
 

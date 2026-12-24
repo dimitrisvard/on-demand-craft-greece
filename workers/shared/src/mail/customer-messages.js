@@ -3,6 +3,7 @@
 //
 // Used by
 //   - workers/ops/src/data-plane/rfq-notify.ts   request confirmation after the quote form (rfq_received)
+//   - workers/ops/src/missing-info/text.ts        questions about missing information (missing_info), after an approval
 //   - workers/ops/src/data-plane/auth/mail.ts    password reset (password_reset) and account link (account_link)
 //   - api/emails.js (run by the site Worker)      contact-form auto-reply (contact_reply), quote sent from the
 //                                                 dashboard with the offer PDF (quote_sent), legacy confirmation
@@ -39,6 +40,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. We reply with a quote, or with questions if something is unclear.',
       step3: '3. You accept the quote and we start production.',
       add: 'If a file is missing or you want to add notes, reply to this e-mail and mention {number}.',
+    },
+    missing_info: {
+      subject: 'Questions about your quote request {number}',
+      intro: 'Thank you for your request {number}. To prepare a quote, we still need the following from you:',
+      drawing: 'Could you send us a drawing or a CAD file of the part, ideally STEP and a PDF drawing?',
+      material: 'Which material do you need, with the grade if you know it?',
+      thickness: 'What sheet thickness do you need, in millimetres?',
+      quantity: 'How many pieces do you need?',
+      country: 'Which country should we deliver to?',
+      outro: 'Simply reply to this e-mail; you can attach files to your reply.',
     },
     contact_reply: {
       subject: 'Thank you for contacting Microns Hub',
@@ -93,6 +104,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step3: '3. Nabídku přijmete a my zahájíme výrobu.',
       add: 'Pokud chybí některý soubor nebo chcete doplnit poznámky, odpovězte na tento e-mail a uveďte číslo {number}.',
     },
+    missing_info: {
+      subject: 'Dotazy k vaší poptávce {number}',
+      intro: 'děkujeme za vaši poptávku {number}. Pro přípravu nabídky od vás ještě potřebujeme:',
+      drawing: 'Můžete nám poslat výkres nebo CAD soubor dílu, ideálně STEP a výkres v PDF?',
+      material: 'Jaký materiál potřebujete, pokud možno včetně jakosti?',
+      thickness: 'Jakou tloušťku plechu potřebujete, v milimetrech?',
+      quantity: 'Kolik kusů potřebujete?',
+      country: 'Do které země máme dodat?',
+      outro: 'Stačí odpovědět na tento e-mail; soubory můžete přiložit k odpovědi.',
+    },
     contact_reply: {
       subject: 'Děkujeme, že jste kontaktovali Microns Hub',
       heading: 'Děkujeme za Vaši zprávu',
@@ -145,6 +166,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Vi svarer med et tilbud eller med spørgsmål, hvis noget er uklart.',
       step3: '3. Du accepterer tilbuddet, og vi går i gang med produktionen.',
       add: 'Hvis en fil mangler, eller du vil tilføje bemærkninger, så svar på denne e-mail og angiv nummer {number}.',
+    },
+    missing_info: {
+      subject: 'Spørgsmål til din tilbudsforespørgsel {number}',
+      intro: 'Tak for din forespørgsel {number}. For at kunne udarbejde et tilbud mangler vi stadig følgende fra dig:',
+      drawing: 'Kan du sende os en tegning eller en CAD-fil af emnet, helst STEP og en PDF-tegning?',
+      material: 'Hvilket materiale skal du bruge, gerne med kvalitet, hvis du kender den?',
+      thickness: 'Hvilken pladetykkelse skal du bruge, i millimeter?',
+      quantity: 'Hvor mange styk skal du bruge?',
+      country: 'Hvilket land skal vi levere til?',
+      outro: 'Svar blot på denne e-mail; du kan vedhæfte filer til dit svar.',
     },
     contact_reply: {
       subject: 'Tak for din henvendelse til Microns Hub',
@@ -199,6 +230,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step3: '3. Sie nehmen das Angebot an, und wir beginnen mit der Fertigung.',
       add: 'Fehlt eine Datei oder möchten Sie Hinweise ergänzen, antworten Sie einfach auf diese E-Mail und nennen Sie die Nummer {number}.',
     },
+    missing_info: {
+      subject: 'Fragen zu Ihrer Angebotsanfrage {number}',
+      intro: 'vielen Dank für Ihre Anfrage {number}. Für ein Angebot benötigen wir noch folgende Angaben von Ihnen:',
+      drawing: 'Können Sie uns eine Zeichnung oder eine CAD-Datei des Teils schicken, am besten STEP und eine PDF-Zeichnung?',
+      material: 'Welchen Werkstoff benötigen Sie, wenn möglich mit genauer Bezeichnung?',
+      thickness: 'Welche Blechdicke benötigen Sie, in Millimetern?',
+      quantity: 'Welche Stückzahl benötigen Sie?',
+      country: 'In welches Land sollen wir liefern?',
+      outro: 'Antworten Sie einfach auf diese E-Mail; Dateien können Sie Ihrer Antwort anhängen.',
+    },
     contact_reply: {
       subject: 'Vielen Dank für Ihre Nachricht an Microns Hub',
       heading: 'Vielen Dank für Ihre Nachricht',
@@ -251,6 +292,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Le respondemos con un presupuesto o con preguntas si algo no está claro.',
       step3: '3. Usted acepta el presupuesto y comenzamos la fabricación.',
       add: 'Si falta algún archivo o desea añadir comentarios, responda a este correo indicando el número {number}.',
+    },
+    missing_info: {
+      subject: 'Preguntas sobre su solicitud de presupuesto {number}',
+      intro: 'Gracias por su solicitud {number}. Para preparar el presupuesto todavía necesitamos lo siguiente:',
+      drawing: '¿Puede enviarnos un plano o un archivo CAD de la pieza, preferiblemente STEP y un plano en PDF?',
+      material: '¿Qué material necesita, con su calidad si la conoce?',
+      thickness: '¿Qué espesor de chapa necesita, en milímetros?',
+      quantity: '¿Cuántas piezas necesita?',
+      country: '¿A qué país debemos entregar?',
+      outro: 'Basta con responder a este correo; puede adjuntar archivos a su respuesta.',
     },
     contact_reply: {
       subject: 'Gracias por contactar con Microns Hub',
@@ -305,6 +356,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step3: '3. Hyväksyt tarjouksen, ja aloitamme valmistuksen.',
       add: 'Jos tiedosto puuttuu tai haluat lisätä huomautuksia, vastaa tähän sähköpostiin ja mainitse numero {number}.',
     },
+    missing_info: {
+      subject: 'Kysymyksiä tarjouspyynnöstänne {number}',
+      intro: 'Kiitos tarjouspyynnöstänne {number}. Tarjousta varten tarvitsemme teiltä vielä seuraavat tiedot:',
+      drawing: 'Voisitteko lähettää osasta piirustuksen tai CAD-tiedoston, mieluiten STEP-tiedoston ja PDF-piirustuksen?',
+      material: 'Mitä materiaalia tarvitsette, mahdollisuuksien mukaan tarkka laatu mukaan lukien?',
+      thickness: 'Mikä levynpaksuus tarvitaan, millimetreinä?',
+      quantity: 'Kuinka monta kappaletta tarvitsette?',
+      country: 'Mihin maahan toimitamme osat?',
+      outro: 'Vastatkaa vain tähän sähköpostiin; voitte liittää tiedostoja vastaukseenne.',
+    },
     contact_reply: {
       subject: 'Kiitos, että otit yhteyttä Microns Hubiin',
       heading: 'Kiitos viestistäsi',
@@ -357,6 +418,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: "2. Nous vous répondons avec un devis, ou avec des questions si un point n'est pas clair.",
       step3: '3. Vous acceptez le devis et nous lançons la fabrication.',
       add: "S'il manque un fichier ou si vous souhaitez ajouter des remarques, répondez à cet e-mail en indiquant le numéro {number}.",
+    },
+    missing_info: {
+      subject: 'Questions sur votre demande de devis {number}',
+      intro: 'Merci pour votre demande {number}. Pour préparer un devis, il nous manque encore les éléments suivants :',
+      drawing: 'Pouvez-vous nous envoyer un plan ou un fichier CAO de la pièce, de préférence STEP et un plan PDF ?',
+      material: 'Quelle matière vous faut-il, avec la nuance si vous la connaissez ?',
+      thickness: 'Quelle épaisseur de tôle vous faut-il, en millimètres ?',
+      quantity: 'Combien de pièces vous faut-il ?',
+      country: 'Dans quel pays devons-nous livrer ?',
+      outro: 'Il vous suffit de répondre à cet e-mail ; vous pouvez joindre des fichiers à votre réponse.',
     },
     contact_reply: {
       subject: "Merci d'avoir contacté Microns Hub",
@@ -411,6 +482,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step3: '3. Ön elfogadja az árajánlatot, mi pedig megkezdjük a gyártást.',
       add: 'Ha hiányzik egy fájl, vagy megjegyzést szeretne hozzáadni, válaszoljon erre az e-mailre, és adja meg a(z) {number} számot.',
     },
+    missing_info: {
+      subject: 'Kérdések az ajánlatkéréséhez: {number}',
+      intro: 'Köszönjük a(z) {number} számú ajánlatkérését. Az ajánlat elkészítéséhez még a következőkre van szükségünk Öntől:',
+      drawing: 'El tudná küldeni az alkatrész rajzát vagy CAD-fájlját, lehetőleg STEP formátumban és PDF-rajzként?',
+      material: 'Milyen anyagra van szüksége, lehetőleg a pontos minőséggel együtt?',
+      thickness: 'Milyen lemezvastagságra van szüksége, milliméterben?',
+      quantity: 'Hány darabra van szüksége?',
+      country: 'Melyik országba szállítsunk?',
+      outro: 'Egyszerűen válaszoljon erre az e-mailre; a válaszához fájlokat is csatolhat.',
+    },
     contact_reply: {
       subject: 'Köszönjük, hogy felvette a kapcsolatot a Microns Hubbal',
       heading: 'Köszönjük üzenetét',
@@ -463,6 +544,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Le rispondiamo con un preventivo, oppure con delle domande se qualcosa non è chiaro.',
       step3: '3. Lei accetta il preventivo e avviamo la produzione.',
       add: 'Se manca un file o desidera aggiungere delle note, risponda a questa e-mail indicando il numero {number}.',
+    },
+    missing_info: {
+      subject: 'Domande sulla sua richiesta di preventivo {number}',
+      intro: 'Grazie per la sua richiesta {number}. Per preparare il preventivo ci servono ancora le seguenti informazioni:',
+      drawing: 'Può inviarci un disegno o un file CAD del pezzo, preferibilmente STEP e un disegno in PDF?',
+      material: 'Quale materiale le serve, con la qualità se la conosce?',
+      thickness: 'Quale spessore della lamiera le serve, in millimetri?',
+      quantity: 'Quanti pezzi le servono?',
+      country: 'In quale Paese dobbiamo consegnare?',
+      outro: 'Basta rispondere a questa e-mail; può allegare i file alla risposta.',
     },
     contact_reply: {
       subject: 'Grazie per aver contattato Microns Hub',
@@ -517,6 +608,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step3: '3. Du godtar tilbudet, og vi starter produksjonen.',
       add: 'Hvis en fil mangler eller du vil legge til merknader, kan du svare på denne e-posten og oppgi nummer {number}.',
     },
+    missing_info: {
+      subject: 'Spørsmål om tilbudsforespørselen din {number}',
+      intro: 'Takk for forespørselen din {number}. For å kunne lage et tilbud trenger vi fortsatt følgende fra deg:',
+      drawing: 'Kan du sende oss en tegning eller en CAD-fil av delen, helst STEP og en PDF-tegning?',
+      material: 'Hvilket materiale trenger du, gjerne med kvalitet hvis du kjenner den?',
+      thickness: 'Hvilken platetykkelse trenger du, i millimeter?',
+      quantity: 'Hvor mange stykker trenger du?',
+      country: 'Hvilket land skal vi levere til?',
+      outro: 'Bare svar på denne e-posten; du kan legge ved filer i svaret.',
+    },
     contact_reply: {
       subject: 'Takk for at du kontaktet Microns Hub',
       heading: 'Takk for meldingen din',
@@ -569,6 +670,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. We sturen u een offerte, of stellen vragen als iets niet duidelijk is.',
       step3: '3. U gaat akkoord met de offerte en wij starten de productie.',
       add: 'Ontbreekt er een bestand of wilt u opmerkingen toevoegen? Beantwoord dan deze e-mail en vermeld nummer {number}.',
+    },
+    missing_info: {
+      subject: 'Vragen over uw offerteaanvraag {number}',
+      intro: 'Bedankt voor uw aanvraag {number}. Om een offerte te maken hebben we nog het volgende van u nodig:',
+      drawing: 'Kunt u ons een tekening of een CAD-bestand van het onderdeel sturen, bij voorkeur STEP en een PDF-tekening?',
+      material: 'Welk materiaal hebt u nodig, met de kwaliteit als u die weet?',
+      thickness: 'Welke plaatdikte hebt u nodig, in millimeters?',
+      quantity: 'Hoeveel stuks hebt u nodig?',
+      country: 'Naar welk land moeten we leveren?',
+      outro: 'Beantwoord gewoon deze e-mail; u kunt bestanden als bijlage meesturen.',
     },
     contact_reply: {
       subject: 'Bedankt voor uw bericht aan Microns Hub',
@@ -623,6 +734,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step3: '3. Po akceptacji oferty rozpoczynamy produkcję.',
       add: 'Jeśli brakuje pliku lub chcą Państwo dodać uwagi, prosimy odpowiedzieć na tę wiadomość, podając numer {number}.',
     },
+    missing_info: {
+      subject: 'Pytania dotyczące Państwa zapytania ofertowego {number}',
+      intro: 'dziękujemy za zapytanie {number}. Do przygotowania oferty potrzebujemy jeszcze następujących informacji:',
+      drawing: 'Czy mogą Państwo przesłać rysunek lub plik CAD części, najlepiej STEP oraz rysunek w PDF?',
+      material: 'Jaki materiał jest potrzebny, w miarę możliwości z podaniem gatunku?',
+      thickness: 'Jaka grubość blachy jest potrzebna, w milimetrach?',
+      quantity: 'Ile sztuk Państwo potrzebują?',
+      country: 'Do jakiego kraju mamy dostarczyć części?',
+      outro: 'Wystarczy odpowiedzieć na tę wiadomość; do odpowiedzi można załączyć pliki.',
+    },
     contact_reply: {
       subject: 'Dziękujemy za kontakt z Microns Hub',
       heading: 'Dziękujemy za wiadomość',
@@ -676,6 +797,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step3: '3. Aceita o orçamento e iniciamos a produção.',
       add: 'Se faltar algum ficheiro ou quiser acrescentar observações, responda a este e-mail indicando o número {number}.',
     },
+    missing_info: {
+      subject: 'Perguntas sobre o seu pedido de orçamento {number}',
+      intro: 'Obrigado pelo seu pedido {number}. Para prepararmos o orçamento, ainda precisamos do seguinte:',
+      drawing: 'Pode enviar-nos um desenho ou um ficheiro CAD da peça, de preferência STEP e um desenho em PDF?',
+      material: 'De que material precisa, com a respetiva qualidade, se a souber?',
+      thickness: 'De que espessura de chapa precisa, em milímetros?',
+      quantity: 'De quantas peças precisa?',
+      country: 'Em que país devemos fazer a entrega?',
+      outro: 'Basta responder a este e-mail; pode anexar ficheiros à sua resposta.',
+    },
     contact_reply: {
       subject: 'Obrigado por contactar a Microns Hub',
       heading: 'Obrigado pela sua mensagem',
@@ -728,6 +859,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       step2: '2. Vi svarar med en offert, eller med frågor om något är oklart.',
       step3: '3. Du godkänner offerten och vi startar tillverkningen.',
       add: 'Om en fil saknas eller om du vill lägga till kommentarer kan du svara på det här e-postmeddelandet och ange nummer {number}.',
+    },
+    missing_info: {
+      subject: 'Frågor om din offertförfrågan {number}',
+      intro: 'Tack för din förfrågan {number}. För att kunna ta fram en offert behöver vi fortfarande följande från dig:',
+      drawing: 'Kan du skicka oss en ritning eller en CAD-fil på detaljen, helst STEP och en PDF-ritning?',
+      material: 'Vilket material behöver du, gärna med kvalitet om du känner till den?',
+      thickness: 'Vilken plåttjocklek behöver du, i millimeter?',
+      quantity: 'Hur många stycken behöver du?',
+      country: 'Vilket land ska vi leverera till?',
+      outro: 'Svara bara på detta e-postmeddelande; du kan bifoga filer i svaret.',
     },
     contact_reply: {
       subject: 'Tack för att du kontaktade Microns Hub',

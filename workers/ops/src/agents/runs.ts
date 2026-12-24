@@ -68,6 +68,8 @@ export type AgentKey =
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */
   | 'site_repair'
+  /** Questions about what is missing in a request (src/missing-info/). */
+  | 'missing_info'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
   | 'drafts';
 

@@ -145,6 +145,10 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - **C8 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
   on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
   summary in it has a cap of 2 USD a month. Off = no report, as now.
+- **C9 Fit score and questions to the customer:** Settings → Automation flags → **Ask for missing information**. Enter your real limits
+  (largest part, quantities, tightest tolerance, countries); an empty field means "not checked". Then switch it on: when a new
+  request lacks something, a draft with the questions waits for your approval. Nothing goes out without it. Try it first with a request
+  of your own that has no drawing, and check that the answer arrives in the same mail thread.
 
 ## D. After each deploy (5 minutes)
 

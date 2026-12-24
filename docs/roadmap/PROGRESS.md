@@ -16,6 +16,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
 | 9 | WP 1.7 Monday brief additions | done | |
+| 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -115,6 +116,19 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
 
+- **Does a request fit?** `fitScore(facts, limits)` in `workers/shared/src/business/fit-score.ts`: pure, fixed rules, no model. Gives
+  `score` (0 to 100, average of the checked rules, null when none), `checked` and `rules` (result, share, reason of each rule). A rule
+  without a confirmed limit or without the value is `not_checked` and does not count. Limits: `limitsOf(value)` of the flag
+  `agent.missing_info`, also while it is off; `NO_LIMITS` without it. Never write a limit into code. A new rule = one entry in `FIT_RULES`.
+- **What is missing in a request?** `missingPoints(facts)` in `workers/shared/src/business/missing-info.ts` (drawing, material,
+  sheet thickness, quantity, country; with part numbers), `missingState()` = key of that state, `missingText()` = one English line.
+  A new point = one entry in `MISSING_POINTS`, its text in the group `missing_info` of `customer-messages.js` and a new prompt version.
+- Both read `RequestFacts` (`business/request-facts.ts`): `factsOfRequest(rfq, files, sizes)` for a stored request, `factsOfMail(...)` for a
+  mail. WP 6.1, 10.1 and 10.2 fill the same shape from their source. Material names: `business/material-names.ts` (pricing uses it too).
+- Draft the questions again after a change of a request: `askForMissing(env, ports, rfq_id)` in `workers/ops/src/missing-info/index.ts`;
+  safe to repeat, once per state. Automatic senders: `isAutomaticAddress()` and `automaticMail()`; reply headers of a stored mail:
+  `threadHeaders()` (`missing-info/recipient.ts`). Dashboard block: `src/components/rfq/FitBlock.tsx`.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -125,6 +139,31 @@ What visitors can see without a switch; newest last.
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
 
 ## Entries
+
+### WP 4.3 Fit score and missing-information questions
+
+- **Fit score:** seven fixed rules (process, material, size, quantity, tolerance, country, drawing). It shows on the intake card on
+  Telegram (lines "Fit" and "Missing"), on a mail in the RFQ inbox and on the page of a request, with the reason of each rule.
+- **Limits:** `FACTS.md` confirms no size, quantity, tolerance or country, so these four rules say "not checked" until the owner enters
+  limits. The size also needs a CAD analysis. Metal 3D printing is offered on the form but not confirmed: "not checked".
+- **Questions:** with `agent.missing_info` on, a new request (form, mail, directory, platform) with gaps gives one draft in the customer's
+  language on the Approvals page. The model only words the points of the fixed list; it sees part names in a data block, no contact. Its answer
+  counts only as a whole (every point once, no numbers, links or addresses); else, and at the cap, the fixed text (14 languages) is used.
+- **Sending after approval:** a reply in the thread of the customer's own mail (`In-Reply-To`, `References`), else a normal mail. Never to
+  automatic addresses or as an answer to an automatic mail. Switch, quote state and address are checked again; then the card comes back with the reason.
+- **Once per state:** the same gaps are never drafted twice, also after a refusal. A later message of the customer does not start a new
+  draft by itself. Not asked: process, tolerance, and a material for which the customer chose "not sure".
+- **Changed on the way:** the intake now marks a quantity that the mail does not name (it stores 1, as before, with confidence 0), so that
+  it can be asked. The Telegram card may have 14 lines (12 before).
+- **Checked:** request to sent mail over the migrated database with the real queue consumer, approval and sender (model, Resend and Telegram
+  are fakes); rules and facts; the lists against the quote form; frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed
+  backend: no sideways scrolling (`screenshots/wp-4-3-fit-390.png`, made-up data). Resend's guide for replies read on 24 December 2026.
+- **Flags:** `agent.missing_info`, off, cap 2 USD a month. The score needs no switch; only staff see it. **Migrations:** 0317 (flag).
+  **Deploy:** pending; ops first (the seed row).
+- **Tests changed on purpose:** counts of flags and revisions; the first registered draft sender; the length of the card; the weekly report's
+  oracle test names the cost row of the new flag (the vector file is untouched).
+- **Not checked:** a real model answer, a real mail and its threading in a mail program; the 13 translations were not read by native speakers.
+- **Owner:** `OWNER-TASKS.md` C9.
 
 ### WP 1.7 Monday brief additions
 

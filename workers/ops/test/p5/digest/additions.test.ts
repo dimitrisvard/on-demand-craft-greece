@@ -60,11 +60,16 @@ const switchOn = (...keys: string[]): void => {
 };
 const token = (c: string) => c.repeat(64);
 
+/** Cost rows of paid flags that came after the vectors were written (vector files are never edited): nothing spent in the seed. */
+const LATER_COSTS = [{ section: 'costs', figure: 'Ask for missing information: this month so far (now)', value: '0.00 USD of 2.00 USD' }];
+
 describe('oracle version 2', () => {
   it('the figures and the list are the hand-computed ones', async () => {
     await seed();
     const a = await collect();
-    expect(additionRows(a)).toEqual(VECTORS_V2.expected_figures);
+    const rows = additionRows(a);
+    for (const later of LATER_COSTS) expect(rows).toContainEqual(later);
+    expect(rows.filter((r) => !LATER_COSTS.some((l) => l.figure === r.figure))).toEqual(VECTORS_V2.expected_figures);
     expect(a.needs_you).toEqual(VECTORS_V2.expected_needs_you);
   });
 

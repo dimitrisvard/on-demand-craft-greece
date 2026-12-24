@@ -8,6 +8,10 @@ export interface CustomerCatalogue {
     subject: string; thanks: string; sent_heading: string; quantity: string; files: string; files_line: string;
     next_heading: string; step1: string; step2: string; step3: string; add: string;
   };
+  missing_info: {
+    subject: string; intro: string; drawing: string; material: string; thickness: string; quantity: string;
+    country: string; outro: string;
+  };
   contact_reply: {
     subject: string; heading: string; body: string; your_message: string; next_heading: string;
     next1: string; next2: string; next3: string;

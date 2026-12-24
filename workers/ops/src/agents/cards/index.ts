@@ -5,7 +5,7 @@
 //     file kinds, totals, confidence, flags and the dashboard link. Never an e-mail body, a full e-mail address, a
 //     model's free text or a token. The one exception is card.text of a draft card (draft.ts): the owner approves that
 //     text, so Telegram shows it; approval.request() never stores it in agent_runs.
-//   - title <= 120 characters, at most 12 lines, each value <= 200 characters; allowed_verbs is a subset of the keys
+//   - title <= 120 characters, at most 14 lines, each value <= 200 characters; allowed_verbs is a subset of the keys
 //     of VERB_CODES[kind].
 //   - The Telegram rendering uses HTML parse mode with every value escaped, stays within 4,096 characters and has
 //     one row of callback buttons ('ap:<token>:<code>' for every allowed verb with a code) plus an "Open" URL button.
@@ -23,7 +23,7 @@ export interface CardV1 {
   run_id: string;
   /** At most 120 characters, e.g. 'RFQ-20261004-1 · Example GmbH (DE)'. */
   title: string;
-  /** Business fields only; at most 12 lines, values at most 200 characters. */
+  /** Business fields only; at most 14 lines, values at most 200 characters. */
   lines: Array<{ label: string; value: string }>;
   flags: CardFlag[];
   /** Subset of the keys of VERB_CODES[kind]. */
@@ -39,7 +39,7 @@ export interface CardV1 {
 }
 
 export const CARD_TITLE_MAX = 120;
-export const CARD_LINES_MAX = 12;
+export const CARD_LINES_MAX = 14;
 export const CARD_VALUE_MAX = 200;
 export const TELEGRAM_TEXT_MAX = 4096;
 
