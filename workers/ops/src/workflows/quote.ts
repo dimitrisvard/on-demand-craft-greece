@@ -14,16 +14,20 @@
 //   lines               quote lines from parts, files and CAD results (pricing/lines.ts)
 //   similar-quotes      bge-m3 embedding of each line + Vectorize quotes-v1 query (top 5, same process and family)
 //   price               pricing_rules + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row, with the
-//                       costs partners sent when quote.partner_cost_link is on (partner-cost/quote.ts)
+//                       costs partners sent when quote.partner_cost_link is on (partner-cost/quote.ts) and the prices
+//                       the rule margin_on_partner_cost makes of them (roadmap WP 4.2)
 //   price-notes         quote.price_notes@v1 (staff-only review; suggestions are never applied)
 //   cover-email         quote.cover_email@v1 (cover text and two follow-ups, no prices); stored in drafts
 //   draft-pdf           offer PDF -> R2 quotes/<rfq_id>/v<n>/quote.pdf, pdf_sha256, status awaiting_approval
 //   flag-approval       shadow mode: notice card only, quote cancelled ('shadow'), nothing is sent
-//   request-approval    approval card (approve / reject; edits on the dashboard travel with 'approve')
+//   request-approval    approval card (approve / reject; edits on the dashboard travel with 'approve'). A cost that came
+//                       since the last render and changed the prices is on the card and in the PDF
 //   wait-quote-approved 7 days, reminder, 7 days; then status expired. Reject: decide() terminates the instance
 //   apply-edits         approved overrides and shipping repriced on the draft's own rule basis; PDF re-rendered;
 //                       approved_by / approved_via / approved_at. A quote still missing prices gets another
-//                       approval round (at most 3, then cancelled 'pricing_incomplete')
+//                       approval round (at most 3, then cancelled 'pricing_incomplete'). When a partner's cost changed the
+//                       prices after the person saw them (pricing.revision), nothing is approved: the edits are kept
+//                       and a new card shows the new prices, without a limit on these rounds
 //   write-rfq           approved prices back to rfqs.parts_details, total_amount, shipping_cost (flag gate first)
 //   send                Resend with Idempotency-Key quote/<qwid>/send, our Message-ID, Reply-To (flag gate first)
 //   record-send         provider message id read back; outbound ids, sent_at, status sent; rfqs.status 'sent';
@@ -106,7 +110,7 @@ import { cleanSubject, offerFileName, quoteMail } from '../mail-out/templates';
 import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { bytesToBase64 } from '../pdf/trim';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
-import { addPartnerCosts } from '../partner-cost/quote';
+import { addPartnerCosts, partnerCostsFor, refreshOpenQuote } from '../partner-cost/quote';
 import { calculateQuote, reprice } from '../pricing/calc';
 import { analysableFiles, buildLines, lineEmbeddingText, partProcess, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
 import { recogniseMaterial, unfoldMaterial } from '../pricing/materials';
@@ -898,7 +902,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           line_no: l.line_no,
           hits: hits
             .filter((h) => h.metadata.quote_workflow_id !== snap.qwid)
-            .map((h) => ({ quote_workflow_id: h.metadata.quote_workflow_id, line_no: h.metadata.line_no, score: Math.round(h.score * 10000) / 10000, unit_price_eur: h.metadata.unit_price_eur, outcome: h.metadata.outcome })),
+            .map((h) => ({ quote_workflow_id: h.metadata.quote_workflow_id, line_no: h.metadata.line_no, score: Math.round(h.score * 10000) / 10000, unit_price_eur: h.metadata.unit_price_eur, outcome: h.metadata.outcome, rfq_id: h.metadata.rfq_id, qty: h.metadata.qty })),
         });
       }
       return { similar, usage };
@@ -907,10 +911,9 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
 
     // 8 price
     const draft = await run<PricingV1>('price', DB, async () => {
-      const [rules, catalog] = await Promise.all([loadActiveRules(db, tenant, quoteDate), loadCatalog(db, tenant)]);
-      const priced = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country });
-      priced.similar = sim.similar;
-      const pricing = await addPartnerCosts(env, db, rfqId, tenant, priced);
+      const [rules, catalog, costs] = await Promise.all([loadActiveRules(db, tenant, quoteDate), loadCatalog(db, tenant), partnerCostsFor(env, db, rfqId, tenant)]);
+      const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country, partner_costs: costs ?? [] });
+      pricing.similar = sim.similar;
       await patchQuoteWorkflow(db, snap.qwid, { pricing, total_amount: pricing.total_net, status: 'pricing', current_step: 'price' }, LIVE_STATUSES);
       return pricing;
     });
@@ -976,12 +979,22 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     };
     await flagGate('draft-pdf');
     const firstPdf = await run('draft-pdf', PDF, async () => {
-      const r = await renderStore(pricing);
-      // A cost that came since the step 'price' is kept.
-      await patchQuoteWorkflow(db, snap.qwid, { pricing: await addPartnerCosts(env, db, rfqId, tenant, pricing), quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, total_amount: pricing.total_net, current_step: 'draft-pdf' }, LIVE_STATUSES);
-      return r;
+      // A cost that came since the step 'price' counts. The pricing is written before the render: a cost that comes
+      // meanwhile changes the row, and request-approval sees that.
+      const latest = await addPartnerCosts(env, db, rfqId, tenant, pricing, ports.clock.now());
+      await patchQuoteWorkflow(db, snap.qwid, { pricing: latest, total_amount: latest.total_net }, LIVE_STATUSES);
+      const r = await renderStore(latest);
+      await patchQuoteWorkflow(db, snap.qwid, { quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, current_step: 'draft-pdf' }, LIVE_STATUSES);
+      return { ...r, ...(latest === pricing ? {} : { pricing: latest }) };
     });
+    if (firstPdf.pricing) pricing = firstPdf.pricing;
     let pages = firstPdf.pages;
+
+    /** The pricing on the row: attachToOpenQuote() may have changed it since this instance wrote it. */
+    const storedPricing = async (): Promise<PricingV1> => {
+      const stored = (await getQuoteWorkflow(db, snap.qwid))?.pricing;
+      return stored && Array.isArray(stored.lines) ? stored : pricing;
+    };
 
     const cardInput = (variant: QuoteCardInput['variant']): QuoteCardInput => {
       const hits = (pricing.similar ?? []).flatMap((s) => s.hits);
@@ -1001,6 +1014,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     };
 
     // 12-13 approval rounds
+    let incomplete = 0;
+    let variant: QuoteCardInput['variant'] = 'first';
     for (let round = 1; ; round++) {
       const sfx = round === 1 ? '' : `-${round}`;
       const mode = await flagGate(`approval${sfx}`);
@@ -1014,12 +1029,27 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         log('shadow');
         return { outcome: 'shadow', run_id: main.id, quote_workflow_id: snap.qwid };
       }
-      await run(`request-approval${sfx}`, NOTIFY, async () => {
+      const known = pricing;
+      const asked = await run(`request-approval${sfx}`, NOTIFY, async () => {
         await checkpointRun(db, main.id, main.acc);
-        const r = await request(env, ports, { run_id: main.id, card: quoteCard(cardInput(round === 1 ? 'first' : 'incomplete')) }, { output: { line_count: pricing.lines.length, quote_workflow_id: snap.qwid } });
+        await refreshOpenQuote(env, db, rfqId, tenant, ports.clock.now());
+        const stored = await storedPricing();
+        const repriced = (stored.revision ?? 0) !== (known.revision ?? 0);
+        if (repriced) {
+          pricing = stored;
+          const pdf = await renderStore(stored);
+          pages = pdf.pages;
+          await patchQuote({ pdf_sha256: pdf.pdf_sha256 }, LIVE_STATUSES);
+        }
+        const r = await request(env, ports, { run_id: main.id, card: quoteCard(cardInput(variant)) }, { output: { line_count: pricing.lines.length, quote_workflow_id: snap.qwid } });
         await patchQuote({ status: 'awaiting_approval', current_step: 'request-approval' }, LIVE_STATUSES);
-        return { telegram_message_id: r.telegram_message_id };
+        return { telegram_message_id: r.telegram_message_id, ...(repriced ? { pricing: stored, pages } : {}) };
       });
+      // Again from the result: after a restart the step does not run a second time.
+      if (asked.pricing) {
+        pricing = asked.pricing;
+        pages = asked.pages ?? pages;
+      }
       const waited = await waitWithReminder<DecisionEventPayload>(
         step,
         {
@@ -1044,9 +1074,14 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       }
       const decision = waited.event;
       const applied = await run(`apply-edits${sfx}`, PDF, async () => {
-        const edited = decision.overrides?.length || decision.shipping !== undefined ? reprice(pricing, { overrides: decision.overrides, shipping: decision.shipping }) : pricing;
+        // The prices on the row, with every cost that came. An approval counts only for the prices the person saw:
+        // those of the editor (which names its revision, none being the first), or of the card when he decided there.
+        const stored = await storedPricing();
+        const revision = stored.revision ?? 0;
+        const unseen = revision !== (decision.revision ?? (decision.channel === 'dashboard' ? 0 : (pricing.revision ?? 0)));
+        const edited = decision.overrides?.length || decision.shipping !== undefined ? reprice(stored, { overrides: decision.overrides, shipping: decision.shipping }) : stored;
         let rendered: { pdf_sha256: string; pages: number } | null = null;
-        if (edited !== pricing) rendered = await renderStore(edited);
+        if (edited !== stored || revision !== (pricing.revision ?? 0)) rendered = await renderStore(edited);
         if (decision.drafts && (decision.drafts.subject !== undefined || decision.drafts.body_text !== undefined)) {
           const row = await getQuoteWorkflow(db, snap.qwid);
           const stored = (row?.drafts ?? {}) as unknown as QuoteDrafts;
@@ -1060,23 +1095,32 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         }
         const via = decision.channel === 'telegram' || decision.channel === 'dashboard' || decision.channel === 'mcp' ? decision.channel : null;
         await patchQuoteWorkflow(db, snap.qwid, {
-          pricing: await addPartnerCosts(env, db, rfqId, tenant, edited),
+          pricing: edited,
           total_amount: edited.total_net,
           ...(rendered ? { pdf_sha256: rendered.pdf_sha256 } : {}),
-          status: edited.complete ? 'approved' : 'awaiting_approval',
-          approved_by: /^(user:[0-9a-f-]{36}|telegram:-?[0-9]+)$/.test(decision.actor) ? decision.actor : null,
-          approved_via: via,
-          approved_at: ports.clock.now().toISOString(),
+          status: edited.complete && !unseen ? 'approved' : 'awaiting_approval',
+          ...(unseen
+            ? {}
+            : {
+                approved_by: /^(user:[0-9a-f-]{36}|telegram:-?[0-9]+)$/.test(decision.actor) ? decision.actor : null,
+                approved_via: via,
+                approved_at: ports.clock.now().toISOString(),
+              }),
           current_step: 'apply-edits',
           last_event_at: ports.clock.now().toISOString(),
         }, LIVE_STATUSES);
-        await checkpointRun(db, main.id, main.acc, { output: { quote_workflow_id: snap.qwid, approved: true, complete: edited.complete } });
-        return { pricing: edited, pages: rendered?.pages ?? pages };
+        await checkpointRun(db, main.id, main.acc, { output: { quote_workflow_id: snap.qwid, approved: !unseen, complete: edited.complete } });
+        return { pricing: edited, pages: rendered?.pages ?? pages, unseen };
       });
       pricing = applied.pricing;
       pages = applied.pages;
+      if (applied.unseen) {
+        variant = 'repriced';
+        continue;
+      }
       if (pricing.complete) break;
-      if (round >= MAX_APPROVAL_ROUNDS) {
+      variant = 'incomplete';
+      if (++incomplete >= MAX_APPROVAL_ROUNDS) {
         await run('pricing-incomplete', DB, async () => {
           await patchQuote({ status: 'cancelled', outcome_reason: 'pricing_incomplete' }, LIVE_STATUSES);
           await closeRun(db, main.id, { status: 'cancelled', error: 'pricing_incomplete' }, main.acc);

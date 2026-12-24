@@ -11,7 +11,7 @@
 //   - Nothing here carries a raw approval token: the dashboard decides with run_id + token_sha256 as read under
 //     staff RLS.
 
-import type { LinePartnerCost } from '../../workers/shared/src/business/partner-cost';
+import type { LinePartnerCost, PartnerPrice } from '../../workers/shared/src/business/partner-cost';
 import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/business/intake-routes';
 
 export const AGENT_API_VERSION = 1 as const;
@@ -79,6 +79,8 @@ export interface QuoteEdits {
   overrides?: Array<{ line_no: number; unit_price: number; note?: string }>;
   shipping?: number;
   drafts?: { subject?: string; body_text?: string };
+  /** pricing.revision of the quote the editor showed. */
+  revision?: number;
 }
 
 export interface DecisionBodyDashboard {
@@ -246,7 +248,7 @@ function optional<T>(x: Obj, key: string, check: (v: unknown) => v is T): boolea
 const isNote = (x: unknown): x is string => isStr(x) && x.length <= NOTE_MAX;
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'revision'])) return false;
   if (has(x, 'overrides')) {
     if (!Array.isArray(x.overrides)) return false;
     for (const o of x.overrides) {
@@ -254,7 +256,7 @@ export function isQuoteEdits(x: unknown): x is QuoteEdits {
       if (!isSafeInt(o.line_no) || !isFiniteNumber(o.unit_price) || !optional(o, 'note', isStr)) return false;
     }
   }
-  if (!optional(x, 'shipping', isFiniteNumber)) return false;
+  if (!optional(x, 'shipping', isFiniteNumber) || !optional(x, 'revision', isSafeInt)) return false;
   if (has(x, 'drafts')) {
     const d = x.drafts;
     if (!isObj(d) || !hasOnlyKeys(d, [], ['subject', 'body_text'])) return false;
@@ -539,6 +541,19 @@ export interface QuotePricingLine {
   manual_reasons?: string[];
   /** What a production partner asks (roadmap WP 4.1). */
   partner_cost?: LinePartnerCost;
+  /** The price the margin rule makes of it (roadmap WP 4.2). */
+  partner_price?: PartnerPrice;
+}
+
+/** A past quote line like one of this quote. */
+export interface SimilarQuoteHit {
+  quote_workflow_id: string;
+  line_no: number;
+  score: number;
+  unit_price_eur: number;
+  outcome: string;
+  rfq_id?: string;
+  qty?: number;
 }
 
 export interface QuotePricing {
@@ -550,6 +565,11 @@ export interface QuotePricing {
   shipping?: number | null;
   total_net?: number | null;
   complete?: boolean;
+  similar?: Array<{ line_no: number; hits: SimilarQuoteHit[] }>;
+  /** Counts how often a partner's cost changed the prices of this draft; absent = never. */
+  revision?: number;
+  /** The amounts the quote was calculated with; the minimum counts once per quote. */
+  basis?: { min_order_value: number | null; shipping_flat: number | null };
   notes?: { summary?: string; suggestions?: Array<{ line_no: number; reason?: string }> } | null;
 }
 

@@ -171,6 +171,14 @@ describe('session rows: class matrix', () => {
     });
   }
 
+  it('AG-8: the margin rules are read and saved by an admin only', async () => {
+    for (const body of [{ v: 1, op: 'margin' }, { v: 1, op: 'save_margin', margin_percent: 10, min_order_value: null, currency: 'EUR' }]) {
+      await expectDeny(await gate({ ...CALLS['AG-8'], body }), 401, 'unauthorized');
+      for (const cls of ['CUSTOMER', 'PARTNER', 'STAFF'] as const) await expectDeny(await gate({ ...CALLS['AG-8'], body, headers: bearer(users[cls]) }), 403, 'forbidden');
+      expectAllow(await gate({ ...CALLS['AG-8'], body, headers: bearer(users.ADMIN) }));
+    }
+  });
+
   it('AG-8: the address of the sample page is for an admin; an unknown body is refused', async () => {
     const sample = { ...CALLS['AG-8'], body: { v: 1, op: 'sample' } };
     await expectDeny(await gate({ ...sample, headers: bearer(users.STAFF) }), 403, 'forbidden');

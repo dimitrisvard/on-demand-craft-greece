@@ -14,6 +14,9 @@
 // CNC line: stock = bbox_mm + 3 mm per side; material_unit from the stock mass; machining_unit =
 //   (stock_volume - volume_mm3) / 1000 / cnc_mrr_cm3_min / 60 * cnc_rate_per_h; setup cnc_setup; always a manual line
 //   with estimate_quality 'rough' (the computed price is only a suggestion).
+// Line with a partner's cost (roadmap WP 4.2): when the rule margin_on_partner_cost exists, unit_price =
+//   priceFromCost(cost for q, margin) (shared/src/business/partner-cost.ts) and the calculator's own result, also a manual
+//   one, stands beside it. Without the rule the cost is shown and prices nothing; a line without a cost stays as it was.
 // Quote: subtotal = sum of line totals; when every line is priced and a min_order_value rule exists, a surcharge brings
 //   the subtotal up to it; shipping = the approved override, else the shipping_flat rule; VAT 0 with the
 //   intra-Community notice, except for customers in Greece (VAT "to be confirmed").
@@ -27,7 +30,10 @@
 //   - reprice() applies approved overrides and shipping to a stored draft without the rules: the minimum order value
 //     and the shipping amount the draft was priced with travel in PricingV1.basis, and earlier overrides, notes and
 //     similar-quote hits are kept.
+//   - attachPartnerCosts() is the only other change of a draft: a cost that came, changed or was withdrawn. It prices every
+//     line with a cost again, and takes the minimum, from the rules valid then. An override stays.
 
+import { lineCostOf, MARGIN_RULE, priceFromCost, type LinePartnerCost, type PartnerLineCost, type PartnerPrice } from '../../../shared/src/business/partner-cost';
 import { DENSITY_KG_M3, eurPerKg, matchCatalog, type MaterialFamily } from './materials';
 import { findRule, ruleValue, ruleWarnings, type RuleContext, type RuleKey } from './rules';
 import type { CatalogMaterialRow, LineInput, PricingLineV1, PricingRuleRow, PricingV1 } from './types';
@@ -46,6 +52,8 @@ export interface CalcInput {
   overrides?: ReadonlyArray<{ line_no: number; unit_price: number; note?: string }>;
   /** Approved shipping amount (replaces the shipping_flat rule). */
   shipping_override?: number | null;
+  /** What partners answered for the request (db/repos/partner-costs.ts answeredLineCosts). */
+  partner_costs?: readonly PartnerLineCost[];
 }
 
 /** Rounds half away from zero to cents. */
@@ -284,9 +292,23 @@ export function priceLine(l: LineInput, rules: readonly PricingRuleRow[], catalo
   return out;
 }
 
+type CostedLine = Pick<PricingLineV1, 'line_no' | 'part_id' | 'material' | 'catalog_material_id'>;
+
+/** The cost that counts for a quantity of a line, and the price the margin rule makes of it. Pure, one line and one
+ *  quantity: for quantity breaks call it once per quantity. */
+export function partnerPriceFor(line: CostedLine, qty: number, costs: readonly PartnerLineCost[], rules: readonly PricingRuleRow[]): { partner_cost?: LinePartnerCost; partner_price?: PartnerPrice } {
+  const cost = lineCostOf({ line_no: line.line_no, part_id: line.part_id, qty }, costs);
+  if (!cost) return {};
+  const m = line.material;
+  const rule = findRule(rules, MARGIN_RULE, { process: 'global', grade: m?.grade ?? null, family: m?.family ?? null, catalog_material_id: line.catalog_material_id ?? null, thickness_mm: m?.thickness_mm ?? null, qty });
+  const margin = rule ? ruleValue(rule) : null;
+  const unit_price = margin === null ? null : priceFromCost(cost.unit_cost, margin);
+  return rule && margin !== null && unit_price !== null ? { partner_cost: cost, partner_price: { margin, rule_id: rule.id, unit_price } } : { partner_cost: cost };
+}
+
 type Overrides = ReadonlyArray<{ line_no: number; unit_price: number; note?: string }>;
 
-/** A priced line with the override applied (or without one: back to the calculator's price or manual). */
+/** A priced line with the override applied (or without one: the price from the partner's cost, the calculator's, or manual). */
 function withOverride(line: PricingLineV1, o: { unit_price: number; note?: string } | undefined): PricingLineV1 {
   const out: PricingLineV1 = { ...line, override: null };
   if (o && Number.isFinite(o.unit_price) && o.unit_price >= 0 && out.qty > 0) {
@@ -296,9 +318,10 @@ function withOverride(line: PricingLineV1, o: { unit_price: number; note?: strin
     out.manual = false;
     return out;
   }
-  const computed = out.manual_reasons.length === 0 && out.suggested_unit_price !== null && out.qty > 0;
-  out.unit_price = computed ? out.suggested_unit_price : null;
-  out.line_total = computed ? round2((out.suggested_unit_price as number) * out.qty) : null;
+  const price = out.partner_price ? out.partner_price.unit_price : out.manual_reasons.length === 0 ? out.suggested_unit_price : null;
+  const computed = price !== null && out.qty > 0;
+  out.unit_price = computed ? price : null;
+  out.line_total = computed ? round2(price * out.qty) : null;
   out.manual = !computed;
   return out;
 }
@@ -341,16 +364,20 @@ function totals(
   };
 }
 
+function quoteRule(rules: readonly PricingRuleRow[], key: RuleKey, process: RuleContext['process']): number | null {
+  const rule = findRule(rules, key, { process, grade: null, family: null, catalog_material_id: null, thickness_mm: null, qty: null });
+  return rule ? ruleValue(rule) : null;
+}
+
 /** Prices every line, applies overrides and builds the quote totals. */
 export function calculateQuote(input: CalcInput): PricingV1 {
   const overrides = new Map((input.overrides ?? []).map((o) => [o.line_no, o]));
-  const lines = input.lines.map((l) => withOverride(priceLine(l, input.rules, input.catalog), overrides.get(l.line_no)));
-  const global = (key: RuleKey, process: RuleContext['process']): number | null => {
-    const rule = findRule(input.rules, key, { process, grade: null, family: null, catalog_material_id: null, thickness_mm: null, qty: null });
-    return rule ? ruleValue(rule) : null;
-  };
+  const lines = input.lines.map((l) => {
+    const line = priceLine(l, input.rules, input.catalog);
+    return withOverride({ ...line, ...partnerPriceFor(line, line.qty, input.partner_costs ?? [], input.rules) }, overrides.get(l.line_no));
+  });
   return totals(lines, {
-    basis: { min_order_value: global('min_order_value', 'global'), shipping_flat: global('shipping_flat', 'shipping') },
+    basis: { min_order_value: quoteRule(input.rules, 'min_order_value', 'global'), shipping_flat: quoteRule(input.rules, 'shipping_flat', 'shipping') },
     overrides: input.overrides ?? [],
     shipping_override: input.shipping_override,
     country: input.country,
@@ -373,5 +400,28 @@ export function reprice(draft: PricingV1, edits: { overrides?: Overrides; shippi
   const out = totals(lines, { basis: draft.basis, overrides, shipping_override: shipping, country: draft.vat.country, rules_version: draft.rules_version, rule_warnings: draft.rule_warnings });
   if (draft.similar) out.similar = draft.similar;
   if (draft.notes !== undefined) out.notes = draft.notes;
+  if (draft.revision !== undefined) out.revision = draft.revision;
   return out;
+}
+
+/** The draft with the partner costs that count now (see the header); the same object when no cost changed. */
+export function attachPartnerCosts(draft: PricingV1, costs: readonly PartnerLineCost[], rules: readonly PricingRuleRow[]): PricingV1 {
+  let changed = false;
+  let priced = false;
+  const lines = draft.lines.map((line) => {
+    const { partner_cost: oldCost, partner_price: oldPrice, ...rest } = line;
+    const now = partnerPriceFor(line, line.qty, costs, rules);
+    if (JSON.stringify(now.partner_cost ?? null) !== JSON.stringify(oldCost ?? null)) changed = true;
+    if (oldPrice || now.partner_price) priced = true;
+    return { ...rest, ...now };
+  });
+  if (!changed) return draft;
+  if (!priced) return { ...draft, lines };
+  return reprice({ ...draft, lines, basis: { ...draft.basis, min_order_value: quoteRule(rules, 'min_order_value', 'global') }, rule_warnings: ruleWarnings(rules) }, {});
+}
+
+/** True when two drafts ask the customer for the same money. */
+export function samePrices(a: PricingV1, b: PricingV1): boolean {
+  const of = (p: PricingV1) => JSON.stringify([p.lines.map((l) => [l.line_no, l.unit_price ?? null]), p.min_order_surcharge ?? null, p.shipping ?? null]);
+  return of(a) === of(b);
 }

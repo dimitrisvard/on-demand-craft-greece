@@ -41,10 +41,13 @@ import {
 } from '@/types/agent';
 
 import {
+  isMarginRulesState,
   isPartnerCostBody,
   isPartnerCostDone,
   isPartnerCostState,
   isPartnerSampleResult,
+  type MarginRules,
+  type MarginRulesState,
   type PartnerAskBody,
   type PartnerCostBody,
   type PartnerCostDone,
@@ -97,6 +100,9 @@ export interface AgentApiClient {
   askPartner(body: PartnerAskBody): Promise<PartnerCostDone>;
   /** Closes a partner's link. */
   cancelPartnerCost(id: string): Promise<PartnerCostDone>;
+  /** The margin on a partner's cost and the minimum order value (ADMIN). */
+  marginRules(): Promise<MarginRulesState>;
+  saveMarginRules(rules: MarginRules): Promise<MarginRulesState>;
   /** Address of the partner page with invented data (ADMIN). */
   partnerSampleUrl(): Promise<string>;
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
@@ -181,6 +187,8 @@ function createClient(status: AgentStatus): AgentApiClient {
     partnerCosts: (rfqId) => partnerCost({ v: 1, op: 'load', rfq_id: rfqId }, isPartnerCostState),
     askPartner: (body) => partnerCost(body, isPartnerCostDone),
     cancelPartnerCost: (id) => partnerCost({ v: 1, op: 'cancel', id }, isPartnerCostDone),
+    marginRules: () => partnerCost({ v: 1, op: 'margin' }, isMarginRulesState),
+    saveMarginRules: (rules) => partnerCost({ v: 1, op: 'save_margin', ...rules }, isMarginRulesState),
     partnerSampleUrl: async () => (await partnerCost({ v: 1, op: 'sample' }, isPartnerSampleResult)).url,
     async downloadFile(key, filename) {
       await downloadWithAuth(agentFileUrl(key), filename);
@@ -231,7 +239,7 @@ export async function probeAgentApi(): Promise<AgentApiProbe> {
 export function dashboardDecision(run: Pick<AgentRunRow, 'id' | 'approval_token_sha256'>, verb: string, extra: { edits?: QuoteEdits; note?: string } = {}): DecisionBodyDashboard {
   const body: DecisionBodyDashboard = { v: 1, run_id: run.id, token_sha256: run.approval_token_sha256 ?? '', verb };
   const edits = extra.edits;
-  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts)) body.edits = edits;
+  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.revision !== undefined)) body.edits = edits;
   if (extra.note && extra.note.trim() !== '') body.note = extra.note.trim();
   return body;
 }

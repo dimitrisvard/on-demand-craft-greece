@@ -6,10 +6,14 @@
 //     {verb: 'approve', edits} through /api/agent/decision, carrying only the values that changed. microns-ops checks
 //     the edits again, re-prices from its own data and re-renders the PDF.
 //   - Edits follow the limits decide() applies (validateQuoteEdits); refused values disable the approval.
-//   - Totals here are for display only (quantity x unit price per line, plus shipping).
+//   - Totals here are for display only (quantity x unit price per line, up to the minimum order value, plus shipping).
+//   - A line with a partner's cost shows cost, margin and price; the margin follows the price typed here (roadmap WP 4.2).
+//     The approval names the revision of the prices shown: when a partner's cost changed them meanwhile, microns-ops sends
+//     nothing and asks again with the new prices.
 //   - Every text from the quote is rendered as text; the PDF is shown from an object URL that is revoked on close.
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,9 +24,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { agentQueries, agentRetry, isNotInstalled } from '@/lib/agentDb';
-import type { AgentRunRow, QuoteEdits, QuotePricingLine, QuoteWorkflowRow } from '@/types/agent';
+import type { AgentRunRow, QuoteEdits, QuotePricingLine, QuoteWorkflowRow, SimilarQuoteHit } from '@/types/agent';
 import { dashboardDecision, describeAgentError, validateQuoteEdits, type AgentApiClient, type PreviewTarget } from '@/utils/agentApi';
 import { answerText, AskPartnerButton, usePartnerCostOn } from '@/components/partner-cost/PartnerCost';
+import { marginOf, percentText } from '../../../../workers/shared/src/business/partner-cost';
 import { MONO, NUM_TD, NUM_TH, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 /** A price as typed: a number with at most two decimals, '.' or ',' as separator; null when empty or not a number. */
@@ -34,6 +39,33 @@ function parsePrice(text: string): number | null {
 
 function money(value: number | null | undefined, currency: string): string {
   return typeof value === 'number' && Number.isFinite(value) ? `${currency} ${value.toFixed(2)}` : 'open';
+}
+
+/** The three past quote lines most like a line of this quote. */
+function PastQuotes({ hits }: { hits: readonly SimilarQuoteHit[] }) {
+  if (hits.length === 0) return null;
+  const top = [...hits].sort((a, b) => b.score - a.score).slice(0, 3);
+  return (
+    <div className="mt-1 text-xs text-mh-muted">
+      <span className="font-semibold text-mh-slate">Similar past quotes:</span>
+      <ul className="m-0 list-none p-0">
+        {top.map((h) => {
+          const text = `EUR ${h.unit_price_eur.toFixed(2)}${h.qty ? ` at ${h.qty} pcs` : ''}, ${h.outcome.replace('_', ' ')}, ${Math.round(h.score * 100)} % alike`;
+          return (
+            <li key={`${h.quote_workflow_id}-${h.line_no}`}>
+              {h.rfq_id ? (
+                <Link className="text-mh-teal hover:underline" to={`/dashboard/requests/${h.rfq_id}`} target="_blank" rel="noopener noreferrer">
+                  {text}
+                </Link>
+              ) : (
+                text
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }
 
 /** The edits a form state means: only values that differ from the stored draft. */
@@ -118,12 +150,16 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
   };
   const shippingValue = shipping.trim() !== '' ? parsePrice(shipping) : (row?.pricing?.shipping ?? null);
   const unpriced = lines.filter((l) => priceOf(l) === null).length;
-  const net = unpriced === 0 && lines.length > 0 ? lines.reduce((sum, l) => sum + (priceOf(l) ?? 0) * (l.qty ?? 0), 0) + (shippingValue ?? 0) : null;
+  const subtotal = unpriced === 0 && lines.length > 0 ? lines.reduce((sum, l) => sum + (priceOf(l) ?? 0) * (l.qty ?? 0), 0) : null;
+  const minimum = row?.pricing?.basis?.min_order_value ?? 0;
+  const surcharge = subtotal === null ? 0 : Math.max(0, minimum - subtotal);
+  const net = subtotal === null ? null : subtotal + surcharge + (shippingValue ?? 0);
 
   const decide = useMutation({
     mutationFn: (verb: 'approve' | 'reject') => {
       if (!api) throw new Error('Agent API unavailable');
-      return api.decide(verb === 'approve' ? dashboardDecision(run, 'approve', { edits }) : dashboardDecision(run, 'reject'));
+      const revision = row?.pricing?.revision;
+      return api.decide(verb === 'approve' ? dashboardDecision(run, 'approve', { edits: revision ? { ...edits, revision } : edits }) : dashboardDecision(run, 'reject'));
     },
     onSuccess: (result) => {
       toast.success(result.label);
@@ -147,10 +183,11 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
 
   const busy = decide.isPending;
   const partnerCostOn = usePartnerCostOn();
+  const revision = row?.pricing?.revision ?? 0;
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" data-testid="quote-editor">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto" data-testid="quote-editor">
           <DialogHeader>
             <DialogTitle>{output.card?.title ?? 'Quote approval'}</DialogTitle>
             <DialogDescription>
@@ -161,7 +198,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
           {quote.isError && <p className="text-sm text-destructive">{isNotInstalled(quote.error) ? 'The agent layer is not installed yet (database).' : 'The quote could not be loaded.'}</p>}
           {!quote.isLoading && !quote.isError && quoteId === null && <p className="text-sm text-mh-muted">This card has no quote attached.</p>}
           {row && (
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <Badge className={pill('slate')}>Version <span className="font-mono">{row.quote_version}</span></Badge>
                 <Badge className={pill('blue')}>{row.status}</Badge>
@@ -173,6 +210,11 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                 )}
                 {partnerCostOn && api && <AskPartnerButton api={api} rfqId={row.rfq_id} />}
               </div>
+              {revision > 0 && (
+                <p className="m-0 rounded-lg border border-mh-rule bg-mh-paper px-3 py-2 text-sm text-mh-slate" data-testid="quote-repriced">
+                  A partner's cost changed the prices after the first draft. Check them below: the PDF may still show the old ones. It is made again when you approve.
+                </p>
+              )}
               <div className="overflow-hidden rounded-[10px] border border-mh-rule">
               <Table className={TABLE}>
                 <TableHeader>
@@ -189,6 +231,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                 <TableBody>
                   {lines.map((line) => {
                     const price = priceOf(line);
+                    const margin = line.partner_cost && price !== null ? marginOf(price, line.partner_cost.unit_cost) : null;
                     return (
                       <TableRow key={line.line_no}>
                         <TableCell className={`${TD} ${MONO} text-mh-muted`}>{line.line_no}</TableCell>
@@ -196,15 +239,25 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                           <div className="font-semibold text-mh-graphite break-words">{line.product_name || '-'}</div>
                           <div className="text-xs text-mh-muted break-words">{[line.material?.text, line.process].filter(Boolean).join(' · ')}</div>
                           {line.manual && line.manual_reasons && line.manual_reasons.length > 0 && <div className="text-xs text-destructive">{line.manual_reasons.join(', ')}</div>}
-                          {partnerCostOn && line.partner_cost && (
+                          {(partnerCostOn || line.partner_price) && line.partner_cost && (
                             <div className="mt-1 text-xs text-mh-slate" data-testid={`partner-cost-${line.line_no}`}>
                               <span className="font-semibold">Partner cost:</span> {answerText({ line_no: line.line_no, part_id: null, cannot_make: false, costs: [line.partner_cost], lead_time_days: line.partner_cost.lead_time_days, note: '' })}
+                              {margin !== null && (
+                                <div className={margin < 0 ? 'text-destructive' : ''}>
+                                  <span className="font-semibold">Margin at this price:</span> {percentText(margin)}
+                                  {margin < 0 && ' (below the cost)'}
+                                </div>
+                              )}
                               {line.partner_cost.note && <div className="whitespace-pre-line text-mh-muted [overflow-wrap:anywhere]">{line.partner_cost.note}</div>}
                             </div>
                           )}
+                          <PastQuotes hits={row.pricing?.similar?.find((s) => s.line_no === line.line_no)?.hits ?? []} />
                         </TableCell>
                         <TableCell className={`${TD} ${NUM_TD}`}>{line.qty ?? '-'}</TableCell>
-                        <TableCell className={`${TD} ${MONO} whitespace-nowrap`}>{money(line.suggested_unit_price, currency)}</TableCell>
+                        <TableCell className={`${TD} ${MONO} whitespace-nowrap`}>{money(line.partner_price?.unit_price ?? line.suggested_unit_price, currency)}
+                          {line.partner_price && <div className="w-32 whitespace-normal font-sans text-xs text-mh-muted">from the cost, {percentText(line.partner_price.margin)} margin</div>}
+                          {line.partner_price && typeof line.suggested_unit_price === 'number' && <div className="font-sans text-xs text-mh-muted">calculator {money(line.suggested_unit_price, currency)}</div>}
+                        </TableCell>
                         <TableCell className={TD}>
                           <Input
                             aria-label={`Unit price of line ${line.line_no}`}
@@ -244,6 +297,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                 </div>
                 <div className="space-y-1 text-sm">
                   <div className="text-mh-graphite">Net total (display only): <span className="font-mono font-semibold">{money(net, currency)}</span></div>
+                  {surcharge > 0 && <div className="text-mh-muted">With {money(surcharge, currency)} up to the minimum order value of {money(minimum, currency)}.</div>}
                   <div className="text-mh-muted">VAT and the final total are set on the quote.</div>
                 </div>
               </div>

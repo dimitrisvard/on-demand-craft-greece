@@ -15,6 +15,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | |
+| 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -96,10 +97,19 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 - **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
   gives every answered line (`costs: [{ quantity, unit_cost }]` in EUR without VAT, `lead_time_days`, `note`, `cannot_make`);
-  `lineCostOf(line, costs)` in `workers/shared/src/business/partner-cost.ts` picks the one that counts. **WP 4.2 reads
-  `partner_cost` of a pricing line**: it is set after the step `price`, before the draft PDF and on the open draft when an
-  answer comes. A rule that turns it into a price must run `addPartnerCosts` before `calculateQuote`, and reprice in
-  `attachToOpenQuote`. It is staff data: never print it on the PDF, in a mail or on a public page.
+  `lineCostOf(line, costs)` in `workers/shared/src/business/partner-cost.ts` picks the one that counts.
+  `partner_cost` and `partner_price` of a pricing line are staff data: never on the PDF, in a mail or on a public page.
+- **Price from a partner's cost** (WP 2.4 builds on it): `partnerPriceFor(line, qty, costs, rules)` in
+  `workers/ops/src/pricing/calc.ts` is pure and works for one line and one quantity; it answers `{ partner_cost,
+  partner_price }`, without a price when the cost or the rule is missing. Rounding exists once: `priceFromCost(cost,
+  margin)` in the shared business file (margin = share of the price, up to the full cent). The minimum order value is the
+  global rule `min_order_value`, once per quote as its own line, never inside a unit price.
+- A draft that is already with the owner changes only through `attachPartnerCosts(draft, costs, rules)`; when prices change,
+  `pricing.revision` rises. An approval counts only for the revision the person saw (step `apply-edits`), else a new card
+  asks again. New code that changes prices of an open draft must raise it too.
+- Margin and minimum are rows of `pricing_rules`, read and saved by `workers/ops/src/partner-cost/margin.ts` (operations
+  `margin` and `save_margin` of `POST /api/agent/partner-cost`, admin only). A new value is a new row, the old one is
+  switched off, never changed.
 - A page flag that visitors must not learn of has `internal: true` in `FLAG_REGISTRY`; `GET /api/site-flags` leaves it out.
 - `customerDataIn(text, customerNames(...))` (same business file) finds a customer's name, mail, phone or web address in a
   text that goes to a third party. It misses national numbers without a leading 0 and other spellings: a person still reads it.
@@ -117,6 +127,32 @@ What visitors can see without a switch; newest last.
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
+
+### WP 4.2 Quote drafting from the partner cost
+
+- **Changed:** a partner's cost makes the price of the line: cost ÷ (1 − margin), rounded up to the cent. It wins over the
+  calculator, whose price stays beside it; a price typed by a person wins over both. No cost for a line, a cost of 0 or a
+  price above 10 million: priced by hand.
+- **No rule, no price:** without a margin nothing changes against WP 4.1. The owner enters margin (0 to below 100 %) and
+  minimum order value (EUR) on the card "Ask partners for cost", admin only. Empty is allowed, nothing is proposed.
+- **Minimum order value:** the existing rule, once per quote before shipping and VAT, for every quote, as its own line. It is
+  not spread over the lines.
+- **Approval:** the card shows cost, margin and price per line (more lines than fit are counted) and the three past quotes
+  most alike. The editor shows the same, with links, the margin of the price being typed and a warning below cost.
+- **A cost that comes while a card waits** changes the draft and tells the owner. An approval of the old card then sends
+  nothing: his edits are kept and a new card shows the new prices. Before, it would have sent prices he had not seen.
+- **A new margin** counts for new drafts and for costs that come from then on; open drafts are not touched by saving.
+- **Quote editor:** on a phone only the table scrolls sideways now; before, the whole dialog did.
+- **Rule 16:** tests look for cost, margin and partner note in the offer PDF, the three mails to the customer, the parts the
+  portal reads, the portal's offer call, the partner page and mails, the model input and the search index. The built bundle
+  has no rule and no value; the form loads them after sign-in.
+- **Flags:** none new. Costs come only with `quote.partner_cost_link` (off). **Migrations:** none.
+- **Deploy:** pending. microns-ops first; with an older ops the form says that the margin could not be loaded.
+- **Checked:** tests of the rules, calculator, rule rows and draft over the migrated database, the Workflow (late cost before
+  and after the card, old Telegram card, old editor, crash and restart), card, gate, form, editor; type checks; build.
+  Browser at 390 and 1280 px with made-up server answers (`screenshots/wp-4-2-*`).
+- **Not checked:** a real quote with a real partner's cost, real Telegram.
+- **Owner:** C8 in `docs/rebuild/OWNER-TASKS.md` (part of OW-13).
 
 ### WP 4.1 Partner cost link
 

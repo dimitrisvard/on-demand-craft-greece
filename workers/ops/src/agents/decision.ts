@@ -97,6 +97,8 @@ export interface DecisionEventPayload {
   overrides?: QuoteEdits['overrides'];
   shipping?: number;
   drafts?: QuoteEdits['drafts'];
+  /** pricing.revision the dashboard showed; absent on Telegram and MCP, where the card's prices were seen. */
+  revision?: number;
 }
 
 /** Text of a decision on the card and in DecisionResult.label (at most 200 characters). */
@@ -171,7 +173,7 @@ export function editsProblem(edits: QuoteEdits, lineCount: number | null): strin
 
 /** Edits of a draft card: a changed subject or text only. */
 export function draftEditsProblem(edits: QuoteEdits): string | null {
-  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined) return 'shape';
+  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined || edits.revision !== undefined) return 'shape';
   return draftTextProblem({ subject: edits.drafts.subject, body: edits.drafts.body_text });
 }
 
@@ -269,6 +271,7 @@ async function act(env: OpsEnv, ports: Ports, run: WaitingRun, kind: CardKind, v
     if (i.edits.overrides) payload.overrides = i.edits.overrides;
     if (i.edits.shipping !== undefined) payload.shipping = i.edits.shipping;
     if (i.edits.drafts) payload.drafts = i.edits.drafts;
+    if (i.edits.revision !== undefined) payload.revision = i.edits.revision;
   }
 
   if (instanceId) {

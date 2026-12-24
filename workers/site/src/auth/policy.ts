@@ -21,7 +21,7 @@
 //   AG-5  status, flags             STAFF or ADMIN session                                    rate u:<uid>:agent
 //   AG-6  start                     STAFF or ADMIN session ('test_*': ADMIN)                  rate u:<uid>:agent
 //   AG-7  file, staff preview       STAFF or ADMIN session, fixed key patterns                rate u:<uid>:agent
-//   AG-8  partner-cost              STAFF or ADMIN session ('sample': ADMIN)                  rate u:<uid>:agent
+//   AG-8  partner-cost              STAFF or ADMIN session ('sample', margin rules: ADMIN)    rate u:<uid>:agent
 // actionIdOf() gives AG-1 for every decision; the gate takes AG-2 when the request carries a relay header.
 //
 // Phase 5:
