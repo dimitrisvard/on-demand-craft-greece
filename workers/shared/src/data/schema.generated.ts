@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0314_order_updates+94cf7b978ffb',
+  version: '0317_order_updates+f1872dfcb3c9',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -653,6 +653,20 @@ export const SCHEMA: SchemaMeta = {
         { name: 'kv_synced_rev', kind: 'bigint', pgType: 'bigint', nullable: true, default: null },
         { name: 'kv_synced_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'kv_seed_pending', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+      ],
+    },
+    form_errors: {
+      name: 'form_errors', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['day', 'form', 'reason']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'day', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'form', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'reason', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'count', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
       ],
     },
     funded_startups: {
@@ -1975,6 +1989,25 @@ export const SCHEMA: SchemaMeta = {
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
       ],
     },
+    site_findings: {
+      name: 'site_findings', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['check_name', 'url', 'target_url']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'check_name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'url', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'target_url', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'\'', json: '' } },
+        { name: 'first_seen_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'last_seen_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'fixed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'repair', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'repaired_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'repair_attempts', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+      ],
+    },
     stock_items: {
       name: 'stock_items', kind: 'table', origin: 'live', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2451,6 +2484,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   feature_flags: [
     { name: 'feature_flags_pkey', columns: ['key', 'tenant_id'], primary: true, where: null, expression: false },
   ],
+  form_errors: [
+    { name: 'form_errors_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'form_errors_day_form_reason_key', columns: ['day', 'form', 'reason'], primary: false, where: null, expression: false },
+  ],
   funded_startups: [
     { name: 'funded_startups_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'funded_startups_source_url_key', columns: ['source_url'], primary: false, where: null, expression: false },
@@ -2649,6 +2686,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   silo_categories: [
     { name: 'silo_categories_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'silo_categories_name_key', columns: ['name'], primary: false, where: null, expression: false },
+  ],
+  site_findings: [
+    { name: 'site_findings_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'site_findings_check_url_target_key', columns: ['check_name', 'url', 'target_url'], primary: false, where: null, expression: false },
   ],
   stock_items: [
     { name: 'stock_items_pkey', columns: ['id'], primary: true, where: null, expression: false },

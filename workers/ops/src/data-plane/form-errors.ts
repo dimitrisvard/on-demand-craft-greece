@@ -1,0 +1,93 @@
+// Failed calls of the quote form (roadmap WP 1.7): a counter for the weekly digest (src/digest/additions.ts).
+//
+//   noteFormResult()   app.ts calls it with the answer of every request; it acts only on a failed POST of
+//                      create_public_rfq (table form_errors: one row per UTC day, form and reason, with a count)
+//
+// Rules
+//   - Numbers only. The recorder gets the status of the answer and nothing of the request, so no address, IP, text or
+//     id can reach the table or a log line.
+//   - reason: 'rate_limited' (429), 'server' (5xx: our fault), 'refused' (the rest: a payload the RPC does not take, an
+//     expired sign-in). A stranger who posts nonsense counts as refused too; the counter cannot tell.
+//   - Bounded: at most three rows a day, and at most WRITES_PER_MINUTE writes a minute per isolate, because a refused call
+//     (429 above all) must stay cheap. What comes on top waits in memory and goes with the next write; it is lost when the
+//     isolate ends first, so during a flood the number is a lower limit.
+//   - It never throws, never changes the answer and never holds it up (ctx.waitUntil, at most RECORD_TIMEOUT_MS).
+//   - Not seen here: a visitor whose request never reached microns-ops (no connection, an error of microns-site), and
+//     a database that is down for the counter as well.
+
+import { REST_PREFIX } from '../../../shared/src/data/constants';
+import { d1Driver } from '../../../shared/src/data/driver';
+import { formatLogLine } from '../../../shared/src/http/log';
+import { bounded } from '../business/events';
+import { LOG_PREFIX } from '../env';
+
+/** The REST path (after /rest/v1/) of the quote form's RPC. */
+export const NEW_RFQ_RPC_PATH = 'rpc/create_public_rfq';
+export const FORM_ERRORS_TABLE = 'form_errors';
+export const QUOTE_FORM = 'quote';
+export const FORM_ERROR_REASONS = ['refused', 'rate_limited', 'server'] as const;
+export type FormErrorReason = (typeof FORM_ERROR_REASONS)[number];
+
+export const WRITES_PER_MINUTE = 10;
+export const RECORD_TIMEOUT_MS = 3_000;
+const MINUTE_MS = 60_000;
+
+const UPSERT = `INSERT INTO "${FORM_ERRORS_TABLE}" ("day", "form", "reason", "count") VALUES (?, ?, ?, ?) `
+  + 'ON CONFLICT ("day", "form", "reason") DO UPDATE SET "count" = "count" + excluded."count"';
+
+/** Per isolate: writes of the current minute, and what waits for the next one (key '<day> <reason>'). */
+let minute = 0;
+let writes = 0;
+const waiting = new Map<string, number>();
+
+/** Empties the per-isolate state (tests). */
+export function resetFormErrors(): void {
+  minute = 0;
+  writes = 0;
+  waiting.clear();
+}
+
+/** The reason of a failed answer, or null for a good one. */
+export function formErrorReason(status: number): FormErrorReason | null {
+  if (status >= 200 && status < 300) return null;
+  if (status === 429) return 'rate_limited';
+  return status >= 500 ? 'server' : 'refused';
+}
+
+const add = (key: string, n: number): void => void waiting.set(key, (waiting.get(key) ?? 0) + n);
+
+async function flush(db: D1Database): Promise<void> {
+  const due = [...waiting];
+  waiting.clear();
+  try {
+    await d1Driver(db).batch(due.map(([key, n]) => {
+      const [day, reason] = key.split(' ');
+      return { sql: UPSERT, params: [day, QUOTE_FORM, reason, n] };
+    }));
+  } catch {
+    // They go with the next write (three keys a day at most, so an outage collects next to nothing).
+    for (const [key, n] of due) add(key, n);
+    console.error(formatLogLine(LOG_PREFIX, 'form error not counted', { form: QUOTE_FORM }));
+  }
+}
+
+export function noteFormResult(env: { DB?: D1Database }, ctx: Pick<ExecutionContext, 'waitUntil'>, method: string, pathname: string, status: number, now: Date = new Date()): void {
+  if (method !== 'POST' || pathname !== `${REST_PREFIX}${NEW_RFQ_RPC_PATH}`) return;
+  const reason = formErrorReason(status);
+  if (!reason) return;
+  try {
+    const db = env.DB;
+    if (!db) return;
+    add(`${now.toISOString().slice(0, 10)} ${reason}`, 1);
+    const current = Math.floor(now.getTime() / MINUTE_MS);
+    if (current !== minute) {
+      minute = current;
+      writes = 0;
+    }
+    if (writes >= WRITES_PER_MINUTE) return;
+    writes += 1;
+    ctx.waitUntil(bounded(flush(db), undefined, RECORD_TIMEOUT_MS));
+  } catch {
+    /* the counter never matters more than the answer */
+  }
+}

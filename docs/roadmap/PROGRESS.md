@@ -13,7 +13,9 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
-| 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
+| 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
+| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
+| 9 | WP 1.7 Monday brief additions | done | |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -105,8 +107,24 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A photo from a browser: `cleanJpeg()` (`workers/ops/src/orders/photo.ts`) removes place, time and comments and refuses
   what is not a JPEG.
 
-Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
-pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
+- **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
+  recorded in `baseline.json`. Look at the job summary, fix the cause; never raise a limit or remove a key to get green.
+  Try it before a push: `node scripts/seo-audit/audit.ts --fast --strict scripts/seo-audit/baseline.json --out <dir>`
+  (about 80 s, reads production). Another check = one entry in `audit.ts` and one in `SITE_CHECKS`
+  (`workers/ops/src/site-findings/checks.ts`: name for messages, automatic repair or null); a test compares the lists.
+- What the nightly audit found: table `site_findings` (open while `fixed_at` is null; only the audit sets it). Drop a
+  page from the site's cache after a repair: `pageCacheKeys(route, slugs)` with `purgeSeoKeys()` (`content/seo-purge.ts`).
+- GitHub Actions has no Telegram token. A message from a workflow = a Workflow of microns-ops started with `wrangler
+  workflows trigger` (pattern: job `alert` in `seo-audit.yml`, `workflows/site-alert.ts`); it takes codes, never text.
+
+- **Another figure in the weekly report:** collect it in `workers/ops/src/digest/additions.ts`, print it in `additionRows()`
+  (`digest/render.ts`), add it to `scripts/roadmap/digest-figures.v2.sql`, and add a **new** vector file next to
+  `supabase/tests/phase5/vectors/digest.v2.json`; never edit an old one. The narrative prompt v1 knows only the figures of `collect.ts`.
+- **"Needs you"** (`additions.ts`): one item per rule, three rules, fixed order. A new blocked step = another fact in
+  `blockedStep()`, one that the system can read itself.
+- Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
+  numbers only, limited writes). A new public form gets its own value of `form` there.
+- Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
 
 ## Unflagged public changes
 
@@ -114,6 +132,8 @@ What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
+- WP 1.6: a wrong one-word address (`/en/no-such-page`) answers 404 also when the first database read fails; before, it showed
+  the app with status 200 for up to 30 s. The page of a real address is unchanged.
 
 ## Entries
 
@@ -149,13 +169,63 @@ What visitors can see without a switch; newest last.
   schema; roles, equal links, scanner GET, lost message, crash after the send. Panel and rating page at 390 px in Chromium with a
   stubbed backend (`screenshots/wp-4-4-panel-390.png`, `screenshots/wp-7-5-rating-390.png`). The full check
   script is green.
-- **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0314 (columns, three tables),
-  0315 (flag row). **Deploy:** pending; ops first (the pages read the new function)
+- **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0317 (columns, three tables),
+  0318 (flag row). **Deploy:** pending; ops first (the pages read the new function)
 - **Tests changed on purpose:** lists of tables, guards, hooks, flags, flag revisions, functions and instant notices; the drafts
   tests expected that no sender exists.
 - **Not checked:** real mail, real Telegram, a real phone photo. `import-plan.test.mjs`: its wrangler case times out in this
   container, as noted under WP 1.5.
 - **Known limit:** deleting an order deletes its rows, but the photo files stay in the private bucket.
+- **Owner:** `OWNER-TASKS.md` C9.
+
+### WP 1.7 Monday brief additions
+
+- **Added to the weekly report:** "Needs you" on top (oldest open approval, oldest request of the last 60 days without a quote, first
+  blocked step; each with its link), AI cost of the month against each cap, bounced and spam-marked mails, failed attempts of the
+  quote form by reason, and the open and fixed findings of the site check. All by fixed rules; the prompt of the summary is unchanged.
+- **Blocked step** = one of four facts: a switch that is on while something it needs is missing; a job whose newest run stopped for a
+  missing setting (also one that waits on its failure card); a Gmail account or the Xometry account that refuses its access. A job
+  that is switched off is left out. Results of the provider check are not stored in the database, so they are not a source.
+- **Failed form calls** were recorded nowhere. microns-ops now counts them in `form_errors` per day and reason: at most
+  three rows a day and ten writes a minute per isolate, after the answer, nothing about the caller. In a flood the number is a lower
+  limit. Requests that never reach microns-ops are not seen, and a stranger who posts nonsense counts as "refused".
+- **Stale runs:** a draft that waits for approval no longer counts, however long it waits; one stuck in the middle of a decision still does.
+- **Oracle:** `vectors/digest.v2.json` and `scripts/roadmap/digest-figures.v2.sql` (D1) are new; `digest.json` and Q12b are
+  untouched. The AI cost is not in the SQL, because default caps are in the code: compare it with the page Agent switches.
+- **Checked:** figures and list against version 2 over the migrated database, the SQL against the Worker's code, each rule, the counter through the real
+  data plane, the stuck section of version 1 with the new rows; tests of the digest, data plane, business events, flags, schema and policies; typecheck of all Workers.
+- **Flags:** none new; the weekly report stays off (`agent.ops_digest`), so nothing is sent. The counter runs without a switch; visitors
+  cannot notice it. **Migrations:** 0316 (one new table). **Deploy:** pending; ops only.
+- **Tests changed on purpose:** lists of tables; the sections of the report; a refused quote request now leaves one write (the counter).
+- **Not checked:** a real e-mail; `test/t2-jobs/p5-digest.jobs.ts` and `scripts.test.mjs` (need their own setup; the files they read did not change, except that
+  waiting drafts are left out).
+- **Owner:** `OWNER-TASKS.md` C8.
+
+### WP 1.6 Site correction: fix loop and deploy gate
+
+- **Why the audit was always red:** `og_image` asked for one picture per page, but since 18 December the 14 versions of an
+  article share its photo by design. The check now counts pages without a picture or with one of another page or article:
+  0 today, recorded limit 0. The old numbers (694 for 1,638 pages) stay in the report. The pages did not change.
+- **`unknown_404` was not permanent:** it was red in the nightly run of 24 December only. The three addresses need a database read to
+  know that they do not exist, and a failed read answered 200. The site Worker now asks once more; fails that too, it stays
+  as before, because nobody knows whether the page exists. The audit looks a second time after 35 s at such answers.
+- **Gate:** red only when a check is worse than `scripts/seo-audit/baseline.json`; also red when the sitemap falls below 90 % of its
+  recorded size, a page answers with a server error, or a recorded check is no longer measured. Articles younger
+  than a day are left out of the sitemap and language list checks. After a deploy a red audit starts the Workflow `site-alert`: one
+  Telegram message with the checks, the run and the rollback page. A refused message changes nothing about the red run.
+- **Fix loop:** the nightly full audit writes check names and addresses to `site_findings`, after a red audit too. With `agent.site_repair` on, job
+  `site-repair` (04:10 UTC) compiles the links of an article again, drops cached pages, requests missing translations or
+  rebuilds the sitemap; at most 20 repairs a night (field `max_per_night`), three tries per finding, then a person. Links, translations and
+  sitemap also need `agent.content_daily` (translations also its step `translate`); until then the digest lists them as "needs a look".
+  A translation whose address belongs to another article is asked for once, then it stays closed. The digest lists what needs a look, what waits for the night and what was fixed.
+- **Checked:** new audit against production, full (all 35 checks ok, 2 min 44 s) and fast (exit 0); in tests a broken link turns the
+  real audit script red, and a broken link is found, repaired and marked fixed over the migrated database; the SQL
+  statements, one command each as in the CI job, with a local D1 through wrangler (never `--file` on the live database: an
+  import blocks it). Suite `check.sh` green.
+- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** pending; ops first (table, Workflow)
+- **Tests changed on purpose:** lists of tables, jobs, flags and revisions; a wrong address after a cached failure is now 404.
+- **Not checked:** the two new CI jobs and the Telegram message in production (first red deploy, first nightly run). GitHub starts the
+  04:40 audit hours late (10 to 12 UTC lately), so a repair is confirmed the following midday. `import-plan.test.mjs` as in WP 1.5.
 - **Owner:** `OWNER-TASKS.md` C7.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
@@ -186,7 +256,7 @@ What visitors can see without a switch; newest last.
   with a route. Inbox at 390 and 1280 px with a stubbed backend (`screenshots/wp-1-5-route-390.png`). Both migrations on a
   small local D1 and, with all others, on the SQLite test database. Suite `check.sh` green.
 - **Flags:** `agent.rfq_intake` (existing, not switched), new field `routes: true`. **Migrations:** 0312 (table), 0313 (rules,
-  field). **Deploy:** pending; ops first (the inbox form needs the new start API)
+  field). **Deploy:** 24 Dec, ops `1c2ccc17`; ops first (the inbox form needs the new start API)
 - **Tests changed on purpose:** lists of tables, flag revisions, instant notices, mail fixtures; the seeded value of the flag.
 - **Not checked:** real mail, real Telegram. The local import test (`import-plan.test.mjs`, not in the suite) times out in this
   container while wrangler applies the older migrations, without the two new files as well.

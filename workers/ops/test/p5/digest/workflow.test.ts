@@ -87,7 +87,8 @@ describe('OpsDigestWorkflow: assist', () => {
     expect(run.output).toMatchObject({
       sent: true,
       recipient_set: true,
-      sections: ['summary', 'pipeline', 'quotes', 'orders', 'agents', 'content', 'collectors', 'marketing', 'stuck'],
+      sections: ['needs_you', 'summary', 'pipeline', 'quotes', 'orders', 'agents', 'costs', 'content', 'collectors', 'marketing', 'mail_forms', 'site', 'stuck'],
+      needs_you: ['request'],
       purge: 'not_due',
       report_week: '2026-W41',
       narrative: 'ok',

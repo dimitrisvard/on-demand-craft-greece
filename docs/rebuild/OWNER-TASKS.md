@@ -19,6 +19,8 @@ waits for one click until you remove that rule:
 
 Rollback stays one action: Actions → "Cloudflare production (microns-site)" → Run workflow → action `deploy`,
 an older version ID (every run prints its version ID in the summary), confirm `production`.
+When the site check after a deploy finds something worse than before, the run is red and a Telegram message links to
+this page. The new version stays live until you go back.
 
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
@@ -136,7 +138,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
-- **C7 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
+- **C7 Repair site errors at night:** the site is checked every night, and the daily digest lists what was found. After a few
+  nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
+  articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
+  Off = findings are only listed.
+- **C8 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
+  on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
+  summary in it has a cap of 2 USD a month. Off = no report, as now.
+- **C9 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
   1. Enter your Google and Trustpilot review addresses if you want them in the mail. Without them that part is left out.
   2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
   3. Ask your lawyer once: in some countries a request for a rating counts as advertising. If in doubt, clear the number of days;

@@ -11,7 +11,7 @@ import { call, collectIo, d1Json, fakeRunner, sqliteRunner, sqliteWithMigrations
 
 const LOCAL = ['--database', 'microns-db', '--local'];
 const flagRows = (db) => db.prepare('SELECT "key", "enabled", "rev", "kv_seed_pending", "updated_at" FROM "feature_flags" ORDER BY "key"').all().map((r) => ({ ...r }));
-// The seed takes flag revisions 1…13; migrations 0008 (SEO work order: content_daily paused) 0014 (resumed) and 0016 (seo.strict_404 on) take 14, 15 and 16, and 0311 (agent.daily_digest, new and off) 17, 0313 (agent.rfq_intake: value.routes) 18, 0315 (agent.order_updates, new and off) 19.
+// The seed takes flag revisions 1…13; migrations 0008 (SEO work order: content_daily paused) 0014 (resumed) and 0016 (seo.strict_404 on) take 14, 15 and 16, and 0311 (agent.daily_digest, new and off) 17, 0313 (agent.rfq_intake: value.routes) 18, 0315 (agent.site_repair, new and off) 19, 0318 (agent.order_updates, new and off) 20.
 const seq = (db) => db.prepare('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'').get().value;
 
 test('the six per-job flags of the seed', () => {

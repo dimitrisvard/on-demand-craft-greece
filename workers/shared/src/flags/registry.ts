@@ -175,6 +175,15 @@ export const FLAG_REGISTRY = {
     // Runs in production already: no cap unless an admin enters one.
     cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
   },
+  // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
+  'agent.site_repair': {
+    group: 'content',
+    label: 'Repair site errors at night',
+    summary: 'Repairs simple errors the nightly site check found: broken links in articles, stale pages, missing translations and a stale sitemap.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['SEO_CACHE', 'SITEMAP'], first: 'Connect the page cache and the sitemap job to the background worker.' }],
+    settings: [{ field: 'max_per_night', label: 'Repairs a night at most', type: 'number', min: 1, max: 50, help: 'Each missing translation counts as one repair and costs one AI call. Links, translations and sitemap also need "Daily article" to be on.' }],
+  },
   'agent.ops_digest': {
     group: 'reports',
     label: 'Weekly report',
