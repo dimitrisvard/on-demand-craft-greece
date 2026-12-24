@@ -142,6 +142,12 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
   articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
   Off = findings are only listed.
+- **C8 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
+  1. Tap **Show the example address**, choose Greek and open it. The parts are invented and nothing is saved.
+  2. Send the address to your partner and ask him what is unclear or missing. The switch can stay off for this.
+  3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,
+     **Ask partner for cost** shows the whole mail and every file before anything is sent. Look into the files: a drawing often
+     has the customer's name in its title block. Try it first with yourself as the partner.
 
 ## D. After each deploy (5 minutes)
 

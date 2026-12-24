@@ -4,6 +4,7 @@
 //   decision  POST  dashboard (staff JWT) or relay (signed) -> decide() (src/agents/decision.ts)
 //   file      GET   signed partner link (k, exp, sig) here; staff preview -> handleStaffFile
 //   status, flag, flags, start -> src/routes/agent-admin.ts
+//   partner-cost  POST  staff -> src/routes/partner-cost.ts
 // Answers are JSON with Cache-Control: no-store (file: the object stream). Errors use {"error": <AgentApiError>}.
 //
 // Rules
@@ -28,6 +29,7 @@ import { DECIDE_STATUS, decide, type DecideInput } from '../agents/decision';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { handleFlag, handleFlags, handleStaffFile, handleStart, handleStatus } from './agent-admin';
+import { handlePartnerCost } from './partner-cost';
 
 /** Function path of every action: /api/agent/<action>. */
 export const AGENT_ROUTE = '/api/agent/*';
@@ -42,6 +44,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   flags: 'GET',
   start: 'POST',
   file: 'GET',
+  'partner-cost': 'POST',
 });
 
 export const FILE_LINK_INFO = 'microns-file-link-v1';
@@ -225,6 +228,8 @@ export function createAgentHandler(portsFor: (env: OpsEnv) => Ports = (env) => m
         return handleFlags(c);
       case 'start':
         return handleStart(c);
+      case 'partner-cost':
+        return handlePartnerCost(c, portsFor(c.env));
     }
   };
 }

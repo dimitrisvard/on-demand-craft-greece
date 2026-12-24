@@ -13,7 +13,8 @@
 //                       because the CAD wait can last 2 hours
 //   lines               quote lines from parts, files and CAD results (pricing/lines.ts)
 //   similar-quotes      bge-m3 embedding of each line + Vectorize quotes-v1 query (top 5, same process and family)
-//   price               pricing_rules + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row
+//   price               pricing_rules + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row, with the
+//                       costs partners sent when quote.partner_cost_link is on (partner-cost/quote.ts)
 //   price-notes         quote.price_notes@v1 (staff-only review; suggestions are never applied)
 //   cover-email         quote.cover_email@v1 (cover text and two follow-ups, no prices); stored in drafts
 //   draft-pdf           offer PDF -> R2 quotes/<rfq_id>/v<n>/quote.pdf, pdf_sha256, status awaiting_approval
@@ -105,6 +106,7 @@ import { cleanSubject, offerFileName, quoteMail } from '../mail-out/templates';
 import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { bytesToBase64 } from '../pdf/trim';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
+import { addPartnerCosts } from '../partner-cost/quote';
 import { calculateQuote, reprice } from '../pricing/calc';
 import { analysableFiles, buildLines, lineEmbeddingText, partProcess, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
 import { recogniseMaterial, unfoldMaterial } from '../pricing/materials';
@@ -906,8 +908,9 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     // 8 price
     const draft = await run<PricingV1>('price', DB, async () => {
       const [rules, catalog] = await Promise.all([loadActiveRules(db, tenant, quoteDate), loadCatalog(db, tenant)]);
-      const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country });
-      pricing.similar = sim.similar;
+      const priced = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country });
+      priced.similar = sim.similar;
+      const pricing = await addPartnerCosts(env, db, rfqId, tenant, priced);
       await patchQuoteWorkflow(db, snap.qwid, { pricing, total_amount: pricing.total_net, status: 'pricing', current_step: 'price' }, LIVE_STATUSES);
       return pricing;
     });
@@ -974,7 +977,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     await flagGate('draft-pdf');
     const firstPdf = await run('draft-pdf', PDF, async () => {
       const r = await renderStore(pricing);
-      await patchQuoteWorkflow(db, snap.qwid, { pricing, quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, total_amount: pricing.total_net, current_step: 'draft-pdf' }, LIVE_STATUSES);
+      // A cost that came since the step 'price' is kept.
+      await patchQuoteWorkflow(db, snap.qwid, { pricing: await addPartnerCosts(env, db, rfqId, tenant, pricing), quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, total_amount: pricing.total_net, current_step: 'draft-pdf' }, LIVE_STATUSES);
       return r;
     });
     let pages = firstPdf.pages;
@@ -1056,7 +1060,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         }
         const via = decision.channel === 'telegram' || decision.channel === 'dashboard' || decision.channel === 'mcp' ? decision.channel : null;
         await patchQuoteWorkflow(db, snap.qwid, {
-          pricing: edited,
+          pricing: await addPartnerCosts(env, db, rfqId, tenant, edited),
           total_amount: edited.total_net,
           ...(rendered ? { pdf_sha256: rendered.pdf_sha256 } : {}),
           status: edited.complete ? 'approved' : 'awaiting_approval',
