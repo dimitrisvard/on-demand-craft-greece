@@ -2,8 +2,8 @@
 //   pending    the text and approve / edit (dashboard only) / reject
 //   approved   hand-over: "Open and paste" with the text to copy, the link, and posted / reject
 //
-// The text travels in card.text to Telegram only; approval.request() leaves it out of agent_runs.output (the dashboard
-// reads it from the drafts row). The producer's title, target and details are business fields: never an address.
+// Subject and text travel in card.text to Telegram only; approval.request() leaves them out of agent_runs.output (the
+// dashboard reads them from the drafts row). The producer's title, target and details are business fields: never an address.
 
 import { draftChannelInfo, draftChannelLabel, isDraftChannel, safeTargetUrl, type DraftStatus } from '../../../../shared/src/business/drafts';
 import { cardOpenUrl, CARD_LINES_MAX, type CardV1 } from './index';
@@ -28,7 +28,6 @@ export function draftCard(i: DraftCardInput): CardV1 {
   const lines: CardV1['lines'] = [];
   if (i.note) lines.push({ label: 'Note', value: i.note });
   if (d.target) lines.push({ label: 'For', value: d.target });
-  if (d.subject) lines.push({ label: 'Subject', value: d.subject });
   // One line stays free for the decision.
   lines.push(...d.details.slice(0, CARD_LINES_MAX - 1 - lines.length));
   const send = (isDraftChannel(d.channel) && draftChannelInfo(d.channel).approve) || 'Approve and send';
@@ -43,6 +42,6 @@ export function draftCard(i: DraftCardInput): CardV1 {
     verb_labels: handedOver ? { reject: 'Not posted' } : { approve: i.mode === 'send' ? send : 'Approve' },
     open_url: cardOpenUrl(i.site_origin, i.run_id),
     ...(url ? { link: { label: handedOver ? 'Open and paste' : 'Open target', url } } : {}),
-    text: { body: d.body, copy: handedOver },
+    text: { ...(d.subject ? { subject: d.subject } : {}), body: d.body, copy: handedOver },
   };
 }

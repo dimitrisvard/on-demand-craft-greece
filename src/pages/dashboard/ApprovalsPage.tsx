@@ -8,7 +8,8 @@
 //     answered as specified (src/utils/agentApi.ts); otherwise the data stays readable and a hint explains why.
 //   - The pending list polls every 30 s, only after its first read succeeded.
 //   - One list, newest first; ?channel=<key> (the chips) narrows it to one channel (agent/channels.ts). The texts of
-//     draft cards are read from the table drafts whenever a card changes.
+//     draft cards are read from the table drafts whenever a card changes; until the text that belongs to the card's
+//     token is there, the card has no text and no active buttons.
 //   - ?run=<id> (the "Open" button of a Telegram card) highlights that card.
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
@@ -25,7 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { agentQueries, agentRetry, isNotInstalled, pollAfterSuccess } from '@/lib/agentDb';
 import type { StartBody } from '@/types/agent';
-import { describeAgentError, useAgentApi } from '@/utils/agentApi';
+import { describeAgentError, isCurrentText, useAgentApi } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { AgentActivity } from './agent/AgentActivity';
 import { AgentSwitches } from './agent/AgentSwitches';
@@ -177,7 +178,10 @@ function ApprovalsContent() {
           <div className="grid items-start gap-4 lg:grid-cols-2">
             {shown.map((run) => {
               const draftId = run.output?.draft_id;
-              const draft = draftId ? drafts.data?.find((d) => d.id === draftId) : undefined;
+              const row = draftId ? drafts.data?.find((d) => d.id === draftId) : undefined;
+              const draft = row && isCurrentText(run, row) ? row : undefined;
+              // The text was deleted with its request: the card can only be closed.
+              const deleted = Boolean(draftId) && !row && drafts.isSuccess && !drafts.isPlaceholderData;
               const active = run.id === highlighted;
               return (
                 <div key={run.id} ref={active ? highlightRef : undefined} className="min-w-0">
@@ -185,7 +189,7 @@ function ApprovalsContent() {
                     <DraftCard key={`${draft.id}:${draft.version}`} run={run} draft={draft} api={api} highlighted={active} onChanged={refresh} />
                   ) : (
                     // A draft whose text is not there yet cannot be decided here.
-                    <ApprovalCard run={run} api={draftId ? null : api} highlighted={active} onChanged={refresh} />
+                    <ApprovalCard run={deleted ? { ...run, output: { ...run.output, allowed_verbs: ['reject'] } } : run} api={draftId && !deleted ? null : api} highlighted={active} onChanged={refresh} />
                   )}
                 </div>
               );

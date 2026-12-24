@@ -8,8 +8,9 @@ import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/
 import { renderTelegram, TELEGRAM_TEXT_MAX, TEXT_CUT_NOTICE, type CardV1 } from '../../src/agents/cards/index';
 import { draftCard } from '../../src/agents/cards/draft';
 import { decide, type DecideInput } from '../../src/agents/decision';
-import { createDraft, DRAFT_TTL_MS, expireDrafts, type NewDraft } from '../../src/drafts/index';
+import { createDraft, DRAFT_TTL_MS, expireDrafts, repairDrafts, type NewDraft } from '../../src/drafts/index';
 import { DRAFT_SENDERS, senderFor, senderRegistry, type SenderMap, type SendInput, type SendResult } from '../../src/drafts/senders';
+import { RFQ_DRAFT_SWEEP } from '../../../shared/src/data/hooks';
 import { dbFromEnv } from '../../src/db/factory';
 import type { OpsEnv } from '../../src/env';
 import { agentEventsConsumer, MAX_ATTEMPTS } from '../../src/queues/agent-events';
@@ -214,6 +215,62 @@ describe('send', () => {
     expect(row('drafts', d.draft_id).status).toBe('posted_by_owner');
   });
 
+  const HOUR = 3_600_000;
+  /** The database refuses updates (of one table) while fn runs. */
+  async function noWrites(fn: () => Promise<unknown>, table?: string) {
+    const update = ports.db.update.bind(ports.db);
+    ports.db.update = (async (...a: Parameters<typeof update>) => { if (!table || a[0] === table) throw new Error('down'); return update(...a); }) as never;
+    try { await fn(); } finally { ports.db.update = update as never; }
+  }
+
+  it('a database outage over every attempt: the draft never expires, its card comes back and can be approved again', async () => {
+    const s = sender();
+    const d = await create(s);
+    await decide(env, ports, dash(d.run_id, 'approve'));
+    await noWrites(async () => { for (let n = 1; n <= MAX_ATTEMPTS; n++) expect((await deliver(queue.sent[0].body, s.map, n)).retried).toBe(true); });
+    expect([row('drafts', d.draft_id).status, row('agent_runs', d.run_id).status, s.calls.length]).toEqual(['approved', 'running', 0]);
+    expect(await repairDrafts(env, ports, clock.now())).toBe(0);
+    clock.advance(DRAFT_TTL_MS + HOUR);
+    expect(await expireDrafts(ports, clock.now())).toBe(0);
+    expect(await repairDrafts(env, ports, clock.now())).toBe(1);
+    expect([row('drafts', d.draft_id).status, row('agent_runs', d.run_id).status]).toEqual(['pending', 'waiting_human']);
+    expect(ports.telegram.cards.at(-1)?.card.lines[0].value).toBe('Not sent (error). Approve to try again');
+    expect(await expireDrafts(ports, clock.now())).toBe(0);
+    await decide(env, ports, tap(ports.telegram.cards.at(-1)?.token as string, 'ok'));
+    await deliver(queue.sent[1].body, s.map);
+    expect([row('drafts', d.draft_id).status, s.calls.length]).toEqual(['sent', 1]);
+  });
+
+  it('the last attempt itself brings the card back when the database answers again', async () => {
+    const s = sender();
+    const d = await create(s);
+    await decide(env, ports, dash(d.run_id, 'approve'));
+    const update = ports.db.update.bind(ports.db);
+    let first = true;
+    ports.db.update = (async (...a: Parameters<typeof update>) => { if (first) { first = false; throw new Error('down'); } return update(...a); }) as never;
+    expect((await deliver(queue.sent[0].body, s.map, MAX_ATTEMPTS)).acked).toBe(true);
+    expect([row('drafts', d.draft_id).status, row('agent_runs', d.run_id).status, s.calls.length]).toEqual(['pending', 'waiting_human', 0]);
+  });
+
+  it('a card that could not be shown after an unclear send is shown by the retry, with the warning; no second send', async () => {
+    const s = sender([new Error('closed')], false);
+    const d = await create(s);
+    await decide(env, ports, dash(d.run_id, 'approve'));
+    await noWrites(async () => expect((await deliver(queue.sent[0].body, s.map)).retried).toBe(true), 'agent_runs');
+    expect((await deliver(queue.sent[0].body, s.map, 2)).acked).toBe(true);
+    expect([row('drafts', d.draft_id).status, row('agent_runs', d.run_id).status, s.calls.length]).toEqual(['pending', 'waiting_human', 1]);
+    expect(output(d.run_id).card.lines[0].value).toContain('not clear whether');
+  });
+
+  it('a decision that died after its claim: the card is decidable again an hour later', async () => {
+    const d = await create(sender());
+    sqlite.exec(`UPDATE agent_runs SET status = 'running', approval_token_sha256 = NULL WHERE id = '${d.run_id}'`);
+    clock.advance(HOUR + 60_000);
+    expect(await repairDrafts(env, ports, clock.now())).toBe(1);
+    expect(await decide(env, ports, tap(lastToken(), 'ok'))).toMatchObject({ ok: true });
+    expect(queue.sent).toHaveLength(1);
+  });
+
   it('a queue outage leaves the draft waiting and decidable', async () => {
     const d = await create(sender());
     queue.failWith = new Error('queue down');
@@ -267,6 +324,31 @@ describe('edit and refusals', () => {
   });
 });
 
+describe('deleted request', () => {
+  it('the card of a deleted draft is closed and emptied, on Telegram too; other cards stay', async () => {
+    const gone = await createDraft(env, ports, { ...MAIL, subject_type: 'rfq', subject_id: crypto.randomUUID() });
+    const kept = await createDraft(env, ports, REDDIT);
+    sqlite.exec(RFQ_DRAFT_SWEEP.sql);
+    expect(row('drafts', gone.draft_id)).toBeUndefined();
+    expect(await repairDrafts(env, ports, clock.now())).toBe(1);
+    expect(row('agent_runs', gone.run_id)).toMatchObject({ status: 'cancelled', error: 'draft_closed', approval_token_sha256: null });
+    expect(row('agent_runs', kept.run_id).status).toBe('waiting_human');
+    expect(ports.telegram.edits.map((e) => e.message_id)).toEqual([ports.telegram.cards[0].message_id]);
+    const shown = renderTelegram(ports.telegram.edits[0].card as CardV1, null).text;
+    expect(shown).toContain('Draft deleted');
+    for (const text of [shown, String(row('agent_runs', gone.run_id).output)]) expect(text).not.toMatch(/Example GmbH|example\.test|Your order|Dear/);
+    expect(await repairDrafts(env, ports, clock.now())).toBe(0);
+  });
+
+  it('is found behind more than a page of waiting cards', async () => {
+    for (let i = 0; i < 101; i++) await createDraft(env, ports, { ...REDDIT, dedupe_key: `lead-${i}` });
+    const last = await createDraft(env, ports, MAIL);
+    sqlite.exec(`DELETE FROM drafts WHERE id = '${last.draft_id}'`);
+    expect(await repairDrafts(env, ports, clock.now())).toBe(1);
+    expect(row('agent_runs', last.run_id).status).toBe('cancelled');
+  });
+});
+
 describe('expiry', () => {
   it('after 7 days without an answer: expired, no reminder, buttons gone; a claimed one is left alone', async () => {
     const a = await createDraft(env, ports, REDDIT);
@@ -289,6 +371,21 @@ describe('expiry', () => {
 });
 
 describe('Telegram text', () => {
+  it('the subject is shown there but not stored in agent_runs', async () => {
+    const d = await createDraft(env, ports, MAIL);
+    const m = renderTelegram(ports.telegram.cards[0].card, null);
+    expect(m.text).toContain('\nSubject: Your order\n\nDear customer');
+    expect(JSON.stringify(row('agent_runs', d.run_id))).not.toContain('Your order');
+  });
+  it('long lines and a long subject keep the message within the limit', () => {
+    const details = Array.from({ length: 11 }, () => ({ label: 'x', value: '&'.repeat(200) }));
+    for (const body of ['short', 'a'.repeat(3000)]) {
+      const c = draftCard({ run_id: 'r', site_origin: 'https://x.test', mode: 'send', draft: { channel: 'review_request', status: 'pending', title: 't', subject: '&'.repeat(200), body, target: null, target_url: null, details } });
+      const m = renderTelegram(c, 'A'.repeat(26));
+      expect(m.text.length).toBeLessThanOrEqual(TELEGRAM_TEXT_MAX);
+      expect((m.reply_markup.inline_keyboard[0] as Array<{ text: string }>).map((b) => b.text)).toEqual(['Reject']);
+    }
+  });
   const card = (body: string, status: 'pending' | 'approved' = 'pending') =>
     draftCard({ run_id: 'r', site_origin: 'https://x.test', mode: 'hand_over', draft: { channel: 'reddit_reply', status, title: 't', subject: null, body, target: null, target_url: null, details: [] } });
   it('a text that does not fit is cut with a notice and cannot be approved there', () => {

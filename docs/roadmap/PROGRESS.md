@@ -77,8 +77,13 @@ What visitors can see without a switch; newest last.
 - **Rules worth knowing:** a card approves only the version it shows. A text too long for Telegram cannot be approved
   there. Drafts cannot be decided over MCP. A failed send brings the card back; a sender that cannot repeat safely is
   started once per approval. No answer for 7 days: `expired`, no reminder. Closed drafts are deleted after 13 months.
+  A draft approved for sending never expires: if the queue gives up, its card comes back with a note (last attempt, else
+  the dispatcher within about 70 minutes). When a request is deleted, the next dispatcher tick (10 minutes) closes the
+  cards of its drafts and empties them, on Telegram too. The dashboard shows no text and no active buttons until the
+  text that belongs to the card is loaded. Subject and text are never stored in `agent_runs`.
 - **Checked:** approval from a Telegram code and from the dashboard, each exactly once; hand-over never queues or sends,
-  also with a forged queue message; send, retry, refusal, unclear end, expiry (real engine, migrated schema, test senders).
+  also with a forged queue message; send, retry, refusal, unclear end, database outage over all attempts, deleted
+  request, expiry (real engine, migrated schema, test senders).
   Page in the browser at 390 and 1280 px with a stubbed backend: no sideways scrolling, buttons 44 px at 390, edit, copy
   and open: [list](screenshots/wp-1-2-approvals-390.png), [open and paste](screenshots/wp-1-2-open-and-paste-390.png)
   (made-up data). Telegram limits read in the Bot API page on 24 December.

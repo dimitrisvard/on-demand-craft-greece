@@ -16,7 +16,7 @@
 //   - The reminder replaces only the card fields of output: every other output field the request step stored
 //     (line_count, quote_workflow_id, order_id, candidates, ...) is kept, so decide() applies the same limits to the
 //     reminder card as to the first one.
-//   - card.text (the text of a draft, roadmap WP 1.2) goes to Telegram and is never stored in output.
+//   - card.text (subject and text of a draft, roadmap WP 1.2) goes to Telegram and is never stored in output.
 //   - The reminder is issued only while the run still waits on the token it had when the step started: the PATCH is
 //     conditional on status 'waiting_human' and that token hash. A run decided in the meantime keeps its decision
 //     (its event is already buffered for the second wait): no new token is stored and the reminder card that was

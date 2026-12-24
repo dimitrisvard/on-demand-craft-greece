@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/integrations/supabase/client', () => import('./mocks/supabase-client'));
 
 import { channelCounts, channelOf } from '@/pages/dashboard/agent/channels';
-import { draftEdits } from '@/utils/agentApi';
+import { draftEdits, isCurrentText } from '@/utils/agentApi';
 import { safeTargetUrl } from '../../workers/shared/src/business/drafts';
 
 describe('channel filter', () => {
@@ -24,6 +24,11 @@ describe('draft edits and links', () => {
     expect(draftEdits(draft, 'S ', 'B')).toBeUndefined();
     expect(draftEdits(draft, 'S', 'C')).toEqual({ drafts: { body_text: 'C' } });
     expect(draftEdits({ subject: null, body: 'B' }, '', 'B')).toBeUndefined();
+  });
+  it('a text older than the one the card approves is not current', () => {
+    const run = (draft_version?: number) => ({ output: { draft_version } });
+    expect([1, 2, 3].map((version) => isCurrentText(run(2), { version }))).toEqual([false, true, true]);
+    expect(isCurrentText(run(), { version: 1 })).toBe(false);
   });
   it('links are web addresses only', () => {
     expect(safeTargetUrl('https://www.reddit.com/r/x')).toBe('https://www.reddit.com/r/x');

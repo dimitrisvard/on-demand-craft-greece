@@ -350,6 +350,8 @@ export interface AgentRunOutput {
   /** draft cards: the row of the table drafts and its channel. */
   draft_id?: string;
   draft_channel?: string;
+  /** The version of the text that this card's token approves. */
+  draft_version?: number;
   /** 'send': approving sends the text; 'hand_over': the owner pastes it himself. */
   draft_mode?: 'send' | 'hand_over';
   [key: string]: unknown;

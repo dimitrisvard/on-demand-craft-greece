@@ -220,6 +220,14 @@ export function draftEdits(draft: Pick<DraftCardRow, 'subject' | 'body'>, subjec
   return Object.keys(drafts).length > 0 ? { drafts } : undefined;
 }
 
+/** True when a loaded text is at least as new as the one the card's token approves. After a change elsewhere the new
+ *  token arrives before the new text; until then the old text must not be decided or copied. (A text newer than the
+ *  card approves nothing: decide() shows the card again.) */
+export function isCurrentText(run: Pick<AgentRunRow, 'output'>, draft: Pick<DraftCardRow, 'version'>): boolean {
+  const version = run.output?.draft_version;
+  return typeof version === 'number' && draft.version >= version;
+}
+
 export interface AgentErrorMessage {
   title: string;
   /** The page should reload its data (the card changed or was decided elsewhere). */

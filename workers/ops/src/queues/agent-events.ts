@@ -18,7 +18,8 @@
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
 //     code, row 'failed' (the dispatcher no longer sends it). A reply_pick decision that fails on its last attempt
-//     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'.
+//     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'. An approved draft
+//     comes back as a card; when even that fails, the dispatcher's draft_repair job does it later.
 //   - A message of an unknown shape is acked and logged (retrying cannot fix it).
 //   - Log lines carry the message type, ids and outcome only.
 
@@ -26,7 +27,7 @@ import { UUID_RE } from '../../../shared/src/agent-api';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
-import { sendApprovedDraft } from '../drafts/index';
+import { failDraftSend, sendApprovedDraft } from '../drafts/index';
 import type { SenderRegistry } from '../drafts/senders';
 import { isAlreadyExists, postOrderInstanceId } from '../agents/ids';
 import { closeRun, usageFromRow } from '../agents/runs';
@@ -156,7 +157,12 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
       try {
         return await decision(d, body, attempts, deps.senders);
       } catch (error) {
-        if (attempts < MAX_ATTEMPTS || body.card_kind !== 'reply_pick') throw error;
+        if (attempts < MAX_ATTEMPTS) throw error;
+        if (body.card_kind === 'draft') {
+          await failDraftSend(env, ports, body.run_id, { senders: deps.senders });
+          return 'failed';
+        }
+        if (body.card_kind !== 'reply_pick') throw error;
         await failReplyPick(body, d, 'reply_pick_failed');
         return 'failed';
       }

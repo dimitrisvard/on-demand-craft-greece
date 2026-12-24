@@ -34,8 +34,8 @@ export interface CardV1 {
   verb_labels?: Record<string, string>;
   /** A second link button above "Open" (http or https). */
   link?: { label: string; url: string };
-  /** draft cards only, never stored: the text to approve; copy = shown as a block that Telegram copies on a tap. */
-  text?: { body: string; copy: boolean };
+  /** draft cards only, never stored: the subject and text to approve; copy = shown as a block that Telegram copies on a tap. */
+  text?: { subject?: string; body: string; copy: boolean };
 }
 
 export const CARD_TITLE_MAX = 120;
@@ -69,6 +69,7 @@ export function clampCard(c: CardV1): CardV1 {
     title: clip(c.title, CARD_TITLE_MAX),
     lines: c.lines.slice(0, CARD_LINES_MAX).map((l) => ({ label: clip(l.label, 60), value: clip(l.value, CARD_VALUE_MAX) })),
     flags: [...new Set(c.flags)],
+    ...(c.text?.subject ? { text: { ...c.text, subject: clip(c.text.subject, CARD_VALUE_MAX) } } : {}),
     allowed_verbs: c.allowed_verbs.filter((v, i, all) => Object.prototype.hasOwnProperty.call(verbs, v) && all.indexOf(v) === i),
   };
 }
@@ -113,19 +114,23 @@ export function renderTelegram(c: CardV1, token: string | null): TelegramCardMes
       continue;
     }
     const shortened = escapedPrefix(line.value, budget - prefix.length);
-    if (shortened) body += prefix + shortened;
+    if (shortened) {
+      body += prefix + shortened;
+      budget -= prefix.length + shortened.length;
+    }
     break;
   }
   let cut = false;
   if (card.text) {
+    const subject = card.text.subject ? `\nSubject: ${escapeHtml(card.text.subject)}` : '';
     const [open, close] = card.text.copy ? ['<pre>', '</pre>'] : ['', ''];
     const value = escapeHtml(card.text.body);
-    const room = budget - open.length - close.length - 2;
-    if (value.length <= room) body += `\n\n${open}${value}${close}`;
+    const room = budget - subject.length - open.length - close.length - 2;
+    if (value.length <= room) body += `${subject}\n\n${open}${value}${close}`;
     else {
       cut = true;
       const start = card.text.copy ? '' : escapedPrefix(card.text.body, room - TEXT_CUT_NOTICE.length - 9);
-      const parts = `${start ? `\n\n${start}` : ''}\n\n<i>${TEXT_CUT_NOTICE}</i>`;
+      const parts = `${subject}${start ? `\n\n${start}` : ''}\n\n<i>${TEXT_CUT_NOTICE}</i>`;
       if (parts.length <= budget) body += parts;
     }
   }

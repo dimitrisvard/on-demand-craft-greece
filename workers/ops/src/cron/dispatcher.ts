@@ -16,6 +16,8 @@
 //                 resumed
 //   failures      runs behind a failure card for more than 14 days -> closed 'failed' (error kept, token and
 //                 parked_reason cleared, only while still waiting) and their Telegram card loses its buttons
+//   draft_repair  cards of deleted drafts are closed; a claimed draft card that has not moved for an hour comes back
+//                 (src/drafts/)
 //   drafts        drafted texts nobody answered for 7 days -> 'expired' (src/drafts/), without a reminder
 //   stuck CAD     cad_jobs 'dispatched' or 'running' for more than 30 minutes -> 'dead_letter' (only while still in
 //                 that status), RfqThread.cadJobFinal(job, 'dead_letter'), the job's 'cad' run closed 'failed'.
@@ -39,7 +41,7 @@ import { DEFAULT_TENANT_ID, readFlag, type AgentFlagKey } from '../agents/flags'
 import { closeRun, usageFromRow } from '../agents/runs';
 import type { Db } from '../db/postgrest';
 import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
-import { expireDrafts } from '../drafts/index';
+import { expireDrafts, repairDrafts } from '../drafts/index';
 import { startIntakeFor } from '../entrypoints/mail-ingest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
@@ -67,6 +69,7 @@ export interface DispatcherReport {
   orders_sent: number;
   resumed: number;
   failures_closed: number;
+  drafts_repaired: number;
   drafts_expired: number;
   cad_dead_lettered: number;
   errors: string[];
@@ -299,12 +302,13 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_expired: 0, cad_dead_lettered: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, cad_dead_lettered: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
     ['parked', () => parked(env, ports, now, enabled, report)],
     ['failures', () => failures(ports, now, report)],
+    ['draft_repair', async () => { report.drafts_repaired = await repairDrafts(env, ports, now); }],
     ['drafts', async () => { report.drafts_expired = await expireDrafts(ports, now); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {
