@@ -660,6 +660,14 @@ const DRAFTS: TableSpec = {
   unique: [pkey('drafts'), plainKey('drafts_channel_dedupe_key', ['channel', 'dedupe_key'])],
 };
 
+const NOTICE_LOG: TableSpec = {
+  id: true,
+  defaults: (now) => ({ error: null, subject_type: null, subject_id: null, created_at: iso(now) }),
+  notNull: ['id', 'notice_type', 'channel', 'outcome', 'notice_key'],
+  checks: [],
+  unique: [pkey('notice_log'), plainKey('notice_log_notice_key_key', ['notice_key'])],
+};
+
 /** Columns of the seven agent tables (writes naming another column are refused, as PostgREST does). */
 function withColumns(spec: TableSpec, required: readonly string[]): TableSpec {
   const cols = new Set<string>([...(spec.id ? ['id'] : []), ...Object.keys(spec.defaults(new Date(0))), ...required, ...spec.notNull]);
@@ -689,6 +697,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   consents: CONSENTS,
   business_events: BUSINESS_EVENTS,
   drafts: DRAFTS,
+  notice_log: NOTICE_LOG,
 };
 
 /** Seven tables created by the agent-layer migration. */
@@ -722,6 +731,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   consents: [['id']],
   business_events: [['id'], ['event_key']],
   drafts: [['id'], ['channel', 'dedupe_key']],
+  notice_log: [['id'], ['notice_key']],
 };
 
 /** Foreign-key actions on delete of a parent row that the RPCs and the retention purge exercise. */
@@ -1346,6 +1356,7 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   for (const i of indexWhere(tables, 'lead_attribution', (r) => r.subject_type === 'rfq' && !requests.has(r.subject_id)).reverse()) deleteRow(tables, 'lead_attribution', i, now);
   const goneDraft = (r: MemoryRow): boolean => (before(r.created_at, addMonths(at, -13)) && !inList(r.status, ['pending', 'approved'])) || (r.subject_type === 'rfq' && !requests.has(r.subject_id));
   for (const i of indexWhere(tables, 'drafts', goneDraft).reverse()) deleteRow(tables, 'drafts', i, now);
+  for (const i of indexWhere(tables, 'notice_log', (r) => before(r.created_at, addMs(at, -90 * DAY_MS))).reverse()) deleteRow(tables, 'notice_log', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 

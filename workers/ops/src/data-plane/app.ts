@@ -122,7 +122,7 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
     const ok = response.status >= 200 && response.status < 300;
     if (prepared && ok) ctx.waitUntil(emitRowEvents(env, records(), prepared, response.clone(), startedMs));
     if (isNewRfq && requestCopy && ok) {
-      ctx.waitUntil(notifyAfterCreate(env, driver, requestCopy, response.clone()));
+      ctx.waitUntil(notifyAfterCreate(env, driver, records(), requestCopy, response.clone()));
     }
     return response;
   }
@@ -146,7 +146,7 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
 export const NEW_RFQ_RPC_PATH = 'rpc/create_public_rfq';
 
 /** Reads the new RFQ id from the answer and sends the notifications of src/data-plane/rfq-notify.ts. Never throws. */
-async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, request: Request, response: Response): Promise<void> {
+async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, db: D1Db, request: Request, response: Response): Promise<void> {
   try {
     const id = rfqIdOfAnswer(await response.json());
     if (!id) return;
@@ -157,7 +157,7 @@ async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1
       /* the RPC already accepted the body; hints are optional */
     }
     const mailer = resendMailer({ apiKey: env.RESEND_API_KEY, baseUrl: env.RESEND_API_BASE });
-    await notifyNewRfq({ env, driver, mailer }, id, hints);
+    await notifyNewRfq({ env, driver, db, mailer }, id, hints);
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'rfq notify failed', { step: 'hook' }));
   }

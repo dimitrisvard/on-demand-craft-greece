@@ -38,6 +38,7 @@ import { collectMetrics, isFirstMondayOfMonth, reportWindow, type DigestMetrics,
 import { DIGEST_SECTIONS, narrativeInput, narrativeLines, renderDigest, telegramLine, type NarrativeResult } from '../digest/render';
 import { collectStuck, type StuckReport } from '../digest/stuck';
 import { LOG_PREFIX, type OpsDigestParams, type OpsEnv } from '../env';
+import { notifyText } from '../notify/index';
 import { makePorts, type JsonSchemaObject, type LlmUsage, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import { BLOB, DB, LLM_EXTRACT, NOTIFY, SEND } from './steps';
@@ -256,8 +257,8 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
     const telegram = await run('telegram', NOTIFY, async () => {
       const live = await readFlag(env, DIGEST_FLAG, tenant);
       if (mustHalt(flag.mode, live)) return { sent: false, skipped: 'flag_off' };
-      const r = await p5.telegramText.send(telegramLine(metrics));
-      return { sent: r.ok, skipped: null };
+      const r = await notifyText(env, db, p5.telegramText, 'weekly_report', telegramLine(metrics));
+      return { sent: r.outcome === 'sent', skipped: r.outcome === 'digest' ? 'daily_digest' : null };
     });
 
     let purge: Record<string, unknown> | string = 'not_due';
@@ -287,7 +288,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
     );
     if (!shadow) {
       await run('alert-failed', NOTIFY, async () => {
-        await p5.telegramText.send(digestAlerts.failed(win.report_week, failedStep, code));
+        await notifyText(env, db, p5.telegramText, 'run_failed', digestAlerts.failed(win.report_week, failedStep, code), { subject: { type: 'run', id: runId } });
         return true;
       });
     }

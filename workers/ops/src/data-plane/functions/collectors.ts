@@ -29,6 +29,7 @@ import { countStatus, SOURCE_TIMEOUT_MS } from '../../collectors/common';
 import { loadKeywords, matchKeywords } from '../../collectors/keywords';
 import { PULLPUSH_USER_AGENT, pullpushUrl, redditLeadRow, type RedditPost } from '../../collectors/reddit';
 import { redditLeadAlert } from '../../collectors/telegram-lead';
+import { notifyText } from '../../notify/index';
 import { tenantOf } from '../../content/flag';
 import { DbError, type Db } from '../../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../../env';
@@ -106,7 +107,7 @@ class SourceUnreachable extends Error {
 }
 
 /** The live targeted scan of one subreddit (see the header). */
-async function scanSubreddit(db: Db, p5: P5Ports, subreddit: string, now: () => Date): Promise<TargetedScan> {
+async function scanSubreddit(env: OpsEnv, db: Db, p5: P5Ports, subreddit: string, now: () => Date): Promise<TargetedScan> {
   const out: TargetedScan = { fetched: 0, newPosts: 0, high: 0, errors: 0, status: {} };
   const keywords = await loadKeywords(db);
   const url = pullpushUrl(p5.sources.base('pullpush'), subreddit, null);
@@ -145,7 +146,7 @@ async function scanSubreddit(db: Db, p5: P5Ports, subreddit: string, now: () => 
     out.newPosts++;
     if (m.score === 'high') {
       out.high++;
-      await p5.telegramText.send(redditLeadAlert(post, m, now().getTime()), { disableWebPagePreview: true });
+      await notifyText(env, db, p5.telegramText, 'hot_lead', redditLeadAlert(post, m, now().getTime()), { preview_off: true, now });
     }
   }
   return out;
@@ -173,7 +174,7 @@ export function createCollectorFunctions(deps: CollectorFnDeps = {}): { hnCollec
     const monitored = await db.select<{ id: string }>('monitored_subreddits', { columns: 'id', filters: [['subreddit', 'eq', subreddit]], limit: 1 });
     let scan: TargetedScan;
     try {
-      scan = await scanSubreddit(db, p5, subreddit, () => fc.now());
+      scan = await scanSubreddit(fc.env, db, p5, subreddit, () => fc.now());
     } catch (e) {
       if (!(e instanceof SourceUnreachable)) throw e;
       console.error(formatLogLine(LOG_PREFIX, 'data functions reddit-collector source unreachable', { error: errorName(e) }));

@@ -36,6 +36,8 @@
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
 import { DbError } from '../db/postgrest';
+import type { OpsEnv } from '../env';
+import { notifyText } from '../notify/index';
 import type { ClockPort } from '../ports/index';
 import type { P5Ports } from '../ports/p5';
 import type { RedditTierParams } from '../queues/messages';
@@ -147,6 +149,7 @@ export function redditLeadRow(post: RedditPost, m: ReturnType<typeof matchKeywor
 
 interface ScanContext {
   db: Db;
+  env: OpsEnv;
   p5: P5Ports;
   clock: ClockPort;
   shadow: boolean;
@@ -206,7 +209,7 @@ async function collectSubreddit(c: ScanContext, subreddit: string, lastScannedAt
     c.out.leads_new++;
     if (m.score === 'high') {
       c.out.high++;
-      await c.p5.telegramText.send(redditLeadAlert(post, m, c.clock.now().getTime()), { disableWebPagePreview: true });
+      await notifyText(c.env, c.db, c.p5.telegramText, 'hot_lead', redditLeadAlert(post, m, c.clock.now().getTime()), { preview_off: true, now: () => c.clock.now() });
     }
   }
 }
@@ -286,7 +289,7 @@ export function makeRedditTierHandler(o: CollectorOptions = {}): P5ScrapeHandler
     const shadow = flag.mode === 'shadow';
     const out: RedditTierOutput = { tier: params.tier, due: 0, scanned: 0, fetched: 0, matched: 0, leads_new: 0, high: 0, errors: 0, pullpush_status: {} };
     if (shadow) out.shadow = true;
-    const c: ScanContext = { db, p5, clock: ports.clock, shadow, sleep, keywords: [], out, stopAt };
+    const c: ScanContext = { env, db, p5, clock: ports.clock, shadow, sleep, keywords: [], out, stopAt };
     try {
       await scanTier(c, params);
     } catch (e) {

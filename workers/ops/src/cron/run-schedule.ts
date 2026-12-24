@@ -10,7 +10,7 @@
 //   - Run keys and instance ids (PHASE5_SPEC §5.2, §5.5): 'growth.reddit:t<N>:<slot>', 'growth.hn:<slot>',
 //     'growth.tenders:<date>' (children ':<CC>' are opened by the consumer), 'growth.xometry:<slot>',
 //     'content-daily-<date>', 'sitemap-<date>', 'ops-digest-<YYYY>-W<ww>', 'marketing.followups:<slot>',
-//     'marketing.warmup:<date>'. Every run the dispatcher opens has trigger 'cron'.
+//     'marketing.warmup:<date>', 'daily_digest:<date>'. Every run the dispatcher opens has trigger 'cron'.
 //   - Tenders: one PostgREST read of the active connectors; due = last_scan_at null or older than 6 h before the
 //     tick, then filtered by flag value.countries when it is a non-empty list; one 'tender-scheduled' message per
 //     due connector with the parent run id; the parent closes 'succeeded' with {due (by the 6 h rule), enqueued,
@@ -18,7 +18,8 @@
 //   - A send() that throws closes its run 'failed' with error 'enqueue_failed' (tenders keep the counts so far); no
 //     retry in a later tick (the run exists).
 //   - An inline job closes its run 'succeeded' with the counts it returns, or 'failed' with the error name
-//     ('config_missing: <names>' for missing configuration; never a value).
+//     ('config_missing: <names>' for missing configuration; never a value). A daily digest that did not get through
+//     closes 'failed' with its counts.
 //   - One flag read per flag key and tick. A per-isolate memo of slots that reached an outcome (created, enqueued,
 //     exists, or a closed run) avoids repeated openRun calls during a catch-up window; a gate that was closed or an
 //     error before a run existed is evaluated again on the next tick of the window.
@@ -34,6 +35,7 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { enqueueDueFollowups } from '../marketing/followups';
 import { runWarmup } from '../marketing/warmup';
 import { enqueueRetranslations } from '../content/retranslate';
+import { DIGEST_AGENT, DigestNotDelivered, runDailyDigest } from '../notify/digest';
 import { makePorts, type Ports } from '../ports/index';
 import type { P5Ports } from '../ports/p5';
 import type { P5ScrapeKind, P5ScrapeMessage } from '../queues/messages';
@@ -123,6 +125,8 @@ interface TickContext {
   scheduledTime: number;
   ports(): Ports;
   flag(key: AgentFlagKey): Promise<AgentFlag>;
+  /** Waits of the daily digest (tests pass their own). */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 /** The scrapes job of an entry: agent key, run key, message kind and params. */
@@ -246,7 +250,9 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
       ? { agent: 'marketing.warmup' as const, key: `marketing.warmup:${date}`, run: (run_id: string) => runWarmup(t.env, date, { run_id, ports }) }
       : job === 'retranslate'
         ? { agent: 'content_daily.retranslate_queue' as const, key: `content_daily.retranslate_queue:${slot}`, run: (run_id: string) => enqueueRetranslations(t.env, date, { run_id, ports }) }
-        : null;
+        : job === 'daily-digest'
+          ? { agent: DIGEST_AGENT, key: `${DIGEST_AGENT}:${date}`, run: () => runDailyDigest(t.env, ports, t.sleep) }
+          : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });
   if (!run.created) return 'exists';
@@ -254,7 +260,7 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
   try {
     counts = await spec.run(run.run_id);
   } catch (e) {
-    await closeQuietly(ports.db, run.run_id, { status: 'failed', error: isConfigMissing(e) ? e.message : errorName(e) }, job, slot);
+    await closeQuietly(ports.db, run.run_id, { status: 'failed', error: isConfigMissing(e) ? e.message : errorName(e), ...(e instanceof DigestNotDelivered ? { output: e.counts } : {}) }, job, slot);
     throw new ScheduleError(isConfigMissing(e) ? 'config_missing' : errorName(e));
   }
   await closeRun(ports.db, run.run_id, { status: 'succeeded', output: counts }, NO_USAGE());
@@ -290,7 +296,7 @@ function settled(outcome: ScheduleOutcome, e?: unknown): boolean {
 export async function runSchedule(
   env: OpsEnv,
   scheduledTime: number,
-  deps: { ports?: Ports; p5?: P5Ports; memo?: Set<string> } = {},
+  deps: { ports?: Ports; p5?: P5Ports; memo?: Set<string>; sleep?: (ms: number) => Promise<void> } = {},
 ): Promise<ScheduleTickResult> {
   const fired: ScheduleTickResult['fired'] = [];
   let due: ReturnType<typeof dueJobs>;
@@ -307,6 +313,7 @@ export async function runSchedule(
   const t: TickContext = {
     env,
     scheduledTime,
+    ...(deps.sleep ? { sleep: deps.sleep } : {}),
     ports: () => (ports ??= makePorts(env)),
     flag: (key) => {
       let read = flags.get(key);

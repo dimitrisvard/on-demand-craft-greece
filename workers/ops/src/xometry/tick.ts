@@ -42,9 +42,10 @@ import { getRun } from '../db/repos/agent-runs';
 import type { Db, InsertOptions, Row, SelectOptions, UpdateOptions } from '../db/postgrest';
 import { DbError } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { notifyText } from '../notify/index';
 import type { Ports } from '../ports/index';
 import type { P5Ports } from '../ports/p5';
-import { sentAlertKinds, xometryAlerts, type ScanFailureKind, type XometryAlert } from './alerts';
+import { noticeTypeOf, sentAlertKinds, xometryAlerts, type ScanFailureKind, type XometryAlert } from './alerts';
 import { PARTNER_GRAPHQL_PATH, USER_AGENT } from './config';
 import { PartnerApiError, PartnerAuthError, PartnerClient, PartnerHttpError, PartnerNetworkError } from './partner-client';
 import { newScanStats, runComputePass, runScan } from './pipeline';
@@ -275,7 +276,7 @@ export async function runXometryTick(env: OpsEnv, ports: Ports, p5: P5Ports, inp
   if (!shadow) {
     for (const alert of outcome.alerts) {
       budget.count();
-      await p5.telegramText.send(alert.text);
+      await notifyText(env, ports.db, p5.telegramText, noticeTypeOf(alert.kind), alert.text, { subject: { type: 'run', id: run_id }, now: () => ports.clock.now() });
     }
   }
   ports.events.point({

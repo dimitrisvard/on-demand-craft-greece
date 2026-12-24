@@ -25,6 +25,7 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import type { Db } from '../db/postgrest';
 import { patchRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { notifyVia } from '../notify/index';
 import { DEFAULT_TENANT_ID, type AgentFlag } from './flags';
 import { closeRun, EMPTY_USAGE, MONTHLY_CAP, openRun } from './runs';
 
@@ -111,7 +112,7 @@ export function capNotice(key: string, label: string, cap: number, month: string
   return `AI cost cap reached: "${label}" may spend ${usd(cap)} a month and has used it for ${month}. It makes no more AI calls until the 1st of next month (UTC).${MEANWHILE[key] ?? ''} You can change the cap in the dashboard: Approvals, Agent switches.`;
 }
 
-async function sendNotice(ports: CapPorts, key: string, cap: number, month: string, tenant: string): Promise<void> {
+async function sendNotice(env: Pick<OpsEnv, 'AGENT_TENANT_ID' | 'FLAGS'>, ports: CapPorts, key: string, cap: number, month: string, tenant: string): Promise<void> {
   try {
     const run = await openRun(ports.db, { agent: 'flags', trigger: 'workflow', idempotency_key: `monthly-cap:${key}:${month}`, tenant_id: tenant });
     if (!run.created) {
@@ -120,9 +121,8 @@ async function sendNotice(ports: CapPorts, key: string, cap: number, month: stri
     }
     const none = { ...EMPTY_USAGE, by_step: {} };
     const output = { flag: key, month, cap_cents: cap };
-    try {
-      await ports.telegram.sendText(capNotice(key, flagSpec(key)?.label ?? key, cap, month));
-    } catch {
+    const sent = await notifyVia(env, ports, { type: 'ai_limit', content: { text: capNotice(key, flagSpec(key)?.label ?? key, cap, month) }, subject: { type: 'run', id: run.run_id } });
+    if (sent.outcome === 'failed') {
       console.error(formatLogLine(LOG_PREFIX, 'monthly cap notice failed', { flag: key }));
       await closeRun(ports.db, run.run_id, { status: 'failed', error: 'notice_failed', output }, none);
       return;
@@ -134,12 +134,12 @@ async function sendNotice(ports: CapPorts, key: string, cap: number, month: stri
 }
 
 /** True when the agent of this flag must make no further model call this month; sends the month's notice. */
-export async function monthlyCapReached(env: Pick<OpsEnv, 'AGENT_TENANT_ID'>, ports: CapPorts, key: FlagKey, flag: Pick<AgentFlag, 'value'>): Promise<boolean> {
+export async function monthlyCapReached(env: Pick<OpsEnv, 'AGENT_TENANT_ID' | 'FLAGS'>, ports: CapPorts, key: FlagKey, flag: Pick<AgentFlag, 'value'>): Promise<boolean> {
   const now = ports.clock.now();
   const tenant = env.AGENT_TENANT_ID || DEFAULT_TENANT_ID;
   const c = await checkMonthlyCap(ports.db, key, flag, now, tenant);
   if (!c.reached || c.cap_cents === null) return false;
   console.log(formatLogLine(LOG_PREFIX, 'monthly cap reached', { flag: key, cap_cents: c.cap_cents }));
-  await sendNotice(ports, key, c.cap_cents, monthKey(now), tenant);
+  await sendNotice(env, ports, key, c.cap_cents, monthKey(now), tenant);
   return true;
 }

@@ -56,6 +56,7 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { handoffIdempotencyKey } from '../mail-out/mime-ids';
 import { plainMail } from '../mail-out/templates';
 import { renderTravellerPdf } from '../pdf/traveller-pdf';
+import { notifyVia } from '../notify/index';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports } from '../ports/index';
 import { buildLines, filesByPart, isSurchargePart, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
 import { recogniseMaterial } from '../pricing/materials';
@@ -490,11 +491,9 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
     if (mode === 'shadow') {
       await run('shadow-notice', NOTIFY, async () => {
         await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', items: snap.items.length, unmatched: snap.unmatched, traveller_sha256: traveller.sha256, partner_suggested: snap.partner !== null } }, acc);
-        try {
-          await ports.telegram.sendCard(handoffNotice({ run_id, site_origin: env.SITE_ORIGIN, po_number: snap.order.po_number, company: snap.order.company, country: snap.order.country, text: 'Shadow mode: traveller ready, nothing was held or sent' }), null);
-        } catch {
-          console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id, kind: 'handoff' }));
-        }
+        const card = handoffNotice({ run_id, site_origin: env.SITE_ORIGIN, po_number: snap.order.po_number, company: snap.order.company, country: snap.order.country, text: 'Shadow mode: traveller ready, nothing was held or sent' });
+        const sent = await notifyVia(env, ports, { type: 'order_update', content: { card }, subject: { type: 'run', id: run_id } });
+        if (sent.outcome === 'failed') console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id, kind: 'handoff' }));
         return true;
       });
       log('shadow');

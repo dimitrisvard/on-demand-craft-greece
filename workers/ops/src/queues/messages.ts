@@ -13,6 +13,7 @@ import type { CardKind } from '../../../shared/src/agent-api';
 import type { BusinessEventType, EventPayload } from '../../../shared/src/business/events';
 import type { CardV1 } from '../agents/cards/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import type { NotifyType } from '../notify/rules';
 
 export interface ScrapeMessage {
   v: 1;
@@ -110,7 +111,8 @@ export type AgentEventV1 =
   | { v: 1; type: 'inbound-reply'; inbound_email_id: string; tenant_id: string }
   | { v: 1; type: 'order-created'; order_id: string; tenant_id: string; source: 'quote' | 'portal' | 'dashboard' }
   | { v: 1; type: 'resume-parked'; run_id: string }
-  | { v: 1; type: 'card'; card: CardV1; run_id: string }
+  /** notice: the rule of the card (src/notify/rules.ts) when its kind does not say it. */
+  | { v: 1; type: 'card'; card: CardV1; run_id: string; notice?: NotifyType }
   | DecisionMessageV1
   | BusinessEventMessageV1;
 

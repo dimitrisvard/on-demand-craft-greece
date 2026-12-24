@@ -110,6 +110,7 @@ import { analysableFiles, buildLines, lineEmbeddingText, partProcess, type FileR
 import { recogniseMaterial, unfoldMaterial } from '../pricing/materials';
 import { rulesVersion } from '../pricing/rules';
 import type { LineInput, PriceNotes, PricingV1, QuoteProcess, SimilarLine } from '../pricing/types';
+import { notifyVia } from '../notify/index';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports, type QuoteVectorMeta } from '../ports/index';
 import type { AgentEventV1 } from '../queues/messages';
 import { normaliseMessageId } from '../replies/match';
@@ -625,11 +626,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
   };
 
   const sendNotice = async (card: CardV1): Promise<void> => {
-    try {
-      await ports.telegram.sendCard(card, null);
-    } catch {
-      console.error(formatLogLine(LOG_PREFIX, 'notice card failed', { run_id: card.run_id }));
-    }
+    const sent = await notifyVia(env, ports, { type: card.kind === 'reply' ? 'customer_reply' : 'quote_update', content: { card }, subject: { type: 'run', id: card.run_id } });
+    if (sent.outcome === 'failed') console.error(formatLogLine(LOG_PREFIX, 'notice card failed', { run_id: card.run_id }));
   };
 
   /** Parks the current run, waits for 'agent-resumed' and resumes it; on timeout the run is cancelled (Halt), except

@@ -6,7 +6,7 @@
 //     the "Open" button only), then one PATCH sets status 'waiting_human', approval_token_sha256 and
 //     output.{card_kind, allowed_verbs, card, telegram_message_id} beside the caller's own output fields. A Telegram
 //     failure is logged and the run still waits with telegram_message_id null: the dashboard shows every waiting
-//     card. The raw token goes only into the Telegram buttons and the return value, never into a log line, a step
+//     card. The same holds for a card that notify() holds back during the quiet hours. The raw token goes only into the Telegram buttons and the return value, never into a log line, a step
 //     result or agent_runs.
 //   - waitWithReminder(): waitForEvent(type, first) in try/catch; on timeout a step 'remind-<type>' issues a new
 //     token (the old hash is replaced, so a stale card answers 409; the old Telegram card loses its buttons) with a
@@ -27,6 +27,7 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import { getRun, patchRun, patchRunWhileWaiting, type AgentRunPatch, type AgentRunRow } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
+import { notifyVia } from '../notify/index';
 import { NOTIFY } from '../workflows/steps';
 import { clampCard, decidedCard, type CardV1 } from './cards/index';
 import { newApprovalToken } from './ids';
@@ -76,12 +77,10 @@ async function issue(env: OpsEnv, ports: Ports, r: { run_id: string; card: CardV
     }
   }
   if (telegram_message_id === null) {
-    try {
-      const sent = await ports.telegram.sendCard(card, buttonToken);
-      telegram_message_id = sent.message_id;
-    } catch {
-      console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: r.run_id, kind: card.kind }));
-    }
+    const type = card.kind === 'failure' ? 'run_failed' : card.kind === 'test' ? 'test' : 'approval_waiting';
+    const sent = await notifyVia(env, ports, { type, content: { card, token: buttonToken }, subject: { type: 'run', id: r.run_id } });
+    telegram_message_id = sent.message_id;
+    if (sent.outcome === 'failed') console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: r.run_id, kind: card.kind }));
   }
   const { text: _text, ...storedCard } = card;
   const patch: AgentRunPatch = {

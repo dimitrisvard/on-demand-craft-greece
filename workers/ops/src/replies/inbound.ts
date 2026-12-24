@@ -36,6 +36,7 @@ import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun, type AgentKey, type UsageAcc } from '../agents/runs';
 import type { Db } from '../db/postgrest';
+import { notifyVia } from '../notify/index';
 import { getRun } from '../db/repos/agent-runs';
 import { getInboundEmail, updateInboundEmail, type InboundEmailRow, type InboundStatus } from '../db/repos/inbound-emails';
 import { agentFileRow, insertAgentFiles, type RfqFileRow } from '../db/repos/rfq-files';
@@ -223,11 +224,9 @@ export async function handleInboundReply(m: { inbound_email_id: string; tenant_i
     }
     const done = await attach(d, row, match);
     if (match.rule === 3) {
-      try {
-        await ports.telegram.sendCard(replyAttachedCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, rfq_number: rfq.rfq_number, sender_masked: row.from_email ? maskEmail(row.from_email) : null, attachments: done.attachments, quote_waiting: match.quote_workflow_id !== null, authenticated: sender.authenticated }), null);
-      } catch {
-        console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: run.run_id, kind: 'reply' }));
-      }
+      const card = replyAttachedCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, rfq_number: rfq.rfq_number, sender_masked: row.from_email ? maskEmail(row.from_email) : null, attachments: done.attachments, quote_waiting: match.quote_workflow_id !== null, authenticated: sender.authenticated });
+      const sent = await notifyVia(d.env, ports, { type: 'customer_reply', content: { card }, subject: { type: 'run', id: run.run_id } });
+      if (sent.outcome === 'failed') console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: run.run_id, kind: 'reply' }));
     }
     await closeRun(db, run.run_id, { status: 'succeeded', output: { rule: match.rule, rfq_id: match.rfq_id, quote_workflow_id: match.quote_workflow_id, attachments: done.attachments, files: done.files } }, usage());
     log('reply', { inbound_email_id: row.id, outcome: 'matched', rule: match.rule });

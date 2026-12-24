@@ -216,7 +216,8 @@ async function postToLinkedIn(
 export async function contentCapReached(fc: FnContext, db: Db, p5: P5Ports): Promise<boolean> {
   const telegram = {
     async sendText(text: string): Promise<void> {
-      if (!(await p5.telegramText.send(text)).ok) throw new Error('notice_failed');
+      const r = await p5.telegramText.send(text);
+      if (!r.ok) throw new Error(r.status === null ? 'telegram: network error' : `telegram sendMessage: ${r.status}`);
     },
   };
   return monthlyCapReached(fc.env, { db, clock: { now: () => fc.now() }, telegram }, CONTENT_FLAG, await readFlag(fc.env, CONTENT_FLAG));

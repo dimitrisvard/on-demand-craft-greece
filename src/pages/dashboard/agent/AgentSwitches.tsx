@@ -170,6 +170,7 @@ function SettingField({ row, setting, editable, onSave }: { row: FeatureFlagRow;
             <option key={o} value={o}>{o}</option>
           ))}
         </select>
+        {setting.help && <span className="text-[13px] font-normal text-mh-muted">{setting.help}</span>}
       </label>
     );
   }

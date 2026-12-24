@@ -30,6 +30,12 @@ export type XometryAlertKind =
   | 'page_cap'
   | 'new_offers';
 
+/** The notification rule of a text (src/notify/rules.ts). */
+export function noticeTypeOf(kind: XometryAlertKind): 'service_problem' | 'run_failed' | 'xometry_notice' {
+  if (kind === 'token_rejected') return 'service_problem';
+  return kind === 'offer_errors' || kind.startsWith('scan_failed:') ? 'run_failed' : 'xometry_notice';
+}
+
 export interface XometryAlert {
   kind: XometryAlertKind;
   text: string;
