@@ -25,6 +25,7 @@
 //   sitemap            [sitemap] SITEMAP.create sitemap-<date> (already exists = done); runs in shadow too
 //   seo-purge          [translate] seo:v1:list:<lang> of today's languages, seo:v1:translations:<id> of today's and
 //                      back-filled groups
+//   site-index         starts the Workflow site-index (roadmap WP 3.1) when agent.site_index is on; not in shadow
 //   report, close-run  translation status, lag per language, the sitemap run's url count when it has finished
 // Rules
 //   - Every side-effecting step re-reads the flag first; a switched-off flag (or a switch to shadow during an
@@ -499,7 +500,21 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
       });
     }
 
-    // 12 report + close-run
+    // 12 site index (roadmap WP 3.1): never fails this run, the nightly job catches up
+    if (!shadow) {
+      await run('site-index', DB, async () => {
+        try {
+          if (!env.SITE_INDEXER || !(await readFlag(env, 'agent.site_index')).enabled) return false;
+          await env.SITE_INDEXER.create({ id: `site-index-${date}-content`, params: { date, refresh: 'content' } });
+          return true;
+        } catch (e) {
+          if (!isAlreadyExists(e)) log('site index not started', { date, code: errorCode(e) });
+          return false;
+        }
+      });
+    }
+
+    // 13 report + close-run
     const today = todays;
     const report = await run('report', DB, async () => {
       const translations = today ? await translationStatus(db, today.translation_id, date) : {};

@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0318_company_lookup_lead_scores+92e82f0ce8db',
+  version: '0320_company_lookup_lead_scores+580677816fb4',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2013,6 +2013,22 @@ export const SCHEMA: SchemaMeta = {
         { name: 'repair_attempts', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
       ],
     },
+    site_index_pages: {
+      name: 'site_index_pages', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'kind', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'url', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'\'', json: '' } },
+        { name: 'sections', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'pending', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'indexed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     stock_items: {
       name: 'stock_items', kind: 'table', origin: 'live', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2693,6 +2709,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   site_findings: [
     { name: 'site_findings_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'site_findings_check_url_target_key', columns: ['check_name', 'url', 'target_url'], primary: false, where: null, expression: false },
+  ],
+  site_index_pages: [
+    { name: 'site_index_pages_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   stock_items: [
     { name: 'stock_items_pkey', columns: ['id'], primary: true, where: null, expression: false },

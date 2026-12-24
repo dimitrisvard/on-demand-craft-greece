@@ -8,14 +8,15 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | # | Package | State | Deployed |
 |---|---|---|---|
 | 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
-| 2 | WP 0.1 Secret scan | done | |
+| 2 | WP 0.1 Secret scan | done | 24 Dec, ops `31f79dcc` |
 | 3 | WP 1.1 Source on every lead, consent, activity log | done | 24 Dec, ops `a272ab1c` |
 | 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
-| 19 | WP 4.1 Partner cost link | done, needs owner test | |
+| 16 | WP 3.1 Site index | done, index still to be filled in production | |
+| 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -95,6 +96,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
+- **Search in the published pages:** `searchSite({ db, embed: ports.embed, vectors: makeSiteVectors(env) }, { question, lang, page?,
+  topK?, minScore? }, meta)` in `workers/ops/src/site-index/search.ts`: the visitor's page first (path as in the address bar, at most
+  half of the places), then the page language, then English. English comes only when places are left: set `minScore`, after
+  looking at real scores. Each hit has `url`, `title`, `heading`, `text`. Tests: `MemorySiteVectors` with `HashEmbed`
+  (`test/site-index/site-index.test.ts`). Vectorize filters only on `lang`, `page` and `kind`.
+- The text a visitor reads on a service, content, material or sub-page, claim filters applied: `readPages()` in
+  `site-index/pages.ts`. Its renderers are loaded by a dynamic `import()`: keep it so, they hold all 14 languages.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 - **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
   gives every answered line (`costs: [{ quantity, unit_cost }]` in EUR without VAT, `lead_time_days`, `note`, `cannot_make`);
@@ -160,10 +168,41 @@ What visitors can see without a switch; newest last.
   end, caps, parallel calls, 401, 402, 403, 422, 429, 5xx, no connection, broken database, delivered twice, deleted request, retention.
   Apollo's pages for organization enrichment, status codes and rate limits read on 24 December.
 - **Assumptions:** used-up credits answer 402 or a 4xx naming credits, an unknown domain answers 200 without a company (not documented).
-- **Flags:** `agent.enrichment`, off. **Migrations:** 0318 (three tables), 0319 (flag). **Deploy:** pending; ops only
+- **Flags:** `agent.enrichment`, off. **Migrations:** 0320 (three tables), 0321 (flag). **Deploy:** pending; ops only
 - **Tests changed on purpose:** lists of tables, flags and flag revisions; the test of a deleted request also covers its score.
 - **Not checked:** a real look-up, the real queue, a real Telegram message.
-- **Owner:** `OWNER-TASKS.md` C9 and B-legal; privacy draft `drafts/company-lookup.md`.
+- **Owner:** `OWNER-TASKS.md` C10 and B-legal; privacy draft `drafts/company-lookup.md`.
+
+### WP 3.1 Site index
+
+- **Changed:** Vectorize index `site-v1` (bge-m3, 1,024 dimensions, cosine): one vector per section of every published article,
+  `service_pages` and `content_pages` row, material page and service sub-page, with path, language, title, heading and text.
+  Rows go through the website's own renderers, so a claim the pages hide is not in the index either.
+- **Runs** (Workflow `site-index`): nightly 04:40 UTC, after `content-daily`, and after a deploy with new migrations. Every
+  run compares all pages by content hash (`site_index_pages`) and embeds only new or changed sections. Unpublished pages
+  leave at the next run. An index that was deleted and made again is filled again by itself, also after an interruption. The table
+  names every vector before it is written or deleted (`pending`), so a run that stops leaves no text behind. One run at a time:
+  the later of two gives way (`skipped`, `busy`).
+- **A missing index cannot break the deploy:** the binding `SITE_INDEX` is not in `wrangler.jsonc`. Before `wrangler deploy`,
+  `cf-ops.yml` runs `scripts/site-index-setup.mjs --bind`: it creates the index when it can and adds the binding to that
+  checkout only when the API confirms index and metadata indexes. Index missing: a warning, and the deploy goes on without it; the flag
+  then cannot be switched on. API trouble: four attempts, then a binding the deployed Worker has is kept. Only when its settings cannot be
+  read either does the job stop before the deploy (run it again), because a deploy would remove a live binding. "Site index setup" (`site-index-setup.yml`, by hand, repeatable) does the same and fails visibly.
+- **Size and cost, calculated** (117 production articles in 7 languages, all static pages, 47 other pages; list prices of 24 Dec 2026):
+  3,300 pages, about 58,700 sections, 65 million characters, 16 million tokens at 4 characters each (22 million at 3).
+  Full fill **0.19 to 0.26 USD**, once. Night with one new article in 14 languages: 273 sections, **0.001 USD**; without changes 0.
+  Storage 60 million dimensions, 0.03 USD a month. Searches: 10,000 questions a month, three queries each, about 0.41 USD.
+- **Deploys:** ops now bundles the page renderers (gzip 2.2 to 3.6 MB, loaded only by this job), so `cf-deploy-main.yml` also deploys
+  ops when `middleware/`, `src/locales/` or `workers/site/src/og/` change.
+- **Checked:** a German question returns German sections first although the English one scores higher; second run embeds
+  nothing; one changed sentence embeds one section; unpublish and publish again; new empty index; flag off in the middle; cap
+  reached; no binding; a batch stopped at each write and the page changed before the next try; an interrupted refill; home page FAQ;
+  setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green before the review; after it the tests concerned.
+- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** 0318 (table `site_index_pages`), 0319 (flag row). **Deploy:** pending; ops only
+- **Tests changed on purpose:** lists of tables, flag revisions, schedule, the last steps of `content-daily`, the stub guard text.
+- **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index. Vectorize takes at most 100 ids per
+  deletion according to several public projects; its documentation does not say so.
+- **Owner:** `OWNER-TASKS.md` C9.
 
 ### WP 4.1 Partner cost link
 
@@ -183,7 +222,7 @@ What visitors can see without a switch; newest last.
   card of the switch (admin only). Works with the flag off, stores nothing. The page runs no script.
 - **Flags:** `quote.partner_cost_link`, off. Off again: no mail, no reminder, open links close.
 - **Migrations:** 0316 (table `partner_cost_requests`), 0317 (flag row). Additive.
-- **Deploy:** pending. microns-ops first; an older ops answers 404 and the site then serves what it served before.
+- **Deploy:** 24 Dec, ops `25d5161f`, site `c8ad939c-87ac-4f41-b782-3e959aa3a2bc`. microns-ops first; an older ops answers 404 and the site then serves what it served before.
 - **Checked:** tests of the shared rules, ops (asking, page, answer, draft, reminder, switch over the migrated database), site
   gate and route, dashboard component; type checks; build. Browser at 390 and 1280 px: page in 6 languages (server output,
   answered from files) and dashboard (all server answers were made up). Screenshots `wp-4-1-*`.
@@ -213,7 +252,8 @@ What visitors can see without a switch; newest last.
   real audit script red, and a broken link is found, repaired and marked fixed over the migrated database; the SQL
   statements, one command each as in the CI job, with a local D1 through wrangler (never `--file` on the live database: an
   import blocks it). Suite `check.sh` green.
-- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** 24 Dec, ops `8a8bd8f1`; ops first (table, Workflow)
+- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** 24 Dec, ops `8a8bd8f1`, site
+  `9b52d6e6-86e8-40a5-b254-0f08c6af0541`; ops first (table, Workflow)
 - **Tests changed on purpose:** lists of tables, jobs, flags and revisions; a wrong address after a cached failure is now 404.
 - **Not checked:** the two new CI jobs and the Telegram message in production (first red deploy, first nightly run). GitHub starts the
   04:40 audit hours late (10 to 12 UTC lately), so a repair is confirmed the following midday. `import-plan.test.mjs` as in WP 1.5.
@@ -377,7 +417,8 @@ What visitors can see without a switch; newest last.
   findings; each read by hand. On `main`: 0 credentials (all placeholders, header names or synthetic test values). In
   older commits: 3 credentials and 1 public browser key. Which ones: only in the message to the owner.
 - **Checked:** the current tree is clean; a file with three generated keys is found; `git` mode over `origin/main..HEAD`.
-- **Flags:** none. **Migrations:** none. **Deploy:** pending
+- **Flags:** none. **Migrations:** none. **Deploy:** 24 December, live; ops `31f79dcc`, site
+  `0fb8e052-243a-498f-8906-5acac7af2269`
 - **Not checked:** whether the old credentials still work. They were not tried; they are to be treated as valid.
 - **Owner:** rotate the credentials named in the message.
 

@@ -249,6 +249,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   site_findings: SERVER,
   // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
   partner_cost_requests: SERVER,
+  // Roadmap WP 3.1: what the search index of the website holds (server only).
+  site_index_pages: SERVER,
   // Roadmap WP 6.4: company look-ups by domain, their count and the lead scores (server only).
   company_profiles: SERVER,
   company_lookups: SERVER,

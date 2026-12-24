@@ -83,6 +83,7 @@ export { CadRouter } from './do/cad-router';
 export { ContentDailyWorkflow } from './workflows/content-daily';
 export { SitemapWorkflow } from './workflows/sitemap';
 export { ContentLinksWorkflow } from './workflows/content-links';
+export { SiteIndexWorkflow } from './workflows/site-index';
 export { OpsDigestWorkflow } from './workflows/ops-digest';
 export { ProviderCheckWorkflow } from './workflows/provider-check';
 export { SiteAlertWorkflow } from './workflows/site-alert';
