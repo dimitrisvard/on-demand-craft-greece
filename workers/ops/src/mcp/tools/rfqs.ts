@@ -167,7 +167,7 @@ export const startQuote = tool({
     const resp = await ctx.deps.inprocess(ctx, { endpoint: 'agent', action: 'start', functionUrl: '/api/agent/start', method: 'POST', body: { v: 1, kind: 'quote', rfq_id } });
     const body = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
     if (!resp.ok) return err(`start refused (${resp.status} ${typeof body.error === 'string' ? body.error : 'error'})`);
-    return { text: `Quote agent ${body.created ? 'started' : 'already running'}: instance ${String(body.instance_id)}` };
+    return { text: `Quote agent ${body.created ? 'started' : 'already started (running, or waiting for a decision or the monthly AI cost cap)'}: instance ${String(body.instance_id)}` };
   },
 });
 

@@ -6,7 +6,7 @@ export interface MemoryKvPut {
   expirationTtl?: number;
 }
 
-// Minimal KVNamespace: get (text or json), put, delete. Expiration is recorded but NOT enforced, so tests can
+// Minimal KVNamespace: get (text or json, one key or a list), put, delete. Expiration is recorded but NOT enforced, so tests can
 // prove that the SEO cache honours its own "expires" field. `failGet` / `failPut` make every call reject;
 // `hangGet` makes every get return a promise that never settles (a stalled KV read).
 export class MemoryKV {
@@ -17,7 +17,12 @@ export class MemoryKV {
   failPut = false;
   hangGet = false;
 
-  async get(key: string, options?: unknown): Promise<unknown> {
+  /** A list of keys answers a Map with every key (missing: null), as KV does. */
+  async get(key: string | string[], options?: unknown): Promise<unknown> {
+    if (Array.isArray(key)) {
+      if (key.length === 0 || key.length > 100) throw new Error('KV get: 1 to 100 keys');
+      return new Map(await Promise.all(key.map(async (k) => [k, await this.get(k, options)] as const)));
+    }
     this.gets.push(key);
     if (this.hangGet) return new Promise<unknown>(() => {});
     if (this.failGet) throw new Error('KV get failed (test)');

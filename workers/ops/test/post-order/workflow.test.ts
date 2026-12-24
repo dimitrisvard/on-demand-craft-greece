@@ -235,6 +235,30 @@ describe('post-order: modes, flags and failures', () => {
     expect(again.result.outcome).toBe('held');
   });
 
+  it('monthly AI cost cap: the order waits without an LLM call and is prepared in the next month', async () => {
+    const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 100 } } });
+    const now = h.ports.clock.now().toISOString();
+    h.ports.db.seed('agent_runs', [{ agent: 'post_order', trigger: 'queue', idempotency_key: '4f000000-0000-4000-8000-00000000000e', status: 'succeeded', finished_at: now, started_at: now, cost_cents: 100 }]);
+    const step = new FakeStep();
+    let waits = 0;
+    step.onWait = (type) => {
+      if (type !== 'agent-resumed') return;
+      waits++;
+      expect(runOf(h)).toMatchObject({ status: 'waiting_human', parked_reason: 'budget', error: 'monthly_cap', llm_calls: 0 });
+      expect(h.llm.users).toHaveLength(0);
+      h.ports.clock.set(new Date('2026-11-01T00:05:00.000Z'));
+      step.sendEvent('agent-resumed', {});
+    };
+    step.sendEvent('handoff-approved', { verb: 'hold', actor: 'user:11111111-1111-4111-8111-111111111111', channel: 'dashboard' });
+    const { result } = await runCase(h, { step });
+    expect(waits).toBe(1);
+    expect(result.outcome).toBe('held');
+    expect(h.bucket.objects.has(`orders/${ORDER}/traveler.pdf`)).toBe(true);
+    // its cost belongs to the month it was spent in
+    expect(runOf(h)).toMatchObject({ status: 'succeeded', started_at: '2026-11-01T00:05:00.000Z' });
+    expect(h.ports.telegram.texts).toHaveLength(1);
+  });
+
   it('daily cap: above value.max_runs_per_day the run closes skipped (daily_cap) before any LLM call, one notice', async () => {
     const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_runs_per_day: 1 } } });
     // one post-order run already today (UTC)

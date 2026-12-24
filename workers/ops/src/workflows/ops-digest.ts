@@ -30,6 +30,7 @@ import { NonRetryableError } from 'cloudflare:workflows';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { isConfigMissing, need } from '../agents/config';
 import { DEFAULT_TENANT_ID, readFlag, type AgentFlag } from '../agents/flags';
+import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { loadPrompt, registerPromptSource, type PromptId } from '../agents/prompts/registry';
 import { addUsage, closeRun, EMPTY_USAGE, isFinal, openRun, type UsageAcc } from '../agents/runs';
 import { DbError } from '../db/postgrest';
@@ -174,6 +175,8 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
     let narrative: NarrativeResult;
     try {
       const r = await run<{ ok: true; lines: string[]; usage: LlmUsage } | { ok: false; code: string; usage: LlmUsage | null }>('narrative', LLM_EXTRACT, async () => {
+        const now = await readFlag(env, DIGEST_FLAG, tenant);
+        if (now.enabled && (await monthlyCapReached(env, ports, DIGEST_FLAG, now))) return { ok: false as const, code: MONTHLY_CAP, usage: null };
         const loaded = await loadPrompt(NARRATIVE_PROMPT);
         const res = await ports.llm.call<{ lines: string[] }>({
           prompt: NARRATIVE_PROMPT,

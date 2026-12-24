@@ -16,7 +16,8 @@
 //   meta-<n>        description or excerpt break the rules, English first; then chunks of 20 rows, at most 900 a night:
 //                   rule fixes first, the model (content_daily.meta_repair@v1) only for what still fails; previous
 //                   values to article_revisions (change set meta-<date>). value.meta_repair "off" skips it. A failing
-//                   meta step is recorded in the run output (meta_error) and does not fail the run.
+//                   meta step is recorded in the run output (meta_error) and does not fail the run. Above the monthly
+//                   AI cost cap only the rule fixes run (output.meta_model 'monthly_cap').
 //   close-run       totals and per-language counts, samples of unmapped and hand-written external addresses, and on
 //                   Mondays the pool report (blocked, dead, withdrawn ISO entries and the articles citing them)
 //
@@ -29,6 +30,7 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type Workflo
 import { NonRetryableError } from 'cloudflare:workflows';
 import { LANGUAGES } from '../../../../middleware/types';
 import { readFlag } from '../agents/flags';
+import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, closeRun, EMPTY_USAGE, isFinal, openRun, type UsageAcc } from '../agents/runs';
 import { callGemini, geminiFailureUsage } from '../content/gemini-chain';
 import { addMetaReports, emptyMetaReport, META_REPAIR_CHUNK, META_REPAIR_MAX_PER_RUN, META_REPAIR_PROMPT_ID, metaRepairCandidates, repairMetaRows, type MetaRepairReport } from '../content/meta-repair';
@@ -106,7 +108,9 @@ export async function runContentLinks(p: ContentLinksParams, instanceId: string,
     const flag = await run('flag', DB, async () => {
       const f = await readFlag(env, CONTENT_FLAG);
       const snap = snapshotFlag(f);
-      return { enabled: snap.enabled, scan: f.value?.links_pass === 'scan' || snap.mode === 'shadow', meta: f.value?.meta_repair !== 'off' };
+      const meta = f.value?.meta_repair !== 'off';
+      const capped = snap.enabled && meta && (await monthlyCapReached(env, ports, CONTENT_FLAG, f));
+      return { enabled: snap.enabled, scan: f.value?.links_pass === 'scan' || snap.mode === 'shadow', meta, capped };
     });
     if (!flag.enabled) {
       await run('close-run', DB, () => closeRun(db, runId, { status: 'skipped', output: { reason: 'flag_off' } }, acc));
@@ -156,6 +160,7 @@ export async function runContentLinks(p: ContentLinksParams, instanceId: string,
             const rep = await repairMetaRows(db, chunk, {
               write,
               changeSet: `meta-${date}`,
+              rulesOnly: flag.capped,
               call: async (prompt) => {
                 try {
                   const answer = await callGemini(p5.textLlm, prompt, {
@@ -189,6 +194,7 @@ export async function runContentLinks(p: ContentLinksParams, instanceId: string,
       ...(poolError ? { pool_error: poolError } : {}),
       ...(meta ? { meta } : {}),
       ...(metaError ? { meta_error: metaError } : {}),
+      ...(flag.capped ? { meta_model: MONTHLY_CAP } : {}),
     };
     await run('close-run', DB, () => closeRun(db, runId, { status: 'succeeded', output }, acc));
     return { outcome: 'succeeded', run_id: runId };

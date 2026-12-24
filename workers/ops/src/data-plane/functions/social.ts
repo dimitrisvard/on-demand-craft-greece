@@ -30,9 +30,11 @@
 
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
+import { readFlag } from '../../agents/flags';
+import { MONTHLY_CAP, monthlyCapReached } from '../../agents/monthly-cap';
 import { addUsage, closeRun, EMPTY_USAGE, openRun, type UsageAcc } from '../../agents/runs';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../../content/gemini-chain';
-import { tenantOf } from '../../content/flag';
+import { CONTENT_FLAG, tenantOf } from '../../content/flag';
 import type { Db } from '../../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../../env';
 import { makeP5Ports, type P5Ports } from '../../ports/p5';
@@ -209,6 +211,20 @@ async function postToLinkedIn(
  * 5-10 hashtags from Gemini, the call recorded on its own run (see the header); the default tags on any failure.
  * Never throws: a run that cannot be opened or closed is logged with the error class only.
  */
+/** True when the articles' monthly AI cost cap is reached (flag agent.content_daily, no cap by default): the dashboard
+ *  buttons then make no model call either. */
+export async function contentCapReached(fc: FnContext, db: Db, p5: P5Ports): Promise<boolean> {
+  const telegram = {
+    async sendText(text: string): Promise<void> {
+      if (!(await p5.telegramText.send(text)).ok) throw new Error('notice_failed');
+    },
+  };
+  return monthlyCapReached(fc.env, { db, clock: { now: () => fc.now() }, telegram }, CONTENT_FLAG, await readFlag(fc.env, CONTENT_FLAG));
+}
+
+/** Error text of a dashboard button the cap stopped. */
+export const CAP_REACHED_MESSAGE = 'The monthly AI cost cap for articles is reached. Raise it under Approvals, Agent switches, or wait until next month.';
+
 async function hashtagsOnRun(
   db: Db,
   p5: P5Ports,
@@ -237,6 +253,10 @@ async function hashtagsOnRun(
   let hashtags: string[] = [...DEFAULT_HASHTAGS];
   let outcome: Parameters<typeof closeRun>[2];
   try {
+    if (await contentCapReached(fc, db, p5)) {
+      await closeRun(db, runId, { status: 'skipped', error: MONTHLY_CAP, output: { step: SOCIAL_HASHTAGS_STEP, reason: MONTHLY_CAP, defaults_used: true } }, acc);
+      return hashtags;
+    }
     const answer = await callGemini(p5.textLlm, prompt, {
       meta: { agent: SOCIAL_RUN_AGENT, run_id: runId, tenant_id: tenant, step: SOCIAL_HASHTAGS_STEP, prompt: SOCIAL_HASHTAGS_PROMPT_ID },
       timeoutMs: HASHTAG_TIMEOUT_MS,

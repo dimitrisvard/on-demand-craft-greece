@@ -7,7 +7,9 @@
 //   - closeRun writes status, finished_at, error, output, the usage columns and cost_cents in one PATCH and clears
 //     approval_token_sha256 and parked_reason; cost_cents > 0 whenever llm_calls > 0.
 //   - A waiting run (approval card or failure card) is 'waiting_human' with its token hash; a parked run is
-//     'waiting_human' with parked_reason and no token.
+//     'waiting_human' with parked_reason and no token. A run the monthly AI cost cap holds is parked as 'budget' with
+//     error 'monthly_cap' (the CHECK of parked_reason has no value of its own); the dispatcher resumes it.
+//   - Recorded cost is never lowered: a run that starts over or is stopped by a cap keeps the usage on its row.
 //   - output is a summary of at most 8 KB: no e-mail bodies, addresses or tokens; a larger summary is replaced by
 //     {truncated: true, bytes} before it is written.
 //   - Usage columns: input_tokens = uncached input + cache-creation input, cached_input_tokens = cache-read input,
@@ -72,6 +74,9 @@ export type RunStatus = 'running' | 'waiting_human' | 'succeeded' | 'failed' | '
 
 /** = agent_runs.parked_reason CHECK; 'failed' marks a run waiting on a failure card. */
 export type ParkReason = 'flag_off' | 'budget' | 'llm_unavailable' | 'failed';
+
+/** The monthly AI cost cap (src/agents/monthly-cap.ts): error of a run it stopped or parked. */
+export const MONTHLY_CAP = 'monthly_cap' as const;
 
 export interface OpenRun {
   agent: AgentKey;
@@ -273,9 +278,23 @@ export async function closeRun(
   await patchRun(db, run_id, update);
 }
 
-/** status 'waiting_human' + parked_reason; no token (the dispatcher resumes parked runs). */
-export async function parkRun(db: Db, run_id: string, reason: Exclude<ParkReason, 'failed'>): Promise<void> {
-  await patchRun(db, run_id, { status: 'waiting_human', parked_reason: reason, approval_token_sha256: null, finished_at: null });
+/** status 'waiting_human' + parked_reason; no token (the dispatcher resumes parked runs). 'monthly_cap' is stored as
+ *  parked_reason 'budget' with error 'monthly_cap'. */
+export async function parkRun(db: Db, run_id: string, reason: Exclude<ParkReason, 'failed'> | typeof MONTHLY_CAP): Promise<void> {
+  const capped = reason === MONTHLY_CAP;
+  await patchRun(db, run_id, { status: 'waiting_human', parked_reason: capped ? 'budget' : reason, ...(capped ? { error: MONTHLY_CAP } : {}), approval_token_sha256: null, finished_at: null });
+}
+
+/** A parked run goes on. A run that has spent nothing yet starts now: its cost belongs to the month it is spent in. */
+export async function resumeRun(db: Db, run_id: string, acc: UsageAcc, now: Date): Promise<void> {
+  await patchRun(db, run_id, {
+    ...usagePatch(acc),
+    status: 'running',
+    parked_reason: null,
+    approval_token_sha256: null,
+    error: null,
+    ...(acc.llm_calls === 0 && acc.embed_calls === 0 ? { started_at: now.toISOString() } : {}),
+  });
 }
 
 /**
@@ -336,13 +355,14 @@ export async function dailyCapReached(db: Db, agent: AgentKey, flag: AgentFlag, 
 /**
  * The open-run check of an LLM-using agent: when the daily cap is reached the run closes 'skipped' with error
  * 'daily_cap' (no LLM call follows) and the first run above the cap sends one plain Telegram notice for the agent
- * and UTC day. Returns true when the caller must stop.
+ * and UTC day. The usage already on the row stays (a rerun has some). Returns true when the caller must stop.
  */
 export async function applyDailyCap(env: OpsEnv, ports: Ports, r: { run_id: string; agent: AgentKey; flag: AgentFlag }): Promise<boolean> {
   const now = ports.clock.now();
   const cap = await checkDailyCap(ports.db, r.agent, r.flag, now);
   if (!cap.reached) return false;
-  await closeRun(ports.db, r.run_id, { status: 'skipped', error: 'daily_cap', output: { daily_cap: cap.cap } }, { ...EMPTY_USAGE, by_step: {} });
+  const row = await getRun(ports.db, r.run_id);
+  await closeRun(ports.db, r.run_id, { status: 'skipped', error: 'daily_cap', output: { daily_cap: cap.cap } }, row ? usageFromRow(row) : { ...EMPTY_USAGE, by_step: {} });
   if (cap.first) {
     try {
       await ports.telegram.sendText(`Agent ${r.agent}: daily run cap of ${cap.cap} reached for ${now.toISOString().slice(0, 10)} (UTC). Further runs today are skipped.`);

@@ -126,6 +126,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   decision: 'POST',
   status: 'GET',
   flag: 'POST',
+  flags: 'GET',
   start: 'POST',
   file: 'GET',
 });

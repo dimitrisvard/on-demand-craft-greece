@@ -32,12 +32,12 @@
 //         key m:cad-compat; the principal is MACHINE:cad-compat. Nothing here logs the path or the token.
 
 import {
-  FLAG_EDIT_KEY_RE,
   isDecisionBodyDashboard,
   isDecisionBodyRelay,
   isFlagEditBody,
   isStartBody,
 } from '../../../shared/src/agent-api';
+import { isEditableFlag } from '../../../shared/src/flags/registry';
 import { rateKey } from '../../../shared/src/auth/rate-limit';
 import { isAllowedOrigin } from '../../../shared/src/http/cors';
 import { configError, missingNames } from '../../../shared/src/http/env-check';
@@ -680,13 +680,13 @@ async function signedFileGate(c: Ctx): Promise<GateOutcome> {
   return allowWith(c, ANON);
 }
 
-/** AG-4: an admin editing an agent flag (agent.* or mcp.remote; never 'auto' for quote or post-order). */
+/** AG-4: an admin editing a flag the flag list marks editable (never seo.*, api.* or an unknown key; never 'auto' for quote or post-order). */
 async function flagEditGate(c: Ctx): Promise<GateOutcome> {
   const caller = await callerWithRate(c, 'ADMIN');
   if (caller.kind === 'stop') return caller.outcome;
   const body = agentJsonBody(c.r);
   if (!isRecord(body)) return badAgentBody(c);
-  if (typeof body.key === 'string' && !FLAG_EDIT_KEY_RE.test(body.key)) {
+  if (typeof body.key === 'string' && !isEditableFlag(body.key)) {
     return refuse(c, 'data', 403, 'forbidden') ?? allowWith(c, caller.principal);
   }
   if (!isFlagEditBody(body)) return badAgentBody(c);

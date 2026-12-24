@@ -25,9 +25,9 @@ export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' |
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'draft', 'failure', 'test'];
 
 /** Path segment after /api/agent/. */
-export type AgentAction = 'decision' | 'status' | 'flag' | 'start' | 'file';
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'start' | 'file';
 
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'start', 'file'];
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'start', 'file'];
 
 /** Verb -> Telegram code per card kind. A verb without a code is dashboard-only. */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -77,8 +77,11 @@ export const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Verb names: lower-case words joined by '_' (the keys of VERB_CODES). */
 export const VERB_RE = /^[a-z][a-z0-9_]{0,39}$/;
-/** Agent flag keys that /api/agent/flag may edit. */
-export const FLAG_EDIT_KEY_RE = /^(agent\.[a-z0-9_.]+|mcp\.remote)$/;
+/** Shape of the keys /api/agent/flag takes (never seo.* or api.*). Which of them may be edited is decided by the
+ *  explicit flag list (isEditableFlag, workers/shared/src/flags/registry.ts), not by this pattern. */
+export const FLAG_EDIT_KEY_RE = /^(agent|mcp|quote|site|portal)(\.[a-z0-9_]+)+$/;
+/** Shape of the field names in FlagEditBody.settings. */
+export const FLAG_FIELD_RE = /^[a-z][a-z0-9_]{0,39}$/;
 
 export const NOTE_MAX = 500;
 export const LABEL_MAX = 200;
@@ -128,6 +131,8 @@ export interface AgentStatus {
   principal: 'STAFF' | 'ADMIN';
 }
 
+export type FlagSettingValue = string | number | boolean | string[] | null;
+
 export interface FlagEditBody {
   v: 1;
   key: string;
@@ -137,6 +142,9 @@ export interface FlagEditBody {
   mode?: 'shadow' | 'assist' | 'auto';
   /** Only for 'mcp.remote'. */
   writes?: boolean;
+  /** Fields of the flag's value to set (null removes one; for the monthly cap null means "no cap"). Only the settings
+   *  the flag list names for this key are accepted. */
+  settings?: Record<string, FlagSettingValue>;
 }
 
 export interface FlagEditResult {
@@ -145,6 +153,30 @@ export interface FlagEditResult {
   key: string;
   rev: number;
   kv: 'written' | 'pending';
+}
+
+/** What the server found for one editable flag (GET /api/agent/flags; staff). */
+export interface FlagState {
+  key: string;
+  /** The "needs first" sentences that are not met yet; [] when the flag can be switched on. */
+  missing: string[];
+  /** AI cost of this calendar month (UTC), only for flags whose agent makes paid AI calls. */
+  cost?: {
+    /** US cents at AI list prices. */
+    spent_cents: number;
+    /** null: no cap. */
+    cap_cents: number | null;
+    /** Runs that called a model without a known price; spent_cents does not include them. */
+    unpriced_runs: number;
+  };
+}
+
+export interface FlagStates {
+  v: 1;
+  ok: true;
+  /** YYYY-MM (UTC). */
+  month: string;
+  flags: FlagState[];
 }
 
 export type StartBody =
@@ -172,8 +204,16 @@ export type AgentApiError =
   | 'stale'
   | 'verb_not_allowed'
   | 'flag_off'
+  | 'needs_first'
   | 'active_quote_exists'
   | 'rate_limited';
+
+/** Body of every error answer. */
+export interface AgentApiErrorBody {
+  error: AgentApiError;
+  /** Only with needs_first: what must be done first, one sentence each (for the screen). */
+  needs?: string[];
+}
 
 export const AGENT_API_ERRORS: readonly AgentApiError[] = [
   'bad_request',
@@ -186,6 +226,7 @@ export const AGENT_API_ERRORS: readonly AgentApiError[] = [
   'stale',
   'verb_not_allowed',
   'flag_off',
+  'needs_first',
   'active_quote_exists',
   'rate_limited',
 ];
@@ -318,23 +359,54 @@ export function isAgentStatus(x: unknown): x is AgentStatus {
   return Array.isArray(actions) && actions.every((a) => (AGENT_ACTIONS as readonly unknown[]).includes(a)) && new Set(actions).size === actions.length;
 }
 
+function isFlagSettings(x: unknown): x is Record<string, FlagSettingValue> {
+  if (!isObj(x)) return false;
+  const entries = Object.entries(x);
+  return (
+    entries.length >= 1 &&
+    entries.length <= 20 &&
+    entries.every(
+      ([field, v]) =>
+        FLAG_FIELD_RE.test(field) &&
+        (v === null || typeof v === 'boolean' || isFiniteNumber(v) || (isStr(v) && v.length <= 2000) || (Array.isArray(v) && v.length <= 200 && v.every((e) => isStr(e) && e.length <= 200))),
+    )
+  );
+}
+
+/** Shape only: whether the key may be edited and the settings fit the flag is decided with the flag list. */
 export function isFlagEditBody(x: unknown): x is FlagEditBody {
-  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'key', 'expected_rev', 'enabled'], ['mode', 'writes'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'key', 'expected_rev', 'enabled'], ['mode', 'writes', 'settings'])) return false;
   return (
     x.v === 1 &&
     isStr(x.key) &&
+    x.key.length <= 64 &&
     FLAG_EDIT_KEY_RE.test(x.key) &&
     isSafeInt(x.expected_rev) &&
     x.expected_rev >= 0 &&
     typeof x.enabled === 'boolean' &&
     optional(x, 'mode', (m): m is FlagEditBody['mode'] => m === 'shadow' || m === 'assist' || m === 'auto') &&
-    optional(x, 'writes', (w): w is boolean => typeof w === 'boolean')
+    optional(x, 'writes', (w): w is boolean => typeof w === 'boolean') &&
+    optional(x, 'settings', isFlagSettings)
   );
 }
 
 export function isFlagEditResult(x: unknown): x is FlagEditResult {
   if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'key', 'rev', 'kv'])) return false;
   return x.v === 1 && x.ok === true && isStr(x.key) && FLAG_EDIT_KEY_RE.test(x.key) && isSafeInt(x.rev) && x.rev >= 0 && (x.kv === 'written' || x.kv === 'pending');
+}
+
+function isFlagState(x: unknown): x is FlagState {
+  if (!isObj(x) || !hasOnlyKeys(x, ['key', 'missing'], ['cost'])) return false;
+  if (!isStr(x.key) || !FLAG_EDIT_KEY_RE.test(x.key) || !Array.isArray(x.missing) || !x.missing.every(isStr)) return false;
+  return optional(x, 'cost', (c): c is NonNullable<FlagState['cost']> => {
+    if (!isObj(c) || !hasOnlyKeys(c, ['spent_cents', 'cap_cents', 'unpriced_runs'])) return false;
+    return isFiniteNumber(c.spent_cents) && c.spent_cents >= 0 && (c.cap_cents === null || (isFiniteNumber(c.cap_cents) && c.cap_cents >= 0)) && isSafeInt(c.unpriced_runs) && c.unpriced_runs >= 0;
+  });
+}
+
+export function isFlagStates(x: unknown): x is FlagStates {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'month', 'flags'])) return false;
+  return x.v === 1 && x.ok === true && isStr(x.month) && /^\d{4}-\d{2}$/.test(x.month) && Array.isArray(x.flags) && x.flags.every(isFlagState);
 }
 
 export function isStartBody(x: unknown): x is StartBody {
@@ -357,9 +429,10 @@ export function isStartResult(x: unknown): x is StartResult {
   return x.v === 1 && x.ok === true && isStr(x.instance_id) && x.instance_id.length > 0 && x.instance_id.length <= 100 && typeof x.created === 'boolean';
 }
 
-/** {"error": <AgentApiError>} with nothing else. */
-export function isAgentApiErrorBody(x: unknown): x is { error: AgentApiError } {
-  return isObj(x) && hasOnlyKeys(x, ['error']) && (AGENT_API_ERRORS as readonly unknown[]).includes(x.error);
+/** {"error": <AgentApiError>}; needs_first may add `needs`, nothing else. */
+export function isAgentApiErrorBody(x: unknown): x is AgentApiErrorBody {
+  if (!isObj(x) || !(AGENT_API_ERRORS as readonly unknown[]).includes(x.error)) return false;
+  return hasOnlyKeys(x, ['error'], x.error === 'needs_first' ? ['needs'] : []) && optional(x, 'needs', (n): n is string[] => Array.isArray(n) && n.every(isStr));
 }
 
 /** Type name -> guard, for the shared fixtures and the mirror in src/types/agent.ts. */
@@ -371,6 +444,7 @@ export const AGENT_API_GUARDS = {
   AgentStatus: isAgentStatus,
   FlagEditBody: isFlagEditBody,
   FlagEditResult: isFlagEditResult,
+  FlagStates: isFlagStates,
   StartBody: isStartBody,
   StartResult: isStartResult,
   AgentApiErrorBody: isAgentApiErrorBody,

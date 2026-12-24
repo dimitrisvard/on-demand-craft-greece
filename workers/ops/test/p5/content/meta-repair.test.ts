@@ -124,6 +124,19 @@ describe('repairMetaRows', () => {
     expect(out.meta).toMatchObject({ candidates: 2, written: 2, still_bad: 0 });
   });
 
+  it('monthly AI cost cap reached: the nightly steps apply rule fixes only, no model call', async () => {
+    const h = seeded();
+    h.setFlag({ value: { steps: ['sitemap'], max_cost_cents_per_month: 0 } });
+    const gemini = vi.fn();
+    const step = new FakeStep({ now: T0 });
+    const r = await runContentLinks({ date: DATE }, `content-links-${DATE}`, { env: h.env, ports: h.ports, step, p5: { textLlm: { gemini } } as unknown as P5Ports, sleep: async () => {} });
+    expect(r.outcome).toBe('succeeded');
+    expect(gemini).not.toHaveBeenCalled();
+    expect(h.db.rows('articles').find((x) => x.id === uuid('m1', 3))!.meta_title).toBe('Tolerance stack-up in CNC assemblies explained well');
+    expect(h.db.rows('articles').find((x) => x.id === uuid('m1', 2))!.meta_description).toBe('Abgeschnitten...');
+    expect(runByKey(h, `content_daily.links:${DATE}`)!.output).toMatchObject({ meta_model: 'monthly_cap' });
+  });
+
   it('value.meta_repair "off" skips the steps', async () => {
     const h = seeded();
     h.setFlag({ value: { steps: ['sitemap'], meta_repair: 'off' } });

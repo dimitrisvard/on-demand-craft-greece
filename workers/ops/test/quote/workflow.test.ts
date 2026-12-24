@@ -335,6 +335,23 @@ describe('customer replies', () => {
     expect(result.outcome).toBe('expired');
     expect(quoteRow(h).status).toBe('expired');
   });
+
+  it('a reply that arrives when the monthly AI cost cap is reached is not read by the model: a person decides on the card', async () => {
+    const h = harness();
+    const inboundId = await seedReply(h, { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, text: 'Wir nehmen das Angebot an.' });
+    const step = new DecidingStep();
+    step.beforeDo = (name) => {
+      if (name === 'reply-cap-1') h.kv.setJson('agent.quote', { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 0 }, rev: 2 });
+    };
+    step.sendEvent('customer-reply', { inbound_email_id: inboundId });
+    const { result } = await runCase(h, { step, decisions: { ...approve, 'reply-confirmed': [{ verb: 'won' }] } });
+    expect(result.outcome).toBe('won');
+    expect(h.llm.users.some((u) => u.prompt === 'quote.classify_reply@v1')).toBe(false);
+    const card = h.ports.telegram.cards.find((c) => c.card.kind === 'reply' && c.card.allowed_verbs.length)?.card as CardV1;
+    expect(card.title).toContain('not classified');
+    expect(card.lines.find((l) => l.label === 'Classified')?.value).toContain('monthly AI cost cap');
+    expect(card.flags).toEqual([]);
+  });
 });
 
 describe('replay', () => {
@@ -430,6 +447,56 @@ describe('modes, flags, limits and failures', () => {
     expect(result.outcome).toBe('daily_cap');
     expect(mainRun(h)).toMatchObject({ status: 'skipped', error: 'daily_cap' });
     expect(h.llm.calls).toHaveLength(0);
+  });
+
+  /** A quote agent whose month is used up (300 of 300 cents). */
+  const capped = () => {
+    const h = harness({ flag: { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 300 }, rev: 1 } });
+    h.ports.db.seed('agent_runs', [{ agent: 'quote', trigger: 'workflow', idempotency_key: 'earlier', status: 'succeeded', started_at: '2026-10-01T00:00:00.000Z', cost_cents: 300 }]);
+    return h;
+  };
+
+  it('monthly AI cost cap: the run waits without a model call, however long, and drafts the quote once the cap is raised', async () => {
+    const h = capped();
+    const step = new DecidingStep();
+    let waits = 0;
+    step.hook = async (type) => {
+      if (type !== 'agent-resumed') return;
+      expect(mainRun(h)).toMatchObject({ status: 'waiting_human', parked_reason: 'budget', error: 'monthly_cap', llm_calls: 0 });
+      expect(h.llm.calls).toHaveLength(0);
+      // 1st wait: times out after 7 days; 2nd: woken while the cap is still reached; 3rd: the cap has been raised
+      if (++waits === 1) return;
+      if (waits === 3) h.kv.setJson('agent.quote', { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: 5000 }, rev: 2 });
+      step.sendEvent('agent-resumed', {});
+    };
+    const { result } = await runCase(h, { step });
+    expect(waits).toBe(3);
+    expect(result.outcome).toBe('expired');
+    expect(h.llm.calls.length).toBeGreaterThan(0);
+    expect(quoteRow(h)?.pdf_sha256).toBeTruthy();
+    expect(h.ports.telegram.texts).toHaveLength(1);
+  });
+
+  it('monthly AI cost cap: a failed flag read is not a reached cap (parked as flag_off, no notice)', async () => {
+    const h = capped();
+    h.kv.setJson('agent.quote', { enabled: true, value: { mode: 'assist', max_cost_cents_per_month: null }, rev: 1 });
+    h.ports.db.seed('agent_runs', [{ agent: 'quote', trigger: 'workflow', idempotency_key: 'more', status: 'succeeded', started_at: '2026-10-01T00:00:00.000Z', cost_cents: 5000 }]);
+    const get = h.kv.get.bind(h.kv);
+    const step = new DecidingStep();
+    step.beforeDo = (name) => {
+      if (name === 'flag-start') h.kv.get = (async () => { throw new Error('kv down'); }) as never;
+    };
+    const parked: unknown[] = [];
+    step.hook = async (type) => {
+      if (type !== 'agent-resumed') return;
+      parked.push(mainRun(h)?.parked_reason);
+      h.kv.get = get as never;
+      step.sendEvent('agent-resumed', {});
+    };
+    const { result } = await runCase(h, { step });
+    expect(parked).toEqual(['flag_off']);
+    expect(result.outcome).toBe('expired');
+    expect(h.ports.telegram.texts).toEqual([]);
   });
 
   it('a model refusal ends on a failure card with Retry from the failed step; the quote is marked failed', async () => {

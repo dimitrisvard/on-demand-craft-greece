@@ -1,0 +1,6 @@
+{
+  "error": "needs_first",
+  "needs": [
+    "Enter your price rules; without them a quote has no prices."
+  ]
+}

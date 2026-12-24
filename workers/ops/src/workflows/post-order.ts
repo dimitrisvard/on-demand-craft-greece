@@ -2,8 +2,9 @@
 // partner hand-off with a human approval, reorder draft.
 //
 //   open-run           agent_runs row (agent post_order, key = order id); a final run exits; prompts pinned
-//   daily-cap          above value.max_runs_per_day: run 'skipped' (daily_cap), no LLM call
-//   flag-start         agent.post_order off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled)
+//   daily-cap          above value.max_runs_per_day (daily_cap): run 'skipped', no LLM call
+//   flag-start         agent.post_order off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled);
+//                      monthly AI cost cap reached -> parked (monthly_cap) for as long as it is reached, no LLM call
 //   load               order, items, RFQ parts, files and CAD results; each item is matched to its RFQ part and quote
 //                      line by product name (the portal copies part.product_name into order_items); the partner
 //                      suggestion (production_partners). Unmatched items are listed
@@ -44,7 +45,8 @@ import { isConfigMissing, need } from '../agents/config';
 import type { DecisionEventPayload } from '../agents/decision';
 import { readFlag } from '../agents/flags';
 import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '../agents/prompts/registry';
-import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, type UsageAcc } from '../agents/runs';
+import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
+import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, type UsageAcc } from '../agents/runs';
 import { DbError, type Db } from '../db/postgrest';
 import { cadOutputsOf, getOrder, orderItems, partnerKeysOf, setOrderPartner } from '../db/repos/orders';
 import { activePartners, partnerAddress, partnerLanguage, suggestPartner, type PartnerMatch } from '../db/repos/partners';
@@ -265,7 +267,9 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
 
   // ----- helpers that need the run -----
 
-  const parkAndWait = async (name: string, reason: 'flag_off' | 'budget' | 'llm_unavailable'): Promise<void> => {
+  /** Parks the run, waits for 'agent-resumed' and resumes it; on timeout the run is cancelled (Halt), except behind the
+   *  monthly cap: there the caller checks the cap again and the run may wait on. */
+  const parkAndWait = async (name: string, reason: 'flag_off' | 'budget' | 'llm_unavailable' | typeof MONTHLY_CAP): Promise<void> => {
     await run(`park-${name}`, DB, async () => {
       await checkpointRun(db, run_id, acc);
       await parkRun(db, run_id, reason);
@@ -275,29 +279,33 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
       await step.waitForEvent(`resume-${name}`, { type: 'agent-resumed', timeout: PARK_TIMEOUT });
     } catch (error) {
       if (!isWaitTimeout(error)) throw error;
-      await run(`park-expired-${name}`, DB, async () => {
-        await closeRun(db, run_id, { status: 'cancelled', error: reason }, acc);
-        return true;
-      });
-      log('cancelled');
-      throw new Halt({ outcome: 'cancelled', run_id });
+      if (reason !== MONTHLY_CAP) {
+        await run(`park-expired-${name}`, DB, async () => {
+          await closeRun(db, run_id, { status: 'cancelled', error: reason }, acc);
+          return true;
+        });
+        log('cancelled');
+        throw new Halt({ outcome: 'cancelled', run_id });
+      }
     }
     await run(`resumed-${name}`, DB, async () => {
-      await checkpointRun(db, run_id, acc, { status: 'running' });
+      await resumeRun(db, run_id, acc, ports.clock.now());
       return true;
     });
   };
 
-  /** Re-reads agent.post_order; while it is off the run is parked (flag_off). 'auto' counts as 'assist'. */
+  /** Re-reads agent.post_order; while it is off the run is parked (flag_off). 'start' also waits while the monthly AI
+   *  cost cap is reached. 'auto' counts as 'assist'. */
   const flagGate = async (name: string): Promise<'shadow' | 'assist'> => {
     for (let k = 1; ; k++) {
       const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
-        return { enabled: flag.enabled, mode: flag.mode === 'shadow' ? ('shadow' as const) : ('assist' as const) };
+        const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));
+        return { enabled: flag.enabled, mode: flag.mode === 'shadow' ? ('shadow' as const) : ('assist' as const), over };
       });
-      if (r.enabled) return r.mode;
-      await parkAndWait(stepName, 'flag_off');
+      if (r.enabled && !r.over) return r.mode;
+      await parkAndWait(stepName, r.enabled ? MONTHLY_CAP : 'flag_off');
     }
   };
 

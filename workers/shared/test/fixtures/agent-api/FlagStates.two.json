@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "ok": true,
+  "month": "2026-12",
+  "flags": [
+    {
+      "key": "agent.quote",
+      "missing": [
+        "Enter your price rules; without them a quote has no prices."
+      ],
+      "cost": {
+        "spent_cents": 12.5,
+        "cap_cents": 2000,
+        "unpriced_runs": 0
+      }
+    },
+    {
+      "key": "mcp.remote",
+      "missing": []
+    }
+  ]
+}

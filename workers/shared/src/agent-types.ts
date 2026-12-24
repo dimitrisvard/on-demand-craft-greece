@@ -2,28 +2,15 @@
 // microns-mail and microns-ops (service binding OPS, named entrypoint MailIngest).
 //
 // Rules
-//   - FlagKey lists exactly the 13 canonical flag keys (docs/migration/CANON.md §7); the feature_flags seed rows of
-//     the agent-layer migration use the same keys.
+//   - FlagKey is the key type of the flag list (flags/registry.ts); every key has a seed row in the migrations
+//     (workers/ops/test/flags/registry.test.ts).
 //   - MailIngest has exactly the two methods of MailIngestRpc and holds no principal: the mail Worker can start an
 //     intake run or queue a reply, nothing else. Every call carries version 1 and ids only (no address, subject or
 //     body); ops reads the inbound_emails row itself.
 //   - A breaking change of an input adds a new version number, and ops accepts both versions for one release.
 
-/** The 13 canonical flag keys (KV FLAGS mirror of public.feature_flags). */
-export type FlagKey =
-  | 'seo.strict_404'
-  | 'api.forward_to_vercel'
-  | 'agent.rfq_intake'
-  | 'agent.quote'
-  | 'agent.post_order'
-  | 'agent.growth.reddit'
-  | 'agent.growth.hn'
-  | 'agent.growth.tenders'
-  | 'agent.growth.scrapers'
-  | 'agent.growth.xometry'
-  | 'agent.content_daily'
-  | 'agent.ops_digest'
-  | 'mcp.remote';
+/** The flag keys (KV FLAGS mirror of public.feature_flags): the keys of the one list, flags/registry.ts. */
+export type { FlagKey } from './flags/registry';
 
 /** microns-mail -> MailIngest.startIntake: a stored inbound_emails row of the rfq mailbox. */
 export interface StartIntakeInput {

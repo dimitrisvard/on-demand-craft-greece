@@ -189,6 +189,16 @@ describe('OpsDigestWorkflow: purge', () => {
 });
 
 describe('OpsDigestWorkflow: flag and configuration', () => {
+  it('monthly AI cost cap reached: the figures are sent without the summary, no LLM call', async () => {
+    const h = digestHarness();
+    h.setFlag({ value: { max_cost_cents_per_month: 0 } });
+    const { r } = await go(h);
+    expect(r.outcome).toBe('sent');
+    expect(h.ports.llm.calls).toEqual([]);
+    expect(h.ports.mailer.sent).toHaveLength(1);
+    expect(runByKey(h, 'ops_digest:2026-W42')).toMatchObject({ status: 'succeeded', llm_calls: 0 });
+  });
+
   it('flag off: run skipped (flag_off), no mail, no Telegram, no LLM call', async () => {
     const h = digestHarness();
     h.setFlag({ enabled: false });

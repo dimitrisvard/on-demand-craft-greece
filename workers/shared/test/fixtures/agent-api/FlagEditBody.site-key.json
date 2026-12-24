@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "site.example_page",
+  "expected_rev": 1,
+  "enabled": true,
+  "settings": {
+    "live": [
+      "bend-allowance"
+    ]
+  }
+}

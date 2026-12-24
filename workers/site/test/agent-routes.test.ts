@@ -130,6 +130,8 @@ describe('resolver: endpoint agent', () => {
     const r = (method: string, path: string) => resolveApi(new Request(`${SITE}${path}`, { method }), new Uint8Array(0));
     expect(r('POST', '/api/agent/decision')).toMatchObject({ endpoint: 'agent', action: 'decision', functionUrl: '/api/agent/decision' });
     expect(r('GET', '/api/agent/status')).toMatchObject({ action: 'status', functionUrl: '/api/agent/status' });
+    expect(r('GET', '/api/agent/flags').action).toBe('flags');
+    expect(r('POST', '/api/agent/flags').action).toBe('#method');
     expect(r('POST', '/api/agent/flag').action).toBe('flag');
     expect(r('POST', '/api/agent/start').action).toBe('start');
     expect(r('GET', '/api/agent/file?k=a&exp=1&sig=b')).toMatchObject({ action: 'file', functionUrl: '/api/agent/file?k=a&exp=1&sig=b', query: { k: 'a', exp: '1', sig: 'b' } });
@@ -200,6 +202,14 @@ describe('dispatch to microns-ops', () => {
     expect(opsSeen).toHaveLength(1);
     expect(opsSeen[0].call).toMatchObject({ v: 1, endpoint: 'agent', action: 'status', functionUrl: '/api/agent/status', principal: { class: 'STAFF', uid: staff.uid } });
     expect(new URL(opsSeen[0].url).pathname).toBe('/api/agent/status');
+  });
+
+  it('flags and flag carry the names the site has set for the flag list; other actions do not', async () => {
+    expect((await call('/api/agent/flags', { headers: bearer(staff) })).status).toBe(200);
+    await call('/api/agent/flag', post({ v: 1, key: 'agent.quote', expected_rev: 1, enabled: false }, bearer(admin)));
+    await call('/api/agent/status', { headers: bearer(staff) });
+    expect(opsSeen.map((o) => [o.call.action, o.call.siteNames])).toEqual([['flags', []], ['flag', []], ['status', undefined]]);
+    expect(opsSeen[0].headers).not.toHaveProperty('x-site-names');
   });
 
   it('dashboard decision -> AG-1 principal, body passed unchanged', async () => {

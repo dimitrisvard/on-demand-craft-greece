@@ -4,6 +4,9 @@
 //
 //   open-run           agent_runs content_daily, key content_daily:<date>; a final run exits
 //   flag               agent.content_daily off -> run 'skipped' (flag_off); the mode and steps of the run
+//                      Above the monthly AI cost cap (value.max_cost_cents_per_month, no cap by default) the paid
+//                      steps generate and translate are left out; fix_links and sitemap run, and the run closes
+//                      'skipped' (monthly_cap)
 //   enqueue            [generate] rpc enqueue_next_article; none -> no_titles (one text alert), generation skipped
 //   claim              [generate] rpc get_next_queue_job (shadow: the oldest unprocessed title, no claim)
 //   generate-en        [generate] frozen prompt content_daily.generate_en@v1, value.model, max_tokens 16384, live
@@ -41,6 +44,7 @@ import { NonRetryableError } from 'cloudflare:workflows';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
+import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, isAlreadyExists, isFinal, mergeUsage, openRun, usageFromRow, type UsageAcc } from '../agents/runs';
 import { englishMasters, incompleteGroups, INCOMPLETE_AFTER_DAYS, planBackfill, presentLanguages, recentPairOutcomes } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf, type ContentFlagSnap } from '../content/flag';
@@ -93,7 +97,7 @@ export interface ContentDailyDeps {
   step: WorkflowStep;
 }
 
-export type ContentDailyOutcome = 'exists' | 'flag_off' | 'succeeded' | 'failed';
+export type ContentDailyOutcome = 'exists' | 'flag_off' | typeof MONTHLY_CAP | 'succeeded' | 'failed';
 
 export interface ContentDailyResult {
   outcome: ContentDailyOutcome;
@@ -248,7 +252,12 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
 
   try {
     // 1 flag
-    const flag = await run('flag', DB, async () => snapshotFlag(await readFlag(env, CONTENT_FLAG)));
+    const flag = await run('flag', DB, async () => {
+      const f = await readFlag(env, CONTENT_FLAG);
+      const s = snapshotFlag(f);
+      const paid = s.enabled && (s.steps.includes('generate') || s.steps.includes('translate'));
+      return { ...s, capped: paid && (await monthlyCapReached(env, ports, CONTENT_FLAG, f)) };
+    });
     if (!flag.enabled) {
       await run('close-run', DB, () => closeRun(db, runId, { status: 'skipped', output: { reason: 'flag_off' } }, acc));
       return { outcome: 'flag_off', run_id: runId };
@@ -257,6 +266,11 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
     const shadow = mode === 'shadow';
     if (shadow) out.shadow = true;
     const steps = new Set(flag.steps);
+    if (flag.capped) {
+      steps.delete('generate');
+      steps.delete('translate');
+      out.reason = MONTHLY_CAP;
+    }
     /** The live flag inside a side-effecting step; null when the run must stop. */
     const live = async (): Promise<ContentFlagSnap | null> => {
       const f = snapshotFlag(await readFlag(env, CONTENT_FLAG));
@@ -507,9 +521,15 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
 
     const failed = out.generate === 'failed';
     await run('close-run', DB, () =>
-      closeRun(db, runId, failed ? { status: 'failed', error: 'generate_failed', output: out } : { status: 'succeeded', output: out }, acc),
+      closeRun(
+        db,
+        runId,
+        failed ? { status: 'failed', error: 'generate_failed', output: out } : flag.capped ? { status: 'skipped', error: MONTHLY_CAP, output: out } : { status: 'succeeded', output: out },
+        acc,
+      ),
     );
     log('content daily done', { date, generate: out.generate, daily: out.daily_queued, backfill: out.backfilled });
+    if (flag.capped) return { outcome: MONTHLY_CAP, run_id: runId };
     return failed ? { outcome: 'failed', run_id: runId, failed_step: 'generate-en' } : { outcome: 'succeeded', run_id: runId };
   } catch (e) {
     if (e instanceof Halt) {

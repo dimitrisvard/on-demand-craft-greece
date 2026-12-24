@@ -11,6 +11,7 @@
 import type { DataEngine } from '../engine';
 import type { AuthContext, ColumnKind, SqlDriver } from '../types';
 import type { RpcEffect } from '../../business/events';
+import { agentCostsSince } from './agent-costs';
 import { agentRunBegin, agentRunClaimApproval } from './agent-runs';
 import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJobFailed } from './article-queue';
 import { createEmailRfq } from './email-rfq';
@@ -85,6 +86,7 @@ const ALL: readonly RpcSpec[] = [
   stockHold,
   stockCommit,
   stockRelease,
+  agentCostsSince,
   agentRetentionPurge,
   agentStaffForEmail,
   featureFlagsKvKey,

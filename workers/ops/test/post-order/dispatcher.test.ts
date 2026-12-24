@@ -1,12 +1,12 @@
 // RP-2: the 10-minute dispatcher: orphan inbound rows (intake started in process, replies queued again), portal
 // and quote orders without a post-order run, parked runs (flag_off resumed when the flag is on again,
-// llm_unavailable after 30 minutes, budget and failure-card runs never), failure-card runs older than 14 days closed
+// llm_unavailable after 30 minutes, monthly-cap runs once the cap allows it, budget and failure-card runs never), failure-card runs older than 14 days closed
 // 'failed' with the token cleared and the card edited, stuck CAD jobs dead-lettered; rows that are skipped never
 // hide newer rows (each job pages through its window); one failing job does not stop the others, and the Gmail
 // poller runs after every other job.
 
 import { describe, expect, it } from 'vitest';
-import { BATCH, dispatcherTick, flagKeyFor } from '../../src/cron/dispatcher';
+import { BATCH, CAP_RESUMES, dispatcherTick, flagKeyFor } from '../../src/cron/dispatcher';
 import type { AgentEventV1 } from '../../src/queues/messages';
 import { harness, TENANT, type Harness } from '../replies/helpers';
 
@@ -143,6 +143,30 @@ describe('parked runs', () => {
       { v: 1, type: 'resume-parked', run_id: runs[0].id as string },
     ] satisfies AgentEventV1[]);
     expect(report.resumed).toBe(2);
+  });
+
+  it('runs behind the monthly AI cost cap: resumed when the cap is raised or the month changes, a few per tick, never with the flag off', async () => {
+    const cap = (cents: number, enabled = true) => ({ 'agent.quote': { enabled, value: { max_cost_cents_per_month: cents } }, 'agent.post_order': { enabled: true, value: { max_cost_cents_per_month: 100 } }, 'agent.rfq_intake': { enabled: true } });
+    const tick = async (flags: Record<string, unknown>, spentAt = ago(MIN)) => {
+      const h = setup(flags);
+      h.ports.db.seed('agent_runs', [
+        { agent: 'quote', trigger: 'workflow', idempotency_key: 'spent-q', status: 'succeeded', started_at: spentAt, cost_cents: 300 },
+        { agent: 'post_order', trigger: 'workflow', idempotency_key: 'spent-o', status: 'succeeded', started_at: spentAt, cost_cents: 100 },
+      ]);
+      const waiting = h.ports.db.seed('agent_runs', [
+        ...Array.from({ length: CAP_RESUMES + 2 }, (_, i) => ({ agent: 'quote', trigger: 'workflow', idempotency_key: `w${i}`, status: 'waiting_human', parked_reason: 'budget', error: 'monthly_cap', updated_at: ago(DAY - i * MIN) })),
+        { agent: 'post_order', trigger: 'workflow', idempotency_key: 'order', status: 'waiting_human', parked_reason: 'budget', error: 'monthly_cap', updated_at: ago(MIN) },
+      ]).map((r) => r.id as string);
+      const report = await dispatcherTick(h.env, controller, { ports: h.ports });
+      expect(report.errors).toEqual([]);
+      return { waiting, resumed: sent(h).map((m) => (m as { run_id: string }).run_id) };
+    };
+    expect((await tick(cap(300))).resumed).toEqual([]);
+    expect((await tick(cap(301, false))).resumed).toEqual([]);
+    const raised = await tick(cap(301));
+    expect(raised.resumed).toEqual(raised.waiting.slice(0, CAP_RESUMES));
+    const nextMonth = await tick(cap(300), '2026-09-30T23:00:00.000Z');
+    expect(nextMonth.resumed).toEqual([...nextMonth.waiting.slice(0, CAP_RESUMES), nextMonth.waiting.at(-1)]);
   });
 
   it('flagKeyFor maps agents to their flags', () => {

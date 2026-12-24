@@ -39,6 +39,9 @@ export interface OpsCall {
   principal: Principal;
   /** marketing google-auth authorize only: origin of the request URL, validated by the site gate. */
   openerOrigin?: string;
+  /** agent flag and flags only: which of the names that the flag list looks for on microns-site (FlagNeed worker
+   *  'site') are set there. Names only, never values. */
+  siteNames?: string[];
 }
 
 export interface OpsApiRpc {

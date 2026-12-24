@@ -115,11 +115,12 @@ function linkCall(key: string, exp: number, sig = linkSig(key, exp)): ApiCall {
 const nowS = () => Math.floor(Date.now() / 1000);
 
 describe('actionIdOf for endpoint agent', () => {
-  it('decision AG-1, flag AG-4, status AG-5, start AG-6, file with sig AG-3, file without sig AG-7; sentinels null', () => {
+  it('decision AG-1, flag AG-4, status and flags AG-5, start AG-6, file with sig AG-3, file without sig AG-7; sentinels null', () => {
     const id = (action: string, functionUrl = `/api/agent/${action}`) => actionIdOf(apiCall({ endpoint: 'agent', action, functionUrl }).r);
     expect(id('decision')).toBe('AG-1');
     expect(id('flag')).toBe('AG-4');
     expect(id('status')).toBe('AG-5');
+    expect(id('flags')).toBe('AG-5');
     expect(id('start')).toBe('AG-6');
     expect(id('file', '/api/agent/file?k=a&exp=1&sig=x')).toBe('AG-3');
     expect(id('file', '/api/agent/file?k=a&sig=')).toBe('AG-3');
@@ -299,14 +300,14 @@ describe('AG-3 signed partner link', () => {
 describe('AG-4 flag edits (ADMIN)', () => {
   const call = (body: unknown): ApiCall => ({ endpoint: 'agent', action: 'flag', functionUrl: '/api/agent/flag', body, headers: bearer(users.ADMIN) });
 
-  it('agent.* and mcp.remote keys, modes and writes -> allow', async () => {
+  it('listed keys, modes and writes -> allow', async () => {
     expectAllow(await gate(call({ v: 1, key: 'agent.rfq_intake', expected_rev: 1, enabled: true, mode: 'auto' })));
     expectAllow(await gate(call({ v: 1, key: 'agent.quote', expected_rev: 1, enabled: false, mode: 'assist' })));
     expectAllow(await gate(call({ v: 1, key: 'mcp.remote', expected_rev: 9, enabled: true, writes: true })));
   });
 
-  it('seo.* and api.* (or any other key) -> 403', async () => {
-    for (const key of ['seo.strict_404', 'api.forward_to_vercel', 'other', 'agent', 'mcp.remote.x']) {
+  it('seo.*, api.* and every key outside the flag list -> 403', async () => {
+    for (const key of ['seo.strict_404', 'api.forward_to_vercel', 'other', 'agent', 'mcp.remote.x', 'agent.not_listed', 'quote.not_listed', 'site.not_listed', 'portal.not_listed', 'constructor']) {
       await expectDeny(await gate(call({ v: 1, key, expected_rev: 1, enabled: true })), 403, 'forbidden');
     }
   });
