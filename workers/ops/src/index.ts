@@ -4,7 +4,8 @@
 //                                  serves the Phase 7 data plane (/rest/v1, /auth/v1, /storage/v1, /functions/v1)
 //   MailIngest (named entrypoint)  RPC target of the mail Worker's service binding OPS (Phase 4)
 //   Workflows                      RfqIntakeWorkflow, QuoteWorkflow, PostOrderWorkflow (Phase 4);
-//                                  ContentDailyWorkflow, SitemapWorkflow, OpsDigestWorkflow (Phase 5)
+//                                  ContentDailyWorkflow, SitemapWorkflow, OpsDigestWorkflow (Phase 5);
+//                                  ProviderCheckWorkflow (roadmap WP 0, started by hand)
 //   Durable Objects                RfqThread, MaterialStock, CadRouter (Phase 4, migration tag v1);
 //                                  SenderLimiter, CadContainer (Phase 5, migration tag v2)
 //   ContainerProxy                 outbound interception of CadContainer (Phase 5), re-exported from the single
@@ -78,6 +79,7 @@ export { ContentDailyWorkflow } from './workflows/content-daily';
 export { SitemapWorkflow } from './workflows/sitemap';
 export { ContentLinksWorkflow } from './workflows/content-links';
 export { OpsDigestWorkflow } from './workflows/ops-digest';
+export { ProviderCheckWorkflow } from './workflows/provider-check';
 export { SenderLimiter } from './do/sender-limiter';
 export { CadContainer } from './cad-container/cad-container';
 export { ContainerProxy } from '@cloudflare/containers';

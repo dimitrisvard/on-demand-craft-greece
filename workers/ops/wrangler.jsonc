@@ -133,7 +133,9 @@
     { "name": "content-daily", "binding": "CONTENT_DAILY", "class_name": "ContentDailyWorkflow" },
     { "name": "sitemap", "binding": "SITEMAP", "class_name": "SitemapWorkflow" },
     { "name": "content-links", "binding": "CONTENT_LINKS", "class_name": "ContentLinksWorkflow" },
-    { "name": "ops-digest", "binding": "OPS_DIGEST", "class_name": "OpsDigestWorkflow" }
+    { "name": "ops-digest", "binding": "OPS_DIGEST", "class_name": "OpsDigestWorkflow" },
+    // Roadmap WP 0: started by hand from ops-diagnostics.yml, never by the schedule.
+    { "name": "provider-check", "binding": "PROVIDER_CHECK", "class_name": "ProviderCheckWorkflow" }
   ],
   "durable_objects": {
     "bindings": [
