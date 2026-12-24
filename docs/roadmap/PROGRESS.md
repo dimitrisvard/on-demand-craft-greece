@@ -21,6 +21,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
+| 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -71,7 +72,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   the file in `scripts/phase7/schema/data-migrations.json`. Not `insert_rows` in a schema change: the policy tests load
   those files without a tenant. The tests that count flags and revisions name themselves. Key type, server refusal, dashboard card, cap and page state follow from the entry; tests in
   `workers/shared/test/flags/registry.test.ts` name what is missing. A key without an entry is refused, whatever its prefix.
-- Kinds of `needs`: `env` (secret, var or binding; `any: true`; `worker: 'site'` for a name that only microns-site has),
+- Kinds of `needs`: `env` (secret, var or binding; `any: true`; `setting` = a stored `app_settings` value will do instead; `worker: 'site'` for a name that only microns-site has),
   `value` (field of the flag; declare it in `settings` too), `table` (one row, optional `where`), `data_file` (add the
   import to `FLAG_DATA_FILES` in `workers/ops/src/flags/data-files.ts`; not ready while marked `"status": "example"`).
 - Monthly AI cost cap (`workers/ops/src/agents/monthly-cap.ts`): a flag with paid AI calls has `cost: { agents,
@@ -172,6 +173,16 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
+- **Score a lead** (`workers/ops/src/enrichment/leads.ts`): `scoreLead(env, ports, { subject, email, facts, title, path })` looks
+  the company up, stores the score in `lead_scores` and sends `hot_lead` once. It never throws and is safe to repeat; call it
+  only from a queue consumer or a Workflow step. **Chat (WP 3.3) and calls (WP 5.x):** add one entry to `LEAD_LOADERS` for their
+  business event; the event then goes to the queue `scrapes` by itself. A fact nobody asked about is null, not false.
+- Weights and the limit for "hot": one table in `enrichment/score.ts`; `scoreFacts(facts)` is pure and lists what gave how much.
+- **Company behind a domain** (WP 6.2, 10.2, 10.8): `lookupCompany(env, { db }, { domain, purpose: 'prospecting' })` in
+  `enrichment/companies.ts`: flag, skipped domains, cache of 90 days, caps and pause are inside. `again: true` = try later.
+  Leads and prospecting share the caps. Never call the provider past it.
+- Which domain is a company: `companyDomain(email)` and `domainKind(domain)` in `workers/shared/src/business/company-domain.ts`
+  (free mail, disposable, ours, marketplaces). A new provider goes into that list only.
 
 ## Unflagged public changes
 
@@ -192,6 +203,30 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 6.4 Enrichment and scoring
+
+- **Changed:** with `agent.enrichment` on, a new request (form or e-mail) is scored after it was stored and announced. The event
+  `rfq_received` puts its id on the queue `scrapes`; there the company is looked up by e-mail domain and the score written
+  to `lead_scores` with its reasons. A hot one sends one `hot_lead` message with the points. Off: no message, row or request.
+- **Look-up:** only the registrable domain leaves (no name, address, text or id). Not looked up: free mail, throw-away mailboxes, marketplaces, ours,
+  shared mail hosts, partners (`production_partners`). Stored: name, website, industry, employees, country, 90 days; "nothing found" too. The score row keeps
+  points only, no domain and no provider value. Key: Settings, Integrations first, then the secret; look-up, provider check and flag need agree.
+- **Caps:** 20 a day, 200 a month (flag fields; technical limits, not business numbers). Failed requests count; parallel jobs cannot go over.
+- **Failures:** the score is stored and announced without the company first. No answer, 5xx or 429: again after 5 minutes or the
+  time the provider names, 4 attempts; a failed notice after 5 minutes whatever the provider asks. Refused key or no credit: no request for an hour, no second attempt.
+- **Score:** share of the points that the known facts could give, so an unknown company neither lowers nor raises it. Hot from
+  70 with at least 40 points known. The weights are a starting point, not measured.
+- **Differs from the plan text:** a side table by domain instead of columns on `customers`. The older staff button "Apollo" in e-mail marketing is
+  unchanged and not under this flag. The score is not shown on the dashboard yet; it is in the message and in the table.
+- **Also changed:** the "same domain" suggestion of the RFQ intake uses the new domain list (it knew 15 free-mail domains).
+- **Checked:** mocked provider over the real engine and migrated schema: what leaves, off, off while waiting, each kind of domain, cache
+  end, caps, parallel calls, 401, 402, 403, 422, 429, 5xx, no connection, broken database, delivered twice, deleted request, retention.
+  Apollo's pages for organization enrichment, status codes and rate limits read on 24 December.
+- **Assumptions:** used-up credits answer 402 or a 4xx naming credits, an unknown domain answers 200 without a company (not documented).
+- **Flags:** `agent.enrichment`, off. **Migrations:** 0320 (three tables), 0321 (flag). **Deploy:** pending; ops only
+- **Tests changed on purpose:** lists of tables, flags and flag revisions; the test of a deleted request also covers its score.
+- **Not checked:** a real look-up, the real queue, a real Telegram message.
+- **Owner:** `OWNER-TASKS.md` C18 and B-legal; privacy draft `drafts/company-lookup.md`.
 ### WP 7.6 Calculators and translation checker
 
 Changed: five calculators (bend allowance, sheet weight, laser-cutting cost estimate, ISO 286 fits, metric threads) as an

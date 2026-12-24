@@ -43,8 +43,9 @@ export type FlagNeed = FlagNeedKind & {
 
 type FlagNeedKind =
   /** A secret, variable or binding. Several names: all of them, or one of them with any: true. worker 'site' = the
-   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops. */
-  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; first: string }
+   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops.
+   *  setting: a value stored under this key in app_settings (Settings, Integrations) will do instead. */
+  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; setting?: string; first: string }
   /** A field of the flag's own value: a non-empty text or list, a number, or true. */
   | { kind: 'value'; field: string; first: string }
   /** A table with at least one row, or one row that matches `where`. `usable`: the row must also pass this check
@@ -198,6 +199,17 @@ export const FLAG_REGISTRY = {
     summary: 'Collects open jobs from your Xometry partner account and lists the ones that fit.',
     edit: true,
     needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
+  },
+  'agent.enrichment': {
+    group: 'leads',
+    label: 'Look up companies and score leads',
+    summary: 'Looks up size and industry of the company behind a new request by its e-mail domain, scores the request and tells you at once about a hot one.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['APOLLO_API_KEY'], setting: 'apollo_api_key', first: 'Store the access key of the company data service (Settings, Integrations, or the secret APOLLO_API_KEY).' }],
+    settings: [
+      { field: 'max_per_day', label: 'Look-ups a day at most', type: 'number', min: 0, max: 900, help: 'Only the domain is sent, never a name or an address. A company is looked up once in 90 days; each one found costs one credit.' },
+      { field: 'max_per_month', label: 'Look-ups a month at most', type: 'number', min: 0, max: 900 },
+    ],
   },
   'agent.content_daily': {
     group: 'content',

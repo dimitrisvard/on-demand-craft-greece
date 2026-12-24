@@ -312,6 +312,7 @@
     "0322_rfq_suggest_flag.sql": "Roadmap WP 2.2: data only. The flag agent.rfq_suggest, switched off, with the next flag revision.",
     "0325_order_updates_flag.sql": "Roadmap WP 4.4 and 7.5: data only. The flag agent.order_updates, switched off, with the next flag revision.",
     "0327_site_calculators_flag.sql": "Roadmap WP 7.6: data only. The flag site.calculators, switched off, with the next flag revision.",
-    "0328_translation_check_flag.sql": "Roadmap WP 7.6: data only. The flag agent.translation_check, switched off, with the next flag revision."
+    "0328_translation_check_flag.sql": "Roadmap WP 7.6: data only. The flag agent.translation_check, switched off, with the next flag revision.",
+    "0330_enrichment_flag.sql": "Roadmap WP 6.4: data only. The flag agent.enrichment, switched off, with the next flag revision."
   }
 }

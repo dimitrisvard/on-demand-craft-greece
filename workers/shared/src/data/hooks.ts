@@ -411,9 +411,15 @@ const ordersHooks: TableHooks = {
   afterDelete: () => [{ ...ORDER_DRAFT_SWEEP }],
 };
 
+/** Removes the scores (roadmap WP 6.4) of requests that no longer exist. */
+export const RFQ_SCORE_SWEEP: Readonly<SqlStatement> = Object.freeze({
+  sql: 'DELETE FROM "lead_scores" WHERE "subject_type" = \'rfq\' AND NOT EXISTS (SELECT 1 FROM "rfqs" r WHERE r."id" = "lead_scores"."subject_id")',
+  params: [],
+});
+
 const rfqsHooks: TableHooks = {
-  // Erasing a request erases where it came from and what was drafted for it.
-  afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }, { ...RFQ_DRAFT_SWEEP }],
+  // Erasing a request erases where it came from, what was drafted for it and its score.
+  afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }, { ...RFQ_DRAFT_SWEEP }, { ...RFQ_SCORE_SWEEP }],
 };
 
 /** Hooks by table (§4.8). H-upd is not listed here: it applies to every table of updatedAtTables(). */

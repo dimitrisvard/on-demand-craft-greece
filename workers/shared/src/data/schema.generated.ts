@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0326_public_estimate_rules+0b895de53799',
+  version: '0329_company_lookup_lead_scores+584baa598748',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -478,6 +478,41 @@ export const SCHEMA: SchemaMeta = {
         { name: 'contacted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
+      ],
+    },
+    company_lookups: {
+      name: 'company_lookups', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'provider', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'purpose', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'outcome', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'started\'', json: 'started' } },
+        { name: 'counted', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '1', json: true } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    company_profiles: {
+      name: 'company_profiles', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['domain']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'domain', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'website', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'industry', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'employees', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'fetched_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     consents: {
@@ -1035,6 +1070,27 @@ export const SCHEMA: SchemaMeta = {
         { name: 'channel', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'telegram\'', json: 'telegram' } },
         { name: 'sent_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'payload', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
+      ],
+    },
+    lead_scores: {
+      name: 'lead_scores', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['subject_type', 'subject_id']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'subject_type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'subject_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'company_state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'score', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'known', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'hot', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'points', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'weights', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'notified_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     leads: {
@@ -2545,6 +2601,13 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'company_leads_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'company_leads_source_source_url_key', columns: ['source', 'source_url'], primary: false, where: null, expression: false },
   ],
+  company_lookups: [
+    { name: 'company_lookups_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  company_profiles: [
+    { name: 'company_profiles_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'company_profiles_domain_key', columns: ['domain'], primary: false, where: null, expression: false },
+  ],
   consents: [
     { name: 'consents_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
@@ -2634,6 +2697,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   lead_notifications: [
     { name: 'lead_notifications_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  lead_scores: [
+    { name: 'lead_scores_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'lead_scores_subject_key', columns: ['subject_type', 'subject_id'], primary: false, where: null, expression: false },
   ],
   leads: [
     { name: 'leads_pkey', columns: ['id'], primary: true, where: null, expression: false },
