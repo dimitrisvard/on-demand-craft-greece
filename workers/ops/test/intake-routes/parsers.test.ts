@@ -7,7 +7,7 @@ import { isIntakeRoute, matchIntakeRoute } from '../../../shared/src/business/in
 import { confirmationLink, forwardText, GOOGLE_FORWARDING_SENDER, readForwardRequest } from '../../src/intake-routes/forward-verification';
 import { readTenderNotices, tedNumber } from '../../src/intake-routes/tender-alert';
 import { routedKind, triageRules, type MailSignals } from '../../src/mail-in/intake';
-import { htmlLinks, parseMime } from '../../src/mail-in/parse';
+import { htmlLinks, htmlToText, parseMime } from '../../src/mail-in/parse';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 
 const rule = (sender_pattern: string, route: string, subject_pattern = '') => ({ sender_pattern, subject_pattern, route });
@@ -91,7 +91,7 @@ it('the fixtures of the routes are synthetic: example domains, and only the plat
 describe('TED notices', () => {
   it('numbers from links and text, one entry each, titles without addresses', async () => {
     const raw = readFileSync(new URL('../fixtures/mime/routes/ted-alert.eml', import.meta.url));
-    const m = await parseMime(new Uint8Array(raw).buffer);
+    const m = await parseMime(new Uint8Array(raw).buffer, { links: true });
     expect(readTenderNotices(m)).toEqual([
       { number: '123456-2026', title: 'Example Agency: machined steel parts' },
       { number: '123457-2026', title: 'Example City: sheet metal enclosures' },
@@ -117,6 +117,26 @@ it('htmlLinks: http(s) only, entities decoded', () => {
     { href: 'https://a.example/?a=1&b=2', text: 'One two' },
     { href: 'http://b.example', text: 'B' },
   ]);
+  expect(htmlLinks('<abbr>x</abbr><a name="top"><A HREF="https://a.example">not closed <a href="https://b.example">B</A><a href="https://c.example">end')).toEqual([
+    { href: 'https://a.example', text: 'not closed' },
+    { href: 'https://b.example', text: 'B' },
+  ]);
+  expect(htmlLinks('<a href="https://a.example">x</a>'.repeat(300))).toHaveLength(200);
+});
+
+it.each(['<', '<!--', '<p ', '<style>', '<head', '<title></script>', '<a href="x">', '<a href="https://a.example">', '<a href="x"', '<a ', '<a href=', '<a href="', '<a href="https://a.example"><', '</a', '</a>', '<a href="https://a.example">x</a '])(
+  'htmlLinks and htmlToText stay fast on 1 MB of %s', (part) => {
+    const html = part.repeat(Math.ceil(1_000_000 / part.length));
+    const started = performance.now();
+    htmlLinks(html);
+    htmlToText(html);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
+it('parseMime reads the links only when asked', async () => {
+  const mail = new TextEncoder().encode('From: a@example.com\r\nContent-Type: text/html\r\n\r\n<a href="https://a.example">A</a>');
+  expect((await parseMime(mail)).links).toEqual([]);
+  expect((await parseMime(mail, { links: true })).links).toEqual([{ href: 'https://a.example', text: 'A' }]);
 });
 
 describe('migration 0313', () => {

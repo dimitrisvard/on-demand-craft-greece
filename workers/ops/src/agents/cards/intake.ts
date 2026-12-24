@@ -30,6 +30,7 @@ const REASON_TEXT: Readonly<Record<string, string>> = {
   low_confidence: 'low confidence',
   process_uncertain: 'process uncertain',
   sender_not_authenticated: 'sender not authenticated',
+  forwarded: 'forwarded by another mailbox',
   injection_suspected: 'instructions in the e-mail',
   no_customer_no_company: 'no customer and no company',
 };

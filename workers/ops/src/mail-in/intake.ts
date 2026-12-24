@@ -106,7 +106,7 @@ export interface MailSignals {
   dmarc_fail: boolean;
   /** Trusted DMARC pass whose header.from is the From domain. */
   dmarc_pass: boolean;
-  /** Forwarded automatically by another mailbox (the sender could claim it; it only opens the way to the model). */
+  /** Forwarded automatically by another mailbox (the sender could claim it; it opens the way to the model and forces a card). */
   forwarded?: boolean;
   in_reply_to: boolean;
   references: number;
@@ -256,6 +256,7 @@ export type CardReason =
   | 'low_confidence'
   | 'process_uncertain'
   | 'sender_not_authenticated'
+  | 'forwarded'
   | 'injection_suspected'
   | 'no_customer_no_company';
 
@@ -265,6 +266,8 @@ export function decideCard(i: {
   process_confidence: number;
   min_confidence: number;
   dmarc_pass: boolean;
+  /** Forwarded by another mailbox: a person confirms, also when the signature of the first sender survived. */
+  forwarded: boolean;
   injection_suspected: boolean;
   customer_id: string | null;
   company: string | null;
@@ -275,6 +278,7 @@ export function decideCard(i: {
   if (i.confidence < i.min_confidence) reasons.push('low_confidence');
   if (i.process_confidence < i.min_confidence) reasons.push('process_uncertain');
   if (!i.dmarc_pass) reasons.push('sender_not_authenticated');
+  if (i.forwarded) reasons.push('forwarded');
   if (i.injection_suspected) reasons.push('injection_suspected');
   if (!i.customer_id && !i.company) reasons.push('no_customer_no_company');
   return { needs_card: reasons.length > 0, reasons };
@@ -283,13 +287,15 @@ export function decideCard(i: {
 /**
  * The follow-up path (a mail matched to an existing RFQ by reply attribution): the same checks as decideCard()
  * without the extraction ones. A human confirms unless the mode is 'auto', the match confidence reaches the threshold,
- * the sender is authenticated and the mail holds no instructions to the agent.
+ * the sender is authenticated, the mail was not forwarded and it holds no instructions to the agent.
  */
 export function decideFollowUp(i: {
   mode: 'shadow' | 'assist' | 'auto';
   match_confidence: number;
   min_confidence: number;
   dmarc_pass: boolean;
+  /** Forwarded by another mailbox: a person confirms, also when the signature of the first sender survived. */
+  forwarded: boolean;
   injection_suspected: boolean;
 }): { needs_card: boolean; reasons: CardReason[] } {
   const reasons: CardReason[] = [];
@@ -297,6 +303,7 @@ export function decideFollowUp(i: {
   if (i.mode === 'assist') reasons.push('mode_assist');
   if (!(i.match_confidence >= i.min_confidence)) reasons.push('low_confidence');
   if (!i.dmarc_pass) reasons.push('sender_not_authenticated');
+  if (i.forwarded) reasons.push('forwarded');
   if (i.injection_suspected) reasons.push('injection_suspected');
   return { needs_card: reasons.length > 0, reasons };
 }

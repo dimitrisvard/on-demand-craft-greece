@@ -178,9 +178,13 @@ describe('directory enquiry', () => {
   });
 });
 
-it('a forwarded customer mail with failing SPF ends on a human card in mode auto', async () => {
+it.each([
+  ['signature broken as well', (raw: string) => raw, 'sender not authenticated, forwarded by another mailbox'],
+  ['signature intact, DMARC passes', (raw: string) => raw.replace('dkim=fail', 'dkim=pass').replace('dmarc=fail', 'dmarc=pass'), 'forwarded by another mailbox'],
+])('a forwarded customer mail with failing SPF ends on a human card in mode auto: %s', async (_n, edit, why) => {
   const llm = new Llm(answers());
-  const r = await go('forwarded-customer.eml', { mode: 'auto', llm, deps: { authserv: AUTHSERV } });
+  const r = await go('forwarded-customer.eml', { mode: 'auto', llm, edit, deps: { authserv: AUTHSERV } });
+  expect(r.cards[0].card.lines.find((l) => l.label === 'Why a check')?.value).toBe(why);
   expect(r.result.outcome).toBe('timed_out');
   expect(r.cards[0].card.allowed_verbs).toContain('confirm_cnc');
   expect(r.inbound.status).toBe('needs_review');

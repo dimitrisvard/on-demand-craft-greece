@@ -4,7 +4,10 @@
 // Rules
 //   - A notice is a link to ted.europa.eu/.../notice/... with a publication number, or a number like 123456-2026 in
 //     the text. The stored address is built from the number; no address of the mail is kept.
-//   - Only new rows: a notice that is in the table (found by the daily scan, whatever its country) is not touched.
+//   - Only new rows: a notice that is in the table (found by the daily scan, whatever its country) is not touched. The
+//     scan may name a row by another id of the notice; its address then holds the publication number.
+//   - A row is stored as (EU, ted-<number>). When the scan finds the notice later, it takes this row over
+//     (adoptAlertRows in api/tender-scan.js, by country_code, portal_name and tender_reference).
 //   - The title is the link text, else the rest of the line, else the line before. It is mail text: shown as text only.
 //     Country and deadline are not guessed.
 // Layout unverified (24 December 2026): no real mail was available and the sender address is not published. A mail that
@@ -64,12 +67,16 @@ export function readTenderNotices(mail: Pick<RouteMail, 'text' | 'links'>): Tend
   return [...found].map(([number, title]) => ({ number, title: title ?? `TED notice ${number}` }));
 }
 
+/** The address the scan stores too (tedNoticeUrl in lib/connectors/ted.js). */
+const noticeUrl = (number: string): string => `https://ted.europa.eu/en/notice/-/detail/${number}`;
+
 /** Rows for the notices that are not in the table yet. */
 export async function storeTenders(db: Db, notices: readonly TenderNotice[]): Promise<{ created: number; known: number }> {
   if (notices.length === 0) return { created: 0, known: 0 };
   const refs = notices.flatMap((n) => [`ted-${n.number}`, `ted-${n.number.padStart(13, '0')}`]);
   const rows = await db.select<{ tender_reference: string }>('tenders', { columns: 'tender_reference', filters: [['tender_reference', 'in', refs]], limit: 1000 });
-  const known = new Set(rows.map((r) => String(r.tender_reference).replace(/^ted-0*/, '')));
+  const byUrl = await db.select<{ portal_url: string }>('tenders', { columns: 'portal_url', filters: [['portal_url', 'in', notices.map((n) => noticeUrl(n.number))]], limit: 1000 });
+  const known = new Set([...rows.map((r) => String(r.tender_reference).replace(/^ted-0*/, '')), ...byUrl.map((r) => tedNumber(r.portal_url))]);
   const fresh = notices.filter((n) => !known.has(n.number));
   if (fresh.length > 0) {
     await db.insert(
@@ -80,7 +87,7 @@ export async function storeTenders(db: Db, notices: readonly TenderNotice[]): Pr
           country_code: 'EU',
           country_name: 'European Union',
           portal_name: 'TED (e-mail alert)',
-          portal_url: `https://ted.europa.eu/en/notice/-/detail/${n.number}`,
+          portal_url: noticeUrl(n.number),
           tender_reference: `ted-${n.number}`,
           title: n.title,
           cpv_codes: [],

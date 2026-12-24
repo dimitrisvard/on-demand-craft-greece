@@ -19,7 +19,7 @@ import { fetchFrance } from '../lib/connectors/france.js';
 import { fetchGermany } from '../lib/connectors/germany.js';
 import { fetchSpain } from '../lib/connectors/spain.js';
 import { fetchCountry } from '../lib/connectors/generic.js';
-import { fetchTed } from '../lib/connectors/ted.js';
+import { fetchTed, tedPublicationNumber } from '../lib/connectors/ted.js';
 
 // ─── CORS ───────────────────────────────────────────
 function setCors(res) {
@@ -132,6 +132,8 @@ export default async function handler(req, res) {
         logEntry.errors = errors;
       }
     }
+
+    await adoptAlertRows(rawTenders);
 
     // Score and upsert tenders
     let newCount = 0;
@@ -246,6 +248,36 @@ export default async function handler(req, res) {
       .eq('country_code', code);
 
     return res.status(500).json({ error: err.message, country_code: code });
+  }
+}
+
+// ─── Rows of the TED e-mail alert ───────────────────
+/**
+ * A notice added from an alert mail is stored as (EU, ted-<publication number>), because the mail names no country.
+ * When the scan finds the same notice, that row takes the scan's key, so that the upsert fills it instead of adding a
+ * second row. Status, notes and discovered_at stay. If the scan already has a row of its own, nothing changes.
+ */
+export async function adoptAlertRows(rawTenders) {
+  const byReference = new Map();
+  for (const raw of rawTenders) {
+    const number = raw.publicationNumber || tedPublicationNumber(raw.tenderReference);
+    if (number && !byReference.has(`ted-${number}`)) byReference.set(`ted-${number}`, raw);
+  }
+  if (byReference.size === 0) return;
+  const { data: rows } = await supabase
+    .from('tenders')
+    .select('id, tender_reference')
+    .eq('country_code', 'EU')
+    .eq('portal_name', 'TED (e-mail alert)')
+    .in('tender_reference', [...byReference.keys()]);
+  for (const row of rows || []) {
+    const raw = byReference.get(row.tender_reference);
+    const { error } = await supabase
+      .from('tenders')
+      .update({ country_code: raw.countryCode, tender_reference: raw.tenderReference })
+      .eq('id', row.id);
+    // 23505: the scan has its own row for this notice
+    if (error && error.code !== '23505') console.error('[tender-scan] Alert row not adopted:', error.code);
   }
 }
 

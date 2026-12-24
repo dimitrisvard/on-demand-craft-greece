@@ -54,7 +54,7 @@ export interface ParsedMail {
   /** True when text was derived from the HTML part. */
   from_html: boolean;
   attachments: ParsedAttachment[];
-  /** http(s) links of the HTML part (untrusted). */
+  /** http(s) links of the HTML part (untrusted); empty unless parseMime() was asked for them. */
   links: MailLink[];
 }
 
@@ -64,6 +64,10 @@ export interface MailLink {
 }
 
 const MAX_LINKS = 200;
+/** Bounds of htmlLinks(), in characters: the HTML read, one <a ...> tag, the HTML between <a> and </a>. */
+const MAX_LINK_HTML = 1_000_000;
+const MAX_LINK_TAG = 4096;
+const MAX_LINK_TEXT = 2000;
 
 export const MAX_REFERENCES = 100;
 /** Largest image treated as a signature or logo when the HTML part references it by Content-ID. */
@@ -125,32 +129,75 @@ function decodeEntities(text: string): string {
   });
 }
 
-/** Plain text of an HTML body (never used as HTML). */
+/** replace() for a pattern that ends with `end`: only up to the last `end`, so that tags that never end cost no time. */
+function replaceUpTo(html: string, end: string, pattern: RegExp, by: string): string {
+  const stop = html.lastIndexOf(end);
+  return stop < 0 ? html : html.slice(0, stop + end.length).replace(pattern, by) + html.slice(stop + end.length);
+}
+
+/** Each <script>, <style>, <head> and <title> element becomes a space; one that is never closed stays as written. */
+function dropElements(html: string): string {
+  const open = /<(script|style|head|title)\b/gi;
+  const unclosed = new Set<string>();
+  let out = '';
+  let done = 0;
+  for (let m = open.exec(html); m; m = open.exec(html)) {
+    const name = m[1].toLowerCase();
+    if (unclosed.has(name)) continue;
+    const close = new RegExp(`</${name}\\s*>`, 'gi');
+    close.lastIndex = open.lastIndex;
+    if (!close.test(html)) {
+      unclosed.add(name);
+      continue;
+    }
+    out += `${html.slice(done, m.index)} `;
+    done = open.lastIndex = close.lastIndex;
+  }
+  return out + html.slice(done);
+}
+
+/** Plain text of an HTML body (never used as HTML). Its time grows with the length only: the mail is untrusted. */
 export function htmlToText(html: string): string {
-  return decodeEntities(
-    html
-      .replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/<(script|style|head|title)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+  const lines = replaceUpTo(
+    dropElements(replaceUpTo(html, '-->', /<!--[\s\S]*?-->/g, ' '))
       .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/(p|div|li|tr|h[1-6]|table|blockquote|pre)\s*>/gi, '\n')
-      .replace(/<(p|div|li|tr|h[1-6]|table|blockquote|pre)\b[^>]*>/gi, '\n')
-      .replace(/<\/t[dh]\s*>/gi, ' ')
-      .replace(/<[^>]+>/g, ''),
-  )
+      .replace(/<\/(p|div|li|tr|h[1-6]|table|blockquote|pre)\s*>/gi, '\n'),
+    '>',
+    /<(p|div|li|tr|h[1-6]|table|blockquote|pre)\b[^>]*>/gi,
+    '\n',
+  ).replace(/<\/t[dh]\s*>/gi, ' ');
+  return decodeEntities(replaceUpTo(lines, '>', /<[^>]+>/g, ''))
     .replace(/[ \t ]+/g, ' ')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
-/** The http(s) links of an HTML part with their plain text, at most MAX_LINKS. */
-export function htmlLinks(html: string | null | undefined): MailLink[] {
+/**
+ * The http(s) links of an HTML part with their plain text, at most MAX_LINKS. One pass over untrusted HTML of at most
+ * MAX_LINK_HTML characters: its time grows with the length only, also with tags that never end. The text of a link ends
+ * at </a> or at the next <a>; a last link without either is left out.
+ */
+export function htmlLinks(input: string | null | undefined): MailLink[] {
+  const html = String(input ?? '').slice(0, MAX_LINK_HTML);
   const out: MailLink[] = [];
-  for (const m of String(html ?? '').matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a\s*>/gi)) {
-    const href = decodeEntities(m[1] ?? m[2] ?? '').trim();
-    if (!/^https?:\/\//i.test(href)) continue;
-    out.push({ href, text: htmlToText(m[3]).replace(/\s+/g, ' ') });
-    if (out.length >= MAX_LINKS) break;
+  const tags = /<(\/?)a(?=[\s>])/gi;
+  let open: { href: string; from: number } | null = null;
+  for (let m = tags.exec(html); m && out.length < MAX_LINKS; m = tags.exec(html)) {
+    if (open) {
+      let text = html.slice(open.from, Math.min(m.index, open.from + MAX_LINK_TEXT));
+      if (text.lastIndexOf('<') > text.lastIndexOf('>')) text = text.slice(0, text.lastIndexOf('<'));
+      out.push({ href: open.href, text: htmlToText(text).replace(/\s+/g, ' ') });
+      open = null;
+    }
+    if (m[1]) continue;
+    const tag = html.slice(m.index, m.index + MAX_LINK_TAG);
+    const end = tag.indexOf('>');
+    tags.lastIndex = m.index + (end < 0 ? tag.length : end + 1);
+    if (end < 0) continue;
+    const attr = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag.slice(0, end));
+    const href = decodeEntities(attr?.[1] ?? attr?.[2] ?? '').trim();
+    if (/^https?:\/\//i.test(href)) open = { href, from: tags.lastIndex };
   }
   return out;
 }
@@ -167,7 +214,7 @@ function toArrayBuffer(content: ArrayBuffer | Uint8Array | string): ArrayBuffer 
   return content.buffer.slice(content.byteOffset, content.byteOffset + content.byteLength) as ArrayBuffer;
 }
 
-export async function parseMime(raw: ArrayBuffer | Uint8Array): Promise<ParsedMail> {
+export async function parseMime(raw: ArrayBuffer | Uint8Array, o: { links?: boolean } = {}): Promise<ParsedMail> {
   const email = await PostalMime.parse(raw, { attachmentEncoding: 'arraybuffer' });
   const headers = email.headers ?? [];
   const from = email.from && 'address' in email.from && email.from.address ? email.from : null;
@@ -212,6 +259,6 @@ export async function parseMime(raw: ArrayBuffer | Uint8Array): Promise<ParsedMa
     text,
     from_html: fromHtml,
     attachments,
-    links: htmlLinks(email.html),
+    links: o.links ? htmlLinks(email.html) : [],
   };
 }

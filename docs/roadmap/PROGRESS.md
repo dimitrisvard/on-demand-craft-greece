@@ -112,7 +112,8 @@ What visitors can see without a switch; newest last.
   every other mail goes as before. `classification.route` and `route_by` (`rule` or `staff`) say which.
 - **Techpilot, Reddit alert:** stored with the route, then the run stops (Techpilot with a notice). Parsers: WP 6.1, WP 6.5.
 - **Tender alert:** TED notices found in the mail go to the Tender Monitor after "Add to the list" on the card. Rows already
-  there are not touched. **Directory enquiry:** goes on as a request of the contact in the text, channel `directory`.
+  there are not touched. The daily scan takes an added row over when it finds the same notice (country, deadline, buyer), so
+  one notice stays one row. A row scanned before this change is recognised after its next scan. **Directory enquiry:** goes on as a request of the contact in the text, channel `directory`.
 - **Forwarding confirmation:** only from Google's sender and with one link to Google's host; code and link go to Telegram with
   the sentence to confirm only if he just added the address. Neither is in a log, step result or run. They stay in the stored
   mail, which staff can read. Not recognised or not delivered: "needs review". **Ignore:** closed silently, nothing deleted.
@@ -121,11 +122,15 @@ What visitors can see without a switch; newest last.
 - **RFQ inbox:** the route as a badge; "Handle this mail as" starts the mail again with another route, as long as nothing was
   created from it. An admin can keep the choice for every later mail of the address (rule in `intake_routes`).
 - **Forwarded customer mail:** a failed DMARC check no longer counts as spam when the mail has forwarding headers. The model
-  reads it and a person decides.
+  reads it and a person decides, always: a forwarded mail gets a card in mode `auto` too, also when DMARC passes (reason
+  "forwarded by another mailbox"; follow-ups of a known request as well).
+- **Mail parsing:** `htmlToText()` and `htmlLinks()` take time in proportion to the length. Before, a few hundred KB of
+  unclosed tags kept a run busy up to the CPU limit. The text result is the same as before. Links: only `parseMime(raw, { links: true })`.
 - **Assumptions to check with real mail:** sender domains of Techpilot, wlw, Visable, Europages and TED alerts, the layout of
   the TED mail, Gmail's confirmation (taken from public reports). An unknown sender takes the normal way.
 - **Checked:** fixtures for a Techpilot notification, an F5Bot alert, a Gmail confirmation, a TED alert, a directory enquiry and a
-  forwarded customer mail through the Workflow; forged senders in mode `auto`; code and link absent elsewhere; the start API
+  forwarded customer mail (signature broken and intact) through the Workflow; alert and real scan handler on one database in both
+  orders; 1 MB of unclosed tags; forged senders in mode `auto`; code and link absent elsewhere; the start API
   with a route. Inbox at 390 and 1280 px with a stubbed backend (`screenshots/wp-1-5-route-390.png`). Both migrations on a
   small local D1 and, with all others, on the SQLite test database. Suite `check.sh` green.
 - **Flags:** `agent.rfq_intake` (existing, not switched), new field `routes: true`. **Migrations:** 0312 (table), 0313 (rules,

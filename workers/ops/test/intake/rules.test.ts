@@ -125,7 +125,7 @@ describe('confidence and the confirmation table', () => {
     expect(minConfidenceOf({ min_confidence: 2 })).toBe(0.7);
   });
 
-  const base = { mode: 'auto' as const, confidence: 0.9, process_confidence: 0.9, min_confidence: 0.7, dmarc_pass: true, injection_suspected: false, customer_id: null, company: 'Example GmbH' };
+  const base = { mode: 'auto' as const, confidence: 0.9, process_confidence: 0.9, min_confidence: 0.7, dmarc_pass: true, forwarded: false, injection_suspected: false, customer_id: null, company: 'Example GmbH' };
   it.each([
     ['auto, every check passes', {}, false, []],
     ['assist', { mode: 'assist' }, true, ['mode_assist']],
@@ -133,6 +133,7 @@ describe('confidence and the confirmation table', () => {
     ['low confidence', { confidence: 0.69 }, true, ['low_confidence']],
     ['process uncertain', { process_confidence: 0.5 }, true, ['process_uncertain']],
     ['sender not authenticated', { dmarc_pass: false }, true, ['sender_not_authenticated']],
+    ['forwarded', { forwarded: true }, true, ['forwarded']],
     ['injection', { injection_suspected: true }, true, ['injection_suspected']],
     ['no customer, no company', { company: null }, true, ['no_customer_no_company']],
     ['known customer without company', { company: null, customer_id: 'c1' }, false, []],
@@ -140,7 +141,7 @@ describe('confidence and the confirmation table', () => {
     expect(decideCard({ ...base, ...over })).toEqual({ needs_card: needs, reasons });
   });
 
-  const follow = { mode: 'auto' as const, match_confidence: 0.8, min_confidence: 0.7, dmarc_pass: true, injection_suspected: false };
+  const follow = { mode: 'auto' as const, match_confidence: 0.8, min_confidence: 0.7, dmarc_pass: true, forwarded: false, injection_suspected: false };
   it.each([
     ['follow-up: auto, every check passes', {}, false, []],
     ['follow-up: match at the threshold', { match_confidence: 0.7 }, false, []],
@@ -149,6 +150,7 @@ describe('confidence and the confirmation table', () => {
     ['follow-up: match below the threshold', { match_confidence: 0.69 }, true, ['low_confidence']],
     ['follow-up: match confidence not a number', { match_confidence: Number.NaN }, true, ['low_confidence']],
     ['follow-up: sender not authenticated', { dmarc_pass: false }, true, ['sender_not_authenticated']],
+    ['follow-up: forwarded', { forwarded: true }, true, ['forwarded']],
     ['follow-up: injection', { injection_suspected: true }, true, ['injection_suspected']],
     ['follow-up: every reason', { mode: 'assist', match_confidence: 0.5, dmarc_pass: false, injection_suspected: true }, true, ['mode_assist', 'low_confidence', 'sender_not_authenticated', 'injection_suspected']],
   ] as const)('%s', (_name, over, needs, reasons) => {

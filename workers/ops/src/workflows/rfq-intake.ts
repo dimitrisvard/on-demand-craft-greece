@@ -557,7 +557,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     if (thread.matched) {
       const follow = await flagGate('attach');
       const check = await run('follow-up-decide', DB, async () => {
-        const d4 = decideFollowUp({ mode: follow.mode, match_confidence: thread.confidence, min_confidence: follow.min_confidence, dmarc_pass: signals.dmarc_pass, injection_suspected: triage.injection_suspected });
+        const d4 = decideFollowUp({ mode: follow.mode, match_confidence: thread.confidence, min_confidence: follow.min_confidence, dmarc_pass: signals.dmarc_pass, forwarded: signals.forwarded === true, injection_suspected: triage.injection_suspected });
         const row = await readRow();
         const rfq = await getRfq(db, thread.rfq_id);
         const card: FollowUpCardInput = {
@@ -704,6 +704,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         process_confidence: proc.confidence,
         min_confidence: latest.min_confidence,
         dmarc_pass: signals.dmarc_pass,
+        forwarded: signals.forwarded === true,
         injection_suspected: triage.injection_suspected || extract.injection_suspected,
         customer_id: customer.customer_id,
         company: extract.company,
@@ -916,7 +917,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     const readMail = async (): Promise<RouteMail> => {
       const raw = await ports.blob.get(rawKey(sha));
       if (!raw) throw new NonRetryableError('raw_mime_missing');
-      const mail = await parseMime(await new Response(raw.body).arrayBuffer());
+      const mail = await parseMime(await new Response(raw.body).arrayBuffer(), { links: true });
       const row = await readRow();
       return { id, from_email: row.from_email, subject: row.subject, text: mail.text, links: mail.links };
     };
