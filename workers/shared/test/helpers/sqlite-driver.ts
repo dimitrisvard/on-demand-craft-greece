@@ -7,11 +7,16 @@
 // node:sqlite accepts more than D1 in places this fake does not check (function arguments, LIKE pattern length):
 // the SQL builder's own assertions enforce those (G7-7).
 //
-// Migrations: by default every `workers/ops/migrations/*.sql` file is applied in name order to a fresh in-memory
-// database (one database per createSqliteDriver() call).
+// Migrations: by default every `workers/ops/migrations/*.sql` file is applied in name order to a fresh database (one
+// database per createSqliteDriver() call). The files are well over 100 MB, so they run once into a template file in the
+// temp folder and each call gets its own private copy of it. The template's name contains the size and time of every
+// migration file and the day, so a changed migration never meets an old template.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SqlDriver, SqlResult, SqlStatement, SqlValue } from '../../src/data/types';
 
@@ -28,6 +33,51 @@ export function opsMigrations(): ReadonlyArray<{ name: string; sql: string }> {
     .sort()
     .map((name) => ({ name, sql: readFileSync(`${MIGRATIONS_DIR}${name}`, 'utf8') }));
   return migrationCache;
+}
+
+let templateFile: string | null = null;
+
+/** Path of the migrated template database; built once, safe when several test processes build it at the same time. */
+function migratedTemplate(): string {
+  if (templateFile && existsSync(templateFile)) return templateFile;
+  const hash = createHash('sha256').update(new Date().toISOString().slice(0, 10));
+  for (const f of readdirSync(MIGRATIONS_DIR).filter((n) => n.endsWith('.sql')).sort()) {
+    const st = statSync(`${MIGRATIONS_DIR}${f}`);
+    hash.update(`${f}:${st.size}:${st.mtimeMs}\n`);
+  }
+  const dir = join(tmpdir(), 'microns-t1-db');
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${hash.digest('hex').slice(0, 24)}.sqlite`);
+  if (!existsSync(file)) {
+    const building = `${file}.${randomUUID()}`;
+    const db = new DatabaseSync(':memory:');
+    try {
+      db.exec('PRAGMA foreign_keys = ON');
+      for (const m of opsMigrations()) db.exec(m.sql);
+      db.exec(`VACUUM INTO '${building.replaceAll("'", "''")}'`);
+    } finally {
+      db.close();
+    }
+    renameSync(building, file);
+  }
+  templateFile = file;
+  return file;
+}
+
+/** A private copy of the template; the file is unlinked as soon as it is open (kept until close where that fails). */
+function openMigratedCopy(): { db: DatabaseSync; leftover: string | null } {
+  const template = migratedTemplate();
+  const copy = `${template}.copy-${randomUUID()}`;
+  copyFileSync(template, copy);
+  const db = new DatabaseSync(copy);
+  // Nothing has to survive a crash: no journal file and no fsync.
+  db.exec('PRAGMA journal_mode = MEMORY; PRAGMA synchronous = OFF; PRAGMA temp_store = MEMORY');
+  try {
+    rmSync(copy);
+    return { db, leftover: null };
+  } catch {
+    return { db, leftover: copy };
+  }
 }
 
 export interface SqliteDriverOptions {
@@ -175,13 +225,13 @@ class SqliteD1Impl implements SqliteD1 {
   readonly log: SqlStatement[] = [];
   readonly driver: SqlDriver;
   readonly d1: D1Database;
+  private readonly leftover: string | null;
 
   constructor(o: SqliteDriverOptions) {
-    this.db = new DatabaseSync(':memory:');
+    const migrated = o.migrations !== false ? openMigratedCopy() : null;
+    this.db = migrated?.db ?? new DatabaseSync(':memory:');
+    this.leftover = migrated?.leftover ?? null;
     this.db.exec('PRAGMA foreign_keys = ON');
-    if (o.migrations !== false) {
-      for (const m of opsMigrations()) this.db.exec(m.sql);
-    }
     if (o.sql) this.db.exec(o.sql);
     const self = this;
     this.driver = {
@@ -234,10 +284,11 @@ class SqliteD1Impl implements SqliteD1 {
 
   close(): void {
     this.db.close();
+    if (this.leftover) rmSync(this.leftover, { force: true });
   }
 }
 
-/** A fresh in-memory database with the ops migrations applied (unless `migrations: false`). */
+/** A fresh private database with the ops migrations applied (unless `migrations: false`). */
 export function createSqliteDriver(o: SqliteDriverOptions = {}): SqliteD1 {
   return new SqliteD1Impl(o);
 }

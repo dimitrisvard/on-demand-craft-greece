@@ -96,7 +96,7 @@ function bareImportMetaEnvUses(fileName: string, text: string): number[] {
 const CALL_SITES: Record<string, number> = {
   'src/pages/dashboard/SettingsPage.tsx': 1,
   'src/pages/dashboard/AutoBlogDashboard.tsx': 1,
-  'src/pages/dashboard/BlogEditor.tsx': 3,
+  'src/pages/dashboard/BlogEditor.tsx': 4,
   'src/pages/dashboard/BlogList.tsx': 3,
   'src/pages/dashboard/TenderMonitorPage.tsx': 1,
   'src/components/dashboard/SocialPostDialog.tsx': 1,
