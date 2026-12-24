@@ -15,7 +15,8 @@
 //     three lookups middleware.ts races against 2.5 s, run inside that same budget; failed lookups stay in the
 //     isolate Map (never KV); KV values carry a shape fingerprint; the Maps are bounded. See cache.ts.
 //   - seo.strict_404 (SEO_PARITY.md §7), wired but off by default: see softNotFound below. The FLAGS read has a
-//     deadline (FLAG_READ_TIMEOUT_MS) after which the SEO_STRICT_404 fallback applies.
+//     deadline (FLAG_READ_TIMEOUT_MS) after which the SEO_STRICT_404 fallback applies. A failed database lookup is
+//     never a 404; for a one-segment address that is no known page it is repeated once (retryContentPage).
 
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
@@ -53,6 +54,7 @@ import {
   fetchServicePage,
   fetchServicePageList,
   fetchTranslationSlugs,
+  retryContentPage,
   type SeoCaches,
   type SupabaseIo,
 } from './supabase';
@@ -384,10 +386,20 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         // localized_slug ('vzdelavani' for cs). fetchContentPageRaw queries
         // (slug OR localized_slug), so either form finds the row.
         const requestedSlug = route.contentSlug!;
-        const [row, initialAlternates] = await Promise.all([
+        const [firstRow, initialAlternates] = await Promise.all([
           fetchContentPage(caches, io, route.lang, requestedSlug),
           fetchContentPageAlternates(caches, io, requestedSlug),
         ]);
+        let row = firstRow;
+        // An address nobody knows, and the lookup that would say so failed: ask once more, so that a passing database
+        // error does not answer a wrong address with 200 (roadmap WP 1.6). Real pages keep their fallback below.
+        if (!row && io.state.degraded && !isClientRoute(route.lang, [requestedSlug])) {
+          const second = await retryContentPage(caches, io, route.lang, requestedSlug);
+          if (second !== undefined) {
+            row = second;
+            io.state.degraded = false;
+          }
+        }
         // The DB row's .slug column is the source of truth for the canonical
         // English slug. Use it for every downstream lookup (alternates,
         // hreflang cluster, legacy-fallback dispatch) so localized URLs like

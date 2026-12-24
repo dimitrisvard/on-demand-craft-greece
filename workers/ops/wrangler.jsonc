@@ -137,7 +137,9 @@
     // Roadmap WP 3.1: reads the flag agent.site_index first.
     { "name": "site-index", "binding": "SITE_INDEXER", "class_name": "SiteIndexWorkflow" },
     // Roadmap WP 0: started by hand from ops-diagnostics.yml, never by the schedule.
-    { "name": "provider-check", "binding": "PROVIDER_CHECK", "class_name": "ProviderCheckWorkflow" }
+    { "name": "provider-check", "binding": "PROVIDER_CHECK", "class_name": "ProviderCheckWorkflow" },
+    // Roadmap WP 1.6: started by seo-audit.yml when the check after a deploy fails, never by the schedule.
+    { "name": "site-alert", "binding": "SITE_ALERT", "class_name": "SiteAlertWorkflow" }
   ],
   "durable_objects": {
     "bindings": [

@@ -87,6 +87,7 @@ export interface OpsEnv {
   OPS_DIGEST?: Workflow<OpsDigestParams>;                // workflow "ops-digest"
   SITE_INDEXER?: Workflow<SiteIndexParams>;              // workflow "site-index" (roadmap WP 3.1)
   PROVIDER_CHECK?: Workflow<unknown>;                    // workflow "provider-check" (roadmap WP 0, started by hand)
+  SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
   CAD_CONTAINER?: DurableObjectNamespace<CadContainer>;
   SEO_CACHE?: KVNamespace;                               // same namespace as microns-site (SEO cache purge)

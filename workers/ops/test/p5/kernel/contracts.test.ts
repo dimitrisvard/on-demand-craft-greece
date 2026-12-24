@@ -78,6 +78,7 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['content-daily', '0 7 * * *', 'agent.content_daily', 'workflow'],
       ['sitemap', '0 9 * * *', 'agent.content_daily', 'workflow'],
       ['content-links', '20 3 * * *', 'agent.content_daily', 'workflow'],
+      ['site-repair', '10 4 * * *', 'agent.site_repair', 'inline'],
       ['site-index', '40 4 * * *', 'agent.site_index', 'workflow'],
       ['retranslate', '7,22,37,52 * * * *', 'agent.content_daily', 'inline'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],

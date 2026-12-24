@@ -35,7 +35,7 @@ const uuid = () => `d0000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 const notice = (notice_type: string, outcome: string, created_at: string) => ({ id: uuid(), notice_type, channel: 'telegram', outcome, error: null, subject_type: null, subject_id: null, notice_key: uuid(), created_at });
 const event = (type: string, created_at: string) => ({ id: uuid(), type, subject_type: 'rfq', subject_id: uuid(), payload: { note: 'Ada Example ada@example.test' }, created_at });
 const agentRun = (o: Record<string, unknown>) => ({ id: uuid(), tenant_id: env.AGENT_TENANT_ID, agent: 'quote', trigger: 'cron', idempotency_key: uuid(), status: 'failed', output: null, started_at: hoursAgo(2), finished_at: hoursAgo(2), approval_token_sha256: null, ...o });
-const facts = (o: Partial<DigestFacts> = {}): DigestFacts => ({ since: new Date(hoursAgo(24)), until: DUE, events: {}, waited: {}, undelivered: {}, failed_runs: {}, open_approvals: 0, held: {}, ...o });
+const facts = (o: Partial<DigestFacts> = {}): DigestFacts => ({ since: new Date(hoursAgo(24)), until: DUE, events: {}, waited: {}, undelivered: {}, failed_runs: {}, open_approvals: 0, held: {}, site: { person: {}, waiting: 0, fixed: 0 }, ...o });
 
 function seedDay(): void {
   ports.db.seed('business_events', [event('rfq_received', hoursAgo(3)), event('rfq_received', hoursAgo(4)), event('quote_won', hoursAgo(5)), event('order_created', hoursAgo(5)), event('rfq_received', hoursAgo(30))]);
@@ -76,6 +76,11 @@ describe('the text', () => {
     expect(text).toContain('Other events: 246912');
     expect(text).toContain('Failed runs: 21 (f 6, e 5, d 4, c 3, b 2, others)');
     expect(text).not.toContain('eu//');
+  });
+
+  it('adds what the site audit found, and nothing without findings', () => {
+    const text = renderDigest(facts({ site: { person: { h1: 2 }, waiting: 1, fixed: 0 } }), undefined);
+    expect(text).toMatch(/\n\nSite check, needs a look: 2 \(pages without one main heading 2\)\nSite check, repaired at night: 1$/);
   });
 
   it('a quiet day still sends a line', () => {

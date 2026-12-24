@@ -19,12 +19,14 @@ waits for one click until you remove that rule:
 
 Rollback stays one action: Actions → "Cloudflare production (microns-site)" → Run workflow → action `deploy`,
 an older version ID (every run prints its version ID in the summary), confirm `production`.
+When the site check after a deploy finds something worse than before, the run is red and a Telegram message links to
+this page. The new version stays live until you go back.
 
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
 - **D1: Edit** (so new database migrations, such as the new page titles and descriptions, are applied automatically),
 - **Workers R2 Storage: Edit** (for A3),
-- **Vectorize: Edit** (for C7).
+- **Vectorize: Edit** (for C8).
 
 Cloudflare dashboard → My Profile → API Tokens → edit the token → add the missing permissions → Save. The token value stays the same.
 
@@ -137,7 +139,11 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
-- **C7 Search index of the website** (the website assistant will answer from it):
+- **C7 Repair site errors at night:** the site is checked every night, and the daily digest lists what was found. After a few
+  nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
+  articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
+  Off = findings are only listed.
+- **C8 Search index of the website** (the website assistant will answer from it):
   1. GitHub → Actions → **Site index setup** → Run workflow. Green: the index is there. Red with "not permitted": add the
      permission **Vectorize: Edit** to the Cloudflare API token (A2) and run it again, or run on your computer in `workers/ops`:
      `npx wrangler vectorize create site-v1 --dimensions=1024 --metric=cosine`, then

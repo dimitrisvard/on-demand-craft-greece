@@ -5,7 +5,8 @@
 //   MailIngest (named entrypoint)  RPC target of the mail Worker's service binding OPS (Phase 4)
 //   Workflows                      RfqIntakeWorkflow, QuoteWorkflow, PostOrderWorkflow (Phase 4);
 //                                  ContentDailyWorkflow, SitemapWorkflow, OpsDigestWorkflow (Phase 5);
-//                                  ProviderCheckWorkflow (roadmap WP 0, started by hand)
+//                                  ProviderCheckWorkflow (roadmap WP 0, started by hand),
+//                                  SiteAlertWorkflow (roadmap WP 1.6, started by a deploy whose site check failed)
 //   Durable Objects                RfqThread, MaterialStock, CadRouter (Phase 4, migration tag v1);
 //                                  SenderLimiter, CadContainer (Phase 5, migration tag v2)
 //   ContainerProxy                 outbound interception of CadContainer (Phase 5), re-exported from the single
@@ -82,6 +83,7 @@ export { ContentLinksWorkflow } from './workflows/content-links';
 export { SiteIndexWorkflow } from './workflows/site-index';
 export { OpsDigestWorkflow } from './workflows/ops-digest';
 export { ProviderCheckWorkflow } from './workflows/provider-check';
+export { SiteAlertWorkflow } from './workflows/site-alert';
 export { SenderLimiter } from './do/sender-limiter';
 export { CadContainer } from './cad-container/cad-container';
 export { ContainerProxy } from '@cloudflare/containers';
