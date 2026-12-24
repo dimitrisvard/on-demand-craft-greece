@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0312_intake_routes+1fab398b2310',
+  version: '0314_public_estimate_rules+0cd874668eae',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1602,6 +1602,28 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
       ],
     },
+    public_estimate_rules: {
+      name: 'public_estimate_rules', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['tool', 'material', 'thickness_from_mm', 'unit']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'tool', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'material', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'thickness_from_mm', kind: 'real', pgType: 'numeric', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'thickness_to_mm', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'unit', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'m2\'', json: 'm2' } },
+        { name: 'low_eur_per_unit', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'high_eur_per_unit', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'minimum_order_eur', kind: 'real', pgType: 'numeric', nullable: true, default: null },
+        { name: 'is_active', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '1', json: true } },
+        { name: 'note', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     quote_fields_registry: {
       name: 'quote_fields_registry', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -2527,6 +2549,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   products: [
     { name: 'products_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  public_estimate_rules: [
+    { name: 'public_estimate_rules_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'public_estimate_rules_range_key', columns: ['tool', 'material', 'thickness_from_mm', 'unit'], primary: false, where: null, expression: false },
   ],
   quote_fields_registry: [
     { name: 'quote_fields_registry_pkey', columns: ['id'], primary: true, where: null, expression: false },

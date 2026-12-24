@@ -165,7 +165,7 @@ describe('wrangler.jsonc', () => {
     expect(config.name).toBe('microns-ops');
     expect(config.main).toBe('src/index.ts');
     expect(config.compatibility_date).toBe('2026-09-01');
-    expect(config.compatibility_flags).toEqual(['nodejs_compat']);
+    expect(config.compatibility_flags).toEqual(['nodejs_compat', 'global_fetch_strictly_public']);
     expect(config.$schema).toBe('./node_modules/wrangler/config-schema.json');
   });
 

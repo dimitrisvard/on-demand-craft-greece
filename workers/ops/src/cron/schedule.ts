@@ -28,6 +28,7 @@ export type JobId =
   | 'retranslate'
   | 'ops-digest'
   | 'daily-digest'
+  | 'translation-check'
   | 'marketing-followups'
   | 'marketing-warmup';
 
@@ -64,6 +65,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },
+  // Roadmap WP 7.6: a sample of the public pages per language (src/content/translation-check-run.ts), Tuesdays.
+  { job: 'translation-check', cron: '10 5 * * 2', gate: { flag: 'agent.translation_check' }, action: 'inline' },
   { job: 'marketing-followups', cron: '5 * * * *', gate: { varName: 'MARKETING_FOLLOWUPS_ENABLED' }, action: 'inline' },
   { job: 'marketing-warmup', cron: '5 0 * * *', gate: { varName: 'MARKETING_WARMUP_ENABLED' }, action: 'inline' },
 ] satisfies ScheduleEntry[]);

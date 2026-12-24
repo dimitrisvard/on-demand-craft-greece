@@ -35,7 +35,12 @@ export const FLAG_GROUPS = {
 
 export type FlagGroup = keyof typeof FLAG_GROUPS;
 
-export type FlagNeed =
+export type FlagNeed = FlagNeedKind & {
+  /** Only when the list `field` of the flag's value names `includes` (for example one tool of several). */
+  when?: { field: string; includes: string };
+};
+
+type FlagNeedKind =
   /** A secret, variable or binding. Several names: all of them, or one of them with any: true. worker 'site' = the
    *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops. */
   | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; first: string }
@@ -79,6 +84,9 @@ export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 
 /** What every agent that calls a model needs. */
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
+
+/** The calculators of middleware/tools/slugs.ts (TOOL_IDS; a test compares them: this file has no imports). */
+const CALCULATORS = ['bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart'] as const;
 
 /** '00:00' to '23:00'. */
 const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
@@ -181,6 +189,27 @@ export const FLAG_REGISTRY = {
       { field: 'time_zone', label: 'Time zone of the quiet hours', type: 'choice', options: ['Europe/Athens', 'Europe/Berlin', 'Europe/London', 'UTC'] },
     ],
   },
+  'agent.translation_check': {
+    group: 'reports',
+    label: 'Translation check',
+    summary: 'Reads some pages of every language once a week and lists English leftovers, wrong decimal signs and units, and broken links.',
+    edit: true,
+  },
+  'site.calculators': {
+    group: 'website',
+    label: 'Calculators',
+    summary: 'Shows free calculators for metal parts on the website, each with a button that takes the values into the quote form.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'live', first: 'Choose at least one calculator that visitors may use.' },
+      {
+        kind: 'table', table: 'public_estimate_rules', where: { tool: 'laser-cutting-cost', is_active: true }, when: { field: 'live', includes: 'laser-cutting-cost' },
+        first: 'Enter the rates for the laser cutting estimate, or leave that calculator out.',
+      },
+    ],
+    settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
+    public_values: ['live'],
+  },
   'mcp.remote': {
     group: 'reports',
     label: 'Access for AI assistants',
@@ -244,6 +273,13 @@ export function isFieldSet(v: unknown): boolean {
   if (typeof v === 'string') return v.trim() !== '';
   if (Array.isArray(v)) return v.length > 0;
   return v === true || (typeof v === 'number' && Number.isFinite(v));
+}
+
+/** True when a need counts for this value (FlagNeed.when). */
+export function needApplies(need: FlagNeed, value: Readonly<Record<string, unknown>>): boolean {
+  if (!need.when) return true;
+  const list = value[need.when.field];
+  return Array.isArray(list) && list.includes(need.when.includes);
 }
 
 const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;

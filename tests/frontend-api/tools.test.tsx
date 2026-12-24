@@ -1,0 +1,144 @@
+// Calculators in React (roadmap WP 7.6): the page (inputs, invalid values, quote link), the 404 page while a tool is
+// not live, the hand-over of the values to the quote form and the menu switch.
+// Globals: describe/it/expect/vi (tests/frontend-api/vitest.config.mjs).
+import { act, createElement } from 'react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
+import { useFormikContext, Formik } from 'formik';
+import { render } from './helpers';
+
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ i18n: { language: 'en' }, t: (_k: string, d?: string) => d ?? _k }),
+}));
+vi.mock('@/pages/NotFound', () => ({ default: () => createElement('p', { id: 'nf' }, 'not found') }));
+
+import CalculatorPrefill from '@/components/quote-form/CalculatorPrefill';
+import type { FormValues } from '@/components/quote-form/types';
+import { parseTools, resetTools, toolsInMenu } from '@/lib/tools';
+import { parseEntered, quoteQuery, valuesFromQuery } from '@/lib/toolValues';
+import ToolPage from '@/pages/ToolPage';
+import { TOOLS } from '../../middleware/tools/registry';
+import { TOOL_IDS } from '../../middleware/tools/slugs';
+import { initialValues } from '../../middleware/tools/view';
+
+const RATES = [{ material: 'steel', thickness_from_mm: 0, thickness_to_mm: 6, low_eur_per_m2: 100, high_eur_per_m2: 200, minimum_order_eur: null }]; // made up
+const answer = (live: readonly string[], rates: unknown[] = []) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ v: 1, live, rates }))));
+
+beforeEach(() => resetTools());
+
+async function settle() {
+  // the language file is a lazy chunk: the first load takes longer than a tick
+  for (let i = 0; i < 100 && (i < 8 || document.querySelector('[aria-busy]')); i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
+}
+async function open(path: string) {
+  const mounted = await render(createElement(HelmetProvider, null, createElement(MemoryRouter, { initialEntries: [path] },
+    createElement(Routes, null, createElement(Route, { path: '/:lang/tools/:slug', element: createElement(ToolPage) })))));
+  await settle();
+  return mounted;
+}
+const enter = async (id: string, value: string) => act(async () => {
+  const el = document.getElementById(id) as HTMLInputElement;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value);
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+});
+const quoteLink = () => document.querySelector<HTMLAnchorElement>('#result a')!.getAttribute('href')!;
+
+describe('the page', () => {
+  it('calculates while typing, takes a comma, and the quote button carries the values', async () => {
+    answer(['sheet-weight']);
+    const page = await open('/de/tools/blechgewicht-berechnen');
+    expect(document.querySelector('h1')!.textContent).toBe('Blechgewicht berechnen');
+    expect(document.getElementById('result')!.textContent).toContain('7,85 kg');
+    await enter('calc-thickness_mm', '2,5');
+    expect(document.getElementById('result')!.textContent).toContain('9,813 kg');
+    expect(quoteLink()).toBe('/de/angebot?calc=sheet-weight&material=structural-steel-s235-s355&length_mm=1000&width_mm=500&thickness_mm=2.5&quantity_pcs=1');
+    await enter('calc-thickness_mm', 'abc');
+    expect(document.getElementById('calc-thickness_mm')!.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById('result')!.textContent).not.toContain('kg');
+    expect(quoteLink()).toBe('/de/angebot');
+    page.unmount();
+  });
+
+  it('shows the 404 page for a tool that is not live, a wrong address and after a failed request', async () => {
+    answer(['thread-chart']);
+    for (const path of ['/en/tools/sheet-metal-weight-calculator', '/en/tools/metrische-gewinde-tabelle']) {
+      const page = await open(path);
+      expect(document.getElementById('nf'), path).not.toBeNull();
+      page.unmount();
+    }
+    resetTools();
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    const page = await open('/en/tools/metric-thread-chart');
+    expect(document.getElementById('nf')).not.toBeNull();
+    page.unmount();
+  });
+});
+
+describe('entered values', () => {
+  it('one plain number with a point or a comma, nothing else', () => {
+    expect([parseEntered('2,5'), parseEntered(' 2.5 '), parseEntered('−3')]).toEqual([2.5, 2.5, -3]);
+    for (const bad of ['', '1,000.5', '1e9', '0x10', '2 mm', 'Infinity']) expect(parseEntered(bad), bad).toBeNaN();
+  });
+
+  it('every tool survives the way through the address; a bad value is refused', () => {
+    for (const id of TOOL_IDS) {
+      const values = initialValues(TOOLS[id], RATES);
+      expect(valuesFromQuery(quoteQuery(id, values, RATES), RATES)).toEqual({ id, values });
+    }
+    expect(valuesFromQuery('?calc=sheet-weight&material=gold&length_mm=1&width_mm=1&thickness_mm=1&quantity_pcs=1', [])).toBeNull();
+    expect(valuesFromQuery('?calc=nope', [])).toBeNull();
+    expect(quoteQuery('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), length_mm: 0 }, [])).toBe('');
+  });
+
+  it('an answer of another shape counts as nothing live', () => {
+    for (const bad of [null, {}, { v: 2, live: [], rates: [] }, { v: 1, live: 'x', rates: [] }]) expect(parseTools(bad)).toBeNull();
+    expect(parseTools({ v: 1, live: ['thread-chart', 'other'], rates: [] })!.live).toEqual(['thread-chart']);
+  });
+});
+
+describe('the quote form', () => {
+  async function prefill(search: string): Promise<FormValues['parts']> {
+    window.history.replaceState(null, '', `/en/quote${search}`);
+    let parts: FormValues['parts'] = [];
+    const Watch = () => { parts = useFormikContext<FormValues>().values.parts; return null; };
+    const mounted = await render(createElement(MemoryRouter, { initialEntries: ['/en/quote'] }, createElement(Routes, null, createElement(Route, {
+      path: '/:lang/quote',
+      element: createElement(Formik, { initialValues: { parts: [] } as unknown as FormValues, onSubmit: () => {}, children: createElement('div', null, createElement(CalculatorPrefill), createElement(Watch)) }),
+    }))));
+    await settle();
+    mounted.unmount();
+    return parts;
+  }
+
+  it('gets one part with the values, and the address is clean afterwards', async () => {
+    answer(TOOL_IDS, RATES);
+    const parts = await prefill(`${quoteQuery('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), material: 'stainless-steel-304', quantity_pcs: 20 }, [])}&utm_source=x`);
+    expect(parts).toHaveLength(1);
+    expect(parts[0]).toMatchObject({ process: 'sheet-metal', material: 'stainless-steel', materialSubtype: '304', thickness: '2', quantity: 20 });
+    expect(parts[0].comments).toContain('From the calculator: Sheet weight');
+    expect(parts[0].comments).toContain('Length: 1000 mm');
+    expect(window.location.search).toBe('?utm_source=x');
+  });
+
+  it('never carries an estimated price', async () => {
+    answer(TOOL_IDS, RATES);
+    const [part] = await prefill(quoteQuery('laser-cutting-cost', initialValues(TOOLS['laser-cutting-cost'], RATES), RATES));
+    expect(part).toMatchObject({ process: 'laser-cutting', material: 'steel' });
+    expect(part.comments).not.toMatch(/EUR|cost range/);
+  });
+
+  it('gets nothing from a tool that is not live or a changed address', async () => {
+    answer(['thread-chart']);
+    expect(await prefill(quoteQuery('sheet-weight', initialValues(TOOLS['sheet-weight']), []))).toEqual([]);
+    expect(await prefill('?calc=thread-chart&thread=M9999')).toEqual([]);
+    expect(window.location.search).not.toContain('calc');
+  });
+});
+
+it('the menu shows the link only when the page says that a tool is live', () => {
+  expect(toolsInMenu()).toBe(false);
+  document.head.insertAdjacentHTML('beforeend', '<meta name="mh-tools" content="thread-chart" />');
+  expect(toolsInMenu()).toBe(true);
+  document.querySelector('meta[name="mh-tools"]')!.remove();
+});

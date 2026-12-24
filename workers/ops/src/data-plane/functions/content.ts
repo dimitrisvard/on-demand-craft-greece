@@ -74,6 +74,7 @@ import { submitIndexNow } from '../../content/indexnow';
 import { blogSegment, LANGUAGE_NAMES, TARGET_LANGS } from '../../content/languages';
 import { selectAll } from '../../content/paged';
 import { listKey, purgeSeoKeys, translationsKey } from '../../content/seo-purge';
+import { liveTools } from '../../content/live-tools';
 import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_LANGUAGES, SITEMAP_PAGE_COLUMNS, sortLikeLive, type SitemapArticle, type SitemapPageRow } from '../../content/sitemap-xml';
 import { TRANSLATE_META_PROMPT_ID, TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage, TranslationRejectedError } from '../../content/translate';
 import { DbError, type Db } from '../../db/postgrest';
@@ -561,7 +562,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
       selectAll<SitemapPageRow & { id: string }>(db, 'content_pages', { columns: SITEMAP_PAGE_COLUMNS, filters: [['status', 'eq', 'published']] }),
       selectAll<SitemapPageRow & { id: string }>(db, 'service_pages', { columns: SITEMAP_PAGE_COLUMNS, filters: [['status', 'eq', 'published']] }),
     ]);
-    const build = buildSitemapXml(articles, { siteUrl: site, today: fc.now().toISOString().slice(0, 10), pageDates: pageDatesFromRows(contentRows, serviceRows) });
+    const build = buildSitemapXml(articles, { siteUrl: site, today: fc.now().toISOString().slice(0, 10), pageDates: pageDatesFromRows(contentRows, serviceRows), tools: await liveTools(env, db) });
     const publicUrl = `${site}/storage/v1/object/public/${SITEMAP_STORAGE_KEY}`;
 
     let uploaded: { filename: string; success: boolean; publicUrl: string | null; error?: string };

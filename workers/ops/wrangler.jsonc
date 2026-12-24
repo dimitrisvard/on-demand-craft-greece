@@ -44,7 +44,9 @@
   "main": "src/index.ts",
   // Must stay >= 2025-04-01 (nodejs_compat populates process.env from that date on; api/*.js read it).
   "compatibility_date": "2026-09-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: a request to our own zone (the weekly translation check reads www) reaches the site
+  // Worker as a visitor's would; without it fetch() goes to the origin server and skips Workers.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": false,
   "preview_urls": false,
   "observability": {

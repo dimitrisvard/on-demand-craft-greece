@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Kalkulačky",
+    "indexTitle": "Kalkulačky pro kovové díly",
+    "indexDescription": "Bezplatné kalkulačky: rozvinutá délka, hmotnost plechu, uložení podle ISO 286 a metrické závity. Každá stránka uvádí vzorec a zdroj hodnot.",
+    "indexH1": "Kalkulačky pro díly a výkresy",
+    "indexLead": "Malé nástroje pro čísla, která hledáte při kreslení dílu. Každá stránka ukazuje svůj vzorec a zdroj.",
+    "indexList": "Všechny kalkulačky",
+    "inputs": "Vaše hodnoty",
+    "result": "Výsledek",
+    "formula": "Vzorec",
+    "source": "Zdroj",
+    "notes": "Dobré vědět",
+    "other": "Další kalkulačky",
+    "all": "Všechny kalkulačky",
+    "invalid": "Zkontrolujte označené hodnoty. Chybí nebo jsou mimo rozsah této kalkulačky.",
+    "range": "{from} až {to}",
+    "quote": "Poptat s těmito hodnotami",
+    "quoteHint": "Zadané hodnoty se přenesou do poptávkového formuláře.",
+    "from": "Z kalkulačky",
+    "ctaTitle": "Potřebujete díl vyrobit?",
+    "ctaText": "Pošlete nám výkres nebo 3D model. Dostanete nabídku na svůj díl přímo od výrobce.",
+    "contact": "Promluvit s technikem",
+    "notOffer": "Toto je odhad, ne nabídka."
+  },
+  "families": {
+    "steel": "Ocel",
+    "stainless-steel": "Nerezová ocel",
+    "aluminum": "Hliník",
+    "titanium": "Titan",
+    "copper": "Měď",
+    "brass": "Mosaz",
+    "plastic": "Plast"
+  },
+  "words": {
+    "clearance": "Uložení s vůlí",
+    "transition": "Přechodné uložení",
+    "interference": "Uložení s přesahem"
+  },
+  "labels": {
+    "thickness_mm": "Tloušťka plechu",
+    "inside_radius_mm": "Vnitřní poloměr ohybu",
+    "bend_angle_deg": "Úhel ohybu",
+    "k_factor": "K-faktor",
+    "leg_a_mm": "Rameno a, vnější",
+    "leg_b_mm": "Rameno b, vnější",
+    "material": "Materiál",
+    "length_mm": "Délka",
+    "width_mm": "Šířka",
+    "quantity_pcs": "Počet dílů",
+    "nominal_mm": "Jmenovitý rozměr",
+    "hole_class": "Tolerance díry",
+    "shaft_class": "Tolerance hřídele",
+    "thread": "Závit",
+    "flat_length_mm": "Rozvinutá délka",
+    "bend_allowance_mm": "Délka neutrální osy (BA)",
+    "bend_deduction_mm": "Odečet ohybu (BD)",
+    "outside_setback_mm": "Vnější odsazení (OSSB)",
+    "mass_per_piece_kg": "Hmotnost dílu",
+    "mass_total_kg": "Celková hmotnost",
+    "mass_per_area_kg_m2": "Plošná hmotnost",
+    "density_g_cm3": "Hustota",
+    "cost_range_eur": "Orientační rozpětí nákladů",
+    "area_total_m2": "Celková plocha plechu",
+    "fit": "Druh uložení",
+    "clearance_um": "Vůle",
+    "hole_size_mm": "Rozměr díry",
+    "hole_deviation_um": "Úchylky díry",
+    "shaft_size_mm": "Rozměr hřídele",
+    "shaft_deviation_um": "Úchylky hřídele",
+    "tapping_drill_mm": "Vrták pro závit",
+    "pitch_mm": "Rozteč (P)",
+    "pitch_diameter_mm": "Střední průměr (d₂)",
+    "minor_diameter_mm": "Malý průměr (d₁)",
+    "root_diameter_mm": "Průměr jádra (d₃)",
+    "stress_area_mm2": "Výpočtový průřez (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Rozvinutá délka",
+      "title": "Výpočet rozvinuté délky plechu",
+      "description": "Vypočítejte rozvinutou délku a odečet ohybu ohýbaného plechového dílu z tloušťky, vnitřního poloměru, úhlu a K-faktoru.",
+      "h1": "Výpočet rozvinuté délky plechu",
+      "lead": "Zjistěte rozvinutou délku plechového dílu s jedním ohybem a odečet ohybu.",
+      "formula": "BA je délka neutrální osy v ohybu. K udává, jak hluboko tato osa v plechu leží, jako podíl tloušťky.",
+      "notes": [
+        "Měřte každé rameno od hrany k vnějšímu rohu. Úhel je ten, o který se plech ohýbá, rovný plech má tedy 0°.",
+        "K-faktor závisí na materiálu, nástroji a způsobu ohýbání. 0,33 je jen příklad. Použijte hodnotu dílny, která díl ohýbá, nebo změřte zkušební ohyb."
+      ],
+      "charts": [
+        "Neutrální osa a odečet při poloměru rovném tloušťce"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Hmotnost plechu",
+      "title": "Výpočet hmotnosti plechu",
+      "description": "Vypočítejte hmotnost ocelového, nerezového, hliníkového a měděného plechu z délky, šířky a tloušťky, s tabulkou v kg na metr čtvereční.",
+      "h1": "Výpočet hmotnosti plechu",
+      "lead": "Hmotnost rovného plechu nebo přístřihu z rozměrů, tloušťky a materiálu.",
+      "formula": "Hmotnost je délka krát šířka krát tloušťka krát hustota. Metr čtvereční o tloušťce 1 mm má objem jeden litr.",
+      "notes": [
+        "Hustoty jsou stejné jako na našich stránkách materiálů. Otvory a výřezy se neodečítají.",
+        "Válcovaný plech se může od jmenovité tloušťky lišit v toleranci normy, proto váha může ukázat trochu jinou hodnotu."
+      ],
+      "charts": [
+        "Hmotnost v kg na metr čtvereční"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Cena řezání laserem",
+      "title": "Odhad ceny laserového řezání",
+      "description": "Orientační rozpětí nákladů na plechové díly řezané laserem podle rozměrů, tloušťky, materiálu a počtu kusů. Odhad, ne nabídka.",
+      "h1": "Odhad ceny laserového řezání",
+      "lead": "Podívejte se na orientační rozpětí nákladů na ploché laserové díly, než pošlete výkres.",
+      "formula": "Odhad je plocha krát faktor. Plocha je obdélník opsaný kolem dílu krát počet kusů. Faktor f má pro materiál a tloušťku dolní a horní hodnotu na metr čtvereční.",
+      "notes": [
+        "Je to orientační rozpětí, ne nabídka. Délka obrysu, otvory, skládání, povrchová úprava a doprava v něm nejsou.",
+        "Platí cena uvedená v naší nabídce k vašemu výkresu."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Uložení a tolerance",
+      "title": "Uložení ISO 286 a tabulka tolerancí",
+      "description": "Mezní rozměry díry a hřídele podle ISO 286 do 500 mm: úchylky, vůle nebo přesah a tabulky běžných tolerančních tříd.",
+      "h1": "Uložení a tolerance podle ISO 286",
+      "lead": "Zadejte jmenovitý rozměr a dvě toleranční třídy. Získáte mezní rozměry a druh uložení.",
+      "formula": "ISO 286 odvozuje tolerance z hodnoty i, kde D je geometrický průměr rozsahu rozměrů. Ostatní písmena vycházejí ze vzorců, jako jsou ty nahoře.",
+      "notes": [
+        "Zobrazené hodnoty jsou tabulkové hodnoty ISO 286. Pokud se tabulka a zaokrouhlený vzorec liší, platí podle normy tabulka.",
+        "Záporná vůle je přesah."
+      ],
+      "charts": [
+        "Běžné tolerance děr, úchylky v µm",
+        "Běžné tolerance hřídelí, úchylky v µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metrické závity",
+      "title": "Tabulka metrických závitů s vrtáky",
+      "description": "Metrické závity ISO od M1,6 do M39: rozteč, střední průměr, malý průměr, výpočtový průřez a vrták pro závit, hrubé i jemné.",
+      "h1": "Tabulka metrických závitů",
+      "lead": "Rozměry metrických závitů ISO od M1,6 do M39, hrubých i jemných, s vrtákem pro závit.",
+      "formula": "Všechny průměry vycházejí ze jmenovitého průměru d a rozteče P. Poslední řádek je vrták pro závit.",
+      "notes": [
+        "Vrták odpovídá běžnému pravidlu pro řezané závity: jmenovitý průměr minus rozteč. Zvolte nejbližší vrták. Tvářené závity potřebují větší díru.",
+        "Tabulka uvádí základní rozměry bez tolerancí."
+      ],
+      "charts": [
+        "Hrubé závity",
+        "Jemné závity"
+      ]
+    }
+  }
+}

@@ -47,6 +47,7 @@ import { canonicalRedirect, isAppPath, isLanguageLessUnknown } from './seo-routi
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
 import { handleSiteFlags, SITE_FLAGS_PATH } from './site-flags';
 import { hasStaticFile, serveStatic } from './static';
+import { handleTools, TOOLS_PATH } from './tools';
 
 type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'og-card' | 'seo' | 'static';
 
@@ -117,6 +118,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
+    // 3a3. Live calculators and the rates of the cost estimate for the React pages (src/tools.ts).
+    if (url.pathname === TOOLS_PATH) return await handleTools(request, env);
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only

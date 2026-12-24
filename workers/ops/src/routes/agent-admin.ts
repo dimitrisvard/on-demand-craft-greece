@@ -276,7 +276,7 @@ export function createAgentAdminHandlers(
     if (edit.enabled) {
       const all = registry[edit.key].needs ?? [];
       const touched = new Set(settings.map(([field]) => field));
-      const needs = row.enabled ? all.filter((n) => n.kind === 'value' && touched.has(n.field)) : all;
+      const needs = row.enabled ? all.filter((n) => (n.kind === 'value' && touched.has(n.field)) || (n.when !== undefined && touched.has(n.when.field))) : all;
       const missing = await missingNeeds({ needs }, value, { env: c.env, siteNames: c.var.call.siteNames, db: ports.db });
       if (missing.length > 0) {
         log('agent flag', { key: edit.key, outcome: 'needs_first' });

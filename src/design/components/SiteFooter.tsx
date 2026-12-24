@@ -5,7 +5,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CONTACT } from '../facts';
-import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
+import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV, TOOLS_NAV } from '../nav';
+import { toolsInMenu } from '@/lib/tools';
 import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
 import { legalCopy } from '../../../middleware/labels/legalLabels';
 
@@ -58,7 +59,7 @@ export function SiteFooter() {
             <p className="m-0">{t('mh_footer_place', CONTACT.place)}</p>
           </div>
           {col(t('mh_nav_capabilities', 'Capabilities'), [...SERVICES_NAV.map((s) => ({ path: `/services/${s.slug}`, label: t(s.key, s.label) })), { path: '/services', label: t('mh_nav_all_capabilities', 'Compare all capabilities') }])}
-          {col(t('mh_nav_resources', 'Resources'), [materialsLink, ...RESOURCES_NAV.map((r) => ({ path: r.path, label: t(r.key, r.label) })), { path: '/industries', label: t('mh_nav_industries', 'Industries') }])}
+          {col(t('mh_nav_resources', 'Resources'), [materialsLink, ...(toolsInMenu() ? [...RESOURCES_NAV, TOOLS_NAV] : RESOURCES_NAV).map((r) => ({ path: r.path as string, label: t(r.key, r.label) as string })), { path: '/industries', label: t('mh_nav_industries', 'Industries') }])}
           {col(t('mh_nav_company', 'Company'), COMPANY_NAV.map((r) => ({ path: r.path, label: t(r.key, r.label) })))}
           {col(t('mh_footer_legal', 'Legal'), [
             { path: '/legal-notice', label: t('mh_footer_legal_notice', 'Legal notice') },

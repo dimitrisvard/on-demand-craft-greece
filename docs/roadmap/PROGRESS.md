@@ -14,6 +14,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
+| 36 | WP 7.6 Calculators and translation checker | partial (findings wait for the table of WP 1.6) | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -93,6 +94,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
+- Calculators (`middleware/tools/`, used by Worker and React): a new tool = its id and 14 slugs in `slugs.ts`, a pure
+  function in `compute/` (unit in every field name), its expected values with the source in `expected/*.json`, one entry
+  in `registry.ts` (inputs, outputs, formula, source, charts) and its texts in `i18n/<lang>.json`. Page, sitemap, 404 while
+  not live, dashboard choice and quote hand-over follow. A tool that prints money also goes into `NEEDS_RATES`.
+  Live tools: `readTools(env)` on the site, `liveTools(env, db)` in ops, `useTools()` in React.
+- A need of a flag may depend on a setting: `when: { field, includes }` in `needs`.
+- Checks on public pages: `checkPage(html, lang)` in `workers/ops/src/content/translation-check.ts` (pure). The run
+  (`translation-check-run.ts`) hands its findings to `SiteFindings.record()`; give it a writer for `site_findings`.
+- microns-ops may request pages of our own site: `global_fetch_strictly_public` in its `wrangler.jsonc`.
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
@@ -103,8 +113,31 @@ What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
+- WP 7.6: a new address `GET /api/tools` answers the list of live calculators (empty today). The site asks it only on a calculator page.
 
 ## Entries
+
+### WP 7.6 Calculators and translation checker
+
+Changed: five calculators (bend allowance, sheet weight, laser-cutting cost estimate, ISO 286 fits, metric threads) as an
+index and one page each in 14 languages (`/<lang>/tools/...`), rendered by the Worker and React from one view model, with
+formula and source printed. The button "quote with these values" opens the quote form with one part filled in; an
+estimated price is never carried over. New `GET /api/tools` names the live tools and the rates. Table
+`public_estimate_rules`, empty: without a rate the cost estimate is not live and the dashboard refuses to put it live.
+Weekly job `translation-check` (Tuesday 05:10 UTC): 12 pages per language, another part of the sitemap each week.
+Partial: WP 1.6 (`site_findings`) had not landed. The checker writes through the interface `SiteFindings`; until a writer
+is passed in `run-schedule.ts`, the first 18 findings are kept in the output of the run, and nothing goes to the digest.
+Checked: values against the files in `middleware/tools/expected/` (each names its source); Worker pages in 14 languages;
+flag, rates and sitemap on the migrated test database; React page, hand-over and menu. Local Worker with local D1 and KV
+in a browser at 390 and 1280 px, German: all pages, prefilled form, menu, change to French
+(`screenshots/wp-7-6-calculator-390.png`). The page checks ran read-only over about 200 live pages in all languages.
+Flags: `site.calculators` (`value.live` = the tools that answer) and `agent.translation_check`, both off.
+Migrations: three: table `public_estimate_rules`, the two flags.
+Deploy: pending. microns-ops first (table, flags, sitemap), then the site.
+Tests changed on purpose: counts of tables, flags and flag revisions, schedule lists, compatibility flags of
+microns-ops, and `seo-soft404` (a rendered page now also reads the flag `site.calculators`).
+Not checked: the weekly job against the live site from the deployed Worker; translations by a native speaker.
+Owner: C7 in `OWNER-TASKS.md`.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
 

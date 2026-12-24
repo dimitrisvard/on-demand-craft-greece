@@ -43,6 +43,7 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
+import { renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
   fetchArticleMeta,
@@ -57,9 +58,10 @@ import {
   type SupabaseIo,
 } from './supabase';
 import { isClientRoute } from './clientRoutes';
-import { contentAliasRedirectTarget } from '../../../../middleware/legal';
+import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
+import { readTools } from '../tools';
 import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from '../og/card';
 export { FLAG_READ_TIMEOUT_MS, fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
 
@@ -218,7 +220,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
     // Every request gets the full SSR body injected into a <article id="seo-content"> sibling of <div id="root">
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
-    const shell = await fetchShell(env, url);
+    // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
+    const [shell, tools] = await Promise.all([fetchShell(env, url), readTools(env)]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -452,6 +455,26 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         break;
       }
 
+      case 'tools-index':
+      case 'tool-detail': {
+        // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
+        // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
+        const rendered = renderToolRoute(route, tools);
+        if (!rendered) {
+          const missing = notFoundResponse(shell, route.lang);
+          if (!tools.failed) return missing;
+          missing.headers.set('Retry-After', '120');
+          missing.headers.set('Cache-Control', 'no-store');
+          return new Response(missing.body, { status: 503, headers: missing.headers });
+        }
+        meta = rendered.meta;
+        canonicalPath = rendered.canonicalPath;
+        hreflangTags = rendered.hreflangTags;
+        bodyHtml = rendered.bodyHtml;
+        jsonLdBlocks = rendered.jsonLd;
+        break;
+      }
+
       case 'service-sub': {
         // Service sub-pages: static, from middleware/data/serviceSubs.ts and the language files (no Supabase lookup).
         const rendered = renderServiceSubRoute(route);
@@ -568,9 +591,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (out) out.card = card;
     meta = { ...meta, image: ownImage ?? cardUrl(SITE_BASE, canonicalPath), imageAlt: card.heading };
 
-    const modifiedHtml = rewriteHtml(originalHtml, {
+    if (tools.live.length > 0 && bodyHtml) bodyHtml = withToolsLink(bodyHtml, route.lang, educationPath(route.lang));
+    let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
     });
+    // The React header and footer show the link "Calculators" when this tag is there (src/lib/tools.ts).
+    if (tools.live.length > 0) modifiedHtml = modifiedHtml.replace('</head>', `  <meta name="mh-tools" content="${tools.live.join(' ')}" />\n  </head>`);
 
     return new Response(modifiedHtml, {
       status: 200,

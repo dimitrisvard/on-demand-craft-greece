@@ -4,7 +4,7 @@
 // request exists (UploadProgressPanel, uploadRfqFile), the success routing and the consent. New here: the draft
 // (values, never files) is kept in localStorage and restored, errors show next to their fields, focus moves to the
 // first one, and "Next" scrolls to the top of the form and focuses the step heading.
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef, useMemo } from 'react';
 import { Formik, Form, type FormikProps, type FormikHelpers } from 'formik';
 import { Check } from 'lucide-react';
 import * as Yup from 'yup';
@@ -26,6 +26,9 @@ import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import { QuoteSummary } from './QuoteSummary';
 import { buildSchemas, errorsFromYup, type StepKey } from './validation';
 import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
+
+// Values of a calculator in the address (roadmap WP 7.6); nothing is loaded without them.
+const CalculatorPrefill = lazy(() => import('./CalculatorPrefill'));
 
 const initialValues: FormValues = {
   // Contact (step 2)
@@ -105,6 +108,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const tr = t as unknown as Translate;
   const draftKey = skipCompanyStep ? DRAFT_KEY_PORTAL : DRAFT_KEY_PUBLIC;
   const [restored, setRestored] = useState<FormValues | null>(() => parseDraft(readStorage(draftKey), initialValues, Date.now()));
+  const [fromCalculator] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('calc'));
   const [formKey, setFormKey] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
   const [prefillValues, setPrefillValues] = useState<Partial<typeof initialValues> | null>(null);
@@ -580,6 +584,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           return (
             <Form noValidate>
               <DraftAutosave values={values} storageKey={draftKey} enabled={!isSubmitting} />
+              {fromCalculator && <Suspense fallback={null}><CalculatorPrefill /></Suspense>}
 
               <nav aria-label={t('mh_quote_steps_label', 'Quote steps')} className="mb-6 rounded-[10px] border border-mh-rule bg-white px-4 py-3 sm:px-5">
                 <p className="m-0 mb-2 text-[14px] font-semibold text-mh-muted sm:hidden">

@@ -136,6 +136,11 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
+- **C7 Calculators:** Settings → Automation flags → **Calculators**: choose the calculators visitors may use and switch it on.
+  Read the pages in the languages you know first. They enter the sitemap with its next daily build.
+  - The laser cutting estimate stays off until it has rates. Send them for each material and thickness range as a lowest
+    and a highest price in EUR per square metre of sheet, and a minimum order value if there is one. Visitors can see these rates.
+  - **Translation check** on the same page reads some pages of each language every Tuesday and lists what looks wrong. It sends nothing.
 
 ## D. After each deploy (5 minutes)
 
