@@ -7,6 +7,8 @@
 //   resume-parked   a run parked on flag_off, budget or llm_unavailable: event 'agent-resumed' to its Workflow
 //                   instance; an instance that has ended (or that the runtime reports as not found) closes the run
 //                   'cancelled' (instance_ended); any other Workflows error is retried
+//   rfq-suggest     the files of a web request are read for a suggestion (src/rfq-suggest/); agent.rfq_suggest off or
+//                   the monthly cap reached -> acked, the dispatcher sends it again while the request is new
 //   card            a notice card of a consumer or cron unit, without buttons, through notify(); a passing failure is
 //                   retried, any other or the last one is acked, logged and counted in the daily digest
 //   decision        a decision on a card of a run without a Workflow instance (decide() sends it): reply_pick cards
@@ -41,6 +43,7 @@ import type { CardV1 } from '../agents/cards/index';
 import { announceEvent } from '../notify/digest';
 import { isTransient, notifyVia, type Notice } from '../notify/index';
 import type { NotifyType } from '../notify/rules';
+import { failRfqSuggest, handleRfqSuggest } from '../rfq-suggest/index';
 import type { AgentEventV1, BusinessEventMessageV1, DecisionMessageV1 } from './messages';
 
 /** Attempts of one message (first delivery + max_retries 3 of wrangler.jsonc). */
@@ -163,6 +166,14 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
       return orderCreated(env, body);
     case 'resume-parked':
       return resumeParked(env, ports, body);
+    case 'rfq-suggest':
+      try {
+        return await handleRfqSuggest(env, ports, body, attempts);
+      } catch (error) {
+        if (attempts < MAX_ATTEMPTS) throw error;
+        await failRfqSuggest(ports, body);
+        return 'failed';
+      }
     case 'card':
       return sendCard(env, ports, body, attempts);
     case 'decision':

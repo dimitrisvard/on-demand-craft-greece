@@ -9,6 +9,7 @@ export interface CustomerCatalogue {
     next_heading: string; step1: string; step2: string; step3: string; add: string;
     portal: string; portal_button: string;
   };
+  rfq_received_email: { subject: string; thanks: string; files_count: string; add: string };
   contact_reply: {
     subject: string; heading: string; body: string; your_message: string; next_heading: string;
     next1: string; next2: string; next3: string;

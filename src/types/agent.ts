@@ -420,6 +420,8 @@ export interface AgentCard {
   allowed_verbs: string[];
   /** Button texts of this card that differ from VERB_LABELS. */
   verb_labels?: Record<string, string>;
+  /** A second address, e.g. the drawing beside the reading. */
+  link?: { label: string; url: string };
   open_url: string;
 }
 
@@ -509,6 +511,16 @@ export interface InboundEmailRow {
   rfq_id?: string | null;
   agent_run_id?: string | null;
   error?: string | null;
+}
+
+/** The reading of the files of a web request (agent_runs.output.suggestion, workers/ops/src/rfq-suggest/). */
+export interface RfqSuggestion {
+  open: Array<{ part: number; fields: Array<'material' | 'quantity' | 'tolerance'> }>;
+  parts: Array<{ request_part: number | null; name: string } & Record<'quantity' | 'material' | 'thickness_mm' | 'finish' | 'tolerance', { value: string | number | null; confidence: number }>>;
+  notes: string;
+  injection_suspected: boolean;
+  files_read: number;
+  files_total: number;
 }
 
 export interface FeatureFlagRow {

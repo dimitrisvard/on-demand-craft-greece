@@ -143,6 +143,18 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Tick **Show the news box** only after you approved its text.
   4. Later, if spam requests arrive: **Security check for quote requests**. First check that the security check shows on the contact page.
   5. To accept a quote, customers must then give a VAT number. Those without one write to you; you can accept for them in the dashboard.
+- **C8 Requests by e-mail:** Settings → Automation flags → **Read quote requests from e-mail**. Everything is off. C6 comes
+  with step 2.
+  1. Read `docs/roadmap/drafts/reading-requests-with-ai.md` (privacy policy) and answer "approved" or send
+     changes. Then do OW-9 of `docs/migration/MANUAL_STEPS.md` (mail routing). OW-18 is step 2 here; OW-19 (comparison with past
+     request mails) comes before step 3.
+  2. Leave the mode on `shadow` and switch it on for one week. Each mail gives a card without buttons and creates nothing. Compare
+     the cards with the real mails: "Open drawing" shows the drawing beside what was read.
+  3. If the cards are right, set the mode to `assist`: you confirm each request with a button. Do not use `auto`.
+  4. Then tick **Send the customer a confirmation mail**. Send a request with a drawing from a private address, confirm the card:
+     one mail in the language of your request must arrive. Platform mails such as Techpilot get none; write to those contacts yourself.
+  5. **Read drawings of web requests** is separate: it shows a suggestion on the request page when a customer left material,
+     quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
 
 ## D. After each deploy (5 minutes)
 

@@ -203,7 +203,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
   };
 }
 
-function portalButton(url: string, label: string): string {
+export function portalButton(url: string, label: string): string {
   return `<p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;background:#007C7C;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold">${escapeHtml(label)}</a></p>`;
 }
 

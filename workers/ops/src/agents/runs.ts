@@ -18,7 +18,7 @@
 //     written with the smallest cost (0.0001) and output.price_missing, so exit gate 4 never sees an unpriced call.
 //   - idempotency keys start with '<agent>:' or a fixed prefix (rfq_intake: the message_id_sha256; quote:
 //     '<rfq_id>:v<n>'; post-order: the order id; cad: the cad_jobs id; stock notices:
-//     'post_order.stock:<material_id>:<minute>').
+//     'post_order.stock:<material_id>:<minute>'; rfq_intake.ack and rfq_suggest: the RFQ id).
 //   - The daily cap counts the runs of one agent key, so work that must not use up an agent's cap runs under a key
 //     of its own (MaterialStock's daily stock notices are 'post_order.stock', not 'post_order').
 // Phase 5 extends AgentKey in this file and changes nothing else here.
@@ -40,6 +40,10 @@ export { isAlreadyExists } from './ids';
 /** Values of agent_runs.agent written by Phase 4 (CHECK ^[a-z0-9_]+(\.[a-z0-9_]+)*$). */
 export type AgentKey =
   | 'rfq_intake'
+  /** The acknowledgement mail of a request that came by e-mail: one run per RFQ (src/mail-out/rfq-ack.ts; no LLM call). */
+  | 'rfq_intake.ack'
+  /** Suggestions read from the files of a web request (src/rfq-suggest/). */
+  | 'rfq_suggest'
   | 'quote'
   | 'post_order'
   /** MaterialStock's daily stock notices (no LLM call; outside PostOrderWorkflow's daily cap). */

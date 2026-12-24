@@ -45,6 +45,9 @@
 //   copy-file-<n>, insert-files   RFQ files at rfq/<rfq_id>/<file_id>-<safe> and their rfq_files rows
 //   enqueue-cad         one cad_jobs row + cad-jobs message per STEP/STL/DXF file; RfqThread.expectCadJobs
 //   start-quote         QuoteWorkflow 'quote-<rfq_id>-v1' when agent.quote is on ("already exists" = success)
+//   acknowledge         roadmap WP 2.2: one mail to the sender, only while value.ack is true and after a person confirmed
+//                       in mode 'assist' (all rules: src/mail-out/rfq-ack.ts). It never fails the run; acknowledge-failed
+//                       closes its record when every try failed
 //   notify-and-close    run 'succeeded' with usage and cost; notice card with the RFQ link
 // Every step after open-run runs inside one try/catch: a step that throws ends in step 'fail-run', which puts
 // the run behind a failure card (Retry restarts the instance from that step; Dismiss closes it) and marks the
@@ -58,6 +61,8 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig, type WorkflowTimeoutDuration } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
 import { cleanLanguage } from '../../../shared/src/business/attribution';
+import { d1Driver } from '../../../shared/src/data/driver';
+import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { request, isWaitTimeout, waitWithReminder } from '../agents/approval';
 import {
@@ -71,9 +76,12 @@ import {
   routedMailCard,
   routeItemsCard,
   shadowCard,
+  READING_PARTS,
   VERB_PROCESS,
   type FollowUpCardInput,
   type IntakeCardInput,
+  type PartReading,
+  type ReadField,
 } from '../agents/cards/intake';
 import { maskEmail, type CardV1 } from '../agents/cards/index';
 import { isConfigMissing, need } from '../agents/config';
@@ -134,9 +142,10 @@ import { bodyTextKey, rawKey, uuidV5 } from '../mail-in/safe-name';
 import { CAD_KINDS, RFQ_FILE_KINDS } from '../mail-in/sniff';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
 import { notifyVia } from '../notify/index';
+import { abandonRfqAck, ackText, sendRfqAck, type AckInput, type AckOutcome } from '../mail-out/rfq-ack';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports } from '../ports/index';
 import { matchReply, type ReplyHeaders, type ReplyMatch } from '../replies/match';
-import { BLOB, DB, LLM_CLASSIFY, LLM_EXTRACT, PURE } from './steps';
+import { BLOB, DB, LLM_CLASSIFY, LLM_EXTRACT, PURE, SEND } from './steps';
 import triagePrompt from '../agents/prompts/rfq_intake/triage.v1.md';
 import triageSchema from '../agents/prompts/rfq_intake/triage.v1.schema.json';
 import extractPrompt from '../agents/prompts/rfq_intake/extract.v1.md';
@@ -190,6 +199,8 @@ export interface IntakeDeps {
   match?: (db: Ports['db'], h: ReplyHeaders, o: { tenant_id: string; rules?: ReadonlyArray<1 | 2 | 3 | 4> }) => Promise<ReplyMatch>;
   /** Trusted authserv-id of Authentication-Results (CF_AUTHSERV_ID); tests pass their own. */
   authserv?: string | null;
+  /** For the sign-in link of the acknowledgement; tests pass their own. Default: D1. */
+  driver?: SqlDriver | null;
   /** Handlers of the mail routes; tests pass their own. */
   handlers?: RouteHandlers;
 }
@@ -265,7 +276,7 @@ interface ExtractSummary {
   language: string | null;
   confidence: number;
   injection_suspected: boolean;
-  parts: Array<{ refs: number[]; material: string | null; thickness_mm: number | null; process_hint: string }>;
+  parts: Array<{ refs: number[]; material: string | null; thickness_mm: number | null; process_hint: string; reading?: PartReading }>;
   unreadable: number;
 }
 
@@ -729,6 +740,9 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         dmarc_pass: signals.dmarc_pass,
         injection_suspected: triage.injection_suspected || extract.injection_suspected,
         unreadable: extract.unreadable,
+        reading: extract.parts.flatMap((part) => part.reading ?? []),
+        min_confidence: latest.min_confidence,
+        drawing: drawingOf(records, extract.parts),
       };
       return { mode: latest.mode, needs_card: d8.needs_card, reasons: d8.reasons as CardReason[], card };
     });
@@ -820,6 +834,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         customer_id: r.customer_id,
         parts: payload.parts.map((part) => ({ id: part.id, refs: (part.original_values.attachment_refs as number[]) ?? [] })),
         company_fallback: !x.company?.value,
+        language: language ?? null,
       };
     });
 
@@ -843,7 +858,10 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       return { started: true, instance_id };
     });
 
-    // 15 notify-and-close
+    // 15 acknowledge (only a card a person confirmed in mode 'assist' gets here)
+    const acknowledged = decision.mode === 'assist' && decision.needs_card ? await acknowledge(created, files.length, signals.automatic ?? null, contactKind === 'techpilot') : null;
+
+    // 16 notify-and-close
     await run('notify-and-close', DB, async () => {
       await closeRun(
         db,
@@ -862,6 +880,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
             confirmed: decision.needs_card,
             confirmed_by: confirmedBy,
             company_fallback: created.company_fallback,
+            ...(acknowledged ? { acknowledgement: acknowledged.outcome === 'not_sent' ? acknowledged.reason : acknowledged.outcome } : {}),
           },
         },
         acc,
@@ -870,7 +889,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         env,
         ports,
         'rfq_received',
-        createdCard({ run_id, site_origin: env.SITE_ORIGIN, rfq_id: created.rfq_id, rfq_number: created.rfq_number, company: extract.company, country: extract.country, parts: created.parts.length, files: files.length, cad_jobs: jobs.length, quote_started: quote.started }),
+        createdCard({ run_id, site_origin: env.SITE_ORIGIN, rfq_id: created.rfq_id, rfq_number: created.rfq_number, company: extract.company, country: extract.country, parts: created.parts.length, files: files.length, cad_jobs: jobs.length, quote_started: quote.started, ...(acknowledged && !(acknowledged.outcome === 'not_sent' && acknowledged.reason === 'switched_off') ? { acknowledgement: ackText(acknowledged) } : {}) }),
         run_id,
       );
       return true;
@@ -1017,6 +1036,29 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     return done();
   }
 
+  // ----- the acknowledgement of a confirmed request -----
+
+  /** Never throws: the request exists, and a mail that could not be sent must not put its run behind a failure card. */
+  async function acknowledge(rfq: { rfq_id: string; rfq_number: string; language: string | null }, fileCount: number, automatic: string | null, platform: boolean): Promise<AckOutcome | null> {
+    const input = async (): Promise<AckInput> => {
+      const row = await readRow();
+      // A sender rule counts here also while value.routes is off: a mail from a platform is never answered.
+      const byRule = await routeOfMail(db, row.from_email, row.subject);
+      return { rfq_id: rfq.rfq_id, rfq_number: rfq.rfq_number, files: fileCount, language: rfq.language, from_email: row.from_email, message_id: row.message_id, automatic, platform: platform || (byRule !== null && byRule !== 'request'), tenant_id: tenant, parent_run_id: run_id };
+    };
+    const d1 = (env as { DB?: D1Database }).DB;
+    const driver = d.driver !== undefined ? d.driver : d1 ? d1Driver(d1) : null;
+    try {
+      return await run('acknowledge', SEND, async () => sendRfqAck({ env, ports, driver }, await input()));
+    } catch {
+      try {
+        return await run('acknowledge-failed', DB, async () => abandonRfqAck({ ports }, { rfq_id: rfq.rfq_id, tenant_id: tenant }));
+      } catch {
+        return null;
+      }
+    }
+  }
+
   // ----- steps shared by the new-RFQ and the follow-up paths -----
 
   /** copy-file-<n> per RFQ file kind, then insert-files: rfq_files rows (one per sha256). */
@@ -1096,6 +1138,20 @@ function boundedParsed(value: RfqExtractV1): Record<string, unknown> {
   return json.length <= 32_768 ? (value as unknown as Record<string, unknown>) : { truncated: true, bytes: json.length };
 }
 
+/** The attachment to look at beside the reading: the first PDF or image, one a part names first. */
+function drawingOf(records: readonly AttachmentRecord[], parts: ReadonlyArray<{ refs: number[] }>): number | null {
+  const drawings = records.filter((r) => !r.inline && (r.kind === 'pdf' || r.kind === 'image')).map((r) => r.n);
+  const named = new Set(parts.flatMap((p) => p.refs));
+  return drawings.find((n) => named.has(n)) ?? drawings[0] ?? null;
+}
+
+function readField(field: { value: unknown; confidence: unknown } | null | undefined, unit = ''): ReadField {
+  const v = field?.value;
+  const text = typeof v === 'number' ? (Number.isFinite(v) && v > 0 ? `${v}${unit}` : null) : typeof v === 'string' ? strip(v, 120) : null;
+  const c = field?.confidence;
+  return { value: text && /@|:\/\//.test(text) ? 'see the inbox' : text, confidence: typeof c === 'number' && Number.isFinite(c) ? Math.min(1, Math.max(0, c)) : 0 };
+}
+
 function summaryOf(x: RfqExtractV1, confidence: number, unreadable: number): ExtractSummary {
   const country = typeof x.country?.value === 'string' && /^[A-Za-z]{2}$/.test(x.country.value.trim()) ? x.country.value.trim().toUpperCase() : null;
   return {
@@ -1104,11 +1160,13 @@ function summaryOf(x: RfqExtractV1, confidence: number, unreadable: number): Ext
     language: strip(x.language, 8),
     confidence,
     injection_suspected: x.injection_suspected === true,
-    parts: (x.parts ?? []).slice(0, 100).map((p) => ({
+    parts: (x.parts ?? []).slice(0, 100).map((p, index) => ({
       refs: (p.attachment_refs ?? []).filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, 50),
       material: strip(p.material?.value ?? null, 60),
       thickness_mm: typeof p.thickness_mm?.value === 'number' && Number.isFinite(p.thickness_mm.value) && p.thickness_mm.value > 0 ? p.thickness_mm.value : null,
       process_hint: p.process_hint,
+      // The card shows a few parts only; the inbox has all of them.
+      ...(index <= READING_PARTS ? { reading: { quantity: readField(p.quantity), material: readField(p.material), thickness: readField(p.thickness_mm, ' mm'), finish: readField(p.finish), tolerance: readField(p.tolerance) } } : {}),
     })),
     unreadable,
   };

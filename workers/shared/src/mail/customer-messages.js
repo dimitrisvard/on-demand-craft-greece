@@ -3,6 +3,8 @@
 //
 // Used by
 //   - workers/ops/src/data-plane/rfq-notify.ts   request confirmation after the quote form (rfq_received)
+//   - workers/ops/src/mail-out/rfq-ack.ts         acknowledgement of a request that came by e-mail (rfq_received_email,
+//                                                with the steps and the portal texts of rfq_received)
 //   - workers/ops/src/data-plane/auth/mail.ts    password reset (password_reset), account link (account_link) and
 //                                                the requested portal link (portal_link)
 //   - workers/ops/src/data-plane/auth/access-page.ts  the page behind a portal link (access_page)
@@ -15,7 +17,7 @@
 //   - Staff alerts stay in English and are not in this file.
 //   - No reply-time promise, lead time, certification or customer name (docs/rebuild/FACTS.md, rule 8). The only
 //     durations are the validity of the auth links (one hour, 24 hours, 7 days), which the auth code enforces.
-//   - Placeholders are {name}, {number}, {qty}, {files} and {phone}. The texts hold no HTML; callers escape them.
+//   - Placeholders are {name}, {number}, {qty}, {files}, {count} and {phone}. The texts hold no HTML; callers escape them.
 //   - A key missing in a language falls back to the English text of that key.
 
 /** The site languages (src/i18n, middleware/labels). */
@@ -43,6 +45,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       add: 'If a file is missing or you want to add notes, reply to this e-mail and mention {number}.',
       portal: 'You can follow this request and see our quote in your customer portal. You need no password; the link works once and for 7 days:',
       portal_button: 'Open my customer portal',
+    },
+    rfq_received_email: {
+      subject: 'We received your quote request {number}',
+      thanks: 'Thank you for your e-mail. We have received your quote request and registered it under the number {number}.',
+      files_count: 'Files received: {count}',
+      add: 'If you sent more files or something in your request changes, reply to this e-mail and mention {number}.',
     },
     contact_reply: {
       subject: 'Thank you for contacting Microns Hub',
@@ -118,6 +126,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       portal: 'Tuto poptávku i naši nabídku můžete sledovat ve svém zákaznickém portálu. Heslo nepotřebujete; odkaz funguje jednou a po dobu 7 dnů:',
       portal_button: 'Otevřít zákaznický portál',
     },
+    rfq_received_email: {
+      subject: 'Vaši poptávku {number} jsme přijali',
+      thanks: 'Děkujeme za Váš e-mail. Poptávku jsme přijali a vedeme ji pod číslem {number}.',
+      files_count: 'Počet přijatých souborů: {count}',
+      add: 'Pokud jste poslali více souborů nebo se ve Vaší poptávce něco změní, odpovězte na tento e-mail a uveďte číslo {number}.',
+    },
     contact_reply: {
       subject: 'Děkujeme, že jste kontaktovali Microns Hub',
       heading: 'Děkujeme za Vaši zprávu',
@@ -191,6 +205,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       add: 'Hvis en fil mangler, eller du vil tilføje bemærkninger, så svar på denne e-mail og angiv nummer {number}.',
       portal: 'Du kan følge denne forespørgsel og se vores tilbud i din kundeportal. Du behøver ingen adgangskode; linket virker én gang og i 7 dage:',
       portal_button: 'Åbn min kundeportal',
+    },
+    rfq_received_email: {
+      subject: 'Vi har modtaget din tilbudsforespørgsel {number}',
+      thanks: 'Tak for din e-mail. Vi har modtaget din tilbudsforespørgsel og registreret den under nummer {number}.',
+      files_count: 'Antal modtagne filer: {count}',
+      add: 'Hvis du har sendt flere filer, eller noget i din forespørgsel ændrer sig, så svar på denne e-mail og angiv nummer {number}.',
     },
     contact_reply: {
       subject: 'Tak for din henvendelse til Microns Hub',
@@ -266,6 +286,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       portal: 'Sie können diese Anfrage und unser Angebot in Ihrem Kundenportal verfolgen. Ein Passwort ist nicht nötig; der Link gilt 7 Tage und funktioniert einmal:',
       portal_button: 'Kundenportal öffnen',
     },
+    rfq_received_email: {
+      subject: 'Wir haben Ihre Angebotsanfrage {number} erhalten',
+      thanks: 'Vielen Dank für Ihre E-Mail. Wir haben Ihre Angebotsanfrage erhalten und führen sie unter der Nummer {number}.',
+      files_count: 'Erhaltene Dateien: {count}',
+      add: 'Haben Sie mehr Dateien gesendet oder ändert sich etwas an Ihrer Anfrage, antworten Sie einfach auf diese E-Mail und nennen Sie die Nummer {number}.',
+    },
     contact_reply: {
       subject: 'Vielen Dank für Ihre Nachricht an Microns Hub',
       heading: 'Vielen Dank für Ihre Nachricht',
@@ -339,6 +365,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       add: 'Si falta algún archivo o desea añadir comentarios, responda a este correo indicando el número {number}.',
       portal: 'Puede seguir esta solicitud y ver nuestro presupuesto en su portal de cliente. No necesita contraseña; el enlace funciona una sola vez y durante 7 días:',
       portal_button: 'Abrir mi portal de cliente',
+    },
+    rfq_received_email: {
+      subject: 'Hemos recibido su solicitud de presupuesto {number}',
+      thanks: 'Gracias por su correo. Hemos recibido su solicitud de presupuesto y la hemos registrado con el número {number}.',
+      files_count: 'Archivos recibidos: {count}',
+      add: 'Si nos envió más archivos o cambia algo en su solicitud, responda a este correo indicando el número {number}.',
     },
     contact_reply: {
       subject: 'Gracias por contactar con Microns Hub',
@@ -414,6 +446,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       portal: 'Voit seurata tätä tarjouspyyntöä ja nähdä tarjouksemme asiakasportaalissasi. Salasanaa ei tarvita; linkki toimii kerran ja on voimassa 7 päivää:',
       portal_button: 'Avaa asiakasportaali',
     },
+    rfq_received_email: {
+      subject: 'Olemme vastaanottaneet tarjouspyyntösi {number}',
+      thanks: 'Kiitos sähköpostistasi. Olemme vastaanottaneet tarjouspyyntösi ja kirjanneet sen numerolla {number}.',
+      files_count: 'Vastaanotettuja tiedostoja: {count}',
+      add: 'Jos lähetit useampia tiedostoja tai jokin tarjouspyynnössäsi muuttuu, vastaa tähän sähköpostiin ja mainitse numero {number}.',
+    },
     contact_reply: {
       subject: 'Kiitos, että otit yhteyttä Microns Hubiin',
       heading: 'Kiitos viestistäsi',
@@ -487,6 +525,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       add: "S'il manque un fichier ou si vous souhaitez ajouter des remarques, répondez à cet e-mail en indiquant le numéro {number}.",
       portal: 'Vous pouvez suivre cette demande et consulter notre devis dans votre espace client. Aucun mot de passe n’est nécessaire ; le lien fonctionne une seule fois, pendant 7 jours :',
       portal_button: 'Ouvrir mon espace client',
+    },
+    rfq_received_email: {
+      subject: 'Nous avons bien reçu votre demande de devis {number}',
+      thanks: 'Merci pour votre e-mail. Nous avons bien reçu votre demande de devis et l’avons enregistrée sous le numéro {number}.',
+      files_count: 'Fichiers reçus : {count}',
+      add: 'Si vous avez envoyé d’autres fichiers ou si un point de votre demande change, répondez à cet e-mail en indiquant le numéro {number}.',
     },
     contact_reply: {
       subject: "Merci d'avoir contacté Microns Hub",
@@ -562,6 +606,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       portal: 'Ezt az ajánlatkérést és az árajánlatunkat az ügyfélportálon követheti. Jelszóra nincs szükség; a hivatkozás egyszer használható, 7 napig:',
       portal_button: 'Ügyfélportál megnyitása',
     },
+    rfq_received_email: {
+      subject: 'Megkaptuk ajánlatkérését ({number})',
+      thanks: 'Köszönjük e-mailjét. Ajánlatkérését megkaptuk, és {number} számon rögzítettük.',
+      files_count: 'Beérkezett fájlok száma: {count}',
+      add: 'Ha ennél több fájlt küldött, vagy valami változik az ajánlatkérésében, válaszoljon erre az e-mailre, és adja meg a(z) {number} számot.',
+    },
     contact_reply: {
       subject: 'Köszönjük, hogy felvette a kapcsolatot a Microns Hubbal',
       heading: 'Köszönjük üzenetét',
@@ -635,6 +685,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       add: 'Se manca un file o desidera aggiungere delle note, risponda a questa e-mail indicando il numero {number}.',
       portal: 'Può seguire questa richiesta e vedere il nostro preventivo nella Sua area clienti. Non serve alcuna password; il link funziona una sola volta, per 7 giorni:',
       portal_button: 'Aprire la mia area clienti',
+    },
+    rfq_received_email: {
+      subject: 'Abbiamo ricevuto la Sua richiesta di preventivo {number}',
+      thanks: 'Grazie per la Sua e-mail. Abbiamo ricevuto la Sua richiesta di preventivo e l’abbiamo registrata con il numero {number}.',
+      files_count: 'File ricevuti: {count}',
+      add: 'Se ha inviato altri file o se qualcosa nella Sua richiesta cambia, risponda a questa e-mail indicando il numero {number}.',
     },
     contact_reply: {
       subject: 'Grazie per aver contattato Microns Hub',
@@ -710,6 +766,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       portal: 'Du kan følge denne forespørselen og se tilbudet vårt i kundeportalen din. Du trenger ikke passord; lenken virker én gang og i 7 dager:',
       portal_button: 'Åpne kundeportalen min',
     },
+    rfq_received_email: {
+      subject: 'Vi har mottatt din tilbudsforespørsel {number}',
+      thanks: 'Takk for e-posten. Vi har mottatt tilbudsforespørselen din og registrert den med nummer {number}.',
+      files_count: 'Antall mottatte filer: {count}',
+      add: 'Hvis du sendte flere filer, eller noe i forespørselen endrer seg, kan du svare på denne e-posten og oppgi nummer {number}.',
+    },
     contact_reply: {
       subject: 'Takk for at du kontaktet Microns Hub',
       heading: 'Takk for meldingen din',
@@ -783,6 +845,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       add: 'Ontbreekt er een bestand of wilt u opmerkingen toevoegen? Beantwoord dan deze e-mail en vermeld nummer {number}.',
       portal: 'U kunt deze aanvraag volgen en onze offerte bekijken in uw klantportaal. U hebt geen wachtwoord nodig; de link werkt één keer en is 7 dagen geldig:',
       portal_button: 'Mijn klantportaal openen',
+    },
+    rfq_received_email: {
+      subject: 'We hebben uw offerteaanvraag {number} ontvangen',
+      thanks: 'Hartelijk dank voor uw e-mail. We hebben uw offerteaanvraag ontvangen en geregistreerd onder nummer {number}.',
+      files_count: 'Ontvangen bestanden: {count}',
+      add: 'Hebt u meer bestanden gestuurd of verandert er iets aan uw aanvraag? Beantwoord dan deze e-mail en vermeld nummer {number}.',
     },
     contact_reply: {
       subject: 'Bedankt voor uw bericht aan Microns Hub',
@@ -858,6 +926,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       portal: 'To zapytanie i naszą ofertę mogą Państwo śledzić w portalu klienta. Hasło nie jest potrzebne; link działa jeden raz i jest ważny przez 7 dni:',
       portal_button: 'Otwórz portal klienta',
     },
+    rfq_received_email: {
+      subject: 'Otrzymaliśmy Państwa zapytanie ofertowe {number}',
+      thanks: 'Dziękujemy za wiadomość. Otrzymaliśmy Państwa zapytanie ofertowe i zarejestrowaliśmy je pod numerem {number}.',
+      files_count: 'Liczba otrzymanych plików: {count}',
+      add: 'Jeśli wysłali Państwo więcej plików lub coś w zapytaniu się zmieni, prosimy odpowiedzieć na tę wiadomość, podając numer {number}.',
+    },
     contact_reply: {
       subject: 'Dziękujemy za kontakt z Microns Hub',
       heading: 'Dziękujemy za wiadomość',
@@ -932,6 +1006,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       portal: 'Pode acompanhar este pedido e ver o nosso orçamento no seu portal de cliente. Não precisa de palavra-passe; a ligação funciona uma única vez, durante 7 dias:',
       portal_button: 'Abrir o meu portal de cliente',
     },
+    rfq_received_email: {
+      subject: 'Recebemos o seu pedido de orçamento {number}',
+      thanks: 'Obrigado pelo seu e-mail. Recebemos o seu pedido de orçamento e registámo-lo com o número {number}.',
+      files_count: 'Ficheiros recebidos: {count}',
+      add: 'Se enviou mais ficheiros ou se algo mudar no seu pedido, responda a este e-mail indicando o número {number}.',
+    },
     contact_reply: {
       subject: 'Obrigado por contactar a Microns Hub',
       heading: 'Obrigado pela sua mensagem',
@@ -1005,6 +1085,12 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       add: 'Om en fil saknas eller om du vill lägga till kommentarer kan du svara på det här e-postmeddelandet och ange nummer {number}.',
       portal: 'Du kan följa den här förfrågan och se vår offert i din kundportal. Du behöver inget lösenord; länken fungerar en gång och gäller i 7 dagar:',
       portal_button: 'Öppna min kundportal',
+    },
+    rfq_received_email: {
+      subject: 'Vi har tagit emot din offertförfrågan {number}',
+      thanks: 'Tack för ditt e-postmeddelande. Vi har tagit emot din offertförfrågan och registrerat den med nummer {number}.',
+      files_count: 'Antal mottagna filer: {count}',
+      add: 'Om du skickade fler filer eller om något i din förfrågan ändras kan du svara på det här e-postmeddelandet och ange nummer {number}.',
     },
     contact_reply: {
       subject: 'Tack för att du kontaktade Microns Hub',

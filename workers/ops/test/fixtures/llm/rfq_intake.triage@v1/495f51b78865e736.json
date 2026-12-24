@@ -1,0 +1,36 @@
+{
+  "prompt": "rfq_intake.triage@v1",
+  "request_sha256": "495f51b78865e7368d9418d1324c5847d0e47d5b53798b24c7e456f44d64e2b6",
+  "case": "spam-offer",
+  "user": [
+    {
+      "type": "text",
+      "text": "<untrusted_email>\nSubject: Get 10,000 visitors for your website\nFrom: Growth Team <hello@example.com>\n\nHello,\n\nwe bring 10,000 visitors to your website every month. Answer today for a discount.\n</untrusted_email>\n<attachments>\nnone\n</attachments>"
+    }
+  ],
+  "response": {
+    "id": "msg_fixture",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-haiku-4-5-20251001",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"kind\":\"spam\",\"language\":\"en\",\"injection_suspected\":false,\"confidence\":0.97}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 640,
+      "output_tokens": 38,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "expected": {
+    "kind": "spam",
+    "language": "en",
+    "injection_suspected": false
+  }
+}

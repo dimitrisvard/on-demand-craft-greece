@@ -15,6 +15,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
 | 8 | WP 2.1 Quote without an account | done, needs owner test | |
+| 9 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -100,6 +101,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `consumeAccessLink()` on POST. The secret stands behind `#` in the address and as a hash in `customer_access_links`; never
   log the url. Only `portal` starts a session; `portal` with `subject: { type: 'rfq', id }` opens that request. An address
   with a staff, admin, partner or tenant role gets null for `customersOnly` purposes: never show the difference.
+- **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
+  model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
+  No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. **WP 2.6:** uploads get their suggestion from the existing job
+  as soon as the form allows them (a request with an open field); HEIC must become JPEG before the upload.
+- An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
+  (`mail-out/rfq-ack.ts`) first, send `Auto-Submitted: auto-replied`, one `agent_runs` row as the claim.
+- Staff see read values with `FieldValue` / `ReadingTable` / `DrawingPreview` (`src/pages/dashboard/agent/ReadingTable.tsx`).
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
@@ -117,6 +125,28 @@ What visitors can see without a switch; newest last.
   The quote mail to a customer without a name begins with the greeting without a name, not with an empty one.
 
 ## Entries
+
+### WP 2.2 Switch on e-mail to RFQ
+
+- **Acknowledgement** (`value.ack` of `agent.rfq_intake`, false): after a person confirmed the request in mode `assist`, one mail
+  in the language of the request (14, else English) with the number, the number of files and, while `quote.no_account` is on, the
+  sign-in link. Nothing the sender wrote is repeated. Never in `shadow` or `auto`, to automatic, list, bounce or no-reply senders, to
+  our own addresses, or for platform and directory mails (their contact is only a text in the mail). The "RFQ created"
+  notice says whether it went out. Once per request; an unclear send is not repeated.
+- **Card:** each value the model read with its confidence, low ones "check", and a button "Open drawing": RFQ inbox with the
+  drawing beside the fields. Preview only for PDF, PNG and JPEG, with a type set by us. Cards may have 18 lines (were 12).
+- **Suggestion for web requests** (`agent.rfq_suggest`, new, off): material or grade empty or "Not sure", quantity missing, or
+  tolerance "as on the drawing", plus a drawing or photo: the files are read once and the request page shows "Suggested from the
+  files". Stored in the run (`agent_runs`, 90 days); the request is never changed. 40 a day, $10 a month.
+- **Checked:** the recorded samples from mail to card (plain, PDF drawing, photo, Techpilot, spam; all invented, model answers
+  **written by hand**), loops, repeats, failed sends, injection text, foreign file paths. Dashboard parts at 390 and 1280 px in
+  Chromium with stubbed data (`screenshots/wp-2-2-reading-390.png`). Resend documentation (key kept 24 h, 409 for another content) and the image limits of the AI
+  provider read on 24 Dec.
+- **Not checked:** a real model answer and its cost per mail (the run and Settings show it), a real mail.
+- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0316 (flag). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** card limit 12 to 18, number of sample mails, counts of flags and revisions (two of them were
+  already behind since WP 2.1).
+- **Owner:** `OWNER-TASKS.md` C8; text in `docs/roadmap/drafts/reading-requests-with-ai.md`.
 
 ### WP 2.1 Quote without an account
 
