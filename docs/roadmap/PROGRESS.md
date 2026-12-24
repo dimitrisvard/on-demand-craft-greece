@@ -15,6 +15,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
+| 9 | WP 1.7 Monday brief additions | done | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -105,6 +106,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - GitHub Actions has no Telegram token. A message from a workflow = a Workflow of microns-ops started with `wrangler
   workflows trigger` (pattern: job `alert` in `seo-audit.yml`, `workflows/site-alert.ts`); it takes codes, never text.
 
+- **Another figure in the weekly report:** collect it in `workers/ops/src/digest/additions.ts`, print it in `additionRows()`
+  (`digest/render.ts`), add it to `scripts/roadmap/digest-figures.v2.sql`, and add a **new** vector file next to
+  `supabase/tests/phase5/vectors/digest.v2.json`; never edit an old one. The narrative prompt v1 knows only the figures of `collect.ts`.
+- **"Needs you"** (`additions.ts`): one item per rule, three rules, fixed order. A new blocked step = another fact in
+  `blockedStep()`, one that the system can read itself.
+- Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
+  numbers only, limited writes). A new public form gets its own value of `form` there.
+- Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -115,6 +125,29 @@ What visitors can see without a switch; newest last.
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
 
 ## Entries
+
+### WP 1.7 Monday brief additions
+
+- **Added to the weekly report:** "Needs you" on top (oldest open approval, oldest request of the last 60 days without a quote, first
+  blocked step; each with its link), AI cost of the month against each cap, bounced and spam-marked mails, failed attempts of the
+  quote form by reason, and the open and fixed findings of the site check. All by fixed rules; the prompt of the summary is unchanged.
+- **Blocked step** = one of four facts: a switch that is on while something it needs is missing; a job whose newest run ended for a
+  missing setting; a Gmail account or the Xometry account that refuses its access. Results of the provider check are not stored
+  in the database, so they are not a source.
+- **Failed form calls** were recorded nowhere. microns-ops now counts them in `form_errors` per day and reason: at most
+  three rows a day and ten writes a minute per isolate, after the answer, nothing about the caller. In a flood the number is a lower
+  limit. Requests that never reach microns-ops are not seen, and a stranger who posts nonsense counts as "refused".
+- **Stale runs:** a draft that waits for approval no longer counts, however long it waits; one stuck in the middle of a decision still does.
+- **Oracle:** `vectors/digest.v2.json` and `scripts/roadmap/digest-figures.v2.sql` (D1) are new; `digest.json` and Q12b are
+  untouched. The AI cost is not in the SQL, because default caps are in the code: compare it with the page Agent switches.
+- **Checked:** figures and list against version 2 over the migrated database, the SQL against the Worker's code, each rule, the counter through the real
+  data plane, the stuck section of version 1 with the new rows; tests of the digest, data plane, business events, flags, schema and policies; typecheck of all Workers.
+- **Flags:** none new; the weekly report stays off (`agent.ops_digest`), so nothing is sent. The counter runs without a switch; visitors
+  cannot notice it. **Migrations:** 0316 (one new table). **Deploy:** pending; ops only.
+- **Tests changed on purpose:** lists of tables; the sections of the report; a refused quote request now leaves one write (the counter).
+- **Not checked:** a real e-mail; `test/t2-jobs/p5-digest.jobs.ts` and `scripts.test.mjs` (need their own setup; the files they read did not change, except that
+  waiting drafts are left out).
+- **Owner:** `OWNER-TASKS.md` C8.
 
 ### WP 1.6 Site correction: fix loop and deploy gate
 

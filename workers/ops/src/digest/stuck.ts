@@ -2,7 +2,9 @@
 //
 // Rules
 //   - Point in time (read when the digest runs): agent_runs 'running' or 'waiting_human' that started more than
-//     48 h before `now`; quote_workflows in 'awaiting_approval'.
+//     48 h before `now`; quote_workflows in 'awaiting_approval'. Not stale: a draft that waits for the owner's yes
+//     (isWaitingDraft; it has 7 days, and the "Needs you" list names the oldest approval). Q12b counts it still;
+//     scripts/roadmap/digest-figures.v2.sql has the rule of today.
 //   - Week-bound (the reported window, same rules as scripts/phase5/parity.sql Q12b): final failures of the queue
 //     consumers = agent_runs with status 'failed' that a queue consumer finishes: every run with trigger 'queue',
 //     and the runs of QUEUE_FINISHED_AGENTS (the dispatcher opens them with trigger 'cron', the scrapes consumer
@@ -24,6 +26,11 @@ export function isQueueFinalFailure(r: { agent?: unknown; trigger?: unknown; sta
   return r.status === 'failed' && (r.trigger === 'queue' || QUEUE_FINISHED_AGENTS.includes(String(r.agent)));
 }
 
+/** The card of a drafted text that waits for a decision (src/drafts/). A draft whose decision died is 'running'. */
+export function isWaitingDraft(r: { agent?: unknown; status?: unknown }): boolean {
+  return r.agent === 'drafts' && r.status === 'waiting_human';
+}
+
 export interface StuckReport {
   as_of: string;
   stale_runs: { count: number; items: Array<{ run_id: string; agent: string; status: string; started_at: string }> };
@@ -43,6 +50,7 @@ export async function collectStuck(db: Db, w: DigestWindow, now: Date): Promise<
     ['started_at', 'lt', staleBefore],
   ]);
   const staleItems = stale
+    .filter((r) => !isWaitingDraft(r))
     .map((r) => ({ run_id: String(r.id), agent: String(r.agent), status: String(r.status), started_at: String(r.started_at) }))
     .sort(byTime((x) => x.started_at));
 

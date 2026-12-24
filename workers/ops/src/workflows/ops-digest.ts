@@ -7,6 +7,7 @@
 //                   shadow needs PRIVATE_FILES, else 'failed' with error config_missing and the names
 //   collect         the weekly figures (PostgREST reads of plain columns, counted in the Worker)
 //   stuck           runs open > 48 h, quotes awaiting approval, final queue failures, failed CAD jobs
+//   additions       bounces, form errors, AI cost against the caps, site findings and "Needs you" (src/digest/additions.ts)
 //   narrative       Phase 4 llm port, route extract, prompt ops_digest.narrative@v1, input = the figures only,
 //                   output {lines}; a refusal, schema or budget answer, or a provider still failing after the step
 //                   retries, leaves the summary out ("Summary unavailable") and the digest still goes out
@@ -34,6 +35,7 @@ import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { loadPrompt, registerPromptSource, type PromptId } from '../agents/prompts/registry';
 import { addUsage, closeRun, EMPTY_USAGE, isFinal, openRun, type UsageAcc } from '../agents/runs';
 import { DbError } from '../db/postgrest';
+import { collectAdditions } from '../digest/additions';
 import { collectMetrics, isFirstMondayOfMonth, reportWindow, type DigestMetrics, type DigestWindow } from '../digest/collect';
 import { DIGEST_SECTIONS, narrativeInput, narrativeLines, renderDigest, telegramLine, type NarrativeResult } from '../digest/render';
 import { collectStuck, type StuckReport } from '../digest/stuck';
@@ -171,6 +173,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
 
     const metrics = await run('collect', COLLECT_STEP, () => collectMetrics(db, win));
     const stuck = await run('stuck', DB, () => collectStuck(db, win, ports.clock.now()));
+    const additions = await run('additions', COLLECT_STEP, () => collectAdditions(env, db, win, ports.clock.now()));
 
     // ----- narrative (never blocks the digest) -----
     let narrative: NarrativeResult;
@@ -209,13 +212,14 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
       quotes_sent: metrics.quotes.sent,
       win_rate_pct: metrics.quotes.win_rate_pct,
       stuck_runs: stuck.stale_runs.count,
+      needs_you: additions.needs_you.map((n) => n.rule),
       ads_upload: flag.ads_upload ? 'not_built' : 'off',
     };
 
     if (shadow) {
       const key = `phase5-shadow/ops-digest/${win.iso_week}/digest.html`;
       await run('shadow-copy', BLOB, async () => {
-        const rendered = renderDigest({ metrics, stuck, narrative, siteOrigin: env.SITE_ORIGIN });
+        const rendered = renderDigest({ metrics, stuck, additions, narrative, siteOrigin: env.SITE_ORIGIN });
         const bytes = new TextEncoder().encode(rendered.html);
         await ports.blob.put(key, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, {
           contentType: 'text/html; charset=utf-8',
@@ -236,7 +240,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
       const to = recipientOf(live);
       need(env, 'DIGEST_FROM');
       if (!to) throw new NonRetryableError('mail_recipient_missing');
-      const rendered = renderDigest({ metrics, stuck, narrative, siteOrigin: env.SITE_ORIGIN });
+      const rendered = renderDigest({ metrics, stuck, additions, narrative, siteOrigin: env.SITE_ORIGIN });
       const res = await ports.mailer.send({
         from: env.DIGEST_FROM,
         to: [to],

@@ -142,6 +142,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
   articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
   Off = findings are only listed.
+- **C8 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
+  on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
+  summary in it has a cap of 2 USD a month. Off = no report, as now.
 
 ## D. After each deploy (5 minutes)
 

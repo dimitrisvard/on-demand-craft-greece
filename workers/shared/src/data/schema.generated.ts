@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0314_site_findings+8a20bee7dba4',
+  version: '0316_form_errors+008c167e7558',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -653,6 +653,20 @@ export const SCHEMA: SchemaMeta = {
         { name: 'kv_synced_rev', kind: 'bigint', pgType: 'bigint', nullable: true, default: null },
         { name: 'kv_synced_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'kv_seed_pending', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+      ],
+    },
+    form_errors: {
+      name: 'form_errors', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['day', 'form', 'reason']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'day', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'form', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'reason', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'count', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
       ],
     },
     funded_startups: {
@@ -2402,6 +2416,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   feature_flags: [
     { name: 'feature_flags_pkey', columns: ['key', 'tenant_id'], primary: true, where: null, expression: false },
+  ],
+  form_errors: [
+    { name: 'form_errors_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'form_errors_day_form_reason_key', columns: ['day', 'form', 'reason'], primary: false, where: null, expression: false },
   ],
   funded_startups: [
     { name: 'funded_startups_pkey', columns: ['id'], primary: true, where: null, expression: false },
