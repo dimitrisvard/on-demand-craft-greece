@@ -14,6 +14,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
+| 16 | WP 3.1 Site index | done, index still to be filled in production | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -92,6 +93,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
+- **Search in the published pages:** `searchSite({ db, embed: ports.embed, vectors: makeSiteVectors(env) }, { question, lang, page?,
+  topK?, minScore? }, meta)` in `workers/ops/src/site-index/search.ts`: the visitor's page first (path as in the address bar, at most
+  half of the places), then the page language, then English. English comes only when places are left: set `minScore`, after
+  looking at real scores. Each hit has `url`, `title`, `heading`, `text`. Tests: `MemorySiteVectors` with `HashEmbed`
+  (`test/site-index/site-index.test.ts`). Vectorize filters only on `lang`, `page` and `kind`.
+- The text a visitor reads on a service, content, material or sub-page, claim filters applied: `readPages()` in
+  `site-index/pages.ts`. Its renderers are loaded by a dynamic `import()`: keep it so, they hold all 14 languages.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
@@ -105,6 +113,32 @@ What visitors can see without a switch; newest last.
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 
 ## Entries
+
+### WP 3.1 Site index
+
+- **Changed:** Vectorize index `site-v1` (bge-m3, 1,024 dimensions, cosine): one vector per section of every published article,
+  `service_pages` and `content_pages` row, material page and service sub-page, with path, language, title, heading and text.
+  Rows go through the website's own renderers, so a claim the pages hide is not in the index either.
+- **Runs** (Workflow `site-index`): nightly 04:40 UTC, after `content-daily`, and after a deploy with new migrations. Every
+  run compares all pages by content hash (`site_index_pages`) and embeds only new or changed sections. Unpublished pages
+  leave at the next run. An index that was deleted and made again is filled again by itself.
+- **A missing index cannot break the deploy:** the binding `SITE_INDEX` is not in `wrangler.jsonc`. Before `wrangler deploy`,
+  `cf-ops.yml` runs `scripts/site-index-setup.mjs --bind`: it creates the index when it can and adds the binding to that
+  checkout only when the API confirms index and metadata indexes. Otherwise a warning, and the deploy goes on without it; the flag
+  then cannot be switched on. "Site index setup" (`site-index-setup.yml`, by hand, repeatable) does the same and fails visibly.
+- **Size and cost, calculated** (117 production articles in 7 languages, all static pages, 47 other pages; list prices of 24 Dec 2026):
+  3,300 pages, about 58,700 sections, 65 million characters, 16 million tokens at 4 characters each (22 million at 3).
+  Full fill **0.19 to 0.26 USD**, once. Night with one new article in 14 languages: 273 sections, **0.001 USD**; without changes 0.
+  Storage 60 million dimensions, 0.03 USD a month. Searches: 10,000 questions a month, three queries each, about 0.41 USD.
+- **Deploys:** ops now bundles the page renderers (gzip 2.2 to 3.6 MB, loaded only by this job), so `cf-deploy-main.yml` also deploys
+  ops when `middleware/`, `src/locales/` or `workers/site/src/og/` change.
+- **Checked:** a German question returns German sections first although the English one scores higher; second run embeds
+  nothing; one changed sentence embeds one section; unpublish and publish again; new empty index; flag off in the middle; cap
+  reached; no binding; setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green.
+- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** two, `site_index_pages` (table) and `site_index_flag`. **Deploy:** pending; ops only
+- **Tests changed on purpose:** lists of tables, flag revisions, schedule, the last steps of `content-daily`, the stub guard text.
+- **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index.
+- **Owner:** `OWNER-TASKS.md` C7.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
 

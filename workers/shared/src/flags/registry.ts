@@ -157,6 +157,17 @@ export const FLAG_REGISTRY = {
     // Runs in production already: no cap unless an admin enters one.
     cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
   },
+  'agent.site_index': {
+    group: 'content',
+    label: 'Search index of the website',
+    summary: 'Keeps an AI search index of all published pages up to date, which the website assistant answers from.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['AI', 'AI_GATEWAY_ID'], first: 'Set up the AI gateway for the background worker.' },
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Run the GitHub workflow "Site index setup" and then deploy the background worker once.' },
+    ],
+    cost: { agents: ['site_index'], default_cap_cents: 200 },
+  },
   'agent.ops_digest': {
     group: 'reports',
     label: 'Weekly report',

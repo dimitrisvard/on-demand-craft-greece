@@ -668,6 +668,14 @@ const INTAKE_ROUTES_SPEC: TableSpec = {
   checks: [],
   unique: [pkey('intake_routes'), plainKey('intake_routes_sender_subject_key', ['sender_pattern', 'subject_pattern'])],
 };
+// Roadmap WP 3.1: the pages of the search index.
+const SITE_INDEX_PAGES: TableSpec = {
+  id: true,
+  defaults: (now) => ({ url: '', sections: [], indexed_at: iso(now) }),
+  notNull: ['id', 'kind', 'language', 'url', 'sections'],
+  checks: [],
+  unique: [pkey('site_index_pages')],
+};
 const TENDERS: TableSpec = {
   id: true,
   defaults: (now) => ({ created_at: iso(now), updated_at: iso(now) }),
@@ -716,6 +724,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   notice_log: NOTICE_LOG,
   intake_routes: INTAKE_ROUTES_SPEC,
   tenders: TENDERS,
+  site_index_pages: SITE_INDEX_PAGES,
 };
 
 /** Seven tables created by the agent-layer migration. */
@@ -751,6 +760,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   drafts: [['id'], ['channel', 'dedupe_key']],
   notice_log: [['id'], ['notice_key']],
   intake_routes: [['id'], ['sender_pattern', 'subject_pattern']],
+  site_index_pages: [['id']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 

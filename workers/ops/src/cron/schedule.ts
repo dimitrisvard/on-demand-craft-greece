@@ -25,6 +25,7 @@ export type JobId =
   | 'content-daily'
   | 'sitemap'
   | 'content-links'
+  | 'site-index'
   | 'retranslate'
   | 'ops-digest'
   | 'daily-digest'
@@ -59,6 +60,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   // SEO work order 2026-12-15: the link pass over stored articles. Hourly slot, one instance per day
   // (content-links-<date>): the first tick of a day runs it, the others find the instance and do nothing.
   { job: 'content-links', cron: '20 3 * * *', gate: { flag: 'agent.content_daily' }, action: 'workflow' },
+  // Roadmap WP 3.1: the nightly catch-up of the search index, after the link pass and the meta repair have changed rows.
+  { job: 'site-index', cron: '40 4 * * *', gate: { flag: 'agent.site_index' }, action: 'workflow' },
   // SEO work order 2026-12-15, Phase 8: article_retranslate_requests into the translations queue (src/content/retranslate.ts).
   { job: 'retranslate', cron: '7,22,37,52 * * * *', gate: { flag: 'agent.content_daily' }, action: 'inline' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },

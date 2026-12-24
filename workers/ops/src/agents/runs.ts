@@ -66,6 +66,8 @@ export type AgentKey =
   | 'ops_digest'
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
+  /** The search index of the website (src/site-index/; embeddings only). */
+  | 'site_index'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
   | 'drafts';
 

@@ -124,13 +124,13 @@ export function matchesFilter(meta: Record<string, unknown>, filter: Record<stri
   return true;
 }
 
-type Stored = { values: number[]; metadata: QuoteVectorMeta };
+type Stored<M> = { values: number[]; metadata: M };
 
-export class MemoryVectorIndex implements VectorPort {
-  readonly namespaces = new Map<string, Map<string, Stored>>();
+export class MemoryVectorIndex<M extends object = QuoteVectorMeta> {
+  readonly namespaces = new Map<string, Map<string, Stored<M>>>();
 
-  async upsert(ns: string, items: Array<{ id: string; values: number[]; metadata: QuoteVectorMeta }>): Promise<void> {
-    const space = this.namespaces.get(ns) ?? new Map<string, Stored>();
+  async upsert(ns: string, items: Array<{ id: string; values: number[]; metadata: M }>): Promise<void> {
+    const space = this.namespaces.get(ns) ?? new Map<string, Stored<M>>();
     for (const item of items) {
       if (item.values.length !== EMBED_DIMENSIONS) throw new Error('vector has the wrong dimensions');
       space.set(item.id, { values: [...item.values], metadata: { ...item.metadata } });
@@ -138,8 +138,12 @@ export class MemoryVectorIndex implements VectorPort {
     this.namespaces.set(ns, space);
   }
 
+  async remove(ns: string, ids: readonly string[]): Promise<void> {
+    for (const id of ids) this.namespaces.get(ns)?.delete(id);
+  }
+
   async query(ns: string, values: number[], o: { topK: number; filter?: Record<string, unknown> }) {
-    const space = this.namespaces.get(ns) ?? new Map<string, Stored>();
+    const space = this.namespaces.get(ns) ?? new Map<string, Stored<M>>();
     return [...space.entries()]
       .filter(([, s]) => matchesFilter(s.metadata as unknown as Record<string, unknown>, o.filter))
       .map(([id, s]) => ({ id, score: cosine(values, s.values), metadata: s.metadata }))
@@ -150,27 +154,37 @@ export class MemoryVectorIndex implements VectorPort {
 
 export const STUB_VECTOR_PREFIX = '__stub/vectors/';
 
-export class R2PersistedVectors implements VectorPort {
+export class R2PersistedVectors<M extends object = QuoteVectorMeta> {
   constructor(private readonly bucket: R2Bucket) {}
 
   private key(ns: string): string {
     return `${STUB_VECTOR_PREFIX}${encodeURIComponent(ns)}.json`;
   }
 
-  private async load(ns: string): Promise<MemoryVectorIndex> {
-    const index = new MemoryVectorIndex();
+  async load(ns: string): Promise<MemoryVectorIndex<M>> {
+    const index = new MemoryVectorIndex<M>();
     const object = await this.bucket.get(this.key(ns));
     if (object) {
-      const entries = (await object.json()) as Array<[string, Stored]>;
+      const entries = (await object.json()) as Array<[string, Stored<M>]>;
       index.namespaces.set(ns, new Map(entries));
     }
     return index;
   }
 
-  async upsert(ns: string, items: Array<{ id: string; values: number[]; metadata: QuoteVectorMeta }>): Promise<void> {
+  private async save(ns: string, index: MemoryVectorIndex<M>): Promise<void> {
+    await this.bucket.put(this.key(ns), JSON.stringify([...(index.namespaces.get(ns) ?? new Map()).entries()]), { httpMetadata: { contentType: 'application/json' } });
+  }
+
+  async upsert(ns: string, items: Array<{ id: string; values: number[]; metadata: M }>): Promise<void> {
     const index = await this.load(ns);
     await index.upsert(ns, items);
-    await this.bucket.put(this.key(ns), JSON.stringify([...(index.namespaces.get(ns) ?? new Map()).entries()]), { httpMetadata: { contentType: 'application/json' } });
+    await this.save(ns, index);
+  }
+
+  async remove(ns: string, ids: readonly string[]): Promise<void> {
+    const index = await this.load(ns);
+    await index.remove(ns, ids);
+    await this.save(ns, index);
   }
 
   async query(ns: string, values: number[], o: { topK: number; filter?: Record<string, unknown> }) {

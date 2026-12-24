@@ -149,6 +149,19 @@ jobs:
           npx wrangler d1 migrations list microns-db --remote | tee "$RUNNER_TEMP/migrations.txt"
           npx wrangler d1 migrations apply microns-db --remote
 
+      # Roadmap WP 3.1: a binding to a Vectorize index that does not exist would fail the deploy. The script creates
+      # site-v1 when it is missing and writes the binding SITE_INDEX into this checkout only when the API confirms the
+      # index; otherwise it prints a warning and the deploy goes on without the binding. It never fails the job.
+      - name: Site index binding (never blocks the deploy)
+        if: ${{ inputs.deploy }}
+        continue-on-error: true
+        timeout-minutes: 5
+        working-directory: workers/ops
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/site-index-setup.mjs --bind
+
       - name: Deploy microns-ops
         if: ${{ inputs.deploy }}
         working-directory: workers/ops
@@ -156,6 +169,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+
+      # Roadmap WP 3.1: a data migration may have changed published pages. The Workflow does nothing while the flag
+      # agent.site_index is off and embeds changed sections only.
+      - name: Refresh the site index after a migration
+        if: ${{ inputs.deploy && inputs.migrate }}
+        continue-on-error: true
+        working-directory: workers/ops
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler workflows trigger site-index "$(printf '{"date":"%s","refresh":"gh-%s"}' "$(date -u +%F)" "$GITHUB_RUN_ID")"
 
       # SEO work order 2026-12-15, Phase 8: the retranslation queue and the content flag are not publicly readable, so
       # each deploy prints their state (read only: flag mode and steps, request counts by status, the last runs of the

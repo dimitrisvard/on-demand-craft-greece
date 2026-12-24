@@ -23,9 +23,10 @@ an older version ID (every run prints its version ID in the summary), confirm `p
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
 - **D1: Edit** (so new database migrations, such as the new page titles and descriptions, are applied automatically),
-- **Workers R2 Storage: Edit** (for A3).
+- **Workers R2 Storage: Edit** (for A3),
+- **Vectorize: Edit** (for C7).
 
-Cloudflare dashboard → My Profile → API Tokens → edit the token → add the two permissions → Save. The token value stays the same.
+Cloudflare dashboard → My Profile → API Tokens → edit the token → add the missing permissions → Save. The token value stays the same.
 
 ### A3. R2 upload settings (manual item M-01) — done 13 Dec (you ran the one-click workflow; it succeeded)
 Left for reference and for the check below.
@@ -136,6 +137,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
+- **C7 Search index of the website** (the website assistant will answer from it):
+  1. GitHub → Actions → **Site index setup** → Run workflow. Green: the index is there. Red with "not permitted": add the
+     permission **Vectorize: Edit** to the Cloudflare API token (A2) and run it again, or run on your computer in `workers/ops`:
+     `npx wrangler vectorize create site-v1 --dimensions=1024 --metric=cosine`, then
+     `npx wrangler vectorize create-metadata-index site-v1 --property-name=<p> --type=string` for `lang`, `page` and `kind`.
+     The token must at least be able to read Vectorize: the deploy looks for the index before it connects it.
+  2. After the next deploy of the background worker, switch on **Search index of the website** in the dashboard
+     (Settings → Automation flags). The next night fills it once (about 0.20 to 0.30 USD), later nights cost about 0.001 USD. Visitors see nothing of it.
 
 ## D. After each deploy (5 minutes)
 
