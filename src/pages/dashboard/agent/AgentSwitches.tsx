@@ -195,7 +195,7 @@ function SettingField({ row, setting, editable, onSave }: { row: FeatureFlagRow;
         {setting.type === 'list' ? (
           <textarea {...props} rows={3} onChange={(e) => { setText(e.target.value); setError(''); }} className={`${INPUT} !h-auto w-full py-2 !text-base`} />
         ) : (
-          <input {...props} type={setting.type === 'email' ? 'email' : 'text'} inputMode={setting.type === 'number' ? 'decimal' : undefined} onChange={(e) => { setText(e.target.value); setError(''); }} className={`${INPUT} !h-11 w-full !text-base`} />
+          <input {...props} type={setting.type === 'email' || setting.type === 'url' ? setting.type : 'text'} inputMode={setting.type === 'number' ? 'decimal' : undefined} onChange={(e) => { setText(e.target.value); setError(''); }} className={`${INPUT} !h-11 w-full !text-base`} />
         )}
       </label>
       {editable && shown !== current && (

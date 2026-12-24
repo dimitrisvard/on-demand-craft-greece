@@ -32,6 +32,8 @@ export interface PageFacts {
   imagesWithoutAlt: number;
   anchors: Anchor[];
   articleBody: string | null;
+  /** datePublished of the article's structured data. */
+  published: string | null;
 }
 
 const attr = (tag: string, name: string): string | null => {
@@ -133,7 +135,16 @@ export function pageFacts(html: string): PageFacts {
     imagesWithoutAlt: imgs.filter((t) => attr(t, 'alt') === null || (attr(t, 'alt') ?? '').trim() === '' && !/role=["']presentation/i.test(t)).length,
     anchors,
     articleBody,
+    published: /"datePublished"\s*:\s*"([^"]+)"/.exec(html)?.[1] ?? null,
   };
+}
+
+/** Until then the sitemap and the cached language lists of the other versions may not name a new article yet. */
+export const FRESH_MS = 24 * 3_600_000;
+
+export function isFresh(f: Pick<PageFacts, 'published'>, now: number): boolean {
+  const t = Date.parse(f.published ?? '');
+  return Number.isFinite(t) && now - t < FRESH_MS;
 }
 
 export const TITLE_MAX = 60;

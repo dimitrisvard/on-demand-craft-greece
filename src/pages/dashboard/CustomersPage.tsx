@@ -25,6 +25,7 @@ import { BackToDashboardButton } from "@/components/dashboard/BackToDashboardBut
 import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
 import { Customer, CustomerStatus } from "@/types/customer"
+import { personName } from "@/utils/personName"
 import { CustomerEditForm } from "@/components/customers/CustomerEditForm"
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout"
 import { CustomerDetailsPanel } from "@/components/customers/CustomerDetailsPanel"
@@ -179,7 +180,9 @@ export default function CustomersPage() {
       setIsProcessing(true)
       console.log("Saving changes for customer:", selectedCustomer)
       
-      const contact_name = `${selectedCustomer.first_name} ${selectedCustomer.last_name}`.trim();
+      // A customer that never had a first or last name keeps the contact name it has.
+      const unnamed = selectedCustomer.first_name == null && selectedCustomer.last_name == null;
+      const contact_name = unnamed ? selectedCustomer.contact_name ?? '' : personName(selectedCustomer.first_name, selectedCustomer.last_name);
       
       const { customer_id, id, created_at, ...updateData } = selectedCustomer;
       
@@ -455,7 +458,7 @@ export default function CustomersPage() {
                 <TableRow key={customer.id}>
                   <TableCell className={`${TD} font-semibold text-mh-graphite`}>{customer.company_name || customer.contact_name || `${customer.first_name || ''} ${customer.last_name || ''}`.trim() || customer.email || 'Unknown'}</TableCell>
                   <TableCell className={`${TD} ${MONO} text-[13px] whitespace-nowrap`}>{customer.vat_tax_id || '-'}</TableCell>
-                  <TableCell className={TD}>{`${customer.first_name} ${customer.last_name}`}</TableCell>
+                  <TableCell className={TD}>{personName(customer.first_name, customer.last_name) || customer.contact_name || '-'}</TableCell>
                   <TableCell className={TD}>{customer.email}</TableCell>
                   <TableCell className={`${TD} ${MONO} text-[13px] whitespace-nowrap`}>{customer.phone || '-'}</TableCell>
                   <TableCell className={TD}>{getStatusBadge(customer.status)}</TableCell>
@@ -575,7 +578,7 @@ export default function CustomersPage() {
           {selectedCustomer && (
             <div className="py-4">
               <p className="mb-2"><strong>Company:</strong> {selectedCustomer.company_name}</p>
-              <p><strong>Contact:</strong> {`${selectedCustomer.first_name} ${selectedCustomer.last_name}`}</p>
+              <p><strong>Contact:</strong> {personName(selectedCustomer.first_name, selectedCustomer.last_name) || selectedCustomer.contact_name || '-'}</p>
               <p><strong>VAT/Tax ID:</strong> {selectedCustomer.vat_tax_id || '-'}</p>
             </div>
           )}

@@ -1,0 +1,34 @@
+{
+  "prompt": "rfq_intake.classify_process@v1",
+  "request_sha256": "fa451644f5f3b6d315994764a055361a70c56c7c148c69d500e4866d549e1764",
+  "case": "fr-photo",
+  "user": [
+    {
+      "type": "text",
+      "text": "<untrusted_email>\nSubject: Demande de prix\nFrom: Luc Martin <l.martin@example.com>\n\nBonjour,\n\nvoici une photo de mon croquis. Pouvez-vous me faire un prix ?\n\nCordialement,\nLuc Martin\n</untrusted_email>\n<attachments>\n<attachment n=\"1\" name=\"IMG_0412.jpg\" kind=\"image\" size_bytes=\"4587\"/>\n</attachments>"
+    }
+  ],
+  "response": {
+    "id": "msg_fixture",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-haiku-4-5-20251001",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"process\":\"sheet_metal\",\"confidence\":0.75,\"signals\":[\"3 mm\"]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 610,
+      "output_tokens": 30,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "expected": {
+    "process": "sheet_metal"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "description": "Roadmap WP 1.7: form_errors (failed calls of a public form, counted per UTC day and reason; numbers only, server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "form_errors",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 1.7",
+        "notes": [
+          "One row per UTC day, form and reason with a count. Never anything about the caller or the request: no address, IP, text or id. Written by workers/ops/src/data-plane/form-errors.ts, which also bounds the writes; read by the weekly digest. form and reason have no CHECK; the known values are in that file."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "day",
+            "type": "date",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "form",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "count",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          }
+        ],
+        "primary_key": {
+          "name": "form_errors_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "form_errors_day_form_reason_key",
+            "columns": [
+              "day",
+              "form",
+              "reason"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    }
+  ]
+}

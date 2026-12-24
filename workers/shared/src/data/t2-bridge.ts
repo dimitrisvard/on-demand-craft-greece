@@ -2,7 +2,7 @@
 //
 // Rules
 //   - t2SeamsAllowed(env, url) is the one guard of every T2 seam: false when a production-only binding is bound
-//     (AI, QUOTES_INDEX, BROWSER: the T2 harness removes them) or when the URL host is not 127.0.0.1 or localhost.
+//     (AI, QUOTES_INDEX, SITE_INDEX, BROWSER: the T2 harness removes them) or when the URL host is not 127.0.0.1 or localhost.
 //     A refusal logs `t2 seam refused` once per isolate, and the seam then behaves as if its T2 var were absent.
 //   - The stub bridge: with T2_DATA_STUB_URL an `http://127.0.0.1:<port>` or `http://localhost:<port>` URL (any other
 //     value is ignored) and the guard holding for it, an in-process /rest/v1, /auth/v1 or /storage/v1 request first
@@ -18,7 +18,7 @@ import { dataLog } from './errors';
 import type { InProcessHandler } from './inprocess';
 
 /** Bindings that exist only in production configurations of ops; their presence disables every T2 seam. */
-export const T2_PRODUCTION_ONLY_BINDINGS: readonly string[] = ['AI', 'QUOTES_INDEX', 'BROWSER'];
+export const T2_PRODUCTION_ONLY_BINDINGS: readonly string[] = ['AI', 'QUOTES_INDEX', 'SITE_INDEX', 'BROWSER'];
 
 const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['127.0.0.1', 'localhost']);
 const BRIDGED_PREFIXES: readonly string[] = [REST_PREFIX, AUTH_PREFIX, STORAGE_PREFIX];
@@ -38,7 +38,7 @@ function refuse(reason: string): false {
 
 /**
  * False (and the seam logs `t2 seam refused` once per isolate and behaves as if the T2 var were absent) when a
- * production-only binding is bound (AI, QUOTES_INDEX, BROWSER) or the request URL host is not 127.0.0.1 or
+ * production-only binding is bound (AI, QUOTES_INDEX, SITE_INDEX, BROWSER) or the request URL host is not 127.0.0.1 or
  * localhost. `env` is any Worker env object: §5.5 types it `Readonly<Record<string, unknown>>`, which an interface
  * type such as OpsEnv or Env does not satisfy (no index signature), so it is typed `object` (BA7-5).
  */

@@ -245,6 +245,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   notice_log: SERVER,
   // Roadmap WP 1.5: sender rules of the mail routing (server only; staff change them through /api/agent/start).
   intake_routes: SERVER,
+  // Roadmap WP 1.6: findings of the nightly site audit (server only).
+  site_findings: SERVER,
   // Roadmap WP 2.3: why a quote was not ordered (codes only). Staff add and correct their own answer; the customer's
   // answers (source 'reply', 'link') are written by the server.
   quote_outcomes: browser({
@@ -254,6 +256,16 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   }),
   // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
   partner_cost_requests: SERVER,
+  // Roadmap WP 3.1: what the search index of the website holds (server only).
+  site_index_pages: SERVER,
+  // Roadmap WP 2.1: sign-in links for customers without a password (server only; token hashes).
+  customer_access_links: SERVER,
+  // Roadmap WP 1.7: failed form calls per day and reason, numbers only (server only).
+  form_errors: SERVER,
+  // Roadmap WP 4.4 and 7.5: mails, photos and ratings of an order (server only; the function order-updates shows them).
+  order_mails: SERVER,
+  order_photos: SERVER,
+  order_reviews: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

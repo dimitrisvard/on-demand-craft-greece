@@ -9,6 +9,7 @@ const KIND_LABELS: Readonly<Record<string, string>> = {
   reply: 'Replies',
   handoff: 'Orders',
   reorder: 'Reorders',
+  order_status: 'Order status',
   failure: 'Failures',
   test: 'Test',
 };

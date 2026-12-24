@@ -120,6 +120,10 @@ describe('every MIME fixture reaches its terminal status (assist mode, confirmat
         expect(llm.calls).toEqual([]);
         expect(inbound).toMatchObject({ status: 'rejected', kind: 'auto_reply' });
         expect(run).toMatchObject({ status: 'skipped', llm_calls: 0 });
+      } else if (c.outcome === 'spam') {
+        expect(inbound).toMatchObject({ status: 'spam', kind: 'spam' });
+        expect(run).toMatchObject({ status: 'skipped', llm_calls: 1 });
+        expect(h.ports.telegram.cards).toEqual([]);
       } else if (c.outcome === 'other') {
         expect(inbound).toMatchObject({ status: 'rejected', kind: 'other' });
         expect(run).toMatchObject({ status: 'skipped', llm_calls: 1 });

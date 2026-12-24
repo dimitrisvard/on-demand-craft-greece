@@ -122,6 +122,8 @@ export const DECISION_LABELS: Readonly<Record<string, string>> = Object.freeze({
   hold: 'On hold',
   change_partner: 'Partner change requested',
   approve_draft: 'Draft approved',
+  shipped: 'Marked as shipped',
+  delivered: 'Marked as delivered',
   dismiss: 'Dismissed',
   retry: 'Retrying',
 });
@@ -318,6 +320,9 @@ export async function decide(env: OpsEnv, ports: Ports, i: DecideInput): Promise
     const lineCount = typeof output.line_count === 'number' && Number.isSafeInteger(output.line_count) && output.line_count > 0 ? output.line_count : null;
     if (editsProblem(i.edits, lineCount)) return fail('bad_request');
   }
+
+  // Such a button can lead to a mail to the customer: a person presses it, not an assistant.
+  if (kind === 'order_status' && i.channel === 'mcp') return fail('verb_not_allowed');
 
   // 4 Claim
   const humanAction: Record<string, unknown> = { channel: i.channel, actor: i.actor, verb };

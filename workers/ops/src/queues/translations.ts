@@ -14,7 +14,8 @@
 //   5. translate content/translate.ts over content/gemini-chain.ts (90 s per call, model chain)
 //   6. insert articles; 23505 with the language row of the group present = success (a concurrent duplicate, as
 //      live); 23505 with the row still missing (the slug belongs to another article of the language) -> ack, run
-//      'failed' with error slug_conflict, one text alert, no IndexNow (the backfill holds the pair for 7 days)
+//      'failed' with error slug_conflict, one text alert, no IndexNow (the backfill holds the pair for 7 days); a
+//      retranslate request is closed 'failed' with the same error, which the drain never retries
 //   7. IndexNow [English URL, new language URL] when INDEXNOW_KEY is set (else 'not_configured')
 //   8. origin daily and all 13 languages present -> CONTENT_DAILY.get('content-daily-<for_date>')
 //      .sendEvent('translations-done') (buffered when early; a second event is harmless)
@@ -268,6 +269,8 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
       inserted = false;
       const landed = await db.select<{ id: string }>('articles', { columns: 'id', filters: [['translation_id', 'eq', master.translation_id], ['language', 'eq', m.language]], limit: 1 });
       if (landed.length === 0) {
+        // First, so that a request can never stay open and be translated again every day.
+        await markRequest(db, m, 'failed', SLUG_CONFLICT, now);
         await notifyText(env, db, p5.telegramText, 'content_notice', translationAlerts.slugConflict(m.language, master.slug, translation.slug));
         throw new Done('failed', { language: m.language, origin: m.origin, slug: translation.slug, model: modelUsed, tables_translated: translation.tablesTranslated }, SLUG_CONFLICT);
       }

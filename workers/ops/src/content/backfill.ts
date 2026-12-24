@@ -7,7 +7,8 @@
 //   - The group of today's new article is left out (it gets its 13 'daily' messages).
 //   - Outcomes of the last BACKFILL_HOLD_DAYS days (content_daily.translate runs closed 'failed'):
 //       slug_conflict (the translated slug belongs to another article of that language) -> the pair is not planned
-//         until the hold has passed (a new attempt would end the same way);
+//         until the hold has passed (a new attempt would end the same way); a conflict of a retranslate request
+//         counts too;
 //       any other failure -> the pair is planned after every pair without such a failure, so pairs that keep
 //         failing never take the whole daily quota of a language, and they are still retried when there is room.
 //   - Reads are paged; the result is a list of compact messages, never article text.
@@ -86,8 +87,10 @@ export async function recentPairOutcomes(db: Db, forDate: string): Promise<Map<s
   const out = new Map<string, PairOutcome>();
   for (const r of rows) {
     // content_daily.translate:<translation_id>:<lang>:<for_date>
+    // content_daily.retranslate:<translation_id>:<lang>:<change_set>:<for_date> (only its conflicts say something here)
     const parts = (r.idempotency_key ?? '').split(':');
-    if (parts.length !== 4 || parts[0] !== 'content_daily.translate') continue;
+    const retranslate = parts.length === 5 && parts[0] === 'content_daily.retranslate' && r.error === SLUG_CONFLICT;
+    if (!retranslate && (parts.length !== 4 || parts[0] !== 'content_daily.translate')) continue;
     const key = pairKey(parts[1], parts[2]);
     if (r.error === SLUG_CONFLICT) out.set(key, 'conflict');
     else if (!out.has(key)) out.set(key, 'failed');

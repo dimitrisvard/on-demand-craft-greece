@@ -68,7 +68,7 @@ export type LlmContent =
   | { type: 'text'; text: string }
   /** At most 5 pages after trimming. */
   | { type: 'pdf'; base64: string }
-  | { type: 'image'; mediaType: 'image/png' | 'image/jpeg'; base64: string };
+  | { type: 'image'; mediaType: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string };
 
 export interface LlmUsage {
   input_tokens: number;
@@ -297,8 +297,8 @@ const UNWIRED_BROWSER: BrowserPort = {
 /** The production adapters, or the stub adapters named by AGENT_STUBS (see the rules above). */
 export function makePorts(env: OpsEnv, o: MakePortsOptions = {}): Ports {
   const stubs = parseStubTokens(env);
-  if (stubs.size > 0 && (env.AI || env.QUOTES_INDEX)) {
-    throw new Error('AGENT_STUBS is set while AI or QUOTES_INDEX is bound: stub adapters are for generated test configs only');
+  if (stubs.size > 0 && (env.AI || env.QUOTES_INDEX || env.SITE_INDEX)) {
+    throw new Error('AGENT_STUBS is set while AI, QUOTES_INDEX or SITE_INDEX is bound: stub adapters are for generated test configs only');
   }
   const fetchImpl = o.fetch;
   const events = new AnalyticsEvents(env.EVENTS);

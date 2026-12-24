@@ -297,7 +297,11 @@ export function reportNewRfq(rc: RpcContext, rfqId: string, payload: unknown, fa
   }
 }
 
-/** create_public_rfq(p_payload jsonb) → rows [{id, rfq_number, customer_id}]. */
+/**
+ * create_public_rfq(p_payload jsonb) → rows [{id, rfq_number}], for a signed-in caller also customer_id. A visitor who is
+ * not signed in gets the same answer for every address: customer_id would tell whether we know the address and whether
+ * it has an account (roadmap WP 2.1).
+ */
 export const createPublicRfq: RpcSpec = {
   name: 'create_public_rfq',
   args: { p_payload: { kind: 'json_object', required: true } },
@@ -314,6 +318,7 @@ export const createPublicRfq: RpcSpec = {
     const row = results[w.rfqIndex].rows[0];
     if (!row) throw new Error('create_public_rfq: the RFQ insert returned no row');
     reportNewRfq(rc, String(row.id), payload, 'web_form');
-    return [{ id: row.id, rfq_number: row.rfq_number, customer_id: row.customer_id ?? null }];
+    const answer = { id: row.id, rfq_number: row.rfq_number };
+    return [p.kind === 'anon' ? answer : { ...answer, customer_id: row.customer_id ?? null }];
   },
 };

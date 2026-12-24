@@ -9,7 +9,7 @@
 //     time counts as 'digest'.
 //   - instant       sent at once; between the quiet hours it is held and named in one message when they end
 //     digest        not sent; counted in the daily message
-//   - breaks_quiet  something stopped working: sent during the quiet hours too
+//   - breaks_quiet  something stopped working, or a customer is unhappy: sent during the quiet hours too
 //   - always        the answer to a click or the summary itself: no rule and no quiet hour holds it
 //   - label and path are what the digest shows. Labels are plural nouns without any value from a request, because the
 //     digest holds counts and links only.
@@ -42,6 +42,8 @@ export const NOTICE_TYPES = [
   /** Gmail's link to confirm a forwarding address; it is of use only right after the owner asked for it. */
   'forward_confirmation',
   'order_update',
+  /** A rating of three or fewer, and what the customer wrote with it. */
+  'low_rating',
   'stock_notice',
   /** A daily run limit or the monthly AI cost cap. */
   'ai_limit',
@@ -94,6 +96,7 @@ export const NOTIFY_RULES = {
   quote_counter_offer: { route: 'digest', label: 'Customers who asked for changes', path: P.requests },
   order_created: { route: 'digest', label: 'Orders created', path: P.orders },
   order_status_changed: { route: 'digest', label: 'Order status changes', path: P.orders },
+  review_received: { route: 'digest', label: 'Ratings from customers', path: P.orders },
   mail_bounced: { route: 'digest', label: 'Mails that bounced', path: P.mail },
   mail_complained: { route: 'digest', label: 'Mails marked as spam', path: P.mail },
   call_missed: { route: 'instant', label: 'Missed calls', path: P.leads },
@@ -112,6 +115,7 @@ export const NOTIFY_RULES = {
   mail_notice: { route: 'digest', label: 'Mails sorted without a question', path: P.inbox },
   forward_confirmation: { route: 'instant', label: 'Forwarding confirmations', path: P.inbox },
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },
+  low_rating: { route: 'instant', breaks_quiet: true, label: 'Low ratings', path: P.orders },
   stock_notice: { route: 'digest', label: 'Stock notices', path: P.stock },
   ai_limit: { route: 'digest', label: 'AI limits reached', path: P.approvals },
   settings_check: { route: 'digest', label: 'Switches out of step', path: P.approvals },

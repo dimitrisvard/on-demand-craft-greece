@@ -155,7 +155,9 @@ describe('/user', () => {
     const writes = batch.mock.calls[0]![0].map((s) => s.sql.split(/ SET | SELECT /)[0]);
     // The batch applies only while the caller's session is live: a guard first, its cleanup last.
     expect(writes).toEqual([
-      'INSERT INTO _policy_guard (ok)', 'UPDATE auth_users', 'UPDATE auth_sessions', 'UPDATE auth_refresh_tokens', 'UPDATE auth_one_time_tokens', 'DELETE FROM _policy_guard',
+      'INSERT INTO _policy_guard (ok)', 'UPDATE auth_users', 'UPDATE auth_sessions', 'UPDATE auth_refresh_tokens', 'UPDATE auth_one_time_tokens',
+      'UPDATE auth_sessions', // a finished recovery becomes kind 'otp' (roadmap WP 2.1); no effect on this session
+      'DELETE FROM _policy_guard',
     ]);
 
     expect((await h.call('GET', 'user', { headers: bearer(mine.access_token) })).status).toBe(200);
