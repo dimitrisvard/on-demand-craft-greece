@@ -10,7 +10,7 @@
 //        /auth/v1      handleAuth (it reads its own bearer) with the per-isolate SessionChecker and the Resend mailer
 //        /rest/v1      principal (§4.5): a refused bearer → 401 PGRST301, unavailable → 503 PGRST000; then
 //                      handleRest, the anonymous create_public_rfq after refuseAnonymousRfq (public-rfq-gate.ts, WP 2.1)
-//                      and counted against DATA_RATE_LIMIT_PUBLIC (F7-12)
+//                      and counted against DATA_RATE_LIMIT_PUBLIC (F7-12); its path is recognised as handleRest reads it
 //        /storage/v1   principal as above (refusals in the storage error shape); then handleStorage
 //        /functions/v1 principal from the access token: a refused bearer is the anonymous principal (the function's
 //                      own role gate answers 401 with its own body), unavailable → 503; the user's auth context is
@@ -26,6 +26,7 @@
 import { d1Driver } from '../../../shared/src/data/driver';
 import { createEngine } from '../../../shared/src/data/engine';
 import { errorResponse, pgError, surfaceUnavailable } from '../../../shared/src/data/errors';
+import { isNewRfqPath } from '../../../shared/src/data/query/parse-request';
 import { handleRest } from '../../../shared/src/data/rest';
 import { t2SeamsAllowed } from '../../../shared/src/data/t2-bridge';
 import type { DataPrincipal } from '../../../shared/src/data/types';
@@ -115,7 +116,7 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
 
   if (surface === REST_PREFIX) {
     if (!resolved.ok) return errorResponse(pgError(resolved.status, resolved.code, resolved.message));
-    const isNewRfq = request.method.toUpperCase() === 'POST' && rest === NEW_RFQ_RPC_PATH;
+    const isNewRfq = request.method.toUpperCase() === 'POST' && isNewRfqPath(rest);
     const rowWrite = rowWriteOf(request.method.toUpperCase(), rest, url.searchParams);
     const requestCopy = isNewRfq ? request.clone() : null;
     const prepared = rowWrite ? await prepareRowWrite(records(), rowWrite, request.clone()) : null;
@@ -147,9 +148,6 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
   const auth = principal.kind === 'user' ? await engine.context(principal) : null;
   return handleFunctions(request, rest, { env, ctx, principal, auth, engine, driver, sessions, now, uuid });
 }
-
-/** The REST path (after /rest/v1/) of the quote form's RPC; a 2xx answer starts the new-request notifications. */
-export const NEW_RFQ_RPC_PATH = 'rpc/create_public_rfq';
 
 /** Reads the new RFQ id from the answer and sends the notifications of src/data-plane/rfq-notify.ts. Never throws. */
 async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, db: D1Db, request: Request, response: Response, anonymous: boolean): Promise<void> {

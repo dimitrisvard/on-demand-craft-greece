@@ -20,7 +20,7 @@ export interface CustomerCatalogue {
   password_reset: { subject: string; intro: string; action: string; button: string; outro: string };
   portal_link: { subject: string; intro: string; action: string; button: string; outro: string };
   access_page: {
-    title: string; open: string; open_button: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
+    title: string; open: string; open_button: string; first_link: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
   };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
 }

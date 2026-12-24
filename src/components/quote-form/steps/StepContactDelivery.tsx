@@ -40,17 +40,20 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
   const tr = t as unknown as Translate;
   const err = (path: string) => (getIn(touched, path) ? (getIn(errors, path) as string | undefined) : undefined);
 
-  const guess = emailOnly && !skipContact && !values.address.country;
+  // At most one suggestion per request, also after going back to this step or reloading the draft (values.countryAsked).
+  const guess = emailOnly && !skipContact && !values.address.country && !values.countryAsked;
   useEffect(() => {
     if (!guess) return undefined;
     let open = true;
     void guessCountry(i18n.language || 'en').then((country) => {
-      if (open && country) void setFieldValue('address.country', country);
+      if (!open) return;
+      void setFieldValue('countryAsked', true);
+      if (country) void setFieldValue('address.country', country);
     });
     // Closed as soon as the visitor chooses a country or leaves the step.
     return () => { open = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per visit of the step, not after "Choose" is picked again
-  }, [emailOnly, skipContact, values.address.country !== '']);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the page language alone does not ask again
+  }, [guess]);
 
   const text = (path: string, label: string, opts: { required?: boolean; optional?: boolean; type?: string; autoComplete?: string; hint?: string; className?: string } = {}) => {
     const id = fieldId(path);
@@ -121,7 +124,10 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
                 name="address.country"
                 autoComplete="country-name"
                 value={values.address.country}
-                onChange={(e) => setFieldValue('address.country', e.target.value)}
+                onChange={(e) => {
+                  if (emailOnly) void setFieldValue('countryAsked', true);
+                  void setFieldValue('address.country', e.target.value);
+                }}
                 onBlur={handleBlur}
                 aria-invalid={!!countryError}
                 aria-required={!emailOnly || undefined}

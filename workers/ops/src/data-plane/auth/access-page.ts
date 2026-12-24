@@ -2,7 +2,8 @@
 // languages (shared/src/mail/customer-messages.js, group access_page).
 //
 //   open     "Open my customer portal": a button that sends the secret of the link in the body of a POST. Opening the
-//            page changes nothing, so a mail scanner that fetches the link does not use it up.
+//            page changes nothing, so a mail scanner that fetches the link does not use it up. Below it, for every
+//            address alike: the first link can end an older password (access.ts, 4)
 //   expired  the link was used or is too old: a form that asks for a new one
 //   sent     the same sentence for every address
 //   busy     too many attempts
@@ -46,7 +47,7 @@ export function accessPage(state: AccessPageState, language: unknown): Response 
   let body: string;
   if (state === 'open') {
     body = `<div id="open" hidden><p>${tx('open')}</p><form method="post" action="/auth/v1/access">${field}<input type="hidden" name="token" id="token">`
-      + `<button>${tx('open_button')}</button></form></div><div id="new" hidden><p>${tx('expired')}</p>${askForm}</div>`
+      + `<button>${tx('open_button')}</button></form><p>${tx('first_link')}</p></div><div id="new" hidden><p>${tx('expired')}</p>${askForm}</div>`
       + `<noscript><p>${tx('script')}</p></noscript><script nonce="${nonce}">${SCRIPT}</script>`;
   } else if (state === 'expired') body = `<p>${tx('expired')}</p>${askForm}`;
   else body = `<p role="status">${tx(state)}</p>`;

@@ -11,10 +11,13 @@
 //      that is not live, or belongs to such an account, changes nothing
 //   3. the link is used up
 //   4. sign-up needs no proof of the mailbox, so somebody else may have registered the address. The first time an
-//      account's mailbox is proven by a link (no earlier session of kind 'otp': here or auth/link.ts), every other
-//      session, one-time token and the password stop working. Later links leave the password and other sessions alone.
+//      account's mailbox is proven by a link, every other session, one-time token and the password stop working. Proven
+//      = an earlier session of kind 'otp': one started by a link (here or auth/link.ts), or a password recovery that was
+//      finished with a new password (router.ts, updateUser). A recovery link that was only opened proves nothing about
+//      the password that is stored. Later links leave the password and other sessions alone. Accounts whose password is
+//      older than this rule lose it as well, so the page says it before the button (access-page.ts, first_link).
 //   5. customers rows of the address without an account are linked; an account without a customers row gets one;
-//      requests with this contact address and no customer are attached to the account's oldest customers row
+//      (names and company of its newest request); requests with this contact address and no customer are attached to the account's oldest customers row
 //
 // Rules
 //   - The landing address is built here: a fixed portal path, or the request the link was sent for when it belongs to
@@ -77,6 +80,9 @@ export function openStatements(o: {
   const owner = '(SELECT s.user_id FROM auth_sessions s WHERE s.id = ?)';
   const address = '(SELECT lower(u.email) FROM auth_users u JOIN auth_sessions s ON s.user_id = u.id WHERE s.id = ?)';
   const firstProof = `NOT EXISTS (SELECT 1 FROM auth_sessions p WHERE p.user_id = ${owner} AND p.amr = 'otp' AND p.id <> ?)`;
+  // A value of the newest request with the account's address (u.email) and no customer.
+  const newest = (value: string): string =>
+    `(SELECT ${value} FROM rfqs r WHERE r.customer_id IS NULL AND lower(trim(r.contact_email)) = lower(u.email) ORDER BY r.created_at DESC, r.id LIMIT 1)`;
   const { sha256, now, sessionId } = o;
   return [
     {
@@ -129,9 +135,11 @@ export function openStatements(o: {
     },
     {
       // The address stays free (NULL) when the customers row that has it belongs to another account.
-      sql: 'INSERT INTO customers (id, user_id, email, company_name, status, created_at, updated_at) '
+      sql: 'INSERT INTO customers (id, user_id, email, first_name, last_name, contact_name, company_name, status, created_at, updated_at) '
         + 'SELECT ?, u.id, CASE WHEN EXISTS (SELECT 1 FROM customers c WHERE c.email IS NOT NULL AND lower(c.email) = lower(u.email)) THEN NULL ELSE lower(u.email) END, '
-        + "coalesce((SELECT r.company_name FROM rfqs r WHERE r.customer_id IS NULL AND lower(trim(r.contact_email)) = lower(u.email) ORDER BY r.created_at DESC LIMIT 1), lower(u.email)), 'active', ?, ? "
+        + `${newest('r.contact_first_name')}, ${newest('r.contact_last_name')}, `
+        + `${newest("nullif(trim(coalesce(r.contact_first_name, '') || ' ' || coalesce(r.contact_last_name, '')), '')")}, `
+        + `coalesce(${newest('r.company_name')}, lower(u.email)), 'active', ?, ? `
         + 'FROM auth_users u JOIN auth_sessions s ON s.user_id = u.id WHERE s.id = ? AND NOT EXISTS (SELECT 1 FROM customers c WHERE c.user_id = u.id)',
       params: [o.customerId, now, now, sessionId],
     },

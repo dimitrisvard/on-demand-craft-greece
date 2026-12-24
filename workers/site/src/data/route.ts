@@ -2,9 +2,9 @@
 //
 // Rules
 //   - /rest/v1/, /auth/v1/, /storage/v1/, /functions/v1/ go to microns-ops over the OPS service binding unchanged
-//     (OPS.fetch, F7-1): no body buffering, no /api gates, no forward flag; ops writes their log line. One exception:
-//     the quote form's RPC gets the result of the security check (withTurnstileResult). The Realtime
-//     stub (/realtime/v1/) is served here (F7-2).
+//     (OPS.fetch, F7-1): no body buffering, no /api gates, no forward flag; ops writes their log line. One exception
+//     (withTurnstileResult): TURNSTILE_RESULT_HEADER of a visitor is removed on every path, and the quote form's RPC
+//     gets the result of the security check in it. The Realtime stub (/realtime/v1/) is served here (F7-2).
 //   - /__t2/ is a data-plane path only under the T2 runtime guard (isT2DataPath: T2_DATA_ADMIN = '1' and
 //     t2SeamsAllowed, §5.5); then it goes to ops. Without the guard the router never takes the data path for it, so
 //     /__t2/* continues to the SEO handler and the assets as before Phase 7. (handleDataPlane checks the guard again
@@ -14,9 +14,10 @@
 //   - Nothing escapes: a missing OPS binding, a throw of OPS.fetch or of the stub answers the surface's 503 of §4.14
 //     (never the router's 500 text/plain) and logs one line `[microns-site] data <surface> - - 503 <ms>` (G7-8).
 
-import { DATA_PLANE_PREFIXES, REALTIME_PREFIX, TURNSTILE_RESULT_HEADER } from '../../../shared/src/data/constants';
+import { DATA_PLANE_PREFIXES, REALTIME_PREFIX, REST_PREFIX, TURNSTILE_RESULT_HEADER } from '../../../shared/src/data/constants';
 import { surfaceUnavailable } from '../../../shared/src/data/errors';
 import { dataRequestLine, describeDataPath } from '../../../shared/src/data/inprocess';
+import { isNewRfqPath } from '../../../shared/src/data/query/parse-request';
 import { handleRealtime } from '../../../shared/src/data/realtime-stub';
 import { t2SeamsAllowed } from '../../../shared/src/data/t2-bridge';
 import { LOG_PREFIX } from '../env';
@@ -25,7 +26,6 @@ import { readSiteFlags } from '../site-flags';
 import type { SiteDataEnv } from './env';
 
 const T2_PREFIX = '/__t2/';
-const NEW_RFQ_PATH = '/rest/v1/rpc/create_public_rfq';
 
 /** The five prefixes of §4.1. '/__t2/' is added only under the T2 runtime guard, by isT2DataPath (§5.5). */
 export function isDataPlanePath(pathname: string): boolean {
@@ -45,10 +45,12 @@ function logLocal(request: Request, pathname: string, status: number, started: n
 /**
  * The quote form's RPC (roadmap WP 2.1): while quote.turnstile_enforce is on, the Turnstile token of a request is checked
  * here, where the secret is, and the result goes to microns-ops in TURNSTILE_RESULT_HEADER; ops refuses anonymous
- * requests without 'ok'. The header of the visitor is always removed. With the flag off the request goes on unchanged.
+ * requests without 'ok'. The header of a visitor is removed from every data-plane request. Any other request, and every
+ * request while the flag is off, goes on unchanged.
  */
 async function withTurnstileResult(request: Request, env: SiteDataEnv, url: URL): Promise<Request> {
-  const enforce = request.method === 'POST' && (await readSiteFlags(env, ['quote.turnstile_enforce'])).on('quote.turnstile_enforce');
+  const enforce = request.method === 'POST' && url.pathname.startsWith(REST_PREFIX) && isNewRfqPath(url.pathname.slice(REST_PREFIX.length))
+    && (await readSiteFlags(env, ['quote.turnstile_enforce'])).on('quote.turnstile_enforce');
   if (!enforce && !request.headers.has(TURNSTILE_RESULT_HEADER)) return request;
   const headers = new Headers(request.headers);
   headers.delete(TURNSTILE_RESULT_HEADER);
@@ -77,7 +79,7 @@ export async function handleDataPlane(request: Request, env: SiteDataEnv, ctx: E
       return new Response(null, { status: 404 });
     }
     if (!env.OPS) throw new Error('OPS binding missing');
-    return await env.OPS.fetch(pathname === NEW_RFQ_PATH ? await withTurnstileResult(request, env, url) : request);
+    return await env.OPS.fetch(await withTurnstileResult(request, env, url));
   } catch {
     console.error(dataRequestLine(LOG_PREFIX, describeDataPath(pathname).surface, '-', '-', 503, Date.now() - started));
     return surfaceUnavailable(pathname);

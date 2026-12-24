@@ -36,6 +36,8 @@ export interface FormValues {
   termsAccepted: boolean;
   /** News by e-mail; the box is shown only while the owner's switch allows it (quote.no_account, marketing_box). */
   marketingOptIn?: boolean;
+  /** The form has suggested a country, or the visitor has chosen one (also "Choose"): never suggest again. */
+  countryAsked?: boolean;
   captchaToken: string;
 }
 

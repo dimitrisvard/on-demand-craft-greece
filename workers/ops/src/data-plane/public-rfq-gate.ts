@@ -4,7 +4,7 @@
 //   security check   quote.turnstile_enforce on: microns-site has verified the Turnstile token (the secret is only
 //                    there) and says so in the header TURNSTILE_RESULT_HEADER. 'ok' passes; 'unavailable' answers 503;
 //                    anything else 403. microns-ops is reachable through microns-site only, and the site removes the
-//                    header from every incoming request, so a visitor cannot set it.
+//                    header from every data-plane request, whatever its path, so a visitor cannot set it.
 //   per address      quote.no_account or quote.turnstile_enforce on: at most 5 requests a minute and
 //                    MAX_REQUESTS_PER_ADDRESS in 24 hours for one contact address, else 429. The limit counts requests
 //                    of every kind of address alike.

@@ -1,4 +1,5 @@
 import { fetchWithAuth } from './apiAuth';
+import { personName } from './personName';
 
 interface RFQPDFEmailData {
   customerName: string;
@@ -99,7 +100,8 @@ export const generateAndSendRFQPDF = async (
     
     // Prepare email data
     const emailData: RFQPDFEmailData = {
-      customerName: `${customerData.first_name} ${customerData.last_name}`,
+      // The mail route refuses an empty value; a blank one gets the greeting without a name.
+      customerName: personName(customerData.first_name, customerData.last_name) || ' ',
       customerEmail: customerData.email,
       companyName: customerData.company_name,
       rfqNumber: rfqData.rfq_number || rfqData.id,

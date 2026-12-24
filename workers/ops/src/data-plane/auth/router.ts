@@ -156,6 +156,9 @@ async function updateUser(request: Request, c: AuthCall): Promise<Response> {
     statements.push(
       ...revokeStatements(user.id, now, { kind: 'except', sessionId: auth.claims.sessionId }),
       voidOneTimeTokensStatement(user.id, now),
+      // A recovery finished with a new password: the account is in the hands of the mailbox holder, as after a link of
+      // auth/link.ts. The session says so (kind 'otp'), so the first portal link keeps this password (access.ts, 4).
+      { sql: "UPDATE auth_sessions SET amr = 'otp' WHERE id = ? AND amr = 'recovery'", params: [auth.claims.sessionId] },
     );
   }
   const data = metadataInput(body.data);

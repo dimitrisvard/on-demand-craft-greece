@@ -153,6 +153,7 @@ describe('the page behind the link', () => {
       expect(csp).toContain(/nonce="([^"]+)">\(function/.exec(html)?.[1]);
       expect(html).toContain('<html lang="fr">');
       expect(html).toContain('<form method="post" action="/auth/v1/access">');
+      expect(html).toContain('« Mot de passe oublié ? »');
       expect(html).not.toMatch(/<script[^>]+src=|<link /);
     }
     expect(JSON.stringify(sqlite.rows('SELECT * FROM customer_access_links'))).toBe(before);
@@ -226,6 +227,50 @@ describe('what opening a link does to the account', () => {
     expect((await open(secretOf(linkIn(customerMails()[1])))).status).toBe(303);
     expect(user().encrypted_password).toBe('$2b$10$chosen');
     expect(count('auth_sessions', `id = '${uid(701)}' AND revoked_at IS NULL`)).toBe(1);
+  });
+
+  // Asks for a recovery mail, opens its link and, when `password` is given, finishes it with that password.
+  const recover = async (password?: string): Promise<void> => {
+    await call('POST', '/auth/v1/recover', JSON.stringify({ email: ACCOUNT }), json);
+    const link = new URL(/https:\/\/\S+\/auth\/v1\/verify\S+/.exec(mails.at(-1)?.text ?? '')?.[0] as string);
+    const session = fragmentOf((await call('GET', link.pathname + link.search)).headers.get('location') as string).get('access_token') as string;
+    if (password) expect((await call('PUT', '/auth/v1/user', JSON.stringify({ password }), { ...json, authorization: `Bearer ${session}` })).status).toBe(200);
+    mails = [];
+  };
+  const signIn = async (password: string): Promise<number> => (await call('POST', '/auth/v1/token?grant_type=password', JSON.stringify({ email: ACCOUNT, password }), json)).status;
+
+  it('a password chosen through a recovery mail stays when the first link is opened', async () => {
+    await recover('chosen-by-owner-1');
+    await quote(ACCOUNT);
+    expect((await open(secretOf(linkIn(customerMails()[0])))).status).toBe(303);
+    expect(await signIn('chosen-by-owner-1')).toBe(200);
+  });
+
+  it('a recovery link that was only opened proves nothing about the stored password: it ends, whatever its holder did since', async () => {
+    const signup = await call('POST', '/auth/v1/signup', JSON.stringify({ email: 'taken@example.test', password: 'set-by-stranger-1' }), json);
+    expect(signup.status).toBe(200);
+    const hash = sqlite.rows("SELECT encrypted_password AS h FROM auth_users WHERE email = 'taken@example.test'")[0].h as string;
+    sqlite.db.prepare('UPDATE auth_users SET encrypted_password = ? WHERE id = ?').run(hash, uid(1));
+    await recover();
+    vi.setSystemTime(T0 + 60_000);
+    const stranger = (await (await call('POST', '/auth/v1/token?grant_type=password', JSON.stringify({ email: ACCOUNT, password: 'set-by-stranger-1' }), json)).json()) as { access_token: string };
+    expect((await call('PUT', '/auth/v1/user', JSON.stringify({ data: { x: 1 } }), { ...json, authorization: `Bearer ${stranger.access_token}` })).status).toBe(200);
+    await quote(ACCOUNT);
+    expect((await open(secretOf(linkIn(customerMails()[0])))).status).toBe(303);
+    expect(await signIn('set-by-stranger-1')).toBe(400);
+  });
+
+  it('the customers row made by a link carries the names of the newest request, or none', async () => {
+    const row = (email: string): unknown => sqlite.rows('SELECT first_name, last_name, contact_name, company_name FROM customers WHERE email = ?', email)[0];
+    const lone = async (email: string, n: number, first: string | null, last: string | null): Promise<void> => {
+      sqlite.db.prepare("INSERT INTO rfqs (id, company_name, contact_email, contact_first_name, contact_last_name) VALUES (?, 'Alone', ?, ?, ?)").run(uid(n), email, first, last);
+      await call('POST', '/auth/v1/access/request', JSON.stringify({ email }), json);
+      expect((await open(secretOf(linkIn(customerMails().at(-1))))).status).toBe(303);
+    };
+    await lone('named@example.test', 811, 'Ada', 'Example');
+    expect(row('named@example.test')).toEqual({ first_name: 'Ada', last_name: 'Example', contact_name: 'Ada Example', company_name: 'Alone' });
+    await lone('unnamed@example.test', 812, '', null);
+    expect(row('unnamed@example.test')).toEqual({ first_name: '', last_name: null, contact_name: null, company_name: 'Alone' });
   });
 
   it("an address whose customers row belongs to another account gets its own row and never sees the other one's", async () => {
@@ -368,6 +413,19 @@ describe('anonymous requests', () => {
     expect(count('rfqs')).toBe(rows);
     expect((await quote(NEW, {}, { 'x-microns-turnstile': 'ok' })).status).toBe(200);
     expect((await quote(ACCOUNT, {}, { authorization: `Bearer ${session}` })).status).toBe(200);
+  });
+
+  // handleRest() decodes the path and drops slashes at its ends, so each of these runs the RPC.
+  it.each(['rpc/create_public_rfq/', 'rpc/create%5Fpublic_rfq', '/rpc/create_public_rfq', 'rpc%2Fcreate_public_rfq'])('the spelling /rest/v1/%s is checked, limited and announced alike', async (path) => {
+    const send = (headers: Record<string, string> = {}): Promise<Response> =>
+      call('POST', `/rest/v1/${path}`, JSON.stringify({ p_payload: { contact_email: NEW, parts: [] } }), { ...json, ...headers });
+    flag('quote.turnstile_enforce', true);
+    expect((await send()).status).toBe(403);
+    expect(count('rfqs')).toBe(0);
+    expect((await send({ 'x-microns-turnstile': 'ok' })).status).toBe(200);
+    expect(customerMails()).toHaveLength(1);
+    for (let i = 1; i < MAX_REQUESTS_PER_ADDRESS; i++) sqlite.db.prepare("INSERT INTO rfqs (id, company_name, contact_email, created_at) VALUES (?, 'x', ?, ?)").run(uid(400 + i), NEW, '2026-12-24T09:00:00+00:00');
+    expect((await send({ 'x-microns-turnstile': 'ok' })).status).toBe(429);
   });
 
   it(`one address: at most ${MAX_REQUESTS_PER_ADDRESS} in 24 hours, whatever its spelling`, async () => {

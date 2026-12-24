@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { createElement, type ReactElement } from 'react';
+import { createElement, useState, type ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Formik } from 'formik';
@@ -23,6 +23,8 @@ import type { FormValues } from '@/components/quote-form/types';
 import { AcceptDetailsForm } from '@/components/customer-portal/AcceptDetailsForm';
 import { detailsComplete, knownDetails } from '@/components/customer-portal/acceptDetails';
 import { portalErrorText } from '@/components/customer-portal/portalQuote';
+import { personName } from '@/utils/personName';
+import { generateAndSendRFQPDF } from '@/utils/rfqPdfEmailService';
 import Login from '@/pages/Login';
 import QuoteSuccess from '@/pages/QuoteSuccess';
 import { QUOTE_MARKETING_VERSION } from '../../workers/shared/src/business/consent';
@@ -84,6 +86,30 @@ describe('the fields of the quote form', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('flag on: the country can be left empty, also after going back to the step', async () => {
+    const { calls } = stubFetch(() => jsonResponse(200, { country: 'DE' }));
+    let toggle = (): void => undefined;
+    const Form = (): ReactElement => {
+      const [shown, setShown] = useState(true);
+      toggle = () => setShown((s) => !s);
+      return createElement(Formik as never, { initialValues: values(), onSubmit: () => undefined } as never, ((formikProps: unknown) =>
+        (shown ? createElement(StepContactDelivery, { formikProps, emailOnly: true } as never) : null)) as never);
+    };
+    const c = await page(createElement(Form));
+    const country = () => c.querySelector('select[name="address.country"]') as HTMLSelectElement;
+    expect(country().value).toBe('Germany');
+    await act(async () => {
+      country().value = '';
+      country().dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await flush();
+    expect(country().value).toBe('');
+    await act(async () => toggle());
+    await act(async () => toggle());
+    await flush();
+    expect([country().value, calls.length]).toEqual(['', 1]);
+  });
+
   it('flag on, a country chosen before: it stays; flag off: nothing is asked and nothing filled in', async () => {
     const { calls } = stubFetch(() => jsonResponse(200, { country: 'DE' }));
     const c = await page(step({ emailOnly: true }, values({ address: { street: '', city: '', zipCode: '', country: 'Italy' } })));
@@ -93,6 +119,16 @@ describe('the fields of the quote form', () => {
     expect((off.querySelector('select[name="address.country"]') as HTMLSelectElement).value).toBe('');
     expect(Array.from(off.querySelectorAll('[aria-required="true"]')).map((e) => e.getAttribute('name'))).toEqual(['contact.email', 'contact.firstName', 'contact.lastName', 'address.country']);
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe('a customer without a name', () => {
+  it('no "null" in a name, and the quote mail gets a blank one instead', async () => {
+    expect([personName(null, undefined), personName(' ', ''), personName('Ada', null), personName('Ada ', ' Example')]).toEqual(['', '', 'Ada', 'Ada Example']);
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const { calls } = stubFetch(() => jsonResponse(200, { success: true }));
+    await generateAndSendRFQPDF({ id: '1', rfq_number: 'RFQ-1' }, { first_name: null, last_name: null, email: 'buyer@example.com', company_name: 'Alone' }, async () => 'cGRm');
+    expect(JSON.parse(calls.find((x) => x.url.includes('/api/emails'))?.body as string).customerName).toBe(' ');
   });
 });
 

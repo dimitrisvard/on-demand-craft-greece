@@ -114,6 +114,7 @@ What visitors can see without a switch; newest last.
 - WP 2.1: `create_public_rfq` no longer returns `customer_id` to a visitor who is not signed in, so the answer is the same
   whether we know the address or not. Nothing on the page used it. The quote form, its success page, `/login` and the portal
   quote page now ask `GET /api/site-flags`; they look and work as before while the flags are off.
+  The quote mail to a customer without a name begins with the greeting without a name, not with an empty one.
 
 ## Entries
 
@@ -126,14 +127,16 @@ What visitors can see without a switch; newest last.
   the link up, creates or finds the account, links customer rows and requests of that address and opens the request.
   Used or expired: a page that sends a new link, with the same answer for every address (one a minute, five a day, per IP).
 - **First opening of a link:** an account whose mailbox was never proven loses its old password, sessions and open mails
-  once, because somebody else may have registered the address. The customer sets a new one with "Forgot your password?".
+  once, because somebody else may have registered the address. Proof = an earlier link, or a password chosen through a
+  recovery mail **from this version on**; older recoveries left no safe trace, so those accounts lose it once too. The page
+  says so to everybody alike; a new password comes from "Forgot your password?".
 - **Never by link:** staff, admin, partner and tenant roles, production partners, deleted accounts. Checked when the link is
   created and again when it is used.
 - **`/login`:** "E-mail me a link" beside the password. **Accepting:** the portal asks for company, VAT number and addresses;
   `quote_accept` refuses a customer without them. The VAT number is required; without one the page says to write to us.
 - **News box:** separate, unticked, hidden until its text is approved (`marketing_box`); stored in `consents` with version.
 - **Security check** (`quote.turnstile_enforce`): microns-site verifies the token and tells microns-ops the result in a header that it
-  removes from every visitor's request. With either flag: at most 20 requests a day for one address.
+  removes from every visitor's request on every path. The RPC is recognised in every spelling (`isNewRfqPath()`). With either flag: at most 20 requests a day for one address.
 - **Checked:** tests over the real data plane and migrated schema (acceptance path, three-case comparison byte for byte, roles,
   double use, cross-site posts, no secret in logs or tables). In Chromium at 390 px with the real page, ops code and SQLite: form,
   mail, link, portal, second use, acceptance with details, link from `/login`; file storage and mail sending were stubs.

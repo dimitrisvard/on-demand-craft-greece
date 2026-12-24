@@ -63,6 +63,23 @@ describe('create_public_rfq and the security check', () => {
     expect(await result(token, env(['quote.turnstile_enforce'], { TURNSTILE_SECRET_KEY: undefined }))).toBe('unavailable');
   });
 
+  it('every spelling of the path that runs the RPC is checked, and the header of a visitor never passes on any path', async () => {
+    const on = env(['quote.turnstile_enforce']);
+    const good = { success: true, action: 'quote', hostname: 'www.micronshub.eu', challenge_ts: new Date().toISOString() };
+    for (const path of ['rpc/create_public_rfq/', 'rpc/create%5Fpublic_rfq', '/rpc/create_public_rfq', 'rpc%2Fcreate_public_rfq']) {
+      const url = `${BASE}/rest/v1/${path}`;
+      await handleDataPlane(post({ [RESULT]: 'ok' }, url), on, ctx);
+      expect((seen.at(-1) as Request).headers.get(RESULT)).toBeNull();
+      siteverify = [good];
+      await handleDataPlane(post({ 'x-turnstile-token': 'real-token' }, url), on, ctx);
+      expect((seen.at(-1) as Request).headers.get(RESULT)).toBe('ok');
+    }
+    for (const path of ['/rest/v1/rfqs', '/auth/v1/signup', '/functions/v1/x']) {
+      await handleDataPlane(post({ [RESULT]: 'ok' }, `${BASE}${path}`), on, ctx);
+      expect((seen.at(-1) as Request).headers.get(RESULT)).toBeNull();
+    }
+  });
+
   it('other paths are not touched', async () => {
     const r = post({}, `${BASE}/rest/v1/rpc/quote_accept`);
     await handleDataPlane(r, env(['quote.turnstile_enforce']), ctx);
