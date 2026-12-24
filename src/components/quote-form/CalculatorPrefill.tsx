@@ -3,13 +3,16 @@
 // of everybody else loads nothing. A tool that is not live, or a value out of range, adds nothing.
 import { useEffect, useRef } from 'react';
 import { useFormikContext } from 'formik';
+import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { loadTools, loadToolsText } from '@/lib/tools';
 import { CALC_PARAM, partFromValues, valuesFromQuery } from '@/lib/toolValues';
+import { renumberParts, type Translate } from './quoteOptions';
 import type { FormValues } from './types';
 
 export default function CalculatorPrefill() {
   const { values, setFieldValue } = useFormikContext<FormValues>();
+  const { t } = useTranslation();
   const { lang: urlLang } = useParams<{ lang: string }>();
   const lang = urlLang ?? window.location.pathname.split('/')[1] ?? 'en';
   const latest = useRef(values);
@@ -28,7 +31,7 @@ export default function CalculatorPrefill() {
       window.history.replaceState(window.history.state, '', url);
       if (!calc || !text) return;
       const part = partFromValues(calc.id, calc.values, tools.rates, text, lang);
-      void setFieldValue('parts', [...latest.current.parts, { ...part, uid: `calc-${Date.now()}` }]);
+      void setFieldValue('parts', renumberParts(t as unknown as Translate, [...latest.current.parts, { ...part, uid: `calc-${Date.now()}` }]));
     })().catch(() => { /* the form works without the values */ });
     return () => { on = false; };
     // Once per page: the address is read when the form opens.

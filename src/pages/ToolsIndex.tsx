@@ -3,11 +3,13 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import { Breadcrumbs, CtaBand, MhButton, SectionHeading } from '@/design';
+import ToolsUnavailable from '@/components/content/ToolsUnavailable';
 import ToolCards from '@/components/content/ToolCards';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import { useTools, useToolsText } from '@/lib/tools';
 import { localizedPath } from '../../middleware/slugs';
 import { toolsIndexView } from '../../middleware/tools/view';
+import { withBrand } from '../../middleware/titles';
 import type { Lang } from '../../middleware/types';
 import NotFound from './NotFound';
 
@@ -15,7 +17,8 @@ const SITE_BASE_URL = 'https://www.micronshub.eu';
 
 /**
  * List of the live calculators (/{lang}/tools, roadmap WP 7.6), from the view model the Worker prints
- * (middleware/tools/view.ts). Without a live calculator: the 404 page.
+ * (middleware/tools/view.ts). Without a live calculator: the 404 page; when that could not
+ * be asked: ToolsUnavailable.
  */
 const ToolsIndex: React.FC = () => {
   const { t } = useTranslation();
@@ -25,7 +28,7 @@ const ToolsIndex: React.FC = () => {
   const tools = useTools();
   if (!text || !tools.ready) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
   const view = toolsIndexView(lang, text, tools.live, { home: t('home', 'Home'), materials: t('mh_nav_materials', 'Materials') });
-  if (!view) return <NotFound />;
+  if (!view) return tools.failed ? <ToolsUnavailable title={withBrand(text.ui.indexTitle)} h1={text.ui.indexH1} /> : <NotFound />;
   const { ui } = text;
   return (
     <main id="main" className="mh">

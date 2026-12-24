@@ -61,7 +61,7 @@ import { isClientRoute } from './clientRoutes';
 import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
-import { readTools } from '../tools';
+import { readTools, toolsHead } from '../tools';
 import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from '../og/card';
 export { FLAG_READ_TIMEOUT_MS, fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
 
@@ -595,8 +595,10 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
     });
-    // The React header and footer show the link "Calculators" when this tag is there (src/lib/tools.ts).
-    if (tools.live.length > 0) modifiedHtml = modifiedHtml.replace('</head>', `  <meta name="mh-tools" content="${tools.live.join(' ')}" />\n  </head>`);
+    // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
+    // it without a request (src/lib/tools.ts).
+    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail');
+    if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}  </head>`);
 
     return new Response(modifiedHtml, {
       status: 200,

@@ -46,8 +46,9 @@ type FlagNeedKind =
   | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; first: string }
   /** A field of the flag's own value: a non-empty text or list, a number, or true. */
   | { kind: 'value'; field: string; first: string }
-  /** A table with at least one row, or one row that matches `where`. */
-  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; first: string }
+  /** A table with at least one row, or one row that matches `where`. `usable`: the row must also pass this check
+   *  (ROW_CHECKS in workers/ops/src/flags/needs.ts). */
+  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate'; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
 
@@ -203,7 +204,7 @@ export const FLAG_REGISTRY = {
     needs: [
       { kind: 'value', field: 'live', first: 'Choose at least one calculator that visitors may use.' },
       {
-        kind: 'table', table: 'public_estimate_rules', where: { tool: 'laser-cutting-cost', is_active: true }, when: { field: 'live', includes: 'laser-cutting-cost' },
+        kind: 'table', table: 'public_estimate_rules', where: { tool: 'laser-cutting-cost', unit: 'm2', is_active: true }, usable: 'laser_rate', when: { field: 'live', includes: 'laser-cutting-cost' },
         first: 'Enter the rates for the laser cutting estimate, or leave that calculator out.',
       },
     ],

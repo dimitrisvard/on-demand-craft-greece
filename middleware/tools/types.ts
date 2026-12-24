@@ -9,7 +9,11 @@ export type ToolResult = Record<string, number | string>;
 export type FamilyId = 'steel' | 'stainless-steel' | 'aluminum' | 'titanium' | 'copper' | 'brass' | 'plastic';
 
 export type InputDef =
-  | { id: string; kind: 'number'; unit: string; min: number; max: number; step: number; integer?: true; initial: number }
+  | {
+    id: string; kind: 'number'; unit: string; min: number; max: number; step: number; integer?: true; initial: number;
+    /** Only these parts of min to max have an answer for the other values (`above` is outside, `to` is inside). */
+    ranges?: (values: ToolValues, rates: readonly AreaRate[]) => ReadonlyArray<{ above: number; to: number }>;
+  }
   | {
     id: string; kind: 'choice'; initial: string;
     /** Choices as values; the label comes from label() or, for a material family, from the texts. */
@@ -25,6 +29,12 @@ export interface OutputDef {
   fields: readonly [string] | readonly [string, string];
   unit: string;
   decimals: number;
+  /** At least this many significant digits: a small value gets more decimals than `decimals`. */
+  digits?: number;
+  /** Below `below` the value is printed in a smaller unit. */
+  small?: { below: number; factor: number; unit: string; digits: number };
+  /** An amount: cents below 10, and never less than one cent. */
+  money?: true;
   /** Print a plus sign in front of positive values (deviations, clearances). */
   signed?: true;
   /** The value is an id with a word in texts.words. */
@@ -54,6 +64,8 @@ export interface ChartNumber {
 export interface ToolDef {
   id: ToolId;
   inputs: readonly InputDef[];
+  /** Values of the example that depend on the rates; they replace `initial`. It must give a result. */
+  example?: (rates: readonly AreaRate[]) => ToolValues;
   compute: (values: ToolValues, rates: readonly AreaRate[]) => ToolResult | null;
   outputs: readonly OutputDef[];
   /** Formula lines: symbols and numbers only, the same in every language (decimal point is localized). */

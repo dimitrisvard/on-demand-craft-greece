@@ -98,6 +98,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   function in `compute/` (unit in every field name), its expected values with the source in `expected/*.json`, one entry
   in `registry.ts` (inputs, outputs, formula, source, charts) and its texts in `i18n/<lang>.json`. Page, sitemap, 404 while
   not live, dashboard choice and quote hand-over follow. A tool that prints money also goes into `NEEDS_RATES`.
+  Which rate rows count is decided in `rates.ts`, also for the dashboard check.
   Live tools: `readTools(env)` on the site, `liveTools(env, db)` in ops, `useTools()` in React.
 - A need of a flag may depend on a setting: `when: { field, includes }` in `needs`.
 - Checks on public pages: `checkPage(html, lang)` in `workers/ops/src/content/translation-check.ts` (pure). The run
@@ -114,6 +115,7 @@ What visitors can see without a switch; newest last.
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 - WP 7.6: a new address `GET /api/tools` answers the list of live calculators (empty today). The site asks it only on a calculator page.
+  `robots.txt` allows crawlers to read it.
 
 ## Entries
 
@@ -137,6 +139,12 @@ Deploy: pending. microns-ops first (table, flags, sitemap), then the site.
 Tests changed on purpose: counts of tables, flags and flag revisions, schedule lists, compatibility flags of
 microns-ops, and `seo-soft404` (a rendered page now also reads the flag `site.calculators`).
 Not checked: the weekly job against the live site from the deployed Worker; translations by a native speaker.
+After review: a prefilled part gets a name (without it the form could not go on); titanium and POM go to the form with the
+process "not sure", because its sheet processes do not list them; a calculator page reads the live tools and rates from its
+own HTML (`mh-tools`, `mh-tool-rates`), `robots.txt` allows `/api/tools`, and a failed request shows "try again" instead of
+the 404 page; only a rate the page can use puts the estimate live (site, sitemap, dashboard), the example takes its thickness
+from the rates, a thickness without a rate is marked; small results show grams, cents and more digits instead of zero.
+Rates: `material` must be one of `LASER_MATERIALS` in `middleware/tools/rates.ts` (`aluminum`, not `aluminium`).
 Owner: C7 in `OWNER-TASKS.md`.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ

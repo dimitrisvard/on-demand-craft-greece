@@ -7,10 +7,10 @@ import { localizedPath } from '../../../middleware/slugs';
 import { TOOLS } from '../../../middleware/tools/registry';
 import { toolsText } from '../../../middleware/tools/i18n';
 import { effectiveLive, TOOL_IDS, TOOL_SLUGS, toolPath, toolsIndexPath, translateToolPath, type ToolId } from '../../../middleware/tools/slugs';
-import { formatNumber, initialValues, invalidInputs, runTool } from '../../../middleware/tools/view';
+import { formatNumber, initialValues, invalidInputs, printRange, runTool } from '../../../middleware/tools/view';
 import { FLAG_REGISTRY } from '../../shared/src/flags/registry';
 import { parseRoute } from '../src/seo/handler';
-import { handleTools, resetToolRates } from '../src/tools';
+import { handleTools, resetToolRates, toolsHead } from '../src/tools';
 import { MemoryKV } from './helpers/kv';
 import { AssetsStub, firstDiff, makeEnv, runMiddleware, runWorker } from './helpers/seo-harness';
 
@@ -79,6 +79,11 @@ describe('what is live', () => {
     expect((await tools(flagKv([...TOOL_IDS]), rates([]))).body.live).toEqual(FREE);
     resetToolRates();
     expect((await tools(flagKv([...TOOL_IDS]), rates([{ ...RATE, low_eur_per_unit: 0 }]))).body.live).toEqual(FREE);
+    // a spelling the tool does not know, or a range outside the input, is no rate
+    for (const bad of [{ material: 'aluminium' }, { thickness_from_mm: 50, thickness_to_mm: 60 }]) {
+      resetToolRates();
+      expect((await tools(flagKv([...TOOL_IDS]), rates([{ ...RATE, ...bad }]))).body, JSON.stringify(bad)).toMatchObject({ live: FREE, rates: [] });
+    }
     resetToolRates();
     const on = await tools(flagKv([...TOOL_IDS]), rates([RATE]));
     expect(on.body.live).toEqual([...TOOL_IDS]);
@@ -169,6 +174,56 @@ describe('pages of live tools', () => {
       expect(range).toMatch(/120.*240.*EUR/); // 0.4 m x 0.3 m x 10 = 1.2 m2
       expect(runTool('laser-cutting-cost', values, [], toolsText(lang), lang)).toBeNull();
     }
+  });
+});
+
+describe('the cost estimate opens with a result, whatever the rates cover', () => {
+  const rate = (o: object) => ({ material: 'steel', thickness_from_mm: 0, thickness_to_mm: 6, low_eur_per_m2: 100, high_eur_per_m2: 200, minimum_order_eur: null, ...o });
+  const en = toolsText('en');
+  const def = TOOLS['laser-cutting-cost'];
+  it.each([
+    [[rate({})], 'steel', 2],
+    [[rate({ thickness_from_mm: 3 })], 'steel', 6],
+    [[rate({ thickness_from_mm: 2, thickness_to_mm: 10 })], 'steel', 10], // the lower end is not part of a range
+    [[rate({ thickness_from_mm: 20, thickness_to_mm: 80 })], 'steel', 50],
+    [[rate({ material: 'aluminium' }), rate({ material: 'titanium', thickness_from_mm: 4, thickness_to_mm: 4.5 })], 'titanium', 4.5],
+  ])('%j', (rates_, material, thickness_mm) => {
+    const values = initialValues(def, rates_);
+    expect(values).toMatchObject({ material, thickness_mm });
+    expect(runTool(def.id, values, rates_, en, 'en')).toHaveLength(2);
+  });
+
+  it('a thickness without a rate is a marked value, and the ranges with a rate are named', () => {
+    const rates_ = [rate({ thickness_to_mm: 3 }), rate({ thickness_from_mm: 3, thickness_to_mm: 4 }), rate({ thickness_from_mm: 5, thickness_to_mm: 80 })];
+    const values = { ...initialValues(def, rates_), thickness_mm: 4.5 };
+    expect(invalidInputs(def, values, rates_)).toEqual(['thickness_mm']);
+    const input = def.inputs.find((i) => i.id === 'thickness_mm') as Extract<(typeof def.inputs)[number], { kind: 'number' }>;
+    expect(printRange(input, values, rates_, en, 'en')).toBe('0.1 to 4, 5.1 to 50 mm');
+    expect(printRange(TOOLS['bend-allowance'].inputs[0] as typeof input, {}, [], toolsText('de'), 'de')).toMatch(/^0,3 .* 20 mm$/);
+  });
+
+  it('the page carries the rates, other pages do not', async () => {
+    const o = { flags: flagKv([...TOOL_IDS]) };
+    await tools(o.flags, rates([RATE])); // the isolate keeps the rates for the pages below
+    expect(toolsHead({ live: [], rates: [], failed: false }, true)).toBe('');
+    const html = (await runWorker(toolPath('en', 'laser-cutting-cost'), o)).outcome!.body;
+    const content = /<meta name="mh-tool-rates" content="([^"]*)"/.exec(html)![1].replace(/&quot;/g, '"');
+    expect(JSON.parse(content)).toEqual([rate({})]);
+    expect(html).toContain('<dd>120 to 240 EUR</dd>');
+    expect((await runWorker('/en/materials', o)).outcome!.body).not.toContain('mh-tool-rates');
+  });
+});
+
+describe('small parts', () => {
+  const main = (id: ToolId, change: object, r: Parameters<typeof runTool>[2] = [], lang: Lang = 'en') =>
+    runTool(id, { ...initialValues(TOOLS[id], r), ...change }, r, toolsText(lang), lang)!.map((x) => x.value);
+  it('never show zero', () => {
+    expect(main('sheet-weight', { material: 'aluminium-6082', length_mm: 10, width_mm: 5, thickness_mm: 0.5 }, [], 'de').slice(0, 2)).toEqual(['0,0675 g', '0,0675 g']);
+    expect(main('sheet-weight', { length_mm: 100, width_mm: 100, thickness_mm: 1, quantity_pcs: 5 }).slice(0, 2)).toEqual(['78.5 g', '0.393 kg']);
+    const r = [{ material: 'steel', thickness_from_mm: 0, thickness_to_mm: 6, low_eur_per_m2: 10, high_eur_per_m2: 20, minimum_order_eur: null }];
+    expect(main('laser-cutting-cost', { length_mm: 100, width_mm: 100, quantity_pcs: 1 }, r)).toEqual(['0.10 to 0.20 EUR', '0.01 m²']);
+    expect(main('laser-cutting-cost', { length_mm: 1, width_mm: 1, quantity_pcs: 1 }, r)).toEqual(['0.01 to 0.01 EUR', '0.000001 m²']);
+    expect(main('laser-cutting-cost', {}, r)).toEqual(['12 to 24 EUR', '1.2 m²']);
   });
 });
 

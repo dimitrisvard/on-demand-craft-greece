@@ -381,6 +381,11 @@ export function emptyPart(name: string, fields: Partial<PartDetails> = {}): Part
   };
 }
 
+/** "Part 1", "Part 2", ... for every part the visitor has not named; the form has no name field but requires a name. */
+export function renumberParts(t: Translate, parts: PartDetails[]): PartDetails[] {
+  return parts.map((p, i) => (p.userModifiedName ? p : { ...p, name: `${t('quote_form_part', 'Part')} ${i + 1}` }));
+}
+
 /** Bytes as "31 KB" / "2.4 MB". */
 export function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

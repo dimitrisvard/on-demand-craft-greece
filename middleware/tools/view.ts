@@ -45,7 +45,7 @@ export function choiceLabel(def: Extract<InputDef, { kind: 'choice' }>, value: s
 
 /** The example the page opens with; a choice without a fixed start takes its first option. */
 export function initialValues(def: ToolDef, rates: readonly AreaRate[] = []): ToolValues {
-  return Object.fromEntries(def.inputs.map((i) => [i.id, i.kind === 'choice' && i.initial === '' ? i.options(rates)[0] ?? '' : i.initial]));
+  return { ...Object.fromEntries(def.inputs.map((i) => [i.id, i.kind === 'choice' && i.initial === '' ? i.options(rates)[0] ?? '' : i.initial])), ...def.example?.(rates) };
 }
 
 /** Ids of the inputs whose value is missing, not a number of the allowed kind, or out of range. */
@@ -53,16 +53,41 @@ export function invalidInputs(def: ToolDef, values: ToolValues, rates: readonly 
   return def.inputs.filter((i) => {
     const v = values[i.id];
     if (i.kind === 'choice') return !i.options(rates).includes(String(v));
-    return typeof v !== 'number' || !Number.isFinite(v) || v < i.min || v > i.max || (i.integer === true && !Number.isInteger(v));
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < i.min || v > i.max || (i.integer === true && !Number.isInteger(v))) return true;
+    return i.ranges !== undefined && !i.ranges(values, rates).some((r) => v > r.above && v <= r.to);
   }).map((i) => i.id);
+}
+
+/** What an input accepts, as text: "0.1 to 50 mm", or the parts that have an answer: "0.1 to 3, 5.1 to 8 mm". */
+export function printRange(i: Extract<InputDef, { kind: 'number' }>, values: ToolValues, rates: readonly AreaRate[], text: ToolsText, lang: string): string {
+  const one = (from: number, to: number): string => text.ui.range
+    .replace('{from}', formatNumber(lang, from, 2, { trim: true })).replace('{to}', formatNumber(lang, to, 2, { trim: true }));
+  const parts = (i.ranges?.(values, rates) ?? []).map((r) => {
+    const to = Math.min(r.to, i.max);
+    return one(Math.min(Math.max(r.above + i.step, i.min), to), to);
+  });
+  return withUnit(parts.length > 0 ? parts.join(', ') : one(i.min, i.max), i.unit);
 }
 
 export interface PrintedOutput { id: string; label: string; value: string; main: boolean }
 
+/** `decimals`, or more when a small value would lose its significant digits (at most 6). */
+function decimalsFor(value: number, decimals: number, digits?: number): number {
+  if (!digits || value === 0) return decimals;
+  return Math.min(6, Math.max(decimals, digits - 1 - Math.floor(Math.log10(Math.abs(value)))));
+}
+
 function printOutput(o: OutputDef, result: Record<string, number | string>, text: ToolsText, lang: string): string {
   if (o.word) return text.words[String(result[o.fields[0]])] ?? '';
-  const one = (field: string): string => formatNumber(lang, Number(result[field]), o.decimals, { signed: o.signed, trim: true });
-  return withUnit(o.fields.length === 2 ? text.ui.range.replace('{from}', one(o.fields[0])).replace('{to}', one(o.fields[1])) : one(o.fields[0]), o.unit);
+  const values = o.fields.map((f) => Number(result[f]));
+  const small = o.small && values.every((v) => Math.abs(v) < o.small!.below) ? o.small : undefined;
+  const cents = o.money === true && values[0] < 10;
+  const one = (raw: number): string => {
+    if (cents) return formatNumber(lang, Math.max(raw, 0.01), 2);
+    const v = raw * (small?.factor ?? 1);
+    return formatNumber(lang, v, decimalsFor(v, o.decimals, small?.digits ?? o.digits), { signed: o.signed, trim: true });
+  };
+  return withUnit(values.length === 2 ? text.ui.range.replace('{from}', one(values[0])).replace('{to}', one(values[1])) : one(values[0]), small?.unit ?? o.unit);
 }
 
 /** The results for the entered values, or null when an input is out of range or the calculation has no answer. */

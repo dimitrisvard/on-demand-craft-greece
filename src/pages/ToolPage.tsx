@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import { controlClass, Field } from '@/components/quote-form/fields';
 import { Breadcrumbs, CtaBand, MhButton, SectionHeading, SpecTable } from '@/design';
+import ToolsUnavailable from '@/components/content/ToolsUnavailable';
 import ToolCards from '@/components/content/ToolCards';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import { useTools, useToolsText } from '@/lib/tools';
@@ -11,7 +12,8 @@ import { quoteQuery, valuesFrom } from '@/lib/toolValues';
 import type { AreaRate } from '../../middleware/tools/compute/laserCost';
 import { localizedPath } from '../../middleware/slugs';
 import { toolBySlug, toolsIndexPath } from '../../middleware/tools/slugs';
-import { choiceLabel, fieldLabel, formatNumber, invalidInputs, runTool, toolCharts, toolView, type ToolView } from '../../middleware/tools/view';
+import { choiceLabel, fieldLabel, formatNumber, invalidInputs, printRange, runTool, toolCharts, toolView, type ToolView } from '../../middleware/tools/view';
+import { withBrand } from '../../middleware/titles';
 import type { Lang } from '../../middleware/types';
 import NotFound from './NotFound';
 
@@ -21,7 +23,8 @@ const NOTE_LIST = 'mh-card m-0 px-6 py-2 list-none divide-y divide-mh-rule max-w
 /**
  * Calculator page (/{lang}/tools/<slug>, roadmap WP 7.6). Texts, example, formula, source and tables come from the
  * view model the Worker prints (middleware/tools/view.ts); here the inputs are live and the quote button carries the
- * entered values into the form (src/lib/toolValues.ts). A tool that is not live: the 404 page.
+ * entered values into the form (src/lib/toolValues.ts). A tool that is not live: the 404 page;
+ * when that could not be asked: ToolsUnavailable.
  */
 const ToolPage: React.FC = () => {
   const { t } = useTranslation();
@@ -32,7 +35,7 @@ const ToolPage: React.FC = () => {
   if (!text || !tools.ready) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
   const id = toolBySlug(lang, slug);
   const view = id && toolView(id, lang, text, tools.live, tools.rates, { home: t('home', 'Home'), materials: t('mh_nav_materials', 'Materials') });
-  if (!view) return <NotFound />;
+  if (!view) return id && tools.failed ? <ToolsUnavailable title={withBrand(text.tools[id].title)} h1={text.tools[id].h1} /> : <NotFound />;
   return <Calculator key={`${lang}-${view.id}`} view={view} rates={tools.rates} />;
 };
 
@@ -92,7 +95,7 @@ const Calculator: React.FC<{ view: ToolView; rates: readonly AreaRate[] }> = ({ 
                     )}
                     {bad && i.kind === 'number' && (
                       <p id={`${fid}-range`} className="m-0 text-[14px] font-semibold text-mh-problem">
-                        {ui.range.replace('{from}', formatNumber(lang, i.min, 2, { trim: true })).replace('{to}', formatNumber(lang, i.max, 2, { trim: true }))}{i.unit ? ` ${i.unit}` : ''}
+                        {printRange(i, values, rates, text, lang)}
                       </p>
                     )}
                   </Field>

@@ -4,11 +4,12 @@
 //   - env: a name counts as set when it is a binding (any object) or a text that is not empty, not an empty JSON
 //     object or list, and not a deploy placeholder ("<NAME>"). Names with worker 'site' are looked up in the list of
 //     names microns-site reported with the call (OpsCall.siteNames); no list = not set.
-//   - table: one row is read. A table that cannot be read counts as empty.
+//   - table: one row is read; with `usable`, up to 200 rows, of which one has to pass the named check. A table that cannot be read counts as empty.
 //   - A need with `when` counts only while the named list of the flag's value holds the named entry.
 //   - Fail closed: whatever cannot be checked is reported as missing.
 //   - Only the `first` sentences leave this file, never a value.
 
+import { rateOfRow } from '../../../../middleware/tools/rates';
 import { isFieldSet, needApplies, type FlagNeed, type FlagSpec } from '../../../shared/src/flags/registry';
 import type { Db, Filter } from '../db/postgrest';
 import { FLAG_DATA_FILES, isDataFileReady } from './data-files';
@@ -27,10 +28,14 @@ export function isEnvSet(value: unknown): boolean {
   return text !== '' && text !== '{}' && text !== '[]' && !/^<[^<>]*>$/.test(text);
 }
 
+/** Checks of FlagNeed.usable. */
+const ROW_CHECKS: Readonly<Record<'laser_rate', (row: unknown) => boolean>> = { laser_rate: (row) => rateOfRow(row) !== null };
+
 async function hasRow(db: Db, need: Extract<FlagNeed, { kind: 'table' }>): Promise<boolean> {
   const filters = Object.entries(need.where ?? {}).map(([column, v]): Filter => (typeof v === 'boolean' ? [column, 'is', v] : [column, 'eq', v]));
   try {
-    return (await db.select(need.table, { columns: '*', filters, limit: 1 })).length > 0;
+    const rows = await db.select(need.table, { columns: '*', filters, limit: need.usable ? 200 : 1 });
+    return need.usable ? rows.some(ROW_CHECKS[need.usable]) : rows.length > 0;
   } catch {
     return false;
   }

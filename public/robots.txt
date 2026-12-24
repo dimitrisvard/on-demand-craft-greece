@@ -31,6 +31,8 @@ Disallow: /reset-password
 
 # Block API and internal routes
 Disallow: /api/
+# The calculator pages ask it which calculators are live and for the rates of the estimate; the longer rule wins.
+Allow: /api/tools
 Disallow: /admin/
 
 # Customer and partner portals, data plane (rebuild Phase 2 item 7)

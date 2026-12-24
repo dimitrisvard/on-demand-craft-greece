@@ -5,7 +5,7 @@ import { TOOLS } from '../../middleware/tools/registry';
 import { isToolId, type ToolId } from '../../middleware/tools/slugs';
 import type { ToolDef, ToolsText, ToolValues } from '../../middleware/tools/types';
 import { fieldLabel, invalidInputs, printInput, runTool } from '../../middleware/tools/view';
-import { emptyPart } from '@/components/quote-form/quoteOptions';
+import { emptyPart, materialFits } from '@/components/quote-form/quoteOptions';
 import type { PartDetails } from '@/components/quote-form/types';
 
 export const CALC_PARAM = 'calc';
@@ -39,10 +39,13 @@ export function valuesFromQuery(search: string, rates: readonly AreaRate[]): { i
   return invalidInputs(def, values, rates).length > 0 ? null : { id, values };
 }
 
-/** The part the quote form gets: known fields filled in, everything entered and calculated in the comments. */
-export function partFromValues(id: ToolId, values: ToolValues, rates: readonly AreaRate[], text: ToolsText, lang: string): Partial<PartDetails> {
+/** The part the quote form gets (its name comes from renumberParts there): known fields filled in, everything entered and calculated in the comments. */
+export function partFromValues(id: ToolId, values: ToolValues, rates: readonly AreaRate[], text: ToolsText, lang: string): PartDetails {
   const def = TOOLS[id];
-  const { process, thickness, quantity, bending, material } = def.quote;
+  const { thickness, quantity, bending } = def.quote;
+  const material = def.quote.material?.(values) ?? null;
+  // A material the form does not list for the process (titanium, POM as sheet) would show as an empty choice.
+  const process = !material || materialFits(def.quote.process, material.material, material.materialSubtype ?? '') ? def.quote.process : 'not-sure';
   // No price in the request: a rough range must not read like something that was agreed.
   const results = (runTool(id, values, rates, text, lang) ?? []).filter((r) => r.id !== 'cost_range_eur');
   return emptyPart('', {
@@ -55,6 +58,6 @@ export function partFromValues(id: ToolId, values: ToolValues, rates: readonly A
     ...(thickness ? { thickness: String(values[thickness]) } : {}),
     ...(quantity ? { quantity: Number(values[quantity]) } : {}),
     ...(bending ? { needsBending: true } : {}),
-    ...(material?.(values) ?? {}),
+    ...(material ?? {}),
   });
 }

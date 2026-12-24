@@ -15,10 +15,14 @@ vi.mock('@/pages/NotFound', () => ({ default: () => createElement('p', { id: 'nf
 
 import CalculatorPrefill from '@/components/quote-form/CalculatorPrefill';
 import type { FormValues } from '@/components/quote-form/types';
-import { parseTools, resetTools, toolsInMenu } from '@/lib/tools';
-import { parseEntered, quoteQuery, valuesFromQuery } from '@/lib/toolValues';
+import { loadTools, parseTools, resetTools, toolsInMenu } from '@/lib/tools';
+import { parseEntered, partFromValues, quoteQuery, valuesFromQuery } from '@/lib/toolValues';
 import ToolPage from '@/pages/ToolPage';
-import { TOOLS } from '../../middleware/tools/registry';
+import { buildSchemas } from '@/components/quote-form/validation';
+import { gradesFor, materialsForProcess } from '@/components/quote-form/quoteOptions';
+import { toolsText } from '../../middleware/tools/i18n';
+import { SHEET_MATERIALS, TOOLS } from '../../middleware/tools/registry';
+import { LASER_MATERIALS } from '../../middleware/tools/rates';
 import { TOOL_IDS } from '../../middleware/tools/slugs';
 import { initialValues } from '../../middleware/tools/view';
 
@@ -26,6 +30,16 @@ const RATES = [{ material: 'steel', thickness_from_mm: 0, thickness_to_mm: 6, lo
 const answer = (live: readonly string[], rates: unknown[] = []) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ v: 1, live, rates }))));
 
 beforeEach(() => resetTools());
+afterEach(() => document.querySelectorAll('meta[name^="mh-tool"]').forEach((m) => m.remove()));
+const pageSays = (live: readonly string[], rates?: unknown[]) => {
+  for (const [name, content] of [['mh-tools', live.join(' ')], ...(rates ? [['mh-tool-rates', JSON.stringify(rates)]] : [])]) {
+    const m = document.createElement('meta');
+    m.name = name;
+    m.content = content;
+    document.head.append(m);
+  }
+};
+const offline = () => vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
 
 async function settle() {
   // the language file is a lazy chunk: the first load takes longer than a tick
@@ -60,17 +74,38 @@ describe('the page', () => {
     page.unmount();
   });
 
-  it('shows the 404 page for a tool that is not live, a wrong address and after a failed request', async () => {
+  it('shows the 404 page for a tool that is not live, a wrong address', async () => {
     answer(['thread-chart']);
     for (const path of ['/en/tools/sheet-metal-weight-calculator', '/en/tools/metrische-gewinde-tabelle']) {
       const page = await open(path);
       expect(document.getElementById('nf'), path).not.toBeNull();
       page.unmount();
     }
-    resetTools();
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
-    const page = await open('/en/tools/metric-thread-chart');
-    expect(document.getElementById('nf')).not.toBeNull();
+  });
+
+  it('opens from what the page itself says, without a request (a crawler may not get one)', async () => {
+    offline();
+    pageSays(['laser-cutting-cost', 'thread-chart'], RATES);
+    const page = await open('/en/tools/laser-cutting-cost-estimate');
+    expect(document.getElementById('result')!.textContent).toContain('120 to 240 EUR');
+    expect(fetch).not.toHaveBeenCalled();
+    page.unmount();
+  });
+
+  it('after a failed request: a button that asks again, not the 404 page and not noindex; known tools stay', async () => {
+    offline();
+    pageSays(['laser-cutting-cost', 'thread-chart']);
+    expect(await loadTools()).toMatchObject({ live: ['thread-chart'], failed: true });
+    const chart = await open('/en/tools/metric-thread-chart');
+    expect(document.getElementById('result')).not.toBeNull();
+    chart.unmount();
+    const page = await open('/en/tools/laser-cutting-cost-estimate');
+    expect(document.getElementById('nf')).toBeNull();
+    expect(document.querySelector('meta[name="robots"]')).toBeNull();
+    answer(['laser-cutting-cost'], RATES);
+    await act(async () => { document.querySelector<HTMLButtonElement>('main button')!.click(); });
+    await settle();
+    expect(document.getElementById('result')!.textContent).toContain('120 to 240 EUR');
     page.unmount();
   });
 });
@@ -119,6 +154,33 @@ describe('the quote form', () => {
     expect(parts[0].comments).toContain('From the calculator: Sheet weight');
     expect(parts[0].comments).toContain('Length: 1000 mm');
     expect(window.location.search).toBe('?utm_source=x');
+  });
+
+  it('gets a named part, so that the only open points are fields the visitor can see', async () => {
+    const schema = buildSchemas((_k, d) => d).parts;
+    const open_ = async (parts: unknown) => schema.validate({ parts }, { abortEarly: false }).then(() => [], (e: { inner: Array<{ path: string }> }) => e.inner.map((x) => x.path));
+    answer(TOOL_IDS, RATES);
+    const full = await prefill(quoteQuery('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), material: 'stainless-steel-304' }, []));
+    expect(full[0].name).toBe('Part 1');
+    expect(await open_(full)).toEqual([]);
+    for (const id of TOOL_IDS) {
+      const fields = await open_(await prefill(quoteQuery(id, initialValues(TOOLS[id], RATES), RATES)));
+      expect(fields.filter((f) => !/\.(process|material|materialSubtype|thickness)$/.test(f)), id).toEqual([]);
+    }
+  });
+
+  it('only gets a material and grade that its lists offer', () => {
+    const text = toolsText('en');
+    const parts = [
+      ...SHEET_MATERIALS.map((m) => partFromValues('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), material: m.slug }, [], text, 'en')),
+      ...LASER_MATERIALS.map((material) => partFromValues('laser-cutting-cost', { ...initialValues(TOOLS['laser-cutting-cost'], RATES), material }, RATES, text, 'en')),
+    ];
+    for (const p of parts) {
+      expect(materialsForProcess(p.process), p.material).toContain(p.material);
+      if (p.materialSubtype) expect(gradesFor(p.material, p.process), p.material).toContain(p.materialSubtype);
+    }
+    expect(parts.find((p) => p.materialSubtype === 'grade5')).toMatchObject({ process: 'not-sure', material: 'titanium' });
+    expect(parts.filter((p) => p.process === 'not-sure')).toHaveLength(3); // titanium twice, POM
   });
 
   it('never carries an estimated price', async () => {

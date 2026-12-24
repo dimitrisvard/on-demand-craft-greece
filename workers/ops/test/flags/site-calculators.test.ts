@@ -70,6 +70,9 @@ describe('site.calculators', () => {
     expect((await s.edit({ settings: { live: ['sheet-weight'] } })).status).toBe(200);
     expect(await liveTools(s.env, s.db)).toEqual(['sheet-weight']);
     expect(await s.edit({ settings: { live: ['sheet-weight', 'laser-cutting-cost'] } })).toMatchObject({ status: 409, body: { needs: [RATES_FIRST] } });
+    // a rate the page cannot use is no rate
+    s.sql(RATE.replace("'steel'", "'aluminium'"));
+    expect(await s.edit({ settings: { live: ['sheet-weight', 'laser-cutting-cost'] } })).toMatchObject({ status: 409, body: { needs: [RATES_FIRST] } });
     s.sql(RATE);
     expect((await s.edit({ settings: { live: ['sheet-weight', 'laser-cutting-cost'] } })).status).toBe(200);
     expect(await liveTools(s.env, s.db)).toEqual(['sheet-weight', 'laser-cutting-cost']);

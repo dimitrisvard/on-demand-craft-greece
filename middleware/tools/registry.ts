@@ -10,11 +10,15 @@
 import { MATERIALS } from '../data/materials';
 import { bendAllowance } from './compute/bendAllowance';
 import { sheetWeight } from './compute/sheetWeight';
-import { isAreaRate, laserCost, type AreaRate } from './compute/laserCost';
+import { laserCost } from './compute/laserCost';
 import { fit, HOLE_GRADES, holeLimits_um, MAIN_STEPS_MM, parseClass, SHAFT_GRADES, shaftLimits_um, type Grade, type HoleLetter, type ShaftLetter } from './compute/iso286';
 import { thread, THREADS } from './compute/thread';
+import { LASER_THICKNESS_MM, laserExample, laserMaterials, laserThicknesses } from './rates';
 import type { ToolId } from './slugs';
 import type { ChartNumber, FamilyId, ToolDef, ToolValues } from './types';
+
+/** Below 100 g a weight is printed in grams, so a small part never weighs "0 kg". */
+const GRAMS = { below: 0.1, factor: 1000, unit: 'g', digits: 3 } as const;
 
 const n = (v: ToolValues, id: string): number => Number(v[id]);
 const s = (v: ToolValues, id: string): string => String(v[id]);
@@ -26,7 +30,8 @@ interface SheetMaterial {
   slug: string;
   family: FamilyId;
   grade: string;
-  /** Values of the quote form (src/components/quote-form/quoteOptions.ts). */
+  /** Values of the quote form (src/components/quote-form/quoteOptions.ts); a material its sheet processes do not list
+   *  goes there with the process "not sure" (src/lib/toolValues.ts). */
   material: string;
   subtype?: string;
 }
@@ -38,8 +43,8 @@ export const SHEET_MATERIALS: readonly SheetMaterial[] = [
   { slug: 'aluminium-6082', family: 'aluminum', grade: 'EN AW-6082', material: 'aluminum', subtype: '6082' },
   { slug: 'aluminium-7075', family: 'aluminum', grade: 'EN AW-7075', material: 'aluminum' },
   { slug: 'copper-cu-etp', family: 'copper', grade: 'Cu-ETP', material: 'copper', subtype: 'e-cu' },
-  { slug: 'titanium-grade-5', family: 'titanium', grade: 'Grade 5', material: 'titanium' },
-  { slug: 'pom-acetal', family: 'plastic', grade: 'POM', material: 'pom' },
+  { slug: 'titanium-grade-5', family: 'titanium', grade: 'Grade 5', material: 'titanium', subtype: 'grade5' },
+  { slug: 'pom-acetal', family: 'plastic', grade: 'POM', material: 'pom', subtype: 'delrin' },
 ];
 const sheetMaterial = (slug: string): SheetMaterial | undefined => SHEET_MATERIALS.find((m) => m.slug === slug);
 
@@ -48,8 +53,6 @@ export function densityOf(slug: string): number {
   const value = MATERIALS.find((m) => m.slug === slug)?.properties.find((p) => p.id === 'density')?.value;
   return Number(value);
 }
-
-const LASER_FAMILIES: readonly FamilyId[] = ['steel', 'stainless-steel', 'aluminum', 'copper', 'brass', 'titanium'];
 
 // ── Fits: classes and the columns of the charts ─────────────────────────────────────────────────────────────────
 
@@ -137,8 +140,8 @@ export const TOOLS: Readonly<Record<ToolId, ToolDef>> = {
       return r && { ...r, density_g_cm3 };
     },
     outputs: [
-      { id: 'mass_per_piece_kg', fields: ['mass_per_piece_kg'], unit: 'kg', decimals: 3, main: true },
-      { id: 'mass_total_kg', fields: ['mass_total_kg'], unit: 'kg', decimals: 2 },
+      { id: 'mass_per_piece_kg', fields: ['mass_per_piece_kg'], unit: 'kg', decimals: 3, small: GRAMS, main: true },
+      { id: 'mass_total_kg', fields: ['mass_total_kg'], unit: 'kg', decimals: 2, digits: 3, small: GRAMS },
       { id: 'mass_per_area_kg_m2', fields: ['mass_per_area_kg_m2'], unit: 'kg/m²', decimals: 2 },
       { id: 'density_g_cm3', fields: ['density_g_cm3'], unit: 'g/cm³', decimals: 2 },
     ],
@@ -161,19 +164,20 @@ export const TOOLS: Readonly<Record<ToolId, ToolDef>> = {
   'laser-cutting-cost': {
     id: 'laser-cutting-cost',
     inputs: [
-      { id: 'material', kind: 'choice', initial: '', options: (rates) => LASER_FAMILIES.filter((f) => rates.some((r) => isAreaRate(r) && r.material === f)), family: (v) => v as FamilyId, label: () => '' },
+      { id: 'material', kind: 'choice', initial: '', options: laserMaterials, family: (v) => v as FamilyId, label: () => '' },
       { id: 'length_mm', kind: 'number', unit: 'mm', min: 1, max: 6000, step: 1, initial: 400 },
       { id: 'width_mm', kind: 'number', unit: 'mm', min: 1, max: 3000, step: 1, initial: 300 },
-      { id: 'thickness_mm', kind: 'number', unit: 'mm', min: 0.1, max: 50, step: 0.1, initial: 2 },
+      { id: 'thickness_mm', kind: 'number', unit: 'mm', ...LASER_THICKNESS_MM, step: 0.1, initial: 2, ranges: (v, rates) => laserThicknesses(rates, s(v, 'material')) },
       { id: 'quantity_pcs', kind: 'number', unit: '', min: 1, max: 100000, step: 1, integer: true, initial: 10 },
     ],
+    example: (rates) => laserExample(rates) ?? {},
     compute: (v, rates) => {
       const r = laserCost({ length_mm: n(v, 'length_mm'), width_mm: n(v, 'width_mm'), thickness_mm: n(v, 'thickness_mm'), material: s(v, 'material'), quantity_pcs: n(v, 'quantity_pcs') }, rates);
       return r && { ...r };
     },
     outputs: [
-      { id: 'cost_range_eur', fields: ['cost_low_eur', 'cost_high_eur'], unit: 'EUR', decimals: 0, main: true },
-      { id: 'area_total_m2', fields: ['area_total_m2'], unit: 'm²', decimals: 3 },
+      { id: 'cost_range_eur', fields: ['cost_low_eur', 'cost_high_eur'], unit: 'EUR', decimals: 0, money: true, main: true },
+      { id: 'area_total_m2', fields: ['area_total_m2'], unit: 'm²', decimals: 3, digits: 3 },
     ],
     formula: ['A = l · b · n', 'EUR = A · f'],
     sources: [{ name: 'Microns Hub' }],
