@@ -11,6 +11,9 @@ import { cleanReading, requestBlock, type DrawingReading } from '../../src/rfq-s
 import schema from '../../src/agents/prompts/rfq_suggest/extract.v1.schema.json';
 import { agentBindings, agentPorts, FakeQueue, FakeR2Bucket, type FakeKV } from '../helpers/agent-env';
 import { opsEnv } from '../helpers/ops';
+import { agentEventsConsumer } from '../../src/queues/agent-events';
+import type { AgentEventV1 } from '../../src/queues/messages';
+import { batch, ctx, message } from '../replies/helpers';
 
 const TENANT = '00000000-0000-0000-0000-000000000001';
 const RFQ = '11111111-2222-4333-8444-555555555555';
@@ -46,7 +49,7 @@ async function setup(o: { flag?: Record<string, unknown>; parts?: unknown; rfq?:
   ports.llm = llm as never;
   const now = ports.clock.now();
   const created = new Date(now.getTime() - 10 * 60_000).toISOString();
-  ports.db.seed('rfqs', [{ id: RFQ, tenant_id: TENANT, rfq_number: 'RFQ-1', source: 'web', status: 'received', parts_details: o.parts ?? [OPEN], created_at: created, ...o.rfq }]);
+  ports.db.seed('rfqs', [{ id: RFQ, tenant_id: TENANT, rfq_number: 'RFQ-1', company_name: 'Example', source: 'web', status: 'received', parts_details: o.parts ?? [OPEN], created_at: created, ...o.rfq }]);
   const path = o.path ?? 'RFQ-1/part-a.pdf';
   ports.db.seed('rfq_files', [{ id: '31111111-2222-4333-8444-555555555555', rfq_id: RFQ, file_name: o.file ?? 'a.pdf', file_path: path, file_type: '', file_size: 1, part_id: 'p1', source: 'web', created_at: created }]);
   if (o.bytes !== null) await bucket.put(`rfq/${path}`, o.bytes ?? PDF);
@@ -72,6 +75,20 @@ describe('openFields and enteredParts', () => {
     expect(openFields(JSON.stringify([part({}), OPEN]))).toEqual([{ part: 2, fields: ['material'] }]);
     expect([openFields('nope'), openFields(null)]).toEqual([[], []]);
     expect(enteredParts([OPEN])[0]).toMatchObject({ n: 1, material: '', tolerance: 'ISO 2768-m', quantity: 10 });
+  });
+});
+
+describe('parts typed in by staff', () => {
+  const typed = { id: 'p2', product_name: 'Bracket', description: 'Material: S235JR, ISO 2768-m', quantity: 10 };
+  it('rfqs.source is web by default: a request of staff is neither queued nor read', async () => {
+    expect(openFields([typed])).toEqual([]);
+    const s = await setup({ parts: [typed] });
+    expect(await queueSuggestions(s.env, s.ports, s.now)).toBe(0);
+    expect([await s.handle(), s.run(), s.llm.calls]).toEqual(['not_needed', undefined, []]);
+  });
+  it('a part added by staff to a web request is not open and keeps the numbers of the others', () => {
+    expect(openFields([part({}), typed])).toEqual([]);
+    expect(openFields([typed, OPEN])).toEqual([{ part: 2, fields: ['material'] }]);
   });
 });
 
@@ -196,6 +213,71 @@ describe('handleRfqSuggest', () => {
     await expect(thrown.handle(1)).rejects.toThrow();
     await failRfqSuggest(thrown.ports, { v: 1, type: 'rfq-suggest', rfq_id: RFQ, tenant_id: TENANT });
     expect(thrown.run()).toMatchObject({ status: 'failed', error: 'suggest_failed' });
+  });
+});
+
+describe('a retry that finds nothing to do', () => {
+  const ON = { enabled: true, value: { max_runs_per_day: 40, max_cost_cents_per_month: 1000 }, rev: 2 };
+  async function firstAttemptFailed() {
+    const s = await setup();
+    s.llm.fail = { ok: false, code: 'provider_5xx', retryable: true, message: 'x' };
+    await expect(s.handle(1)).rejects.toThrow('llm_unavailable');
+    s.llm.fail = null;
+    return { ...s, flag: (v: unknown) => (s.env.FLAGS as unknown as FakeKV).setJson('agent.rfq_suggest', v) };
+  }
+  it.each([
+    ['flag_off', { ...ON, enabled: false }],
+    ['monthly_cap', { ...ON, value: { max_cost_cents_per_month: 0 } }],
+  ])('%s: the run closes and is taken up again when the reason is gone', async (reason, flag) => {
+    const s = await firstAttemptFailed();
+    s.flag(flag);
+    expect(await s.handle(2)).toBe(reason);
+    expect(s.run()).toMatchObject({ status: 'skipped', error: reason });
+    expect(s.run().finished_at).toBeTruthy();
+    expect(await queueSuggestions(s.env, s.ports, s.now)).toBe(0);
+    s.flag(ON);
+    expect(await queueSuggestions(s.env, s.ports, s.now)).toBe(1);
+    expect(await s.handle(1)).toBe('suggested');
+    expect(s.run()).toMatchObject({ status: 'succeeded', error: null });
+    expect(await queueSuggestions(s.env, s.ports, s.now)).toBe(0);
+  });
+  it('filled in meanwhile: closed for good', async () => {
+    const s = await firstAttemptFailed();
+    await s.ports.db.update('rfqs', { parts_details: [part({})] }, { filters: [['id', 'eq', RFQ]] });
+    expect(await s.handle(2)).toBe('not_needed');
+    expect(s.run()).toMatchObject({ status: 'skipped', error: 'not_needed' });
+  });
+  it('a first delivery leaves the run of another message alone; a run taken up again counts for the daily cap', async () => {
+    const s = await firstAttemptFailed();
+    s.flag({ ...ON, enabled: false });
+    expect([await s.handle(1), s.run().status]).toEqual(['flag_off', 'running']);
+    await s.handle(2);
+    s.ports.db.seed('agent_runs', [{ agent: 'rfq_suggest', trigger: 'queue', idempotency_key: OTHER, status: 'succeeded', started_at: s.now.toISOString(), tenant_id: TENANT }]);
+    s.flag({ ...ON, value: { max_runs_per_day: 1 } });
+    expect(await s.handle(1)).toBe('daily_cap');
+    expect(s.llm.calls).toHaveLength(1);
+  });
+});
+
+describe('the shared queue', () => {
+  it('one message per tick, the oldest request first', async () => {
+    const s = await setup();
+    s.ports.db.seed('rfqs', [{ id: OTHER, tenant_id: TENANT, rfq_number: 'RFQ-2', source: 'web', status: 'received', parts_details: [OPEN], created_at: new Date(s.now.getTime() - 60 * 60_000).toISOString() }]);
+    s.ports.db.seed('rfq_files', [{ id: '41111111-2222-4333-8444-555555555555', rfq_id: OTHER, file_name: 'a.pdf', file_path: 'RFQ-2/a.pdf', source: 'web', created_at: s.now.toISOString() }]);
+    expect(await queueSuggestions(s.env, s.ports, s.now)).toBe(1);
+    expect(s.queue.sent.map((m) => (m.body as { rfq_id: string }).rfq_id)).toEqual([OTHER]);
+  });
+  it('a reading comes after every other message of its batch', async () => {
+    const s = await setup({ flag: { enabled: false, value: {}, rev: 1 } });
+    const order: string[] = [];
+    const reading = message({ v: 1, type: 'rfq-suggest', rfq_id: RFQ, tenant_id: TENANT } as AgentEventV1);
+    const other = message({ v: 1, type: 'order-created', order_id: 'x', tenant_id: TENANT, source: 'quote' } as AgentEventV1);
+    const broken = message(null as unknown as AgentEventV1);
+    reading.ack = () => void order.push('reading');
+    other.ack = () => void order.push('order');
+    broken.ack = () => void order.push('broken');
+    await agentEventsConsumer(batch('agent-events', [reading, other, broken]), s.env, ctx, { ports: s.ports });
+    expect(order).toEqual(['order', 'broken', 'reading']);
   });
 });
 

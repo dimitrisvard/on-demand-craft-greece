@@ -134,17 +134,20 @@ What visitors can see without a switch; newest last.
   our own addresses, or for platform and directory mails (their contact is only a text in the mail). The "RFQ created"
   notice says whether it went out. Once per request; an unclear send is not repeated.
 - **Card:** each value the model read with its confidence, low ones "check", and a button "Open drawing": RFQ inbox with the
-  drawing beside the fields. Preview only for PDF, PNG and JPEG, with a type set by us. Cards may have 18 lines (were 12).
+  drawing beside the fields. Company, country and deadline too; an uncertain contact field or VAT number is named without its
+  value. Preview only for PDF, PNG and JPEG, with a type set by us. Cards may have 22 lines (were 12).
 - **Suggestion for web requests** (`agent.rfq_suggest`, new, off): material or grade empty or "Not sure", quantity missing, or
   tolerance "as on the drawing", plus a drawing or photo: the files are read once and the request page shows "Suggested from the
-  files". Stored in the run (`agent_runs`, 90 days); the request is never changed. 40 a day, $10 a month.
+  files". Stored in the run (`agent_runs`, 90 days); the request is never changed. 40 a day, $10 a month. Only parts of the quote
+  form count (`original_values`), not parts typed in by staff. One request per 10-minute tick, and last in its queue batch,
+  because `agent-events` also carries the owner's decisions. A run stopped by the switch or the cap is taken up again within 48 h.
 - **Checked:** the recorded samples from mail to card (plain, PDF drawing, photo, Techpilot, spam; all invented, model answers
   **written by hand**), loops, repeats, failed sends, injection text, foreign file paths. Dashboard parts at 390 and 1280 px in
   Chromium with stubbed data (`screenshots/wp-2-2-reading-390.png`). Resend documentation (key kept 24 h, 409 for another content) and the image limits of the AI
   provider read on 24 Dec.
 - **Not checked:** a real model answer and its cost per mail (the run and Settings show it), a real mail.
-- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0316 (flag). **Deploy:** pending; ops first.
-- **Tests changed on purpose:** card limit 12 to 18, number of sample mails, counts of flags and revisions (two of them were
+- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** one (flag row; its number is set when it lands). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** card limit 12 to 22, number of sample mails, counts of flags and revisions (two of them were
   already behind since WP 2.1).
 - **Owner:** `OWNER-TASKS.md` C8; text in `docs/roadmap/drafts/reading-requests-with-ai.md`.
 

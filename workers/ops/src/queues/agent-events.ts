@@ -24,6 +24,8 @@
 //     code, row 'failed' (the dispatcher no longer sends it). A reply_pick decision that fails on its last attempt
 //     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'. An approved draft
 //     comes back as a card; when even that fails, the dispatcher's draft_repair job does it later.
+//   - The rfq-suggest messages of a batch come last: a reading can take minutes, and a decision, a reply or a card must
+//     not wait for it.
 //   - A message of an unknown shape is acked and logged (retrying cannot fix it).
 //   - Log lines carry the message type, ids and outcome only.
 
@@ -196,10 +198,13 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
   }
 }
 
+const isReading = (m: { body: AgentEventV1 }): boolean => m.body?.type === 'rfq-suggest';
+
 export async function agentEventsConsumer(batch: MessageBatch<AgentEventV1>, env: OpsEnv, ctx: ExecutionContext, deps: AgentEventsDeps = {}): Promise<void> {
   void ctx;
   let ports: Ports | undefined = deps.ports;
-  for (const message of batch.messages) {
+  const messages = [...batch.messages.filter((m) => !isReading(m)), ...batch.messages.filter(isReading)];
+  for (const message of messages) {
     const body = message.body;
     const type = typeof body === 'object' && body !== null && typeof (body as { type?: unknown }).type === 'string' ? String((body as { type: string }).type) : 'unknown';
     try {

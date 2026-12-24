@@ -82,6 +82,7 @@ import {
   type IntakeCardInput,
   type PartReading,
   type ReadField,
+  type RequestReading,
 } from '../agents/cards/intake';
 import { maskEmail, type CardV1 } from '../agents/cards/index';
 import { isConfigMissing, need } from '../agents/config';
@@ -277,6 +278,7 @@ interface ExtractSummary {
   confidence: number;
   injection_suspected: boolean;
   parts: Array<{ refs: number[]; material: string | null; thickness_mm: number | null; process_hint: string; reading?: PartReading }>;
+  request?: RequestReading;
   unreadable: number;
 }
 
@@ -741,6 +743,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         injection_suspected: triage.injection_suspected || extract.injection_suspected,
         unreadable: extract.unreadable,
         reading: extract.parts.flatMap((part) => part.reading ?? []),
+        ...(extract.request ? { request: extract.request } : {}),
         min_confidence: latest.min_confidence,
         drawing: drawingOf(records, extract.parts),
       };
@@ -1152,6 +1155,15 @@ function readField(field: { value: unknown; confidence: unknown } | null | undef
   return { value: text && /@|:\/\//.test(text) ? 'see the inbox' : text, confidence: typeof c === 'number' && Number.isFinite(c) ? Math.min(1, Math.max(0, c)) : 0 };
 }
 
+/** The contact fields and the VAT number leave the step without their values. */
+function requestReading(x: RfqExtractV1): RequestReading {
+  const others = ([['first name', x.contact_first_name], ['last name', x.contact_last_name], ['e-mail', x.contact_email], ['phone', x.phone], ['VAT number', x.vat_id]] as const)
+    .map(([label, field]) => ({ label, ...readField(field) }))
+    .filter((f) => f.value !== null)
+    .map(({ label, confidence }) => ({ label, confidence }));
+  return { company: readField(x.company), country: readField(x.country), deadline: readField(x.deadline), others };
+}
+
 function summaryOf(x: RfqExtractV1, confidence: number, unreadable: number): ExtractSummary {
   const country = typeof x.country?.value === 'string' && /^[A-Za-z]{2}$/.test(x.country.value.trim()) ? x.country.value.trim().toUpperCase() : null;
   return {
@@ -1168,6 +1180,7 @@ function summaryOf(x: RfqExtractV1, confidence: number, unreadable: number): Ext
       // The card shows a few parts only; the inbox has all of them.
       ...(index <= READING_PARTS ? { reading: { quantity: readField(p.quantity), material: readField(p.material), thickness: readField(p.thickness_mm, ' mm'), finish: readField(p.finish), tolerance: readField(p.tolerance) } } : {}),
     })),
+    request: requestReading(x),
     unreadable,
   };
 }

@@ -8,7 +8,8 @@
 //     process and confidence, customer status, flags. Never the e-mail body, a full address, the model's notes or a
 //     token.
 //   - Roadmap WP 2.2: the card shows what the model read, field by field with its confidence; a field below the threshold
-//     says "check". One part has a line per field, several parts have a line each (READING_PARTS at most). These values
+//     says "check". Company, country and deadline have a line each; the contact and the VAT number are named without their value
+//     when they are to be checked. One part has a line per field, several parts have a line each (READING_PARTS at most). These values
 //     come from the mail: they are cut, and one that holds an address or a link is not shown. "Open drawing" leads to
 //     the drawing beside the reading (/dashboard/rfq-inbox?email=<id>&file=<n>).
 //   - The "Open" link of an intake card goes to the inbox row (/dashboard/rfq-inbox?email=<id>); the RFQ-created
@@ -54,6 +55,15 @@ export interface PartReading {
   tolerance: ReadField;
 }
 
+/** What the model read of the request as a whole. */
+export interface RequestReading {
+  company: ReadField;
+  country: ReadField;
+  deadline: ReadField;
+  /** Contact fields and VAT number that were found: the name of the field and its confidence, never the value. */
+  others: Array<{ label: string; confidence: number }>;
+}
+
 export const READING_PARTS = 5;
 
 export interface IntakeCardInput {
@@ -80,6 +90,7 @@ export interface IntakeCardInput {
   directory?: boolean;
   /** What the model read, part by part, and the threshold below which a value is marked. */
   reading?: PartReading[];
+  request?: RequestReading;
   min_confidence?: number;
   /** Number of the attachment to open beside the reading (the first PDF or image), or null. */
   drawing?: number | null;
@@ -112,8 +123,24 @@ function shown(value: string, max: number): string {
   return value.length > max ? `${value.slice(0, max - 1)}\u2026` : value;
 }
 
+/** 'S235JR (62 %, check)' */
+function readText(f: ReadField, max: number, threshold: number): string {
+  return `${shown(f.value ?? '', max)} (${pct(f.confidence)}${f.confidence < threshold ? ', check' : ''})`;
+}
+
+function requestLines(r: RequestReading, threshold: number): CardV1['lines'] {
+  const line = (label: string, f: ReadField) => ({ label, value: f.value === null ? 'not found' : readText(f, 120, threshold) });
+  const low = r.others.filter((o) => o.confidence < threshold);
+  return [
+    line('Company', r.company),
+    line('Country', r.country),
+    line('Deadline', r.deadline),
+    ...(low.length ? [{ label: 'Check in the inbox', value: low.map((o) => `${o.label} (${pct(o.confidence)})`).join(', ') }] : []),
+  ];
+}
+
 function readingLines(reading: readonly PartReading[], parts: number, threshold: number): CardV1['lines'] {
-  const text = (f: ReadField, max: number): string => `${shown(f.value ?? '', max)} (${pct(f.confidence)}${f.confidence < threshold ? ', check' : ''})`;
+  const text = (f: ReadField, max: number): string => readText(f, max, threshold);
   if (reading.length === 0) return [{ label: 'Reading', value: 'no part found' }];
   if (reading.length === 1) return READ_FIELDS.map(([key, label]) => ({ label, value: reading[0][key].value === null ? 'not found' : text(reading[0][key], 120) }));
   const lines = reading.slice(0, READING_PARTS).map((p, n) => {
@@ -141,6 +168,7 @@ function linesOf(i: IntakeCardInput): CardV1['lines'] {
     { label: 'Confidence', value: pct(i.confidence) },
     { label: 'Customer', value: i.customer === 'existing' ? 'existing customer' : i.customer === 'suggested' ? 'new (similar customers found)' : 'new customer' },
   ];
+  if (i.request) lines.push(...requestLines(i.request, i.min_confidence ?? 1));
   if (i.reading) lines.push(...readingLines(i.reading, i.parts, i.min_confidence ?? 1));
   if (i.unreadable > 0) lines.push({ label: 'Unreadable files', value: String(i.unreadable) });
   if (i.reasons.length) lines.push({ label: 'Why a check', value: i.reasons.map((r) => REASON_TEXT[r] ?? r).join(', ') });

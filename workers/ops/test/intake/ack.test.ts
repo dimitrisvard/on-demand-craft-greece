@@ -6,6 +6,8 @@ import { CUSTOMER_LANGUAGES } from '../../../shared/src/mail/customer-messages.j
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { createSqliteDriver } from '../../../shared/test/helpers/sqlite-driver';
 import { abandonRfqAck, ACK_AGENT, ackBlocker, ackMail, isNoReplyAddress, RESEND_WINDOW_MS, safeMessageId, sendRfqAck, type AckInput } from '../../src/mail-out/rfq-ack';
+import { CARD_LINES_MAX } from '../../src/agents/cards/index';
+import { shadowCard, type IntakeCardInput } from '../../src/agents/cards/intake';
 import { automaticHeader } from '../../src/mail-in/parse';
 import { FakeStep } from '../helpers/fake-step';
 import { RecordingLogger } from '../helpers/recorders';
@@ -86,6 +88,26 @@ describe('the card shows the reading', () => {
     const text = card.lines.map((l) => `${l.label}: ${l.value}`).join('\n');
     expect(text).toMatch(/25 \(55 %, check\)/);
     expect(text).toMatch(/3 mm \(55 %, check\)/);
+  });
+
+  it('company, country and deadline have their own confidence; a low contact field is named without its value', async () => {
+    const h = harness({ flag: ON });
+    await runCase(h, await seedMail(h, 'nl-pdf-drawing.eml'), { verb: 'confirm_sheet_metal' });
+    const { lines } = h.ports.telegram.cards[0].card;
+    const of = (label: string, from = lines) => from.find((l) => l.label === label)?.value;
+    expect([of('Company'), of('Country'), of('Deadline')]).toEqual(['Voorbeeld Machinebouw BV (95 %)', 'NL (60 %, check)', 'not found']);
+    expect(of('Check in the inbox')).toBeUndefined();
+    const f = (value: string | null, confidence: number) => ({ value, confidence });
+    const input = {
+      run_id: RUN, site_origin: 'https://www.micronshub.eu', inbound_email_id: RFQ, kind: 'rfq', company: 'A', country: 'NL', language: 'nl', sender_masked: null, parts: 9, file_kinds: ['pdf'], process: 'cnc', process_confidence: 0.5, confidence: 0.5,
+      customer: 'new', reasons: ['low_confidence'], dmarc_pass: true, injection_suspected: false, unreadable: 1, min_confidence: 0.7,
+      reading: Array.from({ length: 6 }, () => ({ quantity: f('1', 1), material: f('S235JR', 1), thickness: f(null, 0), finish: f(null, 0), tolerance: f(null, 0) })),
+      request: { company: f('mail a@b.example', 0.9), country: f('NL', 0.9), deadline: f('week 3', 0.4), others: [{ label: 'phone', confidence: 0.5 }, { label: 'VAT number', confidence: 0.9 }] },
+    } as IntakeCardInput;
+    const full = shadowCard(input, true).lines;
+    expect([of('Company', full), of('Deadline', full), of('Check in the inbox', full)]).toEqual(['see the inbox (90 %)', 'week 3 (40 %, check)', 'phone (50 %)']);
+    // The fullest card still has room for the line of the decision.
+    expect(full.length).toBeLessThan(CARD_LINES_MAX);
   });
 });
 

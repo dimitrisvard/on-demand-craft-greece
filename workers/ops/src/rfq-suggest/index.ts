@@ -9,9 +9,13 @@
 //     daily cap (value.max_runs_per_day). Off = nothing is read, not even the request.
 //   - It writes the suggestion only: output.suggestion of its agent_runs row, which staff read and customers cannot. The
 //     request, its parts and its files are never changed, and nobody gets a message.
-//   - While the monthly cap is reached no row is written, so the request is read once the cap allows it, as long as it is
+//   - While the monthly cap is reached no run is opened, so the request is read once the cap allows it, as long as it is
 //     younger than WINDOW_MS. A request above the daily cap stays without a suggestion.
-//   - "Open" = empty, "Not sure", or the tolerance "as on the drawing" (openFields()).
+//   - A retry that finds the flag off, the cap reached or nothing open any more closes the run of the first attempt
+//     'skipped' with that reason. The first two (PAUSED) are taken up again under the same conditions as a new request.
+//   - "Open" = empty, "Not sure", or the tolerance "as on the drawing" (openFields()). Only parts of the quote form count
+//     (they carry original_values): rfqs.source is 'web' for requests and parts typed in by staff as well.
+//   - One message per tick: agent-events also carries the owner's decisions, and one reading can take minutes.
 //   - Files: the visitor names file_path, so a path counts only under the prefix of this request (ownPath(), the rule of
 //     the insert policy); nothing else in the storage can be read through it. How files are read: read.ts.
 //   - The run waits until the files the form announced are stored, at most FILES_WAIT_MS.
@@ -23,7 +27,7 @@ import { monthlyCapReached } from '../agents/monthly-cap';
 import { selectPrompt } from '../agents/prompts/registry';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, isFinal, openRun, OUTPUT_MAX_BYTES, usageFromRow } from '../agents/runs';
 import type { Db } from '../db/postgrest';
-import { getRun } from '../db/repos/agent-runs';
+import { getRun, patchRun } from '../db/repos/agent-runs';
 import type { OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import type { AgentEventV1 } from '../queues/messages';
@@ -36,12 +40,14 @@ export const WINDOW_MS = 48 * 60 * 60_000;
 export const MIN_AGE_MS = 3 * 60_000;
 /** How long a request may wait for files the form announced. */
 export const FILES_WAIT_MS = 15 * 60_000;
-/** Messages per tick. */
-export const BATCH = 10;
+/** Messages per tick (144 a day; the daily cap is the lower limit). */
+export const BATCH = 1;
 /** Attempts of one message (queues/agent-events.ts). */
 const LAST_ATTEMPT = 4;
 const PAGE = 50;
 const SCAN_PAGES = 10;
+/** Reasons of a skipped run that is taken up again. */
+const PAUSED: ReadonlySet<string> = new Set(['flag_off', 'monthly_cap']);
 const READABLE = /\.(pdf|png|jpe?g|webp)$/i;
 
 export type OpenField = 'material' | 'quantity' | 'tolerance';
@@ -91,7 +97,9 @@ function records(raw: unknown): Raw[] {
   return Array.isArray(v) ? v.map((p) => (p && typeof p === 'object' ? (p as Raw) : {})) : [];
 }
 
-const values = (p: Raw): Raw => (p.original_values && typeof p.original_values === 'object' ? (p.original_values as Raw) : {});
+/** True for a part of the quote form; a part typed in by staff has no original_values (attribution.ts channelOfRequest). */
+const fromForm = (p: Raw): boolean => Boolean(p.original_values) && typeof p.original_values === 'object';
+const values = (p: Raw): Raw => (fromForm(p) ? (p.original_values as Raw) : {});
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
 const unsure = (v: unknown): boolean => ['', 'not-sure'].includes(str(v).toLowerCase());
 
@@ -100,9 +108,10 @@ function quantityOf(p: Raw): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** Pure: the fields a visitor left open, per part (parts without one are left out). */
+/** Pure: the fields a visitor left open, per part (parts without one and parts of staff are left out). */
 export function openFields(partsDetails: unknown): StoredSuggestion['open'] {
   return records(partsDetails).flatMap((p, i) => {
+    if (!fromForm(p)) return [];
     const ov = values(p);
     const fields: OpenField[] = [];
     if (unsure(ov.material) || ('materialSubtype' in ov && unsure(ov.materialSubtype))) fields.push('material');
@@ -145,6 +154,11 @@ export function ownPath(path: string | null, rfq: { id: string; rfq_number: stri
   return Boolean(number) && numberIsUnique && !number!.includes('/') && path.startsWith(`${number}/`);
 }
 
+/** True for a run that stopped for a reason that can pass. */
+function isPaused(run: { status: string; error: string | null }): boolean {
+  return run.status === 'skipped' && PAUSED.has(run.error ?? '');
+}
+
 /** The dispatcher job; answers the number of messages sent. */
 export async function queueSuggestions(env: OpsEnv, ports: Ports, now: Date): Promise<number> {
   const tenant = env.AGENT_TENANT_ID || DEFAULT_TENANT_ID;
@@ -168,8 +182,8 @@ export async function queueSuggestions(env: OpsEnv, ports: Ports, now: Date): Pr
     const open = fresh.filter((r) => openFields(r.parts_details).length > 0);
     if (open.length > 0) {
       const ids = open.map((r) => r.id);
-      const runs = await db.select<{ idempotency_key: string }>('agent_runs', { columns: 'idempotency_key', filters: [['agent', 'eq', SUGGEST_AGENT], ['idempotency_key', 'in', ids]], limit: PAGE });
-      const done = new Set(runs.map((r) => r.idempotency_key));
+      const runs = await db.select<{ idempotency_key: string; status: string; error: string | null }>('agent_runs', { columns: 'idempotency_key,status,error', filters: [['agent', 'eq', SUGGEST_AGENT], ['idempotency_key', 'in', ids]], limit: PAGE });
+      const done = new Set(runs.filter((r) => !isPaused(r)).map((r) => r.idempotency_key));
       const files = await db.select<FileRow & Raw>('rfq_files', { columns: 'id,rfq_id,file_name', filters: [['rfq_id', 'in', ids]], limit: 1000 });
       for (const r of open) {
         if (done.has(r.id)) continue;
@@ -246,19 +260,30 @@ export async function handleRfqSuggest(env: OpsEnv, ports: Ports, m: SuggestMess
   if (!UUID_RE.test(m.rfq_id ?? '') || !UUID_RE.test(m.tenant_id ?? '')) return 'bad_input';
   const { db } = ports;
   const flag = await readFlag(env, SUGGEST_FLAG, m.tenant_id);
-  if (!flag.enabled) return 'flag_off';
+  // Nothing to do (any more): a retry also closes the run its first attempt opened.
+  const stop = async (reason: 'flag_off' | 'not_needed' | 'monthly_cap'): Promise<string> => {
+    if (attempts > 1) await closeOpenRun(db, m.rfq_id, { status: 'skipped', error: reason });
+    return reason;
+  };
+  if (!flag.enabled) return stop('flag_off');
   const rfq = await loadRfq(db, m.rfq_id);
   const open = rfq?.source === 'web' ? openFields(rfq.parts_details) : [];
-  if (!rfq || open.length === 0) return 'not_needed';
-  if (await monthlyCapReached(env, ports, SUGGEST_FLAG, flag)) return 'monthly_cap';
+  if (!rfq || open.length === 0) return stop('not_needed');
+  if (await monthlyCapReached(env, ports, SUGGEST_FLAG, flag)) return stop('monthly_cap');
 
   const prompt = selectPrompt('rfq_suggest.extract', flag);
   const run = await openRun(db, { agent: SUGGEST_AGENT, trigger: 'queue', idempotency_key: rfq.id, subject_type: 'rfq', subject_id: rfq.id, prompt_version: prompt, tenant_id: m.tenant_id });
-  if (isFinal(run.status)) return 'exists';
-  // A second message of the same request while the first is being read.
-  if (!run.created && attempts === 1) return 'running';
-  if (run.created && (await applyDailyCap(env, ports, { run_id: run.run_id, agent: SUGGEST_AGENT, flag }))) return 'daily_cap';
   const row = run.created ? null : await getRun(db, run.run_id);
+  const paused = row !== null && isPaused(row);
+  if (isFinal(run.status) && !paused) return 'exists';
+  // A second message of the same request while the first is being read.
+  if (!run.created && !paused && attempts === 1) return 'running';
+  if (paused) {
+    // A run that has spent nothing counts in the day and month it is taken up again.
+    const spent = Number(row.llm_calls) > 0;
+    await patchRun(db, run.run_id, { status: 'running', error: null, finished_at: null, prompt_version: prompt, ...(spent ? {} : { started_at: ports.clock.now().toISOString() }) });
+  }
+  if ((run.created || paused) && (await applyDailyCap(env, ports, { run_id: run.run_id, agent: SUGGEST_AGENT, flag }))) return 'daily_cap';
   let acc = row ? usageFromRow(row) : { ...EMPTY_USAGE, by_step: {} };
 
   const files = await filesOf(ports, rfq, open);
@@ -281,10 +306,15 @@ export async function handleRfqSuggest(env: OpsEnv, ports: Ports, m: SuggestMess
   return 'suggested';
 }
 
+/** Closes the run of a request when it is still 'running'; its cost stays on the row. */
+async function closeOpenRun(db: Db, rfqId: string, outcome: { status: 'skipped' | 'failed'; error: string }): Promise<void> {
+  const rows = await db.select<{ id: string; status: string }>('agent_runs', { columns: 'id,status', filters: [['agent', 'eq', SUGGEST_AGENT], ['idempotency_key', 'eq', rfqId]], limit: 1 });
+  if (rows[0]?.status !== 'running') return;
+  const row = await getRun(db, rows[0].id);
+  await closeRun(db, rows[0].id, outcome, row ? usageFromRow(row) : { ...EMPTY_USAGE, by_step: {} });
+}
+
 /** The last attempt threw: the run does not stay 'running'. */
 export async function failRfqSuggest(ports: Ports, m: SuggestMessage): Promise<void> {
-  const rows = await ports.db.select<{ id: string; status: string }>('agent_runs', { columns: 'id,status', filters: [['agent', 'eq', SUGGEST_AGENT], ['idempotency_key', 'eq', m.rfq_id]], limit: 1 });
-  if (rows[0]?.status !== 'running') return;
-  const row = await getRun(ports.db, rows[0].id);
-  await closeRun(ports.db, rows[0].id, { status: 'failed', error: 'suggest_failed' }, row ? usageFromRow(row) : { ...EMPTY_USAGE, by_step: {} });
+  await closeOpenRun(ports.db, m.rfq_id, { status: 'failed', error: 'suggest_failed' });
 }
