@@ -2116,6 +2116,8 @@
   "mh_pp_upd_carrier": "Przewoźnik",
   "mh_pp_upd_tracking": "Numer przesyłki",
   "mh_pp_upd_save": "Zapisz",
+  "mh_pp_upd_in_production": "Ustaw „W produkcji”",
+  "mh_pp_upd_ready": "Oznacz jako gotowe do wysyłki",
   "mh_pp_upd_shipped": "Oznacz jako wysłane",
   "mh_pp_upd_delivered": "Oznacz jako dostarczone",
   "mh_pp_upd_is_shipped": "Wysłano",

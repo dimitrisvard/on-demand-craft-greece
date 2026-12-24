@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0314_order_updates+a40116843a4f',
+  version: '0314_order_updates+94cf7b978ffb',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1503,6 +1503,8 @@ export const SCHEMA: SchemaMeta = {
         { name: 'rating', kind: 'int', pgType: 'integer', nullable: false, default: null },
         { name: 'comment', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'commented_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'rating_told_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'comment_told_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],

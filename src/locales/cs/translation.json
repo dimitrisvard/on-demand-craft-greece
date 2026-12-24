@@ -2116,6 +2116,8 @@
   "mh_pp_upd_carrier": "Dopravce",
   "mh_pp_upd_tracking": "Sledovací číslo",
   "mh_pp_upd_save": "Uložit",
+  "mh_pp_upd_in_production": "Nastavit na „Ve výrobě“",
+  "mh_pp_upd_ready": "Označit jako připravené k odeslání",
   "mh_pp_upd_shipped": "Označit jako odeslané",
   "mh_pp_upd_delivered": "Označit jako doručené",
   "mh_pp_upd_is_shipped": "Odesláno",

@@ -56,6 +56,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
   approved draft = one entry in `DRAFT_SENDERS` (`workers/ops/src/drafts/senders.ts`); without it the channel is
   hand-over. `hand_over_only` channels cannot get a sender (type, registry and lookup refuse it).
+- The facts of a waiting draft changed: `reviseDraft(env, ports, draft, { subject, body, meta, by, note })` in the same file writes a new
+  version on a new card. Example: `refreshShippedCard()` in `workers/ops/src/orders/index.ts`.
 - **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
   `edit`, `needs` with a `first` sentence each, `cost`, `settings`, `public_values`) **plus one seed row** in a data
   migration of its own: copy `workers/ops/migrations/0311_daily_digest_flag.sql` (it takes the next flag revision) and list
@@ -119,25 +121,34 @@ What visitors can see without a switch; newest last.
 
 - **Changed:** with the flag on, a customer gets one mail each when the order is confirmed, in production (with the newest
   approved photo), shipped (carrier, tracking number) and delivered, in the language of his request. A status that goes back
-  and forth sends nothing twice. A status taken back before the mail left stops it.
+  and forth sends nothing twice. A status taken back before the mail left stops it. A card that was rejected or ran out
+  starts over when the status changes to that value again later.
 - **Older orders** get nothing for what happened before the switch, only for a new change. A message the queue lost is found
   by the dispatcher (ops cron), for events since the switch was turned on.
-- **Approval:** `confirm: true` puts every mail on a card first. With `confirm` off, an order that follows no accepted quote is
-  still confirmed by a person only. The address, the status and the photo are read again just before the mail leaves.
+- **Approval:** `confirm: true` puts every mail on a card first. With `confirm` off, an order that follows no quote of ours is
+  still confirmed by a person only (`rfqs.status` 'approved' is no proof: the public form sets it for a direct order). The
+  address, the status and the photo are read again just before the mail leaves. A new carrier or tracking number brings the
+  waiting card back with a new text; the old text cannot go out.
+- **In production and ready** have buttons in the same panel, for staff and for the partner of the order (`/partner/orders/:id` too).
 - **Shipped and delivered** are set on the order page (staff), in the partner portal (own orders, forward only) or with a
   button on a Telegram card that comes when production is ready. These columns cannot be written by a direct REST call. An
   assistant (MCP) cannot press these buttons.
 - **Photos:** JPEG, 5 per order, metadata removed; a partner's photo needs a yes from staff.
 - **Rating** (`/functions/v1/order-review`): opening the link records nothing (mail scanners), the button on the page does.
   Google and Trustpilot links are the same for every rating and left out while they are not set. Three or fewer: a message to
-  the owner at once and a short form, once. A link works for one year. With the flag off the address answers as before (404).
-- **After a withdrawal of the marketing consent** no rating request and no reorder reminder goes out.
+  the owner at once and a short form, once. What Telegram did not take is sent again by the dispatcher.
+  A link works for one year. With the flag off the address answers as before (404).
+- **After a withdrawal of the marketing consent** no rating request and no reorder reminder goes out. Staff record it in
+  the panel ("Customer wants no more requests") when a customer answers the request that way.
+- **Order numbers:** a partner can no longer write `orders.po_number` and `from_rfq_number` over REST (403), also with the flag off;
+  no page did that.
 - **Reorder reminder:** recorded as `prepared`, not sent, until WP 8.1 builds its page.
 - **Outside documents read:** Resend send API (Idempotency-Key 24 h and 256 characters, attachments 40 MB). Google and Trustpilot
   rules on choosing whom to ask were checked in search results only, not on their policy pages.
 - **Checked:** the status steps through the real REST write, queue consumer, drafts, sender and data plane on the migrated
   schema; roles, equal links, scanner GET, lost message, crash after the send. Panel and rating page at 390 px in Chromium with a
-  stubbed backend (`screenshots/wp-4-4-panel-390.png`, `screenshots/wp-7-5-rating-390.png`). Not run: `check.sh` as a whole.
+  stubbed backend (`screenshots/wp-4-4-panel-390.png`, `screenshots/wp-7-5-rating-390.png`). The full check
+  script is green.
 - **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0314 (columns, three tables),
   0315 (flag row). **Deploy:** pending; ops first (the pages read the new function)
 - **Tests changed on purpose:** lists of tables, guards, hooks, flags, flag revisions, functions and instant notices; the drafts

@@ -1,4 +1,4 @@
-// Rows of order_mails (roadmap WP 4.4): one per order and kind, so a mail that was taken up once is never taken up again.
+// Rows of order_mails (roadmap WP 4.4): one per order and kind, so a mail that was sent once is never sent again.
 
 import type { OrderMailKind, OrderMailStatus } from '../../../shared/src/business/order-mails';
 import type { Db } from '../db/postgrest';

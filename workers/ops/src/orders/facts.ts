@@ -4,6 +4,7 @@ import { isHttpsUrl } from '../../../shared/src/flags/registry';
 import type { OrderMailKind } from '../../../shared/src/business/order-mails';
 import { requestLanguage, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 import type { AgentFlag } from '../agents/flags';
+import { wasQuoted } from '../business/row-events';
 import { partsOf } from '../data-plane/rfq-notify';
 import { hasWonQuote, orderItems } from '../db/repos/orders';
 import type { Db, Row } from '../db/postgrest';
@@ -21,7 +22,7 @@ export interface OrderFacts {
   language: CustomerLanguage;
   /** The customer can sign in and see the order. */
   has_account: boolean;
-  /** The customer accepted a quote of ours, so a confirmation states nothing new. */
+  /** The request was quoted by us, or staff approved it, so a confirmation states nothing new. */
   quoted: boolean;
   rfq_id: string | null;
   status: string;
@@ -44,6 +45,18 @@ async function byId(db: Db, table: string, columns: string, id: unknown): Promis
   return (await db.select(table, { columns, filters: [['id', 'eq', id]], limit: 1 }))[0] ?? null;
 }
 
+/** What customers know an order by: PO-24122026-1, RFQ-24122026-4. Anything else in the column is not mailed. */
+const NUMBER_RE = /^(?=.*\d)[A-Z0-9][A-Z0-9/_-]{0,39}$/i;
+const numberOf = (v: unknown): string | null => { const n = str(v); return n && NUMBER_RE.test(n) ? n : null; };
+
+/** Proof that a person at our side agreed to this work. rfqs.status 'approved' is none: the public form gives a direct
+ *  order that status itself (create_public_rfq, is_order). */
+async function offered(db: Db, rfq: Row): Promise<boolean> {
+  const id = String(rfq.id);
+  if ((await wasQuoted(db, id, rfq)) || (await hasWonQuote(db, id))) return true;
+  return (await db.select('business_events', { columns: 'id', filters: [['subject_type', 'eq', 'rfq'], ['subject_id', 'eq', id], ['type', 'eq', 'quote_won']], limit: 1 })).length > 0;
+}
+
 export async function orderFacts(db: Db, id: string): Promise<OrderFacts | null> {
   const order = await byId(db, 'orders', ORDER_COLUMNS, id);
   if (!order) return null;
@@ -62,13 +75,13 @@ export async function orderFacts(db: Db, id: string): Promise<OrderFacts | null>
     : partsOf(rfq?.parts_details).map((p) => ({ name: p.name, quantity: p.quantity }));
   return {
     id,
-    number: str(order.po_number) ?? str(order.from_rfq_number) ?? `PO-${id.slice(0, 8).toUpperCase()}`,
+    number: numberOf(order.po_number) ?? numberOf(order.from_rfq_number) ?? `PO-${id.slice(0, 8).toUpperCase()}`,
     company: str(rfq?.company_name) ?? str(customer?.company_name) ?? '',
     email: fromRfq ?? emailOf(customer?.email),
     name,
     language: requestLanguage({ language: source?.language, partsDetails: rfq?.parts_details, country: rfq?.country ?? customer?.country }),
     has_account: Boolean(str(customer?.user_id)),
-    quoted: Boolean(rfq) && (rfq?.status === 'approved' || (await hasWonQuote(db, String(rfq?.id)))),
+    quoted: rfq !== null && (await offered(db, rfq)),
     rfq_id: rfqId,
     status: String(order.status ?? ''),
     production_status: str(order.production_status),

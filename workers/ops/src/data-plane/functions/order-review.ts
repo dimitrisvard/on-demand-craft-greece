@@ -13,6 +13,7 @@
 //     was made for that order, for LINK_DAYS.
 //   - The page names the order number and nothing else about the customer. It is never indexed, cached or framed, and
 //     sends no referrer (the address holds the token).
+//   - A notice that Telegram did not take is sent later by the dispatcher (src/orders/ratings.ts).
 //   - The comment is stored and sent to the owner only: never to a model, never into a log line.
 
 import { COMMENT_MAX, LOW_RATING } from '../../../../shared/src/business/order-mails';
@@ -24,9 +25,8 @@ import { readFlag } from '../../agents/flags';
 import { emitEvent } from '../../business/events';
 import type { Db } from '../../db/postgrest';
 import { LOG_PREFIX } from '../../env';
-import { notifyVia } from '../../notify/index';
 import { ORDER_FLAG, orderFacts, orderSettings, type OrderFacts } from '../../orders/facts';
-import { orderPage } from '../../orders/index';
+import { announceRating } from '../../orders/ratings';
 import { orderOfToken, REVIEW_PATH } from '../../orders/review-link';
 import { orderMail } from '../../orders/rows';
 import { publicLinks, starsText } from '../../orders/text';
@@ -105,16 +105,6 @@ async function storedRating(db: Db, orderId: string): Promise<{ rating: number; 
   return (await db.select<{ rating: number; comment: string | null }>('order_reviews', { columns: 'rating,comment', filters: [['order_id', 'eq', orderId]], limit: 1 }))[0] ?? null;
 }
 
-async function tellOwner(fc: FnContext, ports: Ports, o: OrderFacts, rating: number, comment: string | null): Promise<void> {
-  const what = comment === null ? `Rating ${rating} of 5 for order ${o.number}` : `Message with the rating ${rating} of 5 for order ${o.number}`;
-  await notifyVia(fc.env, ports, {
-    type: 'low_rating',
-    content: { text: `${what}${o.company ? ` (${o.company})` : ''}${comment === null ? '.' : `:\n\n${comment}`}\n\n${orderPage(fc.env, o.id)}` },
-    subject: { type: 'order', id: o.id },
-    key: `review:${o.id}:${comment === null ? 'rating' : 'comment'}`,
-  });
-}
-
 async function readForm(request: Request): Promise<URLSearchParams | null> {
   if (!/^application\/x-www-form-urlencoded\b/i.test(request.headers.get('content-type') ?? '')) return null;
   if (Number(request.headers.get('content-length') ?? 0) > BODY_MAX_BYTES) return null;
@@ -148,7 +138,7 @@ export async function reviewPage(request: Request, fc: FnContext, ports: Ports):
     if (!comment && !before.comment) return page(400, order, links, { token, chosen: before.rating, ask: false, comment: true });
     // Once: the condition makes a double tap one message.
     const written = before.comment ? [] : await db.update('order_reviews', { comment, commented_at: now.toISOString() }, { filters: [['order_id', 'eq', orderId], ['comment', 'is', null]], returning: 'id' });
-    if (written.length > 0) await tellOwner(fc, ports, order, before.rating, comment);
+    if (written.length > 0) await announceRating(fc.env, ports, order, before.rating, comment);
     log(written.length > 0 ? 'comment' : 'comment_again');
     return page(200, order, links, { token, chosen: before.rating, message: { ok: true, key: 'comment_thanks' }, ask: false, comment: false });
   }
@@ -159,7 +149,7 @@ export async function reviewPage(request: Request, fc: FnContext, ports: Ports):
   if (before && before.rating !== rating) await db.update('order_reviews', { rating }, { filters: [['order_id', 'eq', orderId]] });
   const low = rating <= LOW_RATING;
   const event = await emitEvent(fc.env, db, { type: 'review_received', subject_type: 'order', subject_id: orderId, payload: { rating }, key: eventKey('review_received', orderId, low ? 'low' : 'high') });
-  if (low && event !== 'duplicate') await tellOwner(fc, ports, order, rating, null);
+  if (low && event !== 'duplicate') await announceRating(fc.env, ports, order, rating, null);
   log(low ? 'low' : 'high');
   return page(200, order, links, { token, chosen: rating, message: { ok: true, key: 'thanks' }, ask: false, comment: low && !before?.comment });
 }

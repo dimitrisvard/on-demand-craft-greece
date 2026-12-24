@@ -7,11 +7,13 @@ import { act, flush, render, typeInto, type Mounted } from './helpers';
 const ORDER = '50000000-0000-4000-8000-000000000001';
 const base = { enabled: true, role: 'partner', production_status: 'ready', shipping_status: null, carrier: null, tracking_number: null, shipped_at: null, delivered_at: null, photos: [] };
 let mounted: Mounted | null = null;
+let reported: Array<string | null>;
 let calls: Array<{ url: string; method: string; body: unknown }>;
 let answers: Array<{ status?: number; body: unknown }>;
 
 beforeEach(() => {
   calls = [];
+  reported = [];
   answers = [];
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     calls.push({ url, method: init.method ?? 'GET', body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined });
@@ -27,7 +29,7 @@ afterEach(async () => {
 
 async function open(...list: typeof answers) {
   answers = list;
-  mounted = await render(createElement(OrderUpdatesPanel, { orderId: ORDER }));
+  mounted = await render(createElement(OrderUpdatesPanel, { orderId: ORDER, productionStatus: 'pending', onProductionStatus: (s) => { reported.push(s); } }));
   await flush(20);
   return mounted.container;
 }
@@ -54,6 +56,31 @@ describe('OrderUpdatesPanel', () => {
     expect(button(c, 'Mark as delivered')).toBeTruthy();
     expect(button(c, 'Mark as shipped')).toBeUndefined();
     expect(button(c, 'Not shipped yet')).toBeUndefined();
+  });
+
+  it.each(['staff', 'partner'])('%s: in production, then ready, and the page hears of it', async (role) => {
+    const c = await open({ body: { ...base, role, production_status: 'pending' } }, { body: { ...base, role, production_status: 'in_production' } }, { body: { ...base, role } });
+    await typeInto(c.querySelector<HTMLInputElement>('#order-tracking')!, '123');
+    expect(button(c, 'Mark as ready to ship')).toBeUndefined();
+    await click(button(c, 'Set to "In production"'));
+    expect(calls.at(-1)?.body).toEqual({ order_id: ORDER, action: 'in_production' });
+    expect(Boolean(button(c, 'Not in production yet'))).toBe(role === 'staff');
+    await click(button(c, 'Mark as ready to ship'));
+    expect(calls.at(-1)?.body).toEqual({ order_id: ORDER, action: 'ready' });
+    expect([reported, calls.length]).toEqual([['in_production', 'ready'], 3]);
+    expect(c.querySelector<HTMLInputElement>('#order-tracking')?.value).toBe('123');
+  });
+
+  it('staff: "no more requests" asks first', async () => {
+    const staff = { ...base, role: 'staff', mails: [], review: null };
+    const c = await open({ body: { ...staff, no_requests: false } }, { body: { ...staff, no_requests: true } });
+    const ask = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    vi.stubGlobal('confirm', ask);
+    await click(button(c, 'Customer wants no more requests'));
+    expect(calls).toHaveLength(1);
+    await click(button(c, 'Customer wants no more requests'));
+    expect(calls.at(-1)?.body).toEqual({ order_id: ORDER, action: 'no_requests' });
+    expect(c.textContent).toContain('This customer wants no requests for a rating');
   });
 
   it('staff: mails with their state, the rating, a photo to approve; a refusal is shown', async () => {

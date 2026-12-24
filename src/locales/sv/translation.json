@@ -2116,6 +2116,8 @@
   "mh_pp_upd_carrier": "Transportör",
   "mh_pp_upd_tracking": "Spårningsnummer",
   "mh_pp_upd_save": "Spara",
+  "mh_pp_upd_in_production": "Sätt till ”I produktion”",
+  "mh_pp_upd_ready": "Markera som klar att skicka",
   "mh_pp_upd_shipped": "Markera som skickad",
   "mh_pp_upd_delivered": "Markera som levererad",
   "mh_pp_upd_is_shipped": "Skickad",

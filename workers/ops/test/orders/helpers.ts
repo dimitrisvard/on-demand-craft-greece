@@ -64,6 +64,9 @@ export async function deliver(w: World, body: AgentEventV1, attempts = 1) {
   return m;
 }
 
+/** What an offer of ours leaves behind; rfqs.status 'approved' alone proves none. */
+export const quoted = (w: World) => w.db.insert('business_events', { type: 'quote_sent', subject_type: 'rfq', subject_id: RFQ, event_key: 'quote-sent-test', payload: {} });
+
 /** Hands every queued message to the consumer, until none is left. */
 export async function drain(w: World): Promise<void> {
   while (w.queue.sent.length > 0) for (const m of w.queue.sent.splice(0)) await deliver(w, m.body);

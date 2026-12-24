@@ -2081,6 +2081,8 @@
   "mh_pp_upd_carrier": "Transporteur",
   "mh_pp_upd_tracking": "Numéro de suivi",
   "mh_pp_upd_save": "Enregistrer",
+  "mh_pp_upd_in_production": "Passer « En production »",
+  "mh_pp_upd_ready": "Marquer comme prête à expédier",
   "mh_pp_upd_shipped": "Marquer comme expédiée",
   "mh_pp_upd_delivered": "Marquer comme livrée",
   "mh_pp_upd_is_shipped": "Expédiée",

@@ -2117,6 +2117,8 @@
   "mh_pp_upd_carrier": "Transportør",
   "mh_pp_upd_tracking": "Sporingsnummer",
   "mh_pp_upd_save": "Lagre",
+  "mh_pp_upd_in_production": "Sett til «I produksjon»",
+  "mh_pp_upd_ready": "Merk som klar til sending",
   "mh_pp_upd_shipped": "Merk som sendt",
   "mh_pp_upd_delivered": "Merk som levert",
   "mh_pp_upd_is_shipped": "Sendt",

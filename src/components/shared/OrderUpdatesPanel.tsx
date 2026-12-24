@@ -1,5 +1,5 @@
-// "Delivery updates" of one order (roadmap WP 4.4 and 7.5), in the dashboard and in the partner portal: photo, carrier,
-// tracking number, "shipped" and "delivered"; for staff also the mails to the customer and the rating.
+// "Delivery updates" of one order (roadmap WP 4.4 and 7.5), in the dashboard and in the partner portal: photo, the next
+// step ("in production", "ready to ship", "shipped", "delivered"), carrier and tracking number; for staff also the mails to the customer and the rating.
 //
 // Rules
 //   - Everything goes through /functions/v1/order-updates, which decides what a person may see and do. While
@@ -29,6 +29,8 @@ const texts = (t: T) => ({
   carrier: t('mh_pp_upd_carrier', 'Carrier'),
   tracking: t('mh_pp_upd_tracking', 'Tracking number'),
   save: t('mh_pp_upd_save', 'Save'),
+  in_production: t('mh_pp_upd_in_production', 'Set to "In production"'),
+  ready: t('mh_pp_upd_ready', 'Mark as ready to ship'),
   shipped: t('mh_pp_upd_shipped', 'Mark as shipped'),
   delivered: t('mh_pp_upd_delivered', 'Mark as delivered'),
   is_shipped: t('mh_pp_upd_is_shipped', 'Shipped'),
@@ -88,8 +90,15 @@ function Photo({ orderId, id, label }: { orderId: string; id: string; label: str
   return src ? <img src={src} alt={label} className="h-24 w-24 rounded-lg border border-mh-rule object-cover" /> : <div className="h-24 w-24 rounded-lg border border-mh-rule bg-mh-tint" />;
 }
 
-/** `version`: any value that changes when the order was changed elsewhere on the page; the panel then reads again. */
-export default function OrderUpdatesPanel({ orderId, version }: { orderId: string; version?: string }) {
+interface Props {
+  orderId: string;
+  /** orders.production_status as the page has it; when it changes elsewhere on the page, the panel reads again. */
+  productionStatus: string | null | undefined;
+  /** The panel changed it. */
+  onProductionStatus: (status: string | null) => void;
+}
+
+export default function OrderUpdatesPanel({ orderId, productionStatus, onProductionStatus }: Props) {
   const { t: translate, i18n } = useTranslation();
   const [state, setState] = useState<On | null>(null);
   const [carrier, setCarrier] = useState('');
@@ -97,24 +106,28 @@ export default function OrderUpdatesPanel({ orderId, version }: { orderId: strin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const known = useRef<{ orderId: string; status: string | null } | null>(null);
 
   const take = useCallback((s: OrderUpdatesState | null, fields: boolean) => {
     const on = s && s.enabled === true ? s : null;
     setState(on);
+    known.current = on ? { orderId, status: on.production_status } : null;
     if (on && fields) {
       setCarrier(on.carrier ?? '');
       setTracking(on.tracking_number ?? '');
     }
-  }, []);
+  }, [orderId]);
 
   useEffect(() => {
+    // The change came from this panel: what is typed in the fields stays.
+    if (known.current?.orderId === orderId && known.current.status === (productionStatus ?? null)) return;
     let gone = false;
     void send(`?order=${encodeURIComponent(orderId)}`)
       .then(async (r) => (r.ok ? ((await r.json()) as OrderUpdatesState) : null))
       .catch(() => null)
       .then((s) => { if (!gone) take(s, true); });
     return () => { gone = true; };
-  }, [orderId, version, take]);
+  }, [orderId, productionStatus, take]);
 
   if (!state) return null;
   const staff = state.role === 'staff';
@@ -127,8 +140,10 @@ export default function OrderUpdatesPanel({ orderId, version }: { orderId: strin
     try {
       const r = await request();
       const body = (await r.json().catch(() => null)) as (OrderUpdatesState & { error?: string }) | null;
-      if (r.ok && body) take(body, fields);
-      else setError(body?.error === 'too_many' ? l.error_many : body?.error === 'not_a_jpeg' || body?.error === 'too_large' ? l.error_photo : l.error);
+      if (r.ok && body) {
+        take(body, fields);
+        if (body.enabled === true && body.production_status !== state.production_status) onProductionStatus(body.production_status);
+      } else setError(body?.error === 'too_many' ? l.error_many : body?.error === 'not_a_jpeg' || body?.error === 'too_large' ? l.error_photo : l.error);
     } catch {
       setError(l.error);
     } finally {
@@ -148,6 +163,9 @@ export default function OrderUpdatesPanel({ orderId, version }: { orderId: strin
     if (!jpeg) return setError(l.error_photo);
     await run(() => send(`/photo?order=${orderId}`, { method: 'POST', type: 'image/jpeg', body: jpeg }), false);
   };
+
+  const production = state.production_status ?? 'pending';
+  const open = state.shipping_status === null;
 
   return (
     <Card className="min-w-0 rounded-[10px] border-mh-rule shadow-none" data-order-updates="">
@@ -190,9 +208,12 @@ export default function OrderUpdatesPanel({ orderId, version }: { orderId: strin
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            {state.shipping_status === null && <Button className="min-h-[44px]" disabled={busy} onClick={() => act('shipped', details, true)}>{l.shipped}</Button>}
+            {open && production === 'pending' && <Button className="min-h-[44px]" disabled={busy} onClick={() => act('in_production')}>{l.in_production}</Button>}
+            {open && production === 'in_production' && <Button className="min-h-[44px]" disabled={busy} onClick={() => act('ready')}>{l.ready}</Button>}
+            {open && <Button variant={production === 'pending' || production === 'in_production' ? 'outline' : 'default'} className="min-h-[44px]" disabled={busy} onClick={() => act('shipped', details, true)}>{l.shipped}</Button>}
             {state.shipping_status === 'shipped' && <Button className="min-h-[44px]" disabled={busy} onClick={() => act('delivered', details, true)}>{l.delivered}</Button>}
             {changed && <Button variant="outline" className="min-h-[44px]" disabled={busy} onClick={() => act('details', details, true)}>{l.save}</Button>}
+            {staff && open && (production === 'in_production' || production === 'ready') && <Button variant="ghost" className="min-h-[44px]" disabled={busy} onClick={() => act('undo')}>{production === 'ready' ? 'Not ready yet' : 'Not in production yet'}</Button>}
             {staff && state.shipping_status !== null && <Button variant="ghost" className="min-h-[44px]" disabled={busy} onClick={() => act('undo')}>{state.shipping_status === 'delivered' ? 'Not delivered yet' : 'Not shipped yet'}</Button>}
           </div>
           {error && <p role="alert" className="text-sm font-semibold text-[#B91C1C]">{error}</p>}
@@ -210,6 +231,12 @@ export default function OrderUpdatesPanel({ orderId, version }: { orderId: strin
                 </li>
               ))}
             </ul>
+            {state.no_requests === true && <p className="text-sm text-mh-muted">This customer wants no requests for a rating and no reminders.</p>}
+            {state.no_requests === false && (
+              <Button variant="outline" className="min-h-[44px] h-auto whitespace-normal" disabled={busy} onClick={() => { if (confirm('Send this customer no more requests for a rating, no reorder reminders and no other marketing mails? Only the customer can agree to them again.')) void act('no_requests'); }}>
+                Customer wants no more requests
+              </Button>
+            )}
             {state.review && (
               <div className="rounded-lg bg-mh-tint p-3 text-sm text-mh-graphite">
                 <p className="font-semibold">Rating: {state.review.rating} of 5</p>

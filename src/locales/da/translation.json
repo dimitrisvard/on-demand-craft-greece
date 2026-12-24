@@ -2117,6 +2117,8 @@
   "mh_pp_upd_carrier": "Fragtfirma",
   "mh_pp_upd_tracking": "Trackingnummer",
   "mh_pp_upd_save": "Gem",
+  "mh_pp_upd_in_production": "Sæt til \"I produktion\"",
+  "mh_pp_upd_ready": "Markér som klar til afsendelse",
   "mh_pp_upd_shipped": "Markér som afsendt",
   "mh_pp_upd_delivered": "Markér som leveret",
   "mh_pp_upd_is_shipped": "Afsendt",

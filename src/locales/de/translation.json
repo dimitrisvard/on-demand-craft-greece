@@ -2124,6 +2124,8 @@
   "mh_pp_upd_carrier": "Spediteur",
   "mh_pp_upd_tracking": "Sendungsnummer",
   "mh_pp_upd_save": "Speichern",
+  "mh_pp_upd_in_production": "Auf „In Fertigung“ setzen",
+  "mh_pp_upd_ready": "Als versandbereit markieren",
   "mh_pp_upd_shipped": "Als versendet markieren",
   "mh_pp_upd_delivered": "Als geliefert markieren",
   "mh_pp_upd_is_shipped": "Versendet",

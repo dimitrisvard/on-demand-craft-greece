@@ -3,7 +3,8 @@
 // dashboard and the partner portal use it as well. The code that sends is in workers/ops/src/orders/.
 //
 // Rules
-//   - One row per order and kind for ever, whatever happens to the status afterwards: that is what "once" means.
+//   - One row per order and kind for ever, whatever happens to the status afterwards: that is what "once" means. Only a
+//     mail that was never sent, because its card was rejected or ran out, starts over with a new change.
 //   - orders.production_status keeps its four values; what happens after 'ready' is orders.shipping_status.
 //   - None of these lists is a CHECK in the database.
 
@@ -70,4 +71,6 @@ export type OrderUpdatesState =
       mails?: Array<{ kind: OrderMailKind; status: OrderMailStatus; error: string | null; run_id: string | null; at: string }>;
       /** Staff only. */
       review?: { rating: number; comment: string | null; at: string } | null;
+      /** Staff only. The customer wants no requests for a rating; null: there is no address. */
+      no_requests?: boolean | null;
     };

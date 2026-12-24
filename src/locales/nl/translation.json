@@ -2116,6 +2116,8 @@
   "mh_pp_upd_carrier": "Vervoerder",
   "mh_pp_upd_tracking": "Trackingnummer",
   "mh_pp_upd_save": "Opslaan",
+  "mh_pp_upd_in_production": "Op 'In productie' zetten",
+  "mh_pp_upd_ready": "Markeren als klaar voor verzending",
   "mh_pp_upd_shipped": "Markeren als verzonden",
   "mh_pp_upd_delivered": "Markeren als geleverd",
   "mh_pp_upd_is_shipped": "Verzonden",

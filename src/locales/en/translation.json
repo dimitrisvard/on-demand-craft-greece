@@ -1533,6 +1533,8 @@
   "mh_pp_upd_carrier": "Carrier",
   "mh_pp_upd_tracking": "Tracking number",
   "mh_pp_upd_save": "Save",
+  "mh_pp_upd_in_production": "Set to \"In production\"",
+  "mh_pp_upd_ready": "Mark as ready to ship",
   "mh_pp_upd_shipped": "Mark as shipped",
   "mh_pp_upd_delivered": "Mark as delivered",
   "mh_pp_upd_is_shipped": "Shipped",

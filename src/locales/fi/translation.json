@@ -2117,6 +2117,8 @@
   "mh_pp_upd_carrier": "Kuljetusliike",
   "mh_pp_upd_tracking": "Seurantanumero",
   "mh_pp_upd_save": "Tallenna",
+  "mh_pp_upd_in_production": "Aseta tilaan ”Tuotannossa”",
+  "mh_pp_upd_ready": "Merkitse valmiiksi lähetettäväksi",
   "mh_pp_upd_shipped": "Merkitse lähetetyksi",
   "mh_pp_upd_delivered": "Merkitse toimitetuksi",
   "mh_pp_upd_is_shipped": "Lähetetty",

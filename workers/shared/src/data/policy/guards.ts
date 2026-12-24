@@ -19,6 +19,8 @@
 //   it between accounts; every other principal links rows to its own account only, and only when it creates them.
 // - orders.rfq_id, customer_id, tenant_id, total_amount, currency: insert free; update unchanged. Exempt: staff,
 //   tenant_admin.
+// - orders.po_number, from_rfq_number: insert free; update unchanged. Exempt: staff, tenant_admin. The numbers stand in
+//   the mails to the customer (roadmap WP 4.4), so a partner cannot write there.
 // - app_settings.is_secret: insert free; update unchanged or set to true (a protected row never becomes readable).
 // - rfqs.total_amount, rfqs.shipping_cost: insert absent, null or 0; update unchanged. rfqs.currency: insert free;
 //   update unchanged. rfqs.status: insert absent, null or 'draft'; update unchanged (a customer declines a quote
@@ -187,6 +189,8 @@ export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = O
     guard('rfq_id', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
     guard('total_amount', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
     guard('currency', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
+    guard('po_number', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
+    guard('from_rfq_number', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
     guard('tenant_id', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
     // Set by the function order-updates and the Telegram buttons only: each change must leave its event.
     guard('shipping_status', NONE, absentOrNull, 'unchanged'),

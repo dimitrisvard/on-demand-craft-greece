@@ -265,7 +265,8 @@
         "origin": "internal",
         "source": "docs/roadmap/PLAN.md WP 4.4",
         "notes": [
-          "rating 1 to 5, given on the review page by a confirming POST. comment only for a rating of three or fewer."
+          "rating 1 to 5, given on the review page by a confirming POST. comment only for a rating of three or fewer.",
+          "rating_told_at and comment_told_at: when the owner had the notice; null means it is sent again."
         ],
         "columns": [
           {
@@ -294,6 +295,18 @@
           },
           {
             "name": "commented_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "rating_told_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "comment_told_at",
             "type": "timestamp with time zone",
             "nullable": true,
             "default": null

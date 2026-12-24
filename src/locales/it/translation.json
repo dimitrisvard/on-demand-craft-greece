@@ -2116,6 +2116,8 @@
   "mh_pp_upd_carrier": "Corriere",
   "mh_pp_upd_tracking": "Numero di tracciamento",
   "mh_pp_upd_save": "Salva",
+  "mh_pp_upd_in_production": "Imposta su «In produzione»",
+  "mh_pp_upd_ready": "Segna come pronto per la spedizione",
   "mh_pp_upd_shipped": "Segna come spedito",
   "mh_pp_upd_delivered": "Segna come consegnato",
   "mh_pp_upd_is_shipped": "Spedito",

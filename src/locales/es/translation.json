@@ -2117,6 +2117,8 @@
   "mh_pp_upd_carrier": "Transportista",
   "mh_pp_upd_tracking": "Número de seguimiento",
   "mh_pp_upd_save": "Guardar",
+  "mh_pp_upd_in_production": "Pasar a «En producción»",
+  "mh_pp_upd_ready": "Marcar como listo para enviar",
   "mh_pp_upd_shipped": "Marcar como enviado",
   "mh_pp_upd_delivered": "Marcar como entregado",
   "mh_pp_upd_is_shipped": "Enviado",

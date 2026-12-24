@@ -4,14 +4,17 @@
 //   GET  ?order=<id>                       OrderUpdatesState (shared/src/business/order-mails.ts); {enabled: false}
 //                                          while the flag is off, and the pages then show nothing
 //   GET  /photo?order=<id>&photo=<id>      the picture
-//   POST {order_id, action, ...}           shipped | delivered | details   {carrier?, tracking_number?}
+//   POST {order_id, action, ...}           in_production | ready
+//                                          shipped | delivered | details   {carrier?, tracking_number?}
 //                                          undo | approve_photo | remove_photo {photo_id}   staff only
+//                                          no_requests   staff only: the customer wants no mails that ask for something
 //   POST /photo?order=<id>                 a JPEG as the body
 // Every POST answers the new state, or {error: <code>}.
 //
 // Rules
 //   - Staff: every order. A partner: only an order that is assigned to one of his partner rows (an unassigned order,
 //     which he can read on the job board, is not his); an order of somebody else answers like one that does not exist.
+//   - The two production steps go forward only. 'undo' takes back the last step: delivered, shipped, ready, in production.
 //   - A partner moves the status forward only and sees neither the mails nor the rating.
 //   - A photo of a partner goes into a mail only after staff agreed to it. Every photo loses its metadata first
 //     (src/orders/photo.ts) and is stored under orders/<order id>/photos/.
@@ -19,13 +22,17 @@
 
 import { CARRIER_MAX, PHOTO_MAX_BYTES, PHOTOS_PER_ORDER, shippingText, TRACKING_MAX, type OrderMailKind, type OrderMailStatus, type OrderUpdatesState, type ShippingStatus } from '../../../../shared/src/business/order-mails';
 import { jsonResponse } from '../../../../shared/src/http/json';
+import { describeError } from '../../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { readFlag } from '../../agents/flags';
 import type { Db } from '../../db/postgrest';
 import { LOG_PREFIX } from '../../env';
-import { ORDER_FLAG } from '../../orders/facts';
+import { withdraw, withdrawn } from '../../orders/consent';
+import { ORDER_FLAG, orderFacts } from '../../orders/facts';
+import { refreshShippedCard } from '../../orders/index';
 import { cleanJpeg } from '../../orders/photo';
-import { setShipping, type ShippingResult } from '../../orders/shipping';
+import { setProduction, setShipping, type ShippingResult } from '../../orders/shipping';
+import { makePorts } from '../../ports/index';
 import { callDb, readJsonObject, roleGate, UUID_PATTERN } from './auth-gate';
 import type { FnContext } from './registry';
 
@@ -75,6 +82,7 @@ async function state(db: Db, fc: FnContext, order: Order): Promise<OrderUpdatesS
     columns: 'id,created_at,approved_at,uploaded_role', filters: [['order_id', 'eq', order.id]], order: [{ column: 'created_at', ascending: false }], limit: PHOTOS_PER_ORDER,
   });
   const [review] = staff ? await db.select<{ rating: number; comment: string | null; updated_at: string }>('order_reviews', { columns: 'rating,comment,updated_at', filters: [['order_id', 'eq', order.id]], limit: 1 }) : [];
+  const facts = staff ? await orderFacts(db, order.id) : null;
   return {
     enabled: true,
     role: staff ? 'staff' : 'partner',
@@ -85,7 +93,7 @@ async function state(db: Db, fc: FnContext, order: Order): Promise<OrderUpdatesS
     shipped_at: order.shipped_at,
     delivered_at: order.delivered_at,
     photos: photos.map((p) => ({ id: p.id, created_at: p.created_at, approved: p.approved_at !== null, by: p.uploaded_role === 'partner' ? 'partner' : 'staff' })),
-    ...(staff ? { mails: await mailsOf(db, order.id), review: review ? { rating: review.rating, comment: review.comment, at: review.updated_at } : null } : {}),
+    ...(staff ? { mails: await mailsOf(db, order.id), review: review ? { rating: review.rating, comment: review.comment, at: review.updated_at } : null, no_requests: facts?.email ? await withdrawn(db, facts.email) : null } : {}),
   };
 }
 
@@ -142,6 +150,18 @@ async function act(fc: FnContext, db: Db, order: Order, body: Record<string, unk
   const staff = fc.auth?.staff === true;
   const now = fc.now();
   switch (body.action) {
+    case 'in_production':
+    case 'ready': {
+      const result = await setProduction(fc.env, db, order.id, body.action, now);
+      const code = REFUSED[result];
+      return code ? refuse(code, result) : null;
+    }
+    case 'no_requests': {
+      if (!staff) return refuse(403, 'forbidden');
+      const facts = await orderFacts(db, order.id);
+      if (!facts?.email) return refuse(409, 'no_recipient');
+      return (await withdraw(db, facts)) ? null : refuse(500, 'not_stored');
+    }
     case 'shipped':
     case 'delivered':
     case 'details': {
@@ -156,12 +176,18 @@ async function act(fc: FnContext, db: Db, order: Order, body: Record<string, unk
         forward_only: !staff,
       }, now);
       const code = REFUSED[result];
-      return code ? refuse(code, result) : null;
+      if (code) return refuse(code, result);
+      // After the answer; the dispatcher does what fails here.
+      fc.ctx.waitUntil(refreshShippedCard(fc.env, makePorts(fc.env), order.id).catch((error: unknown) => {
+        console.error(formatLogLine(LOG_PREFIX, 'fn order updates', { order_id: order.id, action: 'refresh_card' }), describeError(error));
+      }));
+      return null;
     }
     case 'undo': {
       if (!staff) return refuse(403, 'forbidden');
-      if (order.shipping_status === null) return null;
-      const result = await setShipping(fc.env, db, order.id, { status: order.shipping_status === 'delivered' ? 'shipped' : null, forward_only: false }, now);
+      const early = order.production_status === null || order.production_status === 'pending';
+      if (order.shipping_status === null && early) return null;
+      const result = order.shipping_status === null ? await setProduction(fc.env, db, order.id, null, now) : await setShipping(fc.env, db, order.id, { status: order.shipping_status === 'delivered' ? 'shipped' : null, forward_only: false }, now);
       const code = REFUSED[result];
       return code ? refuse(code, result) : null;
     }
@@ -214,7 +240,7 @@ export async function orderUpdates(request: Request, rest: string, fc: FnContext
     const code = await addPhoto(request, fc, db, order);
     problem = code ? refuse(code === 'too_large' ? 413 : code === 'too_many' ? 409 : code === 'storage_missing' ? 503 : 400, code) : null;
   } else problem = await act(fc, db, order, body);
-  const known = ['shipped', 'delivered', 'details', 'undo', 'approve_photo', 'remove_photo'];
+  const known = ['in_production', 'ready', 'no_requests', 'shipped', 'delivered', 'details', 'undo', 'approve_photo', 'remove_photo'];
   console.log(formatLogLine(LOG_PREFIX, 'fn order updates', { order_id: order.id, action: rest === '/photo' ? 'photo' : known.includes(String(body.action)) ? String(body.action) : 'unknown', status: problem?.status ?? 200 }));
   if (problem) return problem;
   return answer(200, await state(db, fc, (await loadOrder(db, fc, order.id)) ?? order));

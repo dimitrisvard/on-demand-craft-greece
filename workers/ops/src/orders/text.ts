@@ -30,6 +30,8 @@ export const starsText = (n: number): string => STARS.slice(0, n) + EMPTY.slice(
 
 /** One line of the customer's or a colleague's words: no line breaks, and no address that a mail program would link. */
 const oneLine = (s: string): string => s.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/(https?):\/\//gi, '$1 ').trim().slice(0, 200);
+/** A name comes from the public form: a dot in it never joins two words, so it cannot read as a web address. */
+const personName = (s: string): string => oneLine(s).replace(/\.(?=\S)/g, '. ');
 
 export function publicLinks(s: MailExtras['settings']): Array<{ label: string; url: string }> {
   return [
@@ -91,7 +93,7 @@ export function orderMailText(kind: OrderMailKind, o: OrderFacts, x: MailExtras)
       break;
   }
   const end = `${customerText(lang, 'common', 'regards')}\nMicrons Hub`;
-  return { subject, body: [greeting(lang, oneLine(o.name)), ...blocks, end].filter((b): b is string => Boolean(b)).join('\n\n') };
+  return { subject, body: [greeting(lang, personName(o.name)), ...blocks, end].filter((b): b is string => Boolean(b)).join('\n\n') };
 }
 
 /** The HTML part of an approved text. */

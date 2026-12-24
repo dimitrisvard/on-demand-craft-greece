@@ -2,8 +2,10 @@
 // page (a GET records nothing, the same public links for every rating, the short form of a low one).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { decide } from '../../src/agents/decision';
 import { reviewPage } from '../../src/data-plane/functions/order-review';
 import type { FnContext } from '../../src/data-plane/functions/registry';
+import { sweepOrders } from '../../src/orders/index';
 import { reviewToken } from '../../src/orders/review-link';
 import { RecordingLogger } from '../helpers/recorders';
 import { BASE, call, DAY, drain, flagOff, flagOn, JPEG, ORDER, OTHER_PARTNER, world, type World } from './helpers';
@@ -76,6 +78,52 @@ describe('order-updates', () => {
     for (const bad of [{ action: 'shipped', carrier: '<b>' }, { action: 'shipped', tracking_number: 'https://evil.test' }, { action: 'shipped', carrier: 'x'.repeat(61) }, { action: 'explode' }]) expect((await act(bad)).status).toBe(400);
     w.sqlite.exec(`UPDATE orders SET status = 'cancelled' WHERE id = '${ORDER}'`);
     expect((await act({ action: 'shipped' })).status).toBe(409);
+  });
+
+  it('in production and ready: staff and the partner of the order, with the event the mails hang on', async () => {
+    flagOn(w);
+    const production = () => w.sqlite.rows(`SELECT production_status FROM orders WHERE id = '${ORDER}'`)[0].production_status;
+    expect((await act({ action: 'in_production' }, 'other')).status).toBe(404);
+    expect(((await (await act({ action: 'in_production' }, 'partner')).json()) as { production_status: string }).production_status).toBe('in_production');
+    expect(w.queue.sent.map((m) => (m.body as { payload?: unknown }).payload)).toEqual([{ production_status: 'in_production', previous: 'pending' }]);
+    await drain(w);
+    expect(w.sqlite.rows('SELECT kind, status FROM order_mails')).toEqual([{ kind: 'order_in_production', status: 'waiting' }]);
+    expect((await act({ action: 'in_production' })).status).toBe(200);
+    expect(w.queue.sent).toEqual([]);
+    expect((await act({ action: 'ready' })).status).toBe(200);
+    await drain(w);
+    expect(w.ports.telegram.cards.at(-1)?.card).toMatchObject({ kind: 'order_status', allowed_verbs: ['shipped', 'dismiss'] });
+    expect((await act({ action: 'in_production' }, 'partner')).status).toBe(409);
+    expect((await act({ action: 'undo' }, 'partner')).status).toBe(403);
+    await act({ action: 'undo' });
+    expect(production()).toBe('in_production');
+    await act({ action: 'undo' });
+    expect(production()).toBe('pending');
+    await act({ action: 'shipped' });
+    expect((await act({ action: 'ready' })).status).toBe(409);
+  });
+
+  it('"no more requests": staff record it, the next request is not made and a waiting one does not leave', async () => {
+    flagOn(w);
+    const read = async (who: 'staff' | 'partner') => (await (await call(w, 'GET', `${FN}?order=${ORDER}`, undefined, who)).json()) as { no_requests?: boolean };
+    expect([(await read('staff')).no_requests, (await read('partner')).no_requests]).toEqual([false, undefined]);
+    expect((await act({ action: 'no_requests' }, 'partner')).status).toBe(403);
+    await act({ action: 'delivered' });
+    await drain(w);
+    w.clock.advance(8 * DAY);
+    await sweepOrders(w.env, w.ports, w.clock.now());
+    const request = () => w.sqlite.rows(`SELECT status, error FROM order_mails WHERE kind = 'review_request'`);
+    expect(request()).toMatchObject([{ status: 'waiting' }]);
+    expect(((await (await act({ action: 'no_requests' })).json()) as { no_requests: boolean }).no_requests).toBe(true);
+    await act({ action: 'no_requests' });
+    expect(w.sqlite.rows('SELECT email, purpose, granted, source, text_version FROM consents')).toEqual([{ email: 'buyer@example.test', purpose: 'marketing_email', granted: 0, source: 'staff', text_version: 'order_review_once_v1.fr' }]);
+    const card = w.ports.telegram.cards.filter((c) => c.card.kind === 'draft').at(-1);
+    await decide(w.env, w.ports, { channel: 'telegram', actor: 'telegram:4242', token: card?.token as string, code: 'ok' });
+    await drain(w);
+    expect(w.ports.mailer.sent).toEqual([]);
+    w.sqlite.exec(`DELETE FROM order_mails WHERE kind = 'review_request'`);
+    await sweepOrders(w.env, w.ports, w.clock.now());
+    expect(request()).toEqual([{ status: 'skipped', error: 'no_consent' }]);
   });
 
   it('the columns cannot be written past the function, by nobody', async () => {
@@ -182,6 +230,19 @@ describe('order-review', () => {
     expect(w.ports.telegram.texts).toHaveLength(2);
     expect(w.ports.telegram.texts[1].text).toContain('The edges are too rough <script>');
     expect(reviews()).toEqual([{ rating: 2, comment: 'The edges are too rough <script>' }]);
+  });
+
+  it('a rating and a message that Telegram did not take reach the owner later, once', async () => {
+    flagOn(w);
+    const sendText = w.ports.telegram.sendText.bind(w.ports.telegram);
+    w.ports.telegram.sendText = (async () => { throw new Error('telegram sendMessage: 502'); }) as never;
+    await open('POST', { rating: '1' });
+    const sweep = async () => { w.clock.advance(6 * 60_000); await sweepOrders(w.env, w.ports, w.clock.now()); return w.ports.telegram.texts.map((t) => t.text); };
+    expect(await sweep()).toEqual([]);
+    expect((await open('POST', { comment: 'too rough' })).status).toBe(200);
+    w.ports.telegram.sendText = sendText as never;
+    expect(await sweep()).toEqual([expect.stringMatching(/^Message with the rating 1 of 5 for order PO-1[^]*too rough/)]);
+    expect(await sweep()).toHaveLength(1);
   });
 
   it('a message needs a low rating first', async () => {

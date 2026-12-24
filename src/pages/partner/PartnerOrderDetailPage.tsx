@@ -245,7 +245,11 @@ export default function PartnerOrderDetailPage() {
       </div>
 
       {/* Photo and shipping; renders nothing while agent.order_updates is off */}
-      <OrderUpdatesPanel orderId={order.id} />
+      <OrderUpdatesPanel
+        orderId={order.id}
+        productionStatus={order.production_status}
+        onProductionStatus={(s) => setOrder((prev) => (prev ? { ...prev, production_status: s as Order['production_status'] } : null))}
+      />
 
       {/* Production Documents */}
       <Collapsible open={productionOpen} onOpenChange={setProductionOpen}>

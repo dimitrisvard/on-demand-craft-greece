@@ -141,10 +141,12 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
   3. Ask your lawyer once: in some countries a request for a rating counts as advertising. If in doubt, clear the number of days;
      then no request is sent.
-  4. Switch it on with "confirm" on. Every mail waits as a card. Try it with an order of your own address first: set it to in
-     production, shipped and delivered, approve the cards and look at the mails and at the rating page on your phone.
+  4. Switch it on with "confirm" on. Every mail waits as a card. Try it with an order of your own address first: open the
+     order and use the buttons under **Delivery updates** (in production, ready to ship, shipped, delivered),
+     approve the cards and look at the mails and at the rating page on your phone.
   5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
      only happy customers.
+  6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
   The reorder reminder is not sent yet; its page comes with a later package.
 
 ## D. After each deploy (5 minutes)

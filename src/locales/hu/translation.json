@@ -2117,6 +2117,8 @@
   "mh_pp_upd_carrier": "Fuvarozó",
   "mh_pp_upd_tracking": "Csomagkövetési szám",
   "mh_pp_upd_save": "Mentés",
+  "mh_pp_upd_in_production": "Beállítás: „Gyártás alatt”",
+  "mh_pp_upd_ready": "Megjelölés szállításra készként",
   "mh_pp_upd_shipped": "Megjelölés feladottként",
   "mh_pp_upd_delivered": "Megjelölés kézbesítettként",
   "mh_pp_upd_is_shipped": "Feladva",

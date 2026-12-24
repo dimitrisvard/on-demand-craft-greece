@@ -52,6 +52,8 @@ CREATE TABLE "order_reviews" (
   "rating" INTEGER NOT NULL,
   "comment" TEXT,
   "commented_at" TEXT,
+  "rating_told_at" TEXT,
+  "comment_told_at" TEXT,
   "created_at" TEXT NOT NULL DEFAULT (rtrim(rtrim(strftime('%Y-%m-%dT%H:%M:%f', 'now'), '0'), '.') || '+00:00'),
   "updated_at" TEXT NOT NULL DEFAULT (rtrim(rtrim(strftime('%Y-%m-%dT%H:%M:%f', 'now'), '0'), '.') || '+00:00'),
   CONSTRAINT "order_reviews_pkey" PRIMARY KEY ("id"),

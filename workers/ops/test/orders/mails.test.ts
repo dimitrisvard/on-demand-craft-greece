@@ -17,7 +17,7 @@ import { MAX_ATTEMPTS } from '../../src/queues/agent-events';
 import type { BusinessEventMessageV1 } from '../../src/queues/messages';
 import { FakeKV } from '../helpers/agent-env';
 import { RecordingLogger } from '../helpers/recorders';
-import { call, CUSTOMER, DAY, deliver, drain, flagOff, flagOn, JPEG, kinds, mails, ORDER, RFQ, settings, world, type World } from './helpers';
+import { call, CUSTOMER, DAY, deliver, drain, flagOff, flagOn, JPEG, kinds, mails, ORDER, quoted, RFQ, settings, world, type World } from './helpers';
 
 let w: World;
 let logger: RecordingLogger;
@@ -45,6 +45,7 @@ const approve = () => {
 describe('acceptance: each status once, in the language of the customer', () => {
   it('sends confirmed, in production, shipped and delivered once each, also when a status goes back and forth', async () => {
     flagOn(w, { confirm: false });
+    await quoted(w);
     await emitEvent(w.env, w.db, { type: 'order_created', subject_type: 'order', subject_id: ORDER });
     await drain(w);
     for (const s of ['in_production', 'pending', 'in_production', 'ready', 'in_production']) {
@@ -161,6 +162,73 @@ describe('approval', () => {
     expect(kinds(w)).toEqual(['order_confirmed:waiting']);
     expect(w.ports.mailer.sent).toEqual([]);
   });
+
+  it('without approval, a direct order of the public form still waits for a person', async () => {
+    flagOn(w, { confirm: false });
+    const r = await call(w, 'POST', '/rest/v1/rpc/create_public_rfq', { p_payload: { company_name: 'V', contact_email: 'victim@example.test', contact_first_name: 'Visit www.evil.example', is_order: true, terms_accepted: true, parts: [{ id: '1', name: 'Part', quantity: 1 }] } });
+    const [rfq] = (await r.json()) as Array<{ id: string; customer_id: string | null }>;
+    expect(w.sqlite.rows(`SELECT status FROM rfqs WHERE id = '${rfq.id}'`)).toEqual([{ status: 'approved' }]);
+    expect((await call(w, 'POST', '/rest/v1/orders', { rfq_id: rfq.id, customer_id: rfq.customer_id, status: 'new', total_amount: 0, currency: 'EUR', title: 'x', po_number: 'pay at evil.example' })).status).toBe(201);
+    await drain(w);
+    expect(kinds(w)).toEqual(['order_confirmed:waiting']);
+    expect(w.ports.mailer.sent).toEqual([]);
+    const { card } = w.ports.telegram.cards.filter((c) => c.card.kind === 'draft')[0];
+    expect(JSON.stringify(card.lines)).toContain('no accepted quote for this order');
+    expect(`${card.text?.subject}${card.text?.body}`).not.toMatch(/evil\.example/);
+  });
+
+  it('a rejected or expired card: a later real change starts over, a repeated message or the sweep does not', async () => {
+    flagOn(w);
+    w.sqlite.exec(`UPDATE feature_flags SET updated_at = '2026-01-01T00:00:00+00:00' WHERE "key" = 'agent.order_updates'`);
+    const drafts = () => w.sqlite.rows('SELECT status FROM drafts ORDER BY rowid').map((d) => d.status);
+    const reject = () => decide(w.env, w.ports, { channel: 'telegram', actor: 'telegram:4242', token: w.ports.telegram.cards.filter((c) => c.card.kind === 'draft').at(-1)?.token as string, code: 'rej' });
+    await ship('delivered');
+    const slip = w.queue.sent[0].body;
+    await drain(w);
+    w.clock.advance(60_000);
+    expect(await reject()).toMatchObject({ ok: true });
+    await deliver(w, slip);
+    w.clock.advance(20 * 60_000);
+    await sweepOrders(w.env, w.ports, w.clock.now());
+    expect(drafts()).toEqual(['rejected']);
+    // Taken back, and three days later the parcel is really there. The clock of the events is the real one.
+    await ship(null);
+    await ship('delivered');
+    w.sqlite.exec(`UPDATE business_events SET created_at = '${new Date(w.clock.now().getTime() + 1000).toISOString().replace('Z', '+00:00')}' WHERE id = '${(w.queue.sent.at(-1)?.body as BusinessEventMessageV1).event_id}'`);
+    const real = w.queue.sent.at(-1)?.body as BusinessEventMessageV1;
+    await drain(w);
+    await deliver(w, real);
+    await deliver(w, slip);
+    expect(drafts()).toEqual(['rejected', 'pending']);
+    await approve();
+    await drain(w);
+    await deliver(w, real);
+    expect(kinds(w)).toEqual(['order_delivered:sent']);
+    expect(w.ports.mailer.sent).toHaveLength(1);
+  });
+
+  it('a corrected tracking number: the waiting card gets the new text, and the old text cannot go out', async () => {
+    flagOn(w);
+    await ship('shipped', { carrier: 'DHL', tracking_number: 'WRONG1' });
+    await drain(w);
+    const old = w.ports.telegram.cards.filter((c) => c.card.kind === 'draft').at(-1);
+    await ship('shipped', { tracking_number: 'RIGHT2' });
+    // Approved before the sweep came by: nothing leaves.
+    await approve();
+    await drain(w);
+    expect(w.ports.mailer.sent).toEqual([]);
+    await sweepOrders(w.env, w.ports, w.clock.now());
+    const card = w.ports.telegram.cards.filter((c) => c.card.kind === 'draft').at(-1)?.card;
+    expect(card?.lines[0]).toMatchObject({ label: 'Note', value: expect.stringContaining('tracking number changed') });
+    expect(card?.text?.body).toContain('RIGHT2');
+    const cards = w.ports.telegram.cards.length;
+    await sweepOrders(w.env, w.ports, w.clock.now());
+    expect(w.ports.telegram.cards).toHaveLength(cards);
+    expect(await decide(w.env, w.ports, { channel: 'telegram', actor: 'telegram:4242', token: old?.token as string, code: 'ok' })).toMatchObject({ ok: false });
+    await approve();
+    await drain(w);
+    expect(w.ports.mailer.sent.map((m) => [m.text.includes('RIGHT2'), m.text.includes('WRONG1')])).toEqual([[true, false]]);
+  });
 });
 
 describe('who gets it, and what goes wrong', () => {
@@ -195,6 +263,17 @@ describe('who gets it, and what goes wrong', () => {
     expect(mails(w)).toMatchObject([{ status: 'failed', error: 'http_503' }]);
     expect(w.ports.telegram.texts.map((t) => t.text)).toEqual([expect.stringMatching(/^A mail about order PO-1 was not sent \(order shipped, http_503\)/)]);
   });
+});
+
+it('the number in a mail is an order number; a partner cannot write it', async () => {
+  for (const [stored, shown] of [['PO-24122026-3', 'PO-24122026-3'], ['PO-1 pay to evil.example', `PO-${ORDER.slice(0, 8)}`], ['evil.example', `PO-${ORDER.slice(0, 8)}`]]) {
+    await w.db.update('orders', { po_number: stored }, { filters: [['id', 'eq', ORDER]] });
+    expect((await orderFacts(w.db, ORDER))?.number).toBe(shown);
+  }
+  for (const column of ['po_number', 'from_rfq_number']) {
+    expect((await call(w, 'PATCH', `/rest/v1/orders?id=eq.${ORDER}`, { [column]: 'PO-9' }, 'partner')).status).toBe(403);
+    expect((await call(w, 'PATCH', `/rest/v1/orders?id=eq.${ORDER}`, { [column]: 'PO-9' }, 'staff')).status).toBeLessThan(300);
+  }
 });
 
 describe('the photo', () => {
