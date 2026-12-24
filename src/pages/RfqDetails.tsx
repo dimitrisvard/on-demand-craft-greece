@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { PartnerCostCard } from '@/components/partner-cost/PartnerCost';
 import RfqFileList from '@/components/rfq/RfqFileList';
 import RfqFileUpload from '@/components/rfq/RfqFileUpload';
 import RfqFileDownload from '@/components/rfq/RfqFileDownload';
@@ -2116,6 +2117,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 )}
               </CardContent>
             </Card>
+
+            {id && <PartnerCostCard rfqId={id} />}
           </div>
         </div>
 

@@ -20,6 +20,7 @@
 //   - settings: fields of `value` an admin may change on the dashboard. Everything else in `value` stays as it is.
 //   - public_values: fields of `value` that anybody may read through GET /api/site-flags. Only for quote.*, site.* and
 //     portal.* keys. Never name a field here that holds a price rule, an address or an internal note.
+//   - internal: the flag is about our own work, so GET /api/site-flags never names it, whatever its key.
 
 /** Flags of one dashboard section, in this order. */
 export const FLAG_GROUPS = {
@@ -73,6 +74,7 @@ export interface FlagSpec {
   cost?: FlagCost;
   settings?: readonly FlagSetting[];
   public_values?: readonly string[];
+  internal?: true;
 }
 
 export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
@@ -115,6 +117,17 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
     ],
     cost: { agents: ['quote'], default_cap_cents: 2000 },
+  },
+  'quote.partner_cost_link': {
+    group: 'sales',
+    label: 'Ask partners for cost',
+    summary: 'You can send a production partner a link where he enters his cost and lead time; nothing goes out until you press "Send".',
+    edit: true,
+    internal: true,
+    needs: [
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET', 'RESEND_API_KEY', 'QUOTE_FROM'], first: 'Set up the sending of quote e-mails.' },
+      { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
+    ],
   },
   'agent.post_order': {
     group: 'sales',
@@ -167,6 +180,26 @@ export const FLAG_REGISTRY = {
     needs: [AI_ACCESS],
     // Runs in production already: no cap unless an admin enters one.
     cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
+  },
+  // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
+  'agent.site_repair': {
+    group: 'content',
+    label: 'Repair site errors at night',
+    summary: 'Repairs simple errors the nightly site check found: broken links in articles, stale pages, missing translations and a stale sitemap.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['SEO_CACHE', 'SITEMAP'], first: 'Connect the page cache and the sitemap job to the background worker.' }],
+    settings: [{ field: 'max_per_night', label: 'Repairs a night at most', type: 'number', min: 1, max: 50, help: 'Each missing translation counts as one repair and costs one AI call. Links, translations and sitemap also need "Daily article" to be on.' }],
+  },
+  'agent.site_index': {
+    group: 'content',
+    label: 'Search index of the website',
+    summary: 'Keeps an AI search index of all published pages up to date, which the website assistant answers from.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['AI', 'AI_GATEWAY_ID'], first: 'Set up the AI gateway for the background worker.' },
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Run the GitHub workflow "Site index setup" and then deploy the background worker once.' },
+    ],
+    cost: { agents: ['site_index'], default_cap_cents: 200 },
   },
   'agent.ops_digest': {
     group: 'reports',
@@ -256,9 +289,9 @@ export function isEditableFlag(key: string, registry: FlagRegistry = FLAG_REGIST
   return flagSpec(key, registry)?.edit === true && !/^(seo|api)\./.test(key);
 }
 
-/** The keys whose state a page may read (quote.*, site.*, portal.*), sorted. */
+/** The keys whose state a page may read (quote.*, site.* and portal.* without `internal`), sorted. */
 export function publicFlagKeys(registry: FlagRegistry = FLAG_REGISTRY): string[] {
-  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key)).sort();
+  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key) && !registry[key].internal).sort();
 }
 
 /** The monthly cap in US cents, or null for no cap: the value of the row, else the default of the list. */

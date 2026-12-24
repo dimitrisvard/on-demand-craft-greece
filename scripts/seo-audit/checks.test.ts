@@ -7,6 +7,7 @@ import {
   descriptionIssues,
   gluedSpacing,
   hasSalesBoilerplate,
+  isFresh,
   malformedAnchors,
   pageFacts,
   titleIssues,
@@ -75,6 +76,15 @@ test('sales boilerplate and certificate claims', () => {
   assert.ok(!hasSalesBoilerplate('<p>Holes are drilled first. Then <a href="/de/quote">ask</a> us.</p>'));
   assert.equal(certificationClaims('<p>Our ISO 9001-certified facility checks every part.</p>').length, 1);
   assert.equal(certificationClaims('<p>ISO 9001 is a quality management standard used by many suppliers.</p>').length, 0);
+});
+
+test('an article is fresh for a day after its publication, a page without a date never', () => {
+  const now = Date.parse('2026-12-24T12:00:00Z');
+  assert.equal(pageFacts('<script type="application/ld+json">{"datePublished": "2026-12-24T06:00:00Z"}</script>').published, '2026-12-24T06:00:00Z');
+  assert.equal(isFresh({ published: '2026-12-24T06:00:00Z' }, now), true);
+  assert.equal(isFresh({ published: '2026-12-23T06:00:00Z' }, now), false);
+  assert.equal(isFresh({ published: null }, now), false);
+  assert.equal(isFresh({ published: 'soon' }, now), false);
 });
 
 test('malformed anchors', () => {

@@ -6,6 +6,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TARGET_LANGS } from '../../../src/content/languages';
 import { translateRunKey } from '../../../src/content/report';
+import { pairKey, recentPairOutcomes } from '../../../src/content/backfill';
+import { enqueueRetranslations } from '../../../src/content/retranslate';
 import { okText, failText } from '../../../src/ports/p5-stub/index';
 import type { TranslationMessageV1 } from '../../../src/queues/messages';
 import { translationAlerts, translationsConsumer } from '../../../src/queues/translations';
@@ -351,6 +353,24 @@ describe('translations consumer: retranslate (SEO work order Phase 8)', () => {
     const run = h.db.rows('agent_runs').find((r) => r.agent === 'content_daily.translate')!;
     expect(run).toMatchObject({ status: 'skipped' });
     expect(run.output).toMatchObject({ reason: 'request_done' });
+  });
+
+  it('a request that ends in a slug conflict is closed: one model call and one notice, however often the drain runs', async () => {
+    const h = setup();
+    h.db.seed('articles', [{ id: uuid('d', 2), slug: 'german-eloxieren-anleitung', language: 'de', translation_id: uuid('7', 2), status: 'published' }]);
+    h.db.seed('article_retranslate_requests', [{ translation_id: TID, language: 'de', change_set: CS, status: 'pending', attempts: 0, requested_at: '2026-10-08T04:10:00Z' }]);
+    for (let day = 0; day < 9; day++) {
+      const at = T0 + day * 25 * 3_600_000;
+      const before = h.translations.sent.length;
+      await enqueueRetranslations(h.env, new Date(at).toISOString().slice(0, 10), { run_id: PARENT, ports: h.ports, now: () => at });
+      for (const s of h.translations.sent.slice(before)) await deliver(h, s.body as TranslationMessageV1);
+    }
+    expect(h.translations.sent).toHaveLength(1);
+    expect(h.p5.textLlm.calls).toHaveLength(1);
+    expect(h.p5.telegramText.texts()).toHaveLength(1);
+    expect(h.db.rows('article_retranslate_requests')[0]).toMatchObject({ status: 'failed', error: 'slug_conflict', attempts: 0 });
+    // The daily backfill holds the pair too, as the notice says.
+    expect((await recentPairOutcomes(h.ports.db, DATE)).get(pairKey(TID, 'de'))).toBe('conflict');
   });
 
   it('a missing language is inserted and the request closed', async () => {

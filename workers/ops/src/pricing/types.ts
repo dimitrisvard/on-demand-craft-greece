@@ -6,6 +6,7 @@
 //     module holds no business number. A missing rule makes the affected cost component (and so the line) "manual".
 //   - Amounts are EUR, rounded to cents only at the unit price and the line total; intermediates keep full precision.
 
+import type { LinePartnerCost } from '../../../shared/src/business/partner-cost';
 import type { CadResultV1 } from '../cad/types';
 
 /** public.pricing_rules (agent-layer migration). */
@@ -109,6 +110,8 @@ export interface PricingLineV1 {
   rule_ids: string[];
   override: { unit_price: number; note?: string } | null;
   files: string[];
+  /** What a production partner asks for this quantity (roadmap WP 4.1): staff only, never on the PDF or in a mail. */
+  partner_cost?: LinePartnerCost;
 }
 
 export interface PricingV1 {

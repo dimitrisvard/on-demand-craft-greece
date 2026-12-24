@@ -42,6 +42,7 @@ export interface OpsEnv {
   MATERIAL_STOCK?: DurableObjectNamespace<MaterialStock>;
   CAD_ROUTER?: DurableObjectNamespace<CadRouter>;
   QUOTES_INDEX?: VectorizeIndex;                         // removed in generated T2 configs (no local simulation)
+  SITE_INDEX?: Vectorize;                                // index site-v1 (roadmap WP 3.1); added by scripts/site-index-setup.mjs at deploy time
   AI?: Ai;                                               // removed in generated T2 configs
   BROWSER?: Fetcher;                                     // removed in generated T2 configs
   EVENTS?: AnalyticsEngineDataset;                       // dataset microns_events
@@ -84,7 +85,9 @@ export interface OpsEnv {
   SITEMAP?: Workflow<SitemapParams>;                     // workflow "sitemap"
   CONTENT_LINKS?: Workflow<ContentLinksParams>;          // workflow "content-links" (SEO work order 2026-12-15)
   OPS_DIGEST?: Workflow<OpsDigestParams>;                // workflow "ops-digest"
+  SITE_INDEXER?: Workflow<SiteIndexParams>;              // workflow "site-index" (roadmap WP 3.1)
   PROVIDER_CHECK?: Workflow<unknown>;                    // workflow "provider-check" (roadmap WP 0, started by hand)
+  SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
   CAD_CONTAINER?: DurableObjectNamespace<CadContainer>;
   SEO_CACHE?: KVNamespace;                               // same namespace as microns-site (SEO cache purge)
@@ -118,6 +121,15 @@ export interface ContentDailyParams {
   /** YYYY-MM-DD */
   date: string;
   trigger: 'cron' | 'manual';
+}
+
+/** Parameters of the Workflow "site-index" (instance site-index-<date>; every other start names itself in refresh). */
+export interface SiteIndexParams {
+  date: string;
+  /** Run key site_index:<date>:<refresh> of a start outside the nightly job ('content', 'gh-<run>'). [a-z0-9-], at most 40. */
+  refresh?: string;
+  /** true = embed every section again, whatever the table says (after the index was deleted and made again). */
+  rebuild?: boolean;
 }
 
 /** Parameters of the Workflow "sitemap" (instance sitemap-<date>). */

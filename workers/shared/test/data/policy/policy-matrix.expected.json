@@ -616,7 +616,7 @@
   "server_tables": [
     "article_generation_queue", "article_retranslate_requests", "article_revisions", "business_events", "consents", "customer_access_links", "customer_contacts", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
     "gsc_index_log", "gsc_indexing_log", "intake_routes", "inventory_settings", "lead_activity", "lead_notifications", "logs", "low_stock_alerts",
-    "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "notice_log", "rfq_part_files", "rfq_parts", "scan_logs", "stock_items",
+    "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "notice_log", "partner_cost_requests", "rfq_part_files", "rfq_parts", "scan_logs", "site_findings", "site_index_pages", "stock_items",
     "stock_transactions", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",
     "auth_one_time_tokens", "auth_refresh_tokens", "auth_sessions", "auth_users",
     "_p7_state", "_policy_guard", "_sequences"

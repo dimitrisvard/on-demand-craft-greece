@@ -23,8 +23,8 @@ import { createSqliteDriver } from '../helpers/sqlite-driver';
 const REGISTRY: FlagRegistry = FLAG_REGISTRY;
 const ENTRIES = Object.entries(REGISTRY);
 
-/** Agent flags without paid AI calls: they collect or count data only. A new agent.* flag needs a cost entry or a line here. */
-const NO_AI_COST = ['agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.daily_digest'];
+/** Agent flags without paid AI calls: they collect or count data only, or (site_repair) hand paid work to the queue of another flag. A new agent.* flag needs a cost entry or a line here. */
+const NO_AI_COST = ['agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.daily_digest', 'agent.site_repair'];
 
 const TEST: FlagRegistry = {
   'quote.test_box': {
@@ -105,6 +105,8 @@ describe('which keys', () => {
   it('public keys: quote.*, site.* and portal.* only', () => {
     expect(publicFlagKeys(TEST)).toEqual(['quote.test_box', 'site.locked']);
     expect(publicFlagKeys().every((k) => /^(quote|site|portal)\./.test(k))).toBe(true);
+    // A flag of staff and partners only: visitors do not learn of it.
+    expect(publicFlagKeys()).not.toContain('quote.partner_cost_link');
   });
 });
 

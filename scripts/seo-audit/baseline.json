@@ -1,7 +1,13 @@
 {
-  "note": "Checks at target on the live site. The audit (--strict) fails when one of them regresses. Add a key when its check reaches target; never remove one to make a run pass.",
-  "updated": "2026-12-17",
+  "note": "What the audit accepted on the live site when this file was written (scripts/seo-audit/gate.ts). The audit (--strict) turns a run red when a check is worse. at_target: checks that must stay at 0. limits: at most this many. sitemap_urls: a sitemap below 90 % of it counts as broken. Add a key when its check reaches its target; lower a limit when it improves; never raise one or remove a key to make a run pass. After many pages were removed on purpose, lower sitemap_urls. The run behind these numbers: docs/seo-audit-runs/2026-12-24-gate-baseline/.",
+  "updated": "2026-12-24",
+  "sitemap_urls": 3402,
+  "limits": {
+    "og_image": 0
+  },
   "at_target": [
+    "sitemap_size",
+    "server_errors",
     "unknown_404",
     "sitemap_missing",
     "duplicates",
@@ -12,7 +18,6 @@
     "outside_pool",
     "cert",
     "app_noindex",
-    "og_image",
     "sitemap_bad",
     "dead_links",
     "links_to_redirect",

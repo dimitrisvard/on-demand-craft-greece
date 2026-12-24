@@ -668,12 +668,29 @@ const INTAKE_ROUTES_SPEC: TableSpec = {
   checks: [],
   unique: [pkey('intake_routes'), plainKey('intake_routes_sender_subject_key', ['sender_pattern', 'subject_pattern'])],
 };
+// Roadmap WP 3.1: the pages of the search index.
+const SITE_INDEX_PAGES: TableSpec = {
+  id: true,
+  defaults: (now) => ({ url: '', sections: [], pending: [], indexed_at: iso(now) }),
+  notNull: ['id', 'kind', 'language', 'url', 'sections', 'pending'],
+  checks: [],
+  unique: [pkey('site_index_pages')],
+};
 const TENDERS: TableSpec = {
   id: true,
   defaults: (now) => ({ created_at: iso(now), updated_at: iso(now) }),
   notNull: ['id', 'country_code', 'country_name', 'portal_name', 'title'],
   checks: [],
   unique: [pkey('tenders'), plainKey('tenders_country_code_tender_reference_key', ['country_code', 'tender_reference'])],
+};
+
+// Roadmap WP 4.1 (schema change 0316): cost requests to production partners.
+const PARTNER_COST_REQUESTS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ status: 'draft', language: 'en', answers: [], answer_version: 0, remind: true, partner_id: null, sent_at: null, reminded_at: null, submitted_at: null, last_error: null, created_by: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'rfq_id', 'status', 'content', 'expires_at'],
+  checks: [],
+  unique: [pkey('partner_cost_requests')],
 };
 
 const NOTICE_LOG: TableSpec = {
@@ -713,9 +730,11 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   consents: CONSENTS,
   business_events: BUSINESS_EVENTS,
   drafts: DRAFTS,
+  partner_cost_requests: PARTNER_COST_REQUESTS,
   notice_log: NOTICE_LOG,
   intake_routes: INTAKE_ROUTES_SPEC,
   tenders: TENDERS,
+  site_index_pages: SITE_INDEX_PAGES,
 };
 
 /** Seven tables created by the agent-layer migration. */
@@ -751,6 +770,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   drafts: [['id'], ['channel', 'dedupe_key']],
   notice_log: [['id'], ['notice_key']],
   intake_routes: [['id'], ['sender_pattern', 'subject_pattern']],
+  site_index_pages: [['id']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 

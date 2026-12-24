@@ -1,0 +1,80 @@
+{
+  "description": "Roadmap WP 3.1: site_index_pages (which sections of which page are in the Vectorize index site-v1; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "site_index_pages",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 3.1",
+        "notes": [
+          "id: the page key of workers/ops/src/site-index/pages.ts ('a:<article id>', 'm:<slug>:<language>', ...). sections: the vector ids that are in the index for sure. pending: ids that may be in the index because a write or a deletion was started and not confirmed; the next run writes or deletes them. Both [] and url '' = the page is no longer published and its vectors are deleted."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "url",
+            "type": "text",
+            "nullable": false,
+            "default": "''::text"
+          },
+          {
+            "name": "sections",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "pending",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "indexed_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "site_index_pages_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "site_index_pages",
+      "index": {
+        "name": "idx_site_index_pages_url",
+        "unique": false,
+        "keys": [
+          "url"
+        ]
+      }
+    }
+  ]
+}
