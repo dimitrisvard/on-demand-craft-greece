@@ -35,6 +35,8 @@ export const NOTICE_TYPES = [
   /** News about a quote without a decision: a draft in try-out mode, an accepted quote, wishes for changes. */
   'quote_update',
   'customer_reply',
+  /** A production partner sent his cost for a request. */
+  'partner_cost',
   /** A mail that needed no decision: not a request, attached to one, held back. */
   'mail_notice',
   /** Gmail's link to confirm a forwarding address; it is of use only right after the owner asked for it. */
@@ -106,6 +108,7 @@ export const NOTIFY_RULES = {
   startup_found: { route: 'digest', label: 'Funded startups', path: P.startups },
   quote_update: { route: 'digest', label: 'Quote updates', path: P.requests },
   customer_reply: { route: 'digest', label: 'Customer replies', path: P.inbox },
+  partner_cost: { route: 'instant', label: 'Costs from partners', path: P.requests },
   mail_notice: { route: 'digest', label: 'Mails sorted without a question', path: P.inbox },
   forward_confirmation: { route: 'instant', label: 'Forwarding confirmations', path: P.inbox },
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },

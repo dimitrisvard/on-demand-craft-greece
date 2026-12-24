@@ -8,14 +8,15 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | # | Package | State | Deployed |
 |---|---|---|---|
 | 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
-| 2 | WP 0.1 Secret scan | done | |
+| 2 | WP 0.1 Secret scan | done | 24 Dec, ops `31f79dcc` |
 | 3 | WP 1.1 Source on every lead, consent, activity log | done | 24 Dec, ops `a272ab1c` |
 | 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
-| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
+| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | |
+| 19 | WP 4.1 Partner cost link | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -102,6 +103,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - The text a visitor reads on a service, content, material or sub-page, claim filters applied: `readPages()` in
   `site-index/pages.ts`. Its renderers are loaded by a dynamic `import()`: keep it so, they hold all 14 languages.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
+- **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
+  gives every answered line (`costs: [{ quantity, unit_cost }]` in EUR without VAT, `lead_time_days`, `note`, `cannot_make`);
+  `lineCostOf(line, costs)` in `workers/shared/src/business/partner-cost.ts` picks the one that counts. **WP 4.2 reads
+  `partner_cost` of a pricing line**: it is set after the step `price`, before the draft PDF and on the open draft when an
+  answer comes. A rule that turns it into a price must run `addPartnerCosts` before `calculateQuote`, and reprice in
+  `attachToOpenQuote`. It is staff data: never print it on the PDF, in a mail or on a public page.
+- A page flag that visitors must not learn of has `internal: true` in `FLAG_REGISTRY`; `GET /api/site-flags` leaves it out.
+- `customerDataIn(text, customerNames(...))` (same business file) finds a customer's name, mail, phone or web address in a
+  text that goes to a third party. It misses national numbers without a leading 0 and other spellings: a person still reads it.
 
 - **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
   recorded in `baseline.json`. Look at the job summary, fix the cause; never raise a limit or remove a key to get green.
@@ -121,6 +131,8 @@ What visitors can see without a switch; newest last.
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 - WP 1.6: a wrong one-word address (`/en/no-such-page`) answers 404 also when the first database read fails; before, it showed
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
+- WP 4.1: one example page for production partners with invented data, under a signed address that only an admin sees in the
+  dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
 
@@ -149,11 +161,38 @@ What visitors can see without a switch; newest last.
   nothing; one changed sentence embeds one section; unpublish and publish again; new empty index; flag off in the middle; cap
   reached; no binding; a batch stopped at each write and the page changed before the next try; an interrupted refill; home page FAQ;
   setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green before the review; after it the tests concerned.
-- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** two, `site_index_pages` (table) and `site_index_flag`. **Deploy:** pending; ops only
+- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** 0318 (table `site_index_pages`), 0319 (flag row). **Deploy:** pending; ops only
 - **Tests changed on purpose:** lists of tables, flag revisions, schedule, the last steps of `content-daily`, the stub guard text.
 - **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index. Vectorize takes at most 100 ids per
   deletion according to several public projects; its documentation does not say so.
-- **Owner:** `OWNER-TASKS.md` C8.
+- **Owner:** `OWNER-TASKS.md` C9.
+
+### WP 4.1 Partner cost link
+
+- **Changed:** "Ask partner for cost" on a request and in the quote editor. The dialog shows every text, file and mail; staff
+  choose partner, language, lines, up to 5 quantities and files, and confirm that they looked at the files. Only "Send to
+  partner" sends. The partner opens a signed link (open 7 days, to the end of the last day, no login) and enters cost per
+  piece, lead time, note or "cannot make this". He can correct his answer until the link closes. Staff can withdraw a link.
+- **After an answer:** one Telegram message, and cost, lead time and note stand beside the line of the open quote draft. The
+  price is not changed (that is WP 4.2). A partner asked twice counts with his newest answer; the same answer sent twice is
+  told once. One reminder after 24 hours, when staff left it ticked; the card says when it could not be sent.
+- **Partner set inactive or deleted:** no mail, no reminder, his open links answer 410.
+- **Customer data:** the page has only the technical fields of the dialog. The server refuses a text in which it finds the
+  customer's company or contact name, a mail, phone or web address; it cannot know every spelling, so staff read the texts.
+  Files get neutral names. What is inside a file is not checked by code: staff confirm it.
+- **Languages:** the 14 of the site and Greek, for page and mails. Proposed from the partner's country; Greece gets Greek.
+- **Example page:** the same page with two invented parts, signed with a key derived from a server secret. The address is on the
+  card of the switch (admin only). Works with the flag off, stores nothing. The page runs no script.
+- **Flags:** `quote.partner_cost_link`, off. Off again: no mail, no reminder, open links close.
+- **Migrations:** 0316 (table `partner_cost_requests`), 0317 (flag row). Additive.
+- **Deploy:** pending. microns-ops first; an older ops answers 404 and the site then serves what it served before.
+- **Checked:** tests of the shared rules, ops (asking, page, answer, draft, reminder, switch over the migrated database), site
+  gate and route, dashboard component; type checks; build. Browser at 390 and 1280 px: page in 6 languages (server output,
+  answered from files) and dashboard (all server answers were made up). Screenshots `wp-4-1-*`.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, action IDs (AG-8) and instant notices.
+- **Not checked:** a real mail to a partner, a real request, a PDF preview on a phone. The 15 translations, Greek included, were
+  not read by a native speaker.
+- **Owner:** C8 in `docs/rebuild/OWNER-TASKS.md`.
 
 ### WP 1.6 Site correction: fix loop and deploy gate
 
@@ -176,7 +215,8 @@ What visitors can see without a switch; newest last.
   real audit script red, and a broken link is found, repaired and marked fixed over the migrated database; the SQL
   statements, one command each as in the CI job, with a local D1 through wrangler (never `--file` on the live database: an
   import blocks it). Suite `check.sh` green.
-- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** pending; ops first (table, Workflow)
+- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** 24 Dec, ops `8a8bd8f1`, site
+  `9b52d6e6-86e8-40a5-b254-0f08c6af0541`; ops first (table, Workflow)
 - **Tests changed on purpose:** lists of tables, jobs, flags and revisions; a wrong address after a cached failure is now 404.
 - **Not checked:** the two new CI jobs and the Telegram message in production (first red deploy, first nightly run). GitHub starts the
   04:40 audit hours late (10 to 12 UTC lately), so a repair is confirmed the following midday. `import-plan.test.mjs` as in WP 1.5.
@@ -340,7 +380,8 @@ What visitors can see without a switch; newest last.
   findings; each read by hand. On `main`: 0 credentials (all placeholders, header names or synthetic test values). In
   older commits: 3 credentials and 1 public browser key. Which ones: only in the message to the owner.
 - **Checked:** the current tree is clean; a file with three generated keys is found; `git` mode over `origin/main..HEAD`.
-- **Flags:** none. **Migrations:** none. **Deploy:** pending
+- **Flags:** none. **Migrations:** none. **Deploy:** 24 December, live; ops `31f79dcc`, site
+  `0fb8e052-243a-498f-8906-5acac7af2269`
 - **Not checked:** whether the old credentials still work. They were not tried; they are to be treated as valid.
 - **Owner:** rotate the credentials named in the message.
 

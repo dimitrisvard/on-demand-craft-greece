@@ -26,7 +26,7 @@ this page. The new version stays live until you go back.
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
 - **D1: Edit** (so new database migrations, such as the new page titles and descriptions, are applied automatically),
 - **Workers R2 Storage: Edit** (for A3),
-- **Vectorize: Edit** (for C8).
+- **Vectorize: Edit** (for C9).
 
 Cloudflare dashboard → My Profile → API Tokens → edit the token → add the missing permissions → Save. The token value stays the same.
 
@@ -143,7 +143,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
   articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
   Off = findings are only listed.
-- **C8 Search index of the website** (the website assistant will answer from it):
+- **C8 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
+  1. Tap **Show the example address**, choose Greek and open it. The parts are invented and nothing is saved.
+  2. Send the address to your partner and ask him what is unclear or missing. The switch can stay off for this.
+  3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,
+     **Ask partner for cost** shows the whole mail and every file before anything is sent. Look into the files: a drawing often
+     has the customer's name in its title block. Try it first with yourself as the partner.
+- **C9 Search index of the website** (the website assistant will answer from it):
   1. GitHub → Actions → **Site index setup** → Run workflow. Green: the index is there. Red with "not permitted": add the
      permission **Vectorize: Edit** to the Cloudflare API token (A2) and run it again, or run on your computer in `workers/ops`:
      `npx wrangler vectorize create site-v1 --dimensions=1024 --metric=cosine`, then
