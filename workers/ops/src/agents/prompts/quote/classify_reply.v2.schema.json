@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": ["won", "lost", "counter_offer", "question", "auto_reply", "other"]
+    },
+    "confidence": { "type": "number" },
+    "summary": { "type": "string" },
+    "lost_reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": ["price", "delivery_time", "went_elsewhere", "project_stopped", "other"]
+        },
+        { "type": "null" }
+      ]
+    },
+    "no_further_contact": { "type": "boolean" }
+  },
+  "required": ["outcome", "confidence", "summary", "lost_reason", "no_further_contact"],
+  "additionalProperties": false
+}

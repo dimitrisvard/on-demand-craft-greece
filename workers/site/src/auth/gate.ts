@@ -37,7 +37,7 @@ import {
   isFlagEditBody,
   isStartBody,
 } from '../../../shared/src/agent-api';
-import { isPartnerCostBody } from '../../../shared/src/business/partner-cost';
+import { isPartnerCostBody, PARTNER_COST_ADMIN_OPS } from '../../../shared/src/business/partner-cost';
 import { isEditableFlag } from '../../../shared/src/flags/registry';
 import { rateKey } from '../../../shared/src/auth/rate-limit';
 import { isAllowedOrigin } from '../../../shared/src/http/cors';
@@ -718,13 +718,13 @@ async function staffFileGate(c: Ctx): Promise<GateOutcome> {
   return allowWith(c, caller.principal);
 }
 
-/** AG-8: staff asking a production partner for a cost; the address of the sample page is admin only. */
+/** AG-8: staff asking a production partner for a cost; the address of the sample page and the margin rules are admin only. */
 async function partnerCostGate(c: Ctx): Promise<GateOutcome> {
   const caller = await callerWithRate(c, 'STAFF');
   if (caller.kind === 'stop') return caller.outcome;
   const body = agentJsonBody(c.r);
   if (!isPartnerCostBody(body)) return badAgentBody(c);
-  if (body.op === 'sample' && caller.principal.class !== 'ADMIN') return refuse(c, 'auth', 403, 'forbidden') ?? allowWith(c, caller.principal);
+  if (PARTNER_COST_ADMIN_OPS.includes(body.op) && caller.principal.class !== 'ADMIN') return refuse(c, 'auth', 403, 'forbidden') ?? allowWith(c, caller.principal);
   return allowWith(c, caller.principal);
 }
 

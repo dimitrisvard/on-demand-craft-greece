@@ -127,6 +127,7 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
     ],
     cost: { agents: ['quote'], default_cap_cents: 2000 },
+    settings: [{ field: 'follow_up_confirm', label: 'Ask before each follow-up', type: 'boolean', help: 'No: the three follow-ups and the closing question go out by themselves once you have approved the quote. Yes: each one waits for your tap.' }],
   },
   'quote.partner_cost_link': {
     group: 'sales',
@@ -138,6 +139,23 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['AGENT_APPROVAL_SECRET', 'RESEND_API_KEY', 'QUOTE_FROM'], first: 'Set up the sending of quote e-mails.' },
       { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
     ],
+  },
+  // Its settings are also the confirmed limits of the fit score (business/fit-score.ts), whether the switch is on or off.
+  'agent.missing_info': {
+    group: 'sales',
+    label: 'Ask for missing information',
+    summary: 'Drafts an e-mail that asks the customer for what is missing in a new request; it is sent only after you approve it.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the e-mail service of the background worker.' }, AI_ACCESS],
+    settings: [
+      { field: 'max_size_sheet_mm', label: 'Largest sheet metal part (longest side, mm)', type: 'number', min: 1, max: 100_000, help: 'These limits are used by the fit score, also while the switch is off. Empty = not checked.' },
+      { field: 'max_size_cnc_mm', label: 'Largest machined part (longest side, mm)', type: 'number', min: 1, max: 100_000 },
+      { field: 'min_quantity', label: 'Smallest quantity', type: 'number', min: 1, max: 10_000_000 },
+      { field: 'max_quantity', label: 'Largest quantity', type: 'number', min: 1, max: 10_000_000 },
+      { field: 'min_tolerance_mm', label: 'Tightest tolerance (plus/minus mm)', type: 'number', min: 0.0001, max: 10 },
+      { field: 'countries', label: 'Countries you deliver to', type: 'list', help: 'One per line: two-letter codes such as DE, or English names.' },
+    ],
+    cost: { agents: ['missing_info'], default_cap_cents: 200 },
   },
   'agent.post_order': {
     group: 'sales',

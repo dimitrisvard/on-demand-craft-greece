@@ -72,7 +72,7 @@ export function hotLeadText(lead: Pick<LeadInput, 'title' | 'path'>, s: LeadScor
   const about = company ? [company.name, company.country, company.website].filter(Boolean).join(', ') : '';
   return [
     `Hot lead: ${lead.title}`,
-    `Score ${s.score} of 100`,
+    `Lead score ${s.score} of 100`,
     ...(about ? [about] : []),
     ...s.lines.map((l) => `${l.points} of ${l.max}: ${l.label}${l.fact === 'yes' || l.fact === 'no' ? '' : ` (${l.fact})`}`),
     ...(company ? [] : ['Company size and industry are not known and do not count.']),

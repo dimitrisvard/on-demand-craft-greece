@@ -162,4 +162,13 @@ describe('my_quote_offer', () => {
     expect(await attempt(() => w.rpc('my_quote_offer', { p_rfq_id: RFQ }, asOther(w), 'rest')))
       .toEqual({ error: { code: '42501', message: 'permission denied' } });
   });
+
+  it('never gives the customer the cost, the margin or the pricing of the offer (roadmap WP 4.2)', async () => {
+    const w = await world('sent', pricedParts);
+    addQuote(w, 1, '2026-12-01T09:00:00+00:00', '2026-12-02T09:00:00+00:00', `quotes/${RFQ}/v1/quote.pdf`);
+    w.exec(`UPDATE "quote_workflows" SET "pricing" = '{"lines":[{"partner_cost":{"unit_cost":7.77},"partner_price":{"margin":0.37}}]}'`);
+    const offer = await w.rpc('my_quote_offer', { p_rfq_id: RFQ }, asCustomer(w), 'rest') as Array<Record<string, unknown>>;
+    expect(Object.keys(offer[0]).sort()).toEqual(['offer_date', 'pdf_emailed', 'quote_version', 'sent_at', 'valid_until']);
+    // The tables themselves are staff only: test/data/policy/policy-matrix.expected.json.
+  });
 });

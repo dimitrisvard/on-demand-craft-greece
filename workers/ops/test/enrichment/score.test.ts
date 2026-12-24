@@ -48,7 +48,7 @@ describe('score', () => {
     const company = { name: 'Example Machines', website: 'https://example.com', industry: 'machinery', employees: 120, country: 'Germany' };
     const lead = { title: 'RFQ-1', path: '/dashboard/requests/x' };
     expect(hotLeadText(lead, scoreFacts({ ...GOOD, returning: null }), company, 'https://www.example.com').split('\n')).toEqual([
-      'Hot lead: RFQ-1', 'Score 100 of 100', 'Example Machines, Germany, https://example.com', '20 of 20: Files attached', '20 of 20: Quantity (250 pieces)',
+      'Hot lead: RFQ-1', 'Lead score 100 of 100', 'Example Machines, Germany, https://example.com', '20 of 20: Files attached', '20 of 20: Quantity (250 pieces)',
       '10 of 10: Material or process named', '10 of 10: Phone number given', '15 of 15: Company size (120 employees)', '15 of 15: Industry that buys parts (machinery)',
       'https://www.example.com/dashboard/requests/x',
     ]);

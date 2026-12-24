@@ -247,6 +247,13 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   intake_routes: SERVER,
   // Roadmap WP 1.6: findings of the nightly site audit (server only).
   site_findings: SERVER,
+  // Roadmap WP 2.3: why a quote was not ordered (codes only). Staff add and correct their own answer; the customer's
+  // answers (source 'reply', 'link') are written by the server.
+  quote_outcomes: browser({
+    select: { staff: true },
+    insert: { staff: sqlTrue((r) => `${r}.source = 'staff'`) },
+    update: { staff: { using: sqlTrue((r) => `${r}.source = 'staff'`), check: sqlTrue((r) => `${r}.source = 'staff'`) } },
+  }),
   // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
   partner_cost_requests: SERVER,
   // Roadmap WP 3.1: what the search index of the website holds (server only).

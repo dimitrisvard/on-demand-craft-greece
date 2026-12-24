@@ -10,6 +10,10 @@ export interface CustomerCatalogue {
     portal: string; portal_button: string;
   };
   rfq_received_email: { subject: string; thanks: string; files_count: string; add: string };
+  missing_info: {
+    subject: string; intro: string; drawing: string; material: string; thickness: string; quantity: string;
+    country: string; outro: string;
+  };
   contact_reply: {
     subject: string; heading: string; body: string; your_message: string; next_heading: string;
     next1: string; next2: string; next3: string;
@@ -24,6 +28,10 @@ export interface CustomerCatalogue {
     title: string; open: string; open_button: string; first_link: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
   };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
+  quote_reason: {
+    price: string; delivery_time: string; went_elsewhere: string; project_stopped: string; title: string; answer: string;
+    button: string; thanks_title: string; thanks: string; already: string; invalid_title: string; invalid: string; retry: string;
+  };
   order: { number: string; parts: string; account: string; questions: string };
   order_confirmed: { subject: string; intro: string };
   order_in_production: { subject: string; intro: string; photo: string };

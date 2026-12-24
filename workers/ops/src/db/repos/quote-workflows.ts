@@ -40,6 +40,10 @@ export const QUOTE_FINAL_STATUSES: readonly QuoteStatus[] = ['won', 'lost', 'exp
 
 export const QUOTE_ACTIVE_STATUSES: readonly QuoteStatus[] = ['started', 'cad_pending', 'pricing', 'awaiting_approval', 'approved', 'sent', 'follow_up', 'counter_offer'];
 
+/** Statuses the quote Workflow may move its row out of: the active ones and 'failed' (a restarted run continues). A row
+ *  that a human or a newer version ended ('rejected', 'cancelled') is never changed by a late step. */
+export const LIVE_QUOTE_STATUSES: readonly QuoteStatus[] = [...QUOTE_ACTIVE_STATUSES, 'failed'];
+
 export interface QuoteWorkflowRow {
   id: string;
   tenant_id: string;

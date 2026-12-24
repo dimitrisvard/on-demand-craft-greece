@@ -14,12 +14,12 @@ import { harness, messageOf, runCase } from './harness';
 import { COVER_ANSWER, NOTES_ANSWER } from './seed';
 
 const WRITE = process.env.QUOTE_FIXTURES_WRITE === '1';
-const PROMPTS = ['quote.price_notes@v1', 'quote.cover_email@v1'] as const;
-const ANSWERS: Record<(typeof PROMPTS)[number], Record<string, unknown>> = { 'quote.price_notes@v1': NOTES_ANSWER, 'quote.cover_email@v1': COVER_ANSWER };
+const PROMPTS = ['quote.price_notes@v1', 'quote.cover_email@v2'] as const;
+const ANSWERS: Record<(typeof PROMPTS)[number], Record<string, unknown>> = { 'quote.price_notes@v1': NOTES_ANSWER, 'quote.cover_email@v2': COVER_ANSWER };
 const SCHEMA_DIR = new URL('../../src/agents/prompts/quote/', import.meta.url).pathname;
 const CASE = 'canonical-de-bracket';
 
-const schemaOf = (prompt: string) => JSON.parse(readFileSync(`${SCHEMA_DIR}${prompt.split('.')[1].split('@')[0]}.v1.schema.json`, 'utf8')) as unknown;
+const schemaOf = (prompt: string) => JSON.parse(readFileSync(`${SCHEMA_DIR}${prompt.split('.')[1].replace('@', '.')}.schema.json`, 'utf8')) as unknown;
 
 /** The canonical quote, approved on the dashboard: draft, approval, send, follow-ups, expiry. */
 async function canonical(llm?: FakeLlm) {

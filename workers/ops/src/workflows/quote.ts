@@ -13,28 +13,45 @@
 //                       because the CAD wait can last 2 hours
 //   lines               quote lines from parts, files and CAD results (pricing/lines.ts)
 //   similar-quotes      bge-m3 embedding of each line + Vectorize quotes-v1 query (top 5, same process and family)
-//   price               pricing_rules + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row, with the
-//                       costs partners sent when quote.partner_cost_link is on (partner-cost/quote.ts)
+//   price               pricing_rules valid at that moment (not on the day of the row: a new rule switches the old one
+//                       off) + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row, with the
+//                       costs partners sent when quote.partner_cost_link is on (partner-cost/quote.ts) and the prices
+//                       the rule margin_on_partner_cost makes of them (roadmap WP 4.2)
 //   price-notes         quote.price_notes@v1 (staff-only review; suggestions are never applied)
-//   cover-email         quote.cover_email@v1 (cover text and two follow-ups, no prices); stored in drafts
+//   cover-email         quote.cover_email@v2 (cover text, three follow-ups and the closing question, no prices; v1, which
+//                       value.prompts can pin, has two follow-ups and no closing question); stored in drafts
 //   draft-pdf           offer PDF -> R2 quotes/<rfq_id>/v<n>/quote.pdf, pdf_sha256, status awaiting_approval
 //   flag-approval       shadow mode: notice card only, quote cancelled ('shadow'), nothing is sent
-//   request-approval    approval card (approve / reject; edits on the dashboard travel with 'approve')
-//   wait-quote-approved 7 days, reminder, 7 days; then status expired. Reject: decide() terminates the instance
+//   request-approval    approval card (approve / reject; edits on the dashboard travel with 'approve'). A cost that came
+//                       since the last render and changed the prices is on the card and in the PDF
+//   wait-quote-approved 7 days, reminder (with the prices of that day, like request-approval), 7 days; then status
+//                       expired. Reject: decide() terminates the instance
 //   apply-edits         approved overrides and shipping repriced on the draft's own rule basis; PDF re-rendered;
 //                       approved_by / approved_via / approved_at. A quote still missing prices gets another
-//                       approval round (at most 3, then cancelled 'pricing_incomplete')
+//                       approval round (at most 3, then cancelled 'pricing_incomplete'). When a partner's cost changed the
+//                       prices after the person saw them (pricing.revision), nothing is approved: the edits are kept
+//                       and a new card shows the new prices, without a limit on these rounds
 //   write-rfq           approved prices back to rfqs.parts_details, total_amount, shipping_cost (flag gate first)
 //   send                Resend with Idempotency-Key quote/<qwid>/send, our Message-ID, Reply-To (flag gate first)
 //   record-send         provider message id read back; outbound ids, sent_at, status sent; rfqs.status 'sent';
 //                       RfqThread.registerOutbound
 //   index-quote         one vector per line (outcome 'open'); the quote's run closes 'succeeded'
-//   follow-ups          waits for 'customer-reply' (value.follow_up_days, default 3, 4, 7 days); follow-up 1 and 2
-//                       in the same thread (Idempotency-Key quote/<qwid>/fu<k>); after the last wait: expired.
+//   follow-ups          waits for 'customer-reply' (value.follow_up_days, default 2, 3, 5 days = day 2, 5 and 10); after
+//                       each wait one follow-up in the same thread (mail-out/quote-send.ts). After the last one the quote
+//                       waits until the offer is no longer valid, at least the last wait again, then: expired. No follow-up
+//                       goes out after the offer's validity.
+//                       A follow-up or expiry that was parked (flag off) is not simply continued: its run closes, replies
+//                       of that time are waited for (1 hour) and handled, and only then it is due again, in a new run
+//                       (fu<k>-2, expire-2). An offer that ran out while parked gets no follow-up any more
+//                       The approval of the quote covers them; with value.follow_up_confirm each one is a draft (channel
+//                       quote_follow_up) that is sent when the owner taps it, and is withdrawn once it is out of date.
+//                       They stop for good as soon as the customer writes something a person has to answer: only an
+//                       automatic reply, or 'Ignore' on the reply card, lets them go on.
 //                       Before each follow-up and before the expiry the RFQ is read again: an order for the RFQ, or
 //                       rfqs.status 'approved' (the portal's Accept Quote, the dashboard), ends the quote 'won'
-//                       (reason rfq_approved) with that order; nothing more is sent and no second order is created
-//   reply-<n>           reply-check (thread, sender, contact), then quote.classify_reply@v1. Applied without asking:
+//                       (reason rfq_approved) with that order; nothing more is sent and no second order is created.
+//                       rfqs.status 'rejected' (declined there) ends it 'lost' (rfq_declined)
+//   reply-<n>           reply-check (thread, sender, contact), then quote.classify_reply@v2. Applied without asking:
 //                       'lost' at confidence >= 0.8 when the reply answers one of this quote's own Message-IDs
 //                       (In-Reply-To or References), its sender passed DMARC (trusted Authentication-Results, header
 //                       From aligned) and From is the RFQ contact; 'question' / 'other' at >= 0.8 get a notice;
@@ -45,11 +62,17 @@
 //                       (flag injection_suspected)
 //   outcome             won: order-<tag> (rpc/create_order_from_quote, its own step, so a retried event send never
 //                       calls it again), then agent-events 'order-created'; won / lost / counter_offer / expired:
-//                       row status, Vectorize outcome update
+//                       row status, Vectorize outcome update; the reason a declining customer gave goes to
+//                       quote_outcomes (source 'reply')
+//   closing             a lost or expired quote gets one question, with four answer links (src/outcomes/), unless the
+//                       reason is known, the customer wants no further mail (said in a reply, or recorded in consents), or the request was ordered after all.
+//                       With value.follow_up_confirm, when a person was in contact with the customer, or when it was not the
+//                       customer who declined on the portal but the team that rejected the request, it waits for the
+//                       owner's tap; with the flag off it is not sent. The outcome of the quote never depends on it
 // Business events (src/business/events.ts): record-send reports quote_sent, outcome-<tag> quote_won, quote_lost,
 // quote_expired or quote_counter_offer. They follow the step's own writes, never throw and never add a step.
 // Runs: the quote run covers draft to send; each follow-up, reply and the final expiry has its own short run
-// (keys '<rfq_id>:v<n>:fu<k>', ':reply:<inbound_email_id>', ':expire'), so no run stays 'running' while the
+// (keys '<rfq_id>:v<n>:fu<k>', ':reply:<inbound_email_id>', ':expire', ':closing'), so no run stays 'running' while the
 // Workflow waits days for the customer. Every step runs inside one try/catch: a step that throws ends in step
 // 'fail-run', which puts the run the step belongs to behind a failure card (Retry restarts the instance from that
 // step) and marks the quote 'failed'; a step that opens a phase run belongs to that phase run, so the closed quote
@@ -61,7 +84,9 @@
 // Model input: untrusted text (reply, RFQ notes) only inside its delimited block with tag-like sequences
 // neutralised; JSON blocks escape '<', so no value can close or open a block.
 // Step results carry ids, numbers and short business fields only: e-mail texts and addresses are read by the step
-// that needs them (recipient, buyer block, reply text) and never returned. Nothing here logs an address or a token.
+// that needs them (recipient, buyer block, reply text) and never returned. A partner's note stays on the row too: a
+// step that writes the pricing starts from the stored one, never from the instance's copy. Nothing here logs an
+// address or a token.
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig, type WorkflowTimeoutDuration } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
@@ -77,6 +102,8 @@ import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '.
 import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, type OpenRun, type UsageAcc } from '../agents/runs';
 import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
+import { isLostReason, type LostReason } from '../../../shared/src/business/quote-outcomes';
+import { companyName } from '../business/company';
 import { emitEvent, quoteWon } from '../business/events';
 import { cadKindOf, isFinalCadStatus } from '../cad/types';
 import { DbError, type Db } from '../db/postgrest';
@@ -89,24 +116,28 @@ import {
   getQuoteWorkflow,
   patchQuoteWorkflow,
   quotePdfKey,
+  LIVE_QUOTE_STATUSES,
   QUOTE_ACTIVE_STATUSES,
-  recordOutbound,
   setRfqStatus,
   writeApprovedPrices,
   type QuoteStatus,
 } from '../db/repos/quote-workflows';
+import { createDraft, withdrawDraft } from '../drafts/index';
+import { followUpDraftKey, QUOTE_FOLLOW_UP_CHANNEL } from '../drafts/quote-follow-up';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { dmarcPass, type AuthResults } from '../mail-in/auth-results';
 import { parseMime } from '../mail-in/parse';
 import { stripQuoted } from '../mail-in/quote-strip';
 import { uuidV5 } from '../mail-in/safe-name';
 import { Sha256 } from '../mail-in/sha256';
-import { quoteIdempotencyKey, quoteMessageId, replyHeaders, withBrackets } from '../mail-out/mime-ids';
-import { cleanSubject, offerFileName, quoteMail } from '../mail-out/templates';
+import { CLOSING_NO, isMailAddress, quoteMailText, readContact, recordQuoteMail, sendQuoteMail, type FollowUpNo, type MailText, type QuoteDrafts, type QuoteMailNo, type QuoteRef } from '../mail-out/quote-send';
+import { cleanSubject } from '../mail-out/templates';
+import { withdrawn } from '../orders/consent';
+import { declinedOnPortal, requestState, type RequestState } from '../outcomes/request-state';
+import { hasOutcome, recordOutcome } from '../outcomes/store';
 import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
-import { bytesToBase64 } from '../pdf/trim';
 import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
-import { addPartnerCosts } from '../partner-cost/quote';
+import { addPartnerCosts, partnerCostsFor, refreshOpenQuote, withoutPartnerNotes } from '../partner-cost/quote';
 import { calculateQuote, reprice } from '../pricing/calc';
 import { analysableFiles, buildLines, lineEmbeddingText, partProcess, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
 import { recogniseMaterial, unfoldMaterial } from '../pricing/materials';
@@ -121,12 +152,20 @@ import notesPrompt from '../agents/prompts/quote/price_notes.v1.md';
 import notesSchema from '../agents/prompts/quote/price_notes.v1.schema.json';
 import coverPrompt from '../agents/prompts/quote/cover_email.v1.md';
 import coverSchema from '../agents/prompts/quote/cover_email.v1.schema.json';
+import coverPromptV2 from '../agents/prompts/quote/cover_email.v2.md';
+import coverSchemaV2 from '../agents/prompts/quote/cover_email.v2.schema.json';
 import replyPrompt from '../agents/prompts/quote/classify_reply.v1.md';
 import replySchema from '../agents/prompts/quote/classify_reply.v1.schema.json';
+import replyPromptV2 from '../agents/prompts/quote/classify_reply.v2.md';
+import replySchemaV2 from '../agents/prompts/quote/classify_reply.v2.schema.json';
 
 registerPromptSource('quote.price_notes@v1', notesPrompt, notesSchema as Record<string, unknown>);
 registerPromptSource('quote.cover_email@v1', coverPrompt, coverSchema as Record<string, unknown>);
 registerPromptSource('quote.classify_reply@v1', replyPrompt, replySchema as Record<string, unknown>);
+registerPromptSource('quote.cover_email@v2', coverPromptV2, coverSchemaV2 as Record<string, unknown>);
+registerPromptSource('quote.classify_reply@v2', replyPromptV2, replySchemaV2 as Record<string, unknown>);
+
+export type { QuoteDrafts } from '../mail-out/quote-send';
 
 export interface QuoteParams {
   v: 1;
@@ -154,20 +193,24 @@ export interface QuoteDeps {
   step: WorkflowStep;
 }
 
-/** Output of quote.cover_email@v1. */
+/** Output of quote.cover_email@v1; v2 adds the third follow-up and the closing question. */
 export interface CoverEmailV1 {
   language: string;
   subject: string;
   body_text: string;
   followup_1: { subject: string; body_text: string };
   followup_2: { subject: string; body_text: string };
+  followup_3?: { subject: string; body_text: string };
+  closing?: { subject: string; body_text: string };
 }
 
-/** Output of quote.classify_reply@v1. */
+/** Output of quote.classify_reply@v1; v2 adds the reason and the wish not to be contacted again. */
 export interface ClassifyReplyV1 {
   outcome: 'won' | 'lost' | 'counter_offer' | 'question' | 'auto_reply' | 'other';
   confidence: number;
   summary: string;
+  lost_reason?: string | null;
+  no_further_contact?: boolean;
 }
 
 /** Thread and sender checks of a customer reply (booleans and the masked sender only; no address). */
@@ -198,16 +241,6 @@ export function replyRoute(c: { outcome: ClassifyReplyV1['outcome']; confidence:
   return 'ignore';
 }
 
-/** quote_workflows.drafts: the approved texts of this version. */
-export interface QuoteDrafts {
-  language: string;
-  subject: string;
-  body_text: string;
-  followups: Array<{ subject: string; body_text: string }>;
-  prompt: string;
-  edited_by?: string;
-}
-
 const AGENT = 'quote' as const;
 const FLAG = 'agent.quote' as const;
 export const CAD_WAIT: WorkflowTimeoutDuration = '2 hours';
@@ -216,21 +249,23 @@ export const APPROVAL_SECOND: WorkflowTimeoutDuration = '7 days';
 export const REPLY_CONFIRM_FIRST: WorkflowTimeoutDuration = '7 days';
 export const REPLY_CONFIRM_SECOND: WorkflowTimeoutDuration = '7 days';
 export const PARK_TIMEOUT: WorkflowTimeoutDuration = '7 days';
-/** Days of the waits for a reply after the send, after follow-up 1 and after follow-up 2 (flag value.follow_up_days). */
-export const DEFAULT_FOLLOW_UP_DAYS: readonly number[] = Object.freeze([3, 4, 7]);
+/** Days of the waits before follow-up 1, 2 and 3 (flag value.follow_up_days): day 2, 5 and 10. */
+export const DEFAULT_FOLLOW_UP_DAYS: readonly number[] = Object.freeze([2, 3, 5]);
+/** The version of the cover prompt that writes two follow-ups and no closing question. */
+const COVER_V1 = 'quote.cover_email@v1';
 export const MAX_APPROVAL_ROUNDS = 3;
 /** A classified reply at or above this confidence is applied without asking (counter-offers always ask). */
 export const DIRECT_CONFIDENCE = 0.8;
 export const REPLY_TEXT_CHARS = 6000;
 export const NOTES_TEXT_CHARS = 6000;
 const DAY_MS = 86_400_000;
+/** After a park the customer's replies of that time come first: the dispatcher hands them over again every 10 minutes. */
+const PARKED_REPLY_WAIT_MS = 3_600_000;
 const BODY_MAX = 10_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** Statuses this instance may move its row out of: the active ones and 'failed' (a restarted run continues). A row
- *  that a human or a newer version ended ('rejected', 'cancelled') is never changed by a late step. */
-export const LIVE_STATUSES: readonly QuoteStatus[] = [...QUOTE_ACTIVE_STATUSES, 'failed'];
+export const LIVE_STATUSES = LIVE_QUOTE_STATUSES;
 
 export function isQuoteParams(p: unknown): p is QuoteParams {
   const x = p as Record<string, unknown> | null;
@@ -331,50 +366,6 @@ async function readRfq(db: Db, rfqId: string): Promise<RfqRow> {
   });
   if (!rows[0]) throw new NonRetryableError('rfq_missing');
   return rows[0];
-}
-
-interface Contact {
-  company: string | null;
-  first_name: string | null;
-  last_name: string | null;
-  email: string | null;
-  phone: string | null;
-  address_lines: string[];
-  country: string | null;
-}
-
-/** The buyer's contact data: the RFQ's contact fields, completed from the linked customer. */
-async function readContact(db: Db, rfqId: string): Promise<Contact> {
-  const rfq = (
-    await db.select<Record<string, unknown>>('rfqs', {
-      columns: 'company_name,contact_first_name,contact_last_name,contact_email,contact_phone,address,city,zip_code,country,customer_id',
-      filters: [['id', 'eq', rfqId]],
-      limit: 1,
-    })
-  )[0];
-  if (!rfq) throw new NonRetryableError('rfq_missing');
-  let customer: Record<string, unknown> | undefined;
-  if (typeof rfq.customer_id === 'string') {
-    customer = (
-      await db.select<Record<string, unknown>>('customers', {
-        columns: 'company_name,first_name,last_name,email,phone,street_address,city,zip_code,country',
-        filters: [['id', 'eq', rfq.customer_id]],
-        limit: 1,
-      })
-    )[0];
-  }
-  const s = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
-  const street = s(rfq.address) ?? s(customer?.street_address);
-  const city = [s(rfq.zip_code) ?? s(customer?.zip_code), s(rfq.city) ?? s(customer?.city)].filter(Boolean).join(' ');
-  return {
-    company: s(rfq.company_name) ?? s(customer?.company_name),
-    first_name: s(rfq.contact_first_name) ?? s(customer?.first_name),
-    last_name: s(rfq.contact_last_name) ?? s(customer?.last_name),
-    email: s(rfq.contact_email) ?? s(customer?.email),
-    phone: s(rfq.contact_phone) ?? s(customer?.phone),
-    address_lines: [street, city].filter((x): x is string => Boolean(x)),
-    country: s(rfq.country) ?? s(customer?.country),
-  };
 }
 
 /** The language the intake recorded for the RFQ's e-mail (inbound_emails.parsed.language), if any. */
@@ -489,13 +480,16 @@ export function replyContent(subject: string | null, text: string): LlmContent[]
   return [{ type: 'text', text: `<untrusted_email>\nSubject: ${neutralise(clean(subject, 300))}\n\n${neutralise(clean(text, REPLY_TEXT_CHARS))}\n</untrusted_email>` }];
 }
 
+const mailText = (f: MailText): MailText => ({ subject: cleanSubject(f.subject), body_text: clean(f.body_text, BODY_MAX) });
+
 /** The stored drafts of a cover-email answer (one-line subjects, bounded bodies). */
 export function draftsOf(v: CoverEmailV1, prompt: string): QuoteDrafts {
   return {
     language: /^[a-z]{2}$/.test(String(v.language ?? '').toLowerCase()) ? v.language.toLowerCase() : 'en',
     subject: cleanSubject(v.subject),
     body_text: clean(v.body_text, BODY_MAX),
-    followups: [v.followup_1, v.followup_2].map((f) => ({ subject: cleanSubject(f.subject), body_text: clean(f.body_text, BODY_MAX) })),
+    followups: [v.followup_1, v.followup_2, v.followup_3].flatMap((f) => (f ? [mailText(f)] : [])),
+    ...(v.closing ? { closing: mailText(v.closing) } : {}),
     prompt,
   };
 }
@@ -526,11 +520,8 @@ interface RunCtx {
   acc: UsageAcc;
 }
 
-/** An order of the RFQ that exists already (the RFQ was accepted outside the quote e-mails), or none. */
-interface ExistingOrder {
-  order_id: string | null;
-  po_number: string | null;
-}
+/** The order of a won quote. */
+type ExistingOrder = Pick<RequestState, 'order_id' | 'po_number'>;
 
 /** A phase run being opened: its key suffix and subject (a failure of the opening step goes on this run). */
 interface PhaseRef {
@@ -662,16 +653,18 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
   };
 
   /** Re-reads agent.quote; while it is off the current run is parked (flag_off). 'start' also waits while the monthly
-   *  AI cost cap is reached. Returns the mode. */
-  const flagGate = async (name: string): Promise<AgentFlag['mode']> => {
+   *  AI cost cap is reached. Returns the mode, whether each follow-up waits for a tap, whether the run was parked, and
+   *  the clock reading of the last check. */
+  const flagGate = async (name: string): Promise<{ mode: AgentFlag['mode']; confirm: boolean; parked: boolean; at: number }> => {
     for (let k = 1; ; k++) {
-      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
+      // '-on<k>', not '-<k>': 'flag-approval-2' and 'flag-fu1-2' are the gates of a second round, and Retry restarts by name
+      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-on${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
         const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));
-        return { enabled: flag.enabled, mode: flag.mode, over };
+        return { enabled: flag.enabled, mode: flag.mode, confirm: flag.value.follow_up_confirm === true, over, at: ports.clock.now().getTime() };
       });
-      if (r.enabled && !r.over) return r.mode;
+      if (r.enabled && !r.over) return { mode: r.mode, confirm: r.confirm, parked: k > 1, at: r.at };
       await parkAndWait(stepName, r.enabled ? MONTHLY_CAP : 'flag_off');
     }
   };
@@ -790,7 +783,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         final,
         quote_date: row.created_at,
         rfq_number: rfq.rfq_number ?? `RFQ-${rfqId.slice(0, 8)}`,
-        company: rfq.company_name,
+        company: companyName(rfq.company_name),
         country: rfq.country,
         inquiry_date: rfq.created_at ?? row.created_at,
         process: row.process,
@@ -898,7 +891,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           line_no: l.line_no,
           hits: hits
             .filter((h) => h.metadata.quote_workflow_id !== snap.qwid)
-            .map((h) => ({ quote_workflow_id: h.metadata.quote_workflow_id, line_no: h.metadata.line_no, score: Math.round(h.score * 10000) / 10000, unit_price_eur: h.metadata.unit_price_eur, outcome: h.metadata.outcome })),
+            .map((h) => ({ quote_workflow_id: h.metadata.quote_workflow_id, line_no: h.metadata.line_no, score: Math.round(h.score * 10000) / 10000, unit_price_eur: h.metadata.unit_price_eur, outcome: h.metadata.outcome, rfq_id: h.metadata.rfq_id, qty: h.metadata.qty })),
         });
       }
       return { similar, usage };
@@ -907,12 +900,11 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
 
     // 8 price
     const draft = await run<PricingV1>('price', DB, async () => {
-      const [rules, catalog] = await Promise.all([loadActiveRules(db, tenant, quoteDate), loadCatalog(db, tenant)]);
-      const priced = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country });
-      priced.similar = sim.similar;
-      const pricing = await addPartnerCosts(env, db, rfqId, tenant, priced);
+      const [rules, catalog, costs] = await Promise.all([loadActiveRules(db, tenant, ports.clock.now()), loadCatalog(db, tenant), partnerCostsFor(env, db, rfqId, tenant)]);
+      const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country, partner_costs: costs ?? [] });
+      pricing.similar = sim.similar;
       await patchQuoteWorkflow(db, snap.qwid, { pricing, total_amount: pricing.total_net, status: 'pricing', current_step: 'price' }, LIVE_STATUSES);
-      return pricing;
+      return withoutPartnerNotes(pricing);
     });
 
     // 9 price-notes (staff only)
@@ -937,7 +929,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           // does not have (Greek, from the intake or the country) still gets a cover e-mail in it; the PDF is English then.
           language: coverLanguage(snap.country, await intakeLanguage(db, snap.inbound_email_id), snap.parts),
           offer_no: offerNo,
-          company: contact.company,
+          company: companyName(contact.company),
           first_name: contact.first_name,
           last_name: contact.last_name,
           parts: draft.lines.length,
@@ -974,16 +966,41 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       await ports.blob.put(quotePdfKey(rfqId, version), pdf.bytes.buffer.slice(pdf.bytes.byteOffset, pdf.bytes.byteOffset + pdf.bytes.byteLength) as ArrayBuffer, { contentType: 'application/pdf', sha256: pdf.sha256 });
       return { pdf_sha256: pdf.sha256, pages: pdf.pages };
     };
+    /** The pricing on the row: attachToOpenQuote() may have changed it since this instance wrote it. */
+    const storedPricing = async (): Promise<PricingV1> => {
+      const stored = (await getQuoteWorkflow(db, snap.qwid))?.pricing;
+      return stored && Array.isArray(stored.lines) ? stored : pricing;
+    };
+
     await flagGate('draft-pdf');
     const firstPdf = await run('draft-pdf', PDF, async () => {
-      const r = await renderStore(pricing);
-      // A cost that came since the step 'price' is kept.
-      await patchQuoteWorkflow(db, snap.qwid, { pricing: await addPartnerCosts(env, db, rfqId, tenant, pricing), quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, total_amount: pricing.total_net, current_step: 'draft-pdf' }, LIVE_STATUSES);
-      return r;
+      // A cost that came since the step 'price' counts. The pricing is written before the render: a cost that comes
+      // meanwhile changes the row, and request-approval sees that.
+      const latest = await addPartnerCosts(env, db, rfqId, tenant, { ...(await storedPricing()), notes }, ports.clock.now());
+      await patchQuoteWorkflow(db, snap.qwid, { pricing: latest, total_amount: latest.total_net }, LIVE_STATUSES);
+      const r = await renderStore(latest);
+      await patchQuoteWorkflow(db, snap.qwid, { quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, current_step: 'draft-pdf' }, LIVE_STATUSES);
+      return { ...r, pricing: withoutPartnerNotes(latest) };
     });
+    pricing = firstPdf.pricing ?? pricing;
     let pages = firstPdf.pages;
 
-    const cardInput = (variant: QuoteCardInput['variant']): QuoteCardInput => {
+    const days = opened.follow_up_days as number[];
+    const asksReason = prompts.cover !== COVER_V1;
+    const followUpNos: readonly FollowUpNo[] = asksReason ? [1, 2, 3] : [1, 2];
+
+    /** What the next card shows: the draft on the row with every cost that came, and the PDF of its prices. The caller
+     *  takes it over from the step's result, once the card is out. */
+    const latestDraft = async (): Promise<{ pricing: PricingV1; pages: number }> => {
+      await refreshOpenQuote(env, db, rfqId, tenant, ports.clock.now());
+      const stored = await storedPricing();
+      if ((stored.revision ?? 0) === (pricing.revision ?? 0)) return { pricing: withoutPartnerNotes(stored), pages };
+      const pdf = await renderStore(stored);
+      await patchQuote({ pdf_sha256: pdf.pdf_sha256 }, LIVE_STATUSES);
+      return { pricing: withoutPartnerNotes(stored), pages: pdf.pages };
+    };
+
+    const cardInput = (variant: QuoteCardInput['variant'], { pricing, pages }: { pricing: PricingV1; pages: number }, confirm: boolean): QuoteCardInput => {
       const hits = (pricing.similar ?? []).flatMap((s) => s.hits);
       return {
         run_id: main.id,
@@ -996,14 +1013,17 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         notes: pricing.notes ? { assumptions: pricing.notes.assumptions.length, risks: pricing.notes.risks.length, suggestions: pricing.notes.suggestions.length, injection_suspected: pricing.notes.injection_suspected } : null,
         similar: { lines: hits.length, won: hits.filter((h) => h.outcome === 'won').length, lost: hits.filter((h) => h.outcome === 'lost').length },
         pdf_pages: pages,
+        follow_ups: { days: followUpNos.map((k) => days.slice(0, k).reduce((sum, d) => sum + d, 0)), closing: asksReason, confirm },
         variant,
       };
     };
 
     // 12-13 approval rounds
+    let incomplete = 0;
+    let variant: QuoteCardInput['variant'] = 'first';
     for (let round = 1; ; round++) {
       const sfx = round === 1 ? '' : `-${round}`;
-      const mode = await flagGate(`approval${sfx}`);
+      const { mode, confirm } = await flagGate(`approval${sfx}`);
       if (mode === 'shadow') {
         await run('shadow-close', NOTIFY, async () => {
           await sendNotice(quoteNotice({ run_id: main.id, site_origin: env.SITE_ORIGIN, rfq_number: snap.rfq_number, version, company: snap.company, country: snap.country, text: 'Draft ready (shadow mode): nothing was sent', lines: [{ label: 'Total net', value: pricing.total_net === null ? 'open' : `EUR ${pricing.total_net.toFixed(2)}` }] }));
@@ -1014,20 +1034,28 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         log('shadow');
         return { outcome: 'shadow', run_id: main.id, quote_workflow_id: snap.qwid };
       }
-      await run(`request-approval${sfx}`, NOTIFY, async () => {
+      const asked = await run(`request-approval${sfx}`, NOTIFY, async () => {
         await checkpointRun(db, main.id, main.acc);
-        const r = await request(env, ports, { run_id: main.id, card: quoteCard(cardInput(round === 1 ? 'first' : 'incomplete')) }, { output: { line_count: pricing.lines.length, quote_workflow_id: snap.qwid } });
+        const shown = await latestDraft();
+        const r = await request(env, ports, { run_id: main.id, card: quoteCard(cardInput(variant, shown, confirm)) }, { output: { line_count: shown.pricing.lines.length, quote_workflow_id: snap.qwid } });
         await patchQuote({ status: 'awaiting_approval', current_step: 'request-approval' }, LIVE_STATUSES);
-        return { telegram_message_id: r.telegram_message_id };
+        return { telegram_message_id: r.telegram_message_id, ...shown };
       });
-      const waited = await waitWithReminder<DecisionEventPayload>(
+      const seen = (shown: { pricing?: PricingV1; pages?: number }): void => {
+        pricing = shown.pricing ?? pricing;
+        pages = shown.pages ?? pages;
+      };
+      seen(asked);
+      const waited = await waitWithReminder<DecisionEventPayload, { pricing: PricingV1; pages: number }>(
         step,
         {
           run_id: main.id,
           type: 'quote-approved',
           first: APPROVAL_FIRST,
           second: APPROVAL_SECOND,
-          card: () => quoteCard(cardInput('reminder')),
+          prepare: latestDraft,
+          card: (shown) => quoteCard(cardInput('reminder', shown ?? { pricing, pages }, confirm)),
+          onReminded: seen,
           onTimeout: async () => {
             await run(`approval-expired${sfx}`, DB, async () => {
               await patchQuote({ status: 'expired', outcome_reason: 'approval_timeout' }, LIVE_STATUSES);
@@ -1044,9 +1072,14 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       }
       const decision = waited.event;
       const applied = await run(`apply-edits${sfx}`, PDF, async () => {
-        const edited = decision.overrides?.length || decision.shipping !== undefined ? reprice(pricing, { overrides: decision.overrides, shipping: decision.shipping }) : pricing;
+        // The prices on the row, with every cost that came. An approval counts only for the prices the person saw:
+        // those of the editor (which names its revision, none being the first), or of the card when he decided there.
+        const stored = await storedPricing();
+        const revision = stored.revision ?? 0;
+        const unseen = revision !== (decision.revision ?? (decision.channel === 'dashboard' ? 0 : (pricing.revision ?? 0)));
+        const edited = decision.overrides?.length || decision.shipping !== undefined ? reprice(stored, { overrides: decision.overrides, shipping: decision.shipping }) : stored;
         let rendered: { pdf_sha256: string; pages: number } | null = null;
-        if (edited !== pricing) rendered = await renderStore(edited);
+        if (edited !== stored || revision !== (pricing.revision ?? 0)) rendered = await renderStore(edited);
         if (decision.drafts && (decision.drafts.subject !== undefined || decision.drafts.body_text !== undefined)) {
           const row = await getQuoteWorkflow(db, snap.qwid);
           const stored = (row?.drafts ?? {}) as unknown as QuoteDrafts;
@@ -1060,23 +1093,32 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         }
         const via = decision.channel === 'telegram' || decision.channel === 'dashboard' || decision.channel === 'mcp' ? decision.channel : null;
         await patchQuoteWorkflow(db, snap.qwid, {
-          pricing: await addPartnerCosts(env, db, rfqId, tenant, edited),
+          pricing: edited,
           total_amount: edited.total_net,
           ...(rendered ? { pdf_sha256: rendered.pdf_sha256 } : {}),
-          status: edited.complete ? 'approved' : 'awaiting_approval',
-          approved_by: /^(user:[0-9a-f-]{36}|telegram:-?[0-9]+)$/.test(decision.actor) ? decision.actor : null,
-          approved_via: via,
-          approved_at: ports.clock.now().toISOString(),
+          status: edited.complete && !unseen ? 'approved' : 'awaiting_approval',
+          ...(unseen
+            ? {}
+            : {
+                approved_by: /^(user:[0-9a-f-]{36}|telegram:-?[0-9]+)$/.test(decision.actor) ? decision.actor : null,
+                approved_via: via,
+                approved_at: ports.clock.now().toISOString(),
+              }),
           current_step: 'apply-edits',
           last_event_at: ports.clock.now().toISOString(),
         }, LIVE_STATUSES);
-        await checkpointRun(db, main.id, main.acc, { output: { quote_workflow_id: snap.qwid, approved: true, complete: edited.complete } });
-        return { pricing: edited, pages: rendered?.pages ?? pages };
+        await checkpointRun(db, main.id, main.acc, { output: { quote_workflow_id: snap.qwid, approved: !unseen, complete: edited.complete } });
+        return { pricing: withoutPartnerNotes(edited), pages: rendered?.pages ?? pages, unseen };
       });
       pricing = applied.pricing;
       pages = applied.pages;
+      if (applied.unseen) {
+        variant = 'repriced';
+        continue;
+      }
       if (pricing.complete) break;
-      if (round >= MAX_APPROVAL_ROUNDS) {
+      variant = 'incomplete';
+      if (++incomplete >= MAX_APPROVAL_ROUNDS) {
         await run('pricing-incomplete', DB, async () => {
           await patchQuote({ status: 'cancelled', outcome_reason: 'pricing_incomplete' }, LIVE_STATUSES);
           await closeRun(db, main.id, { status: 'cancelled', error: 'pricing_incomplete' }, main.acc);
@@ -1095,52 +1137,53 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       return true;
     });
 
-    /** Sends quote mail k (0 = the quote with the PDF, 1-2 = follow-ups) and returns the provider id. */
-    const sendMail = async (k: 0 | 1 | 2): Promise<{ provider_id: string }> => {
-      need(env, 'QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN');
-      const row = await getQuoteWorkflow(db, snap.qwid);
-      const drafts = row?.drafts as unknown as QuoteDrafts | null;
-      const text = k === 0 ? drafts : drafts?.followups?.[k - 1];
-      if (!drafts || !text?.subject || !text.body_text) throw new NonRetryableError('drafts_missing');
-      const contact = await readContact(db, rfqId);
-      if (!contact.email || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contact.email)) throw new NonRetryableError('recipient_missing');
-      let pdf: { filename: string; base64: string } | undefined;
-      if (k === 0) {
-        const object = await ports.blob.get(quotePdfKey(rfqId, version));
-        if (!object) throw new NonRetryableError('quote_pdf_missing');
-        pdf = { filename: offerFileName(snap.rfq_number, version), base64: bytesToBase64(new Uint8Array(await new Response(object.body).arrayBuffer())) };
-      }
-      const first = quoteMessageId(snap.qwid, 0, env.MESSAGE_ID_DOMAIN);
-      const mail = quoteMail({
-        from: env.QUOTE_FROM,
-        reply_to: env.QUOTE_REPLY_TO,
-        to: contact.email,
-        subject: text.subject,
-        body_text: text.body_text,
-        quote_workflow_id: snap.qwid,
-        message_id: quoteMessageId(snap.qwid, k, env.MESSAGE_ID_DOMAIN),
-        idempotency_key: quoteIdempotencyKey(snap.qwid, k === 0 ? 'send' : k),
-        pdf,
-        reply_headers: k === 0 ? undefined : replyHeaders(first, row?.outbound_message_ids ?? []),
-      });
-      const r = await ports.mailer.send(mail);
-      ports.events.point({ event: 'send', run_id: cur.id, agent: AGENT, step: k === 0 ? 'send' : `follow-up-${k}`, outcome: r.ok ? 'ok' : `error_${r.status}`, tenant_id: tenant, workflow_instance_id: instanceId });
+    const ref: QuoteRef = { rfq_id: rfqId, rfq_number: snap.rfq_number, version, quote_workflow_id: snap.qwid };
+
+    /** Sends quote mail k (mail-out/quote-send.ts) and returns the provider id. */
+    const sendMail = async (k: QuoteMailNo): Promise<{ provider_id: string }> => {
+      const r = await sendQuoteMail({ env, ports }, ref, k);
+      ports.events.point({ event: 'send', run_id: cur.id, agent: AGENT, step: k === 0 ? 'send' : k === CLOSING_NO ? 'closing' : `follow-up-${k}`, outcome: r.ok ? 'ok' : `error_${r.status}`, tenant_id: tenant, workflow_instance_id: instanceId });
       if (r.ok) return { provider_id: r.provider_id };
       if (r.retryable) throw new Error(`send_unavailable ${r.status}`);
       throw new NonRetryableError(`send_failed ${r.status}`);
     };
+    const recordMail = (k: QuoteMailNo, providerId: string): Promise<{ sent_at: string }> => recordQuoteMail({ env, ports }, ref, k, providerId);
 
-    /** Records the ids of quote mail k (ours and the provider's) and mirrors them into RfqThread. */
-    const recordMail = async (k: 0 | 1 | 2, providerId: string): Promise<{ sent_at: string }> => {
-      need(env, 'MESSAGE_ID_DOMAIN', 'RFQ_THREAD');
-      const ours = quoteMessageId(snap.qwid, k, env.MESSAGE_ID_DOMAIN);
-      const theirs = withBrackets(await ports.mailer.fetchMessageId(providerId));
-      const sentAt = ports.clock.now().toISOString();
-      const extra = k === 0 ? { sent_at: sentAt, status: 'sent' as const } : { follow_ups_sent: k, status: 'follow_up' as const };
-      const ids = await recordOutbound(db, snap.qwid, { message_ids: [ours, theirs], resend_ids: [providerId] }, { ...extra, current_step: k === 0 ? 'record-send' : `follow-up-${k}`, last_event_at: sentAt });
-      const thread = env.RFQ_THREAD.get(env.RFQ_THREAD.idFromName(rfqId)) as unknown as { registerOutbound(ids: string[], q: string): Promise<void> };
-      await thread.registerOutbound(ids, snap.qwid);
-      return { sent_at: sentAt };
+    /** The follow-up or closing question that waits for the owner's tap (value.follow_up_confirm), if any. */
+    let openDraft: FollowUpNo | null = null;
+
+    /** Puts mail k before the owner instead of sending it. */
+    const askOwner = async (k: FollowUpNo | typeof CLOSING_NO): Promise<{ draft_id: string }> => {
+      const row = await getQuoteWorkflow(db, snap.qwid);
+      const drafts = row?.drafts as unknown as QuoteDrafts | null;
+      const text = quoteMailText(drafts, k);
+      if (!text) throw new NonRetryableError('drafts_missing');
+      const contact = await readContact(db, rfqId);
+      const made = await createDraft(env, ports, {
+        channel: QUOTE_FOLLOW_UP_CHANNEL,
+        source: AGENT,
+        dedupe_key: followUpDraftKey(snap.qwid, k),
+        title: `${snap.rfq_number} v${version} · ${k === CLOSING_NO ? 'question after the quote' : `follow-up ${k}`}`,
+        subject: text.subject,
+        body: text.body_text,
+        ...(contact.email ? { target: [snap.company, maskEmail(contact.email)].filter(Boolean).join(' · ') } : {}),
+        language: drafts?.language,
+        details: k === CLOSING_NO ? [{ label: 'Added below the text', value: 'four answer links (price, delivery time, other supplier, project stopped) and the closing line' }] : [],
+        subject_type: 'rfq',
+        subject_id: rfqId,
+        meta: { quote_workflow_id: snap.qwid, k },
+        parent_run_id: cur.id,
+        tenant_id: tenant,
+      });
+      return { draft_id: made.draft_id };
+    };
+
+    /** Takes back the follow-up that still waits for a tap: the customer wrote, or the next step of the quote is due. */
+    const withdrawOpenDraft = async (): Promise<void> => {
+      if (openDraft === null) return;
+      const k = openDraft;
+      openDraft = null;
+      await run(`fu${k}-withdraw`, DB, async () => withdrawDraft(ports, QUOTE_FOLLOW_UP_CHANNEL, followUpDraftKey(snap.qwid, k), 'No longer needed'));
     };
 
     // 15 send, 16 record-send
@@ -1176,17 +1219,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       return ports.clock.now().getTime();
     });
 
-    /** The RFQ accepted outside this quote's e-mails (the portal's Accept Quote, the dashboard): its first order, or
-     *  no order when only rfqs.status says 'approved'; null while the RFQ is not accepted. */
-    const acceptedElsewhere = (name: string): Promise<ExistingOrder | null> =>
-      run(name, DB, async () => {
-        const order = (
-          await db.select<{ id: string; po_number: string | null }>('orders', { columns: 'id,po_number', filters: [['rfq_id', 'eq', rfqId]], order: [{ column: 'created_at', ascending: true }], limit: 1 })
-        )[0];
-        if (order) return { order_id: order.id, po_number: order.po_number ?? null };
-        const rfq = (await db.select<{ status: string | null }>('rfqs', { columns: 'status', filters: [['id', 'eq', rfqId]], limit: 1 }))[0];
-        return rfq?.status === 'approved' ? { order_id: null, po_number: null } : null;
-      });
+    /** The RFQ accepted or declined outside this quote's e-mails (the portal, the dashboard). */
+    const decidedElsewhere = (name: string): Promise<RequestState> => run(name, DB, () => requestState(db, rfqId));
 
     /**
      * Final outcome of the quote under the current phase run: flag gate; for 'won' the order (order-<tag>, its own
@@ -1194,7 +1228,9 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
      * that order is kept, none is created and no event is sent, the dispatcher starts post-order for it); row
      * status, notice, vectors, run closed.
      */
-    const finalise = async (tag: string, outcome: 'won' | 'lost' | 'counter_offer' | 'expired', reason: string, existing?: ExistingOrder): Promise<QuoteResult> => {
+    const finalise = async (tag: string, outcome: 'won' | 'lost' | 'counter_offer' | 'expired', reason: string, o: { existing?: ExistingOrder; lost_reason?: LostReason | null } = {}): Promise<QuoteResult> => {
+      const { existing } = o;
+      await withdrawOpenDraft();
       await flagGate(`outcome-${tag}`);
       const ctx = cur;
       const created =
@@ -1214,8 +1250,10 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           const message: AgentEventV1 = { v: 1, type: 'order-created', order_id: created.order_id, tenant_id: tenant, source: 'quote' };
           await env.AGENT_EVENTS.send(message, { contentType: 'json' });
         }
-        await patchQuoteWorkflow(db, snap.qwid, { status: outcome, outcome_reason: reason, current_step: `outcome-${tag}`, last_event_at: ports.clock.now().toISOString() }, LIVE_STATUSES);
-        const facts = { quote_workflow_id: snap.qwid, version, reason, ...(order?.order_id ? { order_id: order.order_id } : {}) };
+        const endedAt = ports.clock.now().toISOString();
+        await patchQuoteWorkflow(db, snap.qwid, { status: outcome, outcome_reason: reason, current_step: `outcome-${tag}`, last_event_at: endedAt }, LIVE_STATUSES);
+        if (o.lost_reason) await recordOutcome(db, { rfq_id: rfqId, quote_version: version, quote_workflow_id: snap.qwid, reason: o.lost_reason, source: 'reply', free_text: true, ended_at: endedAt });
+        const facts = { quote_workflow_id: snap.qwid, version, reason, ...(o.lost_reason ? { lost_reason: o.lost_reason } : {}), ...(order?.order_id ? { order_id: order.order_id } : {}) };
         if (outcome === 'won') await quoteWon(env, db, quoteWonEvent(rfqId, facts));
         else if (outcome === 'lost') await emitEvent(env, db, quoteLostEvent(rfqId, facts));
         else await emitEvent(env, db, { type: outcome === 'expired' ? 'quote_expired' : 'quote_counter_offer', subject_type: 'rfq', subject_id: rfqId, payload: facts, key: eventKey(outcome === 'expired' ? 'quote_expired' : 'quote_counter_offer', rfqId, version) });
@@ -1238,6 +1276,48 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       });
       log(outcome);
       return { outcome, run_id: ctx.id, quote_workflow_id: snap.qwid, ...(order?.order_id ? { order_id: order.order_id } : {}) };
+    };
+
+    /** The customer wrote something that a person answers: no further follow-ups, and the closing question is asked first. */
+    let inContact = false;
+    /** The customer asked not to be contacted again. */
+    let noContact = false;
+
+    /**
+     * The one question after a lost or expired quote (step closing, rules in the header). The outcome stands already, so
+     * nothing here waits for the flag.
+     */
+    const askReason = async (): Promise<void> => {
+      if (!asksReason || noContact) return;
+      const { ctx, final } = await openPhaseRun('closing', 'closing');
+      if (final) return;
+      const how = await run<'send' | 'ask' | 'flag_off' | 'closed' | 'answered' | 'no_text' | 'no_recipient' | 'no_contact'>('closing-check', DB, async () => {
+        const flag = await readFlag(env, FLAG, tenant);
+        if (!flag.enabled) return 'flag_off';
+        const row = await getQuoteWorkflow(db, snap.qwid);
+        if ((row?.status !== 'lost' && row?.status !== 'expired') || (await requestState(db, rfqId)).state === 'accepted') return 'closed';
+        if (await hasOutcome(db, row)) return 'answered';
+        if (!quoteMailText(row.drafts as unknown as QuoteDrafts | null, CLOSING_NO)) return 'no_text';
+        const { email } = await readContact(db, rfqId);
+        if (!isMailAddress(email)) return 'no_recipient';
+        if (await withdrawn(db, email)) return 'no_contact';
+        if (inContact || flag.value.follow_up_confirm === true) return 'ask';
+        return row.outcome_reason === 'rfq_declined' && !(await declinedOnPortal(db, rfqId, row.sent_at)) ? 'ask' : 'send';
+      });
+      if (how === 'send') {
+        const mail = await run('closing-send', SEND, async () => sendMail(CLOSING_NO));
+        await run('closing-record', DB, async () => recordMail(CLOSING_NO, mail.provider_id));
+      } else if (how === 'ask') {
+        await run('closing-draft', NOTIFY, async () => askOwner(CLOSING_NO));
+      }
+      await run('closing-close', DB, async () => {
+        await closeRun(db, ctx.id, { status: how === 'send' || how === 'ask' ? 'succeeded' : 'skipped', output: { quote_workflow_id: snap.qwid, closing_question: how } }, ctx.acc);
+        return true;
+      });
+    };
+    const ended = async (result: QuoteResult): Promise<QuoteResult> => {
+      if (result.outcome === 'lost' || result.outcome === 'expired') await askReason();
+      return result;
     };
 
     /** A customer reply: checks, classification, then a direct outcome, a notice or a person's decision (rules in
@@ -1273,8 +1353,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       });
       // set by the classification step's input (same step, so the cached result carries it)
       let delimiter = false;
-      type Classified = { outcome: ClassifyReplyV1['outcome']; confidence: number; injection_suspected: boolean };
-      const cls: Classified = unread ? { outcome: 'other', confidence: 0, injection_suspected: false } : await llmStep<ClassifyReplyV1, Classified>(
+      type Classified = { outcome: ClassifyReplyV1['outcome']; confidence: number; injection_suspected: boolean; lost_reason: LostReason | null; no_further_contact: boolean };
+      const cls: Classified = unread ? { outcome: 'other', confidence: 0, injection_suspected: false, lost_reason: null, no_further_contact: false } : await llmStep<ClassifyReplyV1, Classified>(
         `classify-reply-${n}`,
         'classify-reply',
         LLM_CLASSIFY,
@@ -1292,23 +1372,28 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         },
         async (v) => {
           const confidence = Math.min(1, Math.max(0, Number(v.confidence) || 0));
+          const lost_reason = v.outcome === 'lost' && isLostReason(v.lost_reason) ? v.lost_reason : null;
+          const no_further_contact = v.no_further_contact === true;
           await db.update(
             'inbound_emails',
-            { classification: { quote_reply: { outcome: v.outcome, confidence, summary: clean(v.summary, 300), injection_suspected: delimiter, prompt: prompts.reply } }, quote_workflow_id: snap.qwid },
+            { classification: { quote_reply: { outcome: v.outcome, confidence, summary: clean(v.summary, 300), lost_reason, no_further_contact, injection_suspected: delimiter, prompt: prompts.reply } }, quote_workflow_id: snap.qwid },
             { filters: [['id', 'eq', inboundId]] },
           );
-          return { outcome: v.outcome, confidence, injection_suspected: delimiter };
+          return { outcome: v.outcome, confidence, injection_suspected: delimiter, lost_reason, no_further_contact };
         },
       );
       const route = replyRoute(cls, checks, cls.injection_suspected);
+      if (cls.no_further_contact) noContact = true;
+      if (route !== 'ignore' || noContact) await withdrawOpenDraft();
       let result: 'won' | 'lost' | 'counter_offer' | 'ignore';
       if (route === 'apply') result = 'lost';
       else if (route === 'notice') {
         await run(`reply-notice-${n}`, NOTIFY, async () => {
-          await sendNotice(quoteNotice({ run_id: ctx.id, site_origin: env.SITE_ORIGIN, rfq_number: snap.rfq_number, version, company: snap.company, country: snap.country, kind: 'reply', text: cls.outcome === 'question' ? 'Customer replied with a question: answer it from the mailbox' : 'Customer replied (not an outcome): read it in the mailbox' }));
+          await sendNotice(quoteNotice({ run_id: ctx.id, site_origin: env.SITE_ORIGIN, rfq_number: snap.rfq_number, version, company: snap.company, country: snap.country, kind: 'reply', text: cls.outcome === 'question' ? 'Customer replied with a question: answer it from the mailbox. No further follow-ups are sent' : 'Customer replied (not an outcome): read it in the mailbox. No further follow-ups are sent' }));
           return true;
         });
         result = 'ignore';
+        inContact = true;
       } else if (route === 'ignore') result = 'ignore';
       else {
         const card = (reminder: boolean): CardV1 =>
@@ -1337,6 +1422,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           { env, ports },
         );
         result = 'timedOut' in waited ? 'ignore' : (REPLY_VERB_OUTCOME[waited.event.verb] ?? 'ignore');
+        // 'Ignore' says that nothing needs an answer; no decision, or any other one, means that a person is needed
+        if (result !== 'ignore' || 'timedOut' in waited) inContact = true;
       }
       if (result === 'ignore') {
         const closedReply = await run(`close-reply-${n}`, DB, async () => {
@@ -1346,65 +1433,116 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         });
         return { at: closedReply };
       }
-      return { done: await finalise(`reply-${n}`, result, result === 'won' ? 'customer_accepted' : result === 'lost' ? 'customer_declined' : 'customer_counter_offer') };
+      return { done: await finalise(`reply-${n}`, result, result === 'won' ? 'customer_accepted' : result === 'lost' ? 'customer_declined' : 'customer_counter_offer', result === 'lost' ? { lost_reason: cls.lost_reason } : {}) };
+    };
+
+    /** Ends the quote when its request was accepted or declined elsewhere in the meantime; null while it is open. */
+    const endedElsewhere = async (tag: string): Promise<QuoteResult | null> => {
+      const { state, order_id, po_number } = await decidedElsewhere(`${tag}-accepted`);
+      if (state === 'accepted') return finalise(tag, 'won', 'rfq_approved', { existing: { order_id, po_number } });
+      if (state === 'declined') return ended(await finalise(tag, 'lost', 'rfq_declined'));
+      return null;
     };
 
     // 18-21 follow-ups and replies; each wait's time base is the clock reading of the step before it
-    const days = opened.follow_up_days as number[];
+    const validUntil = quoteDate.getTime() + VALIDITY_DAYS * DAY_MS;
     let stageStart = Date.parse(recorded.sent_at);
     let now = closedAt;
     let replies = 0;
-    for (let stage = 1; stage <= 3; stage++) {
-      const deadline = stageStart + days[stage - 1] * DAY_MS;
+
+    /** Handles the customer's replies until `until` (later once a person or the customer took over: only the expiry is
+     *  waited for then, with time for the conversation). The result of a quote that a reply ended, else null. */
+    const readReplies = async (wait: string, until: number): Promise<QuoteResult | null> => {
+      let deadline = until;
       for (;;) {
         let payload: { inbound_email_id?: unknown };
         try {
-          const event = await step.waitForEvent<{ inbound_email_id: string }>(`wait-reply-s${stage}-r${replies}`, { type: 'customer-reply', timeout: Math.max(deadline - now, 1000) });
+          const event = await step.waitForEvent<{ inbound_email_id: string }>(`wait-reply-${wait}-r${replies}`, { type: 'customer-reply', timeout: Math.max(deadline - now, 1000) });
           payload = (event.payload ?? {}) as { inbound_email_id?: unknown };
         } catch (error) {
           if (!isWaitTimeout(error)) throw error;
-          break;
+          return null;
         }
         replies++;
         const inboundId = typeof payload.inbound_email_id === 'string' ? payload.inbound_email_id : '';
         const handled = await handleReply(inboundId, replies);
+        if ('done' in handled) return ended(handled.done);
         cur = main;
-        if ('done' in handled) return handled.done;
         now = handled.at;
+        if (inContact || noContact) deadline = Math.max(deadline, validUntil, now + days[days.length - 1] * DAY_MS);
       }
-      if (stage < 3) {
-        const k = stage as 1 | 2;
-        const phase = await openPhaseRun(`fu${k}`, `fu${k}`);
-        if (!phase.final) {
-          await flagGate(`fu${k}`);
-          const accepted = await acceptedElsewhere(`fu${k}-accepted`);
-          if (accepted) return await finalise(`fu${k}`, 'won', 'rfq_approved', accepted);
-          const fu = await run(`fu${k}-send`, SEND, async () => sendMail(k));
-          const rec = await run(`fu${k}-record`, DB, async () => recordMail(k, fu.provider_id));
-          followUps = k;
-          const ctx = cur;
-          now = await run(`fu${k}-close`, DB, async () => {
-            await closeRun(db, ctx.id, { status: 'succeeded', output: { quote_workflow_id: snap.qwid, follow_up: k } }, ctx.acc);
-            await restoreWaiting();
-            return ports.clock.now().getTime();
-          });
-          stageStart = Date.parse(rec.sent_at);
-        } else {
-          // this follow-up's run was already closed (a replay): its mail was sent
-          followUps = k;
-          stageStart = deadline;
-          now = phase.at;
-        }
+    };
+
+    /**
+     * Opens the phase run `tag` and passes its flag gate. After a park that run closes and the replies of that time are
+     * read before the phase is due again (rules in the header); `over` is the result of a quote that one of them ended.
+     */
+    const openGated = async (tag: string): Promise<{ over: QuoteResult } | { over: null; final: boolean; at: number; confirm: boolean; late: boolean }> => {
+      for (let round = 1; ; round++) {
+        const name = round === 1 ? tag : `${tag}-${round}`;
+        const phase = await openPhaseRun(name, name);
+        if (phase.final) return { over: null, final: true, at: phase.at, confirm: false, late: false };
+        await withdrawOpenDraft();
+        const gate = await flagGate(name);
+        if (!gate.parked) return { over: null, final: false, at: gate.at, confirm: gate.confirm, late: round > 1 && gate.at > validUntil };
+        now = await closePhase(`${name}-parked`, 'skipped', { parked: true });
+        const over = await readReplies(`${name}-parked`, now + PARKED_REPLY_WAIT_MS);
+        if (over) return { over };
+      }
+    };
+
+    /** Closes the current phase run in step `name`; the clock reading is the base of the next wait. */
+    const closePhase = async (name: string, status: 'succeeded' | 'skipped', output: Record<string, unknown>): Promise<number> => {
+      const ctx = cur;
+      const at = await run(name, DB, async () => {
+        await closeRun(db, ctx.id, { status, output: { quote_workflow_id: snap.qwid, ...output } }, ctx.acc);
+        await restoreWaiting();
+        return ports.clock.now().getTime();
+      });
+      cur = main;
+      return at;
+    };
+
+    for (let stage = 1; ; stage++) {
+      const planned = stageStart + days[Math.min(stage, days.length) - 1] * DAY_MS;
+      // an offer that has run out by then (approved late, or long waits) is not followed up
+      const k = followUpNos.find((n) => n === stage && (!asksReason || planned <= validUntil));
+      const over = await readReplies(`s${stage}`, k === undefined && asksReason ? Math.max(planned, validUntil) : planned);
+      if (over) return over;
+      if (k === undefined || inContact || noContact) break;
+      const phase = await openGated(`fu${k}`);
+      if (phase.over) return phase.over;
+      if (phase.final) {
+        // this follow-up's run was already closed (a replay): its mail was sent
+        followUps = k;
+        stageStart = planned;
+        now = phase.at;
         cur = main;
+        continue;
       }
+      const elsewhere = await endedElsewhere(`fu${k}`);
+      if (elsewhere) return elsewhere;
+      if (phase.late || inContact || noContact) {
+        now = await closePhase(`fu${k}-skip`, 'skipped', { follow_up: k, reason: phase.late ? 'offer_expired' : 'customer_replied' });
+        break;
+      }
+      let sentAt: string | null = null;
+      if (phase.confirm) {
+        await run(`fu${k}-draft`, NOTIFY, async () => askOwner(k));
+        openDraft = k;
+      } else {
+        const fu = await run(`fu${k}-send`, SEND, async () => sendMail(k));
+        sentAt = (await run(`fu${k}-record`, DB, async () => recordMail(k, fu.provider_id))).sent_at;
+        followUps = k;
+      }
+      now = await closePhase(`fu${k}-close`, 'succeeded', { follow_up: k, ...(phase.confirm ? { asked: true } : {}) });
+      stageStart = sentAt ? Date.parse(sentAt) : now;
     }
 
-    // 22 expiry, unless the RFQ was accepted outside the quote e-mails in the meantime
-    await openPhaseRun('expire', 'expire');
-    await flagGate('expire');
-    const late = await acceptedElsewhere('expire-accepted');
-    if (late) return await finalise('expire', 'won', 'rfq_approved', late);
-    return await finalise('expire', 'expired', 'no_reply');
+    // 22 expiry, unless the RFQ was decided outside the quote e-mails in the meantime
+    const last = await openGated('expire');
+    if (last.over) return last.over;
+    return (await endedElsewhere('expire')) ?? (await ended(await finalise('expire', 'expired', inContact || noContact ? 'no_decision' : 'no_reply')));
   } catch (error) {
     if (error instanceof Halt) return error.result;
     const code = errorCode(error);

@@ -96,6 +96,8 @@ export interface IntakeCardInput {
   drawing?: number | null;
   /** Attachments that could not be read (encrypted or broken PDFs, rejected archive entries). */
   unreadable: number;
+  /** Fit score and missing points (./fit.ts, roadmap WP 4.3). */
+  fit?: CardV1['lines'];
 }
 
 function pct(n: number): string {
@@ -170,6 +172,7 @@ function linesOf(i: IntakeCardInput): CardV1['lines'] {
   ];
   if (i.request) lines.push(...requestLines(i.request, i.min_confidence ?? 1));
   if (i.reading) lines.push(...readingLines(i.reading, i.parts, i.min_confidence ?? 1));
+  if (i.fit) lines.push(...i.fit);
   if (i.unreadable > 0) lines.push({ label: 'Unreadable files', value: String(i.unreadable) });
   if (i.reasons.length) lines.push({ label: 'Why a check', value: i.reasons.map((r) => REASON_TEXT[r] ?? r).join(', ') });
   return lines;

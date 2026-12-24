@@ -342,8 +342,8 @@ function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
     + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
 }
 
-/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest), 0313 (agent.rfq_intake: value.routes), 0315 (agent.site_repair), 0317 (quote.partner_cost_link), 0319 (agent.site_index), two for 0321 (quote.no_account, quote.turnstile_enforce) one each for 0322 (agent.rfq_suggest) and 0325 (agent.order_updates), and one each for the flags of WP 7.6 (site.calculators, agent.translation_check), WP 6.4 (agent.enrichment) and WP 3.2 (agent.chat). */
-const SEED_REV = 29;
+/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest), 0313 (agent.rfq_intake: value.routes), 0315 (agent.site_repair), 0317 (quote.partner_cost_link), 0319 (agent.site_index), two for 0321 (quote.no_account, quote.turnstile_enforce), one each for 0322 (agent.rfq_suggest), 0325 (agent.order_updates), 0327 (agent.quote: value.follow_up_days) and 0328 (agent.missing_info), and one each for the flags of WP 7.6 (site.calculators, agent.translation_check), WP 6.4 (agent.enrichment) and WP 3.2 (agent.chat). */
+const SEED_REV = 31;
 
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
@@ -358,9 +358,9 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     return w;
   }
 
-  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.site_repair, 0317 adds quote.partner_cost_link, 0319 adds agent.site_index, 0321 adds two quote flags, 0322 adds agent.rfq_suggest, 0325 adds agent.order_updates, then WP 7.6 adds two flags, WP 6.4 and 3.2 one each, the counter follows', () => {
+  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.site_repair, 0317 adds quote.partner_cost_link, 0319 adds agent.site_index, 0321 adds two quote flags, 0322 adds agent.rfq_suggest, 0325 adds agent.order_updates, 0327 moves agent.quote, 0328 adds agent.missing_info, then WP 7.6 adds two flags, WP 6.4 and 3.2 one each, the counter follows', () => {
     const w = makeWorld();
-    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, SEED_REV]);
+    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, SEED_REV]);
     expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);
   });
 
@@ -466,7 +466,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     addUser(w, STAFF, 'staff@example.test', ['admin']);
     const staff = w.ctx(user(STAFF, 'staff@example.test'), { roles: ['admin'], staff: true, admin: true });
     expect(await refusal(() => w.remove('feature_flags', { key: KEY }, staff))).toEqual(expected);
-    expect(w.rows('feature_flags')).toHaveLength(25);
+    expect(w.rows('feature_flags')).toHaveLength(26);
   });
 
   it('upsert: a new row takes a revision, an existing one follows the update rule, ignore-duplicates changes nothing', async () => {
@@ -608,15 +608,15 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
 
   it('the catch-up raises a counter that is behind, never lowers one, and recreates a missing counter row', async () => {
     const w = await flags();
-    w.exec('UPDATE "feature_flags" SET "rev" = 30 WHERE "key" = \'mcp.remote\'');
+    w.exec('UPDATE "feature_flags" SET "rev" = 36 WHERE "key" = \'mcp.remote\'');
     await w.db.driver.batch([flagCounterCatchUpStatement()]);
-    expect(flagCounter(w)).toBe(30);
+    expect(flagCounter(w)).toBe(36);
     w.exec('UPDATE "_sequences" SET "value" = 40 WHERE "name" = \'feature_flags_rev\'');
     await w.db.driver.batch([flagCounterCatchUpStatement()]);
     expect(flagCounter(w)).toBe(40);
     w.exec('DELETE FROM "_sequences" WHERE "name" = \'feature_flags_rev\'');
     await w.db.driver.batch([flagCounterCatchUpStatement()]);
-    expect(flagCounter(w)).toBe(30);
+    expect(flagCounter(w)).toBe(36);
   });
 });
 

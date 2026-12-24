@@ -184,7 +184,7 @@ export async function cancel(ports: Ports, id: string): Promise<PartnerCostDone 
   const row = await getPartnerCost(ports.db, id);
   if (!row) return null;
   await patchPartnerCost(ports.db, id, { status: 'cancelled' }, ['draft', 'failed', 'sent', 'answered']);
-  if (row.status === 'answered') await attachToOpenQuote(ports.db, row.rfq_id);
+  if (row.status === 'answered') await attachToOpenQuote(ports.db, row.rfq_id, ports.clock.now());
   return { v: 1, ok: true, id, status: 'cancelled' };
 }
 
@@ -234,8 +234,9 @@ export async function submit(env: OpsEnv, ports: Ports, row: PartnerCostRow, ans
   // Another post was faster: the same form sent twice is stored, anything else must be looked at again.
   if (!stored) return holds(await getPartnerCost(ports.db, row.id), answers);
   // The answer is safe now; what follows must not make the partner send it again.
+  let repriced = false;
   try {
-    await attachToOpenQuote(ports.db, row.rfq_id);
+    repriced = (await attachToOpenQuote(ports.db, row.rfq_id, ports.clock.now())) === 'prices';
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'partner cost not added to the quote draft', { id: row.id }));
   }
@@ -247,7 +248,7 @@ export async function submit(env: OpsEnv, ports: Ports, row: PartnerCostRow, ans
   }
   await notifyVia(env, ports, {
     type: 'partner_cost',
-    content: { text: noticeText(env, row, answers, partner, version) },
+    content: { text: noticeText(env, row, answers, partner, version, repriced) },
     subject: { type: 'rfq', id: row.rfq_id },
     key: `partner_cost:${row.id}:v${version}`,
   });
@@ -256,11 +257,12 @@ export async function submit(env: OpsEnv, ports: Ports, row: PartnerCostRow, ans
 
 const NOTICE_LINES = 10;
 
-function noticeText(env: OpsEnv, row: PartnerCostRow, answers: readonly PartnerAnswer[], partner: string, version: number): string {
+function noticeText(env: OpsEnv, row: PartnerCostRow, answers: readonly PartnerAnswer[], partner: string, version: number, repriced: boolean): string {
   const lines = answers.slice(0, NOTICE_LINES).map((a) => {
     const what = a.cannot_make ? 'cannot make it' : `${a.costs.map((c) => `${c.quantity} pcs: EUR ${c.unit_cost}`).join(', ')} each, ${a.lead_time_days} working days`;
     return `${a.line_no}. ${what}${a.note ? ' (with a note)' : ''}`;
   });
   if (answers.length > NOTICE_LINES) lines.push(`and ${answers.length - NOTICE_LINES} more`);
+  if (repriced) lines.push('The open quote draft has new prices. Look at them on the Approvals page before you approve.');
   return [`${version > 1 ? 'Changed cost' : 'Cost'} from ${partner} for ${row.content.reference}`, ...lines, `${env.SITE_ORIGIN.replace(/\/+$/, '')}/dashboard/requests/${row.rfq_id}`].join('\n');
 }
