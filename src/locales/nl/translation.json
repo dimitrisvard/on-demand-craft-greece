@@ -2209,5 +2209,19 @@
   "mh_article_related_services": "Gerelateerde diensten",
   "mh_home_materials_title": "Materialen waarmee we werken",
   "mh_home_materials_intro": "Metalen en kunststoffen met een eigen pagina: eigenschappen, bewerkingstips en gangbare toleranties.",
-  "mh_home_all_materials": "Alle materialen"
+  "mh_home_all_materials": "Alle materialen",
+  "mh_q_details_later": "Alles hier is optioneel. We vragen het volledige adres wanneer u een offerte accepteert.",
+  "mh_q_marketing": "Stuur mij ook af en toe nieuws en aanbiedingen van Microns Hub per e-mail. Ik kan me op elk moment afmelden.",
+  "mh_q_err_security": "De beveiligingscontrole is mislukt en er is niets opgeslagen. Probeer het over een minuut opnieuw of mail uw bestanden naar info@micronshub.eu.",
+  "mh_quote_success_link": "We hebben u een link gemaild die deze aanvraag in uw portaal opent. De link werkt één keer, binnen 7 dagen, zonder wachtwoord.",
+  "mh_auth_link_title": "Of log in zonder wachtwoord",
+  "mh_auth_link_button": "Mail mij een link",
+  "mh_auth_link_sent": "Als u met dit adres via een link kunt inloggen, hebben we er een gestuurd. De link werkt één keer. Kijk in de spammap als hij niet aankomt.",
+  "mh_portal_details_title": "Gegevens voor de bestelling",
+  "mh_portal_details_intro": "We hebben ze nodig voor de factuur en de levering.",
+  "mh_portal_details_billing": "Factuuradres",
+  "mh_portal_details_delivery": "Afleveradres",
+  "mh_portal_details_same": "Leveren op het factuuradres",
+  "mh_portal_details_no_vat": "Geen btw-nummer? Schrijf ons voordat u accepteert.",
+  "mh_portal_err_details": "Vul het bedrijf, het btw-nummer en de volledige adressen in."
 }

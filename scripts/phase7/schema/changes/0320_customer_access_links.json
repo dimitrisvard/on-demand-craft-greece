@@ -1,0 +1,112 @@
+{
+  "description": "Roadmap WP 2.1: customer_access_links (single-use links for customers without a password; only the hash is stored; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "customer_access_links",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 2.1",
+        "notes": [
+          "One row per link. token_sha256 is the hash of the secret in the link; the secret itself is never stored. purpose has no CHECK, so another purpose needs no migration; the known values, their lifetime and their page are in workers/ops/src/data-plane/auth/access-link.ts. subject_type and subject_id name the record a link is about (portal: the request)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "token_sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "purpose",
+            "type": "text",
+            "nullable": false,
+            "default": "'portal'::text"
+          },
+          {
+            "name": "subject_type",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "subject_id",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "used_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "customer_access_links_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "customer_access_links_token_key",
+            "columns": [
+              "token_sha256"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "customer_access_links_email_lower_check",
+            "sqlite": "\"email\" = lower(\"email\") AND \"email\" <> ''"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "customer_access_links",
+      "index": {
+        "name": "idx_customer_access_links_email",
+        "unique": false,
+        "keys": [
+          "email",
+          "purpose",
+          "created_at DESC"
+        ]
+      }
+    }
+  ]
+}

@@ -68,7 +68,7 @@ export type LlmContent =
   | { type: 'text'; text: string }
   /** At most 5 pages after trimming. */
   | { type: 'pdf'; base64: string }
-  | { type: 'image'; mediaType: 'image/png' | 'image/jpeg'; base64: string };
+  | { type: 'image'; mediaType: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string };
 
 export interface LlmUsage {
   input_tokens: number;

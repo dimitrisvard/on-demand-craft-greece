@@ -11,8 +11,9 @@ export type StepKey = 'parts' | 'contact' | 'review';
 /**
  * skipContact: signed-in customers (portal) see only the delivery part of step 2; their contact comes from the profile
  * prefill, which can lack a last name. Validating fields they cannot see would block them with an invisible error.
+ * emailOnly (quote.no_account): of the contact step only the e-mail address is required.
  */
-export function buildSchemas(t: Translate, opts: { skipContact?: boolean } = {}): Record<StepKey, Yup.AnyObjectSchema> {
+export function buildSchemas(t: Translate, opts: { skipContact?: boolean; emailOnly?: boolean } = {}): Record<StepKey, Yup.AnyObjectSchema> {
   const parts = Yup.object().shape({
     parts: Yup.array()
       .of(
@@ -47,6 +48,8 @@ export function buildSchemas(t: Translate, opts: { skipContact?: boolean } = {})
     latestOfferDate: Yup.string(),
   });
 
+  const needed = (message: string) => (opts.emailOnly ? Yup.string().trim() : Yup.string().trim().required(message));
+
   const contact = opts.skipContact ? Yup.object().shape({ delivery }) : Yup.object().shape({
     companyName: Yup.string(),
     vatId: Yup.string(),
@@ -54,11 +57,11 @@ export function buildSchemas(t: Translate, opts: { skipContact?: boolean } = {})
       street: Yup.string(),
       city: Yup.string(),
       zipCode: Yup.string(),
-      country: Yup.string().required(t('mh_q_err_country', 'Choose the country the parts go to.')),
+      country: needed(t('mh_q_err_country', 'Choose the country the parts go to.')),
     }),
     contact: Yup.object().shape({
-      firstName: Yup.string().trim().required(t('mh_q_err_first_name', 'Enter your first name.')),
-      lastName: Yup.string().trim().required(t('mh_q_err_last_name', 'Enter your last name.')),
+      firstName: needed(t('mh_q_err_first_name', 'Enter your first name.')),
+      lastName: needed(t('mh_q_err_last_name', 'Enter your last name.')),
       email: Yup.string()
         .trim()
         .email(t('mh_q_err_email_format', 'Enter an e-mail address like name@company.com.'))

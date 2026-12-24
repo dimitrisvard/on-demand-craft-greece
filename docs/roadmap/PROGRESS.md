@@ -15,6 +15,8 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
+| 10 | WP 2.1 Quote without an account | done, needs owner test | |
+| 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 
@@ -95,6 +97,20 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
+- **A link in a mail that opens a page without a password = `createAccessLink({ env, driver }, { email, purpose, subject?,
+  language? })`** (`workers/ops/src/data-plane/auth/access-link.ts`), gives `{ id, url, expires_at }` or null and never
+  throws: null = write the mail without the link. A new kind of link = one entry in `ACCESS_PURPOSES` (days, flag,
+  `customersOnly`, page) and its own page, which checks with `readAccessLink()` on GET and uses it up with
+  `consumeAccessLink()` on POST. The secret stands behind `#` in the address and as a hash in `customer_access_links`; never
+  log the url. Only `portal` starts a session; `portal` with `subject: { type: 'rfq', id }` opens that request. An address
+  with a staff, admin, partner or tenant role gets null for `customersOnly` purposes: never show the difference.
+- **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
+  model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
+  No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. **WP 2.6:** uploads get their suggestion from the existing job
+  as soon as the form allows them (a request with an open field); HEIC must become JPEG before the upload.
+- An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
+  (`mail-out/rfq-ack.ts`) first, send `Auto-Submitted: auto-replied`, one `agent_runs` row as the claim.
+- Staff see read values with `FieldValue` / `ReadingTable` / `DrawingPreview` (`src/pages/dashboard/agent/ReadingTable.tsx`).
 - **Search in the published pages:** `searchSite({ db, embed: ports.embed, vectors: makeSiteVectors(env) }, { question, lang, page?,
   topK?, minScore? }, meta)` in `workers/ops/src/site-index/search.ts`: the visitor's page first (path as in the address bar, at most
   half of the places), then the page language, then English. English comes only when places are left: set `minScore`, after
@@ -129,12 +145,69 @@ What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
+- WP 2.1: `create_public_rfq` no longer returns `customer_id` to a visitor who is not signed in, so the answer is the same
+  whether we know the address or not. Nothing on the page used it. The quote form, its success page, `/login` and the portal
+  quote page now ask `GET /api/site-flags`; they look and work as before while the flags are off.
+  The quote mail to a customer without a name begins with the greeting without a name, not with an empty one.
 - WP 1.6: a wrong one-word address (`/en/no-such-page`) answers 404 also when the first database read fails; before, it showed
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
 - WP 4.1: one example page for production partners with invented data, under a signed address that only an admin sees in the
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
+
+### WP 2.2 Switch on e-mail to RFQ
+
+- **Acknowledgement** (`value.ack` of `agent.rfq_intake`, false): after a person confirmed the request in mode `assist`, one mail
+  in the language of the request (14, else English) with the number, the number of files and, while `quote.no_account` is on, the
+  sign-in link. Nothing the sender wrote is repeated. Never in `shadow` or `auto`, to automatic, list, bounce or no-reply senders, to
+  our own addresses, or for platform and directory mails (their contact is only a text in the mail). The "RFQ created"
+  notice says whether it went out. Once per request; an unclear send is not repeated.
+- **Card:** each value the model read with its confidence, low ones "check", and a button "Open drawing": RFQ inbox with the
+  drawing beside the fields. Company, country and deadline too; an uncertain contact field or VAT number is named without its
+  value. Preview only for PDF, PNG and JPEG, with a type set by us. Cards may have 22 lines (were 12).
+- **Suggestion for web requests** (`agent.rfq_suggest`, new, off): material or grade empty or "Not sure", quantity missing, or
+  tolerance "as on the drawing", plus a drawing or photo: the files are read once and the request page shows "Suggested from the
+  files". Stored in the run (`agent_runs`, 90 days); the request is never changed. 40 a day, $10 a month. Only parts of the quote
+  form count (`original_values`), not parts typed in by staff. One request per 10-minute tick, and last in its queue batch,
+  because `agent-events` also carries the owner's decisions. A run stopped by the switch or the cap is taken up again within 48 h.
+- **Checked:** the recorded samples from mail to card (plain, PDF drawing, photo, Techpilot, spam; all invented, model answers
+  **written by hand**), loops, repeats, failed sends, injection text, foreign file paths. Dashboard parts at 390 and 1280 px in
+  Chromium with stubbed data (`screenshots/wp-2-2-reading-390.png`). Resend documentation (key kept 24 h, 409 for another content) and the image limits of the AI
+  provider read on 24 Dec.
+- **Not checked:** a real model answer and its cost per mail (the run and Settings show it), a real mail.
+- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0322 (flag row). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** card limit 12 to 22, number of sample mails, counts of flags and revisions (two of them were
+  already behind since WP 2.1).
+- **Owner:** `OWNER-TASKS.md` C11; text in `docs/roadmap/drafts/reading-requests-with-ai.md`.
+
+### WP 2.1 Quote without an account
+
+- **Form** (`quote.no_account`): only the e-mail address is required. The country starts with the visitor's
+  (`GET /api/visitor-country`, answers only while the flag is on), else the page language's. Quote PDF, dashboard and portal cope with
+  empty names; the company falls back to the name or the address.
+- **Mail and link:** the one confirmation mail gets a button. A GET shows a page and changes nothing; its button (POST) uses
+  the link up, creates or finds the account, links customer rows and requests of that address and opens the request.
+  Used or expired: a page that sends a new link, with the same answer for every address (one a minute, five a day, per IP).
+- **First opening of a link:** an account whose mailbox was never proven loses its old password, sessions and open mails
+  once, because somebody else may have registered the address. Proof = an earlier link, or a password chosen through a
+  recovery mail **from this version on**; older recoveries left no safe trace, so those accounts lose it once too. The page
+  says so to everybody alike; a new password comes from "Forgot your password?".
+- **Never by link:** staff, admin, partner and tenant roles, production partners, deleted accounts. Checked when the link is
+  created and again when it is used.
+- **`/login`:** "E-mail me a link" beside the password. **Accepting:** the portal asks for company, VAT number and addresses;
+  `quote_accept` refuses a customer without them. The VAT number is required; without one the page says to write to us.
+- **News box:** separate, unticked, hidden until its text is approved (`marketing_box`); stored in `consents` with version.
+- **Security check** (`quote.turnstile_enforce`): microns-site verifies the token and tells microns-ops the result in a header that it
+  removes from every visitor's request on every path. The RPC is recognised in every spelling (`isNewRfqPath()`). With either flag: at most 20 requests a day for one address.
+- **Checked:** tests over the real data plane and migrated schema (acceptance path, three-case comparison byte for byte, roles,
+  double use, cross-site posts, no secret in logs or tables). In Chromium at 390 px with the real page, ops code and SQLite: form,
+  mail, link, portal, second use, acceptance with details, link from `/login`; file storage and mail sending were stubs.
+- **Flags:** `quote.no_account`, `quote.turnstile_enforce`, both off. **Migrations:** 0320 (table), 0321 (flags). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** answer of `create_public_rfq` for visitors, lists and counts of tables and flags, names
+  of site settings in the flag list, the rule that the quote form never waits for a security check (now: only with its flag).
+- **Not checked:** real mail, a real Turnstile widget on the quote form, the country header in production.
+- **Owner:** `OWNER-TASKS.md` C10; texts in `docs/roadmap/drafts/quote-without-account.md`.
 
 ### WP 3.1 Site index
 

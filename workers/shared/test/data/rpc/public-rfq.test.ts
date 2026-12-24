@@ -39,7 +39,14 @@ async function world(): Promise<World> {
 
 type RfqResult = Array<{ id: string; rfq_number: string; customer_id: string | null }>;
 
-const asAnon = (w: World, payload: unknown) => w.rpc('create_public_rfq', { p_payload: payload }, w.ctx(ANON), 'rest') as Promise<RfqResult>;
+/** The answer to an anonymous caller names no customer (roadmap WP 2.1); the tests read it from the stored row. */
+const asAnon = async (w: World, payload: unknown): Promise<RfqResult> => {
+  const rows = (await w.rpc('create_public_rfq', { p_payload: payload }, w.ctx(ANON), 'rest')) as Array<{ id: string; rfq_number: string }>;
+  return rows.map((r) => {
+    expect(Object.keys(r)).toEqual(['id', 'rfq_number']);
+    return { ...r, customer_id: w.rows('rfqs', '"id" = ?', r.id)[0].customer_id as string | null };
+  });
+};
 const asUser = (w: World, uid: string, email: string, payload: unknown) =>
   w.rpc('create_public_rfq', { p_payload: payload }, w.ctx(user(uid, email)), 'rest') as Promise<RfqResult>;
 
@@ -216,6 +223,16 @@ describe('create_public_rfq: the customer (F7-11)', () => {
     expect(r.customer_id).toBeNull();
     expect(w.rows('customers')).toEqual(customers);
     expect(w.rows('rfqs', '"customer_id" = ?', C1)).toHaveLength(0);
+  });
+
+  it('the answer is the same for a new address, a known one and one with an account, apart from id and number', async () => {
+    const answers: string[] = [];
+    for (const email of ['fresh@example.test', 'u3@example.test', 'u1@example.test']) {
+      const w = await world();
+      const [r] = (await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, contact_email: email } }, w.ctx(ANON), 'rest')) as Array<Record<string, string>>;
+      answers.push(JSON.stringify([r]).replace(r.id, '<id>').replace(r.rfq_number, '<number>'));
+    }
+    expect(answers).toEqual(Array(3).fill('[{"id":"<id>","rfq_number":"<number>"}]'));
   });
 
   it('an anonymous caller with a new address gets a new unlinked row; without an address no customer', async () => {

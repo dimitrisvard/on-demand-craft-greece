@@ -20,7 +20,7 @@ import {
 
 const EN = CUSTOMER_MESSAGES.en;
 const GROUPS = Object.keys(EN) as CustomerGroup[];
-const VARS = { name: 'Anna Novak', number: 'RFQ-14122026-7', qty: 25, files: 'bracket.step, plate.dxf', phone: '+30 697 007 7401' };
+const VARS = { name: 'Anna Novak', number: 'RFQ-14122026-7', qty: 25, files: 'bracket.step, plate.dxf', count: 3, phone: '+30 697 007 7401' };
 
 /** Every text of a group, rendered and joined (one "e-mail" of that group). */
 function renderGroup(lang: string, group: CustomerGroup): string {

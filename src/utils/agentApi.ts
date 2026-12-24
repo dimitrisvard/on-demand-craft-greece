@@ -102,7 +102,7 @@ export interface AgentApiClient {
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
   downloadFile(key: string, filename: string): Promise<void>;
   /** A stored PDF as an object URL for an in-page preview (revoke it when done). */
-  previewFile(key: string): Promise<PreviewTarget>;
+  previewFile(key: string, type?: string): Promise<PreviewTarget>;
   /** Opens a stored file in a new window (call from the click handler, before any await). */
   openFile(key: string, filename: string): Promise<boolean>;
 }
@@ -185,11 +185,12 @@ function createClient(status: AgentStatus): AgentApiClient {
     async downloadFile(key, filename) {
       await downloadWithAuth(agentFileUrl(key), filename);
     },
-    async previewFile(key) {
+    async previewFile(key, type) {
       const url = agentFileUrl(key);
       const res = await fetchWithAuth(url, { cache: 'no-store' });
       if (!res.ok) throw new AgentApiRequestError('invalid_response', res.status);
-      const blob = await res.blob();
+      const loaded = await res.blob();
+      const blob = type ? new Blob([loaded], { type }) : loaded;
       const href = URL.createObjectURL(blob);
       return { href, revoke: () => URL.revokeObjectURL(href) };
     },

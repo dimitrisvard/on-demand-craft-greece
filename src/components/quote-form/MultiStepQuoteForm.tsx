@@ -3,7 +3,8 @@
 // create_public_rfq RPC with the same payload, per-file upload with progress, retry and a failed state after the
 // request exists (UploadProgressPanel, uploadRfqFile), the success routing and the consent. New here: the draft
 // (values, never files) is kept in localStorage and restored, errors show next to their fields, focus moves to the
-// first one, and "Next" scrolls to the top of the form and focuses the step heading.
+// first one (roadmap WP 2.1: with quote.no_account only the e-mail address is required, and with
+// quote.turnstile_enforce a signed-out visitor sends a security check), and "Next" scrolls to the top of the form and focuses the step heading.
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Formik, Form, type FormikProps, type FormikHelpers } from 'formik';
 import { Check } from 'lucide-react';
@@ -21,6 +22,9 @@ import { materialOptions, surfaceRoughnessOptions, toleranceOptions, surfaceTrea
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { firstVisit } from '@/lib/attribution';
+import { useSiteFlag } from '@/lib/siteFlags';
+import { TURNSTILE_HEADER } from '@/utils/turnstile';
+import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import { QuoteSummary } from './QuoteSummary';
@@ -116,6 +120,10 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const { user } = useAuth();
   const navigate = useNavigate();
   const { getLocalizedPath, currentLanguage } = useLanguage();
+  const noAccount = useSiteFlag('quote.no_account');
+  const marketingBox = noAccount.on && !skipCompanyStep && noAccount.value.marketing_box === true;
+  const checkVisitor = useSiteFlag('quote.turnstile_enforce').on && !user;
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   // Pre-fill company info from customer profile when skipping company step
   useEffect(() => {
@@ -183,7 +191,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     loadProfile();
   }, [skipCompanyStep, user]);
 
-  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep }), [tr, skipCompanyStep]);
+  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep, emailOnly: noAccount.on }), [tr, skipCompanyStep, noAccount.on]);
   const stepKeys: StepKey[] = ['parts', 'contact', 'review'];
   const stepTitles: Record<StepKey, string> = {
     parts: t('mh_quote_stepper_parts', 'Parts'),
@@ -406,34 +414,45 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       // Create the RFQ via a SECURITY DEFINER RPC. Number generation, insertion
       // and parts_details assembly all happen server-side, so the public quote
       // form needs no direct access to the rfqs table under RLS.
-      const { data: rpcResult, error: rfqError } = await (supabase as any).rpc('create_public_rfq', {
-        p_payload: {
-          company_name: values.companyName.trim(),
-          vat_id: values.vatId,
-          address: values.address?.street,
-          city: values.address?.city,
-          zip_code: values.address?.zipCode,
-          country: values.address?.country,
-          contact_first_name: values.contact?.firstName,
-          contact_last_name: values.contact?.lastName,
-          contact_position: values.contact?.position,
-          contact_email: values.contact?.email,
-          contact_phone: values.contact?.phone,
-          mobile: values.contact?.mobile,
-          description: values.generalNotes,
-          due_date: values.delivery.maxDeliveryDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          delivery_speed: values.delivery.speed || null,
-          max_delivery_date: values.delivery.maxDeliveryDate || null,
-          latest_offer_date: values.delivery.latestOfferDate || null,
-          terms_accepted: values.termsAccepted === true,
-          internal_request_number: values.internalRequestNumber || null,
-          language: currentLanguage,
-          is_order: isOrder,
-          // Where the visit began; the server checks it and a request without it is just as good.
-          attribution: firstVisit(),
-          parts: partsDetails,
-        },
-      });
+      const payload = {
+        company_name: values.companyName.trim(),
+        vat_id: values.vatId,
+        address: values.address?.street,
+        city: values.address?.city,
+        zip_code: values.address?.zipCode,
+        country: values.address?.country,
+        contact_first_name: values.contact?.firstName,
+        contact_last_name: values.contact?.lastName,
+        contact_position: values.contact?.position,
+        contact_email: values.contact?.email,
+        contact_phone: values.contact?.phone,
+        mobile: values.contact?.mobile,
+        description: values.generalNotes,
+        due_date: values.delivery.maxDeliveryDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        delivery_speed: values.delivery.speed || null,
+        max_delivery_date: values.delivery.maxDeliveryDate || null,
+        latest_offer_date: values.delivery.latestOfferDate || null,
+        terms_accepted: values.termsAccepted === true,
+        internal_request_number: values.internalRequestNumber || null,
+        language: currentLanguage,
+        is_order: isOrder,
+        // Where the visit began; the server checks it and a request without it is just as good.
+        attribution: firstVisit(),
+        parts: partsDetails,
+        ...(marketingBox && values.marketingOptIn === true ? { marketing_opt_in: true } : {}),
+      };
+      const send = async (token: string | null) => {
+        const call = (supabase as any).rpc('create_public_rfq', { p_payload: payload });
+        return token ? call.setHeader(TURNSTILE_HEADER, token) : call;
+      };
+      const newToken = async () => (checkVisitor ? (await turnstileRef.current?.getToken()) ?? null : null);
+      const token = await newToken();
+      let { data: rpcResult, error: rfqError } = await send(token);
+      // A refused check stored nothing: once more with a fresh token.
+      if (rfqError?.code === 'PT403' && token) {
+        const fresh = await newToken();
+        if (fresh) ({ data: rpcResult, error: rfqError } = await send(fresh));
+      }
 
       if (rfqError) {
         throw rfqError;
@@ -507,11 +526,14 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           title: t('quote_form_submit_error_title', 'Your request was not sent'),
           description: status === 'PGRST429'
             ? t('quote_form_submit_rate_limited', 'Too many requests from your network. Please wait a minute and try again.')
+            : status === 'PT403' || status === 'PT503'
+              ? t('mh_q_err_security', 'The security check did not pass, so nothing was saved. Please try again in a minute, or e-mail your files to info@micronshub.eu.')
             : t('quote_form_submit_error_desc', 'Nothing was saved. Please try again, or e-mail your files to info@micronshub.eu.'),
           variant: "destructive"
         });
       }
     } finally {
+      turnstileRef.current?.reset();
       setSubmitting(false);
     }
   };
@@ -539,8 +561,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
   const renderStep = (formikProps: FormikProps<FormValues>) => {
     switch (stepKey) {
       case 'parts': return <StepPartDetails formikProps={formikProps} />;
-      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} />;
-      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
+      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} />;
+      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
     }
   };
 
@@ -618,6 +640,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
               <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
                 <div className="-mx-5 flex min-w-0 flex-col gap-6 border-y border-mh-rule bg-white px-5 py-6 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6 md:p-8">
                   {renderStep(formikProps)}
+                  {isLast && checkVisitor && <TurnstileWidget ref={turnstileRef} action="quote" />}
                   {currentStep > 0 && (
                     <div className="flex flex-wrap items-center gap-3 border-t border-mh-rule pt-6">
                       <button type="button" onClick={handleBack} className="mh-btn mh-btn-outline">

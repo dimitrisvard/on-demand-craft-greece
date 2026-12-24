@@ -92,8 +92,19 @@ export const FLAG_REGISTRY = {
     summary: 'Turns a quote request that arrives by e-mail into a request in the dashboard and asks you to confirm it.',
     edit: true,
     needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
-    settings: [{ field: 'routes', label: 'Sort platform mails and alerts', type: 'boolean', help: 'Techpilot, tender and Reddit alerts, directory enquiries and forwarding confirmations each take their own way.' }],
+    settings: [
+      { field: 'routes', label: 'Sort platform mails and alerts', type: 'boolean', help: 'Techpilot, tender and Reddit alerts, directory enquiries and forwarding confirmations each take their own way.' },
+      { field: 'ack', label: 'Send the customer a confirmation mail', type: 'boolean', help: 'Only in assist mode and only after you confirmed the request; in the language of the mail, never to platforms or no-reply addresses.' },
+    ],
     cost: { agents: ['rfq_intake'], default_cap_cents: 2000 },
+  },
+  'agent.rfq_suggest': {
+    group: 'sales',
+    label: 'Read drawings of web requests',
+    summary: 'When a customer leaves material, quantity or tolerance open on the website, the AI reads the attached drawing or photo and shows you a suggestion on the request page.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
+    cost: { agents: ['rfq_suggest'], default_cap_cents: 1000 },
   },
   'agent.quote': {
     group: 'sales',
@@ -213,6 +224,26 @@ export const FLAG_REGISTRY = {
       { field: 'quiet_to', label: 'Quiet hours end', type: 'choice', options: FULL_HOURS, help: 'Between these hours only failures come at once; the rest is named in one message afterwards.' },
       { field: 'time_zone', label: 'Time zone of the quiet hours', type: 'choice', options: ['Europe/Athens', 'Europe/Berlin', 'Europe/London', 'UTC'] },
     ],
+  },
+  'quote.no_account': {
+    group: 'quotes',
+    label: 'Quote request with an e-mail address only',
+    summary: 'Customers send files with only an e-mail address and open their portal with a link in the confirmation mail, without a password.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the confirmation mails.' }],
+    settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],
+    public_values: ['marketing_box'],
+  },
+  'quote.turnstile_enforce': {
+    group: 'quotes',
+    label: 'Security check for quote requests',
+    summary: 'A visitor who is not signed in can send a quote request only after the security check of the page has passed.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the security check for the website.' },
+      { kind: 'value', field: 'widget_seen', first: 'Check on the live contact page that the security check appears there, then tick the box.' },
+    ],
+    settings: [{ field: 'widget_seen', label: 'The security check appears on the contact page', type: 'boolean' }],
   },
   'mcp.remote': {
     group: 'reports',

@@ -111,6 +111,8 @@ export type AgentEventV1 =
   | { v: 1; type: 'inbound-reply'; inbound_email_id: string; tenant_id: string }
   | { v: 1; type: 'order-created'; order_id: string; tenant_id: string; source: 'quote' | 'portal' | 'dashboard' }
   | { v: 1; type: 'resume-parked'; run_id: string }
+  /** Read the files of a web request for a suggestion (src/rfq-suggest/). */
+  | { v: 1; type: 'rfq-suggest'; rfq_id: string; tenant_id: string }
   /** notice: the rule of the card (src/notify/rules.ts) when its kind does not say it. */
   | { v: 1; type: 'card'; card: CardV1; run_id: string; notice?: NotifyType }
   | DecisionMessageV1

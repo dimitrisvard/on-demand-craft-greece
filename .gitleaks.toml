@@ -47,3 +47,11 @@ regexes = ['''(?i)your[-_ ]|<[a-z_ -]+>|\$\{?[A-Z_]+|\.\.\.|'[a-z-]+'\s*[,\]]'''
 description = "Synthetic ids and hashes in unit tests (only the entropy rule; the key-format rules still apply there)"
 targetRules = ["generic-api-key"]
 paths = ['''(^|/)tests?/.*\.test\.tsx?$''']
+
+[[allowlists]]
+description = "One line of code that reads a file name (R2 object key) from an object; it holds no value (WP 2.2)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^src/pages/dashboard/agent/ReadingTable\.tsx$''']
+regexes = ['''^\s*const key = attachment\.r2_key;\s*$''']

@@ -1,0 +1,45 @@
+{
+  "prompt": "rfq_intake.extract@v1",
+  "request_sha256": "bf420543c3b2edc8699b4dcdda71c1df3dba699b6b95740672868071296623cf",
+  "case": "fr-photo",
+  "user": [
+    {
+      "type": "text",
+      "text": "<untrusted_email>\nSubject: Demande de prix\nFrom: Luc Martin <l.martin@example.com>\n\nBonjour,\n\nvoici une photo de mon croquis. Pouvez-vous me faire un prix ?\n\nCordialement,\nLuc Martin\n</untrusted_email>\n<attachments>\n<attachment n=\"1\" name=\"IMG_0412.jpg\" kind=\"image\" size_bytes=\"4587\"/>\n</attachments>"
+    },
+    {
+      "type": "text",
+      "text": "<attachment n=\"1\" name=\"IMG_0412.jpg\" kind=\"image\"></attachment>"
+    },
+    {
+      "type": "image",
+      "mediaType": "image/jpeg",
+      "base64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/wAALCAEsAaQBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AOwoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooopkxCwuSGICkkL1P096oaUIhc3P2cxtCQm0xDC9+D6t6n6VVtru8McMj3LPmO2dgUUZ8xtpHA6ccUTXd4qTSLcsAqXMgXYuB5b4UdOmDzWzIXAHlqrHPO5scfkaqatJbpAn2jYxLYRJCArNg9c9h1qlGEgu4vmguHHlIu5cyMuANwPp1PGe9W5LmQaqsIk/cnGTgcNg4TPuOfw9xWhRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRWdda7p1ncNBcXGyVMbl2McZGew96i/4SbSP+fv/AMhv/hR/wk2kf8/f/kN/8KP+Em0j/n7/APIb/wCFH/CTaR/z9/8AkN/8KP8AhJtI/wCfv/yG/wDhR/wk2kf8/f8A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"
+    }
+  ],
+  "response": {
+    "id": "msg_fixture",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-sonnet-5-5",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"company\":{\"value\":null,\"confidence\":0},\"contact_first_name\":{\"value\":\"Luc\",\"confidence\":0.95},\"contact_last_name\":{\"value\":\"Martin\",\"confidence\":0.95},\"contact_email\":{\"value\":\"l.martin@example.com\",\"confidence\":0.97},\"phone\":{\"value\":null,\"confidence\":0},\"vat_id\":{\"value\":null,\"confidence\":0},\"country\":{\"value\":null,\"confidence\":0},\"deadline\":{\"value\":null,\"confidence\":0},\"language\":\"fr\",\"notes\":\"\",\"injection_suspected\":false,\"parts\":[{\"name\":\"plaque\",\"quantity\":{\"value\":25,\"confidence\":0.55},\"material\":{\"value\":null,\"confidence\":0},\"thickness_mm\":{\"value\":3,\"confidence\":0.55},\"finish\":{\"value\":null,\"confidence\":0},\"tolerance\":{\"value\":null,\"confidence\":0},\"process_hint\":\"sheet_metal\",\"attachment_refs\":[1]}]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 1400,
+      "output_tokens": 520,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 1050
+    }
+  },
+  "expected": {
+    "company": null,
+    "country": null,
+    "deadline": null
+  }
+}

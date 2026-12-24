@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSiteFlag } from '@/lib/siteFlags';
 import { trackUserInteraction } from '@/utils/analytics';
 import { CheckCircle2 } from 'lucide-react';
 import { MhButton } from '@/design';
@@ -19,12 +20,15 @@ interface SuccessState {
  * After an anonymous request (rebuild Phase 1, item 4): the number, what was received, what happens next and how to
  * send a missing file. Conversion events are sent by the form itself, once, when the request is created.
  * Design system since p4-misc-pages; no response-time or staffing promise (docs/rebuild/FACTS.md F-13).
+ * While quote.no_account is on (roadmap WP 2.1) the confirmation mail carries a link into the portal: the page says so
+ * instead of offering an account, with the same words for every address.
  * noindex: a confirmation page has nothing to rank for.
  */
 const QuoteSuccess = () => {
   const { t } = useTranslation();
   const { getLocalizedPath } = useLanguage();
   const state = (useLocation().state ?? {}) as SuccessState;
+  const noAccount = useSiteFlag('quote.no_account').on;
   const stored = state.stored ?? [];
   const missing = state.missing ?? [];
   const title = t('mh_quote_success_title', 'Request received');
@@ -89,6 +93,9 @@ const QuoteSuccess = () => {
 
           <section className="mt-10 rounded-[10px] border border-[#BAE6FD] bg-[#F0F9FF] p-5 md:p-6" aria-labelledby="qs-track">
             <h2 id="qs-track" className="font-extrabold text-[18px] tracking-[-0.01em] text-mh-graphite m-0 mb-2">{t('quote_success_track_title', 'Track this request online')}</h2>
+            {noAccount ? (
+              <p className="m-0 mh-muted">{t('mh_quote_success_link', 'We have e-mailed you a link that opens this request in your portal. It works once, within 7 days, and needs no password.')}</p>
+            ) : (<>
             <p className="m-0 mb-3 mh-muted">
               {t('quote_success_track_desc', 'Create an account with the same e-mail address to see the quote and its status in your portal.')}
             </p>
@@ -99,6 +106,7 @@ const QuoteSuccess = () => {
             >
               {t('quote_form_create_account', 'Create an account')}
             </Link>
+            </>)}
           </section>
 
           <div className="mt-10 flex flex-wrap gap-3 border-t border-mh-rule pt-8">

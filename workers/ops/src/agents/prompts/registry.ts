@@ -9,7 +9,8 @@
 //     value.prompts["<step>"] (e.g. "v1"), which rolls back without a deploy.
 //   - Schemas: additionalProperties false on every object, every property required (optional = nullable), no
 //     numeric or length constraints.
-//   - Untrusted e-mail text and attachments go only into the user turn, inside <untrusted_email> and
+//   - Untrusted e-mail text and attachments go only into the user turn, inside <untrusted_email> (a web request:
+//     <untrusted_request>) and
 //     <attachment n="…"> blocks; output schemas carry injection_suspected.
 //   - Sonnet (extract) prompts get one cache_control breakpoint on the last system block; Haiku (classify) prompts
 //     are below the minimum cacheable prefix and are not marked.
@@ -40,6 +41,8 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'rfq_intake.triage@v1': { file: 'rfq_intake/triage.v1.md', schema: 'rfq_intake/triage.v1.schema.json', route: 'classify', max_tokens: 256, effort: null },
   'rfq_intake.extract@v1': { file: 'rfq_intake/extract.v1.md', schema: 'rfq_intake/extract.v1.schema.json', route: 'extract', max_tokens: 4096, effort: 'low' },
   'rfq_intake.classify_process@v1': { file: 'rfq_intake/classify_process.v1.md', schema: 'rfq_intake/classify_process.v1.schema.json', route: 'classify', max_tokens: 256, effort: null },
+  // Roadmap WP 2.2: what the files of a web request show (src/rfq-suggest/read.ts).
+  'rfq_suggest.extract@v1': { file: 'rfq_suggest/extract.v1.md', schema: 'rfq_suggest/extract.v1.schema.json', route: 'extract', max_tokens: 4096, effort: 'low' },
   'quote.price_notes@v1': { file: 'quote/price_notes.v1.md', schema: 'quote/price_notes.v1.schema.json', route: 'extract', max_tokens: 2048, effort: 'medium' },
   'quote.cover_email@v1': { file: 'quote/cover_email.v1.md', schema: 'quote/cover_email.v1.schema.json', route: 'extract', max_tokens: 2048, effort: 'low' },
   'quote.classify_reply@v1': { file: 'quote/classify_reply.v1.md', schema: 'quote/classify_reply.v1.schema.json', route: 'classify', max_tokens: 256, effort: null },

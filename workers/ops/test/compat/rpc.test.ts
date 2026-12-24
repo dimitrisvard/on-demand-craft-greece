@@ -43,6 +43,12 @@ async function customerRows(): Promise<Array<Record<string, unknown>>> {
   return world.rows('customers');
 }
 
+/** An anonymous answer names no customer (roadmap WP 2.1): the stored one. */
+async function storedCustomer(rfq: { id: string; customer_id?: string | null }): Promise<unknown> {
+  expect(rfq).not.toHaveProperty('customer_id');
+  return (await world.rows('rfqs')).find((r) => r.id === rfq.id)?.customer_id;
+}
+
 describe('create_public_rfq: the customer of the RFQ (F7-11)', () => {
   it('signed in with its own row: that row; the row is not changed', async () => {
     const before = (await customerRows()).find((r) => r.id === world.customerId);
@@ -72,22 +78,23 @@ describe('create_public_rfq: the customer of the RFQ (F7-11)', () => {
     const id = crypto.randomUUID();
     await seedRows(world, { customers: [{ id, email: 'walk-in@example.test', company_name: 'Walk-in', user_id: null }] });
     const rfq = await publicQuote(await world.client('anon'), { isOrder: false, email: 'Walk-In@Example.test' });
-    expect(rfq.customer_id).toBe(id);
+    expect(await storedCustomer(rfq)).toBe(id);
   });
 
   it("anonymous with the e-mail of an account's row: no customer, and the account's rows unchanged", async () => {
     const before = await customerRows();
     const rfq = await publicQuote(await world.client('anon'), { isOrder: false, email: world.accounts.customer.email });
-    expect(rfq.customer_id).toBeNull();
+    expect(await storedCustomer(rfq)).toBeNull();
     expect(await customerRows()).toEqual(before);
   });
 
   it('anonymous with a new e-mail: a new unlinked row; without an e-mail: no customer', async () => {
     const rfq = await publicQuote(await world.client('anon'), { isOrder: false, email: 'first-time@example.test' });
-    expect((await customerRows()).find((r) => r.id === rfq.customer_id)).toMatchObject({ email: 'first-time@example.test', user_id: null });
+    const customer = await storedCustomer(rfq);
+    expect((await customerRows()).find((r) => r.id === customer)).toMatchObject({ email: 'first-time@example.test', user_id: null });
     const { data, error } = await (await world.client('anon')).rpc('create_public_rfq', { p_payload: { company_name: 'No Mail Ltd', parts: [] } });
     expect(error).toBeNull();
-    expect((data as Array<{ customer_id: string | null }>)[0].customer_id).toBeNull();
+    expect(await storedCustomer((data as Array<{ id: string }>)[0])).toBeNull();
   });
 });
 

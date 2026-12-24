@@ -251,6 +251,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   partner_cost_requests: SERVER,
   // Roadmap WP 3.1: what the search index of the website holds (server only).
   site_index_pages: SERVER,
+  // Roadmap WP 2.1: sign-in links for customers without a password (server only; token hashes).
+  customer_access_links: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

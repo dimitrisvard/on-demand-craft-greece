@@ -2210,5 +2210,19 @@
   "mh_article_related_services": "Liittyvät palvelut",
   "mh_home_materials_title": "Materiaalit, joita työstämme",
   "mh_home_materials_intro": "Metallit ja muovit omilla sivuillaan: ominaisuudet, työstöohjeet ja tyypilliset toleranssit.",
-  "mh_home_all_materials": "Kaikki materiaalit"
+  "mh_home_all_materials": "Kaikki materiaalit",
+  "mh_q_details_later": "Kaikki tiedot tässä ovat vapaaehtoisia. Kysymme koko osoitetta, kun hyväksyt tarjouksen.",
+  "mh_q_marketing": "Lähettäkää minulle silloin tällöin myös Microns Hubin uutisia ja tarjouksia sähköpostitse. Voin perua tilauksen milloin tahansa.",
+  "mh_q_err_security": "Turvatarkistus epäonnistui, eikä mitään tallennettu. Yritä uudelleen minuutin kuluttua tai lähetä tiedostot osoitteeseen info@micronshub.eu.",
+  "mh_quote_success_link": "Lähetimme sinulle sähköpostitse linkin, joka avaa tämän pyynnön portaalissasi. Se toimii kerran, 7 päivän ajan, ilman salasanaa.",
+  "mh_auth_link_title": "Tai kirjaudu ilman salasanaa",
+  "mh_auth_link_button": "Lähetä minulle linkki",
+  "mh_auth_link_sent": "Jos tällä osoitteella voi kirjautua linkillä, lähetimme siihen linkin. Se toimii kerran. Tarkista roskapostikansio, jos viestiä ei tule.",
+  "mh_portal_details_title": "Tilauksen tiedot",
+  "mh_portal_details_intro": "Tarvitsemme ne laskua ja toimitusta varten.",
+  "mh_portal_details_billing": "Laskutusosoite",
+  "mh_portal_details_delivery": "Toimitusosoite",
+  "mh_portal_details_same": "Toimitus laskutusosoitteeseen",
+  "mh_portal_details_no_vat": "Ei ALV-tunnusta? Kirjoita meille ennen hyväksymistä.",
+  "mh_portal_err_details": "Täytä yritys, ALV-tunnus ja osoitteet kokonaan."
 }

@@ -2210,5 +2210,19 @@
   "mh_article_related_services": "Kapcsolódó szolgáltatások",
   "mh_home_materials_title": "Anyagok, amelyekkel dolgozunk",
   "mh_home_materials_intro": "Fémek és műanyagok saját adatoldallal: tulajdonságok, megmunkálási tudnivalók és szokásos tűrések.",
-  "mh_home_all_materials": "Összes anyag"
+  "mh_home_all_materials": "Összes anyag",
+  "mh_q_details_later": "Itt minden mező kitöltése önkéntes. A teljes címet az árajánlat elfogadásakor kérjük.",
+  "mh_q_marketing": "Kérem, küldjenek időnként híreket és ajánlatokat is a Microns Hubtól e-mailben. Bármikor leiratkozhatok.",
+  "mh_q_err_security": "A biztonsági ellenőrzés nem sikerült, semmit sem mentettünk. Próbálja újra egy perc múlva, vagy küldje el a fájlokat az info@micronshub.eu címre.",
+  "mh_quote_success_link": "E-mailben elküldtük a hivatkozást, amely megnyitja ezt a kérést a portálján. Egyszer, 7 napon belül használható, jelszó nélkül.",
+  "mh_auth_link_title": "Vagy lépjen be jelszó nélkül",
+  "mh_auth_link_button": "Hivatkozást kérek e-mailben",
+  "mh_auth_link_sent": "Ha ezzel a címmel lehet hivatkozással belépni, elküldtük a hivatkozást. Egyszer használható. Ha nem érkezik meg, nézze meg a levélszemét mappát.",
+  "mh_portal_details_title": "A megrendelés adatai",
+  "mh_portal_details_intro": "A számlához és a szállításhoz szükségesek.",
+  "mh_portal_details_billing": "Számlázási cím",
+  "mh_portal_details_delivery": "Szállítási cím",
+  "mh_portal_details_same": "Szállítás a számlázási címre",
+  "mh_portal_details_no_vat": "Nincs közösségi adószáma? Írjon nekünk, mielőtt elfogadja.",
+  "mh_portal_err_details": "Adja meg a céget, a közösségi adószámot és a teljes címeket."
 }
