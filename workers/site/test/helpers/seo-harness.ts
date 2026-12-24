@@ -50,6 +50,8 @@ export type FailureMode = 'status500' | 'throw' | 'hang';
 export interface Failure {
   match: string;
   mode: FailureMode;
+  /** Only the first N matching calls fail (default: every one). */
+  times?: number;
 }
 
 export interface FixtureOptions {
@@ -67,6 +69,7 @@ export class FixtureFetch {
   readonly calls: string[] = [];
   readonly unknown: string[] = [];
   readonly shellFetches: string[] = [];
+  private readonly failed = new Map<Failure, number>();
 
   constructor(private readonly options: FixtureOptions = {}) {}
 
@@ -84,12 +87,13 @@ export class FixtureFetch {
     const headers = new Headers(init?.headers);
     this.calls.push(`${url} | apikey=${headers.get('apikey')} | authorization=${headers.get('authorization')}`);
 
-    const failure = this.options.failures?.find((f) => url.includes(f.match));
+    const failure = this.options.failures?.find((f) => url.includes(f.match) && (this.failed.get(f) ?? 0) < (f.times ?? Infinity));
+    if (failure) this.failed.set(failure, (this.failed.get(failure) ?? 0) + 1);
     if (failure?.mode === 'status500') return new Response('{"message":"boom"}', { status: 500 });
     if (failure?.mode === 'throw') throw new TypeError('network error (test)');
     if (failure?.mode === 'hang') return new Promise<Response>(() => {});
 
-    const recorded = REST[url];
+    const recorded = REST[url] ?? this.options.overrides?.filter((o) => 'body' in o && url.includes(o.match)).map((o) => ({ status: 200, body: o.body }))[0];
     if (!recorded && this.options.emptyForUnknown) {
       return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
     }

@@ -3,10 +3,17 @@ name: SEO audit (live site)
 # SEO work order 2026-12-15, Phase 9: keep it fixed. Every run starts with the unit tests of the checks.
 #   - after every successful site release: fast audit of production (sitemap sample, no crawl closure), called by
 #     cf-deploy-main.yml (pull_request and workflow_run triggers never fire for the bot-made merges)
-#   - nightly 04:40 UTC (after the 03:20 link pass): full crawl to closure
+#   - nightly 04:40 UTC (after the 03:20 link pass and the 04:10 repairs): full crawl to closure
 # Every audit run uploads the CSV files and summary as an artifact (layout of docs/seo-audit-2026-12-15/) and
-# writes the summary table to the job summary. A check listed in scripts/seo-audit/baseline.json as at target
-# that is no longer at target fails the run (regression guard); open items are reported, not failed.
+# writes the summary table to the job summary.
+#
+# The gate (roadmap WP 1.6): a run is red when a check is worse than recorded in scripts/seo-audit/baseline.json, and
+# only then; rules in scripts/seo-audit/gate.ts. Open items are reported, not failed.
+#   - job alert, after a deploy only: one Telegram message through the Workflow site-alert of microns-ops. It may fail or be
+#     refused without any effect on the run: the red run is the signal.
+#   - job record, full audit only: check names and addresses of the findings into D1 (site_findings), for the nightly
+#     repair and the daily digest. It runs after a red audit too.
+# Repository secrets for these two jobs: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (as cf-ops.yml).
 
 on:
   # After every site release: called by cf-deploy-main.yml (job seo-audit) with mode fast.
@@ -16,6 +23,11 @@ on:
         type: string
         required: false
         default: fast
+      alert:
+        description: 'Telegram message when the audit fails'
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: '40 4 * * *'
   workflow_dispatch:
@@ -30,6 +42,9 @@ on:
 permissions:
   contents: read
 
+env:
+  WRANGLER_SEND_METRICS: "false"
+
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -38,12 +53,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --experimental-strip-types --test scripts/seo-audit/checks.test.ts
+      - run: node --experimental-strip-types --test scripts/seo-audit/checks.test.ts scripts/seo-audit/gate.test.ts
 
   audit:
     needs: unit
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      regressed: ${{ steps.gate.outputs.regressed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,6 +73,14 @@ jobs:
           flags=""
           if [ "$MODE" = "fast" ]; then flags="--fast"; fi
           node --experimental-strip-types scripts/seo-audit/audit.ts $flags --out seo-audit-out --strict scripts/seo-audit/baseline.json
+      - name: What got worse
+        id: gate
+        if: always()
+        run: |
+          list='[]'
+          if [ -f seo-audit-out/gate.json ]; then list=$(jq -c '[.regressed[].key]' seo-audit-out/gate.json); fi
+          echo "regressed=$list" >> "$GITHUB_OUTPUT"
+          jq -r '.regressed[] | "::error title=Worse than the baseline::\(.label): \(.bad), recorded \(.limit)"' seo-audit-out/gate.json 2>/dev/null || true
       - name: Job summary
         if: always()
         run: cat seo-audit-out/summary.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -65,3 +90,69 @@ jobs:
           name: seo-audit-${{ github.run_id }}
           path: seo-audit-out/
           retention-days: 90
+          overwrite: true
+
+  alert:
+    name: Telegram message
+    needs: [unit, audit]
+    if: always() && inputs.alert && github.ref == 'refs/heads/main' && !cancelled() && needs.audit.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/ops/package-lock.json
+      - name: Install workers/ops dependencies (wrangler)
+        working-directory: workers/ops
+        run: npm ci
+      - name: Start the Workflow site-alert
+        working-directory: workers/ops
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          REGRESSED: ${{ needs.audit.outputs.regressed || '[]' }}
+        run: |
+          params=$(jq -cn --arg id "$GITHUB_RUN_ID" --argjson checks "$REGRESSED" '{run_id: $id, checks: $checks}')
+          npx wrangler workflows trigger site-alert "$params" --id "site-alert-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+  record:
+    name: Findings into D1
+    needs: audit
+    # Only the full audit of main: the fast one sees a sample and could not tell what is fixed.
+    if: always() && !cancelled() && (inputs.mode || 'full') == 'full' && github.ref == 'refs/heads/main' && (needs.audit.result == 'success' || needs.audit.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: seo-audit-record
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/ops/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: seo-audit-${{ github.run_id }}
+          path: seo-audit-out
+      - name: Install workers/ops dependencies (wrangler)
+        working-directory: workers/ops
+        run: npm ci
+      - name: Write the findings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ ! -f seo-audit-out/findings.json ]; then
+            echo "::warning title=No findings::The audit stopped before it wrote its findings; site_findings is unchanged."
+            exit 0
+          fi
+          node --experimental-strip-types scripts/seo-audit/findings.ts seo-audit-out/findings.json > "$RUNNER_TEMP/findings.sql"
+          cd workers/ops
+          npx wrangler d1 execute microns-db --remote --yes --file "$RUNNER_TEMP/findings.sql"
+          npx wrangler d1 execute microns-db --remote --json --command "SELECT check_name, count(*) AS open_findings FROM site_findings WHERE fixed_at IS NULL GROUP BY check_name ORDER BY check_name" | jq -c '.[0].results'

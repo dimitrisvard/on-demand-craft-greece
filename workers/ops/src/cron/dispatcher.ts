@@ -92,7 +92,7 @@ export interface DispatcherReport {
 export function flagKeyFor(agent: string): AgentFlagKey | null {
   if (agent === 'quote.reply_poller') return 'agent.quote';
   const key = `agent.${agent}`;
-  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest'];
+  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest', 'agent.site_repair'];
   return (known as readonly string[]).includes(key) ? (key as AgentFlagKey) : null;
 }
 
