@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0312_intake_routes+1fab398b2310',
+  version: '0314_partner_cost_requests+095ae51ea430',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1508,6 +1508,36 @@ export const SCHEMA: SchemaMeta = {
         { name: 'note', kind: 'text', pgType: 'text', nullable: true, default: null },
       ],
     },
+    partner_cost_requests: {
+      name: 'partner_cost_requests', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'partner_cost_requests_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+        { name: 'partner_cost_requests_partner_id_fkey', columns: ['partner_id'], refTable: 'production_partners', refColumns: ['id'], onDelete: 'SET NULL' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'partner_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'draft\'', json: 'draft' } },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'en\'', json: 'en' } },
+        { name: 'content', kind: 'json', pgType: 'jsonb', nullable: false, default: null },
+        { name: 'answers', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'answer_version', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'remind', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '1', json: true } },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'sent_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'reminded_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'submitted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'last_error', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     partner_ratings: {
       name: 'partner_ratings', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -2514,6 +2544,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   outbound_link_pool: [
     { name: 'outbound_link_pool_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  partner_cost_requests: [
+    { name: 'partner_cost_requests_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   partner_ratings: [
     { name: 'partner_ratings_pkey', columns: ['id'], primary: true, where: null, expression: false },

@@ -105,6 +105,8 @@ describe('which keys', () => {
   it('public keys: quote.*, site.* and portal.* only', () => {
     expect(publicFlagKeys(TEST)).toEqual(['quote.test_box', 'site.locked']);
     expect(publicFlagKeys().every((k) => /^(quote|site|portal)\./.test(k))).toBe(true);
+    // A flag of staff and partners only: visitors do not learn of it.
+    expect(publicFlagKeys()).not.toContain('quote.partner_cost_link');
   });
 });
 

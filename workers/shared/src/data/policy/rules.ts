@@ -245,6 +245,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   notice_log: SERVER,
   // Roadmap WP 1.5: sender rules of the mail routing (server only; staff change them through /api/agent/start).
   intake_routes: SERVER,
+  // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
+  partner_cost_requests: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

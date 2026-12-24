@@ -676,6 +676,15 @@ const TENDERS: TableSpec = {
   unique: [pkey('tenders'), plainKey('tenders_country_code_tender_reference_key', ['country_code', 'tender_reference'])],
 };
 
+// Roadmap WP 4.1 (schema change 0314): cost requests to production partners.
+const PARTNER_COST_REQUESTS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ status: 'draft', language: 'en', answers: [], answer_version: 0, remind: true, partner_id: null, sent_at: null, reminded_at: null, submitted_at: null, last_error: null, created_by: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'rfq_id', 'status', 'content', 'expires_at'],
+  checks: [],
+  unique: [pkey('partner_cost_requests')],
+};
+
 const NOTICE_LOG: TableSpec = {
   id: true,
   defaults: (now) => ({ error: null, subject_type: null, subject_id: null, created_at: iso(now) }),
@@ -713,6 +722,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   consents: CONSENTS,
   business_events: BUSINESS_EVENTS,
   drafts: DRAFTS,
+  partner_cost_requests: PARTNER_COST_REQUESTS,
   notice_log: NOTICE_LOG,
   intake_routes: INTAKE_ROUTES_SPEC,
   tenders: TENDERS,

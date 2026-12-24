@@ -133,6 +133,12 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      added the address just now**. Never do it for a message that comes on another day. No message? Look in Dashboard → RFQ inbox.
   3. Gmail → Settings → **Filters** → create one filter each for customer requests, Techpilot notifications and alert mails
      (F5Bot, TED saved searches, wlw, Europages), with the action "Forward it to `rfq@rfq.micronshub.eu`". Do not forward all mail.
+- **C7 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
+  1. Tap **Show the example address**, choose Greek and open it. The parts are invented and nothing is saved.
+  2. Send the address to your partner and ask him what is unclear or missing. The switch can stay off for this.
+  3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,
+     **Ask partner for cost** shows the whole mail and every file before anything is sent. Look into the files: a drawing often
+     has the customer's name in its title block. Try it first with yourself as the partner.
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
