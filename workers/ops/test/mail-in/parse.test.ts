@@ -16,9 +16,9 @@ async function kinds(name: string) {
 }
 
 describe('MIME fixtures', () => {
-  it('the fixture set holds 13 synthetic messages with example domains only', () => {
+  it('the fixture set holds 14 synthetic messages with example domains only', () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith('.eml')).sort();
-    expect(files).toHaveLength(13);
+    expect(files).toHaveLength(14);
     for (const f of files) {
       const text = readFileSync(new URL(f, DIR), 'utf8');
       for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g)) {

@@ -1,0 +1,11 @@
+From: TED <no-reply@ted.europa.eu>
+To: rfq@example.com
+Subject: Your saved search: 2 new notices
+Date: Mon, 05 Oct 2026 14:30:00 +0100
+Message-ID: <ted-1@mail.example.com>
+Authentication-Results: mx.example.net; spf=pass smtp.mailfrom=ted.europa.eu; dkim=pass header.d=ted.europa.eu; dmarc=pass header.from=ted.europa.eu
+Precedence: bulk
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>New notices</p><p><a href="https://ted.europa.eu/en/notice/-/detail/123456-2026">Example Agency: machined steel parts</a></p><p><a href="https://ted.europa.eu/en/notice/123457-2026/html">Example City: sheet metal enclosures</a></p></body></html>

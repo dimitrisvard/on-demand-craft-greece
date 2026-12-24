@@ -1592,7 +1592,7 @@
   },
   {
    "id": "S057",
-   "file_line": "api/tender-scan.js:173",
+   "file_line": "api/tender-scan.js:175",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -1620,7 +1620,7 @@
   },
   {
    "id": "S058",
-   "file_line": "api/tender-scan.js:201",
+   "file_line": "api/tender-scan.js:203",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -1648,7 +1648,7 @@
   },
   {
    "id": "S059",
-   "file_line": "api/tender-scan.js:211",
+   "file_line": "api/tender-scan.js:213",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -1670,7 +1670,7 @@
   },
   {
    "id": "S060",
-   "file_line": "api/tender-scan.js:237",
+   "file_line": "api/tender-scan.js:239",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -1692,7 +1692,7 @@
   },
   {
    "id": "S061",
-   "file_line": "api/tender-scan.js:244",
+   "file_line": "api/tender-scan.js:246",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -1718,8 +1718,63 @@
    "result_shape": "none"
   },
   {
+   "id": "S226",
+   "file_line": "api/tender-scan.js:268",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "select",
+   "select": "id, tender_reference",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "country_code",
+     "literal": "EU"
+    },
+    {
+     "operator": "eq",
+     "column": "portal_name",
+     "literal": "TED (e-mail alert)"
+    },
+    {
+     "operator": "in",
+     "column": "tender_reference"
+    }
+   ],
+   "modifiers": [],
+   "result_shape": "array"
+  },
+  {
+   "id": "S227",
+   "file_line": "api/tender-scan.js:276",
+   "kind": "postgrest",
+   "via": "supabase-js",
+   "principal": "service",
+   "table": "tenders",
+   "operation": "update",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id"
+    }
+   ],
+   "modifiers": [],
+   "write": {
+    "payload_shape": "object",
+    "payload_keys": [
+     "country_code",
+     "tender_reference"
+    ],
+    "payload_literals": {},
+    "options": {}
+   },
+   "result_shape": "none"
+  },
+  {
    "id": "S062",
-   "file_line": "api/tender-scan.js:262",
+   "file_line": "api/tender-scan.js:294",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",

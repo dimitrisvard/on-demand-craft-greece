@@ -660,6 +660,22 @@ const DRAFTS: TableSpec = {
   unique: [pkey('drafts'), plainKey('drafts_channel_dedupe_key', ['channel', 'dedupe_key'])],
 };
 
+// Roadmap WP 1.5 (schema change 0312): sender rules of the mail routing, and the tenders an alert mail adds.
+const INTAKE_ROUTES_SPEC: TableSpec = {
+  id: true,
+  defaults: (now) => ({ subject_pattern: '', enabled: true, note: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'sender_pattern', 'subject_pattern', 'route', 'enabled'],
+  checks: [],
+  unique: [pkey('intake_routes'), plainKey('intake_routes_sender_subject_key', ['sender_pattern', 'subject_pattern'])],
+};
+const TENDERS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'country_code', 'country_name', 'portal_name', 'title'],
+  checks: [],
+  unique: [pkey('tenders'), plainKey('tenders_country_code_tender_reference_key', ['country_code', 'tender_reference'])],
+};
+
 const NOTICE_LOG: TableSpec = {
   id: true,
   defaults: (now) => ({ error: null, subject_type: null, subject_id: null, created_at: iso(now) }),
@@ -698,6 +714,8 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   business_events: BUSINESS_EVENTS,
   drafts: DRAFTS,
   notice_log: NOTICE_LOG,
+  intake_routes: INTAKE_ROUTES_SPEC,
+  tenders: TENDERS,
 };
 
 /** Seven tables created by the agent-layer migration. */
@@ -732,6 +750,8 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   business_events: [['id'], ['event_key']],
   drafts: [['id'], ['channel', 'dedupe_key']],
   notice_log: [['id'], ['notice_key']],
+  intake_routes: [['id'], ['sender_pattern', 'subject_pattern']],
+  tenders: [['id'], ['country_code', 'tender_reference']],
 };
 
 /** Foreign-key actions on delete of a parent row that the RPCs and the retention purge exercise. */

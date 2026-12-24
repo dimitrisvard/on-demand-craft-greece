@@ -11,8 +11,17 @@
 //   parse-and-store     raw MIME from R2, attachments to email/<sha>/att/<n>-<safe> (ZIP entries streamed), the
 //                       quote-stripped text to email/<sha>/body.txt, inbound_emails.attachments, body_excerpt
 //                       (first 4,000 characters), status 'parsed'
+//   route               roadmap WP 1.5, while value.routes is true: the sender rules (table intake_routes) or the choice
+//                       of staff in the inbox; classification.route and route_by. No match: everything below as before.
+//                       'request' and 'directory_enquiry' go on below; the others end in one of these ways:
+//     route-ignore      mail 'rejected', no notice
+//     route-store       no parser registered yet (src/intake-routes/handlers.ts): mail 'parsed', run 'skipped'
+//     route-read        the handler reads the mail; not readable: mail 'needs_review' with a notice
+//     route-message, route-close   a handler with a message for the owner (its text is in no step result)
+//     request-route-confirmation, wait-route-confirmed, route-apply   a handler that writes rows. A human confirms unless
+//                       mode 'auto' and the sender is authenticated: a route is no proof of the sender. shadow: notice only
 //   triage-rules        auto replies, bounces and bulk mail decided without a model
-//   triage              rfq_intake.triage@v1 when the rules did not decide
+//   triage              rfq_intake.triage@v1 when the rules did not decide; always for a routed request
 //   end-non-rfq         spam / auto_reply / other: mail 'spam' or 'rejected', run 'skipped' (notice for 'other')
 //   hand-to-replies     a reply: agent-events 'inbound-reply', run 'succeeded'; while agent.quote is off nothing would
 //                       handle it, so the mail goes to 'needs_review' with a notice and the run is 'skipped'
@@ -59,6 +68,8 @@ import {
   intakeCard,
   notRfqCard,
   replyHeldCard,
+  routedMailCard,
+  routeItemsCard,
   shadowCard,
   VERB_PROCESS,
   type FollowUpCardInput,
@@ -79,6 +90,8 @@ import { bodyExcerpt, getInboundEmail, updateInboundEmail, type InboundEmailRow,
 import { agentFileRow, insertAgentFiles, type RfqFileRow } from '../db/repos/rfq-files';
 import { createEmailRfq, customerCandidates, getRfq } from '../db/repos/rfqs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { ROUTE_HANDLERS, type HandledRoute, type RouteHandlers, type RouteMail } from '../intake-routes/handlers';
+import { routeOfMail, staffRoute, type RouteTag } from '../intake-routes/rules';
 import type { AttachmentRecord } from '../mail-in/attachments';
 import { storeAttachments } from '../mail-in/attachments';
 import { authResultsOf, CF_AUTHSERV_ID } from '../mail-in/auth-results';
@@ -101,6 +114,7 @@ import {
   partCount,
   processRules,
   rfqPayload,
+  routedKind,
   triageRules,
   type CardReason,
   type ClassifyProcessV1,
@@ -153,6 +167,7 @@ export type IntakeOutcome =
   | 'reply_held'
   | 'attached'
   | 'ignored'
+  | 'routed'
   | 'shadow'
   | 'timed_out'
   | 'not_rfq'
@@ -175,6 +190,8 @@ export interface IntakeDeps {
   match?: (db: Ports['db'], h: ReplyHeaders, o: { tenant_id: string; rules?: ReadonlyArray<1 | 2 | 3 | 4> }) => Promise<ReplyMatch>;
   /** Trusted authserv-id of Authentication-Results (CF_AUTHSERV_ID); tests pass their own. */
   authserv?: string | null;
+  /** Handlers of the mail routes; tests pass their own. */
+  handlers?: RouteHandlers;
 }
 
 const AGENT = 'rfq_intake' as const;
@@ -455,9 +472,26 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     records = parsed.attachments;
     const signals = parsed.signals;
 
+    // 1b route
+    const routed = await run('route', DB, async (): Promise<(RouteTag & { platform: boolean }) | null> => {
+      const row = await readRow();
+      const chosen = staffRoute(row.classification);
+      const flag = await readFlag(env, FLAG, tenant);
+      const byRule = flag.value.routes === true ? await routeOfMail(db, row.from_email, row.subject) : null;
+      const route = chosen ?? (byRule === 'request' ? null : byRule);
+      if (!route) return null;
+      const tag: RouteTag = { route, route_by: chosen ? 'staff' : 'rule' };
+      await updateInboundEmail(db, id, { classification: { ...tag } });
+      return { ...tag, platform: byRule === 'techpilot' };
+    });
+    const tag: Partial<RouteTag> = routed ? { route: routed.route, route_by: routed.route_by } : {};
+    if (routed && routed.route !== 'request' && routed.route !== 'directory_enquiry') return await handleRoute(routed.route, signals.dmarc_pass);
+    const forced = routed ? { route: routed.route as 'request' | 'directory_enquiry', by: routed.route_by, platform: routed.platform } : null;
+    const directory = forced?.route === 'directory_enquiry';
+
     // 2 triage-rules, 3 triage
-    const rules = await run('triage-rules', PURE, async () => triageRules(signals));
-    const triage: TriageV1 = rules.kind
+    const rules = await run('triage-rules', PURE, async () => (forced ? { kind: null, reason: 'routed' } : triageRules(signals)));
+    const triaged: TriageV1 = rules.kind
       ? { kind: rules.kind, language: 'und', injection_suspected: false, confidence: 1 }
       : await llmStep<TriageV1, TriageV1>('triage', LLM_CLASSIFY, prompts.triage, async () => classifyContent(await emailForModel(), records), async (v) => ({
           kind: v.kind,
@@ -465,12 +499,13 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
           injection_suspected: v.injection_suspected === true,
           confidence: v.confidence,
         }));
+    const triage: TriageV1 = forced ? { ...triaged, kind: routedKind(triaged.kind, forced) } : triaged;
 
     // 3a end-non-rfq
     if (triage.kind === 'spam' || triage.kind === 'auto_reply' || triage.kind === 'other') {
       const kind = triage.kind;
       await run('end-non-rfq', DB, async () => {
-        await updateInboundEmail(db, id, { kind, status: kind === 'spam' ? 'spam' : 'rejected', classification: { triage: rules.kind ? 'rules' : 'model', reason: rules.reason, confidence: triage.confidence } });
+        await updateInboundEmail(db, id, { kind, status: kind === 'spam' ? 'spam' : 'rejected', classification: { ...tag, triage: rules.kind ? 'rules' : 'model', reason: rules.reason, confidence: triage.confidence } });
         await closeRun(db, run_id, { status: 'skipped', output: { kind, reason: rules.kind ? rules.reason : 'model' } }, acc);
         if (kind === 'other') {
           const row = await readRow();
@@ -504,6 +539,8 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     }
 
     const kind: 'rfq' | 'techpilot' = triage.kind === 'techpilot' ? 'techpilot' : 'rfq';
+    /** The mail comes from a platform: the customer is the contact in its text, not the sender. */
+    const contactKind = directory ? 'techpilot' : kind;
     const source: 'email' | 'techpilot' = kind === 'techpilot' ? 'techpilot' : 'email';
 
     // 4 thread-check
@@ -520,7 +557,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     if (thread.matched) {
       const follow = await flagGate('attach');
       const check = await run('follow-up-decide', DB, async () => {
-        const d4 = decideFollowUp({ mode: follow.mode, match_confidence: thread.confidence, min_confidence: follow.min_confidence, dmarc_pass: signals.dmarc_pass, injection_suspected: triage.injection_suspected });
+        const d4 = decideFollowUp({ mode: follow.mode, match_confidence: thread.confidence, min_confidence: follow.min_confidence, dmarc_pass: signals.dmarc_pass, forwarded: signals.forwarded === true, injection_suspected: triage.injection_suspected });
         const row = await readRow();
         const rfq = await getRfq(db, thread.rfq_id);
         const card: FollowUpCardInput = {
@@ -541,7 +578,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
 
       if (check.mode === 'shadow') {
         await run('shadow-follow-up', DB, async () => {
-          await updateInboundEmail(db, id, { kind, classification: { triage: 'model', follow_up_rule: thread.rule, confidence: thread.confidence } });
+          await updateInboundEmail(db, id, { kind, classification: { ...tag, triage: 'model', follow_up_rule: thread.rule, confidence: thread.confidence } });
           await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', follow_up: true, rule: thread.rule, rfq_id: thread.rfq_id, needs_card: check.needs_card, reasons: check.reasons } }, acc);
           await sendNotice(env, ports, 'mail_notice', followUpShadowCard(check.card, check.needs_card), run_id);
           return true;
@@ -653,9 +690,9 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     const customer = await run('dedupe-customer', DB, async () => {
       const row = await readRow();
       const x = row.parsed as unknown as RfqExtractV1 | null;
-      const contact = contactEmailFor(kind, row.from_email, x?.contact_email?.value ?? null, await readBodyText());
+      const contact = contactEmailFor(contactKind, row.from_email, x?.contact_email?.value ?? null, await readBodyText());
       const c = await customerCandidates(db, tenant, contact, x?.vat_id?.value ?? null);
-      await updateInboundEmail(db, id, { classification: { process: proc.process, confidence: proc.confidence, signals: proc.signals, source: proc.source } });
+      await updateInboundEmail(db, id, { classification: { ...tag, process: proc.process, confidence: proc.confidence, signals: proc.signals, source: proc.source } });
       return { customer_id: c.customer_id, suggestions: c.suggestions.length, sender_masked: row.from_email ? maskEmail(row.from_email) : null };
     });
 
@@ -667,6 +704,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         process_confidence: proc.confidence,
         min_confidence: latest.min_confidence,
         dmarc_pass: signals.dmarc_pass,
+        forwarded: signals.forwarded === true,
         injection_suspected: triage.injection_suspected || extract.injection_suspected,
         customer_id: customer.customer_id,
         company: extract.company,
@@ -676,6 +714,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         site_origin: env.SITE_ORIGIN,
         inbound_email_id: id,
         kind,
+        directory,
         company: extract.company,
         country: extract.country,
         language: extract.language ?? triage.language,
@@ -765,14 +804,16 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         extract: x,
         process,
         source,
-        contact_email: contactEmailFor(kind, row.from_email, x.contact_email?.value ?? null, await readBodyText()),
-        company_fallback: companyFallback(kind, row.from_email),
+        contact_email: contactEmailFor(contactKind, row.from_email, x.contact_email?.value ?? null, await readBodyText()),
+        company_fallback: companyFallback(contactKind, row.from_email),
         now: ports.clock.now().toISOString(),
         part_ids: partIds,
         cad_files: cadFiles.map((f) => ({ n: f.n, filename: f.filename })),
       });
       const language = cleanLanguage(x.language) ?? cleanLanguage(triage.language);
-      const r = await createEmailRfq(db, id, language ? { ...payload, language } : payload, source);
+      if (language) payload.language = language;
+      if (directory) payload.attribution = { channel: 'directory' };
+      const r = await createEmailRfq(db, id, payload, source);
       return {
         rfq_id: r.rfq_id,
         rfq_number: r.rfq_number,
@@ -847,6 +888,133 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     });
     log('failed');
     return { outcome: 'failed', run_id, failed_step: failedStep };
+  }
+
+  // ----- mail with its own route -----
+
+  async function handleRoute(route: HandledRoute | 'ignore', dmarcPass: boolean): Promise<IntakeResult> {
+    const handler = route === 'ignore' ? null : (d.handlers ?? ROUTE_HANDLERS)[route];
+    const done = (outcome: IntakeOutcome = 'routed'): IntakeResult => {
+      log(outcome === 'routed' ? `route_${route}` : outcome);
+      return { outcome, run_id };
+    };
+    const kind: InboundKind = route === 'techpilot' ? 'techpilot' : 'other';
+    const notice = async (next: string): Promise<void> => {
+      const row = await readRow();
+      await sendNotice(env, ports, 'mail_notice', routedMailCard({ run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, route, sender_email: row.from_email, next }), run_id);
+    };
+
+    if (!handler) {
+      await run(route === 'ignore' ? 'route-ignore' : 'route-store', DB, async () => {
+        await updateInboundEmail(db, id, { kind, status: route === 'ignore' ? 'rejected' : 'parsed' });
+        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: route === 'ignore' ? 'ignored' : 'no_parser' } }, acc);
+        if (route === 'techpilot') await notice('stored; choose "Quote request" in the inbox to handle it as one');
+        return true;
+      });
+      return done();
+    }
+
+    const readMail = async (): Promise<RouteMail> => {
+      const raw = await ports.blob.get(rawKey(sha));
+      if (!raw) throw new NonRetryableError('raw_mime_missing');
+      const mail = await parseMime(await new Response(raw.body).arrayBuffer(), { links: true });
+      const row = await readRow();
+      return { id, from_email: row.from_email, subject: row.subject, text: mail.text, links: mail.links };
+    };
+
+    const reading = await run('route-read', BLOB, async () => {
+      const r = handler.parse(await readMail());
+      if (!r) {
+        await updateInboundEmail(db, id, { kind, status: 'needs_review', error: 'route_not_readable' });
+        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: 'not_readable' } }, acc);
+        await notice('the mail does not look as expected; check it in the inbox');
+        return null;
+      }
+      await updateInboundEmail(db, id, { kind, parsed: r.parsed });
+      return { count: r.count, what: r.what ?? 'entries', message: Boolean(r.message), sender_masked: maskEmail((await readRow()).from_email) };
+    });
+    if (!reading) return done();
+
+    if (reading.message) {
+      const outcome = await run('route-message', DB, async () => {
+        const m = handler.parse(await readMail())?.message;
+        return m ? (await notifyVia(env, ports, { type: m.type, content: { text: m.text, preview_off: true }, subject: { type: 'run', id: run_id } })).outcome : 'failed';
+      });
+      if (!handler.apply) {
+        await run('route-close', DB, async () => {
+          // Not on the owner's phone (failed, or held by the quiet hours): the inbox row asks for a look.
+          await updateInboundEmail(db, id, outcome === 'sent' ? { status: 'parsed' } : { status: 'needs_review', error: `message_${outcome}` });
+          await closeRun(db, run_id, { status: 'succeeded', output: { route, message: outcome } }, acc);
+          return true;
+        });
+        return done();
+      }
+    }
+
+    const apply = handler.apply;
+    if (!apply) {
+      await run('route-close', DB, async () => {
+        await updateInboundEmail(db, id, { status: 'parsed' });
+        await closeRun(db, run_id, { status: 'succeeded', output: { route, count: reading.count } }, acc);
+        return true;
+      });
+      return done();
+    }
+
+    // The latest flag decides, not the one of the start.
+    const { mode } = await flagGate('route');
+    const card = { run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, route, sender_masked: reading.sender_masked, count: reading.count, what: reading.what, dmarc_pass: dmarcPass };
+    if (mode === 'shadow') {
+      await run('route-shadow', DB, async () => {
+        await updateInboundEmail(db, id, { status: 'parsed' });
+        await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', route, count: reading.count } }, acc);
+        await sendNotice(env, ports, 'mail_notice', routeItemsCard({ ...card, shadow: true }), run_id);
+        return true;
+      });
+      return done('shadow');
+    }
+    if (mode !== 'auto' || !dmarcPass) {
+      await run('request-route-confirmation', DB, async () => {
+        const { telegram_message_id } = await request(env, ports, { run_id, card: routeItemsCard(card) });
+        return { telegram_message_id };
+      });
+      current = 'request-route-confirmation';
+      const waited = await waitWithReminder<DecisionEventPayload>(
+        step,
+        {
+          run_id,
+          type: 'intake-confirmed',
+          first: CONFIRM_FIRST,
+          second: CONFIRM_SECOND,
+          card: () => routeItemsCard(card, { reminder: true }),
+          onTimeout: async () => {
+            await run('route-timeout', DB, async () => {
+              await updateInboundEmail(db, id, { status: 'needs_review' });
+              await closeRun(db, run_id, { status: 'cancelled', error: 'confirmation_timeout' }, acc);
+              return true;
+            });
+          },
+        },
+        { env, ports },
+      );
+      if ('timedOut' in waited) return done('timed_out');
+      if (waited.event.verb !== 'add_items') {
+        await run('route-declined', DB, async () => {
+          await updateInboundEmail(db, id, { status: 'rejected' });
+          await closeRun(db, run_id, { status: 'cancelled', output: { route, verb: String(waited.event.verb).slice(0, 40) } }, acc);
+          return true;
+        });
+        return done('ignored');
+      }
+      await flagGate('route-confirmed');
+    }
+    await run('route-apply', DB, async () => {
+      const r = await apply(db, (await readRow()).parsed ?? {});
+      await updateInboundEmail(db, id, { status: 'matched' });
+      await closeRun(db, run_id, { status: 'succeeded', output: { route, created: r.created, known: r.known } }, acc);
+      return true;
+    });
+    return done();
   }
 
   // ----- steps shared by the new-RFQ and the follow-up paths -----

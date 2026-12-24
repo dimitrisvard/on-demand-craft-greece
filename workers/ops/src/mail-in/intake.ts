@@ -4,8 +4,10 @@
 // Rules
 //   - Rule triage decides only non-RFQ kinds: Auto-Submitted other than 'no', Precedence auto_reply -> auto_reply;
 //     a delivery report (multipart/report) or a MAILER-DAEMON / postmaster sender -> auto_reply; Precedence bulk,
-//     junk or list, a List-Id header, or a trusted DMARC fail without any attachment -> spam. Everything else goes
-//     to the triage model.
+//     junk or list, a List-Id header, or a trusted DMARC fail without any attachment -> spam (not for a forwarded
+//     mail: forwarding breaks the check of genuine customers too). Everything else goes to the triage model.
+//   - A mail with a route (roadmap WP 1.5) skips these rules, because platforms send with bulk headers; routedKind()
+//     combines the route with the model's answer.
 //   - Process rules: DXF files and sheet-metal words (bending, laser cutting, sheet, Blech, Abkantung, ...) count for
 //     sheet metal; machining words (milling, turning, CNC, Fräsen, Drehteile, ...) and tight tolerances (0.05 mm or
 //     less, ISO fits such as H7) count for CNC; both -> mixed. Combined with the model: agreement keeps the higher
@@ -104,6 +106,8 @@ export interface MailSignals {
   dmarc_fail: boolean;
   /** Trusted DMARC pass whose header.from is the From domain. */
   dmarc_pass: boolean;
+  /** Forwarded automatically by another mailbox (the sender could claim it; it opens the way to the model and forces a card). */
+  forwarded?: boolean;
   in_reply_to: boolean;
   references: number;
   /** First RFQ number (RFQ-<8 digits>-<n>) named in the subject. */
@@ -128,6 +132,7 @@ export function mailSignals(parsed: Pick<ParsedMail, 'headers'>, auth: AuthResul
     attachments: attachments.filter((a) => !a.inline && a.parent === undefined).length,
     dmarc_fail: Boolean(auth?.trusted) && auth?.dmarc === 'fail',
     dmarc_pass: dmarcPass(auth, h.from_email),
+    forwarded: h.forwarded === true,
     in_reply_to: Boolean(h.in_reply_to),
     references: h.references.length,
     rfq_number: rfqNumberIn(h.subject),
@@ -144,8 +149,19 @@ export function triageRules(s: MailSignals): { kind: RuleKind | null; reason: st
   if (s.mailer_daemon) return { kind: 'auto_reply', reason: 'mailer_daemon' };
   if (s.precedence && ['bulk', 'junk', 'list'].includes(s.precedence)) return { kind: 'spam', reason: `precedence_${s.precedence}` };
   if (s.list_id) return { kind: 'spam', reason: 'list_id' };
-  if (s.dmarc_fail && s.attachments === 0) return { kind: 'spam', reason: 'dmarc_fail_no_attachment' };
+  if (s.dmarc_fail && s.attachments === 0 && !s.forwarded) return { kind: 'spam', reason: 'dmarc_fail_no_attachment' };
   return { kind: null, reason: 'undecided' };
+}
+
+/**
+ * The kind of a mail that goes on as a request because of its route. Staff said so: it is a request whatever the model
+ * thinks. A sender rule said "directory": the model still sorts out newsletters, and never as spam, so that the owner
+ * hears of every mail that is not taken as a request.
+ */
+export function routedKind(kind: InboundKind, i: { route: 'request' | 'directory_enquiry'; by: 'rule' | 'staff'; platform: boolean }): InboundKind {
+  if (i.route === 'request') return kind === 'techpilot' || i.platform ? 'techpilot' : 'rfq';
+  if (i.by === 'staff' || kind === 'rfq' || kind === 'techpilot' || kind === 'reply') return 'rfq';
+  return 'other';
 }
 
 // ----- process -----
@@ -240,6 +256,7 @@ export type CardReason =
   | 'low_confidence'
   | 'process_uncertain'
   | 'sender_not_authenticated'
+  | 'forwarded'
   | 'injection_suspected'
   | 'no_customer_no_company';
 
@@ -249,6 +266,8 @@ export function decideCard(i: {
   process_confidence: number;
   min_confidence: number;
   dmarc_pass: boolean;
+  /** Forwarded by another mailbox: a person confirms, also when the signature of the first sender survived. */
+  forwarded: boolean;
   injection_suspected: boolean;
   customer_id: string | null;
   company: string | null;
@@ -259,6 +278,7 @@ export function decideCard(i: {
   if (i.confidence < i.min_confidence) reasons.push('low_confidence');
   if (i.process_confidence < i.min_confidence) reasons.push('process_uncertain');
   if (!i.dmarc_pass) reasons.push('sender_not_authenticated');
+  if (i.forwarded) reasons.push('forwarded');
   if (i.injection_suspected) reasons.push('injection_suspected');
   if (!i.customer_id && !i.company) reasons.push('no_customer_no_company');
   return { needs_card: reasons.length > 0, reasons };
@@ -267,13 +287,15 @@ export function decideCard(i: {
 /**
  * The follow-up path (a mail matched to an existing RFQ by reply attribution): the same checks as decideCard()
  * without the extraction ones. A human confirms unless the mode is 'auto', the match confidence reaches the threshold,
- * the sender is authenticated and the mail holds no instructions to the agent.
+ * the sender is authenticated, the mail was not forwarded and it holds no instructions to the agent.
  */
 export function decideFollowUp(i: {
   mode: 'shadow' | 'assist' | 'auto';
   match_confidence: number;
   min_confidence: number;
   dmarc_pass: boolean;
+  /** Forwarded by another mailbox: a person confirms, also when the signature of the first sender survived. */
+  forwarded: boolean;
   injection_suspected: boolean;
 }): { needs_card: boolean; reasons: CardReason[] } {
   const reasons: CardReason[] = [];
@@ -281,6 +303,7 @@ export function decideFollowUp(i: {
   if (i.mode === 'assist') reasons.push('mode_assist');
   if (!(i.match_confidence >= i.min_confidence)) reasons.push('low_confidence');
   if (!i.dmarc_pass) reasons.push('sender_not_authenticated');
+  if (i.forwarded) reasons.push('forwarded');
   if (i.injection_suspected) reasons.push('injection_suspected');
   return { needs_card: reasons.length > 0, reasons };
 }

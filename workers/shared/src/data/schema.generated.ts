@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0310_notice_log+0a9468cd09ea',
+  version: '0312_intake_routes+1fab398b2310',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -895,6 +895,23 @@ export const SCHEMA: SchemaMeta = {
         { name: 'quote_workflow_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
         { name: 'agent_run_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
         { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
+      ],
+    },
+    intake_routes: {
+      name: 'intake_routes', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['sender_pattern', 'subject_pattern']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'sender_pattern', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'subject_pattern', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'\'', json: '' } },
+        { name: 'route', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'enabled', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '1', json: true } },
+        { name: 'note', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     inventory_settings: {
@@ -2400,6 +2417,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   inbound_emails: [
     { name: 'inbound_emails_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'inbound_emails_message_key', columns: ['tenant_id', 'message_id_sha256'], primary: false, where: null, expression: false },
+  ],
+  intake_routes: [
+    { name: 'intake_routes_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'intake_routes_sender_subject_key', columns: ['sender_pattern', 'subject_pattern'], primary: false, where: null, expression: false },
   ],
   inventory_settings: [
     { name: 'inventory_settings_pkey', columns: ['id'], primary: true, where: null, expression: false },

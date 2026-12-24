@@ -45,6 +45,11 @@
 //                      reopened row gets back its previous status, started_at, finished_at, error, parked_reason and
 //                      human_action, only while it is still running with this request's rerun (compare-and-set
 //                      on updated_at); a failure then answers 500.
+//                      With route (roadmap WP 1.5) staff choose where the mail goes: also from status parsed, rejected and
+//                      spam, as long as no request came from the mail and its run has ended (else 409 stale). The choice is
+//                      written to classification (route_by 'staff') and the row starts again as 'received'; when nothing
+//                      was started the row gets its previous values back. remember (ADMIN, else 403) also stores the
+//                      route for every later mail of this address (table intake_routes).
 //          test_card   ADMIN; one 'eval' run (trigger dashboard, key 'test-card:<uuid>') waiting on a 'test' card
 //                      with the single verb 'dismiss' (approval.request sends it to Telegram); instance_id = run id.
 //          test_draft  ADMIN; one draft of the hand-over channel 'test' (src/drafts/), to try approve, edit and
@@ -70,6 +75,7 @@ import {
   type StartResult,
 } from '../../../shared/src/agent-api';
 import { CAP_FIELD, editableSettings, FLAG_REGISTRY, isEditableFlag, monthlyCapCents, settingProblem, type FlagRegistry } from '../../../shared/src/flags/registry';
+import { REROUTABLE_STATUSES, type IntakeRoute } from '../../../shared/src/business/intake-routes';
 import { configError } from '../../../shared/src/http/env-check';
 import { jsonResponse } from '../../../shared/src/http/json';
 import { formatLogLine } from '../../../shared/src/http/log';
@@ -83,7 +89,8 @@ import { flagSpend, monthKey, monthSpend } from '../agents/monthly-cap';
 import { MONTHLY_CAP, openRun, type RunStatus } from '../agents/runs';
 import type { Filter } from '../db/postgrest';
 import { DEFAULT_TENANT_ID, getFlagRow, listFlags, updateFlagIfRev, writeThrough } from '../db/repos/feature-flags';
-import { getInboundEmail, type InboundStatus } from '../db/repos/inbound-emails';
+import { rememberSender } from '../intake-routes/rules';
+import { getInboundEmail, updateInboundEmail, type InboundEmailRow, type InboundStatus } from '../db/repos/inbound-emails';
 import { createDraft } from '../drafts/index';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { missingNeeds } from '../flags/needs';
@@ -376,21 +383,43 @@ export function createAgentAdminHandlers(
     return started;
   }
 
-  async function startIntake(c: Context<OpsHono>, ports: Ports, uid: string, inboundId: string): Promise<Response> {
+  async function startIntake(c: Context<OpsHono>, ports: Ports, uid: string, inboundId: string, route?: IntakeRoute, remember = false): Promise<Response> {
     const env = c.env;
     const flag = await readFlag(env, 'agent.rfq_intake');
     if (!flag.enabled) return fail(409, 'flag_off');
     const row = await getInboundEmail(ports.db, inboundId);
     if (!row) return fail(404, 'not_found');
     if (row.mailbox !== 'rfq') return fail(400, 'bad_request');
-    if (!RERUNNABLE_INBOUND.includes(row.status)) return fail(409, 'stale');
+    const allowed: readonly InboundStatus[] = route ? REROUTABLE_STATUSES : RERUNNABLE_INBOUND;
+    if (!allowed.includes(row.status) || (route && row.rfq_id)) return fail(409, 'stale');
     const run = await readRerun(ports, 'rfq_intake', row.message_id_sha256);
-    if (run?.status === 'waiting_human') return fail(409, 'stale');
+    if (run?.status === 'waiting_human' || (route && run && !FINAL_RUN.includes(run.status))) return fail(409, 'stale');
     need(env, 'RFQ_INTAKE');
     const instance_id = rfqIntakeInstanceId(row.message_id_sha256);
-    const started = await startReopened('rfq_intake', ports, run, uid, () =>
+    if (route) {
+      const set = await updateInboundEmail(ports.db, row.id, { classification: { route, route_by: 'staff' }, status: 'received', kind: null, parsed: null, parse_confidence: null, error: null }, [row.status]);
+      if (!set) return fail(409, 'stale');
+    }
+    let started: InstanceStart = 'running';
+    try {
+      started = await startReopened('rfq_intake', ports, run, uid, () =>
       createOrRestart(env.RFQ_INTAKE as NonNullable<OpsEnv['RFQ_INTAKE']>, instance_id, { v: 1, inbound_email_id: row.id, message_id_sha256: row.message_id_sha256, tenant_id: row.tenant_id }));
+    } finally {
+      if (route && started === 'running') await restoreMail(ports, row);
+    }
+    if (route && started === 'running') return fail(409, 'stale');
+    if (route && remember) await rememberSender(ports.db, row.from_email, route, ports.clock.now());
     return ok({ v: 1, ok: true, instance_id, created: started === 'created' } satisfies StartResult);
+  }
+
+  /** The mail as it was before a new route that did not start; only while the row is still as this request left it. */
+  async function restoreMail(ports: Ports, row: InboundEmailRow): Promise<void> {
+    const { classification, status, kind, parsed, parse_confidence, error } = row;
+    try {
+      await updateInboundEmail(ports.db, row.id, { classification, status, kind, parsed, parse_confidence, error }, ['received']);
+    } catch {
+      log('agent start', { kind: 'rfq_intake', outcome: 'restore_failed' });
+    }
   }
 
   /** Sets a final run back to running with this user's rerun; null when the row is no longer final. */
@@ -469,6 +498,7 @@ export function createAgentAdminHandlers(
     if (!read.ok) return read.response;
     if (!isStartBody(read.body)) return fail(400, 'bad_request');
     const body = read.body;
+    if (body.kind === 'rfq_intake' && body.remember && principal.class !== 'ADMIN') return fail(403, 'forbidden');
     if ((body.kind === 'test_card' || body.kind === 'test_draft') && principal.class !== 'ADMIN') return fail(403, 'forbidden');
     const ports = portsFor(c.env);
     try {
@@ -476,7 +506,7 @@ export function createAgentAdminHandlers(
         case 'quote':
           return await startQuote(c, ports, principal.uid, body.rfq_id);
         case 'rfq_intake':
-          return await startIntake(c, ports, principal.uid, body.inbound_email_id);
+          return await startIntake(c, ports, principal.uid, body.inbound_email_id, body.route, body.remember);
         case 'test_card':
           return await startTestCard(c, ports);
         case 'test_draft':

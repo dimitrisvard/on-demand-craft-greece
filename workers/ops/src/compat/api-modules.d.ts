@@ -51,3 +51,7 @@ declare module '*/lib/notice.js' {
   export function setNoticeRouter(fn: ((type: string, text: string) => Promise<void>) | null): void;
   export function sendOwnerNotice(type: string, text: string): Promise<void>;
 }
+
+declare module '*/lib/scoring.js' {
+  export function scoreTender(tender: { title?: string; description?: string; cpvCodes?: string[] }): { score: number; matchedKeywords: string[]; matchedCpv: string[]; isRelevant: boolean };
+}

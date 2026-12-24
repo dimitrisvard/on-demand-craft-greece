@@ -11,6 +11,8 @@
 //   - Nothing here carries a raw approval token: the dashboard decides with run_id + token_sha256 as read under
 //     staff RLS.
 
+import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/business/intake-routes';
+
 export const AGENT_API_VERSION = 1 as const;
 
 export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'draft' | 'failure' | 'test';
@@ -21,7 +23,7 @@ export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'fla
 
 /** Verb -> Telegram code per card kind (null: dashboard only). */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
-  intake: { confirm_sheet_metal: 'csm', confirm_cnc: 'cnc', confirm_mixed: 'mix', not_rfq: 'nrfq' },
+  intake: { confirm_sheet_metal: 'csm', confirm_cnc: 'cnc', confirm_mixed: 'mix', not_rfq: 'nrfq', add_items: 'add', ignore: 'ign' },
   quote: { approve: 'ok', reject: 'rej' },
   reply: { won: 'won', lost: 'lost', counter: 'ctr', ignore: 'ign' },
   reply_pick: { attach_1: 'a1', attach_2: 'a2', attach_3: 'a3', new_rfq: 'new', ignore: 'ign' },
@@ -38,6 +40,7 @@ export const VERB_LABELS: Readonly<Record<string, string>> = {
   confirm_cnc: 'Confirm CNC',
   confirm_mixed: 'Mixed',
   not_rfq: 'Not an RFQ',
+  add_items: 'Add to the list',
   approve: 'Approve and send',
   reject: 'Reject',
   won: 'Won',
@@ -163,7 +166,8 @@ export interface FlagStates {
 
 export type StartBody =
   | { v: 1; kind: 'quote'; rfq_id: string }
-  | { v: 1; kind: 'rfq_intake'; inbound_email_id: string }
+  /** route: staff choose where the mail goes; remember (ADMIN): the same for every later mail of this sender. */
+  | { v: 1; kind: 'rfq_intake'; inbound_email_id: string; route?: IntakeRoute; remember?: true }
   | { v: 1; kind: 'test_card' }
   | { v: 1; kind: 'test_draft' };
 
@@ -358,7 +362,13 @@ export function isStartBody(x: unknown): x is StartBody {
     case 'quote':
       return hasOnlyKeys(x, ['v', 'kind', 'rfq_id']) && isStr(x.rfq_id) && UUID_RE.test(x.rfq_id);
     case 'rfq_intake':
-      return hasOnlyKeys(x, ['v', 'kind', 'inbound_email_id']) && isStr(x.inbound_email_id) && UUID_RE.test(x.inbound_email_id);
+      return (
+        hasOnlyKeys(x, ['v', 'kind', 'inbound_email_id'], ['route', 'remember']) &&
+        isStr(x.inbound_email_id) &&
+        UUID_RE.test(x.inbound_email_id) &&
+        optional(x, 'route', isIntakeRoute) &&
+        optional(x, 'remember', (r): r is true => r === true && x.route !== undefined)
+      );
     case 'test_card':
     case 'test_draft':
       return hasOnlyKeys(x, ['v', 'kind']);
@@ -491,7 +501,7 @@ export interface InboundEmailRow {
   kind?: InboundKind | null;
   status: InboundStatus;
   parse_confidence?: number | string | null;
-  classification?: { process?: string; confidence?: number } | null;
+  classification?: { process?: string; confidence?: number; route?: string; route_by?: string } | null;
   auth_results?: InboundAuthResults | null;
   attachments?: InboundAttachment[] | null;
   parsed?: Record<string, unknown> | null;

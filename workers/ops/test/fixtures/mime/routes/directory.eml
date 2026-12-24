@@ -1,0 +1,14 @@
+From: wlw <service@wlw.de>
+To: rfq@example.com
+Subject: New enquiry from your company profile
+Date: Mon, 05 Oct 2026 14:30:00 +0100
+Message-ID: <dir-1@mail.example.com>
+Authentication-Results: mx.example.net; spf=pass smtp.mailfrom=wlw.de; dkim=pass header.d=wlw.de; dmarc=pass header.from=wlw.de
+List-Id: <service.example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+You received an enquiry.
+Company: Example Pumps GmbH
+Contact: Eva Muster, eva.muster@example.de
+We need 50 pieces of a milled flange, EN AW-6082.

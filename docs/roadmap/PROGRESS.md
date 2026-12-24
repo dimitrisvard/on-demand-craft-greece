@@ -12,7 +12,8 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 3 | WP 1.1 Source on every lead, consent, activity log | done | 24 Dec, ops `a272ab1c` |
 | 4 | WP 1.2 Approval inbox for drafts | done, needs owner test | 24 Dec, ops `942460e4` |
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
-| 6 | WP 1.4 Notification rules and the daily digest | done | |
+| 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
+| 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -84,6 +85,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A run closed `failed` without a message of its own is named by the dispatcher within about 10 minutes
   (`notify/failed-runs.ts`). A job that sends its own `run_failed` message passes `subject: { type: 'run', id }`, else the
   owner reads it twice. `output.shadow: true` keeps a trial run silent.
+- **A mail to the request mailbox with its own route** (`intake_routes`: sender address or domain, optional subject text).
+  Routes and matching: `workers/shared/src/business/intake-routes.ts`. A new route = one entry in `INTAKE_ROUTES`, one in
+  `ROUTE_HANDLERS`, no migration. **WP 6.1 and WP 6.5 register their parser** by replacing `null` for `techpilot` and
+  `reddit_alert` in `workers/ops/src/intake-routes/handlers.ts`: `parse(mail)` only reads (null = "needs review"), `apply(db,
+  parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
+  `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
+- A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
@@ -97,6 +105,40 @@ What visitors can see without a switch; newest last.
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 
 ## Entries
+
+### WP 1.5 Intake routing for mail that is not an RFQ
+
+- **Changed:** while the intake is on, a mail whose sender has a rule in `intake_routes` takes its own way before triage;
+  every other mail goes as before. `classification.route` and `route_by` (`rule` or `staff`) say which.
+- **Techpilot, Reddit alert:** stored with the route, then the run stops (Techpilot with a notice). Parsers: WP 6.1, WP 6.5.
+- **Tender alert:** TED notices found in the mail go to the Tender Monitor after "Add to the list" on the card. Rows already
+  there are not touched. The daily scan takes an added row over when it finds the same notice (country, deadline, buyer), so
+  one notice stays one row. A row scanned before this change is recognised after its next scan. **Directory enquiry:** goes on as a request of the contact in the text, channel `directory`.
+- **Forwarding confirmation:** only from Google's sender and with one link to Google's host; code and link go to Telegram with
+  the sentence to confirm only if he just added the address. Neither is in a log, step result or run. They stay in the stored
+  mail, which staff can read. Not recognised or not delivered: "needs review". **Ignore:** closed silently, nothing deleted.
+- **A forged sender** creates, sends to third parties and deletes nothing: rows need a yes, also in mode `auto`, until the
+  sender is authenticated (never, while the authserv-id is not pinned). It can cause a Telegram message.
+- **RFQ inbox:** the route as a badge; "Handle this mail as" starts the mail again with another route, as long as nothing was
+  created from it. An admin can keep the choice for every later mail of the address (rule in `intake_routes`).
+- **Forwarded customer mail:** a failed DMARC check no longer counts as spam when the mail has forwarding headers. The model
+  reads it and a person decides, always: a forwarded mail gets a card in mode `auto` too, also when DMARC passes (reason
+  "forwarded by another mailbox"; follow-ups of a known request as well).
+- **Mail parsing:** `htmlToText()` and `htmlLinks()` take time in proportion to the length. Before, a few hundred KB of
+  unclosed tags kept a run busy up to the CPU limit. The text result is the same as before. Links: only `parseMime(raw, { links: true })`.
+- **Assumptions to check with real mail:** sender domains of Techpilot, wlw, Visable, Europages and TED alerts, the layout of
+  the TED mail, Gmail's confirmation (taken from public reports). An unknown sender takes the normal way.
+- **Checked:** fixtures for a Techpilot notification, an F5Bot alert, a Gmail confirmation, a TED alert, a directory enquiry and a
+  forwarded customer mail (signature broken and intact) through the Workflow; alert and real scan handler on one database in both
+  orders; 1 MB of unclosed tags; forged senders in mode `auto`; code and link absent elsewhere; the start API
+  with a route. Inbox at 390 and 1280 px with a stubbed backend (`screenshots/wp-1-5-route-390.png`). Both migrations on a
+  small local D1 and, with all others, on the SQLite test database. Suite `check.sh` green.
+- **Flags:** `agent.rfq_intake` (existing, not switched), new field `routes: true`. **Migrations:** 0312 (table), 0313 (rules,
+  field). **Deploy:** pending; ops first (the inbox form needs the new start API)
+- **Tests changed on purpose:** lists of tables, flag revisions, instant notices, mail fixtures; the seeded value of the flag.
+- **Not checked:** real mail, real Telegram. The local import test (`import-plan.test.mjs`, not in the suite) times out in this
+  container while wrangler applies the older migrations, without the two new files as well.
+- **Owner:** `OWNER-TASKS.md` C6.
 
 ### WP 1.4 Notification rules and the daily digest
 
@@ -124,7 +166,7 @@ What visitors can see without a switch; newest last.
   summer and winter time, refused / unreachable / not set up / unexpected error on the paths without personal data in log or
   row, duplicate event, one error then success on each of these paths, failed digest and its next window, held messages, failed runs over the real SQL schema, no direct Telegram call left (source scan). Flag card at 390 and 1280 px with a stubbed backend.
   Both migrations applied to a fresh local D1. Full suite green.
-- **Flags:** `agent.daily_digest` (off). **Migrations:** 0310 (table), 0311 (flag row). **Deploy:** pending; ops first
+- **Flags:** `agent.daily_digest` (off). **Migrations:** 0310 (table), 0311 (flag row). **Deploy:** 24 December, ops `3c44f71b`; ops first
 - **Tests changed on purpose:** lists of tables, flags, flag revisions and jobs; line numbers of the call-shape fixture.
 - **Not checked:** a real Telegram message, real KV, the message layout on a phone.
 - **Owner:** `OWNER-TASKS.md` C5.

@@ -2,6 +2,7 @@
 // create_public_rfq, which numbers the RFQ and links or creates the customer), RFQ lookups by id and number, and
 // the customer candidates of a sender. Service role through the Db port.
 
+import type { LeadChannel } from '../../../../shared/src/business/attribution';
 import type { Db } from '../postgrest';
 
 /** = rfqs_source_check */
@@ -40,6 +41,8 @@ export interface EmailRfqPayload {
   description?: string;
   /** ISO 639-1 code of the customer's language (stored with the attribution only). */
   language?: string;
+  /** Where the request came from when it is not the source itself, e.g. a directory. */
+  attribution?: { channel: LeadChannel };
   is_order: false;
   parts: RfqPart[];
 }
