@@ -142,6 +142,16 @@ describe('retention', () => {
     expect(w.rows('drafts').map((r) => r.dedupe_key).sort()).toEqual(['kept', 'new', 'old-open']);
   });
 
+  it('the purge deletes search figures after 6 months and used sign-ins after one (roadmap WP 7.2)', async () => {
+    const { w } = world();
+    const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();
+    const row = (query: string, days: number) => ({ query, page: '/en', period_start: at(days + 27).slice(0, 10), period_end: at(days).slice(0, 10), position: 9, created_at: at(days) });
+    await w.insert('gsc_query_stats', [row('old', 190), row('new', 170)]);
+    await w.insert('oauth_state_uses', [{ state_sha256: 'old', used_at: at(32) }, { state_sha256: 'new', used_at: at(20) }]);
+    await w.rpc('agent_retention_purge', {});
+    expect([w.rows('gsc_query_stats').map((r) => r.query), w.rows('oauth_state_uses').map((r) => r.state_sha256)]).toEqual([['new'], ['new']]);
+  });
+
   it('the purge deletes rows of the notice log after 90 days', async () => {
     const { w } = world();
     const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();

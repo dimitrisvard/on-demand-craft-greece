@@ -7,6 +7,7 @@
 //                   shadow needs PRIVATE_FILES, else 'failed' with error config_missing and the names
 //   collect         the weekly figures (PostgREST reads of plain columns, counted in the Worker)
 //   stuck           runs open > 48 h, quotes awaiting approval, final queue failures, failed CAD jobs
+//   search          lines of the Search Console report of this Monday, when there is one (never sent to the model)
 //   narrative       Phase 4 llm port, route extract, prompt ops_digest.narrative@v1, input = the figures only,
 //                   output {lines}; a refusal, schema or budget answer, or a provider still failing after the step
 //                   retries, leaves the summary out ("Summary unavailable") and the digest still goes out
@@ -41,6 +42,7 @@ import { LOG_PREFIX, type OpsDigestParams, type OpsEnv } from '../env';
 import { notifyText } from '../notify/index';
 import { makePorts, type JsonSchemaObject, type LlmUsage, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
+import { searchReportLines } from '../search-console/report-lines';
 import { BLOB, DB, LLM_EXTRACT, NOTIFY, SEND } from './steps';
 import narrativePrompt from '../agents/prompts/ops_digest/narrative.v1.md';
 import narrativeSchema from '../agents/prompts/ops_digest/narrative.v1.schema.json';
@@ -171,6 +173,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
 
     const metrics = await run('collect', COLLECT_STEP, () => collectMetrics(db, win));
     const stuck = await run('stuck', DB, () => collectStuck(db, win, ports.clock.now()));
+    const search = await run('search', DB, () => searchReportLines(db, win.iso_week));
 
     // ----- narrative (never blocks the digest) -----
     let narrative: NarrativeResult;
@@ -215,7 +218,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
     if (shadow) {
       const key = `phase5-shadow/ops-digest/${win.iso_week}/digest.html`;
       await run('shadow-copy', BLOB, async () => {
-        const rendered = renderDigest({ metrics, stuck, narrative, siteOrigin: env.SITE_ORIGIN });
+        const rendered = renderDigest({ metrics, stuck, narrative, siteOrigin: env.SITE_ORIGIN, search });
         const bytes = new TextEncoder().encode(rendered.html);
         await ports.blob.put(key, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, {
           contentType: 'text/html; charset=utf-8',
@@ -236,7 +239,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
       const to = recipientOf(live);
       need(env, 'DIGEST_FROM');
       if (!to) throw new NonRetryableError('mail_recipient_missing');
-      const rendered = renderDigest({ metrics, stuck, narrative, siteOrigin: env.SITE_ORIGIN });
+      const rendered = renderDigest({ metrics, stuck, narrative, siteOrigin: env.SITE_ORIGIN, search });
       const res = await ports.mailer.send({
         from: env.DIGEST_FROM,
         to: [to],

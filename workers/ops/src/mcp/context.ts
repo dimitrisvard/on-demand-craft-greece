@@ -23,6 +23,8 @@ export const SUPABASE_TIMEOUT_MS = 10_000;
 /** The GSC module the Phase 2 /api/gsc route uses (api/_lib/gsc-client.js). */
 export interface GscClient {
   searchAnalytics(req: Record<string, unknown>): Promise<{ rows?: Array<Record<string, unknown>> } & Record<string, unknown>>;
+  /** The gsc_inspection_cache row of an inspectUrl() answer. */
+  inspectionRow(url: string, result: Record<string, unknown> | null): Record<string, unknown>;
   inspectUrl(url: string, languageCode?: string): Promise<Record<string, unknown> | null>;
   getIndexingQuotaUsed(): Promise<{ used: number; limit: number }>;
   submitBatchForIndexing(urls: string[], type?: string, submittedBy?: string): Promise<{ results: Array<{ url: string; status: string; error?: string }>; quota: { used: number; limit: number } }>;

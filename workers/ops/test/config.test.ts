@@ -127,6 +127,7 @@ const PHASE5_WORKFLOWS = [
   { name: 'content-daily', binding: 'CONTENT_DAILY', class_name: 'ContentDailyWorkflow' },
   { name: 'sitemap', binding: 'SITEMAP', class_name: 'SitemapWorkflow' },
   { name: 'ops-digest', binding: 'OPS_DIGEST', class_name: 'OpsDigestWorkflow' },
+  { name: 'gsc-weekly', binding: 'GSC_WEEKLY', class_name: 'GscWeeklyWorkflow' },
 ];
 const PHASE5_DURABLE_OBJECTS = [
   { name: 'SENDER_LIMITER', class_name: 'SenderLimiter' },

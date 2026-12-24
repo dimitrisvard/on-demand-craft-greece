@@ -263,6 +263,9 @@ vi.mock('@/components/ui/dropdown-menu', () => ({
     createElement('button', { type: 'button', 'data-menu-item': '', onClick, disabled }, children),
 }));
 
+// Its own call to /api is not a data-plane call and has its own test (google-connection.test.tsx).
+vi.mock('@/components/dashboard/GoogleConnectionCard', () => ({ default: () => null }));
+
 const { default: SettingsPage } = await import('@/pages/dashboard/SettingsPage');
 const { default: BlogEditor } = await import('@/pages/dashboard/BlogEditor');
 

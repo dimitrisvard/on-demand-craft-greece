@@ -88,7 +88,7 @@
   },
   {
    "id": "S002",
-   "file_line": "api/_lib/gsc-client.js:51",
+   "file_line": "api/_lib/gsc-client.js:86",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -111,7 +111,7 @@
   },
   {
    "id": "S003",
-   "file_line": "api/_lib/gsc-client.js:258",
+   "file_line": "api/_lib/gsc-client.js:296",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -132,7 +132,7 @@
   },
   {
    "id": "S004",
-   "file_line": "api/_lib/gsc-client.js:270",
+   "file_line": "api/_lib/gsc-client.js:308",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -159,7 +159,7 @@
   },
   {
    "id": "S005",
-   "file_line": "api/_lib/gsc-client.js:289",
+   "file_line": "api/_lib/gsc-client.js:327",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -5552,7 +5552,7 @@
   },
   {
    "id": "S197",
-   "file_line": "workers/ops/src/routes/google-auth.ts:214",
+   "file_line": "workers/ops/src/routes/google-auth.ts:262",
    "via": "restRequest",
    "principal": "service",
    "kind": "postgrest",
@@ -5577,7 +5577,7 @@
   },
   {
    "id": "S198",
-   "file_line": "workers/ops/src/routes/google-auth.ts:285",
+   "file_line": "workers/ops/src/routes/google-auth.ts:381",
    "via": "restRequest",
    "principal": "service",
    "kind": "postgrest",
@@ -5606,19 +5606,18 @@
   },
   {
    "id": "S199",
-   "file_line": "workers/ops/src/routes/google-auth.ts:290",
+   "file_line": "workers/ops/src/routes/google-auth.ts:386",
    "via": "restRequest",
    "principal": "service",
    "kind": "postgrest",
    "table": "marketing_sender_accounts",
-   "path": "marketing_sender_accounts?on_conflict=email",
+   "path": "marketing_sender_accounts",
    "method": "POST",
-   "prefer": "resolution=merge-duplicates,return=minimal",
+   "prefer": "return=minimal",
    "select": null,
    "filters": [],
    "modifiers": [],
-   "operation": "upsert",
-   "on_conflict": "email",
+   "operation": "insert",
    "write": {
     "payload_keys": [
      "email",
@@ -5627,19 +5626,16 @@
      "provider_config",
      "is_active"
     ],
-    "options": {
-     "onConflict": "email"
-    },
+    "options": {},
     "payload_literals": {
-     "provider": "google_workspace",
-     "is_active": true
+     "provider": "google_workspace"
     }
    },
    "result_shape": "none"
   },
   {
    "id": "S200",
-   "file_line": "workers/ops/src/routes/google-auth.ts:324",
+   "file_line": "workers/ops/src/routes/google-auth.ts:462",
    "via": "restRequest",
    "principal": "service",
    "kind": "postgrest",
@@ -5664,7 +5660,7 @@
   },
   {
    "id": "S201",
-   "file_line": "workers/ops/src/routes/google-auth.ts:340",
+   "file_line": "workers/ops/src/routes/google-auth.ts:478",
    "via": "restRequest",
    "principal": "service",
    "kind": "postgrest",
@@ -6210,6 +6206,232 @@
    "scan": "url",
    "reason": "verifySupabaseJwtWithJwks (the JWKS read) has no caller in the Workers",
    "function": "verifySupabaseJwtWithJwks"
+  },
+  {
+   "id": "S230",
+   "file_line": "workers/ops/src/routes/google-auth.ts:311",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "oauth_state_uses",
+   "path": "oauth_state_uses?on_conflict=state_sha256",
+   "method": "POST",
+   "prefer": "resolution=ignore-duplicates,return=representation",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "operation": "upsert",
+   "on_conflict": "state_sha256",
+   "write": {
+    "payload_keys": [
+     "state_sha256"
+    ],
+    "options": {
+     "onConflict": "state_sha256",
+     "ignoreDuplicates": true
+    },
+    "payload_literals": {}
+   },
+   "result_shape": "array"
+  },
+  {
+   "id": "S231",
+   "file_line": "workers/ops/src/routes/google-auth.ts:374",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_sender_accounts",
+   "path": "marketing_sender_accounts?select=id,provider&email=eq.{}&limit=1",
+   "method": "GET",
+   "select": "id,provider",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "email"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S232",
+   "file_line": "workers/ops/src/routes/google-auth.ts:401",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "gsc_config",
+   "path": "gsc_config?select=site_url&id=eq.1&limit=1",
+   "method": "GET",
+   "select": "site_url",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id",
+     "literal": 1
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S233",
+   "file_line": "workers/ops/src/routes/google-auth.ts:416",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "gsc_config",
+   "path": "gsc_config?id=eq.1",
+   "method": "PATCH",
+   "prefer": "return=minimal",
+   "select": null,
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id",
+     "literal": 1
+    }
+   ],
+   "modifiers": [],
+   "operation": "update",
+   "write": {
+    "payload_keys": [
+     "client_id",
+     "client_secret",
+     "refresh_token",
+     "scopes",
+     "google_email",
+     "updated_at"
+    ],
+    "options": {},
+    "payload_literals": {}
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S234",
+   "file_line": "workers/ops/src/routes/google-auth.ts:417",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "gsc_config",
+   "path": "gsc_config",
+   "method": "POST",
+   "prefer": "return=minimal",
+   "select": null,
+   "filters": [],
+   "modifiers": [],
+   "operation": "insert",
+   "write": {
+    "payload_keys": [
+     "client_id",
+     "client_secret",
+     "refresh_token",
+     "scopes",
+     "google_email",
+     "updated_at",
+     "id",
+     "service_account"
+    ],
+    "options": {},
+    "payload_literals": {
+     "id": 1
+    }
+   },
+   "result_shape": "none"
+  },
+  {
+   "id": "S235",
+   "file_line": "workers/ops/src/routes/google-auth.ts:432",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "marketing_sender_accounts",
+   "path": "marketing_sender_accounts?select=email,is_active,provider_config&provider=eq.google_workspace&order=email.asc&limit=50",
+   "method": "GET",
+   "select": "email,is_active,provider_config",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "provider",
+     "literal": "google_workspace"
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "email",
+     "ascending": true
+    },
+    {
+     "method": "limit",
+     "count": 50
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S236",
+   "file_line": "workers/ops/src/routes/google-auth.ts:433",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "gsc_config",
+   "path": "gsc_config?select=site_url,scopes,google_email,updated_at&id=eq.1&limit=1",
+   "method": "GET",
+   "select": "site_url,scopes,google_email,updated_at",
+   "filters": [
+    {
+     "operator": "eq",
+     "column": "id",
+     "literal": 1
+    }
+   ],
+   "modifiers": [
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S237",
+   "file_line": "workers/ops/src/routes/google-auth.ts:434",
+   "via": "restRequest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "gsc_weekly_reports",
+   "path": "gsc_weekly_reports?select=iso_week,state,updated_at&order=iso_week.desc&limit=1",
+   "method": "GET",
+   "select": "iso_week,state,updated_at",
+   "filters": [],
+   "modifiers": [
+    {
+     "method": "order",
+     "column": "iso_week",
+     "ascending": false
+    },
+    {
+     "method": "limit",
+     "count": 1
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
   }
  ]
 }

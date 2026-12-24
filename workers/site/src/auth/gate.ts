@@ -43,7 +43,7 @@ import { rateKey } from '../../../shared/src/auth/rate-limit';
 import { isAllowedOrigin } from '../../../shared/src/http/cors';
 import { configError, missingNames } from '../../../shared/src/http/env-check';
 import { apiError } from '../../../shared/src/http/json';
-import type { Principal } from '../../../shared/src/http/rpc';
+import { GOOGLE_CONNECT_COOKIE, type Principal } from '../../../shared/src/http/rpc';
 import type { ResolvedApi } from '../api/resolve';
 import type { Env } from '../env';
 import { machineAuth } from './access';
@@ -100,6 +100,7 @@ export type GateOutcome =
     body?: Uint8Array;
     constraints?: FileConstraints;
     openerOrigin?: string;
+    oauthBinding?: string;
   }
   /** The gate answers on the handler's behalf. */
   | { kind: 'respond'; actionId: ActionId; response: Response }
@@ -130,12 +131,13 @@ export function actionIdOf(r: ResolvedApi): ActionId | null {
 
 // ----- outcome helpers -----
 
-function allowWith(c: Ctx, principal: Principal, extra: { constraints?: FileConstraints; openerOrigin?: string } = {}): GateOutcome {
+function allowWith(c: Ctx, principal: Principal, extra: { constraints?: FileConstraints; openerOrigin?: string; oauthBinding?: string } = {}): GateOutcome {
   const out: Extract<GateOutcome, { kind: 'allow' }> = { kind: 'allow', actionId: c.id, principal };
   if (c.functionUrl !== undefined) out.functionUrl = c.functionUrl;
   if (c.body !== undefined) out.body = c.body;
   if (extra.constraints) out.constraints = extra.constraints;
   if (extra.openerOrigin) out.openerOrigin = extra.openerOrigin;
+  if (extra.oauthBinding) out.oauthBinding = extra.oauthBinding;
   return out;
 }
 
@@ -504,6 +506,17 @@ export function oauthRateLimitedPage(siteOrigin: string): Response {
   });
 }
 
+/** The one-time value that the sign-in left in this browser; undefined when it is missing or malformed. */
+function connectCookie(request: Request): string | undefined {
+  for (const part of (request.headers.get('cookie') ?? '').split(';')) {
+    const at = part.indexOf('=');
+    if (part.slice(0, at).trim() !== GOOGLE_CONNECT_COOKIE) continue;
+    const value = part.slice(at + 1).trim();
+    return /^[A-Za-z0-9_-]{43}$/.test(value) ? value : undefined;
+  }
+  return undefined;
+}
+
 async function oauthCallbackGate(c: Ctx): Promise<GateOutcome> {
   const result = await checkRate(c.env, rateKey('oauth', c.ip));
   if (result.kind === 'config') return configDeny(c, result.missing);
@@ -511,7 +524,7 @@ async function oauthCallbackGate(c: Ctx): Promise<GateOutcome> {
     if (c.modes.rate === 'report') console.log(`${LOG_PREFIX} gate would deny ${c.id} rate_limited`);
     else return denyWith(c, oauthRateLimitedPage(c.env.SITE_ORIGIN));
   }
-  return allowWith(c, ANON);
+  return allowWith(c, ANON, { oauthBinding: connectCookie(c.request) });
 }
 
 // ----- /api/notifications -----
@@ -810,6 +823,7 @@ export async function applyGate(r: ResolvedApi, request: Request, env: Env, ctx:
     case 'MK-4':
       return oauthCallbackGate(c);
     case 'MK-5':
+    case 'MK-9':
       return staffGate(c, 'ADMIN');
     case 'NT-1':
       return partnerGate(c);

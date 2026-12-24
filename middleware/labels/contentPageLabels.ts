@@ -91,7 +91,8 @@ export function stripContentClaims(text: string | null | undefined): string {
   return splitSentences(text).filter((s) => !contentClaim(s)).join(' ');
 }
 
-const hasContentClaim = (text: string | null | undefined): boolean => !!text && splitSentences(text).some(contentClaim);
+/** True when a sentence of the text carries an unconfirmed claim (also used on proposed article texts, workers/ops). */
+export const hasContentClaim = (text: string | null | undefined): boolean => !!text && splitSentences(text).some(contentClaim);
 
 // ---------------------------------------------------------------------------------------------------------
 // Labels (14 languages). Shared by React and the Worker, so headings are identical in both.

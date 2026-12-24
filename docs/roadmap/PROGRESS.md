@@ -16,6 +16,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | |
+| 32 | WP 7.2 Search Console weekly report | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -105,6 +106,20 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - `customerDataIn(text, customerNames(...))` (same business file) finds a customer's name, mail, phone or web address in a
   text that goes to a third party. It misses national numbers without a leading 0 and other spellings: a person still reads it.
 
+- **What people search** (`gsc_query_stats`, one row per 28-day period, search and page path; 6 months; written on Mondays by
+  `gsc-weekly`): **WP 7.1 calls** `latestQueries(db, { position: [8, 30], min_impressions, page, language, limit })` in
+  `workers/ops/src/search-console/figures.ts`. It reads the newest period; empty before the first report. Searches are text of
+  strangers: into a model only in a data block, on a card only escaped.
+- **Google permissions in one place:** `GOOGLE_PERMISSIONS` (`workers/shared/src/google/permissions.ts`). **WP 6.2 adds the
+  permission for Gmail drafts there**; the request to Google, the check of the answer and the card in Settings follow. A
+  stored connection keeps its old permissions until "Connect Google" is pressed again: test with `allows()` before use.
+- `searchConsole` calls: `api/_lib/gsc-client.js` throws `NOT_CONNECTED`, `AUTH_FAILED`, `RATE_LIMITED` or `API_ERROR`;
+  `refusal(e)` (`search-console/figures.ts`) turns that into a report state. Stop at the first refusal, never try again.
+- **Changing an article from code:** `saveArticleFields(db, row, fields, options)` in `workers/ops/src/content/article-store.ts`, the
+  same path as the article editor. A change that a person approves first = a draft in channel `article_edit` with an
+  `ArticleChange` in `meta` (`search-console/article-change.ts`); its sender checks claims, length and that the article is
+  unchanged since the proposal.
+
 - **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
   recorded in `baseline.json`. Look at the job summary, fix the cause; never raise a limit or remove a key to get green.
   Try it before a push: `node scripts/seo-audit/audit.ts --fast --strict scripts/seo-audit/baseline.json --out <dir>`
@@ -127,6 +142,32 @@ What visitors can see without a switch; newest last.
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
+
+### WP 7.2 Search Console weekly report
+
+- **Changed:** Workflow `gsc-weekly`, Mondays 05:30 UTC, before the digest: pages in Google and not, searches that rise, pages on
+  positions 8 to 20. Shown in SEO Console, tab "Weekly report", and in the Monday digest.
+- **Proposals:** rules choose the pages (at least 50 times shown, at most 5 a week, one per article in 8 weeks) and whether a title or
+  one paragraph is proposed; the model only words it. Each is a card on Telegram and the Approvals page. Approving saves it
+  through the path of the article editor with the claim filter. Address and layout never change; an article edited since then
+  is not touched.
+- **No access:** the run ends once with a state (not connected, new sign-in needed, no access to the website, limit reached, no answer),
+  shown in Settings and the SEO Console. One message when the state is new; nothing is tried again before the next Monday.
+- **Connect Google:** Settings, Integrations, administrators only. Search Console (read) and Gmail as before, one sign-in. The
+  state is signed, tied to the browser by a 10-minute HttpOnly cookie and usable once; the return address is fixed. The card
+  lists the permissions of the stored connection. A mailbox added here starts switched off for campaigns.
+- **Note:** a connection made here can read Search Console only; sending or removing a sitemap needs Google's own page.
+- **Flags:** `agent.gsc_weekly`, off, cap 200 cents a month. The Connect Google card has no flag (dashboard, administrators).
+- **Migrations:** 0318 (tables `gsc_query_stats`, `gsc_weekly_reports`, `oauth_state_uses`; two columns on `gsc_config`), 0319 (flag
+  row). Additive.
+- **Deploy:** pending. microns-ops first: the site asks it for the new status step.
+- **Checked:** tests with a made-up Search Console (figures, every refusal, proposals, approval, sign-in, digest), site gate and cookie,
+  dashboard components, type checks; all migrations through local wrangler. Browser at 390 and 1280 px with made-up answers;
+  screenshots `wp-7-2-*`. Google's documentation read on 24 Dec 2026.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs, action IDs (MK-9) and server calls; the sign-in tests
+  follow the new state and cookie.
+- **Not checked:** a real sign-in at Google, real figures, a real model answer.
+- **Owner:** C9 in `docs/rebuild/OWNER-TASKS.md`.
 
 ### WP 4.1 Partner cost link
 

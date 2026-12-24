@@ -47,6 +47,8 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'post_order.reorder_draft@v1': { file: 'post_order/reorder_draft.v1.md', schema: 'post_order/reorder_draft.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   // Phase 5: the weekly ops digest narrative (input = the metrics JSON only).
   'ops_digest.narrative@v1': { file: 'ops_digest/narrative.v1.md', schema: 'ops_digest/narrative.v1.schema.json', route: 'extract', max_tokens: 800, effort: 'low' },
+  // Roadmap WP 7.2: the wording of one proposed article change (input = <search_data>).
+  'gsc_weekly.propose@v1': { file: 'gsc_weekly/propose.v1.md', schema: 'gsc_weekly/propose.v1.schema.json', route: 'extract', max_tokens: 1200, effort: 'low' },
 });
 
 export interface LoadedPrompt {

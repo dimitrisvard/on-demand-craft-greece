@@ -11,6 +11,9 @@ export type EndpointId =
   // Phase 5: /api/cad/<token>/flat-pattern (CAD compat path of the untouched edge functions), served by microns-ops.
   | 'cad-compat';
 
+/** Set by ops on the authorize answer, read by the site gate at the callback. */
+export const GOOGLE_CONNECT_COOKIE = '__Host-mh-google-connect';
+
 export type PrincipalClass = 'ANON' | 'CUSTOMER' | 'PARTNER' | 'STAFF' | 'ADMIN' | 'MACHINE';
 
 export interface Principal {
@@ -39,6 +42,9 @@ export interface OpsCall {
   principal: Principal;
   /** marketing google-auth authorize only: origin of the request URL, validated by the site gate. */
   openerOrigin?: string;
+  /** marketing google-auth callback only: the one-time value of the browser that started the sign-in (cookie
+   *  GOOGLE_CONNECT_COOKIE), as opaque text. No other cookie ever reaches ops. */
+  oauthBinding?: string;
   /** agent flag and flags only: which of the names that the flag list looks for on microns-site (FlagNeed worker
    *  'site') are set there. Names only, never values. */
   siteNames?: string[];

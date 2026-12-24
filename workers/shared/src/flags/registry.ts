@@ -179,6 +179,19 @@ export const FLAG_REGISTRY = {
     needs: [{ kind: 'env', names: ['SEO_CACHE', 'SITEMAP'], first: 'Connect the page cache and the sitemap job to the background worker.' }],
     settings: [{ field: 'max_per_night', label: 'Repairs a night at most', type: 'number', min: 1, max: 50, help: 'Each missing translation counts as one repair and costs one AI call. Links, translations and sitemap also need "Daily article" to be on.' }],
   },
+  'agent.gsc_weekly': {
+    group: 'content',
+    label: 'Weekly Google search report',
+    summary: 'Shows once a week how our pages do in Google search and proposes changes to articles close to page one; the website changes only after you approve.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'table', table: 'gsc_config', first: 'Press "Connect Google" in Settings, Integrations.' }],
+    settings: [
+      { field: 'min_impressions', label: 'Propose changes from this many impressions in 4 weeks', type: 'number', min: 10, max: 100000, help: 'Without an entry: 50.' },
+      { field: 'max_proposals', label: 'Proposals a week at most', type: 'number', min: 0, max: 20, help: 'Without an entry: 5. Each proposal is one or two AI calls.' },
+      { field: 'inspections', label: 'Pages to look up in the index each week', type: 'number', min: 0, max: 1500, help: 'Without an entry: 300. Google allows 2,000 a day.' },
+    ],
+    cost: { agents: ['gsc_weekly'], default_cap_cents: 200 },
+  },
   'agent.ops_digest': {
     group: 'reports',
     label: 'Weekly report',

@@ -80,6 +80,7 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['content-links', '20 3 * * *', 'agent.content_daily', 'workflow'],
       ['site-repair', '10 4 * * *', 'agent.site_repair', 'inline'],
       ['retranslate', '7,22,37,52 * * * *', 'agent.content_daily', 'inline'],
+      ['gsc-weekly', '30 5 * * 1', 'agent.gsc_weekly', 'workflow'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
       ['daily-digest', '30 16 * * *', 'agent.daily_digest', 'inline'],
       ['marketing-followups', '5 * * * *', 'MARKETING_FOLLOWUPS_ENABLED', 'inline'],

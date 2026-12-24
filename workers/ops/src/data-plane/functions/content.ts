@@ -52,7 +52,7 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { readFlag } from '../../agents/flags';
 import { addUsage, closeRun, EMPTY_USAGE, openRun, type UsageAcc } from '../../agents/runs';
 import { CONTENT_FLAG, snapshotFlag, tenantOf } from '../../content/flag';
-import { prepareArticleBody, tablesRemoved } from '../../content/article-save';
+import { saveArticleFields, type StoredArticle } from '../../content/article-store';
 import { linkPassForGroup, linkPassForLanguage, loadLinkData, type LinkData } from '../../content/link-pass-db';
 import { LANGUAGES } from '../../../../../middleware/types';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../../content/gemini-chain';
@@ -177,15 +177,6 @@ async function fixAll(db: Db): Promise<{ updated: number; links: number }> {
 
 /** Columns the editor may set through save-article (anything else in fields is ignored). */
 export const EDITOR_COLUMNS = ['title', 'slug', 'content', 'excerpt', 'language', 'status', 'meta_title', 'meta_description', 'featured_image', 'featured_image_alt', 'translation_id', 'author_id'] as const;
-
-interface SavedRow extends Record<string, unknown> {
-  id: string;
-  language: string;
-  slug: string;
-  status: string | null;
-  content: string | null;
-  updated_at: string | null;
-}
 
 // ----- generate-daily-article -----
 
@@ -353,49 +344,25 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     }
     if (Object.keys(patch).length === 0) return jsonResponse(400, { error: 'Nothing to save' });
     const db = dbOf(fc);
-    const [row] = await db.select<SavedRow>('articles', { columns: 'id,language,slug,status,content,updated_at', filters: [['id', 'eq', id.toLowerCase()]] });
+    const [row] = await db.select<StoredArticle>('articles', { columns: 'id,language,slug,status,content,updated_at', filters: [['id', 'eq', id.toLowerCase()]] });
     if (!row) return jsonResponse(404, { error: 'Article not found' });
-    const lang = typeof patch.language === 'string' && patch.language ? patch.language : row.language;
-    let converted = 0;
-    let unresolved = 0;
-    const data = await loadLinkData(db);
-    if (typeof patch.content === 'string') {
-      const removed = tablesRemoved(row.content ?? '', patch.content);
-      if (removed && tables_edited !== true) {
+    const saved = await saveArticleFields(db, row, patch, { changeSet: `editor-${fc.now().toISOString()}`, relinkChangeSet: manualChangeSet, tablesEdited: tables_edited === true });
+    if (!saved.ok) {
+      if (saved.code === 'tables_removed') {
+        const { removed } = saved;
         return jsonResponse(409, {
           error: `This save would remove ${removed.table} table(s), ${removed.tr} row(s) and ${removed.td} cell(s). Open the article in source view, or confirm that the tables were edited on purpose.`,
           code: 'tables_removed',
           removed,
         });
       }
-      const prepared = prepareArticleBody(patch.content, lang, data);
-      if (prepared.errors.length > 0) {
-        return jsonResponse(422, { error: 'The outbound links break the source rules (at most two pool sources, none hand-written, none in the first paragraph or a heading, one per paragraph).', code: 'outbound_links', problems: prepared.errors });
+      if (saved.code === 'outbound_links') {
+        return jsonResponse(422, { error: 'The outbound links break the source rules (at most two pool sources, none hand-written, none in the first paragraph or a heading, one per paragraph).', code: 'outbound_links', problems: saved.problems });
       }
-      patch.content = prepared.html;
-      converted = prepared.converted;
-      unresolved = prepared.unresolved;
-      if (prepared.html !== (row.content ?? '')) {
-        await db.insert('article_revisions', { article_id: row.id, language: row.language, field: 'content', old_value: row.content ?? '', change_set: `editor-${fc.now().toISOString()}` }, { onConflict: ['article_id', 'field', 'change_set'], ignoreDuplicates: true });
-      }
+      return jsonResponse(409, { error: 'Another article in this language already has this slug', code: 'slug_conflict' });
     }
-    try {
-      await db.update('articles', patch, { filters: [['id', 'eq', row.id]] });
-    } catch (e) {
-      if (e instanceof DbError && e.code === '23505') return jsonResponse(409, { error: 'Another article in this language already has this slug', code: 'slug_conflict' });
-      throw e;
-    }
-    // A new address or a newly published article: the other articles of that language link to it by reference;
-    // recompile them now rather than at the nightly pass.
-    let relinked = 0;
-    const moved = (patch.slug !== undefined && patch.slug !== row.slug) || (patch.status !== undefined && patch.status !== row.status) || lang !== row.language;
-    if (moved) {
-      const fresh = await loadLinkData(db);
-      const r = await linkPassForLanguage(db, lang, fresh, { write: true, changeSet: manualChangeSet() });
-      relinked = r.written;
-    }
-    log('save-article', { lang, converted, unresolved, relinked, tables_edited: tables_edited === true });
-    return jsonResponse(200, { success: true, content: patch.content ?? row.content, links_converted: converted, links_unresolved: unresolved, relinked });
+    log('save-article', { lang: saved.language, converted: saved.converted, unresolved: saved.unresolved, relinked: saved.relinked, tables_edited: tables_edited === true });
+    return jsonResponse(200, { success: true, content: saved.content, links_converted: saved.converted, links_unresolved: saved.unresolved, relinked: saved.relinked });
   };
 
   const generateDailyArticle: FnHandler = async (request, _rest, fc) => {

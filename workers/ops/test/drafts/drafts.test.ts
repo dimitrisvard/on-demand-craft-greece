@@ -66,7 +66,7 @@ function sender(answers: Array<SendResult | Error> = [{ ok: true, ref: 'p-1' }],
 }
 
 describe('sender registry', () => {
-  it('no hand-over-only channel can have a sender; no sender is registered yet', () => {
+  it('no hand-over-only channel can have a sender; the registered senders are the known ones', () => {
     const s = { idempotent: true, send: async () => ({ ok: true as const }) };
     const only = (Object.keys(DRAFT_CHANNELS) as DraftChannel[]).filter((c) => DRAFT_CHANNELS[c].hand_over_only);
     expect(only).toEqual(expect.arrayContaining(['reddit_reply', 'techpilot_offer', 'directory_listing', 'outreach_email']));
@@ -77,7 +77,7 @@ describe('sender registry', () => {
     // @ts-expect-error the type refuses it as well
     const refused: SenderMap = { reddit_reply: s };
     expect(refused).toBeDefined();
-    expect(DRAFT_SENDERS.size).toBe(0);
+    expect([...DRAFT_SENDERS.keys()]).toEqual(['article_edit']);
     expect(SEND_ATTEMPTS).toBe(MAX_ATTEMPTS);
   });
 });
@@ -165,7 +165,7 @@ describe('send', () => {
     (DRAFT_SENDERS as Map<string, unknown>).set('review_request', s.map.review_request);
     return d;
   };
-  afterEach(() => (DRAFT_SENDERS as Map<string, unknown>).clear());
+  afterEach(() => (DRAFT_SENDERS as Map<string, unknown>).delete('review_request'));
 
   it('approve queues one message without the text; the sender gets the approved text once', async () => {
     const s = sender();

@@ -5,6 +5,7 @@
 //   MailIngest (named entrypoint)  RPC target of the mail Worker's service binding OPS (Phase 4)
 //   Workflows                      RfqIntakeWorkflow, QuoteWorkflow, PostOrderWorkflow (Phase 4);
 //                                  ContentDailyWorkflow, SitemapWorkflow, OpsDigestWorkflow (Phase 5);
+//                                  GscWeeklyWorkflow (roadmap WP 7.2);
 //                                  ProviderCheckWorkflow (roadmap WP 0, started by hand),
 //                                  SiteAlertWorkflow (roadmap WP 1.6, started by a deploy whose site check failed)
 //   Durable Objects                RfqThread, MaterialStock, CadRouter (Phase 4, migration tag v1);
@@ -81,6 +82,7 @@ export { ContentDailyWorkflow } from './workflows/content-daily';
 export { SitemapWorkflow } from './workflows/sitemap';
 export { ContentLinksWorkflow } from './workflows/content-links';
 export { OpsDigestWorkflow } from './workflows/ops-digest';
+export { GscWeeklyWorkflow } from './workflows/gsc-weekly';
 export { ProviderCheckWorkflow } from './workflows/provider-check';
 export { SiteAlertWorkflow } from './workflows/site-alert';
 export { SenderLimiter } from './do/sender-limiter';

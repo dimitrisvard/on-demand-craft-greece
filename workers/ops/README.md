@@ -217,6 +217,7 @@ its switch-over step, so merging and deploying change nothing on their own.
 | `xometry` | `0 6,8,10,12,14,16,18 * * *` | `agent.growth.xometry` | one `xometry-scan` message per slot | `growth.xometry:<slot>` |
 | `content-daily` | `0 7 * * *` | `agent.content_daily` (steps not exactly `["sitemap"]`) | `ContentDailyWorkflow` `content-daily-<date>`; queue `translations` | `content_daily:<date>`; translations `content_daily.translate:<id>:<lang>:<date>` |
 | `sitemap` | `0 9 * * *` | `agent.content_daily` with steps exactly `["sitemap"]` (stage S4) | `SitemapWorkflow` `sitemap-<date>` (also started by content-daily) | `content_daily.sitemap:<date>` |
+| `gsc-weekly` | `30 5 * * 1` | `agent.gsc_weekly` | `GscWeeklyWorkflow` `gsc-weekly-<YYYY>-W<ww>` | `gsc_weekly:<YYYY>-W<ww>` |
 | `ops-digest` | `30 6 * * 1` | `agent.ops_digest` | `OpsDigestWorkflow` `ops-digest-<YYYY>-W<ww>` | `ops_digest:<YYYY>-W<ww>` |
 | `marketing-followups`, `marketing-warmup` | `5 * * * *`, `5 0 * * *` | vars `MARKETING_FOLLOWUPS_ENABLED`, `MARKETING_WARMUP_ENABLED` = `"true"` | inline | `marketing.followups:<slot>`, `marketing.warmup:<date>` |
 | campaign send | dashboard click | route answers by `OUTBOUND_MAIL_PAUSED` (503) and `OUTBOUND_MAIL_STOPPED` (423) | one `outbound-mail` message per recipient | `marketing.send:<campaign_id>` (re-queue `:r<n>`) |

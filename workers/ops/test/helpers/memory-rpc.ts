@@ -1387,6 +1387,8 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   const goneDraft = (r: MemoryRow): boolean => (before(r.created_at, addMonths(at, -13)) && !inList(r.status, ['pending', 'approved'])) || (r.subject_type === 'rfq' && !requests.has(r.subject_id));
   for (const i of indexWhere(tables, 'drafts', goneDraft).reverse()) deleteRow(tables, 'drafts', i, now);
   for (const i of indexWhere(tables, 'notice_log', (r) => before(r.created_at, addMs(at, -90 * DAY_MS))).reverse()) deleteRow(tables, 'notice_log', i, now);
+  for (const i of indexWhere(tables, 'gsc_query_stats', (r) => before(r.created_at, addMonths(at, -6))).reverse()) deleteRow(tables, 'gsc_query_stats', i, now);
+  for (const i of indexWhere(tables, 'oauth_state_uses', (r) => before(r.used_at, addMonths(at, -1))).reverse()) deleteRow(tables, 'oauth_state_uses', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 

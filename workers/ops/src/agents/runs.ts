@@ -64,6 +64,8 @@ export type AgentKey =
   | 'marketing.followups'
   | 'marketing.warmup'
   | 'ops_digest'
+  /** The weekly Search Console report (src/workflows/gsc-weekly.ts). */
+  | 'gsc_weekly'
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */

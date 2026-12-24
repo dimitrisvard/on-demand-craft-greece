@@ -2,7 +2,7 @@
 //
 // Rules
 //   - Sections, in order: Summary (the narrative), Pipeline, Quotes, Orders and margin, Agents and cost, Content and
-//     lag, Collectors, Marketing, Stuck items (with dashboard links).
+//     lag, Collectors, Marketing, Stuck items (with dashboard links); then Google search, when the report of WP 7.2 ran.
 //   - figureRows() lists every figure as (section, figure, value) with exactly the labels and number formats of
 //     scripts/phase5/parity.sql Q12b, so the owner can compare the e-mail with the SQL spot check row by row; the
 //     plain-text part of the e-mail is made of these rows.
@@ -142,6 +142,9 @@ const SECTION_TITLES: Record<DigestSection, string> = {
   stuck: 'Stuck items',
 };
 
+/** Lines of the Search Console report of this Monday (search-console/report-lines.ts), when there is one. */
+const SEARCH_TITLE = 'Google search';
+
 function narrativeText(n: NarrativeResult): string[] {
   return n.ok && n.lines.length > 0 ? n.lines : [`Summary unavailable this week (${n.code ?? 'unknown'}); the figures below are complete.`];
 }
@@ -160,7 +163,7 @@ function stuckLinks(s: StuckReport, origin: string): { runs: Array<{ label: stri
   };
 }
 
-export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; narrative: NarrativeResult; siteOrigin: string }): RenderedDigest {
+export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; narrative: NarrativeResult; siteOrigin: string; search?: readonly string[] }): RenderedDigest {
   const { metrics: m, stuck: s } = i;
   const origin = i.siteOrigin.replace(/\/+$/, '');
   const rows = figureRows(m, s);
@@ -180,6 +183,7 @@ export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; na
       if (s.quotes_awaiting_approval.count > links.quotes.length) text.push(`  (${s.quotes_awaiting_approval.count - links.quotes.length} more quotes not listed)`);
     }
   }
+  if (i.search?.length) text.push('', SEARCH_TITLE, ...i.search.map((l) => `  - ${l}`));
   text.push('', 'Figures follow scripts/phase5/parity.sql Q12b (point-in-time figures are marked "now").');
 
   // ----- html -----
@@ -202,6 +206,7 @@ export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; na
       h.push('</ul>');
     }
   }
+  if (i.search?.length) h.push(`<h3>${SEARCH_TITLE}</h3><ul>${i.search.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`);
   h.push('<p style="color:#777;font-size:12px">Figures follow scripts/phase5/parity.sql Q12b (point-in-time figures are marked &quot;now&quot;).</p>');
   h.push('</body></html>');
 

@@ -285,9 +285,9 @@ function expectedDefault(col) {
 // Change 0007 (SEO work order, 15 Dec 2026) adds three internal tables: article_revisions, outbound_link_pool, article_outbound_links.
 const SEO_TABLES = ['article_outbound_links', 'article_revisions', 'outbound_link_pool'];
 // Change 0018 adds article_retranslate_requests, change 0308 (roadmap WP 1.1, 24 Dec 2026) three more.
-const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes', 'site_findings', 'partner_cost_requests'];
+const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes', 'site_findings', 'partner_cost_requests', 'gsc_query_stats', 'gsc_weekly_reports', 'oauth_state_uses'];
 
-test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 11 internal tables and 1 view', () => {
+test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 14 internal tables and 1 view', () => {
   const by = (pred) => Object.values(SCHEMA.tables).filter(pred).map((t) => t.name).sort();
   assert.equal(Object.keys(STRUCTURE.tables).length, 72);
   assert.deepEqual(by((t) => t.kind === 'table' && t.origin === 'live'), Object.keys(STRUCTURE.tables).sort());
@@ -296,7 +296,7 @@ test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings,
   assert.deepEqual(by((t) => t.origin === 'auth'), [...AUTH_TABLES].sort());
   assert.deepEqual(by((t) => t.origin === 'internal'), [...INTERNAL_TABLES, ...LATER_TABLES].sort());
   assert.deepEqual(by((t) => t.kind === 'view'), ['gsc_latest_submissions']);
-  assert.equal(Object.keys(SCHEMA.tables).length, 100);
+  assert.equal(Object.keys(SCHEMA.tables).length, 103);
   assert.equal((SQL_0001.match(/^CREATE TABLE /gm) ?? []).length, 87);
   assert.equal((SQL_0001.match(/^CREATE VIEW /gm) ?? []).length, 1);
   const db = migrated();

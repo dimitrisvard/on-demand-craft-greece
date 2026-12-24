@@ -337,6 +337,8 @@ export const SCENARIOS: readonly Scenario[] = [
   single('saved_searches', () => ({ id: newId(), search_url: 'https://example.test/s1' }), () => ({ id: newId(), search_url: 'https://example.test/s2' }), { name: 'touched' }),
 
   // Search Console.
+  // Weekly Search Console report (roadmap WP 7.2).
+  single('gsc_weekly_reports', () => ({ id: newId(), iso_week: newId(), state: 'ok' }), () => ({ id: newId(), iso_week: newId(), state: 'ok' }), { state: 'touched' }),
   single('gsc_inspection_cache', () => ({ url: 'https://example.test/a' }), () => ({ url: 'https://example.test/b' }), { coverage_state: 'touched' }),
   labelled('gsc_latest_submissions', (t) => {
     put(t, 'gsc_indexing_log', { id: 1, url: 'https://example.test/a', action: 'URL_UPDATED', status: 'success', submitted_at: LONG_AGO });

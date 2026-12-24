@@ -1,27 +1,46 @@
-// /api/marketing?action=google-auth: Gmail connect (authorize, callback, refresh, error steps).
+// /api/marketing?action=google-auth: the Google sign-in (authorize, callback, refresh, status, error steps).
 //   error      any step with ?error=: code = the value when it matches [a-z_]{1,64}, else 'oauth_error'; an escaped
 //              page tells the opener (SITE_ORIGIN only) and closes
 //   authorize  an ADMIN asking for JSON gets {"url": <Google consent URL>} with a signed `state`
-//              ({v, aid, uid, origin, n, exp} + HMAC-SHA256 with a key derived from GOOGLE_CLIENT_SECRET, valid
-//              600 s); the account id must exist unless it is "new"; anyone else gets a sign-in-required page
-//   callback   the signed state is verified before anything else (no database access otherwise); the code is
-//              exchanged, the Google address read, and only the account named in the state is updated (or the
-//              account for that address created for "new"); the result is posted to the state's origin only
+//              ({v, aid, t, uid, origin, n, b, exp} + HMAC-SHA256 with a key derived from GOOGLE_CLIENT_SECRET, valid
+//              600 s) and a one-time cookie. ?connect=all (Settings) asks for every permission of the shared list;
+//              without it one mailbox is connected (Email marketing). The account id must exist unless it is "new";
+//              anyone else gets a sign-in-required page
+//   callback   in this order: the signature of the state, the cookie of the browser that started it (state.b holds its
+//              hash), then the state is used up (insert into oauth_state_uses, the first one wins). Only then the code
+//              is exchanged. Without a valid state there is no Google call and no database access.
+//              Mailbox: only the account named in the state is updated (or the account of that address found or created
+//              for "new"; an address that sends through another provider is never touched)
+//              Search Console: the stored connection is replaced only when the new one can open the property
+//              The result is posted to the state's origin only
 //   refresh    ADMIN only; the token is refreshed server-side and never returned
-// Every value written into a page is escaped for its context.
+//   status     ADMIN only; which permissions the stored connections have (GoogleStatus). Never a token
+//
+// Rules
+//   - Permissions: workers/shared/src/google/permissions.ts, nowhere else. Stored is what Google says it granted.
+//   - The redirect address is GOOGLE_REDIRECT_URI, never a value of the request.
+//   - Tokens go into marketing_sender_accounts.provider_config and gsc_config, never into a page, an answer or a log.
+//   - The address comes from the Gmail profile, which the permission to read mail covers; no extra scope is asked for.
+//   - Every value written into a page is escaped for its context.
 
 import type { Context } from 'hono';
 import { filterValue, restRequest, rowsOf, type RestConfig } from '../../../shared/src/auth/postgrest';
 import { parseQuery } from '../../../shared/src/compat/vercel-node';
 import { configError, missingNames } from '../../../shared/src/http/env-check';
+import { allows, permissionsOf, requestedScopes, type GoogleConnectTarget, type GoogleStatus } from '../../../shared/src/google/permissions';
 import { jsonResponse } from '../../../shared/src/http/json';
+import { GOOGLE_CONNECT_COOKIE } from '../../../shared/src/http/rpc';
+import { sha256hex } from '../agents/ids';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v2/userinfo';
-const GMAIL_SCOPES = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
-const SETTINGS_PATH = '/dashboard/email-marketing?tab=settings';
+const GMAIL_PROFILE_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/profile';
+const SEARCH_CONSOLE_SITES_URL = 'https://www.googleapis.com/webmasters/v3/sites/';
+/** Default of gsc_config.site_url. */
+const DEFAULT_SITE = 'sc-domain:micronshub.eu';
+const GOOGLE_TIMEOUT_MS = 15_000;
+const FALLBACK_PATHS: Readonly<Record<GoogleConnectTarget, string>> = { mailbox: '/dashboard/email-marketing?tab=settings', all: '/dashboard/settings?tab=integrations' };
 const STATE_TTL_SEC = 600;
 const STATE_INFO = 'microns-oauth-state-v1';
 const ERROR_CODE_RE = /^[a-z_]{1,64}$/;
@@ -34,12 +53,16 @@ export interface OAuthState {
   v: 1;
   /** marketing_sender_accounts id, or "new". */
   aid: string;
+  /** What is being connected: one mailbox, or everything (Settings). */
+  t: GoogleConnectTarget;
   /** Supabase user id of the admin who started the flow. */
   uid: string;
   /** Origin of the page that opened the popup; the result is posted there only. */
   origin: string;
   /** 128-bit nonce, base64url. */
   n: string;
+  /** SHA-256 hex of the one-time cookie of the browser that started the sign-in. */
+  b: string;
   /** Expiry, seconds since the epoch. */
   exp: number;
 }
@@ -99,7 +122,7 @@ export async function verifyState(clientSecret: string, token: unknown, nowSec: 
   }
   const s = state as Partial<OAuthState> | null;
   if (!s || s.v !== 1 || typeof s.aid !== 'string' || typeof s.uid !== 'string' || typeof s.origin !== 'string'
-    || typeof s.n !== 'string' || typeof s.exp !== 'number' || s.exp <= nowSec) return null;
+    || typeof s.n !== 'string' || typeof s.b !== 'string' || (s.t !== 'mailbox' && s.t !== 'all') || typeof s.exp !== 'number' || s.exp <= nowSec) return null;
   return s as OAuthState;
 }
 
@@ -127,6 +150,8 @@ interface PopupPage {
   post: Record<string, string>;
   targetOrigin: string;
   fallback: string;
+  /** The sign-in is over: remove its cookie. */
+  done?: true;
 }
 
 function popupPage(page: PopupPage): Response {
@@ -143,16 +168,24 @@ function popupPage(page: PopupPage): Response {
   }
 </script>
 </body></html>`;
-  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE } });
+  const headers = new Headers({ 'Content-Type': 'text/html; charset=utf-8', ...NO_STORE });
+  if (page.done) headers.append('Set-Cookie', connectCookie('', 0));
+  return new Response(html, { status: 200, headers });
 }
 
-function errorPage(code: string, targetOrigin: string, message = 'Google connection failed. This window will close automatically.'): Response {
+/** __Host-: this exact host only, never a subdomain. Lax: sent when Google leads the browser back. */
+function connectCookie(value: string, maxAge: number): string {
+  return `${GOOGLE_CONNECT_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+function errorPage(code: string, targetOrigin: string, message = 'Google connection failed. This window will close automatically.', o: { target?: GoogleConnectTarget; done?: true } = {}): Response {
   return popupPage({
     title: 'Google Connection Failed',
     message,
     post: { type: 'google-oauth-error', error: code },
     targetOrigin,
-    fallback: `${SETTINGS_PATH}&google_error=${encodeURIComponent(code)}`,
+    fallback: `${FALLBACK_PATHS[o.target ?? 'mailbox']}&google_error=${encodeURIComponent(code)}`,
+    done: o.done,
   });
 }
 
@@ -186,12 +219,27 @@ async function postForm(url: string, form: Record<string, string>): Promise<{ ok
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(form).toString(),
+      signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     });
     const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     return { ok: response.ok, body: body && typeof body === 'object' ? body : {} };
   } catch {
     return null;
   }
+}
+
+async function googleGet(url: string, accessToken: string): Promise<{ status: number; body: Record<string, unknown> } | null> {
+  try {
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS) });
+    const body = (await response.json().catch(() => ({}))) as Record<string, unknown> | null;
+    return { status: response.status, body: body && typeof body === 'object' ? body : {} };
+  } catch {
+    return null;
+  }
+}
+
+function randomValue(bytes: number): string {
+  return base64UrlEncode(crypto.getRandomValues(new Uint8Array(bytes)));
 }
 
 // ----- steps -----
@@ -216,26 +264,28 @@ async function authorize(c: Context<OpsHono>, query: Record<string, string | str
     if (rowsOf(found).length === 0) return jsonResponse(400, { error: 'unknown_account' }, NO_STORE);
   }
 
-  const nonce = new Uint8Array(16);
-  crypto.getRandomValues(nonce);
+  const target: GoogleConnectTarget = single(query.connect) === 'all' ? 'all' : 'mailbox';
+  const binding = randomValue(32);
   const state = await signState(env.GOOGLE_CLIENT_SECRET, {
     v: 1,
-    aid,
+    aid: target === 'all' ? 'new' : aid,
+    t: target,
     uid: call.principal.uid ?? '',
     origin: safeOrigin(call.openerOrigin, env.SITE_ORIGIN),
-    n: base64UrlEncode(nonce),
+    n: randomValue(16),
+    b: await sha256hex(binding),
     exp: Math.floor(Date.now() / 1000) + STATE_TTL_SEC,
   });
   const params = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
     redirect_uri: env.GOOGLE_REDIRECT_URI,
     response_type: 'code',
-    scope: GMAIL_SCOPES,
+    scope: requestedScopes(target),
     access_type: 'offline',
     prompt: 'consent',
     state,
   });
-  return jsonResponse(200, { url: `${GOOGLE_AUTH_URL}?${params.toString()}` }, NO_STORE);
+  return jsonResponse(200, { url: `${GOOGLE_AUTH_URL}?${params.toString()}` }, { ...NO_STORE, 'Set-Cookie': connectCookie(binding, STATE_TTL_SEC) });
 }
 
 async function callback(c: Context<OpsHono>, query: Record<string, string | string[]>): Promise<Response> {
@@ -248,8 +298,23 @@ async function callback(c: Context<OpsHono>, query: Record<string, string | stri
     console.log(`${LOG_PREFIX} google-auth state rejected`);
     return errorPage('invalid_state', env.SITE_ORIGIN, 'This sign-in link is invalid or has expired. Please start again. This window will close automatically.');
   }
+  // Another browser than the one that started it (a link sent to somebody), or a cookie that is gone.
+  const binding = c.var.call.oauthBinding;
+  if (!binding || (await sha256hex(binding)) !== state.b) {
+    console.log(`${LOG_PREFIX} google-auth state of another browser`);
+    return errorPage('invalid_state', env.SITE_ORIGIN, 'This sign-in was not started in this browser, or it has expired. Please start again from the dashboard. This window will close automatically.');
+  }
+  const failed = (error: string, message?: string) => errorPage(error, state.origin, message, { target: state.t, done: true });
   const code = single(query.code);
-  if (!code) return errorPage('no_code', state.origin, 'No authorization code received. This window will close automatically.');
+  if (!code) return failed('no_code', 'No authorization code received. This window will close automatically.');
+
+  const used = await restRequest(serviceDb(env), 'oauth_state_uses?on_conflict=state_sha256', {
+    method: 'POST',
+    body: { state_sha256: await sha256hex(state.n) },
+    prefer: 'resolution=ignore-duplicates,return=representation',
+  });
+  if (used.kind !== 'ok') return failed('save_failed');
+  if (rowsOf(used).length === 0) return failed('state_used', 'This sign-in has been used already. Please start again. This window will close automatically.');
 
   const tokens = await postForm(GOOGLE_TOKEN_URL, {
     code,
@@ -258,58 +323,131 @@ async function callback(c: Context<OpsHono>, query: Record<string, string | stri
     redirect_uri: env.GOOGLE_REDIRECT_URI,
     grant_type: 'authorization_code',
   });
-  if (!tokens) return errorPage('callback_failed', state.origin);
-  if (!tokens.ok || tokens.body.error) {
-    return errorPage(errorCode(tokens.body.error, 'token_error'), state.origin, 'Token exchange failed. This window will close automatically.');
-  }
-
-  let userInfo: Record<string, unknown>;
-  try {
-    const response = await fetch(GOOGLE_USERINFO_URL, { headers: { Authorization: `Bearer ${String(tokens.body.access_token ?? '')}` } });
-    userInfo = (await response.json()) as Record<string, unknown>;
-  } catch {
-    return errorPage('callback_failed', state.origin);
-  }
-  const email = typeof userInfo?.email === 'string' && userInfo.email ? userInfo.email : null;
-  if (!email) return errorPage('callback_failed', state.origin);
-
+  if (!tokens) return failed('callback_failed');
+  if (!tokens.ok || tokens.body.error) return failed(errorCode(tokens.body.error, 'token_error'), 'Token exchange failed. This window will close automatically.');
+  const { access_token: accessToken, refresh_token: refreshToken, scope } = tokens.body;
+  if (typeof accessToken !== 'string' || !accessToken || typeof refreshToken !== 'string' || !refreshToken) return failed('token_error');
   const expiresIn = typeof tokens.body.expires_in === 'number' && tokens.body.expires_in > 0 ? tokens.body.expires_in : 3600;
-  const providerConfig = {
-    refresh_token: tokens.body.refresh_token,
-    access_token: tokens.body.access_token,
-    token_expiry: new Date(Date.now() + expiresIn * 1000).toISOString(),
-    google_email: email,
+  const grant: Grant = {
+    accessToken,
+    refreshToken,
+    expiry: new Date(Date.now() + expiresIn * 1000).toISOString(),
+    // RFC 6749, 5.1: an answer without a scope granted what was asked for.
+    scopes: typeof scope === 'string' && scope.trim() ? scope.trim() : requestedScopes(state.t),
   };
 
-  const write = state.aid !== 'new'
-    ? await restRequest(serviceDb(env), `marketing_sender_accounts?id=eq.${filterValue(state.aid)}`, {
-      method: 'PATCH',
-      body: { provider_config: providerConfig, updated_at: new Date().toISOString() },
-      prefer: 'return=minimal',
-    })
-    : await restRequest(serviceDb(env), 'marketing_sender_accounts?on_conflict=email', {
-      method: 'POST',
-      body: {
-        email,
-        display_name: typeof userInfo.name === 'string' && userInfo.name ? userInfo.name : email,
-        provider: 'google_workspace',
-        provider_config: providerConfig,
-        is_active: true,
-      },
-      prefer: 'resolution=merge-duplicates,return=minimal',
-    });
-  if (write.kind !== 'ok') {
-    console.error(`${LOG_PREFIX} google-auth account write failed ${write.kind}`);
-    return errorPage('save_failed', state.origin);
-  }
+  const mailbox = await connectMailbox(env, state, grant);
+  if (state.t === 'mailbox' && mailbox.result !== 'connected') return failed(mailbox.result);
+  const search = state.t === 'all' ? await connectSearchConsole(env, grant, mailbox.email) : null;
+  if (search && search !== 'connected' && mailbox.result !== 'connected') return failed(search);
 
   return popupPage({
     title: 'Google Connected',
     message: 'Google account connected successfully. This window will close automatically.',
-    post: { type: 'google-oauth-success', email },
+    post: { type: 'google-oauth-success', email: mailbox.email ?? '', ...(search ? { mailbox: mailbox.result, search_console: search } : {}) },
     targetOrigin: state.origin,
-    fallback: `${SETTINGS_PATH}&google_connected=1`,
+    fallback: `${FALLBACK_PATHS[state.t]}&google_connected=1`,
+    done: true,
   });
+}
+
+interface Grant {
+  accessToken: string;
+  refreshToken: string;
+  expiry: string;
+  scopes: string;
+}
+
+/** permission_missing: unticked on Google's page. other_provider: the address sends through another service. */
+type MailboxResult = 'connected' | 'permission_missing' | 'other_provider' | 'callback_failed' | 'save_failed';
+type SearchResult = 'connected' | 'permission_missing' | 'no_property' | 'google_unavailable' | 'save_failed';
+
+async function connectMailbox(env: OpsEnv, state: OAuthState, grant: Grant): Promise<{ result: MailboxResult; email: string | null }> {
+  if (!allows('gmail', grant.scopes)) return { result: 'permission_missing', email: null };
+  const profile = await googleGet(GMAIL_PROFILE_URL, grant.accessToken);
+  const email = typeof profile?.body.emailAddress === 'string' && profile.body.emailAddress ? profile.body.emailAddress : null;
+  if (!email) return { result: 'callback_failed', email: null };
+  const providerConfig = { refresh_token: grant.refreshToken, access_token: grant.accessToken, token_expiry: grant.expiry, google_email: email, scopes: grant.scopes };
+
+  let id = state.aid;
+  if (id === 'new') {
+    const found = await restRequest(serviceDb(env), `marketing_sender_accounts?select=id,provider&email=eq.${filterValue(email)}&limit=1`);
+    if (found.kind !== 'ok') return { result: 'save_failed', email };
+    const row = rowsOf(found)[0] as { id: string; provider: string } | undefined;
+    if (row && row.provider !== 'google_workspace') return { result: 'other_provider', email };
+    id = row?.id ?? '';
+  }
+  const write = id
+    ? await restRequest(serviceDb(env), `marketing_sender_accounts?id=eq.${filterValue(id)}`, {
+      method: 'PATCH',
+      body: { provider_config: providerConfig, updated_at: new Date().toISOString() },
+      prefer: 'return=minimal',
+    })
+    : await restRequest(serviceDb(env), 'marketing_sender_accounts', {
+      method: 'POST',
+      // A mailbox that comes along with Search Console is no campaign sender until somebody switches it on.
+      body: { email, display_name: email, provider: 'google_workspace', provider_config: providerConfig, is_active: state.t === 'mailbox' },
+      prefer: 'return=minimal',
+    });
+  if (write.kind !== 'ok') {
+    console.error(`${LOG_PREFIX} google-auth account write failed ${write.kind}`);
+    return { result: 'save_failed', email };
+  }
+  return { result: 'connected', email };
+}
+
+async function connectSearchConsole(env: OpsEnv, grant: Grant, email: string | null): Promise<SearchResult> {
+  if (!allows('search_console', grant.scopes)) return 'permission_missing';
+  const read = await restRequest(serviceDb(env), 'gsc_config?select=site_url&id=eq.1&limit=1');
+  if (read.kind !== 'ok') return 'save_failed';
+  const stored = rowsOf(read)[0] as { site_url: string } | undefined;
+  const site = await googleGet(SEARCH_CONSOLE_SITES_URL + encodeURIComponent(stored?.site_url || DEFAULT_SITE), grant.accessToken);
+  if (!site || site.status === 429 || site.status >= 500) return 'google_unavailable';
+  if (site.status !== 200 || site.body.permissionLevel === 'siteUnverifiedUser') return 'no_property';
+  const row = {
+    client_id: env.GOOGLE_CLIENT_ID,
+    client_secret: env.GOOGLE_CLIENT_SECRET,
+    refresh_token: grant.refreshToken,
+    scopes: grant.scopes,
+    google_email: email,
+    updated_at: new Date().toISOString(),
+  };
+  const write = stored
+    ? await restRequest(serviceDb(env), 'gsc_config?id=eq.1', { method: 'PATCH', body: row, prefer: 'return=minimal' })
+    : await restRequest(serviceDb(env), 'gsc_config', { method: 'POST', body: { ...row, id: 1, service_account: {} }, prefer: 'return=minimal' });
+  if (write.kind !== 'ok') {
+    console.error(`${LOG_PREFIX} google-auth search console write failed ${write.kind}`);
+    return 'save_failed';
+  }
+  return 'connected';
+}
+
+async function status(c: Context<OpsHono>): Promise<Response> {
+  const env = c.env;
+  if (c.var.call.principal.class !== 'ADMIN') return jsonResponse(403, { error: 'forbidden' }, NO_STORE);
+  const missing = missingNames(env, ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']);
+  if (missing.length) return configError(LOG_PREFIX, missing);
+  const db = serviceDb(env);
+  const [accounts, search, report] = await Promise.all([
+    restRequest(db, 'marketing_sender_accounts?select=email,is_active,provider_config&provider=eq.google_workspace&order=email.asc&limit=50'),
+    restRequest(db, 'gsc_config?select=site_url,scopes,google_email,updated_at&id=eq.1&limit=1'),
+    restRequest(db, 'gsc_weekly_reports?select=iso_week,state,updated_at&order=iso_week.desc&limit=1'),
+  ]);
+  if (accounts.kind !== 'ok' || search.kind !== 'ok' || report.kind !== 'ok') return jsonResponse(503, { error: 'unavailable' }, NO_STORE);
+  const sc = rowsOf(search)[0] as { site_url: string; scopes: string | null; google_email: string | null; updated_at: string } | undefined;
+  const last = rowsOf(report)[0] as { iso_week: string; state: string; updated_at: string } | undefined;
+  const answer: GoogleStatus = {
+    ready: missingNames(env, ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI']).length === 0,
+    mailboxes: (rowsOf(accounts) as Array<{ email: string; is_active: boolean; provider_config: Record<string, unknown> | null }>).map((a) => ({
+      email: a.email,
+      active: a.is_active === true,
+      connected: Boolean(a.provider_config?.refresh_token),
+      permissions: a.provider_config?.refresh_token ? permissionsOf('gmail', a.provider_config.scopes) : null,
+    })),
+    search_console: { connected: Boolean(sc), site: sc?.site_url ?? null, account: sc?.google_email ?? null, changed_at: sc?.updated_at ?? null, permissions: sc ? permissionsOf('search_console', sc.scopes) : null },
+    last_report: last ? { iso_week: last.iso_week, state: last.state, at: last.updated_at } : null,
+  };
+  return jsonResponse(200, answer, NO_STORE);
 }
 
 async function refresh(c: Context<OpsHono>, query: Record<string, string | string[]>): Promise<Response> {
@@ -361,6 +499,8 @@ export async function handleGoogleAuth(c: Context<OpsHono>): Promise<Response> {
       return callback(c, query);
     case 'refresh':
       return refresh(c, query);
+    case 'status':
+      return status(c);
     default:
       return jsonResponse(400, { error: 'Invalid step. Use: authorize, callback, or refresh' });
   }
