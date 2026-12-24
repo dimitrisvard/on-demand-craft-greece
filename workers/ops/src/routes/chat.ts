@@ -137,6 +137,7 @@ export async function handleChat(request: Request, env: OpsEnv, call: OpsCall, w
       if (session === null) return refuse(400, 'invalid_request');
       const r = await storeContact(env, (deps ?? makeDeps()).ports, await sha256(session as string), body.contact);
       if (r === 'stored') return jsonResponse(200, { ok: true }, NO_STORE);
+      if (r === 'failed') return refuse(503, 'unavailable'); // the same request again completes it
       return refuse(r === 'invalid' ? 400 : 409, r === 'invalid' ? 'invalid_request' : r);
     }
 

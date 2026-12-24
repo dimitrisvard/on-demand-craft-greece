@@ -9,6 +9,7 @@
 //
 // Rules
 //   - Nothing the model writes is yielded before output-filter.ts has passed the whole sentence.
+//   - A page is named as a source only when a sentence that was shown cites it.
 //   - No fitting section: no model call, a fixed answer. The model answers NO_ANSWER: the same.
 //   - The function reads the search index and nothing else. It gets no customer, order, price or other conversation,
 //     and what it returns changes nothing: whoever acts on a conversation does so in code of its own.
@@ -136,6 +137,7 @@ export async function* answerQuestion(d: AnswerDeps, q: Question): AsyncGenerato
           dropped[reason] = (dropped[reason] ?? 0) + 1;
           return null;
         }
+        // At least one: checkSentence() drops a sentence without a mark of a given page.
         const marks = citationsOf(raw).filter((n) => pages.some((p) => p.n === n));
         const clean = cleanSentence(raw);
         // A mark of a page that was not given is removed, so every [n] has its link.
@@ -182,7 +184,6 @@ export async function* answerQuestion(d: AnswerDeps, q: Question): AsyncGenerato
 
   const link = (p: { n: number; title: string; url: string }): Source => ({ n: p.n, title: p.title, url: p.url });
   let sources = pages.filter((p) => cited.has(p.n)).map(link);
-  if (sources.length === 0 && outcome === 'answered') sources = pages.slice(0, 1).map(link);
   // Nothing was answered from a page: the way to the pages themselves.
   if (sources.length === 0) sources = [{ n: 1, title: 'Microns Hub', url: localizedPath(q.lang, 'services-index') }];
   return { outcome, text: shown.join(' '), sources, dropped, usage, costKnown };

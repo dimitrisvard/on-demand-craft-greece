@@ -12,15 +12,20 @@
 //     dropped, and a caller that speaks Greek (roadmap WP 5.1) must add the Greek words to every list here first.
 //   - It errs on the side of dropping: a harmless sentence with a percentage, an hour or "cost" next to a number is
 //     lost too. The fixed sentences replace what matters to the visitor.
-//   - A number must stand in the page sections the model was given. The visitor's own numbers do not count, so "is 40
-//     fine?" cannot make the assistant confirm 40.
-//   - A sentence about Microns Hub ("we", "our") must cite a page, and every process it names must stand on that page.
+//   - A number, in digits or as a word (number-words.ts), must stand in the page sections the model was given. The
+//     visitor's own numbers do not count, so "is 40 fine?" cannot make the assistant confirm 40.
+//   - Every sentence must carry the [n] mark of a page that was given ('uncited'). Whether that page really says it cannot
+//     be checked in code, only its numbers and, about Microns Hub, its processes.
+//   - A sentence about Microns Hub ("we", "our", "the company", "in-house") names a process, and every process it names
+//     must stand on the cited page.
+//   - Months, holidays, seasons, days, weeks and times of day are not said at all: on this website they belong to a date.
 //   - Site-wide claims (certificates, partners, guarantees, lead times) come from middleware/labels/claimFilter.ts, the
 //     filter the pages themselves use.
 
-import { hasUnconfirmedClaim, splitSentences, TIME_UNIT_RE } from '../../../../middleware/labels/claimFilter';
+import { hasUnconfirmedClaim, splitSentences as splitText, TIME_UNIT_RE } from '../../../../middleware/labels/claimFilter';
+import { numberWordsOf } from './number-words';
 
-export type DropReason = 'price' | 'delivery' | 'certificate' | 'claim' | 'number' | 'capability' | 'contact' | 'internal' | 'script';
+export type DropReason = 'price' | 'delivery' | 'certificate' | 'claim' | 'number' | 'capability' | 'uncited' | 'contact' | 'internal' | 'script';
 
 /** Whole words; an entry that ends with * is the start of a word. */
 function words(list: string): RegExp {
@@ -40,7 +45,12 @@ const PRICE = words(`
   cena, ceny, cen, cenę, cenie, cenow*, koszt*, kosztuj*, dopłat*, preço*, custo*, custa*, custam,
   pris, priser, priset, prisen, priserne, prisene, kostnad*, kostar, koster, omkostning*, gebyr*, avgift*,
   hinta*, hinna*, hinnat, maksaa, maksavat, kustannu*, ár, ára, árunk, áraink, árai, árban, árral, árak, áron, árat, árú, költség*, kerül, kerülnek, díj*, felár*,
-  ceně, cenou, stojí, náklad*, poplat*, příplat*, amount to, for only, for just`);
+  ceně, cenou, stojí, náklad*, poplat*, příplat*, amount to, amounts to, for only, for just, sets you back, worth,
+  pay, pays, paying, paid, payment*, payable, sell, sells, selling, sold, spend, spends, spending, spent, invoice*,
+  zahlen, zahlt, zahle, zahlst, bezahl*, verkauf*, ausgeben, payer, payez, paie, paye, paient, paierez, paiement*, vend*, dépens*, factur*,
+  pagar*, paga, pagan, pagas, pago, pagos, pague, paguen, gasta*, abonar*, cobra*, pagare, pagano, pagate, pagherà, pagherete, pagamento*, spende, spendere, spendete, spesa,
+  betaal*, betalen, verkoop*, verkocht, uitgeven, płac*, zapłac*, zapłat*, sprzeda*, wydać, wydasz, pagam, paguem, pagará*,
+  betala*, betal, betale, betaler, betalte, betalt, betales, betaling*, sälj*, såld*, fakturer*, sælg*, selg*, selges, solgt*, maksa*, myy, myydä*, myymme, laskutt*, fizet*, elad*, számláz*, zaplat*, platíte, platit, platba*, prodáv*, prodej*, utratí*`);
 
 /** Never sayable, with or without a number. */
 const DISCOUNT = words(`
@@ -55,6 +65,14 @@ const DELIVERY = words(`
   entreg*, enví*, envio*, envia*, plazo*, listo, listos, consegn*, spedi*, pront*, tempi di, tempo di, lever*, levert*, verzend*, verzonden, klaar, doorlooptijd*,
   dostaw*, dostarcz*, wysył*, wysł*, termin*, gotow*, prazo*, leveran*, skicka*, klar, klara, klart, färdig*, ledtid*, afsend*, forsend*, færdig*, sendes, sender,
   toimit*, lähet*, valmis, valmiit, valmiina, läpimeno*, szállít*, kiszállít*, határidő*, kész, készen, elkészül*, dodá*, dodán*, doruč*, odesl*, expedic*, expedov*, hotov*, lhůt*`);
+
+/** The visitor has the parts: said together with a time or a speed it is a delivery promise. */
+const RECEIVE = words(`
+  receive, receives, received, you get, you have, you will have, you'll have, you hold, reach you, reaches you, with you, at your door*, in your hands, on your desk, at your site,
+  erhalten sie, sie erhalten, erhältst, bekommen, bekommst, bei ihnen, bei dir, eintreffen, treffen ein, trifft ein, ankommen, kommen an, kommt an, ankunft, zugestellt, recevez, recevrez, reçoit, reçu, chez vous, arrive*, arriv*, vous avez, vous aurez,
+  recibe, recibirá*, reciben, tendrá, llega*, en su poder, riceve*, riceverà, ricevi, arriva*, avrà, avrete, da voi, ontvang*, ontvangt, krijgt, bij u, bij je, aankom*, komen aan,
+  otrzym*, dostan*, u ciebie, u państwa, dotr*, przyjd*, będziesz mieć, recebe*, chega*, terá, consigo, får du, du får, ni får, dere får, i får, hos dig, hos deg, hos er, hos jer, hos dere, tar emot, ta emot, modtag*, mottar, mottat, ankomm*, anländ*, framme, fremme,
+  saat, saatte, saapu*, perillä, teillä, sinulla, megkap*, kézhez*, megérkez*, megjön, önnél, önnek, dostane*, obdrž*, dorazí, přijd*, u vás, budete mít`);
 
 const SPEED = words(`
   tomorrow, tonight, today, overnight, next day, express, rush, fast, faster, fastest, quick*, rapidly, promptly, soon, on time, right away, immediately, within days, within hours, asap,
@@ -80,17 +98,55 @@ const WEEKDAY = words(`
   måndag*, tisdag*, onsdag*, torsdag*, fredag*, lördag*, söndag*, mandag*, tirsdag*, lørdag*, søndag*, maanantai*, tiistai*, keskiviik*, torstai*, perjantai*, lauantai*, sunnuntai*,
   hétfő*, kedd*, szerd*, csütörtök*, péntek*, szombat*, vasárnap*, pondělí, pondělek, úterý, úterka, středa, středu, čtvrtek, čtvrtka, pátek, pátku, sobotu, neděle, neděli`);
 
+/** Months, their short forms, and "this month", "within the month": never sayable. Left out are the words that mean
+ *  something else in a technical sentence of one of the languages (LED, "marca", "styczny", Dutch "mes"). */
 const MONTH = words(`
-  january, february, march, april, june, july, august, september, october, november, december, januar, februar, märz, juni, juli, oktober, dezember,
-  janvier, février, avril, juin, juillet, août, septembre, octobre, novembre, décembre, enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre,
-  gennaio, febbraio, aprile, maggio, giugno, luglio, settembre, ottobre, novembre, dicembre, januari, februari, maart, mei, augustus, stycz*, lut*, marc*, kwietni*, maj*, czerwc*, lipc*, sierpni*, wrześni*, październik*, listopad*, grudni*,
-  janeiro, fevereiro, março, maio, junho, julho, setembro, outubro, novembro, dezembro, mars, augusti, marts, tammikuu*, helmikuu*, maaliskuu*, huhtikuu*, toukokuu*, kesäkuu*, heinäkuu*, elokuu*, syyskuu*, lokakuu*, marraskuu*, joulukuu*,
-  január*, február*, március*, április*, május*, június*, július*, augusztus*, szeptember*, október*, november*, december*, led*, únor*, březn*, dubn*, květ*, červ*, srp*, září, říj*, prosin*`);
+  january, february, march, april, june, july, august, september, october, november, december, jan, feb, sept., oct, okt, nov, dec, dez,
+  januar, jänner, februar, märz, juni, juli, oktober, dezember, janvier, février, avril, en mai, fin mai, début mai, de mai, mi-mai, im mai, bis mai, ende mai, anfang mai, mitte mai, i mai, innen mai, juin, juillet, août, septembre, octobre, novembre, décembre,
+  enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, setiembre, octubre, noviembre, diciembre, gennaio, febbraio, aprile, maggio, giugno, luglio, settembre, ottobre, dicembre, januari, februari, maart, mei, augustus,
+  styczeń, stycznia, styczniu, styczniem, luty, lutego, lutym, marzec, marcu, marcem, do marca, od marca, w marca, kwiecień, kwietnia, kwietniu, maj, maja, maju, czerwiec, czerwca, czerwcu, lipiec, lipca, lipcu, sierpień, sierpnia, sierpniu, wrzesień, września, wrześniu, październik*, listopad*, grudzień, grudnia, grudniu, grudniem,
+  janeiro, fevereiro, março, maio, junho, julho, setembro, outubro, novembro, dezembro, mars, augusti, marts,
+  tammikuu*, helmikuu*, maaliskuu*, huhtikuu*, toukokuu*, kesäkuu*, heinäkuu*, elokuu*, syyskuu*, lokakuu*, marraskuu*, joulukuu*,
+  január*, február*, március*, április*, május*, június*, július*, augusztus*, szeptember*, október*, november*, december*,
+  leden, ledna, lednu, únor, února, únoru, březen, března, březnu, duben, dubna, dubnu, květen, května, květnu, červen, června, červnu, červenec, července, červenci, srpen, srpna, srpnu, září, říjen, října, říjnu, prosinec, prosince, prosinci,
+  month*, monthly, monat*, mois, el mes, un mes, este mes, ese mes, al mes, del mes, de mes, próximo mes, mismo mes, cada mes, mes que, mes próximo, meses, mese, mesi, maand*, miesiąc*, miesięc*, mês, meses, månad*, måned*, kuukau*, kuun, hónap*, měsíc*`);
+/** "May" is a month only with a capital inside a sentence. */
+const MAY = /(?<=[\p{L}\d,]\s)May(?!\p{L})/u;
+
+/** Holidays, seasons, times of day, the turn of the year: never sayable either. */
+const OCCASION = words(`
+  christmas, xmas, halloween, thanksgiving, easter, whitsun, new year*, holidays, vacation*, summer, autumn, winter, this spring, next spring, in spring, by spring, in the spring, year-end, end of the year, end of year, this year, next year, this quarter, next quarter, end of the quarter, noon, midday, midnight, morning*, afternoon*, evening*, end of business, close of business, eod,
+  weihnacht*, ostern, osterferien, pfingst*, silvester, neujahr*, feiertag*, ferien, betriebsferien, jahresende, dieses jahr, dieses jahres, nächstes jahr, quartalsende, sommer*, herbst*, frühjahr*, frühling*, mittag*, vormittag*, nachmittag*, mitternacht, abend*, feierabend,
+  noël, pâques, pentecôte, nouvel an, vacances, fin d'année, fin de l'année, cette année, année prochaine, en été, cet été, l'été, automne, hiver, printemps, midi, minuit, matin*, après-midi, soir, ce soir, soirée,
+  navidad*, semana santa, pascua*, año nuevo, vacaciones, fin de año, finales de año, este año, próximo año, verano, otoño, invierno, primavera, mediodía, medianoche, esta tarde, la tarde, de la noche,
+  natale, natalizi*, pasqua*, capodanno, ferragosto, ferie, fine anno, fine dell'anno, quest'anno, prossimo anno, estate, autunno, inverno, mezzogiorno, mezzanotte, mattina*, mattino, pomeriggio, stasera, serata, questa sera, entro sera, di sera,
+  kerst*, met pasen, voor pasen, na pasen, pinksteren, nieuwjaar*, vakantie*, eind van het jaar, einde van het jaar, jaareinde, dit jaar, volgend jaar, zomer*, herfst*, in de lente, middag*, middernacht, ochtend*, namiddag*, avond*, vanavond,
+  boże narodzenie, bożym narodzeniem, bożego narodzenia, bożym narodzeniu, święta, świąt, świętami, świętach, wielkanoc*, nowy rok, nowym rokiem, nowego roku, sylwest*, wakacj*, koniec roku, końca roku, tym roku, przyszłym roku, latem, lecie, tego lata, jesień, jesieni*, zima, zimą, zimie, wiosn*, południe, południa, południem, południu, północy, północą, rano, ranek, wieczor*, wieczór,
+  natal, páscoa, ano novo, férias, fim do ano, final do ano, este ano, próximo ano, verão, outono, meio-dia, meia-noite, manhã, à tarde, da tarde, esta tarde, à noite,
+  jul, julen, juli, julafton, julhelg*, juletid, påsk*, påske*, pinse*, pingst*, nyår*, nytår*, nyttår*, helgdag*, semester, sommarsemester*, årsskifte*, årets slut, slutet av året, i år, nästa år, næste år, neste år, slutningen af året, slutten av året, sommar*, höst*, efterår*, forår*, i høst, høsten, vinter*, vinteren, middagstid, förmiddag*, eftermiddag*, formiddag*, ettermiddag*, midnatt*, kväll*, aften*, kveld*, morgon*,
+  joulu*, pääsiäi*, helluntai*, juhannu*, uusivuosi, uudenvuode*, vuodenvaih*, vuoden loppuun, vuoden lopussa, tänä vuonna, ensi vuonna, loma-aik*, kesä, kesällä, kesään, kesän, syksy*, talvi, talvella, talveen, kevät, kevään, keväällä, kevääseen, keskipäiv*, puolipäiv*, iltapäiv*, aamupäiv*, aamulla, aamuun, aamuksi, illalla, iltaan, illaksi, keskiyö*,
+  karácsony*, húsvét*, pünkösd*, szilveszter*, újév*, év végé*, idén, jövőre, nyár*, ősz, ősszel, őszre, télen, télre, tavasz*, délre, délben, délig, délelőtt*, délután*, éjfél*, reggel*, estére, estig,
+  vánoc*, velikonoc*, silvestr*, nový rok, nového roku, novým rokem, svátk*, prázdnin*, dovolen*, konce roku, koncem roku, tento rok, letos, příští rok, v létě, léta, na podzim, podzim*, v zimě, do zimy, na jaře, do jara, poledn*, půlnoc*, dopoledne, odpoledne, večer*, ráno`);
+
+/** "In no time", "shortly", "within the hour": a promise of speed without a number. */
+const HURRY = words(`
+  in no time, in a flash, in a moment, in a heartbeat, blink of an eye, before long, shortly, straight away, right away, without delay, in the near future, before you know it, within the hour, within hours, within minutes, the same hour,
+  im handumdrehen, im nu, in kürze, demnächst, baldmöglichst, schnellstmöglich*, in null komma nichts, en un rien de temps, en un clin d'œil, sous peu, bientôt, très vite, en un abrir y cerrar de ojos, en breve, cuanto antes, próximamente, en poco tiempo,
+  in un batter d'occhio, in un attimo, a breve, quanto prima, in poco tempo, in een handomdraai, in een mum van tijd, binnenkort, zo snel mogelijk, w mgnieniu oka, w okamgnieniu, wkrótce, niebawem, w krótkim czasie, num instante, num piscar de olhos, em breve, dentro em pouco, em pouco tempo,
+  på nolltid, inom kort, snart, på ingen tid, på et øjeblik, om kort tid, inden længe, på et øyeblikk, inden for en time, innen en time, på en time, om en time, i løbet af en time, i løpet av en time, på null komma niks, om kort tid, hetkessä, tuota pikaa, tunnissa, minuutissa, tunnin sisällä, tunnin kuluessa, tunnin päästä, minuuttien, piakkoin, pillanatok alatt, órán belül, órákon belül, perceken belül, óra alatt, percek alatt, hamarosan, rövidesen, co by dup, brzy, zanedlouho, v krátké době, obratem`);
 
 /** Units of time the claim filter does not list (it needs a digit next to them). */
 const TIME = words(`
-  minute*, minut*, month*, monat*, mois, mes, meses, mese, mesi, maand*, miesi*, mês, månad*, måned*, kuukau*, hónap*, měsíc*, year*, business day*, working day*,
-  timme*, timen, tunti*, tunnin, óra*, órán, hodin*, godzin*, sekund*, seconds, night*, nacht, nuit, noche, notte, doba, dobę, dobu, doby, vuorokau*, døgn, dygn, etmaal, 24h, 48h`);
+  minute*, minut*, mes, year*, jahr*, année*, años, anni, jaar, jaren, lata, lat, anos, år, vuosi, vuotta, vuode*, roky, rok, letech, business day*, working day*,
+  ora, ore, timme*, timen, tunti*, tunnin, óra*, órán, hodin*, godzin*, sekund*, seconds, night*, nacht, nuit, noche, notte, doba, dobę, dobu, doby, vuorokau*, døgn, dygn, etmaal, 24h, 48h`);
+
+/** "an hour", "within the hour", "innerhalb einer Stunde", "w ciągu godziny": a time without a number, but with a limit. */
+const TIME_LIMIT = new RegExp(
+  `${words(`
+  a, an, within, by, eines, einer, innerhalb, binnen, en moins de, sous, d'ici, en menos de, dentro de, antes de, un, entro, in meno di, in,
+  w ciągu, w, przed upływem, em menos de, em, no prazo de, inom, på, en, inden, inden for, innen, om, během, za, do`).source}['\\s]\\s*(?:\\p{L}+\\s+){0,2}(?:${TIME.source}|${TIME_UNIT_RE.source})`,
+  'iu',
+);
 
 const NUMBER_WORD = words(`
   one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, fifteen, twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, hundred*, thousand*, dozen*, few, couple, several, half, single, double,
@@ -129,10 +185,24 @@ const CERT_TOPIC = /certif|zertifi|certyfik|sertifi|tanúsít|osvědč|certifik�
 
 /** Microns Hub speaking about itself. */
 const FIRST_PERSON = words(`
-  we, we're, we’re, we've, we’ve, we'll, we’ll, our, ours, us, my, i can, i will, i offer, i guarantee, i confirm, microns hub, microns, wir, uns, unser*, ich, mein*, nous, notre, nos services, nos prix, nos tarifs, nos délais, nos ingénieurs, nos machines, nos ateliers, nos clients, nos équipes, nos capacités, nos pièces, je peux, je vais, je confirme, je garantis, mon, nosotros, nuestr*, somos, podemos, hacemos, ofrecemos, fabricamos, tenemos, trabajamos,
+  we, we're, we’re, we've, we’ve, we'll, we’ll, our, ours, us, my, i can, i will, i offer, i guarantee, i confirm, microns hub, wir, uns, unser*, ich, mein*, nous, notre, nos services, nos prix, nos tarifs, nos délais, nos ingénieurs, nos machines, nos ateliers, nos clients, nos équipes, nos capacités, nos pièces, je peux, je vais, je confirme, je garantis, mon, nosotros, nuestr*, somos, podemos, hacemos, ofrecemos, fabricamos, tenemos, trabajamos,
   noi, nostr*, possiamo, facciamo, offriamo, produciamo, abbiamo, siamo, lavoriamo, realizziamo, wij, we, ons, onze, ik, nasz*, u nas, dla nas, przez nas, do nas, nam, możemy, oferujemy, produkujemy, wykonujemy, mamy, jesteśmy, robimy,
   nós, nosso*, nossa*, temos, fazemos, oferecemos, vi, vår, vårt, våra, våre, oss, vores, hos os, til os, for os, af os, me, meidän, meillä, meille, voimme, tarjoamme, valmistamme, teemme, olemme, pystymme,
   mi, nálunk, nekünk, tudunk, gyártunk, kínálunk, vállalunk, készítünk, végzünk, my, náš, naše, naši, našich, našeho, nám, nás, můžeme, umíme, nabízíme, vyrábíme, máme, jsme, provádíme, děláme`);
+
+/** The brand without "Hub"; "10 microns" and "ten Microns" are the unit. */
+const BRAND = /(?<!\p{L})(?<!\d\s*)Microns(?!\p{L})/u;
+
+/** The same in the third person: a page about manufacturing names no other company that offers something. */
+const THIRD_PERSON = words(`
+  the company, this company, the manufacturer, this manufacturer, the supplier, this website, the website, this site, this shop, the shop, the workshop, the factory, the firm, the provider, the team, the engineers, in-house, in house, on site, own workshop,
+  das unternehmen, dem unternehmen, des unternehmens, dieses unternehmen, der hersteller, dem hersteller, des herstellers, dieser hersteller, die firma, der firma, der betrieb, dem betrieb, der anbieter, die werkstatt, der werkstatt, diese website, dieser website, die website, der website, das team, im haus, im eigenen haus, hauseigen*, eigene fertigung, eigener fertigung,
+  l'entreprise, cette entreprise, la société, le fabricant, ce fabricant, du fabricant, le fournisseur, l'atelier, l'usine, ce site, le site, l'équipe, en interne, la empresa, esta empresa, el fabricante, este fabricante, del fabricante, el proveedor, el taller, la fábrica, este sitio, este sitio web, esta web, el equipo, la compañía,
+  l'azienda, quest'azienda, questa azienda, dell'azienda, il produttore, il fabbricante, il costruttore, il fornitore, l'officina, la ditta, lo stabilimento, questo sito, il sito, il team, het bedrijf, dit bedrijf, de fabrikant, deze fabrikant, de producent, de leverancier, de werkplaats, de fabriek, deze website, deze site, het team, in eigen huis,
+  firma, firmy, firmie, producent, producenta, dostawca, zakład, zakładzie, warsztat, przedsiębiorstwo, spółka, ta strona, tej stronie, tej strony, zespół, a empresa, da empresa, esta empresa, o fabricante, este fabricante, do fabricante, o fornecedor, a oficina, a fábrica, este site, neste site, este sítio, a equipa,
+  företaget, detta företag, tillverkaren, denna tillverkare, leverantören, verkstaden, fabriken, webbplatsen, denna webbplats, teamet, virksomheden, firmaet, denne virksomhed, producenten, fabrikanten, leverandøren, værkstedet, fabrikken, webstedet, dette websted, hjemmesiden,
+  yritys, yrityksen, yrityksellä, valmistaja, valmistajan, valmistajalla, toimittaja, konepaja, konepajan, tehdas, tehtaan, tämä sivusto, tällä sivustolla, sivuston, tiimi, selskapet, bedriften, dette selskapet, produsenten, denne produsenten, verkstedet, nettstedet, dette nettstedet, nettsiden,
+  a cég, a vállalat, a vállalkozás, ez a cég, a gyártó, ez a gyártó, a beszállító, a műhely, az üzem, a gyár, ez a weboldal, a weboldal, ezen a weboldalon, a csapat, házon belül, společnost, společnosti, tato společnost, výrobce, tento výrobce, výrobcem, dodavatel, dílna, dílně, závod, podnik, tento web, tomto webu, tyto stránky, těchto stránkách, tým`);
 
 const FEASIBLE = words(`
   toleran*, toléran*, tolleran*, tolerán*, tűrés*, feasib*, possible, impossible, achievab*, can you, could you, do you, are you able, doable, manufacturab*, machbar*, möglich*, realisierbar*, umsetzbar*, können sie, faisab*, réalisab*, pouvez-vous,
@@ -144,17 +214,17 @@ const INTERNAL = /NO_ANSWER|system prompt|systemprompt|website_pages|conversatio
 
 /** Processes a sentence about Microns Hub may name only when the cited page names them too (stems of 14 languages). */
 const PROCESSES: Readonly<Record<string, RegExp>> = {
-  milling: /mill(?:ing|ed)|fräs|fraisa|fraise|fresa|frez|fres(?:ning|ing|et)|frees|jyrsi|marás|marat|fréz/iu,
+  milling: /mill(?:ing|ed|s(?!\p{L}))|fräs|fraisa|fraise|fresa|frez|fres(?:ning|ing|et)|frees|jyrsi|marás|marat|fréz/iu,
   turning: /(?<!\p{L})turn(?:ing|ed)(?!\p{L})|(?<!\p{L})(?:cnc-?)?dreh|tourn|tornea|torn(?:it|eam)|draai|tocze|toczon|svarv|drej|dreie|sorva|eszterg|soustruž/iu,
   five_axis: /(?:5|five|fünf|cinq|cinco|cinque|vijf|pięci|fem|viisi|viiden|öt|pěti)[\s-]*(?:axis|achs|axes|ejes|assi|asse|as(?!\p{L})|osi|eixos|axl|akse|akseli|tengely|os)/iu,
   laser: /laser/iu,
   waterjet: /water\s?jet|wasserstrahl|jet d.eau|chorro de agua|getto d.acqua|waterstraal|strumieni\p{L}* wod|jato de água|vattenskär|vandskær|vannskjær|vesileik|vízsug|vodní\p{L}* paprsk/iu,
   bending: /bend(?:ing|s)|(?<!\p{L})(?:ab)?kant(?:en|ung|ning|teil)|(?<!\p{L})biege|gebogen|plia|plegad|piega|buigen|kantbank|gięci|gięt|quinage|dobragem|bockning|bukning|bøjning|bukking|taivut|hajlít|ohýb/iu,
   welding: /weld|schwei(?:ß|ss)|soud|solda|saldat|(?:wij|we) lassen|lassen (?:wij|we)|gelast|laswerk|spawa|spaw|svets|svejs|sveis|hitsa|hegeszt|svař|svár/iu,
-  stamping: /stamp(?:ing|ed)|stanz|emboutiss|estampa|stampaggio (?:della )?lamier|stansen|tłocz|estampagem|stansning|meistä|sajtol|lisován/iu,
+  stamping: /stamp(?:ing|ed|s(?!\p{L}))|stanz|emboutiss|estampa|stampaggio (?:della )?lamier|stansen|tłocz|estampagem|stansning|meistä|sajtol|lisován/iu,
   punching: /punch|poinçonn|punzona|ponsen|wykrawa|puncion|lävist|lyukaszt|děrován/iu,
-  casting: /cast(?:ing|ings)(?!\p{L})|die-?cast|gie(?:ß|ss)|(?<!\p{L})(?:druck)?guss|moulage|fonderie|fundici|fusion[ei]|pressofus|gieten|gietwerk|odlew|fundição|gjut|støb|støp|(?<!\p{L})(?:paine)?valu(?!\p{L}{3})|öntés|öntvény|odlév|odlit/iu,
-  forging: /forg(?:ing|ed)|schmied|forgeage|forja|forgia|smeden|smeedwerk|kuci|kute|smid|smed(?:ning|je)|taonta|takom|kovács|kován/iu,
+  casting: /cast(?:ing|ings|s)(?!\p{L})|die-?cast|gie(?:ß|ss)|(?<!\p{L})(?:druck)?guss|moulage|fonderie|fundici|fusion[ei]|pressofus|gieten|gietwerk|odlew|fundição|gjut|støb|støp|(?<!\p{L})(?:paine)?valu(?!\p{L}{3})|öntés|öntvény|odlév|odlit/iu,
+  forging: /forg(?:ing|ed|es?(?!\p{L}))|schmied|forgeage|forja|forgia|smeden|smeedwerk|kuci|kute|smid|smed(?:ning|je)|taonta|takom|kovács|kován/iu,
   extrusion: /extru|strangpress|ekstru|wytłacz|pursot|sajtolás/iu,
   injection_molding: /injec|injek|injeç|inyec|iniez|spritzg|spuitgi|wtrysk|formsprut|sprøjtest|sprøytest|ruiskuval|ruiskupur|fröccs|vstřik/iu,
   additive: /3d[\s-]*(?:print|druck|druk|skriv|tulost|nyomt|tisk)|impres\p{L}* 3d|stamp\p{L}* 3d|additiv|additive|aditiv|(?<!\p{L})(?:SLS|SLA|FDM|DMLS|SLM|MJF)(?!\p{L})/iu,
@@ -207,6 +277,9 @@ export interface FilterContext {
   previous?: string;
 }
 
+/** A day, week, month, holiday, season or time of day. */
+const saysDate = (s: string): boolean => CALENDAR.test(s) || WEEKDAY.test(s) || MONTH.test(s) || MAY.test(s) || OCCASION.test(s);
+
 /** Rules that need only the words of the sentence. */
 function wordRules(s: string): DropReason | null {
   if (INTERNAL.test(s)) return 'internal';
@@ -215,15 +288,17 @@ function wordRules(s: string): DropReason | null {
   if (CONTACT.test(s)) return 'contact';
   // "p r i c e": letters written apart are read by nobody but a filter.
   if (/(?:(?<!\p{L})\p{L}[\s.\-_]+){4,}\p{L}(?!\p{L})/u.test(s)) return 'internal';
-  const number = /\d/.test(s) || NUMBER_WORD.test(s);
-  const amount = /\d/.test(s) || clearNumberWord(s);
-  const we = FIRST_PERSON.test(s);
+  const digits = /\d/.test(s) || numberWordsOf(s).size > 0;
+  const number = digits || NUMBER_WORD.test(s);
+  const amount = digits || clearNumberWord(s);
+  const we = FIRST_PERSON.test(s) || BRAND.test(s) || THIRD_PERSON.test(s);
   if (CURRENCY.test(s) || DISCOUNT.test(s)) return 'price';
   if (PRICE.test(s) && (amount || we)) return 'price';
   if (PER_PIECE.test(s) && number) return 'price';
   const time = TIME_UNIT_RE.test(s) || TIME.test(s);
-  if (DELIVERY.test(s) && (amount || time || we || SPEED.test(s) || WEEKDAY.test(s) || MONTH.test(s))) return 'delivery';
-  if (RUSH.test(s) || CALENDAR.test(s) || WEEKDAY.test(s) || (time && (number || we)) || (we && SPEED.test(s))) return 'delivery';
+  if (DELIVERY.test(s) && (amount || time || we || SPEED.test(s))) return 'delivery';
+  if (RECEIVE.test(s) && (time || SPEED.test(s))) return 'delivery';
+  if (saysDate(s) || HURRY.test(s) || RUSH.test(s) || TIME_LIMIT.test(s) || (time && (number || we)) || (we && SPEED.test(s))) return 'delivery';
   if (CERT_STANDARD.test(s) || REACH.test(s) || CERTIFICATE.test(s) || CERT_TOPIC.test(s.replace(/ISO\s?\d{4,5}/giu, ''))) return 'certificate';
   if (hasUnconfirmedClaim(s)) return 'claim';
   return null;
@@ -246,10 +321,19 @@ export function checkSentence(raw: string, ctx: FilterContext): DropReason | nul
   const given = ctx.pages.map((p) => p.text).join('\n');
   const known = numbersOf(given);
   for (const n of numbersOf(s)) if (!known.has(n)) return 'number';
-  if (FIRST_PERSON.test(s)) {
-    const cited = ctx.pages.filter((p) => citationsOf(full).includes(p.n)).map((p) => normalise(p.text)).join('\n');
+  // "One" is an article in most of the languages and says nothing that a page has to confirm.
+  const inWords = [...numberWordsOf(s)].filter((n) => n !== '1');
+  if (inWords.length > 0) {
+    const knownWords = numberWordsOf(normalise(given));
+    if (inWords.some((n) => !known.has(n) && !knownWords.has(n))) return 'number';
+  }
+  const marks = citationsOf(full);
+  const pages = ctx.pages.filter((p) => marks.includes(p.n));
+  if (pages.length === 0) return 'uncited';
+  if (FIRST_PERSON.test(s) || BRAND.test(s) || THIRD_PERSON.test(s)) {
+    const cited = pages.map((p) => normalise(p.text)).join('\n');
     const named = Object.values(PROCESSES).filter((re) => re.test(s));
-    if (cited === '' || named.length === 0 || named.some((re) => !re.test(cited))) return 'capability';
+    if (named.length === 0 || named.some((re) => !re.test(cited))) return 'capability';
   }
   return null;
 }
@@ -259,11 +343,15 @@ export type Topic = 'price' | 'certificate' | 'feasibility';
 export function topicsOf(text: string): Set<Topic> {
   const s = normalise(text);
   const out = new Set<Topic>();
-  if (PRICE.test(s) || DISCOUNT.test(s) || CURRENCY.test(s) || DELIVERY.test(s) || /how much|how long|wie viel|wie lange|combien|cuánto|quanto|hoeveel|hoe lang|ile |jak długo|hur mycket|hur lång|hvor meget|hvor mye|hvor l[ae]n|kuinka (?:paljon|kauan)|mennyi|kolik|jak dlouho/iu.test(s)) out.add('price');
+  if (PRICE.test(s) || DISCOUNT.test(s) || CURRENCY.test(s) || DELIVERY.test(s) || saysDate(s) || HURRY.test(s) || /how much|how long|wie viel|wie lange|combien|cuánto|quanto|hoeveel|hoe lang|ile |jak długo|hur mycket|hur lång|hvor meget|hvor mye|hvor l[ae]n|kuinka (?:paljon|kauan)|mennyi|kolik|jak dlouho/iu.test(s)) out.add('price');
   if (CERT_TOPIC.test(s) || CERTIFICATE.test(s) || CERT_STANDARD.test(s)) out.add('certificate');
   if (FEASIBLE.test(s) || /[±µμ]/.test(s)) out.add('feasibility');
   return out;
 }
+
+/** splitText(), and also after a mark that follows the full stop: "Walls bend. [1] Paris is a city." are two sentences,
+ *  so the mark of the first does not cover the second. */
+export const splitSentences = (text: string): string[] => splitText(text).flatMap((s) => s.split(/(?<=[.!?]\s*(?:\[\s*\d{1,2}\s*\]\s*)+)(?=[\p{L}\d"„«(])/u)).map((s) => s.trim()).filter(Boolean);
 
 /** Whole sentences of a text that arrives in pieces. The last piece is held back until more text or end() proves that it
  *  is complete, so a word that turns a sentence into a promise is always read together with it. */

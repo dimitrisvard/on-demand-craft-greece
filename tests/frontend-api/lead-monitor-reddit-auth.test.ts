@@ -76,6 +76,9 @@ for (const path of ['LeadCard', 'LeadFilters', 'LeadStatsBar', 'KeywordManager',
   vi.doMock(`@/components/leads/${path}`, () => ({ default: () => null }));
 }
 // A native <select> stands in for the Radix select, so a test can pick a subreddit with a change event.
+// Needs a QueryClient and has a test of its own (chat-contacts.test.tsx).
+vi.mock('@/components/leads/ChatContactList', () => ({ default: () => null }));
+
 vi.mock('@/components/ui/select', async () => {
   const react = await import('react');
   return {

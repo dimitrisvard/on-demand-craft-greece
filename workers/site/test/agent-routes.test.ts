@@ -208,7 +208,9 @@ describe('dispatch to microns-ops', () => {
     expect((await call('/api/agent/flags', { headers: bearer(staff) })).status).toBe(200);
     await call('/api/agent/flag', post({ v: 1, key: 'agent.quote', expected_rev: 1, enabled: false }, bearer(admin)));
     await call('/api/agent/status', { headers: bearer(staff) });
-    expect(opsSeen.map((o) => [o.call.action, o.call.siteNames])).toEqual([['flags', []], ['flag', []], ['status', undefined]]);
+    // The one name of a site secret the flag list asks for (agent.chat); the test environment has it.
+    const names = ['TURNSTILE_SECRET_KEY'];
+    expect(opsSeen.map((o) => [o.call.action, o.call.siteNames])).toEqual([['flags', names], ['flag', names], ['status', undefined]]);
     expect(opsSeen[0].headers).not.toHaveProperty('x-site-names');
   });
 

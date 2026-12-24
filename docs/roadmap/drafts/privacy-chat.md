@@ -9,9 +9,9 @@ a lawyer yet). If the period changes, change `CHAT_RETENTION_DAYS` in `workers/s
 | Data | Where | Kept |
 |---|---|---|
 | Questions and answers, language, address of the page, time | tables `chat_sessions`, `chat_messages` | 180 days after the conversation started, then deleted by a job that runs every 10 minutes, also with the assistant off |
-| E-mail addresses and telephone numbers typed into a question | replaced by "[e-mail]" and "[phone]" before the text is stored or sent to the AI service | not kept |
-| Names and other details typed into a question | cannot be recognised for sure; stay in the text | 180 days |
-| E-mail address given for contact, after the visitor's yes, with the version of the text and the time | `chat_sessions` | 180 days with the conversation |
+| E-mail addresses and telephone numbers typed into a question | the code looks for them and replaces what it recognises by "[e-mail]" and "[phone]" before the text is stored or sent to the AI service. This is never complete: a number in words or in an unusual form stays in the text | recognised ones: not kept; others: 180 days with the text |
+| Names and other details typed into a question | are not looked for; stay in the text | 180 days |
+| E-mail address given for contact, after the visitor's yes, with the version of the text and the time | `chat_sessions`; staff read it with the questions on the dashboard page of the leads | 180 days with the conversation |
 | That a contact was given: language and page, no address | `lead_attribution`, `business_events` | as every lead |
 | Network address | a keyed hash that changes every day, for the limits (`chat_limits`); the address itself is not stored | 1 to 2 days |
 | Key of the conversation | in the visitor's browser; the server stores only its hash | with the conversation |
@@ -27,8 +27,8 @@ The assistant takes no decision about the visitor and cannot read orders, prices
 
 > **Website assistant.** On some pages you can ask an AI assistant questions about manufacturing. It is a computer
 > program and can make mistakes. We process your question, the page you are on and the language to answer you and to
-> improve our pages. We remove e-mail addresses and telephone numbers from the text. Please do not type personal or
-> confidential information. To write the answer, the text of the conversation is sent to our service provider Anthropic
+> improve our pages. A program tries to recognise e-mail addresses and telephone numbers and to remove them from the
+> text; it cannot recognise all of them. Please do not type personal or confidential information. To write the answer, the text of the conversation is sent to our service provider Anthropic
 > through Cloudflare. We delete conversations 180 days after they start. To prevent misuse, Cloudflare Turnstile checks
 > that you are not a robot, and we count questions with a code calculated from your network address, which we delete
 > after two days at the latest. If you leave your e-mail address and agree, we use it to answer your question.

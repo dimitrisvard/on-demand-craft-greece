@@ -121,6 +121,7 @@ describe('actionIdOf for endpoint agent', () => {
     expect(id('flag')).toBe('AG-4');
     expect(id('status')).toBe('AG-5');
     expect(id('flags')).toBe('AG-5');
+    expect(id('contacts')).toBe('AG-5');
     expect(id('start')).toBe('AG-6');
     expect(id('file', '/api/agent/file?k=a&exp=1&sig=x')).toBe('AG-3');
     expect(id('file', '/api/agent/file?k=a&sig=')).toBe('AG-3');

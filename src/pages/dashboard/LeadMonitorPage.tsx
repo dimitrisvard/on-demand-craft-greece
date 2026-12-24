@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import ChatContactList from "@/components/leads/ChatContactList";
 import LeadCard from "@/components/leads/LeadCard";
 import LeadFiltersPanel from "@/components/leads/LeadFilters";
 import LeadStatsBar from "@/components/leads/LeadStatsBar";
@@ -437,6 +438,9 @@ export default function LeadMonitorPage() {
             <p className="text-xs mt-1 text-right text-mh-muted">{scanResult}</p>
           )}
         </div>
+
+        {/* Contacts from the website assistant; nothing without one */}
+        <ChatContactList />
 
         {/* Stats Bar */}
         <LeadStatsBar stats={stats} loading={statsLoading} />

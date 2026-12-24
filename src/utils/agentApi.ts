@@ -18,6 +18,7 @@ import { downloadWithAuth, fetchWithAuth, openInNewWindow } from '@/utils/apiAut
 import {
   isAgentApiErrorBody,
   isAgentStatus,
+  isChatContacts,
   isDecisionBodyDashboard,
   isDecisionResult,
   isFlagEditBody,
@@ -29,6 +30,7 @@ import {
   type AgentApiError,
   type AgentRunRow,
   type AgentStatus,
+  type ChatContacts,
   type DecisionBodyDashboard,
   type DecisionResult,
   type DraftCardRow,
@@ -79,6 +81,8 @@ export interface AgentApiClient {
   editFlag(body: FlagEditBody): Promise<FlagEditResult>;
   /** What each editable switch still needs, and this month's AI cost. */
   flagStates(): Promise<FlagStates>;
+  /** Visitors of the website assistant who asked to be contacted. */
+  chatContacts(): Promise<ChatContacts>;
   start(body: StartBody): Promise<StartResult>;
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
   downloadFile(key: string, filename: string): Promise<void>;
@@ -107,7 +111,7 @@ export function agentFileUrl(key: string): string {
   return `${AGENT_API_BASE}/file?k=${encodeURIComponent(key).replace(/%2F/g, '/')}`;
 }
 
-async function getJson<T>(action: 'flags', accept: (x: unknown) => x is T): Promise<T> {
+async function getJson<T>(action: 'flags' | 'contacts', accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
@@ -149,6 +153,9 @@ function createClient(status: AgentStatus): AgentApiClient {
     },
     async flagStates() {
       return getJson('flags', isFlagStates);
+    },
+    async chatContacts() {
+      return getJson('contacts', isChatContacts);
     },
     async start(body) {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);

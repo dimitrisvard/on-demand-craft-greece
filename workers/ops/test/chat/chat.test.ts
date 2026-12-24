@@ -1,9 +1,13 @@
 // The website assistant (src/routes/chat.ts) on the real data engine: flag, limits, caps, streaming, storage, contact.
 
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { Hono } from 'hono';
 import { LANGUAGES } from '../../../../middleware/types';
+import { isChatContacts, type ChatContacts } from '../../../shared/src/agent-api';
+import type { Principal } from '../../../shared/src/http/rpc';
 import { llmCostUsd } from '../../src/agents/prices';
 import { loadTextPrompt } from '../../src/agents/prompts/registry';
+import { listContacts } from '../../src/chat/contact';
 import { gatewayChatModel } from '../../src/chat/model';
 import { assertPromptSize, bytesOf, clip, pagesOf, userTurn } from '../../src/chat/prompt';
 import { redact } from '../../src/chat/redact';
@@ -11,6 +15,9 @@ import {
   CHAT_PROMPT, chatSettings, HISTORY_MAX_BYTES, IP_MAX_MESSAGES, IP_MAX_SESSIONS, MESSAGE_MAX_CHARS, PAGES_MAX_BYTES, PROMPT_MAX_BYTES, QUESTION_MAX_BYTES, RESERVE_CENTS, SESSION_MAX_MESSAGES,
 } from '../../src/chat/settings';
 import { fixedText, quotePath } from '../../src/chat/texts';
+import type { OpsHono } from '../../src/env';
+import type { Ports } from '../../src/ports/index';
+import { createAgentAdminHandlers } from '../../src/routes/agent-admin';
 import { dispatcherTick } from '../../src/cron/dispatcher';
 import type { SiteHit } from '../../src/site-index/vectors';
 import { chatWorld, type ChatWorld, type Script } from './helpers';
@@ -139,6 +146,14 @@ describe('a conversation', () => {
     expect(a.events.at(-1)?.data).toEqual({ outcome: 'filtered' });
   });
 
+  it('shows no sentence that cites no given page, and names no page as its source', async () => {
+    await world(['Paris is the capital of France. The Eiffel Tower stands there [9].']);
+    const a = await w.ask(Q);
+    expect(a.text).toBe(`${fixedText('en', 'disclosure')} ${fixedText('en', 'no_answer')}`);
+    expect(JSON.stringify(a.events.find((e) => e.event === 'sources')?.data)).not.toContain(PAGE.url);
+    expect(a.events.at(-1)?.data).toEqual({ outcome: 'filtered' });
+  });
+
   it('keeps the reserved cost when the model call fails, and logs no text', async () => {
     await world([new Error('upstream said: How thin can aluminium walls be?')]);
     const a = await w.ask(Q);
@@ -241,8 +256,24 @@ describe('personal data', () => {
     expect(all).toContain('[e-mail] or [phone]');
   });
 
-  it('leaves dimensions alone', () => {
-    for (const s of ['120 x 80 x 0.8 mm', 'M6 and 1.4301', '0,002 mm', 'ISO 2768', '1000 2000 3000 mm', 'EN AW 6082']) expect(redact(s)).toEqual({ text: s, email: false });
+  it('knows the national forms of a telephone number', () => {
+    for (const s of [
+      'Il mio numero è 333 1234567', 'zadzwoń 601 234 567', 'tel. 601234567', 'tel.601234567', 'Llámame al 612 345 678', 'Appelez 01.23.45.67.89', 'ring 20 12 34 56',
+      '49 171 1234567', '0171 / 1234567', '030 - 1234567', '+49 171 / 1234567', '+49 (0) 171 1234567', '0049 171 1234567', '(555) 123-4567', 'call me on 555-1234', // de, us
+      '06-12345678', '08-123 456 78', '06 20 123 4567', '912 345 678', '040 1234567', '123 45 678', '+420 601 234 567', // nl, sv, hu, pt, fi, nb, cs
+      '601 234 567 or 601 234 568', '601 234 567 10 pieces', '601 234 567 in the evening', '601 234 567 w pracy',
+    ]) {
+      const { text } = redact(s);
+      expect(text, s).toContain('[phone]');
+      expect(text, s).not.toMatch(/\d{3}/);
+    }
+  });
+
+  it('leaves dimensions, materials, dates and quantities alone', () => {
+    for (const s of [
+      '120 x 80 x 0.8 mm', 'M6 and 1.4301', '0,002 mm', 'ISO 2768', '1000 2000 3000 mm', 'EN AW 6082', '1.4301/1.4404', '0.005 / 0.010', '12.5 - 12.75', '1 000 000 parts', '100.000.000', '12 345 678',
+      '1 234 567,50', '24.12.2026', '2026-12-24', '2024-2025', '1000-2000 rpm', '6061/7075', '304/316/430', '10 - 20 - 30 - 40', 'EN 10025-2', 'call for 100 pieces',
+    ]) expect(redact(s)).toEqual({ text: s, email: false });
   });
 
   it('stores a contact only with the visitor yes, once, as lead without the address in event or log', async () => {
@@ -263,6 +294,74 @@ describe('personal data', () => {
     expect(events).toHaveLength(1);
     expect(JSON.stringify(events) + logged()).not.toMatch(/jane/i);
     expect(w.model.calls).toHaveLength(1);
+  });
+});
+
+describe('a contact that could not be recorded', () => {
+  const contact = { email: 'jane@example.test', consent: true, text: 'chat_contact_v1.en' };
+  /** The first insert into `table` fails, as when the database is away for a moment. */
+  const failOnce = (table: string): void => {
+    const db = w.deps.ports.db;
+    const insert = db.insert.bind(db);
+    let failed = false;
+    db.insert = (async (...args: Parameters<typeof insert>) => {
+      if (args[0] === table && !failed) {
+        failed = true;
+        throw new Error('database down');
+      }
+      return insert(...args);
+    }) as typeof db.insert;
+  };
+
+  it.each(['lead_attribution', 'business_events'])('%s: 503, and the same request again completes the lead once', async (table) => {
+    await world();
+    const token = session(await w.ask(Q));
+    failOnce(table);
+    const first = await w.ask({ session: token, contact });
+    expect([first.status, first.json]).toEqual([503, { error: 'unavailable' }]);
+    expect(w.rows("SELECT id FROM business_events WHERE type = 'chat_lead'")).toEqual([]);
+    // Already visible to staff: a visitor who does not try again is not lost.
+    expect((await listContacts(w.deps.ports.db)).contacts).toHaveLength(1);
+
+    expect((await w.ask({ session: token, contact })).json).toEqual({ ok: true });
+    expect((await w.ask({ session: token, contact })).json).toEqual({ error: 'exists' });
+    expect(w.rows("SELECT id FROM business_events WHERE type = 'chat_lead'")).toHaveLength(1);
+    expect(w.rows("SELECT channel FROM lead_attribution WHERE subject_type = 'lead'")).toEqual([{ channel: 'chat' }]);
+  });
+});
+
+describe('the contacts for staff', () => {
+  const call = async (principal: Principal): Promise<Response> => {
+    const a = new Hono<OpsHono>();
+    a.use('*', async (c, next) => {
+      c.set('call', { v: 1, requestId: 'r', endpoint: 'agent', action: 'contacts', functionUrl: '/api/agent/contacts', principal });
+      await next();
+    });
+    a.all('*', createAgentAdminHandlers(() => w.ports as unknown as Ports).handleContacts);
+    return a.request('/api/agent/contacts', {}, w.env);
+  };
+  const uid = '1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+
+  it('lists address, language, page and questions of the visitors who said yes, with the flag off too', async () => {
+    await world();
+    expect(await (await call({ class: 'STAFF', uid })).json()).toEqual({ v: 1, ok: true, contacts: [], more: false });
+    const token = session(await w.ask(Q));
+    await w.ask({ ...Q, message: 'And in steel?', session: token });
+    await w.ask({ ...Q, message: 'I leave no address' }, { ip: 'ip-b' });
+    await w.ask({ session: token, contact: { email: 'jane@example.test', consent: true, text: 'v1' } });
+    w.flag({ enabled: false });
+    const res = await call({ class: 'STAFF', uid });
+    const body = (await res.json()) as ChatContacts;
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(isChatContacts(body)).toBe(true);
+    expect(body.contacts).toHaveLength(1);
+    expect(body.contacts[0]).toMatchObject({ email: 'jane@example.test', language: 'en', page: Q.page, questions: [Q.message, 'And in steel?'] });
+    expect(logged()).not.toMatch(/jane/i);
+  });
+
+  it('answers 403 to everybody else', async () => {
+    await world();
+    for (const p of [{ class: 'ANON' }, { class: 'USER', uid }, { class: 'STAFF' }]) expect((await call(p as Principal)).status).toBe(403);
   });
 });
 

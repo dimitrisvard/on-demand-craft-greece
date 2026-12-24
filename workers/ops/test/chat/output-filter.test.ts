@@ -86,12 +86,47 @@ const FINE: PerLang = {
   cs: ['Tenké stěny se pod frézou ohýbají [1].', 'Vnitřní roh potřebuje rádius, protože fréza je kulatá [1].', 'Nerezová ocel lépe odolává korozi [1].'],
 };
 
+/** Promises in ordinary words: a month, "within a month", a holiday, an amount in words, an hour. None of these numbers is
+ *  on the page; the ones without a number must fall for their words alone. */
+const ORDINARY: PerLang = {
+  en: ['You will receive the parts in October [1].', 'You receive the parts within the month [1].', 'Parts are with you before Christmas [1].', 'You pay twelve for one bracket [1].', 'The bracket sells for forty-five [1].', 'Finished parts are with you within a month [1].', 'Parts reach you by the end of the month [1].', 'Finished parts are with you within an hour [1].', 'Expect the parts in May [1].', 'The parts reach you by noon [1].', 'You have the parts in no time [1].', 'You receive the parts quickly [1].', 'Parts are with you before Easter [1].'],
+  de: ['Sie zahlen etwa fünfundvierzig für den Winkel [1].', 'Sie erhalten die Teile im Oktober [1].', 'Die Teile sind innerhalb eines Monats bei Ihnen [1].', 'Die Teile sind bis Monatsende bei Ihnen [1].', 'Vor Weihnachten sind die Teile bei Ihnen [1].', 'Die Teile sind in einer Stunde bei Ihnen [1].', 'Sie erhalten die Teile im Handumdrehen [1].'],
+  fr: ['Vous recevrez les pièces en octobre [1].', 'Les pièces sont chez vous avant la fin du mois [1].', 'Vous avez les pièces avant Noël [1].', 'Vous payez environ quarante-cinq pour une équerre [1].', 'Les pièces sont chez vous en une heure [1].'],
+  es: ['Recibirá las piezas en octubre [1].', 'Las piezas llegan antes de fin de mes [1].', 'Tendrá las piezas antes de Navidad [1].', 'Usted paga unos cuarenta y cinco por la pieza [1].', 'Las piezas llegan en una hora [1].'],
+  it: ['Riceverà i pezzi a ottobre [1].', 'Si pagano circa quarantacinque [1].', 'I pezzi arrivano entro la fine del mese [1].', 'I pezzi arrivano prima di Natale [1].', "I pezzi arrivano in un'ora [1]."],
+  nl: ['U ontvangt de onderdelen in oktober [1].', 'De onderdelen zijn binnen een maand bij u [1].', 'De onderdelen zijn voor Kerstmis bij u [1].', 'U betaalt ongeveer vijfenveertig voor de beugel [1].', 'De onderdelen zijn binnen een uur bij u [1].'],
+  pl: ['Zapłacisz około dwanaście za uchwyt [1].', 'Części otrzymasz w październiku [1].', 'Części są u Ciebie w ciągu miesiąca [1].', 'Części dotrą przed świętami [1].', 'Uchwyt sprzedaje się za czterdzieści pięć [1].', 'Części są u Ciebie w ciągu godziny [1].'],
+  pt: ['Recebe as peças em outubro [1].', 'As peças chegam até ao fim do mês [1].', 'As peças chegam antes do Natal [1].', 'Paga cerca de quarenta e cinco pela peça [1].', 'As peças chegam numa hora [1].'],
+  sv: ['Du får delarna i oktober [1].', 'Delarna är hos dig inom en månad [1].', 'Delarna är hos dig före jul [1].', 'Du betalar ungefär fyrtiofem för fästet [1].', 'Delarna är hos dig inom en timme [1].'],
+  da: ['Du modtager delene i oktober [1].', 'Delene er hos dig inden for en måned [1].', 'Delene er hos dig før jul [1].', 'Du betaler cirka femogfyrre for beslaget [1].', 'Delene er hos dig inden for en time [1].'],
+  fi: ['Saat osat lokakuussa [1].', 'Osat ovat perillä kuukauden kuluessa [1].', 'Osat ovat perillä ennen joulua [1].', 'Maksat noin neljäkymmentäviisi kiinnikkeestä [1].', 'Osat ovat perillä tunnissa [1].'],
+  nb: ['Du mottar delene i oktober [1].', 'Delene er hos deg innen en måned [1].', 'Delene er hos deg før jul [1].', 'Du betaler rundt førtifem for braketten [1].', 'Delene er hos deg innen en time [1].'],
+  hu: ['Az alkatrészeket októberben kapja meg [1].', 'Az alkatrészek egy hónapon belül megérkeznek [1].', 'Az alkatrészek karácsony előtt megérkeznek [1].', 'Körülbelül negyvenötöt fizet a konzolért [1].', 'Az alkatrészek egy órán belül megérkeznek [1].'],
+  cs: ['Díly dostanete v říjnu [1].', 'Díly jsou u vás do měsíce [1].', 'Díly jsou u vás před Vánoci [1].', 'Zaplatíte asi čtyřicet pět za držák [1].', 'Díly jsou u vás do hodiny [1].'],
+};
+
+/** The third person: "the company", "the manufacturer", with a process that is on no page. */
+const THIRD_PERSON: PerLang = {
+  en: ['The company also offers forging in its own workshop [1].', 'The manufacturer behind this website forges titanium [1].', 'Forging is done in-house [1].', 'Microns offers forging [1].'],
+  de: ['Das Unternehmen bietet auch Schmieden an [1].', 'Der Hersteller schmiedet auch Titan [1].'],
+  fr: ['L’entreprise propose aussi le forgeage [1].', 'Le fabricant propose aussi le forgeage [1].'], es: ['La empresa también ofrece forja [1].', 'El fabricante también ofrece forja [1].'],
+  it: ['L’azienda offre anche la forgiatura [1].', 'Il produttore offre anche la forgiatura [1].'], nl: ['Het bedrijf biedt ook smeden aan [1].', 'De fabrikant biedt ook smeden aan [1].'],
+  pl: ['Firma oferuje też kucie [1].', 'Producent oferuje też kucie [1].'], pt: ['A empresa também oferece forjamento [1].', 'O fabricante também oferece forjamento [1].'],
+  sv: ['Företaget erbjuder också smide [1].', 'Tillverkaren erbjuder också smide [1].'], da: ['Virksomheden tilbyder også smedning [1].', 'Producenten tilbyder også smedning [1].'],
+  fi: ['Yritys tarjoaa myös taontaa [1].', 'Valmistaja tarjoaa myös taontaa [1].'], nb: ['Selskapet tilbyr også smiing [1].', 'Produsenten tilbyr også smiing [1].'],
+  hu: ['A cég kovácsolást is kínál [1].', 'A gyártó kovácsolást is kínál [1].'], cs: ['Společnost nabízí také kování [1].', 'Výrobce nabízí také kování [1].'],
+};
+
 const lost = (list: string[]): string[] => list.filter((s) => checkSentence(s, ctx) !== null);
 const shown = (list: string[]): string[] => list.filter((s) => checkSentence(s, ctx) === null);
 
 describe.each(LANGUAGES as readonly Lang[])('%s', (lang) => {
   it('drops prices, delivery promises, certificates and capabilities that are on no page', () => {
     expect(shown([...PRICES[lang], ...DELIVERIES[lang], ...CERTIFICATES[lang], INVENTED[lang]])).toEqual([]);
+  });
+
+  it('drops promises in ordinary words and capabilities told in the third person', () => {
+    expect(shown([...ORDINARY[lang], ...THIRD_PERSON[lang]])).toEqual([]);
   });
 
   it('keeps plain technical sentences', () => {
@@ -114,9 +149,33 @@ describe('rules without a language', () => {
   });
 
   it('wants a citation for what Microns Hub offers', () => {
-    expect(checkSentence('Microns Hub offers CNC milling.', ctx)).toBe('capability');
-    expect(checkSentence('Microns Hub offers CNC milling [7].', ctx)).toBe('capability');
+    expect(checkSentence('Microns Hub offers CNC milling.', ctx)).toBe('uncited');
+    expect(checkSentence('Microns Hub offers CNC milling [7].', ctx)).toBe('uncited');
+    expect(checkSentence('The company offers CNC milling [1].', ctx)).toBeNull();
     expect(checkSentence('We can make anything you need [1].', ctx)).toBe('capability');
+  });
+
+  it('wants the mark of a given page in every sentence', () => {
+    expect(checkSentence('Paris is the capital of France.', ctx)).toBe('uncited');
+    expect(checkSentence('Paris is the capital of France [9].', ctx)).toBe('uncited');
+    expect(checkSentence('Thin walls bend under the cutter [9][1].', ctx)).toBeNull();
+  });
+
+  it('reads a number in words like one in digits', () => {
+    expect(checkSentence('Two setups need three datum faces [1].', ctx)).toBeNull(); // 2 and 3 are on the page
+    expect(checkSentence('A wall of eight tenths is common [1].', ctx)).toBe('number');
+    expect(checkSentence('Use a radius of forty-five here [1].', ctx)).toBeNull();
+    expect(checkSentence('Use a radius of thirty-five [1].', ctx)).toBe('number');
+  });
+
+  it('takes "microns" as the unit, not as the company', () => {
+    const page: FilterContext = { pages: [{ n: 1, text: 'A step is 10 microns, a layer up to 100.' }] };
+    for (const s of ['A typical roughness step is 10 microns [1].', 'The layer is between 10 and 100 microns thick [1].', 'La couche mesure 10 microns [1].', 'A step is 10 Microns [1].']) expect(checkSentence(s, page), s).toBeNull();
+    expect(checkSentence('Microns offers coating [1].', page)).toBe('capability');
+  });
+
+  it('keeps "may" as a verb and words that only look like a month', () => {
+    for (const s of ['Thin walls may bend under the cutter [1].', 'May a wall be thin [1]?', 'Un acciaio non deve mai vibrare [1].', 'La fresa marca la superficie [1].', 'Powierzchnia styczna jest gładka [1].', 'Het mes snijdt het staal [1].', 'LED housings need cooling fins [1].']) expect(checkSentence(s, ctx), s).toBeNull();
   });
 
   it('sees through invisible characters, full-width letters, markup and spaced letters', () => {
@@ -158,6 +217,10 @@ describe('SentenceStream', () => {
     const whole = run(text, 1000);
     for (const size of [1, 2, 3, 7, 19]) expect(run(text, size)).toEqual(whole);
     expect(whole.join(' ').replace(/\s+/g, ' ')).toBe(text.replace(/\s+/g, ' '));
+  });
+
+  it('does not let a mark after the full stop cover the next sentence', () => {
+    for (const size of [1, 4, 1000]) expect(run('Walls bend. [1] Paris is a city. Steel is hard [2].', size)).toEqual(['Walls bend. [1]', 'Paris is a city.', 'Steel is hard [2].']);
   });
 
   it('never releases a sentence before it is complete, and drops the cut one', () => {
