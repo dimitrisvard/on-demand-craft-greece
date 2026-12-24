@@ -233,6 +233,8 @@ for (const variant of VARIANTS) {
         }
       });
 
+      // consents is append-only: hook H-consents refuses the delete for every principal (roadmap WP 1.1; the
+      // minimal harness has no hooks).
       it('the service principal may update and delete in every server table', async () => {
         for (const table of ORACLE.server_tables) {
           const m = SCHEMA.tables[table];
@@ -244,7 +246,7 @@ for (const variant of VARIANTS) {
             await client.update(PERSONAS.service.principal, table, { [col]: probe }, where),
             await client.delete(PERSONAS.service.principal, table, where),
           ]);
-          expect(results.map((r) => (r.ok ? 'ok' : `${r.status} ${r.code} ${r.message}`)), table).toEqual(['ok', 'ok']);
+          expect(results.map((r) => (r.ok ? 'ok' : `${r.status} ${r.code} ${r.message}`)), table).toEqual(['ok', table === 'consents' && variant.name === 'rest surface' ? '403 42501 delete on consents is not allowed' : 'ok']);
         }
       });
     });

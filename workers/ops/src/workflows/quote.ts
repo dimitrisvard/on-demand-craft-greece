@@ -44,6 +44,8 @@
 //   outcome             won: order-<tag> (rpc/create_order_from_quote, its own step, so a retried event send never
 //                       calls it again), then agent-events 'order-created'; won / lost / counter_offer / expired:
 //                       row status, Vectorize outcome update
+// Business events (src/business/events.ts): record-send reports quote_sent, outcome-<tag> quote_won, quote_lost,
+// quote_expired or quote_counter_offer. They follow the step's own writes, never throw and never add a step.
 // Runs: the quote run covers draft to send; each follow-up, reply and the final expiry has its own short run
 // (keys '<rfq_id>:v<n>:fu<k>', ':reply:<inbound_email_id>', ':expire'), so no run stays 'running' while the
 // Workflow waits days for the customer. Every step runs inside one try/catch: a step that throws ends in step
@@ -71,6 +73,8 @@ import { readFlag, type AgentFlag } from '../agents/flags';
 import { quoteInstanceId } from '../agents/ids';
 import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '../agents/prompts/registry';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, type OpenRun, type UsageAcc } from '../agents/runs';
+import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
+import { emitEvent, quoteWon } from '../business/events';
 import { cadKindOf, isFinalCadStatus } from '../cad/types';
 import { DbError, type Db } from '../db/postgrest';
 import { cadJobsOf, enqueueCadJob, type CadJobRow } from '../db/repos/cad-jobs';
@@ -1136,6 +1140,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     const recorded = await run('record-send', DB, async () => {
       const r = await recordMail(0, sent.provider_id);
       await setRfqStatus(db, rfqId, 'sent');
+      await emitEvent(env, db, { type: 'quote_sent', subject_type: 'rfq', subject_id: rfqId, payload: { quote_workflow_id: snap.qwid, version, total_net: pricing.total_net }, key: eventKey('quote_sent', rfqId, version) });
       return r;
     });
     const sentAtUnix = Math.floor(Date.parse(recorded.sent_at) / 1000);
@@ -1201,6 +1206,10 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           await env.AGENT_EVENTS.send(message, { contentType: 'json' });
         }
         await patchQuoteWorkflow(db, snap.qwid, { status: outcome, outcome_reason: reason, current_step: `outcome-${tag}`, last_event_at: ports.clock.now().toISOString() }, LIVE_STATUSES);
+        const facts = { quote_workflow_id: snap.qwid, version, reason, ...(order?.order_id ? { order_id: order.order_id } : {}) };
+        if (outcome === 'won') await quoteWon(env, db, quoteWonEvent(rfqId, facts));
+        else if (outcome === 'lost') await emitEvent(env, db, quoteLostEvent(rfqId, facts));
+        else await emitEvent(env, db, { type: outcome === 'expired' ? 'quote_expired' : 'quote_counter_offer', subject_type: 'rfq', subject_id: rfqId, payload: facts, key: eventKey(outcome === 'expired' ? 'quote_expired' : 'quote_counter_offer', rfqId, version) });
         if (outcome === 'won' || outcome === 'counter_offer') {
           const text =
             outcome === 'counter_offer'

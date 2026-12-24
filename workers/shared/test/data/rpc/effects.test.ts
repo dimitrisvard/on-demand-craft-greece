@@ -1,0 +1,101 @@
+// What the RPCs report to the host (engine option onEffects, roadmap WP 1.1) and the append-only tables. Synthetic
+// data only (G7-6).
+
+import { describe, expect, it, vi } from 'vitest';
+import type { RpcEffect } from '../../../src/business/events';
+import { createEngine } from '../../../src/data/engine';
+import { ANON, attempt, makeWorld, type World } from './harness';
+
+const RFQ = '30000000-0000-4000-8000-000000000001';
+const MAIL = '40000000-0000-4000-8000-000000000001';
+
+function world(onEffects?: (e: readonly RpcEffect[]) => void | Promise<void>): { w: World; seen: RpcEffect[] } {
+  const seen: RpcEffect[] = [];
+  const w = makeWorld();
+  (w as { engine: unknown }).engine = createEngine({ driver: w.db.driver, now: () => w.now, onEffects: onEffects ?? ((e) => void seen.push(...e)) });
+  return { w, seen };
+}
+const summary = (seen: RpcEffect[]) => seen.map((e) => (e.kind === 'event' ? e.event.type : `attribution:${e.attribution.channel}`));
+const PAYLOAD = { company_name: 'Example', contact_email: 'a@example.test', language: 'de', parts: [{ quantity: 1 }] };
+const rfqRow = (status: string) => ({ id: RFQ, company_name: 'Example', rfq_number: 'RFQ-1', status, parts_details: [{ quantity: 1, unit_price: 5, total_price: 5 }] });
+
+describe('new requests', () => {
+  it('the form reports its cleaned source and the arrival; an old tab without fields works as before', async () => {
+    const { w, seen } = world();
+    const attribution = { landing_path: '/de/x?a=1', referrer_host: 'www.google.com', gclid: 'Cj0KCQiA_abc-123', channel: 'phone' };
+    const [r] = (await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, attribution } }, w.ctx(ANON), 'rest')) as Array<{ id: string }>;
+    expect(seen).toEqual([
+      { kind: 'attribution', attribution: { subject_type: 'rfq', subject_id: r.id, channel: 'web_form', language: 'de', landing_path: '/de/x', referrer_host: 'www.google.com', utm_source: null, utm_medium: null, utm_campaign: null, gclid: 'Cj0KCQiA_abc-123', first_seen_at: null } },
+      { kind: 'event', event: { type: 'rfq_received', subject_type: 'rfq', subject_id: r.id, payload: { channel: 'web_form', parts: 1 }, key: `rfq_received:${r.id}` } },
+    ]);
+    for (const odd of [undefined, null, 'x', [1]]) {
+      seen.length = 0;
+      await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, attribution: odd } }, w.ctx(ANON), 'rest');
+      expect(summary(seen)).toEqual(['attribution:web_form', 'rfq_received']);
+    }
+  });
+
+  it('a refused request reports nothing; a failing or throwing host never fails the call', async () => {
+    const { w, seen } = world();
+    await attempt(() => w.rpc('create_public_rfq', { p_payload: {} }, w.ctx(ANON), 'rest'));
+    expect(seen).toEqual([]);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    for (const fail of [() => { throw new Error('x'); }, async () => { throw new Error('x'); }]) {
+      const f = world(fail);
+      expect(await f.w.rpc('create_public_rfq', { p_payload: PAYLOAD }, f.w.ctx(ANON), 'rest')).toHaveLength(1);
+    }
+    vi.restoreAllMocks();
+  });
+
+  it('the e-mail intake reports once, with its source or the channel the caller names', async () => {
+    const { w, seen } = world();
+    const mail = (id: string) => ({ id, message_id: `<${id}@example.test>`, message_id_sha256: id.replaceAll('-', '').padEnd(64, '0'), mailbox: 'rfq', from_email: 'a@example.test', received_at: '2026-12-06T09:00:00Z' });
+    const second = MAIL.replace(/1$/, '2');
+    await w.insert('inbound_emails', [mail(MAIL), mail(second)]);
+    await w.rpc('create_email_rfq', { p_inbound_email_id: MAIL, p_payload: PAYLOAD, p_source: 'email' });
+    await w.rpc('create_email_rfq', { p_inbound_email_id: MAIL, p_payload: PAYLOAD, p_source: 'email' });
+    expect(summary(seen)).toEqual(['attribution:email', 'rfq_received']);
+    seen.length = 0;
+    await w.rpc('create_email_rfq', { p_inbound_email_id: second, p_payload: { ...PAYLOAD, attribution: { channel: 'directory' } }, p_source: 'email' });
+    expect(summary(seen)).toEqual(['attribution:directory', 'rfq_received']);
+  });
+});
+
+describe('orders', () => {
+  it('a quoted request becomes an order: order_created and quote_won, once', async () => {
+    const { w, seen } = world();
+    await w.insert('rfqs', rfqRow('sent'));
+    const staff = w.ctx({ kind: 'user', uid: '10000000-0000-4000-8000-000000000001', email: null, sessionId: '99999999-0000-4000-8000-000000000001' }, { staff: true });
+    const [o] = (await w.rpc('quote_accept', { p_rfq_id: RFQ }, staff, 'rest')) as Array<{ order_id: string }>;
+    await w.rpc('quote_accept', { p_rfq_id: RFQ }, staff, 'rest');
+    expect(summary(seen)).toEqual(['order_created', 'quote_won']);
+    expect(seen[1]).toMatchObject({ event: { subject_id: RFQ, payload: { order_id: o.order_id }, key: `quote_won:${RFQ}` } });
+  });
+
+  it('an order without a quote wins nothing; a declined quote is lost once', async () => {
+    const { w, seen } = world();
+    const staff = w.ctx({ kind: 'user', uid: '10000000-0000-4000-8000-000000000001', email: null, sessionId: '99999999-0000-4000-8000-000000000001' }, { staff: true });
+    await w.insert('rfqs', rfqRow('draft'));
+    await w.rpc('order_create_from_rfq', { p_rfq_id: RFQ }, staff, 'rest');
+    expect(summary(seen)).toEqual(['order_created']);
+    seen.length = 0;
+    const other = RFQ.replace(/1$/, '2');
+    await w.insert('rfqs', { ...rfqRow('sent'), id: other, rfq_number: 'RFQ-2' });
+    await w.rpc('quote_decline', { p_rfq_id: other }, staff, 'rest');
+    await w.rpc('quote_decline', { p_rfq_id: other }, staff, 'rest');
+    expect(summary(seen)).toEqual(['quote_lost']);
+  });
+});
+
+describe('append-only tables', () => {
+  it('consents and business_events refuse a change, consents also a delete, for the service principal too', async () => {
+    const { w } = world();
+    const [c] = await w.insert('consents', { email: 'a@example.test', purpose: 'marketing_email', granted: true, source: 'quote_form', text_version: 'v1' });
+    const [e] = await w.insert('business_events', { type: 'quote_won', subject_type: 'rfq', subject_id: RFQ, event_key: 'k' });
+    expect(await attempt(() => w.update('consents', { granted: false }, { id: c.id as string }))).toMatchObject({ error: { code: '42501' } });
+    expect(await attempt(() => w.remove('consents', { id: c.id as string }))).toMatchObject({ error: { code: '42501' } });
+    expect(await attempt(() => w.update('business_events', { type: 'quote_lost' }, { id: e.id as string }))).toMatchObject({ error: { code: '42501' } });
+    expect(w.rows('consents')).toHaveLength(1);
+    expect(w.rows('consents')[0].granted).toBe(true);
+  });
+});

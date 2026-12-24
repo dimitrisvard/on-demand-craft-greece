@@ -6,10 +6,14 @@
 // from_rfq_number) (the items: that the new order exists). D1 runs the batch as one writer, so two calls for one RFQ
 // write one order; the second answers the first one's order with created = false. No unique key is added to orders:
 // staff and customers may still create further orders for an RFQ (§4.3.6).
+//
+// Business events (roadmap WP 1.1): a call that wrote an order reports order_created, and quote_won when the RFQ was
+// quoted (status 'sent') or the call came from a quote. Reported after the batch, so they can never fail the order.
 
 import { roundNumeric } from '../codec';
 import type { RpcContext, RpcSpec } from './registry';
 import { poNumberSql } from './po-number';
+import { orderCreatedEvent, quoteWonEvent } from '../../business/events';
 import {
   columnMeta,
   DAY_MS,
@@ -51,7 +55,7 @@ export const createOrderFromQuote: RpcSpec = {
     const qwId = uuidArg(args.p_quote_workflow_id);
     const qw = (await runOne(rc.driver, { sql: 'SELECT "rfq_id", "tenant_id" FROM "quote_workflows" WHERE "id" = ?', params: [qwId] })).rows[0];
     if (!qw) raise(`create_order_from_quote: quote workflow ${qwId ?? ''} not found`);
-    return writeOrderFromRfq(rc, qw.rfq_id as string, qw.tenant_id ?? null);
+    return writeOrderFromRfq(rc, qw.rfq_id as string, qw.tenant_id ?? null, { quoteWorkflowId: qwId as string });
   },
 };
 
@@ -60,6 +64,8 @@ export interface OrderWriteOptions {
   deliveryDays?: number;
   /** Staff only: write a further order even when the RFQ already has one. */
   allowAdditional?: boolean;
+  /** The quote that was won, when the order comes from one (event payload only). */
+  quoteWorkflowId?: string;
 }
 
 /**
@@ -130,7 +136,13 @@ export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFal
     }
     const results = await runBatch(rc.driver, statements);
     const inserted = results[1].rows[0];
-    if (inserted) return [{ order_id: inserted.id, po_number: inserted.po_number, created: true }];
+    if (inserted) {
+      rc.effect?.({ kind: 'event', event: orderCreatedEvent(String(inserted.id), rfqId) });
+      if (rfq.status === 'sent' || o.quoteWorkflowId) {
+        rc.effect?.({ kind: 'event', event: quoteWonEvent(rfqId, { order_id: String(inserted.id), ...(o.quoteWorkflowId ? { quote_workflow_id: o.quoteWorkflowId } : {}) }) });
+      }
+      return [{ order_id: inserted.id, po_number: inserted.po_number, created: true }];
+    }
     if (o.allowAdditional) return [];
     const after = await existingOrder();
     return after ? [{ order_id: after.id, po_number: after.po_number ?? null, created: false }] : [];

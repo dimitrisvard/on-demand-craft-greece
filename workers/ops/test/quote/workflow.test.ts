@@ -231,7 +231,10 @@ describe('customer replies', () => {
     expect(orders).toHaveLength(1);
     expect(orders[0]).toMatchObject({ rfq_id: RFQ_ID, currency: 'EUR', status: 'new' });
     expect(h.ports.db.calls.filter((c) => c.method === 'rpc' && c.target === 'create_order_from_quote')).toHaveLength(1);
-    const events = (h.env.AGENT_EVENTS as unknown as FakeQueue).sent.map((s) => s.body);
+    const sentToQueue = (h.env.AGENT_EVENTS as unknown as FakeQueue<{ type: string }>).sent.map((s) => s.body);
+    expect(h.ports.db.rows('business_events').map((e) => e.type)).toEqual(['quote_sent', 'quote_won']);
+    expect(h.ports.db.rows('lead_attribution')).toHaveLength(1);
+    const events = sentToQueue.filter((m) => m.type !== 'business-event');
     expect(events).toEqual([{ v: 1, type: 'order-created', order_id: result.order_id, tenant_id: TENANT, source: 'quote' }]);
     expect(quoteRow(h)).toMatchObject({ status: 'won', outcome_reason: 'customer_accepted' });
     expect([...(h.ports.vector.namespaces.get(TENANT)?.values() ?? [])].map((v) => v.metadata.outcome)).toEqual(['won']);
@@ -256,7 +259,7 @@ describe('customer replies', () => {
     const send = queue.send.bind(queue);
     let failed = false;
     queue.send = async (body, o) => {
-      if (!failed) {
+      if (!failed && (body as { type: string }).type === 'order-created') {
         failed = true;
         throw new Error('queue unavailable');
       }
@@ -270,7 +273,27 @@ describe('customer replies', () => {
     expect(step.calls.find((c) => c.name === 'outcome-reply-1')).toMatchObject({ outcome: 'ok', attempts: 2 });
     expect(h.ports.db.calls.filter((c) => c.method === 'rpc' && c.target === 'create_order_from_quote')).toHaveLength(1);
     expect(h.ports.db.rows('orders')).toHaveLength(1);
-    expect(queue.sent).toHaveLength(1);
+    expect(queue.sent.filter((s) => (s.body as { type: string }).type === 'order-created')).toHaveLength(1);
+    expect(h.ports.db.rows('business_events').map((e) => e.type)).toEqual(['quote_sent', 'quote_won']);
+  });
+
+  it('events that cannot be written or queued change neither the send nor the order', async () => {
+    const h = harness();
+    h.llm.answer('quote.classify_reply@v1', { outcome: 'won', confidence: 0.95, summary: 'Accepted.' });
+    const inboundId = await seedReply(h, { subject: 'Re: offer', text: 'Accepted.' });
+    const insert = h.ports.db.insert.bind(h.ports.db);
+    h.ports.db.insert = (async (table: string, ...rest: [never, never]) => {
+      if (table === 'business_events' || table === 'lead_attribution') throw new Error('down');
+      return insert(table, ...rest);
+    }) as typeof h.ports.db.insert;
+    const step = new DecidingStep();
+    step.sendEvent('customer-reply', { inbound_email_id: inboundId });
+    const { result } = await runCase(h, { step, decisions: { ...approve, 'reply-confirmed': [{ verb: 'won' }] } });
+    expect(result.outcome).toBe('won');
+    expect(step.calls.filter((c) => c.name === 'record-send' || c.name === 'outcome-reply-1').map((c) => c.attempts)).toEqual([1, 1]);
+    expect(h.ports.mailer.sent).toHaveLength(1);
+    expect(h.ports.db.rows('orders')).toHaveLength(1);
+    expect(h.ports.db.rows('business_events')).toEqual([]);
   });
 
   it('lost with high confidence from the authenticated contact in the thread closes the quote lost without a card', async () => {

@@ -14,6 +14,7 @@ import { updatedAtTables } from './hooks';
 import { buildAuthContext } from './policy/context';
 import { RPCS, RpcError } from './rpc/registry';
 import type { RpcSpec } from './rpc/registry';
+import type { RpcEffect } from '../business/events';
 import { SCHEMA } from './schema.generated';
 import { buildContext, buildRead, encodeOrFail } from './sql/build-read';
 import type { BuildContext, ReadSpec } from './sql/build-read';
@@ -40,7 +41,14 @@ import { runDelete } from './write/delete';
 import { runInsert } from './write/insert';
 import { runUpdate } from './write/update';
 
-export interface EngineOptions { driver: SqlDriver; schema?: SchemaMeta; now?: () => Date; uuid?: () => string }
+export interface EngineOptions {
+  driver: SqlDriver;
+  schema?: SchemaMeta;
+  now?: () => Date;
+  uuid?: () => string;
+  /** Receives what a successful RPC reported (business/events.ts). A failure here never fails the call. */
+  onEffects?: (effects: readonly RpcEffect[]) => void | Promise<void>;
+}
 
 export interface DataEngine {
   readonly schema: SchemaMeta;
@@ -230,9 +238,17 @@ export function createEngine(o: EngineOptions): DataEngine {
         const allowed = spec.callers.includes(ctx.principal.kind === 'anon' ? 'anon' : 'signed_in');
         if (!allowed) throw permissionDenied(ctx.principal, `permission denied for function ${name}`);
       }
+      const effects: RpcEffect[] = [];
       const value = await guarded({ table: name, command: 'rpc', principal: ctx.principal }, () =>
-        spec.run({ ...args }, { driver: rpcDriver, engine, ctx, now: new Date(Date.parse(ctx.now)), uuid }),
+        spec.run({ ...args }, { driver: rpcDriver, engine, ctx, now: new Date(Date.parse(ctx.now)), uuid, effect: (e) => void effects.push(e) }),
       );
+      if (effects.length > 0 && o.onEffects) {
+        try {
+          await o.onEffects(effects);
+        } catch {
+          dataLog('rpc effects failed', { fn: name });
+        }
+      }
       return { value: spec.result === 'void' ? null : (value ?? null), kind: spec.result };
     },
   };

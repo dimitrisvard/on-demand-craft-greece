@@ -9,6 +9,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 |---|---|---|---|
 | 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
 | 2 | WP 0.1 Secret scan | done | |
+| 3 | WP 1.1 Source on every lead, consent, activity log | done | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -21,11 +22,48 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `redact()` or `label()`.
 - Provider keys: Workflow `provider-check` (`workers/ops/src/workflows/provider-check.ts`). A new provider = one entry in
   `checks` there and its name in `PROVIDERS` of `diagnostics.mjs`.
+- Where a lead came from (`lead_attribution`, one row per subject, the first one stays):
+  `recordAttribution(db, { subject_type, subject_id, channel, ... })` in `workers/ops/src/business/records.ts`.
+  Channels and value rules: `workers/shared/src/business/attribution.ts`; a new channel = one line in `LEAD_CHANNELS`
+  (no CHECK in the database). A request made through `create_public_rfq` or `create_email_rfq` needs no call: the RPC
+  reports it. Server code names its channel in `p_payload.attribution.channel`; a browser may only be `PUBLIC_CHANNELS`.
+- Consent (`consents`, append-only; a withdrawal is a new row with `granted: false`): `recordConsent(db, ...)` answers
+  true only when the row is stored; `hasConsent(db, email, purpose)` reads the newest row, false when unreadable. Same
+  file; purposes in `workers/shared/src/business/consent.ts`.
+- Activity log (`business_events`): `emitEvent(env, db, { type, subject_type, subject_id, payload?, key? })` in
+  `workers/ops/src/business/events.ts` writes the row, an Analytics Engine point and a `business-event` message. It
+  never throws and ends after 3 s. Give `key: eventKey(type, id)` when a step can repeat. New type = one entry in
+  `BUSINESS_EVENT_TYPES` (`workers/shared/src/business/events.ts`). Payload: ids, numbers and codes only.
+- An RPC reports events with `rc.effect?.(...)`; the host stores them after the commit. Consumers of events hook in at
+  `businessEvent()` in `workers/ops/src/queues/agent-events.ts` and must be safe to run twice.
+- The dashboard changes `rfqs` and `orders` by direct REST writes, not by RPC: `workers/ops/src/business/row-events.ts`
+  turns those into events.
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
 
 ## Entries
+
+### WP 1.1 Source on every lead, consent, activity log
+
+- **Changed:** tables `lead_attribution`, `consents`, `business_events` and their writers (see the Map). The quote form
+  sends where the visit began (`src/lib/attribution.ts`: landing path, referring host, utm, gclid; first page of the
+  browser session). The server cleans every value; a request without them (old open tab) works as before.
+  The Requests list shows the channel; older requests show what their own data tells.
+- **Events written now:** `rfq_received`, `quote_sent`, `quote_won`, `quote_lost`, `quote_expired`,
+  `quote_counter_offer`, `order_created`, `order_status_changed`, `mail_bounced`, `mail_complained`.
+- **Differs from the plan text:** `rfq_received` comes from the RPC that stores the request, not from `rfq-notify.ts`,
+  so form and e-mail share one place. The dashboard's direct writes are covered too, because staff quotes go that way.
+- **Checked:** web request, e-mail request and won quote each leave one attribution row and the right events (real
+  engine on the migrated schema); missing tables, a dead queue and a hanging database change no answer. Requests list at
+  390 and 1280 px and the capture in the browser, both with a stubbed backend. Full suite green.
+- **Flags:** none. **Migrations:** 0308 (three new tables, nothing changed). **Deploy:** pending; ops first
+- **Tests changed on purpose:** the lists of tables and hooks; two quote Workflow tests now expect the events on the queue. The local D1 test in
+  `scripts/phase7/test/schema.test.mjs` was already failing (its output buffer was too small for 300 migrations); it
+  runs again, about 3 minutes.
+- **Not checked:** the real queue and Analytics Engine; a real bounce.
+- **Open for later packages:** nothing writes `consents` yet (WP 2.1) and nothing acts on `business-event` yet (WP 1.4).
+- **Owner:** the privacy text, `OWNER-TASKS.md` B-legal.
 
 ### WP 0.1 Secret scan
 

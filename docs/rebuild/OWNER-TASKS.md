@@ -93,6 +93,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - **Privacy policy:** the processor list still names Vercel and Supabase. It should name Cloudflare (hosting, database,
   file storage) and the e-mail provider (Resend). It should also say that an unfinished quote form, including name, e-mail and
   phone, is kept in the visitor's browser for up to 30 days. Send me "approved" and I will write the change in all 14 languages.
+- **Privacy policy, source of a request:** a quote request now also stores where the visit began: first page, referring
+  website, campaign values and the Google Ads click id. They are kept in the browser until the tab closes and are sent
+  only with the request. The policy should say so. Please also decide whether the click id may be kept without cookie consent.
 - **Legal notice section 2 and privacy section 5** were rewritten to describe Microns Hub as the manufacturer (the old text
   said "intermediation service that does not produce parts"). Please read them in English.
 - **Cookie policy** (new page `/{lang}/cookie-policy`): read it, including Google's cookie lifetimes (2 years and 90 days)

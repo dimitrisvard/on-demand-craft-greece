@@ -8,6 +8,9 @@
 //             page language the form sent (p_payload.language; shared/src/mail/customer-messages.js, English
 //             fallback). The admin alert and Telegram stay in English.
 //
+// The business event rfq_received and the attribution row are not written here: the RPC that wrote the request reports
+// both (shared/src/data/rpc/public-rfq.ts reportNewRfq), for the form, e-mail and every later channel alike.
+//
 // Rules
 //   - Every mail carries an Idempotency-Key 'rfq-created:<id>:<recipient kind>', so a retry never sends twice.
 //   - A failure never reaches the visitor: it is logged with the RFQ id and the provider status only (no address,

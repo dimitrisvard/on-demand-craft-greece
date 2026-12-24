@@ -10,6 +10,7 @@
 
 import type { DataEngine } from '../engine';
 import type { AuthContext, ColumnKind, SqlDriver } from '../types';
+import type { RpcEffect } from '../../business/events';
 import { agentRunBegin, agentRunClaimApproval } from './agent-runs';
 import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJobFailed } from './article-queue';
 import { createEmailRfq } from './email-rfq';
@@ -34,7 +35,16 @@ import { getStockSummary, selectStockForSession } from './stock-summary';
 
 export type RpcResultKind = 'rows' | 'scalar' | 'scalars' | 'json' | 'void';
 
-export interface RpcContext { driver: SqlDriver; engine: DataEngine; ctx: AuthContext; now: Date; uuid(): string }
+export interface RpcContext {
+  driver: SqlDriver;
+  engine: DataEngine;
+  ctx: AuthContext;
+  now: Date;
+  uuid(): string;
+  /** Reports something the host stores after the call succeeded (attribution, business event). Call it after the
+   *  write is committed, with plain data; it never throws and a call that fails reports nothing. */
+  effect?(e: RpcEffect): void;
+}
 
 export interface RpcSpec {
   name: string;

@@ -381,6 +381,8 @@ const tenderConnectorsHooks: TableHooks = {
 
 /** Hooks by table (§4.8). H-upd is not listed here: it applies to every table of updatedAtTables(). */
 export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
+  // Append-only (roadmap WP 1.1): a withdrawal of a consent is a new row.
+  consents: { deny: { delete: '42501', truncate: '42501' } },
   customers: customersHooks,
   feature_flags: featureFlagsHooks,
   marketing_events: marketingEventsHooks,
@@ -406,6 +408,9 @@ export function updatedAtTables(schema: SchemaMeta): readonly string[] {
 /** Columns that never change (a change → immutableColumnError()). */
 export const IMMUTABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   feature_flags: Object.freeze(['key', 'tenant_id']),
+  // Append-only tables (roadmap WP 1.1): no column of a stored row ever changes.
+  consents: Object.freeze(['id', 'email', 'purpose', 'granted', 'source', 'text_version', 'ip_country', 'created_at']),
+  business_events: Object.freeze(['id', 'type', 'subject_type', 'subject_id', 'event_key', 'payload', 'created_at']),
 });
 
 /** 403 42501 for a change of an immutable column. */

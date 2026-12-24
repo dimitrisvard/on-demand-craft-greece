@@ -10,6 +10,7 @@
 
 import { logLine } from '../../../shared/src/http/log';
 import type { CardKind } from '../../../shared/src/agent-api';
+import type { BusinessEventType, EventPayload } from '../../../shared/src/business/events';
 import type { CardV1 } from '../agents/cards/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 
@@ -92,13 +93,26 @@ export interface DecisionMessageV1 {
   candidate?: number;
 }
 
+/** A business event whose row was just written (src/business/events.ts): the signal, the row is the record. */
+export interface BusinessEventMessageV1 {
+  v: 1;
+  type: 'business-event';
+  /** business_events.id */
+  event_id: string;
+  event: BusinessEventType;
+  subject_type: string;
+  subject_id: string;
+  payload: EventPayload;
+}
+
 /** Queue "agent-events": replies, order events, parked-run resumes, cards outside Workflows and decisions on them. */
 export type AgentEventV1 =
   | { v: 1; type: 'inbound-reply'; inbound_email_id: string; tenant_id: string }
   | { v: 1; type: 'order-created'; order_id: string; tenant_id: string; source: 'quote' | 'portal' | 'dashboard' }
   | { v: 1; type: 'resume-parked'; run_id: string }
   | { v: 1; type: 'card'; card: CardV1; run_id: string }
-  | DecisionMessageV1;
+  | DecisionMessageV1
+  | BusinessEventMessageV1;
 
 /** Parameters of a background directory scan (at most 10 pages). */
 export interface DirectoryScanParams {

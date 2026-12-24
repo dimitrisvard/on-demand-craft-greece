@@ -8,8 +8,9 @@
 //               bytes
 // The writer is a no-op without the binding and never throws. No address, subject, body or token is ever a blob.
 
-/** 'xometry_tick': one point per Xometry scan slot (Phase 5, src/xometry/tick.ts). */
-export type AgentEventName = 'llm_call' | 'embed_call' | 'step' | 'run_end' | 'cad_job' | 'mail_in' | 'send' | 'xometry_tick';
+/** 'xometry_tick': one point per Xometry scan slot (Phase 5, src/xometry/tick.ts). 'business': one point per business
+ *  event (src/business/events.ts): agent 'business', step = event type, index = subject id. */
+export type AgentEventName = 'llm_call' | 'embed_call' | 'step' | 'run_end' | 'cad_job' | 'mail_in' | 'send' | 'xometry_tick' | 'business';
 
 export interface AgentEventPoint {
   event: AgentEventName;

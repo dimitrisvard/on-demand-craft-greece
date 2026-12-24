@@ -4,9 +4,11 @@
 // is written as create_public_rfq writes it (numbering, parts, customer by the e-mail intake rule of public-rfq.ts),
 // with source and inbound_email_id set. One batch: every statement requires that the e-mail is not linked yet, and the
 // last one links it; when a concurrent call linked it first, nothing is written and the linked RFQ is returned.
+// Only the call that wrote the RFQ reports its attribution (channel: payload.attribution.channel, else p_source) and
+// rfq_received.
 
 import type { RpcSpec } from './registry';
-import { buildRfqWrite } from './public-rfq';
+import { buildRfqWrite, reportNewRfq } from './public-rfq';
 import { nowText, raise, runBatch, runOne, textArg, uuidArg } from './util';
 
 export const createEmailRfq: RpcSpec = {
@@ -46,6 +48,7 @@ export const createEmailRfq: RpcSpec = {
     const results = await runBatch(rc.driver, [...w.statements, link]);
     const row = results[w.rfqIndex].rows[0];
     if (!row) return (await linked()) ?? [];
+    reportNewRfq(rc, String(row.id), args.p_payload, source);
     return [{ rfq_id: row.id, rfq_number: row.rfq_number, customer_id: row.customer_id ?? null }];
   },
 };

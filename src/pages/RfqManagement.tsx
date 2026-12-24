@@ -56,6 +56,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssign";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import { fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
 import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
 import { useTranslation } from "react-i18next";
 import { CARD, CARD_LINK, EMPTY, ICON_TILE, INPUT, INPUT_FULL, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, SEG, SEG_BTN, SEG_OFF, SEG_ON, SPINNER, TAG, pill } from "@/components/dashboard/orders/opsStyles";
@@ -169,6 +170,9 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     total_price: 0
   });
 
+  /** rfq id -> channel (lead_attribution); a request without one falls back to its own data. */
+  const [requestChannels, setRequestChannels] = useState<Record<string, string>>({});
+
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -176,6 +180,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     fetchRfqs();
     fetchCustomers();
     fetchOrders();
+    fetchRequestChannels().then(setRequestChannels);
   }, []);
 
   useEffect(() => { setCurrentPage(1); }, [mainTab, pageSize, searchQuery, dateFrom, dateTo, statusFilter]);
@@ -211,6 +216,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
         version: item.version || 1,
         parts_details: (item as unknown as { parts_details: RfqItem[] }).parts_details || [],
         customer: item.customers as any,
+        source: (item as unknown as { source?: string }).source,
       }));
 
       setRfqs(transformedData);
@@ -706,6 +712,8 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                 <span className="font-semibold text-mh-graphite">{rfq.customer_name}</span>
                 <span className="hidden sm:inline">·</span>
                 <span className={MONO}>{format(new Date(rfq.created_at), 'MMM dd, yyyy')}</span>
+                <span className="hidden sm:inline">·</span>
+                <span title="Where the request came from">{requestChannelLabel(requestChannels[rfq.id], rfq.source, rfq.parts_details)}</span>
                 {rfq.due_date && (
                   <>
                     <span className="hidden sm:inline">·</span>

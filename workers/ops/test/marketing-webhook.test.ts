@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runNodeHandler, type VercelHandler } from '../../shared/src/compat/vercel-node';
 import type { OpsCall } from '../../shared/src/http/rpc';
 import { svixHeaders, svixTestSecret } from '../../shared/test/auth/svix-oracle';
+import { createSqliteDriver } from '../../shared/test/helpers/sqlite-driver';
 import type { OpsEnv, OpsHono } from '../src/env';
 
 type WebhookModule = typeof import('../src/routes/marketing-webhook');
@@ -266,5 +267,26 @@ describe('replay and retries', () => {
     const invalid = JSON.stringify({ hello: 'world' });
     expect((await send(delivery(invalid, { id: 'msg_bad' }))).status).toBe(400);
     expect((await send(delivery(invalid, { id: 'msg_bad' }))).status).toBe(400);
+  });
+});
+
+describe('business events', () => {
+  it('a bounce of a mail outside the campaigns is recorded once, a delivery is not; a failing log changes no answer', async () => {
+    events = [];
+    const sqlite = createSqliteDriver();
+    const pending: Array<Promise<unknown>> = [];
+    const waiting = { waitUntil: (p: Promise<unknown>) => void pending.push(p), passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
+    const deliver = async (body: string, id: string) => {
+      const r = await app().fetch(delivery(body, { id }), env({ DB: sqlite.d1 } as unknown as Partial<OpsEnv>), waiting);
+      await Promise.all(pending.splice(0));
+      return r.status;
+    };
+    expect(await deliver(delivered, 'msg_ev_0')).toBe(200);
+    expect(await deliver(bounced, 'msg_ev_1')).toBe(200);
+    expect(await deliver(bounced, 'msg_ev_2')).toBe(200);
+    expect(sqlite.rows('SELECT type, subject_type, subject_id FROM business_events')).toEqual([{ type: 'mail_bounced', subject_type: 'mail', subject_id: EMAIL_ID }]);
+    sqlite.exec('DROP TABLE business_events');
+    expect(await deliver(bounced.replace('4ef9a417', '5ef9a417'), 'msg_ev_3')).toBe(200);
+    sqlite.close();
   });
 });

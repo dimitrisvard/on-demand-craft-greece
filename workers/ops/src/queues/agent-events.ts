@@ -12,6 +12,8 @@
 //                   are handled by src/replies/inbound.ts; for any other kind no consumer acts on the decision, so a
 //                   claimed run of that kind without a Workflow instance closes 'cancelled' (error
 //                   'unhandled_decision') instead of staying 'running'
+//   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
+//                   consumers that care, none so far
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -31,7 +33,7 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
-import type { AgentEventV1, DecisionMessageV1 } from './messages';
+import type { AgentEventV1, BusinessEventMessageV1, DecisionMessageV1 } from './messages';
 
 /** Attempts of one message (first delivery + max_retries 3 of wrangler.jsonc). */
 export const MAX_ATTEMPTS = 4;
@@ -122,6 +124,12 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1): Promise<string> {
   return 'unhandled_kind';
 }
 
+/** The place where consumers of business events hook in (notification rules, order mails). A handler must be safe to
+ *  run twice: a thrown error retries the message. */
+async function businessEvent(m: BusinessEventMessageV1): Promise<string> {
+  return typeof m.event === 'string' && UUID_RE.test(m.event_id ?? '') ? 'noted' : 'bad_input';
+}
+
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {
   const d: ReplyDeps = { env, ports, match: deps.match };
   switch (body?.type) {
@@ -147,6 +155,8 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
         await failReplyPick(body, d, 'reply_pick_failed');
         return 'failed';
       }
+    case 'business-event':
+      return businessEvent(body);
     default:
       return 'unknown';
   }

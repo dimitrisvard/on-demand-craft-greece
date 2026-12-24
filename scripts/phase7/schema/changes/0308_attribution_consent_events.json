@@ -1,0 +1,309 @@
+{
+  "description": "Roadmap WP 1.1: lead_attribution (where each request came from; staff read), consents (append-only, server only) and business_events (activity log, server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "lead_attribution",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 1.1",
+        "notes": [
+          "One row per request, lead or customer: the channel it came from and the first visit of the browser session. channel and subject_type have no CHECK, so a later channel needs no migration; the known values are in workers/shared/src/business/attribution.ts."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "subject_type",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "subject_id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "channel",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "landing_path",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "referrer_host",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "utm_source",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "utm_medium",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "utm_campaign",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "gclid",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "first_seen_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "lead_attribution_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "lead_attribution_subject_key",
+            "columns": [
+              "subject_type",
+              "subject_id"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "lead_attribution",
+      "index": {
+        "name": "idx_lead_attribution_channel",
+        "unique": false,
+        "keys": [
+          "channel",
+          "created_at DESC"
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "consents",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 1.1",
+        "notes": [
+          "Append-only: one row per yes or no; the newest row of an address and purpose counts. Updates and deletes are refused for every principal (hooks.ts). The known purposes are in workers/shared/src/business/consent.ts."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "purpose",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "granted",
+            "type": "boolean",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "text_version",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "ip_country",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "consents_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "consents_email_lower_check",
+            "sqlite": "\"email\" = lower(\"email\") AND \"email\" <> ''"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "consents",
+      "index": {
+        "name": "idx_consents_email_purpose",
+        "unique": false,
+        "keys": [
+          "email",
+          "purpose",
+          "created_at DESC"
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "business_events",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 1.1",
+        "notes": [
+          "The activity log: ids, numbers and short codes only, never a name, address or text. event_key makes a repeated report of the same fact write nothing. The known types are in workers/shared/src/business/events.ts."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "type",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "subject_type",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "subject_id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "event_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "payload",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'{}'::jsonb"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "business_events_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "business_events_event_key_key",
+            "columns": [
+              "event_key"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "business_events",
+      "index": {
+        "name": "idx_business_events_type",
+        "unique": false,
+        "keys": [
+          "type",
+          "created_at DESC"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "business_events",
+      "index": {
+        "name": "idx_business_events_subject",
+        "unique": false,
+        "keys": [
+          "subject_type",
+          "subject_id",
+          "created_at DESC"
+        ]
+      }
+    }
+  ]
+}

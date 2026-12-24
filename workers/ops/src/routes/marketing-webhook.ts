@@ -7,6 +7,8 @@
 //      200 {"received":true} without running the handler. Only 2xx answers are recorded, so a retry of a delivery
 //      that failed runs again.
 //   4. A bounce or complaint already recorded for the same Resend e-mail id is acknowledged the same way.
+//      Any other bounce or complaint is recorded as a business event (mail_bounced, mail_complained; once per e-mail id)
+//      after the handler answered 2xx, through waitUntil: campaign, quote and order mails alike.
 //   5. The handler runs only after this verification, on the raw bytes through the shared shim; its own signature
 //      check is given an adapter header computed with the same secret.
 
@@ -15,6 +17,9 @@ import { filterValue, restRequest, rowsOf } from '../../../shared/src/auth/postg
 import { verifySvix } from '../../../shared/src/auth/svix';
 import { parseVercelBody, runNodeHandler, type VercelHandler } from '../../../shared/src/compat/vercel-node';
 import { configError, missingNames } from '../../../shared/src/http/env-check';
+import { eventKey } from '../../../shared/src/business/events';
+import { emitEvent } from '../business/events';
+import { dbFromEnv } from '../db/factory';
 import { LOG_PREFIX, type OpsHono } from '../env';
 
 const HANDLER_TIMEOUT_MS = 300_000;
@@ -74,6 +79,17 @@ async function hmacSha256Hex(key: string, data: string): Promise<string> {
   return hex;
 }
 
+/** Records the event after the answer; never throws. Without the DB binding (tests) there is no log to write to. */
+function reportMail(c: Context<OpsHono>, type: 'mail_bounced' | 'mail_complained', emailId: string): void {
+  const env = c.env;
+  if (!(env as { DB?: D1Database }).DB) return;
+  executionContext(c)?.waitUntil(
+    (async () => {
+      await emitEvent(env, dbFromEnv(env), { type, subject_type: 'mail', subject_id: emailId, key: eventKey(type, emailId) });
+    })().catch(() => undefined),
+  );
+}
+
 export async function handleResendWebhook(c: Context<OpsHono>): Promise<Response> {
   const call = c.var.call;
   const request = c.req.raw;
@@ -125,6 +141,9 @@ export async function handleResendWebhook(c: Context<OpsHono>): Promise<Response
   const adapted = new Request(request.url, { method: request.method, headers });
 
   const response = await run(await loadMarketingHandler(), adapted);
-  if (response.status >= 200 && response.status < 300) rememberProcessed(verified.id, Date.now());
+  if (response.status >= 200 && response.status < 300) {
+    rememberProcessed(verified.id, Date.now());
+    if (eventType && typeof emailId === 'string' && emailId) reportMail(c, eventType === 'bounced' ? 'mail_bounced' : 'mail_complained', emailId);
+  }
   return response;
 }

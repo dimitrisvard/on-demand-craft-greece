@@ -308,6 +308,9 @@ export const SCENARIOS: readonly Scenario[] = [
     () => ({ id: newId(), category_id: MC_DEF, title: 'Sheet data', file_url: 'https://files.example.test/a.pdf' }),
     () => ({ id: newId(), material_id: CM_DEF, title: 'New data', file_url: 'https://files.example.test/b.pdf' }),
     { title: 'touched' }),
+  // Source of each request (roadmap WP 1.1).
+  single('lead_attribution', () => ({ id: newId(), subject_type: 'rfq', subject_id: newId(), channel: 'web_form' }),
+    () => ({ id: newId(), subject_type: 'rfq', subject_id: newId(), channel: 'email' }), { language: 'de' }),
   // Outbound link pool and its article assignments (SEO work order 15 Dec 2026, Phase 2.4).
   single('outbound_link_pool', () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'Seeded', url: 'https://www.iso.org/standard/1.html' }),
     () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'New', url: 'https://www.iso.org/standard/2.html' }), { note: 'touched' }),
