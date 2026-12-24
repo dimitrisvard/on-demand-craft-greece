@@ -6,6 +6,7 @@
 //   POST logout?scope=global|local|others          sessions.ts
 //   POST recover?redirect_to=                      recovery.ts
 //   GET  verify?token=&type=recovery|link          link.ts
+//   GET, POST access; POST access/request          access.ts (portal link; 404 while quote.no_account is off)
 //   GET  user, PUT user                            here
 //   *    admin/*                                   403 not_admin (F7-19: the partner functions use admin.ts in-process)
 //   GET  health                                    200 {"name":"GoTrue","description":"microns compat"}
@@ -20,6 +21,7 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { LOG_PREFIX } from '../../env';
 import type { MailerPort } from '../../ports/index';
 import type { DataPlaneEnv } from '../env';
+import { accessPageRoute, openAccessLink, requestAccessLink } from './access';
 import { authError, authJson, AuthHttpError, authUnavailable, MSG } from './errors';
 import { handleVerify } from './link';
 import { hashPassword, passwordProblem, verifyPassword } from './passwords';
@@ -99,6 +101,15 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
   }
   if (!isPlainObject(value)) throw new AuthHttpError(400, 'bad_json', MSG.badJson);
   return value;
+}
+
+const isFormBody = (request: Request): boolean => (request.headers.get('content-type') ?? '').toLowerCase().startsWith('application/x-www-form-urlencoded');
+
+/** POST access/request: a form of the link page, or JSON from the login page. */
+async function accessRequest(request: Request, url: URL, c: AuthCall): Promise<Response> {
+  const form = isFormBody(request);
+  const body = form ? Object.fromEntries(new URLSearchParams(await readBodyText(request))) : await readBody(request);
+  return requestAccessLink(request, url, body, form, c);
 }
 
 // ----- /user -----
@@ -183,6 +194,8 @@ const ROUTES: Readonly<Record<string, Readonly<Record<string, Handler>>>> = {
   logout: { POST: (request, url, c) => logout(request, url, c) },
   recover: { POST: async (request, url, c) => handleRecover(request, url, await readBody(request), c) },
   verify: { GET: (request, url, c) => handleVerify(request, url, c) },
+  access: { GET: accessPageRoute, POST: async (request, url, c) => openAccessLink(request, url, await readBodyText(request), c) },
+  'access/request': { POST: accessRequest },
   user: { GET: (request, _url, c) => getUser(request, c), PUT: (request, _url, c) => updateUser(request, c) },
 };
 

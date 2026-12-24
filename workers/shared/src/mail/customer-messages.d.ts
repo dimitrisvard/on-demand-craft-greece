@@ -7,6 +7,7 @@ export interface CustomerCatalogue {
   rfq_received: {
     subject: string; thanks: string; sent_heading: string; quantity: string; files: string; files_line: string;
     next_heading: string; step1: string; step2: string; step3: string; add: string;
+    portal: string; portal_button: string;
   };
   contact_reply: {
     subject: string; heading: string; body: string; your_message: string; next_heading: string;
@@ -17,6 +18,10 @@ export interface CustomerCatalogue {
     company: string; contact: string; date: string;
   };
   password_reset: { subject: string; intro: string; action: string; button: string; outro: string };
+  portal_link: { subject: string; intro: string; action: string; button: string; outro: string };
+  access_page: {
+    title: string; open: string; open_button: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
+  };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
 }
 

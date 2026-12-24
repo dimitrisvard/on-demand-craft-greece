@@ -136,6 +136,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
+- **C7 Quote without an account:** Settings → Automation flags → **Quote request with an e-mail address only**. Both switches are off.
+  1. Read `docs/roadmap/drafts/quote-without-account.md` and answer "approved" or send changes (privacy policy and news box).
+  2. Switch it on, then send a request in a private window with only a private e-mail address and one file. One mail must arrive;
+     its button opens the portal with the request. Click the link in the mail again: the page must offer a new link.
+  3. Tick **Show the news box** only after you approved its text.
+  4. Later, if spam requests arrive: **Security check for quote requests**. First check that the security check shows on the contact page.
+  5. To accept a quote, customers must then give a VAT number. Those without one write to you; you can accept for them in the dashboard.
 
 ## D. After each deploy (5 minutes)
 

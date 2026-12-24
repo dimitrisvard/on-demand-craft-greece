@@ -8,6 +8,7 @@
 //   2 sitemap routes (src/sitemap.ts)              vercel.json rewrites to api/sitemap.js, and /api/sitemap
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
+//      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
@@ -46,6 +47,7 @@ import { fetchShell, notFoundResponse, strict404Enabled } from './seo/not-found'
 import { canonicalRedirect, isAppPath, isLanguageLessUnknown } from './seo-routing';
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
 import { handleSiteFlags, SITE_FLAGS_PATH } from './site-flags';
+import { handleVisitorCountry, VISITOR_COUNTRY_PATH } from './visitor-country';
 import { hasStaticFile, serveStatic } from './static';
 
 type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'og-card' | 'seo' | 'static';
@@ -117,6 +119,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
+    // 3a3. Country for the quote form (src/visitor-country.ts); the path continues below while its flag is off.
+    if (url.pathname === VISITOR_COUNTRY_PATH) {
+      const country = await handleVisitorCountry(request, env);
+      if (country) return country;
+    }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only

@@ -181,6 +181,26 @@ export const FLAG_REGISTRY = {
       { field: 'time_zone', label: 'Time zone of the quiet hours', type: 'choice', options: ['Europe/Athens', 'Europe/Berlin', 'Europe/London', 'UTC'] },
     ],
   },
+  'quote.no_account': {
+    group: 'quotes',
+    label: 'Quote request with an e-mail address only',
+    summary: 'Customers send files with only an e-mail address and open their portal with a link in the confirmation mail, without a password.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the confirmation mails.' }],
+    settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],
+    public_values: ['marketing_box'],
+  },
+  'quote.turnstile_enforce': {
+    group: 'quotes',
+    label: 'Security check for quote requests',
+    summary: 'A visitor who is not signed in can send a quote request only after the security check of the page has passed.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the security check for the website.' },
+      { kind: 'value', field: 'widget_seen', first: 'Check on the live contact page that the security check appears there, then tick the box.' },
+    ],
+    settings: [{ field: 'widget_seen', label: 'The security check appears on the contact page', type: 'boolean' }],
+  },
   'mcp.remote': {
     group: 'reports',
     label: 'Access for AI assistants',

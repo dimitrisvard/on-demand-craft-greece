@@ -2209,5 +2209,19 @@
   "mh_article_related_services": "Relaterade tjänster",
   "mh_home_materials_title": "Material vi arbetar med",
   "mh_home_materials_intro": "Metaller och plaster med egna datasidor: egenskaper, bearbetningsråd och vanliga toleranser.",
-  "mh_home_all_materials": "Alla material"
+  "mh_home_all_materials": "Alla material",
+  "mh_q_details_later": "Allt här är valfritt. Vi frågar efter hela adressen när du godkänner en offert.",
+  "mh_q_marketing": "Skicka mig även nyheter och erbjudanden från Microns Hub via e-post då och då. Jag kan avregistrera mig när som helst.",
+  "mh_q_err_security": "Säkerhetskontrollen misslyckades och inget har sparats. Försök igen om en minut eller mejla dina filer till info@micronshub.eu.",
+  "mh_quote_success_link": "Vi har mejlat dig en länk som öppnar förfrågan i din portal. Den fungerar en gång, inom 7 dagar, utan lösenord.",
+  "mh_auth_link_title": "Eller logga in utan lösenord",
+  "mh_auth_link_button": "Mejla mig en länk",
+  "mh_auth_link_sent": "Om det går att logga in med länk för den här adressen har vi skickat en. Länken fungerar en gång. Kolla skräppostmappen om den inte kommer fram.",
+  "mh_portal_details_title": "Uppgifter för beställningen",
+  "mh_portal_details_intro": "Vi behöver dem för fakturan och leveransen.",
+  "mh_portal_details_billing": "Fakturaadress",
+  "mh_portal_details_delivery": "Leveransadress",
+  "mh_portal_details_same": "Leverera till fakturaadressen",
+  "mh_portal_details_no_vat": "Inget momsregistreringsnummer? Skriv till oss innan du godkänner.",
+  "mh_portal_err_details": "Fyll i företag, momsregistreringsnummer och fullständiga adresser."
 }

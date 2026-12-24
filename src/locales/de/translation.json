@@ -2217,5 +2217,19 @@
   "mh_article_related_services": "Passende Leistungen",
   "mh_home_materials_title": "Werkstoffe, die wir verarbeiten",
   "mh_home_materials_intro": "Metalle und Kunststoffe mit eigener Datenseite: Eigenschaften, Hinweise zur Bearbeitung und übliche Toleranzen.",
-  "mh_home_all_materials": "Alle Werkstoffe"
+  "mh_home_all_materials": "Alle Werkstoffe",
+  "mh_q_details_later": "Alle Angaben hier sind freiwillig. Die vollständige Adresse brauchen wir erst, wenn Sie ein Angebot annehmen.",
+  "mh_q_marketing": "Senden Sie mir auch gelegentlich Neuigkeiten und Angebote von Microns Hub per E-Mail. Ich kann mich jederzeit abmelden.",
+  "mh_q_err_security": "Die Sicherheitsprüfung ist fehlgeschlagen, es wurde nichts gespeichert. Bitte versuchen Sie es in einer Minute erneut oder senden Sie Ihre Dateien an info@micronshub.eu.",
+  "mh_quote_success_link": "Wir haben Ihnen einen Link per E-Mail gesendet, der diese Anfrage in Ihrem Portal öffnet. Er funktioniert einmal, innerhalb von 7 Tagen, und ohne Passwort.",
+  "mh_auth_link_title": "Oder ohne Passwort anmelden",
+  "mh_auth_link_button": "Link per E-Mail senden",
+  "mh_auth_link_sent": "Wenn für diese Adresse eine Anmeldung per Link möglich ist, haben wir einen Link dorthin gesendet. Er funktioniert einmal. Sehen Sie im Spam-Ordner nach, falls er nicht ankommt.",
+  "mh_portal_details_title": "Angaben für die Bestellung",
+  "mh_portal_details_intro": "Wir brauchen sie für Rechnung und Lieferung.",
+  "mh_portal_details_billing": "Rechnungsadresse",
+  "mh_portal_details_delivery": "Lieferadresse",
+  "mh_portal_details_same": "An die Rechnungsadresse liefern",
+  "mh_portal_details_no_vat": "Keine USt-IdNr.? Schreiben Sie uns, bevor Sie annehmen.",
+  "mh_portal_err_details": "Bitte geben Sie Firma, USt-IdNr. und die vollständigen Adressen an."
 }

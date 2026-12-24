@@ -14,6 +14,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
+| 8 | WP 2.1 Quote without an account | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -92,6 +93,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
+- **A link in a mail that opens a page without a password = `createAccessLink({ env, driver }, { email, purpose, subject?,
+  language? })`** (`workers/ops/src/data-plane/auth/access-link.ts`), gives `{ id, url, expires_at }` or null and never
+  throws: null = write the mail without the link. A new kind of link = one entry in `ACCESS_PURPOSES` (days, flag,
+  `customersOnly`, page) and its own page, which checks with `readAccessLink()` on GET and uses it up with
+  `consumeAccessLink()` on POST. The secret stands behind `#` in the address and as a hash in `customer_access_links`; never
+  log the url. Only `portal` starts a session; `portal` with `subject: { type: 'rfq', id }` opens that request. An address
+  with a staff, admin, partner or tenant role gets null for `customersOnly` purposes: never show the difference.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
@@ -103,8 +111,37 @@ What visitors can see without a switch; newest last.
 
 - WP 1.1: the cookie policy names the first-visit entry `mh_first_visit` in 14 languages (stored only after acceptance).
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
+- WP 2.1: `create_public_rfq` no longer returns `customer_id` to a visitor who is not signed in, so the answer is the same
+  whether we know the address or not. Nothing on the page used it. The quote form, its success page, `/login` and the portal
+  quote page now ask `GET /api/site-flags`; they look and work as before while the flags are off.
 
 ## Entries
+
+### WP 2.1 Quote without an account
+
+- **Form** (`quote.no_account`): only the e-mail address is required. The country starts with the visitor's
+  (`GET /api/visitor-country`, answers only while the flag is on), else the page language's. Quote PDF, dashboard and portal cope with
+  empty names; the company falls back to the name or the address.
+- **Mail and link:** the one confirmation mail gets a button. A GET shows a page and changes nothing; its button (POST) uses
+  the link up, creates or finds the account, links customer rows and requests of that address and opens the request.
+  Used or expired: a page that sends a new link, with the same answer for every address (one a minute, five a day, per IP).
+- **First opening of a link:** an account whose mailbox was never proven loses its old password, sessions and open mails
+  once, because somebody else may have registered the address. The customer sets a new one with "Forgot your password?".
+- **Never by link:** staff, admin, partner and tenant roles, production partners, deleted accounts. Checked when the link is
+  created and again when it is used.
+- **`/login`:** "E-mail me a link" beside the password. **Accepting:** the portal asks for company, VAT number and addresses;
+  `quote_accept` refuses a customer without them. The VAT number is required; without one the page says to write to us.
+- **News box:** separate, unticked, hidden until its text is approved (`marketing_box`); stored in `consents` with version.
+- **Security check** (`quote.turnstile_enforce`): microns-site verifies the token and tells microns-ops the result in a header that it
+  removes from every visitor's request. With either flag: at most 20 requests a day for one address.
+- **Checked:** tests over the real data plane and migrated schema (acceptance path, three-case comparison byte for byte, roles,
+  double use, cross-site posts, no secret in logs or tables). In Chromium at 390 px with the real page, ops code and SQLite: form,
+  mail, link, portal, second use, acceptance with details, link from `/login`; file storage and mail sending were stubs.
+- **Flags:** `quote.no_account`, `quote.turnstile_enforce`, both off. **Migrations:** 0314 (table), 0315 (flags). **Deploy:** pending; ops first.
+- **Tests changed on purpose:** answer of `create_public_rfq` for visitors, lists and counts of tables and flags, names
+  of site settings in the flag list, the rule that the quote form never waits for a security check (now: only with its flag).
+- **Not checked:** real mail, a real Turnstile widget on the quote form, the country header in production.
+- **Owner:** `OWNER-TASKS.md` C7; texts in `docs/roadmap/drafts/quote-without-account.md`.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
 

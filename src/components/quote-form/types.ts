@@ -34,6 +34,8 @@ export interface FormValues {
 
   // Step 4: Review & Submit
   termsAccepted: boolean;
+  /** News by e-mail; the box is shown only while the owner's switch allows it (quote.no_account, marketing_box). */
+  marketingOptIn?: boolean;
   captchaToken: string;
 }
 

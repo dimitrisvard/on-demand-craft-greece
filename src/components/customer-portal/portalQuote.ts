@@ -44,6 +44,7 @@ export interface PortalRfq {
   shipping_cost?: number | null;
   country?: string | null;
   vat_id?: string | null;
+  customer_id?: string | null;
   parts_details?: PortalPart[] | string | null;
 }
 
@@ -276,6 +277,7 @@ export function portalErrorText(err: unknown, t: Translate): string {
   const message = (err instanceof Error ? err.message : typeof err === 'string' ? err : '').trim().toLowerCase();
   if (message.includes('no quote to accept')) return t('mh_portal_err_no_quote_accept', 'This request has no quote to accept yet.');
   if (message.includes('no quote to decline')) return t('mh_portal_err_no_quote_decline', 'This request has no quote to decline.');
+  if (message.includes('are required to accept')) return t('mh_portal_err_details', 'Please fill in the company, the VAT number and every line of the addresses.');
   if (message.includes('no price')) return t('mh_portal_err_no_price', 'This quote has no price yet.');
   if (message.includes('declined request')) return t('mh_portal_err_declined', 'A declined request cannot become an order.');
   if (message.includes('not found')) return t('mh_portal_err_not_found', 'This request was not found in your account.');

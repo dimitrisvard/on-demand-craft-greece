@@ -2209,5 +2209,19 @@
   "mh_article_related_services": "Související služby",
   "mh_home_materials_title": "Materiály, se kterými pracujeme",
   "mh_home_materials_intro": "Kovy a plasty s vlastní stránkou: vlastnosti, poznámky k obrábění a obvyklé tolerance.",
-  "mh_home_all_materials": "Všechny materiály"
+  "mh_home_all_materials": "Všechny materiály",
+  "mh_q_details_later": "Vše je zde nepovinné. O celou adresu požádáme, až přijmete nabídku.",
+  "mh_q_marketing": "Posílejte mi také občas novinky a nabídky Microns Hub e-mailem. Odhlásit se mohu kdykoli.",
+  "mh_q_err_security": "Bezpečnostní kontrola se nezdařila a nic nebylo uloženo. Zkuste to znovu za minutu, nebo pošlete soubory na info@micronshub.eu.",
+  "mh_quote_success_link": "Poslali jsme vám e-mailem odkaz, který otevře tuto poptávku ve vašem portálu. Funguje jednou, do 7 dnů, bez hesla.",
+  "mh_auth_link_title": "Nebo se přihlaste bez hesla",
+  "mh_auth_link_button": "Poslat odkaz e-mailem",
+  "mh_auth_link_sent": "Pokud se lze s touto adresou přihlásit odkazem, poslali jsme ho na ni. Odkaz funguje jednou. Pokud nepřijde, zkontrolujte složku se spamem.",
+  "mh_portal_details_title": "Údaje k objednávce",
+  "mh_portal_details_intro": "Potřebujeme je pro fakturu a dodání.",
+  "mh_portal_details_billing": "Fakturační adresa",
+  "mh_portal_details_delivery": "Dodací adresa",
+  "mh_portal_details_same": "Dodat na fakturační adresu",
+  "mh_portal_details_no_vat": "Nemáte DIČ? Napište nám, než nabídku přijmete.",
+  "mh_portal_err_details": "Vyplňte firmu, DIČ a úplné adresy."
 }

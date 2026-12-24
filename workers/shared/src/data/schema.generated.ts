@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0312_intake_routes+1fab398b2310',
+  version: '0314_customer_access_links+288be564f276',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -522,6 +522,25 @@ export const SCHEMA: SchemaMeta = {
         { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'published\'', json: 'published' } },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    customer_access_links: {
+      name: 'customer_access_links', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['token_sha256']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'token_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'purpose', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'portal\'', json: 'portal' } },
+        { name: 'subject_type', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'subject_id', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'used_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     customer_contacts: {
@@ -2364,6 +2383,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   content_pages: [
     { name: 'content_pages_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'content_pages_slug_language_key', columns: ['slug', 'language'], primary: false, where: null, expression: false },
+  ],
+  customer_access_links: [
+    { name: 'customer_access_links_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'customer_access_links_token_key', columns: ['token_sha256'], primary: false, where: null, expression: false },
   ],
   customer_contacts: [
     { name: 'customer_contacts_pkey', columns: ['id'], primary: true, where: null, expression: false },
