@@ -7,7 +7,8 @@
 //   1. requests left 'queued' for a day (a message lost, or a flag switched off meanwhile) go back to 'pending',
 //      and 'failed' ones with fewer than RETRANSLATE_MAX_ATTEMPTS attempts after six hours (attempts + 1); a request
 //      that failed on a provider refusal (billing or authentication, isProviderRefusal) goes back after six hours
-//      without spending an attempt, so the requests survive until the owner fixes the account
+//      without spending an attempt, so the requests survive until the owner fixes the account; one that failed on a
+//      slug conflict stays 'failed' (each new attempt is a paid call with the same end)
 //   2. the oldest 'pending' requests whose English master is published: one message each, status 'queued'
 //      (requests without a published master stay pending and are reported)
 // Rules
@@ -18,6 +19,7 @@ import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import type { TargetLang, TranslationMessageV1 } from '../queues/messages';
+import { SLUG_CONFLICT } from './backfill';
 import { isProviderRefusal } from './gemini-chain';
 import { isTargetLang } from './languages';
 
@@ -68,6 +70,7 @@ export async function enqueueRetranslations(
     limit: 500,
   });
   for (const r of stale) {
+    if (r.status === 'failed' && r.error === SLUG_CONFLICT) continue;
     const queued = r.queued_at ? Date.parse(r.queued_at) : 0;
     if (r.status === 'queued' && now() - queued > DAY_MS) {
       await db.update('article_retranslate_requests', { status: 'pending' }, { filters: key(r) });

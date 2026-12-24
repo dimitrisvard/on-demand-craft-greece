@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0314_partner_cost_requests+095ae51ea430',
+  version: '0316_partner_cost_requests+e99cd4d09cc3',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1938,6 +1938,25 @@ export const SCHEMA: SchemaMeta = {
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
       ],
     },
+    site_findings: {
+      name: 'site_findings', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['check_name', 'url', 'target_url']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'check_name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'url', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'target_url', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'\'', json: '' } },
+        { name: 'first_seen_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'last_seen_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'fixed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'repair', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'repaired_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'repair_attempts', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+      ],
+    },
     stock_items: {
       name: 'stock_items', kind: 'table', origin: 'live', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2603,6 +2622,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   silo_categories: [
     { name: 'silo_categories_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'silo_categories_name_key', columns: ['name'], primary: false, where: null, expression: false },
+  ],
+  site_findings: [
+    { name: 'site_findings_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'site_findings_check_url_target_key', columns: ['check_name', 'url', 'target_url'], primary: false, where: null, expression: false },
   ],
   stock_items: [
     { name: 'stock_items_pkey', columns: ['id'], primary: true, where: null, expression: false },

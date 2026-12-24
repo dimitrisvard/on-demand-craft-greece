@@ -19,6 +19,8 @@ waits for one click until you remove that rule:
 
 Rollback stays one action: Actions → "Cloudflare production (microns-site)" → Run workflow → action `deploy`,
 an older version ID (every run prints its version ID in the summary), confirm `production`.
+When the site check after a deploy finds something worse than before, the run is red and a Telegram message links to
+this page. The new version stays live until you go back.
 
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
@@ -136,7 +138,11 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After the first mail of each kind, open it in the RFQ inbox and look at its badge. Wrong or missing? Choose under **Handle this
      mail as**, tick "Do this for every later mail from this address" and tap **Start again**. Do not tick it for a mail
      whose sender is a customer.
-- **C7 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
+- **C7 Repair site errors at night:** the site is checked every night, and the daily digest lists what was found. After a few
+  nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
+  articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
+  Off = findings are only listed.
+- **C8 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
   1. Tap **Show the example address**, choose Greek and open it. The parts are invented and nothing is saved.
   2. Send the address to your partner and ask him what is unclear or missing. The switch can stay off for this.
   3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,

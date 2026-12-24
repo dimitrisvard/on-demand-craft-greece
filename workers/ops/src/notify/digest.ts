@@ -2,8 +2,8 @@
 //
 //   runDailyDigest()  job 'daily-digest' of cron/schedule.ts (16:30 UTC, flag agent.daily_digest): one message with
 //                     what happened since the last digest that arrived: business events, notices that waited, failed
-//                     runs, messages that did not get through, what waits for a decision now, and what the quiet hours
-//                     hold back at that moment
+//                     runs, messages that did not get through, what the site audit found, what waits for a decision now,
+//                     and what the quiet hours hold back at that moment
 //   releaseHeld()     every dispatcher tick (10 minutes): once the quiet hours are over, one message that names what
 //                     was held
 //   announceEvent()   the consumer of business events: the events that nobody else announces (order won, missed call)
@@ -32,6 +32,7 @@ import { readAll } from '../digest/collect';
 import type { OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import type { BusinessEventMessageV1 } from '../queues/messages';
+import { siteFindings, siteFindingsText, type SiteFindingsSummary } from '../site-findings/repair';
 import { DIGEST_FLAG, isTransient, NOTICE_TABLE, notifyVia } from './index';
 import { DIGEST_PATHS, isQuiet, ruleFor } from './rules';
 
@@ -66,6 +67,8 @@ export interface DigestFacts {
   open_approvals: number;
   /** Notices held by the quiet hours now, by type. */
   held: Counts;
+  /** Findings of the nightly site audit. */
+  site: SiteFindingsSummary;
 }
 
 /** The digest was made and did not get through; the counts go to the run. */
@@ -106,7 +109,7 @@ export async function windowStart(db: Db, now: Date): Promise<Date> {
   return new Date(Math.max(last, t - MAX_WINDOW_DAYS * DAY_MS));
 }
 
-export async function collectDigest(db: Db, since: Date, until: Date): Promise<DigestFacts> {
+export async function collectDigest(env: OpsEnv, db: Db, since: Date, until: Date): Promise<DigestFacts> {
   const within = (column: string) => [[column, 'gte', since.toISOString()], [column, 'lt', until.toISOString()]] as const;
   const events = await readAll<Row>(db, 'business_events', 'id,type', within('created_at'));
   const notices = await readAll<Row>(db, NOTICE_TABLE, 'id,notice_type,outcome', within('created_at'));
@@ -123,6 +126,7 @@ export async function collectDigest(db: Db, since: Date, until: Date): Promise<D
     failed_runs: tally(failed, 'agent'),
     open_approvals: waiting.filter((r) => r.approval_token_sha256 !== null && r.approval_token_sha256 !== undefined).length,
     held: tally(held, 'notice_type'),
+    site: await siteFindings(env, db, since, until),
   };
 }
 
@@ -158,6 +162,8 @@ export function renderDigest(f: DigestFacts, siteOrigin: string | undefined): st
   parts.push(...blocks(merged, origin));
   if (total(f.failed_runs) > 0) parts.push(`Failed runs: ${total(f.failed_runs)} (${inWords(f.failed_runs, (a) => a, NAMED_AGENTS)})`);
   if (total(f.undelivered) > 0) parts.push(`Messages that did not reach you: ${total(f.undelivered)} (${inWords(f.undelivered, (t) => ruleFor(t).label.toLowerCase())})`);
+  const site = siteFindingsText(f.site);
+  if (site) parts.push(site);
   const head = `Daily digest\n${stamp(f.since)} to ${stamp(f.until)}`;
   let text = head;
   for (const part of parts.length ? parts : ['Nothing new.']) {
@@ -171,7 +177,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 
 export async function runDailyDigest(env: OpsEnv, ports: DigestPorts, sleep: (ms: number) => Promise<void> = wait): Promise<Counts> {
   const until = new Date(ports.clock.now().getTime() - SETTLE_MS);
-  const facts = await collectDigest(ports.db, await windowStart(ports.db, until), until);
+  const facts = await collectDigest(env, ports.db, await windowStart(ports.db, until), until);
   const counts: Counts = {
     until_ms: until.getTime(),
     events: total(facts.events),

@@ -676,7 +676,7 @@ const TENDERS: TableSpec = {
   unique: [pkey('tenders'), plainKey('tenders_country_code_tender_reference_key', ['country_code', 'tender_reference'])],
 };
 
-// Roadmap WP 4.1 (schema change 0314): cost requests to production partners.
+// Roadmap WP 4.1 (schema change 0316): cost requests to production partners.
 const PARTNER_COST_REQUESTS: TableSpec = {
   id: true,
   defaults: (now) => ({ status: 'draft', language: 'en', answers: [], answer_version: 0, remind: true, partner_id: null, sent_at: null, reminded_at: null, submitted_at: null, last_error: null, created_by: null, created_at: iso(now), updated_at: iso(now) }),
