@@ -9,7 +9,7 @@
 //   2. the conversation and the counters of the address change only when that run row exists.
 // A refused turn changes nothing and names one reason.
 //
-// chat_cleanup deletes conversations 180 days after they started (decision D-6) and the address counters after two
+// chat_cleanup deletes conversations 180 days after they started (decision D-6) with their lead score, and the address counters after two
 // days, and closes runs that a stopped Worker left open.
 
 import { DEFAULT_TENANT_ID } from '../constants';
@@ -147,10 +147,11 @@ export const chatCleanup: RpcSpec = {
     const at = Date.parse(now);
     const before = (ms: number): string => nowText(new Date(at - ms));
     const oldest = before(CHAT_RETENTION_DAYS * DAY_MS);
-    const [, sessions, limits, runs] = await runBatch(rc.driver, [
+    const [, sessions, , limits, runs] = await runBatch(rc.driver, [
       // The messages first and by name: their deletion does not depend on the foreign key.
       { sql: 'DELETE FROM "chat_messages" WHERE "created_at" < ? OR "session_id" IN (SELECT "id" FROM "chat_sessions" WHERE "created_at" < ?)', params: [oldest, oldest] },
       { sql: 'DELETE FROM "chat_sessions" WHERE "created_at" < ?', params: [oldest] },
+      { sql: 'DELETE FROM "lead_scores" WHERE "subject_type" = \'chat\' AND NOT EXISTS (SELECT 1 FROM "chat_sessions" s WHERE s."id" = "lead_scores"."subject_id")', params: [] },
       { sql: 'DELETE FROM "chat_limits" WHERE "day" < ?', params: [before(DAY_MS).slice(0, 10)] },
       {
         sql: 'UPDATE "agent_runs" SET "status" = \'failed\', "error" = \'interrupted\', "finished_at" = ?, "updated_at" = ? '

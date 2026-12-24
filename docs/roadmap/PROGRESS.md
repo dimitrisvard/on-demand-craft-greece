@@ -199,7 +199,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
 - **Score a lead** (`workers/ops/src/enrichment/leads.ts`): `scoreLead(env, ports, { subject, email, facts, title, path })` looks
   the company up, stores the score in `lead_scores` and sends `hot_lead` once. It never throws and is safe to repeat; call it
-  only from a queue consumer or a Workflow step. **Chat (WP 3.3) and calls (WP 5.x):** add one entry to `LEAD_LOADERS` for their
+  only from a queue consumer or a Workflow step. Requests and contacts from the chat are connected. **Calls (WP 5.x):** add one entry to `LEAD_LOADERS` for their
   business event; the event then goes to the queue `scrapes` by itself. A fact nobody asked about is null, not false.
 - Weights and the limit for "hot": one table in `enrichment/score.ts`; `scoreFacts(facts)` is pure and lists what gave how much.
 - **Company behind a domain** (WP 6.2, 10.2, 10.8): `lookupCompany(env, { db }, { domain, purpose: 'prospecting' })` in
@@ -261,6 +261,8 @@ What visitors can see without a switch; newest last.
 - **Changed:** with `agent.enrichment` on, a new request (form or e-mail) is scored after it was stored and announced. The event
   `rfq_received` puts its id on the queue `scrapes`; there the company is looked up by e-mail domain and the score written
   to `lead_scores` with its reasons. A hot one sends one `hot_lead` message with the points. Off: no message, row or request.
+- **Contacts from the chat** (WP 3.2) are scored the same way, from the event `chat_lead`: the address is all that is known, so only a customer who
+  ordered before, at a company that fits, becomes hot. The score goes with the conversation (`chat_cleanup`).
 - **Look-up:** only the registrable domain leaves (no name, address, text or id). Not looked up: free mail, throw-away mailboxes, marketplaces, ours,
   shared mail hosts, partners (`production_partners`). Stored: name, website, industry, employees, country, 90 days; "nothing found" too. The score row keeps
   points only, no domain and no provider value. Key: Settings, Integrations first, then the secret; look-up, provider check and flag need agree.

@@ -2,11 +2,12 @@
 //
 //   scoreLead(env, ports, lead)      THE function for every kind of lead: looks the company up, scores, stores the row in
 //                                    lead_scores, and sends the notice 'hot_lead' (src/notify/rules.ts) once per lead
-//   LEAD_LOADERS                     business event -> the facts of its lead. rfq_received covers the form and e-mail
+//   LEAD_LOADERS                     business event -> the facts of its lead. rfq_received covers the form and e-mail,
+//                                    chat_lead a visitor of the website assistant who asked to be contacted
 //   queueLeadScore(env, m)           consumer of business events: an event with a loader becomes a 'score-lead' message
 //   scoreLeadConsumer()              the queue "scrapes" (slow outside calls); a failed look-up is tried again there
 //
-// Chat (WP 3.3) and calls (WP 5.x): add one entry to LEAD_LOADERS for the event they already emit (chat_lead, ...). Code
+// Calls (WP 5.x): add one entry to LEAD_LOADERS for the event they already emit. Code
 // that is itself a queue consumer or a Workflow step may call scoreLead() directly. Give null for a fact nobody asked
 // about; false and 0 count against the lead.
 //
@@ -165,8 +166,18 @@ async function loadRfq(db: Db, id: string): Promise<LeadInput | null> {
   };
 }
 
+/** A contact from the chat: only the address is known. What the visitor wrote stays in the conversation. */
+async function loadChat(db: Db, id: string): Promise<LeadInput | null> {
+  const [session] = await db.select('chat_sessions', { columns: 'id,contact_email', filters: [['id', 'eq', id]], limit: 1 });
+  const email = session?.contact_email;
+  if (typeof email !== 'string' || email === '') return null;
+  const [customer] = await db.select('customers', { columns: 'id', filters: [['email', 'ilike', email]], limit: 1 });
+  const orders = customer ? await db.select('orders', { columns: 'id', filters: [['customer_id', 'eq', String(customer.id)]], limit: 1 }) : [];
+  return { subject: { type: 'chat', id }, email, facts: { returning: orders.length > 0 }, title: 'contact from the chat', path: '/dashboard/leads' };
+}
+
 export type LeadLoader = (db: Db, subjectId: string) => Promise<LeadInput | null>;
-export const LEAD_LOADERS: Readonly<Partial<Record<BusinessEventType, LeadLoader>>> = Object.freeze({ rfq_received: loadRfq });
+export const LEAD_LOADERS: Readonly<Partial<Record<BusinessEventType, LeadLoader>>> = Object.freeze({ rfq_received: loadRfq, chat_lead: loadChat });
 
 const loaderOf = (event: unknown): LeadLoader | undefined =>
   (typeof event === 'string' && Object.prototype.hasOwnProperty.call(LEAD_LOADERS, event) ? LEAD_LOADERS[event as BusinessEventType] : undefined);

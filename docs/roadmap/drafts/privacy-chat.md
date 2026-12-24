@@ -17,6 +17,10 @@ a lawyer yet). If the period changes, change `CHAT_RETENTION_DAYS` in `workers/s
 | Key of the conversation | in the visitor's browser; the server stores only its hash | with the conversation |
 | Cost, model and result of an answer, without text | `agent_runs` | as every AI run |
 
+With the switch "Look up companies and score leads" on, the part after the @ of an address given for contact goes to the
+company data service as well, after the visitor's yes; see `company-lookup.md` for the text about it. The score is deleted
+with the conversation.
+
 Services that receive data: Cloudflare (hosting, search, the check against robots, passing on to the AI service without
 storing the text) and Anthropic (writes the answer from the question, the earlier messages of the same conversation and
 published page texts). The terms and storage periods of Anthropic for API requests must be checked by the lawyer.

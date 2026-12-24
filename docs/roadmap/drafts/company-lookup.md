@@ -8,12 +8,13 @@ Please have the text checked before you switch the flag on.
 | | |
 |---|---|
 | Sent to the provider (Apollo.io, ZenLeads Inc., USA) | the domain of the e-mail address, for example `example.com` |
+| When | after a request, and after a visitor of the website assistant has left his address (both switches on) |
 | Never sent | name, e-mail address, phone, message, files, request number |
 | Not looked up | free-mail and throw-away mailboxes, marketplaces, shared mail hosts, our own and our partners' domains |
 | Received and stored | company name, website, industry, number of employees, country |
 | Not stored | everything else in the answer |
 | How long | used for 90 days, then deleted by the monthly clean-up; "nothing found" as well |
-| Score | a number from 0 to 100 with the points per reason, without the company data or the domain; stored with the request and deleted with it, at the latest after 13 months |
+| Score | a number from 0 to 100 with the points per reason, without the company data or the domain; stored for the request or the chat and deleted with it, at the latest after 13 months |
 | Message | a request with a high score sends one message to our internal Telegram chat, with company name, country, website, industry and size; it stays there until somebody deletes it |
 | Used for | the order in which we answer. No decision is made automatically; every request is answered |
 

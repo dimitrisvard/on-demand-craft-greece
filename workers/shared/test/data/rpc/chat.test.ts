@@ -94,9 +94,13 @@ describe('chat_cleanup', () => {
     await w.insert('chat_messages', { session_id, turn: 1, role: 'user', content: 'x', language: 'en' });
     expect(await w.rpc('chat_cleanup')).toEqual({ sessions_deleted: 0, limits_deleted: 1, runs_closed: 1 });
     expect(w.db.rows('SELECT id FROM chat_messages')).toHaveLength(1);
+    for (const [subject_type, subject_id] of [['chat', session_id], ['call', '30000000-0000-4000-8000-000000000009']]) await w.insert('lead_scores', { subject_type, subject_id, company_state: 'no_domain', weights: 'v1' });
+    await w.rpc('chat_cleanup');
+    expect(w.db.rows('SELECT subject_type FROM lead_scores')).toHaveLength(2);
     w.tick(2 * 86_400_000);
     expect(await w.rpc('chat_cleanup')).toEqual({ sessions_deleted: 1, limits_deleted: 0, runs_closed: 0 });
     expect(w.db.rows('SELECT id FROM chat_messages')).toEqual([]);
+    expect(w.db.rows('SELECT subject_type FROM lead_scores')).toEqual([{ subject_type: 'call' }]);
     expect(w.db.rows('SELECT status, error, cost_cents FROM agent_runs')).toEqual([{ status: 'failed', error: 'interrupted', cost_cents: 1 }]);
   });
 });

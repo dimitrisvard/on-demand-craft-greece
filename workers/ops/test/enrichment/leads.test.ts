@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { emitEvent } from '../../src/business/events';
+import { storeContact } from '../../src/chat/contact';
 import { dbFromEnv } from '../../src/db/factory';
 import type { Db } from '../../src/db/postgrest';
 import { apolloCompany, companyFields } from '../../src/enrichment/apollo';
@@ -180,6 +181,10 @@ async function deliver(attempts = 1) {
 }
 async function received(): Promise<void> {
   await emitEvent(env, db, { type: 'rfq_received', subject_type: 'rfq', subject_id: RFQ });
+  await consumeEvent();
+}
+/** The queue agent-events hands on the first event that was sent. */
+async function consumeEvent(): Promise<void> {
   const m = { id: 'e1', attempts: 1, body: events.sent[0].body, timestamp: now, ack() {}, retry() { throw new Error('retried'); } };
   await agentEventsConsumer({ queue: 'agent-events', messages: [m] } as unknown as MessageBatch<never>, env, testContext(), { ports: ports as never });
 }
@@ -287,6 +292,53 @@ describe('from a request to the notice', () => {
     expect((await deliver(2)).acked).toBe(1);
     expect(texts()).toHaveLength(1);
     expect(rows('lead_scores')[0].notified_at).not.toBeNull();
+  });
+});
+
+describe('from a contact in the chat to the score', () => {
+  const CHAT = 'e6400000-0000-4000-8000-0000000000d1';
+  const TOKEN = 'a'.repeat(64);
+  /** The conversation and its contact as src/chat/contact.ts stores and announces them. */
+  async function contact(email = 'ada@example.com'): Promise<void> {
+    await db.insert('chat_sessions', { id: CHAT, token_sha256: TOKEN, language: 'de', messages: 1, last_message_at: now.toISOString(), created_at: now.toISOString() });
+    expect(await storeContact(env, ports as never, TOKEN, { email, consent: true, text: 'v1' })).toBe('stored');
+    await consumeEvent();
+  }
+
+  it('the company of a new contact is looked up; what is not known does not count, and one good thing is not hot', async () => {
+    await contact();
+    expect(scrapes.sent[0].body.params).toEqual({ event: 'chat_lead', subject_id: CHAT });
+    expect((await deliver()).acked).toBe(1);
+    expect(calls).toHaveLength(1);
+    expect(rows('lead_scores')).toMatchObject([{ subject_type: 'chat', subject_id: CHAT, company_state: 'found', score: 100, known: 30, hot: 0 }]);
+    expect(texts()).toEqual([]);
+  });
+
+  it('a customer who ordered before, whatever the case of his address: hot, one notice that leads to the contacts', async () => {
+    await db.insert('customers', { id: CUSTOMER, company_name: 'Example', email: 'Ada@Example.com' });
+    await db.insert('orders', { customer_id: CUSTOMER, title: 'an earlier one' });
+    await contact();
+    await deliver();
+    await deliver(2);
+    expect(rows('lead_scores')).toMatchObject([{ known: 40, hot: 1 }]);
+    expect(texts()).toHaveLength(1);
+    expect(texts()[0]).toContain('Hot lead: contact from the chat');
+    expect(texts()[0]).toMatch(/\/dashboard\/leads$/);
+    expect(texts()[0]).not.toMatch(/ada@/i);
+  });
+
+  it('switched off: the contact is stored and announced, nothing else', async () => {
+    flag(false);
+    await contact();
+    expect([scrapes.sent.length, calls.length, rows('lead_scores').length, texts().length]).toEqual([0, 0, 0, 0]);
+    expect(rows('business_events')).toHaveLength(1);
+  });
+
+  it('a conversation that is gone is not scored', async () => {
+    await contact();
+    sqlite.exec('DELETE FROM chat_sessions');
+    expect((await deliver()).acked).toBe(1);
+    expect([calls.length, rows('lead_scores').length]).toEqual([0, 0]);
   });
 });
 
