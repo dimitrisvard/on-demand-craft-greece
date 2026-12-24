@@ -114,6 +114,19 @@ export async function request(
   return { token, telegram_message_id };
 }
 
+/** A new card, as a new message, for a run that already waits (its text has changed): only while it still waits on the
+ *  token it has now. False when it was decided meanwhile. */
+export async function replaceCard(env: OpsEnv, ports: Ports, run: Pick<AgentRunRow, 'id' | 'status' | 'output' | 'approval_token_sha256'>, card: CardV1, output: Record<string, unknown>, label: string): Promise<boolean> {
+  if (run.status !== 'waiting_human' || !run.approval_token_sha256) return false;
+  const issued = await issue(env, ports, { run_id: run.id, card }, { output: { ...callerOutput(run.output), ...output } }, run.approval_token_sha256);
+  if (!issued.stored) {
+    await retireCard(ports, run.id, issued.telegram_message_id, issued.card, 'Already decided');
+    return false;
+  }
+  await retireCard(ports, run.id, run.output?.telegram_message_id, run.output?.card, label);
+  return true;
+}
+
 export interface WaitOptions {
   run_id: string;
   /** Workflow event type, e.g. 'quote-approved'. */

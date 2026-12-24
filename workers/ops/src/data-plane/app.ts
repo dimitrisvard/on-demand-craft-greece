@@ -21,6 +21,8 @@
 //        to rfqs or orders are stored after the answer, through ctx.waitUntil (src/business/); a write that names a
 //        status costs one read of the row before it
 //   6. CORS headers for a matching origin; one log line `data <surface> <target> <method> <status> <ms>` (G7-8).
+//   7. A failed create_public_rfq, whatever the reason, adds one to a counter without any data of the request
+//      (roadmap WP 1.7, form-errors.ts).
 // Any throw on the way answers the surface's 503 of §4.14 (never 500) and logs `data <surface> - - 503 <ms>`.
 
 import { d1Driver } from '../../../shared/src/data/driver';
@@ -41,6 +43,7 @@ import { resendMailer } from '../mail-out/resend';
 import { handleAuth } from './auth/router';
 import { corsOrigin, isPreflight, preflightResponse, withCors } from './cors';
 import type { DataPlaneEnv } from './env';
+import { noteFormResult } from './form-errors';
 import { handleFunctions } from './functions/router';
 import { describeDataPath, logDataRequest } from './log';
 import { resolveDataPrincipal, sessionCheckerFor } from './principal';
@@ -69,12 +72,14 @@ export async function handleDataPlane(request: Request, env: DataPlaneEnv, ctx: 
     pathname = url.pathname;
     origin = corsOrigin(request, env);
     const response = withCors(await route(request, url, env, ctx, o?.service === true), origin);
+    noteFormResult(env, ctx, request.method.toUpperCase(), pathname, response.status);
     const { surface, target } = describeDataPath(pathname);
     logDataRequest(surface, target, request.method.toUpperCase(), response.status, Date.now() - started);
     return response;
   } catch {
     const { surface } = describeDataPath(pathname);
     logDataRequest(surface, '-', '-', 503, Date.now() - started);
+    noteFormResult(env, ctx, request.method.toUpperCase(), pathname, 503);
     return withCors(surfaceUnavailable(pathname), origin);
   }
 }

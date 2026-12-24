@@ -176,6 +176,21 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      one mail in the language of your request must arrive. Platform mails such as Techpilot get none; write to those contacts yourself.
   5. **Read drawings of web requests** is separate: it shows a suggestion on the request page when a customer left material,
      quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
+- **C12 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
+  on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
+  summary in it has a cap of 2 USD a month. Off = no report, as now.
+- **C13 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
+  1. Enter your Google and Trustpilot review addresses if you want them in the mail. Without them that part is left out.
+  2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
+  3. Ask your lawyer once: in some countries a request for a rating counts as advertising. If in doubt, clear the number of days;
+     then no request is sent.
+  4. Switch it on with "confirm" on. Every mail waits as a card. Try it with an order of your own address first: open the
+     order and use the buttons under **Delivery updates** (in production, ready to ship, shipped, delivered),
+     approve the cards and look at the mails and at the rating page on your phone.
+  5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
+     only happy customers.
+  6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
+  The reorder reminder is not sent yet; its page comes with a later package.
 
 ## D. After each deploy (5 minutes)
 

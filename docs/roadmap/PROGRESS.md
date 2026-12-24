@@ -15,10 +15,12 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
 | 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
-| 10 | WP 2.1 Quote without an account | done, needs owner test | |
-| 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | |
-| 16 | WP 3.1 Site index | done, index still to be filled in production | |
+| 9 | WP 1.7 Monday brief additions | done | |
+| 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
+| 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
+| 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
+| 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -60,6 +62,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
   approved draft = one entry in `DRAFT_SENDERS` (`workers/ops/src/drafts/senders.ts`); without it the channel is
   hand-over. `hand_over_only` channels cannot get a sender (type, registry and lookup refuse it).
+- The facts of a waiting draft changed: `reviseDraft(env, ports, draft, { subject, body, meta, by, note })` in the same file writes a new
+  version on a new card. Example: `refreshShippedCard()` in `workers/ops/src/orders/index.ts`.
 - **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
   `edit`, `needs` with a `first` sentence each, `cost`, `settings`, `public_values`) **plus one seed row** in a data
   migration of its own: copy `workers/ops/migrations/0311_daily_digest_flag.sql` (it takes the next flag revision) and list
@@ -128,6 +132,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A page flag that visitors must not learn of has `internal: true` in `FLAG_REGISTRY`; `GET /api/site-flags` leaves it out.
 - `customerDataIn(text, customerNames(...))` (same business file) finds a customer's name, mail, phone or web address in a
   text that goes to a third party. It misses national numbers without a leading 0 and other spellings: a person still reads it.
+- **Mails about an order** (`workers/ops/src/orders/`, limits and labels in `workers/shared/src/business/order-mails.ts`): one row
+  per order and kind in `order_mails`, for ever; that row is what "once" means. What comes after production is
+  `orders.shipping_status` (`shipped`, `delivered`, written by `setShipping()` only). Production photos: `order_photos`, use only
+  rows with `approved_at`. **WP 8.1:** make `reorderLink()` in `orders/index.ts` return the address of the reorder page; the
+  reminders with status `prepared` are then sent by the next runs of the dispatcher.
+- A setting of type `url` in `FLAG_REGISTRY` accepts https addresses only (`isHttpsUrl`).
+- A photo from a browser: `cleanJpeg()` (`workers/ops/src/orders/photo.ts`) removes place, time and comments and refuses
+  what is not a JPEG.
 
 - **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
   recorded in `baseline.json`. Look at the job summary, fix the cause; never raise a limit or remove a key to get green.
@@ -138,6 +150,16 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   page from the site's cache after a repair: `pageCacheKeys(route, slugs)` with `purgeSeoKeys()` (`content/seo-purge.ts`).
 - GitHub Actions has no Telegram token. A message from a workflow = a Workflow of microns-ops started with `wrangler
   workflows trigger` (pattern: job `alert` in `seo-audit.yml`, `workflows/site-alert.ts`); it takes codes, never text.
+
+- **Another figure in the weekly report:** collect it in `workers/ops/src/digest/additions.ts`, print it in `additionRows()`
+  (`digest/render.ts`), add it to `scripts/roadmap/digest-figures.v2.sql`, and add a **new** vector file next to
+  `supabase/tests/phase5/vectors/digest.v2.json`; never edit an old one. The narrative prompt v1 knows only the figures of `collect.ts`.
+- **"Needs you"** (`additions.ts`): one item per rule, three rules, fixed order. A new blocked step = another fact in
+  `blockedStep()`, one that the system can read itself. A job whose switch is not called `agent.<job>` gets a line in `SWITCH_OF`;
+  cards that wait for something in the real world go into `WAITS_BY_NATURE` (`digest/stuck.ts`).
+- Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
+  numbers only, limited writes). A new public form gets its own value of `form` there.
+- Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
 
 ## Unflagged public changes
 
@@ -156,6 +178,75 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection
+
+- **Changed:** with the flag on, a customer gets one mail each when the order is confirmed, in production (with the newest
+  approved photo), shipped (carrier, tracking number) and delivered, in the language of his request. A status that goes back
+  and forth sends nothing twice. A status taken back before the mail left stops it. A card that was rejected or ran out
+  starts over when the status changes to that value again later.
+- **Older orders** get nothing for what happened before the switch, only for a new change. A message the queue lost is found
+  by the dispatcher (ops cron), for events since the switch was turned on.
+- **Approval:** `confirm: true` puts every mail on a card first. With `confirm` off, an order that follows no quote of ours is
+  still confirmed by a person only (`rfqs.status` 'approved' is no proof: the public form sets it for a direct order). The
+  address, the status and the photo are read again just before the mail leaves. A new carrier or tracking number brings the
+  waiting card back with a new text; the old text cannot go out.
+- **In production and ready** have buttons in the same panel, for staff and for the partner of the order (`/partner/orders/:id` too).
+- **Shipped and delivered** are set on the order page (staff), in the partner portal (own orders, forward only) or with a
+  button on a Telegram card that comes when production is ready. These columns cannot be written by a direct REST call. An
+  assistant (MCP) cannot press these buttons.
+- **Photos:** JPEG, 5 per order, metadata removed; a partner's photo needs a yes from staff.
+- **Rating** (`/functions/v1/order-review`): opening the link records nothing (mail scanners), the button on the page does.
+  Google and Trustpilot links are the same for every rating and left out while they are not set. Three or fewer: a message to
+  the owner at once and a short form, once. What Telegram did not take is sent again by the dispatcher.
+  A link works for one year. With the flag off the address answers as before (404).
+- **After a withdrawal of the marketing consent** no rating request and no reorder reminder goes out. Staff record it in
+  the panel ("Customer wants no more requests") when a customer answers the request that way.
+- **Order numbers:** a partner can no longer write `orders.po_number` and `from_rfq_number` over REST (403), also with the flag off;
+  no page did that.
+- **Reorder reminder:** recorded as `prepared`, not sent, until WP 8.1 builds its page.
+- **Outside documents read:** Resend send API (Idempotency-Key 24 h and 256 characters, attachments 40 MB). Google and Trustpilot
+  rules on choosing whom to ask were checked in search results only, not on their policy pages.
+- **Checked:** the status steps through the real REST write, queue consumer, drafts, sender and data plane on the migrated
+  schema; roles, equal links, scanner GET, lost message, crash after the send. Panel and rating page at 390 px in Chromium with a
+  stubbed backend (`screenshots/wp-4-4-panel-390.png`, `screenshots/wp-7-5-rating-390.png`). The full check
+  script is green.
+- **Flags:** `agent.order_updates` (off; 7 days and 6 months are starting values). **Migrations:** 0324 (columns, three tables),
+  0325 (flag row). **Deploy:** pending; ops first (the pages read the new function), together with WP 1.7
+- **Link to the portal:** the mails name the sign-in page, not a link of WP 2.1. Such a link lives 7 days, works once and may only be
+  stored as a hash, but the text waits on a card, is stored and can be sent again under the same key; and its first opening can
+  end the password of a customer who has one. With `quote.no_account` on, that page offers a sign-in link by e-mail.
+- **A request with an e-mail address only** (WP 2.1) has the address in its company field: cards and messages leave it out.
+- **Tests changed on purpose:** lists of tables, guards, hooks, flags, flag revisions, functions and instant notices; the drafts
+  tests expected that no sender exists.
+- **Not checked:** real mail, real Telegram, a real phone photo. `import-plan.test.mjs`: its wrangler case times out in this
+  container, as noted under WP 1.5.
+- **Known limit:** deleting an order deletes its rows, but the photo files stay in the private bucket.
+- **Owner:** `OWNER-TASKS.md` C13.
+
+### WP 1.7 Monday brief additions
+
+- **Added to the weekly report:** "Needs you" on top (oldest open approval, oldest request of the last 60 days without a quote, first
+  blocked step; each with its link), AI cost of the month against each cap, bounced and spam-marked mails, failed attempts of the
+  quote form by reason, and the open and fixed findings of the site check. All by fixed rules; the prompt of the summary is unchanged.
+- **Blocked step** = one of four facts: a switch that is on while something it needs is missing; a job whose newest run stopped for a
+  missing setting (also one that waits on its failure card); a Gmail account or the Xometry account that refuses its access. A job
+  that is switched off is left out. Results of the provider check are not stored in the database, so they are not a source.
+- **Failed form calls** were recorded nowhere. microns-ops now counts them in `form_errors` per day and reason: at most
+  four rows a day and ten writes a minute per isolate, after the answer, nothing about the caller. In a flood the number is a lower
+  limit. Requests that never reach microns-ops are not seen, and a stranger who posts nonsense counts as "refused".
+  The refusals of the gate of WP 2.1 count too, in every spelling of the path: 403 as `security_check`, 429 as `rate_limited`, 503 as `server`.
+- **Stale runs:** a draft that waits for approval no longer counts, however long it waits; one stuck in the middle of a decision still does.
+  The same holds for the buttons "Mark as shipped" and "Mark as delivered" of WP 4.4, which are no overdue approval either.
+- **Oracle:** `vectors/digest.v2.json` and `scripts/roadmap/digest-figures.v2.sql` (D1) are new; `digest.json` and Q12b are
+  untouched. The AI cost is not in the SQL, because default caps are in the code: compare it with the page Agent switches.
+- **Checked:** figures and list against version 2 over the migrated database, the SQL against the Worker's code, each rule, the counter through the real
+  data plane, the stuck section of version 1 with the new rows; tests of the digest, data plane, business events, flags, schema and policies; typecheck of all Workers.
+- **Flags:** none new; the weekly report stays off (`agent.ops_digest`), so nothing is sent. The counter runs without a switch; visitors
+  cannot notice it. **Migrations:** 0323 (one new table). **Deploy:** pending; ops only.
+- **Tests changed on purpose:** lists of tables; the sections of the report; a refused quote request now leaves one write (the counter).
+- **Not checked:** a real e-mail; `test/t2-jobs/p5-digest.jobs.ts` and `scripts.test.mjs` (need their own setup; the files they read did not change, except that
+  waiting drafts are left out).
+- **Owner:** `OWNER-TASKS.md` C12.
 ### WP 2.2 Switch on e-mail to RFQ
 
 - **Acknowledgement** (`value.ack` of `agent.rfq_intake`, false): after a person confirmed the request in mode `assist`, one mail
@@ -176,7 +267,8 @@ What visitors can see without a switch; newest last.
   Chromium with stubbed data (`screenshots/wp-2-2-reading-390.png`). Resend documentation (key kept 24 h, 409 for another content) and the image limits of the AI
   provider read on 24 Dec.
 - **Not checked:** a real model answer and its cost per mail (the run and Settings show it), a real mail.
-- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0322 (flag row). **Deploy:** pending; ops first.
+- **Flags:** `agent.rfq_suggest` off; `agent.rfq_intake` unchanged (off, `shadow`). **Migration:** 0322 (flag row). **Deploy:** 24 Dec, ops `5ab9530a`, site
+  `cc2b124c-6704-406b-85cd-e2735635cd5c`; ops first.
 - **Tests changed on purpose:** card limit 12 to 22, number of sample mails, counts of flags and revisions (two of them were
   already behind since WP 2.1).
 - **Owner:** `OWNER-TASKS.md` C11; text in `docs/roadmap/drafts/reading-requests-with-ai.md`.
@@ -203,7 +295,8 @@ What visitors can see without a switch; newest last.
 - **Checked:** tests over the real data plane and migrated schema (acceptance path, three-case comparison byte for byte, roles,
   double use, cross-site posts, no secret in logs or tables). In Chromium at 390 px with the real page, ops code and SQLite: form,
   mail, link, portal, second use, acceptance with details, link from `/login`; file storage and mail sending were stubs.
-- **Flags:** `quote.no_account`, `quote.turnstile_enforce`, both off. **Migrations:** 0320 (table), 0321 (flags). **Deploy:** pending; ops first.
+- **Flags:** `quote.no_account`, `quote.turnstile_enforce`, both off. **Migrations:** 0320 (table), 0321 (flags). **Deploy:** 24 Dec, ops `5ab9530a`, site
+  `cc2b124c-6704-406b-85cd-e2735635cd5c`; ops first.
 - **Tests changed on purpose:** answer of `create_public_rfq` for visitors, lists and counts of tables and flags, names
   of site settings in the flag list, the rule that the quote form never waits for a security check (now: only with its flag).
 - **Not checked:** real mail, a real Turnstile widget on the quote form, the country header in production.
@@ -234,7 +327,8 @@ What visitors can see without a switch; newest last.
   nothing; one changed sentence embeds one section; unpublish and publish again; new empty index; flag off in the middle; cap
   reached; no binding; a batch stopped at each write and the page changed before the next try; an interrupted refill; home page FAQ;
   setup script against a stubbed API and the real `wrangler.jsonc`. Suite `check.sh` green before the review; after it the tests concerned.
-- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** 0318 (table `site_index_pages`), 0319 (flag row). **Deploy:** pending; ops only
+- **Flags:** `agent.site_index` (new, off; cap 2 USD a month). **Migrations:** 0318 (table `site_index_pages`), 0319 (flag row). **Deploy:** 24 Dec, ops `b885ba9f`, site
+  `82814aec-acae-4b93-bfdc-26286d757474`
 - **Tests changed on purpose:** lists of tables, flag revisions, schedule, the last steps of `content-daily`, the stub guard text.
 - **Not checked:** the real index, real bge-m3 scores, whether the CI token may create a Vectorize index. Vectorize takes at most 100 ids per
   deletion according to several public projects; its documentation does not say so.

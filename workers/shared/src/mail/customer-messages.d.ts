@@ -24,6 +24,14 @@ export interface CustomerCatalogue {
     title: string; open: string; open_button: string; first_link: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
   };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
+  order: { number: string; parts: string; account: string; questions: string };
+  order_confirmed: { subject: string; intro: string };
+  order_in_production: { subject: string; intro: string; photo: string };
+  order_shipped: { subject: string; intro: string; carrier: string; tracking: string };
+  order_delivered: { subject: string; intro: string; problem: string };
+  order_review: { subject: string; intro: string; rate: string; public: string; once: string };
+  order_review_page: { title: string; lead: string; stars: string; button: string; choose: string; thanks: string; public: string; low: string; comment: string; comment_button: string; comment_thanks: string; invalid: string };
+  order_reorder: { subject: string; intro: string; action: string; changes: string };
 }
 
 export type CustomerGroup = keyof CustomerCatalogue;

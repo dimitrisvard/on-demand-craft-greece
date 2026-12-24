@@ -253,6 +253,12 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   site_index_pages: SERVER,
   // Roadmap WP 2.1: sign-in links for customers without a password (server only; token hashes).
   customer_access_links: SERVER,
+  // Roadmap WP 1.7: failed form calls per day and reason, numbers only (server only).
+  form_errors: SERVER,
+  // Roadmap WP 4.4 and 7.5: mails, photos and ratings of an order (server only; the function order-updates shows them).
+  order_mails: SERVER,
+  order_photos: SERVER,
+  order_reviews: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },
