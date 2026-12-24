@@ -150,6 +150,18 @@ describe('look-up', () => {
     expect(companyFields({ organization: { name: 'A\nB<b>', website_url: 'javascript:alert(1)', estimated_num_employees: '12' } })).toEqual({ name: 'A B b', website: null, industry: null, employees: null, country: null });
   });
 
+  it('the key stored in the settings goes before the secret; none: no request', async () => {
+    await db.insert('app_settings', { key: 'apollo_api_key', value: ' stored-key ', is_secret: true });
+    await look();
+    expect(calls[0].init.headers).toMatchObject({ 'x-api-key': 'stored-key' });
+    await db.update('app_settings', { value: ' ' }, { filters: [['key', 'eq', 'apollo_api_key']] });
+    await look('other.example');
+    expect(calls[1].init.headers).toMatchObject({ 'x-api-key': 'apollo-test-value' });
+    env = { ...env, APOLLO_API_KEY: '' };
+    expect((await look('third.example')).state).toBe('no_key');
+    expect(calls).toHaveLength(2);
+  });
+
   it('a database that does not answer: no request', async () => {
     const broken = { ...db, select: async () => { throw new Error('down'); } } as unknown as Db;
     expect(await lookupCompany(env, { db: broken, fetch: provider }, { domain: 'example.com', purpose: 'prospecting' })).toEqual({ state: 'unavailable', company: null, again: true });
@@ -181,10 +193,14 @@ describe('from a request to the notice', () => {
     expect(isScoreLeadMessage(scrapes.sent[0].body)).toBe(true);
     expect(scrapes.sent[0].body.params).toEqual({ event: 'rfq_received', subject_id: RFQ });
     expect((await deliver()).acked).toBe(1);
-    expect(rows('lead_scores')).toMatchObject([{ subject_type: 'rfq', subject_id: RFQ, domain: 'example.com', company_state: 'found', score: 100, known: 90, hot: 1 }]);
+    expect(rows('lead_scores')).toMatchObject([{ subject_type: 'rfq', subject_id: RFQ, company_state: 'found', score: 100, known: 90, hot: 1 }]);
     expect(rows('lead_scores')[0].notified_at).not.toBeNull();
     expect(texts()).toHaveLength(1);
     expect(texts()[0]).toContain('Hot lead: RFQ-1');
+    expect(texts()[0]).toContain('(120 employees)');
+    // what the provider said stays in company_profiles, which has an end date; the score keeps the points
+    expect(JSON.stringify(rows('lead_scores'))).not.toMatch(/example\.com|120 employees|machinery/);
+    expect(JSON.parse(String(rows('lead_scores')[0].points))).toContainEqual({ key: 'employees', label: 'Company size', points: 15, max: 15 });
     // delivered twice: one row, one notice, one request
     await deliver(2);
     expect([rows('lead_scores').length, texts().length, calls.length]).toEqual([1, 1, 1]);
@@ -259,6 +275,17 @@ describe('from a request to the notice', () => {
     expect(rows('lead_scores')[0].notified_at).toBeNull();
     expect((await deliver(2)).acked).toBe(1);
     expect(send).toHaveBeenCalledTimes(2);
+    expect(rows('lead_scores')[0].notified_at).not.toBeNull();
+  });
+
+  it('a long wait of the provider does not hold back a notice that failed', async () => {
+    await request();
+    await received();
+    answer = () => json({}, 429, { 'retry-after': '50000' });
+    vi.spyOn(ports.telegram, 'sendText').mockRejectedValueOnce(new Error('telegram sendMessage: 502'));
+    expect((await deliver()).retried).toEqual([{ delaySeconds: 300 }]);
+    expect((await deliver(2)).acked).toBe(1);
+    expect(texts()).toHaveLength(1);
     expect(rows('lead_scores')[0].notified_at).not.toBeNull();
   });
 });

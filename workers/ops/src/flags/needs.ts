@@ -4,6 +4,7 @@
 //   - env: a name counts as set when it is a binding (any object) or a text that is not empty, not an empty JSON
 //     object or list, and not a deploy placeholder ("<NAME>"). Names with worker 'site' are looked up in the list of
 //     names microns-site reported with the call (OpsCall.siteNames); no list = not set.
+//     `setting`: a stored app_settings value that is not empty counts as well.
 //   - table: one row is read. A table that cannot be read counts as empty.
 //   - Fail closed: whatever cannot be checked is reported as missing.
 //   - Only the `first` sentences leave this file, never a value.
@@ -35,11 +36,20 @@ async function hasRow(db: Db, need: Extract<FlagNeed, { kind: 'table' }>): Promi
   }
 }
 
+async function hasSetting(db: Db, key: string): Promise<boolean> {
+  try {
+    const [row] = await db.select('app_settings', { columns: 'value', filters: [['key', 'eq', key]], limit: 1 });
+    return typeof row?.value === 'string' && row.value.trim() !== '';
+  } catch {
+    return false;
+  }
+}
+
 async function isMet(need: FlagNeed, value: Readonly<Record<string, unknown>>, c: NeedContext): Promise<boolean> {
   switch (need.kind) {
     case 'env': {
       const set = (name: string): boolean => (need.worker === 'site' ? (c.siteNames ?? []).includes(name) : isEnvSet((c.env as Record<string, unknown>)[name]));
-      return need.any ? need.names.some(set) : need.names.every(set);
+      return (need.any ? need.names.some(set) : need.names.every(set)) || (need.setting !== undefined && (await hasSetting(c.db, need.setting)));
     }
     case 'value':
       return isFieldSet(value[need.field]);

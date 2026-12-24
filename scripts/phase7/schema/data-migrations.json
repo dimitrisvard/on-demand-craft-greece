@@ -306,6 +306,7 @@
     "0311_daily_digest_flag.sql": "Roadmap WP 1.4: data only. The flag agent.daily_digest, switched off, with the next flag revision.",
     "0313_intake_routes_seed.sql": "Roadmap WP 1.5: data only. The known senders of table intake_routes and value.routes = true on the flag agent.rfq_intake (enabled is not changed).",
     "0315_site_repair_flag.sql": "Roadmap WP 1.6: data only. The flag agent.site_repair, switched off, with the next flag revision.",
-    "0317_enrichment_flag.sql": "Roadmap WP 6.4: data only. The flag agent.enrichment, switched off, with the next flag revision."
+    "0317_partner_cost_link_flag.sql": "Roadmap WP 4.1: data only. The flag quote.partner_cost_link, switched off, with the next flag revision.",
+    "0319_enrichment_flag.sql": "Roadmap WP 6.4: data only. The flag agent.enrichment, switched off, with the next flag revision."
   }
 }

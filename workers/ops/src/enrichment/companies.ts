@@ -25,6 +25,7 @@ import type { Db } from '../db/postgrest';
 import { readAll } from '../digest/collect';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { apolloCompany, type CompanyFields, type ProviderAnswer } from './apollo';
+import { apolloKey } from './key';
 
 export const ENRICHMENT_FLAG = 'agent.enrichment' as const;
 export const CACHE_DAYS = 90;
@@ -80,13 +81,6 @@ async function cached(db: Db, domain: string, now: Date): Promise<CompanyLookup 
   return { state: 'found', company: { name, website, industry, employees, country }, again: false };
 }
 
-/** The key an admin stored under Settings, Integrations, as api/marketing.js reads it, else the secret. */
-async function apiKey(env: OpsEnv, db: Db): Promise<string> {
-  const [row] = await db.select('app_settings', { columns: 'value', filters: [['key', 'eq', 'apollo_api_key']], limit: 1 });
-  const own = typeof row?.value === 'string' ? row.value.trim() : '';
-  return own || (env.APOLLO_API_KEY ?? '').trim();
-}
-
 /** The id of the row that counts for this request, or null when a cap is reached. */
 async function reserve(db: Db, purpose: LookupPurpose, value: Readonly<Record<string, unknown>>, now: Date): Promise<string | null> {
   const day = now.toISOString().slice(0, 10);
@@ -135,7 +129,7 @@ async function look(env: OpsEnv, d: LookupDeps, q: { domain: string | null; purp
   if (await isPartner(d.db, domain)) return nothing('partner');
   const known = await cached(d.db, domain, now);
   if (known) return known;
-  const key = await apiKey(env, d.db);
+  const key = await apolloKey(env, d.db);
   if (!key) return nothing('no_key');
   const refused = await d.db.select('company_lookups', {
     columns: 'id', filters: [['outcome', 'in', ['refused', 'no_credit']], ['created_at', 'gte', new Date(now.getTime() - PAUSE_MS).toISOString()]], limit: 1,

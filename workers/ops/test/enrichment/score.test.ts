@@ -61,6 +61,11 @@ describe('facts of stored parts', () => {
     expect(factsOfParts([{ quantity: 3, original_values: { files: [], process: 'cnc' } }, { quantity: '7', original_values: { files: ['a.step'] } }])).toEqual({ files: true, quantity: 10, specified: true });
     expect(factsOfParts([{ quantity: 1, original_values: { files: [], material: '' } }])).toEqual({ files: false, quantity: 1, specified: false });
   });
+  it('"Not sure, recommend one" names nothing', () => {
+    const of = (o: Record<string, unknown>) => factsOfParts([{ quantity: 10, original_values: { files: ['a.step'], ...o } }]).specified;
+    expect([of({ process: 'not-sure' }), of({ process: 'Not-Sure', material: 'not-sure' }), of({ process: 'not-sure', material: 'Not sure, recommend one' })]).toEqual([false, false, false]);
+    expect([of({ process: 'not-sure', material: 'steel' }), of({ process: 'turning', material: 'not-sure' })]).toEqual([true, true]);
+  });
   it('mail: a quantity nobody named and files nobody assigned are unknown, not bad', () => {
     expect(factsOfParts([{ quantity: 1, original_values: { attachment_refs: [], confidence: { quantity: 0 }, material: 'S355' } }])).toEqual({ files: null, quantity: null, specified: true });
     expect(factsOfParts([{ quantity: 40, original_values: { attachment_refs: [2], confidence: { quantity: 0.9 } } }])).toEqual({ files: true, quantity: 40, specified: false });
@@ -83,7 +88,7 @@ describe('company domain', () => {
   });
   it.each([
     ['gmail.com', 'free_mail'], ['yahoo.co.uk', 'free_mail'], ['hotmail.it', 'free_mail'], ['wp.pl', 'free_mail'], ['t-online.de', 'free_mail'], ['net.hr', 'free_mail'], ['mailinator.com', 'disposable'],
-    ['micronshub.eu', 'own'], ['techpilot.net', 'platform'], ['example.com', 'company'],
+    ['micronshub.eu', 'own'], ['techpilot.net', 'platform'], ['appleid.com', 'free_mail'], ['onmicrosoft.com', 'platform'], ['example.com', 'company'],
   ])('%s is %s', (domain, kind) => {
     expect(registrableDomain(`x.${domain}`)).toBe(domain);
     expect(domainKind(domain)).toBe(kind);

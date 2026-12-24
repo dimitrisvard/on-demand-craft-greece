@@ -22,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { agentQueries, agentRetry, isNotInstalled } from '@/lib/agentDb';
 import type { AgentRunRow, QuoteEdits, QuotePricingLine, QuoteWorkflowRow } from '@/types/agent';
 import { dashboardDecision, describeAgentError, validateQuoteEdits, type AgentApiClient, type PreviewTarget } from '@/utils/agentApi';
+import { answerText, AskPartnerButton, usePartnerCostOn } from '@/components/partner-cost/PartnerCost';
 import { MONO, NUM_TD, NUM_TH, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 /** A price as typed: a number with at most two decimals, '.' or ',' as separator; null when empty or not a number. */
@@ -145,6 +146,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
   };
 
   const busy = decide.isPending;
+  const partnerCostOn = usePartnerCostOn();
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -169,6 +171,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                     Preview PDF
                   </Button>
                 )}
+                {partnerCostOn && api && <AskPartnerButton api={api} rfqId={row.rfq_id} />}
               </div>
               <div className="overflow-hidden rounded-[10px] border border-mh-rule">
               <Table className={TABLE}>
@@ -193,6 +196,12 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                           <div className="font-semibold text-mh-graphite break-words">{line.product_name || '-'}</div>
                           <div className="text-xs text-mh-muted break-words">{[line.material?.text, line.process].filter(Boolean).join(' · ')}</div>
                           {line.manual && line.manual_reasons && line.manual_reasons.length > 0 && <div className="text-xs text-destructive">{line.manual_reasons.join(', ')}</div>}
+                          {partnerCostOn && line.partner_cost && (
+                            <div className="mt-1 text-xs text-mh-slate" data-testid={`partner-cost-${line.line_no}`}>
+                              <span className="font-semibold">Partner cost:</span> {answerText({ line_no: line.line_no, part_id: null, cannot_make: false, costs: [line.partner_cost], lead_time_days: line.partner_cost.lead_time_days, note: '' })}
+                              {line.partner_cost.note && <div className="whitespace-pre-line text-mh-muted [overflow-wrap:anywhere]">{line.partner_cost.note}</div>}
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className={`${TD} ${NUM_TD}`}>{line.qty ?? '-'}</TableCell>
                         <TableCell className={`${TD} ${MONO} whitespace-nowrap`}>{money(line.suggested_unit_price, currency)}</TableCell>

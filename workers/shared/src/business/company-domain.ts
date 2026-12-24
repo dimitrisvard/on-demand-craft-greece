@@ -15,7 +15,7 @@
 
 const FREE_MAIL = new Set(`
 gmail.com googlemail.com outlook.com hotmail.com live.com msn.com passport.com windowslive.com
-yahoo.com ymail.com rocketmail.com myyahoo.com icloud.com me.com mac.com aol.com aim.com mail.com email.com usa.com
+yahoo.com ymail.com rocketmail.com myyahoo.com icloud.com appleid.com me.com mac.com aol.com aim.com mail.com email.com usa.com
 proton.me protonmail.com protonmail.ch pm.me tutanota.com tutanota.de tuta.io tuta.com tutamail.com keemail.me
 hushmail.com fastmail.com fastmail.fm hey.com zoho.com zohomail.com zohomail.eu mailbox.org posteo.de posteo.net
 startmail.com runbox.com disroot.org riseup.net skiff.com duck.com gmx.com gmx.net mail.ru bk.ru list.ru inbox.ru
@@ -68,9 +68,10 @@ minuteinbox.com emailfake.com crazymailing.com spam4.me tempinbox.com luxusmail.
 /** Ours, and the workshops that use this system as their own (tenants). */
 const OWN = new Set(['micronshub.eu', 'laserkritis.gr']);
 
-/** Marketplaces and directories: the address is the platform's, not the buyer's. */
+/** Marketplaces, directories and shared mail hosts (onmicrosoft.com: every Microsoft 365 tenant has a subdomain there):
+ *  the domain is the platform's, not the buyer's. */
 const PLATFORM = new Set(['techpilot.net', 'techpilot.de', 'techpilot.com', 'xometry.com', 'xometry.eu', 'xometry.de', 'wlw.de', 'wlw.at', 'wlw.ch', 'visable.com',
-  'europages.com', 'europages.co.uk', 'orderfox.com', 'partfox.com', 'hubs.com', 'protolabs.com', 'kompass.com', 'alibaba.com']);
+  'europages.com', 'europages.co.uk', 'orderfox.com', 'partfox.com', 'hubs.com', 'protolabs.com', 'kompass.com', 'alibaba.com', 'onmicrosoft.com']);
 
 const COUNTRY_SECOND_LEVEL = new Set(['co', 'com', 'org', 'net', 'gov', 'gob', 'gouv', 'gv', 'edu', 'ac', 'ltd', 'plc', 'me', 'or', 'ne', 'nom', 'asso', 'biz', 'info', 'priv', 'nhs', 'sch', 'tm']);
 const EXTRA_SUFFIXES = new Set(['waw.pl', 'krakow.pl', 'wroclaw.pl', 'poznan.pl', 'katowice.pl', 'lodz.pl', 'gda.pl', 'in.ua', 'uk.com', 'eu.com', 'de.com']);

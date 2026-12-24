@@ -8,7 +8,7 @@
 //   telegram_webhook  getWebhookInfo: host and path of the webhook, not_set when there is none
 //   google_oauth      token request with an invalid code: invalid_grant = valid client; invalid_client and
 //                     unauthorized_client = rejected
-//   apollo            GET /api/v1/auth/health: is_logged_in true = valid, false = rejected (it answers 200 either way)
+//   apollo            the key the look-up uses (enrichment/key.ts), GET /api/v1/auth/health: is_logged_in true = valid, false = rejected (it answers 200 either way)
 //   ai_anthropic      one message of at most 8 tokens on the classify model through the AI Gateway
 //   ai_gemini         the same on the first model of the translation chain; these two are the only paid calls
 // Answers checked against the live endpoints with invalid keys on 2026-12-24 (resend, google, apollo) and the
@@ -25,6 +25,9 @@ import { isConfigMissing } from '../agents/config';
 import { LLM_ROUTES } from '../agents/gateway';
 import { GEMINI_MODELS } from '../content/gemini-chain';
 import { tenantOf } from '../content/flag';
+import type { Db } from '../db/postgrest';
+import { dbFromEnv } from '../db/factory';
+import { apolloKey } from '../enrichment/key';
 import type { OpsEnv } from '../env';
 import { GOOGLE_TOKEN, TELEGRAM_API } from '../ports/http-adapters';
 import { makeP5Ports, type P5Ports, type TextLlmMeta, type TextLlmResult } from '../ports/p5';
@@ -39,6 +42,7 @@ export type ProviderState = 'valid' | 'rejected' | 'not_set' | `error:${string}`
 
 export interface ProviderCheckDeps {
   env: OpsEnv;
+  db: () => Db;
   step: WorkflowStep;
   textLlm: () => P5Ports['textLlm'];
   fetch?: typeof fetch;
@@ -137,10 +141,10 @@ export async function runProviderCheck(instanceId: string, d: ProviderCheckDeps)
       });
       return googleState(await call(env.GOOGLE_TOKEN_URL ?? GOOGLE_TOKEN, { method: 'POST', body }));
     },
-    apollo: async () =>
-      isSet(env.APOLLO_API_KEY)
-        ? apolloState(await call('https://api.apollo.io/api/v1/auth/health', { headers: { 'x-api-key': env.APOLLO_API_KEY, accept: 'application/json' } }))
-        : 'not_set',
+    apollo: async () => {
+      const key = await apolloKey(env, d.db());
+      return key ? apolloState(await call('https://api.apollo.io/api/v1/auth/health', { headers: { 'x-api-key': key, accept: 'application/json' } })) : 'not_set';
+    },
     ai_anthropic: async () =>
       llmState(await d.textLlm().anthropic({ model: LLM_ROUTES.classify.model, maxTokens: LLM_MAX_TOKENS, userText: LLM_TEXT, timeoutMs: LLM_TIMEOUT_MS, meta: meta('ai_anthropic') })),
     ai_gemini: async () =>
@@ -157,6 +161,6 @@ export async function runProviderCheck(instanceId: string, d: ProviderCheckDeps)
 
 export class ProviderCheckWorkflow extends WorkflowEntrypoint<OpsEnv, unknown> {
   async run(event: Readonly<WorkflowEvent<unknown>>, step: WorkflowStep): Promise<unknown> {
-    return runProviderCheck(event.instanceId, { env: this.env, step, textLlm: () => makeP5Ports(this.env).textLlm });
+    return runProviderCheck(event.instanceId, { env: this.env, db: () => dbFromEnv(this.env), step, textLlm: () => makeP5Ports(this.env).textLlm });
   }
 }

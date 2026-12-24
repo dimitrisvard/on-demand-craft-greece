@@ -1,0 +1,184 @@
+{
+  "description": "Roadmap WP 4.1: partner_cost_requests (what a production partner was asked and what he answered; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "partner_cost_requests",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 4.1",
+        "notes": [
+          "One row per press of \"Ask partner for cost\": what the partner sees (content), what he answered (answers) and the state. status has no CHECK; the known values are in workers/shared/src/business/partner-cost.ts, where expired is computed from expires_at. The partner's address and the link are never stored. content holds no customer name, contact, target price or margin."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "tenant_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "partner_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'draft'::text"
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": "'en'::text"
+          },
+          {
+            "name": "content",
+            "type": "jsonb",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "answers",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "answer_version",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "remind",
+            "type": "boolean",
+            "nullable": false,
+            "default": "true"
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "sent_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "reminded_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "submitted_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "last_error",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "partner_cost_requests_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "partner_cost_requests_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          },
+          {
+            "name": "partner_cost_requests_partner_id_fkey",
+            "columns": [
+              "partner_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "production_partners",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "SET NULL"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "partner_cost_requests",
+      "index": {
+        "name": "idx_partner_cost_requests_rfq",
+        "unique": false,
+        "keys": [
+          "rfq_id",
+          "created_at DESC"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "partner_cost_requests",
+      "index": {
+        "name": "idx_partner_cost_requests_status",
+        "unique": false,
+        "keys": [
+          "status",
+          "sent_at"
+        ]
+      }
+    }
+  ]
+}

@@ -14,7 +14,10 @@
 //   - Nothing here runs while a visitor, a chat or a call waits, and nothing here throws into those paths.
 //   - Flag agent.enrichment off: no message, no row, no request, no notice.
 //   - The score is stored before a second attempt: a provider that does not answer delays the company data only. A later
-//     attempt adds them; the notice still goes out once (lead_scores.notified_at).
+//     attempt adds them; the notice still goes out once (lead_scores.notified_at). A notice that failed in passing is
+//     tried again after RETRY_DELAY_S, whatever wait the provider asked for.
+//   - lead_scores keeps the points, never the provider's values or the domain: those live in company_profiles only and
+//     go when that row expires.
 //   - Messages carry ids. Log lines carry ids and states, never a domain, name or address.
 //   - Leads from our own domains (tests) are not scored.
 
@@ -48,8 +51,10 @@ export interface ScoreResult {
   outcome: 'scored' | 'off' | 'own' | 'failed';
   score: LeadScore | null;
   company: LookupState | null;
-  /** Another attempt later can help. */
+  /** Our own part failed (the notice, the database): another attempt can help. */
   again: boolean;
+  /** The company look-up can be tried again, not before retry_after_s. */
+  company_again: boolean;
   retry_after_s?: number;
 }
 
@@ -57,6 +62,10 @@ export interface ScoreResult {
 export const RETRY_DELAY_S = 300;
 export const RETRY_DELAY_MAX_S = 3_600;
 export const MAX_ATTEMPTS = 4;
+
+/** The provider's values, in words, are for the message only. */
+const PROVIDER_FACTS: ReadonlyArray<keyof LeadFacts> = ['employees', 'industry'];
+export const storedLines = (s: Pick<LeadScore, 'lines'>) => s.lines.map(({ fact, ...l }) => (PROVIDER_FACTS.includes(l.key) ? l : { ...l, fact }));
 
 export function hotLeadText(lead: Pick<LeadInput, 'title' | 'path'>, s: LeadScore, company: CompanyFields | null, origin: string): string {
   const about = company ? [company.name, company.country, company.website].filter(Boolean).join(', ') : '';
@@ -71,27 +80,27 @@ export function hotLeadText(lead: Pick<LeadInput, 'title' | 'path'>, s: LeadScor
 }
 
 async function score(env: OpsEnv, ports: LeadPorts, lead: LeadInput, fetchImpl?: typeof fetch): Promise<ScoreResult> {
-  if (!(await readFlag(env, ENRICHMENT_FLAG)).enabled) return { outcome: 'off', score: null, company: null, again: false };
+  if (!(await readFlag(env, ENRICHMENT_FLAG)).enabled) return { outcome: 'off', score: null, company: null, again: false, company_again: false };
   const domain = companyDomain(lead.email);
-  if (domain && domainKind(domain) === 'own') return { outcome: 'own', score: null, company: 'own', again: false };
+  if (domain && domainKind(domain) === 'own') return { outcome: 'own', score: null, company: 'own', again: false, company_again: false };
   const { db } = ports;
   const found = await lookupCompany(env, { db, fetch: fetchImpl, now: () => ports.clock.now() }, { domain, purpose: 'lead' });
   const s = scoreFacts({ ...NO_FACTS, ...lead.facts, employees: found.company?.employees ?? null, industry: found.company?.industry ?? null });
   const subject = [['subject_type', 'eq', lead.subject.type], ['subject_id', 'eq', lead.subject.id]] as const;
   const row = {
-    subject_type: lead.subject.type, subject_id: lead.subject.id, domain, company_state: found.state,
-    score: s.score, known: s.known, hot: s.hot, points: s.lines, weights: WEIGHTS_VERSION,
+    subject_type: lead.subject.type, subject_id: lead.subject.id, company_state: found.state,
+    score: s.score, known: s.known, hot: s.hot, points: storedLines(s), weights: WEIGHTS_VERSION,
   };
   const [stored] = await db.insert('lead_scores', row, { onConflict: ['subject_type', 'subject_id'], ignoreDuplicates: false, returning: 'id,notified_at' });
-  let again = found.again;
+  let again = false;
   if (s.hot && !stored?.notified_at) {
     const origin = (env.SITE_ORIGIN || DEFAULT_ORIGIN).replace(/\/+$/, '');
     const { type, id } = lead.subject;
     const sent = await notifyVia(env, ports, { type: 'hot_lead', content: { text: hotLeadText(lead, s, found.company, origin) }, subject: { type, id }, key: `hot_lead:${type}:${id}` });
     if (sent.outcome !== 'failed') await db.update('lead_scores', { notified_at: ports.clock.now().toISOString() }, { filters: subject });
-    else again ||= isTransient(sent.error);
+    else again = isTransient(sent.error);
   }
-  return { outcome: 'scored', score: s, company: found.state, again, ...(found.retry_after_s === undefined ? {} : { retry_after_s: found.retry_after_s }) };
+  return { outcome: 'scored', score: s, company: found.state, again, company_again: found.again, ...(found.retry_after_s === undefined ? {} : { retry_after_s: found.retry_after_s }) };
 }
 
 /** Never throws. Safe to run twice for the same lead. */
@@ -100,7 +109,7 @@ export async function scoreLead(env: OpsEnv, ports: LeadPorts, lead: LeadInput, 
   try {
     r = await score(env, ports, lead, fetchImpl);
   } catch {
-    r = { outcome: 'failed', score: null, company: null, again: true };
+    r = { outcome: 'failed', score: null, company: null, again: true, company_again: false };
   }
   if (r.outcome !== 'off') {
     console.log(formatLogLine(LOG_PREFIX, 'lead score', { subject: `${lead.subject.type}:${lead.subject.id}`, outcome: r.outcome, ...(r.company ? { company: r.company } : {}), ...(r.score ? { score: r.score.score ?? 'none', hot: r.score.hot } : {}) }));
@@ -112,6 +121,8 @@ export async function scoreLead(env: OpsEnv, ports: LeadPorts, lead: LeadInput, 
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const filled = (v: unknown): boolean => typeof v === 'string' && v.trim() !== '';
+/** Named by the customer; the form stores 'not-sure' for "Not sure, recommend one". */
+const named = (v: unknown): boolean => filled(v) && !/^\s*not[- ]sure\b/i.test(v as string);
 
 /**
  * The facts the stored parts hold. The form lists its files by name; an e-mailed request lists attachment numbers only
@@ -131,7 +142,7 @@ export function factsOfParts(raw: unknown): Pick<LeadFacts, 'files' | 'quantity'
     const n = Number(p.quantity);
     const guessed = isObject(ov.confidence) && ov.confidence.quantity === 0;
     if (!guessed && p.quantity !== null && Number.isFinite(n) && n > 0) quantity = (quantity ?? 0) + n;
-    if (filled(ov.material) || filled(ov.process)) specified = true;
+    if (named(ov.material) || named(ov.process)) specified = true;
   }
   return { files, quantity, specified };
 }
@@ -174,7 +185,7 @@ export async function queueLeadScore(env: OpsEnv, m: Pick<BusinessEventMessageV1
 export async function scoreLeadConsumer(batch: MessageBatch<ScoreLeadMessage>, env: OpsEnv, _ctx: ExecutionContext, deps: { ports?: LeadPorts; fetch?: typeof fetch } = {}): Promise<void> {
   for (const message of batch.messages) {
     const { event, subject_id } = message.body.params ?? {};
-    let r: Pick<ScoreResult, 'again' | 'retry_after_s'> = { again: false };
+    let r: Pick<ScoreResult, 'again' | 'company_again' | 'retry_after_s'> = { again: false, company_again: false };
     try {
       const ports = deps.ports ?? makePorts(env);
       const load = loaderOf(event);
@@ -185,11 +196,12 @@ export async function scoreLeadConsumer(batch: MessageBatch<ScoreLeadMessage>, e
       }
     } catch {
       console.error(formatLogLine(LOG_PREFIX, 'lead not scored', { event: String(event), id: message.id }));
-      r = { again: true };
+      r = { again: true, company_again: false };
     }
-    const wait = Math.max(r.retry_after_s ?? 0, RETRY_DELAY_S);
+    const companyWait = Math.max(r.retry_after_s ?? 0, RETRY_DELAY_S);
     // A limit that lasts longer than an hour is the day's: the score stands without the company.
-    if (r.again && wait <= RETRY_DELAY_MAX_S && (message.attempts ?? 1) < MAX_ATTEMPTS) message.retry({ delaySeconds: wait });
+    const wait = r.again ? RETRY_DELAY_S : r.company_again && companyWait <= RETRY_DELAY_MAX_S ? companyWait : null;
+    if (wait !== null && (message.attempts ?? 1) < MAX_ATTEMPTS) message.retry({ delaySeconds: wait });
     else message.ack();
   }
 }

@@ -20,6 +20,7 @@
 //   - settings: fields of `value` an admin may change on the dashboard. Everything else in `value` stays as it is.
 //   - public_values: fields of `value` that anybody may read through GET /api/site-flags. Only for quote.*, site.* and
 //     portal.* keys. Never name a field here that holds a price rule, an address or an internal note.
+//   - internal: the flag is about our own work, so GET /api/site-flags never names it, whatever its key.
 
 /** Flags of one dashboard section, in this order. */
 export const FLAG_GROUPS = {
@@ -37,8 +38,9 @@ export type FlagGroup = keyof typeof FLAG_GROUPS;
 
 export type FlagNeed =
   /** A secret, variable or binding. Several names: all of them, or one of them with any: true. worker 'site' = the
-   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops. */
-  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; first: string }
+   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops.
+   *  setting: a value stored under this key in app_settings (Settings, Integrations) will do instead. */
+  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; setting?: string; first: string }
   /** A field of the flag's own value: a non-empty text or list, a number, or true. */
   | { kind: 'value'; field: string; first: string }
   /** A table with at least one row, or one row that matches `where`. */
@@ -73,6 +75,7 @@ export interface FlagSpec {
   cost?: FlagCost;
   settings?: readonly FlagSetting[];
   public_values?: readonly string[];
+  internal?: true;
 }
 
 export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
@@ -104,6 +107,17 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
     ],
     cost: { agents: ['quote'], default_cap_cents: 2000 },
+  },
+  'quote.partner_cost_link': {
+    group: 'sales',
+    label: 'Ask partners for cost',
+    summary: 'You can send a production partner a link where he enters his cost and lead time; nothing goes out until you press "Send".',
+    edit: true,
+    internal: true,
+    needs: [
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET', 'RESEND_API_KEY', 'QUOTE_FROM'], first: 'Set up the sending of quote e-mails.' },
+      { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
+    ],
   },
   'agent.post_order': {
     group: 'sales',
@@ -153,7 +167,7 @@ export const FLAG_REGISTRY = {
     label: 'Look up companies and score leads',
     summary: 'Looks up size and industry of the company behind a new request by its e-mail domain, scores the request and tells you at once about a hot one.',
     edit: true,
-    needs: [{ kind: 'env', names: ['APOLLO_API_KEY'], first: 'Store the access key of the company data service (APOLLO_API_KEY).' }],
+    needs: [{ kind: 'env', names: ['APOLLO_API_KEY'], setting: 'apollo_api_key', first: 'Store the access key of the company data service (Settings, Integrations, or the secret APOLLO_API_KEY).' }],
     settings: [
       { field: 'max_per_day', label: 'Look-ups a day at most', type: 'number', min: 0, max: 900, help: 'Only the domain is sent, never a name or an address. A company is looked up once in 90 days; each one found costs one credit.' },
       { field: 'max_per_month', label: 'Look-ups a month at most', type: 'number', min: 0, max: 900 },
@@ -245,9 +259,9 @@ export function isEditableFlag(key: string, registry: FlagRegistry = FLAG_REGIST
   return flagSpec(key, registry)?.edit === true && !/^(seo|api)\./.test(key);
 }
 
-/** The keys whose state a page may read (quote.*, site.*, portal.*), sorted. */
+/** The keys whose state a page may read (quote.*, site.* and portal.* without `internal`), sorted. */
 export function publicFlagKeys(registry: FlagRegistry = FLAG_REGISTRY): string[] {
-  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key)).sort();
+  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key) && !registry[key].internal).sort();
 }
 
 /** The monthly cap in US cents, or null for no cap: the value of the row, else the default of the list. */

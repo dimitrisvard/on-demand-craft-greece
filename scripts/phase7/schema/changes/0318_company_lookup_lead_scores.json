@@ -194,12 +194,6 @@
             "default": null
           },
           {
-            "name": "domain",
-            "type": "text",
-            "nullable": true,
-            "default": null
-          },
-          {
             "name": "company_state",
             "type": "text",
             "nullable": false,

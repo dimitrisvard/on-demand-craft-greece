@@ -2,6 +2,7 @@
 // a call; each call is made once; no key, answer text or webhook token reaches the result or a stored step value.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Db } from '../../src/db/postgrest';
 import type { OpsEnv } from '../../src/env';
 import type { TextLlmResult } from '../../src/ports/p5';
 import { makeP5Ports } from '../../src/ports/p5';
@@ -28,21 +29,24 @@ const GOOD: Record<string, Reply> = {
   ':generateContent': { status: 200, body: { candidates: [{ content: { parts: [{ text: SECRET }] }, finishReason: 'STOP' }] } },
 };
 
-async function check(o: { env?: Partial<OpsEnv>; replies?: Record<string, Reply> } = {}) {
+async function check(o: { stored?: string; env?: Partial<OpsEnv>; replies?: Record<string, Reply> } = {}) {
   const env = opsEnv({ ...agentBindings(), ...KEYS, AI: gateway, ...o.env } as Partial<OpsEnv>);
   const replies = { ...GOOD, ...o.replies };
   const urls: string[] = [];
-  const fetchImpl = (async (input: RequestInfo | URL) => {
+  const apolloKeys: Array<string | null> = [];
+  const db = { select: async () => (o.stored === undefined ? [] : [{ value: o.stored }]) } as unknown as Db;
+  const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : String(input);
     urls.push(url);
+    if (url.endsWith('/auth/health')) apolloKeys.push(new Headers(init?.headers).get('x-api-key'));
     const reply = Object.entries(replies).find(([end]) => new URL(url).pathname.endsWith(end))?.[1];
     if (!reply) throw new Error(`unexpected ${url}`);
     if (reply instanceof Error) throw reply;
     return new Response(JSON.stringify(reply.body), { status: reply.status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
   const step = new FakeStep();
-  const out = await runProviderCheck('diag-1', { env, step, fetch: fetchImpl, textLlm: () => makeP5Ports(env, { fetch: fetchImpl }).textLlm });
-  return { out, urls, step };
+  const out = await runProviderCheck('diag-1', { env, db: () => db, step, fetch: fetchImpl, textLlm: () => makeP5Ports(env, { fetch: fetchImpl }).textLlm });
+  return { out, urls, step, apolloKeys };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -59,6 +63,12 @@ describe('runProviderCheck', () => {
     expect(urls).toHaveLength(7);
     expect(step.calls.map((c) => c.name)).toEqual(Object.keys(out));
     expect(JSON.stringify([out, [...step.cache], logs])).not.toContain(SECRET);
+  });
+
+  it('Apollo: the key that is checked is the one the look-up uses', async () => {
+    expect((await check()).apolloKeys).toEqual([KEYS.APOLLO_API_KEY]);
+    expect((await check({ stored: 'stored-key' })).apolloKeys).toEqual(['stored-key']);
+    expect((await check({ stored: 'stored-key', env: { APOLLO_API_KEY: '' } })).out.apollo).toBe('valid');
   });
 
   it('a missing name is not_set and makes no call', async () => {

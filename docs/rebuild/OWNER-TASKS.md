@@ -103,7 +103,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   said "intermediation service that does not produce parts"). Please read them in English.
 - **Cookie policy** (new page `/{lang}/cookie-policy`): read it, including Google's cookie lifetimes (2 years and 90 days)
   and that Google tags load in restricted mode before consent.
-- **Privacy policy, company look-up:** before you switch on C8, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
+- **Privacy policy, company look-up:** before you switch on C9, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
@@ -144,7 +144,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   nights look at that list; then switch on Settings → Automation flags → **Repair site errors at night**. It repairs broken links in
   articles, stale pages, missing translations and the sitemap, at most 20 a night. Each missing translation costs one AI call.
   Off = findings are only listed.
-- **C8 Look up companies and score leads:** first approve the privacy text (B-legal). Then check that the access key of the
+- **C8 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
+  1. Tap **Show the example address**, choose Greek and open it. The parts are invented and nothing is saved.
+  2. Send the address to your partner and ask him what is unclear or missing. The switch can stay off for this.
+  3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,
+     **Ask partner for cost** shows the whole mail and every file before anything is sent. Look into the files: a drawing often
+     has the customer's name in its title block. Try it first with yourself as the partner.
+- **C9 Look up companies and score leads:** first approve the privacy text (B-legal). Then check that the access key of the
   company data service works (Actions → "Ops diagnostics (read only)", line `apollo`) and switch on Settings → Automation flags →
   **Look up companies and score leads**. At most 20 look-ups a day and 200 a month; both can be changed on the card. Test: send a
   request from a company address with a file and 100 pieces; within some minutes a message "Hot lead" lists the points. Off =
