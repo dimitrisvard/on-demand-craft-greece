@@ -154,5 +154,8 @@ jobs:
           fi
           node --experimental-strip-types scripts/seo-audit/findings.ts seo-audit-out/findings.json > "$RUNNER_TEMP/findings.sql"
           cd workers/ops
-          npx wrangler d1 execute microns-db --remote --yes --file "$RUNNER_TEMP/findings.sql"
+          # Never --file: that is an import, and the live database answers no query while it runs.
+          while IFS= read -r -d '' sql; do
+            npx wrangler d1 execute microns-db --remote --command "$sql" < /dev/null
+          done < "$RUNNER_TEMP/findings.sql"
           npx wrangler d1 execute microns-db --remote --json --command "SELECT check_name, count(*) AS open_findings FROM site_findings WHERE fixed_at IS NULL GROUP BY check_name ORDER BY check_name" | jq -c '.[0].results'

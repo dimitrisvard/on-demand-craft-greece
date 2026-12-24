@@ -11,7 +11,7 @@ import { dbFromEnv } from '../../src/db/factory';
 import type { Db } from '../../src/db/postgrest';
 import type { OpsEnv } from '../../src/env';
 import { pageOf, repairFor, SITE_CHECKS } from '../../src/site-findings/checks';
-import { MAX_ATTEMPTS, runSiteRepair, siteFindings, siteFindingsText } from '../../src/site-findings/repair';
+import { MAX_ATTEMPTS, MAX_PER_NIGHT, runSiteRepair, siteFindings, siteFindingsText } from '../../src/site-findings/repair';
 import { TARGET_LANGS } from '../../src/content/languages';
 import { agentBindings, agentPorts, FakeKV, FakeWorkflow, type AgentTestPorts } from '../helpers/agent-env';
 import { opsEnv } from '../helpers/ops';
@@ -133,6 +133,27 @@ describe('the other repairs', () => {
     expect(r.translate).toBe(asked.length);
   });
 
+  it('a language whose request ended in a slug conflict is not requested again; one that failed otherwise is', async () => {
+    await db.insert('article_retranslate_requests', [
+      { translation_id: ALU, language: 'fr', change_set: 'earlier', status: 'failed', error: 'slug_conflict' },
+      { translation_id: ALU, language: 'it', change_set: 'earlier', status: 'failed', error: 'GeminiCallError other 400' },
+    ]);
+    audit(AUDIT_1, [['all_languages', '/en/blog/alu-guide']]);
+    await repair();
+    const asked = sqlite.rows("SELECT language FROM article_retranslate_requests WHERE status = 'pending'").map((x) => x.language);
+    expect(asked).not.toContain('fr');
+    expect(asked).toContain('it');
+  });
+
+  it('while translation is not a step of the daily article, only the translation waits', async () => {
+    setFlag('agent.content_daily', true, { steps: ['sitemap'] });
+    audit(AUDIT_1, [['all_languages', '/en/blog/alu-guide'], DEAD]);
+    expect(await repair()).toMatchObject({ translate: 0, links: 1, paused: 1 });
+    expect(sqlite.rows('SELECT count(*) AS n FROM article_retranslate_requests')).toEqual([{ n: 0 }]);
+    expect(found().find((f) => f.check_name === 'all_languages')).toMatchObject({ repair_attempts: 0 });
+    expect((await siteFindings(env, db, new Date(AUDIT_1), NIGHT)).person).toEqual({ all_languages: 1 });
+  });
+
   it('each requested language counts on the limit of the night', async () => {
     setFlag('agent.site_repair', true, { max_per_night: 4 });
     audit(AUDIT_1, [['all_languages', '/en/blog/alu-guide'], ['all_languages', '/en/blog/steel-guide']]);
@@ -154,6 +175,36 @@ describe('the other repairs', () => {
     expect([...cache.store.keys()].filter((k) => k.startsWith('seo:'))).toEqual(['seo:v1:cp:de:home']);
     expect(body(2)).toBe(BROKEN);
     expect(found().find((f) => f.check_name === 'dead_links')).toMatchObject({ repair_attempts: 0 });
+  });
+});
+
+describe('the cache', () => {
+  /** Two articles in all languages, each with a dead link. */
+  async function twoGroups(): Promise<void> {
+    await db.insert('articles', [STEEL, ALU].flatMap((g, i) => TARGET_LANGS.filter((l) => i === 0 || l !== 'de').map((l, n) => article(200 + i * 20 + n, l, `g${i}-${l}`, g, '<p>x</p>'))));
+    audit(AUDIT_1, [DEAD, ['dead_links', '/en/blog/steel-guide', '/en/x']]);
+  }
+
+  it('no key is deleted twice in a night, so the longest night stays below the limit of Workers KV', async () => {
+    await twoGroups();
+    const del = vi.spyOn(cache, 'delete');
+    expect(await repair()).toMatchObject({ links: 2, failed: 0 });
+    const keys = del.mock.calls.map((c) => String(c[0]));
+    expect(new Set(keys).size).toBe(keys.length);
+    // Per article 14 versions and their list; per night 14 lists of a language and the English index.
+    expect(keys).toHaveLength(2 * 15 + 15);
+    expect(MAX_PER_NIGHT * 15 + 15).toBeLessThan(1000);
+  });
+
+  it('only the repair whose key could not be deleted has failed', async () => {
+    await twoGroups();
+    const real = cache.delete.bind(cache);
+    vi.spyOn(cache, 'delete').mockImplementation(async (k: string) => {
+      if (k === 'seo:v1:article:en:alu-guide') throw new Error('kv');
+      return real(k);
+    });
+    expect(await repair()).toMatchObject({ repaired: 1, links: 1, failed: 1 });
+    expect(found().map((f) => f.repair_attempts)).toEqual([1, 1]);
   });
 });
 
@@ -191,6 +242,14 @@ describe('the digest', () => {
     expect(await text()).toBe('Site check, needs a look: 3 (pages without one main heading 2, articles that claim a certificate 1)\nSite check, repaired at night: 1');
     setFlag('agent.site_repair', false);
     expect(await text()).toMatch(/^Site check, needs a look: 4 \(.*dead internal links 1.*\)$/);
+  });
+
+  it('does not promise a repair that waits for the daily article', async () => {
+    audit(AUDIT_1, [DEAD, ['hreflang', '/en']]);
+    for (const [enabled, mode] of [[false, 'assist'], [true, 'shadow']] as const) {
+      setFlag('agent.content_daily', enabled, {}, mode);
+      expect(siteFindingsText(await siteFindings(env, db, new Date(AUDIT_1), NIGHT))).toBe('Site check, needs a look: 1 (dead internal links 1)\nSite check, repaired at night: 1');
+    }
   });
 
   it('says nothing without findings', async () => {

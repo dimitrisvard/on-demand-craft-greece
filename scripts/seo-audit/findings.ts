@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Findings of the nightly full audit as SQL for table site_findings of D1 (roadmap WP 1.6).
 //
-//   node scripts/seo-audit/findings.ts seo-audit-out/findings.json > findings.sql
-//   npx wrangler d1 execute microns-db --remote --file findings.sql        (.github/workflows/seo-audit.yml, job record)
+//   node scripts/seo-audit/findings.ts seo-audit-out/findings.json > findings.sql      (statements, each ended by a NUL)
+//   npx wrangler d1 execute microns-db --remote --command <one statement>   (.github/workflows/seo-audit.yml, job record)
 //
 // Rules
+//   - Never `d1 execute --file` here: with --remote it is an import, during which the live database answers no query.
+//     One statement is one --command, at most STATEMENT_BYTES long (limits: 100 KB per statement in D1, 128 KB per argument
+//     in Linux). They run in order and stop at the first failure: fixed_at comes after every insert.
 //   - Only check names and addresses are written, never a title, a link text or a page body.
 //   - Every value is untrusted: check names must match CHECK_RE, addresses pass address() and are written as quoted
 //     SQL text. A row that does not pass is left out, and then nothing of its check is marked as fixed.
@@ -34,7 +37,7 @@ export interface FindingsFile {
 /** Findings stored per check and night; a check with more is not complete. */
 export const MAX_PER_CHECK = 200;
 export const ADDRESS_MAX = 600;
-const ROWS_PER_STATEMENT = 40;
+export const STATEMENT_BYTES = 60_000;
 const KEEP_FIXED_DAYS = 180;
 export const CHECK_RE = /^[a-z][a-z0-9_]{1,39}$/;
 
@@ -78,7 +81,24 @@ export function packFindings(finished: string, hits: ReadonlyMap<string, Readonl
   return { finished, complete: measured.filter((c) => !cut.has(c)), findings };
 }
 
-export function findingsSql(f: FindingsFile): string {
+/** Rows in groups that stay below STATEMENT_BYTES together with the text around them. */
+function chunks(rows: readonly string[]): string[][] {
+  const out: string[][] = [];
+  let size = Infinity;
+  for (const row of rows) {
+    const bytes = Buffer.byteLength(row) + 2;
+    if (size + bytes > STATEMENT_BYTES - 1_000) {
+      out.push([]);
+      size = 0;
+    }
+    out[out.length - 1].push(row);
+    size += bytes;
+  }
+  return out;
+}
+
+/** The statements in the order in which they must run. */
+export function findingsStatements(f: FindingsFile): string[] {
   const at = sqlText(sqlTime(f.finished));
   const broken = new Set<string>();
   const rows: string[] = [];
@@ -92,9 +112,9 @@ export function findingsSql(f: FindingsFile): string {
     rows.push(`(${sqlText(x.check)}, ${sqlText(url)}, ${sqlText(target)}, ${at}, ${at})`);
   }
   const out: string[] = [];
-  for (let i = 0; i < rows.length; i += ROWS_PER_STATEMENT) {
+  for (const part of chunks(rows)) {
     out.push(
-      `INSERT INTO "site_findings" ("check_name", "url", "target_url", "first_seen_at", "last_seen_at") VALUES\n${rows.slice(i, i + ROWS_PER_STATEMENT).join(',\n')}\n` +
+      `INSERT INTO "site_findings" ("check_name", "url", "target_url", "first_seen_at", "last_seen_at") VALUES\n${part.join(',\n')}\n` +
         'ON CONFLICT ("check_name", "url", "target_url") DO UPDATE SET\n' +
         '  "first_seen_at" = CASE WHEN "fixed_at" IS NULL THEN "first_seen_at" ELSE excluded."first_seen_at" END,\n' +
         '  "repair" = CASE WHEN "fixed_at" IS NULL THEN "repair" END,\n' +
@@ -110,9 +130,14 @@ export function findingsSql(f: FindingsFile): string {
   }
   const keep = sqlText(sqlTime(new Date(Date.parse(f.finished) - KEEP_FIXED_DAYS * 86_400_000).toISOString()));
   out.push(`DELETE FROM "site_findings" WHERE "fixed_at" < ${keep};`);
-  return `${out.join('\n\n')}\n`;
+  return out;
+}
+
+export function findingsSql(f: FindingsFile): string {
+  return `${findingsStatements(f).join('\n\n')}\n`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.stdout.write(findingsSql(JSON.parse(readFileSync(process.argv[2], 'utf8')) as FindingsFile));
+  const statements = findingsStatements(JSON.parse(readFileSync(process.argv[2], 'utf8')) as FindingsFile);
+  process.stdout.write(statements.map((s) => `${s}\0`).join(''));
 }

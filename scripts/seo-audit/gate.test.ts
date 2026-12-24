@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { address, findingsSql, MAX_PER_CHECK, packFindings, sqlText, type FindingsFile } from './findings.ts';
+import { address, findingsSql, findingsStatements, MAX_PER_CHECK, packFindings, sqlText, STATEMENT_BYTES, type FindingsFile } from './findings.ts';
 import { previewProblems, readBaseline, regressions, sitemapMinimum, type Check } from './gate.ts';
 
 const check = (key: string, bad: number): Check => ({ key, label: key, value: bad, target: 0, ok: bad === 0, bad });
@@ -65,6 +65,23 @@ test('a check with more findings than are stored never counts as complete', () =
   const f = packFindings(T, new Map([['h1', many], ['hreflang', [['/a', ''], ['/a', '']]]]), ['h1', 'hreflang']);
   assert.deepEqual(f.complete, ['hreflang']);
   assert.equal(f.findings.length, MAX_PER_CHECK + 1);
+});
+
+test('statements: none too long for one command, nothing lost, fixed_at only after every insert', () => {
+  const findings = Array.from({ length: 900 }, (_, i) => ({ check: 'dead_links', url: `/en/${i}/${"'".repeat(i % 500)}`, target: `/el/${'\u00e4'.repeat(i % 500)}` }));
+  const all = findingsStatements(file({ complete: ['dead_links'], findings }));
+  for (const s of all) assert.ok(Buffer.byteLength(s) <= STATEMENT_BYTES);
+  const kinds = all.map((s) => s.split(' ')[0]);
+  assert.ok(kinds.filter((k) => k === 'INSERT').length > 1);
+  assert.deepEqual(kinds.slice(-2), ['UPDATE', 'DELETE']);
+  assert.ok(kinds.slice(0, -2).every((k) => k === 'INSERT'));
+  assert.equal(all.join('\n').match(/^\('dead_links'/gm)?.length, 900);
+});
+
+test('the workflow never imports a file into the live database (it answers no query during an import)', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/seo-audit.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(yml, /d1 execute[^\n]*--file/);
+  assert.match(yml, /d1 execute microns-db --remote --command "\$sql"/);
 });
 
 // ----- the audit itself -----

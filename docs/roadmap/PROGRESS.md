@@ -131,10 +131,12 @@ What visitors can see without a switch; newest last.
 - **Fix loop:** the nightly full audit writes check names and addresses to `site_findings`, after a red audit too. With `agent.site_repair` on, job
   `site-repair` (04:10 UTC) compiles the links of an article again, drops cached pages, requests missing translations or
   rebuilds the sitemap; at most 20 repairs a night (field `max_per_night`), three tries per finding, then a person. Links, translations and
-  sitemap also need `agent.content_daily`. The digest lists what needs a look, what waits for the night and what was fixed.
+  sitemap also need `agent.content_daily` (translations also its step `translate`); until then the digest lists them as "needs a look".
+  A translation whose address belongs to another article is asked for once, then it stays closed. The digest lists what needs a look, what waits for the night and what was fixed.
 - **Checked:** new audit against production, full (all 35 checks ok, 2 min 44 s) and fast (exit 0); in tests a broken link turns the
   real audit script red, and a broken link is found, repaired and marked fixed over the migrated database; the SQL
-  file with a local D1 through wrangler. Suite `check.sh` green.
+  statements, one command each as in the CI job, with a local D1 through wrangler (never `--file` on the live database: an
+  import blocks it). Suite `check.sh` green.
 - **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** pending; ops first (table, Workflow)
 - **Tests changed on purpose:** lists of tables, jobs, flags and revisions; a wrong address after a cached failure is now 404.
 - **Not checked:** the two new CI jobs and the Telegram message in production (first red deploy, first nightly run). GitHub starts the

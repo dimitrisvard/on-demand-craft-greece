@@ -8,7 +8,10 @@
 //   - Only repairs that exist already: the link pass, the cache purge, the request for the translation queue, the sitemap
 //     Workflow. Which check gets which one: checks.ts.
 //   - Links, translations and sitemap write what 'agent.content_daily' owns, so they wait ('paused') while that flag is
-//     off or in try-out mode. A paused repair does not count as an attempt.
+//     off or in try-out mode; translations also while 'translate' is not among its steps. A paused repair does not count
+//     as an attempt, and the digest lists its finding for a person.
+//   - The cache is purged once, after all repairs of the night: article versions share keys, and Workers KV allows 1,000
+//     operations per invocation. A repair whose keys could not be deleted failed.
 //   - At most value.max_per_night repairs a night. A repair is one article group, one page, one missing translation or
 //     the sitemap, however many findings it answers.
 //   - A finding is repaired again only after an audit has seen it again, at most MAX_ATTEMPTS times, and only while the
@@ -19,8 +22,8 @@
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists } from '../agents/ids';
-import { pairKey, recentPairOutcomes } from '../content/backfill';
-import { CONTENT_FLAG, errorCode, snapshotFlag } from '../content/flag';
+import { pairKey, recentPairOutcomes, SLUG_CONFLICT } from '../content/backfill';
+import { CONTENT_FLAG, errorCode, snapshotFlag, type ContentFlagSnap } from '../content/flag';
 import { TARGET_LANGS } from '../content/languages';
 import { linkPassForGroup, loadLinkData, type LinkData } from '../content/link-pass-db';
 import { pageCacheKeys, purgeSeoKeys } from '../content/seo-purge';
@@ -63,6 +66,12 @@ export function repairAhead(f: FindingRow, now: Date): Repair | null {
   return repairFor(f.check_name, f.url);
 }
 
+/** True while the owner of what this repair writes is switched off (see the rules above). */
+function isPaused(repair: Repair, content: ContentFlagSnap): boolean {
+  if (repair === 'purge') return false;
+  return !content.enabled || content.mode === 'shadow' || (repair === 'translate' && !content.steps.includes('translate'));
+}
+
 /** True when no audit has looked at the page since the last repair. */
 function waitsForAudit(f: FindingRow): boolean {
   return f.repaired_at !== null && Date.parse(f.repaired_at) >= Date.parse(f.last_seen_at);
@@ -87,21 +96,21 @@ async function articleOf(db: Db, page: ParsedRoute): Promise<Article | null> {
   return rows[0] ?? null;
 }
 
-/** Drops the cached rows behind a page. A failed delete is an error: the page would go on showing the old state. */
-async function purgePage(env: OpsEnv, db: Db, page: ParsedRoute, translationId: string | null): Promise<void> {
+/** The cache keys of the rows behind a page. */
+async function pageKeys(db: Db, page: ParsedRoute, translationId: string | null): Promise<string[]> {
   let content: string[] = [];
   if (page.type === 'content-page') {
     const rows = await db.select<{ slug: string; localized_slug: string | null }>('content_pages', { columns: 'slug,localized_slug', filters: [['language', 'eq', page.lang]] });
     const row = rows.find((r) => r.slug === page.contentSlug || r.localized_slug === page.contentSlug);
     content = row ? [row.slug, ...(row.localized_slug ? [row.localized_slug] : [])] : [];
   }
-  const r = await purgeSeoKeys(env.SEO_CACHE, pageCacheKeys(page, { translation_id: translationId, content }));
-  if (!r.configured || r.failed > 0) throw new Error('purge_failed');
+  return pageCacheKeys(page, { translation_id: translationId, content });
 }
 
-async function purgeGroup(env: OpsEnv, db: Db, translationId: string): Promise<void> {
+/** The same for every published version of an article. */
+async function groupKeys(db: Db, translationId: string): Promise<string[]> {
   const rows = await db.select<{ language: string; slug: string }>('articles', { columns: 'language,slug', filters: [['translation_id', 'eq', translationId], ['status', 'eq', 'published']] });
-  for (const r of rows) await purgePage(env, db, { lang: r.language as ParsedRoute['lang'], type: 'blog-article', blogSlug: r.slug, pathAfterLang: '' }, translationId);
+  return rows.flatMap((r) => pageCacheKeys({ lang: r.language as ParsedRoute['lang'], type: 'blog-article', blogSlug: r.slug, pathAfterLang: '' }, { translation_id: translationId }));
 }
 
 /** Requests for the language versions that are missing, at most `max`. Left out: a request that is under way, and a
@@ -109,8 +118,8 @@ async function purgeGroup(env: OpsEnv, db: Db, translationId: string): Promise<v
 async function requestTranslations(db: Db, translationId: string, date: string, max: number): Promise<number> {
   const group: Array<['translation_id', 'eq', string]> = [['translation_id', 'eq', translationId]];
   const present = new Set((await db.select<{ language: string }>('articles', { columns: 'language', filters: group })).map((r) => r.language));
-  const asked = await db.select<{ language: string }>('article_retranslate_requests', { columns: 'language', filters: [...group, ['status', 'in', ['pending', 'queued']]] });
-  const busy = new Set(asked.map((r) => r.language));
+  const asked = await db.select<{ language: string; status: string; error: string | null }>('article_retranslate_requests', { columns: 'language,status,error', filters: [...group, ['status', 'in', ['pending', 'queued', 'failed']]] });
+  const busy = new Set(asked.filter((r) => r.status !== 'failed' || r.error === SLUG_CONFLICT).map((r) => r.language));
   const recent = await recentPairOutcomes(db, date);
   const missing = TARGET_LANGS.filter((l) => !present.has(l) && !busy.has(l) && recent.get(pairKey(translationId, l)) !== 'conflict').slice(0, max);
   if (missing.length > 0) {
@@ -135,18 +144,22 @@ export interface RepairCounts {
   left: number;
 }
 
+function failure(check: string, repair: Repair, e: unknown): void {
+  console.error(formatLogLine(LOG_PREFIX, 'site repair failed', { check, repair, error: errorCode(e) }));
+}
+
 export async function runSiteRepair(env: OpsEnv, date: string, ports: Pick<Ports, 'db' | 'clock'>): Promise<RepairCounts> {
   const { db } = ports;
   const now = ports.clock.now();
   const flag = await readFlag(env, REPAIR_FLAG);
   const content = snapshotFlag(await readFlag(env, CONTENT_FLAG));
-  const contentOn = content.enabled && content.mode !== 'shadow';
   const open = await openFindings(db);
   const counts: RepairCounts = { open: open.length, repaired: 0, links: 0, purge: 0, translate: 0, sitemap: 0, paused: 0, failed: 0, left: 0 };
   let budget = perNight(flag.value);
   let linkData: LinkData | undefined;
-  /** Repairs of this night, by what they repaired; null = it failed. */
-  const done = new Map<string, boolean>();
+  /** Repairs of this night, by what they repaired, with the cache keys still to delete. */
+  const units = new Map<string, { check: string; repair: Repair; ok: boolean; used: number; keys: string[] }>();
+  const tried: Array<{ finding: FindingRow; repair: Repair; unit: string }> = [];
 
   // Tried least often first, then the oldest: a finding that cannot be repaired never holds up the others.
   const due = open
@@ -155,56 +168,69 @@ export async function runSiteRepair(env: OpsEnv, date: string, ports: Pick<Ports
 
   for (const f of due) {
     const repair = repairAhead(f, now) as Repair;
-    if (repair !== 'purge' && !contentOn) {
+    if (isPaused(repair, content)) {
       counts.paused++;
       continue;
     }
     let unit = `${repair}:${f.url}`;
-    let ok: boolean;
     try {
       const page = pageOf(f.url);
       const article = page?.type === 'blog-article' ? await articleOf(db, page) : null;
       const group = article?.translation_id ?? null;
       if (repair === 'sitemap') unit = 'sitemap';
       else if (group) unit = `${repair}:${group}`;
-      const before = done.get(unit);
-      if (before === undefined && budget <= 0) {
-        counts.left++;
-        continue;
-      }
-      if (before !== undefined) ok = before;
-      else {
+      if (!units.has(unit)) {
+        if (budget <= 0) {
+          counts.left++;
+          continue;
+        }
         let used = 1;
+        let keys: string[] = [];
         if (repair === 'sitemap') {
           if (!env.SITEMAP) throw new Error('config_missing');
           await env.SITEMAP.create({ id: `sitemap-${date}-site-repair`, params: { date, refresh: 'site-repair' } }).catch((e: unknown) => {
             if (!isAlreadyExists(e)) throw e;
           });
         } else if (repair === 'purge') {
-          if (page) await purgePage(env, db, page, group);
+          if (page) keys = await pageKeys(db, page, group);
         } else if (!group) {
           throw new Error('article_missing');
         } else if (repair === 'links') {
           linkData ??= await loadLinkData(db);
           await linkPassForGroup(db, group, linkData, { write: true, changeSet: `site-repair-${date}` });
-          await purgeGroup(env, db, group);
+          keys = await groupKeys(db, group);
         } else {
           used = Math.max(1, await requestTranslations(db, group, date, budget));
           // Nothing missing in the database: the page shows an old language list.
-          await purgeGroup(env, db, group);
+          keys = await groupKeys(db, group);
         }
         budget -= used;
-        counts[repair] += used;
-        done.set(unit, true);
-        ok = true;
+        units.set(unit, { check: f.check_name, repair, ok: true, used, keys });
       }
     } catch (e) {
-      console.error(formatLogLine(LOG_PREFIX, 'site repair failed', { check: f.check_name, repair, error: errorCode(e) }));
+      failure(f.check_name, repair, e);
       budget -= 1;
-      done.set(unit, false);
-      ok = false;
+      units.set(unit, { check: f.check_name, repair, ok: false, used: 0, keys: [] });
     }
-    if (ok) counts.repaired++;
+    tried.push({ finding: f, repair, unit });
+  }
+
+  const deleted = new Set<string>();
+  for (const u of units.values()) {
+    const keys = u.keys.filter((k) => !deleted.has(k));
+    if (keys.length > 0) {
+      const r = await purgeSeoKeys(env.SEO_CACHE, keys);
+      if (!r.configured || r.failed > 0) {
+        // The page would go on showing the old state.
+        failure(u.check, u.repair, new Error('purge_failed'));
+        u.ok = false;
+      } else for (const k of keys) deleted.add(k);
+    }
+    if (u.ok) counts[u.repair] += u.used;
+  }
+
+  for (const { finding: f, repair, unit } of tried) {
+    if (units.get(unit)?.ok) counts.repaired++;
     else counts.failed++;
     await db.update(FINDINGS_TABLE, { repair, repaired_at: now.toISOString(), repair_attempts: f.repair_attempts + 1 }, { filters: [['id', 'eq', f.id]] });
   }
@@ -214,7 +240,7 @@ export async function runSiteRepair(env: OpsEnv, date: string, ports: Pick<Ports
 // ----- the digest -----
 
 export interface SiteFindingsSummary {
-  /** Findings a person has to look at, by check. */
+  /** Findings a person has to look at, by check; also those whose repair is paused. */
   person: Record<string, number>;
   /** Findings the nightly repair will take care of. */
   waiting: number;
@@ -226,10 +252,12 @@ export async function siteFindings(env: OpsEnv, db: Db, since: Date, until: Date
   const rows = await openFindings(db);
   const fixed = await readAll<Row>(db, FINDINGS_TABLE, 'id', [['fixed_at', 'gte', since.toISOString()], ['fixed_at', 'lt', until.toISOString()]]);
   const on = rows.length > 0 && (await readFlag(env, REPAIR_FLAG)).enabled;
+  const content = snapshotFlag(await readFlag(env, CONTENT_FLAG));
   const person: Record<string, number> = {};
   let waiting = 0;
   for (const f of rows) {
-    if (on && repairAhead(f, until) !== null) waiting++;
+    const repair = on ? repairAhead(f, until) : null;
+    if (repair !== null && !isPaused(repair, content)) waiting++;
     else person[f.check_name] = (person[f.check_name] ?? 0) + 1;
   }
   return { person, waiting, fixed: fixed.length };
