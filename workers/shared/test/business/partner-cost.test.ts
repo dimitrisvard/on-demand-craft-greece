@@ -2,7 +2,7 @@
 // not go to a partner, and the body of the staff API. Names and numbers are invented.
 
 import { describe, expect, it } from 'vitest';
-import { areQuantities, costForQuantity, customerDataIn, customerNames, isPartnerCostBody, lineCostOf, PARTNER_LANGUAGES, withoutCustomerData, type PartnerLineCost } from '../../src/business/partner-cost';
+import { areQuantities, costForQuantity, customerDataIn, customerNames, isPartnerCostBody, lineCostOf, marginOf, PARTNER_LANGUAGES, percentText, PRICE_MAX, priceFromCost, withoutCustomerData, type PartnerLineCost } from '../../src/business/partner-cost';
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
 const cost = (o: Partial<PartnerLineCost>): PartnerLineCost => ({ line_no: 1, part_id: 'p1', cannot_make: false, costs: [{ quantity: 10, unit_cost: 5 }], lead_time_days: 7, note: '', request_id: 'r1', partner_id: 'x', submitted_at: '2026-12-24T10:00:00Z', ...o });
@@ -80,7 +80,43 @@ describe('what may not go to a partner', () => {
   });
 });
 
+describe('price from a cost', () => {
+  it.each([
+    [10, 0.3, 14.29], // 14.2857: up
+    [100, 0.4, 166.67],
+    [10, 0.25, 13.34], // 13.3333: up, so the margin is never below the one entered
+    [7, 0.3, 10], // 10.000000000000002 in binary
+    [69.93, 0.3, 99.9],
+    [3.2, 0, 3.2],
+    [0.004, 0.2, 0.01], // never free
+    [1, 0.99, 100],
+    [1, 0.9999, 10_000],
+    [999.9999, 0.9999, 9_999_999],
+  ])('cost %d, margin %d -> %d', (cost_, margin, price) => {
+    expect(priceFromCost(cost_, margin)).toBe(price);
+    expect(marginOf(price, cost_)).toBeGreaterThanOrEqual(margin - 1e-9);
+  });
+
+  it('gives no price for a cost of zero, a margin of 100 percent or more, and above the highest price', () => {
+    for (const [c, m] of [[0, 0.3], [-1, 0.3], [NaN, 0.3], [10, 1], [10, 1.2], [10, -0.1], [10, NaN], [1_000_000, 0.95]]) expect(priceFromCost(c, m), `${c} ${m}`).toBeNull();
+    expect(priceFromCost(PRICE_MAX / 2, 0.5)).toBe(PRICE_MAX);
+  });
+
+  it('the margin of a typed price; negative below the cost', () => {
+    expect([marginOf(20, 10), marginOf(8, 10), marginOf(0, 10)]).toEqual([0.5, -0.25, null]);
+    expect([0.3, 0.125, -0.25].map(percentText)).toEqual(['30 %', '12.5 %', '-25 %']);
+  });
+});
+
 describe('PartnerCostBody', () => {
+  it('margin rules: 0 to below 100 percent, an amount above 0, EUR; empty is allowed', () => {
+    const save = (margin_percent: unknown, min_order_value: unknown, currency: unknown = 'EUR') => isPartnerCostBody({ v: 1, op: 'save_margin', margin_percent, min_order_value, currency });
+    expect(isPartnerCostBody({ v: 1, op: 'margin' })).toBe(true);
+    expect([save(0, null), save(99.99, 0.01), save(32.5, 150), save(null, null)]).toEqual([true, true, true, true]);
+    const bad = [save(100, null), save(-1, null), save(12.345, null), save('30', null), save(NaN, null), save(30, 0), save(30, -5), save(30, 10.001), save(30, Infinity), save(30, 150, 'USD'), save(30, 150, 'eur'), save(undefined, 150)];
+    expect(bad.some(Boolean)).toBe(false);
+  });
+
   const line = { line_no: 1, name: 'Part 1', material: '', thickness: '', finish: '', tolerance: '', note: '', quantities: [10, 50], files: ['f1'] };
   const ask = { v: 1, op: 'ask', id: ID, rfq_id: ID, partner_id: ID, language: 'el', remind: true, files_checked: true, lines: [line], files: [] };
   it('accepts the four actions', () => {

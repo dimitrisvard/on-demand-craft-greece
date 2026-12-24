@@ -10,7 +10,7 @@ import { runQuote, type QuoteParams, type QuoteResult } from '../../src/workflow
 import { agentBindings, agentPorts, FakeKV, FakeR2Bucket, FakeWorkflow, type AgentTestPorts } from '../helpers/agent-env';
 import { FakeStep } from '../helpers/fake-step';
 import { opsEnv } from '../helpers/ops';
-import { COVER_ANSWER, NOTES_ANSWER, QWID, RFQ_ID, replyMime, seedRows, TENANT, type SeedOptions } from './seed';
+import { COVER_ANSWER, COVER_ANSWER_V1, NOTES_ANSWER, QWID, RFQ_ID, replyMime, seedRows, TENANT, type SeedOptions } from './seed';
 
 export const STAFF = 'user:11111111-1111-4111-8111-111111111111';
 export const INSTANCE = `quote-${RFQ_ID}-v1`;
@@ -28,7 +28,8 @@ export class ScriptedLlm implements LlmPort {
 
   /** Queues answers for a prompt (the last one repeats). */
   answer(prompt: string, ...values: Array<Record<string, unknown> | { status: number; body: Record<string, unknown> }>): this {
-    this.answers.set(prompt, values);
+    // the fields classify_reply@v2 always returns, unless the test sets them
+    this.answers.set(prompt, prompt === 'quote.classify_reply@v2' ? values.map((v) => ('status' in v ? v : { lost_reason: null, no_further_contact: false, ...v })) : values);
     return this;
   }
 
@@ -81,7 +82,7 @@ export function harness(o: SeedOptions & { flag?: Record<string, unknown> | null
   const rows = seedRows(o);
   for (const [table, list] of Object.entries(rows)) ports.db.seed(table, list);
   const llm = new ScriptedLlm(ports.llm);
-  llm.answer('quote.price_notes@v1', NOTES_ANSWER).answer('quote.cover_email@v1', COVER_ANSWER);
+  llm.answer('quote.price_notes@v1', NOTES_ANSWER).answer('quote.cover_email@v2', COVER_ANSWER).answer('quote.cover_email@v1', COVER_ANSWER_V1);
   ports.llm = llm as unknown as AgentTestPorts['llm'];
   return { env, ports, llm, kv, bucket, workflow: env.QUOTE as unknown as FakeWorkflow };
 }
@@ -200,6 +201,11 @@ export async function runCase(h: QuoteHarness, o: RunOptions = {}): Promise<{ re
   }
   const result = await runQuote(o.params ?? PARAMS, INSTANCE, { env: h.env, ports: h.ports, step });
   return { result, step };
+}
+
+/** The words of a sent mail: no attachment, style sheet or signed answer link (a signature may contain any digits). */
+export function mailWords({ attachments: _a, ...mail }: AgentTestPorts['mailer']['sent'][number]): string {
+  return JSON.stringify(mail).replace(/\/api\/quote-reason\/[^\s"'<\\]+/g, '').replace(/style=\\?"[^"]*"/g, '');
 }
 
 /** Every e-mail-address-shaped string in a JSON value. */

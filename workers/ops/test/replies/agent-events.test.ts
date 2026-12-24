@@ -58,6 +58,18 @@ describe('inbound-reply', () => {
     expect(run.output).toMatchObject({ rule: 1, rfq_id: RFQ_A, quote_workflow_id: QW_A, attachments: 1, files: 1 });
   });
 
+  it('a reply in the thread of an expired quote is attached and the owner gets a notice (no Workflow reads it any more)', async () => {
+    const h = harness();
+    seedQuotes(h);
+    h.ports.db.tables.quote_workflows.find((q) => q.id === QW_A)!.status = 'expired';
+    const { id } = await storeReply(h, { n: 1, messageId: '<r1@example.de>', inReplyTo: OUT_A, mime: replyMime({ messageId: '<r1@example.de>', inReplyTo: OUT_A }) });
+    await deliver(h, inbound(id));
+    expect(row(h, id)).toMatchObject({ status: 'matched', quote_workflow_id: QW_A });
+    expect(h.ports.telegram.cards).toHaveLength(1);
+    expect(h.ports.telegram.cards[0].card).toMatchObject({ kind: 'reply', allowed_verbs: [], title: expect.stringContaining('Reply after the quote ended') });
+    expect(JSON.stringify(h.ports.telegram.cards[0].card)).not.toContain(CUSTOMER);
+  });
+
   it('a redelivered message changes nothing (run final): no second forward, no second file', async () => {
     const h = harness();
     seedQuotes(h);

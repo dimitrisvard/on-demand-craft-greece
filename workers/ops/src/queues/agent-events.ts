@@ -17,7 +17,7 @@
 //                   'unhandled_decision') instead of staying 'running'
 //   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
 //                   consumers that care: the notification rules (src/notify/digest.ts announceEvent; a
-//                   passing failure is retried like a card's)
+//                   passing failure is retried like a card's); a new request also goes to src/missing-info/
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -44,6 +44,7 @@ import { handleOrderEvent } from '../orders/index';
 import { applyStatusDecision } from '../orders/status-card';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
+import { askForMissing } from '../missing-info/index';
 import { announceEvent } from '../notify/digest';
 import { isTransient, notifyVia, type Notice } from '../notify/index';
 import type { NotifyType } from '../notify/rules';
@@ -156,7 +157,9 @@ async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV
   const again = attempts < MAX_ATTEMPTS;
   const order = await handleOrderEvent(env, ports, m, again);
   const announced = await announceEvent(env, ports, m, again);
-  return order === null ? announced : `${order},${announced}`;
+  const said = order === null ? announced : `${order},${announced}`;
+  if (m.event !== 'rfq_received') return said;
+  return `${said}, ${await askForMissing(env, ports, m.subject_id, { last: attempts >= MAX_ATTEMPTS })}`;
 }
 
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {

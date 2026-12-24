@@ -6,7 +6,7 @@
 //     module holds no business number. A missing rule makes the affected cost component (and so the line) "manual".
 //   - Amounts are EUR, rounded to cents only at the unit price and the line total; intermediates keep full precision.
 
-import type { LinePartnerCost } from '../../../shared/src/business/partner-cost';
+import type { LinePartnerCost, PartnerPrice } from '../../../shared/src/business/partner-cost';
 import type { CadResultV1 } from '../cad/types';
 
 /** public.pricing_rules (agent-layer migration). */
@@ -99,9 +99,10 @@ export interface PricingLineV1 {
   setup_total: number | null;
   margin_pct: number | null;
   unit_cost: number | null;
-  /** The calculator's price, also on manual lines when it could be computed (shown as a suggestion). */
+  /** The calculator's price, also on manual lines when it could be computed (shown as a suggestion). It stays beside
+   *  partner_price, so that a withdrawn cost brings it back. */
   suggested_unit_price: number | null;
-  /** Price on the quote: the calculator's or an approved override; null while the line is manual. */
+  /** Price on the quote: an approved override, else partner_price, else the calculator's; null while the line is manual. */
   unit_price: number | null;
   line_total: number | null;
   manual: boolean;
@@ -112,6 +113,8 @@ export interface PricingLineV1 {
   files: string[];
   /** What a production partner asks for this quantity (roadmap WP 4.1): staff only, never on the PDF or in a mail. */
   partner_cost?: LinePartnerCost;
+  /** The price of partner_cost by the rule margin_on_partner_cost (roadmap WP 4.2): staff only, like the cost. */
+  partner_price?: PartnerPrice;
 }
 
 export interface PricingV1 {
@@ -140,6 +143,9 @@ export interface PricingV1 {
   similar?: SimilarLine[];
   /** Model review of the draft (quote.price_notes@v1): staff only, never on a card or in the customer mail. */
   notes?: PriceNotes | null;
+  /** Counts how often a partner's cost changed the prices after the draft was made; absent = never. An approval counts
+   *  only for the prices of the revision the person saw. */
+  revision?: number;
 }
 
 export interface SimilarHit {
@@ -148,6 +154,8 @@ export interface SimilarHit {
   score: number;
   unit_price_eur: number;
   outcome: string;
+  rfq_id?: string;
+  qty?: number;
 }
 
 export interface SimilarLine {

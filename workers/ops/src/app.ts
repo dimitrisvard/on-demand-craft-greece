@@ -19,6 +19,7 @@ import { textResponse } from '../../shared/src/http/json';
 import { formatLogLine, logLine } from '../../shared/src/http/log';
 import { describeError } from '../../shared/src/compat/vercel-node';
 import { LOG_PREFIX, type OpsHono } from './env';
+import { register as registerQuoteReason } from './outcomes/page';
 import { register as registerAgent } from './routes/agent';
 import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerFundedStartups } from './routes/funded-startups';
@@ -76,6 +77,7 @@ registerFundedStartups(app);
 registerScrape(app);
 registerScanDirectory(app);
 registerAgent(app);
+registerQuoteReason(app);
 registerPartnerCost(app);
 registerCadCompat(app);
 

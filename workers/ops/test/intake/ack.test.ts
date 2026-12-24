@@ -103,9 +103,12 @@ describe('the card shows the reading', () => {
       customer: 'new', reasons: ['low_confidence'], dmarc_pass: true, injection_suspected: false, unreadable: 1, min_confidence: 0.7,
       reading: Array.from({ length: 6 }, () => ({ quantity: f('1', 1), material: f('S235JR', 1), thickness: f(null, 0), finish: f(null, 0), tolerance: f(null, 0) })),
       request: { company: f('mail a@b.example', 0.9), country: f('NL', 0.9), deadline: f('week 3', 0.4), others: [{ label: 'phone', confidence: 0.5 }, { label: 'VAT number', confidence: 0.9 }] },
+      fit: [{ label: 'Fit', value: 'not checked, 0 of 7 rules checked' }, { label: 'Missing', value: 'Material' }],
     } as IntakeCardInput;
     const full = shadowCard(input, true).lines;
     expect([of('Company', full), of('Deadline', full), of('Check in the inbox', full)]).toEqual(['see the inbox (90 %)', 'week 3 (40 %, check)', 'phone (50 %)']);
+    // Fit and Missing (WP 4.3) stand after the reading, before the reasons.
+    expect(full.map((l) => l.label).slice(-5)).toEqual(['Fit', 'Missing', 'Unreadable files', 'Why a check', 'Shadow result']);
     // The fullest card still has room for the line of the decision.
     expect(full.length).toBeLessThan(CARD_LINES_MAX);
   });

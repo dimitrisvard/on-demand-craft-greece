@@ -96,6 +96,8 @@ export interface QuoteEdits {
   overrides?: Array<{ line_no: number; unit_price: number; note?: string }>;
   shipping?: number;
   drafts?: { subject?: string; body_text?: string };
+  /** pricing.revision of the quote the editor showed. */
+  revision?: number;
 }
 
 /** Dashboard decision (staff JWT): the page echoes agent_runs.approval_token_sha256 as read under staff RLS. */
@@ -304,7 +306,7 @@ function isNote(x: unknown): x is string {
 }
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'revision'])) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'overrides')) {
     const overrides = x.overrides;
     if (!Array.isArray(overrides)) return false;
@@ -313,7 +315,7 @@ export function isQuoteEdits(x: unknown): x is QuoteEdits {
       if (!isSafeInt(o.line_no) || !isFiniteNumber(o.unit_price) || !optional(o, 'note', isStr)) return false;
     }
   }
-  if (!optional(x, 'shipping', isFiniteNumber)) return false;
+  if (!optional(x, 'shipping', isFiniteNumber) || !optional(x, 'revision', isSafeInt)) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'drafts')) {
     const drafts = x.drafts;
     if (!isObj(drafts) || !hasOnlyKeys(drafts, [], ['subject', 'body_text'])) return false;

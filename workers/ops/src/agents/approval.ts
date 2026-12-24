@@ -13,6 +13,9 @@
 //     reminder card, then a second wait; on the second timeout onTimeout() runs and { timedOut: true } is returned.
 //     Step names: 'wait-<type>', 'remind-<type>', 'wait-<type>-reminded'. An error other than the wait timeout is
 //     rethrown (the Workflow's fail-run step handles it).
+//   - What the reminder shows can have changed since the first card: prepare() reads it inside 'remind-<type>', card()
+//     gets it, and onReminded() gets it from the step's result, so also after a restart. onReminded() is not called when
+//     no reminder was issued: the person decided on the first card then.
 //   - The reminder replaces only the card fields of output: every other output field the request step stored
 //     (line_count, quote_workflow_id, order_id, candidates, ...) is kept, so decide() applies the same limits to the
 //     reminder card as to the first one.
@@ -127,14 +130,18 @@ export async function replaceCard(env: OpsEnv, ports: Ports, run: Pick<AgentRunR
   return true;
 }
 
-export interface WaitOptions {
+export interface WaitOptions<S = unknown> {
   run_id: string;
   /** Workflow event type, e.g. 'quote-approved'. */
   type: string;
   first: WorkflowTimeoutDuration;
   second: WorkflowTimeoutDuration;
-  /** The reminder card (built when the first wait times out). */
-  card: () => CardV1;
+  /** The reminder card (built when the first wait times out), from the result of prepare() when there is one. */
+  card: (prepared?: S) => CardV1;
+  /** Reads what the reminder shows; the result is stored as a step result (no personal data). */
+  prepare?: () => Promise<S>;
+  /** The reminder went out with this. */
+  onReminded?: (prepared: S) => void;
   onTimeout: () => Promise<void>;
 }
 
@@ -155,7 +162,7 @@ export async function retireCard(ports: Ports, runId: string, messageId: unknown
 }
 
 /** Step 'remind-<type>': a reminder card and a new token, only while the run still waits on its current token. */
-async function remind(deps: { env: OpsEnv; ports: Ports }, o: WaitOptions): Promise<{ reminded: boolean; telegram_message_id: number | null }> {
+async function remind<S>(deps: { env: OpsEnv; ports: Ports }, o: WaitOptions<S>): Promise<{ reminded: boolean; telegram_message_id: number | null; prepared?: S }> {
   const { env, ports } = deps;
   const run: AgentRunRow | null = await getRun(ports.db, o.run_id);
   const currentHash = run?.approval_token_sha256 ?? null;
@@ -164,7 +171,8 @@ async function remind(deps: { env: OpsEnv; ports: Ports }, o: WaitOptions): Prom
     return { reminded: false, telegram_message_id: null };
   }
   const output = run.output ?? null;
-  const issued = await issue(env, ports, { run_id: o.run_id, card: o.card() }, { output: callerOutput(output) }, currentHash);
+  const prepared = o.prepare ? await o.prepare() : undefined;
+  const issued = await issue(env, ports, { run_id: o.run_id, card: o.card(prepared) }, { output: callerOutput(output) }, currentHash);
   if (!issued.stored) {
     // Decided between the read above and the PATCH: the reminder card that was just sent loses its buttons.
     await retireCard(ports, o.run_id, issued.telegram_message_id, issued.card, 'Already decided');
@@ -172,13 +180,13 @@ async function remind(deps: { env: OpsEnv; ports: Ports }, o: WaitOptions): Prom
     return { reminded: false, telegram_message_id: null };
   }
   await retireCard(ports, o.run_id, output?.telegram_message_id, output?.card, 'Replaced by a reminder');
-  return { reminded: true, telegram_message_id: issued.telegram_message_id };
+  return { reminded: true, telegram_message_id: issued.telegram_message_id, ...(prepared === undefined ? {} : { prepared }) };
 }
 
 /** env and ports issue the reminder (remind()) inside step 'remind-<type>'. */
-export async function waitWithReminder<T>(
+export async function waitWithReminder<T, S = unknown>(
   step: WorkflowStep,
-  o: WaitOptions,
+  o: WaitOptions<S>,
   deps: { env: OpsEnv; ports: Ports },
 ): Promise<{ event: T } | { timedOut: true }> {
   try {
@@ -187,7 +195,8 @@ export async function waitWithReminder<T>(
   } catch (error) {
     if (!isWaitTimeout(error)) throw error;
   }
-  await step.do(`remind-${o.type}`, NOTIFY, async () => remind(deps, o));
+  const reminder = (await step.do(`remind-${o.type}`, NOTIFY, (async () => remind(deps, o)) as () => Promise<Rpc.Serializable<unknown>>)) as Awaited<ReturnType<typeof remind<S>>>;
+  if (reminder.reminded && reminder.prepared !== undefined) o.onReminded?.(reminder.prepared);
   try {
     const event = await step.waitForEvent<Rpc.Serializable<T>>(`wait-${o.type}-reminded`, { type: o.type, timeout: o.second });
     return { event: event.payload as T };

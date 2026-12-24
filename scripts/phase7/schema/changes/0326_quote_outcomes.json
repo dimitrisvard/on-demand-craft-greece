@@ -1,0 +1,114 @@
+{
+  "description": "Roadmap WP 2.3: quote_outcomes (why a quote was not ordered; staff read and write, no personal data).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "quote_outcomes",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 2.3",
+        "notes": [
+          "At most one row per request, quote version and source, so a reason link counts once whichever of the four is used. reason has no CHECK; the known codes are in workers/shared/src/business/quote-outcomes.ts. free_text: the customer wrote more than the code says; the text itself stays in the mailbox. quote_version 0: a quote sent without the quote workflow. ended_at: when the quote was lost or expired, the month the reason counts in."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "quote_version",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "quote_workflow_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "free_text",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "ended_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "quote_outcomes_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "quote_outcomes_once_key",
+            "columns": [
+              "rfq_id",
+              "quote_version",
+              "source"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "quote_outcomes_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": [
+          {
+            "name": "quote_outcomes_source_check",
+            "sqlite": "\"source\" IN ('reply', 'link', 'staff')"
+          }
+        ]
+      }
+    }
+  ]
+}

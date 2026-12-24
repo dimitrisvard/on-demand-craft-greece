@@ -5,6 +5,7 @@
 //        ask      stores the request and mails the partner (the button "Send" of the dialog)
 //        cancel   closes the link; a cost that came no longer counts
 //        sample   ADMIN: the address of the page with invented data
+//        margin, save_margin   ADMIN: the margin on a partner's cost and the minimum order value (partner-cost/margin.ts)
 //   /partner-cost-page/<token>[/file/<n>]   the page itself. The site hands /partner/cost/<token> over as principal
 //        ANON (workers/site/src/partner-cost.ts); nothing else routes here.
 //        GET, HEAD   the form (?lang=<language>), or a file of it
@@ -18,15 +19,17 @@
 //   - Nothing here logs a token, an address, a file or a value.
 
 import type { Context, Hono } from 'hono';
-import { isPartnerCostBody, PARTNER_LANGUAGES, PARTNER_LINK_DAYS, type PartnerFile } from '../../../shared/src/business/partner-cost';
+import { isPartnerCostBody, PARTNER_COST_ADMIN_OPS, PARTNER_LANGUAGES, PARTNER_LINK_DAYS, type PartnerFile } from '../../../shared/src/business/partner-cost';
 import type { AgentApiError } from '../../../shared/src/agent-api';
 import { configError } from '../../../shared/src/http/env-check';
 import { jsonResponse } from '../../../shared/src/http/json';
 import { ConfigMissingError } from '../agents/config';
+import { DEFAULT_TENANT_ID } from '../agents/flags';
 import { getPartnerCost } from '../db/repos/partner-costs';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { formValues, readAnswers, valuesOf, type FormErrors, type FormValues } from '../partner-cost/form';
 import { closedPage, costPage, PAGE_HEADERS, pageFiles, type PageInput } from '../partner-cost/page';
+import { loadMargin, saveMargin } from '../partner-cost/margin';
 import { SAMPLE_CONTENT, sampleFile } from '../partner-cost/sample';
 import { ask, cancel, isOpen, linkEnabled, loadState, partnerActive, submit } from '../partner-cost/service';
 import { linkExpiry, pageLanguage } from '../partner-cost/texts';
@@ -54,6 +57,7 @@ export async function handlePartnerCost(c: Context<OpsHono>, ports: Ports): Prom
     return refuse(400, 'bad_request');
   }
   if (!isPartnerCostBody(body)) return refuse(400, 'bad_request');
+  if (PARTNER_COST_ADMIN_OPS.includes(body.op) && principal.class !== 'ADMIN') return refuse(403, 'forbidden');
   try {
     switch (body.op) {
       case 'load': {
@@ -61,8 +65,13 @@ export async function handlePartnerCost(c: Context<OpsHono>, ports: Ports): Prom
         return state ? answer(200, state) : refuse(404, 'not_found');
       }
       case 'sample':
-        if (principal.class !== 'ADMIN') return refuse(403, 'forbidden');
         return answer(200, { v: 1, ok: true, url: await partnerUrl(c.env, { kind: 'sample' }) });
+      case 'margin':
+        return answer(200, await loadMargin(ports, c.env.AGENT_TENANT_ID || DEFAULT_TENANT_ID));
+      case 'save_margin': {
+        const saved = await saveMargin(ports, c.env.AGENT_TENANT_ID || DEFAULT_TENANT_ID, principal.uid ?? null, body);
+        return saved === 'stale' ? refuse(409, 'stale') : answer(200, saved);
+      }
       case 'cancel': {
         const done = await cancel(ports, body.id);
         return done ? answer(200, done) : refuse(404, 'not_found');

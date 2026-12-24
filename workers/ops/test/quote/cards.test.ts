@@ -1,7 +1,7 @@
 // Quote cards (approval, reply confirmation, notices): business fields only, within the card limits, Telegram
 // buttons for approve/reject and won/lost/counter/ignore; and reprice() of approved edits on the draft's basis.
 import { describe, expect, it } from 'vitest';
-import { renderTelegram } from '../../src/agents/cards/index';
+import { CARD_LINES_MAX, decidedCard, renderTelegram } from '../../src/agents/cards/index';
 import { quoteCard, quoteNotice, quoteReplyCard } from '../../src/agents/cards/quote';
 import { calculateQuote, reprice } from '../../src/pricing/calc';
 import type { CatalogMaterialRow, LineInput, PricingRuleRow } from '../../src/pricing/types';
@@ -45,6 +45,48 @@ describe('quote approval card', () => {
     const incomplete = quoteCard({ ...cardInput(), variant: 'incomplete' });
     expect(incomplete.title.startsWith('Quote incomplete')).toBe(true);
     expect(incomplete.lines.some((l) => l.label === 'Action')).toBe(true);
+  });
+
+  it('names the three past quotes most alike, each quote once', () => {
+    const hit = (id: string, score: number, unit_price_eur: number, outcome: string) => ({ quote_workflow_id: id, line_no: 1, score, unit_price_eur, outcome, rfq_id: 'r', qty: 10 });
+    const similar = [{ line_no: 1, hits: [hit('a', 0.7, 7, 'lost'), hit('b', 0.95, 11, 'won')] }, { line_no: 2, hits: [hit('b', 0.9, 11, 'won'), hit('c', 0.8, 9, 'follow_up'), hit('d', 0.75, 8, 'lost')] }] as NonNullable<typeof draft.similar>;
+    const card = quoteCard({ ...cardInput(), pricing: { ...draft, similar }, similar: { lines: 5, won: 2, lost: 2 } });
+    expect(card.lines.find((l) => l.label === 'Similar quote lines')?.value).toBe('5 (won 2, lost 2): EUR 11.00 at 10 pcs, won; EUR 9.00 at 10 pcs, follow up; EUR 8.00 at 10 pcs, lost');
+  });
+
+  it('cost, margin and price per line: the margin of the price on the quote, a line without a cost, a limit', () => {
+    const cost = (line_no: number, unit_cost: number) => ({ line_no, part_id: `p${line_no}`, cannot_make: false, costs: [{ quantity: 1, unit_cost }], lead_time_days: 5, note: '', request_id: 'r', partner_id: 'x', submitted_at: '2026-10-04T10:00:00Z' });
+    const margin = { ...rules[0], id: 'm', process: 'global', rule_key: 'margin_on_partner_cost', material_match: null, value: 30, unit: 'pct' } as PricingRuleRow;
+    const quoteOf = (n: number, costs: number[]) => calculateQuote({ lines: Array.from({ length: n }, (_, i) => line({ line_no: i + 1, part_id: `p${i + 1}`, geometry: null, geometry_problem: 'cad_failed' })), rules: [...rules, margin], catalog, rules_version: 'v', country: 'DE', partner_costs: costs.map((n) => cost(n, 7)) });
+    const linesOf = (pricing: ReturnType<typeof quoteOf>) => quoteCard({ ...cardInput(), pricing, variant: 'repriced' }).lines;
+    const three = reprice(quoteOf(3, [1, 2]), { overrides: [{ line_no: 2, unit_price: 5 }] });
+    const text = linesOf(three).filter((l) => /^(Line \d|Cost per line)/.test(l.label)).map((l) => l.value).join('; ');
+    for (const part of ['cost EUR 7 · margin 30 % · price EUR 10.00', 'cost EUR 7 · margin -40 % · price EUR 5.00', 'cost not known · price open']) expect(text).toContain(part);
+    const many = linesOf(quoteOf(40, Array.from({ length: 40 }, (_, i) => i + 1)));
+    expect(many.length).toBeLessThanOrEqual(CARD_LINES_MAX);
+    const packed = many.filter((l) => l.label === 'Cost per line').map((l) => l.value);
+    expect(packed.join()).toMatch(/1: cost EUR 7 .*; \d+ more on the dashboard$/);
+    expect(packed.every((v) => v.length <= 200)).toBe(true);
+    expect(many.some((l) => l.label === 'Action')).toBe(true);
+    expect(linesOf(draft).some((l) => l.label === 'Line 1')).toBe(false);
+  });
+
+  it('a card with every row there is still says why it asks again and what the approval covers', () => {
+    const cost = { line_no: 1, part_id: 'p1', cannot_make: false, costs: [{ quantity: 1, unit_cost: 7 }], lead_time_days: 5, note: '', request_id: 'r', partner_id: 'x', submitted_at: '2026-10-04T10:00:00Z' };
+    const more = [
+      { ...rules[0], id: 'm', process: 'global', rule_key: 'margin_on_partner_cost', material_match: null, value: 30, unit: 'pct' },
+      { ...rules[0], id: 'min', process: 'global', rule_key: 'min_order_value', material_match: null, value: 100_000, unit: 'EUR' },
+    ] as PricingRuleRow[];
+    const lines = [line({ line_no: 1, part_id: 'p1' }), line({ line_no: 2, part_id: 'p2' }), line({ line_no: 3, part_id: 'p3', geometry: null, geometry_problem: 'cad_failed' })];
+    const pricing = reprice(calculateQuote({ lines, rules: [...rules, ...more], catalog, rules_version: 'v', country: 'GR', partner_costs: [cost] }), { overrides: [{ line_no: 3, unit_price: 5 }] });
+    const card = quoteCard({ ...cardInput(), pricing: { ...pricing, vat: { ...pricing.vat, mode: 'to_be_confirmed' } }, notes: { assumptions: 1, risks: 1, suggestions: 1, injection_suspected: false }, follow_ups: { days: [2, 5, 10], closing: true, confirm: false }, variant: 'repriced' });
+    const shown = decidedCard(card, { label: 'Approved', actor: 'user:x', at: new Date('2026-10-05T10:00:00Z') }).lines.map((l) => l.label);
+    // Every row is kept, and the line of the decision still has room.
+    expect(shown.slice(0, card.lines.length)).toEqual(card.lines.map((l) => l.label));
+    expect(shown.length).toBeGreaterThan(card.lines.length);
+    expect(shown.slice(0, 4)).toEqual(['Offer', 'Lines', 'Action', 'Follow-ups']);
+    expect(shown).toContain('Total net');
+    expect(shown).toEqual(expect.arrayContaining(['Line 1', 'Line 2', 'Line 3', 'VAT', 'PDF']));
   });
 
   function cardInput() {

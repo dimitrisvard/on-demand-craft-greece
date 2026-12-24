@@ -9,6 +9,7 @@
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
 //      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
+//   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
@@ -35,8 +36,10 @@
 // Every 500 is text/plain "Internal Server Error". (The task text asked for a fall-through in steps 2 and 4;
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
+import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
+import { handleQuoteReason } from './api/quote-reason';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
@@ -127,6 +130,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       const country = await handleVisitorCountry(request, env);
       if (country) return country;
     }
+    // 3a4. Answer links of a quote's closing question (src/api/quote-reason.ts).
+    if (url.pathname.startsWith(REASON_PATH)) return await handleQuoteReason(request, env);
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only

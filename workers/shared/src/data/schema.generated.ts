@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0324_order_updates+c97a0a52bf64',
+  version: '0326_quote_outcomes+13c8d8202685',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1771,6 +1771,27 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
       ],
     },
+    quote_outcomes: {
+      name: 'quote_outcomes', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['rfq_id', 'quote_version', 'source']],
+      foreignKeys: [
+        { name: 'quote_outcomes_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'quote_version', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'quote_workflow_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'reason', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'free_text', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'ended_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     quote_workflows: {
       name: 'quote_workflows', kind: 'table', origin: 'agent_layer', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2722,6 +2743,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   quote_files: [
     { name: 'quote_files_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  quote_outcomes: [
+    { name: 'quote_outcomes_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'quote_outcomes_once_key', columns: ['rfq_id', 'quote_version', 'source'], primary: false, where: null, expression: false },
   ],
   quote_workflows: [
     { name: 'quote_workflows_pkey', columns: ['id'], primary: true, where: null, expression: false },

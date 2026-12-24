@@ -65,6 +65,7 @@ import { d1Driver } from '../../../shared/src/data/driver';
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { request, isWaitTimeout, waitWithReminder } from '../agents/approval';
+import { fitLinesOfMail } from '../agents/cards/fit';
 import {
   attachedCard,
   createdCard,
@@ -706,7 +707,8 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       const contact = contactEmailFor(contactKind, row.from_email, x?.contact_email?.value ?? null, await readBodyText());
       const c = await customerCandidates(db, tenant, contact, x?.vat_id?.value ?? null);
       await updateInboundEmail(db, id, { classification: { ...tag, process: proc.process, confidence: proc.confidence, signals: proc.signals, source: proc.source } });
-      return { customer_id: c.customer_id, suggestions: c.suggestions.length, sender_masked: row.from_email ? maskEmail(row.from_email) : null };
+      const fit = await fitLinesOfMail(env, tenant, row.parsed, records, proc.process);
+      return { customer_id: c.customer_id, suggestions: c.suggestions.length, sender_masked: row.from_email ? maskEmail(row.from_email) : null, fit };
     });
 
     // 8 decide
@@ -746,6 +748,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         ...(extract.request ? { request: extract.request } : {}),
         min_confidence: latest.min_confidence,
         drawing: drawingOf(records, extract.parts),
+        fit: customer.fit,
       };
       return { mode: latest.mode, needs_card: d8.needs_card, reasons: d8.reasons as CardReason[], card };
     });

@@ -4,6 +4,7 @@ import { isHttpsUrl } from '../../../shared/src/flags/registry';
 import type { OrderMailKind } from '../../../shared/src/business/order-mails';
 import { requestLanguage, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 import type { AgentFlag } from '../agents/flags';
+import { companyName } from '../business/company';
 import { wasQuoted } from '../business/row-events';
 import { partsOf } from '../data-plane/rfq-notify';
 import { hasWonQuote, orderItems } from '../db/repos/orders';
@@ -41,9 +42,6 @@ const ORDER_COLUMNS = 'id,po_number,from_rfq_number,rfq_id,customer_id,status,pr
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null);
 const emailOf = (v: unknown): string | null => { const e = str(v); return e && e.length <= 254 && EMAIL_RE.test(e) ? e : null; };
 
-/** A request without company and name carries the e-mail address instead (withCompanyFallback); no card shows it. */
-const companyOf = (v: unknown): string | null => (emailOf(v) ? null : str(v));
-
 async function byId(db: Db, table: string, columns: string, id: unknown): Promise<Row | null> {
   if (typeof id !== 'string') return null;
   return (await db.select(table, { columns, filters: [['id', 'eq', id]], limit: 1 }))[0] ?? null;
@@ -80,7 +78,7 @@ export async function orderFacts(db: Db, id: string): Promise<OrderFacts | null>
   return {
     id,
     number: numberOf(order.po_number) ?? numberOf(order.from_rfq_number) ?? `PO-${id.slice(0, 8).toUpperCase()}`,
-    company: companyOf(rfq?.company_name) ?? companyOf(customer?.company_name) ?? '',
+    company: companyName(rfq?.company_name) ?? companyName(customer?.company_name) ?? '',
     email: fromRfq ?? emailOf(customer?.email),
     name,
     language: requestLanguage({ language: source?.language, partsDetails: rfq?.parts_details, country: rfq?.country ?? customer?.country }),
