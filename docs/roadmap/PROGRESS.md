@@ -7,7 +7,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 
 | # | Package | State | Deployed |
 |---|---|---|---|
-| 1 | WP 0 Ground truth | in progress | |
+| 1 | WP 0 Ground truth | done | 24 Dec, ops `86b6c28b` |
 | 2 | WP 0.1 Secret scan | done | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -21,6 +21,9 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `redact()` or `label()`.
 - Provider keys: Workflow `provider-check` (`workers/ops/src/workflows/provider-check.ts`). A new provider = one entry in
   `checks` there and its name in `PROVIDERS` of `diagnostics.mjs`.
+
+Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
+pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
 
 ## Entries
 
@@ -43,21 +46,22 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   New Workflow `provider-check` in microns-ops, started by hand only, one call per provider, fixed words as result.
 - **Checked:** unit tests of every answer mapping and of the log filters; the queries run on the migrated test schema.
   Against Cloudflare itself only after the deploy: the API paths and what the token may read.
-- **Flags:** none. **Migrations:** none. **Deploy:** pending
+- **Flags:** none. **Migrations:** none. **Deploy:** 24 December, live
 - **Provider key results** go into the message to the owner, not into this file (PLAN rule 12).
 
-State on 24 December 2026 (`pending` = to be filled from the first diagnostics run):
+State on 24 December 2026 (diagnostics run 51596688462):
 
 | # | Item | State |
 |---|---|---|
-| 1 | Commit each Worker runs | pending |
-| 2 | Feature flags (enabled, value) and KV mirror | pending |
-| 3 | Optional secrets present on microns-ops (names) | pending |
+| 1 | Commit each Worker runs | main `2d9ec5a` on both. ops version `86b6c28b-f570-449d-9034-fd19e5010549`. Site version of 18 December (rollback target before this run): `cc7f125f-a25d-4a8a-8d30-7e506bc16bc1` |
+| 2 | Feature flags (enabled, value) and KV mirror | on: `agent.content_daily` (assist; generate, translate, fix_links, sitemap), `seo.strict_404`. All other 11 off. KV mirror: 7 match, 6 absent and off, 0 differ |
+| 3 | Optional secrets present on microns-ops (names) | read; in the message to the owner (rule 12) |
 | 4 | Provider keys | in the message to the owner |
-| 5 | AI Gateway: Gemini route, one Anthropic call | pending |
-| 6 | Email Routing on `rfq.micronshub.eu`, authserv-id | pending |
-| 7 | Counts: inbound mail, agent runs, quotes, pricing rules, leads, requests, orders | pending |
-| 8 | Deploy result visible from the session | pending |
-| 9 | Open rows of `OWNER-TASKS.md` and `MANUAL_STEPS.md` OW-9 to OW-26 | pending |
+| 5 | AI Gateway: Gemini route, one Anthropic call | Anthropic call passes. Gemini route still answers 402: nothing in this run may depend on Gemini |
+| 6 | Email Routing on `rfq.micronshub.eu`, authserv-id | OW-9 open: the subdomain has no MX record. authserv-id not pinned (`CF_AUTHSERV_ID = null`), so every sender counts as unverified. The CI token may not read Email Routing |
+| 7 | Counts: inbound mail, agent runs, quotes, pricing rules, leads, requests, orders | inbound mail 0, quote workflows 0, pricing rules 0 (OW-13 open), requests since 11 December 0, orders 2, leads of 30 days 50 (Hacker News, before 24 Dec), 3,794 failed translation runs up to 17 December (the 402) |
+| 8 | Deploy result visible from the session | yes: job results, logs and production pages |
+| 9 | Open rows of `OWNER-TASKS.md` and `MANUAL_STEPS.md` OW-9 to OW-26 | done: OW-2, 3, 4, 5, 8, 12 (lifecycle `email/` 90 days). Open: OW-9, 10 (reply attribution), 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 26. Superseded: OW-11, 21. When reported: OW-25. OWNER-TASKS: A3 done, A1 done in effect (deploys run without a click), section B open except what `FACTS.md` confirms |
 
-Owner steps that block stages 1 and 2: pending
+Owner steps that block switching on (not building) stages 1 and 2: provider keys, OW-9, OW-13, OW-14, OW-18, OW-19.
+CI token: can list Vectorize indexes, queues and lifecycle rules; creating is untested; Email Routing is not permitted.
