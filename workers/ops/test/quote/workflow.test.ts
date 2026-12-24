@@ -8,14 +8,15 @@ import type { CardV1 } from '../../src/agents/cards/index';
 import type { QuoteDrafts } from '../../src/workflows/quote';
 import { DEFAULT_FOLLOW_UP_DAYS, followUpDays, quoteLanguage } from '../../src/workflows/quote';
 import type { QuoteStatus } from '../../src/db/repos/quote-workflows';
+import { attachToOpenQuote } from '../../src/partner-cost/quote';
 import type { PricingV1 } from '../../src/pricing/types';
 import { checkList, sorted } from '../helpers/check-lists';
 import { pdfText } from '../helpers/pdf-text';
 import { FakeStep } from '../helpers/fake-step';
 import { RecordingLogger, assertNoSecretsLogged } from '../helpers/recorders';
 import type { FakeQueue } from '../helpers/agent-env';
-import { DecidingStep, addressesIn, decideAndDeliver, harness, INSTANCE, runCase, seedReply, STAFF, waitingHash, type QuoteHarness } from './harness';
-import { CONTACT_EMAIL, FILE_1, JOB_1, PART_1, PART_2, QWID, RFQ_ID, RFQ_NUMBER, TENANT } from './seed';
+import { DecidingStep, addressesIn, decideAndDeliver, harness, INSTANCE, mailWords, runCase, seedReply, STAFF, waitingHash, type QuoteHarness } from './harness';
+import { CONTACT_EMAIL, FILE_1, JOB_1, PART_1, PART_2, QWID, RFQ_ID, RFQ_NUMBER, TENANT, MARGIN_RULE_ROW, partnerCostRow } from './seed';
 
 const quoteRow = (h: QuoteHarness) => h.ports.db.rows('quote_workflows', ['id', 'eq', QWID])[0];
 const runs = (h: QuoteHarness) => h.ports.db.rows('agent_runs');
@@ -202,6 +203,271 @@ describe('approval decisions', () => {
     };
     await runCase(h, { step });
     expect(quoteRow(h)).toMatchObject({ approved_by: 'telegram:4242', approved_via: 'telegram' });
+  });
+});
+
+describe('price from the cost of a partner (roadmap WP 4.2)', () => {
+  const both = [[1, PART_1, 20, 7.77], [2, PART_2, 5, 7.77]] as Array<[number, string, number, number]>;
+  function costed(o: { rule?: boolean; flag?: boolean; costs?: typeof both } = {}): QuoteHarness {
+    const h = harness({ cncPart: true });
+    if (o.flag !== false) h.kv.setJson('quote.partner_cost_link', { enabled: true, value: {}, rev: 1 });
+    if (o.rule !== false) h.ports.db.tables.pricing_rules.push(MARGIN_RULE_ROW);
+    h.ports.db.seed('partner_cost_requests', o.costs?.length === 0 ? [] : [partnerCostRow(o.costs ?? both)]);
+    return h;
+  }
+  const late = async (h: QuoteHarness, cost: number, n: number) => {
+    h.ports.db.tables.partner_cost_requests.push(partnerCostRow([[2, PART_2, 5, cost]], n));
+    return attachToOpenQuote(h.ports.db, RFQ_ID, h.ports.clock.now());
+  };
+  const titles = (h: QuoteHarness) => h.ports.telegram.cards.map((c) => c.card.title.split(' RFQ')[0]);
+  const sentPdf = async (h: QuoteHarness) => pdfText(new Uint8Array(Buffer.from(h.ports.mailer.sent[0].attachments?.[0].content_base64 ?? '', 'base64')));
+
+  it('the card shows cost, margin and price per line; an approval sends the price and nothing about cost or margin', async () => {
+    const h = costed();
+    await runCase(h, { decisions: { 'quote-approved': [{ verb: 'approve' }] } });
+    const card = h.ports.telegram.cards[0].card;
+    expect(card.lines.filter((l) => /^Line \d/.test(l.label)).map((l) => l.value)).toEqual(Array(2).fill('cost EUR 7.77 · margin 37 % · price EUR 12.34'));
+    expect(card.lines.find((l) => l.label === 'Margin')).toBeUndefined();
+    expect(pricingOf(h)).toMatchObject({ complete: true, manual_lines: [], subtotal: 308.5, lines: [{ unit_price: 12.34, line_total: 246.8 }, { unit_price: 12.34, line_total: 61.7 }] });
+
+    // PLAN rule 16: the offer, every mail, the request the portal reads, the model and the log
+    expect(h.ports.mailer.sent.map((m) => String(m.idempotency_key).split('/').pop())).toEqual(['send', 'fu1', 'fu2', 'fu3', 'closing']);
+    const parts = h.ports.db.rows('rfqs', ['id', 'eq', RFQ_ID])[0].parts_details;
+    const outside = [await sentPdf(h), ...h.ports.mailer.sent.map(mailWords), JSON.stringify(parts)];
+    expect(outside[0]).toMatch(/12[.,]34/);
+    expect(parts).toMatchObject([{ unit_price: 12.34 }, { unit_price: 12.34 }]);
+    for (const text of outside) {
+      expect(text).not.toMatch(/7[.,]77|37 ?%|inside note/);
+      expect(text).not.toMatch(/margin|partner_cost|partner_price|unit_cost/i);
+    }
+    expect(JSON.stringify(h.llm.users)).not.toMatch(/7[.,]77|37 ?%|0\.37\b|inside note|partner_/);
+    expect(JSON.stringify([...(h.ports.vector.namespaces.get(TENANT)?.values() ?? [])])).not.toMatch(/7\.77|margin|partner/i);
+  });
+
+  it('no rule, or the switch off: every price is what it was without partners', async () => {
+    const plain = costed({ costs: [], rule: false, flag: false });
+    const approve = { decisions: { 'quote-approved': [{ verb: 'approve' as const, edits: { overrides: [{ line_no: 2, unit_price: 42 }] } }] } };
+    await runCase(plain, approve);
+    const prices = (h: QuoteHarness) => pricingOf(h).lines.map((l) => [l.suggested_unit_price, l.unit_price]);
+    for (const o of [{ rule: false }, { flag: false }]) {
+      const h = costed(o);
+      await runCase(h, approve);
+      expect(prices(h)).toEqual(prices(plain));
+      expect(h.ports.telegram.cards[0].card.lines).toEqual(plain.ports.telegram.cards[0].card.lines);
+      expect(pricingOf(h)).not.toHaveProperty('revision');
+      expect(pricingOf(h).total_net).toBe(pricingOf(plain).total_net);
+    }
+  });
+
+  it('an approval on an old Telegram card never sends prices that came after it: a new card asks again', async () => {
+    const h = costed();
+    const step = new DecidingStep();
+    let waits = 0;
+    step.hook = async (type) => {
+      if (type !== 'quote-approved') return;
+      if (++waits === 1) expect(await late(h, 9.19, 2)).toBe('none'); // dearer than the first partner: no new price
+      if (waits === 1) {
+        h.ports.db.tables.partner_cost_requests[0].status = 'cancelled';
+        expect(await attachToOpenQuote(h.ports.db, RFQ_ID, h.ports.clock.now())).toBe('prices');
+        // line 1 has no cost now and falls back to the calculator; line 2 costs more
+      }
+      const card = h.ports.telegram.cards.at(-1);
+      const { decide } = await import('../../src/agents/decision');
+      h.workflow.ensure(INSTANCE);
+      const before = h.workflow.instances.get(INSTANCE)?.calls.length ?? 0;
+      expect((await decide(h.env, h.ports, { channel: 'telegram', actor: 'telegram:4242', token: card?.token ?? '', code: 'ok' })).ok).toBe(true);
+      const call = h.workflow.instances.get(INSTANCE)?.calls.slice(before).find((c) => c.method === 'sendEvent');
+      if (waits === 2) expect(h.ports.mailer.sent).toHaveLength(0);
+      if (waits === 2) expect(quoteRow(h)).toMatchObject({ status: 'awaiting_approval' });
+      if (waits === 2) expect(quoteRow(h).approved_by ?? null).toBeNull();
+      step.sendEvent('quote-approved', (call?.args as { payload: unknown }).payload);
+    };
+    await runCase(h, { step });
+    expect(titles(h)).toEqual(['Quote draft', 'New prices: quote draft']);
+    expect(h.ports.telegram.cards[1].card.lines.find((l) => l.label === 'Cost per line')?.value).toContain('2: cost EUR 9.19 · margin 37 % · price EUR 14.59');
+    expect(pricingOf(h)).toMatchObject({ revision: 1, lines: [{ unit_price: 8.62 }, { unit_price: 14.59 }] });
+    expect(await sentPdf(h)).toMatch(/14[.,]59/);
+    expect(quoteRow(h)).toMatchObject({ approved_by: 'telegram:4242' });
+  });
+
+  it('the dashboard approval names the prices it showed: the new ones are sent at once, old ones ask again and keep the edits', async () => {
+    for (const seen of [1, undefined]) {
+      const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
+      const step = new DecidingStep();
+      let waits = 0;
+      step.hook = async (type) => {
+        if (type !== 'quote-approved') return;
+        if (++waits === 1) expect(await late(h, 9.19, 2)).toBe('prices');
+        const edits = { overrides: [{ line_no: 1, unit_price: 20 }] };
+        await decideAndDeliver(h, step, waits === 1 ? { verb: 'approve', edits: { ...edits, ...(seen ? { revision: seen } : {}) } } : { verb: 'approve', edits: { revision: 1 } });
+      };
+      await runCase(h, { step });
+      expect(titles(h), String(seen)).toEqual(seen ? ['Quote draft'] : ['Quote draft', 'New prices: quote draft']);
+      expect(pricingOf(h)).toMatchObject({ complete: true, lines: [{ unit_price: 20 }, { unit_price: 14.59 }] });
+      const text = await sentPdf(h);
+      expect(text).toMatch(/20[.,]00/);
+      expect(text).toMatch(/14[.,]59/);
+      const { createHash } = await import('node:crypto');
+      expect(createHash('sha256').update(Buffer.from(h.ports.mailer.sent[0].attachments?.[0].content_base64 ?? '', 'base64')).digest('hex')).toBe(quoteRow(h).pdf_sha256);
+    }
+  });
+
+  it('the reminder shows the prices of its day, also after a restart, and an approval on it sends them', async () => {
+    for (const crash of [false, true]) {
+      const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
+      const step = new DecidingStep();
+      const { decide } = await import('../../src/agents/decision');
+      const hook = (s: DecidingStep) => async (type: string, name: string) => {
+        if (name === 'wait-quote-approved' && !s.cache.has('remind-quote-approved#1')) expect(await late(h, 9.19, 2)).toBe('prices');
+        if (name !== 'wait-quote-approved-reminded' || type !== 'quote-approved') return;
+        if (crash && s === step) throw new Error('instance restarted');
+        h.workflow.ensure(INSTANCE);
+        expect((await decide(h.env, h.ports, { channel: 'telegram', actor: 'telegram:4242', token: h.ports.telegram.cards[1].token ?? '', code: 'ok' })).ok).toBe(true);
+        const call = h.workflow.instances.get(INSTANCE)?.calls.findLast((c) => c.method === 'sendEvent');
+        s.sendEvent('quote-approved', (call?.args as { payload: unknown }).payload);
+      };
+      step.hook = hook(step);
+      if (crash) step.crashAt('fail-run'); // the instance dies here: nothing is written about it
+      const first = runCase(h, { step });
+      if (crash) await expect(first).rejects.toThrow('fail-run');
+      else await first;
+      expect(titles(h).slice(0, 2)).toEqual(['Quote draft', 'Reminder: quote draft']);
+      const lines = h.ports.telegram.cards[1].card.lines;
+      expect(lines.find((l) => l.label === 'Lines')?.value).toBe('2');
+      expect(lines.find((l) => l.label === 'Line 2')?.value).toBe('cost EUR 9.19 · margin 37 % · price EUR 14.59');
+      if (crash) {
+        // The instance runs again from the stored step results: the reminder is not issued a second time.
+        const again = new DecidingStep({ cache: step.cache });
+        again.hook = hook(again);
+        await runCase(h, { step: again });
+      }
+      expect(titles(h).filter((t) => /quote draft/i.test(t)), String(crash)).toEqual(['Quote draft', 'Reminder: quote draft']);
+      expect(await sentPdf(h)).toMatch(/14[.,]59/);
+      expect(quoteRow(h)).toMatchObject({ approved_by: 'telegram:4242' });
+    }
+  });
+
+  it('an approval of the first card that crosses the reminder never counts for the newer prices', async () => {
+    const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
+    const step = new DecidingStep();
+    const { decide } = await import('../../src/agents/decision');
+    const token = () => h.ports.telegram.cards.at(-1)?.token ?? '';
+    const approve = async (t: string) => {
+      h.workflow.ensure(INSTANCE);
+      expect((await decide(h.env, h.ports, { channel: 'telegram', actor: 'telegram:4242', token: t, code: 'ok' })).ok).toBe(true);
+      const call = h.workflow.instances.get(INSTANCE)?.calls.findLast((c) => c.method === 'sendEvent');
+      step.sendEvent('quote-approved', (call?.args as { payload: unknown }).payload);
+    };
+    // The first card is approved while the reminder is being sent, so the reminder is not stored.
+    const send = h.ports.telegram.sendCard.bind(h.ports.telegram);
+    h.ports.telegram.sendCard = async (card, t) => {
+      if (card.title.startsWith('Reminder')) await approve(token());
+      return send(card, t);
+    };
+    step.hook = async (_type, name) => {
+      if (name !== 'wait-quote-approved') return;
+      if (titles(h).length === 1) expect(await late(h, 9.19, 2)).toBe('prices');
+      else {
+        expect(h.ports.mailer.sent).toHaveLength(0);
+        await approve(token());
+      }
+    };
+    await runCase(h, { step });
+    expect(titles(h).filter((t) => /quote draft/i.test(t))).toEqual(['Quote draft', 'Reminder: quote draft', 'New prices: quote draft']);
+    expect(await sentPdf(h)).toMatch(/14[.,]59/);
+  });
+
+  it("a partner's note stays on the row and is in no step result", async () => {
+    for (const flagOff of [false, true]) {
+      const h = costed();
+      const step = new DecidingStep();
+      // The switch goes off after the calculation: the note that is on the row already stays there.
+      step.beforeDo = (n) => {
+        if (flagOff && n === 'draft-pdf') h.kv.setJson('quote.partner_cost_link', { enabled: false, value: {}, rev: 2 });
+      };
+      let waits = 0;
+      step.hook = async (type) => {
+        if (type !== 'quote-approved') return;
+        if (++waits === 1 && !flagOff) {
+          h.ports.db.tables.partner_cost_requests[0].status = 'cancelled';
+          expect(await late(h, 9.19, 2)).toBe('prices');
+        }
+        await decideAndDeliver(h, step, { verb: 'approve', edits: { overrides: [{ line_no: 1, unit_price: 20 }], ...(waits > 1 ? { revision: 1 } : {}) } });
+      };
+      await runCase(h, { step });
+      expect(h.ports.mailer.sent.length).toBeGreaterThan(0);
+      expect(pricingOf(h).lines[1].partner_cost?.note).toBe('inside note');
+      for (const [key, value] of step.cache) expect(JSON.stringify(value) ?? '', key).not.toContain('inside note');
+    }
+  });
+
+  it('a rule that was changed on a later day than the request of the quote counts', async () => {
+    const h = costed();
+    const rules = h.ports.db.tables.pricing_rules;
+    rules.splice(rules.indexOf(MARGIN_RULE_ROW), 1);
+    const step = new DecidingStep();
+    step.beforeDo = (n) => {
+      if (n !== 'price') return;
+      h.ports.clock.advance(86_400_000);
+      const at = h.ports.clock.now().toISOString().slice(0, 10);
+      for (const r of rules) if (r.rule_key === 'min_order_value') r.is_active = false;
+      rules.push({ ...MARGIN_RULE_ROW, id: 'rule-margin-2', version: 2, valid_from: at }, { ...MARGIN_RULE_ROW, id: 'rule-min-2', rule_key: 'min_order_value', value: 400, unit: 'EUR', version: 2, valid_from: at });
+    };
+    await runCase(h, { step, decisions: { 'quote-approved': [{ verb: 'approve' }] } });
+    expect(pricingOf(h)).toMatchObject({ subtotal: 308.5, min_order_surcharge: 91.5, basis: { min_order_value: 400 }, lines: [{ unit_price: 12.34 }, { unit_price: 12.34 }] });
+  });
+
+  it('a cost whose write crossed the one of the draft is on the first card', async () => {
+    const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
+    const step = new DecidingStep();
+    step.beforeDo = (n) => {
+      if (n === 'request-approval') h.ports.db.tables.partner_cost_requests.push(partnerCostRow([[2, PART_2, 5, 9.19]], 2));
+    };
+    await runCase(h, { step, decisions: { 'quote-approved': [{ verb: 'approve', edits: { revision: 1 } }] } });
+    expect(titles(h)).toEqual(['Quote draft']);
+    expect(h.ports.telegram.cards[0].card.lines.find((l) => l.label === 'Line 2')?.value).toContain('EUR 14.59');
+    expect(await sentPdf(h)).toMatch(/14[.,]59/);
+  });
+
+  it('a cost that comes while the draft is written is in the PDF and on the first card, also after a crash', async () => {
+    for (const [name, crash] of [['draft-pdf', false], ['request-approval', false], ['draft-pdf', true], ['request-approval', true], ['apply-edits', true]] as const) {
+      const h = costed({ costs: [[1, PART_1, 20, 7.77]] });
+      const step = new DecidingStep();
+      let done = false;
+      step.beforeDo = (n) => {
+        if (n !== name || done) return;
+        done = true;
+        h.ports.db.tables.partner_cost_requests.push(partnerCostRow([[2, PART_2, 5, 9.19]], 2));
+      };
+      if (name === 'request-approval') {
+        const first = step.beforeDo;
+        const plainDo = step.do.bind(step) as (n: string, ...a: unknown[]) => Promise<unknown>;
+        (step as unknown as { do: typeof plainDo }).do = async (n, ...a) => {
+          const was = done;
+          first(n);
+          if (!was && done) await attachToOpenQuote(h.ports.db, RFQ_ID, h.ports.clock.now());
+          return plainDo(n, ...a);
+        };
+      }
+      const decisions = { 'quote-approved': [{ verb: 'approve' as const, edits: name === 'request-approval' ? { revision: 1 } : undefined }] };
+      if (crash) step.crashAt(name);
+      let run = await runCase(h, { step, decisions });
+      if (crash) {
+        expect(run.result.outcome, name).toBe('failed');
+        for (const key of [...step.cache.keys()]) if (key.startsWith('fail-run#')) step.cache.delete(key);
+        const again = step.replay() as DecidingStep;
+        if (name === 'apply-edits') run = await runCase(h, { step: again });
+        else {
+          again.sendEvent('quote-approved', { verb: 'approve', actor: STAFF, channel: 'dashboard', ...(name === 'request-approval' ? { revision: 1 } : {}) });
+          run = await runCase(h, { step: again });
+        }
+      }
+      if (name !== 'apply-edits') {
+        expect(pricingOf(h).lines[1].unit_price, `${name} ${crash}`).toBe(14.59);
+        expect(await sentPdf(h), `${name} ${crash}`).toMatch(/14[.,]59/);
+        expect(h.ports.telegram.cards.find((c) => c.card.title.startsWith('Quote draft'))?.card.lines.find((l) => l.label === 'Line 2')?.value, `${name} ${crash}`).toContain('EUR 14.59');
+      }
+    }
   });
 });
 

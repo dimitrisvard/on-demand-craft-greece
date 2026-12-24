@@ -203,6 +203,11 @@ export async function runCase(h: QuoteHarness, o: RunOptions = {}): Promise<{ re
   return { result, step };
 }
 
+/** The words of a sent mail: no attachment, style sheet or signed answer link (a signature may contain any digits). */
+export function mailWords({ attachments: _a, ...mail }: AgentTestPorts['mailer']['sent'][number]): string {
+  return JSON.stringify(mail).replace(/\/api\/quote-reason\/[^\s"'<\\]+/g, '').replace(/style=\\?"[^"]*"/g, '');
+}
+
 /** Every e-mail-address-shaped string in a JSON value. */
 export function addressesIn(value: unknown): string[] {
   return JSON.stringify(value ?? null).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g) ?? [];

@@ -15,6 +15,8 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | |
 | 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | |
+| 19 | WP 4.1 Partner cost link | done, needs owner test | |
+| 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -104,6 +106,27 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   GET shows one button, only POST writes. `withdrawDraft()` takes a draft back that is out of date. First real entry of
   `DRAFT_SENDERS`: `workers/ops/src/drafts/quote-follow-up.ts`.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
+- **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
+  gives every answered line (`costs: [{ quantity, unit_cost }]` in EUR without VAT, `lead_time_days`, `note`, `cannot_make`);
+  `lineCostOf(line, costs)` in `workers/shared/src/business/partner-cost.ts` picks the one that counts.
+  `partner_cost` and `partner_price` of a pricing line are staff data: never on the PDF, in a mail or on a public page.
+- **Price from a partner's cost** (WP 2.4 builds on it): `partnerPriceFor(line, qty, costs, rules)` in
+  `workers/ops/src/pricing/calc.ts` is pure and works for one line and one quantity; it answers `{ partner_cost,
+  partner_price }`, without a price when the cost or the rule is missing. Rounding exists once: `priceFromCost(cost,
+  margin)` in the shared business file (margin = share of the price, up to the full cent). The minimum order value is the
+  global rule `min_order_value`, once per quote as its own line, never inside a unit price.
+- A draft that is already with the owner changes only through `attachPartnerCosts(draft, costs, rules)`; when prices change,
+  `pricing.revision` rises. An approval counts only for the revision the person saw (step `apply-edits`), else a new card
+  asks again. New code that changes prices of an open draft must raise it too.
+- Partner notes are free text and stay on the row: a Workflow step returns a pricing only through `withoutPartnerNotes()`
+  (`workers/ops/src/partner-cost/quote.ts`) and writes one only from the stored pricing.
+- A reminder card that must show fresh data: options `prepare` and `onReminded` of `waitWithReminder()` (`agents/approval.ts`).
+- Margin and minimum are rows of `pricing_rules`, read and saved by `workers/ops/src/partner-cost/margin.ts` (operations
+  `margin` and `save_margin` of `POST /api/agent/partner-cost`, admin only). A new value is a new row, the old one is
+  switched off, never changed.
+- A page flag that visitors must not learn of has `internal: true` in `FLAG_REGISTRY`; `GET /api/site-flags` leaves it out.
+- `customerDataIn(text, customerNames(...))` (same business file) finds a customer's name, mail, phone or web address in a
+  text that goes to a third party. It misses national numbers without a leading 0 and other spellings: a person still reads it.
 
 Known red job that is not a deploy failure: the fast SEO audit after each deploy reports `og_image` (shared preview
 pictures); it was red before this run. The nightly full audit also reports `unknown_404` (7 of 10).
@@ -116,8 +139,27 @@ What visitors can see without a switch; newest last.
 - WP 1.3: a new address `GET /api/site-flags` answers the list of page flags that are on (empty today). No page asks it yet.
 - WP 2.3: new addresses `/api/quote-reason/<signed link>`. They work only for links in the closing question, which goes out
   only with `agent.quote` on; anything else answers 404 with a short page.
+- WP 4.1: one example page for production partners with invented data, under a signed address that only an admin sees in the
+  dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
+
+### WP 2.3 and WP 4.2 joined
+
+Both packages change the quote Workflow, so they became one branch. What holds only together:
+
+- A quote priced from a partner's cost, also one that was priced again while its card waited, gets the same three follow-ups and
+  the closing question. Those mails, their drafts and the model input have no cost, margin or partner note (tested).
+- The approval card says "Follow-ups" and "Cost per line". With both, a long card could lose the row that says why it asks again,
+  because a card keeps 12 rows. That row now stands third.
+- The second check of a switched-off flag now has its own step name (`flag-<step>-on2`). Before, it had the name of the next
+  round's first check (`flag-approval-2`, `flag-fu1-2`), and "Retry" restarts a run by step name.
+- **Checked:** `workers/ops/test/quote/partner-price-follow-ups.test.ts` (new price while the card waits, one tap each, a "no", a crash and
+  restart before a follow-up, flag off when one is due, replay from stored results), card, editor; the tests of the touched areas and all type
+  checks. The complete suite runs at landing.
+- **Open point:** an offer is valid from the day its draft was made. Each new price gives the card up to 14 more days, so a quote can
+  be approved after its own end of validity. It then goes out with the old date and gets no follow-up.
+- **Deploy:** pending, with the two packages.
 
 ### WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason
 
@@ -144,11 +186,66 @@ What visitors can see without a switch; newest last.
   `check.sh` green before the review; after its fixes all but one test, the simulated week of `run-schedule.test.ts`, which timed out
   on the busy machine and passed alone.
 - **Flags:** `agent.quote` (not switched), new field `follow_up_confirm` (off). `value.prompts` `{"cover_email": "v1"}` goes back to two
-  follow-ups. **Migrations:** 0314 (table), 0315 (days). **Deploy:** pending; ops first (the site passes the links on)
+  follow-ups. **Migrations:** two, the table and the days. **Deploy:** pending; ops first (the site passes the links on)
 - **Tests changed on purpose:** number of follow-ups, a question now stops them, last wait and expiry, prompt versions and the
   model fixture, "no sender registered", lists of tables and policies.
 - **Not checked:** the texts of the real model, real mail, `test/t2/*` (prompt versions updated, not run), translations by native speakers.
 - **Owner:** `OWNER-TASKS.md` C7.
+
+### WP 4.2 Quote drafting from the partner cost
+
+- **Changed:** a partner's cost makes the price of the line: cost ÷ (1 − margin), rounded up to the cent. It wins over the
+  calculator, whose price stays beside it; a price typed by a person wins over both. No cost for a line, a cost of 0 or a
+  price above 10 million: priced by hand.
+- **No rule, no price:** without a margin nothing changes against WP 4.1. The owner enters margin (0 to below 100 %) and
+  minimum order value (EUR) on the card "Ask partners for cost", admin only. Empty is allowed, nothing is proposed.
+- **Minimum order value:** the existing rule, once per quote before shipping and VAT, for every quote, as its own line. It is
+  not spread over the lines.
+- **Approval:** the card shows cost, margin and price per line (more lines than fit are counted) and the three past quotes
+  most alike. The editor shows the same, with links, the margin of the price being typed and a warning below cost.
+- **A cost that comes while a card waits** changes the draft and tells the owner. An approval of the old card then sends
+  nothing: his edits are kept and a new card shows the new prices. Before, it would have sent prices he had not seen.
+  The reminder after 7 days shows the prices of its day.
+- **A new margin or minimum** counts for every draft that is calculated from then on, also when its request is older, and for
+  costs that come from then on; saving does not touch drafts that are already calculated.
+- **Quote editor:** on a phone only the table scrolls sideways now; before, the whole dialog did.
+- **Rule 16:** tests look for cost, margin and partner note in the offer PDF, the three mails to the customer, the parts the
+  portal reads, the portal's offer call, the partner page and mails, the model input and the search index. The built bundle
+  has no rule and no value; the form loads them after sign-in.
+- **Flags:** none new. Costs come only with `quote.partner_cost_link` (off). **Migrations:** none.
+- **Deploy:** pending. microns-ops first; with an older ops the form says that the margin could not be loaded.
+- **Checked:** tests of the rules, calculator, rule rows and draft over the migrated database, the Workflow (late cost before
+  and after the card, reminder, old Telegram card, old editor, crash and restart, rule changed on a later day, step results), card, gate, form, editor; type checks; build.
+  Browser at 390 and 1280 px with made-up server answers (`screenshots/wp-4-2-*`).
+- **Not checked:** a real quote with a real partner's cost, real Telegram.
+- **Owner:** C9 in `docs/rebuild/OWNER-TASKS.md` (part of OW-13).
+
+### WP 4.1 Partner cost link
+
+- **Changed:** "Ask partner for cost" on a request and in the quote editor. The dialog shows every text, file and mail; staff
+  choose partner, language, lines, up to 5 quantities and files, and confirm that they looked at the files. Only "Send to
+  partner" sends. The partner opens a signed link (open 7 days, to the end of the last day, no login) and enters cost per
+  piece, lead time, note or "cannot make this". He can correct his answer until the link closes. Staff can withdraw a link.
+- **After an answer:** one Telegram message, and cost, lead time and note stand beside the line of the open quote draft. The
+  price is not changed (that is WP 4.2). A partner asked twice counts with his newest answer; the same answer sent twice is
+  told once. One reminder after 24 hours, when staff left it ticked; the card says when it could not be sent.
+- **Partner set inactive or deleted:** no mail, no reminder, his open links answer 410.
+- **Customer data:** the page has only the technical fields of the dialog. The server refuses a text in which it finds the
+  customer's company or contact name, a mail, phone or web address; it cannot know every spelling, so staff read the texts.
+  Files get neutral names. What is inside a file is not checked by code: staff confirm it.
+- **Languages:** the 14 of the site and Greek, for page and mails. Proposed from the partner's country; Greece gets Greek.
+- **Example page:** the same page with two invented parts, signed with a key derived from a server secret. The address is on the
+  card of the switch (admin only). Works with the flag off, stores nothing. The page runs no script.
+- **Flags:** `quote.partner_cost_link`, off. Off again: no mail, no reminder, open links close.
+- **Migrations:** two, the table `partner_cost_requests` and the flag row. Additive.
+- **Deploy:** pending. microns-ops first; an older ops answers 404 and the site then serves what it served before.
+- **Checked:** tests of the shared rules, ops (asking, page, answer, draft, reminder, switch over the migrated database), site
+  gate and route, dashboard component; type checks; build. Browser at 390 and 1280 px: page in 6 languages (server output,
+  answered from files) and dashboard (all server answers were made up). Screenshots `wp-4-1-*`.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, action IDs (AG-8) and instant notices.
+- **Not checked:** a real mail to a partner, a real request, a PDF preview on a phone. The 15 translations, Greek included, were
+  not read by a native speaker.
+- **Owner:** C8 in `docs/rebuild/OWNER-TASKS.md`.
 
 ### WP 1.5 Intake routing for mail that is not an RFQ
 

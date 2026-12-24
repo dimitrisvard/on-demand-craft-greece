@@ -26,6 +26,7 @@ import { register as registerFundedStartups } from './routes/funded-startups';
 import { register as registerGsc } from './routes/gsc';
 import { register as registerMarketing } from './routes/marketing';
 import { register as registerNotifications } from './routes/notifications';
+import { register as registerPartnerCost } from './routes/partner-cost';
 import { register as registerScanDirectory } from './routes/scan-directory';
 import { register as registerScrape } from './routes/scrape';
 import { register as registerTenderScan } from './routes/tender-scan';
@@ -77,6 +78,7 @@ registerScrape(app);
 registerScanDirectory(app);
 registerAgent(app);
 registerQuoteReason(app);
+registerPartnerCost(app);
 registerCadCompat(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));

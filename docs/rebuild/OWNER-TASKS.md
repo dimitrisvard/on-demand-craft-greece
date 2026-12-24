@@ -140,6 +140,19 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
   on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
   check Dashboard → Analytics → **Lost reasons by month**. There you can also set the reason yourself.
+- **C8 Partner cost link:** Settings → Automation flags → **Ask partners for cost**.
+  1. Tap **Show the example address**, choose Greek and open it. The parts are invented and nothing is saved.
+  2. Send the address to your partner and ask him what is unclear or missing. The switch can stay off for this.
+  3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,
+     **Ask partner for cost** shows the whole mail and every file before anything is sent. Look into the files: a drawing often
+     has the customer's name in its title block. Try it first with yourself as the partner.
+- **C9 Margin on a partner's cost:** Settings → Automation flags → **Ask partners for cost** → **Price from the partner's
+  cost**. You need to be signed in as admin.
+  1. Enter your margin as a share of the price. The example below the field shows what a cost of 100 euros becomes; check that
+     it is what you mean before you save.
+  2. Enter your minimum order value, or leave it empty for none. It counts for every quote, also without a partner.
+  3. Tap **Save**. Until a margin is stored, a partner's cost is only shown and you enter each price yourself.
+  4. Test it with yourself as the partner: enter a cost, then compare cost, margin and price on the approval card.
 
 ## D. After each deploy (5 minutes)
 

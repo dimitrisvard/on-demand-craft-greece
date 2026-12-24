@@ -252,6 +252,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
     insert: { staff: sqlTrue((r) => `${r}.source = 'staff'`) },
     update: { staff: { using: sqlTrue((r) => `${r}.source = 'staff'`), check: sqlTrue((r) => `${r}.source = 'staff'`) } },
   }),
+  // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
+  partner_cost_requests: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

@@ -1,4 +1,4 @@
-// applyGate for /api/agent/* (action IDs AG-1…AG-7): the class matrix of the session rows, the relay signature
+// applyGate for /api/agent/* (action IDs AG-1…AG-8): the class matrix of the session rows, the relay signature
 // (good, bad, timestamp window both ways, replay, missing secret), signed partner links (expiry window, key
 // patterns, signature), the admin-only flag edits and test card, staff file keys, exact body shapes and rate keys.
 // Upstreams (Supabase Auth, PostgREST, Access certs) are the fakes of ./gate-support.ts.
@@ -115,13 +115,14 @@ function linkCall(key: string, exp: number, sig = linkSig(key, exp)): ApiCall {
 const nowS = () => Math.floor(Date.now() / 1000);
 
 describe('actionIdOf for endpoint agent', () => {
-  it('decision AG-1, flag AG-4, status and flags AG-5, start AG-6, file with sig AG-3, file without sig AG-7; sentinels null', () => {
+  it('decision AG-1, flag AG-4, status and flags AG-5, start AG-6, file with sig AG-3, file without sig AG-7, partner-cost AG-8; sentinels null', () => {
     const id = (action: string, functionUrl = `/api/agent/${action}`) => actionIdOf(apiCall({ endpoint: 'agent', action, functionUrl }).r);
     expect(id('decision')).toBe('AG-1');
     expect(id('flag')).toBe('AG-4');
     expect(id('status')).toBe('AG-5');
     expect(id('flags')).toBe('AG-5');
     expect(id('start')).toBe('AG-6');
+    expect(id('partner-cost')).toBe('AG-8');
     expect(id('file', '/api/agent/file?k=a&exp=1&sig=x')).toBe('AG-3');
     expect(id('file', '/api/agent/file?k=a&sig=')).toBe('AG-3');
     expect(id('file', '/api/agent/file?k=a')).toBe('AG-7');
@@ -137,6 +138,7 @@ describe('session rows: class matrix', () => {
     'AG-5': { endpoint: 'agent', action: 'status', functionUrl: '/api/agent/status' },
     'AG-6': { endpoint: 'agent', action: 'start', functionUrl: '/api/agent/start', body: { v: 1, kind: 'quote', rfq_id: RUN } },
     'AG-7': { endpoint: 'agent', action: 'file', functionUrl: `/api/agent/file?k=quotes/${RUN}/v2/quote.pdf` },
+    'AG-8': { endpoint: 'agent', action: 'partner-cost', functionUrl: '/api/agent/partner-cost', body: { v: 1, op: 'load', rfq_id: RUN } },
   };
   const ADMIN_ONLY = new Set(['AG-4']);
 
@@ -168,6 +170,21 @@ describe('session rows: class matrix', () => {
       });
     });
   }
+
+  it('AG-8: the margin rules are read and saved by an admin only', async () => {
+    for (const body of [{ v: 1, op: 'margin' }, { v: 1, op: 'save_margin', margin_percent: 10, min_order_value: null, currency: 'EUR' }]) {
+      await expectDeny(await gate({ ...CALLS['AG-8'], body }), 401, 'unauthorized');
+      for (const cls of ['CUSTOMER', 'PARTNER', 'STAFF'] as const) await expectDeny(await gate({ ...CALLS['AG-8'], body, headers: bearer(users[cls]) }), 403, 'forbidden');
+      expectAllow(await gate({ ...CALLS['AG-8'], body, headers: bearer(users.ADMIN) }));
+    }
+  });
+
+  it('AG-8: the address of the sample page is for an admin; an unknown body is refused', async () => {
+    const sample = { ...CALLS['AG-8'], body: { v: 1, op: 'sample' } };
+    await expectDeny(await gate({ ...sample, headers: bearer(users.STAFF) }), 403, 'forbidden');
+    expectAllow(await gate({ ...sample, headers: bearer(users.ADMIN) }));
+    await expectDeny(await gate({ ...CALLS['AG-8'], body: { v: 1, op: 'other' }, headers: bearer(users.STAFF) }), 400, 'bad_request');
+  });
 
   it('rate limit: the 31st request of a staff user in the window -> 429', async () => {
     for (let i = 0; i < 30; i++) expectAllow(await gate({ ...CALLS['AG-5'], headers: bearer(users.STAFF) }));

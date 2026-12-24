@@ -11,6 +11,8 @@
 //   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
+//   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
+//                                                  wrong token, which goes on as before
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
 //   5 directory index (src/static.ts)              only when DIRECTORY_INDEX_EMULATION is "true"
 //   5b unknown language-less path (seo.strict_404 on): 404 with the English not-found page, unless a file exists
@@ -41,6 +43,7 @@ import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
 import { LOG_PREFIX } from './env';
+import { handlePartnerCostPage } from './partner-cost';
 import { finalise } from './preview';
 import { matchRedirect } from './redirects';
 import { handleSeo } from './seo/handler';
@@ -135,6 +138,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       const card = await handleCard(request, env, ctx);
       if (card) return card;
     }
+
+    // 3d. Partner cost page (roadmap WP 4.1): only a path with the shape of a signed token asks ops.
+    const partnerCost = await handlePartnerCostPage(request, url, env);
+    if (partnerCost) return partnerCost;
 
     // 4. SEO handler; null for every non-language path and wherever middleware.ts returns undefined. A throw
     //    answers 500 (outer catch), never the prerendered file.

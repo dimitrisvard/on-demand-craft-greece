@@ -40,6 +40,20 @@ import {
   type StartResult,
 } from '@/types/agent';
 
+import {
+  isMarginRulesState,
+  isPartnerCostBody,
+  isPartnerCostDone,
+  isPartnerCostState,
+  isPartnerSampleResult,
+  type MarginRules,
+  type MarginRulesState,
+  type PartnerAskBody,
+  type PartnerCostBody,
+  type PartnerCostDone,
+  type PartnerCostState,
+} from '../../workers/shared/src/business/partner-cost';
+
 export const AGENT_API_BASE = '/api/agent';
 
 /** Keys the staff preview may read (quote and traveller PDFs, CAD outputs, stored e-mails and attachments). */
@@ -80,6 +94,17 @@ export interface AgentApiClient {
   /** What each editable switch still needs, and this month's AI cost. */
   flagStates(): Promise<FlagStates>;
   start(body: StartBody): Promise<StartResult>;
+  /** What can be asked from a production partner for a request, and what was asked and answered. */
+  partnerCosts(rfqId: string): Promise<PartnerCostState>;
+  /** Mails the partner. */
+  askPartner(body: PartnerAskBody): Promise<PartnerCostDone>;
+  /** Closes a partner's link. */
+  cancelPartnerCost(id: string): Promise<PartnerCostDone>;
+  /** The margin on a partner's cost and the minimum order value (ADMIN). */
+  marginRules(): Promise<MarginRulesState>;
+  saveMarginRules(rules: MarginRules): Promise<MarginRulesState>;
+  /** Address of the partner page with invented data (ADMIN). */
+  partnerSampleUrl(): Promise<string>;
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
   downloadFile(key: string, filename: string): Promise<void>;
   /** A stored PDF as an object URL for an in-page preview (revoke it when done). */
@@ -111,7 +136,7 @@ async function getJson<T>(action: 'flags', accept: (x: unknown) => x is T): Prom
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
-async function postJson<T>(action: 'decision' | 'flag' | 'start', body: unknown, accept: (x: unknown) => x is T): Promise<T> {
+async function postJson<T>(action: 'decision' | 'flag' | 'start' | 'partner-cost', body: unknown, accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, accept);
 }
 
@@ -135,6 +160,11 @@ async function requestJson<T>(action: string, init: RequestInit, accept: (x: unk
   throw new AgentApiRequestError('invalid_response', res.status);
 }
 
+async function partnerCost<T>(body: PartnerCostBody, accept: (x: unknown) => x is T): Promise<T> {
+  if (!isPartnerCostBody(body)) throw new AgentApiRequestError('invalid_body', 0);
+  return postJson('partner-cost', body, accept);
+}
+
 function createClient(status: AgentStatus): AgentApiClient {
   return {
     status,
@@ -154,6 +184,12 @@ function createClient(status: AgentStatus): AgentApiClient {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);
       return postJson('start', body, isStartResult);
     },
+    partnerCosts: (rfqId) => partnerCost({ v: 1, op: 'load', rfq_id: rfqId }, isPartnerCostState),
+    askPartner: (body) => partnerCost(body, isPartnerCostDone),
+    cancelPartnerCost: (id) => partnerCost({ v: 1, op: 'cancel', id }, isPartnerCostDone),
+    marginRules: () => partnerCost({ v: 1, op: 'margin' }, isMarginRulesState),
+    saveMarginRules: (rules) => partnerCost({ v: 1, op: 'save_margin', ...rules }, isMarginRulesState),
+    partnerSampleUrl: async () => (await partnerCost({ v: 1, op: 'sample' }, isPartnerSampleResult)).url,
     async downloadFile(key, filename) {
       await downloadWithAuth(agentFileUrl(key), filename);
     },
@@ -203,7 +239,7 @@ export async function probeAgentApi(): Promise<AgentApiProbe> {
 export function dashboardDecision(run: Pick<AgentRunRow, 'id' | 'approval_token_sha256'>, verb: string, extra: { edits?: QuoteEdits; note?: string } = {}): DecisionBodyDashboard {
   const body: DecisionBodyDashboard = { v: 1, run_id: run.id, token_sha256: run.approval_token_sha256 ?? '', verb };
   const edits = extra.edits;
-  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts)) body.edits = edits;
+  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.revision !== undefined)) body.edits = edits;
   if (extra.note && extra.note.trim() !== '') body.note = extra.note.trim();
   return body;
 }

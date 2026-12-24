@@ -221,3 +221,13 @@ export function replyMime(o: { subject: string; text: string; messageId?: string
     '',
   ].join('\r\n');
 }
+
+/** The margin rule of roadmap WP 4.2. The tests use numbers that appear nowhere else: cost 7.77 at 37 % margin = 12.3334,
+ *  so 12.34; cost 9.19 = 14.5874, so 14.59. */
+export const MARGIN_RULE_ROW = { id: 'rule-margin', tenant_id: TENANT, process: 'global', rule_key: 'margin_on_partner_cost', material_match: null, qty_min: null, qty_max: null, value: 37, unit: 'pct', currency: 'EUR', version: 1, valid_from: '2026-01-01', valid_to: null, is_active: true };
+/** A partner's answer to a cost request (roadmap WP 4.1); n keeps the ids and times of several answers apart. */
+export const partnerCostRow = (costs: Array<[line: number, part: string, qty: number, cost: number]>, n = 1) => ({
+  id: `7c1e5b2a-4d0f-4a8e-9b10-0000000000e${n}`, rfq_id: RFQ_ID, partner_id: `7c1e5b2a-4d0f-4a8e-9b10-0000000000f${n + 4}`, status: 'answered', language: 'en', content: {}, answer_version: 1, remind: true,
+  answers: costs.map(([line_no, part_id, quantity, unit_cost]) => ({ line_no, part_id, cannot_make: false, costs: [{ quantity, unit_cost }], lead_time_days: 6, note: 'inside note' })),
+  sent_at: '2026-10-04T09:00:00.000Z', submitted_at: `2026-10-04T1${n}:00:00.000Z`, expires_at: '2026-12-01T00:00:00.000Z', created_at: '2026-10-04T09:00:00.000Z', updated_at: '2026-10-04T10:00:00.000Z',
+});
