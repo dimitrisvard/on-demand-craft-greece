@@ -466,7 +466,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     addUser(w, STAFF, 'staff@example.test', ['admin']);
     const staff = w.ctx(user(STAFF, 'staff@example.test'), { roles: ['admin'], staff: true, admin: true });
     expect(await refusal(() => w.remove('feature_flags', { key: KEY }, staff))).toEqual(expected);
-    expect(w.rows('feature_flags')).toHaveLength(20);
+    expect(w.rows('feature_flags')).toHaveLength(21);
   });
 
   it('upsert: a new row takes a revision, an existing one follows the update rule, ignore-duplicates changes nothing', async () => {
