@@ -14,7 +14,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 5 | WP 1.3 Monthly AI cost cap and switches for every new flag | done | 24 Dec, ops `fd023790` |
 | 6 | WP 1.4 Notification rules and the daily digest | done | 24 Dec, ops `3c44f71b` |
 | 7 | WP 1.5 Intake routing for mail that is not an RFQ | done, needs owner test | 24 Dec, ops `1c2ccc17` |
-| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | |
+| 8 | WP 1.6 Site correction: fix loop and deploy gate | done | 24 Dec, ops `8a8bd8f1` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -176,7 +176,7 @@ What visitors can see without a switch; newest last.
   real audit script red, and a broken link is found, repaired and marked fixed over the migrated database; the SQL
   statements, one command each as in the CI job, with a local D1 through wrangler (never `--file` on the live database: an
   import blocks it). Suite `check.sh` green.
-- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** pending; ops first (table, Workflow)
+- **Flags:** `agent.site_repair`, off. **Migrations:** 0314 (table), 0315 (flag). **Deploy:** 24 Dec, ops `8a8bd8f1`; ops first (table, Workflow)
 - **Tests changed on purpose:** lists of tables, jobs, flags and revisions; a wrong address after a cached failure is now 404.
 - **Not checked:** the two new CI jobs and the Telegram message in production (first red deploy, first nightly run). GitHub starts the
   04:40 audit hours late (10 to 12 UTC lately), so a repair is confirmed the following midday. `import-plan.test.mjs` as in WP 1.5.
