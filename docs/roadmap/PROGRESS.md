@@ -8,6 +8,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | # | Package | State | Deployed |
 |---|---|---|---|
 | 1 | WP 0 Ground truth | in progress | |
+| 2 | WP 0.1 Secret scan | done | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -22,6 +23,18 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `checks` there and its name in `PROVIDERS` of `diagnostics.mjs`.
 
 ## Entries
+
+### WP 0.1 Secret scan
+
+- **Changed:** `.gitleaks.toml` (default rules plus the key formats of this project) and a job "Secret scan" in
+  `auto-merge-claude.yml`: it scans the files and the new commits of every `claude/**` push, and the merge waits for it.
+- **Scan of the whole history (929 commits, all branches), 24 December 2026:** gitleaks 23 findings, own patterns 21
+  findings; each read by hand. On `main`: 0 credentials (all placeholders, header names or synthetic test values). In
+  older commits: 3 credentials and 1 public browser key. Which ones: only in the message to the owner.
+- **Checked:** the current tree is clean; a file with three generated keys is found; `git` mode over `origin/main..HEAD`.
+- **Flags:** none. **Migrations:** none. **Deploy:** pending
+- **Not checked:** whether the old credentials still work. They were not tried; they are to be treated as valid.
+- **Owner:** rotate the credentials named in the message.
 
 ### WP 0 Ground truth
 
