@@ -31,6 +31,8 @@ const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 const AGENT_TABLES = ['agent_runs', 'feature_flags', 'pricing_rules', 'quote_workflows', 'inbound_emails', 'cad_jobs', 'stock_reservations'];
 /** Columns later migrations added to them, at the end: the offer date and the choice of a quote (roadmap WP 2.4). */
 const AGENT_LATER_COLUMNS = { quote_workflows: ['offer_date', 'choice'] };
+// The same for the live tables the agent layer altered.
+const ALTERED_LATER_COLUMNS = { rfqs: ['quality_docs'] };
 const AUTH_TABLES = ['auth_users', 'auth_sessions', 'auth_refresh_tokens', 'auth_one_time_tokens'];
 const INTERNAL_TABLES = ['_policy_guard', '_sequences', '_p7_state'];
 const TYPE_CHECK_SUFFIX = /_(bool|json|array|enum|length)$/;
@@ -541,8 +543,9 @@ test('agent-layer tables carry the columns, types, nullability, defaults and for
   }
   for (const [name, src] of Object.entries(AGENT.altered)) {
     const meta = SCHEMA.tables[name];
-    const tail = meta.columns.slice(-src.columns.length);
-    assert.deepEqual(tail.map((c) => c.name), src.columns.map((c) => c.name), `${name} agent columns`);
+    const later = ALTERED_LATER_COLUMNS[name] ?? [];
+    const tail = meta.columns.slice(-(src.columns.length + later.length));
+    assert.deepEqual(tail.map((c) => c.name), [...src.columns.map((c) => c.name), ...later], `${name} agent columns`);
     for (const [i, col] of src.columns.entries()) {
       assert.equal(tail[i].pgType, col.type);
       assert.equal(tail[i].nullable, !col.notNull);

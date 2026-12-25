@@ -321,6 +321,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      worker needs an access to the LinkedIn company page and, if you want, to the Facebook page; the Facebook card appears only then.
   4. After the first approved post, open the page on LinkedIn and check text, hashtags and link. When a card says "It is not clear whether
      this was sent", look at the page before you approve again.
+- **C31 Quality documents (decision D-9, belongs to B15):** nothing is offered until you decide.
+  1. Settings → Automation flags → **Quality documents with the parts**: tick only documents you really hand over, then switch it on.
+     "Declaration that the parts match the order" is your own statement; "Material supplier's certificate" is the paper of the
+     supplier of the material, passed on.
+  2. Prices: type one at each approval, or have a pricing rule added per document (`document_<name>`, EUR per order, process global).
+     Without a price the quote cannot go out.
+  3. Test: send a request to yourself with a tick, look at the approval window and the PDF, accept, and check the order.
+     "Ask partner for cost" shows the same documents; the partner reads which ones to supply.
+  4. Tell us which ones are confirmed, so that FACTS.md F-22 can say so.
 
 ## D. After each deploy (5 minutes)
 

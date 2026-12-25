@@ -27,6 +27,10 @@
 //   same quantities are suggested without one (with the partner's cost, if known) for a person to price. Express comes from the rules
 //   express_factor and express_lead_days. The line's own price and the totals stay those of the requested quantity.
 //
+// Quality documents (flag quote.quality_docs, roadmap WP 4.5; shared/src/business/quality-docs.ts): lines after the parts,
+//   one per document, quantity 1, at the price of the rule document_<kind> or a typed one, else open. They have no choices,
+//   no partner's cost and no material. Everything about sums is that of any other line.
+//
 // Rules
 //   - No business number lives here: every rate, margin, minimum and shipping amount is a pricing_rules row. A
 //     missing rule, material price, geometry, thickness or quantity makes the component (and so the line) manual,
@@ -41,10 +45,11 @@
 //     person typed for another quantity.
 
 import { lineCostOf, MARGIN_RULE, priceFromCost, type LinePartnerCost, type PartnerLineCost, type PartnerPrice } from '../../../shared/src/business/partner-cost';
+import { docPartId, docRuleKey, QUALITY_DOC_PART_NAMES, QUALITY_DOC_SCOPE, qualityDocsOf, type DocumentEdit, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { canHaveOptions, cheaperOnly, editedOptions, lineOffer, MAX_BREAKS, optionProblem, QTY_MAX, quoteSums, roundMoney, SUGGESTED_MULTIPLES, type LineBreak, type LineOptions, type LineOptionsEdit } from '../../../shared/src/business/quote-options';
 import { DENSITY_KG_M3, eurPerKg, matchCatalog, type MaterialFamily } from './materials';
 import { findRule, ruleValue, ruleWarnings, type RuleContext, type RuleKey } from './rules';
-import type { CatalogMaterialRow, LineInput, PricingLineV1, PricingRuleRow, PricingV1 } from './types';
+import type { CatalogMaterialRow, LineInput, PricingLineV1, PricingRuleRow, PricingV1, QuoteDocuments } from './types';
 
 /** Stock allowance per side of a CNC blank (mm). */
 export const CNC_STOCK_ALLOWANCE_MM = 3;
@@ -64,6 +69,8 @@ export interface CalcInput {
   partner_costs?: readonly PartnerLineCost[];
   /** Flag quote.options: the lines get choices (PricingV2). */
   options?: boolean;
+  /** Flag quote.quality_docs: the kinds the owner confirmed and those the customer asked for. */
+  documents?: { confirmed: readonly QualityDoc[]; requested: readonly QualityDoc[] };
 }
 
 /** Rounds half away from zero to cents. */
@@ -369,13 +376,28 @@ function newOptions(line: PricingLineV1, l: LineInput, input: CalcInput): LineOp
   };
 }
 
+/** The line of a quality document, before a typed price. */
+function documentLine(d: QuoteDocuments['available'][number], line_no: number): PricingLineV1 {
+  const line = emptyLine({
+    line_no, part_id: docPartId(d.kind), product_name: QUALITY_DOC_PART_NAMES[d.kind], description: QUALITY_DOC_SCOPE, qty: 1, process: 'other', material_text: '', grade: null, family: null,
+    thickness_mm: null, finish_code: null, tolerance: null, geometry: null, cad_job_id: null, geometry_problem: null, files: [],
+  });
+  return { ...line, document: d.kind, suggested_unit_price: d.unit_price, rule_ids: d.rule_id ? [d.rule_id] : [], manual_reasons: d.unit_price === null ? [`rule_missing:${docRuleKey(d.kind)}`] : [] };
+}
+
+/** Line numbers of the documents: after those of the parts. */
+function documentLines(kinds: readonly QualityDoc[], available: QuoteDocuments['available'], parts: ReadonlyArray<{ line_no: number }>): PricingLineV1[] {
+  const last = Math.max(0, ...parts.map((l) => l.line_no));
+  return available.filter((d) => kinds.includes(d.kind)).map((d, i) => documentLine(d, last + 1 + i));
+}
+
 /** Totals of priced lines on a rule basis (see the header). */
 function totals(
   lines: PricingLineV1[],
   t: { basis: PricingV1['basis']; overrides: Overrides; shipping_override?: number | null; country: string | null; rules_version: string; rule_warnings: string[] },
 ): PricingV1 {
   const manual_lines = lines.filter((l) => l.unit_price === null).map((l) => l.line_no);
-  const allPriced = manual_lines.length === 0 && lines.length > 0;
+  const allPriced = manual_lines.length === 0 && lines.some((l) => !l.document);
   let shipping: number | null = null;
   let shipping_source: PricingV1['shipping_source'] = null;
   if (t.shipping_override !== undefined && t.shipping_override !== null && Number.isFinite(t.shipping_override) && t.shipping_override >= 0) {
@@ -419,7 +441,16 @@ export function calculateQuote(input: CalcInput): PricingV1 {
     const priced = withOverride({ ...line, ...partnerPriceFor(line, line.qty, input.partner_costs ?? [], input.rules) }, overrides.get(l.line_no));
     return input.options && canHaveOptions(l, input.lines) ? { ...priced, options: newOptions(priced, l, input) } : priced;
   });
-  return totals(lines, {
+  let documents: QuoteDocuments | undefined;
+  if (input.documents) {
+    const available = qualityDocsOf(input.documents.confirmed).map((kind) => {
+      const rule = findRule(input.rules, docRuleKey(kind), { process: 'global', grade: null, family: null, catalog_material_id: null, thickness_mm: null, qty: null });
+      return { kind, unit_price: rule ? round2(ruleValue(rule)) : null, rule_id: rule?.id ?? null };
+    });
+    documents = { available, requested: qualityDocsOf(input.documents.requested) };
+    lines.push(...documentLines(documents.requested, available, input.lines).map((l) => withOverride(l, overrides.get(l.line_no))));
+  }
+  const out = totals(lines, {
     basis: { min_order_value: quoteRule(input.rules, 'min_order_value', 'global'), shipping_flat: quoteRule(input.rules, 'shipping_flat', 'shipping') },
     overrides: input.overrides ?? [],
     shipping_override: input.shipping_override,
@@ -427,19 +458,33 @@ export function calculateQuote(input: CalcInput): PricingV1 {
     rules_version: input.rules_version,
     rule_warnings: ruleWarnings(input.rules),
   });
+  return documents ? { ...out, documents } : out;
 }
 
 /**
  * Applies approved edits to a draft: line overrides (an override replaces the line's price; lines without one keep
  * the calculator's price or stay manual), an approved shipping amount and the approved choices, on the draft's own rule
- * basis. Proposed quantities that are no longer cheaper than the requested one are dropped. Pure.
+ * basis. Proposed quantities that are no longer cheaper than the requested one are dropped. An edit of the documents is
+ * their full list: it replaces the document lines with their prices; a kind that is not available is left out. Pure.
  */
-export function reprice(draft: PricingV1, edits: { overrides?: Overrides; shipping?: number | null; options?: readonly LineOptionsEdit[] }): PricingV1 {
+export function reprice(draft: PricingV1, edits: { overrides?: Overrides; shipping?: number | null; options?: readonly LineOptionsEdit[]; documents?: readonly DocumentEdit[] }): PricingV1 {
   const merged = new Map(draft.overrides.map((o) => [o.line_no, o]));
   for (const o of edits.overrides ?? []) merged.set(o.line_no, o);
+  let source = draft.lines;
+  if (edits.documents && draft.documents) {
+    const parts = draft.lines.filter((l) => !l.document);
+    const documents = documentLines(edits.documents.map((d) => d.kind), draft.documents.available, parts);
+    for (const l of draft.lines) if (l.document) merged.delete(l.line_no);
+    for (const l of documents) {
+      merged.delete(l.line_no);
+      const typed = edits.documents.find((d) => d.kind === l.document)?.unit_price ?? null;
+      if (typed !== null) merged.set(l.line_no, { line_no: l.line_no, unit_price: typed });
+    }
+    source = [...parts, ...documents];
+  }
   const overrides = [...merged.values()].sort((a, b) => a.line_no - b.line_no);
   const byLine = new Map(overrides.map((o) => [o.line_no, o]));
-  const lines = draft.lines.map((l) => {
+  const lines = source.map((l) => {
     const line = withOverride(l, byLine.get(l.line_no));
     if (!line.options) return line;
     const edit = edits.options?.find((o) => o.line_no === l.line_no);
@@ -451,6 +496,7 @@ export function reprice(draft: PricingV1, edits: { overrides?: Overrides; shippi
   if (draft.similar) out.similar = draft.similar;
   if (draft.notes !== undefined) out.notes = draft.notes;
   if (draft.revision !== undefined) out.revision = draft.revision;
+  if (draft.documents) out.documents = draft.documents;
   return out;
 }
 
@@ -459,6 +505,7 @@ export function attachPartnerCosts(draft: PricingV1, costs: readonly PartnerLine
   let changed = false;
   let priced = false;
   const lines = draft.lines.map((line) => {
+    if (line.document) return line;
     const { partner_cost: oldCost, partner_price: oldPrice, ...rest } = line;
     const now = partnerPriceFor(line, line.qty, costs, rules);
     if (JSON.stringify(now.partner_cost ?? null) !== JSON.stringify(oldCost ?? null)) changed = true;
@@ -481,6 +528,6 @@ export function attachPartnerCosts(draft: PricingV1, costs: readonly PartnerLine
 
 /** True when two drafts ask the customer for the same money. */
 export function samePrices(a: PricingV1, b: PricingV1): boolean {
-  const of = (p: PricingV1) => JSON.stringify([p.lines.map((l) => [l.line_no, l.unit_price ?? null, ...(l.options ? [lineOffer(l).options, optionProblem(l)] : [])]), p.min_order_surcharge ?? null, p.shipping ?? null]);
+  const of = (p: PricingV1) => JSON.stringify([p.lines.map((l) => [l.line_no, l.unit_price ?? null, ...(l.document ? [l.document] : []), ...(l.options ? [lineOffer(l).options, optionProblem(l)] : [])]), p.min_order_surcharge ?? null, p.shipping ?? null]);
   return of(a) === of(b);
 }

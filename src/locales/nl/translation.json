@@ -2277,5 +2277,12 @@
   "mh_q_photo_no_preview": "Uw browser kan deze foto niet tonen. De foto is bijgevoegd en wordt meegestuurd.",
   "mh_q_photo_busy": "Uw foto wordt voorbereid",
   "mh_q_photo_refused": "{{name}}: dit bestand is niet leesbaar als foto. Stuur het als JPG of PNG.",
-  "mh_pc_preview_photo": "Voorbeeld"
+  "mh_pc_preview_photo": "Voorbeeld",
+  "mh_qdoc_title": "Kwaliteitsdocumenten",
+  "mh_qdoc_hint": "Vink aan wat u nodig hebt. Elk document krijgt een eigen prijs op de offerte.",
+  "mh_qdoc_dimensional_report": "Meetrapport met foto's",
+  "mh_qdoc_material_certificate": "Materiaaldocument van de materiaalleverancier",
+  "mh_qdoc_certificate_of_conformance": "Verklaring dat de onderdelen overeenkomen met de bestelling",
+  "mh_qdoc_first_article_inspection": "Inspectierapport van het eerste onderdeel",
+  "mh_qdoc_scope": "Voor de hele bestelling"
 }

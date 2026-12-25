@@ -1694,5 +1694,12 @@
   "mh_q_photo_no_preview": "Your browser cannot show this photo. It is attached and will be sent.",
   "mh_q_photo_busy": "Preparing your photo",
   "mh_q_photo_refused": "{{name}}: we cannot read this file as a photo. Please send it as JPG or PNG.",
-  "mh_pc_preview_photo": "Preview"
+  "mh_pc_preview_photo": "Preview",
+  "mh_qdoc_title": "Quality documents",
+  "mh_qdoc_hint": "Tick what you need. Each document gets its own price on the quote.",
+  "mh_qdoc_dimensional_report": "Dimensional report with photos",
+  "mh_qdoc_material_certificate": "Material document from the material supplier",
+  "mh_qdoc_certificate_of_conformance": "Declaration that the parts match the order",
+  "mh_qdoc_first_article_inspection": "First-part inspection report",
+  "mh_qdoc_scope": "For the whole order"
 }

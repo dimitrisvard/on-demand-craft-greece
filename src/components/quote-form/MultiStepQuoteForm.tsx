@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { firstVisit } from '@/lib/attribution';
 import { useSiteFlag } from '@/lib/siteFlags';
+import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs } from '../../../workers/shared/src/business/quality-docs';
 import { TURNSTILE_HEADER } from '@/utils/turnstile';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
@@ -132,6 +133,9 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const { getLocalizedPath, currentLanguage } = useLanguage();
   const noAccount = useSiteFlag('quote.no_account');
   const marketingBox = noAccount.on && !skipCompanyStep && noAccount.value.marketing_box === true;
+  // Quality documents: only the kinds the owner confirmed, none while the flag is off.
+  const docsFlag = useSiteFlag(QUALITY_DOCS_FLAG);
+  const offeredDocs = docsFlag.on ? confirmedDocs(docsFlag.value) : [];
   const checkVisitor = useSiteFlag('quote.turnstile_enforce').on && !user;
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
@@ -453,6 +457,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         parts: partsDetails,
         // Accepted in this visit; only possible while quote.nda is on.
         ...(acceptedNda() ? { nda_acceptance: acceptedNda()?.id } : {}),
+        ...(requestedDocs(values.qualityDocs, offeredDocs).length ? { quality_docs: requestedDocs(values.qualityDocs, offeredDocs) } : {}),
         ...(checkToken ? { drawing_check: checkToken } : {}),
         ...(marketingBox && values.marketingOptIn === true ? { marketing_opt_in: true } : {}),
       };
@@ -585,8 +590,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
   const renderStep = (formikProps: FormikProps<FormValues>) => {
     switch (stepKey) {
       case 'parts': return <StepPartDetails formikProps={formikProps} underUpload={<NdaBox prefill={ndaPrefill(formikProps.values)} onAccepted={(p) => fillFromNda(formikProps, p)} />} />;
-      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} />;
-      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
+      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} offeredDocs={offeredDocs} />;
+      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} offeredDocs={offeredDocs} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
     }
   };
 

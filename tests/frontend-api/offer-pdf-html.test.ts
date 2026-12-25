@@ -5,7 +5,8 @@
 
 import { CUSTOMER_LANGUAGES } from '../../workers/shared/src/mail/customer-messages.js';
 import { QUOTE_PDF_MESSAGES, quotePdfText } from '../../workers/shared/src/mail/quote-pdf-messages';
-import { offerPdfDefaults, offerPdfHtml, offerPdfLanguage, type OfferPdfData } from '@/utils/offerPdfHtml';
+import { documentPart, QUALITY_DOC_PART_NAMES, QUALITY_DOCS } from '../../workers/shared/src/business/quality-docs';
+import { offerPdfDefaults, offerPdfHtml, offerPdfItemText, offerPdfLanguage, type OfferPdfData } from '@/utils/offerPdfHtml';
 
 function data(lang: (typeof CUSTOMER_LANGUAGES)[number], over: Partial<OfferPdfData> = {}): OfferPdfData {
   return {
@@ -57,6 +58,17 @@ describe('dashboard offer PDF HTML', () => {
     expect(out).toContain('Kind regards,');
     expect(out).toContain('21 working days');
     expect(out).toContain('Terms: https://www.micronshub.eu/en/terms');
+  });
+
+  it.each([...CUSTOMER_LANGUAGES])('%s: a quality document stands in the language of the offer; an ordinary part stays as stored', (lang) => {
+    for (const kind of QUALITY_DOCS) {
+      const item = { ...data(lang).items[0], ...offerPdfItemText(lang, documentPart(kind, 40, 40)) };
+      const out = text(offerPdfHtml(lang, data(lang, { items: [item] })));
+      for (const key of ['doc_part', `doc_${kind}`, 'doc_scope'] as const) expect(out).toContain(quotePdfText(lang, key));
+      if (lang !== 'en') expect(out).not.toContain(QUALITY_DOC_PART_NAMES[kind]);
+    }
+    expect(offerPdfItemText(lang, { product_name: 'Bracket', description: null })).toEqual({ product_name: 'Bracket', description: '' });
+    expect(offerPdfItemText(lang, { product_name: 'Bracket', description: 'S235', original_values: { process: 'Milling' } })).toEqual({ product_name: 'Bracket', description: 'S235' });
   });
 
   it('escapes customer data and keeps it as text', () => {

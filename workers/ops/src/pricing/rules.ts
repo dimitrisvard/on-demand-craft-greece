@@ -18,11 +18,14 @@
 //     in percent (25 pct); never below 1. express_lead_days: its working days, fewer than the standard time. Both hold for
 //     a line with all its quantities, also those a person adds later, so a row with a quantity band is never applied.
 //     Without rows there is no express price and no express time.
+//   - document_<kind> (roadmap WP 4.5): the price of a quality document for one order, in EUR, process 'global'. Without a
+//     row a person types it.
 //   - rules_version = first 12 hex of the SHA-256 of the canonical JSON of the active rules (sorted by id) + '.v' +
 //     the highest version among them ('none' without rules).
 
 import { canonicalJson, sha256hex } from '../agents/ids';
 import { isMargin, MARGIN_RULE } from '../../../shared/src/business/partner-cost';
+import { docRuleKey, QUALITY_DOCS } from '../../../shared/src/business/quality-docs';
 import { isLeadDays, STANDARD_WORKING_DAYS } from '../../../shared/src/business/quote-options';
 import { recogniseMaterial } from './materials';
 import type { PricingRuleRow } from './types';
@@ -45,6 +48,7 @@ export type RuleKey =
   | 'shipping_flat'
   | 'express_factor'
   | 'express_lead_days'
+  | ReturnType<typeof docRuleKey>
   | `finish_${string}_per_m2`;
 
 /** Units accepted per key (normalised by normaliseUnit). */
@@ -66,10 +70,13 @@ const UNITS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   express_factor: ['factor', 'x', 'ratio', 'pct', '%', 'percent'],
   express_lead_days: ['days', 'day', 'd', 'workingdays'],
   finish: ['eur/m2', 'eur/sqm'],
+  ...Object.fromEntries(QUALITY_DOCS.map((k) => [docRuleKey(k), ['eur', 'eur/order']])),
 });
 
 /** Keys whose value is an amount of money (the rule's currency must be EUR). */
-const MONEY_KEYS = new Set(['laser_rate_per_h', 'bend_per_hit', 'bend_setup', 'setup_fixed', 'cnc_rate_per_h', 'cnc_setup', 'min_order_value', 'shipping_flat', MARGIN_RULE]);
+const MONEY_KEYS = new Set(['laser_rate_per_h', 'bend_per_hit', 'bend_setup', 'setup_fixed', 'cnc_rate_per_h', 'cnc_setup', 'min_order_value', 'shipping_flat', MARGIN_RULE, ...QUALITY_DOCS.map(docRuleKey)]);
+
+const DOCUMENT_KEYS = new Set<string>(QUALITY_DOCS.map(docRuleKey));
 
 /** Older names an owner may have used for a key (the migration's table comment names kerf_factor). */
 const KEY_ALIASES: Readonly<Record<string, readonly string[]>> = Object.freeze({
@@ -121,6 +128,7 @@ export function ruleProblem(rule: PricingRuleRow): string | null {
     if (rule.process !== 'global') return `${rule.rule_key}: process must be global`;
     if (!isMargin(ruleValue(rule))) return `${rule.rule_key}: the margin must be below 100 percent`;
   }
+  if (DOCUMENT_KEYS.has(rule.rule_key) && rule.process !== 'global') return `${rule.rule_key}: process must be global`;
   if ((rule.rule_key === 'express_factor' || rule.rule_key === 'express_lead_days') && (numberOf(rule.qty_min) !== null || numberOf(rule.qty_max) !== null)) return `${rule.rule_key}: counts for every quantity of a line, so it cannot have a quantity range`;
   if (rule.rule_key === 'express_factor' && ruleValue(rule) < 1) return `${rule.rule_key}: express must not cost less than standard`;
   if (rule.rule_key === 'express_lead_days' && !isLeadDays(value)) return `${rule.rule_key}: must be a whole number of working days below ${STANDARD_WORKING_DAYS}`;
