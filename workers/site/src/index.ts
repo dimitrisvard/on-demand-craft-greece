@@ -13,6 +13,7 @@
 //      /api/case-study/* (src/api/case-study.ts)   answer page of a case study, from ops over OPS
 //      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
 //      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
+//      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
 //      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
@@ -46,6 +47,8 @@ import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
 import { CALL_PATH } from '../../shared/src/business/call-button';
 import { handleCall } from './api/call';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
+import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
+import { handleBendData } from './bend-data';
 import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
@@ -156,6 +159,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
     // 3a5b. Free drawing check (src/api/drawing-check.ts); with the flag off an unknown /api path as well.
     if (isDrawingCheckPath(url.pathname) && (await drawingCheckEnabled(env))) return await handleDrawingCheck(request, env);
+    // 3a5c. Downloads of the bend data page (src/bend-data.ts); 404 while it is not live.
+    if (url.pathname.startsWith(BEND_DATA_FILES_PATH)) return await handleBendData(request, url, env, ctx);
     // 3a6. Answer links of a quote's closing question (src/api/quote-reason.ts).
     if (url.pathname.startsWith(REASON_PATH)) return await handleQuoteReason(request, env);
     // 3a6b. The answer page of a case study; its photos once it is published, else the path continues below.

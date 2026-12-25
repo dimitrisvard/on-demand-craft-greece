@@ -22,6 +22,7 @@ import { LOG_PREFIX, type OpsHono } from './env';
 import { register as registerCaseStudy } from './case-studies/page';
 import { register as registerQuoteReason } from './outcomes/page';
 import { register as registerAgent } from './routes/agent';
+import { register as registerBendData } from './routes/bend-data';
 import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerCallButton } from './routes/call';
 import { register as registerChat } from './routes/chat';
@@ -90,6 +91,7 @@ registerCadCompat(app);
 registerChat(app);
 registerCallButton(app);
 registerDrawingCheck(app);
+registerBendData(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));
 

@@ -390,6 +390,16 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   5. In the switch add `browser` under "Also offer a call from". It refuses while something is missing and says what.
   6. Test on a computer and on a telephone (Chrome, Safari, Firefox): allow the microphone once and block it once, speak German from a German page, hang up on both
      sides, change the page during a call. Then see in the RFQ inbox that the call says "Browser call from the website".
+- **C38 Bend data for CAD programs** (switched off; the page answers "not found" until your own values are in):
+  1. Open `data/bend-rules-template.csv` in Excel and replace the example rows with your own test bends at 90°, one row per material, thickness and
+     inside radius: tool, V opening, inside radius, K-factor **or** bend deduction (the other one is calculated), shortest outside leg.
+     Where a thickness has several radii, write "yes" under `standard` for the usual one. Use only values you measured.
+     First format the columns `material` and `tool` as **text** and save as an Excel file (.xlsx): as a number, 1.4310 becomes 1.431.
+  2. Send the table (Excel or CSV). One command checks it, `npm run bend-data -- <table>`, and names every value that cannot be right.
+  3. Before it goes live, open one file per program: in SolidWorks as a gauge table (try .xlsx, else save it as .xls), in Inventor by pasting
+     the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
+     the files in these programs yet.
+  4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
 
 ## D. After each deploy (5 minutes)
 

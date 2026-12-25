@@ -15,7 +15,9 @@ export type EndpointId =
   // /api/call (roadmap WP 5.2, call button), sent by workers/site/src/api/call.ts only.
   | 'call'
   // /api/drawing-check (roadmap WP 10.1), sent by workers/site/src/api/drawing-check.ts, never by the API router.
-  | 'drawing-check';
+  | 'drawing-check'
+  // /api/bend-data (roadmap WP 10.5): the PDF chart, asked for by workers/site/src/bend-data.ts, never by the API router.
+  | 'bend-data';
 
 /** Set by ops on the authorize answer, read by the site gate at the callback. */
 export const GOOGLE_CONNECT_COOKIE = '__Host-mh-google-connect';

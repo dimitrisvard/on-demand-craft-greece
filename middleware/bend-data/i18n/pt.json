@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Dados de quinagem: SolidWorks, Inventor, FreeCAD",
+    "description": "Fator K, dedução de dobra e aba mínima das nossas dobras de ensaio. Ficheiros grátis para SolidWorks, Inventor e FreeCAD, e uma tabela em PDF.",
+    "nav": "Dados de quinagem",
+    "h1": "Dados de quinagem para o seu programa CAD",
+    "lead": "Carregue os valores de quinagem da nossa oficina no seu programa CAD, para que a planificação se ajuste às nossas ferramentas. Grátis e sem conta.",
+    "version": "Versão {version}, {date}",
+    "filesTitle": "Transferências",
+    "allMaterials": "Todos os materiais",
+    "chart": "Tabela para imprimir (PDF)",
+    "csv": "Tabela (CSV)",
+    "json": "Ficheiro de dados (JSON)",
+    "tableTitle": "Todos os valores",
+    "howTitle": "Como usar os ficheiros",
+    "solidworks": "Guarde o ficheiro do seu material. Ative a tabela de espessuras ao criar a flange base ou ao editar a operação de chapa metálica e escolha o ficheiro. Abrange dobras de 15° a 150°. Se a sua versão só aceitar .xls, abra o ficheiro no Excel e guarde-o como livro do Excel 97-2003. A estrutura segue a ajuda do SolidWorks; compare o seu primeiro comprimento planificado com a tabela desta página.",
+    "inventor": "Abra o ficheiro CSV no Excel. No editor de estilos, crie uma regra de planificação com o método «tabela de dobras» e a unidade mm e adicione uma espessura. Copie no Excel a coluna dos ângulos juntamente com a linha dos raios e cole-as aí. Os valores vão até 90°. Oferecemos um ficheiro CSV porque a ajuda do Inventor não descreve por completo o seu próprio formato de texto.",
+    "freecad": "Coloque o ficheiro na pasta das folhas de definição de material indicada nas preferências da bancada SheetMetal (0.8.25 ou mais recente). Escolha-o ao planificar, com o fator K no padrão ANSI. Contém um fator K por espessura, o do raio padrão.",
+    "notesTitle": "Bom saber",
+    "calculator": "Verificar um comprimento planificado com a calculadora",
+    "ctaTitle": "Precisa da peça fabricada?",
+    "ctaText": "Envie-nos o desenho ou o modelo 3D. Recebe um orçamento para a sua peça diretamente do fabricante."
+  },
+  "columns": {
+    "material": "Material",
+    "thickness": "Espessura da chapa (mm)",
+    "tool": "Ferramenta",
+    "die": "Abertura da matriz, V (mm)",
+    "radius": "Raio interior (mm)",
+    "k": "Fator K",
+    "deduction": "Dedução de dobra, 90° (mm)",
+    "flange": "Aba mais curta, exterior (mm)"
+  },
+  "notes": [
+    "Os valores vêm das nossas próprias dobras de ensaio a 90°. Outra máquina, outra ferramenta ou outra chapa dá outros valores.",
+    "O fator K indica a profundidade da fibra neutra na chapa, como parte da espessura a partir do interior. Para o comprimento planificado, some as duas abas exteriores e subtraia a dedução de dobra.",
+    "Para outros ângulos, os ficheiros calculam com o fator K da dobra a 90°. O ângulo é aquele em que a chapa é dobrada: uma chapa plana tem 0°.",
+    "A dedução e o fator K dão o mesmo comprimento planificado, com uma diferença máxima de 0,03 mm devida ao arredondamento.",
+    "A aba mais curta é uma medida exterior e vale para uma dobra a 90° com a ferramenta da mesma linha.",
+    "* indica o raio padrão de uma espessura. O ficheiro FreeCAD usa-o.",
+    "Os ficheiros CSV têm uma vírgula entre as colunas e ponto decimal. Se o Excel puser tudo numa coluna, abra o ficheiro com «Dados, De Texto/CSV»."
+  ]
+}

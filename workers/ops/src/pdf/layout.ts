@@ -215,8 +215,8 @@ export function gap(c: DocContext, at: Cursor, mm: number): Cursor {
   return next.y < contentBox().bottom ? addPage(c) : next;
 }
 
-const CELL_PAD = 1.6 * MM;
-const TABLE_SIZE = 8.5;
+export const CELL_PAD = 1.6 * MM;
+export const TABLE_SIZE = 8.5;
 
 function cellLines(c: DocContext, text: string, width: number, bold: boolean): string[] {
   return wrapText(bold ? c.fonts.bold : c.fonts.regular, text, TABLE_SIZE, Math.max(width - 2 * CELL_PAD, 10));
