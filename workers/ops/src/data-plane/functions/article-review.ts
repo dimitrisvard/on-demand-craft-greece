@@ -118,7 +118,7 @@ export const articleReview: FnHandler = async (request, _rest, fc) => {
   const db = callDb(fc);
 
   if (op === 'list') {
-    const rows = await db.select<ReviewRow>(TABLE, { columns: 'article_id,state,checks,confirmed,error,released_at,created_at,updated_at', filters: [['released_at', 'is', null]], order: [{ column: 'created_at', ascending: true }], limit: LIST_MAX });
+    const rows = await db.select<ReviewRow>(TABLE, { columns: 'article_id,state,checks,confirmed,error,request_id,released_at,created_at,updated_at', filters: [['released_at', 'is', null]], order: [{ column: 'created_at', ascending: true }], limit: LIST_MAX });
     const drafts: ReviewListItem[] = [];
     for (const row of rows) {
       const article = await loadArticle(db, row.article_id);
@@ -147,8 +147,7 @@ export const articleReview: FnHandler = async (request, _rest, fc) => {
       // What was marked is compared again: a fact may have been confirmed since. Results without a mark stay.
       const confirmed = new Set((Array.isArray(now.row.confirmed) ? now.row.confirmed : []).map((c) => c.id));
       const checks = Object.fromEntries(Object.entries(now.row.checks ?? {}).filter(([, r]) => Array.isArray(r?.points) && r.points.every((p) => confirmed.has(p.id))));
-      await db.update(TABLE, { checks, updated_at: new Date().toISOString() }, { filters: [['article_id', 'eq', id]] });
-      await requestCheck(fc.env, db, id, null);
+      await requestCheck(fc.env, db, id, null, checks);
       break;
     }
     case 'publish':

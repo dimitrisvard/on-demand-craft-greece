@@ -372,12 +372,14 @@ What visitors can see without a switch; newest last.
   a card; an approval puts the title into `article_titles`. A subject is proposed once, also when it was rejected.
 - **Duplicates:** by rule on titles and slugs of articles, queued and proposed titles and calculators; with `agent.site_index` on also by the index (score from 0.8, unverified).
 - **Fact check:** a second model step (Anthropic, from the queue `translations`) names each checkable statement with its source and the quoted line. Code accepts it only
-  when statement, quote, number, unit and standard match. Every number and standard that code finds itself and nobody proved is marked too. A paragraph
-  without a usable result is an open place. Failure, cost limit, switched off: the draft stays blocked and says why.
+  when statement, quote, number, unit, grade and standard match. Every number and standard that code finds itself and nobody proved is marked too, also Ra0.8, IT6,
+  M8, 5D or the year 2024; names such as S355, PA12, T6 are not. A certificate claim is never proven, whoever it is about. The check always has the sources the writer got.
+  A paragraph without a usable result is an open place. Failure, cost limit, switched off: the draft stays blocked and says why, and the owner gets a message about a new draft.
+  Only the newest check of an article writes (`article_reviews.request_id`); the switch is read from the database, not from its KV copy.
 - **Editor:** box "Fact check" above a waiting draft: marks at their place, confirm one by one, check again, publish. A changed paragraph is compared again.
   "I have read the rest" covers only paragraphs no check looked at. The marks never enter the article.
 - **With `fact_check` on** the writer gets a new prompt version: numbers only from the material values handed over; the released prompts are untouched.
-- **Merge list** (3rd of each month, 05:20 UTC, no AI): up to five pairs of weak articles with the redirects per language, as a card to hand over. Nothing is redirected.
+- **Merge list** (3rd of each month, 05:20 UTC, no AI): up to five pairs of weak articles with the redirects per language, as a card to hand over; pairs that do not fit on it come next month. Nothing is redirected.
 - **Differs from the plan:** unproven numbers are marked and block instead of being removed; figures from quotes are never used, so the rule of five quotes has no case yet.
 - **Migrations:** two, the table `article_reviews` and the three values. **Deploy:** pending; ops first (table, function, jobs), then site.
 - **Checked:** the real schema with scripted model answers: privacy of the inputs incl. Greek, duplicates, approval, every failure of the check, all ways to publish, the daily run

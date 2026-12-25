@@ -37,7 +37,7 @@ export function world() {
     call: async (c: LlmCall) => {
       const user = (c.user as Array<{ text: string }>).map((b) => b.text).join('');
       calls.push({ user, system: c.system as string, prompt: c.prompt });
-      const v = script(user, c);
+      const v = await script(user, c);
       return typeof v === 'object' && v !== null && 'ok' in v ? v : { ok: true, value: v, usage };
     },
   };

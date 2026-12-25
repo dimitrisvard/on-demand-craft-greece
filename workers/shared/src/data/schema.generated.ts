@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0348_article_reviews+2539b61168f0',
+  version: '0348_article_reviews+d6899a2e9472',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -204,6 +204,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'checks', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
         { name: 'confirmed', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
         { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'request_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
         { name: 'checked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'released_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'released_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },

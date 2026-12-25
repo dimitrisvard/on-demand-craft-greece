@@ -6,9 +6,11 @@
 //
 // Rules
 //   - A statement is proven when it stands word for word in the paragraph, its source was handed over, the quote stands
-//     word for word in ONE line of that source, and every number, unit and standard of the statement is in that line.
+//     word for word in ONE line of that source, and every number, unit, standard and grade of the statement is in that line.
 //   - Every number and standard code finds itself must lie in a proven statement; else it is a point, also when the model
 //     did not mention it. A claim about Microns Hub needs a confirmed fact; a price is never proven.
+//   - A certificate is never proven, whoever is said to hold it: the only fact about certificates is that there are none.
+//     A sentence with such a claim or another promise is a point also when its numbers and standards are proven.
 //   - An answer that cannot be matched to the paragraph proves nothing: the paragraph stays 'not checked'.
 //   - A paragraph without a stored result is one open point. There is no state that means "fine" without a result.
 
@@ -16,7 +18,7 @@ import type { PointKind, ReviewPoint, ReviewState, ReviewView } from '../../../s
 import { hasContentClaim } from '../../../../middleware/labels/contentPageLabels';
 import { splitSentences } from '../../../../middleware/labels/claimFilter';
 import { sha256hex } from '../agents/ids';
-import { checkables, oneLine, sameNumber, segmentsOf, standardOf, unitsOf, type ArticleTexts, type Found, type Segment } from './segments';
+import { checkables, gradesOf, oneLine, sameNumber, segmentsOf, standardOf, unitsOf, type ArticleTexts, type Found, type Segment } from './segments';
 import { topicWords } from '../content/generate-prompt';
 import { namedMaterials, type Source } from './sources';
 
@@ -37,6 +39,10 @@ const plain = (s: string): string => oneLine(s).replace(/[’‘]/g, "'").replac
 const COMPANY = /\bMicrons\s?Hub\b|\b(?:[Ww]e|WE|[Oo]urs?|OUR|us)\b/;
 /** The facts file names certificates only to say that there are none, so a quote of it proves no such claim. */
 const CERTIFICATE = /certif|complian|accredit|approved|qualified|\b(?:ISO|AS|IATF|EN|NADCAP|ITAR)\b/i;
+/** Somebody or something is certified, approved or works to a quality system. */
+const CERTIFIED = /certif|accredit|\b(?:ISO\s?(?:9001|13485|14001|45001)|(?:AS|EN)\s?9100|IATF|NADCAP|ITAR)\b|\b(?:ISO|AS|EN|DIN|ASTM|AMS|MIL)\b.*\b(?:compl(?:y|ies|iant|iance)|approv\w+|qualified|registered)\b|\b(?:compl(?:y|ies|iant|iance)|approv\w+|qualified|registered)\b.*\b(?:ISO|AS|EN|DIN|ASTM|AMS|MIL)\b/i;
+/** The fact that says there are no certificates; it repeats the words of the claims it forbids. */
+const NO_CERTIFICATES = 'F-19';
 const MONEY = /[€$£]|\b(?:EUR|USD|GBP|euros?|dollars?)\b/i;
 
 export const pointId = async (key: string, kind: PointKind, text: string): Promise<string> => (await sha256hex(`${key}\n${kind}\n${text}`)).slice(0, 20);
@@ -45,15 +51,17 @@ export const pointId = async (key: string, kind: PointKind, text: string): Promi
 export function proofOf(s: Statement, sources: readonly Source[]): Source | null {
   const quote = plain(s.quote);
   const source = sources.find((x) => x.id === s.source);
-  if (!source || quote.length < 6 || MONEY.test(s.text)) return null;
+  if (!source || source.id === NO_CERTIFICATES || quote.length < 6 || MONEY.test(s.text) || CERTIFIED.test(s.text)) return null;
   if (COMPANY.test(s.text) && (!source.id.startsWith('F-') || CERTIFICATE.test(s.text))) return null;
-  // The value of one grade proves nothing about another.
-  if (source.id.startsWith('material:')) {
-    const about = namedMaterials(s.text);
-    if (about.length > 0 && !about.some((m) => `material:${m.slug}` === source.id)) return null;
-  }
   const line = source.lines.map(plain).find((l) => l.includes(quote));
   if (line === undefined) return null;
+  // The value of one grade proves nothing about another.
+  if (source.id.startsWith('material:')) {
+    const inLine = namedMaterials(line);
+    if (namedMaterials(s.text).some((m) => `material:${m.slug}` !== source.id && !inLine.includes(m))) return null;
+  }
+  const names = [line, ...source.lines.filter((l) => l.includes(', designation: '))].flatMap((l) => l.match(/\d+(?:\.\d+)*/g) ?? []);
+  if (gradesOf(s.text).some((g) => !names.includes(g))) return null;
   const there = checkables(line);
   if (checkables(s.text).length === 0) {
     const said = topicWords(line);
@@ -63,6 +71,8 @@ export function proofOf(s: Statement, sources: readonly Source[]): Source | null
   const numbers = [...there.filter((f) => f.kind === 'number').map((f) => f.text), ...(line.match(/\d+(?:[.,]\d+)*/g) ?? [])];
   const standards = there.filter((f) => f.kind === 'standard').map((f) => standardOf(f.text));
   for (const f of checkables(s.text)) {
+    // "IT6" is proven by "IT6", not by any 6.
+    if (f.lead && !there.some((x) => x.lead?.trim() === f.lead!.trim() && sameNumber(x.text, f.text))) return null;
     if (f.kind === 'number' ? !numbers.some((n) => sameNumber(n, f.text)) : !standards.some((x) => { const want = standardOf(f.text); return x.id === want.id && (want.year === null || x.year === want.year); })) return null;
   }
   const units = unitsOf(line);
@@ -81,8 +91,9 @@ function placesOf(text: string, needle: string): Array<readonly [number, number]
 function shown(text: string, f: Found): string {
   if (f.kind === 'standard') return f.text;
   const after = /^\s?(?:[%°µμ€$²³/·a-z]+)/iu.exec(text.slice(f.at + f.text.length));
-  const before = /[±≤≥<>~€$£+–-]\s?$/u.exec(text.slice(0, f.at));
-  return `${before?.[0] ?? ''}${f.text}${after?.[0] ?? ''}`;
+  const lead = f.lead ?? '';
+  const before = /[±≤≥<>~€$£+–-]\s?$/u.exec(text.slice(0, f.at - lead.length));
+  return `${before?.[0] ?? ''}${lead}${f.text}${after?.[0] ?? ''}`;
 }
 
 /** null: the answer does not fit the paragraph, which stays unchecked. */
@@ -117,8 +128,15 @@ export async function readAnswer(seg: Pick<Segment, 'key' | 'text'>, statements:
     const from = text.indexOf(sentence, at);
     if (from < 0) continue;
     at = from + sentence.length;
+    const certified = CERTIFIED.exec(sentence);
+    if (certified) {
+      // Only a mark that shows this claim makes a second one superfluous.
+      const [a, b] = [from + certified.index, from + certified.index + certified[0].length];
+      if (!points.some((p) => p.places.some(([x, y]) => (x <= from && y >= at - 1) || (p.kind === 'claim' && x <= a && y >= b)))) points.push({ kind: 'claim', text: sentence, places: [[from, at]] });
+      continue;
+    }
     // Numbers have their own marks above: only what is said about the company or promised is added here.
-    if (!COMPANY.test(sentence) && !(hasContentClaim(sentence) && checkables(sentence).length === 0)) continue;
+    if (!COMPANY.test(sentence) && !hasContentClaim(checkables(sentence).length === 0 ? sentence : sentence.replace(/\d+/g, ''))) continue;
     const touched = (list: ReadonlyArray<readonly [number, number]>): boolean => list.some(([a, b]) => a < at && b > from);
     if (touched(points.filter((p) => p.kind === 'claim').flatMap((p) => p.places))) continue;
     const companyProven = proven.some((p) => COMPANY.test(p.text) && sentence.includes(p.text));
@@ -140,6 +158,8 @@ export interface ReviewRow extends Record<string, unknown> {
   checks: Record<string, SegmentResult>;
   confirmed: Array<{ id: string; by: string; at: string }>;
   error: string | null;
+  /** The check that may write; an older one stops. */
+  request_id: string | null;
   released_at: string | null;
   created_at: string;
   updated_at: string;

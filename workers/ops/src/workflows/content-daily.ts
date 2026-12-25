@@ -410,8 +410,9 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
           if (published.draft) {
             // Nothing of a draft leaves the house: no cache entry, no translation.
             await run('draft-check', NOTIFY, async () => {
-              if (engine?.fact_check) return requestCheck(env, db, published.article_id, runId);
-              await notifyText(env, db, p5.telegramText, 'content_notice', draftNotice(env.SITE_ORIGIN, { id: published.article_id, title: g.title }, 1, 'off'), { subject: { type: 'article', id: published.article_id } });
+              // A check that is queued tells by itself when it is done.
+              if (engine?.fact_check && (await requestCheck(env, db, published.article_id, runId))) return true;
+              await notifyText(env, db, p5.telegramText, 'content_notice', draftNotice(env.SITE_ORIGIN, { id: published.article_id, title: g.title }, 1, engine?.fact_check ? 'failed' : 'off'), { subject: { type: 'article', id: published.article_id } });
               return true;
             });
           } else {

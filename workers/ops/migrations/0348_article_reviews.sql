@@ -10,6 +10,7 @@ CREATE TABLE "article_reviews" (
   "checks" TEXT NOT NULL DEFAULT '{}' CONSTRAINT "article_reviews_checks_json" CHECK (json_valid("checks")),
   "confirmed" TEXT NOT NULL DEFAULT '[]' CONSTRAINT "article_reviews_confirmed_json" CHECK (json_valid("confirmed")),
   "error" TEXT,
+  "request_id" TEXT,
   "checked_at" TEXT,
   "released_at" TEXT,
   "released_by" TEXT,

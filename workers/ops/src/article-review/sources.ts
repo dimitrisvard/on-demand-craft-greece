@@ -62,17 +62,25 @@ const FAMILY: Readonly<Record<Material['family'], RegExp>> = {
 
 const NAMES = MATERIALS.map((m) => ({
   m,
-  names: [...(TEXTS[m.slug]?.shortName ?? '').split(/\s?\/\s?/), ...m.designations.flatMap((d) => (d.value ?? '').split(/\s?[,/]\s?/))]
-    .map((n) => n.trim()).filter((n) => n.length >= 3 && n.length <= 24).map((n) => new RegExp(`(?<![\\p{L}\\d.])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'iu')),
+  // "S235 or S355" and "3.7165 (TiAl6V4)" are two names each; the standard in "EN AW-6061 (EN 573-3)" is none.
+  names: [TEXTS[m.slug]?.shortName ?? '', ...m.designations.map((d) => d.value ?? '')].flatMap((v) => v.split(/\s?[,/()]\s?|\sor\s/))
+    .map((n) => n.trim()).filter((n) => n.length >= 3 && n.length <= 24 && !/^(?:EN|ISO|ASTM)\s[A-Z]?\d/.test(n)).map((n) => new RegExp(`(?<![\\p{L}\\d.])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'iu')),
 }));
 
 /** The materials whose grade a text names. */
 export const namedMaterials = (text: string): Material[] => NAMES.filter((x) => x.names.some((re) => re.test(text))).map((x) => x.m);
 
-/** The materials a text is about: named grades first, then the families it speaks of. */
-export function materialsFor(text: string): Material[] {
-  const named = namedMaterials(text);
-  return [...named, ...MATERIALS.filter((m) => !named.includes(m) && FAMILY[m.family].test(text))].slice(0, MATERIALS_MAX);
+const byFamily = (text: string, taken: readonly Material[]): Material[] => MATERIALS.filter((m) => !taken.includes(m) && FAMILY[m.family].test(text));
+
+/**
+ * The materials a text is about. What the title alone gives comes first and always: that is what the writer was handed.
+ * Then every grade the text names, and up to MATERIALS_MAX the families it speaks of.
+ */
+export function materialsFor(title: string, text: string = title): Material[] {
+  const named = namedMaterials(title);
+  const out = [...named, ...byFamily(title, named)].slice(0, MATERIALS_MAX);
+  out.push(...namedMaterials(text).filter((m) => !out.includes(m)));
+  return [...out, ...byFamily(text, out).slice(0, Math.max(0, MATERIALS_MAX - out.length))];
 }
 
 type PoolRow = Row & { id: string; publisher: string; title: string; url: string; supports: string | null; status: string };
@@ -80,14 +88,15 @@ const STANDARDS = poolStandards as Record<string, { name: string; publisher: str
 
 /** Everything a text of this subject may lean on. `text`: the title, or the whole article with its markup. */
 export async function sourcesFor(db: Db, title: string, text: string = title): Promise<Source[]> {
-  const out = [...confirmedFacts(facts), ...materialsFor(`${title}\n${text}`).map(materialSource).filter((s): s is Source => s !== null)];
+  const out = [...confirmedFacts(facts), ...materialsFor(title, text).map(materialSource).filter((s): s is Source => s !== null)];
   const pool = (await selectAll<PoolRow>(db, 'outbound_link_pool', { columns: 'id,publisher,title,url,supports,status' })).filter((p) => p.status === 'active' || p.status === 'blocked_check');
   const linked = pool.filter((p) => p.url && (text.includes(p.url) || text.includes(p.url.replace(/&/g, '&amp;')) || text.includes(`src:${p.id}`)));
-  const near = rankByOverlap(title, pool.filter((p) => !linked.includes(p)), (p) => `${p.title} ${p.supports ?? ''}`, POOL_MAX);
-  for (const p of [...linked, ...near].slice(0, Math.max(POOL_MAX, linked.length))) {
+  // The same ones the writer got, and what the text links to.
+  const near = rankByOverlap(title, pool, (p) => `${p.title} ${p.supports ?? ''}`, POOL_MAX);
+  for (const p of [...near, ...linked.filter((l) => !near.includes(l))]) {
     out.push({ id: `src:${p.id}`, name: `${p.title} (${p.publisher})`, lines: [oneLine(`${p.title} (${p.publisher})${p.supports ? `, supports: ${p.supports}` : ''}`)] });
   }
-  const wanted = new Set(checkables(text.replace(/<[^>]*>/g, ' ')).filter((f) => f.kind === 'standard').map((f) => standardOf(f.text).id));
+  const wanted = new Set(checkables(`${title}\n${text}`.replace(/<[^>]*>/g, ' ')).filter((f) => f.kind === 'standard').map((f) => standardOf(f.text).id));
   for (const [id, s] of Object.entries(STANDARDS)) {
     if (out.some((o) => o.id === `src:${id}`)) continue;
     if (checkables(s.name).some((f) => f.kind === 'standard' && wanted.has(standardOf(f.text).id))) out.push({ id: `standard:${id}`, name: `${s.name} (${s.publisher})`, lines: [oneLine(`${s.name}: ${s.title} (${s.publisher})`)] });

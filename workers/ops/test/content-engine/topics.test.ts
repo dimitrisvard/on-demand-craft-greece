@@ -7,11 +7,16 @@ import { duplicateOf, sameSubject } from '../../src/topics/duplicates';
 import { TOOL_TITLES } from '../../src/topics/existing';
 import { mergePairs, redirectPlan, runMergeList } from '../../src/topics/merge';
 import { runTopicProposals } from '../../src/topics/propose';
+import { EMBED_DIMENSIONS } from '../../src/agents/gateway';
+import { MemorySiteVectors } from '../../src/site-index/vectors';
+import { DRAFT_BODY_MAX } from '../../../shared/src/business/drafts';
 import { runSchedule } from '../../src/cron/run-schedule';
 import type { DraftRow } from '../../src/drafts/store';
 import { uuid } from '../p5/content/helpers';
 import { GROUP, world, type World } from './helpers';
 
+/** Cosine similarity `s` with vector(1). */
+const vector = (s: number): number[] => [s, Math.sqrt(1 - s * s), ...Array.from({ length: EMBED_DIMENSIONS - 2 }, () => 0)];
 const VOCABULARY = vocabularyOf(['How thin can the walls of a milled aluminium housing be before they bend and which steel is better for laser cutting of a bracket']);
 const clean = (t: string, names: string[] = []) => cleanInput(t, { vocabulary: VOCABULARY, names });
 
@@ -143,7 +148,21 @@ describe('the weekly job on the real schema', () => {
     expect(drafts()).toHaveLength(1);
   });
 
-  it('with the search index on a near page stops a title; an index that fails leaves the rule', async () => {
+  it.each([[0.81, 0, { duplicate_page: 1 }], [0.79, 1, undefined]])('with the search index on: an article with score %s, %s card(s)', async (score, proposed, refused) => {
+    w.model(() => ({ topics: [topic('How Thin Milled Aluminium Walls Can Be')] }));
+    w.flags.setJson('agent.site_index', { enabled: true, value: {} });
+    (w.ports as { embed: unknown }).embed = { embed: async () => ({ vectors: [vector(1)], usage: { input_tokens: 5, cost_usd: 0, model: 'test' } }) };
+    const vectors = new MemorySiteVectors();
+    const page = (id: string, url: string, s: number, title: string) => ({ id, values: vector(s), metadata: { lang: 'en', page: id, kind: 'article' as never, url, title, heading: '', text: '' } });
+    // A service page may be about the same thing: only articles and calculators count.
+    await vectors.upsert([page('a', '/en/blog/slender-ribs', score, 'Slender Ribs'), page('b', '/en/services/cnc-machining', 0.99, 'CNC Machining')]);
+    const out = await go('2026-W50', { vectors: () => vectors });
+    expect(out.proposed).toBe(proposed);
+    expect(out.refused).toEqual(refused);
+    expect(drafts().map((d) => JSON.stringify(d).includes('Slender Ribs (/en/blog/slender-ribs)'))).toEqual(proposed ? [true] : []);
+  });
+
+  it('a search index that fails leaves the rule', async () => {
     w.model(() => ({ topics: [topic('How Thin Milled Aluminium Walls Can Be')] }));
     w.flags.setJson('agent.site_index', { enabled: true, value: {} });
     (w.ports as { embed: unknown }).embed = { embed: async () => { throw new Error('down'); } };
@@ -202,6 +221,32 @@ describe('the weekly job on the real schema', () => {
     expect(w.calls).toEqual([]);
     expect(await runMergeList(w.env, w.ports, { run_id: uuid('9', 9), month: '2027-01' })).toMatchObject({ pairs: 0 });
   });
+});
+
+it('five long pairs: every plan on the card is complete, what does not fit comes next month', async () => {
+  const w = world();
+  try {
+    await w.flag({ topics: true });
+    const LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs'];
+    const SUBJECTS = ['Laser Cutting Tolerances Steel', 'Titanium Milling Coolant Choice', 'Copper Busbar Bending Radius', 'Nylon Printing Warp Prevention', 'Brass Turning Chip Control'];
+    const long = (s: string) => s.padEnd(70, 'x');
+    for (const [i, subject] of SUBJECTS.entries()) for (const k of [0, 1]) {
+      await w.db.insert('articles', LANGS.map((language, l) => ({ id: uuid('d', 1000 + i * 100 + k * 50 + l), title: k ? `Guide ${subject}` : subject, slug: long(`${language}-${i}-${k}-`), language, status: 'published', translation_id: uuid('7', 100 + i * 2 + k), content: 'x', created_at: `2026-01-0${k + 1}T00:00:00Z` })));
+    }
+    await w.db.insert('gsc_query_stats', [{ period_start: '2026-11-20', period_end: '2026-12-17', query: 'q', page: '/en/blog/other', language: 'en', clicks: 0, impressions: 1, position: 22 }]);
+    const month = async (m: string) => runMergeList(w.env, w.ports, { run_id: (await w.db.insert<{ id: string }>('agent_runs', { agent: 'content_daily.merge', trigger: 'cron', status: 'running', idempotency_key: m }, { returning: 'id' }))[0].id, month: m });
+    const first = (await month('2026-12')) as { pairs: number; later: number };
+    expect([first.pairs + first.later, first.later > 0]).toEqual([5, true]);
+    expect(await month('2027-01')).toMatchObject({ pairs: first.later });
+    const cards = w.rows("SELECT body, meta FROM drafts WHERE channel = 'article_merge'");
+    for (const c of cards) {
+      expect(c.body.length).toBeLessThanOrEqual(DRAFT_BODY_MAX);
+      expect(c.body.match(/^ {3}301 \S+ -> \S+$/gm)).toHaveLength(JSON.parse(c.meta).pairs.length * 14);
+    }
+    expect(cards.flatMap((c) => JSON.parse(c.meta).pairs)).toHaveLength(5);
+  } finally {
+    w.close();
+  }
 });
 
 describe('merge pairs', () => {

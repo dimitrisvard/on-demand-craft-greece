@@ -11,6 +11,9 @@
 //   - A provider error is retried by the queue; the last delivery, the cost limit and a switched-off check set the state
 //     to 'failed' or 'off'. Nothing here ever releases an article.
 //   - Results are stored after every call, so a retry does not pay twice.
+//   - The newest request of an article owns its row (request_id): a check that was overtaken by a save or by "check again"
+//     stops without writing.
+//   - The switch is read from the database: a KV copy that cannot be read is not a switched-off check.
 //   - The draft and the sources go to the model as JSON and lines in data blocks. Runs and logs hold counts and codes.
 
 import type { ReviewState } from '../../../shared/src/business/article-review';
@@ -20,7 +23,7 @@ import promptText from '../agents/prompts/content_daily/fact_check.v1.md';
 import promptSchema from '../agents/prompts/content_daily/fact_check.v1.schema.json';
 import { MONTHLY_CAP } from '../agents/monthly-cap';
 import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, isFinal, openRun, usageFromRow, type UsageAcc } from '../agents/runs';
-import { contentFlag, engineCapReached, engineSettings, FACT_CHECK_AGENT } from '../content/engine';
+import { engineCapReached, engineSettings, FACT_CHECK_AGENT, storedContentFlag } from '../content/engine';
 import { errorCode, tenantOf } from '../content/flag';
 import type { Db } from '../db/postgrest';
 import { getRun } from '../db/repos/agent-runs';
@@ -56,7 +59,7 @@ export const isFactCheckMessage = (b: unknown): b is FactCheckMessageV1 => {
 export type ReviewedArticle = Record<string, unknown> & ArticleTexts & { id: string; language: string; slug: string; status: string | null; translation_id: string | null; updated_at: string | null };
 
 export async function loadReview(db: Db, articleId: string): Promise<ReviewRow | null> {
-  return (await db.select<ReviewRow>(TABLE, { columns: 'article_id,state,checks,confirmed,error,released_at,created_at,updated_at', filters: [['article_id', 'eq', articleId]], limit: 1 }))[0] ?? null;
+  return (await db.select<ReviewRow>(TABLE, { columns: 'article_id,state,checks,confirmed,error,request_id,released_at,created_at,updated_at', filters: [['article_id', 'eq', articleId]], limit: 1 }))[0] ?? null;
 }
 
 export async function loadArticle(db: Db, id: string): Promise<ReviewedArticle | null> {
@@ -76,12 +79,23 @@ export async function openReview(db: Db, articleId: string, state: ReviewState):
 const setState = (db: Db, id: string, state: ReviewState, error: string | null, more: Record<string, unknown> = {}): Promise<unknown> =>
   db.update(TABLE, { state, error, updated_at: new Date().toISOString(), ...more }, { filters: [['article_id', 'eq', id], ['released_at', 'is', null]] });
 
-/** Asks for a check; false when it could not be queued (the state then says so). */
-export async function requestCheck(env: OpsEnv, db: Db, articleId: string, parentRunId: string | null): Promise<boolean> {
-  await setState(db, articleId, 'waiting', null);
+/** A write of the check `requestId`; false when the row is released or belongs to a newer request. */
+async function writeAs(db: Db, articleId: string, requestId: string, values: Record<string, unknown>): Promise<boolean> {
+  const row = await loadReview(db, articleId);
+  if (!row || !owns(row, requestId)) return false;
+  const rows = await db.update(TABLE, { ...values, updated_at: new Date().toISOString() }, { filters: [['article_id', 'eq', articleId], ['released_at', 'is', null], row.request_id === null ? ['request_id', 'is', null] : ['request_id', 'eq', requestId]], returning: 'article_id' });
+  return rows.length === 1;
+}
+
+const owns = (r: ReviewRow, requestId: string): boolean => r.released_at === null && (r.request_id === null || r.request_id === requestId);
+
+/** Asks for a check; false when it could not be queued (the state then says so). `checks`: the results it starts from. */
+export async function requestCheck(env: OpsEnv, db: Db, articleId: string, parentRunId: string | null, checks?: ReviewRow['checks']): Promise<boolean> {
+  const request_id = crypto.randomUUID();
+  await setState(db, articleId, 'waiting', null, { request_id, ...(checks ? { checks } : {}) });
   try {
     if (!env.TRANSLATIONS) throw new Error('config_missing: TRANSLATIONS');
-    await env.TRANSLATIONS.send({ v: 1, kind: 'fact_check', article_id: articleId, request_id: crypto.randomUUID(), parent_run_id: parentRunId } satisfies FactCheckMessageV1);
+    await env.TRANSLATIONS.send({ v: 1, kind: 'fact_check', article_id: articleId, request_id, parent_run_id: parentRunId } satisfies FactCheckMessageV1);
     return true;
   } catch (e) {
     console.error(formatLogLine(LOG_PREFIX, 'fact check not queued', { article: articleId, code: errorCode(e) }));
@@ -127,7 +141,7 @@ export async function handleFactCheck(msg: Message<FactCheckMessageV1>, env: Ops
     }
     done = new Done('failed', { attempts: msg.attempts }, code);
     try {
-      await setState(db, m.article_id, 'failed', code);
+      await writeAs(db, m.article_id, m.request_id, { state: 'failed', error: code });
     } catch {
       // Still 'waiting': the article stays blocked, and the page offers to check again.
     }
@@ -140,7 +154,7 @@ export async function handleFactCheck(msg: Message<FactCheckMessageV1>, env: Ops
   }
   msg.ack();
   // Only the check that came with a new draft tells; one that a person asked for is seen on the page.
-  if (m.parent_run_id !== null && (done.status !== 'skipped' || done.error === MONTHLY_CAP)) await tell(env, db, p5, m.article_id).catch((e) => log('fact check notice failed', { code: errorCode(e) }));
+  if (m.parent_run_id !== null && (done.status !== 'skipped' || done.error === MONTHLY_CAP || done.output.reason === 'flag_off')) await tell(env, db, p5, m.article_id).catch((e) => log('fact check notice failed', { code: errorCode(e) }));
 }
 
 /** An answer that a retry would not change. */
@@ -165,9 +179,12 @@ async function check(m: FactCheckMessageV1, runId: string, env: OpsEnv, ports: P
   const review = await loadReview(db, m.article_id);
   const article = await loadArticle(db, m.article_id);
   if (!review || !article || review.released_at !== null) return new Done('skipped', { reason: 'no_open_review' });
-  const flag = await contentFlag(env);
+  const mine = (values: Record<string, unknown>): Promise<boolean> => writeAs(db, m.article_id, m.request_id, values);
+  const overtaken = new Done('skipped', { reason: 'newer_request' });
+  if (!owns(review, m.request_id)) return overtaken;
+  const flag = await storedContentFlag(env, db);
   if (!engineSettings(flag).fact_check) {
-    await setState(db, m.article_id, 'off', 'switched_off');
+    if (!(await mine({ state: 'off', error: 'switched_off' }))) return overtaken;
     return new Done('skipped', { reason: 'flag_off' });
   }
   const segments = new Map((await segmentsOf(article)).map((s) => [s.key, s]));
@@ -212,18 +229,18 @@ async function check(m: FactCheckMessageV1, runId: string, env: OpsEnv, ports: P
     for (const batch of batches(missing(row))) {
       // The limit is asked before each call: one long article must not run past it.
       if (await engineCapReached(env, ports, flag)) {
-        await setState(db, m.article_id, 'failed', MONTHLY_CAP);
+        if (!(await mine({ state: 'failed', error: MONTHLY_CAP }))) return overtaken;
         return new Done('skipped', { reason: MONTHLY_CAP }, MONTHLY_CAP);
       }
       const found = await ask(batch);
       const fresh = await loadReview(db, m.article_id);
       if (!fresh || fresh.released_at !== null) return new Done('skipped', { reason: 'no_open_review' });
       const checks = Object.fromEntries(Object.entries({ ...fresh.checks, ...found }).filter(([key]) => segments.has(key)));
-      await db.update(TABLE, { checks, updated_at: new Date().toISOString() }, { filters: [['article_id', 'eq', m.article_id]] });
+      if (!(await mine({ checks }))) return overtaken;
       row = { ...fresh, checks };
     }
   }
-  await setState(db, m.article_id, 'checked', null, { checked_at: ports.clock.now().toISOString() });
+  if (!(await mine({ state: 'checked', error: null, checked_at: ports.clock.now().toISOString() }))) return overtaken;
   const results = Object.values(row.checks);
   return new Done('succeeded', { paragraphs: segments.size, not_checked: missing(row).length, points: results.reduce((n, r) => n + r.points.length, 0), proven: results.reduce((n, r) => n + r.proven.length, 0), sources: sources.length, calls });
 }

@@ -7,6 +7,7 @@
 //   - A pair needs the same subject by its titles, or searches that show both pages. At least one of the two is weak:
 //     fewer than WEAK_IMPRESSIONS in the 28 stored days. Only articles older than 90 days count.
 //   - The one with more impressions stays; with the same number the older one. A pair is proposed once.
+//   - The plan on the card is complete: a pair that no longer fits into the text comes with the next month's card.
 //   - Figures come from the stored Search Console rows (the most shown ones); a page without a row counts as 0. Without any
 //     stored period there is no list.
 
@@ -14,6 +15,7 @@ import { selectAll } from '../content/paged';
 import { blogSegment } from '../content/languages';
 import { contentFlag, engineSettings, MERGE_AGENT } from '../content/engine';
 import { tenantOf } from '../content/flag';
+import { DRAFT_BODY_MAX } from '../../../shared/src/business/drafts';
 import type { Row } from '../db/postgrest';
 import { createDraft } from '../drafts/index';
 import type { OpsEnv } from '../env';
@@ -89,18 +91,28 @@ export async function runMergeList(env: OpsEnv, ports: Ports, o: { run_id: strin
   const pairs = mergePairs(articles, figures, done);
   if (pairs.length === 0) return { articles: articles.length, pairs: 0 };
   const versions = await db.select<Version>('articles', { columns: 'id,translation_id,language,slug', filters: [['translation_id', 'in', pairs.flatMap((p) => [p.keep.translation_id, p.drop.translation_id])], ['status', 'eq', 'published']], limit: 500 });
+  let body = 'Plan only, nothing changes by itself. For each pair: move what is worth keeping into the first article, then redirect the addresses of the second one.';
+  const shown: MergePair[] = [];
+  for (const p of pairs) {
+    const plan = `\n\n${redirectPlan(shown.length + 1, p, versions)}`;
+    if (body.length + plan.length > DRAFT_BODY_MAX) continue;
+    body += plan;
+    shown.push(p);
+  }
+  const later = pairs.length - shown.length;
+  if (shown.length === 0) return { articles: articles.length, pairs: 0, later };
   await createDraft(env, ports, {
     channel: 'article_merge',
     source: MERGE_AGENT,
     dedupe_key: o.month,
-    title: `${pairs.length} pair(s) of articles that could become one (${o.month})`,
-    body: `Plan only, nothing changes by itself. For each pair: move what is worth keeping into the first article, then redirect the addresses of the second one.\n\n${pairs.map((p, i) => redirectPlan(i + 1, p, versions)).join('\n\n')}`.slice(0, 10_000),
+    title: `${shown.length} pair(s) of articles that could become one (${o.month})`,
+    body,
     language: 'en',
     target_url: new URL('/dashboard/blog', env.SITE_ORIGIN).href,
-    meta: { pairs: pairs.map((p) => pairKey(p.keep.id, p.drop.id)) },
+    meta: { pairs: shown.map((p) => pairKey(p.keep.id, p.drop.id)) },
     parent_run_id: o.run_id,
     trigger: 'cron',
     tenant_id: tenantOf(env),
   });
-  return { articles: articles.length, pairs: pairs.length };
+  return { articles: articles.length, pairs: shown.length, ...(later > 0 ? { later } : {}) };
 }

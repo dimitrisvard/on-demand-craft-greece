@@ -11,7 +11,7 @@
 //   - The flag itself has no cost limit unless somebody enters one; an entered one stops these two as well.
 
 import { DRAFTS_WAITING_MAX } from '../../../shared/src/business/article-review';
-import { readFlag, type AgentFlag } from '../agents/flags';
+import { parseFlagRecord, readFlag, type AgentFlag } from '../agents/flags';
 import { flagSpend, monthKey, monthlyCapReached, monthSpend, sendCapNotice, usd, type CapPorts } from '../agents/monthly-cap';
 import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
@@ -68,11 +68,12 @@ export async function draftsWaiting(db: Db): Promise<boolean> {
 export const contentFlag = (env: OpsEnv): Promise<AgentFlag> => readFlag(env, CONTENT_FLAG);
 
 /**
- * The two switches as the database has them, for the button "Generate article now": the KV copy reads as "off" when it
- * cannot be read, and "off" would put an article online that a person wants to read first.
+ * The flag as the database has it: the KV copy reads as "off" when it cannot be read, and here "off" would put an article
+ * online that a person wants to read first, or leave a draft without its check.
  */
-export async function storedEngineSettings(env: OpsEnv, db: Db): Promise<EngineSettings> {
+export async function storedContentFlag(env: OpsEnv, db: Db): Promise<AgentFlag> {
   const [row] = await db.select<{ enabled: unknown; value: unknown }>('feature_flags', { columns: 'enabled,value', filters: [['key', 'eq', CONTENT_FLAG], ['tenant_id', 'eq', tenantOf(env)]], limit: 1 });
-  if (!row) return engineSettings(await contentFlag(env));
-  return engineSettings({ enabled: row.enabled === true, value: (typeof row.value === 'object' && row.value !== null ? row.value : {}) as Record<string, unknown> });
+  return (row && parseFlagRecord({ enabled: row.enabled === true, value: row.value })) ?? contentFlag(env);
 }
+
+export const storedEngineSettings = async (env: OpsEnv, db: Db): Promise<EngineSettings> => engineSettings(await storedContentFlag(env, db));

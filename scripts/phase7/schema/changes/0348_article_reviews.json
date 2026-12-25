@@ -8,7 +8,7 @@
         "origin": "internal",
         "source": "docs/roadmap/PLAN.md WP 7.1",
         "notes": [
-          "One row per generated article that a person has to publish (workers/ops/src/article-review/). While released_at is null the article cannot become 'published': the hook of table articles in workers/shared/src/data/hooks.ts keeps its status. state: waiting (the check is queued or runs), checked, failed (error says why), off (written while the check was switched off). checks: key of a paragraph (hash of its text) -> the points the check found; a paragraph without an entry has not been checked. confirmed: array of {id, by, at}, the points a person has confirmed."
+          "One row per generated article that a person has to publish (workers/ops/src/article-review/). While released_at is null the article cannot become 'published': the hook of table articles in workers/shared/src/data/hooks.ts keeps its status. state: waiting (the check is queued or runs), checked, failed (error says why), off (written while the check was switched off). checks: key of a paragraph (hash of its text) -> the points the check found; a paragraph without an entry has not been checked. confirmed: array of {id, by, at}, the points a person has confirmed. request_id: the newest request for a check; only that check writes its result."
         ],
         "columns": [
           {
@@ -38,6 +38,12 @@
           {
             "name": "error",
             "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "request_id",
+            "type": "uuid",
             "nullable": true,
             "default": null
           },
