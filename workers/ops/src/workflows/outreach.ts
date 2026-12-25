@@ -214,8 +214,8 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
         const now = ports.clock.now();
         const s1 = await storedCandidates(db, limits, now);
         const radar = await radarCandidates(db, { sources: radarSources(await readFlag(env, RADAR_FLAG, tenant)), limits, now });
-        const picked = new Set(radar.map((c) => c.domain));
-        return { ...s1, list: [...radar, ...s1.list.filter((c) => !picked.has(c.domain))], radar: radar.length };
+        const picked = new Set(radar.flatMap((c) => [c.domain, c.lead_id]));
+        return { ...s1, list: [...radar, ...s1.list.filter((c) => !picked.has(c.domain) && !picked.has(c.lead_id))], radar: radar.length };
       });
       fromRadar = stored.radar;
       inCountries = stored.in_countries;

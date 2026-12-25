@@ -308,6 +308,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
      (`docs/roadmap/drafts/outreach.md`).
   2. Dashboard → Settings → Agent switches: switch on **Radar for new companies**. It runs on Mondays.
+     **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
   3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
      were left out wrongly or should not be there.
 - **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.

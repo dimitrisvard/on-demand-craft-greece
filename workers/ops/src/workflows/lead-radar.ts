@@ -122,7 +122,7 @@ export async function runLeadRadar(p: LeadRadarParams, instanceId: string, d: Le
       }
     }
     if (failed.length === s.sources.length) throw new Error('all_sources');
-    const picked = s.shadow ? { shortlisted: 0, left_out: 0, lookups: 0 } : await run('pick', WORK, () =>
+    const picked = s.shadow ? { shortlisted: 0, left_out: 0, lookups: 0, size_open: 0, provider: 'not_needed' as const } : await run('pick', WORK, () =>
       pickOfWeek(db, { sources: s.sources, limits: s.limits, now: clock.now(), max_lookups: LOOKUPS, lookup: (domain) => lookupCompany(env, { db, fetch: d.fetch, now: () => clock.now() }, { domain, purpose: 'prospecting' }) }));
     await close('succeeded', { state: 'ok', from: s.from, countries: s.limits.countries, sources: found, ...picked, ...(s.shadow ? { shadow: true } : {}) });
     console.log(formatLogLine(LOG_PREFIX, 'lead radar done', { week: p.iso_week, shortlisted: picked.shortlisted, failed: failed.length }));

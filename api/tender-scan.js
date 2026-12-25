@@ -299,8 +299,26 @@ export async function withoutCountryRows(rawTenders) {
 }
 
 // ─── Telegram high-score alerts ─────────────────────
-/** Messages in 24 hours at most, over all countries: only the first ones of a day get one, the rest is on the page. */
+/**
+ * Messages a day (UTC) at most, over all countries: the first ones of a day get one, the rest is on the page. Counted are
+ * the messages, by tenders.alerted_at, not the tenders found.
+ */
 export const ALERTS_PER_DAY = 10;
+
+/** Marks the tender as announced. False: the day is full, or that cannot be read (no message rather than a flood). */
+async function takeAlertPlace(id) {
+  const now = new Date().toISOString();
+  const { error } = await supabase.from('tenders').update({ alerted_at: now }).eq('id', id);
+  if (error) return false;
+  const { data, error: countError } = await supabase
+    .from('tenders')
+    .select('id')
+    .gte('alerted_at', `${now.slice(0, 10)}T00:00:00.000Z`)
+    .limit(ALERTS_PER_DAY + 1);
+  if (!countError && data.length <= ALERTS_PER_DAY) return true;
+  await supabase.from('tenders').update({ alerted_at: null }).eq('id', id);
+  return false;
+}
 
 async function sendHighScoreAlerts(countryCode) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
@@ -321,19 +339,10 @@ async function sendHighScoreAlerts(countryCode) {
 
     if (!highTenders || highTenders.length === 0) return;
 
-    const { data: firstOfDay, error: limitError } = await supabase
-      .from('tenders')
-      .select('id')
-      .gte('relevance_score', 70)
-      .gte('discovered_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-      .order('discovered_at', { ascending: true })
-      .order('id', { ascending: true })
-      .limit(ALERTS_PER_DAY);
-    // Not readable: no message rather than a flood; the tenders are on the page.
-    if (limitError) return;
-    const allowed = new Set((firstOfDay || []).map((t) => t.id));
-
-    for (const t of highTenders.filter((h) => allowed.has(h.id))) {
+    // Repeated within minutes: the best three were announced already, and the next three are not news.
+    for (const t of highTenders.filter((h) => !h.alerted_at)) {
+      // Marked first and counted together with the others, so that scans at the same time never go over the limit.
+      if (!(await takeAlertPlace(t.id))) return;
       const flagMap = {
         NL: '🇳🇱', IE: '🇮🇪', FR: '🇫🇷', DE: '🇩🇪', IT: '🇮🇹',
         ES: '🇪🇸', PL: '🇵🇱', BE: '🇧🇪', SE: '🇸🇪', AT: '🇦🇹',

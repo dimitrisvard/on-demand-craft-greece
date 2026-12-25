@@ -34,6 +34,9 @@ const go = (iso_week = '2027-W01') => {
 };
 const rows = () => h.rows('SELECT * FROM radar_companies ORDER BY source_ref, company_name');
 const output = (week = '2027-W01') => JSON.parse(String(h.rows('SELECT output FROM agent_runs WHERE idempotency_key = ?', `lead_radar:${week}`)[0].output)) as Record<string, unknown>;
+/** What the company data knew before (company_profiles): nobody is asked. */
+const profile = (n: number, o: Record<string, unknown> = {}) => ({ domain: `fabrik${n}.example`, status: 'found', industry: 'machinery', employees: 200, country: 'GB', source: 'apollo', fetched_at: '2027-01-01T00:00:00Z', expires_at: '2027-04-01T00:00:00Z', ...o });
+const enrichment = (enabled: boolean) => h.flags.setJson('agent.enrichment', { enabled, mode: 'assist', rev: 1, value: {} });
 const site = (n: number) => h.pages.set(`www.fabrik${n}.example/`, PAGE().replaceAll('DOMAIN', `fabrik${n}.example`));
 
 beforeEach(async () => {
@@ -44,6 +47,7 @@ beforeEach(async () => {
   asked = [];
   sources = ['ted_awards'];
   setRadar();
+  await h.ports.db.insert('company_profiles', [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => profile(n)));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -86,25 +90,85 @@ describe('the weekly run', () => {
     expect(by('shortlisted')).toHaveLength(7);
   });
 
-  it('knows size and industry from the look-up of WP 6.4; large and unknown is left out; the best come first', async () => {
-    h.flags.setJson('agent.enrichment', { enabled: true, mode: 'assist', rev: 1, value: {} });
-    await h.ports.db.insert('company_profiles', [['fabrik1', 'machinery', 200, 'GB'], ['fabrik2', 'machinery', 90_000, 'GB'], ['fabrik3', 'retail', 200, 'GB'], ['fabrik4', 'machinery', 200, 'DE'], ['fabrik6', 'machinery', 400, 'GB']].map(([d, industry, employees, country]) => ({
-      domain: `${d}.example`, status: 'found', industry, employees, country, source: 'apollo', fetched_at: '2027-01-01T00:00:00Z', expires_at: '2027-03-01T00:00:00Z',
-    })));
+  it('knows size and industry from the look-up of WP 6.4; an answer without a headcount leaves it out; the best come first', async () => {
+    enrichment(true);
+    h.sqlite.exec('DELETE FROM company_profiles');
+    await h.ports.db.insert('company_profiles', [profile(1), profile(2, { employees: 90_000 }), profile(3, { industry: 'retail' }), profile(4, { country: 'DE' }), profile(5, { status: 'not_found', industry: null, employees: null, country: null }), profile(6, { employees: 400 })]);
     notices = [1, 2, 3, 4].map((n) => award(n)).concat([award(5, { 'BT-165-Organization-Company': ['small', 'large'] }), award(6, { 'BT-165-Organization-Company': ['small', 'large'] })]);
     await go();
     expect(rows().map((r) => [r.domain, r.status, r.status_reason])).toEqual([
       ['fabrik1.example', 'shortlisted', null], ['fabrik2.example', 'filtered', 'size'], ['fabrik3.example', 'filtered', 'industry'], ['fabrik4.example', 'filtered', 'country'],
-      ['fabrik5.example', 'filtered', 'large'], ['fabrik6.example', 'shortlisted', null],
+      ['fabrik5.example', 'filtered', 'size_unknown'], ['fabrik6.example', 'shortlisted', null],
     ]);
   });
 
   it('takes the website from the lead list when the notice has none', async () => {
     const id = '1ead0000-0000-4000-8000-000000000077';
-    await h.addLead(77, { id, company_name: 'FABRIK1 MACHINERY LIMITED' });
+    await h.addLead(77, { id, company_name: 'FABRIK1 MACHINERY LIMITED', country: 'United Kingdom' });
     notices = [award(1, { 'organisation-internet-address-tenderer': null }), award(2, { 'organisation-internet-address-tenderer': null })];
     await go();
     expect(rows().map((r) => [r.company_lead_id, r.domain, r.status])).toEqual([[id, 'maker77.example', 'shortlisted'], [null, null, 'filtered']]);
+  });
+
+  it('the same name in another country, in an unknown one or twice is not the winner', async () => {
+    const none = { 'organisation-internet-address-tenderer': null };
+    await h.addLead(1, { company_name: 'Fabrik1 Machinery GmbH', country: 'Germany' });
+    await h.addLead(2, { company_name: 'Fabrik2 Machinery Ltd', country: null });
+    await h.addLead(3, { company_name: 'Fabrik3 Machinery Ltd' });
+    await h.addLead(4, { company_name: 'Fabrik3 Machinery Ltd' });
+    notices = [1, 2, 3].map((n) => award(n, none));
+    await go();
+    expect(rows().map((r) => [r.company_lead_id, r.domain, r.status, r.status_reason])).toEqual([1, 2, 3].map(() => [null, null, 'filtered', 'no_website']));
+  });
+
+  it('the size in a notice is no proof: without a known headcount nobody is picked, and a later answer decides', async () => {
+    h.setFlag({ value: { countries: ['FR'] } });
+    notices = recorded.notices.filter((n) => n['publication-number'] === '896772-2026');
+    await go();
+    const groups = () => rows().filter((r) => ['siemens-healthineers.com', 'thermofisher.com'].includes(String(r.domain))).map((r) => [r.size, r.status, r.status_reason]);
+    expect(groups()).toEqual([['sme', 'new', 'size_open'], ['sme', 'new', 'size_open']]);
+    expect(rows().filter((r) => r.status === 'shortlisted')).toEqual([]);
+    expect(output()).toMatchObject({ shortlisted: 0, provider: 'off', size_open: expect.any(Number) });
+    await h.ports.db.insert('company_profiles', ['siemens-healthineers.com', 'thermofisher.com'].map((domain) => profile(0, { domain, employees: 70_000, country: 'FR' })));
+    h.clock.advance(7 * 86_400_000);
+    await go('2027-W02');
+    expect(groups()).toEqual([['sme', 'filtered', 'size'], ['sme', 'filtered', 'size']]);
+  });
+
+  it('the headcount of the lead list counts, and clears the waiting', async () => {
+    h.sqlite.exec('DELETE FROM company_profiles');
+    notices = [award(1), award(2)];
+    await h.addLead(1, { company_name: 'Fabrik1 Machinery Ltd' });
+    await go();
+    expect(rows().map((r) => [r.status, r.status_reason])).toEqual([['shortlisted', null], ['new', 'size_open']]);
+    await h.ports.db.insert('company_profiles', profile(2));
+    h.clock.advance(7 * 86_400_000);
+    await go('2027-W02');
+    expect(rows()[1]).toMatchObject({ status: 'shortlisted', status_reason: null });
+  });
+
+  it('a company of the lead list that is closed, answered or written to under another domain is left out', async () => {
+    await h.addLead(1, { company_name: 'Fabrik1 Machinery Ltd', outreach_status: 'not_relevant' });
+    await h.addLead(2, { company_name: 'Fabrik2 Machinery Ltd', outreach_status: 'responded' });
+    await h.addLead(3, { company_name: 'Fabrik3 Machinery Ltd', outreach_status: 'contacted' });
+    await h.addLead(4, { company_name: 'Fabrik4 Machinery Ltd' });
+    await h.ports.db.insert('outreach_suppressions', { domain: 'maker4.example', reason: 'declined' });
+    notices = [1, 2, 3, 4, 5].map((n) => award(n));
+    await go();
+    expect(rows().map((r) => [r.status, r.status_reason])).toEqual([['filtered', 'lead_closed'], ['filtered', 'lead_closed'], ['filtered', 'lead_contacted'], ['filtered', 'said_no'], ['shortlisted', null]]);
+  });
+
+  it('a place on the shortlist ends after 30 days; until then a second contract adds nothing', async () => {
+    notices = [award(1)];
+    await go();
+    notices = [award(1), award(1, { 'publication-number': '600001-2027' })];
+    h.clock.advance(7 * 86_400_000);
+    await go('2027-W02');
+    expect(rows().map((r) => [r.status, r.status_reason])).toEqual([['shortlisted', null], ['filtered', 'on_shortlist']]);
+    notices = [award(1, { 'publication-number': '700001-2027' })];
+    h.clock.advance(35 * 86_400_000);
+    await go('2027-W07');
+    expect(rows().map((r) => [r.status, r.status_reason])).toEqual([['dropped', 'expired'], ['filtered', 'on_shortlist'], ['shortlisted', null]]);
   });
 
   it.each([
@@ -217,6 +281,7 @@ describe('into the shortlist of WP 6.2', () => {
   it.each([
     ['became a customer after the pick', async () => { await h.ports.db.insert('customers', { id: 'c0000000-0000-4000-8000-000000000001', contact_name: 'x', email: 'a@fabrik1.example', company_name: 'x' }); }],
     ['asked not to be written to', async () => { await h.ports.db.insert('outreach_suppressions', { domain: 'fabrik1.example', reason: 'declined' }); }],
+    ['closed in the lead list under another domain', async () => { await h.addLead(1, { company_name: 'Fabrik1 Machinery Ltd', outreach_status: 'not_relevant' }); }],
     ['the country was taken off the list', async () => { h.setFlag({ value: { countries: ['FR'] } }); }],
     ['the radar was switched off', async () => { setRadar({ enabled: false }); }],
     ['its source was switched off', async () => { sources = []; setRadar(); }],
@@ -229,6 +294,18 @@ describe('into the shortlist of WP 6.2', () => {
     await change();
     await h.go();
     expect(h.mailbox.drafts).toEqual([]);
+  });
+
+  it('one company with two domains gets one mail', async () => {
+    await h.addLead(1, { company_name: 'Fabrik1 Machinery Ltd' });
+    notices = [award(1)];
+    site(1);
+    await go();
+    later();
+    await h.go();
+    later({ days: 1 });
+    await h.go();
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@fabrik1.example']);
   });
 
   it('a website without an address ends it, with the reason on the page', async () => {

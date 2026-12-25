@@ -129,13 +129,37 @@ describe('what the monitor does with it', () => {
       counts.push(messages.length);
     }
     expect((await w.rows('tenders')).filter((t) => Number(t.relevance_score) >= 70).length).toBeGreaterThan(60);
-    expect(counts[0]).toBe(3);
-    expect(counts.at(-1)).toBeLessThanOrEqual(scan.ALERTS_PER_DAY);
+    expect(counts).toEqual([3, 6, 9, 10, 10, 10]);
     expect(scan.ALERTS_PER_DAY).toBe(10);
     // A second scan finds nothing new and says nothing.
     const before = messages.length;
     await run('NL');
     expect(messages).toHaveLength(before);
+    expect((await w.rows('tenders')).filter((t) => t.alerted_at)).toHaveLength(10);
+  }, 120_000);
+
+  it('the next day has its own ten, however many tenders the day before had', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-04T06:00:30Z') });
+    try {
+      let from = 0;
+      answer = () => Response.json({ notices: Array.from({ length: 5 }, (_, i) => notice(from + i)) });
+      const day = async () => {
+        messages = [];
+        const counts: number[] = [];
+        for (const c of ['DE', 'FR', 'IT', 'ES', 'PL']) {
+          from += 100;
+          await run(c);
+          counts.push(messages.length);
+        }
+        return counts;
+      };
+      expect(await day()).toEqual([3, 6, 9, 10, 10]);
+      // A minute less than a day later.
+      vi.setSystemTime(new Date('2027-01-05T06:00:00Z'));
+      expect(await day()).toEqual([3, 6, 9, 10, 10]);
+    } finally {
+      vi.useRealTimers();
+    }
   }, 120_000);
 
   it('one notice is one row, whichever scan comes first', async () => {

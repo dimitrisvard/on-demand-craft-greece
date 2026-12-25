@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0353_radar_companies+535912f0a059',
+  version: '0355_tender_alerted_at+719363f94d4c',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2719,6 +2719,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'raw_data', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
         { name: 'discovered_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
+        { name: 'alerted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
       ],
     },
     user_emails: {

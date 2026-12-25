@@ -70,7 +70,7 @@ export interface Candidate {
   asked: boolean;
 }
 
-interface Profile extends Row {
+export interface Profile extends Row {
   domain: string;
   status: string;
   industry: string | null;
@@ -93,7 +93,7 @@ const rate = (f: Facts, like: readonly string[]) => ({
 const best = (a: Candidate, b: Candidate): number => Number(b.radar_id !== undefined) - Number(a.radar_id !== undefined) || Number(b.like_customer) - Number(a.like_customer) || b.score - a.score || (a.domain < b.domain ? -1 : 1);
 
 /** What the provider knows replaces the stored facts: its industry has one name in one language. */
-const merge = (stored: Facts, p: { industry: string | null; employees: number | null }): Facts => ({ industry: p.industry ?? stored.industry, employees: p.employees ?? stored.employees });
+export const merge = (stored: Facts, p: { industry: string | null; employees: number | null }): Facts => ({ industry: p.industry ?? stored.industry, employees: p.employees ?? stored.employees });
 export const elsewhere = (country: string | null | undefined, l: Limits): boolean => Boolean(country) && !l.countries.includes(countryKey(country as string));
 
 export interface Stored {

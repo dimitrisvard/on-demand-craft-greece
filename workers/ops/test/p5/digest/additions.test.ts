@@ -337,6 +337,10 @@ describe('needs you: a blocked step', () => {
     expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('Enter a country'), path: '/dashboard/settings' }]);
     await db.insert('agent_runs', [at(2, 'ok')]);
     expect(await needs()).toEqual([]);
+    await db.insert('agent_runs', [{ ...at(3, 'ok'), output: { state: 'ok', size_open: 4, provider: 'off' } }]);
+    expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('Look up companies'), path: '/dashboard/settings' }]);
+    await db.insert('agent_runs', [{ ...at(4, 'ok'), output: { state: 'ok', size_open: 4, provider: 'capped' } }]);
+    expect(await needs()).toEqual([]);
   });
 
   it('three rules, three items, always in the same order', async () => {

@@ -384,7 +384,8 @@ What visitors can see without a switch; newest last.
 - WP 10.2 (staff only, no visitor sees it): **the Tender Monitor gets tenders from TED again.** The search was refused (HTTP 400) and its two fallbacks
   deliver nothing today, so for most countries nothing came from TED. Now every daily scan of a country with fewer than five tenders of its
   own portal, and the EU-wide scan, stores up to 50 open calls of the last 14 days. More tenders on the page and more
-  "tender found" messages can follow: at most 3 a scan as before and **new: 10 in 24 hours over all countries**. No model reads them.
+  "tender found" messages can follow: at most 3 a scan as before and **new: 10 a day (UTC) over all countries**, counted by the messages
+  (`tenders.alerted_at`). No model reads them.
 
 ## Entries
 
@@ -399,15 +400,19 @@ What visitors can see without a switch; newest last.
   is cleaned, shown on the page only, and never reaches the model or a mail.
 - **Winners only:** `winner-name`; other facts only where the lists run in parallel. Names that can be a person's are dropped before anything is
   stored; no address or company number is stored. Left out by rule, with the reason on the page: services, traders, sales
-  branches, large with unknown headcount, no website that goes with the name. Such word lists make mistakes in both directions.
+  branches, no website that goes with the name. Such word lists make mistakes in both directions.
+- **Headcount must be known** (company data of WP 6.4 or the lead list): the size in a notice is no proof, Siemens and Thermo Fisher stand there as
+  "sme". So the radar picks next to nobody while `agent.enrichment` is off; companies wait 30 days, and "Needs you" says it.
+- **Lead list:** matched by name and country; a domain is taken from it only when it is one company. For WP 6.2 too: closed, contacted and
+  written-to companies are now also recognised by name, so another domain of the same company gets no second mail.
 - **Repaired:** `lib/connectors/ted.js` (request, fields, dates, values in other currencies no longer taken for euro); news feed kept as fallback, but
   TED answers it with an empty bot check from here. Bounds, and one notice = one row between country and EU scan: see Unflagged public changes.
 - **Flags:** `agent.lead_radar`, off, `value.sources` = `["ted_awards"]`; no AI cost. "Needs you" of the weekly report says when it has no country.
-- **Migrations:** two, table `radar_companies` (deleted after 180 days) and the flag row. Additive. **Deploy:** pending; microns-ops first, then the site.
+- **Migrations:** three: table `radar_companies` (deleted after 180 days), the flag row, column `tenders.alerted_at`. Additive. **Deploy:** pending; microns-ops first, then the site.
 - **Checked:** TED service live on 25 Dec 2026, read only (field list, 162 award notices, repaired monitor search for eight countries); recorded
   notices of French, Finnish, Swedish, German and Belgian buyers as fixtures, without personal data; type checks; tests of data, flags, jobs, outreach,
   dashboard. Page in a browser at 390 and 1280 px with made-up rows: `wp-10-2-radar-390.png`.
-- **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs, menu entries.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs, menu entries; the list of database calls (`server-call-shapes.json`).
 - **Not passed here:** the end-to-end test of `scripts/phase7/test/import-plan.test.mjs` ran into its limit of 300 s on the busy build machine (the other
   14 pass). All migrations went through local wrangler on their own.
 - **Not checked:** a real weekly run, the sentence by native speakers, TED's legal notice itself (reuse with credit is taken from a search summary).

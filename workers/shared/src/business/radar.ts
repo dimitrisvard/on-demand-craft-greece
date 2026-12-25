@@ -22,17 +22,20 @@ export const RADAR_STATUS: Readonly<Record<RadarStatus, string>> = {
   dropped: 'No draft',
 };
 
-/** Why a company was left out or got no draft. */
+/** Why a company was left out, waits or got no draft. */
 const REASONS: Readonly<Record<string, string>> = {
   not_goods: 'the contract is not for goods',
   trader: 'sells, rents or services goods of others',
   branch: 'sales branch of a group',
-  large: 'very large, or large and its headcount is not known',
+  size_open: 'waits, nobody knows its headcount yet',
+  size_unknown: 'its headcount is not known',
   size: 'outside the size limits',
   industry: 'industry that buys no parts',
   country: 'country is not on the list',
   no_website: 'no website found',
   too_old: 'not picked within 30 days',
+  expired: 'no draft was made within 30 days',
+  on_shortlist: 'is on the shortlist already',
   customer: 'is a customer',
   request: 'has sent us a request',
   partner: 'is a production partner',
@@ -42,7 +45,7 @@ const REASONS: Readonly<Record<string, string>> = {
   lead_closed: 'closed in the lead list',
   lead_contacted: 'already contacted',
   written_before: 'already written to',
-  known: 'already written to',
+  known: 'already written to, or tried before',
   no_name: 'the name cannot be used in a mail',
   no_page: 'its website could not be read',
   robots: 'its website does not allow reading',

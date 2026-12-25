@@ -28,7 +28,7 @@ import { radarOutcome, radarRow, radarSentence, RADAR_TABLE } from '../radar/sto
 import { reserveFirstDraft, suppressDomain } from './limit';
 import { gmailDraftUrl, MailboxError, type MailboxState, type OutreachMailbox } from './mailbox';
 import { research, type ResearchProblem } from './research';
-import { blocks, loadSuppression, type Block } from './suppression';
+import { blocks, leadDomain, loadSuppression, type Block } from './suppression';
 import { cleanName, firstBody, firstSubject, followUpMail, mailLanguage, writeOpening, type Sender } from './text';
 
 export const CHANNEL = 'outreach_email' as const;
@@ -138,7 +138,10 @@ async function firstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<Fir
       return done(outcome, problem);
     };
     if (!name) return await skip('no_name');
-    const before = blocks(await loadSuppression(db), { domain: c.domain, company_name: name });
+    // The company of the lead list that the radar matched: it can be closed there under another domain.
+    const [matched] = radar?.company_lead_id ? await db.select<Row>('company_leads', { columns: 'id,website_url,email', filters: [['id', 'eq', radar.company_lead_id]], limit: 1 }) : [];
+    const who = { domain: c.domain, other_domain: matched ? leadDomain(matched) : null, company_name: name };
+    const before = blocks(await loadSuppression(db), who);
     if (before) return done(before);
 
     const site = await research(d.env, d.scraper, { domain: c.domain, website: typeof lead.website_url === 'string' ? lead.website_url : null });
@@ -149,7 +152,7 @@ async function firstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<Fir
     if (!words.ok) return words.code === 'unavailable' ? done('unavailable') : await skip('not_usable', words.problem);
 
     // Again with the address, right before the draft: reading and wording took time.
-    const late = blocks(await loadSuppression(db), { domain: c.domain, company_name: name, email: site.email });
+    const late = blocks(await loadSuppression(db), { ...who, email: site.email });
     if (late) return done(late);
     const body = firstBody(language, { domain: c.domain, opening: words.opening, why: radar ? radarSentence(radar, language) : null }, d.sender);
     const row = { ...base, language, contact_email: site.email, contact_url: site.contact_url.slice(0, 1000), page_url: site.page_url.slice(0, 1000), quote: words.quote, body, sender_account_id: d.mailbox.account_id };

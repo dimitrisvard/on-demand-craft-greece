@@ -298,7 +298,7 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'value', field: 'sources', first: 'Choose at least one source.' }],
     settings: [
-      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found.' },
+      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found. Only companies whose headcount is known are picked, so "Look up companies and score leads" must be on as well.' },
     ],
   },
   'agent.content_daily': {
