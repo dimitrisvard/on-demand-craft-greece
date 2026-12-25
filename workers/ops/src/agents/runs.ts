@@ -73,6 +73,8 @@ export type AgentKey =
   | 'ops_digest'
   /** The weekly Search Console report (src/workflows/gsc-weekly.ts). */
   | 'gsc_weekly'
+  /** The daily shortlist of new companies (src/workflows/outreach.ts). */
+  | 'outreach'
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */

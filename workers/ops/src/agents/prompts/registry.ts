@@ -65,6 +65,8 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'chat.answer@v1': { file: 'chat/answer.v1.md', schema: null, route: 'chat', max_tokens: 1200, effort: 'low' },
   // Roadmap WP 7.2: the wording of one proposed article change (input = <search_data>).
   'gsc_weekly.propose@v1': { file: 'gsc_weekly/propose.v1.md', schema: 'gsc_weekly/propose.v1.schema.json', route: 'extract', max_tokens: 1200, effort: 'low' },
+  // Roadmap WP 6.2: the first sentences of a mail to a new company (input = <company_page>).
+  'outreach.opening@v1': { file: 'outreach/opening.v1.md', schema: 'outreach/opening.v1.schema.json', route: 'extract', max_tokens: 1000, effort: 'low' },
   // Roadmap WP 10.1: what one drawing of the free drawing check shows (src/drawing-check/); the rules are in code.
   'drawing_check.read@v1': { file: 'drawing_check/read.v1.md', schema: 'drawing_check/read.v1.schema.json', route: 'extract', max_tokens: 3000, effort: 'low' },
 });

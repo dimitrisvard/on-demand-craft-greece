@@ -33,6 +33,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
+| 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
@@ -72,7 +73,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A table hook may add statements to a delete: `afterDelete` in `workers/shared/src/data/hooks.ts`.
 - A text that needs the owner's yes (`drafts`): `createDraft(env, ports, { channel, source, dedupe_key, title, body, ... })`
   in `workers/ops/src/drafts/index.ts` stores it and puts the card on Telegram and the Approvals page. One draft per
-  channel and `dedupe_key`, for ever; safe to repeat. Never put an address in `target`, `details` or `meta`
+  channel and `dedupe_key`, for ever; safe to repeat. A detail with words of the text (a translation) needs `of_text: true`:
+  it is shown but not stored in `agent_runs`. Never put an address in `target`, `details` or `meta`
   (`maskEmail`); set `subject_type: 'rfq'` for a request's draft, so that it is deleted with the request.
   The producer checks its own flag first.
 - New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
@@ -263,9 +265,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `gsc-weekly`): **WP 7.1 calls** `latestQueries(db, { position: [8, 30], min_impressions, page, language, limit })` in
   `workers/ops/src/search-console/figures.ts`. It reads the newest period; empty before the first report. Searches are text of
   strangers: into a model only in a data block, on a card only escaped.
-- **Google permissions in one place:** `GOOGLE_PERMISSIONS` (`workers/shared/src/google/permissions.ts`). **WP 6.2 adds the
-  permission for Gmail drafts there**; the request to Google, the check of the answer and the card in Settings follow. A
-  stored connection keeps its old permissions until "Connect Google" is pressed again: test with `allows()` before use.
+- **Google permissions in one place:** `GOOGLE_PERMISSIONS` (`workers/shared/src/google/permissions.ts`). The request to Google, the
+  check of the answer and the card in Settings follow. A stored connection keeps its old permissions until "Connect Google" is pressed
+  again: test with `allows()` before use. A permission that one job needs is `optional: true` (no other job stops without it) and is
+  tested with `allowsOne(key, scopes)`, for example `gmail_drafts`.
 - `searchConsole` calls: `api/_lib/gsc-client.js` throws `NOT_CONNECTED`, `AUTH_FAILED`, `RATE_LIMITED` or `API_ERROR`;
   `refusal(e)` (`search-console/figures.ts`) turns that into a report state. Stop at the first refusal, never try again.
 - **Changing an article from code:** `saveArticleFields(db, row, fields, options)` in `workers/ops/src/content/article-store.ts`, the
@@ -347,6 +350,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - `reopenDraft()` (`drafts/index.ts`) shows a draft again that expired or was withdrawn before anybody decided it: new version, new card, own run.
 - `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
 
+- **First mail to a company that does not know us** (WP 6.2; WP 10.2 must use the same): `reserveFirstDraft(db, row, { max, now })` in
+  `workers/ops/src/outreach/limit.ts` is the one daily limit for all sources (10, in code) and the claim of the company. Before it
+  `loadSuppression(db)` and `blocks(s, company)` (`outreach/suppression.ts`), read again right before the draft. Countries:
+  `allowedCountries(list)` (`outreach/countries.ts`); a country that is not there is excluded.
+- **Draft in the owner's Gmail:** `openMailbox()` and `createDraft()` in `outreach/mailbox.ts`; the client refuses every address but
+  four. Never add one that sends: `test/outreach/no-send.test.ts` fails. A card for such a draft: `createDraft(env, ports, { ..., handed_over:
+  true })` in `drafts/index.ts`; it starts at "Open in Gmail". Button words of a channel: `hand_over` in `DRAFT_CHANNELS`.
+- **Text of a stranger's page:** `readPage(html, url)` (`outreach/page.ts`) gives main text, language and general address;
+  `research()` fetches with robots, address rules and size limit. `openingProblem()` checks that a quote stands on the page.
+- Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -369,10 +383,28 @@ What visitors can see without a switch; newest last.
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 - WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
   their date. The page has a choice only for a quote that was approved with one.
+- WP 6.2: a campaign or its follow-up that goes out through Resend (no Gmail account chosen, or a Resend account) reaches only subscribers
+  whose newest row in `consents` says yes to marketing e-mail. The others are skipped (`no_consent` in the figures of the campaign).
+  Subscribers without such a row, for example imported lists, got these mails before. Campaigns through a Gmail account and every
+  other mail are unchanged.
 - WP 7.3: a public read of all columns of a published article also answers `published_at` (empty, or when a stored draft was published).
   No page shows it.
 
 ## Entries
+
+### WP 10.1 and WP 7.3 landed after WP 10.4 and WP 6.2
+
+What holds only together:
+
+- **Tool pages:** the drawing check stands next to the 20 calculators, the materials and the price range page of 7.6 and 10.4 in the menu, the overview,
+  the sitemap, the index figures of 7.2 and the page list of the assistant. All page flags are read in one KV read.
+- **Drafts:** a card has two buttons more only when the account of its channel is connected; this now also holds for a draft that 6.1 shows again
+  (`reopenDraft()`), with the closing time of its channel. The channel of 6.2 still cannot get a sender.
+- **News box of the drawing check:** it stores the consent under `marketing_email`, the only purpose the campaigns of 6.2 accept. An address left
+  only for the PDF is no consent and is deleted after one day, so 6.2 does not know it either.
+- **`articles.published_at`** is set in the one save path of 6.1 (`content/article-store.ts` is called with it); a stored draft counts from then.
+- **Times (UTC):** social drafts 10:20; no other daily job starts then. **Owner steps** are C29 and C30.
+- **Migrations** follow those of WP 6.2. **Deploy:** pending; ops first, then site.
 
 ### WP 10.1 Free drawing check
 
@@ -428,6 +460,54 @@ What visitors can see without a switch; newest last.
 - **Flags:** `agent.social_drafts` (new, off; `per_week` 7). **Migrations:** two, `social_stories` (with `articles.published_at`) and `social_drafts_flag`. **Deploy:** pending; ops
   only, the site is unchanged. **Owner:** `OWNER-TASKS.md` C30.
 
+### WP 6.2 landed after WP 10.4
+
+What holds only together:
+
+- **Whom nobody writes to:** also everybody who accepted the non-disclosure agreement (2.5; address, domain and company name) or left an address in
+  the website chat (3.2, 3.3). Quote choices (2.4) belong to a request, and requests were left out before.
+- **Campaigns:** an accepted agreement (`consents`, purpose `nda`) and a chat contact (not in `consents` at all) are no consent to marketing; only the
+  purpose `marketing_email` counts. Tests in `test/p5/marketing/outbound-mail.test.ts`.
+- **Drafts:** `reopenDraft()` of 6.1 refuses a channel whose text lies in the owner's mailbox (`hand_over` in `DRAFT_CHANNELS`): the text there would be
+  another one. `open` of 6.5 and `hand_over` stand side by side; the channel still cannot get a sender.
+- **No text of a draft in `agent_runs`:** the English version on the article cards of 7.2 is now marked `of_text` as well. The details of 6.1, 6.5,
+  2.4, 4.3 and 4.4 are facts, not text.
+- **Times (UTC):** shortlist 05:20 on weekdays, search report 05:30 on Mondays, Techpilot list 05:40; no two of them start in the same minute.
+- **Owner steps** are C27 and C28. **Migrations** follow those of WP 10.4.
+- **Deploy:** pending; ops first, then site.
+
+### WP 6.2 Daily prospecting shortlist
+
+- **Changed:** Workflow `outreach`, weekdays 05:20 UTC. Takes companies of the lead list (country, industry, size), reads their own website,
+  puts a short mail as a draft into the owner's Gmail and a card "Open in Gmail" on Telegram and the Approvals page. Follow-up draft in
+  the same conversation seven days after the first mail was sent, when nobody answered; seven days later the company is closed.
+- **Nothing is sent.** The only write to Google is `users.drafts.create`; the client refuses every other address, the channel cannot get a
+  sender, and a test checks source, imports and all requests of a whole run.
+- **Google permission:** `gmail.compose`, the narrowest one that `users.drafts.create` accepts (Google's scope list and method page, read 25 Dec
+  2026). Google's own name for it is "Manage drafts and send emails": **technically it also allows sending**, hence the test. It is optional: a
+  connection without it keeps working for everything else. Without it the run ends with a state and one message; the next
+  message comes only when the state changes.
+- **Mail:** the model words two or three sentences about the company; code checks that the quote stands on the page, and refuses
+  figures, claims (claim filter), addresses and anything about us. Who writes, source of the address, how to object: fixed, 14 languages.
+- **Limits in code:** 10 new drafts a day (5 without a setting), one follow-up, 20 look-ups. The company data service only completes
+  companies we know; when it refuses, the run says so and uses the stored facts. Its answers of the last 90 days count as stored
+  facts, so a company that does not fit leaves the list and the next days reach the ones behind it.
+- **Another mailbox in the switch:** companies written to from the old one get their follow-up from there while it is connected; when it is not,
+  they are closed (`old_mailbox`) and the rest goes on.
+- **Countries:** none entered, no drafts (D-8). Germany, Austria, Italy, Spain, Denmark, the Netherlands, Poland and Czechia are always left out
+  (consent needed), as is every country not checked. Possible today: France, Finland, Sweden, United Kingdom. Sources: `drafts/outreach.md`.
+- **Answers** are looked up in Gmail at the moment of the follow-up, not taken from the mail reader, which can be switched off.
+- **Campaigns:** the Resend path needs a consent, see Unflagged public changes. Used today by Email marketing in the dashboard (send button
+  and the follow-up job, which is off).
+- **Flags:** `agent.outreach`, off, cap 500 cents a month; in the cost lines and "Needs you" of the weekly report.
+- **Migrations:** two, the tables `outreach_prospects` and `outreach_suppressions`, and the flag row. Additive. **Deploy:** pending; microns-ops first.
+- **Checked:** tests with made-up websites, Gmail, data service and model; type checks; all migrations through local
+  wrangler. Card in a browser at 390 and 1280 px with made-up answers; screenshot `wp-6-2-card-390.png`.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs; the Google sign-in asks for one permission more; campaign
+  tests give their subscribers a consent.
+- **Not checked:** a real draft in Gmail, the link to a draft (`#drafts/<id>`, not documented by Google), real websites, real model texts, the
+  sentences by native speakers. Five of the eight consent countries were read only in summaries, which is why they are left out.
+- **Owner:** C27 and C28 in `docs/rebuild/OWNER-TASKS.md`; privacy note in `docs/roadmap/drafts/outreach.md`.
 ### WP 10.4 landed after WP 6.1 and WP 3.3
 
 What holds only together:

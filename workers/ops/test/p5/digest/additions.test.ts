@@ -317,6 +317,17 @@ describe('needs you: a blocked step', () => {
     expect(await needs()).toEqual([]);
   });
 
+  it('new companies: while the newest run was refused by something only the owner can change', async () => {
+    const at = (n: number, state: string) => run(n, { agent: 'outreach', status: 'skipped', started_at: `2026-10-0${n}T05:20:00Z`, output: { state } });
+    await db.insert('agent_runs', [at(1, 'permission_missing')]);
+    expect(await needs()).toEqual([]);
+    sqlite.exec(`UPDATE feature_flags SET value = '{"countries":["GB"],"sender_name":"x","mailbox":"x","privacy_published":true}' WHERE key = 'agent.outreach'`);
+    switchOn('agent.outreach');
+    expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('tick every box'), path: '/dashboard/settings' }]);
+    await db.insert('agent_runs', [at(2, 'google_unavailable')]);
+    expect(await needs()).toEqual([]);
+  });
+
   it('three rules, three items, always in the same order', async () => {
     await seed();
     switchOn('agent.growth.tenders');

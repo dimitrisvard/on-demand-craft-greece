@@ -293,6 +293,17 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      material and the setup cost per order, the same for each surface finish, and a minimum order value if there is one. Visitors can see
      these rates, so send round figures, not your internal ones. The page says that the range is not an offer.
      For 42CrMo4 visitors enter the weight of the raw piece, because its density is not confirmed; a rate for it works like the others.
+- **C27 Drafts to new companies:** the system writes drafts into your Gmail; only you send them.
+  1. Read `docs/roadmap/drafts/outreach.md`: cold mail rules differ per country, and in Germany a company must generally agree first. Have the
+     privacy note checked and put on the website.
+  2. Settings → Integrations → **Connect Google** again, with the mailbox you want to write from, and tick every permission,
+     "Manage drafts and send emails" included. Google does not offer drafts without sending; the system uses it for drafts only.
+  3. Settings → Automation flags → **Drafts to new companies**: enter countries (possible today: FR, FI, SE, GB), your name, the
+     Gmail address, and that the privacy note is published. Then switch it on.
+  4. Cards come on weekday mornings. **Open in Gmail**, check the company's website, change what you like, send it yourself,
+     then press **Mark as sent**. Begin with 2 or 3 a day.
+- **C28 Newsletter campaigns:** a campaign without a Gmail account now reaches only subscribers whose consent is recorded. Before the next
+  campaign, check how your subscribers agreed; the others are skipped.
 - **C29 Free drawing check:** Settings → Automation flags → **Free drawing check**. It is off, and the page answers "not found".
   1. Let a lawyer read `docs/roadmap/drafts/privacy-drawing-check.md` and add the text to the privacy policy.
   2. First measure how well it reads. Whoever operates the AI Gateway runs, in `workers/ops`, `npm run eval:drawings:live`
