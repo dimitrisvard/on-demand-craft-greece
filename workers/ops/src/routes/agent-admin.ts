@@ -52,6 +52,7 @@
 //                      route for every later mail of this address (table intake_routes).
 //          test_card   ADMIN; one 'eval' run (trigger dashboard, key 'test-card:<uuid>') waiting on a 'test' card
 //                      with the single verb 'dismiss' (approval.request sends it to Telegram); instance_id = run id.
+//          marketplace_request  the request (rfqs row) of a marketplace card, made once; instance_id is its id
 //          test_draft  ADMIN; one draft of the hand-over channel 'test' (src/drafts/), to try approve, edit and
 //                      hand-over on Telegram and the dashboard; it is sent nowhere
 // file     key in parameter k: exactly one, no encoded slash or backslash, no '..' or backslash, and one of the
@@ -93,6 +94,7 @@ import { rememberSender } from '../intake-routes/rules';
 import { getInboundEmail, updateInboundEmail, type InboundEmailRow, type InboundStatus } from '../db/repos/inbound-emails';
 import { createDraft } from '../drafts/index';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
+import { requestOfDraft } from '../marketplace/request';
 import { missingNeeds } from '../flags/needs';
 import { makePorts, type Ports } from '../ports/index';
 
@@ -511,6 +513,12 @@ export function createAgentAdminHandlers(
           return await startTestCard(c, ports);
         case 'test_draft':
           return await startTestDraft(c, ports);
+        case 'marketplace_request': {
+          const made = await requestOfDraft(ports, body.draft_id);
+          if (!made) return fail(404, 'not_found');
+          log('agent start', { kind: 'marketplace_request', outcome: made.created ? 'created' : 'exists' });
+          return ok({ v: 1, ok: true, instance_id: made.rfq_id, created: made.created } satisfies StartResult);
+        }
       }
     } catch (error) {
       if (error instanceof ConfigMissingError) return configError(LOG_PREFIX, error.names);

@@ -350,6 +350,7 @@ describe('AG-6 start', () => {
     await expectDeny(await gate(call({ v: 1, kind: 'test_draft' }, users.STAFF)), 403, 'forbidden');
     expectAllow(await gate(call({ v: 1, kind: 'test_draft' }, users.ADMIN)));
     expectAllow(await gate(call({ v: 1, kind: 'rfq_intake', inbound_email_id: RUN }, users.STAFF)));
+    expectAllow(await gate(call({ v: 1, kind: 'marketplace_request', draft_id: RUN }, users.STAFF)));
   });
 
   it('wrong shapes -> 400', async () => {

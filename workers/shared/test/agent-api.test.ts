@@ -164,5 +164,7 @@ describe('type guards', () => {
     expect(isStartBody({ v: 1, kind: 'test_draft', body: 'x' })).toBe(false);
     expect(isStartBody({ v: 1, kind: 'quote', rfq_id: 'x' })).toBe(false);
     expect(isStartBody({ v: 1, kind: 'quote' })).toBe(false);
+    expect(isStartBody({ v: 1, kind: 'marketplace_request', draft_id: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d' })).toBe(true);
+    expect(isStartBody({ v: 1, kind: 'marketplace_request', draft_id: 'x' })).toBe(false);
   });
 });

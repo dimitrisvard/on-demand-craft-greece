@@ -192,7 +192,9 @@ export type StartBody =
   /** route: staff choose where the mail goes; remember (ADMIN): the same for every later mail of this sender. */
   | { v: 1; kind: 'rfq_intake'; inbound_email_id: string; route?: IntakeRoute; remember?: true }
   | { v: 1; kind: 'test_card' }
-  | { v: 1; kind: 'test_draft' };
+  | { v: 1; kind: 'test_draft' }
+  /** Makes a request of a marketplace card, so that partners can be asked for their cost. instance_id = its id. */
+  | { v: 1; kind: 'marketplace_request'; draft_id: string };
 
 export interface StartResult {
   v: 1;
@@ -431,6 +433,8 @@ export function isStartBody(x: unknown): x is StartBody {
         optional(x, 'route', isIntakeRoute) &&
         optional(x, 'remember', (r): r is true => r === true && x.route !== undefined)
       );
+    case 'marketplace_request':
+      return hasOnlyKeys(x, ['v', 'kind', 'draft_id']) && isStr(x.draft_id) && UUID_RE.test(x.draft_id);
     case 'test_card':
     case 'test_draft':
       return hasOnlyKeys(x, ['v', 'kind']);

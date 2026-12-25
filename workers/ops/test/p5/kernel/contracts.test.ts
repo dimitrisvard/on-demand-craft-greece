@@ -75,6 +75,7 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['hn', '*/30 * * * *', 'agent.growth.hn', 'scrape'],
       ['tenders', '0 6 * * *', 'agent.growth.tenders', 'scrape'],
       ['xometry', '0 6,8,10,12,14,16,18 * * *', 'agent.growth.xometry', 'scrape'],
+      ['techpilot', '30 5 * * *', 'agent.techpilot', 'inline'],
       ['content-daily', '0 7 * * *', 'agent.content_daily', 'workflow'],
       ['sitemap', '0 9 * * *', 'agent.content_daily', 'workflow'],
       ['content-links', '20 3 * * *', 'agent.content_daily', 'workflow'],

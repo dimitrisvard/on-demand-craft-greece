@@ -208,6 +208,16 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
   },
+  'agent.techpilot': {
+    group: 'leads',
+    label: 'Techpilot shortlist',
+    summary: 'Reads the notification mails of Techpilot and sends you the best three open requests each morning; it never submits an offer.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
+      { kind: 'table', table: 'intake_routes', where: { route: 'techpilot', enabled: true }, first: 'Add an intake route "Techpilot" for the sender of its notification mails.' },
+    ],
+  },
   'agent.content_daily': {
     group: 'content',
     label: 'Daily article',

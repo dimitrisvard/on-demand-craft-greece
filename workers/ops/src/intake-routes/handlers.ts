@@ -16,6 +16,7 @@
 import type { IntakeRoute } from '../../../shared/src/business/intake-routes';
 import type { Db } from '../db/postgrest';
 import type { NoticeType } from '../notify/rules';
+import { marketplaceHandler } from '../marketplace/store';
 import { forwardVerification } from './forward-verification';
 import { tenderAlert } from './tender-alert';
 
@@ -49,5 +50,5 @@ export const ROUTE_HANDLERS: RouteHandlers = {
   forward_verification: forwardVerification,
   tender_alert: tenderAlert,
   reddit_alert: null,
-  techpilot: null,
+  techpilot: marketplaceHandler('techpilot'),
 };

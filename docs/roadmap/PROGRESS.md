@@ -24,6 +24,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
+| 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -200,6 +201,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   safe to repeat, once per state. Automatic senders: `isAutomaticAddress()` and `automaticMail()`; reply headers of a stored mail:
   `threadHeaders()` (`missing-info/recipient.ts`). Dashboard block: `src/components/rfq/FitBlock.tsx`.
 
+- **Requests of a marketplace** (`workers/ops/src/marketplace/`, names and hosts in `workers/shared/src/business/marketplaces.ts`): a second
+  source = one entry in `MARKETPLACES`, one mail layout in `layouts.ts`, its intake route (`INTAKE_ROUTES`, handler
+  `marketplaceHandler('<key>')`) and its hand-over channel. Parser, table `techpilot_rfqs`, morning list and card stay as they are. The switch
+  is read in `handleRoute()` of `workflows/rfq-intake.ts`, today for the route `techpilot` only.
+- A text of a stranger on a Telegram card: `cleanValue()` (`marketplace/parse.ts`) takes out links, addresses, mentions and hidden characters.
+- `PartFacts.drawing` may be `null` (the source cannot tell): the fit rule says "not checked", no question is asked about it.
+- `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -218,6 +227,29 @@ What visitors can see without a switch; newest last.
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
+
+### WP 6.1 Techpilot daily shortlist
+
+- **Reading:** with `agent.techpilot` on, a mail of the route `techpilot` is read without a model into one row per request (`techpilot_rfqs`,
+  key: marketplace and its request number). A repeated mail adds what was missing and the later deadline, never a second row. Rows are stored
+  after a yes on the card, or by themselves in mode `auto` when the sender is authenticated.
+- **The mail layout is assumed (unverified):** Techpilot publishes none (searched on 24 December 2026) and no sample was available. All samples in the
+  tests are invented. A mail that does not fit stays in the RFQ inbox as "needs review" with its reason, and a notice says so; the same for single
+  entries of a mail.
+- **Untrusted mail:** lengths and counts are cut; only an https link to Techpilot's own hosts that carries the request number becomes the button,
+  without sign-in tokens or redirects. No link is ever requested, and no name or address of a buyer is stored.
+- **Morning list:** 05:30 UTC, the best three open requests that were not suggested before, by the fit rules only. Limits without the owner's
+  confirmation read "not checked". Expired requests drop out and their cards close; without a readable deadline a request counts for 30 days.
+  Nothing open: no message.
+- **Card:** hand-over only: "Open on Techpilot", facts, fit, draft cost and an offer text in the buyer's language. The system never submits
+  and never signs in. "Needs cost" until a partner answered: **Ask partners for cost** on the dashboard makes a request of it, once, without a
+  contact address. The answer updates the card (cost, margin, price); the text holds the price only, and a text you edited is kept.
+- **Checked:** parser with hostile samples; intake Workflow; scheduler, cards, partner cost, decision and the numbers of requests over the
+  migrated database (Telegram is a fake); frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed backend: no
+  sideways scrolling (`screenshots/wp-6-1-card-390.png`, `wp-6-1-inbox-390.png`, invented data).
+- **Flags:** `agent.techpilot`, off, no AI cost. **Migrations:** 0329 (table), 0330 (flag). **Deploy:** pending; ops first (table, start action).
+- **Tests changed on purpose:** counts of tables, flags, revisions and jobs; the routed Techpilot mail now ends with `flag_off`, not `no_parser`.
+- **Owner:** OWNER-TASKS C17. **Not checked:** a real Techpilot mail, its links and sender; the offer form of Techpilot (which fields it has).
 
 ### WP 2.3, WP 4.2 and WP 4.3 landed after WP 2.2 and WP 4.4
 

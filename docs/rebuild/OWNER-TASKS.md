@@ -206,6 +206,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   (largest part, quantities, tightest tolerance, countries); an empty field means "not checked". Then switch it on: when a new
   request lacks something, a draft with the questions waits for your approval. Nothing goes out without it. Try it first with a request
   of your own that has no drawing, and check that the answer arrives in the same mail thread.
+- **C17 Techpilot shortlist:**
+  1. Before you pay for a membership: ask Techpilot for a written answer on the business model (we offer parts that partners make).
+  2. Collect two or three of its notification mails, remove names and addresses, and put them into the private file store under
+     `eval/techpilot/`. The reader was built on an assumed layout and must be adjusted to the real one.
+  3. Forward the notification mails to the request inbox, and check under Settings that the intake rule for the sender exists.
+  4. Settings → Automation flags → leads → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
+     Each morning you get at most three cards; you open Techpilot, paste the text and submit yourself.
+  5. For a price: tap **Ask partners for cost** on the card in the dashboard. It needs your margin (C15); your limits (C16) make the order better.
 
 ## D. After each deploy (5 minutes)
 

@@ -702,6 +702,15 @@ const PARTNER_COST_REQUESTS: TableSpec = {
   unique: [pkey('partner_cost_requests')],
 };
 
+// Roadmap WP 6.1: requests of a marketplace.
+const TECHPILOT_RFQS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ facts: {}, deadline: null, url: null, inbound_email_id: null, rfq_id: null, shown_at: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'marketplace', 'request_number', 'title', 'facts'],
+  checks: [],
+  unique: [pkey('techpilot_rfqs'), plainKey('techpilot_rfqs_marketplace_request_number_key', ['marketplace', 'request_number'])],
+};
+
 const NOTICE_LOG: TableSpec = {
   id: true,
   defaults: (now) => ({ error: null, subject_type: null, subject_id: null, created_at: iso(now) }),
@@ -743,6 +752,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   notice_log: NOTICE_LOG,
   intake_routes: INTAKE_ROUTES_SPEC,
   quote_outcomes: QUOTE_OUTCOMES,
+  techpilot_rfqs: TECHPILOT_RFQS,
   tenders: TENDERS,
   site_index_pages: SITE_INDEX_PAGES,
 };
@@ -782,6 +792,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   intake_routes: [['id'], ['sender_pattern', 'subject_pattern']],
   site_index_pages: [['id']],
   quote_outcomes: [['id'], ['rfq_id', 'quote_version', 'source']],
+  techpilot_rfqs: [['id'], ['marketplace', 'request_number']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 

@@ -92,7 +92,7 @@ describe('gates (G5-5: a closed gate writes nothing)', () => {
     const w = world();
     const result = await tick(w, t(6, 0));
     expect(result.fired.map((f) => `${f.job}:${f.outcome}`).sort()).toEqual(
-      ['hn', 'reddit-t1', 'reddit-t2', 'reddit-t3', 'tenders', 'xometry', 'ops-digest'].filter((j) => j !== 'ops-digest').map((j) => `${j}:flag_off`).sort(),
+      ['hn', 'reddit-t1', 'reddit-t2', 'reddit-t3', 'techpilot', 'tenders', 'xometry', 'ops-digest'].filter((j) => j !== 'ops-digest').map((j) => `${j}:flag_off`).sort(),
     );
     expect(w.ports.db.calls).toEqual([]);
     expect(w.scrapes.sent).toEqual([]);

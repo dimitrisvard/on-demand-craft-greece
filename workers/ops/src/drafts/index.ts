@@ -142,12 +142,13 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
 
 /** A new version of a draft that still waits, on a new card with a note. False: it no longer waits, or somebody changed
  *  it meanwhile. A decision taken on the old card shows the new text instead of being carried out (see the rules). */
-export async function reviseDraft(env: OpsEnv, ports: Ports, draft: DraftRow, next: { subject: string; body: string; meta: Record<string, unknown>; by: string; note: string }, o: DraftOptions = {}): Promise<boolean> {
+export async function reviseDraft(env: OpsEnv, ports: Ports, draft: DraftRow, next: { subject: string | null; body: string; meta: Record<string, unknown>; details?: DraftRow['details']; by: string; note: string }, o: DraftOptions = {}): Promise<boolean> {
   if (draft.status !== 'pending' || draftTextProblem(next)) return false;
   const now = ports.clock.now();
   const version = draft.version + 1;
   const patch: DraftPatch = {
     subject: next.subject, body: next.body, meta: next.meta, version,
+    ...(next.details ? { details: next.details } : {}),
     versions: [...draft.versions, { v: version, subject: next.subject, body: next.body, by: next.by, at: now.toISOString() }],
     expires_at: new Date(now.getTime() + DRAFT_TTL_MS).toISOString(),
   };

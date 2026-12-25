@@ -1,0 +1,172 @@
+{
+  "description": "Roadmap WP 6.1: techpilot_rfqs (requests of a marketplace, read from its notification mails; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "techpilot_rfqs",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 6.1",
+        "notes": [
+          "One row per marketplace and its own request number. title and facts are cleaned text of the mail (facts holds the values as written: process, material, quantity, dimensions, tolerance, drawing, country, deadline); url is a checked address on the marketplace's own host. No name, address or phone number of a buyer. shown_at: when its offer card was made (once). rfq_id: the request staff made of it to ask partners for cost. The known marketplaces are in workers/shared/src/business/marketplaces.ts."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "tenant_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+          },
+          {
+            "name": "marketplace",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "request_number",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "facts",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'{}'::jsonb"
+          },
+          {
+            "name": "deadline",
+            "type": "date",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "url",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "inbound_email_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "shown_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "techpilot_rfqs_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "techpilot_rfqs_marketplace_request_number_key",
+            "columns": [
+              "marketplace",
+              "request_number"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "techpilot_rfqs_inbound_email_id_fkey",
+            "columns": [
+              "inbound_email_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "inbound_emails",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "SET NULL"
+          },
+          {
+            "name": "techpilot_rfqs_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "SET NULL"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "techpilot_rfqs",
+      "index": {
+        "name": "idx_techpilot_rfqs_open",
+        "unique": false,
+        "keys": [
+          "shown_at",
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "techpilot_rfqs",
+      "index": {
+        "name": "idx_techpilot_rfqs_rfq",
+        "unique": false,
+        "keys": [
+          "rfq_id"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "techpilot_rfqs",
+      "index": {
+        "name": "idx_techpilot_rfqs_email",
+        "unique": false,
+        "keys": [
+          "inbound_email_id"
+        ]
+      }
+    }
+  ]
+}

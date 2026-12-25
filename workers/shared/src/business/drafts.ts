@@ -14,11 +14,15 @@ interface DraftChannelInfo {
   hand_over_only: boolean;
   /** The approve button when the system acts on the approval (default 'Approve and send'). */
   approve?: string;
+  /** The link button while the draft waits (default 'Open target'). */
+  open?: string;
+  /** Its cards are about a marketplace request that partners can be asked to price. */
+  partner_cost?: true;
 }
 
 export const DRAFT_CHANNELS = {
   reddit_reply: { label: 'Reddit reply', hand_over_only: true },
-  techpilot_offer: { label: 'Techpilot offer', hand_over_only: true },
+  techpilot_offer: { label: 'Techpilot offer', hand_over_only: true, open: 'Open on Techpilot', partner_cost: true },
   directory_listing: { label: 'Directory listing', hand_over_only: true },
   outreach_email: { label: 'Outreach e-mail', hand_over_only: true },
   social_script: { label: 'Social script', hand_over_only: true },

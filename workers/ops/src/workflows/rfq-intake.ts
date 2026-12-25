@@ -144,6 +144,7 @@ import { bodyTextKey, rawKey, uuidV5 } from '../mail-in/safe-name';
 import { CAD_KINDS, RFQ_FILE_KINDS } from '../mail-in/sniff';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
 import { notifyVia } from '../notify/index';
+import { platformReading, TECHPILOT_FLAG, UNREAD_REASONS } from '../../../shared/src/business/marketplaces';
 import { abandonRfqAck, ackText, sendRfqAck, type AckInput, type AckOutcome } from '../mail-out/rfq-ack';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports } from '../ports/index';
 import { matchReply, type ReplyHeaders, type ReplyMatch } from '../replies/match';
@@ -918,7 +919,10 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
   // ----- mail with its own route -----
 
   async function handleRoute(route: HandledRoute | 'ignore', dmarcPass: boolean): Promise<IntakeResult> {
-    const handler = route === 'ignore' ? null : (d.handlers ?? ROUTE_HANDLERS)[route];
+    let handler = route === 'ignore' ? null : (d.handlers ?? ROUTE_HANDLERS)[route];
+    // Roadmap WP 6.1: with the switch off, such a mail is stored and shown as before.
+    const off = handler !== null && route === 'techpilot' && !(await run('route-switch', DB, async () => (await readFlag(env, TECHPILOT_FLAG, tenant)).enabled));
+    if (off) handler = null;
     const done = (outcome: IntakeOutcome = 'routed'): IntakeResult => {
       log(outcome === 'routed' ? `route_${route}` : outcome);
       return { outcome, run_id };
@@ -932,7 +936,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     if (!handler) {
       await run(route === 'ignore' ? 'route-ignore' : 'route-store', DB, async () => {
         await updateInboundEmail(db, id, { kind, status: route === 'ignore' ? 'rejected' : 'parsed' });
-        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: route === 'ignore' ? 'ignored' : 'no_parser' } }, acc);
+        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: route === 'ignore' ? 'ignored' : off ? 'flag_off' : 'no_parser' } }, acc);
         if (route === 'techpilot') await notice('stored; choose "Quote request" in the inbox to handle it as one');
         return true;
       });
@@ -953,6 +957,13 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         await updateInboundEmail(db, id, { kind, status: 'needs_review', error: 'route_not_readable' });
         await closeRun(db, run_id, { status: 'skipped', output: { route, reason: 'not_readable' } }, acc);
         await notice('the mail does not look as expected; check it in the inbox');
+        return null;
+      }
+      const problem = platformReading(r.parsed)?.problem;
+      if (problem) {
+        await updateInboundEmail(db, id, { kind, parsed: r.parsed, status: 'needs_review', error: 'route_not_readable' });
+        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: 'not_readable', problem } }, acc);
+        await notice(`not readable: ${UNREAD_REASONS[problem]}. Look at the mail in the inbox`);
         return null;
       }
       await updateInboundEmail(db, id, { kind, parsed: r.parsed });
@@ -1034,9 +1045,13 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       await flagGate('route-confirmed');
     }
     await run('route-apply', DB, async () => {
-      const r = await apply(db, (await readRow()).parsed ?? {});
-      await updateInboundEmail(db, id, { status: 'matched' });
-      await closeRun(db, run_id, { status: 'succeeded', output: { route, created: r.created, known: r.known } }, acc);
+      const { parsed } = await readRow();
+      const r = await apply(db, parsed ?? {});
+      const unread = platformReading(parsed)?.unread.length ?? 0;
+      await updateInboundEmail(db, id, unread > 0 ? { status: 'needs_review', error: 'route_partly_read' } : { status: 'matched' });
+      await closeRun(db, run_id, { status: 'succeeded', output: { route, created: r.created, known: r.known, ...(unread > 0 ? { unread } : {}) } }, acc);
+      // Without a card nobody has seen the count of what could not be read.
+      if (unread > 0 && mode === 'auto' && dmarcPass) await notice(`${unread} of its entries could not be read; look at the mail in the inbox`);
       return true;
     });
     return done();

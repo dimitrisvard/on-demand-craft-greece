@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0326_quote_outcomes+13c8d8202685',
+  version: '0329_techpilot_rfqs+4332d20c4374',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2187,6 +2187,31 @@ export const SCHEMA: SchemaMeta = {
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
+    techpilot_rfqs: {
+      name: 'techpilot_rfqs', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['marketplace', 'request_number']],
+      foreignKeys: [
+        { name: 'techpilot_rfqs_inbound_email_id_fkey', columns: ['inbound_email_id'], refTable: 'inbound_emails', refColumns: ['id'], onDelete: 'SET NULL' },
+        { name: 'techpilot_rfqs_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'SET NULL' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
+        { name: 'marketplace', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'request_number', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'title', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'facts', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'deadline', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'url', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'inbound_email_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'shown_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     tenant_capabilities: {
       name: 'tenant_capabilities', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -2802,6 +2827,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   stock_transactions: [
     { name: 'stock_transactions_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  techpilot_rfqs: [
+    { name: 'techpilot_rfqs_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'techpilot_rfqs_marketplace_request_number_key', columns: ['marketplace', 'request_number'], primary: false, where: null, expression: false },
   ],
   tenant_capabilities: [
     { name: 'tenant_capabilities_pkey', columns: ['id'], primary: true, where: null, expression: false },
