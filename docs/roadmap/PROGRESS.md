@@ -51,6 +51,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
+| 51 | WP 11 Closing checks | partial: part A done (claims, private repository, leftovers); points 1, 2, 4 and 5 come when all packages are in | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -323,6 +324,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **"Needs you"** (`additions.ts`): one item per rule, three rules, fixed order. A new blocked step = another fact in
   `blockedStep()`, one that the system can read itself. A job whose switch is not called `agent.<job>` gets a line in `SWITCH_OF`;
   cards that wait for something in the real world go into `WAITS_BY_NATURE` (`digest/stuck.ts`).
+- Failed calls of a form with a route of its own: `noteFormStatus(env, waitUntil, form, status)` in the same file (used by `/api/nda`); the Monday report prints every `form` it finds.
 - Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
@@ -361,7 +363,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `MISSING_CODES` or `PRICE_CODES`, a rule with its source, one sentence in 14 languages and a drawing that plants it in `workers/ops/eval/drawing-check/drawings.ts`.
 - Read files with another prompt: `readFiles(ports, {files, prompt, meta})` in `workers/ops/src/rfq-suggest/read.ts` (`readDrawings` uses it).
   How much text a PDF would cost: `pdfTextBytes()` in `ops/src/drawing-check/pdf-text-size.ts`. Before a PDF of an unknown visitor is opened:
-  `safeToOpen(bytes)` in `ops/src/pdf/guard.ts` (packed bombs); the mail intake and the drawing suggestion do not use it yet.
+  `safeToOpen(bytes)` in `ops/src/pdf/guard.ts` (packed bombs). The mail intake and `readFiles()` do it themselves; a test file is `pdfBomb()` in `workers/ops/test/helpers/pdf-bomb.ts`.
 - Tool pages with a flag of their own beside the calculators: `toolMenuLinks()` (`middleware/renderers/tools.ts`), `toolLinks(lang)` (`src/lib/tools.ts`),
   `liveTools()` (ops, sitemap). A file taken from a page to the quote form: `src/components/quote-form/drawingVisit.ts`.
 - SHA-256 as hex in every Worker: `sha256Hex()` in `workers/shared/src/sha256.ts`.
@@ -506,6 +508,35 @@ What visitors can see without a switch; newest last.
 - WP 9.4: `/quote/shared` answers the English 404 page for every method while `portal.quote_share` is off, also if `seo.strict_404` were off.
 
 ## Entries
+
+### WP 11 part A Closing checks: claims, private repository, leftovers
+
+Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
+
+- **Claims:** every text this run added was read in English and German (pages, mails, chat, phone, PDFs, partner pages, prompts); the other twelve languages went
+  through the claim filter and a word search. No certificate, customer, photo, delivery time, capacity, partner network or marketplace claim was found.
+- **Corrected:** the ISO 2768 calculator (behind `site.calculators`) did not say that ISO 2768-1:1989 is withdrawn, which the rest of the site says. It now has the same sentence
+  in 14 languages and names the edition of its values. A test holds the two together.
+- **For the owner** (C46): the drawing check proposes the note "ISO 2768-m", a designation of the withdrawn edition; `drafts/nda.md` section 3 says "production partners", which FACTS F-17
+  does not cover; case studies can name the real time from order to delivery when the customer agrees. The cover-mail prompt (`quote/cover_email`) calls us "contract manufacturer", F-17
+  says "direct manufacturer": wording for the next version of the prompt, `agent.quote` is off.
+- **Private repository:** [PRIVATE-REPO.md](PRIVATE-REPO.md) with the patch for GitHub Free beside it. Prepared, not switched. **Differs from the plan:** route (b) is this
+  patch file, not a branch, because nothing was pushed and a waiting branch falls behind `main`; the page gives the reason and the four commands that make the branch. Without its
+  environment the push job of `cad-image.yml` would have run from any branch, so the patch adds a first step that allows only `main`, and the test asks for it.
+- **Leftovers done:** `get_rfq` (MCP) counts parts only and names the quality documents. A packed bomb in a mail or at a request is not opened: the request goes on, the card counts it as
+  unreadable. Failed acceptances of `/api/nda` are counted in ops (409 "text changed" is not a failure); what microns-site refuses itself, the limit per IP and the security check, is not:
+  the site Worker writes nothing to D1 and that should stay so. The end-to-end test of `import-plan.test.mjs` may take 900 s.
+- **Analytics before consent:** the comment in `CookieConsentBanner.tsx` is right about the code, so it stays. `index.html` allows analytics until the visitor declines; ads only after he accepts.
+  The cookie policy describes it differently. Which of the two changes is a decision (C46).
+- **Proposal, not changed: unknown `/api/*` paths.** No path needs the forward to the old hosting any more. The old project had 12 functions (`api/*.js`): `emails`, `funded-startups`, `gsc`, `marketing`
+  (also `/api/track`), `notifications`, `s3`, `scan-directory`, `scrape-company-profile`, `scrape-website`, `tender-scan`, `tenders` (also `/api/connector-status`) are all served here, and
+  no entry of `ENDPOINT_TARGETS` is `forward`; `sitemap` has its own step. What still arrives there: typing errors, scanners, a new path whose flag is off (`/api/chat`, `/api/drawing-check`, `/api/nda`,
+  `/api/call`, `/api/visitor-country`), and `/api/sitemap` after an error in its own step. Change: step 1 of `workers/site/src/api/router.ts` answers 404 `{"error":"not_found"}`, and 503 with
+  `Retry-After` for `/api/sitemap`; the flag `api.forward_to_vercel` and `API_FORWARD_ORIGIN` go in the same step (F36-11 of `PHASE36_SPEC.md` planned that). Tests that pin today's
+  behaviour: `router-api.test.ts` step 1, `resolve.test.ts`, `forward-flag.test.ts`. After it, going back to the old hosting is no longer one switch.
+- **Checked:** type check of all Workers; 562 tests of the touched ops folders, 328 of the site, the calculator tests of the frontend. The end-to-end import test, alone: passed in 472 s, so the old limit
+  of 300 s was too short here. The patch: applies, valid YAML, `actionlint` clean, changed test green.
+- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** pending; ops first, then site (either order works).
 
 ### WP 9.4 Share a quote, target price
 

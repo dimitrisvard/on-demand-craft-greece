@@ -361,7 +361,8 @@
       "formula": "N to wymiar nominalny, a t odchyłka jego przedziału. Wymiar na końcu przedziału należy do niższego przedziału.",
       "notes": [
         "Tolerancja podana przy wymiarze zawsze ma pierwszeństwo. Wartość kąta dotyczy kąta, którego krótszy bok ma wymiar nominalny.",
-        "Norma ISO 2768-2 została wycofana w 2021 roku i zastąpiona przez ISO 22081. Wiele rysunków nadal ją podaje, dlatego jej wartości są tu do 3000 mm."
+        "Norma ISO 2768-2 została wycofana w 2021 roku i zastąpiona przez ISO 22081. Wiele rysunków nadal ją podaje, dlatego jej wartości są tu do 3000 mm.",
+        "Norma ISO 2768-1:1989 została wycofana i zastąpiona przez ISO 2768:2026. Wartości na tej stronie pochodzą z wydania z 1989 roku."
       ],
       "charts": [
         "Odchyłki dopuszczalne dla długości"

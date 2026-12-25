@@ -361,7 +361,8 @@
       "formula": "N è la dimensione nominale e t lo scostamento del suo intervallo. Una misura alla fine di un intervallo appartiene a quello inferiore.",
       "notes": [
         "Una tolleranza scritta sulla quota viene sempre prima di quella generale. Il valore angolare vale per un angolo il cui lato più corto ha la dimensione nominale.",
-        "ISO 2768-2 è stata ritirata nel 2021 e sostituita da ISO 22081. Molti disegni la citano ancora, perciò i suoi valori restano qui fino a 3000 mm."
+        "ISO 2768-2 è stata ritirata nel 2021 e sostituita da ISO 22081. Molti disegni la citano ancora, perciò i suoi valori restano qui fino a 3000 mm.",
+        "La ISO 2768-1:1989 è stata ritirata e sostituita dalla ISO 2768:2026. I valori di questa pagina sono quelli dell'edizione del 1989."
       ],
       "charts": [
         "Scostamenti ammessi per lunghezze"

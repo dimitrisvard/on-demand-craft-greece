@@ -446,6 +446,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Requests with a non-disclosure agreement have no link. Tell us if you want one there.
   4. **Target price on the quote form:** switch it on, send a request with a target price, and look at the new-request mail and the request page. It is what
      the customer hopes to pay; no price is calculated from it and partners do not see it.
+- **C46 Closing checks, decisions** (nothing is switched by these):
+  1. Private repository: read [PRIVATE-REPO.md](../roadmap/PRIVATE-REPO.md) and choose GitHub Pro (proposal) or GitHub Free with the prepared patch. Do the steps there after the last package.
+  2. Statistics before the visitor chooses: the website and the cookie policy describe this differently. Decide with your lawyer which one is changed: statistics only
+     after "Accept" (you will see fewer visitors in the figures), or a new text of the policy.
+  3. The free drawing check proposes the note "ISO 2768-m". The standard has a new edition, ISO 2768:2026. Look up how the note is written there and tell us, before you switch the check on.
+  4. Before a lawyer approves the non-disclosure agreement: section 3 of `docs/roadmap/drafts/nda.md` says "production partners". Decide whether customers should read that.
+  5. Case studies: the text can say how many days an order really took, when the customer agrees. Tell us if you do not want days in public.
 
 ## D. After each deploy (5 minutes)
 

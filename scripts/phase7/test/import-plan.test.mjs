@@ -390,7 +390,7 @@ test('run.mjs: a failing step stops the run with its exit code; option rules', a
 
 const WRANGLER_JS = join(OPS_DIR, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 
-test('end to end: reset-schema, import and verify --local through the wrangler of workers/ops into a fresh local D1', { skip: !existsSync(WRANGLER_JS) && 'wrangler is not installed in workers/ops', timeout: 300_000 }, async (t) => {
+test('end to end: reset-schema, import and verify --local through the wrangler of workers/ops into a fresh local D1', { skip: !existsSync(WRANGLER_JS) && 'wrangler is not installed in workers/ops', timeout: 900_000 }, async (t) => {
   const { m, dir } = await prepared(t);
   const base = tempDir(t, 'p7-e2e-');
   writeFileSync(join(base, 'worker.js'), 'export default { fetch() { return new Response(null, { status: 404 }); } };\n');

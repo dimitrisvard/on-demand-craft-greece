@@ -7,6 +7,7 @@
 // e-mails, the masked sender address and the subject only (never e-mail bodies; the excerpt stays in the dashboard).
 
 import { z } from 'zod';
+import { docOfPart, isAddedPart, QUALITY_DOC_NAMES } from '../../../../shared/src/business/quality-docs';
 import { daysAgoIso, isoTime, maskEmail } from '../format';
 import { tool, type ToolDef, type ToolResult } from '../registry';
 
@@ -65,7 +66,10 @@ export const getRfq = tool({
       sb.from('quote_workflows').select('quote_version,status,total_amount,currency,approved_at,sent_at').eq('rfq_id', rfq.id).order('quote_version', { ascending: false }).limit(1),
       sb.from('inbound_emails').select('id,subject,status,received_at,from_email').eq('rfq_id', rfq.id).order('received_at', { ascending: false }).limit(10),
     ]);
-    const parts = Array.isArray(rfq.parts_details) ? (rfq.parts_details as Array<Record<string, any>>) : [];
+    // What a quote added (a quality document, the minimum order surcharge) is no part.
+    const lines = Array.isArray(rfq.parts_details) ? (rfq.parts_details as Array<Record<string, any>>) : [];
+    const parts = lines.filter((p) => !isAddedPart(p));
+    const documents = lines.map((p) => docOfPart(p)).filter((d) => d !== null);
     const q = (quotes.data ?? [])[0] as Record<string, any> | undefined;
     const text = [
       '=== RFQ ===',
@@ -79,6 +83,7 @@ export const getRfq = tool({
       '',
       `=== PARTS (${parts.length}) ===`,
       ...parts.slice(0, 50).map((p, i) => `  ${i + 1}. ${p.product_name || p.name || 'part'} x${p.quantity ?? '?'}${p.material ? ` | ${p.material}` : ''}${p.unit_price !== undefined ? ` | unit ${p.unit_price}` : ''}`),
+      ...(documents.length > 0 ? [`  Quality documents: ${documents.map((d) => QUALITY_DOC_NAMES[d]).join(', ')}`] : []),
       '',
       `=== FILES (${(files.data ?? []).length}) ===`,
       ...((files.data ?? []) as Array<Record<string, any>>).map((f) => `  ${f.file_name} (${f.file_type || '-'}, ${f.file_size ?? '?'} bytes, ${f.source || 'web'})`),

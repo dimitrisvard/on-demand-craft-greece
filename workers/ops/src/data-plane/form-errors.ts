@@ -1,7 +1,8 @@
-// Failed calls of the quote form (roadmap WP 1.7): a counter for the weekly digest (src/digest/additions.ts).
+// Failed calls of the public forms (roadmap WP 1.7): a counter for the weekly digest (src/digest/additions.ts).
 //
 //   noteFormResult()   app.ts calls it with the answer of every request; it acts only on a failed POST of
 //                      create_public_rfq (table form_errors: one row per UTC day, form and reason, with a count)
+//   noteFormStatus()   the same for a form with a route of its own: the non-disclosure agreement (src/routes/nda.ts)
 //
 // Rules
 //   - Numbers only. The recorder gets the status of the answer and nothing of the request, so no address, IP, text or
@@ -11,11 +12,12 @@
 //     only that gate answers it on this path), 'server' (5xx: our fault, or the security check could not be reached),
 //     'refused' (the rest: a payload the RPC does not take, an expired sign-in). A stranger who posts nonsense counts as
 //     refused too; the counter cannot tell.
-//   - Bounded: at most four rows a day, and at most WRITES_PER_MINUTE writes a minute per isolate, because a refused call
+//   - Bounded: at most four rows a day and form, and at most WRITES_PER_MINUTE writes a minute per isolate, because a refused call
 //     (429 above all) must stay cheap. What comes on top waits in memory and goes with the next write; it is lost when the
 //     isolate ends first, so during a flood the number is a lower limit.
 //   - It never throws, never changes the answer and never holds it up (ctx.waitUntil, at most RECORD_TIMEOUT_MS).
-//   - Not seen here: a visitor whose request never reached microns-ops (no connection, an error of microns-site), and
+//   - Not seen here: a visitor whose request never reached microns-ops (no connection, an error of microns-site; for the
+//     agreement also what microns-site refuses itself: the limit per IP address and the security check), and
 //     a database that is down for the counter as well.
 
 import { REST_PREFIX } from '../../../shared/src/data/constants';
@@ -27,6 +29,8 @@ import { LOG_PREFIX } from '../env';
 
 export const FORM_ERRORS_TABLE = 'form_errors';
 export const QUOTE_FORM = 'quote';
+export const NDA_FORM = 'nda';
+export type CountedForm = typeof QUOTE_FORM | typeof NDA_FORM;
 export const FORM_ERROR_REASONS = ['refused', 'rate_limited', 'security_check', 'server'] as const;
 export type FormErrorReason = (typeof FORM_ERROR_REASONS)[number];
 
@@ -37,7 +41,7 @@ const MINUTE_MS = 60_000;
 const UPSERT = `INSERT INTO "${FORM_ERRORS_TABLE}" ("day", "form", "reason", "count") VALUES (?, ?, ?, ?) `
   + 'ON CONFLICT ("day", "form", "reason") DO UPDATE SET "count" = "count" + excluded."count"';
 
-/** Per isolate: writes of the current minute, and what waits for the next one (key '<day> <reason>'). */
+/** Per isolate: writes of the current minute, and what waits for the next one (key '<day> <form> <reason>'). */
 let minute = 0;
 let writes = 0;
 const waiting = new Map<string, number>();
@@ -64,24 +68,28 @@ async function flush(db: D1Database): Promise<void> {
   waiting.clear();
   try {
     await d1Driver(db).batch(due.map(([key, n]) => {
-      const [day, reason] = key.split(' ');
-      return { sql: UPSERT, params: [day, QUOTE_FORM, reason, n] };
+      const [day, form, reason] = key.split(' ');
+      return { sql: UPSERT, params: [day, form, reason, n] };
     }));
   } catch {
-    // They go with the next write (four keys a day at most, so an outage collects next to nothing).
+    // They go with the next write (four keys a day and form at most, so an outage collects next to nothing).
     for (const [key, n] of due) add(key, n);
-    console.error(formatLogLine(LOG_PREFIX, 'form error not counted', { form: QUOTE_FORM }));
+    console.error(formatLogLine(LOG_PREFIX, 'form error not counted', { forms: [...new Set(due.map(([key]) => key.split(' ')[1]))].join(',') }));
   }
 }
 
 export function noteFormResult(env: { DB?: D1Database }, ctx: Pick<ExecutionContext, 'waitUntil'>, method: string, pathname: string, status: number, now: Date = new Date()): void {
   if (method !== 'POST' || !pathname.startsWith(REST_PREFIX) || !isNewRfqPath(pathname.slice(REST_PREFIX.length))) return;
+  noteFormStatus(env, (p) => ctx.waitUntil(p), QUOTE_FORM, status, now);
+}
+
+export function noteFormStatus(env: { DB?: D1Database }, waitUntil: (p: Promise<unknown>) => void, form: CountedForm, status: number, now: Date = new Date()): void {
   const reason = formErrorReason(status);
   if (!reason) return;
   try {
     const db = env.DB;
     if (!db) return;
-    add(`${now.toISOString().slice(0, 10)} ${reason}`, 1);
+    add(`${now.toISOString().slice(0, 10)} ${form} ${reason}`, 1);
     const current = Math.floor(now.getTime() / MINUTE_MS);
     if (current !== minute) {
       minute = current;
@@ -89,7 +97,7 @@ export function noteFormResult(env: { DB?: D1Database }, ctx: Pick<ExecutionCont
     }
     if (writes >= WRITES_PER_MINUTE) return;
     writes += 1;
-    ctx.waitUntil(bounded(flush(db), undefined, RECORD_TIMEOUT_MS));
+    waitUntil(bounded(flush(db), undefined, RECORD_TIMEOUT_MS));
   } catch {
     /* the counter never matters more than the answer */
   }

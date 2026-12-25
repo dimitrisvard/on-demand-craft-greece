@@ -361,7 +361,8 @@
       "formula": "N é a dimensão nominal e t o desvio do seu intervalo. Uma dimensão no fim de um intervalo pertence ao inferior.",
       "notes": [
         "Uma tolerância escrita na cota vem sempre antes da geral. O valor angular vale para um ângulo cujo lado mais curto tem a dimensão nominal.",
-        "A ISO 2768-2 foi retirada em 2021 e substituída pela ISO 22081. Muitos desenhos ainda a citam, por isso os seus valores ficam aqui até 3000 mm."
+        "A ISO 2768-2 foi retirada em 2021 e substituída pela ISO 22081. Muitos desenhos ainda a citam, por isso os seus valores ficam aqui até 3000 mm.",
+        "A ISO 2768-1:1989 foi anulada e substituída pela ISO 2768:2026. Os valores desta página são os da edição de 1989."
       ],
       "charts": [
         "Desvios admissíveis para comprimentos"

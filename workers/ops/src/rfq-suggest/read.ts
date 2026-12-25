@@ -8,6 +8,7 @@
 //     <attachment n="..."> blocks (tags inside them neutralised), the files as documents and images after their marker.
 //   - The kind of a file is decided by its bytes. Read are: PDF (the first MAX_PDFS, 5 pages each), PNG, JPEG and WebP
 //     (the first MAX_IMAGES). HEIC and everything else is skipped and counted: the model takes no HEIC.
+//   - A PDF that would unpack to far more than its size (src/pdf/guard.ts) is skipped like one that does not open.
 //   - A file larger than MAX_FILE_BYTES is not loaded. The provider takes images of at most 10 MB as base64 and
 //     8,000 pixels a side; a larger picture must be made smaller before it is uploaded.
 //   - readFiles() is the one model call for files with any prompt, schema and answer type (the free drawing check, WP 10.1,
@@ -18,6 +19,7 @@ import { loadPrompt, registerPromptSource, type PromptId } from '../agents/promp
 import type { AgentKey } from '../agents/runs';
 import { attr, clamp01, neutralise } from '../mail-in/intake';
 import { sniffKind } from '../mail-in/sniff';
+import { safeToOpen } from '../pdf/guard';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
 import type { JsonSchemaObject, LlmContent, LlmFailure, LlmResult, Ports } from '../ports/index';
 import extractPrompt from '../agents/prompts/rfq_suggest/extract.v1.md';
@@ -112,8 +114,8 @@ async function fileContent(files: readonly DrawingFile[], text: string): Promise
     const marker = (kind: string, note = ''): LlmContent => ({ type: 'text', text: `<attachment n="${f.n}" name="${attr(f.name)}" kind="${kind}">${note}</attachment>` });
     if (sniffKind(bytes, f.name) === 'pdf') {
       if (pdfs >= MAX_PDFS) continue;
-      const trimmed = await trimPdf(bytes);
-      if (!trimmed.ok) continue;
+      const trimmed = (await safeToOpen(bytes)) ? await trimPdf(bytes) : null;
+      if (!trimmed?.ok) continue;
       const base64 = bytesToBase64(trimmed.bytes);
       if (base64.length > budget) continue;
       budget -= base64.length;
