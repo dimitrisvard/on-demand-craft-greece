@@ -16,13 +16,16 @@ interface DraftChannelInfo {
   approve?: string;
   /** The card after the system has acted (default 'Sent'). */
   done?: string;
+  /** Hand-over: what the owner does (default 'Open and paste'), the closing button (default 'Mark as posted') and its
+   *  refusal (default 'Not posted'). */
+  hand_over?: { open: string; done: string; not_done: string };
 }
 
 export const DRAFT_CHANNELS = {
   reddit_reply: { label: 'Reddit reply', hand_over_only: true },
   techpilot_offer: { label: 'Techpilot offer', hand_over_only: true },
   directory_listing: { label: 'Directory listing', hand_over_only: true },
-  outreach_email: { label: 'Outreach e-mail', hand_over_only: true },
+  outreach_email: { label: 'Outreach e-mail', hand_over_only: true, hand_over: { open: 'Open in Gmail', done: 'Mark as sent', not_done: 'Not sent' } },
   social_script: { label: 'Social script', hand_over_only: true },
   linkedin_post: { label: 'LinkedIn post', hand_over_only: false, approve: 'Approve and post' },
   facebook_post: { label: 'Facebook post', hand_over_only: false, approve: 'Approve and post' },
@@ -56,6 +59,11 @@ export function isDraftChannel(v: unknown): v is DraftChannel {
 
 export function draftChannelInfo(channel: DraftChannel): DraftChannelInfo {
   return DRAFT_CHANNELS[channel];
+}
+
+/** The words of a hand-over card. */
+export function handOverWords(channel: string): { open: string; done: string; not_done: string } {
+  return (isDraftChannel(channel) && draftChannelInfo(channel).hand_over) || { open: 'Open and paste', done: 'Mark as posted', not_done: 'Not posted' };
 }
 
 /** The label; a channel this build does not know shows its key. */

@@ -6,6 +6,7 @@
 //     approving with unsaved changes sends them along, so what is on the screen is what is approved.
 //   - Approved and hand-over: the text is fixed; "Copy text and open" copies it and opens the target in a new tab,
 //     then "Mark as posted" (or "Not posted").
+//     A draft that already lies at its target (hand_over of the channel, e.g. "Open in Gmail") is only opened.
 //   - Made for a phone: one column, 44 px controls, 16 px text in the fields (iOS does not zoom in).
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -18,7 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { CARD, pill } from '@/components/dashboard/orders/opsStyles';
 import { VERB_LABELS, type AgentRunRow, type DraftCardRow } from '@/types/agent';
 import { dashboardDecision, describeAgentError, draftEdits, type AgentApiClient } from '@/utils/agentApi';
-import { DRAFT_SUBJECT_MAX, draftChannelLabel, draftTextProblem, safeTargetUrl } from '../../../../workers/shared/src/business/drafts';
+import { DRAFT_SUBJECT_MAX, draftChannelInfo, draftChannelLabel, draftTextProblem, handOverWords, isDraftChannel, safeTargetUrl } from '../../../../workers/shared/src/business/drafts';
 
 const TOUCH = 'h-11 px-4';
 
@@ -58,6 +59,9 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
   const edits = waiting ? draftEdits(draft, subject, body) : undefined;
   const problem = draftTextProblem({ subject, body });
   const url = safeTargetUrl(draft.target_url);
+  const words = handOverWords(draft.channel);
+  // The text already lies at the target (a draft in the owner's mailbox): nothing to paste.
+  const inPlace = isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).hand_over !== undefined;
   const note = output.card?.lines?.find((l) => l.label === 'Note')?.value;
 
   const decide = useMutation({
@@ -95,12 +99,12 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
       <header className="space-y-1.5 border-b border-mh-rule px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge className={pill('violet')}>{draftChannelLabel(draft.channel)}</Badge>
-          {!waiting && <Badge className={pill('amber')}>Open and paste</Badge>}
+          {!waiting && <Badge className={pill('amber')}>{words.open}</Badge>}
           {draft.language && <Badge className={pill('slate')}>{draft.language.toUpperCase()}</Badge>}
         </div>
         <h2 className="m-0 break-words text-[15px] font-bold text-mh-graphite">{draft.title}</h2>
         <p className="m-0 text-[12.5px] text-mh-muted">
-          {output.draft_mode === 'send' ? 'Approving sends this text.' : waiting ? 'Nothing is sent. After approval you paste the text yourself.' : 'Approved. Paste the text, then mark it as posted.'} Closes on {formatDay(draft.expires_at)}.
+          {output.draft_mode === 'send' ? 'Approving sends this text.' : waiting ? 'Nothing is sent. After approval you paste the text yourself.' : inPlace ? 'This draft is in your mailbox. Read it there, change what you like and send it yourself; the system does not send it.' : 'Approved. Paste the text, then mark it as posted.'} Closes on {formatDay(draft.expires_at)}.
         </p>
       </header>
       <div className="space-y-3 px-4 py-3.5">
@@ -141,9 +145,9 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
         <div className="flex flex-wrap gap-2">
           {!waiting && url ? (
             <Button asChild className={`${TOUCH} w-full`}>
-              <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void copy(body)} data-testid="copy-open">
+              <a href={url} target="_blank" rel="noopener noreferrer" onClick={inPlace ? undefined : () => void copy(body)} data-testid="copy-open">
                 <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-                Copy text and open
+                {inPlace ? words.open : 'Copy text and open'}
               </a>
             </Button>
           ) : (

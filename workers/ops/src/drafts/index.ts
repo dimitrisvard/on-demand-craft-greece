@@ -6,6 +6,7 @@
 //     approve            hand-over: the card turns into "Open and paste" (verbs posted, reject)
 //                        send:      an agent-events 'decision' message; sendApprovedDraft() does the rest
 //     edit               a new version of the text; the card stays open with a new token
+//                        A draft made with handed_over starts there.
 //     posted, reject     the draft and its run are closed
 //   sendApprovedDraft()  the consumer's half: the channel's sender (senders.ts), then 'sent'; a failure brings the card
 //                        back with a note
@@ -73,6 +74,9 @@ export interface NewDraft {
   subject_id?: string;
   /** Ids and codes the sender needs. */
   meta?: Record<string, unknown>;
+  /** Hand-over from the start: the text already lies where the owner sends it from (a draft in his mailbox), so there is
+   *  nothing to approve and nothing to edit here. Only for hand-over-only channels. */
+  handed_over?: true;
   /** The producer's run. */
   parent_run_id?: string;
   trigger?: RunTrigger;
@@ -102,6 +106,7 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
   if (!d.dedupe_key || !d.source || !d.title.trim()) throw new Error('draft refused: dedupe_key, source and title are required');
   if (draftTextProblem(d)) throw new Error('draft refused: text empty or too long');
   if (d.target_url !== undefined && !safeTargetUrl(d.target_url)) throw new Error('draft refused: target_url');
+  if (d.handed_over && !draftChannelInfo(d.channel).hand_over_only) throw new Error('draft refused: not a hand-over channel');
   const now = ports.clock.now();
   const id = crypto.randomUUID();
   const subject = d.subject?.trim() || null;
@@ -110,7 +115,7 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
     channel: d.channel,
     source: d.source,
     dedupe_key: d.dedupe_key,
-    status: 'pending',
+    status: d.handed_over ? 'approved' : 'pending',
     title: d.title.trim().slice(0, DRAFT_TITLE_MAX),
     subject,
     body: d.body,
@@ -130,8 +135,8 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
   const opened = await openRun(ports.db, {
     agent: 'drafts', trigger: d.trigger ?? 'workflow', idempotency_key: `draft:${draft.id}`, subject_type: 'draft', subject_id: draft.id, parent_run_id: d.parent_run_id, tenant_id: d.tenant_id,
   });
-  // A repeated call finishes what an interrupted one left: a pending draft whose run never got its card.
-  if (draft.status === 'pending' && opened.status === 'running' && (opened.created || !(await getRun(ports.db, opened.run_id))?.output)) {
+  // A repeated call finishes what an interrupted one left: an open draft whose run never got its card.
+  if ((draft.status === 'pending' || (d.handed_over && draft.status === 'approved')) && opened.status === 'running' && (opened.created || !(await getRun(ports.db, opened.run_id))?.output)) {
     await patchDraft(ports.db, draft.id, { agent_run_id: opened.run_id });
     await showCard(env, ports, opened.run_id, draft, senderFor(draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over');
   }
@@ -225,7 +230,7 @@ export async function decideDraft(
     const posted = d.verb === 'posted';
     await patchDraft(db, draft.id, { status: posted ? 'posted_by_owner' : 'rejected', finished_at: now.toISOString(), ...decided });
     await closeRun(db, run.id, { status: posted ? 'succeeded' : 'cancelled' }, EMPTY_USAGE);
-    const label = posted ? 'Marked as posted' : 'Rejected';
+    const label = posted ? (draftChannelInfo(draft.channel as DraftChannel)?.hand_over ? 'Marked as sent' : 'Marked as posted') : 'Rejected';
     await retire(label);
     return { outcome: 'dismissed', label };
   }

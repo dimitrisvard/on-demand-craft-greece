@@ -135,6 +135,23 @@ describe('hand-over', () => {
     expect(queue.sent).toEqual([]);
   });
 
+  it('made as handed over (a draft that lies in the mailbox): the first card is the last step; nothing to approve or edit', async () => {
+    const MAILBOX = { ...REDDIT, channel: 'outreach_email' as const, target_url: 'https://mail.google.com/mail/#drafts/m1', handed_over: true as const };
+    const d = await createDraft(env, ports, MAILBOX);
+    expect(row('drafts', d.draft_id).status).toBe('approved');
+    const m = renderTelegram(ports.telegram.cards[0].card as CardV1, ports.telegram.cards[0].token as string);
+    expect(m.text).toContain('<b>Open in Gmail');
+    expect(m.reply_markup.inline_keyboard.map((r) => (r as Array<{ text: string }>).map((x) => x.text))).toEqual([['Mark as sent', 'Not sent'], ['Open in Gmail'], ['Open']]);
+    expect(await decide(env, ports, dash(d.run_id, 'approve'))).toMatchObject({ ok: false });
+    // The same call again finds the card.
+    expect(await createDraft(env, ports, MAILBOX)).toMatchObject({ created: false, run_id: d.run_id });
+    expect(ports.telegram.cards).toHaveLength(1);
+    expect(await decide(env, ports, tap(ports.telegram.cards[0].token as string, 'pst'))).toMatchObject({ ok: true, result: { label: 'Marked as sent' } });
+    expect(row('drafts', d.draft_id).status).toBe('posted_by_owner');
+    expect(queue.sent).toEqual([]);
+    await expect(createDraft(env, ports, { ...MAILBOX, channel: 'review_request', dedupe_key: 'other' })).rejects.toThrow('not a hand-over channel');
+  });
+
   it('dashboard: the same, once; the Telegram token of the first card is dead', async () => {
     const d = await createDraft(env, ports, REDDIT);
     const first = dash(d.run_id, 'approve');

@@ -411,3 +411,56 @@ describe('message shape and configuration', () => {
     for (const line of lines) expect(line).not.toMatch(/@|Person|Hello|Dear/);
   });
 });
+
+describe('consent on the Resend path (roadmap WP 6.2)', () => {
+  const events = (h: MarketingHarness) => h.rows('marketing_events').map((e) => [e.event_type, (e.metadata as { error?: string }).error ?? null]);
+
+  it('no consents row: nothing is sent, on the default identity and on a Resend account', async () => {
+    for (const senders of [[], [{ id: ACC_R, provider: 'resend' as const }]]) {
+      const h = marketingHarness();
+      seedCampaign(h, { subscribers: 2, noConsent: [1], senders });
+      await h.consume((await queued(h)).map((b) => message(b)));
+      expect(h.resend.map((c) => c.body.to)).toEqual([[email(2)]]);
+      expect(events(h).sort()).toEqual([['bounced', 'no_consent'], ['sent', null]]);
+      expect(h.rows('marketing_campaigns')[0]).toMatchObject({ status: 'sent' });
+    }
+  });
+
+  it('the newest row counts, and a yes for another purpose is none', async () => {
+    const h = marketingHarness();
+    seedCampaign(h, { subscribers: 2, noConsent: [2] });
+    h.db.seed('consents', [
+      ...h.rows('consents'),
+      { id: 'c0c0c0c0-0000-4000-8000-000000000101', email: email(1), purpose: 'marketing_email', granted: false, source: 'test', text_version: 'test', created_at: '2026-02-01T00:00:00.000Z' },
+      { id: 'c0c0c0c0-0000-4000-8000-000000000102', email: email(2), purpose: 'whatsapp', granted: true, source: 'test', text_version: 'test', created_at: '2026-02-01T00:00:00.000Z' },
+    ]);
+    await h.consume((await queued(h)).map((b) => message(b)));
+    expect(h.resend).toEqual([]);
+    expect(events(h)).toEqual([['bounced', 'no_consent'], ['bounced', 'no_consent']]);
+  });
+
+  it('a failed read is repeated, not taken for a no', async () => {
+    const h = marketingHarness();
+    seedCampaign(h, { subscribers: 1 });
+    const [body] = await queued(h);
+    const select = h.db.select.bind(h.db);
+    const spy = vi.spyOn(h.db, 'select').mockImplementation((async (table: string, o: never) => {
+      if (table === 'consents') throw new Error('database away (test)');
+      return select(table, o);
+    }) as never);
+    const m = message(body!);
+    await h.consume([m]);
+    expect([m.acked, m.retried, h.resend.length]).toEqual([false, true, 0]);
+    spy.mockRestore();
+    await h.consume([message(body!, 2)]);
+    expect(h.resend).toHaveLength(1);
+  });
+
+  it('a Gmail account sends as before, without asking for a consent', async () => {
+    const h = marketingHarness();
+    seedCampaign(h, { subscribers: 1, noConsent: [1], senders: [{ id: ACC_G, provider: 'google_workspace' }] });
+    await h.consume((await queued(h)).map((b) => message(b)));
+    expect(h.p5.gmailSend.sent).toHaveLength(1);
+    expect(h.resend).toEqual([]);
+  });
+});

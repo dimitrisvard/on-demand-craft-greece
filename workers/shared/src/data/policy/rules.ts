@@ -280,6 +280,9 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   gsc_query_stats: SERVER,
   gsc_weekly_reports: STAFF_READ,
   oauth_state_uses: SERVER,
+  // Roadmap WP 6.2: companies that got a first mail and domains nobody writes to again (server only).
+  outreach_prospects: SERVER,
+  outreach_suppressions: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

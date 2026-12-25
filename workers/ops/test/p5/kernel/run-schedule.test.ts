@@ -39,6 +39,7 @@ interface World {
   sitemap: FakeWorkflow;
   digest: FakeWorkflow;
   search: FakeWorkflow;
+  outreach: FakeWorkflow;
   memo: Set<string>;
 }
 
@@ -49,16 +50,18 @@ function world(vars: Partial<OpsEnv> = {}): World {
   const sitemap = new FakeWorkflow();
   const digest = new FakeWorkflow();
   const search = new FakeWorkflow();
+  const outreach = new FakeWorkflow();
   const env = opsEnv({
     ...agentBindings({ FLAGS: kv as unknown as KVNamespace }),
     SCRAPES: scrapes as unknown as OpsEnv['SCRAPES'],
     CONTENT_DAILY: content as unknown as OpsEnv['CONTENT_DAILY'],
     SITEMAP: sitemap as unknown as OpsEnv['SITEMAP'],
     GSC_WEEKLY: search as unknown as OpsEnv['GSC_WEEKLY'],
+    OUTREACH: outreach as unknown as OpsEnv['OUTREACH'],
     OPS_DIGEST: digest as unknown as OpsEnv['OPS_DIGEST'],
     ...vars,
   });
-  return { env, ports: agentPorts(), kv, scrapes, content, sitemap, digest, search, memo: new Set() };
+  return { env, ports: agentPorts(), kv, scrapes, content, sitemap, digest, search, outreach, memo: new Set() };
 }
 
 function setFlag(w: World, key: string, enabled: boolean, value: Record<string, unknown> = {}, mode: AgentFlag['mode'] = 'assist'): void {
@@ -95,8 +98,8 @@ describe('gates (G5-5: a closed gate writes nothing)', () => {
     const w = world();
     const result = await tick(w, t(6, 0));
     expect(result.fired.map((f) => `${f.job}:${f.outcome}`).sort()).toEqual(
-      // gsc-weekly: the slot of 05:30, still in its catch-up window
-      ['hn', 'reddit-t1', 'reddit-t2', 'reddit-t3', 'tenders', 'xometry', 'gsc-weekly', 'ops-digest'].filter((j) => j !== 'ops-digest').map((j) => `${j}:flag_off`).sort(),
+      // gsc-weekly and outreach: the slots of 05:30 and 05:20, still in its catch-up window
+      ['hn', 'reddit-t1', 'reddit-t2', 'reddit-t3', 'tenders', 'xometry', 'gsc-weekly', 'outreach', 'ops-digest'].filter((j) => j !== 'ops-digest').map((j) => `${j}:flag_off`).sort(),
     );
     expect(w.ports.db.calls).toEqual([]);
     expect(w.scrapes.sent).toEqual([]);
@@ -244,6 +247,14 @@ describe('workflow jobs', () => {
     setFlag(w, 'agent.ops_digest', true);
     expect(await active(tick(w, t(6, 30)))).toEqual([{ job: 'ops-digest', slot: '2026-10-05T06:30Z', outcome: 'created' }]);
     expect(w.digest.created).toEqual([{ id: 'ops-digest-2026-W41', params: { iso_week: '2026-W41', trigger: 'cron' } }]);
+  });
+
+  it('outreach on a weekday at 05:20, one instance a day (roadmap WP 6.2)', async () => {
+    const w = world();
+    expect((await tick(w, t(5, 20))).fired.find((f) => f.job === 'outreach')?.outcome).toBe('flag_off');
+    setFlag(w, 'agent.outreach', true);
+    expect(await active(tick(w, t(5, 20)))).toEqual([{ job: 'outreach', slot: '2026-10-05T05:20Z', outcome: 'created' }]);
+    expect(w.outreach.created).toEqual([{ id: 'outreach-2026-10-05', params: { date: '2026-10-05', trigger: 'cron' } }]);
   });
 
   it('gsc-weekly on Monday 05:30, before the digest (roadmap WP 7.2)', async () => {

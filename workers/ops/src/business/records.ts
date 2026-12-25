@@ -4,7 +4,8 @@
 //   recordAttribution(db, a)         where a request, lead or customer came from; the first row of a subject wins
 //   ensureRfqAttribution(db, id)     a row for a request that has none (older requests, typed in by staff)
 //   recordConsent(db, c)             one consent or withdrawal; append-only
-//   hasConsent(db, email, purpose)   the newest row says yes
+//   hasConsent(db, email, purpose)   the newest row says yes; false when it cannot read
+//   readConsent(db, email, purpose)  the same, but a failed read throws: for work that is repeated later
 //
 // Rules
 //   - No writer throws. Attribution is a statistic: its result may be ignored. Consent is evidence: a caller acts on a
@@ -84,18 +85,22 @@ export async function recordConsent(db: Db, c: ConsentInput): Promise<boolean> {
 }
 
 /** A yes and a no of the same instant count as no. */
+export async function readConsent(db: Db, email: string, purpose: ConsentPurpose): Promise<boolean> {
+  const address = consentEmail(email);
+  if (!address) return false;
+  const rows = await db.select<{ granted: boolean; created_at: string }>('consents', {
+    columns: 'granted,created_at',
+    filters: [['email', 'eq', address], ['purpose', 'eq', purpose]],
+    order: [{ column: 'created_at', ascending: false }],
+    limit: 5,
+  });
+  const newest = rows.filter((r) => r.created_at === rows[0].created_at);
+  return newest.length > 0 && newest.every((r) => r.granted === true);
+}
+
 export async function hasConsent(db: Db, email: string, purpose: ConsentPurpose): Promise<boolean> {
   try {
-    const address = consentEmail(email);
-    if (!address) return false;
-    const rows = await db.select<{ granted: boolean; created_at: string }>('consents', {
-      columns: 'granted,created_at',
-      filters: [['email', 'eq', address], ['purpose', 'eq', purpose]],
-      order: [{ column: 'created_at', ascending: false }],
-      limit: 5,
-    });
-    const newest = rows.filter((r) => r.created_at === rows[0].created_at);
-    return newest.length > 0 && newest.every((r) => r.granted === true);
+    return await readConsent(db, email, purpose);
   } catch (error) {
     logWriteFailure('consent read', 'consent', error);
     return false;
