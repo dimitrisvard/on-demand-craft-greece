@@ -35,12 +35,14 @@ export interface CardV1 {
   /** A second link button above "Open" (http or https). */
   link?: { label: string; url: string };
   /** draft cards only, never stored: the subject and text to approve; copy = shown as a block that Telegram copies on a tap. */
-  text?: { subject?: string; body: string; copy: boolean };
+  text?: { subject?: string; /** Lines above the subject that repeat words of the text. */ about?: Array<{ label: string; value: string }>; body: string; copy: boolean };
 }
 
 export const CARD_TITLE_MAX = 120;
 export const CARD_LINES_MAX = 24;
 export const CARD_VALUE_MAX = 200;
+/** A line of card.text.about. */
+const CARD_ABOUT_MAX = 600;
 export const TELEGRAM_TEXT_MAX = 4096;
 
 /** Added to a text that does not fit; the card then has no approve button, because nobody approves half a text. */
@@ -119,6 +121,14 @@ export function renderTelegram(c: CardV1, token: string | null): TelegramCardMes
       budget -= prefix.length + shortened.length;
     }
     break;
+  }
+  // Lines of the text itself, only as far as the text still fits: it matters more.
+  for (const line of card.text?.about ?? []) {
+    const value = `\n${escapeHtml(clip(line.label, 60))}: ${escapeHtml(clip(line.value, CARD_ABOUT_MAX))}`;
+    const own = escapeHtml(card.text?.body ?? '').length + escapeHtml(card.text?.subject ?? '').length + 30;
+    if (value.length + own > budget) continue;
+    body += value;
+    budget -= value.length;
   }
   let cut = false;
   if (card.text) {

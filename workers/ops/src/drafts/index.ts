@@ -7,6 +7,7 @@
 //     approve            hand-over: the card turns into "Open and paste" (verbs posted, reject)
 //                        send:      an agent-events 'decision' message; sendApprovedDraft() does the rest
 //     edit               a new version of the text; the card stays open with a new token
+//                        A draft made with handed_over starts there.
 //     posted, reject     the draft and its run are closed
 //   sendApprovedDraft()  the consumer's half: the channel's sender (senders.ts), then 'sent'; a failure brings the card
 //                        back with a note
@@ -23,7 +24,8 @@
 //   - Once: the approval token is single use; a sender gets the same idempotency key on every attempt, and one that
 //     cannot use it is started at most once (send_started_at).
 //   - The text is in the drafts row and on Telegram only: never in agent_runs, a queue message or a log line.
-//   - An expired draft comes back only through reopenDraft(), and only when nobody had decided it.
+//   - An expired draft comes back only through reopenDraft(), and only when nobody had decided it. One that lies in the
+//     owner's mailbox (hand_over of the channel) never does: a new text here would not be the text there.
 //   - A draft that is approved for sending is never 'expired': it ends 'sent' or its card comes back. send_started_at
 //     stays set when the card comes back, so a repair knows that a sender had been started; an approval clears it.
 //   - A deleted draft (its request was erased) takes its card along: title and lines leave agent_runs and Telegram.
@@ -35,7 +37,7 @@ import {
 import type { QuoteEdits } from '../../../shared/src/agent-api';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { replaceCard, request, retireCard } from '../agents/approval';
-import { draftCard, type DraftMode } from '../agents/cards/draft';
+import { draftCard, type DraftDetail, type DraftMode } from '../agents/cards/draft';
 import type { CardV1 } from '../agents/cards/index';
 import { closeRun, EMPTY_USAGE, isFinal, openRun, type RunTrigger } from '../agents/runs';
 import { getRun, type AgentRunRow, type WaitingRun } from '../db/repos/agent-runs';
@@ -68,13 +70,16 @@ export interface NewDraft {
   target_url?: string;
   /** Language of the text. */
   language?: string;
-  /** Further lines of the card: business fields only. */
-  details?: Array<{ label: string; value: string }>;
+  /** Further lines of the card: business fields only, or marked of_text. */
+  details?: DraftDetail[];
   /** The row it belongs to. Drafts of a deleted request (subject_type 'rfq') are deleted with it. */
   subject_type?: string;
   subject_id?: string;
   /** Ids and codes the sender needs. */
   meta?: Record<string, unknown>;
+  /** Hand-over from the start: the text already lies where the owner sends it from (a draft in his mailbox), so there is
+   *  nothing to approve and nothing to edit here. Only for hand-over-only channels. */
+  handed_over?: true;
   /** The producer's run. */
   parent_run_id?: string;
   trigger?: RunTrigger;
@@ -104,6 +109,7 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
   if (!d.dedupe_key || !d.source || !d.title.trim()) throw new Error('draft refused: dedupe_key, source and title are required');
   if (draftTextProblem(d)) throw new Error('draft refused: text empty or too long');
   if (d.target_url !== undefined && !safeTargetUrl(d.target_url)) throw new Error('draft refused: target_url');
+  if (d.handed_over && !draftChannelInfo(d.channel).hand_over_only) throw new Error('draft refused: not a hand-over channel');
   const now = ports.clock.now();
   const id = crypto.randomUUID();
   const subject = d.subject?.trim() || null;
@@ -112,7 +118,7 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
     channel: d.channel,
     source: d.source,
     dedupe_key: d.dedupe_key,
-    status: 'pending',
+    status: d.handed_over ? 'approved' : 'pending',
     title: d.title.trim().slice(0, DRAFT_TITLE_MAX),
     subject,
     body: d.body,
@@ -132,8 +138,8 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
   const opened = await openRun(ports.db, {
     agent: 'drafts', trigger: d.trigger ?? 'workflow', idempotency_key: `draft:${draft.id}`, subject_type: 'draft', subject_id: draft.id, parent_run_id: d.parent_run_id, tenant_id: d.tenant_id,
   });
-  // A repeated call finishes what an interrupted one left: a pending draft whose run never got its card.
-  if (draft.status === 'pending' && opened.status === 'running' && (opened.created || !(await getRun(ports.db, opened.run_id))?.output)) {
+  // A repeated call finishes what an interrupted one left: an open draft whose run never got its card.
+  if ((draft.status === 'pending' || (d.handed_over && draft.status === 'approved')) && opened.status === 'running' && (opened.created || !(await getRun(ports.db, opened.run_id))?.output)) {
     await patchDraft(ports.db, draft.id, { agent_run_id: opened.run_id });
     await showCard(env, ports, opened.run_id, draft, senderFor(draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over');
   }
@@ -187,8 +193,9 @@ export async function cardIsMissing(ports: Ports, draft: DraftRow): Promise<bool
 
 /** Shows a draft again that expired, or was withdrawn, before anybody decided it: a new version on a new card with a run
  *  of its own (the old run is closed). Also finishes an earlier call that got no card out. False: it was decided, still
- *  waits on its card, or somebody else was faster. */
+ *  waits on its card, its text lies in the owner's mailbox, or somebody else was faster. */
 export async function reopenDraft(env: OpsEnv, ports: Ports, draft: DraftRow, next: DraftRevision, o: DraftOptions & { tenant_id?: string } = {}): Promise<boolean> {
+  if (isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).hand_over) return false;
   const over = draft.status === 'expired' && draft.decided_at === null;
   const unfinished = !over && (await cardIsMissing(ports, draft)) ? draft.agent_run_id : null;
   if ((!over && !unfinished) || draftTextProblem(next)) return false;
@@ -264,7 +271,7 @@ export async function decideDraft(
     const posted = d.verb === 'posted';
     await patchDraft(db, draft.id, { status: posted ? 'posted_by_owner' : 'rejected', finished_at: now.toISOString(), ...decided });
     await closeRun(db, run.id, { status: posted ? 'succeeded' : 'cancelled' }, EMPTY_USAGE);
-    const label = posted ? 'Marked as posted' : 'Rejected';
+    const label = posted ? (draftChannelInfo(draft.channel as DraftChannel)?.hand_over ? 'Marked as sent' : 'Marked as posted') : 'Rejected';
     await retire(label);
     return { outcome: 'dismissed', label };
   }

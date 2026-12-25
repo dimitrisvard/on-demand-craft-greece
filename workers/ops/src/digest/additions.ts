@@ -23,7 +23,8 @@
 //                 (agents/runs.ts failRun);
 //                 the newest completed poll of the mail reader says that a Gmail account refuses its access;
 //                 the newest answer of Xometry to its reader is a refusal;
-//                 the newest Search Console report (WP 7.2) says that Google wants to be connected
+//                 the newest Search Console report (WP 7.2) says that Google wants to be connected;
+//                 the newest run of the daily shortlist (WP 6.2) was refused by the mailbox or by a missing entry
 //               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
@@ -31,6 +32,7 @@
 //     the title of a card and the parts of a request are read or compared here and stay here.
 //   - Needs that only microns-site can answer (worker 'site') are skipped: this Worker does not know them.
 
+import { outreachStateText } from '../../../shared/src/business/outreach';
 import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
 import { flagSpend, monthSpend } from '../agents/monthly-cap';
@@ -228,6 +230,15 @@ async function googleRefused(db: Db): Promise<boolean> {
   return report?.state === 'not_connected' || report?.state === 'reconnect_needed';
 }
 
+/** Why the newest finished run of the daily shortlist made no drafts, when only a person can change it. */
+async function outreachRefused(db: Db): Promise<string | null> {
+  const [run] = await db.select<Row>('agent_runs', {
+    columns: 'output', filters: [['agent', 'eq', 'outreach'], ['status', 'in', ['succeeded', 'skipped']]], order: [{ column: 'started_at', ascending: false }], limit: 1,
+  });
+  const state = String((run?.output as { state?: unknown } | null | undefined)?.state);
+  return ['no_countries', 'no_mailbox', 'permission_missing', 'reconnect_needed'].includes(state) ? outreachStateText(state) : null;
+}
+
 async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, registry: FlagRegistry): Promise<NeedItem | null> {
   const item = (text: string, run?: Row): NeedItem => ({ rule: 'blocked', text, path: run ? `${APPROVALS}?run=${encodeURIComponent(String(run.id))}` : APPROVALS });
   for (const key of Object.keys(registry)) {
@@ -244,6 +255,8 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
+  const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
+  if (outreach) return { rule: 'blocked', text: outreach, path: '/dashboard/settings' };
   return null;
 }
 

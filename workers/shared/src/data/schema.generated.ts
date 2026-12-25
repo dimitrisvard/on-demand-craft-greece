@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0348_estimate_rules_setup+d7057ded0599',
+  version: '0351_outreach+696d96500b20',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1838,6 +1838,52 @@ export const SCHEMA: SchemaMeta = {
         { name: 'note', kind: 'text', pgType: 'text', nullable: true, default: null },
       ],
     },
+    outreach_prospects: {
+      name: 'outreach_prospects', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['domain']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'domain', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'source_id', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'company_name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'contact_email', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'contact_url', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'page_url', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'quote', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'body', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'score', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'reserved\'', json: 'reserved' } },
+        { name: 'closed_reason', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'run_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'sender_account_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'gmail_message_id', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'sent_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'follow_up_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'follow_up_drafted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'closed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    outreach_suppressions: {
+      name: 'outreach_suppressions', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['domain']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'domain', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'reason', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     partner_cost_requests: {
       name: 'partner_cost_requests', kind: 'table', origin: 'internal', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -3047,6 +3093,14 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   outbound_link_pool: [
     { name: 'outbound_link_pool_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  outreach_prospects: [
+    { name: 'outreach_prospects_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'outreach_prospects_domain_key', columns: ['domain'], primary: false, where: null, expression: false },
+  ],
+  outreach_suppressions: [
+    { name: 'outreach_suppressions_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'outreach_suppressions_domain_key', columns: ['domain'], primary: false, where: null, expression: false },
   ],
   partner_cost_requests: [
     { name: 'partner_cost_requests_pkey', columns: ['id'], primary: true, where: null, expression: false },
