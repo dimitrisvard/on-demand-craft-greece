@@ -269,6 +269,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   order_mails: SERVER,
   order_photos: SERVER,
   order_reviews: SERVER,
+  // Roadmap WP 8.1: hashes of stored files and prices as sent (server only), and the requests made with "Reorder" (staff see the mark).
+  rfq_file_hashes: SERVER,
+  quote_sent_prices: SERVER,
+  reorders: STAFF_READ,
   // Roadmap WP 7.6: rates of the public cost estimates (server only; the site hands out the ones that are active).
   public_estimate_rules: SERVER,
   // Roadmap WP 7.3: which article was used for social drafts in which format (server only).
@@ -283,6 +287,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   chat_limits: SERVER,
   // Roadmap WP 5.1: calls to the telephone assistant (server only; staff read them through /api/agent/calls).
   phone_calls: SERVER,
+  // Roadmap WP 5.2: permissions to call the assistant from the browser (server only).
+  phone_web_grants: SERVER,
   // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
   gsc_query_stats: SERVER,
   gsc_weekly_reports: STAFF_READ,
@@ -307,6 +313,12 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   article_reviews: SERVER,
   // Roadmap WP 10.2: companies of the radar, read by the page Radar.
   radar_companies: STAFF_READ,
+  // Roadmap WP 8.2: check of VAT numbers and payment against a purchase order (server only; the function purchase-terms).
+  vat_checks: SERVER,
+  order_vat_checks: SERVER,
+  customer_po_terms: SERVER,
+  order_po_terms: SERVER,
+  po_files: SERVER,
   // Roadmap WP 9.2: calls of the quote tool for AI assistants.
   assistant_requests: SERVER,
   outbound_link_pool: browser({

@@ -67,6 +67,8 @@ export interface SubmitHints {
   /** The visitor ticked the news box. */
   marketing?: boolean;
   contactEmail?: string;
+  /** Made with "Reorder" in the customer area (roadmap WP 8.1): the number of the earlier order. */
+  reorder_of?: string;
   /** Sent by the quote tool for AI assistants. telegram: announce this one there; last: the last one of the day that is. */
   assistant?: { telegram: boolean; last: boolean };
 }
@@ -172,6 +174,9 @@ export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail
   };
 }
 
+/** Tells staff that a request is a reorder; '' for every other request. */
+const reorderLine = (hints: SubmitHints): string => (hints.reorder_of ? `Reorder of ${hints.reorder_of}: please quote fast.` : '');
+
 const SPEED_LABEL: Record<string, string> = { standard: 'Standard', express: 'Express', urgent: 'Urgent' };
 
 function contactName(r: RfqForMail): string {
@@ -200,6 +205,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
   const link = `${SITE_ORIGIN}/dashboard/rfq/${r.id}`;
   const lines = [
     `New quote request ${r.rfq_number}`,
+    ...(hints.reorder_of ? [reorderLine(hints)] : []),
     '',
     `Company: ${r.company_name}`,
     `Contact: ${contactName(r)}`,
@@ -226,7 +232,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     from: NOTIFY_FROM,
     to,
     reply_to: r.contact_email ?? undefined,
-    subject: `New quote request ${r.rfq_number} - ${r.company_name}`,
+    subject: `${hints.reorder_of ? 'Reorder: new' : 'New'} quote request ${r.rfq_number} - ${r.company_name}`,
     text,
     html,
     idempotency_key: `rfq-created:${r.id}:admin`,
@@ -349,6 +355,7 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
   const fileCount = r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
   const tg = [
     `New quote request ${r.rfq_number}`,
+    hints.reorder_of ? reorderLine(hints) : null,
     `${r.company_name}${r.country ? ` (${r.country})` : ''}`,
     `${r.parts.length} part(s), ${fileCount} file(s)`,
     r.delivery_speed ? `Lead time: ${SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed}` : null,

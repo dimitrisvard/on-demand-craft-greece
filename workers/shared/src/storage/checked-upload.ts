@@ -1,5 +1,5 @@
-// The one way in for uploaded files (roadmap WP 2.6); used by microns-site (src/api/checked-upload.ts) and by the answer
-// page of a case study in microns-ops (WP 7.4).
+// The one way in for uploaded files (roadmap WP 2.6); used by microns-site (src/api/checked-upload.ts) and by microns-ops:
+// the answer page of a case study (WP 7.4) and the file of a purchase order (WP 8.2).
 //
 //   storeChecked(bucket, { key, bytes, accept, overwrite? })   decides the kind from the bytes, removes the hidden data of
 //        a photo and writes the object with the content type of that kind. The caller reads the bytes with

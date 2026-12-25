@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Taivutustiedot: SolidWorks, Inventor, FreeCAD",
+    "description": "K-kerroin, taivutusvähennys ja lyhin sivu omista koetaivutuksistamme. Ilmaiset tiedostot: SolidWorks, Inventor ja FreeCAD sekä PDF-taulukko.",
+    "nav": "Taivutustiedot",
+    "h1": "Taivutustiedot CAD-ohjelmaasi",
+    "lead": "Lataa konepajamme taivutusarvot CAD-ohjelmaasi, niin levityskuvasi sopii työkaluihimme. Ilmainen, ei vaadi tiliä.",
+    "version": "Versio {version}, {date}",
+    "filesTitle": "Ladattavat tiedostot",
+    "allMaterials": "Kaikki materiaalit",
+    "chart": "Tulostettava taulukko (PDF)",
+    "csv": "Taulukko (CSV)",
+    "json": "Datatiedosto (JSON)",
+    "tableTitle": "Kaikki arvot",
+    "howTitle": "Näin käytät tiedostoja",
+    "solidworks": "Tallenna materiaalisi tiedosto. Ota levynpaksuustaulukko käyttöön, kun luot peruslaipan tai muokkaat ohutlevypiirrettä, ja valitse tiedosto. Se kattaa taivutukset 15°–150°. Jos versiosi hyväksyy vain .xls-tiedoston, avaa tiedosto Excelissä ja tallenna se Excel 97-2003 -työkirjana. Rakenne noudattaa SolidWorksin ohjetta; vertaa ensimmäistä oikaistua pituutta tämän sivun taulukkoon.",
+    "inventor": "Avaa CSV-tiedosto Excelissä. Luo tyylieditorissa levityssääntö, jonka menetelmä on \"taivutustaulukko\" ja yksikkö mm, ja lisää paksuus. Kopioi Excelissä kulmasarake yhdessä säderivin kanssa ja liitä ne sinne. Arvot ulottuvat 90 asteeseen. Tarjoamme CSV-tiedoston, koska Inventorin ohje ei kuvaa ohjelman omaa tekstimuotoa kokonaan.",
+    "freecad": "Laita tiedosto materiaalimääritysten kansioon, joka on valittu SheetMetal-työpöydän (0.8.25 tai uudempi) asetuksissa. Valitse se levitystä tehdessäsi ja käytä K-kertoimen standardia ANSI. Tiedostossa on yksi K-kerroin paksuutta kohti, vakiosäteen arvo.",
+    "notesTitle": "Hyvä tietää",
+    "calculator": "Tarkista oikaistu pituus laskurilla",
+    "ctaTitle": "Tarvitsetko osan valmistettuna?",
+    "ctaText": "Lähetä piirustus tai 3D-malli. Saat tarjouksen osastasi suoraan valmistajalta."
+  },
+  "columns": {
+    "material": "Materiaali",
+    "thickness": "Levyn paksuus (mm)",
+    "tool": "Työkalu",
+    "die": "V-aukko, V (mm)",
+    "radius": "Sisätaivutussäde (mm)",
+    "k": "K-kerroin",
+    "deduction": "Taivutusvähennys, 90° (mm)",
+    "flange": "Lyhin sivu, ulkomitta (mm)"
+  },
+  "notes": [
+    "Arvot ovat omista 90 asteen koetaivutuksistamme. Toinen kone, työkalu tai levy antaa toiset arvot.",
+    "K-kerroin kertoo, kuinka syvällä neutraaliakseli on levyssä, osuutena paksuudesta sisäpinnasta mitattuna. Oikaistun pituuden saat, kun lasket yhteen molemmat ulkosivut ja vähennät taivutusvähennyksen.",
+    "Muille kulmille tiedostot laskevat 90 asteen taivutuksen K-kertoimella. Kulma on se, jonka verran levyä taivutetaan, joten suora levy on 0°.",
+    "Taivutusvähennys ja K-kerroin antavat saman oikaistun pituuden 0,03 mm:n tarkkuudella. Ero johtuu pyöristyksestä.",
+    "Lyhin sivu on ulkomitta ja koskee 90 asteen taivutusta saman rivin työkalulla.",
+    "* tarkoittaa paksuuden vakiosädettä. FreeCAD-tiedosto käyttää sitä.",
+    "CSV-tiedostoissa sarakkeiden välissä on pilkku ja desimaalierottimena piste. Jos Excel näyttää kaiken yhdessä sarakkeessa, avaa tiedosto valinnalla \"Tiedot, Tekstistä tai CSV:stä\"."
+  ]
+}

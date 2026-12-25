@@ -53,10 +53,10 @@ export function networkOf(ip: string): string {
   return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
-/** Keyed hash of address and UTC day: cannot be turned back without the key and changes every day. */
-export async function ipKeyOf(secret: string, ip: string, day: string): Promise<string> {
+/** Keyed hash of address and UTC day: cannot be turned back without the key and changes every day. One label per use. */
+export async function ipKeyOf(secret: string, ip: string, day: string, label = 'chat-ip'): Promise<string> {
   const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', enc.encode(`chat-ip:${secret}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const key = await crypto.subtle.importKey('raw', enc.encode(`${label}:${secret}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${day}|${networkOf(ip)}`)));
   return [...mac].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

@@ -11,6 +11,7 @@ import { useToolDef } from '@/lib/toolDefs';
 import { useTools, useToolsText } from '@/lib/tools';
 import { quoteHint, quoteQuery, valuesFrom } from '@/lib/toolValues';
 import type { ToolRate } from '../../middleware/tools/rates';
+import { isBendDataSlug } from '../../middleware/bend-data/slugs';
 import { isDrawingCheckSlug } from '../../middleware/drawing-check/slugs';
 import { localizedPath } from '../../middleware/slugs';
 import { toolBySlug, toolsIndexPath } from '../../middleware/tools/slugs';
@@ -22,8 +23,9 @@ import NotFound from './NotFound';
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 const NOTE_LIST = 'mh-card m-0 px-6 py-2 list-none divide-y divide-mh-rule max-w-[80ch]';
 
-// Loaded only on its own address (roadmap WP 10.1).
+// Loaded only on their own address (roadmap WP 10.1 and 10.5).
 const DrawingCheckPage = lazy(() => import('./DrawingCheckPage'));
+const BendDataPage = lazy(() => import('./BendDataPage'));
 const LOADING = <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
 
 /**
@@ -35,6 +37,7 @@ const LOADING = <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
 const ToolPage: React.FC = () => {
   const { slug = '', lang: param = 'en' } = useParams<{ slug: string; lang: string }>();
   const lang = param as Lang;
+  if (isBendDataSlug(lang, slug)) return <Suspense fallback={LOADING}><BendDataPage lang={lang} /></Suspense>;
   return isDrawingCheckSlug(lang, slug) ? <Suspense fallback={LOADING}><DrawingCheckPage lang={lang} /></Suspense> : <Tool lang={lang} slug={slug} />;
 };
 

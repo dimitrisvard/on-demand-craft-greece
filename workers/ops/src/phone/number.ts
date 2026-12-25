@@ -8,18 +8,14 @@
 //   relayToken(...)        the secret part of the WebSocket address of one call
 //   languageOfNumber(n)    the language a call starts in
 //
-// PLACE FOR WP 5.2 (the call button in the browser). It needs: an API key of the same account (two secrets more: its id
-// and its secret, declared in env.ts and in the `needs` of its flag), and here a function
-// `browserToken(env, identity, now)` that signs Twilio's access token (a JWT, HS256, with a voice grant for incoming
-// "false" and the id of the TwiML application) for a few minutes. The TwiML application's voice URL is the address of
-// VOICE_PATHS.incoming, so a browser call arrives in handler.ts like any other, with From = "client:<identity>":
-// phoneNumber() then gives null (no limit per number, for calls and for the link mail), so the button needs its own limit before a token is handed out
-// (Turnstile and an address counter as in workers/site/src/api/chat.ts). Nothing else here depends on the caller being a
-// telephone.
+// Calls from the browser (roadmap WP 5.2) are in web-call.ts; they arrive in handler.ts with From = "client:<identity>".
 
 import type { AssistantLang } from '../chat/texts';
 import type { OpsEnv } from '../env';
+import { phoneNumber } from '../../../shared/src/business/call-button';
 import { CAP_FIELD, FLAG_REGISTRY, VOICE_OPENING } from '../../../shared/src/flags/registry';
+
+export { phoneNumber };
 
 export const VOICE_FLAG = 'agent.voice' as const;
 
@@ -67,13 +63,6 @@ export function voiceSettings(value: Readonly<Record<string, unknown>>): VoiceSe
     call_minutes: between(value.max_call_minutes, 1, 30, VOICE_DEFAULTS.call_minutes),
     min_score: between(value.min_score, 0, 1, VOICE_DEFAULTS.min_score),
   };
-}
-
-/** Spaces and brackets of a number typed by a person are ignored. "+266696687" is "anonymous" on a keypad: networks send
- *  it for a hidden number. */
-export function phoneNumber(v: unknown): string | null {
-  const n = typeof v === 'string' ? v.replace(/[\s()/.-]/g, '') : '';
-  return /^\+[1-9]\d{6,14}$/.test(n) && n !== '+266696687' ? n : null;
 }
 
 /** "+30…67". */

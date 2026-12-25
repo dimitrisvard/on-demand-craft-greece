@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Buigdata voor SolidWorks, Inventor en FreeCAD",
+    "description": "K-factor, buigaftrek en kortste been uit onze eigen proefzettingen. Gratis bestanden voor SolidWorks, Inventor en FreeCAD, en een tabel als PDF.",
+    "nav": "Buigdata",
+    "h1": "Buigdata voor uw CAD-programma",
+    "lead": "Laad de buigwaarden van onze werkplaats in uw CAD-programma, zodat uw uitslag bij ons gereedschap past. Gratis en zonder account.",
+    "version": "Versie {version}, {date}",
+    "filesTitle": "Downloads",
+    "allMaterials": "Alle materialen",
+    "chart": "Tabel om af te drukken (PDF)",
+    "csv": "Tabel (CSV)",
+    "json": "Gegevensbestand (JSON)",
+    "tableTitle": "Alle waarden",
+    "howTitle": "Zo gebruikt u de bestanden",
+    "solidworks": "Sla het bestand van uw materiaal op. Zet de diktetabel aan bij het maken van de basisflens of bij het bewerken van de plaatwerkfunctie en kies het bestand. Het geldt voor zettingen van 15° tot 150°. Neemt uw versie alleen .xls aan, open het bestand dan in Excel en sla het op als Excel 97-2003-werkmap. De opbouw volgt de SolidWorks-help; vergelijk uw eerste uitslaglengte met de tabel op deze pagina.",
+    "inventor": "Open het CSV-bestand in Excel. Maak in de stijleditor een uitslagregel met de methode \"buigtabel\" en de eenheid mm en voeg een dikte toe. Kopieer in Excel de kolom met hoeken samen met de rij met radii en plak ze daar. De waarden lopen tot 90°. We bieden een CSV-bestand aan omdat de Inventor-help het eigen tekstformaat niet volledig beschrijft.",
+    "freecad": "Zet het bestand in de map voor materiaaldefinities die in de voorkeuren van de SheetMetal-werkbank (0.8.25 of nieuwer) is ingesteld. Kies het bij het uitslaan, met K-factorstandaard ANSI. Het bevat één K-factor per dikte, die van de standaardradius.",
+    "notesTitle": "Goed om te weten",
+    "calculator": "Een uitslaglengte controleren met de rekenhulp",
+    "ctaTitle": "Moet het onderdeel gemaakt worden?",
+    "ctaText": "Stuur ons uw tekening of 3D-model. U krijgt een offerte voor uw onderdeel rechtstreeks van de fabrikant."
+  },
+  "columns": {
+    "material": "Materiaal",
+    "thickness": "Plaatdikte (mm)",
+    "tool": "Gereedschap",
+    "die": "V-opening, V (mm)",
+    "radius": "Binnenradius (mm)",
+    "k": "K-factor",
+    "deduction": "Buigaftrek, 90° (mm)",
+    "flange": "Kortste been, buitenmaat (mm)"
+  },
+  "notes": [
+    "De waarden komen uit onze eigen proefzettingen van 90°. Een andere machine, ander gereedschap of andere plaat geeft andere waarden.",
+    "De K-factor geeft aan hoe diep de neutrale lijn in de plaat ligt, als deel van de dikte vanaf de binnenkant. Tel voor de uitslaglengte beide buitenbenen op en trek de buigaftrek eraf.",
+    "Voor andere hoeken rekenen de bestanden met de K-factor van de zetting van 90°. De hoek is die waarover de plaat wordt gebogen, dus vlakke plaat is 0°.",
+    "Buigaftrek en K-factor geven dezelfde uitslaglengte, op 0,03 mm na. Het verschil komt door afronding.",
+    "Het kortste been is een buitenmaat en geldt voor een zetting van 90° met het gereedschap in dezelfde rij.",
+    "* is de standaardradius van een dikte. Het FreeCAD-bestand gebruikt die.",
+    "De CSV-bestanden hebben een komma tussen de kolommen en een decimale punt. Zet Excel alles in één kolom, open het bestand dan via \"Gegevens, Van tekst/CSV\"."
+  ]
+}

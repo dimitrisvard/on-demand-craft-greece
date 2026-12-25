@@ -30,7 +30,7 @@ function PhoneCallRow({ call, client }: { call: PhoneCallItem; client: AgentApiC
     <li className="py-3" data-testid="phone-call">
       <div className="flex flex-wrap items-center gap-x-3">
         <Badge className={pill(call.state === "missed" ? "red" : call.state === "done" ? "green" : "blue")}>{call.state === "missed" ? "Missed" : call.state === "done" ? "Answered" : "Not finished"}</Badge>
-        {call.caller && /^\+\d+$/.test(call.caller) ? <a href={`tel:${call.caller}`} className={LINK}>{call.caller}</a> : <span className="inline-flex min-h-[44px] items-center text-sm text-mh-slate">Hidden number</span>}
+        {call.caller && /^\+\d+$/.test(call.caller) ? <a href={`tel:${call.caller}`} className={LINK}>{call.caller}</a> : <span className="inline-flex min-h-[44px] items-center text-sm text-mh-slate">{call.caller === "website" ? "Browser call from the website" : "Hidden number"}</span>}
         <span className="font-mono text-xs text-mh-muted">
           {[new Date(call.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }), LANGUAGES[call.language] ?? call.language, minutes].filter(Boolean).join(" · ")}
         </span>

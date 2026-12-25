@@ -13,9 +13,11 @@
 //      /api/case-study/* (src/api/case-study.ts)   answer page of a case study, from ops over OPS
 //      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
 //      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
+//      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
 //      /api/assistants/mcp (src/api/assistant-mcp.ts) public quote tool for AI assistants, with /capabilities.json and a
 //                                                  longer /llms.txt, while site.ai_quote_tool is on
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
+//      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
@@ -44,7 +46,11 @@
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
 import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
+import { CALL_PATH } from '../../shared/src/business/call-button';
+import { handleCall } from './api/call';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
+import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
+import { handleBendData } from './bend-data';
 import { assistantToolEnabled, handleAssistant, isAssistantPath } from './api/assistant-mcp';
 import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
@@ -156,6 +162,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
     // 3a5b. Free drawing check (src/api/drawing-check.ts); with the flag off an unknown /api path as well.
     if (isDrawingCheckPath(url.pathname) && (await drawingCheckEnabled(env))) return await handleDrawingCheck(request, env);
+    // 3a5c. Downloads of the bend data page (src/bend-data.ts); 404 while it is not live.
+    if (url.pathname.startsWith(BEND_DATA_FILES_PATH)) return await handleBendData(request, url, env, ctx);
     // 3a5c. Quote tool for AI assistants, /capabilities.json and the longer /llms.txt (src/api/assistant-mcp.ts); with the
     //       flag off the paths continue below: two unknown addresses and the file.
     if (isAssistantPath(request.method, url.pathname) && (await assistantToolEnabled(env))) return await handleAssistant(request, url, env);
@@ -171,6 +179,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === NDA_PATH) {
       const nda = await handleNda(request, url, env);
       if (nda) return nda;
+    }
+    // 3a8. Token of the call button (src/api/call.ts); the path continues below while no call from the browser is offered.
+    if (url.pathname === CALL_PATH) {
+      const token = await handleCall(request, url, env);
+      if (token) return token;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 

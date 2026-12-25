@@ -15,7 +15,9 @@ import { agentCostsSince } from './agent-costs';
 import { agentRunBegin, agentRunClaimApproval } from './agent-runs';
 import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJobFailed } from './article-queue';
 import { chatCleanup, chatTurnBegin } from './chat';
+import { createReorderRfq, partFilesUnhashed } from './customer-area';
 import { phoneCallBegin, phoneCleanup, phoneLinkClaim } from './phone';
+import { phoneWebClaim, phoneWebGrant } from './phone-web';
 import { drawingCheckBegin, drawingCheckCleanup, drawingCheckMailBegin } from './drawing-check';
 import { createEmailRfq } from './email-rfq';
 import {
@@ -30,6 +32,7 @@ import { completeNestingSession } from './nesting';
 import { createOrderFromQuote } from './order-from-quote';
 import { nextPoNumber } from './po-number';
 import { createPublicRfq } from './public-rfq';
+import { purchaseCleanup } from './purchase-terms';
 import { orderCreateFromRfq, quoteAccept } from './quote-accept';
 import { myQuoteOffer, quoteDecline } from './portal-quote';
 import { agentRetentionPurge } from './retention';
@@ -97,9 +100,15 @@ const ALL: readonly RpcSpec[] = [
   phoneCallBegin,
   phoneCleanup,
   phoneLinkClaim,
+  phoneWebClaim,
+  phoneWebGrant,
   drawingCheckBegin,
   drawingCheckMailBegin,
   drawingCheckCleanup,
+  // Roadmap WP 8.1: customer area of the portal (service only)
+  createReorderRfq,
+  partFilesUnhashed,
+  purchaseCleanup,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

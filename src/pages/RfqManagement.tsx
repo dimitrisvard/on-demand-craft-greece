@@ -58,6 +58,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssign";
 import { CREATE_ORDER_PARAM, orderFromList } from "@/components/quotes/OrderChoice";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import { agentQueries } from "@/lib/agentDb";
 import { fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
 import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
 import { useTranslation } from "react-i18next";
@@ -107,6 +108,7 @@ function formatCurrency(amount: number, currency: string = 'EUR'): string {
 export default function RfqManagement({ section = 'requests' }: { section?: 'requests' | 'orders' } = {}) {
   const { t } = useTranslation();
   const [rfqs, setRfqs] = useState<RFQ[]>([]);
+  const [reorders, setReorders] = useState<ReadonlySet<string>>(new Set());
   const [orders, setOrders] = useState<any[]>([]);
   const [rfqItems, setRfqItems] = useState<RfqItem[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -183,6 +185,8 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     fetchCustomers();
     fetchOrders();
     fetchRequestChannels().then(setRequestChannels);
+    // Made with "Reorder" in the customer portal (roadmap WP 8.1); the list works without it.
+    agentQueries.reorderRfqIds().then((ids) => setReorders(new Set(ids)), () => undefined);
   }, []);
 
   useEffect(() => { setCurrentPage(1); }, [mainTab, pageSize, searchQuery, dateFrom, dateTo, statusFilter]);
@@ -657,6 +661,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                 <Badge className={statusConfig.className}>
                   {statusConfig.label}
                 </Badge>
+                {reorders.has(rfq.id) && <Badge className="bg-mh-tint text-mh-teal">Reorder: quote fast</Badge>}
               </div>
               {/* Tags row */}
               {(processes.size > 0 || hasBending || hasLaserMarking) && (

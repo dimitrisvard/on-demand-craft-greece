@@ -43,6 +43,9 @@ export const TOOLS_NAV = { path: '/tools', key: 'mh_nav_tools', label: 'Calculat
  *  page: middleware/drawing-check/slugs.ts. */
 export const DRAWING_CHECK_NAV = { key: 'mh_nav_drawing_check', label: 'Drawing check' } as const;
 
+/** Bend data for CAD programs (roadmap WP 10.5): after the drawing check while it is live; path: middleware/bend-data/slugs.ts. */
+export const BEND_DATA_NAV = { key: 'mh_nav_bend_data', label: 'Bend data' } as const;
+
 export interface NavLink {
   label: string;
   href: string;

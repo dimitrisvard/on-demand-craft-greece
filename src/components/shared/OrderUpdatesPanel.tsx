@@ -5,6 +5,7 @@
 //   - Everything goes through /functions/v1/order-updates, which decides what a person may see and do. While
 //     agent.order_updates is off it answers {enabled: false} and this renders nothing.
 //   - Partners read it in their language, staff in English (like the rest of the dashboard).
+//   - "Show in portal" (staff, only while portal.customer_area is on): the customer sees a photo in the portal only after it.
 //   - A photo is drawn onto a canvas and sent as a JPEG: smaller, and without its metadata.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -183,6 +184,12 @@ export default function OrderUpdatesPanel({ orderId, productionStatus, onProduct
                   <Photo orderId={orderId} id={p.id} label={`${l.photo}, ${day(p.created_at)}`} />
                   {!p.approved && <p className="font-semibold text-[#92400E]">{staff ? 'Not yet approved' : l.waiting}</p>}
                   {staff && !p.approved && <Button size="sm" variant="outline" className="min-h-[40px] w-full px-1" disabled={busy} onClick={() => act('approve_photo', { photo_id: p.id })}>Approve</Button>}
+                  {staff && p.approved && p.released !== undefined && (
+                    <>
+                      {p.released && <p className="font-semibold text-[#047857]">In the customer portal</p>}
+                      <Button size="sm" variant="outline" className="h-auto min-h-[40px] w-full whitespace-normal px-1" disabled={busy} onClick={() => act(p.released ? 'withdraw_photo' : 'release_photo', { photo_id: p.id })}>{p.released ? 'Hide from portal' : 'Show in portal'}</Button>
+                    </>
+                  )}
                   {staff && <Button size="sm" variant="ghost" className="min-h-[40px] w-full px-1" disabled={busy} onClick={() => act('remove_photo', { photo_id: p.id })}>Remove</Button>}
                 </li>
               ))}

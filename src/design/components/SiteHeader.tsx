@@ -8,6 +8,8 @@ import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { MhButton } from './Button';
 import { CONTACT } from '../facts';
+import { HeaderCall } from '@/components/call/HeaderCall';
+import { callOfferOfPage } from '@/lib/callOffer';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
 import { toolLinks } from '@/lib/tools';
 import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
@@ -50,6 +52,7 @@ export function SiteHeader() {
   const accountPath = isAdmin() ? '/dashboard' : isPartner() ? '/partner/jobs' : isCustomer() ? '/customer/projects' : '/customer/projects';
   const phone = tenant?.contactPhone ? { display: tenant.contactPhone, href: `tel:${tenant.contactPhone.replace(/\s+/g, '')}` } : { display: CONTACT.phoneDisplay, href: CONTACT.phoneHref };
   const email = tenant?.contactEmail || CONTACT.email;
+  const callOffer = callOfferOfPage();
 
   const menuButton = (id: Exclude<MenuId, null>, label: string, isActive: boolean) => (
     <button
@@ -95,7 +98,8 @@ export function SiteHeader() {
       <div className="mh-dark relative z-[60] text-[13.5px] leading-5 text-[#CBD5E1]">
         <div className="mh-wrap flex flex-wrap items-center justify-between gap-x-6 min-h-[44px]">
           <div className="flex items-center gap-x-6">
-            <a href={phone.href} className="inline-flex items-center gap-1.5 text-[#E2E8F0] no-underline min-h-[44px] hover:text-white hover:underline underline-offset-4"><Phone className="w-[15px] h-[15px]" aria-hidden="true" /><span className="mh-mono">{phone.display}</span></a>
+            {/* Only while the call button is on (roadmap WP 5.2); it has the height of the link it replaces. */}
+            {callOffer ? <HeaderCall offer={callOffer} /> : <a href={phone.href} className="inline-flex items-center gap-1.5 text-[#E2E8F0] no-underline min-h-[44px] hover:text-white hover:underline underline-offset-4"><Phone className="w-[15px] h-[15px]" aria-hidden="true" /><span className="mh-mono">{phone.display}</span></a>}
             <a href={`mailto:${email}`} className="hidden sm:inline-flex items-center gap-1.5 text-[#E2E8F0] no-underline min-h-[44px] hover:text-white hover:underline underline-offset-4"><Mail className="w-[15px] h-[15px]" aria-hidden="true" />{email}</a>
           </div>
           <div className="flex items-center gap-x-5">

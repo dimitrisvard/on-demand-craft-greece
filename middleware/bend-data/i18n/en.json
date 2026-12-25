@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Bend data for SolidWorks, Inventor and FreeCAD",
+    "description": "K-factor, bend deduction and shortest leg from our own test bends, by material and thickness. Free files for SolidWorks, Inventor and FreeCAD, and a PDF chart.",
+    "nav": "Bend data",
+    "h1": "Bend data for your CAD program",
+    "lead": "Load the bending values of our workshop into your CAD program, so your flat pattern fits our tools. Free, without an account.",
+    "version": "Version {version}, {date}",
+    "filesTitle": "Downloads",
+    "allMaterials": "All materials",
+    "chart": "Printable chart (PDF)",
+    "csv": "Table (CSV)",
+    "json": "Data file (JSON)",
+    "tableTitle": "All values",
+    "howTitle": "How to use the files",
+    "solidworks": "Save the file of your material. Turn on the gauge table when you create the base flange or edit the sheet metal feature, and choose the file. It covers bends from 15° to 150°. If your version only takes .xls, open the file in Excel and save it as an Excel 97-2003 workbook. The layout follows the SolidWorks help; compare your first flat length with the table on this page.",
+    "inventor": "Open the CSV file in Excel. In the style editor, create an unfold rule with the method \"bend table\" and the unit mm, and add a thickness. Copy the angle column together with the row of radii from Excel and paste them there. The values go up to 90°. We offer a CSV file because the Inventor help does not fully describe its own text format.",
+    "freecad": "Put the file into the folder for material definition sheets that is set in the preferences of the SheetMetal workbench (0.8.25 or newer). Choose it when you unfold, with the K-factor standard ANSI. It holds one K-factor per thickness, the one for the standard radius.",
+    "notesTitle": "Good to know",
+    "calculator": "Check a flat length with the calculator",
+    "ctaTitle": "Need the part made?",
+    "ctaText": "Send us your drawing or 3D model. You get a quote for your part from the direct manufacturer."
+  },
+  "columns": {
+    "material": "Material",
+    "thickness": "Sheet thickness (mm)",
+    "tool": "Tool",
+    "die": "Die opening, V (mm)",
+    "radius": "Inside bend radius (mm)",
+    "k": "K-factor",
+    "deduction": "Bend deduction, 90° (mm)",
+    "flange": "Shortest leg, outside (mm)"
+  },
+  "notes": [
+    "The values come from our own test bends at 90°. Another machine, another tool or another sheet gives other values.",
+    "The K-factor says how deep the neutral line lies in the sheet, as a share of the thickness from the inside. For the flat length, add both outside legs and subtract the bend deduction.",
+    "For other angles the files calculate with the K-factor of the 90° bend. The angle is the one the sheet is bent through, so a flat sheet is 0°.",
+    "Deduction and K-factor give the same flat length to within 0.03 mm. The difference is rounding.",
+    "The shortest leg is an outside dimension and applies to a 90° bend with the tool in the same row.",
+    "* marks the standard radius of a thickness. The FreeCAD file uses it.",
+    "The CSV files have a comma between the columns and a decimal point. If Excel puts everything into one column, open the file with \"Data, From Text/CSV\"."
+  ]
+}

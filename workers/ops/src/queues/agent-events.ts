@@ -49,6 +49,7 @@ import { getRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { handleOrderEvent } from '../orders/index';
+import { onOrderCreated } from '../vat/index';
 import { applyStatusDecision } from '../orders/status-card';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
@@ -166,11 +167,12 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
 async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1, attempts: number): Promise<string> {
   const again = attempts < MAX_ATTEMPTS;
   const order = await handleOrderEvent(env, ports, m, again);
+  const vat = await onOrderCreated(env, ports, m, again);
   const announced = await announceEvent(env, ports, m, again);
   // A request of the quote tool for AI assistants waits for a person: no company look-up and no reading (roadmap WP 9.2).
   if (m.event === 'rfq_received' && m.payload?.channel === ASSISTANT_CHANNEL) return order === null ? announced : `${order},${announced}`;
   await queueLeadScore(env, m);
-  const said = order === null ? announced : `${order},${announced}`;
+  const said = [order, vat, announced].filter((x) => x !== null).join(',');
   if (m.event !== 'rfq_received') return said;
   return `${said}, ${await askForMissing(env, ports, m.subject_id, { last: attempts >= MAX_ATTEMPTS })}`;
 }

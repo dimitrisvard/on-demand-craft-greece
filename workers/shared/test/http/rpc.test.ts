@@ -10,7 +10,9 @@ describe('OPS RPC contract', () => {
       | 'agent'
       | 'cad-compat'
       | 'chat'
+      | 'call'
       | 'drawing-check'
+      | 'bend-data'
       | 'assistant-quote'
     >();
   });
