@@ -22,14 +22,14 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C21) | |
 | 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
-| 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | |
+| 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | 25 Dec, ops `3204bbab` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
-| 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
+| 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | |
-| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | |
+| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -415,7 +415,8 @@ What holds only together:
   and no questions.
 - **Quantity a mail does not name:** the intake now always marks it (4.3), so the lead score leaves it out instead of counting one piece.
 - **Weekly report:** the cost lines of the assistant and of the questions both stand in it.
-- **Migrations** of these three packages follow those of WP 2.3 and 4.3. **Deploy:** pending; ops first, then site.
+- **Migrations** of these three packages follow those of WP 2.3 and 4.3. **Deploy:** 25 Dec, ops `3204bbab`, site
+  `5665927e-b11d-4c2b-9f5a-91262c52dce0`; ops first, then site.
 
 ### WP 3.2 Chat backend
 
@@ -442,7 +443,8 @@ What holds only together:
   every answer (this shows the wordings of the file only, not every wording a model can find); filter in 14 languages; injection in page, message and history; caps with 8 requests at once; visitor who leaves; failing model.
 - **Not checked:** a live model answer, real search scores (`min_score` 0.5 is a guess, the index is empty), the wording of the 13 translations by a
   native speaker, a stream through the deployed Workers.
-- **Flags:** `agent.chat` (new, off; `pages`, `max_cost_cents_per_day`, `min_score`). **Migrations:** two, `chat` (tables) and `chat_flag`. **Deploy:** pending; ops first, then site
+- **Flags:** `agent.chat` (new, off; `pages`, `max_cost_cents_per_day`, `min_score`). **Migrations:** two, `chat` (tables) and `chat_flag`. **Deploy:** 25 Dec, ops `3204bbab`, site
+  `5665927e-b11d-4c2b-9f5a-91262c52dce0`; ops first, then site
 - **Tests changed on purpose:** lists of tables, flags, revisions, RPCs, endpoints, prompts and routes; the policy probe knows date keys.
 - **Owner:** `OWNER-TASKS.md` C19. Privacy draft: `docs/roadmap/drafts/privacy-chat.md`.
 
@@ -468,7 +470,7 @@ What holds only together:
   end, caps, parallel calls, 401, 402, 403, 422, 429, 5xx, no connection, broken database, delivered twice, deleted request, retention.
   Apollo's pages for organization enrichment, status codes and rate limits read on 24 December.
 - **Assumptions:** used-up credits answer 402 or a 4xx naming credits, an unknown domain answers 200 without a company (not documented).
-- **Flags:** `agent.enrichment`, off. **Migrations:** two (three tables; the flag). **Deploy:** pending; ops only
+- **Flags:** `agent.enrichment`, off. **Migrations:** two (three tables; the flag). **Deploy:** 25 Dec, ops `3204bbab`; ops only
 - **Tests changed on purpose:** lists of tables, flags and flag revisions; the test of a deleted request also covers its score.
 - **Not checked:** a real look-up, the real queue, a real Telegram message.
 - **Owner:** `OWNER-TASKS.md` C18 and B-legal; privacy draft `drafts/company-lookup.md`.
@@ -491,7 +493,7 @@ hand-over and menu. Local Worker with local D1 and KV in a browser at 390 and 12
 (`screenshots/wp-7-6-calculator-390.png`). The page checks ran read-only over about 200 live pages in all languages.
 Flags: `site.calculators` (`value.live` = the tools that answer) and `agent.translation_check`, both off.
 Migrations: three: table `public_estimate_rules`, the two flags.
-Deploy: pending. microns-ops first (table, flags, sitemap), then the site.
+Deploy: 25 Dec, ops `3204bbab`, site `5665927e-b11d-4c2b-9f5a-91262c52dce0`. microns-ops first (table, flags, sitemap), then the site.
 Tests changed on purpose: counts of tables, flags and flag revisions, schedule lists, compatibility flags of
 microns-ops, and `seo-soft404` (a rendered page now also reads the flag `site.calculators`).
 Not checked: the weekly job against the live site from the deployed Worker; translations by a native speaker.
