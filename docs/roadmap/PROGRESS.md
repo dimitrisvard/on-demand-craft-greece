@@ -28,7 +28,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
-| 32 | WP 7.2 Search Console weekly report | done, needs owner test | |
+| 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -392,7 +392,7 @@ What holds only together:
 - **Flags:** `agent.gsc_weekly`, off, cap 200 cents a month. The Connect Google card has no flag (dashboard, administrators).
 - **Migrations:** 0336 (tables `gsc_query_stats`, `gsc_weekly_reports`, `oauth_state_uses`; two columns on `gsc_config`), 0337 (flag
   row). Additive.
-- **Deploy:** pending. microns-ops first: the site asks it for the new status step.
+- **Deploy:** 25 Dec, ops `bd5bb600`, site `68a79822-4b0d-4d1f-9b9d-4c35e550e72a`. microns-ops first: the site asks it for the new status step.
 - **Checked:** tests with a made-up Search Console (figures, every refusal, proposals, approval, sign-in, digest), site gate and cookie,
   dashboard components, type checks; all migrations through local wrangler. Browser at 390 and 1280 px with made-up answers;
   screenshots `wp-7-2-*`. Google's documentation read on 24 Dec 2026.
