@@ -134,6 +134,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   start: 'POST',
   file: 'GET',
   'partner-cost': 'POST',
+  'radar-fairs': 'POST',
 });
 
 /** True when the canonical spelling of the path is /api/agent or lies under /api/agent/. */

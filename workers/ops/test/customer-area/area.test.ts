@@ -3,8 +3,11 @@
 // link. Synthetic data only; the mail provider is a stub.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isReplacementPart, PERSON_LABEL, replacementOf, replacementPart, type Replacement } from '../../../shared/src/business/replacement-part';
+import { partsWithoutPrices } from '../../../../src/components/customer-portal/portalQuote';
 import type { AreaOrderDetail, PartsAnswer, ReorderAnswer } from '../../../shared/src/business/customer-area';
 import { copyReorderFiles, COPY_GIVE_UP_MS, finishCopies, hashFiles, removeCopies, sweepHashes, type FileEnv } from '../../src/customer-area/files';
+import { isPersonOnly } from '../../src/business/replacement';
 import { reorderLink } from '../../src/customer-area/link';
 import { NOTICE_GIVE_UP_MS, sendMissedNotices } from '../../src/customer-area/notice';
 import { ownContext } from '../../src/customer-area/parts';
@@ -299,6 +302,31 @@ describe('Reorder', () => {
     expect(staff?.text).toContain('Reorder of PO-1: please quote fast.');
     expect(mails.filter((m) => m !== staff).every((m) => !/please quote fast/.test(m.text))).toBe(true);
     expect(w.sqlite.rows(`SELECT type FROM business_events WHERE subject_id = '${body.rfq_id}'`)).toEqual([{ type: 'rfq_received' }]);
+  });
+
+  // Roadmap WP 10.7: the new request has no answer to the safety question, whatever the first one said.
+  it.each([['from the request', true], ['from the items, when the request is gone', false]])('a part of the page "Part no longer available?" needs a person again: %s', async (_n, kept) => {
+    const checked = replacementOf({ safety: 'no', rights: true, machine: 'Press 200', files: ['bracket.step'] }) as { ok: true; value: Replacement };
+    const part = { ...replacementPart(checked.value, { id: PART.a, language: 'fr', now: '2026-11-01T00:00:00Z' }), product_name: 'Part 1', quantity: 1, unit_price: 10, total_price: 10 };
+    expect(partsWithoutPrices([part as never]).map(isReplacementPart)).toEqual([true]);
+    await w.db.update('rfqs', { parts_details: [part] }, { filters: [['id', 'eq', RFQ]] });
+    await w.db.insert('replacement_requests', { rfq_id: RFQ, safety: 'no', rights_version: 'v1', created_at: '2026-11-01T00:00:00Z' });
+    // The item as writeOrderFromRfq() stores it: with the text of the part.
+    w.sqlite.exec(`DELETE FROM order_items WHERE id = '${id(22)}'`);
+    await w.db.update('order_items', { product_name: 'Part 1', description: String((part as Record<string, unknown>).description), quantity: 1 }, { filters: [['id', 'eq', id(21)]] });
+    expect(await isPersonOnly(w.db, RFQ)).toBe(false);
+    if (!kept) w.sqlite.exec(`UPDATE orders SET rfq_id = NULL WHERE id = '${ORDER}'`);
+
+    const { status, body } = await reorder();
+    expect([status, body.created]).toEqual([200, true]);
+    expect(await isPersonOnly(w.db, body.rfq_id)).toBe(true);
+    const staff = mails.find((m) => m.subject.startsWith('URGENT: replacement part'));
+    for (const line of ['Reorder of PO-1: please quote fast.', PERSON_LABEL, 'Can a failure of the part hurt somebody? Not answered']) expect(staff?.text).toContain(line);
+    expect(mails.filter((m) => m !== staff).some((m) => m.text.includes(PERSON_LABEL))).toBe(false);
+  });
+
+  it('a reorder of ordinary parts stays open to the agents', async () => {
+    expect(await isPersonOnly(w.db, (await reorder()).body.rfq_id)).toBe(false);
   });
 
   it('a double click makes one request; the page then points to it; once it is answered a new one is possible', async () => {

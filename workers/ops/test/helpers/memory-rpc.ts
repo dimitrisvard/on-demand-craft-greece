@@ -711,6 +711,15 @@ const DIRECTORY_LISTINGS: TableSpec = {
   unique: [pkey('directory_listings'), plainKey('directory_listings_directory_key', ['directory'])],
 };
 
+// Roadmap WP 10.7: the answers of the page "Part no longer available?".
+const REPLACEMENT_REQUESTS: TableSpec = {
+  id: false,
+  defaults: (now) => ({ urgency: null, can_post: null, created_at: iso(now) }),
+  notNull: ['rfq_id', 'safety', 'rights_version'],
+  checks: [],
+  unique: [plainKey('replacement_requests_pkey', ['rfq_id'])],
+};
+
 // Roadmap WP 6.1: requests of a marketplace.
 const TECHPILOT_RFQS: TableSpec = {
   id: true,
@@ -763,6 +772,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   quote_outcomes: QUOTE_OUTCOMES,
   techpilot_rfqs: TECHPILOT_RFQS,
   directory_listings: DIRECTORY_LISTINGS,
+  replacement_requests: REPLACEMENT_REQUESTS,
   tenders: TENDERS,
   site_index_pages: SITE_INDEX_PAGES,
 };
@@ -804,6 +814,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   quote_outcomes: [['id'], ['rfq_id', 'quote_version', 'source']],
   techpilot_rfqs: [['id'], ['marketplace', 'request_number']],
   directory_listings: [['id'], ['directory']],
+  replacement_requests: [['rfq_id']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 
@@ -1433,8 +1444,10 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   for (const i of indexWhere(tables, 'notice_log', (r) => before(r.created_at, addMs(at, -90 * DAY_MS))).reverse()) deleteRow(tables, 'notice_log', i, now);
   for (const i of indexWhere(tables, 'gsc_query_stats', (r) => before(r.created_at, addMonths(at, -6))).reverse()) deleteRow(tables, 'gsc_query_stats', i, now);
   for (const i of indexWhere(tables, 'oauth_state_uses', (r) => before(r.used_at, addMonths(at, -1))).reverse()) deleteRow(tables, 'oauth_state_uses', i, now);
+  for (const i of indexWhere(tables, 'radar_fairs', (r) => String(r.ends_on) < addMs(at, -30 * DAY_MS).toISOString().slice(0, 10)).reverse()) deleteRow(tables, 'radar_fairs', i, now);
+  const fairs = new Set((tables.radar_fairs ?? []).map((r) => r.id));
   for (const i of indexWhere(tables, 'assistant_requests', (r) => before(r.created_at, addMs(at, -30 * DAY_MS))).reverse()) deleteRow(tables, 'assistant_requests', i, now);
-  for (const i of indexWhere(tables, 'radar_companies', (r) => before(r.created_at, addMs(at, -180 * DAY_MS))).reverse()) deleteRow(tables, 'radar_companies', i, now);
+  for (const i of indexWhere(tables, 'radar_companies', (r) => (r.source === 'fairs' ? !fairs.has(r.source_ref) : before(r.created_at, addMs(at, -180 * DAY_MS)))).reverse()) deleteRow(tables, 'radar_companies', i, now);
   const goneProspect = (r: MemoryRow): boolean => before(r.created_at, addMonths(at, -13)) || (r.status !== 'replied' && before(r.created_at, addMs(at, -90 * DAY_MS)));
   for (const i of indexWhere(tables, 'outreach_prospects', goneProspect).reverse()) deleteRow(tables, 'outreach_prospects', i, now);
   const prospects = new Set((tables.outreach_prospects ?? []).map((r) => r.id));

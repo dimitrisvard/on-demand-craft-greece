@@ -109,6 +109,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - **Privacy policy, telephone assistant:** before you switch on C34, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
   "approved" and I will add the text in all 14 languages.
 - **Privacy policy, calls from the browser:** before step 5 of C37, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
+- **Privacy policy, photos of replacement parts:** before you switch on C42, read `docs/roadmap/drafts/replacement-part-texts.md`. Send me
+  "approved" and I will add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -421,6 +423,22 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      against a purchase order**. The system does not know who has paid; that is your decision.
      A customer without any order cannot be ticked.
   7. Test with an account of your own that already has an order: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
+- **C41 Research projects and trade fairs in the radar:** after C35.
+  1. If your privacy note is online already, add the sentences about research projects and exhibitor lists (`docs/roadmap/drafts/outreach.md`).
+  2. Dashboard → Settings → Agent switches → **Radar for new companies**: in the setting `sources` add `"grants"` and `"fairs"`, each when you want it.
+  3. MECSPE: open **Radar**, "Add a fair", "Fill in MECSPE", check the dates, save. Then "Import exhibitors" and paste the list you got from the
+     organiser. This works without the switches. The page may ask which names are companies: tick
+     them, the others are not stored.
+  4. **Italy gets no drafts:** Italian law asks for consent before an advertising e-mail, also from companies. For MECSPE the list is for your own
+     visits, unless a lawyer clears it. Exhibitors from France, Finland, Sweden and the United Kingdom can be proposed between 6 January and
+     3 February 2027, when you chose these countries in C27.
+  5. For your visits: "Show its list", then "Builders of machines or equipment". Look through the whole list once and tell us which companies are marked as competitor wrongly.
+- **C42 "Part no longer available?" page:** Settings → Automation flags → **Part no longer available?**. It is off, and the page answers "not found".
+  1. Read `docs/roadmap/drafts/replacement-part-texts.md` with a lawyer: the safety question, the confirmation about protected parts, the text for the privacy policy.
+  2. Switch it on, wait two minutes and open https://www.micronshub.eu/en/replacement-parts on a phone. Take two photos with a ruler, answer the safety question
+     with "I am not sure" and send. The message must say URGENT and "Needs a drawing and a person's check", and the photos must open in the request.
+  3. For such a request no agent writes a question, a suggestion or a quote. Ask for a drawing or make one, check it, then quote by hand.
+  4. The page never shows a postal address. When a customer can post the old part, write the address in your answer.
 - **C43 Quote tool for AI assistants** (switched off):
   1. Give `docs/roadmap/drafts/privacy-ai-quote-tool.md` to a lawyer; its paragraph must be in the privacy policy before you go on.
   2. Settings → Automation flags → website → **Quote tool for AI assistants**: check the number of requests a day, then switch it on. Wait two minutes.

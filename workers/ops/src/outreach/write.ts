@@ -8,6 +8,8 @@
 //   - The row in outreach_prospects comes before the draft (limit.ts). A repeated step finds its own row and carries on;
 //     it looks for the draft in the mailbox first, so that no second one is made.
 //   - A company that cannot be used gets a row 'skipped' with the reason: it is not read again every morning.
+//   - A university (radar, roadmap WP 10.3) gets no words of a model: its page speaks about everything it does, and a sentence
+//     on it would be about the wrong thing. The mail says in which project it takes part, and who we are.
 //   - Nothing is sent, here or later: the card is hand-over from the start ("Open in Gmail"), and the channel cannot have a
 //     sender (shared/src/business/drafts.ts).
 //   - Whether a mail was sent, answered or came back is asked from the mailbox at that moment. The reader of customer mail
@@ -147,14 +149,17 @@ async function firstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<Fir
     const site = await research(d.env, d.scraper, { domain: c.domain, website: typeof lead.website_url === 'string' ? lead.website_url : null });
     if (!site.ok) return await skip(site.problem);
     const language = mailLanguage(site.language, c.country);
-    const words = await writeOpening(ports, { company: name, page: site.text, language }, meta);
+    const sentence = radar ? radarSentence(radar, language) : null;
+    const university = radar?.kind === 'university';
+    if (university && !sentence) return await skip('not_usable');
+    const words = university ? { ok: true as const, opening: sentence as string, quote: null, english: '', usage: [] } : await writeOpening(ports, { company: name, page: site.text, language }, meta);
     usage.push(...words.usage);
     if (!words.ok) return words.code === 'unavailable' ? done('unavailable') : await skip('not_usable', words.problem);
 
     // Again with the address, right before the draft: reading and wording took time.
     const late = blocks(await loadSuppression(db), { ...who, email: site.email });
     if (late) return done(late);
-    const body = firstBody(language, { domain: c.domain, opening: words.opening, why: radar ? radarSentence(radar, language) : null }, d.sender);
+    const body = firstBody(language, { domain: c.domain, opening: words.opening, why: university ? null : sentence }, d.sender);
     const row = { ...base, language, contact_email: site.email, contact_url: site.contact_url.slice(0, 1000), page_url: site.page_url.slice(0, 1000), quote: words.quote, body, sender_account_id: d.mailbox.account_id };
     const place = await reserveFirstDraft(db, row, { max: d.max_per_day, now });
     if (place !== 'reserved') return done(place);

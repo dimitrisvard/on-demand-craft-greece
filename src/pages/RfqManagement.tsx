@@ -58,8 +58,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssign";
 import { CREATE_ORDER_PARAM, orderFromList } from "@/components/quotes/OrderChoice";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import ReplacementBadges from "@/components/rfq/ReplacementBadges";
 import { agentQueries } from "@/lib/agentDb";
-import { fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
+import { fetchReplacements, fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
 import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
 import { useTranslation } from "react-i18next";
 import { CARD, CARD_LINK, EMPTY, ICON_TILE, INPUT, INPUT_FULL, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, SEG, SEG_BTN, SEG_OFF, SEG_ON, SPINNER, TAG, pill } from "@/components/dashboard/orders/opsStyles";
@@ -176,6 +177,8 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
   /** rfq id -> channel (lead_attribution); a request without one falls back to its own data. */
   const [requestChannels, setRequestChannels] = useState<Record<string, string>>({});
+  /** rfq id -> safety answer of a replacement part (urgent). */
+  const [replacements, setReplacements] = useState<Record<string, string> | null>(null);
 
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -185,6 +188,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     fetchCustomers();
     fetchOrders();
     fetchRequestChannels().then(setRequestChannels);
+    fetchReplacements().then(setReplacements);
     // Made with "Reorder" in the customer portal (roadmap WP 8.1); the list works without it.
     agentQueries.reorderRfqIds().then((ids) => setReorders(new Set(ids)), () => undefined);
   }, []);
@@ -661,6 +665,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                 <Badge className={statusConfig.className}>
                   {statusConfig.label}
                 </Badge>
+                <ReplacementBadges safety={replacements?.[rfq.id]} parts={rfq.parts_details} />
                 {reorders.has(rfq.id) && <Badge className="bg-mh-tint text-mh-teal">Reorder: quote fast</Badge>}
               </div>
               {/* Tags row */}

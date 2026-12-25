@@ -50,6 +50,7 @@ import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceS
 import { bendData } from '../../../../middleware/bend-data/source';
 import { renderBendData } from '../../../../middleware/renderers/bendData';
 import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
+import { renderReplacementParts } from '../../../../middleware/renderers/replacementParts';
 import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
@@ -486,13 +487,16 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       case 'tools-index':
       case 'tool-detail':
       case 'drawing-check':
-      case 'bend-data': {
+      case 'bend-data':
+      case 'replacement-parts': {
         // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
         // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check,
-        // the bend data (WP 10.5) with site.bend_data and its source file.
+        // the bend data (WP 10.5) with site.bend_data and its source file, "Part no longer available?" (WP 10.7) with site.replacement_parts.
         // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
         const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null)
-          : route.type === 'bend-data' ? (tools.bendData ? renderBendData(route.lang, bendData()!, tools.live) : null) : renderToolRoute(route, tools);
+          : route.type === 'bend-data' ? (tools.bendData ? renderBendData(route.lang, bendData()!, tools.live) : null)
+          : route.type === 'replacement-parts' ? (tools.replacementParts ? renderReplacementParts(route.lang) : null)
+          : renderToolRoute(route, tools);
         if (!rendered) {
           const missing = notFoundResponse(shell, route.lang);
           // An example file is no outage: the page does not exist, whatever the flag says.

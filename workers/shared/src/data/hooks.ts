@@ -417,6 +417,16 @@ export const RFQ_SCORE_SWEEP: Readonly<SqlStatement> = Object.freeze({
   params: [],
 });
 
+/** Removes the exhibitors (roadmap WP 10.3) of fairs that no longer exist. */
+export const FAIR_COMPANY_SWEEP: Readonly<SqlStatement> = Object.freeze({
+  sql: 'DELETE FROM "radar_companies" WHERE "source" = \'fairs\' AND NOT EXISTS (SELECT 1 FROM "radar_fairs" f WHERE f."id" = "radar_companies"."source_ref")',
+  params: [],
+});
+
+const radarFairsHooks: TableHooks = {
+  afterDelete: () => [{ ...FAIR_COMPANY_SWEEP }],
+};
+
 const rfqsHooks: TableHooks = {
   // Erasing a request erases where it came from, what was drafted for it and its score.
   afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }, { ...RFQ_DRAFT_SWEEP }, { ...RFQ_SCORE_SWEEP }],
@@ -455,6 +465,7 @@ export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
   feature_flags: featureFlagsHooks,
   marketing_events: marketingEventsHooks,
   orders: ordersHooks,
+  radar_fairs: radarFairsHooks,
   rfqs: rfqsHooks,
   stock_items: stockItemsHooks,
   tender_connectors: tenderConnectorsHooks,

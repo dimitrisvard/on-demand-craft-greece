@@ -1,6 +1,8 @@
 // "Won a contract for hospital beds in Lyon on 12 January 2027" (roadmap WP 10.2): the reason to write, from the stored
 // fields. Pure, no model.
 //
+// Also: "takes part in the EU research project X" and "exhibits at the fair X" (roadmap WP 10.3).
+//
 // The mail gets the name of the goods from the EU's own list (CPV) in its language, the town or the country, and a date.
 // The title of the notice is a stranger's text and is in neither sentence.
 
@@ -26,4 +28,20 @@ export function awardSentence(r: RadarRow, language: CustomerLanguage): string |
   if (!what || !date) return null;
   const where = [r.place, longDate(date, language)].filter(Boolean).join(', ');
   return customerText(language, 'outreach', 'won_contract', { company: r.company_name, what, where });
+}
+
+export function grantReason(r: RadarRow): string {
+  const what = r.what?.en ? ` (${lower(r.what.en.replace(/^Research project: /, ''))})` : '';
+  return `takes part in the EU research project ${r.event_name}${what}${r.event_on ? `, signed on ${longDate(r.event_on, 'en')}` : ''}`;
+}
+
+/** Only who and in which project: what the project says about itself belongs to its partners (cordis.ts). */
+export const grantSentence = (r: RadarRow, language: CustomerLanguage): string | null =>
+  r.event_name ? customerText(language, 'outreach', 'eu_project', { company: r.company_name, project: r.event_name }) : null;
+
+export const fairReason = (r: RadarRow): string => `exhibits at ${r.event_name}${r.place ? ` in ${r.place}` : ''}${r.event_on ? ` from ${longDate(r.event_on, 'en')}` : ''}`;
+
+export function fairSentence(r: RadarRow, language: CustomerLanguage): string | null {
+  if (!r.event_name || !r.event_on) return null;
+  return customerText(language, 'outreach', 'exhibits', { company: r.company_name, fair: r.event_name, where: [r.place, longDate(r.event_on, language)].filter(Boolean).join(', ') });
 }

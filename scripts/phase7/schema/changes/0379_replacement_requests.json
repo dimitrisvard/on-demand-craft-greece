@@ -1,0 +1,81 @@
+{
+  "description": "Roadmap WP 10.7: replacement_requests, the answers of the page \"Part no longer available?\" (staff read, server writes).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "replacement_requests",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.7",
+        "notes": [
+          "One row per request of the page \"Part no longer available?\", written with the request by create_public_rfq and never changed. safety: can a failure of the part hurt somebody? 'yes' and 'unsure' = the request needs a drawing and a person's check, and no agent makes a suggestion, a quote or a price for it. rights_version: the text of the confirmation that no brand mark or protected part is to be copied. The machine is in the comments of the part."
+        ],
+        "columns": [
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "safety",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "urgency",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "can_post",
+            "type": "boolean",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "rights_version",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "replacement_requests_pkey",
+          "columns": [
+            "rfq_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "replacement_requests_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": [
+          {
+            "name": "replacement_requests_safety_check",
+            "sqlite": "\"safety\" IN ('yes', 'no', 'unsure')"
+          }
+        ]
+      }
+    }
+  ]
+}

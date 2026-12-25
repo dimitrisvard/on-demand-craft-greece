@@ -47,6 +47,10 @@ describe('renderDigest', () => {
     expect(r.text).not.toContain('Supplier directories');
     const more = { ...ADDED, directories: { proposed: 3, submitted: 1, listed: 0, lost: 0 } };
     expect(renderDigest({ metrics: m, stuck: s, additions: more, narrative: { ok: false, lines: [] }, siteOrigin: SITE }).text).toContain('\nSupplier directories\n  proposed in the week: 3\n');
+    // Replacement parts (WP 10.7): only in a week with a request.
+    expect(r.text).not.toContain('Replacement parts');
+    const parts = { ...ADDED, replacement: { received: 2, person: 1 } };
+    expect(renderDigest({ metrics: m, stuck: s, additions: parts, narrative: { ok: false, lines: [] }, siteOrigin: SITE }).text).toContain("\nReplacement parts\n  requests received: 2\n  need a drawing and a person's check: 1\n");
     for (const row of [...figureRows(m, s), ...additionRows(ADDED)]) expect(r.text).toContain(`  ${row.figure}: ${row.value}`);
     expect(r.text).toContain('- Line five.');
   });
