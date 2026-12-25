@@ -107,6 +107,7 @@ const MEANWHILE: Partial<Record<string, string>> = {
   'agent.rfq_suggest': ' New website requests arrive as always, without a suggestion.',
   'agent.growth.reddit': ' New Reddit leads are listed as always, without a drafted reply.',
   'agent.chat': ' The website assistant tells visitors that it is not available.',
+  'agent.voice': ' The telephone assistant answers no questions; it still takes quote requests.',
   'agent.rfq_intake': ' New request mails are marked "needs review" and are not read by the AI.',
 };
 

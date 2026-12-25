@@ -21,9 +21,8 @@ import type { ChatRefusal } from '../../../shared/src/data/rpc/chat';
 import type { OpsCall } from '../../../shared/src/http/rpc';
 import { jsonResponse, textResponse } from '../../../shared/src/http/json';
 import { formatLogLine } from '../../../shared/src/http/log';
-import { FLAG_REGISTRY } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
-import { monthKey, sendCapNotice, sendMonthlyCapNotice, usd } from '../agents/monthly-cap';
+import { capNotice, isCapRefusal } from '../chat/caps';
 import { storeContact } from '../chat/contact';
 import { gatewayChatModel, type ChatModel } from '../chat/model';
 import { cleanMessage, redact } from '../chat/redact';
@@ -65,18 +64,6 @@ async function covered(db: Db, settings: ChatSettings, page: string | null): Pro
   if (id === null) return false;
   const row = (await db.select<Row & { kind: string }>('site_index_pages', { columns: 'kind', filters: [['id', 'eq', id]], limit: 1 }))[0];
   return answersOn(settings.pages, row?.kind ?? null);
-}
-
-async function capNotice(env: OpsEnv, ports: ChatDeps['ports'], reason: ChatRefusal, s: ChatSettings): Promise<void> {
-  const now = ports.clock.now();
-  if (reason === 'month_cap') return sendMonthlyCapNotice(env, ports, 'agent.chat', s.month_cents, monthKey(now));
-  const day = now.toISOString().slice(0, 10);
-  return sendCapNotice(env, ports, {
-    flag: 'agent.chat',
-    runKey: `day-cap:agent.chat:${day}`,
-    text: `AI cost cap reached: "${FLAG_REGISTRY['agent.chat'].label}" may spend ${usd(s.day_cents)} a day and has used it for ${day}. It tells visitors that it is not available until midnight UTC. Unusually many questions can also mean misuse. You can change the cap in the dashboard: Approvals, Agent switches.`,
-    output: { flag: 'agent.chat', day, cap_cents: s.day_cents },
-  });
 }
 
 function sse(waitUntil: (p: Promise<unknown>) => void, work: (send: (e: ChatEvent) => void) => Promise<void>): Response {
@@ -157,8 +144,8 @@ export async function handleChat(request: Request, env: OpsEnv, call: OpsCall, w
     const begun = await beginTurn(d.ports.db, { tokenSha256: await sha256(token), fresh: session === null, lang, page, ipKey: call.chat.ipKey }, settings, tenant);
     if ('refused' in begun) {
       const reason = begun.refused;
-      if (reason === 'day_cap' || reason === 'month_cap') {
-        waitUntil(capNotice(env, d.ports, reason, settings));
+      if (isCapRefusal(reason)) {
+        waitUntil(capNotice(env, d.ports, 'agent.chat', reason, settings));
         return refuse(503, 'unavailable', lang, 'unavailable');
       }
       return refuse(STATUS[reason], reason, lang, STATUS[reason] === 429 ? 'limit' : undefined);

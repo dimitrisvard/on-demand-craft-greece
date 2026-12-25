@@ -3,6 +3,10 @@
 //
 //   beginTurn(db, ...)     every limit and cap in one transaction (rpc chat_turn_begin); refuses with a reason
 //   runTurn(d, t, send)    answers; `send` gets the events in order. It never throws.
+//   settleTurn(db, ...)    the conversation is free again and the run holds its real cost
+//
+// The phone (src/phone/ask.ts, WP 5.1) uses beginTurn() and settleTurn() with the channel 'phone'; its texts are kept
+// with the call and not in chat_messages.
 //
 // Rules
 //   - The turn is paid before it runs: the run row holds RESERVE_CENTS until the real cost is known. A cost that is not
@@ -13,6 +17,7 @@
 import { CHAT_REFUSALS, type ChatRefusal } from '../../../shared/src/data/rpc/chat';
 import { formatLogLine } from '../../../shared/src/http/log';
 import type { Lang } from '../../../../middleware/types';
+import type { PromptId } from '../agents/prompts/registry';
 import { closeRun } from '../agents/runs';
 import { patchRun } from '../db/repos/agent-runs';
 import type { Db, Row } from '../db/postgrest';
@@ -22,14 +27,17 @@ import type { HistoryMessage } from './prompt';
 import {
   CHAT_PROMPT, IP_MAX_MESSAGES, IP_MAX_SESSIONS, RESERVE_CENTS, SESSION_MAX_MESSAGES, SESSION_MINUTES, type ChatSettings,
 } from './settings';
-import { FIXED_TEXTS, quotePath } from './texts';
+import { FIXED_TEXTS, quotePath, type AssistantLang } from './texts';
 
 export interface TurnStart {
   tokenSha256: string;
   fresh: boolean;
-  lang: Lang;
+  lang: AssistantLang;
   page: string | null;
+  /** What the counters of the caller belong to: a key of the network address or of the telephone number. */
   ipKey: string;
+  /** Default 'chat'. */
+  channel?: 'chat' | 'phone';
 }
 
 export interface Turn {
@@ -39,7 +47,7 @@ export interface Turn {
   turn: number;
 }
 
-export async function beginTurn(db: Db, t: TurnStart, settings: ChatSettings, tenant: string): Promise<{ turn: Turn } | { refused: ChatRefusal }> {
+export async function beginTurn(db: Db, t: TurnStart, settings: Pick<ChatSettings, 'day_cents' | 'month_cents'>, tenant: string): Promise<{ turn: Turn } | { refused: ChatRefusal }> {
   const r = await db.rpc<{ ok?: unknown; reason?: unknown } & Partial<Turn>>('chat_turn_begin', {
     p_token_sha256: t.tokenSha256,
     p_new: t.fresh,
@@ -56,6 +64,7 @@ export async function beginTurn(db: Db, t: TurnStart, settings: ChatSettings, te
     },
     p_reserve_cents: RESERVE_CENTS,
     p_tenant_id: tenant,
+    ...(t.channel === 'phone' ? { p_channel: 'phone' } : {}),
   });
   if (r?.ok === true && r.run_id && r.session_id && Number.isInteger(r.turn)) return { turn: { run_id: r.run_id, session_id: r.session_id, turn: r.turn as number } };
   const reason = CHAT_REFUSALS.find((x) => x === r?.reason);
@@ -129,30 +138,34 @@ export async function runTurn(d: AnswerDeps, t: TurnInput, send: (e: ChatEvent) 
   await finish(d.db, t, result);
 }
 
+async function step(what: string, runId: string, work: () => Promise<unknown>): Promise<void> {
+  try {
+    await work();
+  } catch {
+    console.error(formatLogLine(LOG_PREFIX, 'chat turn not recorded', { what, run_id: runId }));
+  }
+}
+
 /** Texts, then the conversation is free again, then the run. Each step alone: one that fails does not stop the next. */
 async function finish(db: Db, t: TurnInput, r: AnswerResult | null): Promise<void> {
   const { run_id, session_id, turn } = t.turn;
-  const step = async (what: string, work: () => Promise<unknown>): Promise<void> => {
-    try {
-      await work();
-    } catch {
-      console.error(formatLogLine(LOG_PREFIX, 'chat turn not recorded', { what, run_id }));
-    }
-  };
-  await step('messages', () => {
+  await step('messages', run_id, () => {
     const base = { session_id, turn, language: t.lang, page_path: t.page };
     return db.insert('chat_messages', [
       { ...base, role: 'user', content: t.question, sources: [], outcome: null },
       ...(r ? [{ ...base, role: 'assistant', content: r.text, sources: r.sources.map((s) => ({ title: s.title, url: s.url })), outcome: r.outcome }] : []),
     ]);
   });
-  await step('session', () => db.update('chat_sessions', { busy_until: null }, { filters: [['id', 'eq', session_id]] }));
-  await step('run', async () => {
+  await settleTurn(db, t.turn, r, CHAT_PROMPT);
+}
+
+export async function settleTurn(db: Db, { run_id, session_id, turn }: Turn, r: AnswerResult | null, prompt: PromptId): Promise<void> {
+  await step('session', run_id, () => db.update('chat_sessions', { busy_until: null }, { filters: [['id', 'eq', session_id]] }));
+  await step('run', run_id, async () => {
     const failed = !r || r.outcome === 'failed';
-    const output = r ? { outcome: r.outcome, turn, dropped: r.dropped, prompt: CHAT_PROMPT } : { turn };
+    const output = r ? { outcome: r.outcome, turn, dropped: r.dropped, prompt } : { turn };
     if (r?.costKnown) await closeRun(db, run_id, { status: failed ? 'failed' : 'succeeded', ...(failed ? { error: 'answer_failed' } : {}), output }, r.usage);
     // The cost column keeps the reservation.
     else await patchRun(db, run_id, { status: 'failed', error: 'answer_failed', finished_at: new Date().toISOString(), output });
   });
 }
-
