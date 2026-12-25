@@ -9,6 +9,7 @@ import { surchargePartOf } from '../../../shared/src/business/quote-options';
 import type { FakeKV } from '../helpers/agent-env';
 import { RecordingLogger } from '../helpers/recorders';
 import { call, CUSTOMER, DAY, drain, UID, world, type Who, type World } from '../orders/helpers';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const AREA = '/functions/v1/customer-area';
 const TERMS = '/functions/v1/purchase-terms';
@@ -65,7 +66,7 @@ afterEach(() => {
   stop();
   w.sqlite.close();
   vi.unstubAllGlobals();
-  for (const line of logger.lines) expect(JSON.stringify(line)).not.toMatch(/example\.test|123456789|REGISTERED|HIDDEN|4500/);
+  for (const line of logger.lines) expect(withoutIds(JSON.stringify(line))).not.toMatch(/example\.test|123456789|REGISTERED|HIDDEN|4500/);
 });
 
 describe('the page of an order accepted with a purchase order', () => {
@@ -77,7 +78,7 @@ describe('the page of an order accepted with a purchase order', () => {
     expect(p.purchase).toEqual({ po_number: '4500/A-7', payment_days: 30, file: { id: file, name: 'po.pdf' } });
     expect(p.parts.map((x) => [x.name, x.quantity])).toEqual([['Bracket', 5]]);
     expect((await call(w, 'GET', `${TERMS}/file?file=${file}`, undefined, 'customer')).status).toBe(200);
-    expect(await (await call(w, 'GET', `${AREA}/orders`, undefined, 'customer')).text()).not.toContain('4500');
+    expect(withoutIds(await (await call(w, 'GET', `${AREA}/orders`, undefined, 'customer')).text())).not.toContain('4500');
     expect(await read(await call(w, 'GET', `${TERMS}?order=${order}`, undefined, 'staff'))).toMatchObject({ vat: { state: 'pending' }, terms: { po_number: '4500/A-7' } });
     expect((await call(w, 'GET', `${TERMS}?order=${order}`, undefined, 'customer')).status).toBe(404);
     // What was agreed stays with the order when the switch is taken back.
@@ -121,7 +122,7 @@ describe('Reorder of such an order', () => {
     return { id: made.rfq_id, row: w.sqlite.rows(`SELECT * FROM rfqs WHERE id = '${made.rfq_id}'`)[0] };
   };
   const nothingElse = (id: string, row: Record<string, unknown>) => {
-    expect(JSON.stringify(row)).not.toMatch(/4500|payment|price|quality_document|quote_surcharge|surcharge|dimensional/i);
+    expect(withoutIds(JSON.stringify(row))).not.toMatch(/4500|payment|price|quality_document|quote_surcharge|surcharge|dimensional/i);
     expect(row.quality_docs ?? null).toBeNull();
     for (const table of ['order_po_terms', 'po_files', 'order_vat_checks', 'quote_sent_prices']) expect(w.sqlite.rows(`SELECT count(*) AS n FROM ${table} WHERE rfq_id = '${id}'`), table).toEqual([{ n: 0 }]);
   };

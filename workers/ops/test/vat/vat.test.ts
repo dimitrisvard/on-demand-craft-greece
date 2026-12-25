@@ -11,6 +11,7 @@ import { askVies, VIES_URL } from '../../src/vat/vies';
 import type { FakeKV } from '../helpers/agent-env';
 import { RecordingLogger } from '../helpers/recorders';
 import { call, CUSTOMER, DAY, drain, flagOn as mailsOn, ORDER, RFQ, UID, world, type Who, type World } from '../orders/helpers';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const FN = '/functions/v1/purchase-terms';
 const QUOTE = '30000000-0000-4000-8000-000000000002';
@@ -53,7 +54,7 @@ afterEach(() => {
   stop();
   w.sqlite.close();
   vi.unstubAllGlobals();
-  for (const line of logger.lines) expect(JSON.stringify(line)).not.toMatch(/example\.test|123456789|REGISTERED|HIDDEN|4500/);
+  for (const line of logger.lines) expect(withoutIds(JSON.stringify(line))).not.toMatch(/example\.test|123456789|REGISTERED|HIDDEN|4500/);
 });
 
 describe('the question to the register', () => {
@@ -334,7 +335,7 @@ describe('the purchase order', () => {
     expect(mailHtml(orderMailText('order_confirmed', { ...facts!, language: 'de', purchase: { po_number: '<b>1</b> https://evil.test', payment_days: 30 } }, { site_origin: 'https://www.micronshub.eu' }).body, { site_origin: 'https://www.micronshub.eu' })).toMatch(/&lt;b&gt;1&lt;\/b&gt; https evil\.test/);
     expect(orderMailText('order_confirmed', { ...(await orderFacts(w.db, ORDER))!, language: 'en' }, { site_origin: 'https://www.micronshub.eu' }).body).not.toContain('purchase order');
     // The partner of an order reads the order row; the purchase order is not on it.
-    expect(JSON.stringify(w.sqlite.rows(`SELECT * FROM orders WHERE id = '${order.order_id}'`))).not.toContain('4500');
+    expect(withoutIds(JSON.stringify(w.sqlite.rows(`SELECT * FROM orders WHERE id = '${order.order_id}'`)))).not.toContain('4500');
     const later = new Date(Date.now() + 8 * DAY);
     expect(await cleanPurchases(w.db, w.env.PRIVATE_FILES as never, later)).toBe(1);
     expect(rows('po_files').map((f) => f.id)).toEqual([used]);

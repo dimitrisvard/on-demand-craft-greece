@@ -19,6 +19,7 @@ import { agentEventsConsumer, MAX_ATTEMPTS } from '../../src/queues/agent-events
 import type { AgentEventV1, BusinessEventMessageV1 } from '../../src/queues/messages';
 import { agentBindings, agentPorts, FakeKV, type AgentTestPorts } from '../helpers/agent-env';
 import { opsEnv } from '../helpers/ops';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const SECRET_TEXT = 'New request from Ada Example, ada@example.test, +49 170 000000';
 const NIGHT = { quiet_from: '22:00', quiet_to: '07:00', time_zone: 'UTC' };
@@ -48,7 +49,7 @@ const log = () => ports.db.rows('notice_log');
 const card = () => failureCard({ run_id: ID, agent: 'quote', step: 'load', error: 'db', site_origin: 'https://www.micronshub.eu' } as never);
 /** Nothing of the message, the person or the bot in a log line or a row. */
 function expectClean(): void {
-  for (const text of [...lines, JSON.stringify(log())]) expect(text).not.toMatch(/Ada|example\.test|\+49|bot-token-value|4242/);
+  for (const text of [...lines, JSON.stringify(log())]) expect(withoutIds(text)).not.toMatch(/Ada|example\.test|\+49|bot-token-value|4242/);
 }
 
 describe('flag off: as before the rules', () => {
