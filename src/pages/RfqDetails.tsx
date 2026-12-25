@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RequestFitCard } from '@/components/rfq/FitBlock';
 import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
 import NdaCard from '@/components/rfq/NdaCard';
+import ReorderCard from '@/components/rfq/ReorderCard';
 import SuggestionCard from '@/components/rfq/SuggestionCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -2039,6 +2040,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
           <div className="min-w-0 space-y-4">
             {/* Customer Information */}
             <div className="grid grid-cols-1 gap-4">
+              {rfq?.id && <ReorderCard rfqId={rfq.id} />}
               <RequestFitCard rfq={rfq} />
               <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />
               {rfq?.id && <NdaCard rfqId={rfq.id} contactEmail={rfq.contact_email} />}

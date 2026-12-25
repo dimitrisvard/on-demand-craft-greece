@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0355_social_stories+5aa00ae6f1af',
+  version: '0357_customer_area+1fb151bfa712',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1788,6 +1788,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'uploaded_role', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'approved_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'customer_released_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
       ],
     },
     order_reviews: {
@@ -2169,6 +2170,43 @@ export const SCHEMA: SchemaMeta = {
         { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'offer_date', kind: 'date', pgType: 'date', nullable: true, default: null },
         { name: 'choice', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
+      ],
+    },
+    reorders: {
+      name: 'reorders', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['rfq_id']],
+      foreignKeys: [
+        { name: 'reorders_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+        { name: 'reorders_order_id_fkey', columns: ['order_id'], refTable: 'orders', refColumns: ['id'], onDelete: 'SET NULL' },
+        { name: 'reorders_from_rfq_id_fkey', columns: ['from_rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'SET NULL' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'order_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'order_number', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'from_rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'user_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'files_state', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
+        { name: 'files_missing', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+      ],
+    },
+    rfq_file_hashes: {
+      name: 'rfq_file_hashes', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['file_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'rfq_file_hashes_file_id_fkey', columns: ['file_id'], refTable: 'rfq_files', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'file_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'sha256', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     rfq_files: {
@@ -3199,6 +3237,13 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'quote_workflows_version_key', columns: ['rfq_id', 'quote_version'], primary: false, where: null, expression: false },
     { name: 'quote_workflows_instance_key', columns: ['workflow_instance_id'], primary: false, where: null, expression: false },
     { name: 'quote_workflows_one_active_idx', columns: ['rfq_id'], primary: false, where: '"status" NOT IN (\'won\', \'lost\', \'expired\', \'rejected\', \'failed\', \'cancelled\')', expression: false },
+  ],
+  reorders: [
+    { name: 'reorders_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'reorders_rfq_id_key', columns: ['rfq_id'], primary: false, where: null, expression: false },
+  ],
+  rfq_file_hashes: [
+    { name: 'rfq_file_hashes_pkey', columns: ['file_id'], primary: true, where: null, expression: false },
   ],
   rfq_files: [
     { name: 'rfq_files_pkey', columns: ['id'], primary: true, where: null, expression: false },

@@ -25,8 +25,9 @@
 //   - Without approval (confirm = false) a confirmation still waits as a card when no quote was accepted: the public
 //     form can create an order, and a machine must not agree to one.
 //   - Rating and reminder are not sent to somebody who withdrew the consent to such mail (consents, marketing_email).
-//   - reorderLink() answers null until the page of roadmap WP 8.1 exists: the reminder is recorded as 'prepared' and
-//     nothing is drafted or sent. When it answers an address, the sweep takes the prepared ones up.
+//   - reorderLink() (customer-area/link.ts, roadmap WP 8.1) answers null while the customer area is off or the customer
+//     cannot sign in: the reminder is recorded as 'prepared' and nothing is drafted or sent. When it answers an address,
+//     the sweep takes the prepared ones up.
 //   - Nothing here logs a name, an address or a text.
 
 import type { OrderMailKind } from '../../../shared/src/business/order-mails';
@@ -34,6 +35,7 @@ import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { DEFAULT_TENANT_ID, readFlag, type AgentFlag } from '../agents/flags';
 import { maskEmail } from '../agents/cards/index';
+import { reorderLink } from '../customer-area/link';
 import type { Db } from '../db/postgrest';
 import { readAll } from '../digest/collect';
 import { createDraft, reviseDraft } from '../drafts/index';
@@ -61,13 +63,8 @@ export const MISSED_WINDOW_MS = DAY_MS;
 export const SWEEP_MAX = 25;
 
 export interface OrderDeps {
-  /** The reorder page of an order; null: there is none yet. */
-  reorderLink?: (env: OpsEnv, orderId: string) => string | null;
-}
-
-/** Roadmap WP 8.1 puts the address of its page here. */
-export function reorderLink(_env: OpsEnv, _orderId: string): string | null {
-  return null;
+  /** The reorder page of an order; null: there is none the customer could open. */
+  reorderLink?: (env: OpsEnv, orderId: string, order: Pick<OrderFacts, 'has_account'>) => Promise<string | null> | string | null;
 }
 
 export type TakenUp = 'not_now' | 'already' | 'skipped' | 'prepared' | 'waiting' | 'sent' | 'failed';
@@ -120,7 +117,7 @@ export async function takeUp(env: OpsEnv, ports: Ports, settings: OrderSettings,
   if (before && !over && before.status !== 'new' && before.status !== 'prepared') return 'already';
   const order = await orderFacts(db, orderId);
   if (!order || !stillTrue(kind, order)) return 'not_now';
-  const reorder_url = kind === 'reorder_reminder' ? (deps.reorderLink ?? reorderLink)(env, orderId) : null;
+  const reorder_url = kind === 'reorder_reminder' ? await (deps.reorderLink ?? reorderLink)(env, orderId, order) : null;
   if (before?.status === 'prepared' && !reorder_url) return 'already';
   const row = before ?? (await claimOrderMail(db, orderId, kind, ports.clock.now()));
   if (!before && row.status !== 'new') return 'already';

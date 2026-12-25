@@ -456,6 +456,25 @@ describe('sweep', () => {
     expect(await sweepOrders(w.env, w.ports, w.clock.now(), { reorderLink: (_e, id) => `https://www.micronshub.eu/again/${id}` })).toBe(1);
     expect(w.ports.mailer.sent.at(-1)?.text).toContain(`https://www.micronshub.eu/again/${ORDER}`);
   });
+
+  it('while the customer area is on, the reminder links to the page of the order; switched off again, a waiting one does not leave', async () => {
+    flagOn(w, { review_after_days: null });
+    await quoted(w);
+    await delivered();
+    w.clock.advance(187 * DAY);
+    const area = (enabled: boolean) => (w.env.FLAGS as unknown as FakeKV).setJson('portal.customer_area', { enabled, value: {} });
+    area(true);
+    w.sqlite.exec(`UPDATE customers SET user_id = '5a000000-0000-4000-8000-000000000004' WHERE id = '${CUSTOMER}'`);
+    const before = w.ports.mailer.sent.length;
+    expect(await sweepOrders(w.env, w.ports, w.clock.now())).toBe(1);
+    await drain(w);
+    expect(kinds(w).at(-1)).toBe('reorder_reminder:waiting');
+    expect(w.sqlite.rows("SELECT body FROM drafts ORDER BY rowid DESC LIMIT 1")[0].body).toContain(`https://www.micronshub.eu/customer/orders/${ORDER}`);
+    area(false);
+    await approve();
+    await drain(w);
+    expect(w.ports.mailer.sent).toHaveLength(before);
+  });
 });
 
 describe('text and links', () => {

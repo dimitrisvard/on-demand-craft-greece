@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { MhButton } from "@/design";
 import { useSiteFlag } from "@/lib/siteFlags";
 import { legalPath } from "../../middleware/legal";
+import { orderOfPath } from "../../workers/shared/src/business/customer-area";
 import { HeroGrid } from "@/components/content/HeroGrid";
 
 // Redesign 14 Dec 2026: 8px controls with a control-grey border, blue border and ring on focus.
@@ -71,8 +72,8 @@ function ErrorBox({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Asks for a sign-in link by e-mail. The answer never tells whether the address is known. */
-function LinkSignIn({ email, language }: { email: string; language: string }) {
+/** Asks for a sign-in link by e-mail; `order`: the order page the visitor came from (roadmap WP 8.1), where the link then leads. The answer never tells whether the address is known. */
+function LinkSignIn({ email, language, order }: { email: string; language: string; order: string | null }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<'idle' | 'sent' | 'email' | 'busy' | 'failed'>('idle');
@@ -89,7 +90,7 @@ function LinkSignIn({ email, language }: { email: string; language: string }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'omit',
-        body: JSON.stringify({ email: email.trim(), language }),
+        body: JSON.stringify({ email: email.trim(), language, ...(order ? { order } : {}) }),
       });
       setState(res.ok ? 'sent' : res.status === 429 ? 'busy' : 'failed');
     } catch {
@@ -338,7 +339,7 @@ const Login = () => {
                 {t('mh_auth_forgot', 'Forgot your password?')}
               </Link>
             </div>
-            {linkSignIn && <LinkSignIn email={email} language={currentLanguage} />}
+            {linkSignIn && <LinkSignIn order={orderOfPath(returnTo)} email={email} language={currentLanguage} />}
             <p className="m-0 text-[15px] border-t border-mh-rule pt-4">
               {t('mh_auth_no_account', 'No account yet?')}{' '}
               <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer font-semibold text-[15px]" onClick={() => switchTo('register')}>

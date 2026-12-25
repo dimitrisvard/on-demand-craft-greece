@@ -20,6 +20,7 @@ import { LEGACY_DASHBOARD_ROUTES } from './components/dashboard/shell/dashboardN
 // Lazy load pages to reduce initial bundle size. The portal layouts are lazy
 // too, so public pages do not download the customer and partner portal shells (rebuild Phase 2).
 // The quote popup is loaded by QuotePopupSlot only when it is about to appear.
+const AreaPage = lazy(() => import('./components/customer-portal/AreaPage'));
 const CustomerPortalLayout = lazy(() => import('./components/customer-portal/CustomerPortalLayout'));
 const PartnerPortalLayout = lazy(() => import('./components/partner-portal/PartnerPortalLayout'));
 // The dashboard shell (sidebar, top bar, command palette) wraps every /dashboard/* route; public visitors never load it.
@@ -93,6 +94,8 @@ const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard'
 const MyProjectsPage = lazy(() => import('./pages/customer/MyProjectsPage'));
 const QuoteDetailPage = lazy(() => import('./pages/customer/QuoteDetailPage'));
 
+const OrderPage = lazy(() => import('./pages/customer/OrderPage'));
+const PartsPage = lazy(() => import('./pages/customer/PartsPage'));
 const MyFinancePage = lazy(() => import('./pages/customer/MyFinancePage'));
 const PartConfigurationPage = lazy(() => import('./pages/customer/PartConfigurationPage'));
 const CheckoutPage = lazy(() => import('./pages/customer/CheckoutPage'));
@@ -287,6 +290,9 @@ function AppContent() {
                 <Route path="/customer/quotes/:id" element={<CustomerPortalLayout><QuoteDetailPage /></CustomerPortalLayout>} />
                 <Route path="/customer/quotes/:quoteId/parts/:partIndex" element={<CustomerPortalLayout><PartConfigurationPage /></CustomerPortalLayout>} />
 
+                {/* Roadmap WP 8.1: unknown addresses while portal.customer_area is off (AreaPage) */}
+                <Route path="/customer/orders/:id" element={<AreaPage><OrderPage /></AreaPage>} />
+                <Route path="/customer/parts" element={<AreaPage><PartsPage /></AreaPage>} />
                 <Route path="/customer/finance" element={<CustomerPortalLayout><MyFinancePage /></CustomerPortalLayout>} />
                 <Route path="/customer/quote" element={<CustomerPortalLayout><CustomerQuotePage /></CustomerPortalLayout>} />
                 <Route path="/customer/order" element={<CustomerPortalLayout><CustomerQuotePage /></CustomerPortalLayout>} />

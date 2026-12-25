@@ -93,7 +93,7 @@ describe('the MCP tools client (mcp/context.ts serviceSupabase)', () => {
     expect(error).toBeNull();
     expect(data).toEqual([{ key: 'agent.growth.hn' }, { key: 'agent.growth.reddit' }]);
     const counted = await sb.from('feature_flags').select('*', { count: 'exact', head: true });
-    expect([counted.error, counted.count]).toEqual([null, 37]);
+    expect([counted.error, counted.count]).toEqual([null, 38]);
     expect(net.urls).toEqual([]);
   });
 });

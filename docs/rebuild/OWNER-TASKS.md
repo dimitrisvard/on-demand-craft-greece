@@ -192,7 +192,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
      only happy customers.
   6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
-  The reorder reminder is not sent yet; its page comes with a later package.
+  The reorder reminder is sent only after the customer area is switched on (C31).
 - **C14 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
   (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
   on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
@@ -321,6 +321,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      worker needs an access to the LinkedIn company page and, if you want, to the Facebook page; the Facebook card appears only then.
   4. After the first approved post, open the page on LinkedIn and check text, hashtags and link. When a card says "It is not clear whether
      this was sent", look at the page before you approve again.
+- **C31 Customer area:** Settings → Automation flags → **Order status, parts and reorder**. It is off, and customers see the portal as before.
+  1. Switch it on, wait two minutes and sign in with a customer account of your own: Orders, one order, Parts.
+  2. No production photo is visible at first. Open an order in the dashboard and press **Show in portal** on the approved photos the customer may see.
+  3. Press **Reorder** on a test order. A new request must arrive with "please quote fast", with the files and without prices. Delete it afterwards.
+  4. Reorder reminders that were prepared earlier are now sent or come as cards. Check their waiting time first (C13, step 2).
+  5. Customers without an account can open the page only when sign-in by e-mail link is on too.
+  6. The list of parts fills slowly: old files are read ten at a time. Files that are only in the old storage do not appear.
 
 ## D. After each deploy (5 minutes)
 

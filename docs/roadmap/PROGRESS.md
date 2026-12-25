@@ -38,6 +38,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 42 | WP 8.1 Customer area | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -239,8 +240,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Mails about an order** (`workers/ops/src/orders/`, limits and labels in `workers/shared/src/business/order-mails.ts`): one row
   per order and kind in `order_mails`, for ever; that row is what "once" means. What comes after production is
   `orders.shipping_status` (`shipped`, `delivered`, written by `setShipping()` only). Production photos: `order_photos`, use only
-  rows with `approved_at`. **WP 8.1:** make `reorderLink()` in `orders/index.ts` return the address of the reorder page; the
-  reminders with status `prepared` are then sent by the next runs of the dispatcher.
+  rows with `approved_at`. `reorderLink()` (`customer-area/link.ts`) gives the address of the
+  order page, or null while `portal.customer_area` is off; prepared reminders are then sent by the next runs of the dispatcher.
 - A setting of type `url` in `FLAG_REGISTRY` accepts https addresses only (`isHttpsUrl`).
 - A photo from a browser: `cleanJpeg()` (`workers/ops/src/orders/photo.ts`) removes place, time and comments and refuses
   what is not a JPEG.
@@ -361,6 +362,18 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `research()` fetches with robots, address rules and size limit. `openingProblem()` checks that a quote stands on the page.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
+- **Parts library** (WP 8.1; WP 10.8 builds on it): `loadParts(engine, driver, ownContext(auth))` in `workers/ops/src/customer-area/parts.ts`
+  returns `{ parts, pending, unavailable }`: one entry per SHA-256 of a CAD file with `file`, `other_files` (same part), `last_price` (only from an
+  order or a sent quote) and `uses` (newest first). The merge is the pure `partsLibrary()` in `shared/src/business/customer-area.ts`. A file's hash is
+  `rfq_files.sha256`, else `rfq_file_hashes.sha256` (`state` `ok`). The browser never gets a hash.
+- **Rows as the customer:** `ownContext(auth)` cuts a login down to the customer class (also staff and partners), `ownRows()` reads
+  requests, files, orders and items with it under the row policies. Tables without a customer policy: only by ids found that way, named fields only.
+- **Files to another request:** `copyReorderFiles()` (`customer-area/files.ts`) copies the object and gives it a new row; the ids follow from the source, so a
+  repeat copies nothing. Never point a second request at the same path: the download check goes by the request in the path.
+- **A photo for the customer:** `order_photos.customer_released_at` (actions `release_photo`, `withdraw_photo` of `order-updates`). `approved_at` means "may go
+  with a mail" and is not enough for the portal.
+- **Pages of the area:** `<AreaPage>` (`components/customer-portal/AreaPage.tsx`) does the flag, the sign-in with the way back and the frame.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -391,6 +404,30 @@ What visitors can see without a switch; newest last.
   No page shows it.
 
 ## Entries
+
+### WP 8.1 Customer area
+
+- **Pages** (flag on): `/customer/orders/<id>` with the steps, dates, "e-mail sent to you on", carrier, released photos, parts and "Reorder";
+  `/customer/parts` with one entry per exact file, files, last price and where it was used; "Orders" lists the orders themselves. 14 languages.
+- **Own rows only:** the function `customer-area` reads as the customer under the row policies, also for staff and partners. A foreign order, photo or
+  part answers like one that does not exist. Answers carry named fields: no partner, cost, margin, note, unsent quote or hash.
+- **Steps** come from the status events and the state of the order. A mail counts only when it was sent. An old order without events shows the step without a date.
+- **Photos:** none is visible by itself. Staff press "Show in portal" on the order page, for a photo that is already approved.
+- **Last price:** from the customer's order or a sent quote, with day and quantity and "not an offer". A price for a choice of several quantities or one that
+  fits no single file is not shown.
+- **Old files:** no backfill. Only files of customers with an account are read, 10 a tick by the job `part_hashes`, and 10 more when a customer opens
+  his library; the page says that files are still being added. Files over 100 MB or only in the old store are written down as not available and never tried again.
+- **Reorder:** a new request through `create_public_rfq`, from the parts of the order without any price (`partsWithoutPrices()`), files copied. One per order
+  within 14 days while it is open, also on a double click; at most 10 a day per account. Staff see "Reorder of PO-..., please quote fast" in the mail and on Telegram,
+  a badge in the list and a card on the request, with the number of files that could not be copied.
+- **Reminder of WP 4.4** links to the order page. Flag off, or no account and sign-in by link off: it stays `prepared` as before. A card that waits
+  while the flag is switched off is not sent. A sign-in link asked for from an order page leads back to it.
+- **Checked:** tests for a second customer, a partner, staff, an anonymous visitor, guessed ids and paths, double click, flag off, file copies and hashes (D1 in
+  SQLite, storage in memory). Chromium with a stubbed server: the three pages in 14 languages at 390 px and in English at 1280 px, no sideways scrolling;
+  Reorder by keyboard, two presses, one request.
+- **Not checked:** real files in R2, a real mail, the pages against a running Worker, the translations by native speakers.
+- **Flag:** `portal.customer_area`, off. **Owner steps:** C31. **Migrations:** two, the tables `rfq_file_hashes` and `reorders` with the column
+  `order_photos.customer_released_at`, and the flag row. Additive. **Deploy:** pending; ops first, then site.
 
 ### WP 10.1 and WP 7.3 landed after WP 10.4 and WP 6.2
 
@@ -1032,7 +1069,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   the panel ("Customer wants no more requests") when a customer answers the request that way.
 - **Order numbers:** a partner can no longer write `orders.po_number` and `from_rfq_number` over REST (403), also with the flag off;
   no page did that.
-- **Reorder reminder:** recorded as `prepared`, not sent, until WP 8.1 builds its page.
+- **Reorder reminder:** recorded as `prepared`, not sent, until the page of WP 8.1 is switched on.
 - **Outside documents read:** Resend send API (Idempotency-Key 24 h and 256 characters, attachments 40 MB). Google and Trustpilot
   rules on choosing whom to ask were checked in search results only, not on their policy pages.
 - **Checked:** the status steps through the real REST write, queue consumer, drafts, sender and data plane on the migrated

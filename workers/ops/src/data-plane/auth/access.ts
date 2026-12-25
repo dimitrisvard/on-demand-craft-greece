@@ -2,7 +2,7 @@
 //
 //   GET  /auth/v1/access            the page behind the link (access-page.ts); it changes nothing
 //   POST /auth/v1/access            token=<secret>&lang=: uses the link up, starts a normal session, 303 to the portal
-//   POST /auth/v1/access/request    {email, language} (login page) or a form (link page): mails a new link
+//   POST /auth/v1/access/request    {email, language, order?} (login page) or a form (link page): mails a new link
 //
 // Opening a link proves control of the mailbox. The POST does everything in one batch:
 //   1. an account for the address when there is none (a password that nothing matches, role customer)
@@ -20,8 +20,9 @@
 //      (names and company of its newest request); requests with this contact address and no customer are attached to the account's oldest customers row
 //
 // Rules
-//   - The landing address is built here: a fixed portal path, or the request the link was sent for when it belongs to
-//     the account. Nothing from the request body or query reaches it.
+//   - The landing address is built here: a fixed portal path, or the request or order (roadmap WP 8.1, while
+//     portal.customer_area is on) of the link when it belongs to the account. Of the request body only an order id can
+//     reach it, and only the account that owns the order lands there.
 //   - POSTs from other sites are refused (Sec-Fetch-Site, Origin), so no other site can sign a visitor in to an
 //     account of its choice. The page sends no referrer, so browsers send Origin "null"; Sec-Fetch-Site decides then.
 //   - /access/request answers the same for every address (200), after the same work; the look-up and the mail follow
@@ -29,6 +30,7 @@
 //     and 5 a day (silent). A mail goes only to an address with an account, a customers row or a request.
 //   - Log lines carry the step and the error class only.
 
+import { CUSTOMER_AREA_FLAG, orderOfPath, orderPath } from '../../../../shared/src/business/customer-area';
 import { SESSION_LIFETIME_SEC } from '../../../../shared/src/data/constants';
 import type { SqlStatement } from '../../../../shared/src/data/types';
 import { formatLogLine } from '../../../../shared/src/http/log';
@@ -151,9 +153,18 @@ export function openStatements(o: {
   ];
 }
 
-/** The portal page to open: the request of the link when the account owns it, else the list of requests. */
+/** The portal page to open: the request or order of the link when the account owns it, else the list of requests. */
 async function landingPath(c: AuthCall, userId: string, link: { subject_type?: unknown; subject_id?: unknown }): Promise<string> {
-  if (link.subject_type !== 'rfq' || typeof link.subject_id !== 'string') return PORTAL_PATH;
+  if (typeof link.subject_id !== 'string') return PORTAL_PATH;
+  if (link.subject_type === 'order') {
+    if (!(await readFlag(c.env, CUSTOMER_AREA_FLAG)).enabled) return PORTAL_PATH;
+    const own = await c.driver.all({
+      sql: 'SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = ? AND c.user_id = ? LIMIT 1',
+      params: [link.subject_id, userId],
+    });
+    return own.rows.length > 0 ? orderPath(link.subject_id) : PORTAL_PATH;
+  }
+  if (link.subject_type !== 'rfq') return PORTAL_PATH;
   const found = await c.driver.all({
     sql: 'SELECT r.id FROM rfqs r JOIN customers c ON c.id = r.customer_id WHERE r.id = ? AND c.user_id = ? LIMIT 1',
     params: [link.subject_id, userId],
@@ -201,7 +212,7 @@ export async function openAccessLink(request: Request, url: URL, bodyText: strin
 }
 
 /** Creates and mails a requested link; every outcome is silent. */
-async function mailPortalLink(email: string, language: string, c: AuthCall): Promise<void> {
+async function mailPortalLink(email: string, language: string, order: string | null, c: AuthCall): Promise<void> {
   await afterAnswer();
   try {
     const from = mailFrom(c.env);
@@ -212,7 +223,7 @@ async function mailPortalLink(email: string, language: string, c: AuthCall): Pro
       params: [email, email, email],
     });
     if (known.rows.length === 0) return;
-    const link = await createAccessLink(c, { email, purpose: 'portal', language }, REQUEST_LIMIT);
+    const link = await createAccessLink(c, { email, purpose: 'portal', language, ...(order ? { subject: { type: 'order', id: order } } : {}) }, REQUEST_LIMIT);
     if (link) await sendAuthMail(c.mailer, 'portal', portalLinkMail({ from, to: email, link: link.url, tokenId: link.id, language }));
   } catch (error) {
     console.error(formatLogLine(LOG_PREFIX, 'auth portal link failed', { error: error instanceof Error ? error.name : 'unknown' }));
@@ -226,6 +237,7 @@ export async function requestAccessLink(request: Request, url: URL, body: Record
   if (!(await allowAuth(c.env.AUTH_RATE_LIMIT_IP, 'AUTH_RATE_LIMIT_IP', authRateKeys.ip(clientIp(request))))) return busy();
   const email = normaliseEmail(body.email);
   if (email && !(await allowAuth(c.env.AUTH_RATE_LIMIT_EMAIL, 'AUTH_RATE_LIMIT_EMAIL', authRateKeys.mail(email)))) return busy();
-  if (isValidEmail(email) && !crossSite(request, url)) c.ctx.waitUntil(mailPortalLink(email, language, c));
+  const order = !isForm && typeof body.order === 'string' ? orderOfPath(orderPath(body.order)) : null;
+  if (isValidEmail(email) && !crossSite(request, url)) c.ctx.waitUntil(mailPortalLink(email, language, order, c));
   return isForm ? accessPage('sent', language) : authJson(200, {});
 }

@@ -328,6 +328,7 @@
     "0350_site_price_range_flag.sql": "Roadmap WP 10.4: data only. The flag site.price_range, switched off, with the next flag revision.",
     "0352_outreach_flag.sql": "Roadmap WP 6.2: data only. The flag agent.outreach, switched off, with the next flag revision.",
     "0354_drawing_check_flag.sql": "Roadmap WP 10.1: data only. The flag site.drawing_check, switched off and with a monthly cap, with the next flag revision.",
-    "0356_social_drafts_flag.sql": "Roadmap WP 7.3: data only. The flag agent.social_drafts, switched off, with the next flag revision."
+    "0356_social_drafts_flag.sql": "Roadmap WP 7.3: data only. The flag agent.social_drafts, switched off, with the next flag revision.",
+    "0358_customer_area_flag.sql": "Roadmap WP 8.1: data only. The flag portal.customer_area, switched off, with the next flag revision."
   }
 }

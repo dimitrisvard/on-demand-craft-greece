@@ -490,6 +490,12 @@ export const FLAG_REGISTRY = {
     ],
     public_values: ['confidential_line'],
   },
+  'portal.customer_area': {
+    group: 'portal',
+    label: 'Order status, parts and reorder',
+    summary: 'Signed-in customers see the steps of their orders, the photos you release and all their parts, and can ask for the same order again.',
+    edit: true,
+  },
   'mcp.remote': {
     group: 'reports',
     label: 'Access for AI assistants',

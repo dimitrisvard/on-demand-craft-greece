@@ -15,6 +15,7 @@ import { agentCostsSince } from './agent-costs';
 import { agentRunBegin, agentRunClaimApproval } from './agent-runs';
 import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJobFailed } from './article-queue';
 import { chatCleanup, chatTurnBegin } from './chat';
+import { createReorderRfq, partFilesUnhashed } from './customer-area';
 import { drawingCheckBegin, drawingCheckCleanup, drawingCheckMailBegin } from './drawing-check';
 import { createEmailRfq } from './email-rfq';
 import {
@@ -96,6 +97,9 @@ const ALL: readonly RpcSpec[] = [
   drawingCheckBegin,
   drawingCheckMailBegin,
   drawingCheckCleanup,
+  // Roadmap WP 8.1: customer area of the portal (service only)
+  createReorderRfq,
+  partFilesUnhashed,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

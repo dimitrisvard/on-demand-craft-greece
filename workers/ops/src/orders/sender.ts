@@ -9,12 +9,14 @@
 //     by now, nothing is sent; the sweep then writes the text again (index.ts, refreshShippedCard).
 //   - No request for a rating and no reminder to somebody who withdrew his consent, also while the card waited.
 //   - Flag off: nothing leaves, also when a card from before is approved.
+//   - A reorder reminder does not leave while its page is off or closed to the customer (customer-area/link.ts).
 //   - The photo is attached when staff agreed to one. A text that names a photo does not go out without it.
 
 import { ORDER_MAIL_KINDS, PHOTO_MAX_BYTES, type OrderMailKind } from '../../../shared/src/business/order-mails';
 import { customerText } from '../../../shared/src/mail/customer-messages.js';
 import { UUID_RE } from '../../../shared/src/agent-api';
 import { readFlag } from '../agents/flags';
+import { reorderLink } from '../customer-area/link';
 import { NOTIFY_FROM, DEFAULT_NOTIFY_TO } from '../data-plane/rfq-notify';
 import type { DraftSender, SendResult } from '../drafts/senders';
 import type { OpsEnv } from '../env';
@@ -91,6 +93,11 @@ export const ORDER_MAIL_SENDER: DraftSender = {
   async send({ env, ports, draft, idempotency_key }) {
     const { order_id, kind } = draft.meta;
     if (typeof order_id !== 'string' || !UUID_RE.test(order_id) || !(ORDER_MAIL_KINDS as readonly unknown[]).includes(kind)) return no('bad_draft');
+    // The card was made while the customer area was on: without its page the link would lead nowhere.
+    if (kind === 'reorder_reminder') {
+      const order = await orderFacts(ports.db, order_id);
+      if (order && !(await reorderLink(env, order_id, order))) return no('page_off');
+    }
     return sendOrderMail(env, ports, { order_id, kind: kind as OrderMailKind, subject: draft.subject ?? draft.title, body: draft.body, idempotency_key, ...(kind === 'order_shipped' ? { way: draft.meta.way ?? '' } : {}) });
   },
 };
