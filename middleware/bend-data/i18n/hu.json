@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Hajlítási adatok: SolidWorks, Inventor, FreeCAD",
+    "description": "K-tényező, hajlítási levonás és legrövidebb szár saját próbahajlításainkból. Ingyenes fájlok: SolidWorks, Inventor, FreeCAD, valamint PDF-táblázat.",
+    "nav": "Hajlítási adatok",
+    "h1": "Hajlítási adatok az Ön CAD-programjához",
+    "lead": "Töltse be műhelyünk hajlítási értékeit a CAD-programjába, hogy a teríték illeszkedjen a szerszámainkhoz. Ingyenes, fiók nélkül.",
+    "version": "{version}. verzió, {date}",
+    "filesTitle": "Letöltések",
+    "allMaterials": "Minden anyag",
+    "chart": "Nyomtatható táblázat (PDF)",
+    "csv": "Táblázat (CSV)",
+    "json": "Adatfájl (JSON)",
+    "tableTitle": "Minden érték",
+    "howTitle": "A fájlok használata",
+    "solidworks": "Mentse el az anyagához tartozó fájlt. Az alaplemez létrehozásakor vagy a lemezalkatrész-jellemző szerkesztésekor kapcsolja be a lemezvastagság-táblázatot, és válassza ki a fájlt. A 15° és 150° közötti hajlításokra érvényes. Ha az Ön verziója csak .xls fájlt fogad el, nyissa meg a fájlt az Excelben, és mentse Excel 97-2003 munkafüzetként. A felépítés a SolidWorks súgóját követi; hasonlítsa össze az első terítékhosszt az oldal táblázatával.",
+    "inventor": "Nyissa meg a CSV-fájlt az Excelben. A stílusszerkesztőben hozzon létre egy kiterítési szabályt „hajlítási táblázat” módszerrel és mm mértékegységgel, majd adjon hozzá egy vastagságot. Másolja ki az Excelben a szögek oszlopát a sugarak sorával együtt, és illessze be oda. Az értékek 90°-ig tartanak. Azért kínálunk CSV-fájlt, mert az Inventor súgója nem írja le teljesen a saját szövegformátumát.",
+    "freecad": "Tegye a fájlt az anyagdefiníciós lapok mappájába, amely a SheetMetal munkaasztal (0.8.25 vagy újabb) beállításaiban van megadva. Kiterítéskor válassza ki, ANSI szerinti K-tényezővel. Vastagságonként egy K-tényezőt tartalmaz, a szokásos sugárhoz tartozót.",
+    "notesTitle": "Jó tudni",
+    "calculator": "Terítékhossz ellenőrzése a kalkulátorral",
+    "ctaTitle": "Le kell gyártani az alkatrészt?",
+    "ctaText": "Küldje el rajzát vagy 3D modelljét. Közvetlenül a gyártótól kap ajánlatot az alkatrészére."
+  },
+  "columns": {
+    "material": "Anyag",
+    "thickness": "Lemezvastagság (mm)",
+    "tool": "Szerszám",
+    "die": "V-nyílás, V (mm)",
+    "radius": "Belső hajlítási sugár (mm)",
+    "k": "K-tényező",
+    "deduction": "Hajlítási levonás, 90° (mm)",
+    "flange": "Legrövidebb szár, külső (mm)"
+  },
+  "notes": [
+    "Az értékek saját, 90°-os próbahajlításainkból származnak. Más gép, más szerszám vagy más lemez más értékeket ad.",
+    "A K-tényező megmutatja, milyen mélyen fekszik a semleges szál a lemezben, a vastagság arányában, a belső oldaltól mérve. A terítékhosszhoz adja össze a két külső szárat, és vonja le a hajlítási levonást.",
+    "Más szögeknél a fájlok a 90°-os hajlítás K-tényezőjével számolnak. A szög az, amennyivel a lemezt meghajlítják, a sík lemez tehát 0°.",
+    "A levonás és a K-tényező 0,03 mm-en belül ugyanazt a terítékhosszt adja. Az eltérés kerekítésből ered.",
+    "A legrövidebb szár külső méret, és az ugyanabban a sorban szereplő szerszámmal végzett 90°-os hajlításra érvényes.",
+    "A * egy vastagság szokásos sugarát jelöli. A FreeCAD-fájl ezt használja.",
+    "A CSV-fájlokban vessző választja el az oszlopokat, és tizedespont szerepel. Ha az Excel mindent egy oszlopba tesz, nyissa meg a fájlt az „Adatok, Szövegből vagy CSV-ből” paranccsal."
+  ]
+}

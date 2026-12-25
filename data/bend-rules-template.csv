@@ -1,0 +1,4 @@
+material;thickness_mm;tool;die_opening_mm;inside_radius_mm;k_factor;bend_deduction_mm;min_flange_mm;standard
+EXAMPLE STEEL;1;EXAMPLE V8;8;1;;1,80;10;yes
+EXAMPLE STEEL;2;EXAMPLE V16;16;2;0,4;;20;yes
+EXAMPLE STEEL;2;EXAMPLE V20;20;3;0,41;;20;no

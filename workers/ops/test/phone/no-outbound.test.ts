@@ -1,4 +1,5 @@
-// There is no code that calls anybody (docs/roadmap/PLAN.md WP 5.1: no outbound calls ever).
+// There is no code that calls anybody (docs/roadmap/PLAN.md WP 5.1: no outbound calls ever). A visitor's
+// browser calls our own application only (WP 5.2; the token: web-call.test.ts).
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -27,5 +28,13 @@ describe('no outbound call', () => {
   it('nothing creates a call, and no answer to the telephone service dials', () => {
     const bad = /\/Calls(?:\.json)?['"`?]|calls\.create\(|<Dial\b|<Refer\b|<Sip\b|from ['"]twilio['"]|"twilio"\s*:/;
     expect(SOURCES.filter((f) => bad.test(f.text)).map((f) => f.path)).toEqual([]);
+  });
+
+  it('the call button (roadmap WP 5.2): the SDK is used in one lazily loaded file, which hands over the page language only', () => {
+    expect(SOURCES.filter((f) => /['"]@twilio\/voice-sdk['"]/.test(f.text)).map((f) => f.path)).toEqual(['src/lib/browserCallDevice.ts']);
+    const device = SOURCES.find((f) => f.path === 'src/lib/browserCallDevice.ts')?.text ?? '';
+    expect([...device.matchAll(/\.connect\(([^\n]*)\);/g)].map((m) => m[1])).toEqual(['{ params: { lang } }']);
+    expect(SOURCES.filter((f) => /browserCallDevice/.test(f.text)).flatMap((f) => [...f.text.matchAll(/^.*(?:import|from).*browserCallDevice.*$/gm)].map((m) => [f.path, m[0].trim()]))).toEqual([['src/lib/browserCall.ts', "const device = await import('./browserCallDevice');"]]);
+    expect(SOURCES.filter((f) => /incoming: \{ allow: true|outgoing_application_params|sdk\.twilio\.com/.test(f.text)).map((f) => f.path)).toEqual([]);
   });
 });

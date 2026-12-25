@@ -67,8 +67,8 @@ jobs:
           echo "$files"
           ops=false; migrate=false; site=false
           # ops also bundles the page renderers of middleware/ with their texts (route slugs, sitemap data; the site index
-          # of roadmap WP 3.1 reads the pages as the website renders them)
-          echo "$files" | grep -qE '^(workers/ops/|workers/shared/|api/|lib/|middleware/|src/locales/|workers/site/src/og/|package-lock\.json$)' && ops=true
+          # of roadmap WP 3.1 reads the pages as the website renders them) and the bend data of data/ (WP 10.5)
+          echo "$files" | grep -qE '^(workers/ops/|workers/shared/|api/|lib/|middleware/|data/|src/locales/|workers/site/src/og/|package-lock\.json$)' && ops=true
           echo "$files" | grep -qE '^workers/ops/migrations/' && migrate=true
           echo "$files" | grep -qvE '^(docs/|.*\.md$|workers/ops/|workers/mail/|\.github/workflows/(cf-ops|cf-mail|xometry|cad-image|p7-data-copy|site-index-setup)\.yml$)' && site=true
           echo "ops=$ops" >> "$GITHUB_OUTPUT"; echo "migrate=$migrate" >> "$GITHUB_OUTPUT"; echo "site=$site" >> "$GITHUB_OUTPUT"

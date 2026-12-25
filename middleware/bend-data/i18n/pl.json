@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Dane gięcia dla SolidWorks, Inventor i FreeCAD",
+    "description": "Współczynnik K, odliczenie gięcia i najkrótsze ramię z naszych próbnych gięć. Bezpłatne pliki dla SolidWorks, Inventor i FreeCAD oraz tabela PDF.",
+    "nav": "Dane gięcia",
+    "h1": "Dane gięcia do programu CAD",
+    "lead": "Wczytaj wartości gięcia naszego warsztatu do swojego programu CAD, aby rozwinięcie pasowało do naszych narzędzi. Bezpłatnie i bez konta.",
+    "version": "Wersja {version}, {date}",
+    "filesTitle": "Pliki do pobrania",
+    "allMaterials": "Wszystkie materiały",
+    "chart": "Tabela do druku (PDF)",
+    "csv": "Tabela (CSV)",
+    "json": "Plik danych (JSON)",
+    "tableTitle": "Wszystkie wartości",
+    "howTitle": "Jak używać plików",
+    "solidworks": "Zapisz plik swojego materiału. Włącz tabelę grubości podczas tworzenia kołnierza bazowego lub edycji operacji arkusza blachy i wybierz plik. Obejmuje gięcia od 15° do 150°. Jeśli Twoja wersja przyjmuje tylko .xls, otwórz plik w Excelu i zapisz go jako skoroszyt programu Excel 97-2003. Układ jest zgodny z pomocą SolidWorks; porównaj pierwszą długość rozwinięcia z tabelą na tej stronie.",
+    "inventor": "Otwórz plik CSV w Excelu. W edytorze stylów utwórz regułę rozwinięcia z metodą „tabela gięcia” i jednostką mm, a potem dodaj grubość. Skopiuj w Excelu kolumnę kątów razem z wierszem promieni i wklej je tam. Wartości sięgają 90°. Udostępniamy plik CSV, ponieważ pomoc programu Inventor nie opisuje w pełni jego własnego formatu tekstowego.",
+    "freecad": "Umieść plik w folderze arkuszy definicji materiału podanym w ustawieniach środowiska SheetMetal (0.8.25 lub nowsze). Wybierz go przy rozwijaniu, ze standardem współczynnika K ANSI. Zawiera jeden współczynnik K na grubość, ten dla promienia standardowego.",
+    "notesTitle": "Warto wiedzieć",
+    "calculator": "Sprawdź długość rozwinięcia w kalkulatorze",
+    "ctaTitle": "Potrzebujesz tej części?",
+    "ctaText": "Prześlij rysunek lub model 3D. Otrzymasz wycenę swojej części bezpośrednio od producenta."
+  },
+  "columns": {
+    "material": "Materiał",
+    "thickness": "Grubość blachy (mm)",
+    "tool": "Narzędzie",
+    "die": "Szerokość matrycy, V (mm)",
+    "radius": "Promień wewnętrzny (mm)",
+    "k": "Współczynnik K",
+    "deduction": "Odliczenie gięcia, 90° (mm)",
+    "flange": "Najkrótsze ramię, zewnętrzne (mm)"
+  },
+  "notes": [
+    "Wartości pochodzą z naszych własnych próbnych gięć pod kątem 90°. Inna maszyna, inne narzędzie lub inna blacha dają inne wartości.",
+    "Współczynnik K mówi, jak głęboko leży warstwa obojętna w blasze, jako część grubości liczona od wewnątrz. Aby otrzymać długość rozwinięcia, dodaj oba ramiona zewnętrzne i odejmij odliczenie gięcia.",
+    "Dla innych kątów pliki liczą ze współczynnikiem K gięcia 90°. Kąt to ten, o który gięta jest blacha, więc płaska blacha ma 0°.",
+    "Odliczenie i współczynnik K dają tę samą długość rozwinięcia z dokładnością do 0,03 mm. Różnica wynika z zaokrąglenia.",
+    "Najkrótsze ramię to wymiar zewnętrzny, ważny dla gięcia 90° narzędziem z tego samego wiersza.",
+    "* oznacza promień standardowy danej grubości. Używa go plik FreeCAD.",
+    "Pliki CSV mają przecinek między kolumnami i kropkę dziesiętną. Jeśli Excel pokazuje wszystko w jednej kolumnie, otwórz plik przez „Dane, Z pliku tekstowego/CSV”."
+  ]
+}

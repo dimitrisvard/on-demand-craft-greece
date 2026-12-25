@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Datos de plegado: SolidWorks, Inventor, FreeCAD",
+    "description": "Factor K, deducción de plegado y ala mínima de nuestros propios pliegues de prueba. Archivos gratis para SolidWorks, Inventor y FreeCAD, y una tabla en PDF.",
+    "nav": "Datos de plegado",
+    "h1": "Datos de plegado para su programa CAD",
+    "lead": "Cargue los valores de plegado de nuestro taller en su programa CAD para que su desarrollo encaje con nuestras herramientas. Gratis y sin cuenta.",
+    "version": "Versión {version}, {date}",
+    "filesTitle": "Descargas",
+    "allMaterials": "Todos los materiales",
+    "chart": "Tabla para imprimir (PDF)",
+    "csv": "Tabla (CSV)",
+    "json": "Archivo de datos (JSON)",
+    "tableTitle": "Todos los valores",
+    "howTitle": "Cómo usar los archivos",
+    "solidworks": "Guarde el archivo de su material. Active la tabla de calibres al crear la brida base o al editar la operación de chapa metálica y elija el archivo. Cubre pliegues de 15° a 150°. Si su versión solo admite .xls, abra el archivo en Excel y guárdelo como libro de Excel 97-2003. La estructura sigue la ayuda de SolidWorks; compare su primera longitud desarrollada con la tabla de esta página.",
+    "inventor": "Abra el archivo CSV en Excel. En el editor de estilos, cree una regla de desplegado con el método «tabla de plegado» y la unidad mm, y añada un espesor. Copie en Excel la columna de ángulos junto con la fila de radios y péguelas allí. Los valores llegan hasta 90°. Ofrecemos un archivo CSV porque la ayuda de Inventor no describe por completo su propio formato de texto.",
+    "freecad": "Ponga el archivo en la carpeta de hojas de definición de material indicada en las preferencias del entorno SheetMetal (0.8.25 o posterior). Elíjalo al desplegar, con el factor K en estándar ANSI. Contiene un factor K por espesor, el del radio estándar.",
+    "notesTitle": "Conviene saber",
+    "calculator": "Comprobar una longitud desarrollada con la calculadora",
+    "ctaTitle": "¿Necesita fabricar la pieza?",
+    "ctaText": "Envíenos su plano o modelo 3D. Recibirá una oferta para su pieza directamente del fabricante."
+  },
+  "columns": {
+    "material": "Material",
+    "thickness": "Espesor de la chapa (mm)",
+    "tool": "Herramienta",
+    "die": "Abertura de la matriz, V (mm)",
+    "radius": "Radio interior (mm)",
+    "k": "Factor K",
+    "deduction": "Deducción de plegado, 90° (mm)",
+    "flange": "Ala más corta, exterior (mm)"
+  },
+  "notes": [
+    "Los valores proceden de nuestros propios pliegues de prueba a 90°. Otra máquina, otra herramienta u otra chapa da otros valores.",
+    "El factor K indica a qué profundidad está la fibra neutra en la chapa, como parte del espesor desde el interior. Para la longitud desarrollada, sume las dos alas exteriores y reste la deducción de plegado.",
+    "Para otros ángulos, los archivos calculan con el factor K del pliegue de 90°. El ángulo es el que se dobla la chapa: una chapa plana tiene 0°.",
+    "La deducción y el factor K dan la misma longitud desarrollada con una diferencia máxima de 0,03 mm, debida al redondeo.",
+    "El ala más corta es una medida exterior y vale para un pliegue de 90° con la herramienta de la misma fila.",
+    "* marca el radio estándar de un espesor. El archivo de FreeCAD lo usa.",
+    "Los archivos CSV llevan una coma entre columnas y punto decimal. Si Excel lo pone todo en una columna, abra el archivo con «Datos, De texto/CSV»."
+  ]
+}

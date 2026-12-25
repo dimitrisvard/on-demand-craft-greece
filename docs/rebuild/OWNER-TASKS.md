@@ -108,6 +108,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Privacy policy, telephone assistant:** before you switch on C34, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
   "approved" and I will add the text in all 14 languages.
+- **Privacy policy, calls from the browser:** before step 5 of C37, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -379,6 +380,26 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
   4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
   5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
+- **C37 Call button:** Settings → Automation flags → **Call button**. Shows "Call us now" in the header and on the contact page.
+  1. Number only (possible at once): enter the number with + and country code and choose who answers it. Visitors read "A person from our team answers" before
+     they call, so choose `person` only for a telephone that somebody answers. The number in the header is replaced; the contact page also keeps the one it has now.
+     For the number of the telephone assistant finish C34 first.
+  2. Calls from the browser (after C34 works): give `docs/roadmap/drafts/privacy-call-button.md` to the lawyer; the privacy policy must be on the website first.
+  3. At Twilio → Voice → TwiML Apps: create one, Voice request URL `https://voice.micronshub.eu/voice/incoming`, POST. Leave the rest empty.
+  4. At Twilio → API keys: create a standard key for this only. Tell the next session; it names the three values to store in Cloudflare.
+  5. In the switch add `browser` under "Also offer a call from". It refuses while something is missing and says what.
+  6. Test on a computer and on a telephone (Chrome, Safari, Firefox): allow the microphone once and block it once, speak German from a German page, hang up on both
+     sides, change the page during a call. Then see in the RFQ inbox that the call says "Browser call from the website".
+- **C38 Bend data for CAD programs** (switched off; the page answers "not found" until your own values are in):
+  1. Open `data/bend-rules-template.csv` in Excel and replace the example rows with your own test bends at 90°, one row per material, thickness and
+     inside radius: tool, V opening, inside radius, K-factor **or** bend deduction (the other one is calculated), shortest outside leg.
+     Where a thickness has several radii, write "yes" under `standard` for the usual one. Use only values you measured.
+     First format the columns `material` and `tool` as **text** and save as an Excel file (.xlsx): as a number, 1.4310 becomes 1.431.
+  2. Send the table (Excel or CSV). One command checks it, `npm run bend-data -- <table>`, and names every value that cannot be right.
+  3. Before it goes live, open one file per program: in SolidWorks as a gauge table (try .xlsx, else save it as .xls), in Inventor by pasting
+     the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
+     the files in these programs yet.
+  4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
 - **C39 Customer area:** Settings → Automation flags → **Order status, parts and reorder**. It is off, and customers see the portal as before.
   1. Switch it on, wait two minutes and sign in with a customer account of your own: Orders, one order, Parts.
   2. No production photo is visible at first. Open an order in the dashboard and press **Show in portal** on the approved photos the customer may see.

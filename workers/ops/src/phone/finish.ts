@@ -38,10 +38,12 @@ export interface CallRow extends Row {
   call_sid: string;
   number_key: string;
   caller: string | null;
+  /** 'web': from the browser. */
+  source?: string | null;
   language: string;
   state: string;
 }
-export const CALL_COLUMNS = 'id,call_sid,number_key,caller,language,state';
+export const CALL_COLUMNS = 'id,call_sid,number_key,caller,source,language,state';
 
 const REASONS: Readonly<Record<EndReason, string>> = {
   goodbye: 'the caller said goodbye',
@@ -59,6 +61,7 @@ const REASONS: Readonly<Record<EndReason, string>> = {
 export interface Announcement {
   type: 'call_received' | 'call_missed';
   caller: string | null;
+  source?: string | null;
   language: string;
   reason: EndReason;
   seconds?: number;
@@ -72,7 +75,7 @@ export interface Announcement {
 /** Pure. */
 export function announcement(a: Announcement, origin: string): string {
   const minutes = a.seconds === undefined ? '' : `, ${Math.max(1, Math.round(a.seconds / 60))} min`;
-  const from = `From ${maskNumber(a.caller)}, ${isPhoneLang(a.language) ? PHONE_LANG_NAMES[a.language] : 'unknown language'}${minutes}.`;
+  const from = `From ${a.source === 'web' ? 'the website (browser call)' : maskNumber(a.caller)}, ${isPhoneLang(a.language) ? PHONE_LANG_NAMES[a.language] : 'unknown language'}${minutes}.`;
   const link = a.link === 'sent' ? ' Upload link sent.' : a.link === 'not_sent' ? ' The upload link could not be sent.' : '';
   return [
     a.type === 'call_missed' ? `Missed call: ${REASONS[a.reason]}.` : 'Call answered by the phone assistant.',
@@ -114,7 +117,7 @@ export async function finishCall(d: FinishDeps, row: CallRow, s: CallState, seco
   else await emitEvent(d.env, db, { type: 'call_missed', subject_type: 'call', subject_id: row.id, payload: { reason: f.reason }, key: eventKey('call_missed', row.id) });
   if (written.length === 0) return;
   await announce(d, {
-    type: f.state === 'done' ? 'call_received' : 'call_missed', caller: row.caller, language: s.lang, reason: f.reason, seconds, link: s.link, questions: s.questions.length, key: `call:${row.id}`, call_id: row.id,
+    type: f.state === 'done' ? 'call_received' : 'call_missed', caller: row.caller, source: row.source, language: s.lang, reason: f.reason, seconds, link: s.link, questions: s.questions.length, key: `call:${row.id}`, call_id: row.id,
   });
 }
 
@@ -135,6 +138,6 @@ export async function missCall(d: FinishDeps, id: string, reason: EndReason, fro
   });
   if (!row) return false;
   await emitEvent(d.env, db, { type: 'call_missed', subject_type: 'call', subject_id: id, payload: { reason }, key: eventKey('call_missed', id) });
-  await announce(d, { type: 'call_missed', caller: row.caller, language: row.language, reason, key: `call:${id}`, call_id: id });
+  await announce(d, { type: 'call_missed', caller: row.caller, source: row.source, language: row.language, reason, key: `call:${id}`, call_id: id });
   return true;
 }

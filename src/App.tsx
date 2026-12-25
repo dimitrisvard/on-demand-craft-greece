@@ -219,7 +219,7 @@ function AppContent() {
                 <Route path="/:lang/materials/:slug" element={<MaterialPage />} />
                 {/* Calculators (roadmap WP 7.6): the 404 page while a tool is not live. */}
                 <Route path="/:lang/tools" element={<ToolsIndex />} />
-                {/* ToolPage hands the address of the free drawing check on (roadmap WP 10.1). */}
+                {/* ToolPage hands the addresses of the free drawing check and of the bend data on (roadmap WP 10.1, 10.5). */}
                 <Route path="/:lang/tools/:slug" element={<ToolPage />} />
                 <Route path="/en/industries" element={<IndustriesPageDB />} />
                 <Route path="/en/our-work" element={<OurWorkPageDB />} />

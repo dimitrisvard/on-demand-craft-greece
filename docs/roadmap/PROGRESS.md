@@ -43,9 +43,11 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | |
 | 42 | WP 8.1 Customer area | done, needs owner test | |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
+| 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -221,8 +223,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Telephone (WP 5.1, `workers/ops/src/phone/`, object `src/do/phone-call.ts`):** each file says in its header what it does. What a
   call does is `conversation.ts` alone (pure, no I/O). A call is a row of `phone_calls`; staff read it with `GET /api/agent/calls`
   (`phone/list.ts`, `phoneCalls()` in `src/utils/agentApi.ts`). Attribution subject `call`, channel `phone`; events `call_received` and `call_missed`.
-  - **WP 5.2 (call button) starts here:** header of `phone/number.ts`, "PLACE FOR WP 5.2": where the token for the browser goes, what it
-    signs, which limit the button needs itself. The call then arrives in `handler.ts` like one from a telephone.
+  - **Call button (WP 5.2):** what the flag means is `callOffer()` in `workers/shared/src/business/call-button.ts`, used by both Workers. The site
+    puts `<meta name="mh-call">` into the page (`workers/site/src/api/call.ts`), React reads it (`src/lib/callOffer.ts`): no request, no shift.
+    A browser call is a `client:` caller: token `phone/web-call.ts`, one-time permission `phone_web_grants` (rpc `phone_web_grant`, `phone_web_claim`), `phone_calls.source` = `web`.
+    To show the button on another page: `<CallOptions offer={callOfferOfPage()}>`. A page that needs the microphone gets it through `withMicrophone()`.
   - The opening sentence has an id (`VOICE_OPENING` in the flag registry). Other words = another id, and the draft for the lawyer with them; a test compares both.
   - `recording.ts` is the only file that calls the telephone API; `test/phone/no-outbound.test.ts` fails when a call could be started from anywhere.
 - New words for the filter: the lists in `chat/output-filter.ts`, numbers written as words in `chat/number-words.ts` (`numberWordsOf()`); a wrong answer seen live becomes a line in `test/chat/evaluation.json`.
@@ -416,6 +420,16 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
   parallel and which do not).
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
+- **Bend data (WP 10.5; WP 10.6 reads the same file):** `data/bend-rules.json` is the only source. Schema 1:
+  `schema`, `status` (`example` = never served, `workshop` = the workshop's own test bends), `name`, `version` (counts up), `date`, `page`, `process`,
+  `bend_angle_deg` (always 90), `rules[]` with `material`, `thickness_mm`, `tool`, `die_opening_mm` (or null), `inside_radius_mm`, `k_factor`
+  (ANSI, 3 decimals), `bend_deduction_mm` (at 90 degrees, 2 decimals), `min_flange_mm` (outside), `standard` (exactly one radius per material and
+  thickness). Types, checks and grouping: `middleware/bend-data/rules.ts`: `bendDataProblems()` names every problem, `usableBendData()` is null for an example
+  or a wrong file, `byMaterial()`. A Worker asks `bendData()` (`source.ts`); never import the JSON or `source.ts` in React. An add-in outside the
+  repo takes the values from `/api/bend-data/microns-hub-bend-data.json` (404 while not live) and must still check `status`.
+  Change the file only with `npm run bend-data -- <table>`; it sets version and date.
+- An Excel file without a library: `sheetFile()` (`middleware/bend-data/xlsx.ts`). A text for a spreadsheet cell, safe against formulas: `cellText()`, same file.
+- Column widths of a PDF table from its words: `chartWidths()` (`workers/ops/src/bend-data/pdf.ts`).
 
 - **Parts library** (WP 8.1; WP 10.8 builds on it): `loadParts(engine, driver, ownContext(auth))` in `workers/ops/src/customer-area/parts.ts`
   returns `{ parts, pending, unavailable }`: one entry per SHA-256 of a CAD file with `file`, `other_files` (same part; two of one name = different content), `last_price` (only from an
@@ -525,6 +539,65 @@ What visitors can see without a switch; newest last.
 - **Not checked:** real files in R2, a real mail, the pages against a running Worker, the translations by native speakers.
 - **Flag:** `portal.customer_area`, off. **Owner steps:** C39. **Migrations:** two, the tables `rfq_file_hashes`, `reorders` and `quote_sent_prices` with the column
   `order_photos.customer_released_at`, and the flag row. Additive. **Deploy:** pending; ops first, then site.
+
+### WP 5.2 and WP 10.5 landed after WP 10.2 and WP 7.4
+
+What holds only together:
+
+- **Head of a page:** the tags of the calculators, the drawing check, the bend data and the call button are written side by side; each only while its switch is on.
+  With all of them off every page is as before.
+- **Calls from the browser as source of topics (7.1):** their notes are read like those of a telephone call. **Contacts (6.2):** a caller who gave an address or
+  a company is left out of outreach; without a number there is nothing else to compare.
+- **Deploy:** `data/` in `cf-deploy-main.yml` only decides that ops is deployed; migrations still depend on `workers/ops/migrations/` alone, and ops runs once before the site.
+- **Owner steps** are C37 (5.2) and C38 (10.5); the telephone assistant is C34. The line for the number in the structured data is F-23 in FACTS.md.
+  **Migrations** follow those of WP 10.2. **Deploy:** pending; ops first, then site.
+
+### WP 10.5 Bend data for CAD programs
+
+- **Page** `/en/tools/bend-data` (own address in 14 languages): table, how to use the files, and downloads per material: SolidWorks (.xlsx), Inventor (CSV),
+  FreeCAD (CSV); for all materials PDF chart, CSV and JSON. All are made from `data/bend-rules.json` when asked for; nothing generated is committed. Each
+  carries name, version, date and page address. The files are in English; page and PDF are in the visitor's language.
+- **Off twice:** `site.bend_data` cannot be switched on while the source file is an example or has a problem, and page, downloads, PDF, sitemap and menus ask the
+  file again. Then everything answers 404, even with the flag on. The file in the repo is an example.
+- **The owner's values:** a table with the columns of `data/bend-rules-template.csv`, then `npm run bend-data -- <table.xlsx|.csv>`. It checks and
+  writes, or names every problem by row and changes nothing. One of K-factor and deduction is enough. `--preview <folder>` writes the downloads.
+- **Refused:** K-factor not above 0 or above 0.5; a deduction that does not fit radius, thickness and K-factor; an outside leg shorter than radius plus
+  thickness or than 0.6 times the V opening (usual charts say about 0.7; rounded die edges allow a little less); a die narrower than the bend; names that start
+  like a formula; in Excel a material or tool stored as a number, and a material number without four decimals (1.4310 becomes 1.431).
+- **Equal to the calculator of WP 7.6** (tests): SolidWorks and Inventor files to 0.0001 mm, table with its rounded deduction to 0.03 mm (stated on the page).
+- **Sources, 25 Dec 2026.** SolidWorks 2026 help, [Sheet Metal Gauge Tables](https://help.solidworks.com/2026/english/solidworks/sldshellutils/c_sheet_metal_gauge_tables.htm),
+  [Bend Table](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Table_Overview.htm), [K-Factor](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm);
+  its text could not be opened again for the final check, only search extracts (interpolation, formula, ascending order in the 2018 edition). The cells were compared with the picture
+  of the program's own sample at [MECAD](https://faq.mecad.co.za/knowledge/sheetmetal-setting-up-custom-bend-tables): same labels and order, there one row lower. Inventor 2026 help,
+  [To Work with Bend Tables](https://help.autodesk.com/cloudhelp/2026/ENU/Inventor-Help/files/GUID-48045F68-14D4-4861-9200-50EE59913FD4.htm). FreeCAD: README and `SheetMetalLookup.py` of the
+  [SheetMetal workbench](https://github.com/shaise/FreeCAD_SheetMetal) (external sheets since 0.8.25).
+- **Not confirmed:** no file was opened in SolidWorks, Inventor or FreeCAD. That SolidWorks takes .xlsx is said by two resellers
+  ([CADimensions](https://knowledge.cadimensions.com/knowledge/how-do-i-create-gauge-tables-in-solidworks), MECAD), not by the help; the page says how to save as .xls.
+  Inventor's own .txt format is shown only by an example, so the page offers CSV to paste and says why; it ends at 90 degrees, because the help does not say how legs are measured above.
+- **Checked:** tests of files, page, PDF, switch, sitemap and command; the Excel file opened in LibreOffice; the built site in Chromium with test values and stubbed
+  endpoints: en, de, hu, fi, pl at 390 px, fr at 320, en at 1280, no sideways scrolling, off = 404 page (`screenshots/wp-10-5-bend-data-390.png`).
+- **Not checked:** the 13 translations by native speakers; a real edge cache for the PDF.
+- **Tests changed on purpose:** counts of flags and revisions; the page flags are read with one more name in the same KV read.
+- **Flag:** `site.bend_data` off. **Migration:** one (flag row). **Deploy:** pending; ops first, then site. A change of `data/` now deploys ops too. **Owner:** C38.
+
+### WP 5.2 Call button on the site
+
+- **Changed:** with the switch on, "Call us now" takes the place of the telephone link in the dark bar of the header and opens a small panel; the contact page has
+  the same block at the top of "Direct contact", also in the HTML for crawlers. Who answers (a person or the AI assistant) stands before the number. 14 languages, no opening hours.
+- **Number:** only the one entered in the switch; without a valid one, or without a word on who answers, it refuses, also with "(0)" in it. The assistant's own number always says "AI assistant", and nothing is shown while an assistant that should answer is off or the record of `agent.voice` cannot be read.
+- **Browser call** (setting "Also offer a call from: browser"; needs `agent.voice` on, the access for it and Turnstile): notice, then "Agree and call". Only after that click: microphone, SDK, robot check, token, connection. "Hang up" stays in sight on every page. A blocked or missing microphone and every failure point to the number. A lost connection during the call is left to the SDK, which reconnects or ends it.
+- **Token:** lives for the longest call plus 2 minutes; no incoming calls; the only grant is our own application, whose answer never dials. It is good for one call that starts within 2 minutes; a second use hears the busy signal.
+- **Limits:** 5 tokens per visitor and day, 30 a day, at most half of the calls of an hour (telephones keep the rest), one call at a time (one that never connected blocks for a minute), none when the monthly cap of the assistant is reached.
+- **Webhook of WP 5.1:** takes `client:` callers without a number; ignores what the browser writes into `To`; page language from a fixed list (de and it, all others start in English). Staff read "Browser call from the website".
+- **Headers:** `microphone=()` becomes `microphone=(self)` only on pages that offer the browser call. The Content-Security-Policy has only `frame-ancestors`: no change.
+- **Flag:** `site.call_button`, off, no number. Off: pages byte for byte as before (test), `POST /api/call` answers as an unknown address. **Migrations:** two (table `phone_web_grants` and column `phone_calls.source`; the flag, data only). **Deploy:** pending; ops first, then site.
+- **SDK:** `@twilio/voice-sdk` 2.19.2, Apache-2.0, served by us (`public/licenses/twilio-voice-sdk.txt`) as a chunk of its own, 52 KB gzip, loaded by the click. Entry 205 of 250 KB. Read on 24 and 25 December:
+  [SDK](https://www.twilio.com/docs/voice/sdks/javascript), [device](https://www.twilio.com/docs/voice/sdks/javascript/twiliodevice), [access tokens](https://www.twilio.com/docs/iam/access-tokens).
+- **Structured data:** unchanged; FACTS.md allows no new number (F-23 pending).
+- **Checked:** tests of shared, ops, site, frontend; Chromium at 390 and 1280 px with a built site, a fake microphone and stubbed answers: header height and page position the same with and without the button, no request before the click.
+- **Also corrected:** two tests in `scripts/phase7/test` still expected 29 flags; they were red before this package.
+- **Not checked:** a real call, and the SDK against the real service. Not in its documentation, so to be seen in the test call: what `To` and `ApplicationSid` hold for a browser call, and whether a running call survives the end of its token (it lives longer than the call for that reason). Translations not read by native speakers. The 404 page and the login page keep the old telephone link.
+- **Owner:** C37; draft `docs/roadmap/drafts/privacy-call-button.md`.
 
 ### WP 10.2 and WP 7.4 landed after WP 7.1 and WP 5.1
 
