@@ -49,6 +49,8 @@ export const NOTICE_TYPES = [
   'low_rating',
   /** A customer agreed to a case study, declined it or took his consent back. */
   'case_study_answer',
+  /** The first application of a design office on a day; later ones of that day are not announced. */
+  'design_office_application',
   'stock_notice',
   /** A daily run limit or the monthly AI cost cap. */
   'ai_limit',
@@ -88,6 +90,7 @@ export const DIGEST_PATHS = {
   articles: '/dashboard/auto-blog',
   mail: '/dashboard/email-marketing',
   stock: '/dashboard/inventory',
+  design_offices: '/dashboard/customers/design-offices',
 } as const;
 const P = DIGEST_PATHS;
 
@@ -123,6 +126,7 @@ export const NOTIFY_RULES = {
   forward_confirmation: { route: 'instant', label: 'Forwarding confirmations', path: P.inbox },
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },
   low_rating: { route: 'instant', breaks_quiet: true, label: 'Low ratings', path: P.orders },
+  design_office_application: { route: 'digest', label: 'Days with applications of design offices', path: P.design_offices },
   case_study_answer: { route: 'digest', label: 'Answers about case studies', path: P.orders },
   stock_notice: { route: 'digest', label: 'Stock notices', path: P.stock },
   ai_limit: { route: 'digest', label: 'AI limits reached', path: P.approvals },

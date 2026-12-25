@@ -27,6 +27,7 @@ import { register as registerBendData } from './routes/bend-data';
 import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerCallButton } from './routes/call';
 import { register as registerChat } from './routes/chat';
+import { register as registerDesignOffice } from './routes/design-office';
 import { register as registerDrawingCheck } from './routes/drawing-check';
 import { register as registerFundedStartups } from './routes/funded-startups';
 import { register as registerGsc } from './routes/gsc';
@@ -93,6 +94,7 @@ registerCadCompat(app);
 registerChat(app);
 registerCallButton(app);
 registerDrawingCheck(app);
+registerDesignOffice(app);
 registerBendData(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));

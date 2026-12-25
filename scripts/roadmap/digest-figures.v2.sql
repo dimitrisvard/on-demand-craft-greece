@@ -24,6 +24,13 @@ SELECT 'mail_forms', 'quote form: ' || CASE "reason" WHEN 'refused' THEN 'refuse
     WHEN 'rate_limited' THEN 'too many in a short time' WHEN 'security_check' THEN 'security check not passed'
     WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
   FROM errors WHERE "form" = 'quote'
+UNION ALL
+SELECT 'mail_forms', f.figure, CAST(f.n AS TEXT) FROM (
+  SELECT 'design offices: applications in the week' AS figure, (SELECT count(*) FROM "design_offices", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
+  UNION ALL SELECT 'design offices: without a decision (now)', (SELECT count(*) FROM "design_offices" WHERE "status" = 'applied')
+  UNION ALL SELECT 'design offices: approved (now)', (SELECT count(*) FROM "design_offices" WHERE "status" = 'approved')
+  UNION ALL SELECT 'design offices: approved, not signed in yet (now)', (SELECT count(*) FROM "design_offices" WHERE "status" = 'approved' AND "user_id" IS NULL)
+) AS f WHERE EXISTS (SELECT 1 FROM "design_offices")
 )
 UNION ALL
 SELECT * FROM (

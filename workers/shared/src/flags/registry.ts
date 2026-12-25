@@ -106,7 +106,7 @@ const DIRECTORY_COUNTRIES = ['AT', 'BE', 'CH', 'CZ', 'DE', 'DK', 'ES', 'FI', 'FR
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
 /** The sources of business/radar.ts (RADAR_SOURCE_KEYS; a test compares them: this file has no imports). */
-const RADAR_SOURCES = ['ted_awards', 'grants', 'fairs'] as const;
+const RADAR_SOURCES = ['ted_awards', 'grants', 'fairs', 'design_offices'] as const;
 /** The calculators of middleware/tools/slugs.ts (CALCULATOR_IDS; a test compares them: this file has no imports). */
 const CALCULATORS = [
   'bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart',
@@ -349,7 +349,7 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'value', field: 'sources', first: 'Choose at least one source.' }],
     settings: [
-      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. grants: small companies and universities in new EU research projects that build something. fairs: exhibitors of the fairs you entered on the page Radar, proposed eight to four weeks before. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found. Only companies whose headcount is known are picked (universities need none), so "Look up companies and score leads" must be on as well.' },
+      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. grants: small companies and universities in new EU research projects that build something. fairs: exhibitors of the fairs you entered on the page Radar, proposed eight to four weeks before. design_offices: engineering offices from the company data service, by its industry filter; at most three searches a week, each one credit, and they count on the limits of "Look up companies and score leads"; without the access key nothing is searched and the run says so. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found. Only companies whose headcount is known are picked (universities need none), so "Look up companies and score leads" must be on as well.' },
     ],
   },
   'agent.content_daily': {
@@ -677,6 +677,16 @@ export const FLAG_REGISTRY = {
     label: 'Share a quote with a colleague',
     summary: 'A customer can make a link that shows one quote with its prices to a colleague without signing in; the colleague cannot accept or change anything.',
     edit: true,
+  },
+  'portal.design_office': {
+    group: 'portal',
+    label: 'Design offices',
+    summary: 'Shows a page where engineering and design offices can apply; an office you approve can group its requests by client in the portal, download a quote PDF to pass on and share a quote by link.',
+    edit: true,
+    settings: [
+      { field: 'max_per_visitor_per_day', label: 'Applications per visitor and day', type: 'number', min: 0, max: 20, help: 'Without an entry: 3.' },
+      { field: 'max_per_day', label: 'Applications a day', type: 'number', min: 0, max: 500, help: 'Without an entry: 50.' },
+    ],
   },
   'mcp.remote': {
     group: 'reports',

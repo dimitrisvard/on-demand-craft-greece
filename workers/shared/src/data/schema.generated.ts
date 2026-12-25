@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0381_quote_share_target_price+083a9b13748a',
+  version: '0383_design_offices+4a740798c534',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -830,6 +830,78 @@ export const SCHEMA: SchemaMeta = {
         { name: 'mobile', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
         { name: 'user_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+      ],
+    },
+    design_office_attempts: {
+      name: 'design_office_attempts', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'ip_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'day', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    design_office_projects: {
+      name: 'design_office_projects', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'design_office_projects_office_id_fkey', columns: ['office_id'], refTable: 'design_offices', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'office_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'client_name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'reference', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    design_office_requests: {
+      name: 'design_office_requests', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'design_office_requests_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+        { name: 'design_office_requests_project_id_fkey', columns: ['project_id'], refTable: 'design_office_projects', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'project_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    design_offices: {
+      name: 'design_offices', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['email'], ['user_id']],
+      foreignKeys: [
+        { name: 'design_offices_user_id_fkey', columns: ['user_id'], refTable: 'auth_users', refColumns: ['id'], onDelete: 'SET NULL' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'company', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'contact', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'website', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'message', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'applied\'', json: 'applied' } },
+        { name: 'terms_note', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'user_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'connected_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'decided_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'decided_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     directory_listings: {
@@ -3409,6 +3481,20 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'customers_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'customers_email_unique', columns: ['email'], primary: false, where: null, expression: false },
     { name: 'customers_email_unique_idx', columns: ['email'], primary: false, where: '"email" IS NOT NULL', expression: true },
+  ],
+  design_office_attempts: [
+    { name: 'design_office_attempts_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  design_office_projects: [
+    { name: 'design_office_projects_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  design_office_requests: [
+    { name: 'design_office_requests_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
+  ],
+  design_offices: [
+    { name: 'design_offices_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'design_offices_email_key', columns: ['email'], primary: false, where: null, expression: false },
+    { name: 'design_offices_user_id_key', columns: ['user_id'], primary: false, where: null, expression: false },
   ],
   directory_listings: [
     { name: 'directory_listings_pkey', columns: ['id'], primary: true, where: null, expression: false },

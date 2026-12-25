@@ -1,4 +1,4 @@
-// The sources of the radar (roadmap WP 10.2 and 10.3). One entry here, one with the same key in
+// The sources of the radar (roadmap WP 10.2, 10.3 and 10.8). One entry here, one with the same key in
 // shared/src/business/radar.ts (words of the page), and the key in the setting `sources` of agent.lead_radar.
 //
 // What a source gives
@@ -17,6 +17,8 @@ import type { CustomerLanguage } from '../../../shared/src/mail/customer-message
 import type { Size } from './rules';
 import type { RadarRow } from './store';
 import { findGrants, prepareGrants } from './cordis';
+import { findDesignOffices, officeReason } from './design-offices';
+import type { SearchCompanies } from '../enrichment/search';
 import { fairWindow, isBuilder } from './fair-rules';
 import { findAwards } from './ted-awards';
 import { awardReason, awardSentence, fairReason, fairSentence, grantReason, grantSentence } from './text';
@@ -48,6 +50,8 @@ export interface Find {
   event_name?: string | null;
   /** Fairs: builds machines or equipment; null when nobody knows. */
   is_builder?: boolean | null;
+  /** The source has judged the name itself: the common rule for traders and branches is not asked. */
+  name_checked?: boolean;
 }
 
 export interface SourceInput {
@@ -58,6 +62,10 @@ export interface SourceInput {
   /** `file` of the last run that worked. */
   seen: string | null;
   prepared?: unknown;
+  /** Company sizes of agent.outreach. */
+  employees?: { min: number; max: number };
+  /** The search of the company data service, with its switch, caps and pause (design_offices). */
+  search?: SearchCompanies;
 }
 
 export interface FoundBatch {
@@ -73,6 +81,8 @@ export interface FoundBatch {
   file?: string;
   /** That file was read before: nothing to do. */
   unchanged?: boolean;
+  /** Why the source could not ask (no_key, off, capped, …). The run says so; it is no failure. */
+  state?: string;
 }
 
 export interface RadarSource {
@@ -89,4 +99,6 @@ export const SOURCES: Readonly<Record<RadarSourceKey, RadarSource>> = {
   grants: { prepare: prepareGrants, find: findGrants, reason: grantReason, sentence: grantSentence },
   // Nothing is fetched: the owner imports the list of exhibitors on the page (fairs.ts).
   fairs: { find: async () => ({ finds: [], entries: 0, without_company: 0, persons: 0, more: false }), reason: fairReason, sentence: fairSentence, window: fairWindow, keep: isBuilder },
+  // No sentence for the mail: an industry of a data service is no occasion, and the office need not hear where it stands.
+  design_offices: { find: findDesignOffices, reason: officeReason, sentence: () => null },
 };

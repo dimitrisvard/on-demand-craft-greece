@@ -13,6 +13,7 @@
 //      /api/case-study/* (src/api/case-study.ts)   answer page of a case study, from ops over OPS
 //      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
 //      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
+//      /api/design-office (src/api/design-office.ts)  application form for design offices, while portal.design_office is on
 //      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
 //      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
@@ -49,6 +50,8 @@ import { CALL_PATH } from '../../shared/src/business/call-button';
 import { handleCall } from './api/call';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
 import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
+import { DESIGN_OFFICE_PATH } from '../../shared/src/business/design-office';
+import { handleDesignOffice } from './api/design-office';
 import { handleBendData } from './bend-data';
 import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
@@ -180,6 +183,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === CALL_PATH) {
       const token = await handleCall(request, url, env);
       if (token) return token;
+    }
+    // 3a9. Application of a design office (src/api/design-office.ts); the path continues below while the form is off.
+    if (url.pathname === DESIGN_OFFICE_PATH) {
+      const application = await handleDesignOffice(request, url, env);
+      if (application) return application;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 

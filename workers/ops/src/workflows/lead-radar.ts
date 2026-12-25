@@ -26,6 +26,7 @@ import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun } from '../agents/runs';
 import { DbError } from '../db/postgrest';
 import { lookupCompany } from '../enrichment/companies';
+import { searchCompanies, type SearchCompanies } from '../enrichment/search';
 import { LOG_PREFIX, type LeadRadarParams, type OpsEnv } from '../env';
 import { notifyText } from '../notify/index';
 import { makePorts, type Ports } from '../ports/index';
@@ -113,15 +114,17 @@ export async function runLeadRadar(p: LeadRadarParams, instanceId: string, d: Le
     }
 
     const failed: string[] = [];
+    // The shadow mode pays for nothing: no search, as no look-up below.
+    const search: SearchCompanies = async (q) => s.shadow ? { state: 'shadow', companies: [] } : searchCompanies(env, { db, fetch: d.fetch, now: () => clock.now() }, q);
     for (const key of s.sources) {
       try {
         const { prepare, find } = SOURCES[key];
-        const input = () => ({ countries: s.limits.countries, from: s.from, now: clock.now(), seen: s.seen[key] ?? null });
+        const input = () => ({ countries: s.limits.countries, from: s.from, now: clock.now(), seen: s.seen[key] ?? null, employees: { min: s.limits.employees_min, max: s.limits.employees_max }, search });
         const prepared = prepare ? await run(`read-${key}`, WORK, () => prepare(fetchImpl, input())) : undefined;
         found[key] = await run(`find-${key}`, WORK, async () => {
           const b = await find(fetchImpl, { ...input(), prepared });
           const { added, filtered } = s.shadow ? { added: 0, filtered: 0 } : await importFinds(db, key, b.finds, clock.now());
-          return { entries: b.entries, without_company: b.without_company, persons: b.persons, companies: b.finds.length, more: b.more, added, filtered, ...(b.unchanged ? { unchanged: true } : {}), ...(b.file && !s.shadow ? { file: b.file } : {}) };
+          return { entries: b.entries, without_company: b.without_company, persons: b.persons, companies: b.finds.length, more: b.more, added, filtered, ...(b.unchanged ? { unchanged: true } : {}), ...(b.state ? { state: b.state } : {}), ...(b.file && !s.shadow ? { file: b.file } : {}) };
         });
       } catch (e) {
         failed.push(`${key}: ${errorCode(e)}`);

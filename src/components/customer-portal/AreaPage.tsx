@@ -1,16 +1,17 @@
-// Frame of the pages of the customer area (roadmap WP 8.1). While portal.customer_area is off their addresses are unknown
-// ones, as before. Somebody who is not signed in comes back to the page after the sign-in.
+// Frame of the pages of the customer area (roadmap WP 8.1) and of the design offices (WP 10.8). While the switch of a page is
+// off its address is an unknown one, as before. Somebody who is not signed in comes back to the page after the sign-in.
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import CustomerPortalLayout from '@/components/customer-portal/CustomerPortalLayout';
 import { useSiteFlag } from '@/lib/siteFlags';
+import type { SiteFlagKey } from '../../../workers/shared/src/flags/registry';
 import NotFound from '@/pages/NotFound';
 
-export default function AreaPage({ children }: { children: ReactNode }) {
+export default function AreaPage({ children, flag = 'portal.customer_area' }: { children: ReactNode; flag?: SiteFlagKey }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const area = useSiteFlag('portal.customer_area');
+  const area = useSiteFlag(flag);
   if (!area.ready) {
     return (
       <div className="mh flex items-center justify-center min-h-screen" role="status">

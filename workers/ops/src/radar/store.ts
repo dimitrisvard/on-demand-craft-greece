@@ -90,13 +90,13 @@ export async function importFinds(db: Db, source: RadarSourceKey, finds: readonl
     if (key) leads.set(key, [...(leads.get(key) ?? []), l]);
   }
   const rows = finds.map((f) => {
-    const { problem, ...values } = f;
+    const { problem, name_checked, ...values } = f;
     const key = nameKey(f.company_name);
     const same = ((key && leads.get(key)) || []).filter((l) => typeof l.country === 'string' && countryKey(l.country) === f.country);
     const lead = new Set(same.map(leadDomain)).size === 1 ? same[0] : undefined;
     const domain = f.domain ?? (lead ? leadDomain(lead) : null);
     // The words for traders and branches ("transport", "UK") are ordinary ones in the name of a university.
-    const why = problem ?? (f.kind === 'university' ? null : nameProblem(f.company_name)) ?? (domain ? null : 'no_website');
+    const why = problem ?? (f.kind === 'university' || name_checked ? null : nameProblem(f.company_name)) ?? (domain ? null : 'no_website');
     return {
       ...values, kind: f.kind ?? 'company', event_name: f.event_name ?? null, is_builder: f.is_builder ?? null, source, domain, website: f.website ?? (domain ? `https://${domain}/` : null), company_lead_id: lead ? String(lead.id) : null,
       status: why ? 'filtered' : 'new', status_reason: why, created_at: now.toISOString(),

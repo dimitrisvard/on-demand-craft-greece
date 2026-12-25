@@ -29,6 +29,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Login = lazy(() => import('./pages/Login'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const CustomersPage = lazy(() => import('./pages/dashboard/CustomersPage'));
+const DesignOfficeReviewPage = lazy(() => import('./pages/dashboard/DesignOfficeReviewPage'));
 const PartnerManagement = lazy(() => import('./pages/PartnerManagement'));
 const OrderDetailsPage = lazy(() => import('./pages/OrderDetailsPage'));
 const QuoteRequestForm = lazy(() => import('./pages/QuoteRequestForm'));
@@ -96,6 +97,7 @@ const MyProjectsPage = lazy(() => import('./pages/customer/MyProjectsPage'));
 const QuoteDetailPage = lazy(() => import('./pages/customer/QuoteDetailPage'));
 
 const OrderPage = lazy(() => import('./pages/customer/OrderPage'));
+const ClientsPage = lazy(() => import('./pages/customer/ClientsPage'));
 const PartsPage = lazy(() => import('./pages/customer/PartsPage'));
 const MyFinancePage = lazy(() => import('./pages/customer/MyFinancePage'));
 const PartConfigurationPage = lazy(() => import('./pages/customer/PartConfigurationPage'));
@@ -294,6 +296,7 @@ function AppContent() {
                 {/* Roadmap WP 8.1: unknown addresses while portal.customer_area is off (AreaPage) */}
                 <Route path="/customer/orders/:id" element={<AreaPage><OrderPage /></AreaPage>} />
                 <Route path="/customer/parts" element={<AreaPage><PartsPage /></AreaPage>} />
+                <Route path="/customer/clients" element={<AreaPage flag="portal.design_office"><ClientsPage /></AreaPage>} />
                 <Route path="/customer/finance" element={<CustomerPortalLayout><MyFinancePage /></CustomerPortalLayout>} />
                 <Route path="/customer/quote" element={<CustomerPortalLayout><CustomerQuotePage /></CustomerPortalLayout>} />
                 <Route path="/customer/order" element={<CustomerPortalLayout><CustomerQuotePage /></CustomerPortalLayout>} />
@@ -318,6 +321,7 @@ function AppContent() {
                   <Route path="/dashboard/orders" element={<RfqManagement section="orders" />} />
                   <Route path="/dashboard/orders/:id" element={<OrderDetailsPage />} />
                   <Route path="/dashboard/customers" element={<CustomersPage />} />
+                  <Route path="/dashboard/customers/design-offices" element={<DesignOfficeReviewPage />} />
                   <Route path="/dashboard/suppliers" element={<PartnerManagement />} />
                   <Route path="/dashboard/analytics" element={<AnalyticsPage />} />
                   <Route path="/dashboard/blog" element={<BlogList />} />

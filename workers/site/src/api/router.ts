@@ -86,9 +86,10 @@ export const ENDPOINT_TARGETS: TargetTable = {
   // Served before the router (src/api/chat.ts, call.ts); resolve() never answers these endpoints.
   chat: 'ops',
   call: 'ops',
-  // The same for src/api/drawing-check.ts and src/bend-data.ts.
+  // The same for src/api/drawing-check.ts, src/api/design-office.ts and src/bend-data.ts.
   'drawing-check': 'ops',
   'bend-data': 'ops',
+  'design-office': 'ops',
 };
 
 /** Dispatch key: the concrete module behind a target. */

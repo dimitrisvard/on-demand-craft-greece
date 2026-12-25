@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateBendDataPath } from '../../middleware/bend-data/slugs';
 import { translateDrawingCheckPath } from '../../middleware/drawing-check/slugs';
+import { translateDesignOfficesPath } from '../../middleware/design-offices/slugs';
 import { translateReplacementPath } from '../../middleware/replacement-parts/slugs';
 import { translateToolPath } from '../../middleware/tools/slugs';
 import type { Lang } from '../../middleware/types';
@@ -188,9 +189,9 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
       
       // Only update URL if current route should have language prefix
       if (shouldHaveLanguagePrefix(location.pathname)) {
-        // Calculators (/{lang}/tools[/<slug>]) and "Part no longer available?": the slugs come from their own table, not from the url_slug_* texts.
+        // Calculators (/{lang}/tools[/<slug>]), "Part no longer available?" and the page for design offices: the slugs come from their own table, not from the url_slug_* texts.
         const toolPage = translateDrawingCheckPath(location.pathname, lang as Lang) ?? translateBendDataPath(location.pathname, lang as Lang)
-          ?? translateReplacementPath(location.pathname, lang as Lang) ?? translateToolPath(location.pathname, lang as Lang);
+          ?? translateReplacementPath(location.pathname, lang as Lang) ?? translateDesignOfficesPath(location.pathname, lang as Lang) ?? translateToolPath(location.pathname, lang as Lang);
         if (toolPage) {
           navigate(toolPage);
           return;

@@ -50,6 +50,7 @@ import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceS
 import { bendData } from '../../../../middleware/bend-data/source';
 import { renderBendData } from '../../../../middleware/renderers/bendData';
 import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
+import { renderDesignOffices } from '../../../../middleware/renderers/designOffices';
 import { renderReplacementParts } from '../../../../middleware/renderers/replacementParts';
 import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
@@ -239,7 +240,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
     // The website assistant (roadmap WP 3.3) likewise: a tag in the head while its switch is on, else nothing.
     // And what the call button offers (roadmap WP 5.2): null while site.call_button is off.
-    const [shell, tools, assistant, call] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readCallOffer(env, url)]);
+    const [shell, tools, assistant, call] = await Promise.all([fetchShell(env, url), readTools(env, url), readSiteFlags(env, ['agent.chat']), readCallOffer(env, url)]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -488,14 +489,17 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       case 'tool-detail':
       case 'drawing-check':
       case 'bend-data':
-      case 'replacement-parts': {
+      case 'replacement-parts':
+      case 'design-offices': {
         // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
         // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check,
-        // the bend data (WP 10.5) with site.bend_data and its source file, "Part no longer available?" (WP 10.7) with site.replacement_parts.
+        // the bend data (WP 10.5) with site.bend_data and its source file, "Part no longer available?" (WP 10.7) with site.replacement_parts,
+        // the page for design offices (WP 10.8) with portal.design_office.
         // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
         const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null)
           : route.type === 'bend-data' ? (tools.bendData ? renderBendData(route.lang, bendData()!, tools.live) : null)
           : route.type === 'replacement-parts' ? (tools.replacementParts ? renderReplacementParts(route.lang) : null)
+          : route.type === 'design-offices' ? (tools.designOffices ? renderDesignOffices(route.lang) : null)
           : renderToolRoute(route, tools);
         if (!rendered) {
           const missing = notFoundResponse(shell, route.lang);

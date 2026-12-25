@@ -3,6 +3,7 @@ import { isToolId, toolBySlug, toolPath, toolsIndexPath, TOOLS_SEGMENT } from '.
 import { isServiceSubId, SERVICE_SUB_PARENT, subBySlug, subSlug, type ServiceSubId } from './data/serviceSubs';
 import { bendDataPath, isBendDataSlug } from './bend-data/slugs';
 import { drawingCheckPath, isDrawingCheckSlug } from './drawing-check/slugs';
+import { designOfficesPath, isDesignOfficesSlug } from './design-offices/slugs';
 import { isReplacementSlug, replacementPath } from './replacement-parts/slugs';
 import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug, BLOG_CATEGORIES, BlogCategory } from './types';
 
@@ -133,6 +134,8 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
   }
   // "Part no longer available?" (roadmap WP 10.7): live or not is decided by the caller (site.replacement_parts).
   if (segs.length === 1 && isReplacementSlug(lang, first)) return { lang, type: 'replacement-parts', pathAfterLang: first };
+  // The same for the page for design offices (roadmap WP 10.8, portal.design_office).
+  if (segs.length === 1 && isDesignOfficesSlug(lang, first)) return { lang, type: 'design-offices', pathAfterLang: first };
   const firstType = rev.pageType[first];
 
   // services index vs service detail
@@ -259,6 +262,7 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     case 'drawing-check': return drawingCheckPath(lang);
     case 'bend-data': return bendDataPath(lang);
     case 'replacement-parts': return replacementPath(lang);
+    case 'design-offices': return designOfficesPath(lang);
     default: return `/${lang}`;
   }
 }

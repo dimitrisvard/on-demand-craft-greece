@@ -49,6 +49,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
+| 44 | WP 10.8 Design offices | done, switched off; needs owner test (C46) and the privacy text | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
 
@@ -467,6 +468,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Target price** (WP 9.4, `quote.target_price`): table `rfq_target_prices`, staff read, written by `create_public_rfq` only. `targetPriceText()`,
   `parseAmount(typed, lang)` in `workers/shared/src/business/target-price.ts`. `rpc/target-price.test.ts` lists the files that may name it: no pricing, draft or partner file.
 
+- **Design offices** (WP 10.8, `portal.design_office`): rules at the top of `workers/shared/src/business/design-office.ts`; RPCs `design_office_apply`, `_connect`, `_quote`,
+  `_cleanup`. An account is an approved office only through `design_office_connect` (a session of kind `otp` proves the address). A project
+  (`design_office_requests`) only groups requests; rights always follow the customer of the request. In the portal: `useIsOffice()` (`officeApi.ts`), `<AreaPage flag="...">`.
+- **A quote PDF for a third person:** `forwardInput(sharedQuote, language)` and `renderForwardPdf()` (`workers/ops/src/pdf/quote-pdf.ts`). Its input is `SharedQuote` only.
+  A new field there fails `workers/ops/test/design-office/office.test.ts` until somebody decides whether it may leave.
+- **Search for companies by industry:** `searchCompanies()` (`workers/ops/src/enrichment/search.ts`): one page is one credit in `company_lookups`, with the caps and the pause of
+  the look-ups; `state` says why nothing came. Name and website only.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -506,6 +515,30 @@ What visitors can see without a switch; newest last.
 - WP 9.4: `/quote/shared` answers the English 404 page for every method while `portal.quote_share` is off, also if `seo.strict_404` were off.
 
 ## Entries
+
+### WP 10.8 Design offices
+
+- **Changed, flag `portal.design_office` off:** page `/{lang}/design-offices` (own slug in 14 languages) with a short application form; staff review under
+  Customers → Design offices; for an approved office "Clients" in the portal: projects per client with its own reference, "PDF to pass on", and the link of WP 9.4 when that is on.
+- **Decisions, page:** title "For design offices", the word partner is not used. An address that is there already gets the same answer and changes nothing; no mail goes out. One notice
+  a day for new applications, in the daily digest.
+- **Decisions, status:** only staff change it. Approval gives nothing until the account with the address of the application signs in with a mailed link: sign-up
+  confirms addresses without a mail, so a password proves nothing. Losing the status hides the functions, projects stay 12 months.
+- **Decisions, projects:** they group requests of the office's own account and give no right to anything. Client name and reference, nothing else.
+- **Decisions, PDF:** through the offer PDF, but from the fields of the shared quote only: no customer, file name, note, cost, margin, target price or VAT result. Not for
+  requests with a non-disclosure agreement, and only while the quote is open.
+- **No commission, discount or price difference** exists (D-17). `terms_note` is for staff; a test lists every file that names it.
+- **Radar source `design_offices`** (off, in `value.sources`): industry filter of the company data service, countries of `agent.outreach`, three pages a run,
+  each a credit under the caps of `agent.enrichment`. Without a key, with the look-up off or in trial mode it asks nothing and says so in the run; the Monday report names the first two.
+- **Weekly report:** applications of the week, without a decision, approved, approved but not signed in.
+- **Checked:** the acceptance of the plan as one test; guessed ids by a customer, a partner, another office and a visitor; PDF text in 14 languages with a mark in every column;
+  page and endpoint off in 14 languages, other pages equal byte for byte. Chromium at 390 and 1280 px, nothing scrolls sideways: [page](screenshots/wp-10-8-page-390.png),
+  [clients](screenshots/wp-10-8-clients-390.png), [review](screenshots/wp-10-8-review-390.png). The browser had a stubbed backend.
+- **Migrations:** two, the tables and the flag. **Deploy:** pending; ops first, then site.
+- **Not checked:** the real answer of the company data service to the industry filter (no call was made; field names from its documentation), Turnstile with its real key, the deployed
+  Workers, translations by native speakers.
+- **Tests changed on purpose:** lists and counts of tables, flags, flag revisions, RPCs and endpoints, policy matrix, switches read for a page; the "source nobody knows" of `radar/run.test.ts` has another name now.
+- **Owner:** `OWNER-TASKS.md` C46.
 
 ### WP 9.4 Share a quote, target price
 

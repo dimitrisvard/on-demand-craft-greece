@@ -35,6 +35,7 @@ import { createPublicRfq } from './public-rfq';
 import { purchaseCleanup } from './purchase-terms';
 import { orderCreateFromRfq, quoteAccept } from './quote-accept';
 import { myQuoteOffer, quoteDecline } from './portal-quote';
+import { designOfficeApply, designOfficeCleanup, designOfficeConnect, designOfficeQuote } from './design-office';
 import { quoteShareCreate, quoteShareOpen, quoteShareRevoke, quoteShareState } from './quote-share';
 import { agentRetentionPurge } from './retention';
 import { agentStaffForEmail } from './staff-for-email';
@@ -111,6 +112,11 @@ const ALL: readonly RpcSpec[] = [
   drawingCheckBegin,
   drawingCheckMailBegin,
   drawingCheckCleanup,
+  // Roadmap WP 10.8: design offices (service only)
+  designOfficeApply,
+  designOfficeConnect,
+  designOfficeQuote,
+  designOfficeCleanup,
   // Roadmap WP 8.1: customer area of the portal (service only)
   createReorderRfq,
   partFilesUnhashed,

@@ -8,7 +8,7 @@
 //   - A tool is live when site.calculators is on and value.live names it, or its own switch is on (site.materials,
 //     site.price_range), and, for a tool that prints money, at least one usable active row of public_estimate_rules
 //     exists (middleware/tools/rates.ts). Switching it on without rates changes nothing.
-//   - The switches (with site.drawing_check, site.bend_data and site.replacement_parts, pages without rates) are one KV read; the
+//   - The switches (with site.drawing_check, site.bend_data, site.replacement_parts and portal.design_office, pages without rates) are one KV read; the
 //     database is asked only when a tool that uses rates is switched on. Rates are kept for a minute per isolate.
 //   - Fail closed: after a failed read nothing (flags) or no price (rates) is live; `failed` lets the page answer
 //     503 instead of 404, so a short outage does not take pages out of the search index.
@@ -18,6 +18,7 @@
 import { escapeHtml } from '../../../middleware/inject';
 import { BEND_DATA_FLAG } from '../../../middleware/bend-data/slugs';
 import { bendData } from '../../../middleware/bend-data/source';
+import { DESIGN_OFFICE_FLAG } from '../../shared/src/business/design-office';
 import { REPLACEMENT_FLAG } from '../../shared/src/business/replacement-part';
 import { DRAWING_CHECK_FLAG } from '../../../middleware/drawing-check/slugs';
 import { effectiveLive, TOOL_FLAGS, USES_RATES, wantedTools, type ToolId } from '../../../middleware/tools/slugs';
@@ -25,6 +26,7 @@ import { ALL_RATE_COLUMNS, hasRatesFor, RATE_COLUMNS, toolRateOfRow, type ToolRa
 import { rowsOf } from '../../shared/src/auth/postgrest';
 import { jsonResponse } from '../../shared/src/http/json';
 import { serviceRest } from './auth/db';
+import { ownSite } from './design-office';
 import type { Env } from './env';
 import { readSiteFlags } from './site-flags';
 
@@ -46,9 +48,11 @@ export interface SiteTools {
   bendData: boolean;
   /** The page "Part no longer available?" (roadmap WP 10.7, flag site.replacement_parts) likewise. */
   replacementParts: boolean;
+  /** The page for design offices (roadmap WP 10.8, flag portal.design_office) likewise, on the site's own host only. */
+  designOffices: boolean;
 }
 
-const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false, replacementParts: false });
+const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false, replacementParts: false, designOffices: false });
 
 let cached: { at: number; query: string; rates: readonly ToolRate[] } | null = null;
 
@@ -69,11 +73,13 @@ async function readRates(env: Env, wanted: readonly ToolId[]): Promise<readonly 
 }
 
 /** Rules in the header. Never throws. */
-export async function readTools(env: Env): Promise<SiteTools> {
-  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG, BEND_DATA_FLAG, REPLACEMENT_FLAG]);
+/** `url`: the page asked for; without it the page for design offices counts as off. */
+export async function readTools(env: Env, url?: URL): Promise<SiteTools> {
+  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG, BEND_DATA_FLAG, REPLACEMENT_FLAG, DESIGN_OFFICE_FLAG]);
   if (flags.failed) return { ...NONE, failed: true };
   const beside = {
     drawingCheck: flags.on(DRAWING_CHECK_FLAG), bendData: flags.on(BEND_DATA_FLAG) && bendData() !== null, replacementParts: flags.on(REPLACEMENT_FLAG),
+    designOffices: url !== undefined && flags.on(DESIGN_OFFICE_FLAG) && ownSite(env, url),
   };
   const wanted = wantedTools(flags);
   if (wanted.length === 0) return { ...NONE, ...beside };
@@ -83,11 +89,11 @@ export async function readTools(env: Env): Promise<SiteTools> {
 }
 
 /** Head tags for the React pages while a tool is live, else ''. mh-tools (every page): the live ids, also the sign for
- *  the menu link. mh-drawing-check, mh-bend-data, mh-replacement-parts: that page is live (menu link and page). mh-tool-rates (calculator pages,
+ *  the menu link. mh-drawing-check, mh-bend-data, mh-replacement-parts, mh-design-offices: that page is live (menu link and page). mh-tool-rates (calculator pages,
  *  only while a tool that uses rates is live): the rates. */
 export function toolsHead(tools: SiteTools, withRates: boolean): string {
   const mark = (name: string, on: boolean): string => (on ? `  <meta name="${name}" content="on" />\n` : '');
-  const beside = mark('mh-drawing-check', tools.drawingCheck) + mark('mh-bend-data', tools.bendData) + mark('mh-replacement-parts', tools.replacementParts);
+  const beside = mark('mh-drawing-check', tools.drawingCheck) + mark('mh-bend-data', tools.bendData) + mark('mh-replacement-parts', tools.replacementParts) + mark('mh-design-offices', tools.designOffices);
   if (tools.live.length === 0) return beside;
   const rates = withRates && tools.live.some((id) => USES_RATES.has(id)) ? `  <meta name="mh-tool-rates" content="${escapeHtml(JSON.stringify(tools.rates))}" />\n` : '';
   return `  <meta name="mh-tools" content="${tools.live.join(' ')}" />\n${rates}${beside}`;
