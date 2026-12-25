@@ -223,7 +223,7 @@ export type DirectoryStatus = 'proposed' | 'submitted' | 'declined' | 'listed' |
 export const DIRECTORY_STATUSES: readonly DirectoryStatus[] = ['proposed', 'submitted', 'declined', 'listed', 'expired'];
 
 /** The last look at a listed entry. not_readable: refused, no answer or a failure; not_allowed: robots.txt. */
-export type LinkState = 'linked' | 'no_link' | 'gone' | 'not_readable' | 'not_allowed';
+export type LinkState = 'linked' | 'named' | 'no_link' | 'gone' | 'not_readable' | 'not_allowed';
 
 export interface DirectoryListing {
   id: string;

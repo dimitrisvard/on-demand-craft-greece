@@ -26,6 +26,7 @@ const STATUS: Record<DirectoryListing["status"], string> = {
 };
 const LINK: Record<string, string> = {
   linked: "entry found, with our address",
+  named: "entry found; a free entry shows no address here",
   no_link: "page found, but without our address",
   gone: "page no longer there",
   not_readable: "page could not be read",

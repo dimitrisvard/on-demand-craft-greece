@@ -4,12 +4,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DIRECT_MANUFACTURER_TEXT } from '../../../../middleware/labels/directManufacturer';
-import { LANGUAGES } from '../../../../middleware/types';
+import { LANGUAGES, type Lang } from '../../../../middleware/types';
 import { cleanVisit } from '../../../shared/src/business/attribution';
 import { FLAG_REGISTRY } from '../../../shared/src/flags/registry';
 import { countryOf, DIRECTORIES, nextDirectories, siteAddress } from '../../src/directories/list';
 import { listingContent, listingDraft } from '../../src/directories/index';
-import { cleanListing, FACTS, lengthFor, listingProblems } from '../../src/directories/text';
+import { cleanListing, FACTS, lengthFor, listingProblems, refusalReasons } from '../../src/directories/text';
 
 const ids = (list: Array<{ id: string }>) => list.map((d) => d.id);
 const pick = (countries: string[], o: { known?: string[]; limit?: number; paid?: boolean } = {}) =>
@@ -95,20 +95,50 @@ describe('the text', () => {
   const good = `Microns Hub makes parts itself in Heraklion, Greece. We offer CNC milling, sheet metal parts and 3D printing in plastics.${pad}`;
   const length = { min: 200, max: 900 };
   it('a plain text passes; wrong length, links, numbers, claims, a missing name and formatting do not', () => {
-    expect(listingProblems(good, length)).toEqual([]);
-    expect(listingProblems('Microns Hub makes parts.', length)).toEqual(['length']);
+    expect(listingProblems(good, length, 'en')).toEqual([]);
+    expect(listingProblems('Microns Hub makes parts.', length, 'en')).toEqual(['length']);
     const bad: Array<[string, string]> = [
       ['See www.example.com', 'link'], ['Visit micronshub.eu', 'link'], ['Write to a@b.example', 'link'], ['We have 12 machines.', 'number'],
       ['We are ISO certified.', 'claim'], ['We deliver to customers in a few days.', 'claim'], ['Founded long ago.', 'claim'], ['The leading supplier in Europe.', 'claim'],
       ['Führender Hersteller in Europa.', 'claim'], ['Seit Jahrzehnten am Markt.', 'claim'], ['Entreprise fondée en Crète.', 'claim'], ['Vi har många anställda.', 'claim'], ['Al jaren actief.', 'claim'],
       ['**Milling**', 'markup'],
     ];
-    for (const [text, problem] of bad) expect(listingProblems(`${good} ${text}`, length), text).toContain(problem);
-    expect(listingProblems(good.replace('Microns Hub', 'We'), length)).toContain('brand');
+    for (const [text, problem] of bad) expect(listingProblems(`${good} ${text}`, length, 'en'), text).toContain(problem);
+    expect(listingProblems(good.replace('Microns Hub', 'We'), length, 'en')).toContain('brand');
+  });
+
+  const OWN: Record<string, string> = {
+    en: 'Microns Hub is a direct manufacturer in Heraklion, on the Greek island of Crete in the European Union. We make sheet metal parts and laser cut parts ourselves, and we also offer CNC milling, CNC turning, 3D printing in plastics and injection moulding. A customer sends a drawing through our website, notes the material and the finish, and then asks for a quote. One request can hold several parts.',
+    de: 'Microns Hub ist ein direkter Hersteller mit Sitz in Heraklion auf Kreta, Griechenland. Wir fertigen Ihre Teile selbst: Drehteile, Frästeile, Blechteile und Laserzuschnitte, dazu 3D-Druck in Kunststoff und Spritzguss. Sie senden Ihre Zeichnung über unsere Website, nennen Werkstoff und Oberfläche und fragen anschließend ein Angebot an. Achten Sie darauf, dass die Zeichnung alle Maße enthält.',
+    fr: 'Microns Hub est un fabricant direct installé à Héraklion, en Crète, dans l’Union européenne. Nous fabriquons vos pièces nous-mêmes : fraisage CNC, tournage CNC, tôlerie, découpe laser, impression 3D en plastique et moulage par injection. Vous envoyez votre plan sur notre site, vous indiquez la matière et la finition, puis vous demandez un devis. Certaines de vos pièces peuvent être réunies dans la même demande.',
+    nl: 'Microns Hub is een directe fabrikant in Heraklion op Kreta, in Griekenland. Wij maken uw onderdelen zelf: frezen en draaien met CNC, plaatwerk, lasersnijden, 3D-printen in kunststof en spuitgieten. U stuurt uw tekening via onze website, vermeldt het materiaal en de afwerking en vraagt daarna een offerte aan. Ten slotte kunt u in onze aanvraag ook meer onderdelen samen opnemen.',
+    sv: 'Microns Hub är en direkt tillverkare i Heraklion på Kreta, Grekland. Vi tillverkar dina detaljer själva: CNC-fräsning, CNC-svarvning, plåtdetaljer, laserskärning, 3D-utskrift i plast och formsprutning. Du skickar din ritning via webbplatsen, anger material och ytbehandling och begär sedan en offert. En förfrågan kan gälla flera olika detaljer.',
+  };
+  it('a true text passes in every language of the list, the ordinary words "sedan" (sv) and "onze" (nl) included', () => {
+    expect(Object.keys(OWN).sort()).toEqual([...new Set(DIRECTORIES.map((d) => d.language))].sort());
+    for (const [language, text] of Object.entries(OWN)) expect(refusalReasons(text, listingProblems(text, length, language as Lang), language as Lang), language).toEqual([]);
+  });
+
+  it('numbers in words, staff, tolerances, standards and approvals are refused in the language of the text', () => {
+    const bad: Record<string, Array<[string, string]>> = {
+      en: [['Our shop has over twenty machines.', 'number'], ['We serve customers in ten countries.', 'number'], ['We hold every quality approval.', 'claim'], ['Our quality management follows ISO rules.', 'claim'], ['Twenty engineers work here.', 'number'],
+        ['We work to tight tolerances of a hundredth of a millimetre.', 'claim'], ['Tolerances of five microns.', 'claim'], ['Many people work here.', 'claim'], ['We offer low prices.', 'claim'], ['We work to industry standards.', 'claim']],
+      de: [['Wir sind nach Norm zugelassen.', 'claim'], ['Zwanzig Maschinen stehen bereit.', 'number'], ['Wir bieten Fünfachsfräsen.', 'number'], ['Enge Toleranzen sind möglich.', 'claim'], ['Unser Qualitätsmanagement ist streng.', 'claim'], ['Wir liefern kostengünstig.', 'claim']],
+      fr: [['Nous sommes un atelier agréé.', 'claim'], ['Nos procédés sont homologués.', 'claim'], ['Nous avons vingt machines.', 'number'], ['Une dizaine de machines.', 'number'], ['Des tolérances serrées.', 'claim'], ['Nous respectons les normes.', 'claim'], ['Le contrôle qualité est strict.', 'claim']],
+      nl: [['Ons werk is goedgekeurd.', 'claim'], ['Wij hebben twintig machines.', 'number'], ['Nauwe toleranties zijn mogelijk.', 'claim'], ['Wij werken volgens de normen.', 'claim'], ['Ons personeel is ervaren.', 'claim']],
+      sv: [['Vi är kvalitetssäkrade.', 'claim'], ['Vi är godkända.', 'claim'], ['Vi har tjugo maskiner.', 'number'], ['Snäva toleranser är möjliga.', 'claim'], ['Vi har funnits sedan starten.', 'claim'], ['Företaget grundades för länge sedan.', 'claim'], ['I branschen sedan många år.', 'claim']],
+    };
+    for (const [language, list] of Object.entries(bad)) for (const [text, problem] of list) expect(listingProblems(`${OWN[language]} ${text}`, length, language as Lang), text).toContain(problem);
+  });
+
+  it('the second attempt is told the words', () => {
+    expect(refusalReasons('Since then we have twenty machines, twenty.', ['length', 'number', 'claim'], 'en')).toEqual([
+      'it did not have the asked length', expect.stringMatching(/: twenty$/), expect.stringMatching(/: since$/),
+    ]);
   });
 
   it('the sentence that takes its place passes the claim check itself in every language of the list', () => {
-    for (const language of new Set(DIRECTORIES.map((d) => d.language))) expect(listingProblems(DIRECT_MANUFACTURER_TEXT[language], { min: 1, max: 900 }), language).toEqual([]);
+    for (const language of new Set(DIRECTORIES.map((d) => d.language))) expect(listingProblems(DIRECT_MANUFACTURER_TEXT[language], { min: 1, max: 900 }, language), language).toEqual([]);
   });
 
   it('cleaning keeps paragraphs and removes invisible signs', () => {

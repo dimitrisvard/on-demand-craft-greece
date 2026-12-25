@@ -103,8 +103,11 @@ describe('createDraft', () => {
     await expect(createDraft(env, ports, REDDIT)).rejects.toThrow('down');
     ports.db.update = request as never;
     ports.telegram.failNext();
+    // The time to answer starts with the card.
+    ports.clock.set(ports.clock.now().getTime() + DRAFT_TTL_MS - 60_000);
     const d = await createDraft(env, ports, REDDIT);
     expect(d.created).toBe(false);
+    expect(Date.parse(String(row('drafts', d.draft_id).expires_at))).toBe(ports.clock.now().getTime() + DRAFT_TTL_MS);
     expect(row('agent_runs', d.run_id).status).toBe('waiting_human');
     expect(output(d.run_id)).toMatchObject({ draft_id: d.draft_id, draft_mode: 'hand_over', telegram_message_id: null });
   });

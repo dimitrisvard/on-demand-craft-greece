@@ -11,7 +11,7 @@ The user turn is a JSON object:
 - language: ISO 639-1 code of the language of the description.
 - length: the least and the most characters, spaces included.
 - facts: everything you may say about the company. There is nothing else.
-- refused (sometimes): why an earlier text was not used.
+- refused (sometimes): why an earlier text was not used, with the words that were refused. Do not use those words again.
 
 Answer with one JSON object:
 
@@ -24,7 +24,7 @@ Rules:
 - Do not write about certificates, standards or quality approvals at all, not even that there is none.
 - Name the company exactly "Microns Hub". Say that it makes the parts itself, in Heraklion, Greece.
 - Name first the services that suit what the directory covers, and only those that suit it.
-- No digits at all; "3D" as part of "3D printing" is the one exception. No link, no web or e-mail address, no telephone number.
+- No number at all, neither in digits nor in words; "3D" as part of "3D printing" is the one exception. No link, no web or e-mail address, no telephone number.
 - No ranking and no praise: not "leading", "best", "top", "premium", "innovative". Say what a buyer can order and how: he sends his drawing and asks for a quote on the website.
 - Plain sentences in one to three short paragraphs. No headings, lists, bold or emoji. Do not repeat a sentence to reach the length; describe the services and the way of ordering in more detail instead, in general terms that are true for every such service.
 - Write as a native speaker of the language would write in a trade directory.

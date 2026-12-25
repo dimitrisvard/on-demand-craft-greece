@@ -9,7 +9,8 @@
 //   - Without a country in the setting nothing is proposed (decision D-8). Paid entries only with their own setting.
 //   - A model writes the description only, from the facts of text.ts. Two refused answers: the card gets the "direct
 //     manufacturer" sentence of the website instead and says so. A provider that is not available: next week again.
-//   - One row and one card per directory, for ever. A row whose card did not get out is finished by the next run.
+//   - One row and one card per directory, for ever. A row whose card did not get out is finished by the next run, with
+//     the full time to answer: by then the draft of the first attempt may have expired without anybody seeing it.
 //   - One run per text (agent 'directories', key directories:<id>:<date>) carries its AI cost; monthly cap of the flag.
 //   - Runs and log lines hold ids, codes and numbers.
 
@@ -21,14 +22,15 @@ import { loadPrompt, registerPromptSource, selectPrompt } from '../agents/prompt
 import listingPrompt from '../agents/prompts/directories/listing.v1.md';
 import listingSchema from '../agents/prompts/directories/listing.v1.schema.json';
 import { addUsage, closeRun, EMPTY_USAGE, openRun } from '../agents/runs';
-import { createDraft, type NewDraft } from '../drafts/index';
+import { createDraft, neverShown, reopenDraft, type NewDraft } from '../drafts/index';
+import { getDraft } from '../drafts/store';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { JsonSchemaObject, LlmContent, Ports } from '../ports/index';
 import type { ScraperDeps } from '../scrapers/context';
 import { checkLinks } from './link-check';
 import { countryOf, DIRECTORIES, nextDirectories, siteAddress, type Directory } from './list';
 import { settleListings, TABLE, type ListingRow } from './store';
-import { cleanListing, FACTS, FILL_IN, lengthFor, LISTING_PROBLEMS, listingProblems, type ListingProblem } from './text';
+import { cleanListing, FACTS, FILL_IN, lengthFor, listingProblems, refusalReasons, type ListingProblem } from './text';
 
 registerPromptSource('directories.listing@v1', listingPrompt, listingSchema as Record<string, unknown>);
 
@@ -65,13 +67,13 @@ export function directorySettings(flag: Pick<AgentFlag, 'value'>): DirectorySett
   };
 }
 
-/** Pure: the user turn. Everything in it is our own text. */
-export function listingContent(d: Directory, refused: readonly ListingProblem[] = []): LlmContent[] {
+/** Pure: the user turn. Everything in it is our own text, but for the refused words of the model's first answer. */
+export function listingContent(d: Directory, reasons: readonly string[] = []): LlmContent[] {
   return [{
     type: 'text',
     text: JSON.stringify({
       directory: { name: d.name, covers: d.covers }, language: d.language, length: lengthFor(d), facts: FACTS.map((f) => f.text),
-      ...(refused.length > 0 ? { refused: refused.map((p) => LISTING_PROBLEMS[p]) } : {}),
+      ...(reasons.length > 0 ? { refused: reasons } : {}),
     }),
   }];
 }
@@ -91,11 +93,12 @@ async function writeListing(env: OpsEnv, ports: Ports, d: Directory, flag: Agent
   if (!run.created) return null;
   let usage = { ...EMPTY_USAGE, by_step: {} };
   let refused: ListingProblem[] = [];
+  let reasons: string[] = [];
   try {
     const loaded = await loadPrompt(prompt);
     for (const step of ['listing', 'listing-2']) {
       const r = await ports.llm.call<{ listing: string; english: string }>({
-        prompt, route: loaded.entry.route, system: loaded.system, user: listingContent(d, refused), schema: loaded.schema as unknown as JsonSchemaObject, maxTokens: loaded.entry.max_tokens,
+        prompt, route: loaded.entry.route, system: loaded.system, user: listingContent(d, reasons), schema: loaded.schema as unknown as JsonSchemaObject, maxTokens: loaded.entry.max_tokens,
         meta: { agent: DIRECTORIES_AGENT, run_id: run.run_id, tenant_id: tenant, step },
       });
       if (r.usage) usage = addUsage(usage, r.usage, step);
@@ -107,8 +110,11 @@ async function writeListing(env: OpsEnv, ports: Ports, d: Directory, flag: Agent
         break;
       }
       const text = cleanListing(r.value.listing);
-      refused = listingProblems(text, lengthFor(d));
-      if (refused.length > 0) continue;
+      refused = listingProblems(text, lengthFor(d), d.language);
+      if (refused.length > 0) {
+        reasons = refusalReasons(text, refused, d.language);
+        continue;
+      }
       const english = d.language === 'en' ? null : cleanListing(r.value.english) || null;
       await closeRun(ports.db, run.run_id, { status: 'succeeded', output: { directory: d.id, characters: text.length } }, usage);
       return { text, english, own: false };
@@ -172,6 +178,10 @@ export async function runDirectories(env: OpsEnv, ports: Ports, runId: string, o
 
   const show = async (d: Directory, row: ListingRow, english: string | null, own: boolean): Promise<void> => {
     const draft = await createDraft(env, ports, listingDraft(d, row, { english, own, parent_run_id: runId, tenant_id: tenant }));
+    const stored = await getDraft(db, draft.draft_id);
+    if (stored && (await neverShown(ports, stored))) {
+      await reopenDraft(env, ports, stored, { subject: stored.subject, body: stored.body, meta: stored.meta, by: DIRECTORIES_AGENT, note: 'The first card did not get out' }, { tenant_id: tenant });
+    }
     await db.update(TABLE, { draft_id: draft.draft_id }, { filters: [['id', 'eq', row.id]] });
     counts.proposed++;
   };

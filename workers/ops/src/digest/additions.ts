@@ -42,7 +42,7 @@ import { POLLER_AGENT } from '../cron/gmail-poller';
 import { FORM_ERRORS_TABLE, QUOTE_FORM } from '../data-plane/form-errors';
 import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
-import { allListings } from '../directories/store';
+import { settleListings } from '../directories/store';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
 import { ownRequests } from '../marketplace/store';
@@ -126,8 +126,9 @@ export async function collectCosts(db: Db, values: ReadonlyMap<string, Readonly<
   return paid.map(({ key, label, agents }) => ({ key, label, ...flagSpend(spend, agents), cap_cents: monthlyCapCents(key, values.get(key), registry) }));
 }
 
-export async function collectDirectories(db: Db, w: DigestWindow): Promise<DigestAdditions['directories']> {
-  const rows = await allListings(db);
+export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Promise<DigestAdditions['directories']> {
+  // Decisions on the cards first: with the job switched off nothing else may have brought them into the rows.
+  const rows = await settleListings(db, now);
   if (rows.length === 0) return null;
   const inWeek = (at: string | null) => at !== null && Date.parse(at) >= Date.parse(w.start) && Date.parse(at) < Date.parse(w.end);
   const listed = rows.filter((r) => r.status === 'listed');
@@ -273,7 +274,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     forms: await collectForms(db, w),
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
-    directories: await collectDirectories(db, w),
+    directories: await collectDirectories(db, w, now),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

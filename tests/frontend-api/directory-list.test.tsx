@@ -56,4 +56,10 @@ describe('DirectoryList', () => {
     expect(c.textContent).toContain('page no longer there');
     expect(c.querySelector('a[href="https://directory.example.com/us"]')?.textContent).toBe('Our entry');
   });
+
+  it('an entry that is there without our address, as the free form has it, is no problem', async () => {
+    const c = await open([{ ...ENTRY, status: 'listed', listing_url: 'https://directory.example.com/us', link_state: 'named', link_checked_at: '2026-12-28T05:50:00+00:00' }]);
+    expect(c.textContent).toContain('entry found; a free entry shows no address here');
+    expect(c.querySelector('.text-mh-problem')).toBeNull();
+  });
 });

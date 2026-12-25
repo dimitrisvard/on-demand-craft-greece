@@ -366,9 +366,12 @@ What visitors can see without a switch; newest last.
 - **Weak spots of the list:** the registration page of europages and the form of Kompass did not open for our reader (cost and rules come from
   their other pages; the card of europages says so). 3Dnatives and deindustrie.online name no price: the card says "Not stated". For most directories no rule on parameters or
   repeated entries was found. For GB, IT, ES, PT, PL, CZ, HU, DK, NO, FI, BE, IE and LU no national directory passed the check; the international ones serve them.
-- **Text:** a model writes the description only, from F-17, F-19 and the services of the quote form; numbers, links, certificates, age, staff, speed and
-  rank are refused. Refused twice: the "direct manufacturer" sentence of the website, and the card says so. F-18 (24 hours) is left out.
-- **Look at listed entries:** setting, off. One request a week per address the owner entered, robots.txt first.
+- **Text:** a model writes the description only, from F-17, F-19 and the services of the quote form; refused are links, numbers in digits
+  or words, and the usual words for certificates, standards, approvals, tolerances, age, staff, speed, price and rank (word lists in five languages,
+  so the owner still reads every text). The second attempt is told which words. Refused twice: the "direct manufacturer" sentence of the website, and the card says so. F-18 (24 hours) is left out.
+- **Look at listed entries:** setting, off. One request a week per address the owner entered, robots.txt first. Where a free
+  entry shows no address (EngNet), our name on the page is enough.
+- **A card that did not get out** is shown by the next weekly run, again with seven days to answer (`createDraft()` renews the time; `neverShown()`).
 - **Also repaired:** `digest-figures.v2.sql` had more terms than D1 allows in one UNION, so it could not run in the D1 console.
 - **Checked:** the job, card, decisions, link look, report and API on the migrated schema with a fake model (`workers/ops/test/directories/`); the
   touched suites of ops, shared, site, schema scripts and dashboard; type check; both screens at 390 and 1280 px in a browser with a stubbed server.

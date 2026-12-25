@@ -15,6 +15,7 @@ import { directorySettings } from '../../src/directories/index';
 import { checkLinks } from '../../src/directories/link-check';
 import { DIRECTORIES } from '../../src/directories/list';
 import { allListings, listListings, markListing, settleListings, type ListingRow } from '../../src/directories/store';
+import { expireDrafts } from '../../src/drafts/index';
 import type { DraftRow } from '../../src/drafts/store';
 import type { OpsEnv } from '../../src/env';
 import type { LlmCall } from '../../src/ports/index';
@@ -122,7 +123,8 @@ describe('the weekly job', () => {
     flag({ countries: ['SE'], per_week: 1 });
     await monday();
     expect(calls.map((c) => c.meta.step)).toEqual(['listing', 'listing-2']);
-    expect(JSON.parse((calls[1].user[0] as { text: string }).text).refused).toHaveLength(2);
+    const { refused } = JSON.parse((calls[1].user[0] as { text: string }).text) as { refused: string[] };
+    expect(refused).toEqual([expect.stringMatching(/^it held a number.*: 9001$/), expect.stringMatching(/^it held a claim.*: iso$/)]);
     const [d] = await drafts();
     expect(d.body).toBe(DIRECT_MANUFACTURER_TEXT.en);
     expect(detail(d, 'Text')).toMatch(/No written text passed/);
@@ -144,12 +146,49 @@ describe('the weekly job', () => {
     expect([calls.length, outputs()[0]]).toEqual([1, { proposed: 1, waiting: 2, failed: 0, checked: 0, lost: 0 }]);
   });
 
-  it('a row without a card gets it from the next run, within the number of the week', async () => {
-    await monday();
-    sqlite.exec("UPDATE directory_listings SET draft_id = NULL WHERE directory = 'europages'; DELETE FROM drafts WHERE dedupe_key = 'europages'");
-    await monday('2027-01-04');
-    expect((await byId('europages')).draft_id).not.toBeNull();
+  // The card of europages fails while its token is stored: the row and the draft are there, nothing can be decided.
+  const withLostCard = async (day = MONDAY) => {
+    const update = ports.db.update.bind(ports.db);
+    let failed = false;
+    ports.db.update = (async (table: string, patch: Record<string, unknown>, o: never) => {
+      if (!failed && table === 'agent_runs' && patch.status === 'waiting_human') {
+        failed = true;
+        throw new Error('down');
+      }
+      return update(table, patch, o);
+    }) as never;
+    await monday(day);
+    ports.db.update = update as never;
+    expect(failed).toBe(true);
+    expect((await byId('europages')).draft_id).toBeNull();
+  };
+
+  it.each([['still waits', false], ['has expired meanwhile', true]])('a card that did not get out is shown by the next run with seven days to answer, within the number of the week; its draft %s', async (_name, expired) => {
+    await withLostCard();
+    if (expired) {
+      setNow('2027-01-04', '05:51');
+      expect(await expireDrafts(ports as never, new Date())).toBe(3);
+    }
+    const day = expired ? '2027-01-11' : '2027-01-04';
+    await monday(day);
     expect(await listings()).toHaveLength(5);
+    setNow(day, '05:52');
+    await expireDrafts(ports as never, new Date());
+    setNow(expired ? '2027-01-17' : '2027-01-10');
+    await expireDrafts(ports as never, new Date());
+    expect((await settleListings(ports.db, new Date())).find((r) => r.directory === 'europages')).toMatchObject({ status: 'proposed', draft_id: expect.any(String) });
+    await press('europages', 'approve');
+    expect(await press('europages', 'posted')).toMatchObject({ ok: true, result: { label: 'Marked as submitted' } });
+  });
+
+  it('a card nobody answered for seven days is not shown again, even when its row does not know the draft', async () => {
+    await monday();
+    sqlite.exec("UPDATE directory_listings SET draft_id = NULL WHERE directory = 'europages'");
+    setNow('2027-01-04', '05:51');
+    await expireDrafts(ports as never, new Date());
+    await monday('2027-01-11');
+    expect((await settleListings(ports.db, new Date())).find((r) => r.directory === 'europages')?.status).toBe('expired');
+    expect((await drafts()).find((d) => d.dedupe_key === 'europages')?.version).toBe(1);
   });
 
   it('odd settings count as not set', () => {
@@ -208,6 +247,18 @@ describe('the look at listed entries', () => {
     expect(w.seen.every((u) => /^https:\/\/[abc]\.example\.com\/(us|robots\.txt)$/.test(u))).toBe(true);
   });
 
+  it('an entry whose free form shows no address is found by our name; without it, it is lost', async () => {
+    const [A, B, C] = ['https://a.example.com/us', 'https://b.example.com/us', 'https://c.example.com/us'];
+    const robots = () => new Response('User-agent: *\nAllow: /');
+    const w = web({
+      'https://a.example.com/robots.txt': robots, 'https://b.example.com/robots.txt': robots, 'https://c.example.com/robots.txt': robots,
+      [A]: html('<h1>Microns&nbsp;Hub</h1>'), [B]: html('<h1>Microns Hub</h1>'), [C]: html('<h1>Company not found</h1>'),
+    });
+    const rows = (await rowsWith([A, B, C])).map((r) => ({ ...r, directory: r.listing_url === B ? 'europages' : 'engnet' }));
+    expect(await checkLinks(env, ports.db, rows, new Date(), w.o)).toEqual({ checked: 3, lost: 2 });
+    expect(await states()).toEqual({ [A]: 'named', [B]: 'no_link', [C]: 'no_link' });
+  });
+
   it('a refusal says nothing about the entry and is not repeated; a missing page is gone', async () => {
     const [A, B, C] = ['https://a.example.com/1', 'https://a.example.com/2', 'https://c.example.com/us'];
     const robots = () => new Response('User-agent: *\nAllow: /');
@@ -240,6 +291,11 @@ describe('the weekly report', () => {
     expect((await report()).map((r) => [r.figure, String(r.value)])).toEqual([
       ['proposed in the week', '3'], ['submitted in the week', '1'], ['listed (now)', '1'], ['listed, but gone or without our address (now)', '1'],
     ]);
+    // A decision on a card counts although neither the job nor the lead page has read it since.
+    await press('metal-interface', 'approve');
+    await press('metal-interface', 'posted');
+    flag({ countries: ['SE', 'FR'] }, false);
+    expect((await report()).find((r) => r.figure === 'submitted in the week')?.value).toEqual('2');
     // The SQL spot check of the report counts the same.
     const sql = readFileSync(new URL('../../../../scripts/roadmap/digest-figures.v2.sql', import.meta.url), 'utf8');
     expect(sqlite.rows(sql.replaceAll("'now'", "'2027-01-04T06:30:00Z'")).filter((r) => r.section === 'directories').map((r) => [r.figure, r.value])).toEqual((await report()).map((r) => [r.figure, String(r.value)]).sort());
