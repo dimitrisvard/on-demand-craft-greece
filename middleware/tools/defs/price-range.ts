@@ -24,7 +24,8 @@ const def: ToolDef = {
       id: 'material', kind: 'choice', initial: '', options: (rates, v) => materials(rates, s(v, 'price_process')),
       family: (v) => listMaterial(v)?.family ?? 'steel', label: (v) => { const m = listMaterial(v); return m ? gradeName(m) : v; },
     },
-    { id: 'price_basis', kind: 'choice', initial: 'by_size', options: () => ['by_size', 'by_weight'], word: true },
+    // Without a density (42CrMo4) the size gives no weight, so only the weight can be entered.
+    { id: 'price_basis', kind: 'choice', initial: '', options: (_, v) => (listMaterial(s(v, 'material'))?.density_g_cm3 === null ? ['by_weight'] : ['by_size', 'by_weight']), word: true },
     { id: 'length_mm', kind: 'number', unit: 'mm', min: 0.1, max: 6000, step: 1, initial: 100, when: bySize },
     { id: 'width_mm', kind: 'number', unit: 'mm', min: 0.1, max: 3000, step: 1, initial: 60, when: bySize },
     { id: 'height_mm', kind: 'number', unit: 'mm', min: 0.1, max: 3000, step: 1, initial: 20, when: bySize },

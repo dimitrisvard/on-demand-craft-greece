@@ -17,6 +17,7 @@
     "range": "{from} až {to}",
     "quote": "Poptat s těmito hodnotami",
     "quoteHint": "Zadané hodnoty se přenesou do poptávkového formuláře.",
+    "quoteHintQuantity": "Do poptávkového formuláře se přenese jen počet dílů, ne vaše částky.",
     "from": "Z kalkulačky",
     "ctaTitle": "Potřebujete díl vyrobit?",
     "ctaText": "Pošlete nám výkres nebo 3D model. Dostanete nabídku na svůj díl přímo od výrobce.",
@@ -588,7 +589,7 @@
       "formula": "Hmotnost m dílu je jeho objem V krát hustota ρ.",
       "notes": [
         "Názvy v jiných systémech jsou nejbližší protějšky. Složení a pevnost se v detailech liší. Před záměnou zkontrolujte atest.",
-        "Pomlčka znamená, že jsme nenašli název nebo hodnotu, kterou by potvrdily dva zdroje."
+        "Pomlčka znamená, že nemáme potvrzený název ani hodnotu."
       ],
       "charts": [
         "Názvy a hustota",

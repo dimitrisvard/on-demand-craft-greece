@@ -17,6 +17,7 @@
     "range": "{from} – {to}",
     "quote": "Pyydä tarjous näillä arvoilla",
     "quoteHint": "Syöttämäsi arvot siirtyvät tarjouslomakkeelle.",
+    "quoteHintQuantity": "Vain määrä siirtyy tarjouslomakkeelle, eivät summasi.",
     "from": "Laskurista",
     "ctaTitle": "Tarvitsetko osan valmistettuna?",
     "ctaText": "Lähetä piirustus tai 3D-malli. Saat tarjouksen osastasi suoraan valmistajalta.",
@@ -588,7 +589,7 @@
       "formula": "Osan paino m on sen tilavuus V kertaa tiheys ρ.",
       "notes": [
         "Muiden järjestelmien nimet ovat lähimpiä vastineita. Koostumus ja lujuus eroavat hieman. Tarkista ainestodistus ennen vaihtoa.",
-        "Viiva tarkoittaa, ettemme löytäneet nimeä tai arvoa, jonka kaksi lähdettä vahvistaa."
+        "Viiva tarkoittaa, että meillä ei ole vahvistettua nimeä tai arvoa."
       ],
       "charts": [
         "Nimet ja tiheys",

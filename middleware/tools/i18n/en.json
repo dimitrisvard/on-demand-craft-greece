@@ -17,6 +17,7 @@
     "range": "{from} to {to}",
     "quote": "Request a quote with these values",
     "quoteHint": "The values you entered are added to the quote form.",
+    "quoteHintQuantity": "Only the quantity is added to the quote form, not your amounts.",
     "from": "From the calculator",
     "ctaTitle": "Need the part made?",
     "ctaText": "Send us your drawing or 3D model. You get a quote for your part from the direct manufacturer.",
@@ -588,7 +589,7 @@
       "formula": "The weight m of a part is its volume V times the density ρ.",
       "notes": [
         "Names in other systems are the nearest counterparts. Composition and strength differ in detail, so check the certificate before you replace one with the other.",
-        "A dash means that we found no name or value that two sources confirm."
+        "A dash means that we have no confirmed name or value."
       ],
       "charts": [
         "Names and density",

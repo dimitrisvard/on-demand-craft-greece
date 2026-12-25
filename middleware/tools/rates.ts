@@ -74,7 +74,7 @@ export function isPriceRate(r: PriceRate): boolean {
   if (!range(r.low_eur_per_kg, r.high_eur_per_kg) || !amount(r.setup_low_eur) || !amount(r.setup_high_eur) || r.setup_low_eur > r.setup_high_eur
     || (r.minimum_order_eur !== null && !amount(r.minimum_order_eur))) return false;
   if (r.finish !== null) return r.process === null && r.finish in PRICE_FINISHES && (r.material === '*' || (!!material && PRICE_FINISHES[r.finish].includes(material.form.material)));
-  return (PRICE_PROCESSES as readonly string[]).includes(r.process ?? '') && !!material && material.density_g_cm3 !== null;
+  return (PRICE_PROCESSES as readonly string[]).includes(r.process ?? '') && !!material;
 }
 
 const numberOr = (x: unknown, empty: number): number => (x === null || x === undefined ? empty : Number(x));

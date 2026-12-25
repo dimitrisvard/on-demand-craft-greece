@@ -4,7 +4,8 @@
 //   stainless  United States Standard Gauge, 15 U.S.C. 206: inches by gauge number (table below)
 //   steel      Manufacturers' Standard Gauge: the weight of the US gauge (40 lb/ft2 per inch) at 41.82 lb/ft2 per
 //              inch, so thickness = US gauge * 40 / 41.82; checked against the table on en.wikipedia.org/wiki/Sheet_metal
-//   aluminium  Brown & Sharpe (American Wire Gauge): 0.005 in * 92^((36 - n) / 39); checked against the same table
+//   aluminium  Brown & Sharpe (American Wire Gauge): 0.005 in * 92^((36 - n) / 39); checked against
+//              en.wikipedia.org/wiki/American_wire_gauge (the sheet metal table rounds it more)
 // A later version in another language has to pass middleware/tools/expected/gauge-inch-converter.json.
 
 export const MM_PER_INCH = 25.4;

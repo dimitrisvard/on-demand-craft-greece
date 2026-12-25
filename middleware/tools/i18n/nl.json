@@ -17,6 +17,7 @@
     "range": "{from} tot {to}",
     "quote": "Offerte aanvragen met deze waarden",
     "quoteHint": "De ingevulde waarden komen in het offerteformulier.",
+    "quoteHintQuantity": "Alleen het aantal komt in het offerteformulier, niet uw bedragen.",
     "from": "Uit de rekentool",
     "ctaTitle": "Moet het onderdeel gemaakt worden?",
     "ctaText": "Stuur ons uw tekening of 3D-model. U krijgt een offerte voor uw onderdeel rechtstreeks van de fabrikant.",
@@ -588,7 +589,7 @@
       "formula": "Het gewicht m van een onderdeel is het volume V maal de dichtheid ρ.",
       "notes": [
         "Namen in andere systemen zijn de dichtstbijzijnde tegenhangers. Samenstelling en sterkte verschillen in details. Controleer het certificaat voordat u vervangt.",
-        "Een streepje betekent dat we geen naam of waarde vonden die twee bronnen bevestigen."
+        "Een streepje betekent dat we geen bevestigde naam of waarde hebben."
       ],
       "charts": [
         "Namen en dichtheid",

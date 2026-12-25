@@ -302,6 +302,19 @@ describe('the materials table and the price range', () => {
     expect(range.body).not.toContain(TOOL_SLUGS['price-break'][lang]);
   });
 
+  it('a material without a density (42CrMo4) has a price by weight only', () => {
+    const list = [toolRateOfRow({ ...OWN_RATES[0], material: '42crmo4' })!, toolRateOfRow(OWN_RATES[0])!];
+    const def = TOOLS['price-range'];
+    // alone it is enough for the page, which then opens with the weight
+    const only = initialValues(def, [list[0]]);
+    expect(only).toMatchObject({ material: '42crmo4', price_basis: 'by_weight' });
+    expect(runTool(def, { ...only, raw_weight_kg: 1.5 }, [list[0]], toolsText('en'), 'en')!.find((o) => o.main)!.value).toBe('250 to 500 EUR'); // 100 + 10 x 1.5 x 10, 200 + 10 x 1.5 x 20
+    expect(invalidInputs(def, { ...only, price_basis: 'by_size' }, [list[0]])).toEqual(['price_basis']);
+    const basis = def.inputs.find((i) => i.id === 'price_basis') as Extract<(typeof def.inputs)[number], { kind: 'choice' }>;
+    expect(basis.options(list, { material: '6082' })).toEqual(['by_size', 'by_weight']);
+    for (const m of LIST_MATERIALS) expect(toolRateOfRow({ ...OWN_RATES[0], material: m.id }), m.id).not.toBeNull();
+  });
+
   it('a finish the material cannot have is no choice', () => {
     const list = OWN_RATES.map((r) => toolRateOfRow(r)!);
     const finish = TOOLS['price-range'].inputs.find((i) => i.id === 'price_finish') as Extract<(typeof TOOLS)[ToolId]['inputs'][number], { kind: 'choice' }>;

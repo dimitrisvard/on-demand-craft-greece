@@ -17,6 +17,7 @@
     "range": "od {from} do {to}",
     "quote": "Poproś o wycenę z tymi wartościami",
     "quoteHint": "Wpisane wartości trafią do formularza wyceny.",
+    "quoteHintQuantity": "Do formularza wyceny trafi tylko liczba części, a nie Twoje kwoty.",
     "from": "Z kalkulatora",
     "ctaTitle": "Potrzebujesz tej części?",
     "ctaText": "Prześlij rysunek lub model 3D. Otrzymasz wycenę swojej części bezpośrednio od producenta.",
@@ -588,7 +589,7 @@
       "formula": "Waga m części to jej objętość V razy gęstość ρ.",
       "notes": [
         "Nazwy w innych systemach to najbliższe odpowiedniki. Skład i wytrzymałość różnią się w szczegółach. Sprawdź atest, zanim zamienisz materiał.",
-        "Kreska oznacza, że nie znaleźliśmy nazwy ani wartości potwierdzonej przez dwa źródła."
+        "Kreska oznacza, że nie mamy potwierdzonej nazwy ani wartości."
       ],
       "charts": [
         "Nazwy i gęstość",

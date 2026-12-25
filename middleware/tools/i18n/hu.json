@@ -17,6 +17,7 @@
     "range": "{from} – {to}",
     "quote": "Ajánlatkérés ezekkel az értékekkel",
     "quoteHint": "A megadott értékek átkerülnek az ajánlatkérő űrlapra.",
+    "quoteHintQuantity": "Csak a darabszám kerül át az ajánlatkérő űrlapra, az összegek nem.",
     "from": "A kalkulátorból",
     "ctaTitle": "Le kell gyártani az alkatrészt?",
     "ctaText": "Küldje el rajzát vagy 3D modelljét. Közvetlenül a gyártótól kap ajánlatot az alkatrészére.",
@@ -588,7 +589,7 @@
       "formula": "Az alkatrész m tömege a V térfogat és a ρ sűrűség szorzata.",
       "notes": [
         "A más rendszerek nevei a legközelebbi megfelelők. Az összetétel és a szilárdság részletekben eltér. Csere előtt ellenőrizze a műbizonylatot.",
-        "A vonal azt jelenti, hogy nem találtunk két forrással igazolt nevet vagy értéket."
+        "A vonal azt jelenti, hogy nincs megerősített nevünk vagy értékünk."
       ],
       "charts": [
         "Nevek és sűrűség",

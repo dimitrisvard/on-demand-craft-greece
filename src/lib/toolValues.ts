@@ -16,6 +16,9 @@ export const CALC_PARAM = 'calc';
 
 const isAmount = (i: InputDef): boolean => i.kind === 'number' && i.unit === 'EUR';
 
+/** The line below the quote button: what travels. A tool that asks for amounts hands over the quantity only (a test compares). */
+export const quoteHint = (def: ToolDef, text: ToolsText): string => (def.inputs.some(isAmount) ? text.ui.quoteHintQuantity : text.ui.quoteHint);
+
 /** "2,5" and "2.5" are the same number; anything else than one plain number is NaN. */
 export function parseEntered(text: string): number {
   const s = text.trim().replace(',', '.').replace('−', '-');

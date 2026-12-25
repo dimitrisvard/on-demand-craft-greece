@@ -17,6 +17,7 @@
     "range": "{from} à {to}",
     "quote": "Demander un devis avec ces valeurs",
     "quoteHint": "Les valeurs saisies sont reprises dans le formulaire de devis.",
+    "quoteHintQuantity": "Seule la quantité est reprise dans le formulaire de devis, pas vos montants.",
     "from": "Depuis le calculateur",
     "ctaTitle": "Vous voulez faire fabriquer la pièce ?",
     "ctaText": "Envoyez-nous votre plan ou votre modèle 3D. Vous recevez un devis pour votre pièce, directement du fabricant.",
@@ -588,7 +589,7 @@
       "formula": "Le poids m d'une pièce est son volume V multiplié par la masse volumique ρ.",
       "notes": [
         "Les noms des autres systèmes sont les équivalents les plus proches. La composition et la résistance diffèrent dans le détail. Vérifiez le certificat avant de remplacer.",
-        "Un tiret signifie que nous n'avons pas trouvé de nom ou de valeur confirmé par deux sources."
+        "Un tiret signifie que nous n'avons pas de nom ou de valeur confirmé."
       ],
       "charts": [
         "Noms et masse volumique",

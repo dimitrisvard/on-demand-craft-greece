@@ -14,7 +14,7 @@ export type BendDirection = 'transverse' | 'parallel';
 
 const STEEL_FROM_MM = 1;
 export const STEEL_STEPS_MM = [1.5, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 25, 30] as const;
-const STEEL_MM: Readonly<Record<string, Readonly<Record<BendDirection, readonly number[]>>>> = {
+export const STEEL_MM: Readonly<Record<string, Readonly<Record<BendDirection, readonly number[]>>>> = {
   S235JRC: {
     transverse: [1.6, 2.5, 3, 5, 6, 8, 10, 12, 16, 20, 25, 28, 36, 40, 50, 60],
     parallel: [1.6, 2.5, 3, 6, 8, 10, 12, 16, 20, 25, 28, 32, 40, 45, 55, 70],
@@ -25,7 +25,7 @@ const STEEL_MM: Readonly<Record<string, Readonly<Record<BendDirection, readonly 
   },
 };
 /** [thickness up to mm, factor of the thickness] */
-const ALUMINIUM: Readonly<Record<string, { above_mm: number; steps: ReadonlyArray<readonly [number, number]> }>> = {
+export const ALUMINIUM: Readonly<Record<string, { above_mm: number; steps: ReadonlyArray<readonly [number, number]> }>> = {
   'EN AW-5754 H111': { above_mm: 0.2, steps: [[0.5, 0], [1.5, 0.5], [3, 1], [6, 1], [12.5, 2]] },
   'EN AW-5754 H22': { above_mm: 0.2, steps: [[0.5, 0.5], [1.5, 1], [3, 1.5], [6, 1.5], [12.5, 2.5]] },
   'EN AW-5083 H111': { above_mm: 0.2, steps: [[0.5, 0.5], [1.5, 1], [3, 1], [6.3, 1.5], [12.5, 2.5]] },

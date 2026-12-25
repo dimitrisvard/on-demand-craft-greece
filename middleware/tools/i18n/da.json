@@ -17,6 +17,7 @@
     "range": "{from} til {to}",
     "quote": "Bed om tilbud med disse værdier",
     "quoteHint": "De indtastede værdier kommer med i tilbudsformularen.",
+    "quoteHintQuantity": "Kun antallet kommer med i tilbudsformularen, ikke dine beløb.",
     "from": "Fra beregneren",
     "ctaTitle": "Skal emnet fremstilles?",
     "ctaText": "Send din tegning eller 3D-model. Du får et tilbud på dit emne direkte fra producenten.",
@@ -588,7 +589,7 @@
       "formula": "Vægten m af et emne er volumen V gange densiteten ρ.",
       "notes": [
         "Navne i andre systemer er de nærmeste modstykker. Sammensætning og styrke er lidt forskellige. Kontrollér certifikatet, før du bytter.",
-        "En streg betyder, at vi ikke fandt et navn eller en værdi, som to kilder bekræfter."
+        "En streg betyder, at vi ikke har et bekræftet navn eller en bekræftet værdi."
       ],
       "charts": [
         "Navne og densitet",

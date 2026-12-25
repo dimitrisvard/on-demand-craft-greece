@@ -281,13 +281,14 @@ Changed: 15 calculators, the materials table (19 materials) and `tools/price-ran
 A page loads the code of its own tool only. The quote form also gets tolerance class, roughness and finish. Amounts never travel, not even in the address.
 An article shows one line to the calculator of its topic (34 articles mapped) in the existing block, only while that tool is live.
 **Sources:** every tool page and `middleware/tools/expected/*.json` name them. Tables: ISO 2768, 273, 228, 7, 898, 4014 and 1302 from the public Indian
-Standards with the same content (IS); gauge from 15 U.S.C. 206; hardness from a steel maker's table of ISO 18265; DIN/ISO: 36 pairs, each in at
+Standards with the same content (IS); gauge from 15 U.S.C. 206 and two published tables; hardness from a steel maker's table of ISO 18265; DIN/ISO: 36 pairs, each in at
 least two of three published lists. ISO 2768-2 was withdrawn in 2021; its page says so.
 **Copyright:** formulas and single facts; the hardness table only as some points with straight lines between them.
 **Only one source** (look at these before you name the tool in `value.live`): `screw-holes` (counterbore depth; countersink above M10),
 `minimum-bend-radius` (steel: two sheets of one publisher; 5754; hole distance is a rule of thumb), densities of CuZn37, 1.4305, 5754 and 5083,
 the density of CuZn39Pb3 is that of our material page.
-**Left out, sources missing or not agreeing:** galvanised gauge, bend radius of S275 and stainless, expansion of plastics, density of 42CrMo4 (7.7 or 7.9).
+**Left out, sources missing or not agreeing:** galvanised gauge, bend radius of S275 and stainless, expansion of plastics, density of 42CrMo4 (7.7 or 7.9; its
+price range therefore asks for the weight, not the size).
 A torque table of a supplier shows 4.6 Nm for M4 10.9, the formula gives 4.4; every other row agrees within 1.5 %.
 **Rates** (`public_estimate_rules`, unit `kg`, material = id of `materialList.ts`): `price-range:<process>`, `price-range:finish:<finish>`
 (material `*` = all) with `setup_low_eur`/`setup_high_eur`, and `material-price` with `valid_on`; thickness columns 0 and 1. A test proves that
@@ -295,7 +296,7 @@ only this table is read and only named columns leave; `pricing_rules` is never a
 **Flags:** `site.calculators` (now 20 tools), new `site.materials` and `site.price_range`, all off. **Migrations:** three (three columns; two flags).
 **Deploy:** pending; microns-ops first (columns, flags, sitemap), then the site.
 **Tests changed on purpose:** number of addresses (308), flags and flag revisions, the flags a page reads (`seo-soft404`), rates now carry `tool` and `unit`.
-**Checked:** expected values, limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
+**Checked:** expected values (a test asks for a case with its source for every cell of the bend radius, gauge and ISO 2768 tables), limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
 and 1280 px (en), no sideways scrolling (`screenshots/wp-10-4-price-range-materials-390.png`).
 **Not checked:** translations by a native speaker; the article line in a browser; real rates. **Owner:** C17 and C20. The switch-on guide (WP 11 M) should propose five new tools a month.
 

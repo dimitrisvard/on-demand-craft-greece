@@ -17,16 +17,16 @@ export const LINEAR_MM: Readonly<Record<LinearClass, ReadonlyArray<number | null
   c: [0.2, 0.3, 0.5, 0.8, 1.2, 2, 3, 4],
   v: [null, 0.5, 1, 1.5, 2.5, 4, 6, 8],
 };
-const EDGE_STEPS_MM = [3, 6, Infinity];
-const EDGE_MM: Readonly<Record<LinearClass, readonly number[]>> = { f: [0.2, 0.5, 1], m: [0.2, 0.5, 1], c: [0.4, 1, 2], v: [0.4, 1, 2] };
-const ANGLE_STEPS_MM = [10, 50, 120, 400, Infinity];
-const ANGLE_MIN: Readonly<Record<LinearClass, readonly number[]>> = { f: [60, 30, 20, 10, 5], m: [60, 30, 20, 10, 5], c: [90, 60, 30, 15, 10], v: [180, 120, 60, 30, 20] };
-const FLAT_STEPS_MM = [10, 30, 100, 300, 1000, 3000];
-const FLAT_MM: Readonly<Record<GeometricClass, readonly number[]>> = { H: [0.02, 0.05, 0.1, 0.2, 0.3, 0.4], K: [0.05, 0.1, 0.2, 0.4, 0.6, 0.8], L: [0.1, 0.2, 0.4, 0.8, 1.2, 1.6] };
-const SQUARE_STEPS_MM = [100, 300, 1000, 3000];
-const SQUARE_MM: Readonly<Record<GeometricClass, readonly number[]>> = { H: [0.2, 0.3, 0.4, 0.5], K: [0.4, 0.6, 0.8, 1], L: [0.6, 1, 1.5, 2] };
-const SYMMETRY_MM: Readonly<Record<GeometricClass, readonly number[]>> = { H: [0.5, 0.5, 0.5, 0.5], K: [0.6, 0.6, 0.8, 1], L: [0.6, 1, 1.5, 2] };
-const RUNOUT_MM: Readonly<Record<GeometricClass, number>> = { H: 0.1, K: 0.2, L: 0.5 };
+export const EDGE_STEPS_MM = [3, 6, Infinity];
+export const EDGE_MM: Readonly<Record<LinearClass, readonly number[]>> = { f: [0.2, 0.5, 1], m: [0.2, 0.5, 1], c: [0.4, 1, 2], v: [0.4, 1, 2] };
+export const ANGLE_STEPS_MM = [10, 50, 120, 400, Infinity];
+export const ANGLE_MIN: Readonly<Record<LinearClass, readonly number[]>> = { f: [60, 30, 20, 10, 5], m: [60, 30, 20, 10, 5], c: [90, 60, 30, 15, 10], v: [180, 120, 60, 30, 20] };
+export const FLAT_STEPS_MM = [10, 30, 100, 300, 1000, 3000];
+export const FLAT_MM: Readonly<Record<GeometricClass, readonly number[]>> = { H: [0.02, 0.05, 0.1, 0.2, 0.3, 0.4], K: [0.05, 0.1, 0.2, 0.4, 0.6, 0.8], L: [0.1, 0.2, 0.4, 0.8, 1.2, 1.6] };
+export const SQUARE_STEPS_MM = [100, 300, 1000, 3000];
+export const SQUARE_MM: Readonly<Record<GeometricClass, readonly number[]>> = { H: [0.2, 0.3, 0.4, 0.5], K: [0.4, 0.6, 0.8, 1], L: [0.6, 1, 1.5, 2] };
+export const SYMMETRY_MM: Readonly<Record<GeometricClass, readonly number[]>> = { H: [0.5, 0.5, 0.5, 0.5], K: [0.6, 0.6, 0.8, 1], L: [0.6, 1, 1.5, 2] };
+export const RUNOUT_MM: Readonly<Record<GeometricClass, number>> = { H: 0.1, K: 0.2, L: 0.5 };
 
 const at = (steps: readonly number[], size: number): number => steps.findIndex((end) => size <= end);
 

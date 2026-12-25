@@ -235,6 +235,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. **Price range** stays off until it has rates. Send for each process and material a lowest and a highest price in EUR per kg of raw
      material and the setup cost per order, the same for each surface finish, and a minimum order value if there is one. Visitors can see
      these rates, so send round figures, not your internal ones. The page says that the range is not an offer.
+     For 42CrMo4 visitors enter the weight of the raw piece, because its density is not confirmed; a rate for it works like the others.
 
 ## D. After each deploy (5 minutes)
 

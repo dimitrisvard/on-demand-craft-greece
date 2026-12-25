@@ -16,7 +16,7 @@ vi.mock('@/pages/NotFound', () => ({ default: () => createElement('p', { id: 'nf
 import CalculatorPrefill from '@/components/quote-form/CalculatorPrefill';
 import type { FormValues } from '@/components/quote-form/types';
 import { loadTools, parseTools, resetTools, toolsInMenu } from '@/lib/tools';
-import { parseEntered, partFromValues, quoteQuery, toolOfQuery, valuesFromQuery } from '@/lib/toolValues';
+import { parseEntered, partFromValues, quoteHint, quoteQuery, toolOfQuery, valuesFromQuery } from '@/lib/toolValues';
 import ToolPage from '@/pages/ToolPage';
 import { buildSchemas } from '@/components/quote-form/validation';
 import { FINISH_VALUES, finishesFor, gradesFor, materialFits, materialsForProcess, PROCESS_VALUES, ROUGHNESS_VALUES, TOLERANCE_VALUES } from '@/components/quote-form/quoteOptions';
@@ -25,7 +25,7 @@ import { LIST_MATERIALS } from '../../middleware/tools/materialList';
 import { LASER_MATERIALS, PRICE_FINISHES, PRICE_PROCESSES } from '../../middleware/tools/rates';
 import { TOOLS } from '../../middleware/tools/registry';
 import { SHEET_MATERIALS } from '../../middleware/tools/sheetMaterials';
-import { TOOL_IDS } from '../../middleware/tools/slugs';
+import { TOOL_IDS, toolPath } from '../../middleware/tools/slugs';
 import { initialValues, runTool } from '../../middleware/tools/view';
 
 const PRICE = { kind: 'price' as const, finish: null, low_eur_per_kg: 10, high_eur_per_kg: 20, setup_low_eur: 100, setup_high_eur: 200, minimum_order_eur: null };
@@ -227,6 +227,37 @@ describe('the quote form', () => {
   it('own costs do not travel, not even in the address', () => {
     const def = TOOLS['price-break'];
     expect(quoteQuery(def, { setup_eur: 777, piece_eur: 555, quantity_pcs: 40 }, [])).toBe('?calc=price-break&quantity_pcs=40');
+  });
+
+  it('the line below the button says what travels: only the quantity where the visitor enters amounts', async () => {
+    const text = toolsText('en');
+    for (const id of TOOL_IDS) {
+      const only = quoteHint(TOOLS[id], text) === text.ui.quoteHintQuantity;
+      expect(only, id).toBe(TOOLS[id].inputs.some((i) => i.kind === 'number' && i.unit === 'EUR'));
+      if (only) expect([...new URLSearchParams(quoteQuery(TOOLS[id], initialValues(TOOLS[id], RATES), RATES)).keys()], id).toEqual(['calc', 'quantity_pcs']);
+    }
+    answer(['price-break', 'sheet-weight']);
+    for (const [slug, hint] of [['price-break', text.ui.quoteHintQuantity], ['sheet-weight', text.ui.quoteHint]] as const) {
+      const page = await open(toolPath('en', slug));
+      expect(document.getElementById('result')!.textContent).toContain(hint);
+      page.unmount();
+    }
+  });
+
+  it('from a material with a density to one without: the size field goes, the weight comes', async () => {
+    answer(['price-range'], [RATES[1], { ...PRICE, process: 'cnc-milling', material: '42crmo4' }]);
+    const page = await open(toolPath('en', 'price-range'));
+    const select = async (value: string) => act(async () => {
+      const el = document.getElementById('calc-material') as HTMLSelectElement;
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(el, value);
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await select('6082');
+    await select('42crmo4');
+    expect(document.getElementById('calc-length_mm')).toBeNull();
+    expect(document.getElementById('calc-raw_weight_kg')).not.toBeNull();
+    expect(document.getElementById('result')!.textContent).toContain('200 to 400 EUR'); // 100 + 10 x 1 x 10, 200 + 10 x 1 x 20
+    page.unmount();
   });
 
   it('the lists of the calculators are those of the form', () => {

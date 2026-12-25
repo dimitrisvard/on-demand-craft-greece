@@ -119,7 +119,7 @@ export interface ToolsText {
   ui: {
     nav: string; indexTitle: string; indexDescription: string; indexH1: string; indexLead: string; indexList: string;
     inputs: string; result: string; formula: string; source: string; notes: string; other: string; all: string;
-    invalid: string; range: string; quote: string; quoteHint: string; from: string; ctaTitle: string; ctaText: string; contact: string;
+    invalid: string; range: string; quote: string; quoteHint: string; quoteHintQuantity: string; from: string; ctaTitle: string; ctaText: string; contact: string;
     notOffer: string;
     /** In front of the link to a calculator below an article. */
     article: string;

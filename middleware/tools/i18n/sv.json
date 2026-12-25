@@ -17,6 +17,7 @@
     "range": "{from} till {to}",
     "quote": "Begär offert med dessa värden",
     "quoteHint": "Värdena du har angett följer med till offertformuläret.",
+    "quoteHintQuantity": "Bara antalet följer med till offertformuläret, inte dina belopp.",
     "from": "Från kalkylatorn",
     "ctaTitle": "Ska detaljen tillverkas?",
     "ctaText": "Skicka din ritning eller 3D-modell. Du får en offert på din detalj direkt från tillverkaren.",
@@ -588,7 +589,7 @@
       "formula": "Vikten m för en detalj är volymen V gånger densiteten ρ.",
       "notes": [
         "Namn i andra system är de närmaste motsvarigheterna. Sammansättning och hållfasthet skiljer i detaljer. Kontrollera intyget innan du byter.",
-        "Ett streck betyder att vi inte hittade något namn eller värde som två källor bekräftar."
+        "Ett streck betyder att vi inte har något bekräftat namn eller värde."
       ],
       "charts": [
         "Namn och densitet",

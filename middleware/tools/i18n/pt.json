@@ -17,6 +17,7 @@
     "range": "{from} a {to}",
     "quote": "Pedir orçamento com estes valores",
     "quoteHint": "Os valores introduzidos são acrescentados ao formulário de orçamento.",
+    "quoteHintQuantity": "Só a quantidade é acrescentada ao formulário de orçamento, não os seus valores em euros.",
     "from": "Da calculadora",
     "ctaTitle": "Precisa da peça fabricada?",
     "ctaText": "Envie-nos o desenho ou o modelo 3D. Recebe um orçamento para a sua peça diretamente do fabricante.",
@@ -588,7 +589,7 @@
       "formula": "O peso m de uma peça é o seu volume V vezes a densidade ρ.",
       "notes": [
         "Os nomes noutros sistemas são os equivalentes mais próximos. Composição e resistência diferem em pormenores. Verifique o certificado antes de substituir.",
-        "Um traço significa que não encontrámos um nome ou valor confirmado por duas fontes."
+        "Um traço significa que não temos um nome ou valor confirmado."
       ],
       "charts": [
         "Nomes e densidade",

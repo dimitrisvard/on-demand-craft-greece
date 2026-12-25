@@ -42,6 +42,7 @@ const def: ToolDef = {
   sources: [
     { name: '15 U.S.C. § 206', url: 'https://www.law.cornell.edu/uscode/text/15/206' },
     { name: 'Wikipedia, Sheet metal: gauge', url: 'https://en.wikipedia.org/wiki/Sheet_metal' },
+    { name: 'Wikipedia, American wire gauge', url: 'https://en.wikipedia.org/wiki/American_wire_gauge' },
   ],
   expectedFile: 'gauge-inch-converter.json',
   charts: () => [

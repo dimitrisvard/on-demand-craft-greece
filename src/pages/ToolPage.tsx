@@ -9,7 +9,7 @@ import ToolCards from '@/components/content/ToolCards';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import { useToolDef } from '@/lib/toolDefs';
 import { useTools, useToolsText } from '@/lib/tools';
-import { quoteQuery, valuesFrom } from '@/lib/toolValues';
+import { quoteHint, quoteQuery, valuesFrom } from '@/lib/toolValues';
 import type { ToolRate } from '../../middleware/tools/rates';
 import { localizedPath } from '../../middleware/slugs';
 import { toolBySlug, toolsIndexPath } from '../../middleware/tools/slugs';
@@ -132,7 +132,7 @@ const Calculator: React.FC<{ view: ToolView; rates: readonly ToolRate[] }> = ({ 
             {def.notOffer && <p className="mt-4 mb-0 font-semibold">{ui.notOffer}</p>}
             <div className="mt-6">
               <MhButton to={quote} className="w-full sm:w-auto !px-4 !whitespace-normal text-center">{ui.quote}</MhButton>
-              <p className="mh-small mh-muted mt-3 mb-0">{ui.quoteHint}</p>
+              <p className="mh-small mh-muted mt-3 mb-0">{quoteHint(def, text)}</p>
             </div>
           </div>
         </div>

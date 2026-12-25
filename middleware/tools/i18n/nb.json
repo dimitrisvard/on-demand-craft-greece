@@ -17,6 +17,7 @@
     "range": "{from} til {to}",
     "quote": "Be om tilbud med disse verdiene",
     "quoteHint": "Verdiene du har skrevet inn, blir med til tilbudsskjemaet.",
+    "quoteHintQuantity": "Bare antallet blir med til tilbudsskjemaet, ikke beløpene dine.",
     "from": "Fra kalkulatoren",
     "ctaTitle": "Skal delen produseres?",
     "ctaText": "Send oss tegningen eller 3D-modellen. Du får et tilbud på delen direkte fra produsenten.",
@@ -588,7 +589,7 @@
       "formula": "Vekten m av en del er volumet V ganger tettheten ρ.",
       "notes": [
         "Navn i andre systemer er de nærmeste motstykkene. Sammensetning og fasthet er litt ulike. Kontroller sertifikatet før du bytter.",
-        "En strek betyr at vi ikke fant et navn eller en verdi som to kilder bekrefter."
+        "En strek betyr at vi ikke har et bekreftet navn eller en bekreftet verdi."
       ],
       "charts": [
         "Navn og tetthet",

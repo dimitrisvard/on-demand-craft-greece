@@ -17,6 +17,7 @@
     "range": "da {from} a {to}",
     "quote": "Richiedi un preventivo con questi valori",
     "quoteHint": "I valori inseriti vengono riportati nel modulo di richiesta.",
+    "quoteHintQuantity": "Solo la quantità viene riportata nel modulo di richiesta, non i vostri importi.",
     "from": "Dal calcolatore",
     "ctaTitle": "Vi serve il pezzo finito?",
     "ctaText": "Inviateci il disegno o il modello 3D. Riceverete un preventivo per il vostro pezzo direttamente dal produttore.",
@@ -588,7 +589,7 @@
       "formula": "Il peso m di un pezzo è il suo volume V per la densità ρ.",
       "notes": [
         "I nomi in altri sistemi sono gli equivalenti più vicini. Composizione e resistenza differiscono nei dettagli. Controllate il certificato prima di sostituire.",
-        "Un trattino significa che non abbiamo trovato un nome o un valore confermato da due fonti."
+        "Un trattino significa che non abbiamo un nome o un valore confermato."
       ],
       "charts": [
         "Nomi e densità",

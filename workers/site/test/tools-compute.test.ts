@@ -10,10 +10,13 @@ import {
   fit, FINE_STEPS_MM, GRADES, HOLE_GRADES, holeLimits_um, IT_UM, itFormula_um, MAIN_STEPS_MM, parseClass, SHAFT_GRADES, SHAFT_UM, shaftFormula_um, shaftLimits_um,
   stepMean_mm, type FitInput, type Grade, type HoleLetter, type ShaftLetter,
 } from '../../../middleware/tools/compute/iso286';
-import { generalTolerance, type GeneralToleranceInput } from '../../../middleware/tools/compute/iso2768';
+import {
+  ANGLE_MIN, ANGLE_STEPS_MM, EDGE_MM, EDGE_STEPS_MM, FLAT_MM, FLAT_STEPS_MM, generalTolerance, LINEAR_MM, LINEAR_STEPS_MM, RUNOUT_MM, SQUARE_MM, SQUARE_STEPS_MM, SYMMETRY_MM,
+  type GeneralToleranceInput,
+} from '../../../middleware/tools/compute/iso2768';
 import { pressBrake, type PressBrakeInput } from '../../../middleware/tools/compute/pressBrake';
-import { BEND_GRADES, bendRange_mm, minimumBendRadius, type BendRadiusInput } from '../../../middleware/tools/compute/bendRadius';
-import { convertMm, gaugeInch, nearestFraction, type GaugeSystem } from '../../../middleware/tools/compute/gauge';
+import { ALUMINIUM, BEND_GRADES, bendRange_mm, minimumBendRadius, STEEL_MM, STEEL_STEPS_MM, type BendRadiusInput } from '../../../middleware/tools/compute/bendRadius';
+import { convertMm, GAUGE_MAX, GAUGE_MIN, GAUGE_SYSTEMS, gaugeInch, nearestFraction, type GaugeSystem } from '../../../middleware/tools/compute/gauge';
 import { N_GRADES, raOfRz, roughness } from '../../../middleware/tools/compute/roughness';
 import { cutting, type CuttingInput } from '../../../middleware/tools/compute/cutting';
 import { convertHardness, hardnessRange, type HardnessScale } from '../../../middleware/tools/compute/hardness';
@@ -131,6 +134,55 @@ describe('expected values', () => {
       const got = materialsTable.compute(c.input as { material: string }, [])!;
       for (const field of ['number', 'aisi', 'jis', 'density_g_cm3']) expect(field in got, `${c.input.material} ${field}`).toBe(field in c.expected);
     }
+  });
+});
+
+describe('every printed table value has a case with its source', () => {
+  // Without a case for each cell a typing error in a table would go live unnoticed.
+  type Row = Array<number | null>;
+  const cell = (file: unknown, input: Record<string, unknown>, size: string, above: number, to: number, field: string, value: number | null): boolean =>
+    (file as File).cases.some((c) => Object.entries(input).every(([k, v]) => c.input[k] === v) && (c.input[size] as number) > above && (c.input[size] as number) <= to
+      && (value === null ? c.expected === null : c.expected !== null && c.expected[field] === value));
+
+  it('bend radii: 64 of steel, 19 steps of aluminium', () => {
+    const open: string[] = [];
+    let count = 0;
+    for (const [grade, rows] of Object.entries(STEEL_MM)) for (const [direction, radii] of Object.entries(rows)) radii.forEach((r, k) => {
+      count += 1;
+      if (!cell(radiusFile, { grade, direction }, 'thickness_mm', STEEL_STEPS_MM[k - 1] ?? 1, STEEL_STEPS_MM[k], 'min_radius_mm', r)) open.push(`${grade} ${direction} ${STEEL_STEPS_MM[k]}`);
+    });
+    for (const [grade, { above_mm, steps }] of Object.entries(ALUMINIUM)) steps.forEach(([to], k) => {
+      count += 1;
+      const above = steps[k - 1]?.[0] ?? above_mm;
+      if (!(radiusFile as unknown as File).cases.some((c) => c.expected && c.input.grade === grade && (c.input.thickness_mm as number) > above && (c.input.thickness_mm as number) <= to)) open.push(`${grade} ${to}`);
+    });
+    expect(open).toEqual([]);
+    expect(count).toBe(83);
+  });
+
+  it('gauges: 28 numbers in three systems', () => {
+    for (const gauge_system of GAUGE_SYSTEMS) for (let gauge = GAUGE_MIN; gauge <= GAUGE_MAX; gauge += 1) {
+      expect((gaugeFile as unknown as File).cases.some((c) => c.expected && c.input.gauge_system === gauge_system && c.input.gauge === gauge), `${gauge_system} ${gauge}`).toBe(true);
+    }
+  });
+
+  it('ISO 2768', () => {
+    const open: string[] = [];
+    const table = (key: string, field: string, steps: readonly number[], rows: Readonly<Record<string, Readonly<Row>>>) => {
+      for (const [cls, row] of Object.entries(rows)) row.forEach((value, k) => {
+        // Class v has no length tolerance up to 3 mm, so the page gives no answer there and never prints this edge value.
+        const want = field === 'edge_tolerance_mm' && cls === 'v' && k === 0 ? null : value;
+        if (!cell(generalFile, { [key]: cls }, 'nominal_mm', steps[k - 1] ?? 0.5, steps[k], field, want)) open.push(`${field} ${cls} ${steps[k]}`);
+      });
+    };
+    table('linear_class', 'linear_tolerance_mm', LINEAR_STEPS_MM, LINEAR_MM);
+    table('linear_class', 'edge_tolerance_mm', EDGE_STEPS_MM, EDGE_MM);
+    table('linear_class', 'angle_tolerance_min', ANGLE_STEPS_MM, ANGLE_MIN);
+    table('geometric_class', 'flatness_mm', FLAT_STEPS_MM, FLAT_MM);
+    table('geometric_class', 'perpendicularity_mm', SQUARE_STEPS_MM, SQUARE_MM);
+    table('geometric_class', 'symmetry_mm', SQUARE_STEPS_MM, SYMMETRY_MM);
+    table('geometric_class', 'runout_mm', [3000], Object.fromEntries(Object.entries(RUNOUT_MM).map(([cls, value]) => [cls, [value]])));
+    expect(open).toEqual([]);
   });
 });
 

@@ -17,6 +17,7 @@
     "range": "{from} bis {to}",
     "quote": "Angebot mit diesen Werten anfragen",
     "quoteHint": "Ihre Eingaben werden in das Anfrageformular übernommen.",
+    "quoteHintQuantity": "Nur die Stückzahl wird in das Anfrageformular übernommen, nicht Ihre Beträge.",
     "from": "Aus dem Rechner",
     "ctaTitle": "Soll das Teil gefertigt werden?",
     "ctaText": "Senden Sie uns Ihre Zeichnung oder Ihr 3D-Modell. Sie erhalten ein Angebot für Ihr Teil direkt vom Hersteller.",
@@ -588,7 +589,7 @@
       "formula": "Das Gewicht m eines Teils ist sein Volumen V mal die Dichte ρ.",
       "notes": [
         "Namen in anderen Systemen sind die nächsten Entsprechungen. Zusammensetzung und Festigkeit weichen im Detail ab. Prüfen Sie das Zeugnis, bevor Sie tauschen.",
-        "Ein Strich heißt, dass wir keinen Namen oder Wert gefunden haben, den zwei Quellen bestätigen."
+        "Ein Strich heißt, dass uns kein gesicherter Name oder Wert vorliegt."
       ],
       "charts": [
         "Namen und Dichte",

@@ -17,6 +17,7 @@
     "range": "{from} a {to}",
     "quote": "Pedir oferta con estos valores",
     "quoteHint": "Los valores introducidos se añaden al formulario de solicitud.",
+    "quoteHintQuantity": "Solo la cantidad se añade al formulario de solicitud, no sus importes.",
     "from": "De la calculadora",
     "ctaTitle": "¿Necesita fabricar la pieza?",
     "ctaText": "Envíenos su plano o modelo 3D. Recibirá una oferta para su pieza directamente del fabricante.",
@@ -588,7 +589,7 @@
       "formula": "El peso m de una pieza es su volumen V por la densidad ρ.",
       "notes": [
         "Los nombres de otros sistemas son los equivalentes más cercanos. Composición y resistencia difieren en detalles. Compruebe el certificado antes de sustituir.",
-        "Un guion significa que no encontramos un nombre o valor confirmado por dos fuentes."
+        "Un guion significa que no tenemos un nombre o valor confirmado."
       ],
       "charts": [
         "Nombres y densidad",
