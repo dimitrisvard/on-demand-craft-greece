@@ -47,7 +47,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
 | 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | 25 Dec, ops `66eba98c` |
 | 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
-| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | |
+| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | 25 Dec, ops `bc58eab9` |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
 | 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
@@ -626,7 +626,7 @@ What holds only together:
 - **Is the customer in a text?** One rule (`business/customer-data.ts`, `web-address.ts`) for partner texts, shared quotes, article topics (7.1) and case studies (7.4).
 - **PDF guard:** every PDF of a stranger passes `safeToOpen()` before it is opened: mail intake, files of a request, drawing check. The pages of 9.2, 10.6 and 10.7 open none.
 - **Test of long texts (9.4)** measures computing time instead of the clock, so a busy machine cannot fail it.
-- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site.
 
 ### WP 11 part A Closing checks: claims, private repository, leftovers
 
@@ -655,7 +655,7 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
   behaviour: `router-api.test.ts` step 1, `resolve.test.ts`, `forward-flag.test.ts`. After it, going back to the old hosting is no longer one switch.
 - **Checked:** type check of all Workers; 562 tests of the touched ops folders, 328 of the site, the calculator tests of the frontend. The end-to-end import test, alone: passed in 472 s, so the old limit
   of 300 s was too short here. The patch: applies, valid YAML, `actionlint` clean, changed test green.
-- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** pending; ops first, then site (either order works).
+- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site (either order works).
 
 ### WP 9.4 Share a quote, target price
 
@@ -677,7 +677,7 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
   wrong tokens; log lines without the token; both flags off: form steps, payload and portal page as before; amounts in 14 number formats. Chromium at 390 and 1280 px,
   nothing new scrolls sideways: [page](screenshots/wp-9-4-shared-390.png), [portal](screenshots/wp-9-4-portal-390.png), [form](screenshots/wp-9-4-form-390.png),
   [staff](screenshots/wp-9-4-staff-390.png). The portal and form had a stubbed backend; the shared page was the real document with a sample quote.
-- **Migrations:** two, the tables and the flags. **Deploy:** pending; ops first, then site.
+- **Migrations:** two, the tables and the flags. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site.
 - **Not checked:** the link through the deployed Workers, real mail, translations by native speakers. The wrangler case of `import-plan.test.mjs` takes 464 s in
   this environment; WP 11 part A gave it 900 s. In Hungarian the portal quote page is 4 px too wide at 390 px, with the flag off as well.
 - **Tests changed on purpose:** lists and counts of tables, flags and flag revisions, policy matrix, the all-switches test of the form.
