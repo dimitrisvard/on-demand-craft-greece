@@ -430,6 +430,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Read such requests with care: neither address nor text is proven. Do not open a link when anything looks odd. If only nonsense comes, switch it off.
   5. If you want it in Autodesk's marketplace: ask them first, with the question in
      `docs/roadmap/drafts/marketplace/ai-quote-tool-publisher-declaration.md`. Nothing was submitted.
+- **C44 Fusion add-in "Get a quote from Microns Hub"** (switched off; nothing is published):
+  1. After the deploy: Settings → Automation flags → **Files from the Fusion add-in**. Without it the add-in says that sending is not available.
+  2. Work through the ten steps of `docs/roadmap/FUSION-TEST.md` on Windows and, if you can, on a Mac. Send back what differs.
+  3. Give the draft of the privacy text (`docs/roadmap/drafts/marketplace/privacy.md`) to your lawyer. Autodesk asks for a privacy policy that covers the
+     add-in, linked in the listing and in the add-in. It must be on the website before you submit.
+  4. Take the pictures listed in `docs/roadmap/drafts/marketplace/listing.md`, open a publisher account yourself, read the publisher agreement and submit
+     the package. Switch the flag on before you submit: Autodesk tests the add-in.
+  5. The button for the bend rules comes only after C38, with a new version of the package.
 
 ## D. After each deploy (5 minutes)
 

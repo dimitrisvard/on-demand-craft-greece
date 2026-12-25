@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Fusion360" ProductType="Application" Name="Microns Hub: get a quote" Description="Send a component to Microns Hub and ask for a quote in the browser." AppVersion="1.0.0" Author="Microns Hub" ProductCode="{7532629F-F9A9-4979-BCF1-3085AB9762D3}" UpgradeCode="{D5B9DE77-BA88-44FE-8A80-990861A3036E}" Icon="./Contents/resources/quote/32x32.svg" HelpFile="./Contents/help.html">
+  <CompanyDetails Name="Microns Hub" Url="https://www.micronshub.eu" Email="info@micronshub.eu" />
+  <Components>
+    <RuntimeRequirements OS="Win64|MacOS" Platform="Fusion360" />
+    <ComponentEntry AppName="MicronsHubQuote" Version="1.0.0" ModuleName="./Contents/MicronsHubQuote.py" AppDescription="Send a component to Microns Hub and ask for a quote in the browser." />
+  </Components>
+</ApplicationPackage>

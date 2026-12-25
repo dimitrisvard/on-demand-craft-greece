@@ -44,6 +44,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
+| 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | |
 | 42 | WP 8.1 Customer area | done, needs owner test | |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | |
 | 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | |
@@ -436,6 +437,12 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   Change the file only with `npm run bend-data -- <table>`; it sets version and date.
 - An Excel file without a library: `sheetFile()` (`middleware/bend-data/xlsx.ts`). A text for a spreadsheet cell, safe against formulas: `cellText()`, same file.
 - Column widths of a PDF table from its words: `chartWidths()` (`workers/ops/src/bend-data/pdf.ts`).
+- **Files a program outside the browser hands to the quote form (WP 10.6):** contract in `workers/shared/src/business/addin-handover.ts`
+  (addresses, header with names and sizes, limits, `kindOfName()`, `cleanFileName()`). `POST /api/addin-handover` gives a token; the program opens
+  `/{lang}/addin-handover#<token>`; that page puts it into the history state of the tab, never into an address, and goes on to the quote form.
+  Another program needs only this contract. Database side: `rpc/addin-handover.ts`; job `addin_handovers` deletes after one day.
+- **Fusion add-in:** `apps/fusion-addin/README.md`. Texts of its own in `MicronsHubQuote/lib/i18n/`, not in `src/locales`.
+  Its Python tests run with `npm run test:node`; a part of the Fusion API you use for the first time goes into `tests/stub/adsk`.
 
 - **Parts library** (WP 8.1; WP 10.8 builds on it): `loadParts(engine, driver, ownContext(auth))` in `workers/ops/src/customer-area/parts.ts`
   returns `{ parts, pending, unavailable }`: one entry per SHA-256 of a CAD file with `file`, `other_files` (same part; two of one name = different content), `last_price` (only from an
@@ -508,6 +515,38 @@ What visitors can see without a switch; newest last.
 - **Read on 25 Dec 2026:** modelcontextprotocol.io/specification/2026-07-28: basic/transports/streamable-http, basic/versioning, server/discover, server/tools.
 - **Checked:** both official client packages (already dependencies) against site, ops and the migrated database; all tests of microns-site; tests of the lists, data plane, mails, staff MCP; types.
 - **Tests changed on purpose:** counts and lists of tables, flags and revisions. **Not checked:** a real assistant, and whether each AI service asks its user first.
+
+### WP 10.6 Fusion add-in "Get a quote from Microns Hub"
+
+- **State: needs owner test.** Fusion does not run here. The Python code ran against a stand-in for its API only; the ten steps are in `FUSION-TEST.md`.
+- **Flow:** pick a component or body, export (STEP; DXF in mm with a flat pattern), a question with names, sizes and address, then the upload and the browser with
+  the quote form. Fusion exports whole components, so a picked body sends its component and the question says so. Nothing leaves before OK. After OK the add-in first asks
+  without data whether the service is on: with the flag off no file is sent.
+- **Single use:** the first browser tab whose own random key asks for the files owns the token, by one atomic update. The same tab may ask again (reload) until the
+  request is sent or the hour ends; everybody else gets 410. Opening the address (GET, a mail scanner) uses nothing. A robot that runs JavaScript up to the form would use it.
+- **Token:** after `#`, then in the history state of the tab, gone after sending. Only its hash is stored. Seen in Chromium: in no request address or header, cookie,
+  storage or source record. The source of the request is `fusion_addin`.
+- **Misuse without Turnstile:** 20 uploads a day per network address, 200 in all (values of the flag; one notice to the owner when the total is reached), a short-term
+  limit, 20 MB, STEP and DXF by name and content, nothing is ever shown publicly, one reader, deleted after one day. An upload is claimed before its body is read, so one that
+  stalls or fails counts for its address all day. Its uploads hold at most half of the memory for pictures (`takeMemory(..., true)`) and end after 15 s without data. What remains:
+  somebody can use up the daily total, or keep other add-ins (not the photos of the forms) waiting for some minutes a day per address.
+- **Upload with the request** goes through the normal path, so the rules of the form apply unchanged. The handover copy is deleted
+  at the next run once `rfq_files` has every file (name and size), otherwise after the day: the form uploads only after the request exists.
+- **Bend rules:** the package holds them only when `data/bend-rules.json` is `workshop`; now it is an example, so the button does not exist. mm to cm is tested. All rules of one click or none.
+- **Package:** `python3 apps/fusion-addin/build.py` (same bytes every time, not committed). **Python tests:** `scripts/roadmap/fusion-addin.test.mjs` in `npm run test:node`, the check before a push (no GitHub workflow runs it).
+- **Autodesk pages read on 25 Dec 2026:** [publisher guidelines](https://aps.autodesk.com/marketplace/publisher-center/fusion-publisher-guidelines), [getting started](https://aps.autodesk.com/app-store/app-store-getting-started)
+  (privacy policy in listing and app), [PackageContents.xml](https://help.autodesk.com/cloudhelp/2021/ENU/AutoCAD-Customization/files/GUID-BC76355D-682B-46ED-B9B7-66C95EEF2BD0.htm) (AutoCAD's), and in the
+  [Fusion API help](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/WritingDebugging_UM.htm), same folder: `PythonTemplate_UM`, `fusion_ExportManager_createSTEPExportOptions`,
+  `fusion_ExportManager_createDXFFlatPatternExportOptions`, `SheetMetalRules_UM`, `fusion_SheetMetalRules_addByCopy`, `core_GeneralPreferences_userLanguage`, `core_UserLanguages`, `core_HttpRequest`
+  (text only, so Python's `urllib` sends the files), `PythonSpecific_UM`, `Threading_UM`.
+- **Not confirmed:** a PackageContents reference for Fusion itself (built after a published example), the publisher agreement and the submission form (behind a login), certificates of the
+  Python on Mac, hidden bodies in the STEP file, start time, the look of the dialogs, whether Cloudflare lets the add-in through. Fusion has no Dutch, Swedish, Danish, Finnish and Norwegian: the dialog has a language list.
+- **Checked:** tests of server, form and add-in; the real Python client against the real handlers (SQLite) and the built site in Chromium at 390 px: sample STEP and DXF attached, still there
+  after a reload, second browser refused, request sent with both files, flag off (`screenshots/wp-10-6-*.png`). File storage, mail and limits were stand-ins.
+- **Not checked:** the 13 translations by native speakers.
+- **Tests changed on purpose:** counts of tables, flags, server functions and revisions.
+- **Flag:** `site.addin_handover` off. **Migrations:** two (table, flag row). **Deploy:** pending; ops first, then site. **Owner:** C44. Drafts: `drafts/marketplace/`.
+  The Monday report needs no new list: the package makes no AI runs; its requests carry their source.
 
 ### WP 8.1 and WP 8.2 landed after WP 5.2 and WP 10.5
 

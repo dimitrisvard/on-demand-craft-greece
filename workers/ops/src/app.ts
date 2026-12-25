@@ -21,6 +21,7 @@ import { describeError } from '../../shared/src/compat/vercel-node';
 import { LOG_PREFIX, type OpsHono } from './env';
 import { register as registerCaseStudy } from './case-studies/page';
 import { register as registerQuoteReason } from './outcomes/page';
+import { register as registerAddinHandover } from './routes/addin-handover';
 import { register as registerAgent } from './routes/agent';
 import { register as registerBendData } from './routes/bend-data';
 import { register as registerCadCompat } from './routes/cad-compat';
@@ -93,6 +94,7 @@ registerChat(app);
 registerCallButton(app);
 registerDrawingCheck(app);
 registerBendData(app);
+registerAddinHandover(app);
 registerAssistantQuote(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));

@@ -1,0 +1,14 @@
+{
+  "comment": "The header X-Handover-Files as both sides write it: workers/shared/test/business/addin-handover.test.ts and tests/test_handover.py.",
+  "files": [
+    {
+      "name": "Halter Größe 3.step",
+      "size": 120
+    },
+    {
+      "name": "Halter Größe 3.dxf",
+      "size": 60
+    }
+  ],
+  "header": "W3sibmFtZSI6IkhhbHRlciBHcsO2w59lIDMuc3RlcCIsInNpemUiOjEyMH0seyJuYW1lIjoiSGFsdGVyIEdyw7bDn2UgMy5keGYiLCJzaXplIjo2MH1d"
+}

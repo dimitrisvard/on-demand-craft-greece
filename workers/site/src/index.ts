@@ -13,6 +13,7 @@
 //      /api/case-study/* (src/api/case-study.ts)   answer page of a case study, from ops over OPS
 //      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
 //      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
+//      /api/addin-handover (src/api/addin-handover.ts) files of the Fusion add-in, while site.addin_handover is on
 //      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
 //      /api/assistants/mcp (src/api/assistant-mcp.ts) public quote tool for AI assistants, with /capabilities.json and a
 //                                                  longer /llms.txt, while site.ai_quote_tool is on
@@ -23,6 +24,7 @@
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
 //                                                  wrong token, which goes on as before
+//   3e add-in page (src/addin-page.ts)             /{lang}/addin-handover, only while site.addin_handover is on
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
 //   5 directory index (src/static.ts)              only when DIRECTORY_INDEX_EMULATION is "true"
 //   5b unknown language-less path (seo.strict_404 on): 404 with the English not-found page, unless a file exists
@@ -51,6 +53,8 @@ import { handleCall } from './api/call';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
 import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
 import { handleBendData } from './bend-data';
+import { handleAddinPage } from './addin-page';
+import { addinHandoverEnabled, handleAddinHandover, isAddinHandoverPath } from './api/addin-handover';
 import { assistantToolEnabled, handleAssistant, isAssistantPath } from './api/assistant-mcp';
 import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
@@ -162,6 +166,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
     // 3a5b. Free drawing check (src/api/drawing-check.ts); with the flag off an unknown /api path as well.
     if (isDrawingCheckPath(url.pathname) && (await drawingCheckEnabled(env))) return await handleDrawingCheck(request, env);
+    // 3a5d. Files of the Fusion add-in (src/api/addin-handover.ts); with the flag off an unknown /api path as well.
+    if (isAddinHandoverPath(url.pathname) && (await addinHandoverEnabled(env))) return await handleAddinHandover(request, env);
     // 3a5c. Downloads of the bend data page (src/bend-data.ts); 404 while it is not live.
     if (url.pathname.startsWith(BEND_DATA_FILES_PATH)) return await handleBendData(request, url, env, ctx);
     // 3a5c. Quote tool for AI assistants, /capabilities.json and the longer /llms.txt (src/api/assistant-mcp.ts); with the
@@ -202,6 +208,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     // 3d. Partner cost page (roadmap WP 4.1): only a path with the shape of a signed token asks ops.
     const partnerCost = await handlePartnerCostPage(request, url, env);
     if (partnerCost) return partnerCost;
+
+    // 3e. The address the Fusion add-in opens (src/addin-page.ts); with the flag off an unknown address.
+    const addinPage = await handleAddinPage(request, url, env);
+    if (addinPage) return addinPage;
 
     // 4. SEO handler; null for every non-language path and wherever middleware.ts returns undefined. A throw
     //    answers 500 (outer catch), never the prerendered file.

@@ -13,6 +13,7 @@ describe('OPS RPC contract', () => {
       | 'call'
       | 'drawing-check'
       | 'bend-data'
+      | 'addin-handover'
       | 'assistant-quote'
     >();
   });
@@ -41,6 +42,7 @@ describe('OPS RPC contract', () => {
       siteNames?: string[];
       chat?: { ipKey: string; verified: boolean };
       drawingCheck?: { ipKey: string; country: string | null };
+      addinHandover?: { ipKey: string };
       assistantQuote?: { ipKey: string };
     }>();
   });
