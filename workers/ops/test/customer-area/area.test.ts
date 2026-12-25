@@ -4,9 +4,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AreaOrderDetail, PartsAnswer, ReorderAnswer } from '../../../shared/src/business/customer-area';
-import { copyReorderFiles, COPY_GIVE_UP_MS, finishCopies, hashFiles, sweepHashes, type FileEnv } from '../../src/customer-area/files';
+import { copyReorderFiles, COPY_GIVE_UP_MS, finishCopies, hashFiles, removeCopies, sweepHashes, type FileEnv } from '../../src/customer-area/files';
 import { reorderLink } from '../../src/customer-area/link';
+import { NOTICE_GIVE_UP_MS, sendMissedNotices } from '../../src/customer-area/notice';
 import { ownContext } from '../../src/customer-area/parts';
+import { d1Driver } from '../../../shared/src/data/driver';
+import { resendMailer } from '../../src/mail-out/resend';
 import type { FakeKV, FakeR2Bucket } from '../helpers/agent-env';
 import { RecordingLogger } from '../helpers/recorders';
 import { call, CUSTOMER, DAY, flagOn, JPEG, ORDER, RFQ, UID, world, type Who, type World } from '../orders/helpers';
@@ -211,6 +214,28 @@ describe('the parts library', () => {
     expect(both).toMatchObject({ file: { name: 'renamed.stp' }, last_price: { unit_price: 9.5, source: 'order' } });
   });
 
+  it('a quote sent by hand keeps its price when the request changes, is declined or is marked as received', async () => {
+    const [rfq, part] = [id(80), id(81)];
+    await w.db.insert('rfqs', { id: rfq, company_name: 'Example GmbH', rfq_number: 'RFQ-8', status: 'draft', currency: 'EUR', customer_id: CUSTOMER, parts_details: [{ id: part, quantity: 10, unit_price: 7, total_price: 70 }] });
+    await file(82, rfq, 'RFQ-8/p/plate.step', 'plate.step', part);
+    await store('RFQ-8/p/plate.step', 'SOLID-P');
+    const patch = async (body: Record<string, unknown>) => expect((await call(w, 'PATCH', `/rest/v1/rfqs?id=eq.${rfq}`, body, 'staff')).status).toBeLessThan(300);
+    const price = async () => (await load()).parts.find((p) => p.file.name === 'plate.step')?.last_price;
+    await patch({ status: 'sent' });
+    await hashFiles(w.env as FileEnv, w.db, w.clock.now(), { limit: 50 });
+    expect(await price()).toMatchObject({ unit_price: 7, quantity: 10, currency: 'EUR', source: 'quote' });
+    expect((await call(w, 'POST', '/rest/v1/rpc/quote_decline', { p_rfq_id: rfq }, 'customer')).status).toBeLessThan(300);
+    w.sqlite.exec(`UPDATE rfqs SET updated_at = '2099-01-01T00:00:00Z' WHERE id = '${rfq}'`);
+    expect(await price()).toMatchObject({ unit_price: 7, quantity: 10 });
+    await patch({ status: 'received', parts_details: [{ id: part, quantity: 1, unit_price: 4.44, total_price: 4.44 }] });
+    expect(await price()).toMatchObject({ unit_price: 7, quantity: 10 });
+    // Sent again with another price: the new one counts, although the event of this version is already there.
+    await patch({ parts_details: [{ id: part, quantity: 20, unit_price: 6, total_price: 120 }] });
+    expect(await price()).toMatchObject({ unit_price: 7 });
+    await patch({ status: 'sent' });
+    expect(await price()).toMatchObject({ unit_price: 6, quantity: 20 });
+  });
+
   it('a request that was never quoted and an unsent quote leave no trace', async () => {
     await w.db.insert('rfqs', { id: id(60), company_name: 'Example GmbH', rfq_number: 'RFQ-4', status: 'received', customer_id: CUSTOMER, parts_details: [{ id: id(61), quantity: 1, unit_price: 4.44 }] });
     await file(62, id(60), 'RFQ-4/p/new.step', 'new.step', id(61));
@@ -235,6 +260,8 @@ describe('the parts library', () => {
     expect(w.sqlite.rows("SELECT DISTINCT state FROM rfq_file_hashes")).toEqual([{ state: 'missing' }]);
     await reorder();
     expect([...bucket.objects.keys()].filter((k) => !/^rfq\/RFQ-/.test(k))).toEqual([]);
+    // Staff see that the files are only with the earlier request.
+    expect(w.sqlite.rows('SELECT files_state, files_missing FROM reorders')).toEqual([{ files_state: 'done', files_missing: 3 }]);
   });
 
   it('the job behind the flag takes ten files a run', async () => {
@@ -294,6 +321,57 @@ describe('Reorder', () => {
     expect(await reorder()).toMatchObject({ status: 429, body: { error: 'too_many' } });
     w.sqlite.exec(`UPDATE orders SET status = 'cancelled' WHERE id = '${ORDER}'`);
     expect(await reorder()).toMatchObject({ status: 409, body: { error: 'cancelled' } });
+  });
+
+  it('deleting the new request gives no further attempt, and its file copies are removed', async () => {
+    const copies = () => [...bucket.objects.keys()].filter((k) => !k.startsWith('rfq/RFQ-'));
+    for (let n = 0; n < 10; n++) {
+      const { body } = await reorder();
+      expect(body.created).toBe(true);
+      expect((await call(w, 'DELETE', `/rest/v1/rfqs?id=eq.${body.rfq_id}`, undefined, 'customer')).status).toBe(204);
+    }
+    expect((await get<AreaOrderDetail>(`/order?id=${ORDER}`)).body.open_reorder).toBeNull();
+    expect((await reorder()).status).toBe(429);
+    expect(mails.filter((m) => m.subject.startsWith('Reorder:'))).toHaveLength(10);
+    w.clock.advance(DAY + 60_000);
+    expect(copies()).toHaveLength(30);
+    expect(await removeCopies(w.env, w.db, w.clock.now())).toBe(10);
+    expect(copies()).toEqual([]);
+    expect(await removeCopies(w.env, w.db, w.clock.now())).toBe(0);
+    expect(w.sqlite.rows('SELECT DISTINCT rfq_id, files_state FROM reorders')).toEqual([{ rfq_id: null, files_state: 'removed' }]);
+    // The files of the earlier request and of a reorder that still exists stay.
+    expect(bucket.text('rfq/RFQ-1/part-1/bracket.step')).toBe('SOLID-A');
+    w.sqlite.exec("UPDATE reorders SET created_at = '2026-01-01T00:00:00+00:00'");
+    expect((await reorder()).body.created).toBe(true);
+    w.clock.advance(DAY);
+    expect(await removeCopies(w.env, w.db, w.clock.now())).toBe(0);
+    expect(copies()).toHaveLength(3);
+  });
+
+  it('staff are told before the files are copied; a message that did not go out is sent by the dispatcher, once', async () => {
+    const told = () => mails.filter((m) => m.subject.startsWith('Reorder:'));
+    const deps = { env: w.env, db: w.db, driver: d1Driver(w.sqlite.d1 as never), mailer: resendMailer({ apiKey: 'test' }) };
+    const put = bucket.put.bind(bucket);
+    const before: number[] = [];
+    bucket.put = async (...a: Parameters<typeof put>) => { before.push(told().length); return put(...a); };
+    await reorder();
+    expect(before).toEqual([1, 1, 1]);
+    expect(w.sqlite.rows('SELECT language, notified_at IS NULL AS open FROM reorders')).toEqual([{ language: 'fr', open: 0 }]);
+    w.clock.advance(3 * 60_000);
+    expect(await sendMissedNotices(deps, w.clock.now())).toBe(0);
+
+    // As if the run after the answer had been cut off.
+    w.sqlite.exec('UPDATE reorders SET notified_at = NULL');
+    mails = [];
+    expect(await sendMissedNotices({ ...deps, mailer: { ...deps.mailer, send: async () => ({ ok: false, status: 500 }) as never } }, w.clock.now())).toBe(0);
+    expect(await sendMissedNotices(deps, w.clock.now())).toBe(1);
+    expect(told()).toHaveLength(1);
+    expect(told()[0].text).toContain('Reorder of PO-1: please quote fast.');
+    expect(mails).toHaveLength(2);
+    expect(await sendMissedNotices(deps, w.clock.now())).toBe(0);
+    w.sqlite.exec('UPDATE reorders SET notified_at = NULL');
+    w.clock.advance(NOTICE_GIVE_UP_MS);
+    expect(await sendMissedNotices(deps, w.clock.now())).toBe(0);
   });
 
   it('an order staff entered without a request is copied from its items', async () => {

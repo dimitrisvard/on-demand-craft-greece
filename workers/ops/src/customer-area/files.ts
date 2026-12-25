@@ -16,7 +16,9 @@
 //   - Only files that lie under the earlier request (belongs). A file whose part is no longer in the request belongs to
 //     no part. The earlier request must still belong to the account that asked.
 //   - The first run follows the answer of the click; the dispatcher does what it left over. After COPY_GIVE_UP_MS the
-//     files that still fail count as missing, and staff see how many are only with the earlier request.
+//     files that still fail count as missing. So does every file that may not be copied: staff see how many are only
+//     with the earlier request.
+//   - When the request of a reorder is deleted, whoever did it, removeCopies() deletes its folder.
 //   - Log lines carry ids and counts only.
 
 import { UUID_RE } from '../../../shared/src/agent-api';
@@ -40,6 +42,7 @@ export const COPIES_PER_TICK = 5;
 /** The dispatcher leaves a fresh reorder to the run that follows the click. */
 export const COPY_WAIT_MS = 2 * 60_000;
 export const COPY_GIVE_UP_MS = 24 * 3_600_000;
+export const REMOVALS_PER_TICK = 10;
 
 export type FileEnv = Pick<OpsEnv, 'PRIVATE_FILES'> & Pick<DataPlaneEnv, 'STORAGE_FILES'>;
 
@@ -112,32 +115,38 @@ export async function sweepHashes(env: OpsEnv, db: Db, now: Date): Promise<numbe
 export const reorderPartId = (reorderId: string, key: string | number): Promise<string> => uuidV5(reorderId, `part:${key}`);
 export const partKey = (part: Record<string, unknown>, index: number): string | number => (typeof part.id === 'string' && part.id !== '' ? part.id : index);
 
-interface ReorderRow extends Row { id: string; rfq_id: string; from_rfq_id: string | null; user_id: string; created_at: string }
+interface ReorderRow extends Row { id: string; rfq_id: string | null; from_rfq_id: string | null; user_id: string; created_at: string }
 interface SourceFile extends Row { id: string; file_name: string; file_path: string; file_type: string | null; file_size: number | null; content_type: string | null; part_id: string | null; sha256: string | null; tenant_id: string | null }
 
 /** True when nothing is left to do. `last`: what fails now counts as missing. */
 export async function copyReorderFiles(env: FileEnv, db: Db, reorderId: string, now: Date, last = false): Promise<boolean> {
   const [reorder] = await db.select<ReorderRow>('reorders', { columns: 'id,rfq_id,from_rfq_id,user_id,created_at', filters: [['id', 'eq', reorderId], ['files_state', 'eq', 'pending']], limit: 1 });
-  if (!reorder) return true;
+  // No request any more: removeCopies() has the rest.
+  const target = reorder?.rfq_id;
+  if (!reorder || !target) return true;
   const finish = async (missing: number): Promise<boolean> => {
-    await db.update('reorders', { files_state: 'done', files_missing: missing }, { filters: [['id', 'eq', reorder.id]] });
+    await db.update('reorders', { files_state: 'done', files_missing: missing }, { filters: [['id', 'eq', reorder.id], ['files_state', 'eq', 'pending']] });
     return true;
   };
   const [from] = reorder.from_rfq_id ? await db.select<Row>('rfqs', { columns: 'id,rfq_number,customer_id,parts_details', filters: [['id', 'eq', reorder.from_rfq_id]], limit: 1 }) : [];
   const [owner] = typeof from?.customer_id === 'string' ? await db.select<Row>('customers', { columns: 'user_id', filters: [['id', 'eq', from.customer_id]], limit: 1 }) : [];
-  if (!from || !owner || owner.user_id !== reorder.user_id) return finish(0);
+  if (!from) return finish(0);
+  const files = await db.select<SourceFile>('rfq_files', { columns: 'id,file_name,file_path,file_type,file_size,content_type,part_id,sha256,tenant_id', filters: [['rfq_id', 'eq', String(from.id)]], order: [{ column: 'created_at', ascending: true }], limit: 200 });
+  if (!owner || owner.user_id !== reorder.user_id) return finish(files.length);
 
   const parts = new Map(await Promise.all(realParts(from.parts_details).map(async (p, i) => [String(partKey(p, i)), await reorderPartId(reorder.id, partKey(p, i))] as const)));
   const source = { id: String(from.id), rfq_number: typeof from.rfq_number === 'string' ? from.rfq_number : null };
-  const files = await db.select<SourceFile>('rfq_files', { columns: 'id,file_name,file_path,file_type,file_size,content_type,part_id,sha256,tenant_id', filters: [['rfq_id', 'eq', source.id]], order: [{ column: 'created_at', ascending: true }], limit: 200 });
   const known = files.length > 0 ? await db.select<{ file_id: string; sha256: string | null; state: string }>('rfq_file_hashes', { columns: 'file_id,sha256,state', filters: [['state', 'eq', 'ok'], ['file_id', 'in', files.map((f) => f.id).slice(0, 90)]], limit: 90 }) : [];
   let missing = 0;
   let failed = 0;
   for (const f of files) {
     try {
-      if (!(await belongs(db, f.file_path, source))) continue;
-      const id = await uuidV5(reorder.rfq_id, f.id);
-      const { file_path, r2_key: objectName } = rfqFileLocation(reorder.rfq_id, id, f.file_name);
+      if (!(await belongs(db, f.file_path, source))) {
+        missing++;
+        continue;
+      }
+      const id = await uuidV5(target, f.id);
+      const { file_path, r2_key: objectName } = rfqFileLocation(target, id, f.file_name);
       if (!env.PRIVATE_FILES) throw new Error('no file storage');
       if (!(await env.PRIVATE_FILES.head(objectName))) {
         const object = await storedFile(env, f.file_path);
@@ -149,7 +158,7 @@ export async function copyReorderFiles(env: FileEnv, db: Db, reorderId: string, 
       }
       // sha256 stays empty: (rfq_id, sha256) is unique, and one file can belong to two parts.
       await db.insert('rfq_files', {
-        id, rfq_id: reorder.rfq_id, file_name: f.file_name, file_path, file_type: f.file_type, file_size: f.file_size, content_type: f.content_type, source: 'web', r2_key: objectName,
+        id, rfq_id: target, file_name: f.file_name, file_path, file_type: f.file_type, file_size: f.file_size, content_type: f.content_type, source: 'web', r2_key: objectName,
         part_id: f.part_id === null ? null : (parts.get(f.part_id) ?? null), tenant_id: f.tenant_id ?? DEFAULT_TENANT_ID,
       }, { onConflict: ['id'], ignoreDuplicates: true });
       const sha256 = f.sha256 ?? known.find((k) => k.file_id === f.id)?.sha256;
@@ -172,4 +181,32 @@ export async function finishCopies(env: OpsEnv, db: Db, now: Date): Promise<numb
   let done = 0;
   for (const r of open) if (await copyReorderFiles(env as FileEnv, db, r.id, now, Date.parse(r.created_at) < now.getTime() - COPY_GIVE_UP_MS)) done++;
   return done;
+}
+
+/** Dispatcher job: the copies of reorders whose request was deleted. The folder is named after the request, so nothing else is in it. */
+export async function removeCopies(env: OpsEnv, db: Db, now: Date): Promise<number> {
+  const bucket = env.PRIVATE_FILES;
+  if (!bucket) return 0;
+  const gone = await db.select<{ id: string; request_id: string }>('reorders', {
+    columns: 'id,request_id',
+    filters: [['rfq_id', 'is', null], ['files_state', 'in', ['pending', 'done']], ['created_at', 'lt', new Date(now.getTime() - COPY_WAIT_MS).toISOString()]],
+    order: [{ column: 'created_at', ascending: true }], limit: REMOVALS_PER_TICK,
+  });
+  let removed = 0;
+  for (const r of gone) {
+    if (!UUID_RE.test(r.request_id)) continue;
+    try {
+      // From the start each time: what was listed is deleted.
+      for (let more = true; more;) {
+        const page = await bucket.list({ prefix: `rfq/${r.request_id}/`, limit: 1000 });
+        if (page.objects.length > 0) await bucket.delete(page.objects.map((o) => o.key));
+        more = page.truncated;
+      }
+      await db.update('reorders', { files_state: 'removed' }, { filters: [['id', 'eq', r.id]] });
+      removed++;
+    } catch (error) {
+      console.error(formatLogLine(LOG_PREFIX, 'reorder copies not removed', { reorder_id: r.id }), describeError(error));
+    }
+  }
+  return removed;
 }

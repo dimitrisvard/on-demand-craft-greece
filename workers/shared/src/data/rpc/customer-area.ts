@@ -6,8 +6,9 @@
 //   - Every statement requires that the order belongs to the account, is not cancelled and has no open reorder: a
 //     request made from it in the last REORDER_OPEN_MS that is still in status draft. So a second click, a second tab
 //     or a repeated call finds that request and answers it (created false).
-//   - At most REORDERS_PER_DAY a day and account.
-//   - The row in reorders marks the request for a fast quote and says which files are still to be copied.
+//   - At most REORDERS_PER_DAY a day and account. The row in reorders stays when the request is deleted (the customer may
+//     delete his drafts), so deleting gives no new attempt.
+//   - That row marks the request for a fast quote and says whether staff were told and which files are still to be copied.
 //   - The source and the event rfq_received are reported as for every other request.
 //
 // part_files_unhashed: stored files without a hash that the parts library needs, newest request first
@@ -59,9 +60,9 @@ export const createReorderRfq: RpcSpec = {
       },
     });
     w.statements.push({
-      sql: 'INSERT INTO "reorders" ("id", "rfq_id", "order_id", "order_number", "from_rfq_id", "user_id", "files_state", "files_missing", "created_at") '
-        + 'SELECT ?, r."id", ?, ?, ?, ?, ?, 0, ? FROM "rfqs" r WHERE r."id" = ?',
-      params: [id, order, textArg(args.p_order_number), from, uid, from === null ? 'done' : 'pending', nowText(rc.now), w.id],
+      sql: 'INSERT INTO "reorders" ("id", "rfq_id", "request_id", "order_id", "order_number", "from_rfq_id", "user_id", "language", "files_state", "files_missing", "created_at") '
+        + 'SELECT ?, r."id", r."id", ?, ?, ?, ?, ?, ?, 0, ? FROM "rfqs" r WHERE r."id" = ?',
+      params: [id, order, textArg(args.p_order_number), from, uid, textArg(payload.language), from === null ? 'done' : 'pending', nowText(rc.now), w.id],
     });
     const row = (await runBatch(rc.driver, w.statements))[w.rfqIndex].rows[0];
     if (row) {

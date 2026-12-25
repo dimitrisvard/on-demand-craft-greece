@@ -324,7 +324,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - **C31 Customer area:** Settings → Automation flags → **Order status, parts and reorder**. It is off, and customers see the portal as before.
   1. Switch it on, wait two minutes and sign in with a customer account of your own: Orders, one order, Parts.
   2. No production photo is visible at first. Open an order in the dashboard and press **Show in portal** on the approved photos the customer may see.
-  3. Press **Reorder** on a test order. A new request must arrive with "please quote fast", with the files and without prices. Delete it afterwards.
+  3. Press **Reorder** on a test order. A new request must arrive with "please quote fast", with the files and without prices. Delete it afterwards; its copied files are removed a few minutes later.
   4. Reorder reminders that were prepared earlier are now sent or come as cards. Check their waiting time first (C13, step 2).
   5. Customers without an account can open the page only when sign-in by e-mail link is on too.
   6. The list of parts fills slowly: old files are read ten at a time. Files that are only in the old storage do not appear.

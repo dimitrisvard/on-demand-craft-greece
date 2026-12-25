@@ -267,8 +267,9 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   order_mails: SERVER,
   order_photos: SERVER,
   order_reviews: SERVER,
-  // Roadmap WP 8.1: hashes of stored files (server only), and the requests made with "Reorder" (staff see the mark).
+  // Roadmap WP 8.1: hashes of stored files and prices as sent (server only), and the requests made with "Reorder" (staff see the mark).
   rfq_file_hashes: SERVER,
+  quote_sent_prices: SERVER,
   reorders: STAFF_READ,
   // Roadmap WP 7.6: rates of the public cost estimates (server only; the site hands out the ones that are active).
   public_estimate_rules: SERVER,

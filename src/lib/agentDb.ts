@@ -253,7 +253,7 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
     },
 
     async reorderRfqIds() {
-      return rowsOf(await client.from('reorders').select('rfq_id').order('created_at', { ascending: false }).limit(500) as Answer<Array<{ rfq_id: string }>>).map((r) => r.rfq_id);
+      return rowsOf(await client.from('reorders').select('rfq_id').order('created_at', { ascending: false }).limit(500) as Answer<Array<{ rfq_id: string | null }>>).flatMap((r) => r.rfq_id ?? []);
     },
 
     async listFlags() {

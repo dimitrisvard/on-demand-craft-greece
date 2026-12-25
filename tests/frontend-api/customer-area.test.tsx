@@ -38,7 +38,7 @@ const detail: AreaOrderDetail = {
 const library: PartsAnswer = {
   pending: 1, unavailable: 0,
   parts: [
-    { file: { id: 'f1', name: 'bracket.step', path: 'RFQ-1/p/bracket.step' }, other_files: [{ id: 'f2', name: 'drawing.pdf', path: 'RFQ-1/p/drawing.pdf' }], last_price: { unit_price: 9.5, quantity: 8, currency: 'EUR', day: '2026-11-01', source: 'order' }, uses: [{ rfq_id: 'r1', rfq_number: 'RFQ-1', order_id: ORDER, order_number: 'PO-1', quantity: 8, day: '2026-11-01' }] },
+    { file: { id: 'f1', name: 'bracket.step', path: 'RFQ-1/p/bracket.step' }, other_files: [{ id: 'f2', name: 'drawing.pdf', path: 'RFQ-1/p/drawing.pdf', rfq_number: 'RFQ-1' }, { id: 'f8', name: 'plan.pdf', path: 'RFQ-1/p/plan.pdf', rfq_number: 'RFQ-1' }, { id: 'f9', name: 'plan.pdf', path: 'RFQ-0/p/plan.pdf', rfq_number: 'RFQ-0' }], last_price: { unit_price: 9.5, quantity: 8, currency: 'EUR', day: '2026-11-01', source: 'order' }, uses: [{ rfq_id: 'r1', rfq_number: 'RFQ-1', order_id: ORDER, order_number: 'PO-1', quantity: 8, day: '2026-11-01' }] },
     { file: { id: 'f3', name: 'cover.step', path: 'RFQ-2/p/cover.step' }, other_files: [], last_price: null, uses: [{ rfq_id: 'r2', rfq_number: 'RFQ-2', order_id: null, order_number: null, quantity: null, day: null }] },
   ],
 };
@@ -145,6 +145,8 @@ describe('the parts library', () => {
     expect(c.textContent).toContain('Some files are still being added');
     expect(c.querySelector(`a[href="/customer/orders/${ORDER}"]`)?.textContent).toBe('PO-1');
     vi.spyOn(window, 'open').mockReturnValue(null);
+    // Two files of one name: each with its request.
+    expect([button('plan.pdf (RFQ-1)'), button('plan.pdf (RFQ-0)')].every(Boolean)).toBe(true);
     await act(async () => { button('drawing.pdf').click(); await flush(20); });
     expect(who.files).toEqual(['RFQ-1/p/drawing.pdf']);
     await act(async () => { typeInto(c.querySelector<HTMLInputElement>('input[type=search]')!, 'COVER'); });

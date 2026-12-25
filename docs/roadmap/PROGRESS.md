@@ -363,13 +363,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
 - **Parts library** (WP 8.1; WP 10.8 builds on it): `loadParts(engine, driver, ownContext(auth))` in `workers/ops/src/customer-area/parts.ts`
-  returns `{ parts, pending, unavailable }`: one entry per SHA-256 of a CAD file with `file`, `other_files` (same part), `last_price` (only from an
+  returns `{ parts, pending, unavailable }`: one entry per SHA-256 of a CAD file with `file`, `other_files` (same part; two of one name = different content), `last_price` (only from an
   order or a sent quote) and `uses` (newest first). The merge is the pure `partsLibrary()` in `shared/src/business/customer-area.ts`. A file's hash is
   `rfq_files.sha256`, else `rfq_file_hashes.sha256` (`state` `ok`). The browser never gets a hash.
 - **Rows as the customer:** `ownContext(auth)` cuts a login down to the customer class (also staff and partners), `ownRows()` reads
   requests, files, orders and items with it under the row policies. Tables without a customer policy: only by ids found that way, named fields only.
 - **Files to another request:** `copyReorderFiles()` (`customer-area/files.ts`) copies the object and gives it a new row; the ids follow from the source, so a
-  repeat copies nothing. Never point a second request at the same path: the download check goes by the request in the path.
+  repeat copies nothing. The copies of a deleted reorder go with `removeCopies()`. Never point a second request at the same path: the download check goes by the request in the path.
 - **A photo for the customer:** `order_photos.customer_released_at` (actions `release_photo`, `withdraw_photo` of `order-updates`). `approved_at` means "may go
   with a mail" and is not enough for the portal.
 - **Pages of the area:** `<AreaPage>` (`components/customer-portal/AreaPage.tsx`) does the flag, the sign-in with the way back and the frame.
@@ -413,12 +413,15 @@ What visitors can see without a switch; newest last.
   part answers like one that does not exist. Answers carry named fields: no partner, cost, margin, note, unsent quote or hash.
 - **Steps** come from the status events and the state of the order. A mail counts only when it was sent. An old order without events shows the step without a date.
 - **Photos:** none is visible by itself. Staff press "Show in portal" on the order page, for a photo that is already approved.
-- **Last price:** from the customer's order or a sent quote, with day and quantity and "not an offer". A price for a choice of several quantities or one that
+- **Last price:** from the customer's order or a sent quote, with day and quantity and "not an offer". When staff mark a request as sent, its prices are kept in
+  `quote_sent_prices` (also while the flag is off), so a later change, a refusal or "Mark as Received" does not touch them. A quote sent by hand before this
+  deploy has no such row: its price shows only while the request is not changed again. A price for a choice of several quantities or one that
   fits no single file is not shown.
 - **Old files:** no backfill. Only files of customers with an account are read, 10 a tick by the job `part_hashes`, and 10 more when a customer opens
   his library; the page says that files are still being added. Files over 100 MB or only in the old store are written down as not available and never tried again.
 - **Reorder:** a new request through `create_public_rfq`, from the parts of the order without any price (`partsWithoutPrices()`), files copied. One per order
-  within 14 days while it is open, also on a double click; at most 10 a day per account. Staff see "Reorder of PO-..., please quote fast" in the mail and on Telegram,
+  within 14 days while it is open, also on a double click; at most 10 a day per account, deleted ones included. The messages go out before the files are copied;
+  the dispatcher sends or copies what was cut off. When the request is deleted, its file copies are removed within minutes. Staff see "Reorder of PO-..., please quote fast" in the mail and on Telegram,
   a badge in the list and a card on the request, with the number of files that could not be copied.
 - **Reminder of WP 4.4** links to the order page. Flag off, or no account and sign-in by link off: it stays `prepared` as before. A card that waits
   while the flag is switched off is not sent. A sign-in link asked for from an order page leads back to it.
@@ -426,7 +429,7 @@ What visitors can see without a switch; newest last.
   SQLite, storage in memory). Chromium with a stubbed server: the three pages in 14 languages at 390 px and in English at 1280 px, no sideways scrolling;
   Reorder by keyboard, two presses, one request.
 - **Not checked:** real files in R2, a real mail, the pages against a running Worker, the translations by native speakers.
-- **Flag:** `portal.customer_area`, off. **Owner steps:** C31. **Migrations:** two, the tables `rfq_file_hashes` and `reorders` with the column
+- **Flag:** `portal.customer_area`, off. **Owner steps:** C31. **Migrations:** two, the tables `rfq_file_hashes`, `reorders` and `quote_sent_prices` with the column
   `order_photos.customer_released_at`, and the flag row. Additive. **Deploy:** pending; ops first, then site.
 
 ### WP 10.1 and WP 7.3 landed after WP 10.4 and WP 6.2

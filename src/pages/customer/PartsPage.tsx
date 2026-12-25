@@ -34,10 +34,11 @@ export default function PartsPage() {
     const o = { price: formatMoney(p.unit_price, p.currency, lang), qty: p.quantity, date: formatDay(p.day, lang) };
     return p.source === 'order' ? t('mh_area_price_order', 'Last order, {{date}}: {{price}} each, quantity {{qty}}', o) : t('mh_area_price_quote', 'Last quote, {{date}}: {{price}} each, quantity {{qty}}', o);
   };
-  const fileButton = (f: PartFile) => (
+  // Two files of one name are different ones, for example two revisions of a drawing: say which request each came with.
+  const fileButton = (f: PartFile, _i: number, all: PartFile[]) => (
     <li key={f.id}>
       <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer mh-small inline-flex items-center gap-1.5 min-h-[44px] text-left [overflow-wrap:anywhere]" onClick={() => void open(f.path)}>
-        <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />{f.name}
+        <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />{f.name}{f.rfq_number && all.some((x) => x.id !== f.id && x.name === f.name) ? ` (${f.rfq_number})` : ''}
       </button>
     </li>
   );

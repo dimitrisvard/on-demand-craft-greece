@@ -43,7 +43,9 @@
 //                 gated: it runs with site.drawing_check off, too
 //   part_hashes   hashes of customers' part files for the parts library, 10 a tick (src/customer-area/files.ts); nothing is
 //                 read while portal.customer_area is off
-//   reorder_files  files of a reorder that the run after the click left over. Not gated: the request exists
+//   reorder_notices  the mails about a reorder that the run after the click left over (src/customer-area/notice.ts)
+//   reorder_files  its files, the same way (files.ts). Both not gated: the request exists
+//   reorder_cleanup  file copies of reorders whose request was deleted
 //   poller        cron/gmail-poller.ts (its own run row, agent quote.reply_poller), last, so every other job of the
 //                 tick has finished before it reads mail
 // Rules
@@ -61,7 +63,9 @@ import { decidedCard, type CardV1 } from '../agents/cards/index';
 import { DEFAULT_TENANT_ID, readFlag, type AgentFlagKey } from '../agents/flags';
 import { checkMonthlyCap } from '../agents/monthly-cap';
 import { closeRun, MONTHLY_CAP, usageFromRow } from '../agents/runs';
-import { finishCopies, sweepHashes } from '../customer-area/files';
+import { d1Driver } from '../../../shared/src/data/driver';
+import { finishCopies, removeCopies, sweepHashes } from '../customer-area/files';
+import { sendMissedNotices } from '../customer-area/notice';
 import type { Db } from '../db/postgrest';
 import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
@@ -116,6 +120,8 @@ export interface DispatcherReport {
   drawing_checks_deleted: number;
   part_files_hashed: number;
   reorders_finished: number;
+  reorders_announced: number;
+  reorder_copies_removed: number;
   errors: string[];
 }
 
@@ -376,7 +382,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, drawing_checks_deleted: 0, part_files_hashed: 0, reorders_finished: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, drawing_checks_deleted: 0, part_files_hashed: 0, reorders_finished: 0, reorders_announced: 0, reorder_copies_removed: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -394,6 +400,8 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['reddit_replies', async () => { report.reddit_replies_queued = await queueRedditReplies(env, ports, now); }],
     ['chat_cleanup', async () => { report.chats_deleted = Number((await ports.db.rpc<{ sessions_deleted?: number }>('chat_cleanup', { p_now: now.toISOString() }))?.sessions_deleted ?? 0); }],
     ['drawing_checks', async () => { report.drawing_checks_deleted = await cleanChecks(ports.db, env.PRIVATE_FILES, now); }],
+    ['reorder_notices', async () => { const { DB } = env as { DB?: D1Database }; report.reorders_announced = await sendMissedNotices({ env, db: ports.db, driver: DB ? d1Driver(DB) : null, mailer: ports.mailer }, now); }],
+    ['reorder_cleanup', async () => { report.reorder_copies_removed = await removeCopies(env, ports.db, now); }],
     ['reorder_files', async () => { report.reorders_finished = await finishCopies(env, ports.db, now); }],
     ['part_hashes', async () => { report.part_files_hashed = await sweepHashes(env, ports.db, now); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],

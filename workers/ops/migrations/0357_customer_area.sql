@@ -16,20 +16,32 @@ CREATE TABLE "rfq_file_hashes" (
 
 CREATE TABLE "reorders" (
   "id" TEXT NOT NULL,
-  "rfq_id" TEXT NOT NULL,
+  "rfq_id" TEXT,
+  "request_id" TEXT NOT NULL,
   "order_id" TEXT,
   "order_number" TEXT,
   "from_rfq_id" TEXT,
   "user_id" TEXT NOT NULL,
+  "language" TEXT,
+  "notified_at" TEXT,
   "files_state" TEXT NOT NULL DEFAULT 'pending',
   "files_missing" INTEGER NOT NULL DEFAULT 0,
   "created_at" TEXT NOT NULL,
   CONSTRAINT "reorders_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "reorders_rfq_id_key" UNIQUE ("rfq_id"),
-  CONSTRAINT "reorders_rfq_id_fkey" FOREIGN KEY ("rfq_id") REFERENCES "rfqs" ("id") ON DELETE CASCADE,
+  CONSTRAINT "reorders_rfq_id_fkey" FOREIGN KEY ("rfq_id") REFERENCES "rfqs" ("id") ON DELETE SET NULL,
   CONSTRAINT "reorders_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "orders" ("id") ON DELETE SET NULL,
   CONSTRAINT "reorders_from_rfq_id_fkey" FOREIGN KEY ("from_rfq_id") REFERENCES "rfqs" ("id") ON DELETE SET NULL,
-  CONSTRAINT "reorders_files_state_check" CHECK ("files_state" IN ('pending', 'done'))
+  CONSTRAINT "reorders_files_state_check" CHECK ("files_state" IN ('pending', 'done', 'removed'))
+);
+
+CREATE TABLE "quote_sent_prices" (
+  "rfq_id" TEXT NOT NULL,
+  "sent_at" TEXT NOT NULL,
+  "currency" TEXT,
+  "prices" TEXT NOT NULL CONSTRAINT "quote_sent_prices_prices_json" CHECK (json_valid("prices")),
+  CONSTRAINT "quote_sent_prices_pkey" PRIMARY KEY ("rfq_id"),
+  CONSTRAINT "quote_sent_prices_rfq_id_fkey" FOREIGN KEY ("rfq_id") REFERENCES "rfqs" ("id") ON DELETE CASCADE
 );
 
 ALTER TABLE "order_photos" ADD COLUMN "customer_released_at" TEXT;

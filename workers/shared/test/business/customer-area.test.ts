@@ -1,6 +1,6 @@
 // Rules of the customer area (roadmap WP 8.1): the steps of an order, and which file is a part with which price.
 import { describe, expect, it } from 'vitest';
-import { orderOfPath, orderPath, orderTimeline, partsLibrary, SENT_TOLERANCE_MS, type LibraryRows } from '../../src/business/customer-area';
+import { orderOfPath, orderPath, orderTimeline, partsLibrary, SENT_TOLERANCE_MS, sentPrices, type LibraryRows } from '../../src/business/customer-area';
 
 const ID = '50000000-0000-4000-8000-000000000001';
 
@@ -32,6 +32,32 @@ describe('partsLibrary', () => {
     const at = (ms: number) => [{ ...rows().rfqs[0], updated_at: new Date(Date.parse(sent[0].created_at) + ms).toISOString() }];
     expect(only({ sent, rfqs: at(SENT_TOLERANCE_MS) }).last_price).not.toBeNull();
     expect(only({ sent, rfqs: at(SENT_TOLERANCE_MS + 1) }).last_price).toBeNull();
+  });
+  it('prices kept at the sending stay, whatever becomes of the request; the e-mailed offer still comes first', () => {
+    const later = [{ ...rows().rfqs[0], status: 'rejected', updated_at: '2027-01-01T00:00:00Z', parts_details: [{ id: 'p', product_name: 'A', quantity: 99, unit_price: 8 }] }];
+    const kept = (prices: unknown) => [...sent, { rfq_id: 'r', created_at: '2026-12-03T10:00:00Z', currency: 'USD', prices }];
+    const price = { unit_price: 3, quantity: 10, currency: 'USD', day: '2026-12-03', source: 'quote' };
+    const prices = sentPrices(rows().rfqs[0].parts_details);
+    expect(prices).toEqual([{ part_id: 'p', quantity: 10, unit_price: 3 }]);
+    expect(only({ rfqs: later, sent: kept(JSON.stringify(prices)) }).last_price).toEqual(price);
+    expect(only({ rfqs: later, sent: kept(prices).reverse() }).last_price).toEqual(price);
+    // A part added afterwards had no price in that quote, and the current one is not taken for it.
+    for (const other of [[], [{ part_id: 'x', quantity: 1, unit_price: 1 }], 'x', null]) expect(only({ sent: kept(other) }).last_price).toBeNull();
+    const offers = [{ rfq_id: 'r', offer_date: '2026-12-02', created_at: '2026-12-01', pricing: { lines: [{ part_id: 'p', qty: 20, unit_price: 2.5 }] } }];
+    expect(only({ offers, sent: kept(prices) }).last_price?.unit_price).toBe(2.5);
+    expect(sentPrices([{ id: 'a', quantity: 1, unit_price: 0 }, { quantity: 2, unit_price: 5 }, { id: 's', quantity: 1, unit_price: 9, original_values: { source: 'quality_document' } }])).toEqual([{ part_id: null, quantity: 2, unit_price: 5 }]);
+  });
+  it('two drawings of one name are both listed when their content differs or is not known, each with its request; the same one once', () => {
+    const f = rows().files[0];
+    const old = { ...rows().rfqs[0], id: 'q', rfq_number: 'RFQ-0', created_at: '2026-11-01' };
+    const names = (a: string | null, b: string | null) => {
+      const l = partsLibrary(rows({ sent, rfqs: [rows().rfqs[0], old], files: [f, { ...f, id: 'd', file_name: 'd.pdf', sha256: a }, { ...f, id: 'f0', rfq_id: 'q' }, { ...f, id: 'd0', rfq_id: 'q', file_name: 'd.pdf', sha256: b }] })).parts;
+      expect(l).toHaveLength(1);
+      return l[0].other_files.map((x) => [x.name, x.rfq_number]);
+    };
+    expect(names('v2', 'v1')).toEqual([['d.pdf', 'RFQ-1'], ['d.pdf', 'RFQ-0']]);
+    expect(names('v2', null)).toHaveLength(2);
+    expect(names('v1', 'v1')).toEqual([['d.pdf', 'RFQ-1']]);
   });
   it('the e-mailed offer counts with its own numbers, not the request as it is now', () => {
     const offers = [{ rfq_id: 'r', offer_date: '2026-12-02', created_at: '2026-12-01', pricing: JSON.stringify({ lines: [{ part_id: 'p', qty: 20, unit_price: 2.5, cost: 1 }] }) }];

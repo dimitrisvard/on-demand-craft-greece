@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0357_customer_area+1fb151bfa712',
+  version: '0357_customer_area+224c38d4a16a',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2132,6 +2132,21 @@ export const SCHEMA: SchemaMeta = {
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
+    quote_sent_prices: {
+      name: 'quote_sent_prices', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'quote_sent_prices_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'sent_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'currency', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'prices', kind: 'json', pgType: 'jsonb', nullable: false, default: null },
+      ],
+    },
     quote_workflows: {
       name: 'quote_workflows', kind: 'table', origin: 'agent_layer', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2177,18 +2192,21 @@ export const SCHEMA: SchemaMeta = {
       primaryKey: ['id'],
       uniques: [['rfq_id']],
       foreignKeys: [
-        { name: 'reorders_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+        { name: 'reorders_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'SET NULL' },
         { name: 'reorders_order_id_fkey', columns: ['order_id'], refTable: 'orders', refColumns: ['id'], onDelete: 'SET NULL' },
         { name: 'reorders_from_rfq_id_fkey', columns: ['from_rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'SET NULL' },
       ],
       conflictAliases: {},
       columns: [
         { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
-        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'request_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
         { name: 'order_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
         { name: 'order_number', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'from_rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
         { name: 'user_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'notified_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'files_state', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
         { name: 'files_missing', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
@@ -3231,6 +3249,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   quote_outcomes: [
     { name: 'quote_outcomes_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'quote_outcomes_once_key', columns: ['rfq_id', 'quote_version', 'source'], primary: false, where: null, expression: false },
+  ],
+  quote_sent_prices: [
+    { name: 'quote_sent_prices_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
   ],
   quote_workflows: [
     { name: 'quote_workflows_pkey', columns: ['id'], primary: true, where: null, expression: false },

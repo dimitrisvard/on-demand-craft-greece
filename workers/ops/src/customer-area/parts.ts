@@ -43,13 +43,14 @@ export async function loadParts(engine: DataEngine, driver: SqlDriver, own: Auth
     ownRows<LibraryItem>(engine, own, 'order_items', 'order_id,product_name,quantity,unit_price', []),
   ]);
   const ids = JSON.stringify(rfqs.map((r) => r.id));
-  const [offers, sent, hashes] = await Promise.all([
+  const [offers, sent, prices, hashes] = await Promise.all([
     driver.all({
       sql: 'SELECT q."rfq_id", q."offer_date", q."created_at", q."pricing" FROM "quote_workflows" q WHERE q."rfq_id" IN (SELECT value FROM json_each(?)) AND q."sent_at" IS NOT NULL AND q."status" <> \'cancelled\''
         + ' ORDER BY q."quote_version", q."created_at"',
       params: [ids],
     }),
     driver.all({ sql: 'SELECT "subject_id" AS "rfq_id", max("created_at") AS "created_at" FROM "business_events" WHERE "type" = \'quote_sent\' AND "subject_type" = \'rfq\' AND "subject_id" IN (SELECT value FROM json_each(?)) GROUP BY "subject_id"', params: [ids] }),
+    driver.all({ sql: 'SELECT "rfq_id", "sent_at" AS "created_at", "currency", "prices" FROM "quote_sent_prices" WHERE "rfq_id" IN (SELECT value FROM json_each(?))', params: [ids] }),
     driver.all({ sql: 'SELECT "file_id", "sha256", "state" FROM "rfq_file_hashes" WHERE "file_id" IN (SELECT value FROM json_each(?))', params: [JSON.stringify(files.map((f) => f.id))] }),
   ]);
   const hash = new Map(hashes.rows.map((h) => [String(h.file_id), h]));
@@ -61,6 +62,6 @@ export async function loadParts(engine: DataEngine, driver: SqlDriver, own: Auth
     }),
     // Ascending by version: the last one of a request wins.
     offers: offers.rows as unknown as LibraryOffer[],
-    sent: sent.rows as unknown as LibrarySent[],
+    sent: [...sent.rows, ...prices.rows] as unknown as LibrarySent[],
   });
 }

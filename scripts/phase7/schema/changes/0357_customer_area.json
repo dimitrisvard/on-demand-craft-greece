@@ -1,5 +1,5 @@
 {
-  "description": "Roadmap WP 8.1: rfq_file_hashes (hash of a file whose rfq_files row has none; server only), reorders (requests a customer made from an order; staff read) and order_photos.customer_released_at (staff showed the photo to the customer; null = not shown).",
+  "description": "Roadmap WP 8.1: rfq_file_hashes (hash of a file whose rfq_files row has none; server only), reorders (requests a customer made from an order; staff read), quote_sent_prices (prices of the last quote sent by hand; server only) and order_photos.customer_released_at (staff showed the photo to the customer; null = not shown).",
   "operations": [
     {
       "op": "create_table",
@@ -73,7 +73,7 @@
         "origin": "internal",
         "source": "docs/roadmap/PLAN.md WP 8.1",
         "notes": [
-          "One quote request a customer made with \"Reorder\" (rpc create_reorder_rfq). It marks the request for a fast quote; it is no order and no price. user_id: the account that asked. files_state: pending while the files of from_rfq_id are being copied, then done; files_missing: files that could not be copied and are only with the earlier request."
+          "One quote request a customer made with \"Reorder\" (rpc create_reorder_rfq). It marks the request for a fast quote; it is no order and no price. user_id: the account that asked. The row stays when the request is deleted (rfq_id becomes null): it counts for the daily limit, and request_id, the id the request had, names the folder of its file copies, which the dispatcher then removes. files_state: pending while the files of from_rfq_id are being copied, then done; removed once the copies of a deleted request are gone. files_missing: files that could not be copied and are only with the earlier request. notified_at: when staff were told; language: of the confirmation to the customer."
         ],
         "columns": [
           {
@@ -84,6 +84,12 @@
           },
           {
             "name": "rfq_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "request_id",
             "type": "uuid",
             "nullable": false,
             "default": null
@@ -110,6 +116,18 @@
             "name": "user_id",
             "type": "uuid",
             "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "notified_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
             "default": null
           },
           {
@@ -156,7 +174,7 @@
             "ref_columns": [
               "id"
             ],
-            "on_delete": "CASCADE",
+            "on_delete": "SET NULL",
             "on_update": "NO ACTION"
           },
           {
@@ -189,9 +207,69 @@
         "checks": [
           {
             "name": "reorders_files_state_check",
-            "sqlite": "\"files_state\" IN ('pending', 'done')"
+            "sqlite": "\"files_state\" IN ('pending', 'done', 'removed')"
           }
         ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "quote_sent_prices",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 8.1",
+        "notes": [
+          "Prices and quantities of a request at the moment staff marked it as sent (workers/ops/src/business/row-events.ts), for the last price in the parts library. The request itself can change afterwards. One row per request, the last sending. prices: [{part_id, quantity, unit_price}]. Quotes e-mailed by the quote workflow keep theirs in quote_workflows.pricing. Goes with its request."
+        ],
+        "columns": [
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "sent_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "prices",
+            "type": "jsonb",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "quote_sent_prices_pkey",
+          "columns": [
+            "rfq_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "quote_sent_prices_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE",
+            "on_update": "NO ACTION"
+          }
+        ],
+        "checks": []
       }
     },
     {

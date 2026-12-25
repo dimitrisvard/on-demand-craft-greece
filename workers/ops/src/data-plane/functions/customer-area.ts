@@ -13,7 +13,7 @@
 //   - Named fields only. Never in an answer: a partner, a cost, a note, a mail that waits or failed, an unsent quote, a
 //     file hash, a photo staff did not release.
 //   - "Reorder" makes one quote request per order at a time (rpc create_reorder_rfq), never an order, and says no price.
-//     Files are copied and staff are told after the answer.
+//     Staff are told and files are copied after the answer, in that order; the dispatcher does what is left over.
 //   - A file is downloaded through /api/s3 with its path, which checks the owner again and gives a link that expires.
 //   - Log lines: action, outcome and ids.
 
@@ -26,12 +26,12 @@ import { jsonResponse } from '../../../../shared/src/http/json';
 import { customerLanguage } from '../../../../shared/src/mail/customer-messages.js';
 import { readFlag } from '../../agents/flags';
 import { copyReorderFiles, HASH_FILES, hashFiles } from '../../customer-area/files';
+import { announceReorder } from '../../customer-area/notice';
 import { loadParts, ownContext, ownRows } from '../../customer-area/parts';
 import { COPIED_COLUMNS, reorderPayload } from '../../customer-area/reorder';
 import { DbError, type Db } from '../../db/postgrest';
 import { LOG_PREFIX } from '../../env';
 import { resendMailer } from '../../mail-out/resend';
-import { notifyNewRfq } from '../rfq-notify';
 import { callDb, readJsonObject, UUID_PATTERN } from './auth-gate';
 import type { FnContext } from './registry';
 
@@ -72,9 +72,11 @@ function partLine(part: Record<string, unknown>, quantity: number | null): AreaO
 }
 
 async function openReorder(fc: FnContext, db: Db, own: AuthContext, order: Order): Promise<AreaOrderDetail['open_reorder']> {
-  const rows = await db.select<{ rfq_id: string }>('reorders', { columns: 'rfq_id', filters: [['order_id', 'eq', order.id], ['user_id', 'eq', String(own.uid)], ['created_at', 'gte', new Date(fc.now().getTime() - REORDER_OPEN_MS).toISOString()]], order: [{ column: 'created_at', ascending: false }], limit: 10 });
-  if (rows.length === 0) return null;
-  const [rfq] = await ownRows<{ id: string; rfq_number: string | null }>(fc.engine, own, 'rfqs', 'id,rfq_number', [['id', 'in', rows.map((r) => r.rfq_id)], ['status', 'eq', 'draft']], 1);
+  const rows = await db.select<{ rfq_id: string | null }>('reorders', { columns: 'rfq_id', filters: [['order_id', 'eq', order.id], ['user_id', 'eq', String(own.uid)], ['created_at', 'gte', new Date(fc.now().getTime() - REORDER_OPEN_MS).toISOString()]], order: [{ column: 'created_at', ascending: false }], limit: 10 });
+  // Without the ones whose request was deleted.
+  const ids = rows.flatMap((r) => r.rfq_id ?? []);
+  if (ids.length === 0) return null;
+  const [rfq] = await ownRows<{ id: string; rfq_number: string | null }>(fc.engine, own, 'rfqs', 'id,rfq_number', [['id', 'in', ids], ['status', 'eq', 'draft']], 1);
   return rfq ? { rfq_id: rfq.id, rfq_number: rfq.rfq_number } : null;
 }
 
@@ -127,15 +129,21 @@ async function parts(fc: FnContext, own: AuthContext): Promise<Response> {
   return answer(200, { ...library, parts: library.parts.map(({ sha256: _hash, ...p }) => p) } satisfies PartsAnswer);
 }
 
-/** After the answer: the files, then the mails. A failure of one does not stop the other; the dispatcher finishes the files. */
+/** After the answer: the messages, then the files, which can take longer than this run lives. One failing does not stop the other. */
 async function afterReorder(fc: FnContext, reorderId: string, rfqId: string, language: string, orderNumber: string): Promise<void> {
   const db = callDb(fc);
-  try {
-    await copyReorderFiles(fc.env, db, reorderId, fc.now());
-  } catch (error) {
-    console.error(formatLogLine(LOG_PREFIX, 'fn customer area', { action: 'copy_files', rfq_id: rfqId }), describeError(error));
+  const mailer = resendMailer({ apiKey: fc.env.RESEND_API_KEY, baseUrl: fc.env.RESEND_API_BASE });
+  const steps: Array<[string, () => Promise<unknown>]> = [
+    ['notify', () => announceReorder({ env: fc.env, driver: fc.driver, db, mailer }, { id: reorderId, rfq_id: rfqId, order_number: orderNumber, language }, fc.now())],
+    ['copy_files', () => copyReorderFiles(fc.env, db, reorderId, fc.now())],
+  ];
+  for (const [action, run] of steps) {
+    try {
+      await run();
+    } catch (error) {
+      console.error(formatLogLine(LOG_PREFIX, 'fn customer area', { action, rfq_id: rfqId }), describeError(error));
+    }
   }
-  await notifyNewRfq({ env: fc.env, driver: fc.driver, db, mailer: resendMailer({ apiKey: fc.env.RESEND_API_KEY, baseUrl: fc.env.RESEND_API_BASE }) }, rfqId, { language, reorder_of: orderNumber });
 }
 
 async function reorder(request: Request, fc: FnContext, own: AuthContext): Promise<Response> {
