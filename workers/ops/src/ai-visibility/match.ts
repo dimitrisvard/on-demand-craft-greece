@@ -6,7 +6,7 @@
 //     Written apart, both words need their capital letters: "10 microns hub runout" is a measure. "micron", "microns",
 //     "Micron Hub" and "micronshub.com" are not us.
 //   - Position = our place in the list of recommended companies, from 1; null when only the text names us.
-//   - Other companies: at most MAX_NAMES names, letters, digits and a few signs only, no address; not checked to exist.
+//   - Other companies: at most MAX_NAMES names, letters, digits and a few signs only, no address or telephone number; not checked to exist.
 //   - The excerpt has at most EXCERPT_MAX characters, around our name when it is there, without mail addresses and telephone numbers.
 
 export const MAX_NAMES = 10;
@@ -18,6 +18,9 @@ const EDGE_AFTER = '(?![\\p{L}\\p{N}])';
 const APART = new RegExp(`${EDGE_BEFORE}(?:Microns[ -]Hub|MICRONS[ -]HUB)${EDGE_AFTER}`, 'u');
 // Another ending than .eu is another company.
 const TOGETHER = new RegExp(`${EDGE_BEFORE}micronshub(?:\\.eu|(?!\\.[a-z]{2}))${EDGE_AFTER}`, 'iu');
+
+/** At least nine digits and separators in a row, as 01.23.45.67.89, +49 30 1234 5678 or (030) 123-4567. */
+const PHONE = /\+?\d[\d ().\/-]{7,}\d/g;
 
 /** One line without control and invisible characters. */
 const plain = (text: string): string => text.normalize('NFKC').replace(/[\p{Cf}]/gu, '').replace(/[\p{Cc}\s]+/gu, ' ').replace(/[\u2010-\u2012]/g, '-').trim();
@@ -34,7 +37,7 @@ export const namesUs = (text: string): boolean => namedAt(text) >= 0;
 export function cleanName(raw: string): string | null {
   const text = plain(raw);
   if (/@|:\/\/|www\./i.test(text)) return null;
-  const name = text.replace(/[^\p{L}\p{M}\p{N} .,&'’+()/-]/gu, '').replace(/ +/g, ' ').trim().slice(0, NAME_MAX).trim();
+  const name = text.replace(PHONE, ' ').replace(/[^\p{L}\p{M}\p{N} .,&'’+()/-]/gu, '').replace(/ +/g, ' ').trim().slice(0, NAME_MAX).trim();
   return /\p{L}/u.test(name) && name.length >= 2 ? name : null;
 }
 
@@ -43,7 +46,7 @@ export function excerptOf(answer: string): string {
   const at = namedAt(answer);
   const from = at > EXCERPT_MAX / 2 ? at - EXCERPT_MAX / 2 : 0;
   // Removed before the cut: half an address would not be recognised.
-  const hide = (t: string): string => t.replace(/[^\s@]+@[^\s@]+/g, '[address]').replace(/\+?\d[\d ()/-]{7,}\d/g, '[number]');
+  const hide = (t: string): string => t.replace(/[^\s@]+@[^\s@]+/g, '[address]').replace(PHONE, '[number]');
   return hide(from === 0 ? text : text.slice(text.lastIndexOf(' ', from) + 1)).slice(0, EXCERPT_MAX).trim();
 }
 

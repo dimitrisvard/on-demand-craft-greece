@@ -394,6 +394,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   2. Settings → Automation flags → content → **Do AI assistants name us?**: switch it on. It may spend 1 USD a month; about 24 AI calls a week should stay below that.
   3. It runs on Mondays before the weekly report; the line is under "Content". It shows what the model has learned about us, **not** what ChatGPT or Google answer today,
      and it can stay at 0 for months. Look at it over many weeks, not from one week to the next.
+     "Incomplete" in the line means that not every question was answered that week; do not compare that share with other weeks.
 
 ## D. After each deploy (5 minutes)
 

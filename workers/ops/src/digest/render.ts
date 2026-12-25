@@ -96,8 +96,10 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
     add('costs', `${c.label}: this month so far (now)`, `${usd(c.spent_cents)} ${c.cap_cents === null ? '(no cap)' : `of ${usd(c.cap_cents)}`}${unpriced}`);
   }
   // WP 9.3: a share of varying answers, no proof; the label says what is measured.
+  // Fewer answers than planned (cap, time, refusals) are another mix of questions, so the line says it.
   const ai = a.ai_visibility;
-  if (ai) add('content', 'AI answers that name us (what the model knows, not what ChatGPT shows today)', `${ai.named} of ${ai.answers} (${Math.round((100 * ai.named) / ai.answers)} %)${ai.best_position === null ? '' : `, best place ${ai.best_position}`}, asked ${ai.asked_on}, model ${ai.models.join(', ')}`);
+  const aiGap = !ai || ai.planned === ai.answers ? '' : ai.planned === null ? ', the run did not end' : `, incomplete: ${ai.planned} answers planned`;
+  if (ai) add('content', 'AI answers that name us (what the model knows, not what ChatGPT shows today)', `${ai.named} of ${ai.answers} (${Math.round((100 * ai.named) / ai.answers)} %)${aiGap}${ai.best_position === null ? '' : `, best place ${ai.best_position}`}, asked ${ai.asked_on}, model ${ai.models.join(', ')}`);
   add('mail_forms', 'mails bounced', a.mail.bounced);
   add('mail_forms', 'mails marked as spam', a.mail.complained);
   for (const [form, reasons] of Object.entries(a.forms)) {

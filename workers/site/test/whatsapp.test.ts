@@ -5,6 +5,7 @@ import { t } from '../../../middleware/i18n';
 import { withWhatsappBlock } from '../../../middleware/renderers/whatsappBlock';
 import { localizedPath } from '../../../middleware/slugs';
 import { LANGUAGES } from '../../../middleware/types';
+import { handleSiteFlags } from '../src/site-flags';
 import { readWhatsapp, whatsappHead } from '../src/whatsapp';
 import { MemoryKV } from './helpers/kv';
 import { firstDiff, runWorker } from './helpers/seo-harness';
@@ -56,6 +57,13 @@ describe('pages', () => {
   });
 
   it('a page without "Direct contact" stays as it is', () => expect(withWhatsappBlock('<p>x</p>', 'en', NUMBER)).toBe('<p>x</p>'));
+
+  it('sign-in and portal pages carry no number; /api/site-flags names it while the switch is on, for a visit that began there', async () => {
+    for (const path of ['/en/login', '/customer/projects']) expect((await runWorker(path, { flags: on() })).outcome?.body ?? '').not.toContain('mh-whatsapp');
+    const flags = async (kv: MemoryKV) => ((await (await handleSiteFlags(new Request('https://www.micronshub.eu/api/site-flags'), { FLAGS: kv.asBinding() })).json()) as { flags: unknown }).flags;
+    expect(await flags(on())).toEqual({ 'site.whatsapp_link': { number: TYPED } });
+    expect(await flags(flagsOf({ enabled: false, value: { number: TYPED } }))).toEqual({});
+  });
 
   it("not on a tenant's domain", async () => {
     const env = { FLAGS: on().asBinding(), SITE_ORIGIN: 'https://www.micronshub.eu', PREVIEW_HOSTNAMES: '' };

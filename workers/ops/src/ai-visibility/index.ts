@@ -60,7 +60,8 @@ export function triesOf(value: AgentFlag['value']): number {
   return typeof n === 'number' && Number.isInteger(n) && n >= 1 ? Math.min(n, TRIES_MAX) : TRIES_DEFAULT;
 }
 
-/** Every question once, then every question again: a run that stops early has asked them evenly. */
+/** Every question once, then every question again. A run that stops early lacks the last ones, so the report says how many
+ *  answers were planned (digest/additions.ts). */
 export function plan(list: readonly Question[], tries: number): Array<{ q: Question; try_no: number }> {
   return Array.from({ length: tries }, (_, i) => list.map((q) => ({ q, try_no: i + 1 }))).flat().slice(0, MAX_CALLS);
 }

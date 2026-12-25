@@ -9,8 +9,7 @@
 //     under 1024 px. The contact page always shows it.
 //   - Both places say that Meta runs WhatsApp. The click is not counted: the consent banner asks for nothing of that kind.
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
-import { whatsappOfPage } from '@/lib/whatsapp';
+import { useWhatsappNumber } from '@/lib/whatsapp';
 import { whatsappHref } from '../../workers/shared/src/business/whatsapp';
 
 /** A speech bubble with a telephone in it: our own drawing, not the logo of WhatsApp. */
@@ -23,7 +22,7 @@ const Sign = ({ size }: { size: number }) => (
 
 export function WhatsappLink({ place, signedIn = false }: { place: 'header' | 'contact'; signedIn?: boolean }) {
   const { t } = useTranslation();
-  const number = whatsappOfPage(useLocation().pathname);
+  const number = useWhatsappNumber();
   if (!number) return null;
   const href = whatsappHref(number, t('mh_wa_text', 'Hello Microns Hub, I have a question about a part.'));
   const label = t('mh_wa_chat', 'Chat on WhatsApp');

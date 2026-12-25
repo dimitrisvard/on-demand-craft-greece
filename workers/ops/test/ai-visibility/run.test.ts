@@ -41,6 +41,8 @@ const rows = (sql: string) => sqlite.rows(sql) as Array<Record<string, unknown>>
 const answers = () => rows('SELECT * FROM ai_visibility_answers ORDER BY try_no, question_id');
 const theRun = () => rows("SELECT * FROM agent_runs WHERE agent = 'ai_visibility'")[0];
 const line = async () => additionRows(await collectAdditions(env, ports.db, reportWindow('2026-W53')!, clock.now())).filter((r) => r.figure.startsWith('AI answers'));
+const SQL = readFileSync(new URL('../../../../scripts/roadmap/digest-figures.v2.sql', import.meta.url), 'utf8').replaceAll("'now'", "'2026-12-28T06:30:00Z'");
+const spotCheck = () => rows(SQL).filter((r) => r.section === 'content').map((r) => ({ ...r }));
 
 beforeEach(() => {
   sqlite = createSqliteDriver();
@@ -95,8 +97,6 @@ describe('the weekly job', () => {
     setFlag(true);
     await tick();
     expect(await line()).toEqual([{ section: 'content', figure: 'AI answers that name us (what the model knows, not what ChatGPT shows today)', value: `${N / 2} of ${2 * N} (25 %), best place 2, asked 2026-12-28, model model-a` }]);
-    const SQL = readFileSync(new URL('../../../../scripts/roadmap/digest-figures.v2.sql', import.meta.url), 'utf8').replaceAll("'now'", "'2026-12-28T06:30:00Z'");
-    const spotCheck = () => rows(SQL).filter((r) => r.section === 'content').map((r) => ({ ...r }));
     expect(spotCheck()).toEqual(await line());
     setFlag(false);
     expect(spotCheck()).toEqual([]);
@@ -113,6 +113,12 @@ describe('the weekly job', () => {
     expect(calls).toHaveLength(6);
     expect(theRun()).toMatchObject({ status: 'succeeded' });
     expect(JSON.parse(String(theRun().output))).toMatchObject({ answers: 6, stopped: 'monthly_cap' });
+    // The report says that the share stands on a part of the questions.
+    expect((await line())[0].value).toBe(`2 of 6 (33 %), incomplete: ${2 * N} answers planned, best place 2, asked 2026-12-28, model model-a`);
+    expect(spotCheck()).toEqual(await line());
+    sqlite.exec("UPDATE agent_runs SET output = NULL WHERE agent = 'ai_visibility'");
+    expect((await line())[0].value).toMatch(/^2 of 6 \(33 %\), the run did not end, best/);
+    expect(spotCheck()).toEqual(await line());
     await tick(START + 7 * 86_400_000);
     // January has a new budget; a cap of 0 allows no call.
     setFlag(true, { max_cost_cents_per_month: 0 });
@@ -126,7 +132,7 @@ describe('the weekly job', () => {
     answer = (n) => (n === 0 ? { code: 'refusal' } : { answer: 'None.', companies: [] });
     await tick();
     expect(JSON.parse(String(theRun().output))).toMatchObject({ answers: N - 1, named: 0, failed: 1 });
-    expect((await line())[0].value).toMatch(new RegExp(`^0 of ${N - 1} \\(0 %\\), asked`));
+    expect((await line())[0].value).toMatch(new RegExp(`^0 of ${N - 1} \\(0 %\\), incomplete: ${N} answers planned, asked`));
 
     sqlite.exec("DELETE FROM agent_runs; DELETE FROM ai_visibility_answers");
     calls = [];

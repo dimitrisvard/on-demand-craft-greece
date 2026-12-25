@@ -11,7 +11,7 @@
 //   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
 //           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
 //   ai_visibility  answers of the newest measurement of WP 9.3, at most VISIBILITY_DAYS old (now): how many, how many name us,
-//           the best place, day and models. Only while its switch is on; null without an answer, so the line is left out.
+//           the best place, day and models, and how many answers the run had planned (from its output). Only while its switch is on; null without an answer, so the line is left out.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -93,7 +93,7 @@ export interface DigestAdditions {
   /** Missing in a result stored before WP 6.3. */
   directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
   /** Missing in a result stored before WP 9.3. */
-  ai_visibility?: { answers: number; named: number; best_position: number | null; asked_on: string; models: string[] } | null;
+  ai_visibility?: { answers: number; /** null = the run left no figures: it did not end. */ planned: number | null; named: number; best_position: number | null; asked_on: string; models: string[] } | null;
   needs_you: NeedItem[];
 }
 
@@ -151,13 +151,16 @@ export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Pr
 
 export async function collectAiVisibility(db: Db, now: Date): Promise<DigestAdditions['ai_visibility']> {
   const since = new Date(now.getTime() - VISIBILITY_DAYS * DAY_MS).toISOString();
-  const rows = await readAll<Row>(db, ANSWERS_TABLE, 'id,iso_week,model,named,position,created_at', [['created_at', 'gte', since]]);
+  const rows = await readAll<Row>(db, ANSWERS_TABLE, 'id,iso_week,model,named,position,agent_run_id,created_at', [['created_at', 'gte', since]]);
   const newest = rows.map((r) => String(r.iso_week)).sort().at(-1);
   const answers = rows.filter((r) => r.iso_week === newest).sort(byTime('created_at'));
   if (answers.length === 0) return null;
+  const runs = [...new Set(answers.flatMap((r) => (typeof r.agent_run_id === 'string' ? [r.agent_run_id] : [])))];
+  const outputs = runs.length > 0 ? await readAll<Row>(db, 'agent_runs', 'id,output', [['id', 'in', runs]]) : [];
+  const planned = outputs.flatMap((r) => { const n = (r.output as { planned?: unknown } | null)?.planned; return typeof n === 'number' ? [n] : []; });
   const places = answers.flatMap((r) => (typeof r.position === 'number' ? [r.position] : []));
   return {
-    answers: answers.length, named: answers.filter((r) => r.named === true).length, best_position: places.length > 0 ? Math.min(...places) : null,
+    answers: answers.length, planned: planned.length > 0 ? Math.max(...planned) : null, named: answers.filter((r) => r.named === true).length, best_position: places.length > 0 ? Math.min(...places) : null,
     asked_on: new Date(String(answers[0].created_at)).toISOString().slice(0, 10), models: [...new Set(answers.map((r) => String(r.model)))].sort(),
   };
 }

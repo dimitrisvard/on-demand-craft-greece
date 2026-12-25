@@ -413,7 +413,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Is a company named in a text?** (WP 9.3) `namesUs()` in `workers/ops/src/ai-visibility/match.ts` knows our name and address as whole words; `cleanName()` makes a company name
   from model output fit to be stored. A new buyer question: one entry in `questions.json` there, with a new id.
 - **Link to a chat of another service** (WP 9.1): `whatsappHref(number, text)` and `whatsappNumber()` in `workers/shared/src/business/whatsapp.ts`. A page reads the number from
-  a `<meta>` in the head that only the Worker writes (`workers/site/src/whatsapp.ts`, `src/lib/whatsapp.ts`): no request, and no shift while the page loads.
+  a `<meta>` in the head that only the Worker writes (`workers/site/src/whatsapp.ts`, `src/lib/whatsapp.ts`): no request, and no shift while the page loads. Without the tag, on a page the Worker did
+  not render (no `#seo-content`), `useWhatsappNumber()` asks `/api/site-flags`: copy this for anything that must also appear after an in-app change from sign-in or a portal.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
 ## Unflagged public changes
@@ -459,8 +460,9 @@ What visitors can see without a switch; newest last.
 
 - **Changed:** inline job `ai-visibility`, Mondays 04:25 UTC: 12 neutral buyer questions (en, de, fr, it; `ai-visibility/questions.json`), each asked twice, through the AI
   Gateway with the model of the route `extract`. Each answer is one row in `ai_visibility_answers`: week, question, try, model, named or not, our place in the list,
-  cleaned names of other companies, an excerpt of at most 300 characters.
-- **One line in the Monday brief** (section Content): "3 of 24 (13 %), best place 2, asked <date>, model <name>". It is absent while the switch is off or without an answer of the last 8 days.
+  cleaned names of other companies, an excerpt of at most 300 characters; telephone numbers and mail addresses are removed from both.
+- **One line in the Monday brief** (section Content): "3 of 24 (13 %), best place 2, asked <date>, model <name>". When answers are missing (cap, time, refusals) it says "incomplete: 24 answers planned", because the
+  mix of questions is another one then. It is absent while the switch is off or without an answer of the last 8 days.
 - **What it measures:** what the model has learned about us, not what ChatGPT or Google show today. Answers vary, so the line is a share, not a proof.
 - **No web search:** the search tool of the provider costs 10 USD per 1,000 searches plus tokens (its documentation, read 25 Dec) and does not work together with the
   structured answers of our gateway client. Nothing depends on Gemini.
@@ -481,6 +483,8 @@ What visitors can see without a switch; newest last.
 - **Where:** public pages under `/{lang}/`, except sign-in. Not on staff, portal, partner, signed or quote-link pages. `BlogPost.tsx` is untouched.
 - **The bar never gets a second row:** a sign without the word on phones; no link in the bar under 375 px, from 640 to 1023 px, and under 1024 px for signed-in
   visitors, because there is no room next to the call button. The contact page always shows it.
+- **Visits that begin on sign-in, a portal or an unknown address:** those pages carry no number, so the first public page opened from there without a reload asks
+  `/api/site-flags` once (the number is a public value of the switch). This one small request also happens while the switch is off. Never on a tenant's domain.
 - **The click is not counted:** the consent texts name nothing of that kind, so the source of a lead (WP 1.1) does not know WhatsApp.
 - **Checked:** tests of the number rules, the switch, the Worker (pages byte for byte as before while off), the components. In Chromium, on a trial merge with
   WP 5.2: 14 languages, with and without the call button, 375, 390, 768 and 1024 px: same height of the bar as without the link, no sideways scrolling, no request to Meta.

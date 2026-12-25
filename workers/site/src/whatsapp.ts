@@ -7,7 +7,8 @@
 // Rules
 //   - Only on the site's own host and on previews; a tenant's domain is another company.
 //   - Fail closed: flag off, a KV error, a malformed record or a number that is not valid = the page without the link.
-//   - Only pages the SEO handler answers get the tag (/{lang}/...): never dashboard, portals or pages behind a token.
+//   - Only pages the SEO handler answers get the tag (/{lang}/...): never dashboard, portals or pages behind a token. A visitor who goes
+//     from such a page to a public one without a page load gets the number from GET /api/site-flags (src/lib/whatsapp.ts).
 
 import { WHATSAPP_FLAG, whatsappNumber } from '../../shared/src/business/whatsapp';
 import type { Env } from './env';

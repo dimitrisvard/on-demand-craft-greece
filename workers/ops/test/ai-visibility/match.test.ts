@@ -32,6 +32,8 @@ describe('an answer', () => {
   it('names are untrusted text: no markup, address or control character, a limited length and number', () => {
     expect(cleanName('<b>Alpha</b>\u0000\u202e "x"')).toBe('bAlpha/b x');
     for (const bad of ['https://evil.example', 'www.evil.example', 'a@b.example', '123', '', '!!!', 'A']) expect(cleanName(bad)).toBeNull();
+    // A telephone number behind a name goes, the digits of a name stay.
+    expect(['Alpha +49 30 1234 5678', 'Beta 01.23.45.67.89 SARL', '3D Parts 2000'].map(cleanName)).toEqual(['Alpha', 'Beta SARL', '3D Parts 2000']);
     expect(cleanName('A'.repeat(500))).toHaveLength(NAME_MAX);
     expect(readAnswer({ answer: '', companies: Array.from({ length: 50 }, (_, i) => `Company ${i}`) }).competitors).toHaveLength(MAX_NAMES);
   });
@@ -42,6 +44,7 @@ describe('an answer', () => {
     expect(excerpt).toContain('Microns Hub');
     expect(excerpt.length).toBeLessThanOrEqual(EXCERPT_MAX);
     expect(readAnswer({ answer: 'Write to jane@alpha.example or call +49 30 1234 5678 today.', companies: [] }).excerpt).toBe('Write to [address] or call [number] today.');
+    expect(readAnswer({ answer: 'Appelez le 01.23.45.67.89 ou +33.1.23.45.67.89. Tolerance 0.05 mm, 1.500 parts.', companies: [] }).excerpt).toBe('Appelez le [number] ou [number]. Tolerance 0.05 mm, 1.500 parts.');
   });
 });
 

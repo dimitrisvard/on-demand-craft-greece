@@ -434,7 +434,8 @@ export const FLAG_REGISTRY = {
     settings: [{ field: 'per_day', label: 'English articles a day', type: 'number', min: 1, max: 100, help: 'The newest articles come first; each is done once.' }],
     cost: { agents: ['chat_questions'], default_cap_cents: 200 },
   },
-  // What the field means: workers/shared/src/business/whatsapp.ts. The page carries the number itself, so it is no public value.
+  // What the field means: workers/shared/src/business/whatsapp.ts. The number is public (the page carries it); a visit that began on a
+  // page without it asks GET /api/site-flags (src/lib/whatsapp.ts).
   'site.whatsapp_link': {
     group: 'website',
     label: 'WhatsApp link',
@@ -445,6 +446,7 @@ export const FLAG_REGISTRY = {
       { kind: 'value_format', field: 'number', pattern: /^\+[1-9](?:[\s()/.-]*\d){6,14}$/, first: 'Enter the number with + and the country code, for example +30 and then the number.' },
       { kind: 'value_format', field: 'number', pattern: /^(?!.*\(\s*0\s*\))/, first: 'Enter the number as it is dialled from abroad, without "(0)".' },
     ],
+    public_values: ['number'],
     settings: [{ field: 'number', label: 'WhatsApp number (with + and country code)', type: 'text', help: 'It must be registered in the free WhatsApp Business app. Set the greeting and the away message there first. Visitors can see the number.' }],
   },
   'agent.voice': {

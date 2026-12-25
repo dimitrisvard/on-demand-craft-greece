@@ -33,7 +33,11 @@ SELECT 'site', 'fixed in the week', CAST(count(*) AS TEXT) FROM "site_findings",
 )
 UNION ALL
 SELECT 'content', 'AI answers that name us (what the model knows, not what ChatGPT shows today)',
-  sum("named") || ' of ' || count(*) || ' (' || CAST(round(100.0 * sum("named") / count(*)) AS INTEGER) || ' %)' || coalesce(', best place ' || min("position"), '')
+  sum("named") || ' of ' || count(*) || ' (' || CAST(round(100.0 * sum("named") / count(*)) AS INTEGER) || ' %)'
+    || coalesce((SELECT CASE WHEN r.planned IS NULL THEN ', the run did not end' WHEN r.planned <> r.answers THEN ', incomplete: ' || r.planned || ' answers planned' END
+      FROM (SELECT max(json_extract("output", '$.planned')) AS planned, (SELECT count(*) FROM "ai_visibility_answers" WHERE "iso_week" = w.iso_week) AS answers
+        FROM "agent_runs" WHERE "id" IN (SELECT "agent_run_id" FROM "ai_visibility_answers" WHERE "iso_week" = w.iso_week)) AS r), '')
+    || coalesce(', best place ' || min("position"), '')
     || ', asked ' || date(min("created_at")) || ', model ' || (SELECT group_concat("model", ', ') FROM (SELECT DISTINCT "model" FROM "ai_visibility_answers" WHERE "iso_week" = w.iso_week ORDER BY 1))
   FROM "ai_visibility_answers" JOIN (SELECT max("iso_week") AS iso_week FROM "ai_visibility_answers" WHERE "created_at" >= strftime('%Y-%m-%dT%H:%M:%f', 'now', '-8 days')) AS w ON "ai_visibility_answers"."iso_week" = w.iso_week
   WHERE EXISTS (SELECT 1 FROM "feature_flags" WHERE "key" = 'agent.ai_visibility' AND "enabled" = 1) HAVING count(*) > 0
