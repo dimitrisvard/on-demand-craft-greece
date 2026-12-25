@@ -36,11 +36,11 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | 25 Dec, ops `630cd593` |
-| 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
+| 30 | WP 10.2 Contract-winner radar | done, needs owner test | 25 Dec, ops `ee77322b` |
 | 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | 25 Dec, ops `0a3d65fd` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
-| 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
+| 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | 25 Dec, ops `ee77322b` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | |
@@ -538,7 +538,7 @@ What holds only together:
 - **Tender messages** follow the notification rules of 1.4 (`tender_found`); the radar itself only reports a failed run. **Times (UTC):** radar Mondays 04:50, before outreach (05:20).
 - **Checked upload** lives once, in `workers/shared/src/storage/checked-upload.ts`; the drawing check (10.1) and the sketches (2.6) use it through the site's file.
 - **Test made steady:** `article-additions.test.tsx` failed when reading the text files took longer than the two seconds an article waits for its lines. The page was right; the test now takes the limit out.
-- **Owner steps** are C35 (10.2) and C36 (7.4). **Migrations** follow those of WP 5.1. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C35 (10.2) and C36 (7.4). **Migrations** follow those of WP 5.1. **Deploy:** 25 Dec, ops `ee77322b`, site `f6fa66ea-6398-404e-9314-af1f26c0edda`; ops first, then site.
 
 ### WP 10.2 Contract-winner radar
 
@@ -559,7 +559,7 @@ What holds only together:
 - **Repaired:** `lib/connectors/ted.js` (request, fields, dates, values in other currencies no longer taken for euro); news feed kept as fallback, but
   TED answers it with an empty bot check from here. Bounds, and one notice = one row between country and EU scan: see Unflagged public changes.
 - **Flags:** `agent.lead_radar`, off, `value.sources` = `["ted_awards"]`; no AI cost. "Needs you" of the weekly report says when it has no country.
-- **Migrations:** three: table `radar_companies` (deleted after 180 days), the flag row, column `tenders.alerted_at`. Additive. **Deploy:** pending; microns-ops first, then the site.
+- **Migrations:** three: table `radar_companies` (deleted after 180 days), the flag row, column `tenders.alerted_at`. Additive. **Deploy:** 25 Dec, ops `ee77322b`, site `f6fa66ea-6398-404e-9314-af1f26c0edda`; microns-ops first, then the site.
 - **Checked:** TED service live on 25 Dec 2026, read only (field list, 162 award notices, repaired monitor search for eight countries); recorded
   notices of French, Finnish, Swedish, German and Belgian buyers as fixtures, without personal data; type checks; tests of data, flags, jobs, outreach,
   dashboard. Page in a browser at 390 and 1280 px with made-up rows: `wp-10-2-radar-390.png`.
@@ -587,7 +587,7 @@ What holds only together:
 - **Taking back:** all studies of the address are marked in one write, then taken offline one by one. The dispatcher repeats what was interrupted (one of several
   studies, an erased order, a cache that was not emptied) and removes photos and translations that arrive within 14 days afterwards.
 - **Flag:** `agent.case_studies` off, no value, cap 5 USD a month; it refuses without days and a stored English text. The weekly report lists its cost and open cards like the others.
-- **Migrations:** two (three tables; the flag row). **Deploy:** pending; microns-ops first, then the site.
+- **Migrations:** two (three tables; the flag row). **Deploy:** 25 Dec, ops `ee77322b`, site `f6fa66ea-6398-404e-9314-af1f26c0edda`; microns-ops first, then the site.
 - **Tests changed on purpose:** lists and counts of tables, flags, revisions, functions, hooks and senders; policy matrix.
 - **Checked:** the whole way over the real schema with a stubbed model and mailer; in Chromium at 390 px the answer pages in 13 languages (Norwegian not) with the draft text and a posted form
   against a local stand-in server, and the order block with stubbed answers (`screenshots/wp-7-4-answer-page-390.png`, `wp-7-4-order-panel-390.png`).
