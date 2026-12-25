@@ -82,7 +82,7 @@ export function harness(o: SeedOptions & { flag?: Record<string, unknown> | null
   const rows = seedRows(o);
   for (const [table, list] of Object.entries(rows)) ports.db.seed(table, list);
   const llm = new ScriptedLlm(ports.llm);
-  llm.answer('quote.price_notes@v1', NOTES_ANSWER).answer('quote.cover_email@v2', COVER_ANSWER).answer('quote.cover_email@v1', COVER_ANSWER_V1);
+  llm.answer('quote.price_notes@v1', NOTES_ANSWER).answer('quote.cover_email@v3', COVER_ANSWER).answer('quote.cover_email@v2', COVER_ANSWER).answer('quote.cover_email@v1', COVER_ANSWER_V1);
   ports.llm = llm as unknown as AgentTestPorts['llm'];
   return { env, ports, llm, kv, bucket, workflow: env.QUOTE as unknown as FakeWorkflow };
 }

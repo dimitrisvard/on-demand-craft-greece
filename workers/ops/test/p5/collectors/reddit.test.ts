@@ -358,7 +358,7 @@ describe('errors', () => {
     expect(h.sleeps).toEqual([500]);
   });
 
-  it('an upsert error (unique key other than source_url) is counted and skipped, as live', async () => {
+  it('a post that is stored under another address is skipped as live, and is no error (roadmap WP 6.5)', async () => {
     const conflicting: Seed = (db) => {
       standardSeed(db);
       db.seed('leads', [{ source: 'reddit', external_id: 't1b', source_url: 'https://reddit.com/elsewhere', title: 'other' }]);
@@ -368,7 +368,7 @@ describe('errors', () => {
     const { run } = await runPort(h, 1);
     expect(leadRows(h.db)).toEqual(leadRows(live.db));
     expect(h.telegram).toEqual(live.telegram);
-    expect(run.output).toMatchObject({ errors: 1, leads_new: 5 });
+    expect(run.output).toMatchObject({ errors: 0, leads_new: 5 });
   });
 
   it('a failing subreddit read closes the run failed with a fixed code and acks', async () => {

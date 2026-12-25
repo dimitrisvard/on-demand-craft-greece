@@ -109,7 +109,7 @@ describe('a quote priced from a partner cost, then followed up', () => {
     const { result } = await runCase(h, { step });
     expect(result.outcome).toBe('lost');
     expect(mails(h)).toEqual(['send', 'fu1', 'closing']);
-    expect(h.llm.users.map((u) => u.prompt)).toEqual(['quote.price_notes@v1', 'quote.cover_email@v2', 'quote.classify_reply@v2']);
+    expect(h.llm.users.map((u) => u.prompt)).toEqual(['quote.price_notes@v1', 'quote.cover_email@v3', 'quote.classify_reply@v2']);
     expectNothingInside(h, step);
   });
 

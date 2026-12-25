@@ -31,14 +31,21 @@ import { INBOUND_KINDS, INBOUND_MAILBOXES, INBOUND_STATUSES, RERUNNABLE_INBOUND,
 import { describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { INTAKE_ROUTE_KEYS, INTAKE_ROUTES, isIntakeRoute, REROUTABLE_STATUSES, type IntakeRoute } from '../../../workers/shared/src/business/intake-routes';
+import { platformReading } from '../../../workers/shared/src/business/marketplaces';
 import { MailFitBlock } from '@/components/rfq/FitBlock';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { DrawingPreview, isReading, LOW_CONFIDENCE, previewType, ReadingTable } from './agent/ReadingTable';
+import { MarketplaceReading } from './agent/MarketplaceReading';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
 import { CARD, ICON_TILE, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, TABLE, TAG, TD, TH, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
 
 const INBOX_POLL_MS = 60_000;
 const VALUE_PREVIEW_CHARS = 400;
+/** Codes of inbound_emails.error of a mail with its own route. */
+const ROUTE_ERRORS: Record<string, string> = {
+  route_not_readable: 'This mail does not look as expected, so nothing was taken from it.',
+  route_partly_read: 'Some entries of this mail could not be read; the others were added.',
+};
 
 function numberOf(value: unknown): number | null {
   const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : Number.NaN;
@@ -185,6 +192,7 @@ export function InboundDetail({ id, listed, api, file, onFile, onChanged }: Inbo
     return <p className="text-sm text-mh-muted">This message could not be found.</p>;
   }
   const parsed = (row.parsed ?? {}) as Record<string, unknown>;
+  const marketplace = platformReading(row.parsed);
   const confidences = (typeof parsed.field_confidence === 'object' && parsed.field_confidence !== null ? parsed.field_confidence : {}) as Record<string, unknown>;
   const shown = file === null ? null : ((row.attachments ?? []).find((a) => a.n === file) ?? null);
   const canRoute = row.mailbox === 'rfq' && !row.rfq_id && (REROUTABLE_STATUSES as readonly string[]).includes(row.status) && pending.isSuccess && pending.data === null;
@@ -209,7 +217,7 @@ export function InboundDetail({ id, listed, api, file, onFile, onChanged }: Inbo
             </Link>
           </div>
         )}
-        {row.error && <div className="text-[#B91C1C]">{row.error}</div>}
+        {row.error && <div className="text-[#B91C1C]">{ROUTE_ERRORS[row.error] ?? row.error}</div>}
       </div>
 
       {pending.data && <ApprovalCard run={pending.data} api={api} onChanged={refresh} />}
@@ -228,7 +236,7 @@ export function InboundDetail({ id, listed, api, file, onFile, onChanged }: Inbo
       {Object.keys(parsed).length > 0 && (
         <div className="min-w-0">
           <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">What the agent read</h3>
-          {isReading(parsed) ? <ReadingTable parsed={parsed} /> : <dl className="grid grid-cols-[max-content_1fr_max-content] gap-x-3 gap-y-1.5 rounded-[10px] border border-mh-rule bg-white p-3 text-sm">
+          {isReading(parsed) ? <ReadingTable parsed={parsed} /> : marketplace ? <MarketplaceReading reading={marketplace} /> : <dl className="grid grid-cols-[max-content_1fr_max-content] gap-x-3 gap-y-1.5 rounded-[10px] border border-mh-rule bg-white p-3 text-sm">
             {Object.entries(parsed)
               .filter(([key]) => key !== 'field_confidence')
               .map(([key, value]) => (

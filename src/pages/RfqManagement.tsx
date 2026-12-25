@@ -55,6 +55,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssign";
+import { CREATE_ORDER_PARAM, orderFromList } from "@/components/quotes/OrderChoice";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
 import { fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
 import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
@@ -441,75 +442,36 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
   };
 
   const handleUpdateRfqStatus = async (rfqId: string, newStatus: RfqStatus) => {
+    // The server approves the request together with its order.
+    if (newStatus === 'approved') return createOrderFromRfq(rfqId, true);
     try {
       const { error } = await supabase.from('rfqs').update({ status: newStatus }).eq('id', rfqId);
       if (error) throw error;
-      toast({ title: "Success", description: `RFQ ${newStatus === 'approved' ? 'approved and converted to order' : newStatus}` });
-      if (newStatus === 'approved') await createOrderFromRfq(rfqId);
+      toast({ title: "Success", description: `RFQ ${newStatus}` });
       fetchRfqs();
     } catch (error: any) {
       toast({ title: "Error", description: error.message || "Failed to update RFQ status", variant: "destructive" });
     }
   };
 
-  const generatePoNumber = async (): Promise<string> => {
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, '0');
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const year = now.getFullYear();
-    const dateStr = `${day}${month}${year}`;
-
-    // Count existing orders for today
-    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-    const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString();
-    const { data: todayOrders } = await supabase
-      .from('orders')
-      .select('id')
-      .gte('created_at', startOfDay)
-      .lt('created_at', endOfDay);
-
-    const seq = (todayOrders?.length || 0) + 1;
-    return `PO-${dateStr}-${seq}`;
-  };
-
-  const createOrderFromRfq = async (rfqId: string) => {
+  /** Written by the server; a quote with choices goes to the request page, where staff pick what the customer named. */
+  const createOrderFromRfq = async (rfqId: string, approve = false) => {
     try {
-      const { data: rfqData, error: rfqError } = await supabase.from('rfqs').select('*, customers(company_name)').eq('id', rfqId).single();
-      if (rfqError) throw rfqError;
-
-      const poNumber = await generatePoNumber();
-      const rfqNumber = (rfqData as any).rfq_number || '';
-
-      const { data: orderData, error: orderError } = await supabase
-        .from('orders')
-        .insert([{
-          customer_id: rfqData.customer_id,
-          rfq_id: rfqId,
-          status: 'new',
-          total_amount: rfqData.total_amount,
-          currency: rfqData.currency,
-          title: poNumber,
-          po_number: poNumber,
-          from_rfq_number: rfqNumber,
-          start_date: new Date().toISOString(),
-          delivery_date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
-        }])
-        .select();
-      if (orderError) throw orderError;
-
-      if (orderData && rfqData.parts_details) {
-        const orderItems = rfqData.parts_details.map((item: any) => ({
-          order_id: orderData[0].id,
-          product_name: item.product_name || item.name,
-          description: item.description || '',
-          quantity: item.quantity,
-          unit_price: item.unit_price,
-          total_price: item.total_price
-        }));
-        await supabase.from('order_items').insert(orderItems);
+      const order = await orderFromList(rfqId);
+      if (order === 'choose') {
+        toast({ title: 'This quote has choices', description: 'Set what the customer named, then create the order.' });
+        navigate(`/dashboard/requests/${rfqId}?${CREATE_ORDER_PARAM}=1`);
+        return;
       }
-      toast({ title: "Success", description: `Order ${poNumber} created successfully` });
+      if (!order.created && approve) {
+        const { error } = await supabase.from('rfqs').update({ status: 'approved' }).eq('id', rfqId);
+        if (error) throw error;
+      }
+      toast(order.created
+        ? { title: 'Success', description: `Order ${order.poNumber ?? ''} created successfully` }
+        : { title: 'Order already exists', description: `This request already has the order ${order.poNumber ?? ''}.` });
       fetchOrders();
+      fetchRfqs();
     } catch (error: any) {
       toast({ title: "Error", description: error.message || "Failed to create order", variant: "destructive" });
     }

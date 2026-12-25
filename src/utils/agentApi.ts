@@ -19,6 +19,7 @@ import {
   isAgentApiErrorBody,
   isAgentStatus,
   isChatContacts,
+  isChatQuestions,
   isDecisionBodyDashboard,
   isDecisionResult,
   isFlagEditBody,
@@ -31,6 +32,7 @@ import {
   type AgentRunRow,
   type AgentStatus,
   type ChatContacts,
+  type ChatQuestions,
   type DecisionBodyDashboard,
   type DecisionResult,
   type DraftCardRow,
@@ -97,6 +99,8 @@ export interface AgentApiClient {
   flagStates(): Promise<FlagStates>;
   /** Visitors of the website assistant who asked to be contacted. */
   chatContacts(): Promise<ChatContacts>;
+  /** What visitors asked the website assistant: topic input for articles. */
+  chatQuestions(): Promise<ChatQuestions>;
   start(body: StartBody): Promise<StartResult>;
   /** What can be asked from a production partner for a request, and what was asked and answered. */
   partnerCosts(rfqId: string): Promise<PartnerCostState>;
@@ -136,7 +140,7 @@ export function agentFileUrl(key: string): string {
   return `${AGENT_API_BASE}/file?k=${encodeURIComponent(key).replace(/%2F/g, '/')}`;
 }
 
-async function getJson<T>(action: 'flags' | 'contacts', accept: (x: unknown) => x is T): Promise<T> {
+async function getJson<T>(action: 'flags' | 'contacts' | 'chat-questions', accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
@@ -186,6 +190,9 @@ function createClient(status: AgentStatus): AgentApiClient {
     },
     async chatContacts() {
       return getJson('contacts', isChatContacts);
+    },
+    async chatQuestions() {
+      return getJson('chat-questions', isChatQuestions);
     },
     async start(body) {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);
@@ -247,7 +254,7 @@ export async function probeAgentApi(): Promise<AgentApiProbe> {
 export function dashboardDecision(run: Pick<AgentRunRow, 'id' | 'approval_token_sha256'>, verb: string, extra: { edits?: QuoteEdits; note?: string } = {}): DecisionBodyDashboard {
   const body: DecisionBodyDashboard = { v: 1, run_id: run.id, token_sha256: run.approval_token_sha256 ?? '', verb };
   const edits = extra.edits;
-  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.revision !== undefined)) body.edits = edits;
+  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.options?.length || edits.revision !== undefined)) body.edits = edits;
   if (extra.note && extra.note.trim() !== '') body.note = extra.note.trim();
   return body;
 }
@@ -262,6 +269,8 @@ export function validateQuoteEdits(edits: QuoteEdits, lineCount: number): string
     if (o.note !== undefined && (o.note.length > EDIT_LIMITS.noteMax || HTML_RE.test(o.note))) return `Line ${o.line_no}: note must be plain text of at most 500 characters`;
   }
   if (edits.shipping !== undefined && (!Number.isFinite(edits.shipping) || edits.shipping < 0 || edits.shipping > EDIT_LIMITS.priceMax)) return 'Shipping must be between 0 and 10,000,000';
+  const chosen = (edits.options ?? []).map((o) => o.line_no);
+  if (new Set(chosen).size !== chosen.length || chosen.some((n) => n < 1 || n > lineCount)) return 'Choices: unknown line';
   const d = edits.drafts;
   if (d?.subject !== undefined && (d.subject.length > EDIT_LIMITS.subjectMax || HTML_RE.test(d.subject))) return 'Subject must be plain text of at most 200 characters';
   if (d?.body_text !== undefined && (d.body_text.length > EDIT_LIMITS.bodyMax || HTML_RE.test(d.body_text))) return 'Text must be plain text of at most 10,000 characters';

@@ -15,11 +15,14 @@
 //                       of staff in the inbox; classification.route and route_by. No match: everything below as before.
 //                       'request' and 'directory_enquiry' go on below; the others end in one of these ways:
 //     route-ignore      mail 'rejected', no notice
-//     route-store       no parser registered yet (src/intake-routes/handlers.ts): mail 'parsed', run 'skipped'
+//     route-switch      only for a handler with a switch of its own
+//     route-store       no parser registered yet (src/intake-routes/handlers.ts) or its switch is off: mail 'parsed', run
+//                       'skipped'
 //     route-read        the handler reads the mail; not readable: mail 'needs_review' with a notice
 //     route-message, route-close   a handler with a message for the owner (its text is in no step result)
 //     request-route-confirmation, wait-route-confirmed, route-apply   a handler that writes rows. A human confirms unless
-//                       mode 'auto' and the sender is authenticated: a route is no proof of the sender. shadow: notice only
+//                       the sender is authenticated and the mode is 'auto' or the handler `informs`: a route is no proof
+//                       of the sender. shadow: notice only
 //   triage-rules        auto replies, bounces and bulk mail decided without a model
 //   triage              rfq_intake.triage@v1 when the rules did not decide; always for a routed request
 //   end-non-rfq         spam / auto_reply / other: mail 'spam' or 'rejected', run 'skipped' (notice for 'other')
@@ -144,6 +147,7 @@ import { bodyTextKey, rawKey, uuidV5 } from '../mail-in/safe-name';
 import { CAD_KINDS, RFQ_FILE_KINDS } from '../mail-in/sniff';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
 import { notifyVia } from '../notify/index';
+import { platformReading, UNREAD_REASONS } from '../../../shared/src/business/marketplaces';
 import { abandonRfqAck, ackText, sendRfqAck, type AckInput, type AckOutcome } from '../mail-out/rfq-ack';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports } from '../ports/index';
 import { matchReply, type ReplyHeaders, type ReplyMatch } from '../replies/match';
@@ -400,7 +404,8 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
    *  the run (Halt) when the monthly AI cost cap is reached: the mail waits for a person. */
   const flagGate = async (name: string): Promise<{ mode: 'shadow' | 'assist' | 'auto'; min_confidence: number }> => {
     for (let k = 1; ; k++) {
-      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
+      // '-on<k>', not '-<k>': 'flag-resumed-triage-2' is the gate after the second park of triage, and a step name counts once
+      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-on${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
         const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));
@@ -918,7 +923,9 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
   // ----- mail with its own route -----
 
   async function handleRoute(route: HandledRoute | 'ignore', dmarcPass: boolean): Promise<IntakeResult> {
-    const handler = route === 'ignore' ? null : (d.handlers ?? ROUTE_HANDLERS)[route];
+    const registered = route === 'ignore' ? null : (d.handlers ?? ROUTE_HANDLERS)[route];
+    const switchedOff = registered?.enabled ? !(await run('route-switch', DB, async () => registered.enabled!(env, tenant))) : false;
+    const handler = switchedOff ? null : registered;
     const done = (outcome: IntakeOutcome = 'routed'): IntakeResult => {
       log(outcome === 'routed' ? `route_${route}` : outcome);
       return { outcome, run_id };
@@ -932,7 +939,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     if (!handler) {
       await run(route === 'ignore' ? 'route-ignore' : 'route-store', DB, async () => {
         await updateInboundEmail(db, id, { kind, status: route === 'ignore' ? 'rejected' : 'parsed' });
-        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: route === 'ignore' ? 'ignored' : 'no_parser' } }, acc);
+        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: route === 'ignore' ? 'ignored' : switchedOff ? 'switched_off' : 'no_parser' } }, acc);
         if (route === 'techpilot') await notice('stored; choose "Quote request" in the inbox to handle it as one');
         return true;
       });
@@ -955,8 +962,15 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         await notice('the mail does not look as expected; check it in the inbox');
         return null;
       }
+      const problem = platformReading(r.parsed)?.problem;
+      if (problem) {
+        await updateInboundEmail(db, id, { kind, parsed: r.parsed, status: 'needs_review', error: 'route_not_readable' });
+        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: 'not_readable', problem } }, acc);
+        await notice(`not readable: ${UNREAD_REASONS[problem]}. Look at the mail in the inbox`);
+        return null;
+      }
       await updateInboundEmail(db, id, { kind, parsed: r.parsed });
-      return { count: r.count, what: r.what ?? 'entries', message: Boolean(r.message), sender_masked: maskEmail((await readRow()).from_email) };
+      return { count: r.count, what: r.what ?? 'entries', unread: r.unread ?? 0, message: Boolean(r.message), sender_masked: maskEmail((await readRow()).from_email) };
     });
     if (!reading) return done();
 
@@ -998,7 +1012,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       });
       return done('shadow');
     }
-    if (mode !== 'auto' || !dmarcPass) {
+    if (!dmarcPass || (mode !== 'auto' && !handler.informs)) {
       await run('request-route-confirmation', DB, async () => {
         const { telegram_message_id } = await request(env, ports, { run_id, card: routeItemsCard(card) });
         return { telegram_message_id };
@@ -1035,8 +1049,10 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     }
     await run('route-apply', DB, async () => {
       const r = await apply(db, (await readRow()).parsed ?? {});
-      await updateInboundEmail(db, id, { status: 'matched' });
-      await closeRun(db, run_id, { status: 'succeeded', output: { route, created: r.created, known: r.known } }, acc);
+      await updateInboundEmail(db, id, reading.unread > 0 ? { status: 'needs_review', error: 'route_partly_read' } : { status: 'matched' });
+      await closeRun(db, run_id, { status: 'succeeded', output: { route, created: r.created, known: r.known, ...(reading.unread > 0 ? { unread: reading.unread } : {}) } }, acc);
+      // Without a card nobody has seen the count of what could not be read.
+      if (reading.unread > 0 && mode === 'auto' && dmarcPass && !handler.informs) await notice(`${reading.unread} of its entries could not be read; look at the mail in the inbox`);
       return true;
     });
     return done();

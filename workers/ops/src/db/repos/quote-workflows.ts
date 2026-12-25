@@ -11,9 +11,11 @@
 //   - outbound_message_ids and resend_email_ids only grow (deduplicated, trimmed ids with their angle brackets).
 //   - Approved prices go back to rfqs.parts_details (unit_price, total_price of each part, matched by part id),
 //     rfqs.total_amount (sum of the part totals, as the dashboard writes it, src/pages/RfqDetails.tsx:1436-1444) and
-//     rfqs.shipping_cost, so the portal's Accept Quote and create_order_from_quote see the approved quote.
+//     rfqs.shipping_cost, so the portal's Accept Quote and create_order_from_quote see the approved quote. These are
+//     the requested quantities with standard delivery; a choice (roadmap WP 2.4) is written with the order.
 
 import type { Db } from '../postgrest';
+import type { StoredChoice } from '../../../../shared/src/business/quote-options';
 import type { PricingV1 } from '../../pricing/types';
 import { SURCHARGE_SOURCE, type PartRow } from '../../pricing/lines';
 import { round2 } from '../../pricing/calc';
@@ -67,6 +69,10 @@ export interface QuoteWorkflowRow {
   approved_via: 'telegram' | 'dashboard' | 'mcp' | null;
   approved_at: string | null;
   sent_at: string | null;
+  /** YYYY-MM-DD on the offer PDF; null for quotes made before roadmap WP 2.4 (then the day of the row). */
+  offer_date: string | null;
+  /** What was ordered from a quote with choices; written by the order RPCs only. */
+  choice: StoredChoice | null;
   follow_ups_sent: number;
   outcome_reason: string | null;
   last_event_at: string | null;
@@ -90,6 +96,7 @@ export type QuoteWorkflowPatch = Partial<
     | 'approved_via'
     | 'approved_at'
     | 'sent_at'
+    | 'offer_date'
     | 'follow_ups_sent'
     | 'outcome_reason'
     | 'last_event_at'

@@ -29,6 +29,8 @@ const { SCHEMA, UNIQUE_KEYS } = await import(pathToFileURL(join(REPO, 'workers/s
 
 const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 const AGENT_TABLES = ['agent_runs', 'feature_flags', 'pricing_rules', 'quote_workflows', 'inbound_emails', 'cad_jobs', 'stock_reservations'];
+/** Columns later migrations added to them, at the end: the offer date and the choice of a quote (roadmap WP 2.4). */
+const AGENT_LATER_COLUMNS = { quote_workflows: ['offer_date', 'choice'] };
 const AUTH_TABLES = ['auth_users', 'auth_sessions', 'auth_refresh_tokens', 'auth_one_time_tokens'];
 const INTERNAL_TABLES = ['_policy_guard', '_sequences', '_p7_state'];
 const TYPE_CHECK_SUFFIX = /_(bool|json|array|enum|length)$/;
@@ -285,7 +287,7 @@ function expectedDefault(col) {
 // Change 0007 (SEO work order, 15 Dec 2026) adds three internal tables: article_revisions, outbound_link_pool, article_outbound_links.
 const SEO_TABLES = ['article_outbound_links', 'article_revisions', 'outbound_link_pool'];
 // Change 0018 adds article_retranslate_requests, change 0308 (roadmap WP 1.1, 24 Dec 2026) three more.
-const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes', 'site_findings', 'partner_cost_requests', 'site_index_pages', 'customer_access_links', 'form_errors', 'order_mails', 'order_photos', 'order_reviews', 'quote_outcomes', 'public_estimate_rules', 'company_profiles', 'company_lookups', 'lead_scores', 'chat_sessions', 'chat_messages', 'chat_limits', 'gsc_query_stats', 'gsc_weekly_reports', 'oauth_state_uses', 'nda_texts', 'nda_acceptances', 'nda_requests', 'drawing_checks', 'drawing_check_mails'];
+const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes', 'site_findings', 'partner_cost_requests', 'site_index_pages', 'customer_access_links', 'form_errors', 'order_mails', 'order_photos', 'order_reviews', 'quote_outcomes', 'public_estimate_rules', 'company_profiles', 'company_lookups', 'lead_scores', 'chat_sessions', 'chat_messages', 'chat_limits', 'gsc_query_stats', 'gsc_weekly_reports', 'oauth_state_uses', 'nda_texts', 'nda_acceptances', 'nda_requests', 'techpilot_rfqs', 'article_questions'];
 
 test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 37 internal tables and 1 view', () => {
   const by = (pred) => Object.values(SCHEMA.tables).filter(pred).map((t) => t.name).sort();
@@ -514,7 +516,7 @@ test('agent-layer tables carry the columns, types, nullability, defaults and for
   for (const [name, src] of Object.entries(AGENT.tables)) {
     const meta = SCHEMA.tables[name];
     assert.equal(meta.origin, 'agent_layer');
-    assert.deepEqual(meta.columns.map((c) => c.name), src.columns.map((c) => c.name), `${name} columns`);
+    assert.deepEqual(meta.columns.map((c) => c.name), [...src.columns.map((c) => c.name), ...(AGENT_LATER_COLUMNS[name] ?? [])], `${name} columns`);
     assert.deepEqual(meta.primaryKey, src.pk, `${name} primary key`);
     const fks = foreignKeys(db, name);
     for (const col of src.columns) {

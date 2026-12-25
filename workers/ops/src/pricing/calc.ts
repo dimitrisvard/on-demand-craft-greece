@@ -21,6 +21,12 @@
 //   the subtotal up to it; shipping = the approved override, else the shipping_flat rule; VAT 0 with the
 //   intra-Community notice, except for customers in Greece (VAT "to be confirmed").
 //
+// Choices (flag quote.options, roadmap WP 2.4; shared/src/business/quote-options.ts): a line proposes up to two larger
+//   quantities, each priced like the line itself (partner's cost with the margin rule, else the calculator) and only when
+//   a piece gets cheaper: the quantities a partner was asked for, else SUGGESTED_MULTIPLES. When neither gives a price, the
+//   same quantities are suggested without one (with the partner's cost, if known) for a person to price. Express comes from the rules
+//   express_factor and express_lead_days. The line's own price and the totals stay those of the requested quantity.
+//
 // Rules
 //   - No business number lives here: every rate, margin, minimum and shipping amount is a pricing_rules row. A
 //     missing rule, material price, geometry, thickness or quantity makes the component (and so the line) manual,
@@ -31,9 +37,11 @@
 //     and the shipping amount the draft was priced with travel in PricingV1.basis, and earlier overrides, notes and
 //     similar-quote hits are kept.
 //   - attachPartnerCosts() is the only other change of a draft: a cost that came, changed or was withdrawn. It prices every
-//     line with a cost again, and takes the minimum, from the rules valid then. An override stays.
+//     line with a cost again, and takes the minimum, from the rules valid then. An override stays, and so does a price a
+//     person typed for another quantity.
 
 import { lineCostOf, MARGIN_RULE, priceFromCost, type LinePartnerCost, type PartnerLineCost, type PartnerPrice } from '../../../shared/src/business/partner-cost';
+import { canHaveOptions, cheaperOnly, editedOptions, lineOffer, MAX_BREAKS, optionProblem, QTY_MAX, quoteSums, roundMoney, SUGGESTED_MULTIPLES, type LineBreak, type LineOptions, type LineOptionsEdit } from '../../../shared/src/business/quote-options';
 import { DENSITY_KG_M3, eurPerKg, matchCatalog, type MaterialFamily } from './materials';
 import { findRule, ruleValue, ruleWarnings, type RuleContext, type RuleKey } from './rules';
 import type { CatalogMaterialRow, LineInput, PricingLineV1, PricingRuleRow, PricingV1 } from './types';
@@ -54,13 +62,12 @@ export interface CalcInput {
   shipping_override?: number | null;
   /** What partners answered for the request (db/repos/partner-costs.ts answeredLineCosts). */
   partner_costs?: readonly PartnerLineCost[];
+  /** Flag quote.options: the lines get choices (PricingV2). */
+  options?: boolean;
 }
 
 /** Rounds half away from zero to cents. */
-export function round2(x: number): number {
-  const r = Math.round(Math.abs(x) * 100 + 1e-7) / 100;
-  return x < 0 ? -r : r;
-}
+export const round2 = roundMoney;
 
 /** True for the customer countries whose quotes carry Greek VAT (written as code, English, Greek or 'Hellas'). */
 export function isGreece(country: string | null | undefined): boolean {
@@ -326,15 +333,49 @@ function withOverride(line: PricingLineV1, o: { unit_price: number; note?: strin
   return out;
 }
 
+/** A further quantity with its price: the partner's cost with the margin rule, else the calculator's. */
+function breakFor(line: CostedLine, qty: number, calculator: number | null, costs: readonly PartnerLineCost[], rules: readonly PricingRuleRow[]): LineBreak {
+  const partner = partnerPriceFor(line, qty, costs, rules);
+  return { qty, unit_price: partner.partner_price?.unit_price ?? calculator, typed: false, calculator, ...partner };
+}
+
+/** The further quantities of a line nobody edited (see the header). */
+function proposedBreaks(line: PricingLineV1, calculator: LineOptions['calculator'], costs: readonly PartnerLineCost[], rules: readonly PricingRuleRow[]): LineBreak[] {
+  const asked = costs.filter((c) => (c.part_id !== null && line.part_id !== null ? c.part_id === line.part_id : c.line_no === line.line_no)).flatMap((c) => c.costs.map((x) => x.quantity));
+  const at = (quantities: number[]) =>
+    [...new Set(quantities)].filter((q) => q > line.qty && q <= QTY_MAX).sort((a, b) => a - b).map((q) => breakFor(line, q, calculator.find((c) => c.qty === q)?.unit_price ?? null, costs, rules));
+  const sources = [at(asked), at(SUGGESTED_MULTIPLES.map((n) => line.qty * n))];
+  const priced = sources.map((s) => cheaperOnly(line.unit_price, s.filter((b) => b.unit_price !== null)));
+  const open = sources.map((s) => s.filter((b) => b.unit_price === null));
+  return ([...priced, ...open].find((s) => s.length > 0) ?? []).slice(0, MAX_BREAKS);
+}
+
+/** The choices of a new draft. */
+function newOptions(line: PricingLineV1, l: LineInput, input: CalcInput): LineOptions {
+  const costs = input.partner_costs ?? [];
+  const calculator = SUGGESTED_MULTIPLES.map((n) => l.qty * n).filter((q) => q <= QTY_MAX).flatMap((qty) => {
+    const priced = priceLine({ ...l, qty }, input.rules, input.catalog);
+    return priced.unit_price === null ? [] : [{ qty, unit_price: priced.unit_price }];
+  });
+  const at: RuleContext = { process: l.process === 'other' ? 'global' : l.process, grade: l.grade, family: l.family, catalog_material_id: line.catalog_material_id, thickness_mm: l.thickness_mm, qty: l.qty };
+  const factor = findRule(input.rules, 'express_factor', at);
+  const days = findRule(input.rules, 'express_lead_days', at);
+  return {
+    offered: true,
+    edited: false,
+    breaks: proposedBreaks(line, calculator, costs, input.rules),
+    express: { offered: factor !== null && days !== null, factor: factor ? ruleValue(factor) : null, rule_id: factor?.id ?? null, days: days ? ruleValue(days) : null, typed: [] },
+    calculator,
+  };
+}
+
 /** Totals of priced lines on a rule basis (see the header). */
 function totals(
   lines: PricingLineV1[],
   t: { basis: PricingV1['basis']; overrides: Overrides; shipping_override?: number | null; country: string | null; rules_version: string; rule_warnings: string[] },
 ): PricingV1 {
   const manual_lines = lines.filter((l) => l.unit_price === null).map((l) => l.line_no);
-  const subtotal = round2(lines.reduce((s, l) => s + (l.line_total ?? 0), 0));
   const allPriced = manual_lines.length === 0 && lines.length > 0;
-  const min_order_surcharge = allPriced && t.basis.min_order_value !== null ? round2(Math.max(t.basis.min_order_value - subtotal, 0)) : null;
   let shipping: number | null = null;
   let shipping_source: PricingV1['shipping_source'] = null;
   if (t.shipping_override !== undefined && t.shipping_override !== null && Number.isFinite(t.shipping_override) && t.shipping_override >= 0) {
@@ -344,19 +385,20 @@ function totals(
     shipping = round2(t.basis.shipping_flat);
     shipping_source = 'rule';
   }
-  const complete = allPriced && shipping !== null;
+  const sums = quoteSums(lines.map((l) => l.line_total ?? 0), allPriced ? t.basis.min_order_value : null, shipping);
+  const complete = allPriced && shipping !== null && lines.every((l) => optionProblem(l) === null);
   return {
-    v: 1,
+    v: lines.some((l) => l.options) ? 2 : 1,
     currency: 'EUR',
     rules_version: t.rules_version,
     lines,
     manual_lines,
-    subtotal,
-    min_order_surcharge,
+    subtotal: sums.subtotal,
+    min_order_surcharge: allPriced && t.basis.min_order_value !== null ? sums.min_order_surcharge : null,
     shipping,
     shipping_source,
     vat: { mode: isGreece(t.country) ? 'to_be_confirmed' : 'intra_community_notice', country: t.country ?? null },
-    total_net: complete ? round2(subtotal + (min_order_surcharge ?? 0) + (shipping as number)) : null,
+    total_net: complete ? sums.total_net : null,
     complete,
     overrides: t.overrides.map((o) => (o.note ? { line_no: o.line_no, unit_price: o.unit_price, note: o.note } : { line_no: o.line_no, unit_price: o.unit_price })),
     rule_warnings: t.rule_warnings,
@@ -374,7 +416,8 @@ export function calculateQuote(input: CalcInput): PricingV1 {
   const overrides = new Map((input.overrides ?? []).map((o) => [o.line_no, o]));
   const lines = input.lines.map((l) => {
     const line = priceLine(l, input.rules, input.catalog);
-    return withOverride({ ...line, ...partnerPriceFor(line, line.qty, input.partner_costs ?? [], input.rules) }, overrides.get(l.line_no));
+    const priced = withOverride({ ...line, ...partnerPriceFor(line, line.qty, input.partner_costs ?? [], input.rules) }, overrides.get(l.line_no));
+    return input.options && canHaveOptions(l, input.lines) ? { ...priced, options: newOptions(priced, l, input) } : priced;
   });
   return totals(lines, {
     basis: { min_order_value: quoteRule(input.rules, 'min_order_value', 'global'), shipping_flat: quoteRule(input.rules, 'shipping_flat', 'shipping') },
@@ -388,14 +431,21 @@ export function calculateQuote(input: CalcInput): PricingV1 {
 
 /**
  * Applies approved edits to a draft: line overrides (an override replaces the line's price; lines without one keep
- * the calculator's price or stay manual) and an approved shipping amount, on the draft's own rule basis. Pure.
+ * the calculator's price or stay manual), an approved shipping amount and the approved choices, on the draft's own rule
+ * basis. Proposed quantities that are no longer cheaper than the requested one are dropped. Pure.
  */
-export function reprice(draft: PricingV1, edits: { overrides?: Overrides; shipping?: number | null }): PricingV1 {
+export function reprice(draft: PricingV1, edits: { overrides?: Overrides; shipping?: number | null; options?: readonly LineOptionsEdit[] }): PricingV1 {
   const merged = new Map(draft.overrides.map((o) => [o.line_no, o]));
   for (const o of edits.overrides ?? []) merged.set(o.line_no, o);
   const overrides = [...merged.values()].sort((a, b) => a.line_no - b.line_no);
   const byLine = new Map(overrides.map((o) => [o.line_no, o]));
-  const lines = draft.lines.map((l) => withOverride(l, byLine.get(l.line_no)));
+  const lines = draft.lines.map((l) => {
+    const line = withOverride(l, byLine.get(l.line_no));
+    if (!line.options) return line;
+    const edit = edits.options?.find((o) => o.line_no === l.line_no);
+    if (edit) return { ...line, options: editedOptions(line.options, edit) };
+    return line.options.edited ? line : { ...line, options: { ...line.options, breaks: cheaperOnly(line.unit_price, line.options.breaks) } };
+  });
   const shipping = edits.shipping !== undefined && edits.shipping !== null ? edits.shipping : draft.shipping_source === 'override' ? draft.shipping : null;
   const out = totals(lines, { basis: draft.basis, overrides, shipping_override: shipping, country: draft.vat.country, rules_version: draft.rules_version, rule_warnings: draft.rule_warnings });
   if (draft.similar) out.similar = draft.similar;
@@ -413,7 +463,16 @@ export function attachPartnerCosts(draft: PricingV1, costs: readonly PartnerLine
     const now = partnerPriceFor(line, line.qty, costs, rules);
     if (JSON.stringify(now.partner_cost ?? null) !== JSON.stringify(oldCost ?? null)) changed = true;
     if (oldPrice || now.partner_price) priced = true;
-    return { ...rest, ...now };
+    const next: PricingLineV1 = { ...rest, ...now };
+    const o = line.options;
+    if (!o) return next;
+    const own = withOverride(next, line.override ?? undefined);
+    const breaks = o.edited ? o.breaks.map((b) => { const fresh = breakFor(line, b.qty, b.calculator, costs, rules); return b.typed ? { ...fresh, unit_price: b.unit_price, typed: true } : fresh; }) : proposedBreaks(own, o.calculator, costs, rules);
+    if (JSON.stringify(breaks) !== JSON.stringify(o.breaks)) {
+      changed = true;
+      if ([...breaks, ...o.breaks].some((b) => b.unit_price !== null)) priced = true;
+    }
+    return { ...next, options: { ...o, breaks } };
   });
   if (!changed) return draft;
   if (!priced) return { ...draft, lines };
@@ -422,6 +481,6 @@ export function attachPartnerCosts(draft: PricingV1, costs: readonly PartnerLine
 
 /** True when two drafts ask the customer for the same money. */
 export function samePrices(a: PricingV1, b: PricingV1): boolean {
-  const of = (p: PricingV1) => JSON.stringify([p.lines.map((l) => [l.line_no, l.unit_price ?? null]), p.min_order_surcharge ?? null, p.shipping ?? null]);
+  const of = (p: PricingV1) => JSON.stringify([p.lines.map((l) => [l.line_no, l.unit_price ?? null, ...(l.options ? [lineOffer(l).options, optionProblem(l)] : [])]), p.min_order_surcharge ?? null, p.shipping ?? null]);
   return of(a) === of(b);
 }

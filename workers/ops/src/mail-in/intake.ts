@@ -338,7 +338,7 @@ export function attr(value: string, max = 100): string {
 
 /** Mail text with tag-like sequences that could open or close the data blocks neutralised. */
 export function neutralise(text: string): string {
-  return String(text ?? '').replace(/<(\s*\/?\s*)(untrusted_email|untrusted_request|attachments?)\b/gi, '‹$1$2');
+  return String(text ?? '').replace(/<(\s*\/?\s*)(untrusted_email|untrusted_request|untrusted_post|attachments?)\b/gi, '‹$1$2');
 }
 
 export interface EmailForModel {

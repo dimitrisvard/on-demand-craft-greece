@@ -42,8 +42,8 @@ export interface PartFacts {
   size_mm: readonly number[] | null;
   /** Tightest written tolerance, +/- mm. */
   tolerance_mm: number | null;
-  /** A drawing, picture or CAD file belongs (or may belong) to the part. */
-  drawing: boolean;
+  /** A drawing, picture or CAD file belongs (or may belong) to the part; null = the source cannot tell (marketplace mail). */
+  drawing: boolean | null;
   /** One of them is a 3D file, which carries the thickness and the size. */
   model_3d: boolean;
 }

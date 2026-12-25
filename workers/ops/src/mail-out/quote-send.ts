@@ -6,12 +6,15 @@
 //   text     the texts stored in quote_workflows.drafts, or the text of an approved draft
 // Rules
 //   - Every address is read here and never returned; nothing here logs one.
+//   - A quote with choices gets one fixed sentence in the mail's language that says where to choose (roadmap WP 2.4); it
+//     stands above the closing line of the approved text.
 //   - The number gives the Message-ID, so a mail of a quote has the same id whoever sends it.
 //   - The answer links are ours (fixed labels in the mail's language, signed addresses); the model writes only the text
 //     above them.
 
 import { NonRetryableError } from 'cloudflare:workflows';
 import { customerText } from '../../../shared/src/mail/customer-messages.js';
+import { hasChoices } from '../../../shared/src/business/quote-options';
 import { need } from '../agents/config';
 import type { Db } from '../db/postgrest';
 import { getQuoteWorkflow, LIVE_QUOTE_STATUSES, patchQuoteWorkflow, quotePdfKey, recordOutbound } from '../db/repos/quote-workflows';
@@ -49,6 +52,13 @@ export function isQuoteMailNo(v: unknown): v is QuoteMailNo {
 export function quoteMailText(drafts: QuoteDrafts | null, k: QuoteMailNo): MailText | null {
   const text = k === 0 ? drafts : k === CLOSING_NO ? drafts?.closing : drafts?.followups?.[k - 1];
   return text?.subject && text.body_text ? { subject: text.subject, body_text: text.body_text } : null;
+}
+
+/** The text with one more paragraph, above a last paragraph that is only the closing line. */
+export function withSentence(body: string, sentence: string): string {
+  const paragraphs = body.trimEnd().split(/\n{2,}/);
+  const closing = /microns ?hub\.?$/i.test(paragraphs[paragraphs.length - 1]) && paragraphs[paragraphs.length - 1].length <= 80 && paragraphs.length > 1 ? paragraphs.pop() : undefined;
+  return [...paragraphs, sentence, ...(closing === undefined ? [] : [closing])].join('\n\n');
 }
 
 export interface QuoteRef {
@@ -143,7 +153,7 @@ export async function sendQuoteMail(d: SendDeps, q: QuoteRef, k: QuoteMailNo, ow
     reply_to: env.QUOTE_REPLY_TO,
     to: contact.email,
     subject: text.subject,
-    body_text: text.body_text,
+    body_text: k === 0 && hasChoices(row?.pricing) ? withSentence(text.body_text, customerText(drafts.language, 'quote_options', 'choose')) : text.body_text,
     quote_workflow_id: q.quote_workflow_id,
     message_id: quoteMessageId(q.quote_workflow_id, k, env.MESSAGE_ID_DOMAIN),
     idempotency_key: own?.idempotency_key ?? quoteIdempotencyKey(q.quote_workflow_id, k === 0 ? 'send' : k === CLOSING_NO ? 'closing' : k),

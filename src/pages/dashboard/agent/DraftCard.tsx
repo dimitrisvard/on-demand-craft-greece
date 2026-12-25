@@ -9,6 +9,7 @@
 //   - Made for a phone: one column, 44 px controls, 16 px text in the fields (iOS does not zoom in).
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Copy, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { CARD, pill } from '@/components/dashboard/orders/opsStyles';
 import { VERB_LABELS, type AgentRunRow, type DraftCardRow } from '@/types/agent';
 import { dashboardDecision, describeAgentError, draftEdits, type AgentApiClient } from '@/utils/agentApi';
-import { DRAFT_SUBJECT_MAX, draftChannelLabel, draftTextProblem, safeTargetUrl } from '../../../../workers/shared/src/business/drafts';
+import { DRAFT_SUBJECT_MAX, draftChannelInfo, draftChannelLabel, draftTextProblem, isDraftChannel, safeTargetUrl } from '../../../../workers/shared/src/business/drafts';
 
 const TOUCH = 'h-11 px-4';
 
@@ -48,6 +49,7 @@ export interface DraftCardProps {
 
 /** Mount with key = draft id and version: a new version replaces what is in the fields. */
 export function DraftCard({ run, draft, api, highlighted = false, onChanged }: DraftCardProps) {
+  const navigate = useNavigate();
   const [subject, setSubject] = useState(draft.subject ?? '');
   const [body, setBody] = useState(draft.body);
   const output = run.output ?? {};
@@ -75,8 +77,18 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
       if (message.refetch) onChanged();
     },
   });
+  // A card of a marketplace: its request is made once, then partners can be asked for their cost there.
+  const askCost = useMutation({
+    mutationFn: () => {
+      if (!api) throw new Error('Agent API unavailable');
+      return api.start({ v: 1, kind: 'marketplace_request', draft_id: draft.id });
+    },
+    onSuccess: (result) => navigate(`/dashboard/requests/${result.instance_id}`),
+    onError: (error) => toast.error(describeAgentError(error).title),
+  });
   const disabled = !api || decide.isPending || !run.approval_token_sha256;
 
+  const openLabel = ((isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).open) || 'Open').toLowerCase();
   const verbButton = (verb: string) => (
     <Button
       key={verb}
@@ -143,7 +155,7 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
             <Button asChild className={`${TOUCH} w-full`}>
               <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void copy(body)} data-testid="copy-open">
                 <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-                Copy text and open
+                {`Copy text and ${openLabel}`}
               </a>
             </Button>
           ) : (
@@ -153,6 +165,11 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
             </Button>
           )}
           {waiting && verbButton('edit')}
+          {waiting && isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).partner_cost && (
+            <Button variant="outline" className={TOUCH} disabled={!api || askCost.isPending} onClick={() => askCost.mutate()} data-testid="ask-cost">
+              Ask partners for cost
+            </Button>
+          )}
         </div>
         <div className="flex flex-wrap gap-2 border-t border-mh-rule pt-3">{verbs.filter((v) => v !== 'edit').map(verbButton)}</div>
       </div>

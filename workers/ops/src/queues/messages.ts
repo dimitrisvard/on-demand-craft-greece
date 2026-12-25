@@ -113,6 +113,8 @@ export type AgentEventV1 =
   | { v: 1; type: 'resume-parked'; run_id: string }
   /** Read the files of a web request for a suggestion (src/rfq-suggest/). */
   | { v: 1; type: 'rfq-suggest'; rfq_id: string; tenant_id: string }
+  /** Draft a reply for a Reddit lead (src/reddit-replies/). */
+  | { v: 1; type: 'reddit-reply'; lead_id: string; tenant_id: string }
   /** notice: the rule of the card (src/notify/rules.ts) when its kind does not say it. */
   | { v: 1; type: 'card'; card: CardV1; run_id: string; notice?: NotifyType }
   | DecisionMessageV1
@@ -183,6 +185,17 @@ export interface TranslationMessageV1 {
   /** retranslate only: article_retranslate_requests.change_set of the request. */
   change_set?: string;
   /** content-daily date (YYYY-MM-DD) of the group this message belongs to. */
+  for_date: string;
+  parent_run_id: string;
+}
+
+/** Queue "translations", roadmap WP 3.3: the suggested questions of one article in its own language
+ *  (src/content/chat-questions.ts). English writes them; another language translates the English ones. */
+export interface QuestionsMessageV1 {
+  v: 1;
+  kind: 'questions';
+  article_id: string;
+  /** Day of the job (YYYY-MM-DD). */
   for_date: string;
   parent_run_id: string;
 }

@@ -19,7 +19,9 @@
 //     agents (chat, voice) carry the cap in their value as well.
 //   - settings: fields of `value` an admin may change on the dashboard. Everything else in `value` stays as it is.
 //   - public_values: fields of `value` that anybody may read through GET /api/site-flags. Only for quote.*, site.* and
-//     portal.* keys. Never name a field here that holds a price rule, an address or an internal note.
+//     portal.* keys, and for an agent whose entry says public_state: true (its box stands on public pages, so a page has
+//     to know whether it is on). Never name a field here that holds a cap, a cost, a price rule, an address or an
+//     internal note.
 //   - internal: the flag is about our own work, so GET /api/site-flags never names it, whatever its key.
 
 /** Flags of one dashboard section, in this order. */
@@ -84,6 +86,8 @@ export interface FlagSpec {
   needs?: readonly FlagNeed[];
   cost?: FlagCost;
   settings?: readonly FlagSetting[];
+  /** An agent.* flag whose state (on or not, and public_values) a public page may read. */
+  public_state?: true;
   public_values?: readonly string[];
   internal?: true;
 }
@@ -161,6 +165,13 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['missing_info'], default_cap_cents: 200 },
   },
+  'quote.options': {
+    group: 'sales',
+    label: 'Quotes with choices',
+    summary: 'A quote also gives prices for larger quantities and, with an express rule or your own price, express delivery; the customer picks on the portal.',
+    edit: true,
+    internal: true,
+  },
   'agent.post_order': {
     group: 'sales',
     label: 'Prepare the work after an order',
@@ -190,8 +201,13 @@ export const FLAG_REGISTRY = {
   'agent.growth.reddit': {
     group: 'leads',
     label: 'Watch Reddit',
-    summary: 'Collects Reddit posts from people who look for parts or a manufacturer; it never posts anything.',
+    summary: 'Lists Reddit posts from people who look for parts or a manufacturer and can draft replies for you; it never posts anything.',
     edit: true,
+    settings: [
+      { field: 'collector', label: 'Search the Reddit archive', type: 'boolean', help: 'Looks for new posts in the listed subreddits several times an hour. Clear it when you only want your alert mails.' },
+      { field: 'alert_mail', label: 'Use keyword alert mails and draft replies', type: 'boolean', help: 'Posts of your alert mails join the lead list, and every lead scored medium or high gets a drafted reply as a card. You post it yourself. Needs "Read quote requests from e-mail" with "Sort platform mails and alerts".' },
+    ],
+    cost: { agents: ['growth.reddit_reply'], default_cap_cents: 500 },
   },
   'agent.growth.hn': {
     group: 'leads',
@@ -221,6 +237,16 @@ export const FLAG_REGISTRY = {
     summary: 'Collects open jobs from your Xometry partner account and lists the ones that fit.',
     edit: true,
     needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
+  },
+  'agent.techpilot': {
+    group: 'leads',
+    label: 'Techpilot shortlist',
+    summary: 'Reads the notification mails of Techpilot and sends you the best three open requests each morning; it never submits an offer.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
+      { kind: 'table', table: 'intake_routes', where: { route: 'techpilot', enabled: true }, first: 'Add an intake route "Techpilot" for the sender of its notification mails.' },
+    ],
   },
   'agent.enrichment': {
     group: 'leads',
@@ -277,8 +303,20 @@ export const FLAG_REGISTRY = {
       { field: 'pages', label: 'Pages with the assistant', type: 'choice', options: ['articles', 'services', 'all'], help: 'On other pages it does not answer.' },
       { field: 'max_cost_cents_per_day', label: 'Highest AI cost per day (US cents)', type: 'number', min: 0, max: 10_000, help: 'The assistant stops until the next day (UTC) when it is reached.' },
       { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
+      { field: 'contact_text', label: 'Approved consent text for the e-mail step', type: 'choice', options: ['chat_contact_v1'], help: 'Choose it only after the wording and the privacy page are approved. Without a choice visitors are never asked for an e-mail address.' },
     ],
     cost: { agents: ['chat'], default_cap_cents: 2000 },
+    public_state: true,
+    public_values: ['pages', 'contact_text'],
+  },
+  'agent.chat_questions': {
+    group: 'content',
+    label: 'Suggested questions under articles',
+    summary: 'Writes three questions per article that visitors can put to the website assistant with one click, in every language.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'env', names: ['TRANSLATIONS'], first: 'Connect the translation queue to the background worker.' }],
+    settings: [{ field: 'per_day', label: 'English articles a day', type: 'number', min: 1, max: 100, help: 'The newest articles come first; each is done once.' }],
+    cost: { agents: ['chat_questions'], default_cap_cents: 200 },
   },
   'agent.gsc_weekly': {
     group: 'content',
@@ -424,8 +462,9 @@ export const FLAG_REGISTRY = {
 /** Every flag key. */
 export type FlagKey = keyof typeof FLAG_REGISTRY;
 
-/** Keys a page may ask for: quote.*, site.* and portal.* entries of the list. */
-export type SiteFlagKey = Extract<FlagKey, `quote.${string}` | `site.${string}` | `portal.${string}`>;
+/** Keys a page may ask for: quote.*, site.* and portal.* entries of the list, and agents with public_state. */
+export type SiteFlagKey = Extract<FlagKey, `quote.${string}` | `site.${string}` | `portal.${string}`>
+  | { [K in FlagKey]: (typeof FLAG_REGISTRY)[K] extends { public_state: true } ? K : never }[FlagKey];
 
 /** Field of `value` that holds the cap (US cents a month). A number >= 0 is the cap, null means no cap. */
 export const CAP_FIELD = 'max_cost_cents_per_month';
@@ -444,9 +483,9 @@ export function isEditableFlag(key: string, registry: FlagRegistry = FLAG_REGIST
   return flagSpec(key, registry)?.edit === true && !/^(seo|api)\./.test(key);
 }
 
-/** The keys whose state a page may read (quote.*, site.* and portal.* without `internal`), sorted. */
+/** The keys whose state a page may read (quote.*, site.* and portal.*, and agents with public_state; none with `internal`), sorted. */
 export function publicFlagKeys(registry: FlagRegistry = FLAG_REGISTRY): string[] {
-  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key) && !registry[key].internal).sort();
+  return Object.keys(registry).filter((key) => !registry[key].internal && (PUBLIC_KEY_RE.test(key) || (key.startsWith('agent.') && registry[key].public_state === true))).sort();
 }
 
 /** The monthly cap in US cents, or null for no cap: the value of the row, else the default of the list. */

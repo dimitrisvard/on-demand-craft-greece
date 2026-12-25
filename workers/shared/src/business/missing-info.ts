@@ -27,7 +27,7 @@ export interface MissingPoint {
 export function missingPoints(facts: RequestFacts): MissingPoint[] {
   const { parts } = facts;
   const found: Record<MissingCode, number[] | null> = {
-    drawing: parts.filter((p) => !p.drawing).map((p) => p.no),
+    drawing: parts.filter((p) => p.drawing === false).map((p) => p.no),
     material: parts.filter((p) => !p.material_named && !p.material_open).map((p) => p.no),
     thickness: parts.filter((p) => (SHEET_PROCESSES as readonly string[]).includes(p.process ?? '') && p.thickness_mm === null && !p.model_3d).map((p) => p.no),
     quantity: parts.filter((p) => p.quantity === null).map((p) => p.no),

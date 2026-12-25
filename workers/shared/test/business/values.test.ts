@@ -15,7 +15,7 @@ describe('attribution values', () => {
   it('keeps a path without query and fragment, cut to its limit', () => {
     expect(cleanPath('/de/blog/x?email=a#b')).toBe('/de/blog/x');
     expect(cleanPath(`/${'a'.repeat(5000)}`)).toHaveLength(PATH_MAX);
-    for (const bad of ['de/blog', '//evil.example/x', 'https://a.example/x', '/u/ada@example.test', '/u/ada%40example.test', '', 5, null, {}]) expect(cleanPath(bad)).toBeNull();
+    for (const bad of ['de/blog', '//evil.example/x', '/\\evil.example/x', '/\t\\evil.example', 'https://a.example/x', '/u/ada@example.test', '/u/ada%40example.test', '', 5, null, {}]) expect(cleanPath(bad)).toBeNull();
   });
 
   it('keeps a host name only, never the own site', () => {
