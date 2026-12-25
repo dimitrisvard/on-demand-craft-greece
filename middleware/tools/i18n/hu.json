@@ -361,7 +361,8 @@
       "formula": "N a névleges méret, t a mérettartomány eltérése. A tartomány végére eső méret az alsó tartományhoz tartozik.",
       "notes": [
         "A méretnél megadott tűrés mindig elsőbbséget élvez. A szög értéke olyan szögre érvényes, amelynek rövidebb szára a névleges méret.",
-        "Az ISO 2768-2 szabványt 2021-ben visszavonták, helyébe az ISO 22081 lépett. Sok rajz még hivatkozik rá, ezért az értékek itt vannak 3000 mm-ig."
+        "Az ISO 2768-2 szabványt 2021-ben visszavonták, helyébe az ISO 22081 lépett. Sok rajz még hivatkozik rá, ezért az értékek itt vannak 3000 mm-ig.",
+        "Az ISO 2768-1:1989 szabványt visszavonták, helyébe az ISO 2768:2026 lépett. Az oldalon szereplő értékek az 1989-es kiadás értékei."
       ],
       "charts": [
         "Hosszak megengedett eltérései"

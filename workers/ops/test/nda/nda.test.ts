@@ -11,6 +11,7 @@ import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/
 import { dispatcherTick } from '../../src/cron/dispatcher';
 import { handleDataPlane } from '../../src/data-plane/app';
 import type { DataPlaneEnv } from '../../src/data-plane/env';
+import { resetFormErrors } from '../../src/data-plane/form-errors';
 import { dbFromEnv } from '../../src/db/factory';
 import type { Db } from '../../src/db/postgrest';
 import type { OpsEnv } from '../../src/env';
@@ -171,6 +172,35 @@ describe('acceptance', () => {
     limiter.limit = async () => { throw new Error('down'); };
     expect((await send(body())).status).toBe(503);
     expect(count('nda_acceptances')).toBe(0);
+  });
+});
+
+describe('failed acceptances in the weekly report', () => {
+  const counted = () => sqlite.rows('SELECT form, reason, count FROM form_errors ORDER BY reason').map((r) => [r.form, r.reason, r.count]);
+
+  it('counts what failed by reason; reading, accepting and a text that changed are no failures', async () => {
+    resetFormErrors();
+    await read('en');
+    await send(body());
+    await send(body({ name: 'Bob' })); // 409
+    expect(counted()).toEqual([]);
+    await send({ name: 'Ada' });
+    limiter.counts.set('nda:ada@customer.test', 50);
+    await send(body());
+    flag(false);
+    limiter.counts.clear();
+    expect((await send(body({ id: id(2) }))).status).toBe(404);
+    expect(counted()).toEqual([['nda', 'rate_limited', 1], ['nda', 'refused', 1], ['nda', 'server', 1]]);
+    expect(JSON.stringify(sqlite.rows('SELECT * FROM form_errors'))).not.toMatch(/ada|customer/i);
+  });
+
+  it('a thrown error counts as ours and is still thrown', async () => {
+    resetFormErrors();
+    ports.db.rpc = async () => { throw new Error('down'); };
+    ports.db.select = (async () => { throw new Error('down'); }) as never;
+    await expect(send(body())).rejects.toThrow();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(counted()).toEqual([['nda', 'server', 1]]);
   });
 });
 

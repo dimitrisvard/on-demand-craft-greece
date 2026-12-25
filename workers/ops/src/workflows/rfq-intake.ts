@@ -145,6 +145,7 @@ import { parseMime } from '../mail-in/parse';
 import { stripQuoted } from '../mail-in/quote-strip';
 import { bodyTextKey, rawKey, uuidV5 } from '../mail-in/safe-name';
 import { CAD_KINDS, RFQ_FILE_KINDS } from '../mail-in/sniff';
+import { safeToOpen } from '../pdf/guard';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
 import { notifyVia } from '../notify/index';
 import { platformReading, UNREAD_REASONS } from '../../../shared/src/business/marketplaces';
@@ -1212,8 +1213,8 @@ async function sendNotice(env: OpsEnv, ports: Ports, type: 'mail_notice' | 'cust
 
 /**
  * User content of the extract call: one PDF (the first readable one, trimmed to 5 pages) and up to 3 PNG/JPEG
- * images of at most 3.75 MB as base64, within a 20 MB request; unreadable = PDFs that do not load or are encrypted
- * plus archives with entries or problems that were not extracted.
+ * images of at most 3.75 MB as base64, within a 20 MB request; unreadable = PDFs that do not load, are encrypted or
+ * would unpack to far more than their size (src/pdf/guard.ts), plus archives with entries or problems that were not extracted.
  */
 export async function extractInput(
   ports: Pick<Ports, 'blob'>,
@@ -1233,7 +1234,7 @@ export async function extractInput(
     if (r.kind === 'pdf') {
       if (pdf) continue;
       const bytes = await readBytes(r.r2_key);
-      const trimmed = bytes ? await trimPdf(bytes) : null;
+      const trimmed = bytes && (await safeToOpen(bytes)) ? await trimPdf(bytes) : null;
       if (!trimmed || !trimmed.ok) {
         unreadable++;
         continue;

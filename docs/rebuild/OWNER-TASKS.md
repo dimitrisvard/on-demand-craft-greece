@@ -422,6 +422,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      A customer without any order cannot be ticked.
   7. Test with an account of your own that already has an order: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
 
+- **C41 Closing checks, decisions** (nothing is switched by these):
+  1. Private repository: read [PRIVATE-REPO.md](../roadmap/PRIVATE-REPO.md) and choose GitHub Pro (proposal) or GitHub Free with the prepared patch. Do the steps there after the last package.
+  2. Statistics before the visitor chooses: the website and the cookie policy describe this differently. Decide with your lawyer which one is changed: statistics only
+     after "Accept" (you will see fewer visitors in the figures), or a new text of the policy.
+  3. The free drawing check proposes the note "ISO 2768-m". The standard has a new edition, ISO 2768:2026. Look up how the note is written there and tell us, before you switch the check on.
+  4. Before a lawyer approves the non-disclosure agreement: section 3 of `docs/roadmap/drafts/nda.md` says "production partners". Decide whether customers should read that.
+  5. Case studies: the text can say how many days an order really took, when the customer agrees. Tell us if you do not want days in public.
+
 ## D. After each deploy (5 minutes)
 
 1. Open https://www.micronshub.eu/en/quote **signed out**, add a STEP file, submit. Expect the success page with a request number.

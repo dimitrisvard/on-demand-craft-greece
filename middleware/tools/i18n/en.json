@@ -361,7 +361,8 @@
       "formula": "N is the nominal size and t the deviation of its size step. A size on the end of a step belongs to the lower step.",
       "notes": [
         "A tolerance written at a dimension always comes before the general tolerance. The angle value holds for an angle whose shorter side has the nominal size.",
-        "ISO 2768-2 was withdrawn in 2021 and ISO 22081 took its place. Many drawings still name it, so its values are shown up to 3000 mm."
+        "ISO 2768-2 was withdrawn in 2021 and ISO 22081 took its place. Many drawings still name it, so its values are shown up to 3000 mm.",
+        "ISO 2768-1:1989 has been withdrawn and replaced by ISO 2768:2026. The values on this page are those of the 1989 edition."
       ],
       "charts": [
         "Permissible deviations for lengths"

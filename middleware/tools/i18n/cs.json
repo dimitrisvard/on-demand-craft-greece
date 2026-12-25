@@ -361,7 +361,8 @@
       "formula": "N je jmenovitý rozměr a t úchylka jeho rozsahu. Rozměr na konci rozsahu patří do nižšího rozsahu.",
       "notes": [
         "Tolerance uvedená přímo u rozměru má vždy přednost. Hodnota úhlu platí pro úhel, jehož kratší rameno má jmenovitý rozměr.",
-        "Norma ISO 2768-2 byla v roce 2021 zrušena a nahrazena normou ISO 22081. Mnoho výkresů ji stále uvádí, proto jsou její hodnoty zde do 3000 mm."
+        "Norma ISO 2768-2 byla v roce 2021 zrušena a nahrazena normou ISO 22081. Mnoho výkresů ji stále uvádí, proto jsou její hodnoty zde do 3000 mm.",
+        "Norma ISO 2768-1:1989 byla zrušena a nahrazena normou ISO 2768:2026. Hodnoty na této stránce odpovídají vydání z roku 1989."
       ],
       "charts": [
         "Dovolené úchylky délek"
