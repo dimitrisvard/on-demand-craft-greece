@@ -389,6 +389,8 @@ function seedMaster(h: H, o: { status?: string } = {}): void {
 }
 
 function translationScript(h: H, o: { advanceMs?: number; overloaded?: boolean; track?: { inflight: number; max: number } } = {}): void {
+  let openGate = (): void => {};
+  const gate = new Promise<void>((resolve) => { openGate = resolve; });
   h.p5.textLlm.setScript(async (call) => {
     if (call.meta.prompt !== TRANSLATE_PROMPT_ID) return failText('other', { status: 400 });
     if (o.overloaded) return failText('server', { status: 503 });
@@ -397,6 +399,10 @@ function translationScript(h: H, o: { advanceMs?: number; overloaded?: boolean; 
     if (o.track) {
       o.track.inflight++;
       o.track.max = Math.max(o.track.max, o.track.inflight);
+      // No call answers before three have started: on a slow machine the first one could otherwise finish while
+      // the clock still showed 200 s, and a fourth language would rightly start within the budget.
+      if (o.track.inflight >= 3) openGate();
+      await gate;
       await new Promise((resolve) => setTimeout(resolve, 1));
       o.track.inflight--;
     }
