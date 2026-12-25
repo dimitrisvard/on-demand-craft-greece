@@ -27,6 +27,19 @@ describe('ChatQuestionList', () => {
     expect(c.textContent).toContain('asked 2 times');
   });
 
+  it('a technical failure is no missing topic', async () => {
+    const c = await open(() => jsonResponse(200, { v: 1, ok: true, questions: [q('A?', 'failed'), q('B?', null), q('C?', 'refused'), q('D?', 'filtered')], more: false }));
+    expect([...c.querySelectorAll('li')].map((li) => li.querySelectorAll('p')[1].querySelector('span')!.textContent)).toEqual([
+      'No answer on the website', 'Could not be answered (technical error)', 'Could not be answered (technical error)', 'Declined by the assistant',
+    ]);
+  });
+
+  it('links a page of this site only', async () => {
+    const pages = ['/en/blog/walls', '/\\evil.example/login', '//evil.example', 'https://evil.example'];
+    const c = await open(() => jsonResponse(200, { v: 1, ok: true, questions: pages.map((page) => ({ ...q('A?', 'answered'), page })), more: false }));
+    expect([...c.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/en/blog/walls']);
+  });
+
   it('shows nothing without a question, and says so when the list cannot be read', async () => {
     expect((await open(() => jsonResponse(200, { v: 1, ok: true, questions: [], more: false }))).textContent).toBe('');
     await mounted!.unmount();

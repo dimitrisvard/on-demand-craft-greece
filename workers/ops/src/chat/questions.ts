@@ -4,9 +4,10 @@
 //
 // Rules
 //   - Source: chat_messages, role user, the newest READ_ROWS of the retention period (180 days, rpc chat_cleanup).
-//     The outcome comes from the answer of the same turn: everything but 'answered' is a question the website does not
-//     answer yet.
-//   - Same words in the same language = one entry with a count. Newest first.
+//     The outcome comes from the answer of the same turn. missingTopic() in shared/src/business/chat-outcome.ts says
+//     which outcomes mean that the website does not answer the question yet; a technical failure does not.
+//   - Same words in the same language = one entry with a count. Newest first. Its outcome is the newest one that is not a
+//     technical failure, so an outage hides no earlier answer.
 //   - No e-mail addresses and telephone numbers: they were replaced before the text was stored, and redact() runs again
 //     here, so a rule that got better covers older rows as well. Names in free text can remain; the list is for staff.
 //   - Nothing that ties a question to a person: no conversation id, no contact address.
@@ -14,6 +15,7 @@
 //     clicked, not what is missing.
 
 import type { ChatQuestion, ChatQuestions } from '../../../shared/src/agent-api';
+import { outcomeKnown } from '../../../shared/src/business/chat-outcome';
 import { articleAt } from '../content/chat-questions';
 import type { Db, Row } from '../db/postgrest';
 import { redact } from './redact';
@@ -48,19 +50,27 @@ export async function listQuestions(db: Db): Promise<ChatQuestions> {
     order: [{ column: 'created_at', ascending: false }],
     limit: READ_ROWS,
   });
-  const groups = new Map<string, { entry: ChatQuestion; newest: Message }>();
+  // An answer is stored together with its question, so the newest READ_ROWS answers cover the questions above.
+  const answers = await db.select<Row & { session_id: string; turn: number; outcome: string | null }>('chat_messages', {
+    columns: 'session_id,turn,outcome',
+    filters: [['role', 'eq', 'assistant']],
+    order: [{ column: 'created_at', ascending: false }],
+    limit: READ_ROWS,
+  });
+  const outcomes = new Map(answers.map((a) => [`${a.session_id} ${a.turn}`, a.outcome]));
+  const groups = new Map<string, ChatQuestion>();
   for (const r of rows) {
     const text = redact(r.content).text;
     const key = `${r.language} ${sameWords(text)}`;
+    const outcome = outcomes.get(`${r.session_id} ${r.turn}`) ?? null;
     const known = groups.get(key);
-    if (known) known.entry.count++;
-    else groups.set(key, { entry: { text, language: r.language, page: r.page_path, count: 1, last_at: r.created_at, outcome: null, suggested: false }, newest: r });
+    if (known) {
+      known.count++;
+      if (!outcomeKnown(known.outcome) && outcomeKnown(outcome)) known.outcome = outcome;
+    } else groups.set(key, { text, language: r.language, page: r.page_path, count: 1, last_at: r.created_at, outcome, suggested: false });
   }
   const shown = [...groups].slice(0, QUESTIONS_SHOWN);
-  const answers = await inChunks([...new Set(shown.map(([, g]) => g.newest.session_id))], (part) =>
-    db.select<Row & { session_id: string; turn: number; outcome: string | null }>('chat_messages', { columns: 'session_id,turn,outcome', filters: [['role', 'eq', 'assistant'], ['session_id', 'in', part]] }));
-  const outcomes = new Map(answers.map((a) => [`${a.session_id} ${a.turn}`, a.outcome]));
-  const suggested = await suggestedOn(db, shown.flatMap(([, g]) => g.entry.page ?? []));
-  const questions = shown.map(([key, g]) => ({ ...g.entry, outcome: outcomes.get(`${g.newest.session_id} ${g.newest.turn}`) ?? null, suggested: suggested.has(key) }));
+  const suggested = await suggestedOn(db, shown.flatMap(([, q]) => q.page ?? []));
+  const questions = shown.map(([key, q]) => ({ ...q, suggested: suggested.has(key) }));
   return { v: 1, ok: true, questions, more: groups.size > shown.length || rows.length === READ_ROWS };
 }

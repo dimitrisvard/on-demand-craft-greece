@@ -4,7 +4,7 @@
 // Rules
 //   - Before the visitor types: an AI answers, it can be wrong, do not enter personal data, link to the privacy text.
 //   - Answers are text. No HTML and no markdown of the model is rendered; links come only from the fields the server
-//     sends for them and stay on this site (chatApi.ts safePath).
+//     sends for them and stay on this site (src/lib/safePath.ts).
 //   - No layout shift: the conversation has a fixed height from the first question on and scrolls inside; everything
 //     that arrives later appears in it.
 //   - Screen reader: the conversation is a log that is read as it grows, sentence by sentence. Focus stays in the field.

@@ -7,7 +7,7 @@ import type { OpsHono } from '../../src/env';
 import type { Ports } from '../../src/ports/index';
 import { createAgentAdminHandlers } from '../../src/routes/agent-admin';
 import { handleChat } from '../../src/routes/chat';
-import { chatWorld, type ChatWorld } from './helpers';
+import { chatWorld, scriptedModel, type ChatWorld } from './helpers';
 
 const EN = '0b9f0c1e-8a53-4c0a-9d57-3a0f4a1c2b3d';
 const FI = '1b9f0c1e-8a53-4c0a-9d57-3a0f4a1c2b3d';
@@ -83,6 +83,19 @@ describe('the asked questions for staff', () => {
     expect(body.questions.every((q) => q.outcome !== null)).toBe(true);
     expect(JSON.stringify(body)).not.toMatch(/example\.test|1234567|session/);
     expect(res.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('an outage does not turn an answered question into a missing topic', async () => {
+    const outcomes = async () => ((await (await call({ class: 'STAFF', uid })).json()) as ChatQuestions).questions.map((q) => [q.text, q.count, q.outcome]);
+    const ask = (message: string, ip: string) => w.ask({ message, lang: 'en', page: '/en/blog/walls' }, { ip });
+    await ask('How thin can walls be?', 'a');
+    w.deps.model = scriptedModel([new Error('down')]);
+    await ask('How thin can walls be', 'b');
+    await ask('Why do walls bend?', 'c');
+    expect((await outcomes()).sort()).toEqual([['How thin can walls be', 2, 'answered'], ['Why do walls bend?', 1, 'failed']]);
+    // As if no answer had been stored for these questions.
+    await w.deps.ports.db.update('chat_messages', { turn: 19 }, { filters: [['outcome', 'eq', 'failed']] });
+    expect((await outcomes()).sort()).toEqual([['How thin can walls be', 2, 'answered'], ['Why do walls bend?', 1, null]]);
   });
 
   it('answers 403 to everybody else', async () => {

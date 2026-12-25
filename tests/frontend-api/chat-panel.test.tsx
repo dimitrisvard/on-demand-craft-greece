@@ -16,7 +16,8 @@ let lang = 'en';
 import ChatArticleSlot from '@/components/chat/ChatArticleSlot';
 import ChatLauncherSlot from '@/components/chat/ChatLauncherSlot';
 import QuotePopupSlot from '@/components/quote-popup/QuotePopupSlot';
-import { askQuestion, safePath, sseReader, type ChatEvent } from '@/components/chat/chatApi';
+import { safePath } from '@/lib/safePath';
+import { askQuestion, sseReader, type ChatEvent } from '@/components/chat/chatApi';
 
 const EN = JSON.parse(readFileSync('src/components/chat/texts/en.json', 'utf8')) as Record<string, string>;
 const TOKEN = 'T'.repeat(43);
@@ -45,6 +46,7 @@ let flagValue: Record<string, unknown>;
 let on: boolean;
 let post: (call: RecordedCall, n: number) => Response | Promise<Response>;
 let suggestions: string[];
+let flagsHeld: Promise<void> | undefined;
 let calls: RecordedCall[];
 const posts = (): Array<Record<string, unknown>> => calls.filter((c) => c.method === 'POST').map((c) => JSON.parse(c.body ?? '{}') as Record<string, unknown>);
 
@@ -54,13 +56,15 @@ beforeEach(() => {
   flagValue = { pages: 'all' };
   on = true;
   suggestions = [];
+  flagsHeld = undefined;
   post = () => sse(ANSWER);
   resetSiteFlags();
   localStorage.setItem('cookie_consent_choice', 'all');
   vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-test');
   document.head.innerHTML = '<meta name="mh-chat" content="all">';
   let n = 0;
-  calls = stubFetch((call) => {
+  calls = stubFetch(async (call) => {
+    if (call.url === '/api/site-flags') await flagsHeld;
     if (call.url === '/api/site-flags') return jsonResponse(200, { v: 1, flags: on ? { 'agent.chat': flagValue } : {} });
     if (call.method === 'GET') return jsonResponse(200, { v: 1, questions: suggestions });
     return post(call, n++);
@@ -211,6 +215,20 @@ describe('the box', () => {
     expect(posts()[0].message).toBe('Why do walls bend?');
     expect(button(d, 'Which tool?')).toBeUndefined();
     expect(document.activeElement).toBe(field(d));
+  });
+
+  it.each([['scrolled to the block', 100, false], ['is still above it', 5000, true]])('suggested questions that are there before the box: the reader %s', async (_, top, shown) => {
+    suggestions = ['Which tool?'];
+    let release = (): void => {};
+    flagsHeld = new Promise((r) => { release = r; });
+    const at = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: 5000, bottom: 5400 } as DOMRect);
+    const c = await show('/en/blog/walls', createElement(ChatArticleSlot, { key: 'a' }));
+    await until(() => calls.some((x) => x.url.startsWith('/api/chat?')));
+    expect(field(c)).toBeNull();
+    at.mockReturnValue({ top, bottom: top + 400 } as DOMRect);
+    release();
+    await until(() => field(c) !== null);
+    expect(button(c, 'Which tool?') !== undefined).toBe(shown);
   });
 });
 

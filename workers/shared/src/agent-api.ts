@@ -212,7 +212,7 @@ export interface ChatQuestion {
   page: string | null;
   count: number;
   last_at: string;
-  /** How the newest answer came about; 'answered' = from the pages of the website. */
+  /** How the newest answer came about that did not fail; 'failed' or null: every one failed. Meaning: business/chat-outcome.ts. */
   outcome: string | null;
   /** One of the questions suggested under the article. */
   suggested: boolean;

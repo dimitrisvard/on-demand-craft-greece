@@ -4,8 +4,9 @@
 //   - Off (no marker in the page, chatPages.ts): renders nothing, asks nothing, loads nothing.
 //   - Nothing is loaded before the reader comes near the block (NEAR). The block keeps its place from the first render
 //     on (RESERVED), so nothing below it moves when the box arrives.
-//   - Suggested questions that arrive while the reader already sees the box are left out: they would push the field.
-import { useEffect, useId, useRef, useState } from 'react';
+//   - Suggested questions are not part of the reserved height. Whether they are shown is decided once, when the box and
+//     the questions are both there and before that is painted: a reader who already sees the block does not get them.
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/contexts/TenantContext';
@@ -33,8 +34,10 @@ function Block({ pathname }: { pathname: string }) {
   const id = useId();
   const box = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
+  const [stored, setStored] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const chat = useChatBox(near, lang, pathname, 'article');
+  const ready = chat.state === 'ready';
 
   useEffect(() => {
     if (near || !box.current) return;
@@ -49,11 +52,15 @@ function Block({ pathname }: { pathname: string }) {
     let gone = false;
     // Imported here: with the assistant off its code is not loaded.
     import('./chatApi').then((m) => m.loadSuggestions(pathname)).then((list) => {
-      const at = box.current?.getBoundingClientRect();
-      if (!gone && at && (at.top >= window.innerHeight || at.bottom <= 0)) setSuggestions(list);
+      if (!gone) setStored(list);
     }, () => {});
     return () => { gone = true; };
   }, [near, pathname]);
+
+  useLayoutEffect(() => {
+    const at = ready && stored.length > 0 ? box.current?.getBoundingClientRect() : undefined;
+    if (at && (at.top >= window.innerHeight || at.bottom <= 0)) setSuggestions(stored);
+  }, [ready, stored]);
 
   if (chat.state === 'off') return null;
   return (

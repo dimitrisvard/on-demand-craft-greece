@@ -3,15 +3,25 @@
 //
 // Rules
 //   - No question, or no Worker API: nothing is shown, so the page looks as before while the assistant is off.
-//   - Questions the pages do not answer come first: they are the topics that are missing.
+//   - Questions the pages do not answer come first: they are the topics that are missing. A technical failure is not one
+//     of them (workers/shared/src/business/chat-outcome.ts).
+//   - The page path was sent by a stranger's browser: it is a link only when it stays on this site.
 //   - The server has removed e-mail addresses and telephone numbers. The text is shown as text.
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { safePath } from "@/lib/safePath";
 import type { ChatQuestion } from "@/types/agent";
 import { useAgentApi } from "@/utils/agentApi";
+import { missingTopic, outcomeKnown } from "../../../workers/shared/src/business/chat-outcome";
 
-const open = (q: ChatQuestion) => q.outcome !== "answered";
+const open = (q: ChatQuestion) => missingTopic(q.outcome);
+
+function outcomeLabel(q: ChatQuestion): string {
+  if (open(q)) return "No answer on the website";
+  if (q.outcome === "answered") return "Answered";
+  return outcomeKnown(q.outcome) ? "Declined by the assistant" : "Could not be answered (technical error)";
+}
 
 export default function ChatQuestionList() {
   const probe = useAgentApi();
@@ -45,12 +55,12 @@ export default function ChatQuestionList() {
             <li key={i} className="py-3">
               <p className="whitespace-pre-wrap break-words text-sm font-semibold text-mh-graphite">{q.text}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-mh-muted">
-                <span className={open(q) ? "font-bold text-mh-problem" : ""}>{open(q) ? "No answer on the website" : "Answered"}</span>
+                <span className={open(q) ? "font-bold text-mh-problem" : ""}>{outcomeLabel(q)}</span>
                 <span>asked {q.count === 1 ? "once" : `${q.count} times`}</span>
                 <span className="font-mono">{new Date(q.last_at).toLocaleDateString("en-GB", { dateStyle: "medium" })} · {q.language.toUpperCase()}</span>
                 {q.suggested && <span>our suggested question</span>}
-                {q.page?.startsWith("/") && !q.page.startsWith("//") && (
-                  <a href={q.page} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center break-all text-mh-slate hover:underline">{q.page}</a>
+                {safePath(q.page) && (
+                  <a href={safePath(q.page)!} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center break-all text-mh-slate hover:underline">{q.page}</a>
                 )}
               </p>
             </li>

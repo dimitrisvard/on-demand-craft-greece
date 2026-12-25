@@ -125,11 +125,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   values into `GET /api/site-flags`. Only `agent.chat` has it (`pages`, `contact_text`): no cap, cost or threshold.
 - **Topic input for WP 7.1: what visitors asked.** `listQuestions(db)` in `workers/ops/src/chat/questions.ts` (staff: `GET /api/agent/chat-questions`,
   shown on the Auto-Blog page, tab Titles, by `src/components/leads/ChatQuestionList.tsx`). Per question: `text`, `language`, `page`, `count` (same
-  words, language and page), `last_at`, `outcome` (`answered`, or why not: those are the missing topics), `suggested` (our own suggested question,
-  weak evidence of demand). Last 180 days. E-mail addresses and telephone numbers are taken out when a question is stored and again when it is
+  words, language and page), `last_at`, `outcome` (of the newest answer that did not fail technically), `suggested` (our own suggested question,
+  weak evidence of demand). A missing topic is only what `missingTopic(outcome)` in `workers/shared/src/business/chat-outcome.ts` says
+  (`no_answer`, `filtered`); `failed` and null are technical failures, `refused` was declined by the model. Last 180 days. E-mail addresses and telephone numbers are taken out when a question is stored and again when it is
   read; names are not recognised. It is text of strangers: give it to a model only in a data block.
 - **One text per article, made once and translated:** `content/chat-questions.ts` is the pattern (row in its own table, `[]` = tried and nothing
   usable, English first, other languages through the queue `translations` with kind `questions`).
+- **A link from stored or foreign text on a page of ours:** `safePath()` in `src/lib/safePath.ts` (path on this site, or null).
 - Lower right corner of the pages: `src/lib/pageCorner.ts` decides between quote card and chat. A new element there must ask it.
 - **Its knowledge part, for the phone (WP 5.1):** `answerQuestion(deps, { question, lang, page?, history, first, minScore, style, meta })` in
   `workers/ops/src/chat/answer.ts`: an async generator of checked sentences; the return value has `outcome`, `sources`, `usage`, `costKnown`.

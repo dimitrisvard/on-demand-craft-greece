@@ -5,11 +5,12 @@
 //   askQuestion(q, o)             sends one question, reports the events, resolves with how it ended; never throws
 //   sendContact(session, c)       'ok' | 'retry' | 'expired' | 'refused'
 //   loadSuggestions(page)         the stored questions of an article, [] after any failure
-//   safePath(url)                 the path of a link of the server when it stays on this site, else null
 //
 // Rules
-//   - Everything from the server is data with a known shape; an event that does not have it is ignored.
+//   - Everything from the server is data with a known shape; an event that does not have it is ignored. A link counts
+//     only when it stays on this site (src/lib/safePath.ts).
 //   - Nothing is stored in the browser: the session token lives in the component.
+import { safePath } from '@/lib/safePath';
 import { fetchWithTurnstile } from '@/utils/turnstile';
 
 export const CHAT_URL = '/api/chat';
@@ -41,10 +42,6 @@ function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 const str = (x: unknown): string | null => (typeof x === 'string' && x !== '' ? x : null);
-
-export function safePath(url: unknown): string | null {
-  return typeof url === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(url) ? url : null;
-}
 
 function toEvent(name: string, d: unknown): ChatEvent | null {
   if (!isRecord(d)) return null;

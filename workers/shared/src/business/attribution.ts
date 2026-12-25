@@ -82,11 +82,11 @@ export function isLeadChannel(v: unknown): v is LeadChannel {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(LEAD_CHANNELS, v);
 }
 
-/** The path of a page, without query and fragment. */
+/** The path of a page, without query and fragment. A backslash is refused: browsers read "/\host" as another site. */
 export function cleanPath(v: unknown): string | null {
   if (typeof v !== 'string') return null;
   const path = v.slice(0, 4000).split(/[?#]/, 1)[0].replace(/[\u0000-\u0020\u007f]/g, '');
-  if (!path.startsWith('/') || path.startsWith('//') || EMAIL_LIKE.test(path)) return null;
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\') || EMAIL_LIKE.test(path)) return null;
   return cut(path, PATH_MAX);
 }
 
