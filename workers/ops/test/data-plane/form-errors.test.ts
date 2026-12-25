@@ -8,7 +8,7 @@ import { TURNSTILE_RESULT_HEADER } from '../../../shared/src/data/constants';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { handleDataPlane } from '../../src/data-plane/app';
 import type { DataPlaneEnv } from '../../src/data-plane/env';
-import { formErrorReason, noteFormResult, resetFormErrors, WRITES_PER_MINUTE } from '../../src/data-plane/form-errors';
+import { formErrorReason, NDA_FORM, noteFormResult, noteFormStatus, resetFormErrors, WRITES_PER_MINUTE } from '../../src/data-plane/form-errors';
 import { opsEnv, testContext } from '../helpers/ops';
 
 const PATH = '/rest/v1/rpc/create_public_rfq';
@@ -70,6 +70,16 @@ describe('noteFormResult', () => {
     expect(counted()).toMatchObject([{ count: WRITES_PER_MINUTE }]);
     await note(429, new Date(NOW.getTime() + 60_000));
     expect(counted()).toMatchObject([{ count: 501 }]);
+  });
+
+  it('two forms keep their own numbers, also what waited after an outage', async () => {
+    const broken = { batch: async () => { throw new Error('down'); }, prepare: () => ({ bind: () => ({}) }) } as unknown as D1Database;
+    await note(400, NOW, 'POST', PATH, broken);
+    const ctx = context();
+    for (const status of [429, 200]) noteFormStatus({ DB: sqlite.d1 }, (p) => ctx.waitUntil(p), NDA_FORM, status, NOW);
+    await settle(ctx);
+    expect(counted().map((r) => [r.form, r.reason, r.count])).toEqual([['nda', 'rate_limited', 1], ['quote', 'refused', 1]]);
+    expect(printed.join('\n')).toContain('quote');
   });
 
   it('a failing or missing database: nothing thrown, the number waits for the next write', async () => {

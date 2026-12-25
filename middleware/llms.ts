@@ -6,13 +6,19 @@ import { DIRECT_MANUFACTURER_TEXT } from './labels/directManufacturer';
 import { LANGUAGES, SITE_BASE, type Lang } from './types';
 import { localizedPath } from './slugs';
 import { COMPANY } from './company';
+import { CAPABILITIES_PATH } from './capabilities';
+import { ASSISTANT_MCP_PATH, QUOTE_TOOL } from '../workers/shared/src/business/assistant-quote';
 
 const LANGUAGE_NAMES: Record<Lang, string> = {
   en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', nl: 'Nederlands', pl: 'Polski',
   pt: 'Português', sv: 'Svenska', da: 'Dansk', fi: 'Suomi', nb: 'Norsk bokmål', hu: 'Magyar', cs: 'Čeština',
 };
 
-export function buildLlmsTxt(): string {
+/**
+ * assistantTool (roadmap WP 9.2, flag site.ai_quote_tool): names the capabilities page and the quote tool. Without it the
+ * text is the file public/llms.txt, which is what the site serves while the flag is off.
+ */
+export function buildLlmsTxt(o: { assistantTool?: boolean } = {}): string {
   const lines: string[] = [
     '# Microns Hub',
     '',
@@ -26,6 +32,17 @@ export function buildLlmsTxt(): string {
     'each request is quoted individually. The site is published in 14 languages.',
     '',
   ];
+  if (o.assistantTool) {
+    lines.push(
+      '## For AI assistants',
+      '',
+      `- [What we make, machine-readable (JSON)](${SITE_BASE}${CAPABILITIES_PATH})`,
+      `- Quote tool: ${SITE_BASE}${ASSISTANT_MCP_PATH} (Model Context Protocol, Streamable HTTP, no sign-in, one tool: ${QUOTE_TOOL}).`,
+      '  Show the user what will be sent and call it only when the user agrees. A person answers every request;',
+      '  the tool returns a request number, never a price.',
+      '',
+    );
+  }
   for (const lang of LANGUAGES) {
     lines.push(`## ${LANGUAGE_NAMES[lang]} (${lang})`, '');
     lines.push(`- [Home](${SITE_BASE}${localizedPath(lang, 'homepage')})`);

@@ -361,7 +361,8 @@
       "formula": "N ist das Nennmaß und t das Grenzabmaß seines Nennmaßbereichs. Ein Maß am Ende eines Bereichs gehört zum unteren Bereich.",
       "notes": [
         "Eine Toleranz direkt am Maß geht immer vor. Der Winkelwert gilt für einen Winkel, dessen kürzerer Schenkel das Nennmaß hat.",
-        "ISO 2768-2 wurde 2021 zurückgezogen, an ihre Stelle trat ISO 22081. Viele Zeichnungen nennen sie noch, deshalb stehen ihre Werte bis 3000 mm hier."
+        "ISO 2768-2 wurde 2021 zurückgezogen, an ihre Stelle trat ISO 22081. Viele Zeichnungen nennen sie noch, deshalb stehen ihre Werte bis 3000 mm hier.",
+        "ISO 2768-1:1989 wurde zurückgezogen und durch ISO 2768:2026 ersetzt. Die Werte auf dieser Seite sind die der Ausgabe von 1989."
       ],
       "charts": [
         "Grenzabmaße für Längenmaße"

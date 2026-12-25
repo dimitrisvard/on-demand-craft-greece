@@ -111,7 +111,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - **Privacy policy, calls from the browser:** before step 5 of C37, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
 - **Privacy policy, photos of replacement parts:** before you switch on C42, read `docs/roadmap/drafts/replacement-part-texts.md`. Send me
   "approved" and I will add the text in all 14 languages.
-- **Privacy policy, design offices:** before you switch on C46, read `docs/roadmap/drafts/privacy-design-offices.md` with a lawyer. Send me
+- **Privacy policy, WhatsApp:** before you switch on C47, read `docs/roadmap/drafts/privacy-whatsapp.md` with a lawyer. Send me "approved" and I will
+  add the text in all 14 languages.
+- **Privacy policy, design offices:** before you switch on C50, read `docs/roadmap/drafts/privacy-design-offices.md` with a lawyer. Send me
   "approved" and I will add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
@@ -441,6 +443,23 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      with "I am not sure" and send. The message must say URGENT and "Needs a drawing and a person's check", and the photos must open in the request.
   3. For such a request no agent writes a question, a suggestion or a quote. Ask for a drawing or make one, check it, then quote by hand.
   4. The page never shows a postal address. When a customer can post the old part, write the address in your answer.
+- **C43 Quote tool for AI assistants** (switched off):
+  1. Give `docs/roadmap/drafts/privacy-ai-quote-tool.md` to a lawyer; its paragraph must be in the privacy policy before you go on.
+  2. Settings → Automation flags → website → **Quote tool for AI assistants**: check the number of requests a day, then switch it on. Wait two minutes.
+  3. In an AI assistant that accepts your own tools (often called "connector" or "MCP server") enter `https://www.micronshub.eu/api/assistants/mcp`, no
+     sign-in. Ask it for a quote for a test part with your own second address. It must show you the data and ask first. You get a mail and a message; the
+     address gets nothing. Delete the test request.
+  4. Read such requests with care: neither address nor text is proven. Do not open a link when anything looks odd. If only nonsense comes, switch it off.
+  5. If you want it in Autodesk's marketplace: ask them first, with the question in
+     `docs/roadmap/drafts/marketplace/ai-quote-tool-publisher-declaration.md`. Nothing was submitted.
+- **C44 Fusion add-in "Get a quote from Microns Hub"** (switched off; nothing is published):
+  1. After the deploy: Settings → Automation flags → **Files from the Fusion add-in**. Without it the add-in says that sending is not available.
+  2. Work through the ten steps of `docs/roadmap/FUSION-TEST.md` on Windows and, if you can, on a Mac. Send back what differs.
+  3. Give the draft of the privacy text (`docs/roadmap/drafts/marketplace/privacy.md`) to your lawyer. Autodesk asks for a privacy policy that covers the
+     add-in, linked in the listing and in the add-in. It must be on the website before you submit.
+  4. Take the pictures listed in `docs/roadmap/drafts/marketplace/listing.md`, open a publisher account yourself, read the publisher agreement and submit
+     the package. Switch the flag on before you submit: Autodesk tests the add-in.
+  5. The button for the bend rules comes only after C38, with a new version of the package.
 - **C45 Shared quotes and target price:** two switches under Settings → Automation flags, both off, independent of each other.
   1. **Share a quote with a colleague:** switch it on, open one of your own test quotes in the customer portal, make a link and open it in a private window. You see
      parts, quantities and prices, and no button. Then switch the link off: the page must say that it does not work.
@@ -448,7 +467,38 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Requests with a non-disclosure agreement have no link. Tell us if you want one there.
   4. **Target price on the quote form:** switch it on, send a request with a target price, and look at the new-request mail and the request page. It is what
      the customer hopes to pay; no price is calculated from it and partners do not see it.
-- **C46 Design offices:** Settings → Automation flags → **Design offices**. It is off, and the page answers "not found".
+- **C46 Closing checks, decisions** (nothing is switched by these):
+  1. Private repository: read [PRIVATE-REPO.md](../roadmap/PRIVATE-REPO.md) and choose GitHub Pro (proposal) or GitHub Free with the prepared patch. Do the steps there after the last package.
+  2. Statistics before the visitor chooses: the website and the cookie policy describe this differently. Decide with your lawyer which one is changed: statistics only
+     after "Accept" (you will see fewer visitors in the figures), or a new text of the policy.
+  3. The free drawing check proposes the note "ISO 2768-m". The standard has a new edition, ISO 2768:2026. Look up how the note is written there and tell us, before you switch the check on.
+  4. Before a lawyer approves the non-disclosure agreement: section 3 of `docs/roadmap/drafts/nda.md` says "production partners". Decide whether customers should read that.
+  5. Case studies: the text can say how many days an order really took, when the customer agrees. Tell us if you do not want days in public.
+- **C47 WhatsApp link** (switched off): shows "Chat on WhatsApp" in the header and on the contact page.
+  1. Install the free **WhatsApp Business** app on a telephone with the business number. A number that is already used in the normal WhatsApp app moves over; read
+     what the app says about old chats first.
+  2. In the app, Business tools (the names can differ a little): write a **greeting message** (for example: thank you, we answer on working days, please send drawings through the
+     quote form) and an **away message** with your hours. Fill in the business profile: name, address, website, hours. Say nothing there that the website does not say.
+  3. Read the privacy text (see "Privacy policy, WhatsApp").
+  4. Settings → Automation flags → **WhatsApp link**: enter the number with its country code, for example starting with +30, then switch it on. Without a valid number it stays off.
+  5. Click the link on your telephone and on a computer: a chat with your number must open with the first line already written.
+- **C48 Do AI assistants name us?** (switched off): once a week an AI model gets 12 buyer questions, and the weekly report shows how often it names us.
+  1. Read the questions in `workers/ops/src/ai-visibility/questions.json`. Tell me which ones your customers would ask differently. Our name must not be in them.
+  2. Settings → Automation flags → content → **Do AI assistants name us?**: switch it on. It may spend 1 USD a month; about 24 AI calls a week should stay below that.
+  3. It runs on Mondays before the weekly report; the line is under "Content". It shows what the model has learned about us, **not** what ChatGPT or Google answer today,
+     and it can stay at 0 for months. Look at it over many weeks, not from one week to the next.
+     "Incomplete" in the line means that not every question was answered that week; do not compare that share with other weeks.
+- **C49 Supplier enquiry form** (switched off; page and address answer "not found" until then):
+  1. Read `docs/roadmap/drafts/privacy-supplier-form.md` with your lawyer. Say whether 12 months are right, and put the text into the privacy policy.
+  2. Settings → Automation flags → **Supplier enquiry form** on. The page is linked at the bottom of every page and is not in Google.
+     The limits are 3 enquiries a day per visitor and 50 a day in total; a filled limit closes the form until the next day.
+  3. Send one enquiry from the page. No mail comes back; the page says that a person answers. The first enquiry of a day is announced to you, the weekly
+     report counts them all.
+  4. Suppliers → **Enquiries from the website**: read it, accept or reject it. The system never writes to the company: write from your own mailbox. Nobody
+     has checked the e-mail address or the certificates. "Possible duplicate" means that a partner or another enquiry has the same domain: find out which one is real.
+  5. An accepted company is still no partner. After you have been in touch, **Make partner** asks for the details and a password. Only then can it get orders
+     and cost requests. Delete your test enquiry afterwards.
+- **C50 Design offices:** Settings → Automation flags → **Design offices**. It is off, and the page answers "not found".
   1. Get the privacy text approved (see above). Read the page texts; I can show them to you in any language.
   2. Switch it on, wait two minutes, open https://www.micronshub.eu/en/design-offices and apply with an address of your own that is not a staff account.
   3. Dashboard → Customers → **Design offices**: open the application and approve it. No mail goes out: write to the office yourself. What you agree with

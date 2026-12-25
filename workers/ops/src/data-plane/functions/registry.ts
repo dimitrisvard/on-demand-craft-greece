@@ -27,6 +27,7 @@ import { purchaseTerms } from './purchase-terms';
 import { createPartnerAuthUser, updatePartnerPassword } from './partner-auth';
 import { sendUserEmail } from './send-user-email';
 import { postToSocialMedia } from './social';
+import { supplierEnquiries } from './supplier-enquiries';
 import { telegramBot } from './telegram';
 import { xometryReview } from './xometry-review';
 
@@ -57,8 +58,8 @@ export type FnHandler = (request: Request, rest: string, fc: FnContext) => Promi
  * order-updates and order-review (roadmap WP 4.4 and 7.5; 404 like an unknown name while agent.order_updates is off, except that
  * order-updates tells signed-in staff and partners that it is off) and case-study (roadmap WP 7.4, staff only)
  * and customer-area (roadmap WP 8.1; 404 while portal.customer_area is off)
- * and purchase-terms (roadmap WP 8.2) and design-office (roadmap WP 10.8; 404 while portal.design_office is off) and
- * design-office-review (staff only); the 17 dropped names answer 404. */
+ * and purchase-terms (roadmap WP 8.2), supplier-enquiries (roadmap WP 9.5, staff only), design-office (roadmap
+ * WP 10.8; 404 while portal.design_office is off) and design-office-review (staff only); the 17 dropped names answer 404. */
 export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'article-review': articleReview,
   'case-study': caseStudy,
@@ -81,6 +82,7 @@ export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'save-article': saveArticle,
   'send-campaign': sendCampaign,
   'send-user-email': sendUserEmail,
+  'supplier-enquiries': supplierEnquiries,
   'telegram-leads-bot': telegramBot,
   'telegram-tenders-bot': telegramBot,
   'translate-article': translateArticle,

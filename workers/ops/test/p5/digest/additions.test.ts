@@ -90,6 +90,26 @@ describe('oracle version 2', () => {
     for (const r of rows) expect(own, String(r.figure)).toContainEqual(r);
   });
 
+  it('the SQL spot check stays within the five SELECTs D1 takes in one UNION (the SQLite of the tests takes more)', () => {
+    const terms = [1];
+    let most = 1;
+    for (const [t] of SQL.replace(/--.*|'(?:[^']|'')*'/g, '').matchAll(/[()]|\b(?:UNION|EXCEPT|INTERSECT)\b/g)) {
+      if (t === '(') terms.push(1);
+      else if (t === ')') terms.pop();
+      else most = Math.max(most, ++terms[terms.length - 1]);
+    }
+    expect(terms).toHaveLength(1);
+    expect(most).toBe(5);
+  });
+
+  it('another form has its own lines, in the report and in the SQL', async () => {
+    await db.insert('form_errors', [{ day: '2026-10-06', form: 'nda', reason: 'server', count: 2 }]);
+    const lines = (all: Array<Record<string, unknown>>) => all.filter((r) => r.section === 'mail_forms' && String(r.figure).includes(' form: ')).map((r) => `${r.figure}: ${r.value}`).sort();
+    const rows = sqlite.rows(SQL.replaceAll("'now'", `'${VECTORS.now}'`)).map((r) => ({ ...r }));
+    expect(lines(rows)).toEqual(['nda form: failed attempts: 2', 'nda form: our server failed: 2', 'quote form: failed attempts: 0']);
+    expect(lines(additionRows(await collect()) as never)).toEqual(lines(rows));
+  });
+
   it('every figure of version 1 stays as it was with the added rows: a waiting draft is not a stale run', async () => {
     const h = digestHarness();
     h.db.seed('agent_runs', structuredClone(VECTORS_V2.seed.agent_runs));
@@ -241,7 +261,7 @@ describe('needs you: a blocked step', () => {
     expect((await needs())[0].path).toContain(rid(3));
   });
 
-  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check'], ['social_drafts', 'agent.social_drafts'], ['phone', 'agent.voice'], ['content_daily.topics', 'agent.content_daily']])('the job %s counts only while %s is on', async (agent, key) => {
+  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check'], ['social_drafts', 'agent.social_drafts'], ['ai_visibility', 'agent.ai_visibility'], ['phone', 'agent.voice'], ['content_daily.topics', 'agent.content_daily']])('the job %s counts only while %s is on', async (agent, key) => {
     await db.insert('agent_runs', [failed(1, { agent })]);
     expect(await needs()).toEqual([]);
     switchOn(key);
@@ -252,6 +272,12 @@ describe('needs you: a blocked step', () => {
     switchOn('quote.partner_cost_link');
     sqlite.exec('UPDATE production_partners SET active = 0');
     expect((await needs()).map((x) => x.text)).toEqual(['"Ask partners for cost" is switched on, but something is missing. Add a production partner with an e-mail address.']);
+  });
+
+  it('"Ask partners for cost" on with an applicant only is named, too', async () => {
+    switchOn('quote.partner_cost_link');
+    sqlite.exec("UPDATE production_partners SET active = 0, status = 'applicant'");
+    expect((await needs()).map((x) => x.text)).toEqual([expect.stringContaining('Add a production partner')]);
   });
 
   it('"Look up companies" without a key is named; a key stored in the settings is enough', async () => {

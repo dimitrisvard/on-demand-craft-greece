@@ -95,6 +95,26 @@ describe('new read tools', () => {
     await client.close();
   });
 
+  it('get_rfq counts parts only: a quality document and the surcharge of a quote are none', async () => {
+    const RFQ = '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b';
+    const parts = [
+      { product_name: 'Bracket', quantity: 10 },
+      { product_name: 'Material certificate', quantity: 1, original_values: { source: 'quality_document', document: 'material_certificate' } },
+      { product_name: 'Minimum order', quantity: 1, original_values: { source: 'quote_surcharge' } },
+    ];
+    const read = async (parts_details: unknown[]) => {
+      const h = await mcpHarness({ sbRoute: ({ table }) => (table === 'rfqs' ? { body: { id: RFQ, rfq_number: 'RFQ-1', status: 'quoted', parts_details } } : undefined) });
+      const client = await connectV1(h, await h.token());
+      const text = textOf(await client.callTool({ name: 'get_rfq', arguments: { rfq_id: RFQ } }));
+      await client.close();
+      return text;
+    };
+    const text = await read(parts);
+    expect(text).toContain('=== PARTS (1) ===\n  1. Bracket x10\n  Quality documents: Material supplier\'s certificate\n');
+    expect(text).not.toContain('Minimum order');
+    expect(await read(parts.slice(0, 1))).not.toContain('Quality documents');
+  });
+
   it('mcp_status answers the disabled text', async () => {
     const h = await mcpHarness({ flag: null });
     const client = await connectV1(h, await h.token());

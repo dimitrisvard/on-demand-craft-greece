@@ -20,11 +20,13 @@ export interface PartnerRow {
   active: boolean | null;
 }
 
+// Every read of this file asks for status 'partner': an applicant of the supplier enquiry form (roadmap WP 9.5) is none.
 const PARTNER_COLUMNS = 'id,company_name,country,specializations,active';
 
 export async function activePartners(db: Db): Promise<PartnerRow[]> {
   const rows = await db.select<PartnerRow & Record<string, unknown>>('production_partners', {
     columns: PARTNER_COLUMNS,
+    filters: [['status', 'eq', 'partner']],
     order: [{ column: 'company_name', ascending: true }],
     limit: 200,
   });
@@ -32,13 +34,13 @@ export async function activePartners(db: Db): Promise<PartnerRow[]> {
 }
 
 export async function getPartner(db: Db, id: string): Promise<PartnerRow | null> {
-  const rows = await db.select<PartnerRow & Record<string, unknown>>('production_partners', { columns: PARTNER_COLUMNS, filters: [['id', 'eq', id]], limit: 1 });
+  const rows = await db.select<PartnerRow & Record<string, unknown>>('production_partners', { columns: PARTNER_COLUMNS, filters: [['id', 'eq', id], ['status', 'eq', 'partner']], limit: 1 });
   return rows[0] ?? null;
 }
 
 /** The partner's e-mail address (the hand-off send step only). */
 export async function partnerAddress(db: Db, id: string): Promise<string | null> {
-  const rows = await db.select<{ email: string | null }>('production_partners', { columns: 'email', filters: [['id', 'eq', id]], limit: 1 });
+  const rows = await db.select<{ email: string | null }>('production_partners', { columns: 'email', filters: [['id', 'eq', id], ['status', 'eq', 'partner']], limit: 1 });
   const email = rows[0]?.email?.trim() ?? '';
   return /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email) ? email : null;
 }

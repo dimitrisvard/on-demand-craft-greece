@@ -7,7 +7,8 @@
 //     concurrent sign-up that loses the unique key answers the same).
 //   - Hook S1, in the same batch as the user row; every statement is guarded, so S1 never fails a sign-up:
 //       role      user_roles 'customer' (ON CONFLICT DO NOTHING);
-//       (a)       the address of a production_partners row: no customer row and no link;
+//       (a)       the address of a production_partners row (an applicant of WP 9.5 is none: anybody can
+//                 type an address into that form): no customer row and no link;
 //       (b)       the address of a customers row without an account: nothing is linked now; a `link` token is
 //                 issued (link.ts) and its mail sent after the answer; opening it links the rows and hands the
 //                 account to the holder of the mailbox (link.ts);
@@ -102,7 +103,7 @@ export async function handleSignup(request: Request, url: URL, body: Record<stri
     {
       sql: 'INSERT INTO customers (id, user_id, email, first_name, last_name, contact_name, company_name, status, created_at, updated_at) '
         + "SELECT ?, ?, ?, ?, ?, ?, ?, 'active', ?, ? "
-        + 'WHERE NOT EXISTS (SELECT 1 FROM production_partners WHERE lower(email) = ?) '
+        + 'WHERE NOT EXISTS (SELECT 1 FROM production_partners WHERE lower(email) = ? AND status = \'partner\') '
         + 'AND NOT EXISTS (SELECT 1 FROM customers WHERE email IS NOT NULL AND lower(email) = ?) ON CONFLICT DO NOTHING',
       params: [c.uuid(), userId, email, fields.first_name, fields.last_name, fields.contact_name, fields.company_name, now, now, email, email],
     },

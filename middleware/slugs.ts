@@ -5,6 +5,7 @@ import { bendDataPath, isBendDataSlug } from './bend-data/slugs';
 import { drawingCheckPath, isDrawingCheckSlug } from './drawing-check/slugs';
 import { designOfficesPath, isDesignOfficesSlug } from './design-offices/slugs';
 import { isReplacementSlug, replacementPath } from './replacement-parts/slugs';
+import { isSupplierFormSlug, supplierFormPath } from './supplier-form/slugs';
 import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug, BLOG_CATEGORIES, BlogCategory } from './types';
 
 // Slugs we render from content_pages. 'home' is handled by the dedicated
@@ -136,6 +137,8 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
   if (segs.length === 1 && isReplacementSlug(lang, first)) return { lang, type: 'replacement-parts', pathAfterLang: first };
   // The same for the page for design offices (roadmap WP 10.8, portal.design_office).
   if (segs.length === 1 && isDesignOfficesSlug(lang, first)) return { lang, type: 'design-offices', pathAfterLang: first };
+  // Supplier enquiry form (roadmap WP 9.5, flag site.supplier_form); whether it is live is decided by the caller.
+  if (segs.length === 1 && isSupplierFormSlug(lang, first)) return { lang, type: 'supplier-form', pathAfterLang: first };
   const firstType = rev.pageType[first];
 
   // services index vs service detail
@@ -263,6 +266,7 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     case 'bend-data': return bendDataPath(lang);
     case 'replacement-parts': return replacementPath(lang);
     case 'design-offices': return designOfficesPath(lang);
+    case 'supplier-form': return supplierFormPath(lang);
     default: return `/${lang}`;
   }
 }

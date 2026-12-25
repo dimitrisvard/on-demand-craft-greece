@@ -7,7 +7,7 @@ import { LANGUAGES, type Lang } from '../../../middleware/types';
 import { DESIGN_OFFICE_KEEP_MONTHS } from '../../shared/src/business/design-office';
 import { toolEntries } from '../../ops/src/content/sitemap-xml';
 import { parseRoute } from '../src/seo/handler';
-import { ownSite } from '../src/design-office';
+import { ownSite } from '../src/own-site';
 import { readTools } from '../src/tools';
 import { MemoryKV } from './helpers/kv';
 import { firstDiff, runMiddleware, runWorker } from './helpers/seo-harness';

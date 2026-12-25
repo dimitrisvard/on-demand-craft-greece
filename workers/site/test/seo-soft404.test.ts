@@ -144,8 +144,8 @@ describe('seo.strict_404 off (default): shadow mode', () => {
   it('reads the flag from KV FLAGS with the SEO_STRICT_404 var as fallback', async () => {
     const off = await runWorker('/en/zz-parity-404', { emptyForUnknown: true, flags: flagsWith(null) });
     expect(off.result).toBeNull();
-    // the calculator switches (WP 7.6, 10.4) with site.drawing_check (WP 10.1), site.bend_data (WP 10.5), site.replacement_parts (WP 10.7) and portal.design_office (WP 10.8; one read), agent.chat (WP 3.3) and site.call_button (WP 5.2) decide on every rendered page what the head and the menu say
-    expect(off.flags.gets).toEqual(['site.calculators', 'site.materials', 'site.price_range', 'site.drawing_check', 'site.bend_data', 'site.replacement_parts', 'portal.design_office', 'agent.chat', 'site.call_button', 'seo.strict_404']);
+    // the calculator switches (WP 7.6, 10.4) with site.drawing_check (WP 10.1), site.bend_data (WP 10.5) site.replacement_parts (WP 10.7), site.supplier_form (WP 9.5) and portal.design_office (WP 10.8; one read), agent.chat (WP 3.3) site.call_button (WP 5.2) and site.whatsapp_link (WP 9.1) decide on every rendered page what the head and the menu say
+    expect(off.flags.gets).toEqual(['site.calculators', 'site.materials', 'site.price_range', 'site.drawing_check', 'site.bend_data', 'site.replacement_parts', 'site.supplier_form', 'portal.design_office', 'agent.chat', 'site.call_button', 'site.whatsapp_link', 'seo.strict_404']);
   });
 
   it('no would_404 for client routes, documents, and non-language paths', async () => {

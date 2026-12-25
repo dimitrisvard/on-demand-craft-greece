@@ -316,30 +316,39 @@ describe('helpers', () => {
     expect(htmlToText('<scripts>text</scripts>')).toBe('text');
   });
 
-  it('htmlToText takes linear time: a body of CONTENT_MAX_BYTES of any shape converts in under 400 ms (a quadratic scan takes minutes)', () => {
+  it('htmlToText takes linear time: eight times the text takes about eight times the computing time, whatever its shape (a quadratic scan: 64 times, minutes for CONTENT_MAX_BYTES)', () => {
     const size = CONTENT_MAX_BYTES;
-    const fill = (unit: string, tail = '', head = '') => head + unit.repeat(Math.floor((size - head.length - tail.length) / unit.length)) + tail;
-    const shapes: Array<[string, string]> = [
-      ['unclosed script tags', fill('<script>')],
-      ['unclosed style tags', fill('<style a="b">')],
-      ['lone "<"', fill('<')],
-      ['blanks without a line end', fill(' ', 'x')],
-      ['tabs and blanks before line ends', fill(' \t \n')],
-      ['script with unterminated closing tags', fill('</script ', '', '<script>')],
-      ['entity-like runs', fill('&#x0000')],
-      ['tags', fill('<b>x</b>')],
-      ['line-end tags', fill('<p>x</p>')],
+    const fill = (unit: string, tail = '', head = '', bytes = size) => head + unit.repeat(Math.floor((bytes - head.length - tail.length) / unit.length)) + tail;
+    const shapes: Array<[label: string, unit: string, tail?: string, head?: string]> = [
+      ['unclosed script tags', '<script>'],
+      ['unclosed style tags', '<style a="b">'],
+      ['lone "<"', '<'],
+      ['blanks without a line end', ' ', 'x'],
+      ['tabs and blanks before line ends', ' \t \n'],
+      ['script with unterminated closing tags', '</script ', '', '<script>'],
+      ['entity-like runs', '&#x0000'],
+      ['tags', '<b>x</b>'],
+      ['line-end tags', '<p>x</p>'],
     ];
-    for (const [label, html] of shapes) {
-      expect(new TextEncoder().encode(html).byteLength, label).toBeLessThanOrEqual(size);
-      // Best of three runs, so a pause of the shared test machine does not count as conversion time.
+    // Computing time of this process, best of three runs: a pause of the shared test machine does not count, and what is
+    // compared are two measurements of the same machine, so its speed does not count either.
+    const cpuMs = (html: string): number => {
       let best = Infinity;
       for (let run = 0; run < 3; run++) {
-        const started = performance.now();
+        const started = process.cpuUsage();
         htmlToText(html);
-        best = Math.min(best, performance.now() - started);
+        best = Math.min(best, process.cpuUsage(started).user / 1000);
+        if (best > 10_000) break; // Not linear on any machine: no need to wait two more times.
       }
-      expect(best, label).toBeLessThan(400);
+      return best;
+    };
+    for (const [label, unit, tail, head] of shapes) {
+      const html = fill(unit, tail, head);
+      expect(new TextEncoder().encode(html).byteLength, label).toBeLessThanOrEqual(size);
+      const whole = cpuMs(html);
+      // Under 400 ms there is nothing to prove (and too little to divide): a quadratic scan is far above on any machine.
+      if (whole < 400) continue;
+      expect(whole / cpuMs(fill(unit, tail, head, size / 8)), `${label}: ${Math.round(whole)} ms`).toBeLessThan(24);
     }
   });
 });

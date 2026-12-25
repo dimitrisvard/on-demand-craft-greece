@@ -337,11 +337,16 @@
     "0368_lead_radar_flag.sql": "Roadmap WP 10.2: data only. The flag agent.lead_radar, switched off, with the next flag revision.",
     "0371_call_button_flag.sql": "Roadmap WP 5.2: data only. The flag site.call_button, switched off and without a number, with the next flag revision.",
     "0372_bend_data_flag.sql": "Roadmap WP 10.5: data only. The flag site.bend_data, switched off, with the next flag revision.",
+    "0384_addin_handover_flag.sql": "Roadmap WP 10.6: data only. The flag site.addin_handover, switched off, with the next flag revision.",
     "0374_customer_area_flag.sql": "Roadmap WP 8.1: data only. The flag portal.customer_area, switched off, with the next flag revision.",
     "0376_po_terms_flag.sql": "Roadmap WP 8.2: data only. The flag portal.po_terms, switched off and without a payment term, with the next flag revision.",
     "0377_vat_check_flag.sql": "Roadmap WP 8.2: data only. The flag portal.vat_check, switched off, with the next flag revision.",
     "0380_replacement_parts_flag.sql": "Roadmap WP 10.7: data only. The flag site.replacement_parts, switched off, with the next flag revision.",
-    "0382_quote_share_flags.sql": "Roadmap WP 9.4: data only. The flags portal.quote_share and quote.target_price, switched off, with the next two flag revisions.",
-    "0384_design_office_flag.sql": "Roadmap WP 10.8: data only. The flag portal.design_office, switched off, with the next flag revision."
+    "0382_ai_quote_tool_flag.sql": "Roadmap WP 9.2: data only. The flag site.ai_quote_tool, switched off, with the next flag revision.",
+    "0386_quote_share_flags.sql": "Roadmap WP 9.4: data only. The flags portal.quote_share and quote.target_price, switched off, with the next two flag revisions.",
+    "0387_whatsapp_link_flag.sql": "Roadmap WP 9.1: data only. The flag site.whatsapp_link, switched off and without a number, with the next flag revision.",
+    "0389_ai_visibility_flag.sql": "Roadmap WP 9.3: data only. The flag agent.ai_visibility, switched off and with its cap, with the next flag revision.",
+    "0391_supplier_form_flag.sql": "Roadmap WP 9.5: data only. The flag site.supplier_form, switched off, with the next flag revision.",
+    "0393_design_office_flag.sql": "Roadmap WP 10.8: data only. The flag portal.design_office, switched off, with the next flag revision."
   }
 }

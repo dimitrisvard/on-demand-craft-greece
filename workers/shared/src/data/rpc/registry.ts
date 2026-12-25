@@ -14,6 +14,7 @@ import type { RpcEffect } from '../../business/events';
 import { agentCostsSince } from './agent-costs';
 import { agentRunBegin, agentRunClaimApproval } from './agent-runs';
 import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJobFailed } from './article-queue';
+import { addinHandoverBegin, addinHandoverCleanup, addinHandoverOpen } from './addin-handover';
 import { chatCleanup, chatTurnBegin } from './chat';
 import { createReorderRfq, partFilesUnhashed } from './customer-area';
 import { phoneCallBegin, phoneCleanup, phoneLinkClaim } from './phone';
@@ -40,6 +41,7 @@ import { quoteShareCreate, quoteShareOpen, quoteShareRevoke, quoteShareState } f
 import { agentRetentionPurge } from './retention';
 import { agentStaffForEmail } from './staff-for-email';
 import { stockCommit, stockHold, stockRelease } from './stock-holds';
+import { supplierApply, supplierCleanup, supplierMakePartner } from './supplier-enquiry';
 import { getStockSummary, selectStockForSession } from './stock-summary';
 
 export type RpcResultKind = 'rows' | 'scalar' | 'scalars' | 'json' | 'void';
@@ -117,10 +119,18 @@ const ALL: readonly RpcSpec[] = [
   designOfficeConnect,
   designOfficeQuote,
   designOfficeCleanup,
+  // Roadmap WP 10.6: files from the Fusion add-in (service only)
+  addinHandoverBegin,
+  addinHandoverOpen,
+  addinHandoverCleanup,
   // Roadmap WP 8.1: customer area of the portal (service only)
   createReorderRfq,
   partFilesUnhashed,
   purchaseCleanup,
+  // Roadmap WP 9.5: the supplier enquiry form (service only)
+  supplierApply,
+  supplierMakePartner,
+  supplierCleanup,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

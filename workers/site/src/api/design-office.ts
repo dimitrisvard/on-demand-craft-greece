@@ -22,7 +22,7 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import type { OpsApiRpc, OpsCall } from '../../../shared/src/http/rpc';
 import { LANGUAGES } from '../../../../middleware/types';
 import { allowlistFor, checkTurnstile } from '../auth/turnstile';
-import { ownSite } from '../design-office';
+import { ownSite } from '../own-site';
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
 import { withoutCors } from '../preview';

@@ -14,15 +14,20 @@
 //      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
 //      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
 //      /api/design-office (src/api/design-office.ts)  application form for design offices, while portal.design_office is on
+//      /api/addin-handover (src/api/addin-handover.ts) files of the Fusion add-in, while site.addin_handover is on
 //      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
+//      /api/assistants/mcp (src/api/assistant-mcp.ts) public quote tool for AI assistants, with /capabilities.json and a
+//                                                  longer /llms.txt, while site.ai_quote_tool is on
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
 //      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
+//      /api/supplier-enquiry (src/api/supplier-enquiry.ts)  supplier enquiry form, while site.supplier_form is on
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
 //                                                  wrong token, which goes on as before
-//   3e shared quote (src/quote-share.ts)           /quote/shared, rendered by ops over OPS; 404 while its flag is off
+//   3e add-in page (src/addin-page.ts)             /{lang}/addin-handover, only while site.addin_handover is on
+//   3f shared quote (src/quote-share.ts)           /quote/shared, rendered by ops over OPS; 404 while its flag is off
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
 //   5 directory index (src/static.ts)              only when DIRECTORY_INDEX_EMULATION is "true"
 //   5b unknown language-less path (seo.strict_404 on): 404 with the English not-found page, unless a file exists
@@ -48,11 +53,16 @@
 import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
 import { CALL_PATH } from '../../shared/src/business/call-button';
 import { handleCall } from './api/call';
+import { handleSupplierEnquiry } from './api/supplier-enquiry';
+import { SUPPLIER_PATH } from '../../shared/src/business/supplier-enquiry';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
 import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
 import { DESIGN_OFFICE_PATH } from '../../shared/src/business/design-office';
 import { handleDesignOffice } from './api/design-office';
 import { handleBendData } from './bend-data';
+import { handleAddinPage } from './addin-page';
+import { addinHandoverEnabled, handleAddinHandover, isAddinHandoverPath } from './api/addin-handover';
+import { assistantToolEnabled, handleAssistant, isAssistantPath } from './api/assistant-mcp';
 import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
@@ -166,6 +176,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (isDrawingCheckPath(url.pathname) && (await drawingCheckEnabled(env))) return await handleDrawingCheck(request, env);
     // 3a5c. Downloads of the bend data page (src/bend-data.ts); 404 while it is not live.
     if (url.pathname.startsWith(BEND_DATA_FILES_PATH)) return await handleBendData(request, url, env, ctx);
+    // 3a5d. Files of the Fusion add-in (src/api/addin-handover.ts); with the flag off an unknown /api path as well.
+    if (isAddinHandoverPath(url.pathname) && (await addinHandoverEnabled(env))) return await handleAddinHandover(request, env);
+    // 3a5e. Quote tool for AI assistants, /capabilities.json and the longer /llms.txt (src/api/assistant-mcp.ts); with the
+    //       flag off the paths continue below: two unknown addresses and the file.
+    if (isAssistantPath(request.method, url.pathname) && (await assistantToolEnabled(env))) return await handleAssistant(request, url, env);
     // 3a6. Answer links of a quote's closing question (src/api/quote-reason.ts).
     if (url.pathname.startsWith(REASON_PATH)) return await handleQuoteReason(request, env);
     // 3a6b. The answer page of a case study; its photos once it is published, else the path continues below.
@@ -184,7 +199,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       const token = await handleCall(request, url, env);
       if (token) return token;
     }
-    // 3a9. Application of a design office (src/api/design-office.ts); the path continues below while the form is off.
+    // 3a9. Supplier enquiry form (src/api/supplier-enquiry.ts); the path continues below while the form is off.
+    if (url.pathname === SUPPLIER_PATH) {
+      const enquiry = await handleSupplierEnquiry(request, url, env);
+      if (enquiry) return enquiry;
+    }
+    // 3a10. Application of a design office (src/api/design-office.ts); the path continues below while the form is off.
     if (url.pathname === DESIGN_OFFICE_PATH) {
       const application = await handleDesignOffice(request, url, env);
       if (application) return application;
@@ -207,7 +227,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const partnerCost = await handlePartnerCostPage(request, url, env);
     if (partnerCost) return partnerCost;
 
-    // 3e. A quote shared with a colleague (roadmap WP 9.4).
+    // 3e. The address the Fusion add-in opens (src/addin-page.ts); with the flag off an unknown address.
+    const addinPage = await handleAddinPage(request, url, env);
+    if (addinPage) return addinPage;
+
+    // 3f. A quote shared with a colleague (roadmap WP 9.4).
     if (url.pathname === QUOTE_SHARE_PATH) return await handleQuoteShare(request, url, env);
 
     // 4. SEO handler; null for every non-language path and wherever middleware.ts returns undefined. A throw

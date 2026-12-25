@@ -56,7 +56,7 @@ export const getOrder = tool({
     if (!order) return { text: `Order not found: ${order_id ?? po_number}` };
     const [items, partner] = await Promise.all([
       sb.from('order_items').select('product_name,description,quantity,unit_price,total_price').eq('order_id', order.id).limit(200),
-      order.partner_id ? sb.from('production_partners').select('company_name,country').eq('id', order.partner_id).maybeSingle() : Promise.resolve({ data: null }),
+      order.partner_id ? sb.from('production_partners').select('company_name,country').eq('id', order.partner_id).eq('status', 'partner').maybeSingle() : Promise.resolve({ data: null }),
     ]);
     const p = partner.data as Record<string, any> | null;
     const text = [

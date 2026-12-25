@@ -35,6 +35,18 @@ describe('new requests', () => {
     }
   });
 
+  it('only the server links a request to a call of the quote tool for AI assistants, once (roadmap WP 9.2)', async () => {
+    const { w } = world();
+    const id = '50000000-0000-4000-8000-000000000001';
+    await w.insert('assistant_requests', [{ id, day: '2026-01-01', ip_key: 'k', content_key: 'c', created_at: w.now.toISOString() }]);
+    const send = async (ctx?: ReturnType<World['ctx']>) => ((await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, assistant_request: id } }, ctx)) as Array<{ id: string }>)[0].id;
+    await send(w.ctx(ANON));
+    expect(w.rows('assistant_requests')[0].rfq_id).toBeNull();
+    const first = await send();
+    await send();
+    expect(w.rows('assistant_requests')[0].rfq_id).toBe(first);
+  });
+
   it('a refused request reports nothing; a failing or throwing host never fails the call', async () => {
     const { w, seen } = world();
     await attempt(() => w.rpc('create_public_rfq', { p_payload: {} }, w.ctx(ANON), 'rest'));
@@ -179,6 +191,22 @@ describe('retention', () => {
     expect(w.rows('radar_companies').map((r) => r.company_name).sort()).toEqual(['grant', 'soon', 'waits']);
     await w.remove('radar_fairs', { id: ids[2] });
     expect(w.rows('radar_companies').map((r) => r.company_name).sort()).toEqual(['grant', 'waits']);
+  });
+
+  it('the purge deletes calls of the quote tool for AI assistants after 30 days, not their requests (roadmap WP 9.2)', async () => {
+    const { w } = world();
+    const row = (key: string, days: number) => ({ id: crypto.randomUUID(), day: '2026-01-01', ip_key: 'k', content_key: key, created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('assistant_requests', [row('old', 31), row('new', 29)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('assistant_requests').map((r) => r.content_key)).toEqual(['new']);
+  });
+
+  it('the purge clears the excerpts of model answers after 90 days and deletes the rows after 13 months (roadmap WP 9.3)', async () => {
+    const { w } = world();
+    const row = (question_id: string, days: number) => ({ iso_week: '2026-W01', question_id, language: 'en', try_no: 1, tries: 1, model: 'm', named: false, excerpt: 'text', created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('ai_visibility_answers', [row('gone', 400), row('old', 91), row('new', 89)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('ai_visibility_answers').map((r) => [r.question_id, r.excerpt])).toEqual([['old', null], ['new', 'text']]);
   });
 
   it('the purge deletes search figures after 6 months and used sign-ins after one (roadmap WP 7.2)', async () => {

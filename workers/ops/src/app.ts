@@ -22,13 +22,16 @@ import { LOG_PREFIX, type OpsHono } from './env';
 import { register as registerCaseStudy } from './case-studies/page';
 import { register as registerQuoteReason } from './outcomes/page';
 import { register as registerQuoteShare } from './quote-share/page';
+import { register as registerAddinHandover } from './routes/addin-handover';
 import { register as registerAgent } from './routes/agent';
 import { register as registerBendData } from './routes/bend-data';
 import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerCallButton } from './routes/call';
 import { register as registerChat } from './routes/chat';
 import { register as registerDesignOffice } from './routes/design-office';
+import { register as registerAssistantQuote } from './routes/assistant-quote';
 import { register as registerDrawingCheck } from './routes/drawing-check';
+import { register as registerSupplierEnquiry } from './routes/supplier-enquiry';
 import { register as registerFundedStartups } from './routes/funded-startups';
 import { register as registerGsc } from './routes/gsc';
 import { register as registerMarketing } from './routes/marketing';
@@ -95,7 +98,10 @@ registerChat(app);
 registerCallButton(app);
 registerDrawingCheck(app);
 registerDesignOffice(app);
+registerSupplierEnquiry(app);
 registerBendData(app);
+registerAddinHandover(app);
+registerAssistantQuote(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));
 

@@ -11,6 +11,7 @@ import { cleanReading, requestBlock, type DrawingReading } from '../../src/rfq-s
 import schema from '../../src/agents/prompts/rfq_suggest/extract.v1.schema.json';
 import { agentBindings, agentPorts, FakeQueue, FakeR2Bucket, type FakeKV } from '../helpers/agent-env';
 import { opsEnv } from '../helpers/ops';
+import { pdfBomb } from '../helpers/pdf-bomb';
 import { agentEventsConsumer } from '../../src/queues/agent-events';
 import type { AgentEventV1 } from '../../src/queues/messages';
 import { batch, ctx, message } from '../replies/helpers';
@@ -189,6 +190,15 @@ describe('handleRfqSuggest', () => {
       if (o.path) expect(s.bucket.reads).toEqual([]);
       expect(s.run()).toMatchObject({ status: 'skipped', error: 'no_readable_file' });
     }
+  });
+
+  it('a PDF that unpacks to a huge one is not opened; the request stays as it is', async () => {
+    const s = await setup({ bytes: pdfBomb() });
+    const before = JSON.stringify(s.ports.db.rows('rfqs'));
+    expect(await s.handle()).toBe('no_readable_file');
+    expect(s.llm.calls).toEqual([]);
+    expect(JSON.stringify(s.ports.db.rows('rfqs'))).toBe(before);
+    expect(s.run()).toMatchObject({ status: 'skipped', error: 'no_readable_file' });
   });
 
   it('switched off or no longer open: no run; daily cap: skipped without a call', async () => {

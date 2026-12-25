@@ -361,7 +361,8 @@
       "formula": "N is de nominale maat en t de afwijking van het bijbehorende maatgebied. Een maat aan het einde van een gebied hoort bij het onderste gebied.",
       "notes": [
         "Een tolerantie bij de maat zelf gaat altijd voor. De hoekwaarde geldt voor een hoek waarvan de kortste zijde de nominale maat heeft.",
-        "ISO 2768-2 is in 2021 ingetrokken en vervangen door ISO 22081. Veel tekeningen noemen haar nog, daarom staan de waarden hier tot 3000 mm."
+        "ISO 2768-2 is in 2021 ingetrokken en vervangen door ISO 22081. Veel tekeningen noemen haar nog, daarom staan de waarden hier tot 3000 mm.",
+        "ISO 2768-1:1989 is ingetrokken en vervangen door ISO 2768:2026. De waarden op deze pagina zijn die van de uitgave van 1989."
       ],
       "charts": [
         "Toelaatbare afwijkingen voor lengtematen"

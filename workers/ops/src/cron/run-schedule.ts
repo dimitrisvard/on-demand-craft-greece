@@ -12,7 +12,7 @@
 //     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>',
 //     'gsc-weekly-<YYYY>-W<ww>', 'outreach-<date>', 'lead-radar-<YYYY>-W<ww>', 'marketing.followups:<slot>', 'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
 //     'translation_check:<date>', 'techpilot:<date>',
-//     'directories:<date>', 'chat_questions:<date>', 'social_drafts:<date>', 'content_daily.topics:<YYYY>-W<ww>', 'content_daily.merge:<YYYY-MM>'. Every run the dispatcher opens has trigger 'cron'.
+//     'directories:<date>', 'chat_questions:<date>', 'social_drafts:<date>', 'ai_visibility:<YYYY>-W<ww>', 'content_daily.topics:<YYYY>-W<ww>', 'content_daily.merge:<YYYY-MM>'. Every run the dispatcher opens has trigger 'cron'.
 //   - Tenders: one PostgREST read of the active connectors; due = last_scan_at null or older than 6 h before the
 //     tick, then filtered by flag value.countries when it is a non-empty list; one 'tender-scheduled' message per
 //     due connector with the parent run id; the parent closes 'succeeded' with {due (by the 6 h rule), enqueued,
@@ -31,6 +31,7 @@
 import { formatLogLine, logLine } from '../../../shared/src/http/log';
 import { isConfigMissing, need } from '../agents/config';
 import { readFlag, type AgentFlag, type AgentFlagKey } from '../agents/flags';
+import { AI_VISIBILITY_AGENT, runAiVisibility } from '../ai-visibility/index';
 import { closeRun, EMPTY_USAGE, isAlreadyExists, openRun, type AgentKey } from '../agents/runs';
 import { InlineResult } from './inline-result';
 import { DbError } from '../db/postgrest';
@@ -297,7 +298,9 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
                         ? { agent: TOPICS_AGENT, key: `${TOPICS_AGENT}:${isoWeekKey(new Date(`${date}T00:00:00Z`))}`, run: (run_id: string) => runTopicProposals(t.env, ports, { run_id, week: isoWeekKey(new Date(`${date}T00:00:00Z`)) }) }
                         : job === 'article-merge'
                           ? { agent: MERGE_AGENT, key: `${MERGE_AGENT}:${date.slice(0, 7)}`, run: (run_id: string) => runMergeList(t.env, ports, { run_id, month: date.slice(0, 7) }) }
-                          : null;
+                          : job === 'ai-visibility'
+                            ? { agent: AI_VISIBILITY_AGENT, key: `${AI_VISIBILITY_AGENT}:${isoWeekKey(new Date(`${date}T00:00:00Z`))}`, run: (run_id: string) => runAiVisibility(t.env, ports, { run_id, week: isoWeekKey(new Date(`${date}T00:00:00Z`)) }) }
+                            : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });
   if (!run.created) return 'exists';

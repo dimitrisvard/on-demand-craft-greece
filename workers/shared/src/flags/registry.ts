@@ -164,7 +164,7 @@ export const FLAG_REGISTRY = {
     internal: true,
     needs: [
       { kind: 'env', names: ['AGENT_APPROVAL_SECRET', 'RESEND_API_KEY', 'QUOTE_FROM'], first: 'Set up the sending of quote e-mails.' },
-      { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
+      { kind: 'table', table: 'production_partners', where: { active: true, status: 'partner' }, first: 'Add a production partner with an e-mail address.' },
     ],
   },
   // Its settings are also the confirmed limits of the fit score (business/fit-score.ts), whether the switch is on or off.
@@ -376,6 +376,15 @@ export const FLAG_REGISTRY = {
     settings: [{ field: 'per_week', label: 'Articles a week', type: 'number', min: 1, max: 7, help: 'Empty: 7, one a day. Each article gives a LinkedIn post, a video script and a carousel text.' }],
     cost: { agents: ['social_drafts'], default_cap_cents: 500 },
   },
+  'agent.ai_visibility': {
+    group: 'content',
+    label: 'Do AI assistants name us?',
+    summary: 'Asks an AI model a fixed list of buyer questions once a week and counts how often it names Microns Hub; the weekly report shows the share.',
+    edit: true,
+    needs: [AI_ACCESS],
+    settings: [{ field: 'tries', label: 'Times each question is asked', type: 'number', min: 1, max: 5, help: 'Empty: 2, about 24 AI calls a week. Answers vary, so more tries give a steadier share and cost more. It shows what the model knows, not what ChatGPT shows today.' }],
+    cost: { agents: ['ai_visibility'], default_cap_cents: 100 },
+  },
   // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
   'agent.site_repair': {
     group: 'content',
@@ -425,6 +434,21 @@ export const FLAG_REGISTRY = {
     needs: [AI_ACCESS, { kind: 'env', names: ['TRANSLATIONS'], first: 'Connect the translation queue to the background worker.' }],
     settings: [{ field: 'per_day', label: 'English articles a day', type: 'number', min: 1, max: 100, help: 'The newest articles come first; each is done once.' }],
     cost: { agents: ['chat_questions'], default_cap_cents: 200 },
+  },
+  // What the field means: workers/shared/src/business/whatsapp.ts. The number is public (the page carries it); a visit that began on a
+  // page without it asks GET /api/site-flags (src/lib/whatsapp.ts).
+  'site.whatsapp_link': {
+    group: 'website',
+    label: 'WhatsApp link',
+    summary: 'Shows "Chat on WhatsApp" in the header and on the contact page; a click opens WhatsApp with a first line in the language of the page.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'number', first: 'Enter the WhatsApp number of the business.' },
+      { kind: 'value_format', field: 'number', pattern: /^\+[1-9](?:[\s()/.-]*\d){6,14}$/, first: 'Enter the number with + and the country code, for example +30 and then the number.' },
+      { kind: 'value_format', field: 'number', pattern: /^(?!.*\(\s*0\s*\))/, first: 'Enter the number as it is dialled from abroad, without "(0)".' },
+    ],
+    public_values: ['number'],
+    settings: [{ field: 'number', label: 'WhatsApp number (with + and country code)', type: 'text', help: 'It must be registered in the free WhatsApp Business app. Set the greeting and the away message there first. Visitors can see the number.' }],
   },
   'agent.voice': {
     group: 'website',
@@ -604,6 +628,43 @@ export const FLAG_REGISTRY = {
     label: 'Part no longer available?',
     summary: 'Shows a page where maintenance staff send photos of a broken part that nobody sells any more; the request reaches you marked as urgent.',
     edit: true,
+  },
+  'site.addin_handover': {
+    group: 'website',
+    label: 'Files from the Fusion add-in',
+    summary: 'The Microns Hub add-in for Autodesk Fusion can send a part to the website; the quote form opens with the file attached.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile); its key also protects the counting of uploads.' },
+    ],
+    settings: [
+      { field: 'max_uploads_per_ip_day', label: 'Uploads per internet connection and day', type: 'number', min: 0, max: 200, help: 'A company often shares one connection. Without an entry: 20.' },
+      { field: 'max_uploads_per_day', label: 'Uploads per day, all users', type: 'number', min: 0, max: 2_000, help: 'After that the add-in offers the normal quote form until midnight UTC. Without an entry: 200.' },
+    ],
+  },
+  'site.ai_quote_tool': {
+    group: 'website',
+    label: 'Quote tool for AI assistants',
+    summary: 'Lets AI assistants send you a quote request for their user, when the user agrees; every request waits for you, and the address gets no automatic mail.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile); its key also protects the counter per connection.' },
+    ],
+    settings: [
+      { field: 'max_per_day', label: 'Requests per day', type: 'number', min: 0, max: 200, help: 'All assistants together; one internet connection can use half of it, because one AI service often sends for many people. After that the assistant is told to use the quote form until midnight UTC. Without an entry: 20.' },
+    ],
+  },
+  'site.supplier_form': {
+    group: 'website',
+    label: 'Supplier enquiry form',
+    summary: 'Shows a page, linked at the bottom of the website only, where a company can introduce itself as a supplier; you read the enquiries under Suppliers and nobody becomes a partner by itself.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' }],
+    settings: [
+      { field: 'max_per_visitor_per_day', label: 'Enquiries per visitor and day', type: 'number', min: 0, max: 100, help: 'Counted per internet connection; a company often shares one. Without an entry: 3.' },
+      { field: 'max_per_day', label: 'Enquiries per day, all visitors', type: 'number', min: 0, max: 1000, help: 'After that the form asks to try again the next day. Without an entry: 50.' },
+    ],
   },
   'quote.nda': {
     group: 'quotes',

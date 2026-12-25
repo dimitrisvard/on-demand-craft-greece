@@ -6,6 +6,7 @@ import { LANGUAGES, type Lang } from '../../../middleware/types';
 import { localizedPath } from '../../../middleware/slugs';
 import { renderArticleFromRow } from '../../../middleware/renderers/blogArticle';
 import { articleToolLink } from '../../../middleware/renderers/tools';
+import { STANDARDS_LABELS } from '../../../middleware/labels/standardLinks';
 import { ARTICLE_TOOLS } from '../../../middleware/tools/articles';
 import { LIST_MATERIALS } from '../../../middleware/tools/materialList';
 import { TOOLS } from '../../../middleware/tools/registry';
@@ -269,7 +270,7 @@ describe('the cost estimate opens with a result, whatever the rates cover', () =
   it('the page carries the rates, other pages do not', async () => {
     const o = { flags: flagKv([...TOOL_IDS]) };
     await tools(o.flags, rates([RATE])); // the isolate keeps the rates for the pages below
-    expect(toolsHead({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false, replacementParts: false, designOffices: false }, true)).toBe('');
+    expect(toolsHead({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false, replacementParts: false, supplierForm: false, designOffices: false }, true)).toBe('');
     const html = (await runWorker(toolPath('en', 'laser-cutting-cost'), o)).outcome!.body;
     const content = /<meta name="mh-tool-rates" content="([^"]*)"/.exec(html)![1].replace(/&quot;/g, '"');
     expect(JSON.parse(content)).toEqual([rate({})]);
@@ -380,6 +381,14 @@ describe('texts', () => {
       if (lang !== 'en') expect(withoutNames(JSON.stringify(t.tools[id]))).not.toMatch(/\d\.\d/);
     }
     expect(t.ui.range).toMatch(/\{from\}.*\{to\}/);
+  });
+
+  it('the ISO 2768 calculator says as the rest of the site does that the edition of its values has been replaced', () => {
+    for (const lang of LANGUAGES) {
+      const [note, ...more] = toolsText(lang).tools['general-tolerances'].notes.filter((n) => n.startsWith(STANDARDS_LABELS[lang].iso2768));
+      expect(note?.slice(STANDARDS_LABELS[lang].iso2768.length), lang).toContain('1989');
+      expect(more, lang).toEqual([]);
+    }
   });
 
   it('numbers: decimal comma except in English, a real minus sign, no lost trailing digits', () => {

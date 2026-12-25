@@ -9,11 +9,14 @@
 //   - Nobody is signed in here: the caller is ANON whatever session the browser has.
 //   - The answer does not tell whether we know the address, and mails go out after the answer.
 //   - A failing limiter refuses (503), as the sign-in links do.
+//   - A failed acceptance is counted for the weekly report (data-plane/form-errors.ts, form 'nda'). 'changed' is not one:
+//     the form shows the new text. No text in force counts as our fault, because the visitor was offered one.
 
 import type { Context, Hono } from 'hono';
 import { NDA_LIMITS, ndaAcceptBody, type NdaError } from '../../../shared/src/business/nda';
 import { d1Driver } from '../../../shared/src/data/driver';
 import { jsonResponse } from '../../../shared/src/http/json';
+import { NDA_FORM, noteFormStatus } from '../data-plane/form-errors';
 import { allowAuth, AuthLimiterUnavailable } from '../data-plane/auth/rate-limit';
 import type { OpsEnv, OpsHono } from '../env';
 import { acceptNda, currentNdaText, deliverNda, publicNdaText } from '../nda/index';
@@ -32,6 +35,20 @@ export async function handleNda(request: Request, env: OpsEnv, ports: Ports, wai
     return text ? answer(200, publicNdaText(text)) : none();
   }
   if (request.method !== 'POST') return none();
+  const note = (status: number): void => {
+    if (status !== 409) noteFormStatus(env as { DB?: D1Database }, waitUntil, NDA_FORM, status === 404 ? 503 : status, ports.clock.now());
+  };
+  try {
+    const response = await accept(request, env, ports, waitUntil);
+    note(response.status);
+    return response;
+  } catch (error) {
+    note(503);
+    throw error;
+  }
+}
+
+async function accept(request: Request, env: OpsEnv, ports: Ports, waitUntil: (p: Promise<unknown>) => void): Promise<Response> {
   const d1 = (env as { DB?: D1Database }).DB;
   if (!d1) return refuse(503, 'unavailable');
   const raw = await request.text();

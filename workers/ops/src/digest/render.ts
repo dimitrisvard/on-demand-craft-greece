@@ -95,6 +95,11 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
     const unpriced = c.unpriced_runs > 0 ? ` (and ${c.unpriced_runs} runs without a known price)` : '';
     add('costs', `${c.label}: this month so far (now)`, `${usd(c.spent_cents)} ${c.cap_cents === null ? '(no cap)' : `of ${usd(c.cap_cents)}`}${unpriced}`);
   }
+  // WP 9.3: a share of varying answers, no proof; the label says what is measured.
+  // Fewer answers than planned (cap, time, refusals) are another mix of questions, so the line says it.
+  const ai = a.ai_visibility;
+  const aiGap = !ai || ai.planned === ai.answers ? '' : ai.planned === null ? ', the run did not end' : `, incomplete: ${ai.planned} answers planned`;
+  if (ai) add('content', 'AI answers that name us (what the model knows, not what ChatGPT shows today)', `${ai.named} of ${ai.answers} (${Math.round((100 * ai.named) / ai.answers)} %)${aiGap}${ai.best_position === null ? '' : `, best place ${ai.best_position}`}, asked ${ai.asked_on}, model ${ai.models.join(', ')}`);
   add('mail_forms', 'mails bounced', a.mail.bounced);
   add('mail_forms', 'mails marked as spam', a.mail.complained);
   for (const [form, reasons] of Object.entries(a.forms)) {
@@ -106,6 +111,11 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
     add('mail_forms', 'design offices: without a decision (now)', a.design_offices.waiting);
     add('mail_forms', 'design offices: approved (now)', a.design_offices.approved);
     add('mail_forms', 'design offices: approved, not signed in yet (now)', a.design_offices.not_connected);
+  }
+  if (a.suppliers) {
+    add('mail_forms', 'supplier enquiries in the week', a.suppliers.received);
+    add('mail_forms', 'supplier enquiries without a decision (now)', a.suppliers.waiting);
+    add('mail_forms', 'supplier enquiries accepted, not yet a partner (now)', a.suppliers.accepted);
   }
   add('site', 'open findings (now)', Object.values(a.site.person).reduce((x, y) => x + y, a.site.waiting));
   for (const [check, n] of Object.entries(a.site.person)) add('site', `needs a look: ${siteCheck(check).label}`, n);
