@@ -452,8 +452,7 @@ What holds only together:
   are fakes); rules and facts; the lists against the quote form; frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed
   backend: no sideways scrolling (`screenshots/wp-4-3-fit-390.png`, made-up data). Resend's guide for replies read on 24 December 2026.
 - **Flags:** `agent.missing_info`, off, cap 2 USD a month. The score needs no switch; only staff see it. **Migrations:** 0328 (flag).
-  **Deploy:** 24 Dec, ops `ff287ab8`, site
-  `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the seed row).
+  **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the seed row).
 - **Tests changed on purpose:** counts of flags and revisions; the first registered draft sender; the length of the card; the weekly report's
   oracle test names the cost row of the new flag (the vector file is untouched).
 - **Not checked:** a real model answer, a real mail and its threading in a mail program; the 13 translations were not read by native speakers.
@@ -474,7 +473,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   checks. The complete suite runs at landing.
 - **Open point:** an offer is valid from the day its draft was made. Each new price gives the card up to 14 more days, so a quote can
   be approved after its own end of validity. It then goes out with the old date and gets no follow-up.
-- **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`, with the two packages.
+- **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`.
 
 ### WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason
 
@@ -501,8 +500,8 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   `check.sh` green before the review; after its fixes all but one test, the simulated week of `run-schedule.test.ts`, which timed out
   on the busy machine and passed alone.
 - **Flags:** `agent.quote` (not switched), new field `follow_up_confirm` (off). `value.prompts` `{"cover_email": "v1"}` goes back to two
-  follow-ups. **Migrations:** 0326 (table `quote_outcomes`), 0327 (the days). **Deploy:** 24 Dec, ops `ff287ab8`, site
-  `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the site passes the links on)
+  follow-ups. **Migrations:** 0326 (table `quote_outcomes`), 0327 (the days).
+  **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the site passes the links on)
 - **Tests changed on purpose:** number of follow-ups, a question now stops them, last wait and expiry, prompt versions and the
   model fixture, "no sender registered", lists of tables and policies.
 - **Not checked:** the texts of the real model, real mail, `test/t2/*` (prompt versions updated, not run), translations by native speakers.
