@@ -1,0 +1,17 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "addin",
+  "id": "b5f97374-a981-49fe-829f-46a227cb9a17",
+  "author": "Microns Hub",
+  "description": {
+    "": "Send a component to Microns Hub and ask for a quote in the browser.",
+    "1031": "Eine Komponente an Microns Hub senden und im Browser ein Angebot anfordern.",
+    "1033": "Send a component to Microns Hub and ask for a quote in the browser.",
+    "1034": "Enviar un componente a Microns Hub y solicitar un presupuesto en el navegador.",
+    "1036": "Envoyer un composant à Microns Hub et demander un devis dans le navigateur.",
+    "1040": "Inviare un componente a Microns Hub e richiedere un preventivo nel browser."
+  },
+  "version": "1.0.0",
+  "runOnStartup": true,
+  "supportedOS": "windows|mac"
+}

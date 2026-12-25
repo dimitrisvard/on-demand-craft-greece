@@ -439,6 +439,23 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      with "I am not sure" and send. The message must say URGENT and "Needs a drawing and a person's check", and the photos must open in the request.
   3. For such a request no agent writes a question, a suggestion or a quote. Ask for a drawing or make one, check it, then quote by hand.
   4. The page never shows a postal address. When a customer can post the old part, write the address in your answer.
+- **C43 Quote tool for AI assistants** (switched off):
+  1. Give `docs/roadmap/drafts/privacy-ai-quote-tool.md` to a lawyer; its paragraph must be in the privacy policy before you go on.
+  2. Settings → Automation flags → website → **Quote tool for AI assistants**: check the number of requests a day, then switch it on. Wait two minutes.
+  3. In an AI assistant that accepts your own tools (often called "connector" or "MCP server") enter `https://www.micronshub.eu/api/assistants/mcp`, no
+     sign-in. Ask it for a quote for a test part with your own second address. It must show you the data and ask first. You get a mail and a message; the
+     address gets nothing. Delete the test request.
+  4. Read such requests with care: neither address nor text is proven. Do not open a link when anything looks odd. If only nonsense comes, switch it off.
+  5. If you want it in Autodesk's marketplace: ask them first, with the question in
+     `docs/roadmap/drafts/marketplace/ai-quote-tool-publisher-declaration.md`. Nothing was submitted.
+- **C44 Fusion add-in "Get a quote from Microns Hub"** (switched off; nothing is published):
+  1. After the deploy: Settings → Automation flags → **Files from the Fusion add-in**. Without it the add-in says that sending is not available.
+  2. Work through the ten steps of `docs/roadmap/FUSION-TEST.md` on Windows and, if you can, on a Mac. Send back what differs.
+  3. Give the draft of the privacy text (`docs/roadmap/drafts/marketplace/privacy.md`) to your lawyer. Autodesk asks for a privacy policy that covers the
+     add-in, linked in the listing and in the add-in. It must be on the website before you submit.
+  4. Take the pictures listed in `docs/roadmap/drafts/marketplace/listing.md`, open a publisher account yourself, read the publisher agreement and submit
+     the package. Switch the flag on before you submit: Autodesk tests the add-in.
+  5. The button for the bend rules comes only after C38, with a new version of the package.
 
 ## D. After each deploy (5 minutes)
 

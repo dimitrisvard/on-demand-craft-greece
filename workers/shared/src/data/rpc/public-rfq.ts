@@ -23,6 +23,7 @@
 import { DEFAULT_TENANT_ID, MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
 import { hookedInsert, type HookContext } from '../hooks';
 import type { RpcContext, RpcSpec } from './registry';
+import { HANDOVER_PAIR_RE } from '../../business/addin-handover';
 import { CHECK_TOKEN_RE } from '../../business/drawing-check';
 import { UUID_RE } from '../../business/nda';
 import { sha256Hex } from '../../sha256';
@@ -380,19 +381,38 @@ export const createPublicRfq: RpcSpec = {
         params: [w.id, old.replacement.safety, old.replacement.urgency, old.replacement.can_post === null ? null : Number(old.replacement.can_post), RIGHTS_VERSION, nowText(rc.now)],
       });
     }
+    // Sent through the quote tool for AI assistants (roadmap WP 9.2): its claim gets the request in the same batch, so
+    // the request never exists without the link. Only microns-ops itself may name a claim.
+    if (p.kind === 'service' && typeof payload.assistant_request === 'string') {
+      w.statements.push({
+        sql: 'UPDATE "assistant_requests" SET "rfq_id" = ? WHERE "id" = ? AND "rfq_id" IS NULL',
+        params: [w.id, payload.assistant_request],
+      });
+    }
     // Sent from the result page of the free drawing check (roadmap WP 10.1); an unknown or expired token links nothing.
     const check = typeof payload.drawing_check === 'string' && CHECK_TOKEN_RE.test(payload.drawing_check) ? payload.drawing_check : null;
+    const checkIndex = check === null ? -1 : w.statements.length;
     if (check !== null) {
       w.statements.push({
         sql: 'UPDATE "drawing_checks" SET "rfq_id" = ? WHERE "token_sha256" = ? AND "rfq_id" IS NULL AND "expires_at" > ? RETURNING "id"',
         params: [w.id, await sha256Hex(check), nowText(rc.now)],
       });
     }
+    // Sent with the files of the Fusion add-in (roadmap WP 10.6): token and key of the tab that fetched them. The token's
+    // hour does not matter here: the visitor has the files and may take longer to fill the form.
+    const addin = typeof payload.addin_handover === 'string' ? HANDOVER_PAIR_RE.exec(payload.addin_handover) : null;
+    const addinIndex = addin === null ? -1 : w.statements.length;
+    if (addin !== null) {
+      w.statements.push({
+        sql: 'UPDATE "addin_handovers" SET "rfq_id" = ? WHERE "token_sha256" = ? AND "visit_sha256" = ? AND "rfq_id" IS NULL AND "delete_at" > ? RETURNING "id"',
+        params: [w.id, await sha256Hex(addin[1]), await sha256Hex(addin[2]), nowText(rc.now)],
+      });
+    }
     const results = await runBatch(rc.driver, w.statements);
     const row = results[w.rfqIndex].rows[0];
     if (!row) throw new Error('create_public_rfq: the RFQ insert returned no row');
-    const checked = check !== null && results[results.length - 1].rows.length > 0;
-    reportNewRfq(rc, String(row.id), payload, old ? 'replacement_part' : checked ? 'drawing_check' : 'web_form');
+    const linked = (statement: number): boolean => statement >= 0 && results[statement].rows.length > 0;
+    reportNewRfq(rc, String(row.id), payload, old ? 'replacement_part' : linked(addinIndex) ? 'fusion_addin' : linked(checkIndex) ? 'drawing_check' : 'web_form');
     const answer = { id: row.id, rfq_number: row.rfq_number };
     return [p.kind === 'anon' ? answer : { ...answer, customer_id: row.customer_id ?? null }];
   },

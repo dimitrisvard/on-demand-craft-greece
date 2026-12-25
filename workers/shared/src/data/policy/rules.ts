@@ -310,6 +310,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // Roadmap WP 10.1: free drawing checks and the mails with their results, one day long (server only).
   drawing_checks: SERVER,
   drawing_check_mails: SERVER,
+  // Roadmap WP 10.6: files from the Fusion add-in on their way to the quote form, one day long (server only).
+  addin_handovers: SERVER,
   // Roadmap WP 7.1: drafts under review (staff read and confirm them through /functions/v1/article-review).
   article_reviews: SERVER,
   // Roadmap WP 10.2: companies of the radar, read by the page Radar.
@@ -322,6 +324,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   customer_po_terms: SERVER,
   order_po_terms: SERVER,
   po_files: SERVER,
+  // Roadmap WP 9.2: calls of the quote tool for AI assistants.
+  assistant_requests: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

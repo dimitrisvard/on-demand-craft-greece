@@ -15,6 +15,7 @@
 //   - A source that cannot be read is left out and named in the counts.
 
 import { customerNames } from '../../../shared/src/business/partner-cost';
+import { isAssistantNote } from '../../../shared/src/business/assistant-quote';
 import { missingTopic } from '../../../shared/src/business/chat-outcome';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { studyGroups } from '../case-studies/articles';
@@ -107,6 +108,8 @@ export async function topicInputs(db: Db, now: Date, titles: readonly string[]):
   for (const s of searches) add('search', s.query, s.impressions, [], s.position);
   for (const q of asked) add('chat', q.text, q.count);
   for (const r of requests) {
+    // Words of an AI assistant are no question of a customer (roadmap WP 9.2).
+    if (isAssistantNote(r.description)) continue;
     const names = [...customerNames({ company: r.company_name, first_name: r.contact_first_name, last_name: r.contact_last_name }), ...[r.address, r.city, r.contact_first_name].map((x) => (x ?? '').trim()).filter((x) => x.length >= 3)];
     for (const s of questionsIn(`${r.description ?? ''}\n${r.general_notes ?? ''}`).slice(0, QUESTIONS_PER_TEXT)) add('request', s, 1, names);
   }
