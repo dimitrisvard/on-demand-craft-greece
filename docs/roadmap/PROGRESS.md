@@ -18,12 +18,12 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 9 | WP 1.7 Monday brief additions | done | 24 Dec, ops `a96ec8af` |
 | 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
-| 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | |
+| 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
-| 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | |
-| 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | |
+| 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
+| 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | |
@@ -407,7 +407,7 @@ What holds only together:
   are fakes); rules and facts; the lists against the quote form; frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed
   backend: no sideways scrolling (`screenshots/wp-4-3-fit-390.png`, made-up data). Resend's guide for replies read on 24 December 2026.
 - **Flags:** `agent.missing_info`, off, cap 2 USD a month. The score needs no switch; only staff see it. **Migrations:** 0328 (flag).
-  **Deploy:** pending; ops first (the seed row).
+  **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the seed row).
 - **Tests changed on purpose:** counts of flags and revisions; the first registered draft sender; the length of the card; the weekly report's
   oracle test names the cost row of the new flag (the vector file is untouched).
 - **Not checked:** a real model answer, a real mail and its threading in a mail program; the 13 translations were not read by native speakers.
@@ -428,7 +428,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   checks. The complete suite runs at landing.
 - **Open point:** an offer is valid from the day its draft was made. Each new price gives the card up to 14 more days, so a quote can
   be approved after its own end of validity. It then goes out with the old date and gets no follow-up.
-- **Deploy:** pending, with the two packages.
+- **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`.
 
 ### WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason
 
@@ -455,7 +455,8 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   `check.sh` green before the review; after its fixes all but one test, the simulated week of `run-schedule.test.ts`, which timed out
   on the busy machine and passed alone.
 - **Flags:** `agent.quote` (not switched), new field `follow_up_confirm` (off). `value.prompts` `{"cover_email": "v1"}` goes back to two
-  follow-ups. **Migrations:** 0326 (table `quote_outcomes`), 0327 (the days). **Deploy:** pending; ops first (the site passes the links on)
+  follow-ups. **Migrations:** 0326 (table `quote_outcomes`), 0327 (the days).
+  **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the site passes the links on)
 - **Tests changed on purpose:** number of follow-ups, a question now stops them, last wait and expiry, prompt versions and the
   model fixture, "no sender registered", lists of tables and policies.
 - **Not checked:** the texts of the real model, real mail, `test/t2/*` (prompt versions updated, not run), translations by native speakers.
@@ -482,7 +483,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   portal reads, the portal's offer call, the partner page and mails, the model input and the search index. The built bundle
   has no rule and no value; the form loads them after sign-in.
 - **Flags:** none new. Costs come only with `quote.partner_cost_link` (off). **Migrations:** none.
-- **Deploy:** pending. microns-ops first; with an older ops the form says that the margin could not be loaded.
+- **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`. microns-ops first; with an older ops the form says that the margin could not be loaded.
 - **Checked:** tests of the rules, calculator, rule rows and draft over the migrated database, the Workflow (late cost before
   and after the card, reminder, old Telegram card, old editor, crash and restart, rule changed on a later day, step results), card, gate, form, editor; type checks; build.
   Browser at 390 and 1280 px with made-up server answers (`screenshots/wp-4-2-*`).
