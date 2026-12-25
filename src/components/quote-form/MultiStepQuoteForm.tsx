@@ -24,6 +24,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { firstVisit } from '@/lib/attribution';
 import { useSiteFlag } from '@/lib/siteFlags';
 import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs } from '../../../workers/shared/src/business/quality-docs';
+import { TARGET_PRICE_FLAG, typedTarget } from '../../../workers/shared/src/business/target-price';
 import { TURNSTILE_HEADER } from '@/utils/turnstile';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
@@ -117,7 +118,7 @@ interface MultiStepQuoteFormProps {
 }
 
 const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false, skipCompanyStep = false }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
   const draftKey = skipCompanyStep ? DRAFT_KEY_PORTAL : DRAFT_KEY_PUBLIC;
   const [restored, setRestored] = useState<FormValues | null>(() => parseDraft(readStorage(draftKey), initialValues, Date.now()));
@@ -140,6 +141,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   // Quality documents: only the kinds the owner confirmed, none while the flag is off.
   const docsFlag = useSiteFlag(QUALITY_DOCS_FLAG);
   const offeredDocs = docsFlag.on ? confirmedDocs(docsFlag.value) : [];
+  const askTarget = useSiteFlag(TARGET_PRICE_FLAG).on && !isOrder;
   const checkVisitor = useSiteFlag('quote.turnstile_enforce').on && !user;
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
@@ -209,7 +211,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     loadProfile();
   }, [skipCompanyStep, user]);
 
-  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep, emailOnly: noAccount.on }), [tr, skipCompanyStep, noAccount.on]);
+  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep, emailOnly: noAccount.on, ...(askTarget ? { targetLang: i18n.language || 'en' } : {}) }), [tr, skipCompanyStep, noAccount.on, askTarget, i18n.language]);
   const stepKeys: StepKey[] = ['parts', 'contact', 'review'];
   const stepTitles: Record<StepKey, string> = {
     parts: t('mh_quote_stepper_parts', 'Parts'),
@@ -436,6 +438,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       const checkToken = checkTokenFor(values.parts.flatMap((p) => p.files ?? []));
       // The same for the files of the Fusion add-in.
       const addinPair = addinPairFor(values.parts.flatMap((p) => p.files ?? []));
+      const target = askTarget ? typedTarget(values.targetPrice, values.targetBasis, values.parts.length, i18n.language || 'en') : null;
       const payload = {
         company_name: values.companyName.trim(),
         vat_id: values.vatId,
@@ -464,6 +467,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         // Accepted in this visit; only possible while quote.nda is on.
         ...(acceptedNda() ? { nda_acceptance: acceptedNda()?.id } : {}),
         ...(requestedDocs(values.qualityDocs, offeredDocs).length ? { quality_docs: requestedDocs(values.qualityDocs, offeredDocs) } : {}),
+        ...(target ? { target_price: target } : {}),
         ...(checkToken ? { drawing_check: checkToken } : {}),
         ...(addinPair ? { addin_handover: addinPair } : {}),
         ...(marketingBox && values.marketingOptIn === true ? { marketing_opt_in: true } : {}),
@@ -599,8 +603,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
   const renderStep = (formikProps: FormikProps<FormValues>) => {
     switch (stepKey) {
       case 'parts': return <StepPartDetails formikProps={formikProps} underUpload={<NdaBox prefill={ndaPrefill(formikProps.values)} onAccepted={(p) => fillFromNda(formikProps, p)} />} />;
-      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} offeredDocs={offeredDocs} />;
-      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} offeredDocs={offeredDocs} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
+      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} offeredDocs={offeredDocs} askTarget={askTarget} />;
+      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} offeredDocs={offeredDocs} askTarget={askTarget} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
     }
   };
 

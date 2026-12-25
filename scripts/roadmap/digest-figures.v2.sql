@@ -10,7 +10,8 @@
 -- Checked against workers/ops/src/digest/ by workers/ops/test/p5/digest/additions.test.ts.
 WITH monday AS (SELECT date('now', '-6 days', 'weekday 1') AS e),
 win AS (SELECT date(e, '-7 days') AS s, e FROM monday),
-errors AS (SELECT "form", "reason", sum("count") AS n FROM "form_errors", win WHERE "day" >= win.s AND "day" < win.e GROUP BY "form", "reason")
+errors AS (SELECT "form", "reason", sum("count") AS n FROM "form_errors", win WHERE "day" >= win.s AND "day" < win.e GROUP BY "form", "reason"),
+forms AS (SELECT 'quote' AS f UNION SELECT "form" FROM errors)
 SELECT * FROM (
 SELECT 'mail_forms' AS section, 'mails bounced' AS figure, CAST(count(*) AS TEXT) AS value
   FROM "business_events", win WHERE "type" = 'mail_bounced' AND "created_at" >= win.s AND "created_at" < win.e
@@ -18,12 +19,12 @@ UNION ALL
 SELECT 'mail_forms', 'mails marked as spam', CAST(count(*) AS TEXT)
   FROM "business_events", win WHERE "type" = 'mail_complained' AND "created_at" >= win.s AND "created_at" < win.e
 UNION ALL
-SELECT 'mail_forms', 'quote form: failed attempts', CAST(coalesce(sum(n), 0) AS TEXT) FROM errors WHERE "form" = 'quote'
+SELECT 'mail_forms', f || ' form: failed attempts', CAST(coalesce((SELECT sum(n) FROM errors WHERE "form" = f), 0) AS TEXT) FROM forms
 UNION ALL
-SELECT 'mail_forms', 'quote form: ' || CASE "reason" WHEN 'refused' THEN 'refused (missing or invalid data, expired sign-in)'
+SELECT 'mail_forms', "form" || ' form: ' || CASE "reason" WHEN 'refused' THEN 'refused (missing or invalid data, expired sign-in)'
     WHEN 'rate_limited' THEN 'too many in a short time' WHEN 'security_check' THEN 'security check not passed'
     WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
-  FROM errors WHERE "form" = 'quote'
+  FROM errors
 )
 UNION ALL
 SELECT * FROM (

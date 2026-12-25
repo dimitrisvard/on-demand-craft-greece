@@ -456,6 +456,20 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Take the pictures listed in `docs/roadmap/drafts/marketplace/listing.md`, open a publisher account yourself, read the publisher agreement and submit
      the package. Switch the flag on before you submit: Autodesk tests the add-in.
   5. The button for the bend rules comes only after C38, with a new version of the package.
+- **C45 Shared quotes and target price:** two switches under Settings → Automation flags, both off, independent of each other.
+  1. **Share a quote with a colleague:** switch it on, open one of your own test quotes in the customer portal, make a link and open it in a private window. You see
+     parts, quantities and prices, and no button. Then switch the link off: the page must say that it does not work.
+  2. Part names are shown as they stand on the quote. Do not write a customer's name or a note into them.
+  3. Requests with a non-disclosure agreement have no link. Tell us if you want one there.
+  4. **Target price on the quote form:** switch it on, send a request with a target price, and look at the new-request mail and the request page. It is what
+     the customer hopes to pay; no price is calculated from it and partners do not see it.
+- **C46 Closing checks, decisions** (nothing is switched by these):
+  1. Private repository: read [PRIVATE-REPO.md](../roadmap/PRIVATE-REPO.md) and choose GitHub Pro (proposal) or GitHub Free with the prepared patch. Do the steps there after the last package.
+  2. Statistics before the visitor chooses: the website and the cookie policy describe this differently. Decide with your lawyer which one is changed: statistics only
+     after "Accept" (you will see fewer visitors in the figures), or a new text of the policy.
+  3. The free drawing check proposes the note "ISO 2768-m". The standard has a new edition, ISO 2768:2026. Look up how the note is written there and tell us, before you switch the check on.
+  4. Before a lawyer approves the non-disclosure agreement: section 3 of `docs/roadmap/drafts/nda.md` says "production partners". Decide whether customers should read that.
+  5. Case studies: the text can say how many days an order really took, when the customer agrees. Tell us if you do not want days in public.
 
 ## D. After each deploy (5 minutes)
 

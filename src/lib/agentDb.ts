@@ -12,6 +12,7 @@
 //     the one message a user opens (body_excerpt), never in a list.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import type { TargetPrice } from '../../workers/shared/src/business/target-price';
 import type {
   AgentRunRow,
   DraftCardRow,
@@ -148,6 +149,8 @@ export interface AgentQueries {
   rfqReorder(rfqId: string): Promise<RfqReorder | null>;
   /** The requests made with "Reorder", newest first. */
   reorderRfqIds(): Promise<string[]>;
+  /** The target price the customer named on the quote form, or null. */
+  rfqTargetPrice(rfqId: string): Promise<TargetPrice | null>;
   /** The texts of the draft cards. */
   listDrafts(ids: string[]): Promise<DraftCardRow[]>;
   getQuoteWorkflow(id: string): Promise<QuoteWorkflowRow | null>;
@@ -260,6 +263,10 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
 
     async reorderRfqIds() {
       return rowsOf(await client.from('reorders').select('rfq_id').order('created_at', { ascending: false }).limit(500) as Answer<Array<{ rfq_id: string | null }>>).flatMap((r) => r.rfq_id ?? []);
+    },
+
+    async rfqTargetPrice(rfqId) {
+      return oneOf(await client.from('rfq_target_prices').select('amount,basis').eq('rfq_id', rfqId).maybeSingle() as Answer<TargetPrice | null>);
     },
 
     async listFlags() {

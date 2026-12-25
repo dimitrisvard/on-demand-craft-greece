@@ -32,6 +32,10 @@ export interface CustomerCatalogue {
   nda_pdf: { version: string; party1: string; party2: string; unverified: string; accepted: string; how: string; reference: string };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
   quote_options: { choose: string };
+  quote_share: {
+    title: string; intro: string; valid_until: string; quantity: string; unit_price: string; amount: string; choices: string; choices_note: string;
+    part: string; total: string; loading: string; accepted: string; closed: string; invalid: string; retry: string;
+  };
   quote_reason: {
     price: string; delivery_time: string; went_elsewhere: string; project_stopped: string; title: string; answer: string;
     button: string; thanks_title: string; thanks: string; already: string; invalid_title: string; invalid: string; retry: string;

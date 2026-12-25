@@ -11,6 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { NonRetryableError } from 'cloudflare:workflows';
+import { PDFDocument } from 'pdf-lib';
 import type { BlobPort, LlmCall, LlmContent, LlmFailure, LlmPort, LlmResult } from '../../src/ports/index';
 import type { AttachmentRecord } from '../../src/mail-in/attachments';
 import { MAX_IMAGES } from '../../src/mail-in/intake';
@@ -21,6 +22,7 @@ import type { TriageV1 } from '../../src/mail-in/intake';
 import type { ReplyMatch } from '../../src/replies/match';
 import { FakeQueue, FakeWorkflow, type FakeLlm } from '../helpers/agent-env';
 import { FakeStep } from '../helpers/fake-step';
+import { pdfBomb } from '../helpers/pdf-bomb';
 import { RecordingLogger, assertNoSecretsLogged } from '../helpers/recorders';
 import { addressesIn, caseOf, CASES, harness, runCase, seedMail, STAFF, TENANT, type IntakeHarness } from './cases';
 
@@ -215,6 +217,21 @@ describe('parse-and-store and the model input', () => {
     const extract = seen.find((x) => x.prompt === 'rfq_intake.extract@v1')!.user;
     expect(extract.filter((c) => c.type === 'pdf')).toHaveLength(1);
     expect(JSON.stringify(extract)).toContain('name=\\"bracket.step\\" kind=\\"step\\"');
+  });
+
+  it('a PDF that unpacks to a huge one is not opened: it counts as unreadable and the next one is read', async () => {
+    const good = await PDFDocument.create();
+    good.addPage();
+    const files: Record<string, Uint8Array> = { bomb: pdfBomb(), good: await good.save() };
+    const records: AttachmentRecord[] = Object.keys(files).map((key, i) => ({ n: i + 1, r2_key: key, filename: `${key}.pdf`, content_type: 'application/pdf', size_bytes: files[key].byteLength, sha256: String(i).repeat(64), kind: 'pdf' }));
+    const blob = { get: async (key: string) => ({ body: new Response(files[key] as BodyInit).body!, size: files[key].byteLength }) } as unknown as BlobPort;
+    const mail = { subject: 's', from_name: null, from_email: null, text: 'please quote' };
+    const { user, unreadable } = await extractInput({ blob }, records, mail);
+    expect(unreadable).toBe(1);
+    expect(user.filter((c) => c.type === 'pdf')).toHaveLength(1);
+    // Alone it takes nothing from the request: the text of the mail is still read.
+    const alone = await extractInput({ blob }, records.slice(0, 1), mail);
+    expect([alone.unreadable, alone.user.some((c) => c.type === 'pdf'), JSON.stringify(alone.user).includes('please quote')]).toEqual([1, false, true]);
   });
 
   it(`at most ${MAX_IMAGES} images are read and sent to the model, in message order`, async () => {

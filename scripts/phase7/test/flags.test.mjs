@@ -11,7 +11,7 @@ import { call, collectIo, d1Json, fakeRunner, sqliteRunner, sqliteWithMigrations
 
 const LOCAL = ['--database', 'microns-db', '--local'];
 const flagRows = (db) => db.prepare('SELECT "key", "enabled", "rev", "kv_seed_pending", "updated_at" FROM "feature_flags" ORDER BY "key"').all().map((r) => ({ ...r }));
-// The seed takes flag revisions 1…13; migrations 0008 (SEO work order: content_daily paused) 0014 (resumed) and 0016 (seo.strict_404 on) take 14, 15 and 16, and 0311 (agent.daily_digest, new and off) 17, 0313 (agent.rfq_intake: value.routes) 18, 0315 (agent.site_repair, new and off) 19, 0317 (quote.partner_cost_link, new and off) 20, 0319 (agent.site_index, new and off) 21, 0321 (quote.no_account, quote.turnstile_enforce; new and off) 22 and 23, 0322 (agent.rfq_suggest, new and off) 24, 0325 (agent.order_updates, new and off) 25, 0327 (agent.quote: value.follow_up_days) 26, 0328 (agent.missing_info, new and off) 27; the flags of WP 7.6 (two), WP 6.4 and WP 3.2 (one each), all new and off, take the next four; agent.gsc_weekly of WP 7.2 (new and off) takes 32, quote.nda of WP 2.5 (new and off) 33, quote.sketch_upload of WP 2.6 (new and off) 34; WP 6.5 (agent.growth.reddit: value.alert_mail and value.collector) 35; quote.options of WP 2.4 (new and off) 36; agent.techpilot of WP 6.1 (new and off) 37; agent.chat_questions of WP 3.3 (new and off) 38; the two of WP 10.4 (site.materials, site.price_range; new and off) 39 and 40; agent.outreach of WP 6.2 (new and off) 41; site.drawing_check of WP 10.1 (new and off) 42; agent.social_drafts of WP 7.3 (new and off) 43; quote.quality_docs of WP 4.5 (new and off) 44; agent.directories of WP 6.3 (new and off) 45; WP 7.1 (agent.content_daily: topics, fact_check and their cap) 46; agent.voice of WP 5.1 (new and off) 47; agent.case_studies of WP 7.4 (new and off) 48; agent.lead_radar of WP 10.2 (new and off) 49; site.call_button of WP 5.2 (new and off) 50; site.bend_data of WP 10.5 (new and off) 51; portal.customer_area of WP 8.1 (new and off) 52; portal.po_terms and portal.vat_check of WP 8.2 (new and off) 53 and 54; site.replacement_parts of WP 10.7 (new and off) 55; site.ai_quote_tool of WP 9.2 (new and off) 56; site.addin_handover of WP 10.6 (new and off) 57.
+// The seed takes flag revisions 1…13; migrations 0008 (SEO work order: content_daily paused) 0014 (resumed) and 0016 (seo.strict_404 on) take 14, 15 and 16, and 0311 (agent.daily_digest, new and off) 17, 0313 (agent.rfq_intake: value.routes) 18, 0315 (agent.site_repair, new and off) 19, 0317 (quote.partner_cost_link, new and off) 20, 0319 (agent.site_index, new and off) 21, 0321 (quote.no_account, quote.turnstile_enforce; new and off) 22 and 23, 0322 (agent.rfq_suggest, new and off) 24, 0325 (agent.order_updates, new and off) 25, 0327 (agent.quote: value.follow_up_days) 26, 0328 (agent.missing_info, new and off) 27; the flags of WP 7.6 (two), WP 6.4 and WP 3.2 (one each), all new and off, take the next four; agent.gsc_weekly of WP 7.2 (new and off) takes 32, quote.nda of WP 2.5 (new and off) 33, quote.sketch_upload of WP 2.6 (new and off) 34; WP 6.5 (agent.growth.reddit: value.alert_mail and value.collector) 35; quote.options of WP 2.4 (new and off) 36; agent.techpilot of WP 6.1 (new and off) 37; agent.chat_questions of WP 3.3 (new and off) 38; the two of WP 10.4 (site.materials, site.price_range; new and off) 39 and 40; agent.outreach of WP 6.2 (new and off) 41; site.drawing_check of WP 10.1 (new and off) 42; agent.social_drafts of WP 7.3 (new and off) 43; quote.quality_docs of WP 4.5 (new and off) 44; agent.directories of WP 6.3 (new and off) 45; WP 7.1 (agent.content_daily: topics, fact_check and their cap) 46; agent.voice of WP 5.1 (new and off) 47; agent.case_studies of WP 7.4 (new and off) 48; agent.lead_radar of WP 10.2 (new and off) 49; site.call_button of WP 5.2 (new and off) 50; site.bend_data of WP 10.5 (new and off) 51; portal.customer_area of WP 8.1 (new and off) 52; portal.po_terms and portal.vat_check of WP 8.2 (new and off) 53 and 54; site.replacement_parts of WP 10.7 (new and off) 55; site.ai_quote_tool of WP 9.2 (new and off) 56; site.addin_handover of WP 10.6 (new and off) 57; the two of WP 9.4 (portal.quote_share, quote.target_price; new and off) 58 and 59.
 const seq = (db) => db.prepare('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'').get().value;
 
 test('the six per-job flags of the seed', () => {
@@ -39,10 +39,10 @@ test('off then on: each changed row takes the next revision; repeating a state c
   const db = await sqliteWithMigrations();
   const run = sqliteRunner(db);
   const before = flagRows(db);
-  assert.equal(before.length, 50);
-  assert.equal(seq(db), 57);
+  assert.equal(before.length, 52);
+  assert.equal(seq(db), 59);
   const others = before.filter((r) => !PER_JOB_FLAGS.includes(r.key));
-  assert.equal(others.length, 44);
+  assert.equal(others.length, 46);
 
   let io = collectIo();
   assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
@@ -51,15 +51,15 @@ test('off then on: each changed row takes the next revision; repeating a state c
   let after = flagRows(db);
   const jobs = after.filter((r) => PER_JOB_FLAGS.includes(r.key));
   assert.ok(jobs.every((r) => r.enabled === 0 && r.kv_seed_pending === 0));
-  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [58, 59, 60, 61, 62, 63], 'one new revision per changed row');
-  assert.equal(seq(db), 63);
+  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [60, 61, 62, 63, 64, 65], 'one new revision per changed row');
+  assert.equal(seq(db), 65);
   assert.ok(jobs.every((r) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?\+00:00$/.test(r.updated_at)), 'canonical now');
   assert.deepEqual(after.filter((r) => !PER_JOB_FLAGS.includes(r.key)), others, 'other flags untouched');
 
   io = collectIo();
   assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
   assert.ok(io.lines.out.includes('flags off: rows changed 0'));
-  assert.equal(seq(db), 63, 'no revision taken when nothing changes');
+  assert.equal(seq(db), 65, 'no revision taken when nothing changes');
   assert.deepEqual(flagRows(db), after);
 
   // One flag on by hand (as the dashboard would), then all on: only the five others change.
@@ -70,7 +70,7 @@ test('off then on: each changed row takes the next revision; repeating a state c
   after = flagRows(db);
   assert.ok(after.filter((r) => PER_JOB_FLAGS.includes(r.key)).every((r) => r.enabled === 1));
   assert.equal(after.find((r) => r.key === 'agent.growth.hn').rev, jobs.find((r) => r.key === 'agent.growth.hn').rev, 'the row already on keeps its revision');
-  assert.equal(seq(db), 68);
+  assert.equal(seq(db), 70);
 });
 
 test('a lagging or missing revision counter: each changed row still gets a revision above every earlier one', async () => {
@@ -80,14 +80,14 @@ test('a lagging or missing revision counter: each changed row still gets a revis
   ]) {
     const db = await sqliteWithMigrations();
     const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
-    assert.equal(top, 57, label);
+    assert.equal(top, 59, label);
     damage(db);
     const io = collectIo();
     assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), 0, `${label}: ${io.text()}`);
     assert.ok(io.lines.out.includes('flags off: rows changed 6'), label);
     const revs = flagRows(db).filter((r) => PER_JOB_FLAGS.includes(r.key)).map((r) => r.rev).sort((a, b) => a - b);
-    assert.deepEqual(revs, [58, 59, 60, 61, 62, 63], label);
-    assert.equal(seq(db), 63, `${label}: the counter is at the last revision again`);
+    assert.deepEqual(revs, [60, 61, 62, 63, 64, 65], label);
+    assert.equal(seq(db), 65, `${label}: the counter is at the last revision again`);
   }
 });
 

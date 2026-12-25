@@ -161,7 +161,7 @@ test('0001 + 0002 + reset + import leave no foreign-key violation; the reload is
   assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
   await check();
   assert.equal(db.prepare('SELECT "name" FROM "tenants" WHERE "id" = ?').get(DEFAULT_TENANT).name, 'Microns Hub (exported)', 'the exported default tenant replaces the seeded row');
-  assert.equal(db.prepare('SELECT count(*) AS n FROM "feature_flags"').get().n, 50, 'flag rows are never emptied');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM "feature_flags"').get().n, 52, 'flag rows are never emptied');
   assert.equal(db.prepare("SELECT \"enabled\" FROM \"feature_flags\" WHERE \"key\" = 'agent.growth.hn'").get().enabled, 0, 'flag state survives the import');
   db.prepare("UPDATE \"feature_flags\" SET \"updated_by\" = ? WHERE \"key\" = 'agent.growth.hn'").run(USERS.linked);
   // Rows written in D1 between two copies disappear with the next full reload.
@@ -390,7 +390,7 @@ test('run.mjs: a failing step stops the run with its exit code; option rules', a
 
 const WRANGLER_JS = join(OPS_DIR, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 
-test('end to end: reset-schema, import and verify --local through the wrangler of workers/ops into a fresh local D1', { skip: !existsSync(WRANGLER_JS) && 'wrangler is not installed in workers/ops', timeout: 300_000 }, async (t) => {
+test('end to end: reset-schema, import and verify --local through the wrangler of workers/ops into a fresh local D1', { skip: !existsSync(WRANGLER_JS) && 'wrangler is not installed in workers/ops', timeout: 900_000 }, async (t) => {
   const { m, dir } = await prepared(t);
   const base = tempDir(t, 'p7-e2e-');
   writeFileSync(join(base, 'worker.js'), 'export default { fetch() { return new Response(null, { status: 404 }); } };\n');

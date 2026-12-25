@@ -361,7 +361,8 @@
       "formula": "N on nimellismitta ja t sen mitta-alueen poikkeama. Alueen päässä oleva mitta kuuluu alempaan alueeseen.",
       "notes": [
         "Mitan yhteyteen merkitty toleranssi on aina ensisijainen. Kulman arvo koskee kulmaa, jonka lyhyempi sivu on nimellismitan pituinen.",
-        "ISO 2768-2 kumottiin vuonna 2021 ja sen tilalle tuli ISO 22081. Moni piirustus viittaa siihen yhä, joten arvot ovat tässä 3000 mm:iin asti."
+        "ISO 2768-2 kumottiin vuonna 2021 ja sen tilalle tuli ISO 22081. Moni piirustus viittaa siihen yhä, joten arvot ovat tässä 3000 mm:iin asti.",
+        "ISO 2768-1:1989 on kumottu, ja sen korvaa ISO 2768:2026. Sivun arvot ovat vuoden 1989 painoksesta."
       ],
       "charts": [
         "Pituuksien sallitut poikkeamat"

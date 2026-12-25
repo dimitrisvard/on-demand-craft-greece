@@ -8,6 +8,7 @@ import type { StepComponentProps, PartDetails } from '../types';
 import { FieldError } from '../fields';
 import { qualityDocLabel } from '@/lib/qualityDocLabels';
 import { requestedDocs, type QualityDoc } from '../../../../workers/shared/src/business/quality-docs';
+import { targetText } from '../TargetPrice';
 import { countries } from '../countries';
 import {
   processLabel, materialLabel, gradeLabel, finishLabel, toleranceLabel, roughnessLabel, documentationLabel,
@@ -20,6 +21,8 @@ interface Props extends StepComponentProps {
   marketingBox?: boolean;
   /** The quality documents that can be asked for. */
   offeredDocs?: readonly QualityDoc[];
+  /** quote.target_price is on. */
+  askTarget?: boolean;
   goToStep: (step: 'parts' | 'contact') => void;
 }
 
@@ -62,7 +65,7 @@ export function partRows(t: Translate, part: PartDetails): Array<[string, string
   return rows;
 }
 
-const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, marketingBox = false, offeredDocs = [], goToStep }) => {
+const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, marketingBox = false, offeredDocs = [], askTarget = false, goToStep }) => {
   const { values, errors, touched, setFieldValue } = formikProps;
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
@@ -149,6 +152,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, m
           {requestedDocs(values.qualityDocs, offeredDocs).length > 0 && (
             <Row label={t('mh_qdoc_title', 'Quality documents')} value={<span className="flex flex-col">{requestedDocs(values.qualityDocs, offeredDocs).map((k) => <span key={k}>{qualityDocLabel(tr, k)}</span>)}</span>} />
           )}
+          {askTarget && targetText(tr, values, i18n.language || 'en') && <Row label={t('mh_q_target_row', 'Your target price')} value={targetText(tr, values, i18n.language || 'en')} />}
           {values.generalNotes && <Row label={t('mh_q_general_notes', 'Notes for the whole request')} value={<span className="whitespace-pre-line">{values.generalNotes}</span>} />}
           {values.internalRequestNumber && <Row label={t('mh_q_reference', 'Your reference or PO number')} value={values.internalRequestNumber} />}
         </dl>

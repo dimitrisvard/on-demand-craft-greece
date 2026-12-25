@@ -361,7 +361,8 @@
       "formula": "N es la medida nominal y t la desviación de su intervalo. Una medida al final de un intervalo pertenece al inferior.",
       "notes": [
         "Una tolerancia indicada en la cota siempre va antes que la general. El valor angular vale para un ángulo cuyo lado más corto tiene la medida nominal.",
-        "ISO 2768-2 se retiró en 2021 y la sustituyó ISO 22081. Muchos planos aún la citan, por eso sus valores siguen aquí hasta 3000 mm."
+        "ISO 2768-2 se retiró en 2021 y la sustituyó ISO 22081. Muchos planos aún la citan, por eso sus valores siguen aquí hasta 3000 mm.",
+        "La ISO 2768-1:1989 ha sido anulada y sustituida por la ISO 2768:2026. Los valores de esta página son los de la edición de 1989."
       ],
       "charts": [
         "Desviaciones admisibles para longitudes"

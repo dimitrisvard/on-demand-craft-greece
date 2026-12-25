@@ -692,6 +692,18 @@ export const FLAG_REGISTRY = {
     needs: [{ kind: 'value_format', field: 'own_vat_number', pattern: /^[A-Z]{2}[A-Z0-9]{2,12}$/, first: 'Write your own VAT number with its two letters and without spaces (Greece: EL), or leave the field empty.' }],
     settings: [{ field: 'own_vat_number', label: 'Your own VAT number (optional)', type: 'text', help: 'With it the register gives a consultation number for every check, which proves the date of the check. Ask your accountant whether you need it.' }],
   },
+  'quote.target_price': {
+    group: 'quotes',
+    label: 'Target price on the quote form',
+    summary: 'Customers can say which price they hope for; you see it in the new-request message and on the request page, and no price is calculated from it.',
+    edit: true,
+  },
+  'portal.quote_share': {
+    group: 'portal',
+    label: 'Share a quote with a colleague',
+    summary: 'A customer can make a link that shows one quote with its prices to a colleague without signing in; the colleague cannot accept or change anything.',
+    edit: true,
+  },
   'mcp.remote': {
     group: 'reports',
     label: 'Access for AI assistants',

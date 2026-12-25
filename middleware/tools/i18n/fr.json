@@ -361,7 +361,8 @@
       "formula": "N est la cote nominale et t l'écart de sa plage. Une cote en fin de plage appartient à la plage inférieure.",
       "notes": [
         "Une tolérance indiquée sur la cote passe toujours avant la tolérance générale. La valeur d'angle vaut pour un angle dont le côté le plus court a la cote nominale.",
-        "La norme ISO 2768-2 a été retirée en 2021 et remplacée par ISO 22081. Beaucoup de plans la citent encore, ses valeurs restent donc ici jusqu'à 3000 mm."
+        "La norme ISO 2768-2 a été retirée en 2021 et remplacée par ISO 22081. Beaucoup de plans la citent encore, ses valeurs restent donc ici jusqu'à 3000 mm.",
+        "L'ISO 2768-1:1989 a été annulée et remplacée par l'ISO 2768:2026. Les valeurs de cette page sont celles de l'édition de 1989."
       ],
       "charts": [
         "Écarts admissibles pour les longueurs"

@@ -342,6 +342,7 @@
     "0376_po_terms_flag.sql": "Roadmap WP 8.2: data only. The flag portal.po_terms, switched off and without a payment term, with the next flag revision.",
     "0377_vat_check_flag.sql": "Roadmap WP 8.2: data only. The flag portal.vat_check, switched off, with the next flag revision.",
     "0380_replacement_parts_flag.sql": "Roadmap WP 10.7: data only. The flag site.replacement_parts, switched off, with the next flag revision.",
-    "0382_ai_quote_tool_flag.sql": "Roadmap WP 9.2: data only. The flag site.ai_quote_tool, switched off, with the next flag revision."
+    "0382_ai_quote_tool_flag.sql": "Roadmap WP 9.2: data only. The flag site.ai_quote_tool, switched off, with the next flag revision.",
+    "0386_quote_share_flags.sql": "Roadmap WP 9.4: data only. The flags portal.quote_share and quote.target_price, switched off, with the next two flag revisions."
   }
 }

@@ -90,6 +90,14 @@ describe('oracle version 2', () => {
     for (const r of rows) expect(own, String(r.figure)).toContainEqual(r);
   });
 
+  it('another form has its own lines, in the report and in the SQL', async () => {
+    await db.insert('form_errors', [{ day: '2026-10-06', form: 'nda', reason: 'server', count: 2 }]);
+    const lines = (all: Array<Record<string, unknown>>) => all.filter((r) => r.section === 'mail_forms' && String(r.figure).includes(' form: ')).map((r) => `${r.figure}: ${r.value}`).sort();
+    const rows = sqlite.rows(SQL.replaceAll("'now'", `'${VECTORS.now}'`)).map((r) => ({ ...r }));
+    expect(lines(rows)).toEqual(['nda form: failed attempts: 2', 'nda form: our server failed: 2', 'quote form: failed attempts: 0']);
+    expect(lines(additionRows(await collect()) as never)).toEqual(lines(rows));
+  });
+
   it('every figure of version 1 stays as it was with the added rows: a waiting draft is not a stale run', async () => {
     const h = digestHarness();
     h.db.seed('agent_runs', structuredClone(VECTORS_V2.seed.agent_runs));

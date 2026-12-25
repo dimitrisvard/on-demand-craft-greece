@@ -325,6 +325,23 @@ describe('Reorder', () => {
     expect(mails.filter((m) => m !== staff).some((m) => m.text.includes(PERSON_LABEL))).toBe(false);
   });
 
+  it('names the non-disclosure agreement of the earlier request, so that its quote cannot be shared; never its target price', async () => {
+    const [consent, acceptance] = [id(61), id(62)];
+    await w.db.insert('nda_texts', { id: 'nda.en', text_id: 'nda', language: 'en', title: 'T', body: 'B', accept_label: 'L', approved_at: '2026-12-01T00:00:00+00:00' });
+    await w.db.insert('nda_acceptances', { id: acceptance, consent_id: consent, text_version: 'nda.en', name: 'E', company: 'Example', email: 'buyer@example.test', accepted_at: '2026-12-01T00:00:00+00:00' });
+    await w.db.insert('nda_requests', { rfq_id: RFQ, acceptance_id: acceptance });
+    await w.db.insert('rfq_target_prices', { rfq_id: RFQ, amount: 777, basis: 'total', created_at: '2026-12-01T00:00:00+00:00' });
+    w.sqlite.exec("UPDATE feature_flags SET enabled = 1 WHERE key IN ('quote.target_price', 'portal.quote_share')");
+    const made = (await reorder()).body.rfq_id;
+    expect(w.sqlite.rows('SELECT acceptance_id FROM nda_requests WHERE rfq_id = ?', made)).toEqual([{ acceptance_id: acceptance }]);
+    expect(w.sqlite.rows('SELECT rfq_id FROM rfq_target_prices')).toEqual([{ rfq_id: RFQ }]);
+    const office = mails.find((m) => m.text.includes('please quote fast'));
+    expect(office?.text).toContain('Non-disclosure agreement accepted');
+    expect(JSON.stringify(mails)).not.toMatch(/777|target price/i);
+    const state = await call(w, 'POST', '/rest/v1/rpc/quote_share_state', { p_rfq_id: made }, 'customer');
+    expect(await state.json()).toMatchObject([{ available: false, reason: 'nda' }]);
+  });
+
   it('a reorder of ordinary parts stays open to the agents', async () => {
     expect(await isPersonOnly(w.db, (await reorder()).body.rfq_id)).toBe(false);
   });
