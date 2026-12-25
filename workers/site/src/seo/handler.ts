@@ -69,7 +69,7 @@ import { isClientRoute } from './clientRoutes';
 import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
-import { callHead, readCallOffer, withMicrophone } from '../api/call';
+import { callHead, readCallOffer, withMicrophone } from '../call-offer';
 import { withCallBlock } from '../../../../middleware/renderers/callBlock';
 import { readTools, toolsHead } from '../tools';
 import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from '../og/card';
