@@ -95,6 +95,9 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
     const unpriced = c.unpriced_runs > 0 ? ` (and ${c.unpriced_runs} runs without a known price)` : '';
     add('costs', `${c.label}: this month so far (now)`, `${usd(c.spent_cents)} ${c.cap_cents === null ? '(no cap)' : `of ${usd(c.cap_cents)}`}${unpriced}`);
   }
+  // WP 9.3: a share of varying answers, no proof; the label says what is measured.
+  const ai = a.ai_visibility;
+  if (ai) add('content', 'AI answers that name us (what the model knows, not what ChatGPT shows today)', `${ai.named} of ${ai.answers} (${Math.round((100 * ai.named) / ai.answers)} %)${ai.best_position === null ? '' : `, best place ${ai.best_position}`}, asked ${ai.asked_on}, model ${ai.models.join(', ')}`);
   add('mail_forms', 'mails bounced', a.mail.bounced);
   add('mail_forms', 'mails marked as spam', a.mail.complained);
   for (const [form, reasons] of Object.entries(a.forms)) {

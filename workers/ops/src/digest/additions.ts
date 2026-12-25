@@ -10,6 +10,8 @@
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
 //   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
 //           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
+//   ai_visibility  answers of the newest measurement of WP 9.3, at most VISIBILITY_DAYS old (now): how many, how many name us,
+//           the best place, day and models. Only while its switch is on; null without an answer, so the line is left out.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -38,6 +40,7 @@
 import { outreachStateText } from '../../../shared/src/business/outreach';
 import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
+import { AI_VISIBILITY_FLAG, ANSWERS_TABLE } from '../ai-visibility/index';
 import { flagSpend, monthSpend } from '../agents/monthly-cap';
 import { wasQuoted } from '../business/row-events';
 import { flagKeyFor } from '../cron/dispatcher';
@@ -62,6 +65,7 @@ const DAY_MS = 86_400_000;
 export const REQUEST_LOOKBACK_DAYS = 60;
 export const BLOCKED_LOOKBACK_DAYS = 7;
 export const NEEDS_YOU_MAX = 3;
+export const VISIBILITY_DAYS = 8;
 
 export interface CostLine {
   key: string;
@@ -88,6 +92,8 @@ export interface DigestAdditions {
   site: SiteFindingsSummary;
   /** Missing in a result stored before WP 6.3. */
   directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
+  /** Missing in a result stored before WP 9.3. */
+  ai_visibility?: { answers: number; named: number; best_position: number | null; asked_on: string; models: string[] } | null;
   needs_you: NeedItem[];
 }
 
@@ -140,6 +146,19 @@ export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Pr
   return {
     proposed: rows.filter((r) => inWeek(r.created_at)).length, submitted: rows.filter((r) => inWeek(r.submitted_at)).length,
     listed: listed.length, lost: listed.filter((r) => r.link_state === 'gone' || r.link_state === 'no_link').length,
+  };
+}
+
+export async function collectAiVisibility(db: Db, now: Date): Promise<DigestAdditions['ai_visibility']> {
+  const since = new Date(now.getTime() - VISIBILITY_DAYS * DAY_MS).toISOString();
+  const rows = await readAll<Row>(db, ANSWERS_TABLE, 'id,iso_week,model,named,position,created_at', [['created_at', 'gte', since]]);
+  const newest = rows.map((r) => String(r.iso_week)).sort().at(-1);
+  const answers = rows.filter((r) => r.iso_week === newest).sort(byTime('created_at'));
+  if (answers.length === 0) return null;
+  const places = answers.flatMap((r) => (typeof r.position === 'number' ? [r.position] : []));
+  return {
+    answers: answers.length, named: answers.filter((r) => r.named === true).length, best_position: places.length > 0 ? Math.min(...places) : null,
+    asked_on: new Date(String(answers[0].created_at)).toISOString().slice(0, 10), models: [...new Set(answers.map((r) => String(r.model)))].sort(),
   };
 }
 
@@ -307,6 +326,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
     directories: await collectDirectories(db, w, now),
+    ai_visibility: flags.on.has(AI_VISIBILITY_FLAG) ? await collectAiVisibility(db, now) : null,
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

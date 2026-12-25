@@ -44,6 +44,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 | 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
+| 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -409,6 +410,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   person, trader, branch, own domain: `radar/rules.ts`.
 - **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
   parallel and which do not).
+- **Is a company named in a text?** (WP 9.3) `namesUs()` in `workers/ops/src/ai-visibility/match.ts` knows our name and address as whole words; `cleanName()` makes a company name
+  from model output fit to be stored. A new buyer question: one entry in `questions.json` there, with a new id.
 - **Link to a chat of another service** (WP 9.1): `whatsappHref(number, text)` and `whatsappNumber()` in `workers/shared/src/business/whatsapp.ts`. A page reads the number from
   a `<meta>` in the head that only the Worker writes (`workers/site/src/whatsapp.ts`, `src/lib/whatsapp.ts`): no request, and no shift while the page loads.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
@@ -452,6 +455,22 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 9.3 AI-visibility tracker
+
+- **Changed:** inline job `ai-visibility`, Mondays 04:25 UTC: 12 neutral buyer questions (en, de, fr, it; `ai-visibility/questions.json`), each asked twice, through the AI
+  Gateway with the model of the route `extract`. Each answer is one row in `ai_visibility_answers`: week, question, try, model, named or not, our place in the list,
+  cleaned names of other companies, an excerpt of at most 300 characters.
+- **One line in the Monday brief** (section Content): "3 of 24 (13 %), best place 2, asked <date>, model <name>". It is absent while the switch is off or without an answer of the last 8 days.
+- **What it measures:** what the model has learned about us, not what ChatGPT or Google show today. Answers vary, so the line is a share, not a proof.
+- **No web search:** the search tool of the provider costs 10 USD per 1,000 searches plus tokens (its documentation, read 25 Dec) and does not work together with the
+  structured answers of our gateway client. Nothing depends on Gemini.
+- **Exact name only:** "Microns Hub", "MicronsHub", `micronshub.eu`; not "micron", "5 microns", "Micron Hub" or `micronshub.com`. A test makes sure that neither a question nor the prompt names us.
+- **Limits:** 1 to 5 tries, at most 60 calls a week, 8 minutes, 1 USD a month (WP 1.3; the cost of the running job counts too). A refused access or a spent budget ends the run.
+- **Retention:** excerpts are cleared after 90 days, rows deleted after 13 months (`agent_retention_purge`). Runs and logs hold counts and codes only.
+- **Checked:** tests of the matching, the job on the migrated schema with a scripted model, cap, failures, the report line and its SQL spot check. **Not checked:** a real answer, and so
+  its real cost; the estimate is well below the cap. The gateway must not cache answers, or a second try counts the same answer twice; the code switches no cache on.
+- **Flag:** `agent.ai_visibility`, off. Owner step: C44. **Deploy:** pending; ops only
+
 ### WP 9.1 WhatsApp link
 
 - **Changed:** "Chat on WhatsApp" in the dark bar of the header and at the end of "Direct contact" on the contact page, in 14 languages: a plain
@@ -466,7 +485,7 @@ What visitors can see without a switch; newest last.
 - **Checked:** tests of the number rules, the switch, the Worker (pages byte for byte as before while off), the components. In Chromium, on a trial merge with
   WP 5.2: 14 languages, with and without the call button, 375, 390, 768 and 1024 px: same height of the bar as without the link, no sideways scrolling, no request to Meta.
   The number was an invented one and the page came from a small local server, not from the Worker.
-- **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C39. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
+- **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C43. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
 - **Not checked:** a real click into WhatsApp. The help page about `wa.me` links could only be read through a search engine; it asks for digits only, without plus or zeros.
 - **Landing:** `whatsappNumber()` repeats the rules of `phoneNumber()` of WP 5.2 and may call it once both are on main.
 - **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** pending

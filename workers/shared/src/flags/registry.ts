@@ -375,6 +375,15 @@ export const FLAG_REGISTRY = {
     settings: [{ field: 'per_week', label: 'Articles a week', type: 'number', min: 1, max: 7, help: 'Empty: 7, one a day. Each article gives a LinkedIn post, a video script and a carousel text.' }],
     cost: { agents: ['social_drafts'], default_cap_cents: 500 },
   },
+  'agent.ai_visibility': {
+    group: 'content',
+    label: 'Do AI assistants name us?',
+    summary: 'Asks an AI model a fixed list of buyer questions once a week and counts how often it names Microns Hub; the weekly report shows the share.',
+    edit: true,
+    needs: [AI_ACCESS],
+    settings: [{ field: 'tries', label: 'Times each question is asked', type: 'number', min: 1, max: 5, help: 'Empty: 2, about 24 AI calls a week. Answers vary, so more tries give a steadier share and cost more. It shows what the model knows, not what ChatGPT shows today.' }],
+    cost: { agents: ['ai_visibility'], default_cap_cents: 100 },
+  },
   // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
   'agent.site_repair': {
     group: 'content',

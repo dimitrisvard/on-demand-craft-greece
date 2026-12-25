@@ -1,0 +1,14 @@
+[
+  {"id": "en-cnc", "language": "en", "question": "Which companies in Europe can make CNC machined metal parts in small quantities from a CAD file?"},
+  {"id": "en-sheet", "language": "en", "question": "Where can I order custom sheet metal parts online with delivery in the European Union?"},
+  {"id": "en-one-supplier", "language": "en", "question": "I need CNC milling, sheet metal and injection moulding from one supplier in Europe. Which companies should I ask for a quote?"},
+  {"id": "en-prototype", "language": "en", "question": "Who makes prototype and low-volume parts for mechanical engineers in Europe?"},
+  {"id": "de-cnc", "language": "de", "question": "Welche Firmen in Europa fertigen CNC-Frästeile und Drehteile in kleinen Stückzahlen nach CAD-Datei?"},
+  {"id": "de-blech", "language": "de", "question": "Wo kann ich Blechteile nach Zeichnung online anfragen, mit Lieferung nach Deutschland?"},
+  {"id": "de-spritzguss", "language": "de", "question": "Welche Anbieter fertigen Spritzgussteile in Kleinserie für Kunden in der EU?"},
+  {"id": "fr-cnc", "language": "fr", "question": "Quelles entreprises en Europe usinent des pièces métalliques CNC en petite série à partir d'un fichier CAO ?"},
+  {"id": "fr-tolerie", "language": "fr", "question": "Où commander en ligne des pièces de tôlerie sur mesure avec livraison dans l'Union européenne ?"},
+  {"id": "it-cnc", "language": "it", "question": "Quali aziende in Europa producono pezzi lavorati CNC in piccole quantità da un file CAD?"},
+  {"id": "it-lamiera", "language": "it", "question": "Dove posso ordinare online parti in lamiera su misura con consegna nell'Unione europea?"},
+  {"id": "en-greece", "language": "en", "question": "Which manufacturers in Greece make custom CNC machined or sheet metal parts for customers abroad?"}
+]

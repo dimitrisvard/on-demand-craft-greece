@@ -241,7 +241,7 @@ describe('needs you: a blocked step', () => {
     expect((await needs())[0].path).toContain(rid(3));
   });
 
-  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check'], ['social_drafts', 'agent.social_drafts'], ['phone', 'agent.voice'], ['content_daily.topics', 'agent.content_daily']])('the job %s counts only while %s is on', async (agent, key) => {
+  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check'], ['social_drafts', 'agent.social_drafts'], ['ai_visibility', 'agent.ai_visibility'], ['phone', 'agent.voice'], ['content_daily.topics', 'agent.content_daily']])('the job %s counts only while %s is on', async (agent, key) => {
     await db.insert('agent_runs', [failed(1, { agent })]);
     expect(await needs()).toEqual([]);
     switchOn(key);

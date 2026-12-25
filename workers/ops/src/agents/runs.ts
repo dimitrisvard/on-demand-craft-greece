@@ -108,6 +108,8 @@ export type AgentKey =
   | 'chat_questions'
   /** Drafts of social posts from articles (src/social-drafts/). */
   | 'social_drafts'
+  /** Buyer questions to a model: are we named? (src/ai-visibility/). */
+  | 'ai_visibility'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
   | 'drafts'
   /** The buttons "Mark as shipped" and "Mark as delivered" (src/orders/status-card.ts). */

@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0369_tender_alerted_at+b880044e0fff',
+  version: '0371_ai_visibility_answers+120dd64e7504',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -93,6 +93,28 @@ export const SCHEMA: SchemaMeta = {
         { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'started_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'finished_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+      ],
+    },
+    ai_visibility_answers: {
+      name: 'ai_visibility_answers', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['iso_week', 'question_id', 'try_no']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'iso_week', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'question_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'try_no', kind: 'int', pgType: 'integer', nullable: false, default: null },
+        { name: 'tries', kind: 'int', pgType: 'integer', nullable: false, default: null },
+        { name: 'model', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'named', kind: 'bool', pgType: 'boolean', nullable: false, default: null },
+        { name: 'position', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'competitors', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'excerpt', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'agent_run_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     app_settings: {
@@ -3052,6 +3074,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'agent_runs_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'agent_runs_agent_key', columns: ['agent', 'idempotency_key'], primary: false, where: null, expression: false },
     { name: 'agent_runs_approval_token_idx', columns: ['approval_token_sha256'], primary: false, where: '"approval_token_sha256" IS NOT NULL', expression: false },
+  ],
+  ai_visibility_answers: [
+    { name: 'ai_visibility_answers_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'ai_visibility_answers_iso_week_question_id_try_no_key', columns: ['iso_week', 'question_id', 'try_no'], primary: false, where: null, expression: false },
   ],
   app_settings: [
     { name: 'app_settings_pkey', columns: ['id'], primary: true, where: null, expression: false },

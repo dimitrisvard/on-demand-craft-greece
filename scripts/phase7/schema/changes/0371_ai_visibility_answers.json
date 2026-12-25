@@ -1,0 +1,125 @@
+{
+  "description": "Roadmap WP 9.3: one row per answer of a model to a buyer question (ai_visibility_answers).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "ai_visibility_answers",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 9.3",
+        "notes": [
+          "Whether a model names Microns Hub when it is asked a neutral buyer question (workers/ops/src/ai-visibility/; the questions are in questions.json there). One row per ISO week, question and try; tries = how often each question was asked in that week. position = place in the list of companies of the answer, null when we are only in the text or not named. competitors = cleaned names of other companies, model output and not checked. excerpt = at most 300 cleaned characters; agent_retention_purge clears it after 90 days and deletes rows after 13 months."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "iso_week",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "question_id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "try_no",
+            "type": "integer",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "tries",
+            "type": "integer",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "model",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "named",
+            "type": "boolean",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "position",
+            "type": "integer",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "competitors",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "excerpt",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "agent_run_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "ai_visibility_answers_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "ai_visibility_answers_iso_week_question_id_try_no_key",
+            "columns": [
+              "iso_week",
+              "question_id",
+              "try_no"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "ai_visibility_answers",
+      "index": {
+        "name": "idx_ai_visibility_answers_created_at",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

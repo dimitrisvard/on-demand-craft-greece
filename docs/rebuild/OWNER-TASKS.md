@@ -108,7 +108,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Privacy policy, telephone assistant:** before you switch on C34, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
   "approved" and I will add the text in all 14 languages.
-- **Privacy policy, WhatsApp:** before you switch on C39, read `docs/roadmap/drafts/privacy-whatsapp.md` with a lawyer. Send me "approved" and I will
+- **Privacy policy, WhatsApp:** before you switch on C43, read `docs/roadmap/drafts/privacy-whatsapp.md` with a lawyer. Send me "approved" and I will
   add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
@@ -381,7 +381,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
   4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
   5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
-- **C39 WhatsApp link** (switched off): shows "Chat on WhatsApp" in the header and on the contact page.
+- **C43 WhatsApp link** (switched off): shows "Chat on WhatsApp" in the header and on the contact page.
   1. Install the free **WhatsApp Business** app on a telephone with the business number. A number that is already used in the normal WhatsApp app moves over; read
      what the app says about old chats first.
   2. In the app, Business tools (the names can differ a little): write a **greeting message** (for example: thank you, we answer on working days, please send drawings through the
@@ -389,6 +389,11 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Read the privacy text (see "Privacy policy, WhatsApp").
   4. Settings → Automation flags → **WhatsApp link**: enter the number with its country code, for example starting with +30, then switch it on. Without a valid number it stays off.
   5. Click the link on your telephone and on a computer: a chat with your number must open with the first line already written.
+- **C44 Do AI assistants name us?** (switched off): once a week an AI model gets 12 buyer questions, and the weekly report shows how often it names us.
+  1. Read the questions in `workers/ops/src/ai-visibility/questions.json`. Tell me which ones your customers would ask differently. Our name must not be in them.
+  2. Settings → Automation flags → content → **Do AI assistants name us?**: switch it on. It may spend 1 USD a month; about 24 AI calls a week should stay below that.
+  3. It runs on Mondays before the weekly report; the line is under "Content". It shows what the model has learned about us, **not** what ChatGPT or Google answer today,
+     and it can stay at 0 for months. Look at it over many weeks, not from one week to the next.
 
 ## D. After each deploy (5 minutes)
 

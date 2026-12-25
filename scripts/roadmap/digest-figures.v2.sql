@@ -26,9 +26,17 @@ SELECT 'mail_forms', 'quote form: ' || CASE "reason" WHEN 'refused' THEN 'refuse
   FROM errors WHERE "form" = 'quote'
 )
 UNION ALL
+SELECT * FROM (
 SELECT 'site', 'open findings (now)', CAST(count(*) AS TEXT) FROM "site_findings" WHERE "fixed_at" IS NULL
 UNION ALL
 SELECT 'site', 'fixed in the week', CAST(count(*) AS TEXT) FROM "site_findings", win WHERE "fixed_at" >= win.s AND "fixed_at" < win.e
+)
+UNION ALL
+SELECT 'content', 'AI answers that name us (what the model knows, not what ChatGPT shows today)',
+  sum("named") || ' of ' || count(*) || ' (' || CAST(round(100.0 * sum("named") / count(*)) AS INTEGER) || ' %)' || coalesce(', best place ' || min("position"), '')
+    || ', asked ' || date(min("created_at")) || ', model ' || (SELECT group_concat("model", ', ') FROM (SELECT DISTINCT "model" FROM "ai_visibility_answers" WHERE "iso_week" = w.iso_week ORDER BY 1))
+  FROM "ai_visibility_answers" JOIN (SELECT max("iso_week") AS iso_week FROM "ai_visibility_answers" WHERE "created_at" >= strftime('%Y-%m-%dT%H:%M:%f', 'now', '-8 days')) AS w ON "ai_visibility_answers"."iso_week" = w.iso_week
+  WHERE EXISTS (SELECT 1 FROM "feature_flags" WHERE "key" = 'agent.ai_visibility' AND "enabled" = 1) HAVING count(*) > 0
 UNION ALL
 SELECT 'directories', f.figure, CAST(f.n AS TEXT) FROM (
   SELECT 'proposed in the week' AS figure, (SELECT count(*) FROM "directory_listings", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n

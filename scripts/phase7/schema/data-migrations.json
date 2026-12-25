@@ -335,6 +335,7 @@
     "0362_content_engine_values.sql": "Roadmap WP 7.1: data only. value.topics = false, value.fact_check = false and value.engine_cost_cents_per_month = 1000 on the flag agent.content_daily where they are missing (enabled is not changed).",
     "0364_voice_flag.sql": "Roadmap WP 5.1: data only. The flag agent.voice, switched off and with its caps, with the next flag revision.",
     "0368_lead_radar_flag.sql": "Roadmap WP 10.2: data only. The flag agent.lead_radar, switched off, with the next flag revision.",
-    "0370_whatsapp_link_flag.sql": "Roadmap WP 9.1: data only. The flag site.whatsapp_link, switched off and without a number, with the next flag revision."
+    "0370_whatsapp_link_flag.sql": "Roadmap WP 9.1: data only. The flag site.whatsapp_link, switched off and without a number, with the next flag revision.",
+    "0372_ai_visibility_flag.sql": "Roadmap WP 9.3: data only. The flag agent.ai_visibility, switched off and with its cap, with the next flag revision."
   }
 }
