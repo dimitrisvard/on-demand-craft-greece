@@ -106,7 +106,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   and that Google tags load in restricted mode before consent.
 - **Privacy policy, company look-up:** before you switch on C18, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
-- **Privacy policy, telephone assistant:** before you switch on C25, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
+- **Privacy policy, telephone assistant:** before you switch on C34, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
   "approved" and I will add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
@@ -278,22 +278,6 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      quantity, price and delivery date of the order.
   4. A customer accepts by e-mail? Read which quantity he names, then use **Create Order** on the request and pick it there.
      The button on the Telegram card orders what was requested.
-- **C25 Telephone assistant:** Settings → Automation flags → **Telephone assistant**. It is off and cannot be reached yet. It never calls anybody.
-  1. Give `docs/roadmap/drafts/privacy-phone.md` to a lawyer: the opening sentence with the question for permission to record (Germany first),
-     the storage periods, the text for the privacy policy. The policy must be on the website before the first caller.
-  2. Let a native speaker read the Greek sentences and word lists: `workers/ops/src/phone/texts.ts`, `understand.ts`, `workers/ops/src/chat/greek.ts`.
-  3. Open an account at Twilio. Set a **spending limit**: prepaid credit without automatic top-up, and an alert. Under Voice, General settings, accept the
-     addendum for AI features; without it the assistant cannot speak. Switch outgoing calls to all countries off (Voice, Geographic permissions).
-  4. Buy a **Greek number** with Voice. Twilio asks for proof of address or company papers; this can take days.
-  5. Tell the next session that the number exists. It connects the web address `voice.micronshub.eu` (route and variable in
-     `workers/ops/wrangler.jsonc`, exception in `scripts/phase3/payloads/zone-routes.json`) and names the two access values to store in Cloudflare.
-  6. At the number, "A call comes in": Webhook, `https://voice.micronshub.eu/voice/incoming`, POST. Leave the fallback empty.
-  7. Cloudflare → R2 → the private bucket → Settings → Object lifecycle rules: delete `phone-recordings/` after 30 days and `phone-transcripts/` after 180.
-     A job deletes them anyway; this is the second line. Check at Twilio how long it keeps call logs.
-  8. In the dashboard enter the number and the id of the approved opening sentence (`opening_v1`), then switch it on.
-  9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
-     an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
-     Then read the calls in the RFQ inbox and see that a refused recording is not there.
 - **C25 Techpilot shortlist:**
   1. Before you pay for a membership: ask Techpilot for a written answer on the business model (we offer parts that partners make).
   2. Collect two or three of its notification mails, remove names and addresses, and put them into the private file store under
@@ -348,7 +332,16 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Test: send a request to yourself with a tick, look at the approval window and the PDF, accept, and check the order.
      "Ask partner for cost" shows the same documents; the partner reads which ones to supply.
   4. Tell us which ones are confirmed, so that FACTS.md F-22 can say so.
-- **C26 Article topics from real questions, and the fact check:** Settings → Automation flags → **Daily article**. Both switches are off; until then articles are written and published as today.
+- **C32 Supplier directories:**
+  1. Settings → Automation flags → leads → **Supplier directories**: choose the countries whose buyers should find you, then switch it on.
+     On Mondays you get at most three cards. The cap is 1 USD a month.
+  2. A card brings the text, the address of the website and what the entry costs. Search the directory for Microns Hub first. Read the text,
+     tap **Approve**, open the directory, register and submit yourself. Company data the card lists under "Fill in yourself" is not
+     confirmed anywhere: enter only what is true. Then tap **Mark as submitted**, or **Decline**.
+  3. Read the price on the page again before you confirm, above all where the card says "Not stated".
+  4. When an entry is online: Dashboard → leads → **Supplier directories**, paste its address, **Mark as listed**. With the setting
+     **Look once a week** the system tells you in the weekly report when it is gone.
+- **C33 Article topics from real questions, and the fact check:** Settings → Automation flags → **Daily article**. Both switches are off; until then articles are written and published as today.
   1. Switch on **Check facts before publishing** first. From then on a new article is a draft. A message tells you when it can be read.
   2. Open the draft in the dashboard (Blog). The box **Fact check** marks each number, standard or claim without a source. Change the text and save, or tap **I have checked this**
      when you know it is right. Then **Publish article**; the translations follow by themselves. After five unread drafts no new article is written.
@@ -356,6 +349,22 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Then switch on **Propose topics from real questions**. On Mondays you get up to five titles as cards; **Approve topic** puts one into the list of article titles.
      Once a month a card lists articles that could become one, with the redirects. It is a plan only.
   5. The AI cost of both is limited to 10 USD a month; the field next to the switches changes it.
+- **C34 Telephone assistant:** Settings → Automation flags → **Telephone assistant**. It is off and cannot be reached yet. It never calls anybody.
+  1. Give `docs/roadmap/drafts/privacy-phone.md` to a lawyer: the opening sentence with the question for permission to record (Germany first),
+     the storage periods, the text for the privacy policy. The policy must be on the website before the first caller.
+  2. Let a native speaker read the Greek sentences and word lists: `workers/ops/src/phone/texts.ts`, `understand.ts`, `workers/ops/src/chat/greek.ts`.
+  3. Open an account at Twilio. Set a **spending limit**: prepaid credit without automatic top-up, and an alert. Under Voice, General settings, accept the
+     addendum for AI features; without it the assistant cannot speak. Switch outgoing calls to all countries off (Voice, Geographic permissions).
+  4. Buy a **Greek number** with Voice. Twilio asks for proof of address or company papers; this can take days.
+  5. Tell the next session that the number exists. It connects the web address `voice.micronshub.eu` (route and variable in
+     `workers/ops/wrangler.jsonc`, exception in `scripts/phase3/payloads/zone-routes.json`) and names the two access values to store in Cloudflare.
+  6. At the number, "A call comes in": Webhook, `https://voice.micronshub.eu/voice/incoming`, POST. Leave the fallback empty.
+  7. Cloudflare → R2 → the private bucket → Settings → Object lifecycle rules: delete `phone-recordings/` after 30 days and `phone-transcripts/` after 180.
+     A job deletes them anyway; this is the second line. Check at Twilio how long it keeps call logs.
+  8. In the dashboard enter the number and the id of the approved opening sentence (`opening_v1`), then switch it on.
+  9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
+     an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
+     Then read the calls in the RFQ inbox and see that a refused recording is not there.
 
 ## D. After each deploy (5 minutes)
 

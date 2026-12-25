@@ -146,14 +146,23 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
   const opened = await openRun(ports.db, {
     agent: 'drafts', trigger: d.trigger ?? 'workflow', idempotency_key: `draft:${draft.id}`, subject_type: 'draft', subject_id: draft.id, parent_run_id: d.parent_run_id, tenant_id: d.tenant_id,
   });
-  // A repeated call finishes what an interrupted one left: an open draft whose run never got its card.
+  // A repeated call finishes what an interrupted one left: an open draft whose run never got its card. The time to
+  // answer starts with the card, not with the row.
   if ((draft.status === 'pending' || (d.handed_over && draft.status === 'approved')) && opened.status === 'running' && (opened.created || !(await getRun(ports.db, opened.run_id))?.output)) {
-    await patchDraft(ports.db, draft.id, { agent_run_id: opened.run_id });
-    await showCard(env, ports, opened.run_id, draft, readySenderFor(env, draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over');
+    const patch: DraftPatch = { agent_run_id: opened.run_id, expires_at: dueAt(now, draft.meta) };
+    await patchDraft(ports.db, draft.id, patch);
+    await showCard(env, ports, opened.run_id, { ...draft, ...patch }, readySenderFor(env, draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over');
   }
   const created = inserted.length > 0;
   log('draft', { draft_id: draft.id, channel: draft.channel, outcome: created ? 'created' : 'exists' });
   return { draft_id: draft.id, run_id: opened.run_id, created };
+}
+
+/** True for a draft that waits or has expired without anybody deciding it, and that never had a card to decide on. */
+export async function neverShown(ports: Ports, draft: DraftRow): Promise<boolean> {
+  if (draft.decided_at !== null || (draft.status !== 'pending' && draft.status !== 'expired')) return false;
+  const run = draft.agent_run_id ? await getRun(ports.db, draft.agent_run_id) : null;
+  return !run?.output?.card_kind;
 }
 
 export interface DraftRevision {
@@ -279,7 +288,8 @@ export async function decideDraft(
     const posted = d.verb === 'posted';
     await patchDraft(db, draft.id, { status: posted ? 'posted_by_owner' : 'rejected', finished_at: now.toISOString(), ...decided });
     await closeRun(db, run.id, { status: posted ? 'succeeded' : 'cancelled' }, EMPTY_USAGE);
-    const label = posted ? (draftChannelInfo(draft.channel as DraftChannel)?.hand_over ? 'Marked as sent' : 'Marked as posted') : 'Rejected';
+    const info = isDraftChannel(draft.channel) ? draftChannelInfo(draft.channel) : undefined;
+    const label = posted ? (info?.by_hand?.marked ?? (info?.hand_over ? 'Marked as sent' : 'Marked as posted')) : (info?.by_hand?.refused ?? 'Rejected');
     await retire(label);
     return { outcome: 'dismissed', label };
   }

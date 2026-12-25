@@ -35,8 +35,9 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
-| 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
+| 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | |
 | 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | |
+| 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
@@ -363,6 +364,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A text of a stranger on a Telegram card: `cleanValue()` (`marketplace/parse.ts`) takes out links, addresses, mentions and hidden characters.
 - `PartFacts.drawing` may be `null` (the source cannot tell): the fit rule says "not checked", no question is asked about it.
 - `reopenDraft()` (`drafts/index.ts`) shows a draft again that expired or was withdrawn before anybody decided it: new version, new card, own run.
+- **Supplier directories** (`workers/ops/src/directories/`): a new directory = one entry in `directories.json` after reading its pages (fields: `list.ts`).
+  Rows: `directory_listings`, one per directory for ever; what became of one: `settleListings()` and `markListing()` in `store.ts`.
+- A hand-over channel may name its closing buttons: `by_hand` in `DRAFT_CHANNELS`. A web address among the details of a card gets a copy button.
+- A section of the weekly report that only appears with data: `sectionsOf()` in `digest/render.ts`. D1 takes at most five SELECTs in one UNION.
 - `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
 - **A draft that must not go online by itself** (`article_reviews`, one row per article): `openReview(db, article_id, state)` in
   `workers/ops/src/article-review/check.ts`. While `released_at` is empty no path makes the article `published`: the hook of table `articles`
@@ -371,7 +376,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `**confirmed**` (the file is part of the ops bundle: a new fact counts after a deploy), values of the material pages, `outbound_link_pool`, names of standards.
   No figure of a quote or a customer is a source, not even as a range. The model names proofs, `readAnswer()` (`evaluate.ts`) decides.
 - **Text of strangers as input for a model:** `cleanInput(text, { vocabulary, names })` in `workers/ops/src/topics/clean.ts` keeps only words that our own
-  published articles use and masks the rest. Call summaries (WP 5.1) = one more source in `topics/inputs.ts`.
+  published articles use and masks the rest. Questions of callers (WP 5.1) are source `call` in `topics/inputs.ts`.
 - **Is there an article about it already?** `duplicateOf(title, existingTitles)` (`topics/duplicates.ts`, `topics/existing.ts`): articles, queued and proposed titles, calculators.
 
 - **First mail to a company that does not know us** (WP 6.2; WP 10.2 must use the same): `reserveFirstDraft(db, row, { max, now })` in
@@ -417,6 +422,23 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 7.1 and WP 5.1 landed after WP 6.3
+
+What holds only together:
+
+- **Callers as a source of topics:** source `call` of the Monday job reads the questions in the notes of the last 90 days, never the caller's answers to the fixed
+  questions. A question with the caller's name, company or address in it, or with spoken numbers, is dropped; the rest is masked like every other text. The draft for the lawyer says so.
+- **Blocked drafts and social stories (7.3):** `published_at` is written when a draft is released, not while it waits. So a blocked draft is never a story and never
+  gets an `article_edit` card (7.2); once released it is the newest article. One test walks the whole way (`workers/ops/test/content-engine/fact-check.test.ts`).
+- **Greek twice, on purpose:** `chat/greek.ts` finds the subject of a question and what the assistant refuses; `topics/clean.ts` decides which words may be shown to a model.
+- **Callers are contacts:** `outreach/suppression.ts` (6.2) leaves out the address and the company of anybody who called.
+- **Messages:** the call is announced at once, with `agent.daily_digest` on or off. A failed run of agent `phone` is named once a day.
+- **Weekly report:** a stopped phone or topic run counts only while its switch is on.
+- **Times (UTC):** topics Mondays 06:10, between directories (05:50) and the weekly report (06:30); the merge list on the 3rd at 05:20 shares its minute with
+  outreach on weekdays, which is a workflow of its own.
+- **Deploy with the switch off:** migration tag `v3` belongs to `PhoneCall` alone; no new secret, host or route is needed. Two lines in `wrangler.jsonc` follow with the number.
+- **Owner steps** are C33 (7.1) and C34 (5.1). **Migrations** follow those of WP 6.3. **Deploy:** pending; ops first, then site.
+
 ### WP 7.1 Content engine: topics from real questions, fact check
 
 - **What runs by itself today, unchanged with both values off:** 07:00 UTC the daily article (written and published at once, then translated), 03:20 links,
@@ -443,7 +465,79 @@ What visitors can see without a switch; newest last.
 - **Checked:** the real schema with scripted model answers: privacy of the inputs incl. Greek, duplicates, approval, every failure of the check, all ways to publish, the daily run
   and the button with the values off and on; frontend tests; browser at 390 and 1280 px with a stubbed backend.
 - **Tests changed on purpose:** counts of tables, revisions, jobs, prompts, functions and draft channels. Two counts of flag rows were left over from joining WP 6.1 and WP 3.3.
-- **Owner:** OWNER-TASKS C26. **Not checked:** a real model answer (quality, number of marks, cost of a check), the score limit of the index, a real week of inputs.
+- **Owner:** OWNER-TASKS C33. **Not checked:** a real model answer (quality, number of marks, cost of a check), the score limit of the index, a real week of inputs.
+
+### WP 5.1 Phone agent
+
+- **Changed:** an AI assistant answers calls in English, German, Italian and Greek: asks for permission to record, answers questions with the
+  website assistant's code and filter, takes a quote request, mails the upload link, writes the notes. No account, number or call exists yet.
+- **Recording:** started only by a clear yes. No, unclear twice, silence, or a yes taken back: no audio object, also when a
+  write or the telephone service fails in between (both steps are tried again; the 10-minute job deletes what is left). Notes are always taken; the first sentence says so.
+- **Language:** starts with the country of the number (+30 and +357 Greek, +49, +43 and +41 German, +39 Italian, others and hidden ones English); changes
+  when the caller names a language, presses its key (1 English, said after the Greek opening) or speaks another one as far as the recognition can tell.
+- **Mail:** only after the address was spelled back and confirmed; one per call, limits per address, number (not for hidden ones, they share a key) and day; nothing the caller said is in it.
+- **Limits:** signature on every request and on the WebSocket, one connection per call, 5 calls per number and day, 12 an hour, 10 minutes, 8
+  questions. A call over the hour's limit is a missed call in the inbox (at most 60 an hour) and counts for its number; one Telegram message per hour, digest on or off. 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
+- **After the call:** RFQ inbox, block "Phone calls"; lead `phone`; Telegram with a shortened number only. Recording 30 days, notes and row 180 (D-6), deleted by the 10-minute job.
+- **Flag:** `agent.voice`, off; also refuses to go on without the id of the approved opening sentence. While off, both addresses answer 404 and no object is made.
+- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** pending; ops first, then site.
+- **Relied on** (read 24 December): Twilio
+  [messages](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages), [ConversationRelay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay),
+  [voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration), [signature](https://www.twilio.com/docs/usage/webhooks/webhooks-security) (also on the handshake; no time in it, so replay is stopped by
+  the row), [recording](https://www.twilio.com/docs/voice/api/recording); Cloudflare [hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/),
+  [limits](https://developers.cloudflare.com/durable-objects/platform/limits/), [alarms](https://developers.cloudflare.com/durable-objects/api/alarms/) (one per object).
+- **Not confirmed by them:** a Greek voice and Greek recognition in ConversationRelay; changing between automatic recognition and Greek in a call; whether the
+  handshake signs `wss://` or `https://` (both accepted); whether `end` cuts speech off (we wait an estimated time); a callback when the caller hangs up early (the job closes such calls).
+- **To the model:** the whole sentence of a question. Written and spoken e-mail addresses and telephone numbers in it are replaced where recognised; a name or
+  company said inside a question is sent (the draft for the lawyer says so).
+- **Checked:** simulated calls in the four languages on the migrated schema with a stand-in for the object; refused, unclear and withdrawn recording; silence; failures; forged and
+  repeated requests; search for outbound call code. Block "Phone calls" at 390 px in Chromium with a stubbed backend.
+- **Tests changed on purpose:** lists of tables, flags and server functions, flag revisions; `call_missed` is announced by the call itself, no longer by the digest consumer.
+- **Not checked:** any real call, voice, recognition or model answer. The Greek texts and word lists were not read by a native speaker. The pages of the site index are not in Greek.
+- **Owner:** `OWNER-TASKS.md` C34.
+
+### WP 6.3 landed after WP 4.5, 10.1, 7.3 and 6.2
+
+What holds only together:
+
+- **How long a card waits:** the time starts when the card is shown, not when the row is written (6.3), and it is the producer's own time where it has
+  one (`meta.ttl_days` of 7.3: three days). This also holds for a card that starts at "Open in Gmail" (6.2).
+- **Words on hand-over cards:** `by_hand` (6.3) names the closing buttons of a text the owner pastes, `hand_over` (6.2) is for a text that already lies in his
+  mailbox and is therefore never shown again by `reopenDraft()`. A channel has one of them; `handOverWords()` answers for both.
+- **No text of a draft in `agent_runs`:** the English version on a directory card is marked `of_text`, as 6.2 asks.
+- **Countries (D-8):** two settings on purpose. "Supplier directories": where buyers should find us. "Drafts to new companies": where cold mail is allowed.
+- **Times (UTC), Mondays:** outreach 05:20, search report 05:30, Techpilot list 05:40, directories 05:50, weekly report 06:30.
+- **Two text checks stay apart:** `directories/text.ts` refuses every number, in five languages; `social-drafts/text.ts` compares numbers with an article, English only.
+- **D1 takes at most five SELECTs in one UNION** (six are refused by a local D1 as well; SQLite in the tests takes more). Searched in `workers/*/src`: the only
+  UNION there is the free request number (`rpc/public-rfq.ts`), with two. It and `digest-figures.v2.sql` ran on a local D1 with all migrations.
+- **Owner step** is C32. **Migrations** follow those of WP 4.5. **Deploy:** pending; ops first, then site.
+
+### WP 6.3 Directories and backlinks (25 December 2026)
+
+- **Changed:** Mondays 05:50 UTC the job `directories` takes the next directories of a curated list for the chosen countries (at most 3 cards a week,
+  setting up to 5) and makes a hand-over card each: "Open the directory", the description in its language, our page in that language with `utm_*`
+  values, cost, rules, and what the owner fills in himself. The owner registers and submits; nothing here opens a form. On the card: "Mark as
+  submitted" or "Decline". On the lead page the block "Supplier directories" takes the address of a listed entry.
+- **The list** (`workers/ops/src/directories/directories.json`, 10 entries): each was opened and read on 25 December; the pages, the words on cost and the
+  rules stand in the entry. International: europages with wlw (one profile), Metal-Interface, Kompass, EngNet, Exportpages, 3Dnatives. Own country: Industritorget
+  (SE), Fabriquons (FR), deindustrie.online (NL), Plattform Zerspanungstechnik (DE, AT, CH; paid, only with its own setting).
+- **Weak spots of the list:** the registration page of europages and the form of Kompass did not open for our reader (cost and rules come from
+  their other pages; the card of europages says so). 3Dnatives and deindustrie.online name no price: the card says "Not stated". For most directories no rule on parameters or
+  repeated entries was found. For GB, IT, ES, PT, PL, CZ, HU, DK, NO, FI, BE, IE and LU no national directory passed the check; the international ones serve them.
+- **Text:** a model writes the description only, from F-17, F-19 and the services of the quote form; refused are links, numbers in digits
+  or words, and the usual words for certificates, standards, approvals, tolerances, age, staff, speed, price and rank (word lists in five languages,
+  so the owner still reads every text). The second attempt is told which words. Refused twice: the "direct manufacturer" sentence of the website, and the card says so. F-18 (24 hours) is left out.
+- **Look at listed entries:** setting, off. One request a week per address the owner entered, robots.txt first. Where a free
+  entry shows no address (EngNet), our name on the page is enough.
+- **A card that did not get out** is shown by the next weekly run, again with seven days to answer (`createDraft()` renews the time; `neverShown()`).
+- **Also repaired:** `digest-figures.v2.sql` had more terms than D1 allows in one UNION, so it could not run in the D1 console.
+- **Checked:** the job, card, decisions, link look, report and API on the migrated schema with a fake model (`workers/ops/test/directories/`); the
+  touched suites of ops, shared, site, schema scripts and dashboard; type check; both screens at 390 and 1280 px in a browser with a stubbed server.
+- **Not checked:** the real model, a real registration, a real look at a listed page.
+- **Flags:** `agent.directories`, off, no country, cap 1 USD a month. **Migrations:** two, the table and the flag row. **Deploy:** pending; ops first (table, API).
+- **Owner:** C32. Default of D-8 kept: no country, no card.
+- Screenshots: `docs/roadmap/screenshots/wp-6-3-*.png` (invented data).
+
 ### WP 4.5 landed after WP 10.1 and WP 7.3
 
 What holds only together:
@@ -705,34 +799,6 @@ What holds only together:
   a page now reads one more flag from KV.
 - **Deploy:** 25 Dec, ops `34e86a98`, site `32e627ca-1d53-42a4-90b7-6dfc99304744`; ops first, then site.
 - **Owner:** `OWNER-TASKS.md` C19, steps 6 to 8.
-### WP 5.1 Phone agent
-
-- **Changed:** an AI assistant answers calls in English, German, Italian and Greek: asks for permission to record, answers questions with the
-  website assistant's code and filter, takes a quote request, mails the upload link, writes the notes. No account, number or call exists yet.
-- **Recording:** started only by a clear yes. No, unclear twice, silence, or a yes taken back: no audio object, also when a
-  write or the telephone service fails in between (both steps are tried again; the 10-minute job deletes what is left). Notes are always taken; the first sentence says so.
-- **Language:** starts with the country of the number (+30 and +357 Greek, +49, +43 and +41 German, +39 Italian, others and hidden ones English); changes
-  when the caller names a language, presses its key (1 English, said after the Greek opening) or speaks another one as far as the recognition can tell.
-- **Mail:** only after the address was spelled back and confirmed; one per call, limits per address, number (not for hidden ones, they share a key) and day; nothing the caller said is in it.
-- **Limits:** signature on every request and on the WebSocket, one connection per call, 5 calls per number and day, 12 an hour, 10 minutes, 8
-  questions. A call over the hour's limit is a missed call in the inbox (at most 60 an hour) and counts for its number; one Telegram message per hour, digest on or off. 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
-- **After the call:** RFQ inbox, block "Phone calls"; lead `phone`; Telegram with a shortened number only. Recording 30 days, notes and row 180 (D-6), deleted by the 10-minute job.
-- **Flag:** `agent.voice`, off; also refuses to go on without the id of the approved opening sentence. While off, both addresses answer 404 and no object is made.
-- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** pending; ops first, then site.
-- **Relied on** (read 24 December): Twilio
-  [messages](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages), [ConversationRelay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay),
-  [voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration), [signature](https://www.twilio.com/docs/usage/webhooks/webhooks-security) (also on the handshake; no time in it, so replay is stopped by
-  the row), [recording](https://www.twilio.com/docs/voice/api/recording); Cloudflare [hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/),
-  [limits](https://developers.cloudflare.com/durable-objects/platform/limits/), [alarms](https://developers.cloudflare.com/durable-objects/api/alarms/) (one per object).
-- **Not confirmed by them:** a Greek voice and Greek recognition in ConversationRelay; changing between automatic recognition and Greek in a call; whether the
-  handshake signs `wss://` or `https://` (both accepted); whether `end` cuts speech off (we wait an estimated time); a callback when the caller hangs up early (the job closes such calls).
-- **To the model:** the whole sentence of a question. Written and spoken e-mail addresses and telephone numbers in it are replaced where recognised; a name or
-  company said inside a question is sent (the draft for the lawyer says so).
-- **Checked:** simulated calls in the four languages on the migrated schema with a stand-in for the object; refused, unclear and withdrawn recording; silence; failures; forged and
-  repeated requests; search for outbound call code. Block "Phone calls" at 390 px in Chromium with a stubbed backend.
-- **Tests changed on purpose:** lists of tables, flags and server functions, flag revisions; `call_missed` is announced by the call itself, no longer by the digest consumer.
-- **Not checked:** any real call, voice, recognition or model answer. The Greek texts and word lists were not read by a native speaker. The pages of the site index are not in Greek.
-- **Owner:** `OWNER-TASKS.md` C25.
 
 ### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6
 

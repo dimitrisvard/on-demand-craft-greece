@@ -222,6 +222,7 @@ its switch-over step, so merging and deploying change nothing on their own.
 | `site-index` | `40 4 * * *` | `agent.site_index` | `SiteIndexWorkflow` `site-index-<date>` (also started by content-daily and after a deploy with migrations) | `site_index:<date>`, other starts `…:<refresh>` |
 | `gsc-weekly` | `30 5 * * 1` | `agent.gsc_weekly` | `GscWeeklyWorkflow` `gsc-weekly-<YYYY>-W<ww>` | `gsc_weekly:<YYYY>-W<ww>` |
 | `outreach` | `20 5 * * 1-5` | `agent.outreach` | `OutreachWorkflow` `outreach-<date>`; makes drafts in the owner's Gmail, sends nothing | `outreach:<date>` |
+| `directories` | `50 5 * * 1` | `agent.directories` | inline (`src/directories/index.ts`): hand-over cards for supplier directories | `directories:<date>`; one text `directories:<directory>:<date>` |
 | `ops-digest` | `30 6 * * 1` | `agent.ops_digest` | `OpsDigestWorkflow` `ops-digest-<YYYY>-W<ww>` | `ops_digest:<YYYY>-W<ww>` |
 | `marketing-followups`, `marketing-warmup` | `5 * * * *`, `5 0 * * *` | vars `MARKETING_FOLLOWUPS_ENABLED`, `MARKETING_WARMUP_ENABLED` = `"true"` | inline | `marketing.followups:<slot>`, `marketing.warmup:<date>` |
 | campaign send | dashboard click | route answers by `OUTBOUND_MAIL_PAUSED` (503) and `OUTBOUND_MAIL_STOPPED` (423) | one `outbound-mail` message per recipient | `marketing.send:<campaign_id>` (re-queue `:r<n>`) |

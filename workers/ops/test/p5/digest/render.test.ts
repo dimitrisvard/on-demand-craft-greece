@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DigestAdditions } from '../../../src/digest/additions';
 import { collectMetrics, reportWindow, type DigestMetrics } from '../../../src/digest/collect';
-import { additionRows, DIGEST_SECTIONS, escapeHtml, figureRows, narrativeInput, narrativeLines, renderDigest, telegramLine } from '../../../src/digest/render';
+import { additionRows, DIGEST_SECTIONS, escapeHtml, figureRows, narrativeInput, narrativeLines, renderDigest, sectionsOf, telegramLine } from '../../../src/digest/render';
 import { collectStuck, type StuckReport } from '../../../src/digest/stuck';
 import { digestHarness, VECTORS } from './helpers';
 
@@ -42,7 +42,11 @@ describe('renderDigest', () => {
       at = i;
       expect(r.html).toContain(`<h3>${t}</h3>`);
     }
-    expect(DIGEST_SECTIONS).toHaveLength(titles.length);
+    expect(sectionsOf(DIGEST_SECTIONS, ADDED)).toHaveLength(titles.length);
+    // Supplier directories (WP 6.3): a section of its own once there is an entry.
+    expect(r.text).not.toContain('Supplier directories');
+    const more = { ...ADDED, directories: { proposed: 3, submitted: 1, listed: 0, lost: 0 } };
+    expect(renderDigest({ metrics: m, stuck: s, additions: more, narrative: { ok: false, lines: [] }, siteOrigin: SITE }).text).toContain('\nSupplier directories\n  proposed in the week: 3\n');
     for (const row of [...figureRows(m, s), ...additionRows(ADDED)]) expect(r.text).toContain(`  ${row.figure}: ${row.value}`);
     expect(r.text).toContain('- Line five.');
   });

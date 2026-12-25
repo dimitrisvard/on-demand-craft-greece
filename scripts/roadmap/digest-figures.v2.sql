@@ -6,10 +6,12 @@
 -- [M - 7 days, M) in UTC. Rows marked 'now' are point-in-time figures.
 -- Not here: the AI cost per flag (its caps are partly in the code; the dashboard page "Agent switches" shows the same
 -- numbers) and the split of the open findings (it depends on switches).
+-- D1 takes at most five SELECTs in one UNION: longer lists stand in a group of their own.
 -- Checked against workers/ops/src/digest/ by workers/ops/test/p5/digest/additions.test.ts.
 WITH monday AS (SELECT date('now', '-6 days', 'weekday 1') AS e),
 win AS (SELECT date(e, '-7 days') AS s, e FROM monday),
 errors AS (SELECT "form", "reason", sum("count") AS n FROM "form_errors", win WHERE "day" >= win.s AND "day" < win.e GROUP BY "form", "reason")
+SELECT * FROM (
 SELECT 'mail_forms' AS section, 'mails bounced' AS figure, CAST(count(*) AS TEXT) AS value
   FROM "business_events", win WHERE "type" = 'mail_bounced' AND "created_at" >= win.s AND "created_at" < win.e
 UNION ALL
@@ -22,10 +24,18 @@ SELECT 'mail_forms', 'quote form: ' || CASE "reason" WHEN 'refused' THEN 'refuse
     WHEN 'rate_limited' THEN 'too many in a short time' WHEN 'security_check' THEN 'security check not passed'
     WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
   FROM errors WHERE "form" = 'quote'
+)
 UNION ALL
 SELECT 'site', 'open findings (now)', CAST(count(*) AS TEXT) FROM "site_findings" WHERE "fixed_at" IS NULL
 UNION ALL
 SELECT 'site', 'fixed in the week', CAST(count(*) AS TEXT) FROM "site_findings", win WHERE "fixed_at" >= win.s AND "fixed_at" < win.e
+UNION ALL
+SELECT 'directories', f.figure, CAST(f.n AS TEXT) FROM (
+  SELECT 'proposed in the week' AS figure, (SELECT count(*) FROM "directory_listings", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
+  UNION ALL SELECT 'submitted in the week', (SELECT count(*) FROM "directory_listings", win WHERE "submitted_at" >= win.s AND "submitted_at" < win.e)
+  UNION ALL SELECT 'listed (now)', (SELECT count(*) FROM "directory_listings" WHERE "status" = 'listed')
+  UNION ALL SELECT 'listed, but gone or without our address (now)', (SELECT count(*) FROM "directory_listings" WHERE "status" = 'listed' AND "link_state" IN ('gone', 'no_link'))
+) AS f WHERE EXISTS (SELECT 1 FROM "directory_listings")
 UNION ALL
 SELECT 'stuck', 'runs running or waiting > 48 h (now)', CAST(count(*) AS TEXT)
   FROM "agent_runs"

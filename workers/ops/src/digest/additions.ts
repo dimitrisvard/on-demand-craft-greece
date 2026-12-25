@@ -8,6 +8,8 @@
 //   costs   per flag with paid AI calls: spent since the first of the month (UTC, now) and the cap; the same numbers as
 //           on "Agent switches"
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
+//   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
+//           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -44,6 +46,7 @@ import { draftsWaiting, engineSettings } from '../content/engine';
 import { CONTENT_FLAG } from '../content/flag';
 import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
+import { settleListings } from '../directories/store';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
 import { ownRequests } from '../marketplace/store';
@@ -82,6 +85,8 @@ export interface DigestAdditions {
   forms: Record<string, Record<string, number>>;
   costs: CostLine[];
   site: SiteFindingsSummary;
+  /** Missing in a result stored before WP 6.3. */
+  directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
   needs_you: NeedItem[];
 }
 
@@ -123,6 +128,18 @@ export async function collectCosts(db: Db, values: ReadonlyMap<string, Readonly<
   const paid = Object.entries(registry).flatMap(([key, spec]) => (spec.cost ? [{ key, label: spec.label, agents: spec.cost.agents }] : []));
   const spend = await monthSpend(db, [...new Set(paid.flatMap((p) => p.agents))], now, tenant);
   return paid.map(({ key, label, agents }) => ({ key, label, ...flagSpend(spend, agents), cap_cents: monthlyCapCents(key, values.get(key), registry) }));
+}
+
+export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Promise<DigestAdditions['directories']> {
+  // Decisions on the cards first: with the job switched off nothing else may have brought them into the rows.
+  const rows = await settleListings(db, now);
+  if (rows.length === 0) return null;
+  const inWeek = (at: string | null) => at !== null && Date.parse(at) >= Date.parse(w.start) && Date.parse(at) < Date.parse(w.end);
+  const listed = rows.filter((r) => r.status === 'listed');
+  return {
+    proposed: rows.filter((r) => inWeek(r.created_at)).length, submitted: rows.filter((r) => inWeek(r.submitted_at)).length,
+    listed: listed.length, lost: listed.filter((r) => r.link_state === 'gone' || r.link_state === 'no_link').length,
+  };
 }
 
 // ----- needs you -----
@@ -274,6 +291,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     forms: await collectForms(db, w),
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
+    directories: await collectDirectories(db, w, now),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

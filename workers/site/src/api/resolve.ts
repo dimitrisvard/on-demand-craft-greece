@@ -130,6 +130,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   contacts: 'GET',
   calls: 'GET',
   'chat-questions': 'GET',
+  directories: 'GET',
   start: 'POST',
   file: 'GET',
   'partner-cost': 'POST',
