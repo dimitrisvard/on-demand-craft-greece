@@ -19,9 +19,9 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | 24 Dec, ops `ff287ab8` |
-| 13 | WP 2.4 Quotes with choices | done, needs owner test | |
-| 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C21) | |
-| 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | |
+| 13 | WP 2.4 Quotes with choices | done, needs owner test | 25 Dec, ops `ae3eaf73` |
+| 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C21) | 25 Dec, ops `0cceb16c` |
+| 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | 25 Dec, ops `0cceb16c` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | 25 Dec, ops `3204bbab` |
 | 18 | WP 3.3 Chat box on the pages | done, switched off; needs owner test | |
@@ -30,7 +30,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
-| 26 | WP 6.5 Reddit lead cards | done, needs owner test | |
+| 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
@@ -422,7 +422,7 @@ What holds only together:
 - **Orders from the request list** come from `order_create_from_rfq`, so each one is reported once as `order_created` (the confirmation mail of
   WP 4.4) and once as `quote_won`, also when the button is pressed twice.
 - **Owner steps:** Reddit is C23, quotes with choices C24.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`; ops first, then site.
 
 ### WP 6.5 Reddit lead cards
 
@@ -444,7 +444,7 @@ What holds only together:
   none older than 48 hours.
 - **Flags:** `agent.growth.reddit` has two new settings: `alert_mail` (off) and `collector` (on = the archive search as before), and
   a cap of 5 USD a month. `enabled` is untouched; WP 0 recorded it as off, it was not read again. The weekly report
-  shows one more cost line. **Migration:** one, data only. **Deploy:** pending
+  shows one more cost line. **Migration:** one, data only. **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`
 - **Checked:** both orders of arrival on the migrated schema, hostile links and texts, the queue with a crash after the text, card up to
   "Mark as posted". Card and switch at 390 px in Chromium with a stubbed backend (`screenshots/wp-6-5-open-thread-390.png`,
   `screenshots/wp-6-5-switch-390.png`).
@@ -483,7 +483,7 @@ What holds only together:
   with stubs: [portal](screenshots/wp-2-4-portal-390.png), [approval](screenshots/wp-2-4-editor-390.png),
   [create order](screenshots/wp-2-4-create-order-390.png).
 - **Tests changed on purpose:** prompt version and model fixture, step names, day of the closing question's draft, lists of flags and columns.
-- **Migrations:** two, the columns `offer_date` and `choice`, and the flag. **Deploy:** pending; ops first (it migrates, the site reads the columns).
+- **Migrations:** two, the columns `offer_date` and `choice`, and the flag. **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`; ops first (it migrates, the site reads the columns).
 - **Not checked:** the real model with the new prompt, real mail, `test/t2/*`, translations by native speakers. The quote page in Hungarian is 4 px
   wider than a 390 px screen, also without choices (not changed). There is no invoice store yet; an invoice is written from the order.
 - **Owner:** `OWNER-TASKS.md` C24.
@@ -501,7 +501,7 @@ What holds only together:
 - **Weekly report:** "Needs you" names the agreement when it is on and its text or the mail service is missing.
 - `readBodyCapped()` now lives in `workers/site/src/api/body.ts`. The assistant and the partner page keep their own readers: they stop reading a
   body that is too long, this one reads it to the end and throws it away.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; ops first, then site.
 
 ### WP 2.6 No CAD file? Send a sketch or a photo
 
@@ -526,7 +526,7 @@ What holds only together:
   model answer. The portal and request pages were only type-checked; their thumbnail component is tested.
 - **Limits:** TIFF, GIF and ZIP files keep their hidden data, as today. Pictures still only in the old AWS store or above 20 MB are
   served as before.
-- **Flag:** `quote.sketch_upload` off. **Migration:** 0340 (flag row). **Deploy:** pending; either order (without the row the flag is off).
+- **Flag:** `quote.sketch_upload` off. **Migration:** 0340 (flag row). **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; either order (without the row the flag is off).
 - **Tests changed on purpose:** counts of flags and revisions.
 - **Owner:** `OWNER-TASKS.md` C22.
 
@@ -551,7 +551,7 @@ What holds only together:
   with the id up to the success page (`screenshots/wp-2-5-nda-390.png`).
 - **Not checked:** a real mail, a real Turnstile check in the dialog, the staff card in a browser (component test only), the
   translations by native speakers.
-- **Flags:** `quote.nda` off. **Migrations:** 0338 (three tables), 0339 (flag row). **Deploy:** pending; ops first.
+- **Flags:** `quote.nda` off. **Migrations:** 0338 (three tables), 0339 (flag row). **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; ops first.
 - **Tests changed on purpose:** lists and counts of tables, flags and revisions; policy matrix; the pattern of files staff may open (`nda/<id>.pdf` added).
 - **Owner:** C21 in `docs/rebuild/OWNER-TASKS.md`.
 
