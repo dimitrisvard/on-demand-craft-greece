@@ -56,7 +56,7 @@ export interface ResolvedApi {
   rawAction: unknown;
   /** s3 only. */
   scope?: 'rfq' | 'articles';
-  /** marketing google-auth: 'error' | 'authorize' | 'callback' | 'refresh'. */
+  /** marketing google-auth: 'error' | 'authorize' | 'callback' | 'refresh' | 'status'. */
   step?: string;
 }
 
@@ -86,7 +86,7 @@ export const CATALOGUE_PATHS: readonly string[] = [...CATALOGUE.keys()];
 const SENTINELS: ReadonlySet<string> = new Set(['#options', '#method', '#unknown', '#unknown-step', '#throws']);
 
 const S3_ACTIONS: ReadonlySet<string> = new Set(['presign-upload', 'presign-download', 'delete', 'delete-folder', 'list']);
-const OAUTH_STEPS: ReadonlySet<string> = new Set(['authorize', 'callback', 'refresh']);
+const OAUTH_STEPS: ReadonlySet<string> = new Set(['authorize', 'callback', 'refresh', 'status']);
 
 const SCRIPT_EXTENSION = /\.(?:js|mjs|cjs|ts)$/;
 const TRAILING_SLASHES = /\/+$/;
@@ -127,6 +127,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   status: 'GET',
   flag: 'POST',
   flags: 'GET',
+  contacts: 'GET',
   start: 'POST',
   file: 'GET',
   'partner-cost': 'POST',
@@ -386,7 +387,8 @@ function resolveAction(endpoint: EndpointId, i: Input): Resolution {
       return resolvePostOnly(i, 'post');
     case 'agent':
     case 'cad-compat':
-      // Resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
+    case 'chat':
+      // chat: src/api/chat.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
       return { action: '#unknown', rawAction: undefined };
   }
 }

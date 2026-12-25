@@ -22,14 +22,14 @@ import { isIntakeRoute, type IntakeRoute } from './business/intake-routes';
 
 export const AGENT_API_VERSION = 1 as const;
 
-export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'draft' | 'failure' | 'test';
+export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'order_status' | 'draft' | 'failure' | 'test';
 
-export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'draft', 'failure', 'test'];
+export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
 /** Path segment after /api/agent/. */
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'start' | 'file' | 'partner-cost';
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'start' | 'file' | 'partner-cost';
 
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'start', 'file', 'partner-cost'];
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'start', 'file', 'partner-cost'];
 
 /** Verb -> Telegram code per card kind. A verb without a code is dashboard-only. */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -39,6 +39,7 @@ export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, strin
   reply_pick: { attach_1: 'a1', attach_2: 'a2', attach_3: 'a3', new_rfq: 'new', ignore: 'ign' },
   handoff: { send_partner: 'sp', hold: 'hold', change_partner: null },
   reorder: { approve_draft: 'apd', dismiss: 'dis' },
+  order_status: { shipped: 'shp', delivered: 'dlv', dismiss: 'dis' },
   draft: { approve: 'ok', edit: null, posted: 'pst', reject: 'rej' },
   failure: { retry: 'rty', dismiss: 'dis' },
   test: { dismiss: 'dis' },
@@ -65,6 +66,8 @@ export const VERB_LABELS: Readonly<Record<string, string>> = {
   hold: 'Hold',
   change_partner: 'Change partner',
   approve_draft: 'Approve draft',
+  shipped: 'Mark as shipped',
+  delivered: 'Mark as delivered',
   edit: 'Save text',
   posted: 'Mark as posted',
   dismiss: 'Dismiss',
@@ -93,6 +96,8 @@ export interface QuoteEdits {
   overrides?: Array<{ line_no: number; unit_price: number; note?: string }>;
   shipping?: number;
   drafts?: { subject?: string; body_text?: string };
+  /** pricing.revision of the quote the editor showed. */
+  revision?: number;
 }
 
 /** Dashboard decision (staff JWT): the page echoes agent_runs.approval_token_sha256 as read under staff RLS. */
@@ -180,6 +185,27 @@ export interface FlagStates {
   /** YYYY-MM (UTC). */
   month: string;
   flags: FlagState[];
+}
+
+/** A visitor of the website assistant who asked to be contacted (GET /api/agent/contacts; staff). */
+export interface ChatContact {
+  id: string;
+  email: string;
+  at: string;
+  language: string;
+  /** Path of the page where the conversation started. */
+  page: string | null;
+  /** What the visitor asked, oldest first. */
+  questions: string[];
+}
+
+export interface ChatContacts {
+  v: 1;
+  ok: true;
+  /** Newest first. */
+  contacts: ChatContact[];
+  /** There are older ones that are not in the list. */
+  more: boolean;
 }
 
 export type StartBody =
@@ -301,7 +327,7 @@ function isNote(x: unknown): x is string {
 }
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'revision'])) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'overrides')) {
     const overrides = x.overrides;
     if (!Array.isArray(overrides)) return false;
@@ -310,7 +336,7 @@ export function isQuoteEdits(x: unknown): x is QuoteEdits {
       if (!isSafeInt(o.line_no) || !isFiniteNumber(o.unit_price) || !optional(o, 'note', isStr)) return false;
     }
   }
-  if (!optional(x, 'shipping', isFiniteNumber)) return false;
+  if (!optional(x, 'shipping', isFiniteNumber) || !optional(x, 'revision', isSafeInt)) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'drafts')) {
     const drafts = x.drafts;
     if (!isObj(drafts) || !hasOnlyKeys(drafts, [], ['subject', 'body_text'])) return false;
@@ -413,6 +439,16 @@ export function isFlagStates(x: unknown): x is FlagStates {
   return x.v === 1 && x.ok === true && isStr(x.month) && /^\d{4}-\d{2}$/.test(x.month) && Array.isArray(x.flags) && x.flags.every(isFlagState);
 }
 
+function isChatContact(x: unknown): x is ChatContact {
+  if (!isObj(x) || !hasOnlyKeys(x, ['id', 'email', 'at', 'language', 'page', 'questions'])) return false;
+  return isStr(x.id) && UUID_RE.test(x.id) && isStr(x.email) && isStr(x.at) && isStr(x.language) && (x.page === null || isStr(x.page)) && Array.isArray(x.questions) && x.questions.every(isStr);
+}
+
+export function isChatContacts(x: unknown): x is ChatContacts {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'contacts', 'more'])) return false;
+  return x.v === 1 && x.ok === true && Array.isArray(x.contacts) && x.contacts.every(isChatContact) && typeof x.more === 'boolean';
+}
+
 export function isStartBody(x: unknown): x is StartBody {
   if (!isObj(x) || x.v !== 1) return false;
   switch (x.kind) {
@@ -455,6 +491,7 @@ export const AGENT_API_GUARDS = {
   FlagEditBody: isFlagEditBody,
   FlagEditResult: isFlagEditResult,
   FlagStates: isFlagStates,
+  ChatContacts: isChatContacts,
   StartBody: isStartBody,
   StartResult: isStartResult,
   AgentApiErrorBody: isAgentApiErrorBody,

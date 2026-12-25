@@ -9,8 +9,9 @@
 //     ('enqueued'); the marketing jobs run inline under their run ('created').
 //   - Run keys and instance ids (PHASE5_SPEC §5.2, §5.5): 'growth.reddit:t<N>:<slot>', 'growth.hn:<slot>',
 //     'growth.tenders:<date>' (children ':<CC>' are opened by the consumer), 'growth.xometry:<slot>',
-//     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>', 'marketing.followups:<slot>',
-//     'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>'. Every run the dispatcher opens has trigger 'cron'.
+//     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>',
+//     'gsc-weekly-<YYYY>-W<ww>', 'marketing.followups:<slot>', 'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
+//     'translation_check:<date>'. Every run the dispatcher opens has trigger 'cron'.
 //   - Tenders: one PostgREST read of the active connectors; due = last_scan_at null or older than 6 h before the
 //     tick, then filtered by flag value.countries when it is a non-empty list; one 'tender-scheduled' message per
 //     due connector with the parent run id; the parent closes 'succeeded' with {due (by the 6 h rule), enqueued,
@@ -35,7 +36,9 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { enqueueDueFollowups } from '../marketing/followups';
 import { runWarmup } from '../marketing/warmup';
 import { enqueueRetranslations } from '../content/retranslate';
+import { runTranslationCheck, TRANSLATION_CHECK_AGENT } from '../content/translation-check-run';
 import { DIGEST_AGENT, DigestNotDelivered, runDailyDigest } from '../notify/digest';
+import { pageFindings } from '../site-findings/record';
 import { REPAIR_AGENT, runSiteRepair } from '../site-findings/repair';
 import { makePorts, type Ports } from '../ports/index';
 import type { P5Ports } from '../ports/p5';
@@ -240,6 +243,11 @@ async function fireWorkflow(t: TickContext, job: JobId, slot: string): Promise<S
       const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
       return createInstance(env.OPS_DIGEST, `ops-digest-${week}`, { iso_week: week, trigger: 'cron' });
     }
+    case 'gsc-weekly': {
+      need(env, 'GSC_WEEKLY');
+      const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
+      return createInstance(env.GSC_WEEKLY, `gsc-weekly-${week}`, { iso_week: week, trigger: 'cron' });
+    }
     default:
       throw new ScheduleError('no_workflow');
   }
@@ -258,11 +266,13 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
           ? { agent: DIGEST_AGENT, key: `${DIGEST_AGENT}:${date}`, run: () => runDailyDigest(t.env, ports, t.sleep) }
           : job === 'site-repair'
             ? { agent: REPAIR_AGENT, key: `${REPAIR_AGENT}:${date}`, run: () => runSiteRepair(t.env, date, ports) }
-            : null;
+            : job === 'translation-check'
+              ? { agent: TRANSLATION_CHECK_AGENT, key: `${TRANSLATION_CHECK_AGENT}:${date}`, run: () => runTranslationCheck(t.env, { at: new Date(t.scheduledTime), findings: pageFindings(ports.db, t.env.SITE_ORIGIN) }) }
+              : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });
   if (!run.created) return 'exists';
-  let counts: Record<string, number>;
+  let counts: Record<string, unknown>;
   try {
     counts = await spec.run(run.run_id);
   } catch (e) {

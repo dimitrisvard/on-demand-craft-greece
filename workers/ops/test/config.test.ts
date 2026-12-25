@@ -127,6 +127,7 @@ const PHASE5_WORKFLOWS = [
   { name: 'content-daily', binding: 'CONTENT_DAILY', class_name: 'ContentDailyWorkflow' },
   { name: 'sitemap', binding: 'SITEMAP', class_name: 'SitemapWorkflow' },
   { name: 'ops-digest', binding: 'OPS_DIGEST', class_name: 'OpsDigestWorkflow' },
+  { name: 'gsc-weekly', binding: 'GSC_WEEKLY', class_name: 'GscWeeklyWorkflow' },
 ];
 const PHASE5_DURABLE_OBJECTS = [
   { name: 'SENDER_LIMITER', class_name: 'SenderLimiter' },
@@ -165,7 +166,7 @@ describe('wrangler.jsonc', () => {
     expect(config.name).toBe('microns-ops');
     expect(config.main).toBe('src/index.ts');
     expect(config.compatibility_date).toBe('2026-09-01');
-    expect(config.compatibility_flags).toEqual(['nodejs_compat']);
+    expect(config.compatibility_flags).toEqual(['nodejs_compat', 'global_fetch_strictly_public']);
     expect(config.$schema).toBe('./node_modules/wrangler/config-schema.json');
   });
 

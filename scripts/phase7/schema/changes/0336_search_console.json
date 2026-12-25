@@ -1,0 +1,239 @@
+{
+  "description": "Roadmap WP 7.2: figures of Google Search Console (gsc_query_stats, gsc_weekly_reports), single use of Google sign-ins (oauth_state_uses) and the permissions of the stored connection (gsc_config).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "gsc_query_stats",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.2",
+        "notes": [
+          "One row per 28-day period, search query and page, written once a week by the Workflow gsc-weekly (workers/ops/src/search-console/). query is what strangers typed into Google: untrusted text. page is the path without the host; language its first segment. Rows older than 6 months are deleted by agent_retention_purge. Roadmap WP 7.1 reads the newest period."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "period_start",
+            "type": "date",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "period_end",
+            "type": "date",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "query",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "page",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "clicks",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "impressions",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "position",
+            "type": "numeric",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "gsc_query_stats_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "gsc_query_stats_period_query_page_key",
+            "columns": [
+              "period_end",
+              "query",
+              "page"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "gsc_query_stats",
+      "index": {
+        "name": "idx_gsc_query_stats_period_impressions",
+        "unique": false,
+        "keys": [
+          "period_end",
+          "impressions"
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "gsc_weekly_reports",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.2",
+        "notes": [
+          "One row per ISO week: the report the dashboard shows (SEO Console, tab Weekly report). state has no CHECK; the known values are in workers/shared/src/business/search-report.ts. summary holds figures, page paths and search queries (untrusted text)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "iso_week",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "state",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "period_start",
+            "type": "date",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "period_end",
+            "type": "date",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "summary",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'{}'::jsonb"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "gsc_weekly_reports_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "gsc_weekly_reports_iso_week_key",
+            "columns": [
+              "iso_week"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "oauth_state_uses",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.2",
+        "notes": [
+          "A Google sign-in that came back: SHA-256 of its one-time value. The insert of the callback is the lock, so that a sign-in address works once. Rows older than one month are deleted by agent_retention_purge."
+        ],
+        "columns": [
+          {
+            "name": "state_sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "used_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "oauth_state_uses_pkey",
+          "columns": [
+            "state_sha256"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "gsc_config",
+      "column": {
+        "name": "scopes",
+        "type": "text",
+        "nullable": true,
+        "default": null
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "gsc_config",
+      "column": {
+        "name": "google_email",
+        "type": "text",
+        "nullable": true,
+        "default": null
+      }
+    }
+  ]
+}

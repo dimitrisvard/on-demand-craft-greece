@@ -111,7 +111,9 @@ export class MemoryDb implements Db {
     this.tables = {};
     this.calls = [];
     this.clock = o.clock ?? (() => new Date());
-    this.rpcs = { ...(MEMORY_RPCS as Record<string, MemoryRpcFn>), ...o.rpc } as Record<string, MemoryRpc>;
+    // No chat tables in memory: the dispatcher's cleanup finds nothing. The real one: test/chat/chat.test.ts.
+    const chat_cleanup: MemoryRpcFn = () => ({ sessions_deleted: 0, limits_deleted: 0, runs_closed: 0 });
+    this.rpcs = { ...(MEMORY_RPCS as Record<string, MemoryRpcFn>), chat_cleanup, ...o.rpc } as Record<string, MemoryRpc>;
     for (const [table, rows] of Object.entries(o.seed ?? {})) this.seed(table, rows);
   }
 

@@ -19,7 +19,7 @@ const quoteRow = (h: QuoteHarness) => h.ports.db.rows('quote_workflows', ['id', 
 /** Approves the draft, delivers one reply (classified as `answer`) and lets the run go on; `decide` answers the reply card. */
 async function replyRun(o: { answer: Record<string, unknown>; reply?: Partial<ReplyOptions>; decide?: string }) {
   const h = harness();
-  h.llm.answer('quote.classify_reply@v1', o.answer);
+  h.llm.answer('quote.classify_reply@v2', o.answer);
   const inboundId = await seedReply(h, { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, text: 'Thank you for the offer.', ...o.reply });
   const step = new DecidingStep();
   step.sendEvent('customer-reply', { inbound_email_id: inboundId });
@@ -49,9 +49,9 @@ describe('reply routing', () => {
     expect(replyRoute({ outcome: 'auto_reply', confidence: 0.5 }, TRUSTED, false)).toBe('card');
   });
 
-  it('a reply naming only the RFQ number, from another address and failing DMARC, classified won: no order, a reply card; nobody decides, the quote runs on and expires', async () => {
+  it('a reply naming only the RFQ number, from another address and failing DMARC, classified won: no order, a reply card; nobody decides, no follow-up is sent (a person is needed) and the quote expires', async () => {
     const h = harness();
-    h.llm.answer('quote.classify_reply@v1', { outcome: 'won', confidence: 0.95, summary: 'The sender accepts.' });
+    h.llm.answer('quote.classify_reply@v2', { outcome: 'won', confidence: 0.95, summary: 'The sender accepts.' });
     const inboundId = await seedReply(h, { subject: `Re: ${RFQ_NUMBER}`, text: 'We accept your offer, please proceed.', from: 'someone@other.example', inReplyTo: null, auth: { ...AUTH_FAIL, dmarc_from_domain: 'other.example' } });
     const step = new DecidingStep();
     let attribution: unknown = null;
@@ -73,7 +73,7 @@ describe('reply routing', () => {
     expect(card.lines.find((l) => l.label === 'Checks')?.value).toBe('reply to our e-mail: no · sender authenticated: no · RFQ contact: no');
     expect(card.lines.find((l) => l.label === 'Sender')?.value).toBe('s***@other.example');
     expect(step.trace()).toContain('remind-reply-confirmed:ok');
-    expect(h.ports.mailer.sent.map((m) => m.idempotency_key)).toEqual([`quote/${QWID}/send`, `quote/${QWID}/fu1`, `quote/${QWID}/fu2`]);
+    expect(h.ports.mailer.sent.map((m) => m.idempotency_key)).toEqual([`quote/${QWID}/send`]);
   });
 
   it('lost at high confidence asks a person when any check fails (not in the thread, not authenticated, not the contact)', async () => {
@@ -105,7 +105,7 @@ describe('reply routing', () => {
     const [card] = replyCards(h);
     expect(card.flags).toEqual(['injection_suspected']);
     expect(h.ports.db.rows('inbound_emails', ['id', 'eq', inboundId])[0].classification).toMatchObject({ quote_reply: { injection_suspected: true } });
-    const input = h.llm.users.find((u) => u.prompt === 'quote.classify_reply@v1')?.user[0];
+    const input = h.llm.users.find((u) => u.prompt === 'quote.classify_reply@v2')?.user[0];
     const t = input && input.type === 'text' ? input.text : '';
     expect(count(t, '<untrusted_email>')).toBe(1);
     expect(count(t, '</untrusted_email>')).toBe(1);

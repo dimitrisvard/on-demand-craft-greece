@@ -1,0 +1,18 @@
+{
+  "tool": "sheet-weight",
+  "about": "Densities of the tool are those of the material pages (middleware/data/materials.ts, which names its sources).",
+  "sources": [
+    {"name": "Engineering ToolBox, Steel Plate Weight Guide", "url": "https://www.engineeringtoolbox.com/steel-plates-weight-d_1561.html"},
+    {"name": "EN 1993-1-2, 3.2.2 (unit mass of steel 7850 kg/m3)"}
+  ],
+  "cases": [
+    {"input": {"length_mm": 1000, "width_mm": 1000, "thickness_mm": 6.35, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_area_kg_m2": 49.8, "mass_per_piece_kg": 49.8}, "tolerance": 0.17, "source": "Engineering ToolBox, steel plate weight, 0.25 in = 10.2 lb/ft2 (1 lb/ft2 = 4.8824 kg/m2; printed to three digits)"},
+    {"input": {"length_mm": 1000, "width_mm": 1000, "thickness_mm": 9.525, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_area_kg_m2": 74.7, "mass_per_piece_kg": 74.7}, "tolerance": 0.21, "source": "Engineering ToolBox, steel plate weight, 0.375 in = 15.3 lb/ft2 (1 lb/ft2 = 4.8824 kg/m2; printed to three digits)"},
+    {"input": {"length_mm": 1000, "width_mm": 1000, "thickness_mm": 12.7, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_area_kg_m2": 99.6, "mass_per_piece_kg": 99.6}, "tolerance": 0.25, "source": "Engineering ToolBox, steel plate weight, 0.5 in = 20.4 lb/ft2 (1 lb/ft2 = 4.8824 kg/m2; printed to three digits)"},
+    {"input": {"length_mm": 1000, "width_mm": 1000, "thickness_mm": 25.4, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_area_kg_m2": 199.2, "mass_per_piece_kg": 199.2}, "tolerance": 0.4, "source": "Engineering ToolBox, steel plate weight, 1 in = 40.8 lb/ft2 (1 lb/ft2 = 4.8824 kg/m2; printed to three digits)"},
+    {"input": {"length_mm": 1000, "width_mm": 1000, "thickness_mm": 50.8, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_area_kg_m2": 398.41, "mass_per_piece_kg": 398.41}, "tolerance": 0.7, "source": "Engineering ToolBox, steel plate weight, 2 in = 81.6 lb/ft2 (1 lb/ft2 = 4.8824 kg/m2; printed to three digits)"},
+    {"input": {"length_mm": 1000, "width_mm": 1000, "thickness_mm": 1, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"area_m2": 1, "mass_per_area_kg_m2": 7.85, "mass_total_kg": 7.85}, "tolerance": 1e-09, "source": "EN 1993-1-2, 3.2.2: density of steel 7850 kg/m3, times 0.001 m3"},
+    {"input": {"length_mm": 2000, "width_mm": 1000, "thickness_mm": 3, "density_g_cm3": 7.85, "quantity_pcs": 10}, "expected": {"area_m2": 2, "mass_per_piece_kg": 47.1, "mass_total_kg": 471}, "tolerance": 1e-09, "source": "by hand: 2 m2 x 3 mm x 7.85 kg/dm3 = 47.1 kg"},
+    {"input": {"length_mm": 500, "width_mm": 400, "thickness_mm": 2, "density_g_cm3": 2.7, "quantity_pcs": 4}, "expected": {"area_m2": 0.2, "mass_per_piece_kg": 1.08, "mass_total_kg": 4.32}, "tolerance": 1e-09, "source": "by hand: 0.2 m2 x 2 mm x 2.70 kg/dm3 = 1.08 kg (density: middleware/data/materials.ts, EN AW-6082)"}
+  ]
+}

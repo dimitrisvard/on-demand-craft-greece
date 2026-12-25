@@ -9,10 +9,14 @@
 //   sitemap    build the sitemap again
 //   null       a person decides. Titles and descriptions of articles are repaired by the nightly link job as well
 //              (content/meta-repair.ts), without a finding; what is left over is listed in the digest.
+//
+// PAGE_CHECKS are the checks of the weekly translation check (content/translation-check-run.ts, roadmap WP 7.6) in the same
+// table. The two lists share no name (a test says so): each writer closes only findings of its own checks.
 
 import { resolvePageType } from '../../../../middleware/slugs';
 import { LANGUAGES, type Lang, type ParsedRoute } from '../../../../middleware/types';
 import { pageCacheKeys } from '../content/seo-purge';
+import type { SiteCheck as PageCheckName } from '../content/translation-check';
 
 export type Repair = 'links' | 'purge' | 'translate' | 'sitemap';
 
@@ -60,9 +64,23 @@ export const SITE_CHECKS = {
   app_noindex: { label: 'app pages open to search engines', repair: null },
 } as const satisfies Record<string, SiteCheck>;
 
+/** Always for a person: the nightly repair neither counts nor tries these. */
+export const PAGE_CHECKS = {
+  english_leftover: { label: 'translated pages with English text', repair: null },
+  decimal_separator: { label: 'pages with a wrong decimal sign', repair: null },
+  unit: { label: 'pages with an imperial value only', repair: null },
+  link_broken: { label: 'links that do not open', repair: null },
+  page_status: { label: 'pages that do not open', repair: null },
+} as const satisfies Record<PageCheckName, SiteCheck>;
+
+export function isPageCheck(name: string): name is PageCheckName {
+  return Object.prototype.hasOwnProperty.call(PAGE_CHECKS, name);
+}
+
 const UNKNOWN_CHECK: SiteCheck = Object.freeze({ label: 'other findings', repair: null });
 
 export function siteCheck(name: string): SiteCheck {
+  if (isPageCheck(name)) return PAGE_CHECKS[name];
   return Object.prototype.hasOwnProperty.call(SITE_CHECKS, name) ? SITE_CHECKS[name as keyof typeof SITE_CHECKS] : UNKNOWN_CHECK;
 }
 

@@ -155,6 +155,7 @@ describe('type guards', () => {
     expect(isQuoteEdits({ shipping: Number.NaN })).toBe(false);
     expect(isQuoteEdits({ drafts: { subject: 'S', html: '<b>' } })).toBe(false);
     expect(isQuoteEdits({ overrides: [{ line_no: 1, unit_price: 2, note: 'n' }] })).toBe(true);
+    expect([isQuoteEdits({ revision: 2 }), isQuoteEdits({ revision: '2' }), isQuoteEdits({ revision: 1.5 })]).toEqual([true, false, false]);
   });
 
   it('start body: one shape per kind', () => {

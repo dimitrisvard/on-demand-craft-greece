@@ -1,0 +1,384 @@
+{
+  "description": "Roadmap WP 4.4 and 7.5: orders.shipping_status, carrier, tracking_number, shipped_at, delivered_at (added); order_mails, order_photos, order_reviews (server only).",
+  "operations": [
+    {
+      "op": "add_column",
+      "table": "orders",
+      "column": {
+        "name": "shipping_status",
+        "type": "text",
+        "nullable": true,
+        "default": null
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "orders",
+      "column": {
+        "name": "carrier",
+        "type": "text",
+        "nullable": true,
+        "default": null
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "orders",
+      "column": {
+        "name": "tracking_number",
+        "type": "text",
+        "nullable": true,
+        "default": null
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "orders",
+      "column": {
+        "name": "shipped_at",
+        "type": "timestamp with time zone",
+        "nullable": true,
+        "default": null
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "orders",
+      "column": {
+        "name": "delivered_at",
+        "type": "timestamp with time zone",
+        "nullable": true,
+        "default": null
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "order_mails",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 4.4",
+        "notes": [
+          "One row per order and kind for ever: each mail goes out once, also when a status is set again. No address and no text. kind and status have no CHECK; the known values are in workers/shared/src/business/order-mails.ts."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "order_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "draft_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "error",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "provider_ref",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "sent_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "order_mails_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "order_mails_order_kind_key",
+            "columns": [
+              "order_id",
+              "kind"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "order_mails_order_id_fkey",
+            "columns": [
+              "order_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "orders",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE",
+            "on_update": "NO ACTION"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "order_photos",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 4.4",
+        "notes": [
+          "A photo goes into a mail only when approved_at is set: at upload for staff, by staff for a partner."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "order_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "r2_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "size",
+            "type": "integer",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "uploaded_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "uploaded_role",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "approved_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "order_photos_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "order_photos_r2_key_key",
+            "columns": [
+              "r2_key"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "order_photos_order_id_fkey",
+            "columns": [
+              "order_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "orders",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE",
+            "on_update": "NO ACTION"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "order_reviews",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 4.4",
+        "notes": [
+          "rating 1 to 5, given on the review page by a confirming POST. comment only for a rating of three or fewer.",
+          "rating_told_at and comment_told_at: when the owner had the notice; null means it is sent again."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "order_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "rating",
+            "type": "integer",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "comment",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "commented_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "rating_told_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "comment_told_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "order_reviews_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "order_reviews_order_key",
+            "columns": [
+              "order_id"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "order_reviews_order_id_fkey",
+            "columns": [
+              "order_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "orders",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE",
+            "on_update": "NO ACTION"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "order_mails",
+      "index": {
+        "name": "idx_order_mails_kind_created",
+        "unique": false,
+        "keys": [
+          "kind",
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "order_photos",
+      "index": {
+        "name": "idx_order_photos_order",
+        "unique": false,
+        "keys": [
+          "order_id",
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

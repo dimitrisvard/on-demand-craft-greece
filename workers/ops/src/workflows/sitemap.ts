@@ -26,6 +26,7 @@ import { readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun } from '../agents/runs';
 import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf } from '../content/flag';
 import { exactBuffer, selectAll } from '../content/paged';
+import { liveTools } from '../content/live-tools';
 import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_PAGE_COLUMNS, sortLikeLive, STATIC_URL_COUNT, type SitemapArticle, type SitemapPageRow } from '../content/sitemap-xml';
 import { LOG_PREFIX, type OpsEnv, type SitemapParams } from '../env';
 import { notifyText } from '../notify/index';
@@ -137,9 +138,9 @@ export async function runSitemap(p: SitemapParams, instanceId: string, d: Sitema
     const built = await run('build-upload', BUILD_UPLOAD_STEP, async () => {
       const live = snapshotFlag(await readFlag(env, CONTENT_FLAG));
       if (mustHalt(mode, live)) return null;
-      const [articles, pageDates] = await Promise.all([publishedArticles(db), staticPageDates(db)]);
+      const [articles, pageDates, tools] = await Promise.all([publishedArticles(db), staticPageDates(db), liveTools(env, db)]);
       const today = ports.clock.now().toISOString().split('T')[0];
-      const build = buildSitemapXml(articles, { siteUrl: env.SITE_ORIGIN.replace(/\/+$/, ''), today, pageDates });
+      const build = buildSitemapXml(articles, { siteUrl: env.SITE_ORIGIN.replace(/\/+$/, ''), today, pageDates, tools });
       const bytes = new TextEncoder().encode(build.xml);
       const sha256 = await sha256Hex(bytes);
       const generated_at = ports.clock.now().toISOString();

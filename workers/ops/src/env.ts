@@ -86,6 +86,7 @@ export interface OpsEnv {
   CONTENT_LINKS?: Workflow<ContentLinksParams>;          // workflow "content-links" (SEO work order 2026-12-15)
   OPS_DIGEST?: Workflow<OpsDigestParams>;                // workflow "ops-digest"
   SITE_INDEXER?: Workflow<SiteIndexParams>;              // workflow "site-index" (roadmap WP 3.1)
+  GSC_WEEKLY?: Workflow<GscWeeklyParams>;                // workflow "gsc-weekly" (roadmap WP 7.2)
   PROVIDER_CHECK?: Workflow<unknown>;                    // workflow "provider-check" (roadmap WP 0, started by hand)
   SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
@@ -149,6 +150,13 @@ export interface ContentLinksParams {
 /** Parameters of the Workflow "ops-digest" (instance ops-digest-<YYYY>-W<ww>). */
 export interface OpsDigestParams {
   /** YYYY-Www */
+  iso_week: string;
+  trigger: 'cron' | 'manual';
+}
+
+/** Parameters of the Workflow "gsc-weekly" (instance gsc-weekly-<YYYY>-W<ww>). */
+export interface GscWeeklyParams {
+  /** YYYY-Www of the Monday it runs on */
   iso_week: string;
   trigger: 'cron' | 'manual';
 }

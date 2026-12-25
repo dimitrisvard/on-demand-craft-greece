@@ -16,7 +16,7 @@ import {
   CAPABILITY_TO_PROCESS, PROCESS_VALUES, THICKNESS_PROCESSES, TOLERANCE_VALUES, ROUGHNESS_VALUES, DOCUMENTATION_VALUES,
   materialsForProcess, gradesFor, materialFits, finishesFor, processLabel, materialLabel, gradeLabel, finishLabel,
   toleranceLabel, roughnessLabel, documentationLabel, suggestProcess, emptyPart, formatBytes, fileKind, hasPreview,
-  fieldId, METAL_3D_PRINTING, type Translate,
+  fieldId, renumberParts, METAL_3D_PRINTING, type Translate,
 } from '../quoteOptions';
 
 /** Formats the form accepts; the server allow-list (workers/site/src/auth/constraints.ts) accepts all of them. */
@@ -48,9 +48,7 @@ const StepPartDetails: React.FC<StepComponentProps & { underUpload?: React.React
     : null;
   const processes = PROCESS_VALUES.filter((p) => p === 'not-sure' || !enabledProcesses || enabledProcesses.includes(p));
 
-  const partName = (i: number) => `${t('quote_form_part', 'Part')} ${i + 1}`;
-  const renumber = (parts: PartDetails[]) => parts.map((p, i) => (p.userModifiedName ? p : { ...p, name: partName(i) }));
-  const setParts = (parts: PartDetails[]) => setFieldValue('parts', renumber(parts));
+  const setParts = (parts: PartDetails[]) => setFieldValue('parts', renumberParts(tr, parts));
 
   /** Splits a file selection into accepted files and visible rejections (type or size). */
   const screen = (list: File[]): File[] => {

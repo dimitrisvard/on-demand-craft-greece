@@ -1139,8 +1139,10 @@ export type Database = {
         Row: {
           client_id: string
           client_secret: string
+          google_email: string | null
           id: number
           refresh_token: string
+          scopes: string | null
           service_account: Json
           site_url: string
           updated_at: string
@@ -1148,8 +1150,10 @@ export type Database = {
         Insert: {
           client_id: string
           client_secret: string
+          google_email?: string | null
           id?: number
           refresh_token: string
+          scopes?: string | null
           service_account: Json
           site_url?: string
           updated_at?: string
@@ -1157,8 +1161,10 @@ export type Database = {
         Update: {
           client_id?: string
           client_secret?: string
+          google_email?: string | null
           id?: number
           refresh_token?: string
+          scopes?: string | null
           service_account?: Json
           site_url?: string
           updated_at?: string
@@ -2607,9 +2613,11 @@ export type Database = {
       }
       orders: {
         Row: {
+          carrier: string | null
           created_at: string | null
           currency: string | null
           customer_id: string | null
+          delivered_at: string | null
           delivery_date: string | null
           from_rfq_number: string | null
           id: string
@@ -2618,6 +2626,8 @@ export type Database = {
           po_number: string | null
           production_status: string | null
           rfq_id: string | null
+          shipped_at: string | null
+          shipping_status: string | null
           start_date: string | null
           status: string
           tenant_id: string | null
@@ -2625,14 +2635,17 @@ export type Database = {
           total_amount: number | null
           total_production_costs: number | null
           total_with_vat: number | null
+          tracking_number: string | null
           updated_at: string | null
           vat_amount: number | null
           working_hours_costs: number | null
         }
         Insert: {
+          carrier?: string | null
           created_at?: string | null
           currency?: string | null
           customer_id?: string | null
+          delivered_at?: string | null
           delivery_date?: string | null
           from_rfq_number?: string | null
           id?: string
@@ -2641,6 +2654,8 @@ export type Database = {
           po_number?: string | null
           production_status?: string | null
           rfq_id?: string | null
+          shipped_at?: string | null
+          shipping_status?: string | null
           start_date?: string | null
           status?: string
           tenant_id?: string | null
@@ -2648,14 +2663,17 @@ export type Database = {
           total_amount?: number | null
           total_production_costs?: number | null
           total_with_vat?: number | null
+          tracking_number?: string | null
           updated_at?: string | null
           vat_amount?: number | null
           working_hours_costs?: number | null
         }
         Update: {
+          carrier?: string | null
           created_at?: string | null
           currency?: string | null
           customer_id?: string | null
+          delivered_at?: string | null
           delivery_date?: string | null
           from_rfq_number?: string | null
           id?: string
@@ -2664,6 +2682,8 @@ export type Database = {
           po_number?: string | null
           production_status?: string | null
           rfq_id?: string | null
+          shipped_at?: string | null
+          shipping_status?: string | null
           start_date?: string | null
           status?: string
           tenant_id?: string | null
@@ -2671,6 +2691,7 @@ export type Database = {
           total_amount?: number | null
           total_production_costs?: number | null
           total_with_vat?: number | null
+          tracking_number?: string | null
           updated_at?: string | null
           vat_amount?: number | null
           working_hours_costs?: number | null

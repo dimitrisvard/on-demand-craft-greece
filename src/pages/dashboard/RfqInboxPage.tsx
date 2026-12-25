@@ -31,6 +31,7 @@ import { INBOUND_KINDS, INBOUND_MAILBOXES, INBOUND_STATUSES, RERUNNABLE_INBOUND,
 import { describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { INTAKE_ROUTE_KEYS, INTAKE_ROUTES, isIntakeRoute, REROUTABLE_STATUSES, type IntakeRoute } from '../../../workers/shared/src/business/intake-routes';
+import { MailFitBlock } from '@/components/rfq/FitBlock';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { DrawingPreview, isReading, LOW_CONFIDENCE, previewType, ReadingTable } from './agent/ReadingTable';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
@@ -219,6 +220,8 @@ export function InboundDetail({ id, listed, api, file, onFile, onChanged }: Inbo
       )}
 
       {canRoute && <RouteForm key={row.id} row={row} api={api} onChanged={refresh} />}
+
+      <MailFitBlock parsed={parsed} attachments={row.attachments ?? []} process={row.classification?.process ?? null} />
 
       <div className={shown ? 'grid grid-cols-1 gap-4 lg:grid-cols-2' : ''}>
       {shown && <DrawingPreview attachment={shown} api={api} onClose={() => onFile(null)} />}

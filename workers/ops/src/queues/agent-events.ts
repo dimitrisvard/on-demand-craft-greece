@@ -17,7 +17,9 @@
 //                   'unhandled_decision') instead of staying 'running'
 //   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
 //                   consumers that care: the notification rules (src/notify/digest.ts announceEvent; a
-//                   passing failure is retried like a card's)
+//                   passing failure is retried like a card's), and the lead score (src/enrichment/leads.ts), which
+//                   runs on the queue "scrapes" so that no message here waits for an outside service;
+//                   a new request also goes to src/missing-info/
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -40,8 +42,12 @@ import { closeRun, usageFromRow } from '../agents/runs';
 import { getRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
+import { handleOrderEvent } from '../orders/index';
+import { applyStatusDecision } from '../orders/status-card';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
+import { queueLeadScore } from '../enrichment/leads';
+import { askForMissing } from '../missing-info/index';
 import { announceEvent } from '../notify/digest';
 import { isTransient, notifyVia, type Notice } from '../notify/index';
 import type { NotifyType } from '../notify/rules';
@@ -140,6 +146,7 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
   // decide() claimed the run (status 'running'); nothing else will close it.
   const run = await getRun(d.ports.db, m.run_id);
   if (run && m.card_kind === 'draft' && m.verb === 'approve') return sendApprovedDraft(d.env, d.ports, run, attempts, { senders });
+  if (run && m.card_kind === 'order_status') return applyStatusDecision(d.env, d.ports, run, m);
   if (run && run.status === 'running' && !run.workflow_instance_id) {
     await closeRun(d.ports.db, run.id, { status: 'cancelled', error: 'unhandled_decision' }, usageFromRow(run));
     return 'closed_unhandled';
@@ -147,10 +154,16 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
   return 'unhandled_kind';
 }
 
-/** The place where consumers of business events hook in (notification rules; later order mails). A handler must be safe
+/** The place where consumers of business events hook in (mails about orders, notification rules). A handler must be safe
  *  to run twice: a thrown error retries the message. */
 async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1, attempts: number): Promise<string> {
-  return announceEvent(env, ports, m, attempts < MAX_ATTEMPTS);
+  const again = attempts < MAX_ATTEMPTS;
+  const order = await handleOrderEvent(env, ports, m, again);
+  const announced = await announceEvent(env, ports, m, again);
+  await queueLeadScore(env, m);
+  const said = order === null ? announced : `${order},${announced}`;
+  if (m.event !== 'rfq_received') return said;
+  return `${said}, ${await askForMissing(env, ports, m.subject_id, { last: attempts >= MAX_ATTEMPTS })}`;
 }
 
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {
@@ -185,6 +198,11 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
         if (attempts < MAX_ATTEMPTS) throw error;
         if (body.card_kind === 'draft') {
           await failDraftSend(env, ports, body.run_id, { senders: deps.senders });
+          return 'failed';
+        }
+        if (body.card_kind === 'order_status') {
+          const run = await getRun(ports.db, body.run_id);
+          if (run?.status === 'running') await closeRun(ports.db, run.id, { status: 'failed', error: 'order_status_not_set' }, usageFromRow(run));
           return 'failed';
         }
         if (body.card_kind !== 'reply_pick') throw error;

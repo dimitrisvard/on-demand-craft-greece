@@ -1,6 +1,7 @@
 // Drafts that wait for the owner (roadmap WP 1.2): the producer, the decisions on their cards, the send and the expiry.
 //
 //   createDraft()        the one function for producers: stores the text and puts its card on Telegram and the dashboard
+//   reviseDraft()        the producer writes the text of a waiting draft again, because its facts have changed
 //   decideDraft()        called by decide() for a claimed 'draft' card
 //     approve            hand-over: the card turns into "Open and paste" (verbs posted, reject)
 //                        send:      an agent-events 'decision' message; sendApprovedDraft() does the rest
@@ -10,6 +11,7 @@
 //                        back with a note
 //   failDraftSend()      the consumer's last attempt threw: the card comes back
 //   repairDrafts()       dispatcher job: closes the cards of deleted drafts and brings back what died on the way
+//   withdrawDraft()      the producer no longer needs it: a draft nobody has decided is closed with its card
 //   expireDrafts()       dispatcher job: no answer for 7 days -> 'expired', without a reminder
 //
 // Rules
@@ -26,11 +28,11 @@
 //   - These functions change the Telegram card themselves; decide() leaves draft cards alone.
 
 import {
-  DRAFT_TITLE_MAX, draftChannelLabel, draftTextProblem, isDraftChannel, OPEN_DRAFT_STATUSES, safeTargetUrl, type DraftChannel,
+  DRAFT_TITLE_MAX, draftChannelInfo, draftChannelLabel, draftTextProblem, isDraftChannel, OPEN_DRAFT_STATUSES, safeTargetUrl, type DraftChannel,
 } from '../../../shared/src/business/drafts';
 import type { QuoteEdits } from '../../../shared/src/agent-api';
 import { formatLogLine } from '../../../shared/src/http/log';
-import { request, retireCard } from '../agents/approval';
+import { replaceCard, request, retireCard } from '../agents/approval';
 import { draftCard, type DraftMode } from '../agents/cards/draft';
 import type { CardV1 } from '../agents/cards/index';
 import { closeRun, EMPTY_USAGE, isFinal, openRun, type RunTrigger } from '../agents/runs';
@@ -136,6 +138,28 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
   const created = inserted.length > 0;
   log('draft', { draft_id: draft.id, channel: draft.channel, outcome: created ? 'created' : 'exists' });
   return { draft_id: draft.id, run_id: opened.run_id, created };
+}
+
+/** A new version of a draft that still waits, on a new card with a note. False: it no longer waits, or somebody changed
+ *  it meanwhile. A decision taken on the old card shows the new text instead of being carried out (see the rules). */
+export async function reviseDraft(env: OpsEnv, ports: Ports, draft: DraftRow, next: { subject: string; body: string; meta: Record<string, unknown>; by: string; note: string }, o: DraftOptions = {}): Promise<boolean> {
+  if (draft.status !== 'pending' || draftTextProblem(next)) return false;
+  const now = ports.clock.now();
+  const version = draft.version + 1;
+  const patch: DraftPatch = {
+    subject: next.subject, body: next.body, meta: next.meta, version,
+    versions: [...draft.versions, { v: version, subject: next.subject, body: next.body, by: next.by, at: now.toISOString() }],
+    expires_at: new Date(now.getTime() + DRAFT_TTL_MS).toISOString(),
+  };
+  if (!(await patchDraft(ports.db, draft.id, patch, ['pending'], [['version', 'eq', draft.version]]))) return false;
+  const revised: DraftRow = { ...draft, ...patch };
+  const run = draft.agent_run_id ? await getRun(ports.db, draft.agent_run_id) : null;
+  if (run) {
+    const mode = modeOf(run.output ?? {}, revised, o.senders ?? DRAFT_SENDERS);
+    await replaceCard(env, ports, run, draftCard({ run_id: run.id, site_origin: env.SITE_ORIGIN, mode, draft: revised, note: next.note }), { draft_version: version }, 'Replaced by a new text');
+  }
+  log('draft', { draft_id: draft.id, channel: draft.channel, outcome: 'revised' });
+  return true;
 }
 
 type Output = Record<string, unknown>;
@@ -323,8 +347,23 @@ export async function sendApprovedDraft(env: OpsEnv, ports: Ports, run: AgentRun
   }
   await patchDraft(db, draft.id, { status: 'sent', sent_ref: result.ref?.slice(0, 200) ?? null, finished_at: ports.clock.now().toISOString() }, ['approved']);
   await closeRun(db, run.id, { status: 'succeeded' }, EMPTY_USAGE);
-  await retireCard(ports, run.id, output.telegram_message_id, output.card, 'Sent', 'system');
+  await retireCard(ports, run.id, output.telegram_message_id, output.card, (isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).done) || 'Sent', 'system');
   return 'sent';
+}
+
+/** Closes a draft that still waits for its decision, because what it was for is over; `label` goes on the Telegram card.
+ *  An approved draft (being sent, or posted by the owner) is left alone. */
+export async function withdrawDraft(ports: Ports, channel: DraftChannel, dedupeKey: string, label: string): Promise<boolean> {
+  const draft = await draftByKey(ports.db, channel, dedupeKey);
+  if (draft?.status !== 'pending') return false;
+  if (!(await patchDraft(ports.db, draft.id, { status: 'expired', finished_at: ports.clock.now().toISOString() }, ['pending']))) return false;
+  const run = draft.agent_run_id ? await getRun(ports.db, draft.agent_run_id) : null;
+  if (run && !isFinal(run.status)) {
+    await closeRun(ports.db, run.id, { status: 'cancelled', error: 'draft_withdrawn' }, EMPTY_USAGE);
+    await retireCard(ports, run.id, run.output?.telegram_message_id, run.output?.card, label, 'system');
+  }
+  log('draft', { draft_id: draft.id, channel, outcome: 'withdrawn' });
+  return true;
 }
 
 const REPAIR_PAGE = 100;

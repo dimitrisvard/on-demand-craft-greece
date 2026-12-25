@@ -5,6 +5,7 @@
 //   MailIngest (named entrypoint)  RPC target of the mail Worker's service binding OPS (Phase 4)
 //   Workflows                      RfqIntakeWorkflow, QuoteWorkflow, PostOrderWorkflow (Phase 4);
 //                                  ContentDailyWorkflow, SitemapWorkflow, OpsDigestWorkflow (Phase 5);
+//                                  GscWeeklyWorkflow (roadmap WP 7.2);
 //                                  ProviderCheckWorkflow (roadmap WP 0, started by hand),
 //                                  SiteAlertWorkflow (roadmap WP 1.6, started by a deploy whose site check failed)
 //   Durable Objects                RfqThread, MaterialStock, CadRouter (Phase 4, migration tag v1);
@@ -28,7 +29,7 @@
 //   - Phase 5: "translations" -> translationsConsumer; "outbound-mail" -> outboundMailConsumer.
 //   - "scrapes" (and any other queue): a non-empty batch whose every message has a Phase 5 kind (P5_SCRAPE_KINDS) ->
 //     scrapesP5Consumer (Phase 5, checked first); else a non-empty batch whose every message is a
-//     DirectoryScanMessage -> directoryScanConsumer; otherwise the Phase 2 scrapesConsumer, unchanged (batches hold
+//     DirectoryScanMessage -> directoryScanConsumer, or a ScoreLeadMessage -> scoreLeadConsumer; otherwise the Phase 2 scrapesConsumer, unchanged (batches hold
 //     one message).
 //
 // Rules for scheduled()
@@ -53,14 +54,17 @@ import { handleMcp } from './mcp/index';
 import { installLegacyNotices } from './notify/legacy';
 import { agentEventsConsumer } from './queues/agent-events';
 import { cadJobsConsumer } from './queues/cad-jobs';
+import { scoreLeadConsumer } from './enrichment/leads';
 import { directoryScanConsumer } from './queues/directory-scan';
 import {
   isDirectoryScanMessage,
+  isScoreLeadMessage,
   P5_SCRAPE_KINDS,
   type AgentEventV1,
   type CadJobMessageV1,
   type DirectoryScanMessage,
   type OutboundMailV1,
+  type ScoreLeadMessage,
   type ScrapeMessage,
   type TranslationMessageV1,
 } from './queues/messages';
@@ -82,6 +86,7 @@ export { SitemapWorkflow } from './workflows/sitemap';
 export { ContentLinksWorkflow } from './workflows/content-links';
 export { SiteIndexWorkflow } from './workflows/site-index';
 export { OpsDigestWorkflow } from './workflows/ops-digest';
+export { GscWeeklyWorkflow } from './workflows/gsc-weekly';
 export { ProviderCheckWorkflow } from './workflows/provider-check';
 export { SiteAlertWorkflow } from './workflows/site-alert';
 export { SenderLimiter } from './do/sender-limiter';
@@ -195,6 +200,9 @@ async function queueHandler(batch: MessageBatch<unknown>, env: OpsEnv, ctx: Exec
       }
       if (batch.messages.length > 0 && batch.messages.every((message) => isDirectoryScanMessage(message.body))) {
         return directoryScanConsumer(batch as MessageBatch<DirectoryScanMessage>, env, ctx);
+      }
+      if (batch.messages.length > 0 && batch.messages.every((message) => isScoreLeadMessage(message.body))) {
+        return scoreLeadConsumer(batch as MessageBatch<ScoreLeadMessage>, env, ctx);
       }
       return scrapesConsumer(batch as MessageBatch<ScrapeMessage>, env, ctx);
   }

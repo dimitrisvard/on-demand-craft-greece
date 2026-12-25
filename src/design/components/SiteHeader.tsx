@@ -8,7 +8,8 @@ import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { MhButton } from './Button';
 import { CONTACT } from '../facts';
-import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
+import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV, TOOLS_NAV } from '../nav';
+import { toolsInMenu } from '@/lib/tools';
 import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
@@ -75,6 +76,8 @@ export function SiteHeader() {
       {notEnglish && <span className="sr-only"> {t('mh_nav_in_english', '(in English)')}</span>}
     </>
   );
+  // Only while a calculator is live (roadmap WP 7.6).
+  const resources: ReadonlyArray<{ path: string; key: string; label: string }> = toolsInMenu() ? [...RESOURCES_NAV, TOOLS_NAV] : RESOURCES_NAV;
   const materialsActive = location.pathname === materialsHref || location.pathname.startsWith(`${materialsHref}/`);
   const panelLink = (path: string, label: string, desc?: string) => (
     <li key={path}>
@@ -146,10 +149,10 @@ export function SiteHeader() {
               </Link>
               {topLink('/industries', t('mh_nav_industries', 'Industries'))}
               <div className="relative">
-                {menuButton('resources', t('mh_nav_resources', 'Resources'), RESOURCES_NAV.some((r) => active(r.path)))}
+                {menuButton('resources', t('mh_nav_resources', 'Resources'), resources.some((r) => active(r.path)))}
                 {open === 'resources' && (
                   <ul id="mh-menu-resources" className="absolute left-0 top-full mt-[15px] w-[260px] bg-white border border-mh-rule rounded-[14px] shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)] p-2 list-none m-0">
-                    {RESOURCES_NAV.map((r) => panelLink(r.path, t(r.key, r.label)))}
+                    {resources.map((r) => panelLink(r.path, t(r.key, r.label) as string))}
                   </ul>
                 )}
               </div>
@@ -184,7 +187,7 @@ export function SiteHeader() {
                   </Link>
                 </li>
                 {panelLink('/industries', t('mh_nav_industries', 'Industries'))}
-                {RESOURCES_NAV.map((r) => panelLink(r.path, t(r.key, r.label)))}
+                {resources.map((r) => panelLink(r.path, t(r.key, r.label) as string))}
                 {COMPANY_NAV.map((r) => panelLink(r.path, t(r.key, r.label)))}
               </ul>
               <MhButton to={getLocalizedPath('/quote')} className="w-full">{t('mh_get_quote', 'Get a quote')}</MhButton>

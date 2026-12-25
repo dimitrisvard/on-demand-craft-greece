@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "ok": true,
+  "contacts": [
+    {
+      "id": "0b9f0c1e-8a53-4c0a-9d57-3a0f4a1c2b3d",
+      "email": "jane@example.test",
+      "at": "2026-12-24T10:00:00+00:00",
+      "language": "en",
+      "page": "/en/blog/walls",
+      "questions": ["How thin can aluminium walls be?"]
+    }
+  ],
+  "more": false
+}

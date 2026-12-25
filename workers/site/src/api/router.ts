@@ -83,6 +83,8 @@ export const ENDPOINT_TARGETS: TargetTable = {
   agent: 'ops',
   // Phase 5: /api/cad/<token>/flat-pattern (CAD compat path), served by microns-ops, never forwarded.
   'cad-compat': 'ops',
+  // Served before the router (src/api/chat.ts); resolve() never answers this endpoint.
+  chat: 'ops',
 };
 
 /** Dispatch key: the concrete module behind a target. */
@@ -221,6 +223,7 @@ export function createRouteApi(table: TargetTable): (request: Request, env: Env,
       let body = r.bodyBytes;
       let constraints: FileConstraints = NO_FILE_CONSTRAINTS;
       let openerOrigin: string | undefined;
+      let oauthBinding: string | undefined;
       if (!isSentinel(r.action)) {
         const outcome = await applyGate(r, request, env, ctx);
         fields.actionId = outcome.actionId;
@@ -230,6 +233,7 @@ export function createRouteApi(table: TargetTable): (request: Request, env: Env,
         if (outcome.body !== undefined) body = outcome.body;
         if (outcome.constraints !== undefined) constraints = outcome.constraints;
         openerOrigin = outcome.openerOrigin;
+        oauthBinding = outcome.oauthBinding;
       }
       fields.principal = principal.class;
       const handlerBody = method === 'GET' || method === 'HEAD' ? null : body;
@@ -255,6 +259,7 @@ export function createRouteApi(table: TargetTable): (request: Request, env: Env,
             principal,
             requestId,
             openerOrigin,
+            oauthBinding,
           }));
         case 'forward':
           return done(await forwardToVercel(forwardRequestFor(request, r, functionUrl), env, handlerBody));

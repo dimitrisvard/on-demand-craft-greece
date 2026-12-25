@@ -11,6 +11,11 @@
 //     would be too low.
 //   - A partner who was asked twice counts with his newest answer that says something about the line's quantity, also
 //     when that is dearer or 'cannot make it' (lineCostOf).
+//   - Price from a cost (roadmap WP 4.2): priceFromCost(). The margin is the share of the price that stays with us:
+//     price = cost / (1 - margin), rounded up to the full cent, so rounding never takes from the margin. It is one pure
+//     sum per piece: another quantity is another call with the cost of that quantity. A cost of zero, a margin of 100
+//     percent or more and a price above PRICE_MAX give no price: a person enters it.
+//     The minimum order value is not part of a unit price: it counts once per quote and is added as its own line.
 //   - The status column has no CHECK; 'expired' is not stored, it follows from expires_at.
 
 import { CUSTOMER_LANGUAGES } from '../mail/customer-messages.js';
@@ -138,9 +143,79 @@ export function lineCostOf(line: { line_no: number; part_id: string | null; qty:
   return cost;
 }
 
+// ----- price from a cost (roadmap WP 4.2; rules in the header) -----
+
+/** Key of the pricing_rules row with the margin (process 'global'). */
+export const MARGIN_RULE = 'margin_on_partner_cost' as const;
+/** Highest unit price or amount of a quote. */
+export const PRICE_MAX = 10_000_000;
+
+/** What a line costs the customer because of the partner's cost (stored on the pricing line, staff only). */
+export interface PartnerPrice {
+  /** Fraction of the price, 0 to below 1. */
+  margin: number;
+  rule_id: string;
+  unit_price: number;
+}
+
+/** True for a margin that can be applied: a fraction from 0 to below 1. */
+export function isMargin(margin: number): boolean {
+  return Number.isFinite(margin) && margin >= 0 && margin < 1;
+}
+
+/** Unit price for a unit cost, or null when a person must set it. */
+export function priceFromCost(unitCost: number, margin: number): number | null {
+  if (!Number.isFinite(unitCost) || unitCost <= 0 || !isMargin(margin)) return null;
+  // 12 digits: 7 / (1 - 0.3) is 10.000000000000002 in binary and must stay 10.00.
+  const price = Math.ceil(Number(((unitCost / (1 - margin)) * 100).toPrecision(12))) / 100;
+  return price <= PRICE_MAX ? price : null;
+}
+
+/** The margin a price really leaves on a cost (negative below cost), or null without a price. */
+export function marginOf(unitPrice: number, unitCost: number): number | null {
+  return Number.isFinite(unitPrice) && unitPrice > 0 && Number.isFinite(unitCost) ? 1 - unitCost / unitPrice : null;
+}
+
+/** 0.125 as '12.5 %'. */
+export function percentText(fraction: number): string {
+  return `${Math.round(fraction * 1000) / 10} %`;
+}
+
+/** The two rules as the dashboard shows and saves them (ADMIN). */
+export interface MarginRules {
+  /** Percent of the price, or null: the partner's cost makes no price. */
+  margin_percent: number | null;
+  /** EUR per quote without shipping and VAT, or null: no minimum. */
+  min_order_value: number | null;
+  currency: 'EUR';
+}
+
+export interface MarginRulesState extends MarginRules {
+  v: 1;
+  ok: true;
+  /** Active rows for single materials or quantities, or with other dates, that this form does not change. */
+  special_rules: number;
+}
+
+/** Percent of a margin as typed or stored: 0 to below 100, at most two decimals. */
+export function isMarginPercent(x: unknown): x is number {
+  return typeof x === 'number' && x >= 0 && x <= 99.99 && atMostCents(x);
+}
+
+/** An amount of money above 0 with at most two decimals. */
+export function isMinimum(x: unknown): x is number {
+  return typeof x === 'number' && x > 0 && x <= PRICE_MAX && atMostCents(x);
+}
+
+function atMostCents(n: number): boolean {
+  return Number(n.toFixed(2)) === n;
+}
+
 // ----- staff API: POST /api/agent/partner-cost -----
 
 export type PartnerCostBody =
+  | { v: 1; op: 'margin' }
+  | ({ v: 1; op: 'save_margin' } & MarginRules)
   | { v: 1; op: 'load'; rfq_id: string }
   | { v: 1; op: 'sample' }
   | { v: 1; op: 'cancel'; id: string }
@@ -221,7 +296,10 @@ export interface PartnerCostDone {
   status: 'sent' | 'failed' | 'cancelled';
 }
 
-export type PartnerCostResult = PartnerCostState | PartnerSampleResult | PartnerCostDone;
+export type PartnerCostResult = PartnerCostState | PartnerSampleResult | PartnerCostDone | MarginRulesState;
+
+/** Operations of an ADMIN only; the others are open to staff. */
+export const PARTNER_COST_ADMIN_OPS: readonly PartnerCostBody['op'][] = ['sample', 'margin', 'save_margin'];
 
 type Obj = Record<string, unknown>;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -257,7 +335,15 @@ export function isPartnerCostBody(x: unknown): x is PartnerCostBody {
     case 'load':
       return keysAre(x, ['v', 'op', 'rfq_id']) && isId(x.rfq_id);
     case 'sample':
+    case 'margin':
       return keysAre(x, ['v', 'op']);
+    case 'save_margin':
+      return (
+        keysAre(x, ['v', 'op', 'margin_percent', 'min_order_value', 'currency']) &&
+        (x.margin_percent === null || isMarginPercent(x.margin_percent)) &&
+        (x.min_order_value === null || isMinimum(x.min_order_value)) &&
+        x.currency === 'EUR'
+      );
     case 'cancel':
       return keysAre(x, ['v', 'op', 'id']) && isId(x.id);
     case 'ask':
@@ -286,6 +372,17 @@ export function isPartnerCostState(x: unknown): x is PartnerCostState {
 
 export function isPartnerSampleResult(x: unknown): x is PartnerSampleResult {
   return isObj(x) && x.v === 1 && x.ok === true && typeof x.url === 'string' && /^https?:\/\//.test(x.url);
+}
+
+export function isMarginRulesState(x: unknown): x is MarginRulesState {
+  return (
+    isObj(x) &&
+    x.v === 1 &&
+    x.ok === true &&
+    [x.margin_percent, x.min_order_value].every((n) => n === null || typeof n === 'number') &&
+    x.currency === 'EUR' &&
+    typeof x.special_rules === 'number'
+  );
 }
 
 export function isPartnerCostDone(x: unknown): x is PartnerCostDone {
