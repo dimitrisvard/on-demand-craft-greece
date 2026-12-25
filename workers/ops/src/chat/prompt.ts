@@ -7,9 +7,9 @@
 //     turn depends on it (settings.ts).
 //   - Sections are grouped by page; the model cites the number of the page.
 
-import type { Lang } from '../../../../middleware/types';
 import type { SiteHit } from '../site-index/vectors';
 import type { CitedPage } from './output-filter';
+import type { AssistantLang } from './texts';
 import { HISTORY_MAX_BYTES, PAGES_MAX_BYTES, PROMPT_MAX_BYTES, QUESTION_MAX_BYTES } from './settings';
 
 const UTF8 = new TextEncoder();
@@ -78,11 +78,11 @@ function historyBlock(history: readonly HistoryMessage[]): string {
   return lines.join('\n');
 }
 
-const LANGUAGE_NAMES: Readonly<Record<Lang, string>> = {
-  en: 'English', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch', pl: 'Polish', pt: 'Portuguese', sv: 'Swedish', da: 'Danish', fi: 'Finnish', nb: 'Norwegian Bokmål', hu: 'Hungarian', cs: 'Czech',
+const LANGUAGE_NAMES: Readonly<Record<AssistantLang, string>> = {
+  en: 'English', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch', pl: 'Polish', pt: 'Portuguese', sv: 'Swedish', da: 'Danish', fi: 'Finnish', nb: 'Norwegian Bokmål', hu: 'Hungarian', cs: 'Czech', el: 'Greek',
 };
 
-export function userTurn(p: { block: string; history: readonly HistoryMessage[]; question: string; lang: Lang }): string {
+export function userTurn(p: { block: string; history: readonly HistoryMessage[]; question: string; lang: AssistantLang }): string {
   return [
     `<website_pages>\n${p.block}\n</website_pages>`,
     `<conversation_so_far>\n${historyBlock(p.history)}\n</conversation_so_far>`,

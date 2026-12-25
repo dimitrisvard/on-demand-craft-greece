@@ -7,7 +7,7 @@
 //   - A company is recognised by its domain, a free mailbox by the whole address, and a customer or a request also by the
 //     company name without its legal form.
 //   - Customers, their contacts, every request (open or not), production partners; whoever accepted our non-disclosure
-//     agreement or left an address in the website chat (they talk to us already, and neither is a yes to advertising);
+//     agreement, left an address in the website chat or called the phone assistant (they talk to us already, and neither is a yes to advertising);
 //     addresses that unsubscribed, bounced,
 //     complained or answered a campaign; every "no" in consents; companies of the lead list that somebody has contacted,
 //     that answered, that became customers or were put aside; and outreach_suppressions: every domain that got a first
@@ -61,6 +61,7 @@ export async function loadSuppression(db: Db): Promise<Suppression> {
   for (const r of await readAll<Row>(db, 'nda_acceptances', 'id,email,company', [])) add('contact', r.email, r.company);
   // The filter leaves out sessions without an address (null is not in it).
   for (const r of await readAll<Row>(db, 'chat_sessions', 'id,contact_email', [['contact_at', 'gte', '2000-01-01T00:00:00+00:00']])) add('contact', r.contact_email);
+  for (const r of await readAll<Row>(db, 'phone_calls', 'id,email,company', [])) add('contact', r.email, r.company);
 
   const complained = new Set((await readAll<Row>(db, 'marketing_events', 'id,subscriber_id', [['event_type', 'in', ['complained', 'unsubscribed']]])).map((r) => String(r.subscriber_id)));
   for (const r of await readAll<Row>(db, 'marketing_subscribers', 'id,email,status,bounce_count,replied_at', [])) {

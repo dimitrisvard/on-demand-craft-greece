@@ -154,14 +154,17 @@
       { "name": "CAD_ROUTER", "class_name": "CadRouter" },
       // Phase 5
       { "name": "SENDER_LIMITER", "class_name": "SenderLimiter" },
-      { "name": "CAD_CONTAINER", "class_name": "CadContainer" }
+      { "name": "CAD_CONTAINER", "class_name": "CadContainer" },
+      // Roadmap WP 5.1: one object per telephone call. Nothing creates one while the flag agent.voice is off.
+      { "name": "PHONE_CALL", "class_name": "PhoneCall" }
     ]
   },
   // A migration tag is never edited after it was deployed; a later class gets a new tag.
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["RfqThread", "MaterialStock", "CadRouter"] },
     // Phase 5: both classes in one deploy, after the CAD image was pushed.
-    { "tag": "v2", "new_sqlite_classes": ["SenderLimiter", "CadContainer"] }
+    { "tag": "v2", "new_sqlite_classes": ["SenderLimiter", "CadContainer"] },
+    { "tag": "v3", "new_sqlite_classes": ["PhoneCall"] }
   ],
   // Phase 5: the CAD unfold service as a Container (class CadContainer, binding CAD_CONTAINER). The image is prebuilt
   // by .github/workflows/cad-image.yml and referenced by its registry tag, exactly as `wrangler containers push`
@@ -194,6 +197,9 @@
     { "name": "AUTH_RATE_LIMIT_IP", "namespace_id": "2006", "simple": { "limit": 30, "period": 60 } },
     { "name": "DATA_RATE_LIMIT_PUBLIC", "namespace_id": "2007", "simple": { "limit": 10, "period": 60 } }
   ],
+  // The telephone assistant (roadmap WP 5.1) gets its own host when the owner has a number: one more line here,
+  // { "pattern": "voice.micronshub.eu", "custom_domain": true }, and the var VOICE_HOSTNAME with that name. Both are left
+  // out until then: without VOICE_HOSTNAME no host reaches src/phone/handler.ts. Steps: docs/rebuild/OWNER-TASKS.md.
   "routes": [
     { "pattern": "mcp.micronshub.eu", "custom_domain": true }
   ],

@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0359_directory_listings+2f118d6eed11',
+  version: '0363_phone_calls+192f7dd61bc1',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -188,6 +188,28 @@ export const SCHEMA: SchemaMeta = {
         { name: 'requested_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'queued_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'done_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+      ],
+    },
+    article_reviews: {
+      name: 'article_reviews', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['article_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'article_reviews_article_id_fkey', columns: ['article_id'], refTable: 'articles', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'article_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'checks', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'confirmed', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'request_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'checked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'released_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'released_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     article_revisions: {
@@ -1997,6 +2019,39 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
       ],
     },
+    phone_calls: {
+      name: 'phone_calls', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['call_sid']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'call_sid', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'number_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'caller', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'ringing\'', json: 'ringing' } },
+        { name: 'reason', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'recording_consent', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'recording_sid', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'recording_object', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'transcript_object', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'company', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'part', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'quantity', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'link_state', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'link_claimed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'questions', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'summary', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'duration_seconds', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'connected_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'ended_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     pricing_rules: {
       name: 'pricing_rules', kind: 'table', origin: 'agent_layer', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2908,6 +2963,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   article_retranslate_requests: [
     { name: 'article_retranslate_requests_pkey', columns: ['translation_id', 'language', 'change_set'], primary: true, where: null, expression: false },
   ],
+  article_reviews: [
+    { name: 'article_reviews_pkey', columns: ['article_id'], primary: true, where: null, expression: false },
+  ],
   article_revisions: [
     { name: 'article_revisions_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'article_revisions_once_key', columns: ['article_id', 'field', 'change_set'], primary: false, where: null, expression: false },
@@ -3200,6 +3258,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   partner_ratings: [
     { name: 'partner_ratings_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  phone_calls: [
+    { name: 'phone_calls_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'phone_calls_call_sid_key', columns: ['call_sid'], primary: false, where: null, expression: false },
   ],
   pricing_rules: [
     { name: 'pricing_rules_pkey', columns: ['id'], primary: true, where: null, expression: false },

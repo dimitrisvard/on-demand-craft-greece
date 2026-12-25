@@ -5,7 +5,7 @@
 //     once per format, for ever.
 //   - The newest article that was never used comes first, so a new article is drafted soon after it appears and older ones
 //     fill the days without one. New counts from published_at, which is set when a stored draft is published
-//     (data-plane/functions/content.ts); without it the article was published when it was created. When every article was used, the one used longest ago comes in a format it had not yet.
+//     (data-plane/functions/content.ts, article-review.ts); without it the article was published when it was created. When every article was used, the one used longest ago comes in a format it had not yet.
 //   - The formats take turns: the one after the format of the last story. Only an article that already had this format, or
 //     has no numbers for the numbers graphic, moves to the next one.
 //   - Nothing left = no candidate, so no model call and no card.

@@ -6,7 +6,7 @@
 //                     and what the quiet hours hold back at that moment
 //   releaseHeld()     every dispatcher tick (10 minutes): once the quiet hours are over, one message that names what
 //                     was held
-//   announceEvent()   the consumer of business events: the events that nobody else announces (order won, missed call)
+//   announceEvent()   the consumer of business events: the events that nobody else announces (order won)
 // Failed runs without a message of their own: failed-runs.ts.
 //
 // Rules
@@ -220,10 +220,10 @@ export async function releaseHeld(env: OpsEnv, ports: DigestPorts, now: Date): P
 /**
  * The instant events nobody else announces. rfq_received is not here: the form's message comes from
  * data-plane/rfq-notify.ts and a request from a mail from its own card, both with more to read than an event holds.
+ * call_received and call_missed neither: src/phone/finish.ts sends them, also while the digest is off.
  */
 const EVENT_TEXTS: Partial<Record<BusinessEventType, (m: BusinessEventMessageV1, origin: string) => string>> = {
   quote_won: (m, origin) => `Order won: a quote was accepted.\n${origin}/dashboard/requests/${m.subject_id}`,
-  call_missed: (_m, origin) => `Missed call.\n${origin}${DIGEST_PATHS.leads}`,
 };
 
 /** Only while the digest is on; before that these events were silent. Once per event. again: the caller delivers the

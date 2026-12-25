@@ -281,6 +281,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   chat_sessions: SERVER,
   chat_messages: SERVER,
   chat_limits: SERVER,
+  // Roadmap WP 5.1: calls to the telephone assistant (server only; staff read them through /api/agent/calls).
+  phone_calls: SERVER,
   // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
   gsc_query_stats: SERVER,
   gsc_weekly_reports: STAFF_READ,
@@ -297,6 +299,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // Roadmap WP 10.1: free drawing checks and the mails with their results, one day long (server only).
   drawing_checks: SERVER,
   drawing_check_mails: SERVER,
+  // Roadmap WP 7.1: drafts under review (staff read and confirm them through /functions/v1/article-review).
+  article_reviews: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

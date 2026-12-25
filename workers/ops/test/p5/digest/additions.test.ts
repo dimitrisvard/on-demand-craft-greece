@@ -54,6 +54,10 @@ const run = (n: number, o: Row): Row => {
 /** Switches flags on and fills in what they need from this Worker, so that only the runs can block. */
 const switchOn = (...keys: string[]): void => {
   if (keys.includes('agent.quote')) sqlite.exec("INSERT INTO pricing_rules (process, rule_key, value, unit, is_active) VALUES ('cnc', 'test_rule', 1, 'eur', 1)");
+  if (keys.includes('agent.voice')) {
+    sqlite.exec("INSERT INTO site_index_pages (id, kind, language) VALUES ('p', 'article', 'en')");
+    sqlite.exec(`UPDATE feature_flags SET value = '${JSON.stringify({ number: '+302100000000', opening_text: 'opening_v1' })}' WHERE key = 'agent.voice'`);
+  }
   for (const key of keys) {
     sqlite.exec(`UPDATE feature_flags SET enabled = 1 WHERE key = '${key}'`);
     for (const n of FLAG_REGISTRY[key].needs ?? []) if (n.kind === 'env') for (const name of n.names) (env as unknown as Record<string, unknown>)[name] ||= 'set';
@@ -237,7 +241,7 @@ describe('needs you: a blocked step', () => {
     expect((await needs())[0].path).toContain(rid(3));
   });
 
-  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check'], ['social_drafts', 'agent.social_drafts']])('the job %s counts only while %s is on', async (agent, key) => {
+  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check'], ['social_drafts', 'agent.social_drafts'], ['phone', 'agent.voice'], ['content_daily.topics', 'agent.content_daily']])('the job %s counts only while %s is on', async (agent, key) => {
     await db.insert('agent_runs', [failed(1, { agent })]);
     expect(await needs()).toEqual([]);
     switchOn(key);
@@ -255,6 +259,17 @@ describe('needs you: a blocked step', () => {
     (env as unknown as Record<string, unknown>).APOLLO_API_KEY = '';
     expect((await needs()).map((x) => x.text)).toEqual([expect.stringMatching(/^"Look up companies and score leads" is switched on, but something is missing\./)]);
     await db.insert('app_settings', { key: 'apollo_api_key', value: 'stored' });
+    expect(await needs()).toEqual([]);
+  });
+
+  it('five article drafts nobody has read are named, only while the content engine is on (roadmap WP 7.1)', async () => {
+    await db.insert('articles', Array.from({ length: 5 }, (_, i) => ({ id: rid(50 + i), title: `T${i}`, slug: `t${i}`, content: 'x', language: 'en', status: 'draft' })));
+    await db.insert('article_reviews', Array.from({ length: 5 }, (_, i) => ({ article_id: rid(50 + i), state: 'checked' })));
+    switchOn('agent.content_daily');
+    expect(await needs()).toEqual([]);
+    sqlite.exec(`UPDATE feature_flags SET value = '{"fact_check":true}' WHERE key = 'agent.content_daily'`);
+    expect(await needs()).toMatchObject([{ text: expect.stringContaining('Read the article drafts'), path: '/dashboard/blog' }]);
+    await db.update('article_reviews', { released_at: NOW.toISOString() }, { filters: [['article_id', 'eq', rid(50)]] });
     expect(await needs()).toEqual([]);
   });
 

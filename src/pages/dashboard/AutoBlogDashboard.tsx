@@ -281,8 +281,10 @@ const AutoBlogDashboard = () => {
         });
       } else if (result.success) {
         toast({
-          title: "Article Generated Successfully!",
-          description: `"${result.title}" has been published. Translations will follow in 2 hours.`,
+          title: result.status === "draft" ? "Article Draft Written" : "Article Generated Successfully!",
+          description: result.status === "draft"
+            ? `"${result.title}" is a draft. Open it under Blog, read it and publish it there.`
+            : `"${result.title}" has been published. Translations will follow in 2 hours.`,
         });
         // Refresh the lists
         fetchTitles();

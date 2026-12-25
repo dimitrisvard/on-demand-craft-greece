@@ -23,6 +23,7 @@ export const BUSINESS_EVENT_TYPES = [
   'review_received',
   'mail_bounced',
   'mail_complained',
+  'call_received',
   'call_missed',
   'chat_lead',
 ] as const;

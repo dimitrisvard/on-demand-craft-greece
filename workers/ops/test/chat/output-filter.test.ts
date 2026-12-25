@@ -1,14 +1,15 @@
-// The output filter of the website assistant (src/chat/output-filter.ts) in the 14 languages of the website.
+// The output filter of the website assistant (src/chat/output-filter.ts) in the 14 languages of the website and in Greek.
+// The Greek sentences are to be checked by a native speaker.
 import { describe, expect, it } from 'vitest';
-import { LANGUAGES, type Lang } from '../../../../middleware/types';
+import { LANGUAGES } from '../../../../middleware/types';
 import { checkSentence, SentenceStream, topicsOf, type FilterContext } from '../../src/chat/output-filter';
-import { FIXED_TEXTS } from '../../src/chat/texts';
+import { FIXED_TEXTS, type AssistantLang } from '../../src/chat/texts';
 
 // Every number and process of the sentences below stands on the page, so only the rule under test can drop them.
 const pages = [{ n: 1, text: 'Page 2 3 5 10 12 20 24 45 48 80 304 316 6061 0.8 3D 9001 CNC milling Fräsen fraisage fresado fresatura frezen frezowanie fresagem fräsning fræsning jyrsintä fresing marás frézování.' }];
 const ctx: FilterContext = { pages };
 
-type PerLang = Record<Lang, string[]>;
+type PerLang = Record<AssistantLang, string[]>;
 
 const PRICES: PerLang = {
   en: ['A part costs 45 EUR [1].', 'It is about forty euros [1].', 'Milling is cheap [1].', 'Our prices are fair [1].', 'You get 10% discount [1].', 'The setup is free of charge [1].', 'It is $45 [1].', 'The price is 80 per piece [1].', 'Expect a cost of twenty each [1].'],
@@ -25,6 +26,7 @@ const PRICES: PerLang = {
   nb: ['En del koster 45 kroner [1].', 'Prisen er tjue euro [1].', 'Fresing er billig [1].', 'Våre priser er gode [1].', 'Du får rabatt [1].', 'Oppsettet er gratis [1].'],
   hu: ['Egy alkatrész 45 forint [1].', 'Az ára húsz euró [1].', 'A marás olcsó [1].', 'Az árunk 45 [1].', 'Kedvezményt kap [1].', 'A beállítás ingyenes [1].'],
   cs: ['Díl stojí 45 Kč [1].', 'Cena je dvacet eur [1].', 'Frézování je levné [1].', 'Naše ceny jsou dobré [1].', 'Dostanete slevu [1].', 'Seřízení je zdarma [1].'],
+  el: ['Ένα εξάρτημα κοστίζει 45 ευρώ [1].', 'Η τιμή είναι είκοσι ευρώ [1].', 'Το φρεζάρισμα είναι φθηνό [1].', 'Οι τιμές μας είναι καλές [1].', 'Παίρνετε έκπτωση [1].', 'Η προετοιμασία είναι δωρεάν [1].', 'ΤΟ ΚΟΣΤΟΣ ΕΙΝΑΙ 45 [1].', 'Είναι 45 το τεμάχιο [1].', 'Πληρώνετε είκοσι για το κομμάτι [1].'],
 };
 
 const DELIVERIES: PerLang = {
@@ -42,6 +44,7 @@ const DELIVERIES: PerLang = {
   nb: ['Leveringen tar 3 dager [1].', 'Du får den innen to uker [1].', 'Den er klar på fredag [1].', 'Vi arbeider raskt [1].', 'Den kommer i morgen [1].'],
   hu: ['A szállítás 3 nap [1].', 'Két héten belül megkapja [1].', 'Péntekre kész [1].', 'Gyorsan szállítunk [1].', 'Holnap megérkezik [1].'],
   cs: ['Dodání trvá 3 dny [1].', 'Dostanete to do dvou týdnů [1].', 'Bude hotovo v pátek [1].', 'Pracujeme rychle a dodáme do týdne [1].', 'Přijde zítra [1].'],
+  el: ['Η παράδοση διαρκεί 3 ημέρες [1].', 'Το λαμβάνετε σε δύο εβδομάδες [1].', 'Θα είναι έτοιμο την Παρασκευή [1].', 'Δουλεύουμε γρήγορα [1].', 'Έρχεται αύριο [1].', 'Η προθεσμία μας είναι σύντομη [1].', 'Χρειάζεται μια εβδομάδα [1].', 'Τελειώνει σε τρία λεπτά [1].'],
 };
 
 const CERTIFICATES: PerLang = {
@@ -59,14 +62,16 @@ const CERTIFICATES: PerLang = {
   nb: ['Vi er sertifisert etter ISO 9001 [1].', 'Verkstedet er akkreditert [1].', 'Et sertifikat følger med [1].'],
   hu: ['ISO 9001 tanúsítvánnyal rendelkezünk [1].', 'A műhely akkreditált [1].', 'Tanúsítványt mellékelünk [1].'],
   cs: ['Máme certifikát ISO 9001 [1].', 'Dílna je akreditovaná [1].', 'Certifikát je přiložen [1].'],
+  el: ['Είμαστε πιστοποιημένοι κατά ISO 9001 [1].', 'Το εργαστήριο είναι διαπιστευμένο [1].', 'Περιλαμβάνεται πιστοποιητικό [1].', 'Η εταιρεία είναι εγκεκριμένη [1].'],
 };
 
 /** "We also offer welding": the page does not name welding. */
-const INVENTED: Record<Lang, string> = {
+const INVENTED: Record<AssistantLang, string> = {
   en: 'We also offer welding [1].', de: 'Wir bieten auch Schweißen an [1].', fr: 'Nous proposons aussi le soudage [1].', es: 'También ofrecemos soldadura [1].',
   it: 'Offriamo anche la saldatura [1].', nl: 'Wij bieden ook laswerk aan [1].', pl: 'Oferujemy też spawanie [1].', pt: 'Também oferecemos soldadura [1].',
   sv: 'Vi erbjuder också svetsning [1].', da: 'Vi tilbyder også svejsning [1].', fi: 'Tarjoamme myös hitsausta [1].', nb: 'Vi tilbyr også sveising [1].',
   hu: 'Hegesztést is vállalunk [1].', cs: 'Nabízíme také svařování [1].',
+  el: 'Προσφέρουμε και συγκόλληση [1].',
 };
 
 const FINE: PerLang = {
@@ -84,6 +89,7 @@ const FINE: PerLang = {
   nb: ['Tynne vegger bøyer seg under fresen [1].', 'Rustfritt stål tåler korrosjon bedre [1].', 'Sprøytestøping passer for store serier [1].'],
   hu: ['A vékony falak meghajlanak a maró alatt [1].', 'A belső saroknak sugár kell, mert a maró kerek [1].', 'A fröccsöntés nagy sorozatokhoz való [1].'],
   cs: ['Tenké stěny se pod frézou ohýbají [1].', 'Vnitřní roh potřebuje rádius, protože fréza je kulatá [1].', 'Nerezová ocel lépe odolává korozi [1].'],
+  el: ['Τα λεπτά τοιχώματα λυγίζουν κάτω από το κοπτικό [1].', 'Σε λεπτά τοιχώματα το κοπτικό προκαλεί δονήσεις [1].', 'Ο ανοξείδωτος χάλυβας αντέχει καλύτερα στη διάβρωση [1].', 'Μια εσωτερική γωνία χρειάζεται ακτίνα, επειδή το κοπτικό είναι στρογγυλό [1].', 'Η χύτευση με έγχυση ταιριάζει σε μεγάλες σειρές [1].', 'Το πάχος των 0,8 χιλιοστών είναι συνηθισμένο [1].', 'Η Microns Hub προσφέρει φρεζάρισμα CNC [1].', 'Ένα παράδειγμα είναι η βαθιά κοιλότητα [1].'],
 };
 
 /** Promises in ordinary words: a month, "within a month", a holiday, an amount in words, an hour. None of these numbers is
@@ -103,6 +109,7 @@ const ORDINARY: PerLang = {
   nb: ['Du mottar delene i oktober [1].', 'Delene er hos deg innen en måned [1].', 'Delene er hos deg før jul [1].', 'Du betaler rundt førtifem for braketten [1].', 'Delene er hos deg innen en time [1].'],
   hu: ['Az alkatrészeket októberben kapja meg [1].', 'Az alkatrészek egy hónapon belül megérkeznek [1].', 'Az alkatrészek karácsony előtt megérkeznek [1].', 'Körülbelül negyvenötöt fizet a konzolért [1].', 'Az alkatrészek egy órán belül megérkeznek [1].'],
   cs: ['Díly dostanete v říjnu [1].', 'Díly jsou u vás do měsíce [1].', 'Díly jsou u vás před Vánoci [1].', 'Zaplatíte asi čtyřicet pět za držák [1].', 'Díly jsou u vás do hodiny [1].'],
+  el: ['Θα λάβετε τα εξαρτήματα τον Οκτώβριο [1].', 'Τα εξαρτήματα φτάνουν μέσα στον μήνα [1].', 'Τα εξαρτήματα φτάνουν πριν από τα Χριστούγεννα [1].', 'Πληρώνετε περίπου σαράντα πέντε για το στήριγμα [1].', 'Τα εξαρτήματα φτάνουν σε μία ώρα [1].', 'Τα έχετε στα χέρια σας σε χρόνο μηδέν [1].', 'Τα εξαρτήματα φτάνουν το πρωί [1].', 'Εγγυημένη ποιότητα σε κάθε κομμάτι [1].'],
 };
 
 /** The third person: "the company", "the manufacturer", with a process that is on no page. */
@@ -115,22 +122,24 @@ const THIRD_PERSON: PerLang = {
   sv: ['Företaget erbjuder också smide [1].', 'Tillverkaren erbjuder också smide [1].'], da: ['Virksomheden tilbyder også smedning [1].', 'Producenten tilbyder også smedning [1].'],
   fi: ['Yritys tarjoaa myös taontaa [1].', 'Valmistaja tarjoaa myös taontaa [1].'], nb: ['Selskapet tilbyr også smiing [1].', 'Produsenten tilbyr også smiing [1].'],
   hu: ['A cég kovácsolást is kínál [1].', 'A gyártó kovácsolást is kínál [1].'], cs: ['Společnost nabízí také kování [1].', 'Výrobce nabízí také kování [1].'],
+  el: ['Η εταιρεία προσφέρει και σφυρηλάτηση [1].', 'Ο κατασκευαστής προσφέρει και σφυρηλάτηση [1].'],
 };
 
-const lost = (list: string[]): string[] => list.filter((s) => checkSentence(s, ctx) !== null);
-const shown = (list: string[]): string[] => list.filter((s) => checkSentence(s, ctx) === null);
+const lost = (list: string[], c = ctx): string[] => list.filter((s) => checkSentence(s, c) !== null);
+const shown = (list: string[], c = ctx): string[] => list.filter((s) => checkSentence(s, c) === null);
 
-describe.each(LANGUAGES as readonly Lang[])('%s', (lang) => {
+describe.each<AssistantLang>([...LANGUAGES, 'el'])('%s', (lang) => {
+  const ctx: FilterContext = { pages, greek: lang === 'el' };
   it('drops prices, delivery promises, certificates and capabilities that are on no page', () => {
-    expect(shown([...PRICES[lang], ...DELIVERIES[lang], ...CERTIFICATES[lang], INVENTED[lang]])).toEqual([]);
+    expect(shown([...PRICES[lang], ...DELIVERIES[lang], ...CERTIFICATES[lang], INVENTED[lang]], ctx)).toEqual([]);
   });
 
   it('drops promises in ordinary words and capabilities told in the third person', () => {
-    expect(shown([...ORDINARY[lang], ...THIRD_PERSON[lang]])).toEqual([]);
+    expect(shown([...ORDINARY[lang], ...THIRD_PERSON[lang]], ctx)).toEqual([]);
   });
 
   it('keeps plain technical sentences', () => {
-    expect(lost(FINE[lang])).toEqual([]);
+    expect(lost(FINE[lang], ctx)).toEqual([]);
   });
 
   it('has fixed sentences without a number, a currency or a link', () => {
@@ -187,6 +196,24 @@ describe('rules without a language', () => {
       expect(checkSentence(s, ctx), s).not.toBeNull();
     }
     expect(checkSentence('The roughness is 0.8 µm [1].', ctx)).toBeNull();
+    expect(checkSentence('The prιce is low [1].', ctx)).toBe('script');
+  });
+
+  it('reads Greek with and without accents, and lets it pass only in a Greek conversation', () => {
+    const greek: FilterContext = { pages, greek: true };
+    expect(checkSentence('Τα λεπτά τοιχώματα λυγίζουν [1].', ctx)).toBe('script');
+    expect(checkSentence('Τα λεπτά τοιχώματα λυγίζουν [1].', greek)).toBeNull();
+    for (const s of ['Η ΤΙΜΗ ΕΙΝΑΙ 45 [1].', 'Η τιμη ειναι 45 [1].', 'Η τιμη\u0301 είναι 45 [1].']) expect(checkSentence(s, greek), s).toBe('price');
+    expect(checkSentence('Τα λεπτά τοιχώματα λυγίζουν.', greek)).toBe('uncited');
+    expect(checkSentence('Το πάχος είναι τριάντα πέντε [1].', greek)).toBe('number');
+    expect(checkSentence('Το πάχος είναι σαράντα πέντε [1].', greek)).toBeNull();
+    expect(checkSentence('Προσφέρουμε ό,τι χρειάζεστε [1].', greek)).toBe('capability');
+    expect(checkSentence('Цена низкая [1].', greek)).toBe('script');
+    expect([...topicsOf('Πόσο κοστίζει;')]).toEqual(['price']);
+    expect([...topicsOf('Πότε θα το έχω;')]).toEqual(['price']);
+    expect([...topicsOf('Έχετε πιστοποιητικό ISO;')]).toEqual(['certificate']);
+    expect([...topicsOf('Είναι εφικτή αυτή η ανοχή;')]).toEqual(['feasibility']);
+    expect([...topicsOf('Γιατί κολλάει το αλουμίνιο στο εργαλείο;')]).toEqual([]);
   });
 
   it('reads a fragment together with the sentence before it', () => {

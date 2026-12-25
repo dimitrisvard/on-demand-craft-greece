@@ -20,6 +20,7 @@ import type { Ports } from '../ports/index';
 import { facebookSender, linkedinSender } from '../social-drafts/send';
 import { quoteFollowUpSender } from './quote-follow-up';
 import { articleEditSender } from '../search-console/article-edit';
+import { articleTopicSender } from '../topics/accept';
 import type { DraftRow } from './store';
 
 export interface SendInput {
@@ -64,6 +65,8 @@ export const DRAFT_SENDERS: SenderRegistry = senderRegistry({
   // Roadmap WP 7.3.
   linkedin_post: linkedinSender(),
   facebook_post: facebookSender(),
+  // Roadmap WP 7.1.
+  article_topic: articleTopicSender,
 });
 
 export function senderFor(channel: string, registry: SenderRegistry = DRAFT_SENDERS): DraftSender | null {
