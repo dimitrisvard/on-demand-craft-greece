@@ -161,6 +161,13 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['missing_info'], default_cap_cents: 200 },
   },
+  'quote.options': {
+    group: 'sales',
+    label: 'Quotes with choices',
+    summary: 'A quote also gives prices for larger quantities and, with an express rule or your own price, express delivery; the customer picks on the portal.',
+    edit: true,
+    internal: true,
+  },
   'agent.post_order': {
     group: 'sales',
     label: 'Prepare the work after an order',
@@ -190,8 +197,13 @@ export const FLAG_REGISTRY = {
   'agent.growth.reddit': {
     group: 'leads',
     label: 'Watch Reddit',
-    summary: 'Collects Reddit posts from people who look for parts or a manufacturer; it never posts anything.',
+    summary: 'Lists Reddit posts from people who look for parts or a manufacturer and can draft replies for you; it never posts anything.',
     edit: true,
+    settings: [
+      { field: 'collector', label: 'Search the Reddit archive', type: 'boolean', help: 'Looks for new posts in the listed subreddits several times an hour. Clear it when you only want your alert mails.' },
+      { field: 'alert_mail', label: 'Use keyword alert mails and draft replies', type: 'boolean', help: 'Posts of your alert mails join the lead list, and every lead scored medium or high gets a drafted reply as a card. You post it yourself. Needs "Read quote requests from e-mail" with "Sort platform mails and alerts".' },
+    ],
+    cost: { agents: ['growth.reddit_reply'], default_cap_cents: 500 },
   },
   'agent.growth.hn': {
     group: 'leads',

@@ -51,10 +51,15 @@ export function sitemapOnly(f: AgentFlag): boolean {
   return Array.isArray(steps) && steps.length === 1 && steps[0] === 'sitemap';
 }
 
+/** The archive search of agent.growth.reddit; value.collector false leaves only the alert mails (roadmap WP 6.5). */
+export function redditCollectorOn(f: Pick<AgentFlag, 'value'>): boolean {
+  return f.value.collector !== false;
+}
+
 export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
-  { job: 'reddit-t1', cron: '*/15 * * * *', gate: { flag: 'agent.growth.reddit' }, action: 'scrape' },
-  { job: 'reddit-t2', cron: '*/30 * * * *', gate: { flag: 'agent.growth.reddit' }, action: 'scrape' },
-  { job: 'reddit-t3', cron: '0 * * * *', gate: { flag: 'agent.growth.reddit' }, action: 'scrape' },
+  { job: 'reddit-t1', cron: '*/15 * * * *', gate: { flag: 'agent.growth.reddit', when: redditCollectorOn }, action: 'scrape' },
+  { job: 'reddit-t2', cron: '*/30 * * * *', gate: { flag: 'agent.growth.reddit', when: redditCollectorOn }, action: 'scrape' },
+  { job: 'reddit-t3', cron: '0 * * * *', gate: { flag: 'agent.growth.reddit', when: redditCollectorOn }, action: 'scrape' },
   { job: 'hn', cron: '*/30 * * * *', gate: { flag: 'agent.growth.hn' }, action: 'scrape' },
   { job: 'tenders', cron: '0 6 * * *', gate: { flag: 'agent.growth.tenders' }, action: 'scrape' },
   { job: 'xometry', cron: '0 6,8,10,12,14,16,18 * * *', gate: { flag: 'agent.growth.xometry' }, action: 'scrape' },

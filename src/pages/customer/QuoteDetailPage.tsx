@@ -1,8 +1,9 @@
 // Portal quote page (/customer/quotes/:id; rebuild Phase 5, mockup PortalQuote). Shows the request's parts, the price
 // when one exists, the VAT line by the customer's country and VAT ID, the e-mailed offer's dates (my_quote_offer),
 // and "Accept quote" only for a priced quote that has not expired (portalQuote.canAccept). Accepting and declining
-// run on the server (quote_accept, quote_decline). While quote.no_account is on, accepting asks for company, VAT number
-// and addresses first (AcceptDetailsForm). Parts can be changed only before anything is priced.
+// run on the server (quote_accept, quote_decline). A quote with choices (roadmap WP 2.4) lets the customer pick quantity and
+// speed per part first; parts and totals follow the picks. While quote.no_account is on, accepting asks for company, VAT
+// number and addresses first (AcceptDetailsForm). Parts can be changed only before anything is priced.
 import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -17,13 +18,14 @@ import { CONTACT } from '@/design/facts';
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import '@/components/customer-portal/portal.css';
 import { AcceptDetailsForm } from '@/components/customer-portal/AcceptDetailsForm';
+import { ChoicePicker } from '@/components/customer-portal/ChoicePicker';
 import { knownDetails, type AcceptDetails } from '@/components/customer-portal/acceptDetails';
 import { useSiteFlag } from '@/lib/siteFlags';
 import { acceptQuote, declineQuote, fetchOwnCustomer, fetchQuoteOffer } from '@/components/customer-portal/portalApi';
 import {
   STATUS_TONE, canAccept, canEditParts, formatDay, formatMoney, isOfferExpired, partsOf, portalStatusOf, quoteTotals, requestName,
   statusLabel, totalPieces, vatLabel, type PortalPart, type PortalRfq, type QuoteOffer,
-  portalErrorText,
+  pickedLines, portalErrorText, withPicks, type Picks,
 } from '@/components/customer-portal/portalQuote';
 
 const ThreeDViewerModal = lazy(() => import('@/components/ThreeDViewerModal'));
@@ -80,6 +82,7 @@ export default function QuoteDetailPage() {
   const [offer, setOffer] = useState<QuoteOffer | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [picks, setPicks] = useState<Picks>({});
   const [confirmDecline, setConfirmDecline] = useState(false);
   const askDetails = useSiteFlag('quote.no_account').on;
   const [known, setKnown] = useState<AcceptDetails | null>(null);
@@ -129,11 +132,15 @@ export default function QuoteDetailPage() {
     );
   }
 
-  const parts = partsOf(rfq);
   const status = portalStatusOf(rfq, offer);
   const acceptable = canAccept(rfq, offer);
   const editable = canEditParts(rfq);
-  const totals = quoteTotals(rfq);
+  const options = acceptable ? offer?.options : undefined;
+  const picked = options ? pickedLines(options, picks) : [];
+  const chosen = options ? withPicks(rfq, options, picks) : null;
+  const shown = chosen?.rfq ?? rfq;
+  const parts = partsOf(shown);
+  const totals = quoteTotals(shown);
   // A price is shown once one exists on a quoted request, also after it was accepted, declined or expired.
   const priced = totals.subtotal > 0 && (status === 'quote_ready' || status === 'expired' || status === 'accepted' || status === 'declined');
   const currency = rfq.currency || 'EUR';
@@ -166,7 +173,8 @@ export default function QuoteDetailPage() {
   const onAccept = async (details?: AcceptDetails) => {
     try {
       setBusy(true);
-      const r = await acceptQuote(rfq.id, details);
+      const choice = options && offer ? { quote_version: offer.quote_version, lines: picked } : undefined;
+      const r = await acceptQuote(rfq.id, { details, choice });
       toast({
         title: t('mh_portal_accepted_title', 'Quote accepted'),
         description: r.poNumber ? t('mh_portal_accepted_body_po', 'Your order {{po}} has been created.', { po: r.poNumber }) : t('mh_portal_accepted_body', 'Your order has been created.'),
@@ -288,6 +296,16 @@ export default function QuoteDetailPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
         <div className="min-w-0 space-y-6">
+          {options && (
+            <ChoicePicker
+              lines={options.lines}
+              nameOf={(l) => parts.find((p) => p.id === l.part_id)?.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: l.line_no })}
+              picked={Object.fromEntries(picked.map((l) => [l.line_no, l]))}
+              onPick={(lineNo, pick) => setPicks((p) => ({ ...p, [lineNo]: pick }))}
+              money={money}
+              disabled={busy}
+            />
+          )}
           <section aria-labelledby="mh-portal-parts" className="overflow-hidden rounded-[10px] bg-white border border-mh-rule">
             <h2 id="mh-portal-parts" className="sr-only">{t('mh_portal_parts_heading', 'Parts')}</h2>
             {parts.length === 0 ? (
@@ -372,6 +390,7 @@ export default function QuoteDetailPage() {
               <h2 id="mh-portal-side" className="m-0 font-bold text-[18px] tracking-[-0.01em] text-mh-graphite">{t('mh_portal_accept_title', 'Accept and order')}</h2>
               <dl className="m-0 mt-4 text-[15px]">
                 <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_total_net', 'Total excl. VAT')}</dt><dd className="m-0 font-mono font-semibold text-mh-graphite">{money(totals.net)}</dd></div>
+                {chosen?.days != null && <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_delivery_time', 'Delivery time')}</dt><dd className="m-0 text-right">{t('mh_portal_working_days', 'working days: {{days}}', { days: chosen.days })}</dd></div>}
                 {offer && <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_valid_until', 'Valid until')}</dt><dd className="m-0 text-right font-mono text-[14px]">{formatDay(offer.valid_until, lang)}</dd></div>}
                 <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_vat', 'VAT')}</dt><dd className="m-0 text-right">{totals.vat.kind === 'on_invoice' ? t('mh_portal_vat_invoice_short', 'on the invoice') : totals.vatAmount !== null ? money(totals.vatAmount) : ''}</dd></div>
               </dl>
@@ -404,6 +423,7 @@ export default function QuoteDetailPage() {
               <h2 id="mh-portal-side" className="m-0 font-bold text-[18px] tracking-[-0.01em] text-mh-graphite">{t('mh_portal_status_title', 'Status')}</h2>
               <p className="m-0 mt-3"><StatusPill tone={STATUS_TONE[status]}>{statusLabel(status, t)}</StatusPill></p>
               {statusNote && <p className="m-0 mt-3 mh-muted">{statusNote}</p>}
+              {status === 'accepted' && offer?.choice && <p className="m-0 mt-3 mh-muted">{t('mh_portal_choice_delivery', 'Planned delivery: {{date}}', { date: formatDay(offer.choice.delivery_date, lang) })}</p>}
               {status === 'accepted' && <Link to="/customer/projects?tab=orders" className="mh-btn mh-btn-outline mh-btn-sm mt-4">{t('mh_portal_go_orders', 'Go to Orders')}</Link>}
               {(status === 'expired' || status === 'declined') && (
                 <a href={changeMail} className="mh-btn mh-btn-outline mh-btn-sm mt-4"><Mail className="w-4 h-4" aria-hidden="true" />{t('mh_portal_write_us', 'Write to us')}</a>

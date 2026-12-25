@@ -19,6 +19,12 @@
 //   other EU member state and a VAT ID on the request reverse charge, no VAT on the quote
 //   anything else                                     "VAT calculated on the invoice" (no amount); no settings row
 //                                                     defines another rule today
+//
+// Quotes with choices (roadmap WP 2.4): the options and their prices come from the server (my_quote_offer). What is picked is
+// shown as the request would look after the acceptance (withPicks), so parts, totals and VAT have one calculation, with the
+// sums and the rounding of workers/shared/src/business/quote-options.ts. Only quantities and speeds are sent back.
+
+import { partsWithChoice, pricedChoice, quoteSums, requestedLines, roundMoney, surchargePartOf, type ChosenLine, type OfferLine, type QuoteChoice, type QuoteSpeed } from '../../../workers/shared/src/business/quote-options';
 
 export type PortalStatus = 'received' | 'reviewing' | 'quote_ready' | 'accepted' | 'declined' | 'expired';
 export type StatusTone = 'ok' | 'warning' | 'problem' | 'info' | 'neutral';
@@ -55,6 +61,31 @@ export interface QuoteOffer {
   valid_until: string;
   sent_at: string | null;
   pdf_emailed: boolean;
+  /** What can be chosen; absent for a quote without choices. */
+  options?: { lines: OfferLine[]; min_order_value: number | null; shipping: number };
+  /** What was ordered, once a quote with choices is accepted. */
+  choice?: { lines: ChosenLine[]; total_net: number; delivery_date: string };
+}
+
+/** What the customer picked, by line number; a line that is not in it stands for the requested quantity. */
+export type Picks = Readonly<Record<number, { qty: number; speed: QuoteSpeed }>>;
+
+/** The picks that are still on offer, the requested quantity with standard delivery for every other line. */
+export function pickedLines(options: NonNullable<QuoteOffer['options']>, picks: Picks): QuoteChoice['lines'] {
+  return requestedLines(options.lines).map((l) => {
+    const p = picks[l.line_no];
+    const open = p && options.lines.find((o) => o.line_no === l.line_no)?.options.some((o) => o.qty === p.qty && o.speed === p.speed);
+    return open ? { line_no: l.line_no, qty: p.qty, speed: p.speed } : l;
+  });
+}
+
+/** The request as it will be once these picks are accepted, and the working days of the slowest line. */
+export function withPicks(rfq: PortalRfq, options: NonNullable<QuoteOffer['options']>, picks: Picks): { rfq: PortalRfq; days: number | null } {
+  const lines = pricedChoice(options.lines, pickedLines(options, picks));
+  if (!lines) return { rfq, days: null };
+  const sums = quoteSums(lines.map((l) => l.line_total), options.min_order_value, options.shipping);
+  const parts = partsWithChoice(partsOf(rfq) as Array<PortalPart & Record<string, unknown>>, lines, sums.min_order_surcharge, (price, before) => ({ ...before, ...surchargePartOf(price) }));
+  return { rfq: { ...rfq, parts_details: parts, shipping_cost: options.shipping }, days: Math.max(...lines.map((l) => l.days)) };
 }
 
 type Translate = (key: string, fallback: string, options?: Record<string, unknown>) => string;
@@ -209,7 +240,7 @@ export interface QuoteTotals {
   gross: number | null;
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundMoney;
 
 export function quoteTotals(rfq: PortalRfq): QuoteTotals {
   const subtotal = round2(partsSubtotal(rfq));
@@ -278,6 +309,10 @@ export function portalErrorText(err: unknown, t: Translate): string {
   if (message.includes('no quote to accept')) return t('mh_portal_err_no_quote_accept', 'This request has no quote to accept yet.');
   if (message.includes('no quote to decline')) return t('mh_portal_err_no_quote_decline', 'This request has no quote to decline.');
   if (message.includes('are required to accept')) return t('mh_portal_err_details', 'Please fill in the company, the VAT number and every line of the addresses.');
+  if (message.includes('another choice')) return t('mh_portal_err_other_choice', 'This quote is already accepted with another choice. You find the order under Orders.');
+  if (message.includes('this choice')) return t('mh_portal_err_choice', 'This choice is not part of the quote. Please choose again.');
+  if (message.includes('quote has changed')) return t('mh_portal_err_changed', 'The quote has changed. Please check it and choose again.');
+  if (message.includes('quote has expired')) return t('mh_portal_err_expired', 'This quote has expired. Ask us for an updated quote.');
   if (message.includes('no price')) return t('mh_portal_err_no_price', 'This quote has no price yet.');
   if (message.includes('declined request')) return t('mh_portal_err_declined', 'A declined request cannot become an order.');
   if (message.includes('not found')) return t('mh_portal_err_not_found', 'This request was not found in your account.');

@@ -207,6 +207,11 @@
     },
     {
       "section": "costs",
+      "figure": "Watch Reddit: this month so far (now)",
+      "value": "0.00 USD of 5.00 USD"
+    },
+    {
+      "section": "costs",
       "figure": "Daily article: this month so far (now)",
       "value": "0.13 USD (no cap)"
     },

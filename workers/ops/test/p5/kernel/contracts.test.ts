@@ -123,9 +123,16 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
     expect(sitemapOnly(FLAG_OFF)).toBe(false);
   });
 
+  it('the Reddit tiers run unless value.collector is false (roadmap WP 6.5)', () => {
+    for (const job of ['reddit-t1', 'reddit-t2', 'reddit-t3']) {
+      const g = byJob.get(job as never)!.gate as { when: (f: AgentFlag) => boolean };
+      expect([{}, { collector: true }, { collector: 'x' }, { collector: false }].map((v) => g.when(flag(v)))).toEqual([true, true, true, false]);
+    }
+  });
+
   it('every other flag-gated entry has no extra condition', () => {
     for (const entry of SCHEDULE) {
-      if (entry.job === 'content-daily' || entry.job === 'sitemap' || !('flag' in entry.gate)) continue;
+      if (entry.job === 'content-daily' || entry.job === 'sitemap' || entry.job.startsWith('reddit-') || !('flag' in entry.gate)) continue;
       expect(entry.gate.when, entry.job).toBeUndefined();
     }
   });
