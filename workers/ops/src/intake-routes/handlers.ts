@@ -1,8 +1,7 @@
 // What happens to a routed mail (roadmap WP 1.5). The intake Workflow calls the handler of the route; 'request' and
 // 'directory_enquiry' go on as a quote request and 'ignore' ends the run, so those three have none.
 //
-// A later package registers its parser by replacing the null of its route below:
-//   techpilot -> WP 6.1. Until then the mail is stored with its route and the run stops.
+// A route whose handler is null has no parser yet: the mail is stored with its route and the run stops.
 //
 // Rules
 //   - parse() is pure and reads the mail only. null = the mail does not look as expected: a person checks it.
@@ -20,6 +19,7 @@ import type { IntakeRoute } from '../../../shared/src/business/intake-routes';
 import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 import type { NoticeType } from '../notify/rules';
+import { marketplaceHandler } from '../marketplace/store';
 import { forwardVerification } from './forward-verification';
 import { redditAlert } from './reddit-alert';
 import { tenderAlert } from './tender-alert';
@@ -60,5 +60,5 @@ export const ROUTE_HANDLERS: RouteHandlers = {
   forward_verification: forwardVerification,
   tender_alert: tenderAlert,
   reddit_alert: redditAlert,
-  techpilot: null,
+  techpilot: marketplaceHandler('techpilot'),
 };

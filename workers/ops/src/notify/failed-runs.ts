@@ -9,8 +9,9 @@
 //         message was lost to a passing error; or a failure card (output.card_kind), whoever closed the run since
 //       a trial run (output.shadow): it is silent on purpose
 //       a tool call of an assistant and a text made on a dashboard page: whoever asked sees the error at once
-//   - Work that starts again by itself (every cron run, the articles, the collectors), and the website assistant, whose
-//     visitors see the error themselves, is named once a day per
+//   - Work that starts again by itself (every cron run, the articles, their suggested questions, the collectors), and
+//     the website assistant, the drawing check and the phone assistant, whose visitors or callers notice the error
+//     themselves (a call that failed has its own message as well), is named once a day per
 //     agent, its own message included, so a job that fails every 10 minutes is not 144 messages. The digest has the
 //     full number. Everything else (a customer's mail, a CAD file, a campaign) is named every time.
 //   - The message holds agent names and numbers only. A failure breaks the quiet hours (rules.ts).
@@ -32,7 +33,7 @@ export const REPEAT_MS = 24 * 60 * 60_000;
 const CHUNK = 50;
 
 function startsAgain(run: Row): boolean {
-  return run.trigger === 'cron' || /^(content_daily|growth)(\.|$)|^chat$/.test(String(run.agent));
+  return run.trigger === 'cron' || /^(content_daily|growth)(\.|$)|^(chat(_questions)?|phone|drawing_check)$/.test(String(run.agent));
 }
 
 function answeredAtOnce(run: Row): boolean {

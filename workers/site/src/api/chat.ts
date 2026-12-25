@@ -1,4 +1,4 @@
-// /api/chat on microns-site (roadmap WP 3.2): the public side of the website assistant. The route itself is in
+// /api/chat on microns-site (roadmap WP 3.2, 3.3): the public side of the website assistant. The route itself is in
 // microns-ops (workers/ops/src/routes/chat.ts), where the body fields and the answers are documented.
 //
 //   chatEnabled(env)       KV flag agent.chat. Off, missing or unreadable: the router goes on as if this file did not
@@ -6,6 +6,8 @@
 //   handleChat(...)        the checks below, then OpsApi.handle with call.chat
 //
 // Checks, in this order (all must pass; one that cannot be made refuses):
+//   0. GET ?page=<path> (the suggested questions of an article: public text, free of charge) needs only a browser that
+//      is on this site, and has its own burst limit (binding API_RATE_LIMIT_BULK, else API_RATE_LIMIT).
 //   1. POST with JSON, at most BODY_MAX_BYTES
 //   2. Origin is one of the site's own and Sec-Fetch-Site, when sent, is not another site. No answer carries a CORS
 //      grant (withoutCors, src/preview.ts), so another website can neither ask nor read.
@@ -85,6 +87,19 @@ async function readBody(request: Request): Promise<Uint8Array | null> {
   return out;
 }
 
+/** GET: nothing about the visitor is needed or passed on. */
+async function suggestions(url: URL, env: Env, ip: string | null, requestId: string): Promise<Response> {
+  const limiter = env.API_RATE_LIMIT_BULK ?? env.API_RATE_LIMIT;
+  const refuse = (status: number, error: string): Response => withoutCors(jsonResponse(status, { error }, { 'Cache-Control': 'no-store' }));
+  if (!ip || !limiter || !env.OPS) return refuse(503, 'unavailable');
+  if (!(await limiter.limit({ key: `chat-questions:${networkOf(ip)}` })).success) return refuse(429, 'rate_limited');
+  const inner = new URL(CHAT_PATH, url);
+  inner.searchParams.set('page', (url.searchParams.get('page') ?? '').slice(0, 500));
+  const call: OpsCall = { v: 1, requestId, endpoint: 'chat', action: 'get', functionUrl: CHAT_PATH, principal: { class: 'ANON' } };
+  const answer = await (env.OPS as Fetcher & OpsApiRpc).handle(new Request(inner), call);
+  return withoutCors(new Response(answer.body, answer));
+}
+
 export async function handleChat(request: Request, env: Env): Promise<Response> {
   const requestId = crypto.randomUUID();
   const refuse = (status: number, error: string, headers: HeadersInit = {}): Response =>
@@ -92,10 +107,15 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
   const problem = (code: string): void => console.error(formatLogLine(LOG_PREFIX, 'chat refused', { code, requestId }));
   try {
     const url = new URL(request.url);
-    if (request.method !== 'POST') return refuse(405, 'method_not_allowed', { Allow: 'POST' });
+    if (request.method !== 'POST' && request.method !== 'GET') return refuse(405, 'method_not_allowed', { Allow: 'GET, POST' });
     const origin = request.headers.get('Origin');
     const from = request.headers.get('Sec-Fetch-Site');
-    if (origin === null || !isAllowedOrigin(origin, allowlistFor(url, env)) || (from !== null && from !== 'same-origin' && from !== 'same-site')) return refuse(403, 'forbidden');
+    // A browser sends no Origin with a GET to its own site.
+    if ((origin === null ? request.method !== 'GET' : !isAllowedOrigin(origin, allowlistFor(url, env))) || (from !== null && from !== 'same-origin' && from !== 'same-site')) return refuse(403, 'forbidden');
+    if (request.method === 'GET') {
+      const answer = await suggestions(url, env, request.headers.get('CF-Connecting-IP'), requestId);
+      return answer.status === 404 ? await forwardToVercel(request, env, null) : answer;
+    }
     if (!/^application\/json\s*(?:;|$)/i.test(request.headers.get('Content-Type') ?? '')) return refuse(400, 'invalid_request');
 
     const ip = request.headers.get('CF-Connecting-IP');

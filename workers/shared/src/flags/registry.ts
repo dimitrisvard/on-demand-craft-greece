@@ -19,7 +19,9 @@
 //     agents (chat, voice) carry the cap in their value as well.
 //   - settings: fields of `value` an admin may change on the dashboard. Everything else in `value` stays as it is.
 //   - public_values: fields of `value` that anybody may read through GET /api/site-flags. Only for quote.*, site.* and
-//     portal.* keys. Never name a field here that holds a price rule, an address or an internal note.
+//     portal.* keys, and for an agent whose entry says public_state: true (its box stands on public pages, so a page has
+//     to know whether it is on). Never name a field here that holds a cap, a cost, a price rule, an address or an
+//     internal note.
 //   - internal: the flag is about our own work, so GET /api/site-flags never names it, whatever its key.
 
 /** Flags of one dashboard section, in this order. */
@@ -53,7 +55,7 @@ type FlagNeedKind =
   | { kind: 'value_format'; field: string; pattern: RegExp; first: string }
   /** A table with at least one row, or one row that matches `where`. `usable`: the row must also pass this check
    *  (ROW_CHECKS in workers/ops/src/flags/needs.ts). */
-  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate'; first: string }
+  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate' | 'price_rate'; first: string }
   /** A row whose `column` is the text in `field` of the flag's value, and that also matches `where`. */
   | { kind: 'value_row'; field: string; table: string; column: string; where?: Readonly<Record<string, string | boolean>>; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
@@ -89,6 +91,8 @@ export interface FlagSpec {
   needs?: readonly FlagNeed[];
   cost?: FlagCost;
   settings?: readonly FlagSetting[];
+  /** An agent.* flag whose state (on or not, and public_values) a public page may read. */
+  public_state?: true;
   public_values?: readonly string[];
   internal?: true;
 }
@@ -96,10 +100,24 @@ export interface FlagSpec {
 export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 
 /** What every agent that calls a model needs. */
+/** Countries of the site languages (roadmap decision D-8 chooses among them). */
+const DIRECTORY_COUNTRIES = ['AT', 'BE', 'CH', 'CZ', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'HU', 'IE', 'IT', 'LU', 'NL', 'NO', 'PL', 'PT', 'SE'] as const;
+
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
-/** The calculators of middleware/tools/slugs.ts (TOOL_IDS; a test compares them: this file has no imports). */
-const CALCULATORS = ['bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart'] as const;
+/** The sources of business/radar.ts (RADAR_SOURCE_KEYS; a test compares them: this file has no imports). */
+const RADAR_SOURCES = ['ted_awards'] as const;
+/** The calculators of middleware/tools/slugs.ts (CALCULATOR_IDS; a test compares them: this file has no imports). */
+const CALCULATORS = [
+  'bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart',
+  'general-tolerances', 'press-brake-force', 'minimum-bend-radius', 'gauge-inch-converter',
+  'surface-roughness', 'cutting-speed', 'hardness-conversion', 'screw-holes',
+  'tightening-torque', 'thermal-expansion', 'bar-tube-weight', 'pipe-threads',
+  'surface-area', 'din-iso-fasteners', 'price-break',
+] as const;
+
+/** QUALITY_DOCS of business/quality-docs.ts (a test compares them: this file has no imports). */
+const QUALITY_DOCUMENTS = ['dimensional_report', 'material_certificate', 'certificate_of_conformance', 'first_article_inspection'] as const;
 
 /** '00:00' to '23:00'. */
 const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
@@ -199,6 +217,28 @@ export const FLAG_REGISTRY = {
       { field: 'reorder_after_months', label: 'Remind of an order after this many months', type: 'number', min: 1, max: 36, help: 'The reminder is only prepared for now; it is sent once the reorder page exists.' },
     ],
   },
+  'agent.case_studies': {
+    group: 'content',
+    label: 'Case studies',
+    summary: 'Some days after a delivery it asks you whether to ask the customer for a case study; with his written yes and his photos it drafts the article, which you publish or not.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the answer links (AGENT_APPROVAL_SECRET).' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'value', field: 'days', first: 'Enter after how many days the customer may be asked.' },
+      { kind: 'value', field: 'text_id', first: 'Approve the consent text for case studies and enter its id.' },
+      // The same form as CASE_STUDY_TEXT_ID_RE (business/case-studies.ts).
+      { kind: 'value_format', field: 'text_id', pattern: /^[a-z0-9][a-z0-9_-]{0,55}$/, first: 'The id may have only small letters, digits, _ and - (for example case_study_v1). Ask for the text to be stored under such an id.' },
+      { kind: 'value_row', field: 'text_id', table: 'case_study_texts', column: 'text_id', where: { language: 'en' }, first: 'The approved consent text with this id is not stored yet.' },
+    ],
+    settings: [
+      { field: 'days', label: 'Ask this many days after the delivery', type: 'number', min: 2, max: 180, help: 'The request for a rating always goes first; the two never go out on the same day.' },
+      { field: 'text_id', label: 'Id of the approved consent text', type: 'text', help: 'You get the id when your approved text has been stored, for example case_study_v1. A new wording gets a new id; earlier answers keep their text.' },
+    ],
+    cost: { agents: ['case_studies'], default_cap_cents: 500 },
+  },
   'agent.growth.reddit': {
     group: 'leads',
     label: 'Watch Reddit',
@@ -239,6 +279,34 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
   },
+  'agent.techpilot': {
+    group: 'leads',
+    label: 'Techpilot shortlist',
+    summary: 'Reads the notification mails of Techpilot and sends you the best three open requests each morning; it never submits an offer.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
+      { kind: 'table', table: 'intake_routes', where: { route: 'techpilot', enabled: true }, first: 'Add an intake route "Techpilot" for the sender of its notification mails.' },
+    ],
+  },
+  'agent.directories': {
+    group: 'leads',
+    label: 'Supplier directories',
+    summary: 'Sends you a few cards a week with a supplier directory and a ready text for our entry; you register and submit it yourself.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
+      { kind: 'value', field: 'countries', first: 'Choose at least one country.' },
+    ],
+    settings: [
+      { field: 'countries', label: 'Countries whose buyers should find us', type: 'list', options: DIRECTORY_COUNTRIES, help: 'International directories are proposed once, as soon as any country is chosen.' },
+      { field: 'per_week', label: 'Cards a week at most', type: 'number', min: 0, max: 5, help: 'Without an entry: 3.' },
+      { field: 'paid', label: 'Propose directories that cost money as well', type: 'boolean', help: 'The card says so. Without it only free entries come, and those whose pages name no price.' },
+      { field: 'check_links', label: 'Look once a week whether our listed entries are still there', type: 'boolean', help: 'Only pages whose address you entered, one request each.' },
+    ],
+    cost: { agents: ['directories'], default_cap_cents: 100 },
+  },
   'agent.enrichment': {
     group: 'leads',
     label: 'Look up companies and score leads',
@@ -250,14 +318,63 @@ export const FLAG_REGISTRY = {
       { field: 'max_per_month', label: 'Look-ups a month at most', type: 'number', min: 0, max: 900 },
     ],
   },
+  'agent.outreach': {
+    group: 'leads',
+    label: 'Drafts to new companies',
+    summary: 'Looks every weekday morning for companies that could need our parts and puts a short personal mail for each into the drafts of your Gmail; only you can send it.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'value', field: 'countries', first: 'Enter the countries you want to sell to.' },
+      { kind: 'value', field: 'sender_name', first: 'Enter the name of the person who writes.' },
+      { kind: 'value', field: 'mailbox', first: 'Enter the Gmail address whose drafts are used.' },
+      { kind: 'value', field: 'privacy_published', first: 'Publish the privacy note for new contacts (docs/roadmap/drafts/outreach.md) and say so here.' },
+    ],
+    settings: [
+      { field: 'countries', label: 'Countries', type: 'list', help: 'Two letters each, for example FR. Countries where companies must agree to such a mail beforehand (Germany, Austria, Italy, Spain and others) and countries nobody checked are left out by the program.' },
+      { field: 'sender_name', label: 'Who writes', type: 'text', help: 'First and last name, as it stands under the mail.' },
+      { field: 'mailbox', label: 'Gmail address', type: 'email', help: 'It must be connected in Settings, Integrations, with the permission to write drafts.' },
+      { field: 'privacy_published', label: 'The privacy note for new contacts is on the website', type: 'boolean', help: 'Every mail links to the privacy policy for it.' },
+      { field: 'max_per_day', label: 'New drafts a day at most', type: 'number', min: 0, max: 10, help: 'Without an entry: 5. More than 10 is not possible.' },
+      { field: 'employees_min', label: 'Employees from', type: 'number', min: 0, max: 100000, help: 'Without an entry: 10.' },
+      { field: 'employees_max', label: 'Employees to', type: 'number', min: 1, max: 100000, help: 'Without an entry: 1,000.' },
+      { field: 'max_lookups_per_day', label: 'Company look-ups a day at most', type: 'number', min: 0, max: 20, help: 'Without an entry: 10. They also count on the limits of "Look up companies and score leads".' },
+    ],
+    cost: { agents: ['outreach'], default_cap_cents: 500 },
+  },
+  'agent.lead_radar': {
+    group: 'leads',
+    label: 'Radar for new companies',
+    summary: 'Looks every Monday in public sources for companies with a reason to need parts now, such as a contract they won, and puts the best five on the list of "Drafts to new companies"; it writes to nobody.',
+    edit: true,
+    needs: [{ kind: 'value', field: 'sources', first: 'Choose at least one source.' }],
+    settings: [
+      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found. Only companies whose headcount is known are picked, so "Look up companies and score leads" must be on as well.' },
+    ],
+  },
   'agent.content_daily': {
     group: 'content',
     label: 'Daily article',
     summary: 'Publishes one new English article a day, translates it into the other languages and keeps links and sitemap up to date.',
     edit: true,
     needs: [AI_ACCESS],
+    // Roadmap WP 7.1. Both are off without an entry; what they spend has its own limit, because the flag itself has none.
+    settings: [
+      { field: 'topics', label: 'Propose topics from real questions', type: 'boolean', help: 'Once a week: up to five article titles from Google searches, questions in the website chat and questions in requests, each as an approval; once a month: pairs of articles that could become one. While this is on, new articles are drafts until you publish them.' },
+      { field: 'fact_check', label: 'Check facts before publishing', type: 'boolean', help: 'A second AI step compares every number, standard and claim of a new article with the confirmed facts and the named sources. New articles are drafts; what has no source is marked and must be changed or confirmed before you can publish.' },
+      { field: 'engine_cost_cents_per_month', label: 'Highest AI cost a month for topics and fact check (US cents)', type: 'number', min: 0, max: 100_000, help: 'Without an entry: 1000. When it is reached no topics are proposed, and new articles stay drafts until you have read them yourself.' },
+    ],
     // Runs in production already: no cap unless an admin enters one.
-    cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
+    cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links', 'content_daily.topics', 'content_daily.fact_check'], default_cap_cents: null },
+  },
+  'agent.social_drafts': {
+    group: 'content',
+    label: 'Drafts for social media',
+    summary: 'Turns one published article a day into drafted posts for LinkedIn, Facebook, Instagram, TikTok and YouTube; nothing is posted before you approve it.',
+    edit: true,
+    needs: [AI_ACCESS],
+    settings: [{ field: 'per_week', label: 'Articles a week', type: 'number', min: 1, max: 7, help: 'Empty: 7, one a day. Each article gives a LinkedIn post, a video script and a carousel text.' }],
+    cost: { agents: ['social_drafts'], default_cap_cents: 500 },
   },
   // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
   'agent.site_repair': {
@@ -294,8 +411,20 @@ export const FLAG_REGISTRY = {
       { field: 'pages', label: 'Pages with the assistant', type: 'choice', options: ['articles', 'services', 'all'], help: 'On other pages it does not answer.' },
       { field: 'max_cost_cents_per_day', label: 'Highest AI cost per day (US cents)', type: 'number', min: 0, max: 10_000, help: 'The assistant stops until the next day (UTC) when it is reached.' },
       { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
+      { field: 'contact_text', label: 'Approved consent text for the e-mail step', type: 'choice', options: ['chat_contact_v1'], help: 'Choose it only after the wording and the privacy page are approved. Without a choice visitors are never asked for an e-mail address.' },
     ],
     cost: { agents: ['chat'], default_cap_cents: 2000 },
+    public_state: true,
+    public_values: ['pages', 'contact_text'],
+  },
+  'agent.chat_questions': {
+    group: 'content',
+    label: 'Suggested questions under articles',
+    summary: 'Writes three questions per article that visitors can put to the website assistant with one click, in every language.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'env', names: ['TRANSLATIONS'], first: 'Connect the translation queue to the background worker.' }],
+    settings: [{ field: 'per_day', label: 'English articles a day', type: 'number', min: 1, max: 100, help: 'The newest articles come first; each is done once.' }],
+    cost: { agents: ['chat_questions'], default_cap_cents: 200 },
   },
   'agent.voice': {
     group: 'website',
@@ -430,8 +559,38 @@ export const FLAG_REGISTRY = {
         first: 'Enter the rates for the laser cutting estimate, or leave that calculator out.',
       },
     ],
-    settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
+    settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre. Add about five calculators a month.' }],
     public_values: ['live'],
+  },
+  'site.materials': {
+    group: 'website',
+    label: 'Materials table',
+    summary: 'Shows a page with common materials, their names in EN, DIN, AISI and JIS, density and typical use; your own price bands appear with their date.',
+    edit: true,
+  },
+  'site.price_range': {
+    group: 'website',
+    label: 'Price range',
+    summary: 'Shows visitors a rough price range for a part from your own rates, marked as not an offer, with a button to the exact quote.',
+    edit: true,
+    needs: [{ kind: 'table', table: 'public_estimate_rules', where: { unit: 'kg', is_active: true }, usable: 'price_rate', first: 'Enter your rates for the price range: at least one process with one material.' }],
+  },
+  'site.drawing_check': {
+    group: 'website',
+    label: 'Free drawing check',
+    summary: 'Shows a page where visitors drop a part drawing and see at once what is missing on it and what may raise the price; from there they can ask for a quote.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the result as a PDF.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' },
+    ],
+    settings: [
+      { field: 'max_checks_per_ip_day', label: 'Checks per visitor and day', type: 'number', min: 0, max: 100, help: 'Counted per internet connection; a company often shares one. Without an entry: 5.' },
+      { field: 'max_checks_per_day', label: 'Checks per day, all visitors', type: 'number', min: 0, max: 10_000, help: 'After that the page offers the normal quote form until midnight UTC. Without an entry: 100.' },
+    ],
+    cost: { agents: ['drawing_check'], default_cap_cents: 2000 },
   },
   'quote.nda': {
     group: 'quotes',
@@ -451,6 +610,23 @@ export const FLAG_REGISTRY = {
       { field: 'confidential_line', label: 'Show the confidentiality sentence', type: 'boolean', help: 'A public promise under the upload box and on the success page. Switch it on only after you confirmed it (FACTS.md F-20).' },
     ],
     public_values: ['confidential_line'],
+  },
+  'quote.quality_docs': {
+    group: 'quotes',
+    label: 'Quality documents with the parts',
+    summary: 'Customers can tick the quality documents they need; each one becomes a priced line on the quote, and a partner sees which ones to supply.',
+    edit: true,
+    needs: [{ kind: 'value', field: 'documents', first: 'Tick the documents you can really supply (decision D-9).' }],
+    settings: [
+      {
+        field: 'documents',
+        label: 'Documents you can supply',
+        type: 'list',
+        options: QUALITY_DOCUMENTS,
+        help: 'Tick only what you really hand over with an order. Prices: a pricing rule document_<name> in EUR per order, or typed when you approve the quote.',
+      },
+    ],
+    public_values: ['documents'],
   },
   'mcp.remote': {
     group: 'reports',
@@ -476,8 +652,9 @@ export const FLAG_REGISTRY = {
 /** Every flag key. */
 export type FlagKey = keyof typeof FLAG_REGISTRY;
 
-/** Keys a page may ask for: quote.*, site.* and portal.* entries of the list. */
-export type SiteFlagKey = Extract<FlagKey, `quote.${string}` | `site.${string}` | `portal.${string}`>;
+/** Keys a page may ask for: quote.*, site.* and portal.* entries of the list, and agents with public_state. */
+export type SiteFlagKey = Extract<FlagKey, `quote.${string}` | `site.${string}` | `portal.${string}`>
+  | { [K in FlagKey]: (typeof FLAG_REGISTRY)[K] extends { public_state: true } ? K : never }[FlagKey];
 
 /** Field of `value` that holds the cap (US cents a month). A number >= 0 is the cap, null means no cap. */
 export const CAP_FIELD = 'max_cost_cents_per_month';
@@ -496,9 +673,9 @@ export function isEditableFlag(key: string, registry: FlagRegistry = FLAG_REGIST
   return flagSpec(key, registry)?.edit === true && !/^(seo|api)\./.test(key);
 }
 
-/** The keys whose state a page may read (quote.*, site.* and portal.* without `internal`), sorted. */
+/** The keys whose state a page may read (quote.*, site.* and portal.*, and agents with public_state; none with `internal`), sorted. */
 export function publicFlagKeys(registry: FlagRegistry = FLAG_REGISTRY): string[] {
-  return Object.keys(registry).filter((key) => PUBLIC_KEY_RE.test(key) && !registry[key].internal).sort();
+  return Object.keys(registry).filter((key) => !registry[key].internal && (PUBLIC_KEY_RE.test(key) || (key.startsWith('agent.') && registry[key].public_state === true))).sort();
 }
 
 /** The monthly cap in US cents, or null for no cap: the value of the row, else the default of the list. */

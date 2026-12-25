@@ -702,6 +702,24 @@ const PARTNER_COST_REQUESTS: TableSpec = {
   unique: [pkey('partner_cost_requests')],
 };
 
+// Roadmap WP 6.3: our entries in supplier directories.
+const DIRECTORY_LISTINGS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ status: 'proposed', draft_id: null, submitted_at: null, listing_url: null, link_state: null, link_checked_at: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'directory', 'country', 'language', 'url', 'site_url', 'status', 'listing_text'],
+  checks: [],
+  unique: [pkey('directory_listings'), plainKey('directory_listings_directory_key', ['directory'])],
+};
+
+// Roadmap WP 6.1: requests of a marketplace.
+const TECHPILOT_RFQS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ facts: {}, deadline: null, url: null, inbound_email_id: null, rfq_id: null, shown_at: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'marketplace', 'request_number', 'title', 'facts'],
+  checks: [],
+  unique: [pkey('techpilot_rfqs'), plainKey('techpilot_rfqs_marketplace_request_number_key', ['marketplace', 'request_number'])],
+};
+
 const NOTICE_LOG: TableSpec = {
   id: true,
   defaults: (now) => ({ error: null, subject_type: null, subject_id: null, created_at: iso(now) }),
@@ -743,6 +761,8 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   notice_log: NOTICE_LOG,
   intake_routes: INTAKE_ROUTES_SPEC,
   quote_outcomes: QUOTE_OUTCOMES,
+  techpilot_rfqs: TECHPILOT_RFQS,
+  directory_listings: DIRECTORY_LISTINGS,
   tenders: TENDERS,
   site_index_pages: SITE_INDEX_PAGES,
 };
@@ -782,6 +802,8 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   intake_routes: [['id'], ['sender_pattern', 'subject_pattern']],
   site_index_pages: [['id']],
   quote_outcomes: [['id'], ['rfq_id', 'quote_version', 'source']],
+  techpilot_rfqs: [['id'], ['marketplace', 'request_number']],
+  directory_listings: [['id'], ['directory']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 
@@ -1411,6 +1433,11 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   for (const i of indexWhere(tables, 'notice_log', (r) => before(r.created_at, addMs(at, -90 * DAY_MS))).reverse()) deleteRow(tables, 'notice_log', i, now);
   for (const i of indexWhere(tables, 'gsc_query_stats', (r) => before(r.created_at, addMonths(at, -6))).reverse()) deleteRow(tables, 'gsc_query_stats', i, now);
   for (const i of indexWhere(tables, 'oauth_state_uses', (r) => before(r.used_at, addMonths(at, -1))).reverse()) deleteRow(tables, 'oauth_state_uses', i, now);
+  for (const i of indexWhere(tables, 'radar_companies', (r) => before(r.created_at, addMs(at, -180 * DAY_MS))).reverse()) deleteRow(tables, 'radar_companies', i, now);
+  const goneProspect = (r: MemoryRow): boolean => before(r.created_at, addMonths(at, -13)) || (r.status !== 'replied' && before(r.created_at, addMs(at, -90 * DAY_MS)));
+  for (const i of indexWhere(tables, 'outreach_prospects', goneProspect).reverse()) deleteRow(tables, 'outreach_prospects', i, now);
+  const prospects = new Set((tables.outreach_prospects ?? []).map((r) => r.id));
+  for (const i of indexWhere(tables, 'drafts', (r) => r.subject_type === 'outreach_prospect' && !prospects.has(r.subject_id)).reverse()) deleteRow(tables, 'drafts', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 

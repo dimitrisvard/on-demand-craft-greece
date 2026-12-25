@@ -10,6 +10,7 @@ import { SiteHeader, SiteFooter } from './design';
 import ScrollToTop from './components/ScrollToTop';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import QuotePopupSlot from './components/quote-popup/QuotePopupSlot';
+import ChatLauncherSlot from './components/chat/ChatLauncherSlot';
 import TranslatedRouteMatcher from './components/TranslatedRouteMatcher';
 import SEORedirects from './components/SEORedirects';
 import { hasCustomPage } from './pages/tenants/customPageRegistry';
@@ -70,6 +71,7 @@ const LeadMonitorPage = lazy(() => import('./pages/dashboard/LeadMonitorPage'));
 const SeoConsolePage = lazy(() => import('./pages/dashboard/SeoConsolePage'));
 const CompanyScannerPage = lazy(() => import('./pages/dashboard/CompanyScannerPage'));
 const TenderMonitorPage = lazy(() => import('./pages/dashboard/TenderMonitorPage'));
+const RadarPage = lazy(() => import('./pages/dashboard/RadarPage'));
 const FundedStartupsPage = lazy(() => import('./pages/dashboard/FundedStartupsPage'));
 const XometryQueuePage = lazy(() => import('./pages/dashboard/XometryQueuePage'));
 const RfqInboxPage = lazy(() => import('./pages/dashboard/RfqInboxPage'));
@@ -214,6 +216,7 @@ function AppContent() {
                 <Route path="/:lang/materials/:slug" element={<MaterialPage />} />
                 {/* Calculators (roadmap WP 7.6): the 404 page while a tool is not live. */}
                 <Route path="/:lang/tools" element={<ToolsIndex />} />
+                {/* ToolPage hands the address of the free drawing check on (roadmap WP 10.1). */}
                 <Route path="/:lang/tools/:slug" element={<ToolPage />} />
                 <Route path="/en/industries" element={<IndustriesPageDB />} />
                 <Route path="/en/our-work" element={<OurWorkPageDB />} />
@@ -323,6 +326,7 @@ function AppContent() {
                   <Route path="/dashboard/seo" element={<SeoConsolePage />} />
                   <Route path="/dashboard/company-scanner" element={<CompanyScannerPage />} />
                   <Route path="/dashboard/tenders" element={<TenderMonitorPage />} />
+                  <Route path="/dashboard/radar" element={<RadarPage />} />
                   <Route path="/dashboard/funded-startups" element={<FundedStartupsPage />} />
                   <Route path="/dashboard/xometry" element={<XometryQueuePage />} />
                   <Route path="/dashboard/rfq-inbox" element={<RfqInboxPage />} />
@@ -353,6 +357,7 @@ function AppContent() {
             </Suspense>
           <CookieConsentBanner />
           <QuotePopupSlot />
+          <ChatLauncherSlot />
           <ConditionalFooter />
         </AuthProvider>
       </LanguageProvider>

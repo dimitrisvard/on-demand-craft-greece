@@ -17,11 +17,13 @@
     "range": "da {from} a {to}",
     "quote": "Richiedi un preventivo con questi valori",
     "quoteHint": "I valori inseriti vengono riportati nel modulo di richiesta.",
+    "quoteHintQuantity": "Solo la quantità viene riportata nel modulo di richiesta, non i vostri importi.",
     "from": "Dal calcolatore",
     "ctaTitle": "Vi serve il pezzo finito?",
     "ctaText": "Inviateci il disegno o il modello 3D. Riceverete un preventivo per il vostro pezzo direttamente dal produttore.",
     "contact": "Parla con un tecnico",
-    "notOffer": "È una stima, non un'offerta."
+    "notOffer": "È una stima, non un'offerta.",
+    "article": "Calcolatore su questo tema"
   },
   "families": {
     "steel": "Acciaio",
@@ -35,7 +37,95 @@
   "words": {
     "clearance": "Accoppiamento con gioco",
     "transition": "Accoppiamento incerto",
-    "interference": "Accoppiamento con interferenza"
+    "interference": "Accoppiamento con interferenza",
+    "transverse": "Trasversale",
+    "parallel": "Longitudinale",
+    "from_mm": "Millimetri",
+    "from_inch": "Pollici",
+    "from_fraction": "Frazione di pollice",
+    "from_gauge": "Numero di gauge",
+    "gauge_steel": "Acciaio",
+    "gauge_stainless": "Acciaio inox",
+    "gauge_aluminium": "Alluminio",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "Grado N",
+    "from_cutting_speed": "Velocità di taglio",
+    "from_spindle_speed": "Velocità del mandrino",
+    "fit_fine": "Fine",
+    "fit_medium": "Medio",
+    "fit_coarse": "Grossolano",
+    "own_value": "Valore proprio",
+    "round_bar": "Barra tonda",
+    "square_bar": "Barra quadra",
+    "flat_bar": "Piatto",
+    "hex_bar": "Barra esagonale",
+    "round_tube": "Tubo tondo",
+    "rect_tube": "Tubo rettangolare",
+    "plate": "Piastra o lamiera",
+    "item_taper_pin": "Spina conica",
+    "item_parallel_pin": "Spina cilindrica",
+    "item_slotted_cheese": "Vite a testa cilindrica con intaglio",
+    "item_slotted_pan": "Vite a testa cilindrica larga con intaglio",
+    "item_split_pin": "Copiglia",
+    "item_washer": "Rosetta",
+    "item_spring_washer": "Rosetta elastica",
+    "item_thin_nut": "Dado esagonale basso",
+    "item_retaining_ring": "Anello di sicurezza per alberi",
+    "item_coach_bolt": "Vite a testa tonda con quadro sottotesta",
+    "item_socket_cap": "Vite a testa cilindrica con esagono incassato",
+    "item_set_screw": "Grano con esagono incassato",
+    "item_hex_bolt": "Vite a testa esagonale con gambo",
+    "item_hex_screw": "Vite a testa esagonale, filetto totale",
+    "item_hex_nut": "Dado esagonale",
+    "item_slotted_countersunk": "Vite a testa svasata con intaglio",
+    "item_cross_countersunk": "Vite a testa svasata con impronta a croce",
+    "item_lock_nut": "Dado autobloccante",
+    "item_spring_pin": "Spina elastica",
+    "item_toothed_washer": "Rosetta dentata",
+    "item_flange_bolt": "Vite a testa esagonale flangiata",
+    "item_flange_nut": "Dado esagonale flangiato",
+    "item_tapping_screw": "Vite autofilettante per lamiera",
+    "item_cross_pan": "Vite a testa cilindrica larga con impronta a croce",
+    "item_socket_countersunk": "Vite a testa svasata con esagono incassato",
+    "item_large_washer": "Rosetta larga",
+    "no_iso": "Nessuno nelle liste usate",
+    "use_frames": "telai e strutture saldate",
+    "use_shafts": "alberi e perni",
+    "use_gear_shafts": "ingranaggi e alberi molto caricati",
+    "use_food": "macchine alimentari e involucri",
+    "use_turned": "pezzi torniti",
+    "use_marine": "impianti marini e chimici",
+    "use_tanks": "serbatoi e carrozzerie",
+    "use_housings": "involucri e staffe",
+    "use_machine_parts": "parti di macchine e telai",
+    "use_light_strong": "parti leggere molto caricate",
+    "use_busbars": "barre conduttrici e contatti",
+    "use_formed": "pezzi formati e molle",
+    "use_fittings": "raccordi e pezzi torniti",
+    "use_aerospace": "aeronautica e sport motoristici",
+    "use_sliding": "ingranaggi e parti scorrevoli",
+    "use_hot_seals": "guarnizioni e parti per alte temperature",
+    "use_prototypes": "prototipi e piccole serie",
+    "machining": "lavorazione meccanica",
+    "sheet_metal": "lavorazione lamiera",
+    "moulding": "stampaggio a iniezione",
+    "printing_3d": "stampa 3D",
+    "cnc-milling": "Fresatura CNC",
+    "turning": "Tornitura CNC",
+    "sheet-metal": "Lavorazione lamiera",
+    "laser-cutting": "Taglio laser",
+    "3d-printing": "Stampa 3D",
+    "injection-molding": "Stampaggio a iniezione",
+    "by_size": "Dimensioni del grezzo",
+    "by_weight": "Peso del grezzo",
+    "no_finish": "Nessuna finitura",
+    "anodizing": "Anodizzazione",
+    "powder-coating": "Verniciatura a polvere",
+    "galvanizing": "Zincatura a caldo",
+    "black-finishing": "Brunitura",
+    "passivating": "Passivazione",
+    "nickel-plating": "Nichelatura"
   },
   "labels": {
     "thickness_mm": "Spessore della lamiera",
@@ -73,7 +163,118 @@
     "pitch_diameter_mm": "Diametro medio (d₂)",
     "minor_diameter_mm": "Diametro interno (d₁)",
     "root_diameter_mm": "Diametro di nocciolo (d₃)",
-    "stress_area_mm2": "Sezione resistente (Aₛ)"
+    "stress_area_mm2": "Sezione resistente (Aₛ)",
+    "linear_class": "Classe di tolleranza per lunghezze",
+    "geometric_class": "Classe di tolleranza di forma e posizione",
+    "linear_tolerance_mm": "Scostamento ammesso",
+    "size_limits_mm": "Dimensione minima e massima",
+    "edge_tolerance_mm": "Raggio e smusso",
+    "angle_tolerance": "Angolo",
+    "flatness_mm": "Rettilineità e planarità",
+    "perpendicularity_mm": "Perpendicolarità",
+    "symmetry_mm": "Simmetria",
+    "runout_mm": "Oscillazione",
+    "tensile_mpa": "Resistenza a trazione (Rm)",
+    "bend_length_mm": "Lunghezza di piega",
+    "die_opening_mm": "Apertura della matrice (V)",
+    "force_kn": "Forza di piegatura",
+    "force_per_metre_kn": "Forza per metro",
+    "die_suggested_mm": "Apertura usuale della matrice",
+    "formed_radius_mm": "Raggio interno risultante",
+    "min_leg_mm": "Lato più corto, esterno",
+    "bend_grade": "Grado",
+    "bend_direction": "Linea di piega rispetto alla laminazione",
+    "min_radius_mm": "Raggio interno minimo",
+    "radius_factor": "Raggio diviso per spessore",
+    "hole_distance_mm": "Bordo del foro dalla piega, almeno",
+    "convert_from": "Converti da",
+    "length_in_mm": "Lunghezza in mm",
+    "length_in_inch": "Lunghezza in pollici",
+    "inch_whole": "Pollici interi",
+    "inch_top": "Numeratore",
+    "inch_bottom": "Denominatore",
+    "gauge_system": "Gauge per",
+    "gauge": "Numero di gauge",
+    "result_mm": "Millimetri",
+    "result_inch": "Pollici",
+    "result_fraction": "Frazione più vicina",
+    "fraction_error_mm": "Differenza della frazione",
+    "n_grade": "Grado N",
+    "tool_diameter_mm": "Diametro utensile",
+    "cutting_speed_m_min": "Velocità di taglio",
+    "spindle_speed_rpm": "Velocità del mandrino",
+    "teeth": "Numero di denti",
+    "feed_per_tooth_mm": "Avanzamento per dente",
+    "depth_mm": "Profondità di passata",
+    "width_cut_mm": "Larghezza di taglio",
+    "feed_mm_min": "Velocità di avanzamento",
+    "removal_cm3_min": "Volume di truciolo",
+    "hardness_scale": "Scala",
+    "hardness_value": "Valore",
+    "screw_size": "Misura della vite",
+    "hole_fit": "Accoppiamento",
+    "clearance_hole_mm": "Foro passante",
+    "counterbore_diameter_mm": "Diametro della lamatura",
+    "counterbore_depth_mm": "Profondità della lamatura",
+    "countersink_diameter_mm": "Diametro della svasatura",
+    "strength_class": "Classe di resistenza",
+    "friction": "Coefficiente di attrito (µ)",
+    "torque_nm": "Coppia di serraggio",
+    "preload_kn": "Precarico",
+    "alpha_um_m_k": "Coefficiente di dilatazione (α)",
+    "from_c": "Temperatura iniziale",
+    "to_c": "Temperatura finale",
+    "change_mm": "Variazione di lunghezza",
+    "new_length_mm": "Nuova lunghezza",
+    "shape": "Forma",
+    "diameter_mm": "Diametro esterno",
+    "across_flats_mm": "Chiave",
+    "height_mm": "Altezza",
+    "wall_mm": "Spessore della parete",
+    "mass_per_metre_kg": "Peso per metro",
+    "major_diameter_mm": "Diametro esterno (d)",
+    "threads_per_inch": "Filetti per pollice",
+    "bore_mm": "Foro, filettatura interna",
+    "gauge_length_mm": "Lunghezza di calibro",
+    "useful_length_mm": "Lunghezza utile del filetto",
+    "surface_total_m2": "Superficie totale",
+    "surface_piece_dm2": "Superficie per pezzo",
+    "surface_per_metre_m2": "Superficie esterna per metro",
+    "din_number": "Numero DIN",
+    "iso_number": "Numero ISO o EN",
+    "iso_status": "Numero ISO o EN",
+    "fastener_item": "Elemento",
+    "setup_eur": "Costo di attrezzaggio per lotto",
+    "piece_eur": "Costo per pezzo senza attrezzaggio",
+    "unit_cost_eur": "Costo per pezzo",
+    "batch_cost_eur": "Costo del lotto",
+    "setup_share_eur": "Quota di attrezzaggio per pezzo",
+    "setup_share_percent": "Quota di attrezzaggio",
+    "en_name": "Nome EN",
+    "material_number": "Numero materiale",
+    "typical_use": "Impiego tipico",
+    "suited_process": "Processo adatto",
+    "price_band_eur_kg": "Fascia di prezzo",
+    "price_band_date": "Data della fascia",
+    "price_process": "Processo",
+    "price_basis": "Inserire come",
+    "raw_weight_kg": "Peso di un grezzo",
+    "price_finish": "Finitura superficiale",
+    "unit_range_eur": "Per pezzo",
+    "raw_weight_total_kg": "Materiale grezzo totale",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +351,263 @@
         "Passo grosso",
         "Passo fine"
       ]
+    },
+    "general-tolerances": {
+      "name": "Tolleranze generali",
+      "title": "Calcolo tolleranze generali ISO 2768",
+      "description": "Scostamenti ammessi secondo ISO 2768-1 e ISO 2768-2 per lunghezze, spigoli, angoli, planarità, perpendicolarità, simmetria e oscillazione, con tabella.",
+      "h1": "Tolleranze generali ISO 2768",
+      "lead": "Inserite una dimensione nominale e la classe del disegno, per esempio mK. Ottenete lo scostamento e le due dimensioni limite.",
+      "formula": "N è la dimensione nominale e t lo scostamento del suo intervallo. Una misura alla fine di un intervallo appartiene a quello inferiore.",
+      "notes": [
+        "Una tolleranza scritta sulla quota viene sempre prima di quella generale. Il valore angolare vale per un angolo il cui lato più corto ha la dimensione nominale.",
+        "ISO 2768-2 è stata ritirata nel 2021 e sostituita da ISO 22081. Molti disegni la citano ancora, perciò i suoi valori restano qui fino a 3000 mm."
+      ],
+      "charts": [
+        "Scostamenti ammessi per lunghezze"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Forza di piegatura",
+      "title": "Calcolo della forza di piegatura",
+      "description": "Forza di piegatura in aria da spessore, resistenza, lunghezza di piega e apertura della matrice, con matrice usuale, raggio interno e lato più corto.",
+      "h1": "Calcolo della forza di piegatura",
+      "lead": "Quanta forza serve per la piega, quale matrice è usuale e quanto corto può essere il lato?",
+      "formula": "F è la forza in newton, Rm la resistenza a trazione, s lo spessore, l la lunghezza di piega e V l'apertura della matrice. Raggio e lato più corto dipendono dalla matrice.",
+      "notes": [
+        "La formula vale per la piegatura in aria a 90°. La piegatura a fondo e la coniatura richiedono più forza.",
+        "La lamiera fornita è spesso più resistente del minimo di norma. Tenete una riserva.",
+        "Il lato più corto è un valore indicativo da linee guida pubblicate. Decide l'officina che piega il pezzo."
+      ],
+      "charts": [
+        "Forza e matrice per spessore, con la resistenza inserita"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Raggio minimo di piega",
+      "title": "Raggio minimo di piega della lamiera: tabella",
+      "description": "Raggio interno minimo per piegare a freddo acciaio strutturale e alluminio secondo spessore e verso di laminazione, e distanza dei fori dalla piega.",
+      "h1": "Raggio minimo di piega",
+      "lead": "Scegliete grado e spessore. Ottenete il raggio interno minimo consigliato e la distanza che un foro deve tenere.",
+      "formula": "a è la distanza dal bordo del foro all'inizio della piega, s lo spessore e r il raggio interno.",
+      "notes": [
+        "I raggi sono i minimi consigliati per la piegatura a freddo a 90° secondo EN 10025-2 ed EN 485-2. Una piega lungo il verso di laminazione richiede spesso un raggio maggiore.",
+        "La distanza del foro è una regola pratica delle guide di progettazione. Fori più vicini alla piega possono deformarsi."
+      ],
+      "charts": [
+        "Raggio interno minimo per spessore e grado"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Convertitore gauge e pollici",
+      "title": "Convertitore gauge e pollici in mm",
+      "description": "Convertite numeri di gauge della lamiera, pollici e frazioni di pollice in millimetri e viceversa, con tabelle per acciaio, inox e alluminio.",
+      "h1": "Gauge, pollici e frazioni in mm",
+      "lead": "Convertite un numero di gauge, un valore in pollici o una frazione in millimetri, o viceversa.",
+      "formula": "Un pollice è esattamente 25,4 mm. La seconda riga dà lo spessore dell'alluminio per il numero di gauge n.",
+      "notes": [
+        "Lo stesso numero di gauge indica uno spessore diverso per acciaio, inox e alluminio. La lamiera zincata ha una serie propria, qui non inclusa.",
+        "Scrivete lo spessore in millimetri sul disegno e non ci saranno dubbi."
+      ],
+      "charts": [
+        "Numeri di gauge in mm",
+        "Frazioni di pollice in mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Rugosità superficiale",
+      "title": "Convertitore di rugosità: Ra, Rz, grado N",
+      "description": "Convertite Ra in Rz, in micropollici e in gradi N. Con tabella da N1 a N12 e il motivo per cui Ra e Rz non hanno una conversione esatta.",
+      "h1": "Rugosità superficiale: Ra, Rz e grado N",
+      "lead": "Convertite la rugosità di un disegno vecchio o straniero.",
+      "formula": "Non esiste una conversione esatta tra Ra e Rz. L'intervallo è quello usuale per superfici lavorate.",
+      "notes": [
+        "Rz dipende dal processo e dal profilo. Se il disegno chiede Rz, bisogna misurare Rz.",
+        "Il grado N mostrato è il più ruvido che rispetta ancora il vostro valore."
+      ],
+      "charts": [
+        "Gradi N con Ra e Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Velocità di taglio e avanzamento",
+      "title": "Velocità di taglio, mandrino e avanzamento",
+      "description": "Calcolate la velocità del mandrino dalla velocità di taglio o viceversa, con avanzamento e volume di truciolo in fresatura. Formule e tabella.",
+      "h1": "Velocità di taglio, velocità del mandrino e avanzamento",
+      "lead": "Inserite utensile e dati di taglio. Ottenete velocità del mandrino, avanzamento e volume di truciolo.",
+      "formula": "n è la velocità del mandrino, v_c la velocità di taglio, D il diametro dell'utensile, f_z l'avanzamento per dente, z il numero di denti, a_p la profondità e a_e la larghezza di taglio.",
+      "notes": [
+        "Prendete velocità di taglio e avanzamento per dente dai dati del produttore dell'utensile. Questa pagina non consiglia valori.",
+        "In tornitura D è il diametro del pezzo."
+      ],
+      "charts": [
+        "Velocità del mandrino in 1/min per diametro e velocità di taglio"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Conversione della durezza",
+      "title": "Conversione durezza: HRC, HV, HB, HRB",
+      "description": "Convertite la durezza Rockwell, Vickers e Brinell dell'acciaio e leggete la resistenza a trazione. Valori approssimati secondo ISO 18265, con tabella.",
+      "h1": "Conversione della durezza: HRC, HV, HB e resistenza",
+      "lead": "Inserite una durezza in una scala e leggetela nelle altre.",
+      "formula": "Il calcolatore usa punti della tabella di conversione e li unisce con linee rette.",
+      "notes": [
+        "La tabella vale per acciai non legati e basso legati. Altri materiali seguono altre relazioni.",
+        "Ogni conversione è approssimata. Se il disegno indica una scala, provate in quella scala."
+      ],
+      "charts": [
+        "Durezza e resistenza a trazione dell'acciaio"
+      ]
+    },
+    "screw-holes": {
+      "name": "Fori per viti",
+      "title": "Foro passante, lamatura e svasatura: tabella",
+      "description": "Fori passanti secondo ISO 273 da M1,6 a M36, lamature per viti a testa cilindrica e svasature a 90° per viti a testa svasata, in una tabella.",
+      "h1": "Fori passanti, lamature e svasature",
+      "lead": "Scegliete la misura della vite e leggete i fori da disegnare.",
+      "formula": "ISO 273 dà i fori passanti in tre accoppiamenti. La lamatura è per viti a testa cilindrica, la svasatura per viti a testa svasata con esagono incassato.",
+      "notes": [
+        "La svasatura è data da M3 a M20, con un angolo di 90°.",
+        "La profondità della lamatura accoglie la testa senza rosetta. Con la rosetta aggiungete il suo spessore."
+      ],
+      "charts": [
+        "Dimensioni dei fori per misura della vite"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Coppia di serraggio",
+      "title": "Coppia di serraggio per viti metriche: tabella",
+      "description": "Coppia di serraggio e precarico per viti da M4 a M30 delle classi 8.8, 10.9 e 12.9 secondo VDI 2230, per il coefficiente di attrito inserito.",
+      "h1": "Coppia di serraggio per viti metriche",
+      "lead": "Scegliete misura e classe di resistenza e inserite l'attrito. Ottenete la coppia e il precarico che ne risulta.",
+      "formula": "F è il precarico e M la coppia. La vite è sfruttata al 90 % del limite di snervamento. µ è l'attrito nel filetto e sotto la testa.",
+      "notes": [
+        "I valori valgono per viti a testa esagonale a passo grosso e fori passanti medi.",
+        "Sono valori indicativi. L'attrito cambia molto il precarico. Un collegamento di sicurezza richiede un calcolo proprio secondo VDI 2230."
+      ],
+      "charts": [
+        "Coppia di serraggio per l'attrito inserito"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Dilatazione termica",
+      "title": "Calcolo della dilatazione termica dei metalli",
+      "description": "Variazione di lunghezza di pezzi in acciaio, inox, alluminio, rame e ottone con la temperatura, dal coefficiente di dilatazione. Tabella per metro.",
+      "h1": "Calcolo della dilatazione termica",
+      "lead": "Vedete quanto un pezzo si allunga o si accorcia quando cambia la temperatura.",
+      "formula": "α è il coefficiente di dilatazione, L la lunghezza e T la temperatura.",
+      "notes": [
+        "I coefficienti sono valori medi tra circa 20 e 100 °C.",
+        "Per le plastiche inserite il valore della scheda tecnica. Cambia molto da un tipo all'altro."
+      ],
+      "charts": [
+        "Variazione in mm per ogni metro di lunghezza"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Peso di barre e tubi",
+      "title": "Calcolo del peso di barre e tubi",
+      "description": "Peso di barre tonde, quadre, piatte ed esagonali e di tubi in acciaio, inox, alluminio, leghe di rame e plastiche.",
+      "h1": "Calcolo del peso di barre e tubi",
+      "lead": "Scegliete forma e materiale e inserite le misure. Ottenete il peso per pezzo, per metro e totale.",
+      "formula": "A è la sezione, l la lunghezza, ρ la densità, d un diametro, s la chiave e t lo spessore della parete.",
+      "notes": [
+        "I tubi rettangolari sono calcolati con spigoli vivi. I tubi reali li hanno arrotondati e pesano un po' meno.",
+        "Le densità vengono dalle nostre pagine sui materiali e dalle schede citate nella tabella dei materiali."
+      ],
+      "charts": [
+        "Peso per metro di barre piene"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Filettature gas",
+      "title": "Tabella delle filettature gas G e R",
+      "description": "Dimensioni delle filettature gas G secondo ISO 228-1 e R secondo ISO 7-1: diametri, filetti per pollice, foro e lunghezza di calibro.",
+      "h1": "Filettature gas G e R",
+      "lead": "Scegliete una filettatura e leggete tutte le dimensioni in millimetri.",
+      "formula": "z è il numero di filetti per pollice e d il diametro esterno. R è conica, 1 a 16, e i suoi diametri valgono nel piano di calibro.",
+      "notes": [
+        "G è una filettatura cilindrica e richiede una guarnizione. R è una filettatura esterna conica che fa tenuta sul filetto.",
+        "La misura in pollici è un nome, non il diametro. G 1/2 misura circa 21 mm."
+      ],
+      "charts": [
+        "Filettatura G secondo ISO 228-1",
+        "Filettatura R secondo ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Superficie",
+      "title": "Calcolo della superficie da rivestire",
+      "description": "Superficie di piastre, barre e tubi in decimetri quadrati e metri quadrati, per anodizzazione, galvanica, verniciatura a polvere e a liquido.",
+      "h1": "Superficie da rivestire",
+      "lead": "Il rivestimento si paga spesso a superficie. Ottenete quella di pezzi semplici in dm² e m².",
+      "formula": "l è la lunghezza, b la larghezza, s lo spessore, d il diametro esterno e t lo spessore della parete.",
+      "notes": [
+        "Contano tutti i lati, per un tubo anche l'interno e le due estremità.",
+        "Fori e ritagli non sono compresi. Un decimetro quadrato è 100 cm²."
+      ],
+      "charts": [
+        "Superficie esterna di barre tonde e tubi"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN e ISO per viteria",
+      "title": "Conversione DIN ISO per viti e dadi",
+      "description": "Trovate la norma ISO o EN che ha sostituito una norma DIN per viti, dadi, rosette e spine, con le misure di chiave cambiate.",
+      "h1": "Numeri DIN e ISO della viteria",
+      "lead": "Il disegno cita un numero DIN e il fornitore un numero ISO? Cercate qui la coppia.",
+      "formula": "Queste quattro misure hanno una chiave diversa nelle norme ISO per viti e dadi esagonali.",
+      "notes": [
+        "Un numero nuovo non indica sempre lo stesso pezzo. Confrontate chiave, altezza della testa e classe di resistenza prima di mescolare.",
+        "Ogni coppia compare in almeno due liste pubblicate. Un trattino significa che queste liste non citano un successore."
+      ],
+      "charts": [
+        "Numeri DIN e loro successori"
+      ]
+    },
+    "price-break": {
+      "name": "Prezzo per quantità",
+      "title": "Costo per pezzo secondo la quantità",
+      "description": "Vedete come scende il costo per pezzo quando l'attrezzaggio si divide su un lotto più grande. Con le vostre cifre, nulla viene salvato.",
+      "h1": "Costo per pezzo secondo la quantità",
+      "lead": "L'attrezzaggio costa lo stesso per un pezzo o per cento. Inserite le vostre cifre e vedete quanto fa risparmiare un lotto più grande.",
+      "formula": "k è il costo per pezzo, R il costo di attrezzaggio, n il numero di pezzi ed e il costo di un pezzo senza attrezzaggio.",
+      "notes": [
+        "Tutti gli importi sono cifre vostre. Non ci vengono inviati, nemmeno con una richiesta.",
+        "Il minor prezzo del materiale per grandi quantità non è compreso."
+      ],
+      "charts": [
+        "Costo per pezzo secondo il lotto"
+      ]
+    },
+    "materials-table": {
+      "name": "Tabella dei materiali",
+      "title": "Tabella dei materiali: EN, DIN, AISI e JIS",
+      "description": "Acciai, inox, alluminio, leghe di rame e plastiche comuni con nomi EN, DIN, AISI e JIS, densità, impiego tipico e processo adatto.",
+      "h1": "Tabella dei materiali con nomi EN, DIN, AISI e JIS",
+      "lead": "Cercate come si chiama un materiale in un'altra norma, quanto pesa e a cosa serve.",
+      "formula": "Il peso m di un pezzo è il suo volume V per la densità ρ.",
+      "notes": [
+        "I nomi in altri sistemi sono gli equivalenti più vicini. Composizione e resistenza differiscono nei dettagli. Controllate il certificato prima di sostituire.",
+        "Un trattino significa che non abbiamo un nome o un valore confermato."
+      ],
+      "charts": [
+        "Nomi e densità",
+        "Impiego tipico e processo adatto"
+      ]
+    },
+    "price-range": {
+      "name": "Fascia di prezzo",
+      "title": "Fascia di prezzo per pezzi su misura",
+      "description": "Fascia di prezzo indicativa per pezzi su misura da processo, materiale, dimensioni o peso, quantità e finitura. Una stima, non un'offerta.",
+      "h1": "Fascia di prezzo del vostro pezzo",
+      "lead": "Una prima idea del prezzo prima di inviare un disegno.",
+      "formula": "R è l'attrezzaggio, n il numero di pezzi, m il peso del grezzo e f la tariffa per processo, materiale e finitura. Ogni valore ha un minimo e un massimo.",
+      "notes": [
+        "È una fascia indicativa e non un'offerta. Forma, tolleranze, imballaggio e consegna non sono compresi.",
+        "Il prezzo che conta è quello del nostro preventivo per il vostro disegno."
+      ],
+      "charts": []
     }
   }
 }

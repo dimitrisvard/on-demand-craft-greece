@@ -1,0 +1,234 @@
+{
+  "description": "Roadmap WP 10.1: drawing_checks and drawing_check_mails, the short-lived rows of the free drawing check (server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "drawing_checks",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.1",
+        "notes": [
+          "One free drawing check (src/drawing-check in microns-ops). token_sha256: hash of the token only the browser holds; the id is never given to a browser. ip_key: keyed hash of the network address and the day. file_object: name in the private bucket, null once the file is deleted. status: running, done, refused (the file cannot be read; no AI call was made), failed. reading: the cleaned reading. rfq_id: the quote request that was sent with this drawing. The dispatcher deletes file and row after expires_at (decision D-16), the file earlier when rfq_id is set."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "token_sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "day",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "ip_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "file_sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "file_object",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'running'::text"
+          },
+          {
+            "name": "reading",
+            "type": "jsonb",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "run_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "drawing_checks_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "drawing_checks_token_sha256_key",
+            "columns": [
+              "token_sha256"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "drawing_checks_status_check",
+            "sqlite": "\"status\" IN ('running', 'done', 'refused', 'failed')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "drawing_check_mails",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.1",
+        "notes": [
+          "The result of a drawing check sent to an address: one mail per check and address. The address was typed by the visitor and is not proven. status: pending, sent, failed. Deleted one day after it was made."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "check_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'pending'::text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "drawing_check_mails_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "drawing_check_mails_check_id_email_key",
+            "columns": [
+              "check_id",
+              "email"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "drawing_check_mails_email_lower_check",
+            "sqlite": "\"email\" = lower(\"email\") AND \"email\" <> ''"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "drawing_checks",
+      "index": {
+        "name": "idx_drawing_checks_day",
+        "unique": false,
+        "keys": [
+          "day",
+          "ip_key"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "drawing_checks",
+      "index": {
+        "name": "idx_drawing_checks_file_sha256",
+        "unique": false,
+        "keys": [
+          "file_sha256"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "drawing_checks",
+      "index": {
+        "name": "idx_drawing_checks_expires_at",
+        "unique": false,
+        "keys": [
+          "expires_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "drawing_check_mails",
+      "index": {
+        "name": "idx_drawing_check_mails_email",
+        "unique": false,
+        "keys": [
+          "email",
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

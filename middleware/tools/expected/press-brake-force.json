@@ -1,0 +1,28 @@
+{
+  "tool": "press-brake-force",
+  "about": "F = 1.42 Rm S2 l / V in air bending. The two formulas of the source agree within 2 %.",
+  "sources": [
+    {"name": "MachineMFG, bending force in air bending", "url": "https://www.machinemfg.com/calculation-of-sheet-metal-bending-force-in-air-bending"},
+    {"name": "247TailorSteel, guidelines for bending", "url": "https://www.247tailorsteel.com/en/bending-guidelines"}
+  ],
+  "cases": [
+    {"input": {"thickness_mm": 2, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 16}, "expected": {"force_kn": 159.75, "force_per_metre_kn": 159.75, "inside_radius_mm": 2.5, "die_suggested_mm": 16}, "tolerance": 0.01, "source": "by hand from the formula of MachineMFG: 1.42 x 450 x 4 x 1000 / 16 = 159 750 N; 5 x 16 / 32 = 2.5"},
+    {"input": {"thickness_mm": 2, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 16}, "expected": {"force_kn": 162.5}, "tolerance": 3.25, "source": "second form on the same page, F = 650 S2 l / V for 450 MPa: 650 x 4 x 1 / 16 = 162.5 kN (2 % apart)"},
+    {"input": {"thickness_mm": 6, "tensile_mpa": 450, "bend_length_mm": 2000, "die_opening_mm": 48}, "expected": {"force_kn": 975}, "tolerance": 19.5, "source": "F = 650 S2 l / V: 650 x 36 x 2 / 48 = 975 kN"},
+    {"input": {"thickness_mm": 10, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 100}, "expected": {"force_kn": 650, "die_suggested_mm": 100}, "tolerance": 13, "source": "F = 650 S2 l / V: 650 x 100 x 1 / 100; die 10 S above 6 mm"},
+    {"input": {"thickness_mm": 8, "tensile_mpa": 500, "bend_length_mm": 1000, "die_opening_mm": 64}, "expected": {"die_suggested_mm": 80}, "tolerance": 0, "source": "die 10 S above 6 mm"},
+    {"input": {"thickness_mm": 1, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 8}, "expected": {"min_leg_mm": 5.9}, "tolerance": 0.77, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 1.5, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 10}, "expected": {"min_leg_mm": 7.5}, "tolerance": 0.98, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 2, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 12}, "expected": {"min_leg_mm": 9.1}, "tolerance": 1.18, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 2.5, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 16}, "expected": {"min_leg_mm": 12}, "tolerance": 1.56, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 3, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 16}, "expected": {"min_leg_mm": 12.4}, "tolerance": 1.61, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 4, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 24}, "expected": {"min_leg_mm": 17.7}, "tolerance": 2.3, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 5, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 30}, "expected": {"min_leg_mm": 22.6}, "tolerance": 2.94, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 6, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 40}, "expected": {"min_leg_mm": 29.6}, "tolerance": 3.85, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 8, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 60}, "expected": {"min_leg_mm": 43}, "tolerance": 5.59, "source": "247TailorSteel, bending guidelines: shortest leg for the die (published leg, up to 13 % less than 0.78 V)"},
+    {"input": {"thickness_mm": 3, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 15}, "expected": null, "source": "a die of 5 x thickness coins the sheet, the formula does not hold"},
+    {"input": {"thickness_mm": 0, "tensile_mpa": 450, "bend_length_mm": 1000, "die_opening_mm": 16}, "expected": null, "source": "no thickness"},
+    {"input": {"thickness_mm": 2, "tensile_mpa": -450, "bend_length_mm": 1000, "die_opening_mm": 16}, "expected": null, "source": "negative strength"},
+    {"input": {"thickness_mm": 2, "tensile_mpa": 450, "bend_length_mm": 0, "die_opening_mm": 16}, "expected": null, "source": "no length"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "listing": {
+      "type": "string"
+    },
+    "english": {
+      "type": "string"
+    }
+  },
+  "required": ["listing", "english"],
+  "additionalProperties": false
+}

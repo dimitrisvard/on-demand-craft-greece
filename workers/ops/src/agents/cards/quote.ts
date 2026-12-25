@@ -12,6 +12,7 @@
 //   - "Open" goes to the approvals page of the run (/dashboard/approvals?run=<run_id>).
 
 import { marginOf, percentText } from '../../../../shared/src/business/partner-cost';
+import { QUALITY_DOC_NAMES } from '../../../../shared/src/business/quality-docs';
 import { lineOffer, optionProblem, STANDARD_WORKING_DAYS, type StoredChoice } from '../../../../shared/src/business/quote-options';
 import type { PricingV1 } from '../../pricing/types';
 import { CARD_LINES_MAX, CARD_VALUE_MAX, cardOpenUrl, type CardFlag, type CardV1 } from './index';
@@ -90,7 +91,7 @@ const COST_ROW_CHARS = CARD_VALUE_MAX - 30;
 /** Cost, margin and price per line, once the margin rule priced one of them; the margin is that of the price on the quote. */
 function costLines(p: PricingV1, room: number): CardV1['lines'] {
   if (!p.lines.some((l) => l.partner_price)) return [];
-  const entries = p.lines.map((l) => {
+  const entries = p.lines.filter((l) => !l.document).map((l) => {
     const cost = l.partner_cost?.unit_cost;
     const margin = cost !== undefined && l.unit_price !== null ? marginOf(l.unit_price, cost) : null;
     return { no: l.line_no, value: [`cost ${cost === undefined ? 'not known' : `EUR ${cost}`}`, ...(margin === null ? [] : [`margin ${percentText(margin)}`]), `price ${money(l.unit_price)}`].join(' · ') };
@@ -125,6 +126,14 @@ function choicesLine(p: PricingV1): string | null {
   if (!texts.length) return null;
   const all = texts.join('; ');
   return all.length <= CARD_VALUE_MAX ? all : `${texts.length} lines with further quantities or express; see the dashboard`;
+}
+
+/** 'Dimensional report with photos EUR 40.00; First-part inspection report open': the documents on the quote. */
+function documentsLine(p: PricingV1): string | null {
+  const texts = p.lines.flatMap((l) => (l.document ? [`${QUALITY_DOC_NAMES[l.document]} ${l.unit_price === null ? 'open' : money(l.unit_price)}`] : []));
+  const missing = (p.documents?.requested ?? []).filter((k) => !p.lines.some((l) => l.document === k));
+  if (missing.length) texts.push(`asked for but not on this quote: ${missing.map((k) => QUALITY_DOC_NAMES[k]).join(', ')}`);
+  return texts.length ? texts.join('; ').slice(0, CARD_VALUE_MAX) : null;
 }
 
 /** Notice rows of an accepted quote with choices. */
@@ -164,6 +173,8 @@ export function quoteCard(i: QuoteCardInput): CardV1 {
   const costsAt = lines.length;
   const choices = choicesLine(p);
   if (choices) lines.push({ label: 'Choices', value: choices });
+  const documents = documentsLine(p);
+  if (documents) lines.push({ label: 'Documents', value: documents });
   if (margins) lines.push({ label: 'Margin', value: margins });
   lines.push({ label: 'Similar quote lines', value: `${i.similar.lines} (won ${i.similar.won}, lost ${i.similar.lost})${mostAlike(p)}` });
   if (i.notes) lines.push({ label: 'Model notes', value: `${i.notes.assumptions} assumptions, ${i.notes.risks} risks, ${i.notes.suggestions} suggestions` });

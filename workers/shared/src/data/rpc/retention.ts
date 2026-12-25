@@ -5,7 +5,10 @@
 // Roadmap WP 1.4: rows of the notice log older than 90 days are deleted. Roadmap WP 2.1: access links are deleted
 // 30 days after they expired. Roadmap WP 6.4: company profiles past their date, look-up counts older than 90 days,
 // scores older than 13 months and those of deleted requests are deleted. Roadmap WP 7.2: search figures older than
-// 6 months and used Google sign-ins older than one month are deleted. (None of these is counted: the answer keeps
+// 6 months and used Google sign-ins older than one month are deleted. Roadmap WP 6.2: companies that did not answer a
+// first mail are deleted 90 days after it was drafted, those that did after 13 months, each with its drafts; the domain
+// stays in outreach_suppressions, so that nobody is written to twice. Roadmap WP 10.2: companies of the radar are
+// deleted 180 days after they were found. (None of these is counted: the answer keeps
 // the shape its callers know.) One batch; the counts are the rows each statement
 // changed itself (the foreign-key actions of a delete are not counted, as ROW_COUNT does not count them).
 
@@ -53,6 +56,12 @@ export const agentRetentionPurge: RpcSpec = {
       { ...RFQ_SCORE_SWEEP },
       { sql: 'DELETE FROM "gsc_query_stats" WHERE "created_at" < ?', params: [before(addMonths(at, -6))] },
       { sql: 'DELETE FROM "oauth_state_uses" WHERE "used_at" < ?', params: [before(addMonths(at, -1))] },
+      {
+        sql: 'DELETE FROM "outreach_prospects" WHERE "created_at" < ? OR ("created_at" < ? AND "status" <> \'replied\')',
+        params: [before(addMonths(at, -13)), before(new Date(at.getTime() - 90 * DAY_MS))],
+      },
+      { sql: 'DELETE FROM "radar_companies" WHERE "created_at" < ?', params: [before(new Date(at.getTime() - 180 * DAY_MS))] },
+      { sql: 'DELETE FROM "drafts" WHERE "subject_type" = \'outreach_prospect\' AND "subject_id" NOT IN (SELECT "id" FROM "outreach_prospects")', params: [] },
     ]);
     // jsonb key order (shorter keys first).
     return {

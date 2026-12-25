@@ -11,7 +11,8 @@
 //   - Nothing here carries a raw approval token: the dashboard decides with run_id + token_sha256 as read under
 //     staff RLS.
 
-import { isLineOptionsEdit, type LineOptions, type LineOptionsEdit } from '../../workers/shared/src/business/quote-options';
+import { isDocumentEdits, type DocumentEdit, type QualityDoc } from '../../workers/shared/src/business/quality-docs';
+import { isLineOptionsEdit, PRICE_MAX, type LineOptions, type LineOptionsEdit } from '../../workers/shared/src/business/quote-options';
 import type { LinePartnerCost, PartnerPrice } from '../../workers/shared/src/business/partner-cost';
 import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/business/intake-routes';
 
@@ -20,8 +21,8 @@ export const AGENT_API_VERSION = 1 as const;
 export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'order_status' | 'draft' | 'failure' | 'test';
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'calls' | 'start' | 'file' | 'partner-cost';
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'calls', 'start', 'file', 'partner-cost'];
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'calls' | 'chat-questions' | 'directories' | 'start' | 'file' | 'partner-cost';
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'calls', 'chat-questions', 'directories', 'start', 'file', 'partner-cost'];
 
 /** Verb -> Telegram code per card kind (null: dashboard only). */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -85,6 +86,8 @@ export interface QuoteEdits {
   drafts?: { subject?: string; body_text?: string };
   /** Choices of single lines (roadmap WP 2.4). */
   options?: LineOptionsEdit[];
+  /** The quality documents of the quote, all of them (roadmap WP 4.5): one that is missing here comes off it. */
+  documents?: DocumentEdit[];
   /** pricing.revision of the quote the editor showed. */
   revision?: number;
 }
@@ -225,12 +228,74 @@ export interface PhoneCalls {
   more: boolean;
 }
 
+/** What visitors asked the website assistant (GET /api/agent/chat-questions; staff). Same words = one entry. */
+export interface ChatQuestion {
+  /** Without e-mail addresses and telephone numbers. */
+  text: string;
+  language: string;
+  /** Page of the newest one. */
+  page: string | null;
+  count: number;
+  last_at: string;
+  /** How the newest answer came about that did not fail; 'failed' or null: every one failed. Meaning: business/chat-outcome.ts. */
+  outcome: string | null;
+  /** One of the questions suggested under the article. */
+  suggested: boolean;
+}
+
+export interface ChatQuestions {
+  v: 1;
+  ok: true;
+  /** Newest first. */
+  questions: ChatQuestion[];
+  /** There are older ones that are not in the list. */
+  more: boolean;
+}
+
+/** What became of a directory of the curated list (roadmap WP 6.3). expired: its card closed without an answer. */
+export type DirectoryStatus = 'proposed' | 'submitted' | 'declined' | 'listed' | 'expired';
+export const DIRECTORY_STATUSES: readonly DirectoryStatus[] = ['proposed', 'submitted', 'declined', 'listed', 'expired'];
+
+/** The last look at a listed entry. not_readable: refused, no answer or a failure; not_allowed: robots.txt. */
+export type LinkState = 'linked' | 'named' | 'no_link' | 'gone' | 'not_readable' | 'not_allowed';
+
+export interface DirectoryListing {
+  id: string;
+  name: string;
+  country: string;
+  language: string;
+  status: DirectoryStatus;
+  /** Registration page of the directory. */
+  url: string;
+  /** Address of our website for the entry. */
+  site_url: string;
+  text: string;
+  submitted_at: string | null;
+  /** Our entry, as staff typed it in. */
+  listing_url: string | null;
+  /** A LinkState, or null before the first look. */
+  link_state: string | null;
+  link_checked_at: string | null;
+  created_at: string;
+}
+
+/** GET /api/agent/directories (staff); newest first. */
+export interface DirectoryListings {
+  v: 1;
+  ok: true;
+  listings: DirectoryListing[];
+}
+
 export type StartBody =
   | { v: 1; kind: 'quote'; rfq_id: string }
   /** route: staff choose where the mail goes; remember (ADMIN): the same for every later mail of this sender. */
   | { v: 1; kind: 'rfq_intake'; inbound_email_id: string; route?: IntakeRoute; remember?: true }
   | { v: 1; kind: 'test_card' }
-  | { v: 1; kind: 'test_draft' };
+  | { v: 1; kind: 'test_draft' }
+  /** Makes a request of a marketplace card, so that partners can be asked for their cost. instance_id = its id. */
+  | { v: 1; kind: 'marketplace_request'; draft_id: string }
+  /** What became of an entry in a directory, said by staff. listing_url only with 'listed'. instance_id = the listing. */
+  | { v: 1; kind: 'directory_listing'; listing_id: string; status: 'submitted' | 'declined' | 'listed'; listing_url?: string };
 
 export interface StartResult {
   v: 1;
@@ -306,8 +371,9 @@ function optional<T>(x: Obj, key: string, check: (v: unknown) => v is T): boolea
 const isNote = (x: unknown): x is string => isStr(x) && x.length <= NOTE_MAX;
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'revision'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'documents', 'revision'])) return false;
   if (has(x, 'options') && !(Array.isArray(x.options) && x.options.every(isLineOptionsEdit))) return false;
+  if (has(x, 'documents') && !isDocumentEdits(x.documents, PRICE_MAX)) return false;
   if (has(x, 'overrides')) {
     if (!Array.isArray(x.overrides)) return false;
     for (const o of x.overrides) {
@@ -440,6 +506,30 @@ export function isPhoneCalls(x: unknown): x is PhoneCalls {
   return x.v === 1 && x.ok === true && Array.isArray(x.calls) && x.calls.every(isPhoneCallItem) && typeof x.more === 'boolean';
 }
 
+function isChatQuestion(x: unknown): x is ChatQuestion {
+  if (!isObj(x) || !hasOnlyKeys(x, ['text', 'language', 'page', 'count', 'last_at', 'outcome', 'suggested'])) return false;
+  return isStr(x.text) && isStr(x.language) && (x.page === null || isStr(x.page)) && typeof x.count === 'number' && Number.isInteger(x.count) && x.count > 0 && isStr(x.last_at) && (x.outcome === null || isStr(x.outcome)) && typeof x.suggested === 'boolean';
+}
+
+export function isChatQuestions(x: unknown): x is ChatQuestions {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'questions', 'more'])) return false;
+  return x.v === 1 && x.ok === true && Array.isArray(x.questions) && x.questions.every(isChatQuestion) && typeof x.more === 'boolean';
+}
+
+const isStrOrNull = (x: unknown): x is string | null => x === null || isStr(x);
+
+function isDirectoryListing(x: unknown): x is DirectoryListing {
+  if (!isObj(x) || !hasOnlyKeys(x, ['id', 'name', 'country', 'language', 'status', 'url', 'site_url', 'text', 'submitted_at', 'listing_url', 'link_state', 'link_checked_at', 'created_at'])) return false;
+  return (
+    isStr(x.id) && UUID_RE.test(x.id) && [x.name, x.country, x.language, x.url, x.site_url, x.text, x.created_at].every(isStr) &&
+    (DIRECTORY_STATUSES as readonly unknown[]).includes(x.status) && [x.submitted_at, x.listing_url, x.link_state, x.link_checked_at].every(isStrOrNull)
+  );
+}
+
+export function isDirectoryListings(x: unknown): x is DirectoryListings {
+  return isObj(x) && hasOnlyKeys(x, ['v', 'ok', 'listings']) && x.v === 1 && x.ok === true && Array.isArray(x.listings) && x.listings.every(isDirectoryListing);
+}
+
 export function isStartBody(x: unknown): x is StartBody {
   if (!isObj(x) || x.v !== 1) return false;
   switch (x.kind) {
@@ -452,6 +542,13 @@ export function isStartBody(x: unknown): x is StartBody {
         UUID_RE.test(x.inbound_email_id) &&
         optional(x, 'route', isIntakeRoute) &&
         optional(x, 'remember', (r): r is true => r === true && x.route !== undefined)
+      );
+    case 'marketplace_request':
+      return hasOnlyKeys(x, ['v', 'kind', 'draft_id']) && isStr(x.draft_id) && UUID_RE.test(x.draft_id);
+    case 'directory_listing':
+      return (
+        hasOnlyKeys(x, ['v', 'kind', 'listing_id', 'status'], ['listing_url']) && isStr(x.listing_id) && UUID_RE.test(x.listing_id) &&
+        (x.status === 'listed' ? isStr(x.listing_url) && x.listing_url.length <= 500 : (x.status === 'submitted' || x.status === 'declined') && x.listing_url === undefined)
       );
     case 'test_card':
     case 'test_draft':
@@ -483,6 +580,8 @@ export const AGENT_API_GUARDS = {
   FlagStates: isFlagStates,
   ChatContacts: isChatContacts,
   PhoneCalls: isPhoneCalls,
+  ChatQuestions: isChatQuestions,
+  DirectoryListings: isDirectoryListings,
   StartBody: isStartBody,
   StartResult: isStartResult,
   AgentApiErrorBody: isAgentApiErrorBody,
@@ -655,6 +754,8 @@ export interface QuotePricingLine {
   partner_price?: PartnerPrice;
   /** Quantities and speeds the customer can choose from (roadmap WP 2.4). */
   options?: LineOptions;
+  /** This line is a quality document, not a part (roadmap WP 4.5). */
+  document?: QualityDoc;
 }
 
 /** A past quote line like one of this quote. */
@@ -683,6 +784,8 @@ export interface QuotePricing {
   revision?: number;
   /** The amounts the quote was calculated with; the minimum counts once per quote. */
   basis?: { min_order_value: number | null; shipping_flat: number | null };
+  /** What can be put on the quote and what the customer asked for; absent without the flag quote.quality_docs. */
+  documents?: { available: Array<{ kind: QualityDoc; unit_price: number | null; rule_id: string | null }>; requested: QualityDoc[] };
   notes?: { summary?: string; suggestions?: Array<{ line_no: number; reason?: string }> } | null;
 }
 

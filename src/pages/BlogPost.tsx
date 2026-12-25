@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
 import { getSlugT } from "@/i18n";
+import ChatArticleSlot from '@/components/chat/ChatArticleSlot';
+import { chatMarker } from '@/components/chat/chatPages';
 import SEOMeta from "@/components/SEOMeta";
 import NotFound from "@/pages/NotFound";
 import { articleDocumentTitle } from "../../middleware/titles";
@@ -15,7 +17,10 @@ import { blogArticlePath, blogCategoryPath, blogIndexPath, relatedArticles, usab
 import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
 import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
 import { ARTICLE_AUTHOR, authorCopy } from "../../middleware/author";
-import { useServiceSubsText } from "@/lib/serviceSubsText";
+import { loadServiceSubsText, useServiceSubsText } from "@/lib/serviceSubsText";
+import { loadToolsText, toolsOnPage, useToolsText } from "@/lib/tools";
+import { articleTool } from "../../middleware/tools/articles";
+import { toolPath } from "../../middleware/tools/slugs";
 import { serverContentFor } from "@/lib/serverContent";
 
 interface Article {
@@ -37,6 +42,9 @@ interface Article {
   translation_id?: string;
 }
 
+/** Longest wait of an article for the texts of the lines below it. */
+const LINES_WAIT_MS = 2000;
+
 const BlogPost = () => {
   const { lang, slug } = useParams();
   const navigate = useNavigate();
@@ -55,6 +63,9 @@ const BlogPost = () => {
   // Service sub-pages that list this article as related (same as the Worker): their text file loads only then.
   const serviceSubIds = articleServiceSubs(article?.translation_id);
   const subText = useServiceSubsText(serviceSubIds.length > 0 ? listLang : '');
+  // The live calculator of the topic, when the page names it as live (same as the Worker).
+  const toolId = articleTool(article?.translation_id, toolsOnPage());
+  const toolText = useToolsText(toolId ? listLang : '');
   
   // Get translated blog slug for current language
   const getBlogSlug = (langCode: string) => {
@@ -94,6 +105,7 @@ const BlogPost = () => {
   };
 
   const fetchArticle = async () => {
+    const asked = window.location.pathname;
     try {
       setLoading(true);
       setMissing(false);
@@ -124,6 +136,18 @@ const BlogPost = () => {
         setArticle(null);
         setMissing(true);
         return;
+      }
+      // With the calculator line or the assistant on, the texts of the lines above the assistant come first, so that they
+      // are there when the article appears and nothing below them moves.
+      const tool = articleTool(currentArticle.translation_id, toolsOnPage());
+      if (tool || chatMarker()) {
+        const lines = [
+          tool && loadToolsText(blogLang(currentLang)),
+          articleServiceSubs(currentArticle.translation_id).length > 0 && loadServiceSubsText(blogLang(currentLang)),
+        ];
+        await Promise.race([Promise.allSettled(lines), new Promise((done) => setTimeout(done, LINES_WAIT_MS))]);
+        // Another article was opened in the meantime.
+        if (window.location.pathname !== asked) return;
       }
       setArticle(currentArticle);
       // Head tags (hreflang, canonical, JSON-LD) come from the Worker only (rebuild Phase 2 item 2).
@@ -314,10 +338,17 @@ const BlogPost = () => {
                   ))}
                 </p>
               )}
+              {toolId && toolText && (
+                <p className="article-services mt-0 mb-5 text-[16px] leading-[1.55] text-[#E2E8F0]">
+                  {toolText.ui.article}: <Link to={toolPath(listLang, toolId)} className="font-semibold text-white underline underline-offset-2 hover:text-mh-teal">{toolText.tools[toolId].name}</Link>
+                </p>
+              )}
               <Link to={localizedPath(listLang, 'quote')} className="inline-flex items-center min-h-[44px] rounded-[8px] bg-mh-teal px-5 font-bold text-white no-underline transition-colors hover:bg-mh-teal-hover">
                 {cta.button}<ArrowRight aria-hidden="true" className="h-4 w-4 ml-2" />
               </Link>
             </aside>
+
+            <ChatArticleSlot key={article.id} />
 
             {related.length > 0 && (
               <section className="mt-14 rounded-[10px] border border-mh-rule bg-mh-paper p-5 sm:p-8">

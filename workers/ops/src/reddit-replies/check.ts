@@ -24,14 +24,14 @@ export const REPLY_PROBLEMS = {
 } as const;
 export type ReplyProblem = keyof typeof REPLY_PROBLEMS;
 
-const LINK = /https?:|www\.|\]\(|@|(?<![\p{L}\p{N}])\/?[ru]\/\w/iu;
+export const LINK = /https?:|www\.|\]\(|@|(?<![\p{L}\p{N}])\/?[ru]\/\w/iu;
 /** name.ending with any ending of letters; the names of CAD and drawing files are none. */
-const ADDRESS = /[\p{L}\p{N}-]{2,}\.(?!(?:step|stp|iges|igs|dxf|dwg|stl|pdf|sldprt|ipt|prt)(?![\p{L}\p{N}/]))\p{L}{2,}(?![\p{L}\p{N}])/iu;
+export const ADDRESS = /[\p{L}\p{N}-]{2,}\.(?!(?:step|stp|iges|igs|dxf|dwg|stl|pdf|sldprt|ipt|prt)(?![\p{L}\p{N}/]))\p{L}{2,}(?![\p{L}\p{N}])/iu;
 /** One letter before the dot: only known endings, because of abbreviations such as "p.ej". */
-const SHORT_ADDRESS = /(?<![\p{L}\p{N}.])[\p{L}\p{N}]\.(?:com|net|org|eu|io|co|ai|app|dev|me)(?![\p{L}\p{N}])/iu;
-const CURRENCY_CODE = /(?<![\p{L}\p{N}])(?:USD|EUR|GBP|CHF|PLN|SEK|DKK|NOK|HUF|CZK)(?![\p{L}])|\d(?:USD|EUR|GBP|CHF)(?![\p{L}])/u;
+export const SHORT_ADDRESS = /(?<![\p{L}\p{N}.])[\p{L}\p{N}]\.(?:com|net|org|eu|io|co|ai|app|dev|me)(?![\p{L}\p{N}])/iu;
+export const CURRENCY_CODE = /(?<![\p{L}\p{N}])(?:USD|EUR|GBP|CHF|PLN|SEK|DKK|NOK|HUF|CZK)(?![\p{L}])|\d(?:USD|EUR|GBP|CHF)(?![\p{L}])/u;
 /** Money: a sign, a currency by name, or a number with a word that also means something else. */
-const PRICE = /[$£€¥]|(?<![\p{L}])(?:dollars?|dólar(?:es)?|euros?|euroa|bucks|quid|zł|złotych|forint|kč)(?![\p{L}])|\d\s?(?:pounds?(?!\s+(?:of|per\s+square)(?![\p{L}]))|pence|cents?|kr|kronor|kroner)(?![\p{L}])/iu;
+export const PRICE = /[$£€¥]|(?<![\p{L}])(?:dollars?|dólar(?:es)?|euros?|euroa|bucks|quid|zł|złotych|forint|kč)(?![\p{L}])|\d\s?(?:pounds?(?!\s+(?:of|per\s+square)(?![\p{L}]))|pence|cents?|kr|kronor|kroner)(?![\p{L}])/iu;
 const BRAND = /microns?[\s-]*hub/iu;
 /** Lower case or capitalised, never upper case: US, EU and UNS are no pronouns. */
 const PRONOUNS = [

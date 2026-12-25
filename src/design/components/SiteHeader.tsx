@@ -10,8 +10,8 @@ import { MhButton } from './Button';
 import { CONTACT } from '../facts';
 import { HeaderCall } from '@/components/call/HeaderCall';
 import { callOfferOfPage } from '@/lib/callOffer';
-import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV, TOOLS_NAV } from '../nav';
-import { toolsInMenu } from '@/lib/tools';
+import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
+import { toolLinks } from '@/lib/tools';
 import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
@@ -79,8 +79,8 @@ export function SiteHeader() {
       {notEnglish && <span className="sr-only"> {t('mh_nav_in_english', '(in English)')}</span>}
     </>
   );
-  // Only while a calculator is live (roadmap WP 7.6).
-  const resources: ReadonlyArray<{ path: string; key: string; label: string }> = toolsInMenu() ? [...RESOURCES_NAV, TOOLS_NAV] : RESOURCES_NAV;
+  // The calculators and the drawing check, only while they are live (roadmap WP 7.6, 10.1).
+  const resources: ReadonlyArray<{ path: string; key: string; label: string }> = [...RESOURCES_NAV, ...toolLinks(currentLanguage)];
   const materialsActive = location.pathname === materialsHref || location.pathname.startsWith(`${materialsHref}/`);
   const panelLink = (path: string, label: string, desc?: string) => (
     <li key={path}>

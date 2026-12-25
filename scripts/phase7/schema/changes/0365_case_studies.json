@@ -1,0 +1,418 @@
+{
+  "description": "Roadmap WP 7.4: case_study_texts (approved wordings, append-only), case_studies and case_study_photos (server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "case_study_texts",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.4",
+        "notes": [
+          "The approved wordings of the consent to a case study, one row per version and language; never changed or deleted, so what a customer agreed to can be read again. id = '<text_id>.<language>' (consents.text_version). A row is added only by a data migration after the owner approved that wording (approved_at); there is none in the first migration.",
+          "accept_label stands above the button that agrees, rights_label beside the box about the photos."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "text_id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "body",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "accept_label",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "rights_label",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "approved_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "case_study_texts_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "case_study_texts_id_check",
+            "sqlite": "\"id\" = \"text_id\" || '.' || \"language\""
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "case_studies",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.4",
+        "notes": [
+          "One row per order for ever: the question to the customer, the answer, the draft and the published article (src/case-studies in microns-ops).",
+          "order_id is null when the order was erased; the dispatcher then takes the study offline and empties the row. status and reason: shared/src/business/case-studies.ts.",
+          "text_version names the text the customer was shown; the consent itself is the row in consents. allow_*: what he agreed to beyond the text. customer_name: the name as it was shown to him."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "order_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "customer_name",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": "'en'::text"
+          },
+          {
+            "name": "text_version",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "request_draft_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "provider_ref",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "asked_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "answered_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "allow_name",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "allow_logo",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "allow_photos",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "allow_quantity",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "allow_lead_time",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "without_photos",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "draft_no",
+            "type": "integer",
+            "nullable": false,
+            "default": "1"
+          },
+          {
+            "name": "study_draft_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "translation_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "published_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "withdrawn_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "case_studies_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "case_studies_order_key",
+            "columns": [
+              "order_id"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "case_studies_order_id_fkey",
+            "columns": [
+              "order_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "orders",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "SET NULL"
+          },
+          {
+            "name": "case_studies_text_version_fkey",
+            "columns": [
+              "text_version"
+            ],
+            "ref_schema": "public",
+            "ref_table": "case_study_texts",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "NO ACTION"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "case_study_photos",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.4",
+        "notes": [
+          "Photos a customer sent on the answer page, without metadata, in the private store. rights_version names the text of the statement that he holds the rights. They are public only while their study is published; a withdrawal deletes the file and writes deleted_at."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "case_study_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "file_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "content_type",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "size",
+            "type": "integer",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "rights_version",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "case_study_photos_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "case_study_photos_file_key_key",
+            "columns": [
+              "file_key"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "case_study_photos_case_study_id_fkey",
+            "columns": [
+              "case_study_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "case_studies",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "case_studies",
+      "index": {
+        "name": "idx_case_studies_status",
+        "unique": false,
+        "keys": [
+          "status",
+          "updated_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "case_studies",
+      "index": {
+        "name": "idx_case_studies_email",
+        "unique": false,
+        "keys": [
+          "email"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "case_study_photos",
+      "index": {
+        "name": "idx_case_study_photos_study",
+        "unique": false,
+        "keys": [
+          "case_study_id",
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

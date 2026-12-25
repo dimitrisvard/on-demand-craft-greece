@@ -142,6 +142,31 @@ describe('retention', () => {
     expect(w.rows('drafts').map((r) => r.dedupe_key).sort()).toEqual(['kept', 'new', 'old-open']);
   });
 
+  it('the purge deletes companies that did not answer after 90 days, the others after 13 months, each with its drafts (roadmap WP 6.2)', async () => {
+    const { w } = world();
+    const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();
+    const ids: Record<string, string> = Object.fromEntries(['silent-old', 'silent-new', 'answered', 'answered-old'].map((s, i) => [s, `0e000000-0000-4000-8000-00000000000${i}`]));
+    const row = (name: string, days: number, status: string) => ({ id: ids[name], domain: `${name}.example`, source: 'company_leads', company_name: name, country: 'GB', language: 'en', status, created_at: at(days) });
+    await w.insert('outreach_prospects', [row('silent-old', 91, 'closed'), row('silent-new', 89, 'followed_up'), row('answered', 91, 'replied'), row('answered-old', 400, 'replied')]);
+    await w.insert('outreach_suppressions', [{ domain: 'silent-old.example', reason: 'contacted' }]);
+    await w.insert('drafts', [
+      ...['silent-old', 'silent-new'].map((s) => ({ channel: 'outreach_email', source: 'outreach', dedupe_key: s, status: 'approved', title: s, body: 'x', subject_type: 'outreach_prospect', subject_id: ids[s], expires_at: at(0) })),
+      { channel: 'reddit_reply', source: 'x', dedupe_key: 'other', status: 'pending', title: 'other', body: 'x', expires_at: at(0) },
+    ]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('outreach_prospects').map((r) => r.company_name).sort()).toEqual(['answered', 'silent-new']);
+    expect(w.rows('drafts').map((r) => r.title).sort()).toEqual(['other', 'silent-new']);
+    expect(w.rows('outreach_suppressions')).toHaveLength(1);
+  });
+
+  it('the purge deletes companies of the radar after 180 days (roadmap WP 10.2)', async () => {
+    const { w } = world();
+    const row = (name: string, days: number) => ({ source: 'ted_awards', source_ref: name, company_name: name, company_key: name, country: 'SE', status: 'drafted', created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('radar_companies', [row('old', 181), row('new', 179)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('radar_companies').map((r) => r.company_name)).toEqual(['new']);
+  });
+
   it('the purge deletes search figures after 6 months and used sign-ins after one (roadmap WP 7.2)', async () => {
     const { w } = world();
     const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();

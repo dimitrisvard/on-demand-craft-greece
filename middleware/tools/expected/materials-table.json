@@ -1,0 +1,32 @@
+{
+  "tool": "materials-table",
+  "about": "Names of other systems are the nearest counterparts, not a proof that two materials can replace each other.",
+  "sources": [
+    {"name": "Mitsubishi Materials, cross reference", "url": "https://mitsubishicarbide.net:443/contents/mmus/enus/manual/material_cross_reference.pdf"},
+    {"name": "BIKAR-METALLE, data sheets", "url": "https://www.bikar.com/fileadmin/Unterlagen_BIKAR/Unterlagen_BIKAR_eng/datasheets_collection.pdf"},
+    {"name": "Swiss Steel Group, 1.4305", "url": "https://swisssteel-group.com/content-media/documents/Data-Sheets/Stainless-Steel/1.4305_de.pdf"},
+    {"name": "Deutsches Kupferinstitut, CuZn37", "url": "https://cdn.shopify.com/s/files/1/0652/7241/4476/files/Datenblatt_CuZn37.pdf"}
+  ],
+  "cases": [
+    {"input": {"material": "s235jr"}, "expected": {"en": "S235JR", "number": "1.0038", "density_g_cm3": 7.85}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "s355j2"}, "expected": {"en": "S355J2", "number": "1.0577", "density_g_cm3": 7.85}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "c45"}, "expected": {"en": "C45", "number": "1.0503", "aisi": "1045", "jis": "S45C", "density_g_cm3": 7.85}, "tolerance": 0.0, "source": "Mitsubishi Materials, material cross reference list; density: material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "42crmo4"}, "expected": {"en": "42CrMo4", "number": "1.7225", "aisi": "4140", "jis": "SCM440"}, "tolerance": 0.0, "source": "Mitsubishi Materials, material cross reference list; density left out, 7.7 and 7.9 are both published"},
+    {"input": {"material": "1.4301"}, "expected": {"en": "X5CrNi18-10", "number": "1.4301", "aisi": "304", "jis": "SUS304", "density_g_cm3": 7.9}, "tolerance": 0.0, "source": "Mitsubishi Materials, material cross reference list; density: material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "1.4305"}, "expected": {"en": "X8CrNiS18-9", "number": "1.4305", "aisi": "303", "jis": "SUS303", "density_g_cm3": 7.9}, "tolerance": 0.0, "source": "Mitsubishi Materials, material cross reference list; Swiss Steel Group, 1.4305"},
+    {"input": {"material": "1.4404"}, "expected": {"en": "X2CrNiMo17-12-2", "number": "1.4404", "aisi": "316L", "jis": "SUS316L", "density_g_cm3": 8.0}, "tolerance": 0.0, "source": "Mitsubishi Materials, material cross reference list; density: material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "5754"}, "expected": {"en": "EN AW-5754", "number": "3.3535", "aisi": "5754", "density_g_cm3": 2.67}, "tolerance": 0.0, "source": "BIKAR-METALLE, data sheet (EN 485-2, EN 573-3)"},
+    {"input": {"material": "5083"}, "expected": {"en": "EN AW-5083", "number": "3.3547", "aisi": "5083", "jis": "A5083", "density_g_cm3": 2.66}, "tolerance": 0.0, "source": "BIKAR-METALLE, data sheet (EN 485-2, EN 573-3)"},
+    {"input": {"material": "6061"}, "expected": {"en": "EN AW-6061", "number": "3.3211", "aisi": "6061", "jis": "A6061", "density_g_cm3": 2.7}, "tolerance": 0.0, "source": "BIKAR-METALLE, data sheet (EN 485-2, EN 573-3)"},
+    {"input": {"material": "6082"}, "expected": {"en": "EN AW-6082", "number": "3.2315", "aisi": "6082", "density_g_cm3": 2.7}, "tolerance": 0.0, "source": "BIKAR-METALLE, data sheet (EN 485-2, EN 573-3)"},
+    {"input": {"material": "7075"}, "expected": {"en": "EN AW-7075", "number": "3.4365", "aisi": "7075", "jis": "A7075", "density_g_cm3": 2.81}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "cu-etp"}, "expected": {"en": "Cu-ETP (CW004A)", "number": "2.0065", "aisi": "C11000", "jis": "C1100", "density_g_cm3": 8.93}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "cuzn37"}, "expected": {"en": "CuZn37 (CW508L)", "number": "2.0321", "density_g_cm3": 8.44}, "tolerance": 0.0, "source": "Deutsches Kupferinstitut, CuZn37"},
+    {"input": {"material": "cuzn39pb3"}, "expected": {"en": "CuZn39Pb3 (CW614N)", "number": "2.0401", "density_g_cm3": 8.4}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "ti-grade5"}, "expected": {"en": "TiAl6V4", "number": "3.7165", "density_g_cm3": 4.43}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "pom"}, "expected": {"en": "POM", "density_g_cm3": 1.41}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "peek"}, "expected": {"en": "PEEK", "density_g_cm3": 1.3}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "pa12"}, "expected": {"en": "PA 12", "density_g_cm3": 0.93}, "tolerance": 0.0, "source": "material page (middleware/data/materials.ts, which names its sources)"},
+    {"input": {"material": "unknown"}, "expected": null, "source": "not in the list"}
+  ]
+}

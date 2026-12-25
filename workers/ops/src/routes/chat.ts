@@ -1,8 +1,10 @@
-// POST /api/chat in microns-ops (roadmap WP 3.2): the public website assistant. The site (workers/site/src/api/chat.ts)
+// /api/chat in microns-ops (roadmap WP 3.2, 3.3): the public website assistant. The site (workers/site/src/api/chat.ts)
 // has checked origin, burst limit and Turnstile and sends the result in call.chat.
 //
 //   {message, lang, page?, session?}                        answers text/event-stream (events: src/chat/turn.ts)
 //   {session, contact: {email, consent: true, text}}         200 {"ok":true}: the visitor wants to be contacted
+//   GET ?page=<path>                                       200 {"v":1,"questions":[...]}: the suggested questions of an
+//                                                          article (src/content/chat-questions.ts), [] without any
 //
 // Refusals are JSON {error, text?, url?}; `text` is a fixed sentence in the visitor's language, `url` the way to send a
 // drawing:
@@ -26,6 +28,7 @@ import { capNotice, isCapRefusal } from '../chat/caps';
 import { storeContact } from '../chat/contact';
 import { gatewayChatModel, type ChatModel } from '../chat/model';
 import { cleanMessage, redact } from '../chat/redact';
+import { suggestionsFor } from '../content/chat-questions';
 import { answersOn, chatSettings, MESSAGE_MAX_CHARS, type ChatSettings } from '../chat/settings';
 import { fixedText, quotePath } from '../chat/texts';
 import { beginTurn, runTurn, type ChatEvent } from '../chat/turn';
@@ -98,12 +101,19 @@ function sse(waitUntil: (p: Promise<unknown>) => void, work: (send: (e: ChatEven
 
 export async function handleChat(request: Request, env: OpsEnv, call: OpsCall, waitUntil: (p: Promise<unknown>) => void, deps?: ChatDeps): Promise<Response> {
   const notFound = textResponse(404, 'Not Found');
-  if (call.endpoint !== 'chat' || !call.chat?.ipKey || request.method !== 'POST') return notFound;
+  if (call.endpoint !== 'chat' || (request.method !== 'GET' && (!call.chat?.ipKey || request.method !== 'POST'))) return notFound;
   let lang: Lang | undefined;
   try {
     const flag = await readFlag(env, 'agent.chat');
     if (!flag.enabled) return notFound;
     const settings = chatSettings(flag.value);
+
+    if (request.method === 'GET') {
+      const page = cleanPath(new URL(request.url).searchParams.get('page'));
+      if (page === null) return refuse(400, 'invalid_request');
+      const questions = settings.pages === 'services' ? [] : await suggestionsFor((deps?.ports ?? makePorts(env)).db, page);
+      return jsonResponse(200, { v: 1, questions }, { 'Cache-Control': 'public, max-age=300' });
+    }
 
     let body: Record<string, unknown>;
     try {
@@ -122,7 +132,7 @@ export async function handleChat(request: Request, env: OpsEnv, call: OpsCall, w
 
     if (body.contact !== undefined) {
       if (session === null) return refuse(400, 'invalid_request');
-      const r = await storeContact(env, (deps ?? makeDeps()).ports, await sha256(session as string), body.contact);
+      const r = await storeContact(env, (deps ?? makeDeps()).ports, await sha256(session as string), body.contact, settings.contact_text);
       if (r === 'stored') return jsonResponse(200, { ok: true }, NO_STORE);
       if (r === 'failed') return refuse(503, 'unavailable'); // the same request again completes it
       return refuse(r === 'invalid' ? 400 : 409, r === 'invalid' ? 'invalid_request' : r);
@@ -134,14 +144,14 @@ export async function handleChat(request: Request, env: OpsEnv, call: OpsCall, w
     const visitorLang = lang;
     const page = cleanPath(body.page);
     // The site has required the check already; a wiring mistake there must not open the paid part.
-    if (session === null && call.chat.verified !== true) return refuse(403, 'verification_required');
+    if (session === null && call.chat?.verified !== true) return refuse(403, 'verification_required');
 
     const d = deps ?? makeDeps();
     if (!(await covered(d.ports.db, settings, page))) return refuse(403, 'page_not_covered');
 
     const token = (session as string | null) ?? newToken();
     const tenant = env.AGENT_TENANT_ID || DEFAULT_TENANT_ID;
-    const begun = await beginTurn(d.ports.db, { tokenSha256: await sha256(token), fresh: session === null, lang, page, ipKey: call.chat.ipKey }, settings, tenant);
+    const begun = await beginTurn(d.ports.db, { tokenSha256: await sha256(token), fresh: session === null, lang, page, ipKey: call.chat!.ipKey }, settings, tenant);
     if ('refused' in begun) {
       const reason = begun.refused;
       if (isCapRefusal(reason)) {

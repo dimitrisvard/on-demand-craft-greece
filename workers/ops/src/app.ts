@@ -19,11 +19,13 @@ import { textResponse } from '../../shared/src/http/json';
 import { formatLogLine, logLine } from '../../shared/src/http/log';
 import { describeError } from '../../shared/src/compat/vercel-node';
 import { LOG_PREFIX, type OpsHono } from './env';
+import { register as registerCaseStudy } from './case-studies/page';
 import { register as registerQuoteReason } from './outcomes/page';
 import { register as registerAgent } from './routes/agent';
 import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerCallButton } from './routes/call';
 import { register as registerChat } from './routes/chat';
+import { register as registerDrawingCheck } from './routes/drawing-check';
 import { register as registerFundedStartups } from './routes/funded-startups';
 import { register as registerGsc } from './routes/gsc';
 import { register as registerMarketing } from './routes/marketing';
@@ -81,11 +83,13 @@ registerScrape(app);
 registerScanDirectory(app);
 registerAgent(app);
 registerQuoteReason(app);
+registerCaseStudy(app);
 registerPartnerCost(app);
 registerNda(app);
 registerCadCompat(app);
 registerChat(app);
 registerCallButton(app);
+registerDrawingCheck(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));
 

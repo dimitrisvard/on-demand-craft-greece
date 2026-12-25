@@ -52,6 +52,8 @@ export interface ChatSettings {
   day_cents: number;
   month_cents: number;
   min_score: number;
+  /** Id of the consent text the owner approved; null = no contact step. */
+  contact_text: string | null;
 }
 
 const amount = (v: unknown, fallback: number, max = Infinity): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : fallback);
@@ -64,6 +66,7 @@ export function chatSettings(value: Readonly<Record<string, unknown>>): ChatSett
     day_cents: amount(value.max_cost_cents_per_day, DEFAULT_DAY_CENTS),
     month_cents: amount(value[CAP_FIELD], DEFAULT_MONTH_CENTS),
     min_score: amount(value.min_score, DEFAULT_MIN_SCORE, 1),
+    contact_text: typeof value.contact_text === 'string' ? value.contact_text : null,
   };
 }
 

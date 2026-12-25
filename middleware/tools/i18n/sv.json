@@ -17,11 +17,13 @@
     "range": "{from} till {to}",
     "quote": "Begär offert med dessa värden",
     "quoteHint": "Värdena du har angett följer med till offertformuläret.",
+    "quoteHintQuantity": "Bara antalet följer med till offertformuläret, inte dina belopp.",
     "from": "Från kalkylatorn",
     "ctaTitle": "Ska detaljen tillverkas?",
     "ctaText": "Skicka din ritning eller 3D-modell. Du får en offert på din detalj direkt från tillverkaren.",
     "contact": "Prata med en ingenjör",
-    "notOffer": "Detta är en uppskattning, inte ett anbud."
+    "notOffer": "Detta är en uppskattning, inte ett anbud.",
+    "article": "Kalkylator i samma ämne"
   },
   "families": {
     "steel": "Stål",
@@ -35,7 +37,95 @@
   "words": {
     "clearance": "Spelpassning",
     "transition": "Mellanpassning",
-    "interference": "Greppassning"
+    "interference": "Greppassning",
+    "transverse": "Tvärs",
+    "parallel": "Längs",
+    "from_mm": "Millimeter",
+    "from_inch": "Tum",
+    "from_fraction": "Bråkdel av tum",
+    "from_gauge": "Gaugenummer",
+    "gauge_steel": "Stål",
+    "gauge_stainless": "Rostfritt stål",
+    "gauge_aluminium": "Aluminium",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "N-klass",
+    "from_cutting_speed": "Skärhastighet",
+    "from_spindle_speed": "Spindelvarvtal",
+    "fit_fine": "Fin",
+    "fit_medium": "Medel",
+    "fit_coarse": "Grov",
+    "own_value": "Eget värde",
+    "round_bar": "Rundstång",
+    "square_bar": "Fyrkantstång",
+    "flat_bar": "Plattstång",
+    "hex_bar": "Sexkantstång",
+    "round_tube": "Runt rör",
+    "rect_tube": "Rektangulärt rör",
+    "plate": "Platta eller plåt",
+    "item_taper_pin": "Konisk pinne",
+    "item_parallel_pin": "Cylindrisk pinne",
+    "item_slotted_cheese": "Spårskruv med cylinderhuvud",
+    "item_slotted_pan": "Spårskruv med kullrigt huvud",
+    "item_split_pin": "Saxpinne",
+    "item_washer": "Bricka",
+    "item_spring_washer": "Fjäderbricka",
+    "item_thin_nut": "Låg sexkantmutter",
+    "item_retaining_ring": "Spårring för axel",
+    "item_coach_bolt": "Vagnsbult",
+    "item_socket_cap": "Insexskruv med cylinderhuvud",
+    "item_set_screw": "Stoppskruv med insex",
+    "item_hex_bolt": "Sexkantskruv med stam",
+    "item_hex_screw": "Sexkantskruv, helgängad",
+    "item_hex_nut": "Sexkantmutter",
+    "item_slotted_countersunk": "Spårskruv med försänkt huvud",
+    "item_cross_countersunk": "Krysskruv med försänkt huvud",
+    "item_lock_nut": "Låsmutter",
+    "item_spring_pin": "Fjädrande rörpinne",
+    "item_toothed_washer": "Tandbricka",
+    "item_flange_bolt": "Flänsskruv med sexkant",
+    "item_flange_nut": "Flänsmutter med sexkant",
+    "item_tapping_screw": "Plåtskruv",
+    "item_cross_pan": "Krysskruv med kullrigt huvud",
+    "item_socket_countersunk": "Insexskruv med försänkt huvud",
+    "item_large_washer": "Stor bricka",
+    "no_iso": "Inget i de använda listorna",
+    "use_frames": "stativ och svetsade konstruktioner",
+    "use_shafts": "axlar och tappar",
+    "use_gear_shafts": "kugghjul och hårt belastade axlar",
+    "use_food": "livsmedelsutrustning och höljen",
+    "use_turned": "svarvade detaljer",
+    "use_marine": "marin och kemisk utrustning",
+    "use_tanks": "tankar och fordonspåbyggnader",
+    "use_housings": "höljen och fästen",
+    "use_machine_parts": "maskindelar och ramar",
+    "use_light_strong": "lätta delar med hög last",
+    "use_busbars": "strömskenor och kontakter",
+    "use_formed": "formade delar och fjädrar",
+    "use_fittings": "armaturer och svarvade detaljer",
+    "use_aerospace": "flyg och motorsport",
+    "use_sliding": "kugghjul och glidande delar",
+    "use_hot_seals": "tätningar och delar för hög temperatur",
+    "use_prototypes": "prototyper och små serier",
+    "machining": "skärande bearbetning",
+    "sheet_metal": "plåtbearbetning",
+    "moulding": "formsprutning",
+    "printing_3d": "3D-utskrift",
+    "cnc-milling": "CNC-fräsning",
+    "turning": "CNC-svarvning",
+    "sheet-metal": "Plåtbearbetning",
+    "laser-cutting": "Laserskärning",
+    "3d-printing": "3D-utskrift",
+    "injection-molding": "Formsprutning",
+    "by_size": "Råämnets mått",
+    "by_weight": "Råämnets vikt",
+    "no_finish": "Ingen behandling",
+    "anodizing": "Anodisering",
+    "powder-coating": "Pulverlackering",
+    "galvanizing": "Varmförzinkning",
+    "black-finishing": "Svartoxidering",
+    "passivating": "Passivering",
+    "nickel-plating": "Förnickling"
   },
   "labels": {
     "thickness_mm": "Plåttjocklek",
@@ -73,7 +163,118 @@
     "pitch_diameter_mm": "Medeldiameter (d₂)",
     "minor_diameter_mm": "Innerdiameter (d₁)",
     "root_diameter_mm": "Kärndiameter (d₃)",
-    "stress_area_mm2": "Spänningsarea (Aₛ)"
+    "stress_area_mm2": "Spänningsarea (Aₛ)",
+    "linear_class": "Toleransklass för längdmått",
+    "geometric_class": "Toleransklass för form och läge",
+    "linear_tolerance_mm": "Tillåtet avmått",
+    "size_limits_mm": "Minsta och största mått",
+    "edge_tolerance_mm": "Radie och fas",
+    "angle_tolerance": "Vinkel",
+    "flatness_mm": "Rakhet och planhet",
+    "perpendicularity_mm": "Vinkelräthet",
+    "symmetry_mm": "Symmetri",
+    "runout_mm": "Kast",
+    "tensile_mpa": "Draghållfasthet (Rm)",
+    "bend_length_mm": "Bocklängd",
+    "die_opening_mm": "V-öppning (V)",
+    "force_kn": "Bockningskraft",
+    "force_per_metre_kn": "Kraft per meter",
+    "die_suggested_mm": "Vanlig V-öppning",
+    "formed_radius_mm": "Innerradie som uppstår",
+    "min_leg_mm": "Kortaste ben, utvändigt",
+    "bend_grade": "Stålsort eller legering",
+    "bend_direction": "Bocklinje mot valsriktningen",
+    "min_radius_mm": "Minsta innerradie",
+    "radius_factor": "Radie delad med tjocklek",
+    "hole_distance_mm": "Hålkant till bock, minst",
+    "convert_from": "Omvandla från",
+    "length_in_mm": "Längd i mm",
+    "length_in_inch": "Längd i tum",
+    "inch_whole": "Hela tum",
+    "inch_top": "Täljare",
+    "inch_bottom": "Nämnare",
+    "gauge_system": "Gauge för",
+    "gauge": "Gaugenummer",
+    "result_mm": "Millimeter",
+    "result_inch": "Tum",
+    "result_fraction": "Närmaste bråk",
+    "fraction_error_mm": "Bråkets avvikelse",
+    "n_grade": "N-klass",
+    "tool_diameter_mm": "Verktygsdiameter",
+    "cutting_speed_m_min": "Skärhastighet",
+    "spindle_speed_rpm": "Spindelvarvtal",
+    "teeth": "Antal tänder",
+    "feed_per_tooth_mm": "Matning per tand",
+    "depth_mm": "Skärdjup",
+    "width_cut_mm": "Skärbredd",
+    "feed_mm_min": "Matningshastighet",
+    "removal_cm3_min": "Avverkningsvolym",
+    "hardness_scale": "Skala",
+    "hardness_value": "Värde",
+    "screw_size": "Skruvstorlek",
+    "hole_fit": "Passning",
+    "clearance_hole_mm": "Frigående hål",
+    "counterbore_diameter_mm": "Diameter för planförsänkning",
+    "counterbore_depth_mm": "Djup för planförsänkning",
+    "countersink_diameter_mm": "Diameter för konisk försänkning",
+    "strength_class": "Hållfasthetsklass",
+    "friction": "Friktionstal (µ)",
+    "torque_nm": "Åtdragningsmoment",
+    "preload_kn": "Förspänningskraft",
+    "alpha_um_m_k": "Längdutvidgningskoefficient (α)",
+    "from_c": "Starttemperatur",
+    "to_c": "Sluttemperatur",
+    "change_mm": "Längdändring",
+    "new_length_mm": "Ny längd",
+    "shape": "Form",
+    "diameter_mm": "Ytterdiameter",
+    "across_flats_mm": "Nyckelvidd",
+    "height_mm": "Höjd",
+    "wall_mm": "Väggtjocklek",
+    "mass_per_metre_kg": "Vikt per meter",
+    "major_diameter_mm": "Ytterdiameter (d)",
+    "threads_per_inch": "Gängor per tum",
+    "bore_mm": "Hål, invändig gänga",
+    "gauge_length_mm": "Mätlängd",
+    "useful_length_mm": "Användbar gänglängd",
+    "surface_total_m2": "Total yta",
+    "surface_piece_dm2": "Yta per detalj",
+    "surface_per_metre_m2": "Utvändig yta per meter",
+    "din_number": "DIN-nummer",
+    "iso_number": "ISO- eller EN-nummer",
+    "iso_status": "ISO- eller EN-nummer",
+    "fastener_item": "Del",
+    "setup_eur": "Ställkostnad per serie",
+    "piece_eur": "Kostnad per detalj utan ställ",
+    "unit_cost_eur": "Kostnad per detalj",
+    "batch_cost_eur": "Kostnad för serien",
+    "setup_share_eur": "Ställandel per detalj",
+    "setup_share_percent": "Ställandel",
+    "en_name": "EN-namn",
+    "material_number": "Materialnummer",
+    "typical_use": "Vanlig användning",
+    "suited_process": "Lämplig process",
+    "price_band_eur_kg": "Prisspann",
+    "price_band_date": "Datum för prisspannet",
+    "price_process": "Process",
+    "price_basis": "Ange som",
+    "raw_weight_kg": "Vikt för ett råämne",
+    "price_finish": "Ytbehandling",
+    "unit_range_eur": "Per detalj",
+    "raw_weight_total_kg": "Råmaterial totalt",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +351,263 @@
         "Grovgänga",
         "Fingänga"
       ]
+    },
+    "general-tolerances": {
+      "name": "Generella toleranser",
+      "title": "Generella toleranser ISO 2768: kalkylator",
+      "description": "Tillåtna avmått enligt ISO 2768-1 och ISO 2768-2 för längder, kanter, vinklar, planhet, vinkelräthet, symmetri och kast, med hela längdtabellen.",
+      "h1": "Generella toleranser enligt ISO 2768",
+      "lead": "Ange ett basmått och klassen på ritningen, till exempel mK. Du får avmåttet och båda gränsmåtten.",
+      "formula": "N är basmåttet och t avmåttet för dess måttområde. Ett mått i slutet av ett område hör till det lägre området.",
+      "notes": [
+        "En tolerans vid själva måttet går alltid före. Vinkelvärdet gäller en vinkel vars kortare sida har basmåttet.",
+        "ISO 2768-2 drogs tillbaka 2021 och ersattes av ISO 22081. Många ritningar anger den ännu, därför finns värdena kvar här upp till 3000 mm."
+      ],
+      "charts": [
+        "Tillåtna avmått för längder"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Bockningskraft",
+      "title": "Beräkna bockningskraft i kantpress",
+      "description": "Bockningskraft vid fribockning från tjocklek, draghållfasthet, bocklängd och V-öppning, med vanlig dyna, innerradie och kortaste ben.",
+      "h1": "Beräkna bockningskraft",
+      "lead": "Se hur mycket kraft bocken kräver, vilken dyna som är vanlig och hur kort benet får vara.",
+      "formula": "F är kraften i newton, Rm draghållfastheten, s tjockleken, l bocklängden och V dynans öppning. Radie och kortaste ben följer av dynan.",
+      "notes": [
+        "Formeln gäller fribockning i 90°. Bottenbockning och prägling kräver mer kraft.",
+        "Levererad plåt är ofta starkare än standardens minimum. Lämna marginal.",
+        "Det kortaste benet är ett riktvärde från publicerade bockningsguider. Verkstaden som bockar detaljen avgör."
+      ],
+      "charts": [
+        "Kraft och dyna efter tjocklek, för angiven hållfasthet"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Minsta bockningsradie",
+      "title": "Minsta bockningsradie för plåt: tabell",
+      "description": "Minsta innerradie vid kallbockning av konstruktionsstål och aluminium efter tjocklek och valsriktning, och hur långt ett hål ska ligga från bocken.",
+      "h1": "Minsta bockningsradie",
+      "lead": "Välj material och tjocklek. Du får den minsta rekommenderade innerradien och avståndet ett hål bör hålla.",
+      "formula": "a är avståndet från hålkanten till bockens början, s tjockleken och r innerradien.",
+      "notes": [
+        "Radierna är de rekommenderade minsta värdena för kallbockning i 90° enligt EN 10025-2 och EN 485-2. En bock längs valsriktningen kräver ofta större radie.",
+        "Hålavståndet är en tumregel från konstruktionsguider. Hål närmare bocken kan dras ur form."
+      ],
+      "charts": [
+        "Minsta innerradie efter tjocklek och material"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Omvandla gauge och tum",
+      "title": "Omvandla gauge och tum till mm",
+      "description": "Omvandla gaugenummer för plåt, tum och bråkdelar av tum till millimeter och tillbaka, med tabeller för stål, rostfritt stål och aluminium.",
+      "h1": "Gauge, tum och bråk till mm",
+      "lead": "Räkna om ett gaugenummer, ett värde i tum eller ett bråk till millimeter, eller tvärtom.",
+      "formula": "En tum är exakt 25,4 mm. Den andra raden ger tjockleken för aluminium med gaugenummer n.",
+      "notes": [
+        "Samma gaugenummer är olika tjocklek för stål, rostfritt stål och aluminium. Förzinkad plåt har en egen serie som inte finns här.",
+        "Skriv tjockleken i millimeter på ritningen så uppstår inga tvivel."
+      ],
+      "charts": [
+        "Gaugenummer i mm",
+        "Bråkdelar av tum i mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Ytjämnhet",
+      "title": "Omvandla ytjämnhet: Ra, Rz och N-klass",
+      "description": "Räkna om Ra till Rz, till mikrotum och till N-klasser. Med tabell från N1 till N12 och förklaring till varför Ra och Rz inte går att räkna om exakt.",
+      "h1": "Ytjämnhet: Ra, Rz och N-klass",
+      "lead": "Räkna om ett ytjämnhetsvärde från en äldre eller utländsk ritning.",
+      "formula": "Det finns ingen exakt omräkning mellan Ra och Rz. Intervallet är det vanliga för bearbetade ytor.",
+      "notes": [
+        "Rz beror på process och profil. Kräver ritningen Rz måste Rz mätas.",
+        "Den N-klass som visas är den grövsta som ännu klarar ditt värde."
+      ],
+      "charts": [
+        "N-klasser med Ra och Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Skärhastighet och matning",
+      "title": "Beräkna skärhastighet, varvtal och matning",
+      "description": "Beräkna varvtal från skärhastighet eller tvärtom, med matningshastighet och avverkningsvolym vid fräsning. Formler och varvtalstabell.",
+      "h1": "Skärhastighet, varvtal och matning",
+      "lead": "Ange verktyg och skärdata. Du får varvtal, matning och avverkningsvolym.",
+      "formula": "n är varvtalet, v_c skärhastigheten, D verktygets diameter, f_z matningen per tand, z antalet tänder, a_p skärdjupet och a_e skärbredden.",
+      "notes": [
+        "Ta skärhastighet och matning per tand från verktygstillverkarens data. Den här sidan rekommenderar inga värden.",
+        "Vid svarvning är D arbetsstyckets diameter."
+      ],
+      "charts": [
+        "Varvtal i 1/min efter diameter och skärhastighet"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Omvandla hårdhet",
+      "title": "Omvandla hårdhet: HRC, HV, HB, HRB",
+      "description": "Räkna om stålets hårdhet i Rockwell, Vickers och Brinell och läs av draghållfastheten. Ungefärliga värden enligt ISO 18265 med tabell.",
+      "h1": "Omvandla hårdhet: HRC, HV, HB och draghållfasthet",
+      "lead": "Ange en hårdhet i en skala och läs av den i de andra.",
+      "formula": "Kalkylatorn använder punkter ur omräkningstabellen och drar raka linjer mellan dem.",
+      "notes": [
+        "Tabellen gäller olegerat och låglegerat stål. Andra material följer andra samband.",
+        "Varje omräkning är ungefärlig. Anger ritningen en skala ska du prova i den skalan."
+      ],
+      "charts": [
+        "Hårdhet och draghållfasthet för stål"
+      ]
+    },
+    "screw-holes": {
+      "name": "Skruvhål",
+      "title": "Frigående hål och försänkning: tabell",
+      "description": "Frigående hål enligt ISO 273 för M1,6 till M36, planförsänkningar för insexskruv och 90° försänkningar för skruv med försänkt huvud.",
+      "h1": "Frigående hål och försänkningar",
+      "lead": "Välj skruvstorlek och läs av hålen till ritningen.",
+      "formula": "ISO 273 ger frigående hål i tre passningar. Planförsänkningen passar insexskruv med cylinderhuvud, den koniska passar insexskruv med försänkt huvud.",
+      "notes": [
+        "Den koniska försänkningen anges för M3 till M20 med vinkeln 90°.",
+        "Planförsänkningens djup rymmer skallen utan bricka. Lägg till brickans tjocklek om du använder en."
+      ],
+      "charts": [
+        "Hålmått efter skruvstorlek"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Åtdragningsmoment",
+      "title": "Åtdragningsmoment för metrisk skruv: tabell",
+      "description": "Åtdragningsmoment och förspänningskraft för skruv M4 till M30 i klass 8.8, 10.9 och 12.9 enligt VDI 2230, för det friktionstal du anger.",
+      "h1": "Åtdragningsmoment för metrisk skruv",
+      "lead": "Välj storlek och hållfasthetsklass och ange friktionen. Du får momentet och den förspänningskraft det ger.",
+      "formula": "F är förspänningskraften och M momentet. Skruven utnyttjas till 90 % av sträckgränsen. µ är friktionen i gängan och under skallen.",
+      "notes": [
+        "Värdena gäller sexkantskruv med grov gänga och medelstora frigående hål.",
+        "Det är riktvärden. Friktionen ändrar förspänningen kraftigt. Ett förband som är viktigt för säkerheten kräver en egen beräkning enligt VDI 2230."
+      ],
+      "charts": [
+        "Åtdragningsmoment för angiven friktion"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Värmeutvidgning",
+      "title": "Beräkna värmeutvidgning för metaller",
+      "description": "Längdändring för detaljer av stål, rostfritt stål, aluminium, koppar och mässing vid temperaturändring, med koefficient och tabell per meter.",
+      "h1": "Beräkna värmeutvidgning",
+      "lead": "Se hur mycket en detalj växer eller krymper när temperaturen ändras.",
+      "formula": "α är längdutvidgningskoefficienten, L längden och T temperaturen.",
+      "notes": [
+        "Koefficienterna är medelvärden mellan ungefär 20 och 100 °C.",
+        "För plast anger du värdet från databladet. Det skiljer mycket mellan olika sorter."
+      ],
+      "charts": [
+        "Ändring i mm per meter längd"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Vikt för stång och rör",
+      "title": "Beräkna vikt för stång och rör",
+      "description": "Vikt för rund-, fyrkant-, platt- och sexkantstång och för rör i stål, rostfritt stål, aluminium, kopparlegeringar och plast.",
+      "h1": "Beräkna vikt för stång och rör",
+      "lead": "Välj form och material och ange måtten. Du får vikten per detalj, per meter och totalt.",
+      "formula": "A är tvärsnittet, l längden, ρ densiteten, d en diameter, s nyckelvidden och t väggtjockleken.",
+      "notes": [
+        "Rektangulära rör räknas med skarpa hörn. Verkliga rör har rundade hörn och väger något mindre.",
+        "Densiteterna kommer från våra materialsidor och från databladen i materialtabellen."
+      ],
+      "charts": [
+        "Vikt per meter för massiv stång"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Rörgängor",
+      "title": "Tabell för rörgängor G och R",
+      "description": "Mått för rörgängor G enligt ISO 228-1 och R enligt ISO 7-1: ytter-, medel- och innerdiameter, gängor per tum, hål och mätlängd.",
+      "h1": "Rörgängor G och R",
+      "lead": "Välj en gänga och läs av alla mått i millimeter.",
+      "formula": "z är antalet gängor per tum och d ytterdiametern. R är konisk, 1 till 16, och diametrarna gäller i mätplanet.",
+      "notes": [
+        "G är en cylindrisk gänga och behöver en tätning. R är en konisk utvändig gänga som tätar i gängan.",
+        "Storleken i tum är ett namn och ingen diameter. G 1/2 mäter ungefär 21 mm."
+      ],
+      "charts": [
+        "Gänga G enligt ISO 228-1",
+        "Gänga R enligt ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Yta",
+      "title": "Beräkna yta för ytbehandling",
+      "description": "Yta för plattor, stänger och rör i kvadratdecimeter och kvadratmeter, för anodisering, plätering, pulverlackering och målning.",
+      "h1": "Yta för ytbehandling",
+      "lead": "Ytbehandling prissätts ofta efter yta. Här får du ytan för enkla detaljer i dm² och m².",
+      "formula": "l är längden, b bredden, s tjockleken, d ytterdiametern och t väggtjockleken.",
+      "notes": [
+        "Alla sidor räknas, för ett rör även insidan och båda ändarna.",
+        "Hål och urtag ingår inte. En kvadratdecimeter är 100 cm²."
+      ],
+      "charts": [
+        "Utvändig yta för rundstång och rör"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN och ISO för skruv",
+      "title": "DIN till ISO för skruvar och muttrar",
+      "description": "Hitta den ISO- eller EN-standard som ersatte en DIN-standard för skruvar, muttrar, brickor och pinnar, med ändrade nyckelvidder.",
+      "h1": "DIN- och ISO-nummer för fästelement",
+      "lead": "Ritningen anger ett DIN-nummer och leverantören ett ISO-nummer? Slå upp paret här.",
+      "formula": "De här fyra storlekarna har en annan nyckelvidd i ISO-standarderna för sexkantskruv och mutter.",
+      "notes": [
+        "Ett nytt nummer är inte alltid samma del. Jämför nyckelvidd, skallhöjd och hållfasthetsklass innan du blandar.",
+        "Varje par finns i minst två publicerade listor. Ett streck betyder att listorna inte anger någon efterföljare."
+      ],
+      "charts": [
+        "DIN-nummer och deras efterföljare"
+      ]
+    },
+    "price-break": {
+      "name": "Mängdpris",
+      "title": "Kostnad per detalj efter antal",
+      "description": "Se hur kostnaden per detalj sjunker när ställkostnaden fördelas på en större serie. Med dina egna siffror, inget sparas.",
+      "h1": "Kostnad per detalj efter antal",
+      "lead": "Ställtiden kostar lika mycket för en detalj som för hundra. Ange egna siffror och se vad en större serie sparar.",
+      "formula": "k är kostnaden per detalj, R ställkostnaden, n antalet detaljer och e kostnaden för en detalj utan ställ.",
+      "notes": [
+        "Alla belopp är dina egna siffror. De skickas inte till oss, inte ens med en förfrågan.",
+        "Lägre materialpris vid stora mängder ingår inte."
+      ],
+      "charts": [
+        "Kostnad per detalj efter seriestorlek"
+      ]
+    },
+    "materials-table": {
+      "name": "Materialtabell",
+      "title": "Materialtabell: EN, DIN, AISI och JIS",
+      "description": "Vanliga stål, rostfria stål, aluminium, kopparlegeringar och plaster med namn i EN, DIN, AISI och JIS, densitet, användning och process.",
+      "h1": "Materialtabell med namn i EN, DIN, AISI och JIS",
+      "lead": "Slå upp vad ett material heter i en annan standard, hur tungt det är och vad det används till.",
+      "formula": "Vikten m för en detalj är volymen V gånger densiteten ρ.",
+      "notes": [
+        "Namn i andra system är de närmaste motsvarigheterna. Sammansättning och hållfasthet skiljer i detaljer. Kontrollera intyget innan du byter.",
+        "Ett streck betyder att vi inte har något bekräftat namn eller värde."
+      ],
+      "charts": [
+        "Namn och densitet",
+        "Vanlig användning och lämplig process"
+      ]
+    },
+    "price-range": {
+      "name": "Prisintervall",
+      "title": "Prisintervall för detaljer på beställning",
+      "description": "Ungefärligt prisintervall för detaljer på beställning från process, material, mått eller vikt, antal och ytbehandling. En uppskattning, inget anbud.",
+      "h1": "Prisintervall för din detalj",
+      "lead": "En första uppfattning om priset innan du skickar en ritning.",
+      "formula": "R är ställkostnaden, n antalet detaljer, m råämnets vikt och f satsen för process, material och ytbehandling. Varje värde har en nedre och en övre gräns.",
+      "notes": [
+        "Detta är ett ungefärligt intervall och inte ett anbud. Form, toleranser, förpackning och leverans ingår inte.",
+        "Priset som gäller står i vår offert på din ritning."
+      ],
+      "charts": []
     }
   }
 }

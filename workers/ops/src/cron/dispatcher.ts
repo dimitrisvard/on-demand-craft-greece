@@ -22,7 +22,7 @@
 //                 parked_reason cleared, only while still waiting) and their Telegram card loses its buttons
 //   draft_repair  cards of deleted drafts are closed; a claimed draft card that has not moved for an hour comes back
 //                 (src/drafts/)
-//   drafts        drafted texts nobody answered for 7 days -> 'expired' (src/drafts/), without a reminder
+//   drafts        drafted texts nobody answered in time (7 days, or what the producer set) -> 'expired' (src/drafts/), without a reminder
 //   order_mails   mails about orders whose event got lost, requests for a rating and reorder reminders that are due
 //                 (src/orders/); skipped while agent.order_updates is off
 //   notices       what the quiet hours held, once they are over (src/notify/digest.ts)
@@ -31,6 +31,10 @@
 //                 -> agent-events 'rfq-suggest' (src/rfq-suggest/); nothing is read while agent.rfq_suggest is off
 //   reddit_replies  Reddit leads of the last 48 hours scored medium or high without a drafted reply -> agent-events
 //                 'reddit-reply' (src/reddit-replies/); nothing is read while value.alert_mail of agent.growth.reddit is off
+//   case_studies  orders delivered value.days ago -> a card that asks whether the customer may be asked for a case study
+//                 (src/case-studies/); nothing is read while agent.case_studies is off or its text is not approved
+//   case_study_drafts  a yes with photos -> agent-events 'case-study'
+//   case_studies_offline  what a withdrawn consent or an erased order left behind; runs with the flag off, too
 //   partner_reminders  one mail to a partner who has not answered for 24 hours (src/partner-cost/service.ts)
 //   nda_mails     mails with an accepted non-disclosure agreement that are still open (src/nda/index.ts)
 //   stuck CAD     cad_jobs 'dispatched' or 'running' for more than 30 minutes -> 'dead_letter' (only while still in
@@ -41,6 +45,8 @@
 //                 counters, turns a stopped Worker left open. Not gated: it runs with agent.chat off, too
 //   phone         calls nobody closed, recordings still to be fetched or deleted, and the retention of recordings, notes
 //                 and calls (src/phone/upkeep.ts). Not gated: it runs with agent.voice off, too
+//   drawing_checks  files, results and mail rows of the free drawing check after one day (src/drawing-check/). Not
+//                 gated: it runs with site.drawing_check off, too
 //   poller        cron/gmail-poller.ts (its own run row, agent quote.reply_poller), last, so every other job of the
 //                 tick has finished before it reads mail
 // Rules
@@ -62,10 +68,13 @@ import type { Db } from '../db/postgrest';
 import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
 import { startIntakeFor } from '../entrypoints/mail-ingest';
+import { cleanChecks } from '../drawing-check/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { deliverPending } from '../nda/index';
 import { releaseHeld } from '../notify/digest';
 import { announceFailedRuns } from '../notify/failed-runs';
+import { proposeStudies, queueStudies } from '../case-studies/index';
+import { sweepOffline } from '../case-studies/offline';
 import { sweepOrders } from '../orders/index';
 import { sendReminders } from '../partner-cost/service';
 import { phoneUpkeep } from '../phone/upkeep';
@@ -105,11 +114,15 @@ export interface DispatcherReport {
   failed_runs_named: number;
   suggestions_queued: number;
   reddit_replies_queued: number;
+  case_studies_proposed: number;
+  case_studies_queued: number;
+  case_studies_offline: number;
   partner_reminders: number;
   nda_mails: number;
   cad_dead_lettered: number;
   chats_deleted: number;
   calls_deleted: number;
+  drawing_checks_deleted: number;
   errors: string[];
 }
 
@@ -117,7 +130,7 @@ export interface DispatcherReport {
 export function flagKeyFor(agent: string): AgentFlagKey | null {
   if (agent === 'quote.reply_poller') return 'agent.quote';
   const key = `agent.${agent}`;
-  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest', 'agent.site_repair', 'agent.translation_check', 'agent.missing_info'];
+  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest', 'agent.site_repair', 'agent.translation_check', 'agent.missing_info', 'agent.techpilot', 'agent.case_studies', 'agent.directories', 'agent.social_drafts'];
   return (known as readonly string[]).includes(key) ? (key as AgentFlagKey) : null;
 }
 
@@ -370,7 +383,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, calls_deleted: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -386,8 +399,12 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['nda_mails', async () => { report.nda_mails = await deliverPending(env, ports, now); }],
     ['suggest', async () => { report.suggestions_queued = await queueSuggestions(env, ports, now); }],
     ['reddit_replies', async () => { report.reddit_replies_queued = await queueRedditReplies(env, ports, now); }],
+    ['case_studies_offline', async () => { report.case_studies_offline = await sweepOffline(env, ports, now); }],
+    ['case_studies', async () => { report.case_studies_proposed = await proposeStudies(env, ports, now); }],
+    ['case_study_drafts', async () => { report.case_studies_queued = await queueStudies(env, ports, now); }],
     ['chat_cleanup', async () => { report.chats_deleted = Number((await ports.db.rpc<{ sessions_deleted?: number }>('chat_cleanup', { p_now: now.toISOString() }))?.sessions_deleted ?? 0); }],
     ['phone', async () => { report.calls_deleted = (await phoneUpkeep(env, ports, now)).calls_deleted; }],
+    ['drawing_checks', async () => { report.drawing_checks_deleted = await cleanChecks(ports.db, env.PRIVATE_FILES, now); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {
       const p = await gmailPollerTick(env, controller, { ports });

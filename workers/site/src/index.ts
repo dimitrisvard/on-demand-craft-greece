@@ -10,6 +10,9 @@
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
 //      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
 //   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
+//      /api/case-study/* (src/api/case-study.ts)   answer page of a case study, from ops over OPS
+//      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
+//      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
 //      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
@@ -43,9 +46,11 @@ import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
 import { CALL_PATH } from '../../shared/src/business/call-button';
 import { handleCall } from './api/call';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
+import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
+import { CASE_STUDY_PATH, CASE_STUDY_PHOTO_PATH, handleCaseStudyPage, handleCaseStudyPhoto } from './api/case-study';
 import { handleQuoteReason } from './api/quote-reason';
 import { pathForLog } from './api/signed-claim';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
@@ -149,8 +154,16 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === TOOLS_PATH) return await handleTools(request, env);
     // 3a5. Website assistant (src/api/chat.ts); with the flag off the path is an unknown /api path like any other.
     if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
+    // 3a5b. Free drawing check (src/api/drawing-check.ts); with the flag off an unknown /api path as well.
+    if (isDrawingCheckPath(url.pathname) && (await drawingCheckEnabled(env))) return await handleDrawingCheck(request, env);
     // 3a6. Answer links of a quote's closing question (src/api/quote-reason.ts).
     if (url.pathname.startsWith(REASON_PATH)) return await handleQuoteReason(request, env);
+    // 3a6b. The answer page of a case study; its photos once it is published, else the path continues below.
+    if (url.pathname.startsWith(CASE_STUDY_PATH)) return await handleCaseStudyPage(request, env);
+    if (url.pathname.startsWith(CASE_STUDY_PHOTO_PATH)) {
+      const photo = await handleCaseStudyPhoto(request, url, env);
+      if (photo) return photo;
+    }
     // 3a7. The non-disclosure agreement of the quote form (src/nda.ts); the path continues below while its flag is off.
     if (url.pathname === NDA_PATH) {
       const nda = await handleNda(request, url, env);

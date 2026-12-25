@@ -250,6 +250,7 @@ export type Database = {
           meta_title: string | null
           posted_to_facebook: boolean | null
           posted_to_linkedin: boolean | null
+          published_at: string | null
           slug: string
           social_posted_at: string | null
           status: string
@@ -272,6 +273,7 @@ export type Database = {
           meta_title?: string | null
           posted_to_facebook?: boolean | null
           posted_to_linkedin?: boolean | null
+          published_at?: string | null
           slug: string
           social_posted_at?: string | null
           status?: string
@@ -294,6 +296,7 @@ export type Database = {
           meta_title?: string | null
           posted_to_facebook?: boolean | null
           posted_to_linkedin?: boolean | null
+          published_at?: string | null
           slug?: string
           social_posted_at?: string | null
           status?: string
@@ -3395,6 +3398,7 @@ export type Database = {
           max_delivery_date: string | null
           mobile: string | null
           parts_details: Json | null
+          quality_docs: Json | null
           rfq_number: string | null
           shipping_cost: number | null
           source: string
@@ -3433,6 +3437,7 @@ export type Database = {
           max_delivery_date?: string | null
           mobile?: string | null
           parts_details?: Json | null
+          quality_docs?: Json | null
           rfq_number?: string | null
           shipping_cost?: number | null
           source?: string
@@ -3471,6 +3476,7 @@ export type Database = {
           max_delivery_date?: string | null
           mobile?: string | null
           parts_details?: Json | null
+          quality_docs?: Json | null
           rfq_number?: string | null
           shipping_cost?: number | null
           source?: string
@@ -4258,6 +4264,7 @@ export type Database = {
       }
       tenders: {
         Row: {
+          alerted_at: string | null
           buyer_name: string | null
           buyer_type: string | null
           country_code: string
@@ -4293,6 +4300,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          alerted_at?: string | null
           buyer_name?: string | null
           buyer_type?: string | null
           country_code: string
@@ -4328,6 +4336,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          alerted_at?: string | null
           buyer_name?: string | null
           buyer_type?: string | null
           country_code?: string

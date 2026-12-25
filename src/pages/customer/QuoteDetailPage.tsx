@@ -8,7 +8,7 @@ import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Copy, Mail, Pencil, Trash2 } from 'lucide-react';
+import { Box, Copy, FileText, Mail, Pencil, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { getSignedUrl } from '@/utils/awsS3Storage';
@@ -21,9 +21,11 @@ import { AcceptDetailsForm } from '@/components/customer-portal/AcceptDetailsFor
 import { ChoicePicker } from '@/components/customer-portal/ChoicePicker';
 import { knownDetails, type AcceptDetails } from '@/components/customer-portal/acceptDetails';
 import { useSiteFlag } from '@/lib/siteFlags';
+import { qualityDocLabel } from '@/lib/qualityDocLabels';
+import { isAddedPart } from '../../../workers/shared/src/business/quality-docs';
 import { acceptQuote, declineQuote, fetchOwnCustomer, fetchQuoteOffer } from '@/components/customer-portal/portalApi';
 import {
-  STATUS_TONE, canAccept, canEditParts, formatDay, formatMoney, isOfferExpired, partsOf, portalStatusOf, quoteTotals, requestName,
+  STATUS_TONE, canAccept, canEditParts, formatDay, formatMoney, isOfferExpired, partDocument, partsOf, portalStatusOf, quoteTotals, requestName,
   statusLabel, totalPieces, vatLabel, type PortalPart, type PortalRfq, type QuoteOffer,
   pickedLines, portalErrorText, withPicks, type Picks,
 } from '@/components/customer-portal/portalQuote';
@@ -152,7 +154,7 @@ export default function QuoteDetailPage() {
   const writeParts = async (next: PortalPart[], done: string) => {
     try {
       setBusy(true);
-      const { error } = await supabase.from('rfqs').update({ parts_details: next as never }).eq('id', rfq.id);
+      const { error } = await supabase.from('rfqs').update({ parts_details: next.filter((p) => !isAddedPart(p as PortalPart & Record<string, unknown>)) as never }).eq('id', rfq.id);
       if (error) throw error;
       toast({ title: done });
       await load();
@@ -206,12 +208,13 @@ export default function QuoteDetailPage() {
     const specs = specsOf(part);
     const partFiles = files.filter((f) => part.id && f.part_id === part.id);
     const has3D = partFiles.some((f) => is3D(f.file_name));
-    const label = part.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: index + 1 });
+    const doc = partDocument(part);
+    const label = doc ? qualityDocLabel(t, doc) : part.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: index + 1 });
     return (
       <div className="flex gap-3">
-        <span className="w-10 h-10 shrink-0 rounded-[10px] bg-mh-tint text-mh-teal flex items-center justify-center" aria-hidden="true"><PictureThumb file={has3D ? undefined : firstPicture(partFiles)} className="h-10 w-10 rounded-[10px] object-cover" fallback={<Box className="w-5 h-5" />} /></span>
+        <span className="w-10 h-10 shrink-0 rounded-[10px] bg-mh-tint text-mh-teal flex items-center justify-center" aria-hidden="true"><PictureThumb file={has3D ? undefined : firstPicture(partFiles)} className="h-10 w-10 rounded-[10px] object-cover" fallback={doc ? <FileText className="w-5 h-5" /> : <Box className="w-5 h-5" />} /></span>
         <div className="min-w-0">
-          <p className="m-0 font-mono text-[14px] font-semibold [overflow-wrap:anywhere]">{label}</p>
+          <p className={`m-0 font-semibold [overflow-wrap:anywhere] ${doc ? 'text-[15px]' : 'font-mono text-[14px]'}`}>{label}</p>
           {(specs.process || specs.thickness) && (
             <p className="m-0 mh-small mh-muted">
               {[specs.process, specs.thickness ? t('mh_portal_thickness', '{{mm}} mm sheet', { mm: specs.thickness }) : null].filter(Boolean).join(', ')}
@@ -245,6 +248,7 @@ export default function QuoteDetailPage() {
   };
 
   const partMaterial = (part: PortalPart) => {
+    if (partDocument(part)) return <p className="m-0 mh-muted">{t('mh_qdoc_scope', 'For the whole order')}</p>;
     const specs = specsOf(part);
     return (
       <>

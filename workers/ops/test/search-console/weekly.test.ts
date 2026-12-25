@@ -185,8 +185,11 @@ describe('a week with a working connection', () => {
 
   it('the calculators that are live belong to the pages of the site', async () => {
     flags.setJson('site.calculators', { enabled: true, mode: 'assist', value: { live: ['sheet-weight'] }, rev: 1 });
+    flags.setJson('site.materials', { enabled: true, mode: 'assist', value: {}, rev: 1 });
+    // On, but without a rate: its page is a 404 and does not count.
+    flags.setJson('site.price_range', { enabled: true, mode: 'assist', value: {}, rev: 1 });
     await go();
-    const tools = sitemapUrls([], SITE, ['sheet-weight']).length - sitemapUrls([], SITE).length;
+    const tools = sitemapUrls([], SITE, ['sheet-weight', 'materials-table']).length - sitemapUrls([], SITE).length;
     expect(tools).toBeGreaterThan(0);
     expect(report().summary.index.known).toBe(otherPages.length + 3 + tools);
   });

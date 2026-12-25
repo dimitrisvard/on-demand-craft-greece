@@ -43,7 +43,7 @@ Every route is `app.all(<function path>)`, so `OPTIONS` and every method reach t
 | `/api/scrape-website`, `/api/scrape-company-profile` | as named | — |
 | `/api/scan-directory` | `api/scan-directory.js` | — |
 | `/api/cad/flat-pattern` (Phase 5) | `src/routes/cad-compat.ts` | The site answers `/api/cad/<token>/flat-pattern` (gate CD-1) and sends this function URL, so the token never reaches ops; the route validates the body, takes an interactive `CadRouter` lease and returns the container's answer unchanged within 110 s |
-| `/api/chat` (roadmap WP 3.2) | `src/routes/chat.ts` | Public website assistant, flag `agent.chat`. The site checks origin, burst limit and Turnstile (`workers/site/src/api/chat.ts`) and sends the result in `call.chat`; answers an event stream. Flag off or no `call.chat`: 404 |
+| `/api/chat` (roadmap WP 3.2) | `src/routes/chat.ts` | Public website assistant, flag `agent.chat`. The site checks origin, burst limit and Turnstile (`workers/site/src/api/chat.ts`) and sends the result in `call.chat`; answers an event stream. `GET ?page=`: the suggested questions of an article. Flag off, or a `POST` without `call.chat`: 404 |
 
 ## Queue `scrapes`
 
@@ -218,8 +218,12 @@ its switch-over step, so merging and deploying change nothing on their own.
 | `xometry` | `0 6,8,10,12,14,16,18 * * *` | `agent.growth.xometry` | one `xometry-scan` message per slot | `growth.xometry:<slot>` |
 | `content-daily` | `0 7 * * *` | `agent.content_daily` (steps not exactly `["sitemap"]`) | `ContentDailyWorkflow` `content-daily-<date>`; queue `translations` | `content_daily:<date>`; translations `content_daily.translate:<id>:<lang>:<date>` |
 | `sitemap` | `0 9 * * *` | `agent.content_daily` with steps exactly `["sitemap"]` (stage S4) | `SitemapWorkflow` `sitemap-<date>` (also started by content-daily) | `content_daily.sitemap:<date>` |
+| `chat-questions` | `40 8 * * *` | `agent.chat_questions` | queue `translations`, kind `questions` (`src/content/chat-questions.ts`) | `chat_questions:<date>`; one article `chat_questions:<article id>:<date>` |
 | `site-index` | `40 4 * * *` | `agent.site_index` | `SiteIndexWorkflow` `site-index-<date>` (also started by content-daily and after a deploy with migrations) | `site_index:<date>`, other starts `…:<refresh>` |
 | `gsc-weekly` | `30 5 * * 1` | `agent.gsc_weekly` | `GscWeeklyWorkflow` `gsc-weekly-<YYYY>-W<ww>` | `gsc_weekly:<YYYY>-W<ww>` |
+| `outreach` | `20 5 * * 1-5` | `agent.outreach` | `OutreachWorkflow` `outreach-<date>`; makes drafts in the owner's Gmail, sends nothing | `outreach:<date>` |
+| `directories` | `50 5 * * 1` | `agent.directories` | inline (`src/directories/index.ts`): hand-over cards for supplier directories | `directories:<date>`; one text `directories:<directory>:<date>` |
+| `lead-radar` | `50 4 * * 1` | `agent.lead_radar` | `LeadRadarWorkflow` `lead-radar-<YYYY>-W<ww>`; lists companies in `radar_companies`, writes to nobody | `lead_radar:<YYYY>-W<ww>` |
 | `ops-digest` | `30 6 * * 1` | `agent.ops_digest` | `OpsDigestWorkflow` `ops-digest-<YYYY>-W<ww>` | `ops_digest:<YYYY>-W<ww>` |
 | `marketing-followups`, `marketing-warmup` | `5 * * * *`, `5 0 * * *` | vars `MARKETING_FOLLOWUPS_ENABLED`, `MARKETING_WARMUP_ENABLED` = `"true"` | inline | `marketing.followups:<slot>`, `marketing.warmup:<date>` |
 | campaign send | dashboard click | route answers by `OUTBOUND_MAIL_PAUSED` (503) and `OUTBOUND_MAIL_STOPPED` (423) | one `outbound-mail` message per recipient | `marketing.send:<campaign_id>` (re-queue `:r<n>`) |

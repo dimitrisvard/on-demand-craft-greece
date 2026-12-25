@@ -2,6 +2,10 @@
 // live Gemini model chain, IndexNow and the 'translations-done' event of content-daily. Replaces the
 // translate-article calls of auto-translate-articles (live version 81 of the translation itself).
 //
+// A message with kind 'questions' (suggested questions of an article, roadmap WP 3.3) goes to
+// src/content/chat-questions.ts, one with kind 'fact_check' (roadmap WP 7.1) to src/article-review/check.ts; the rest
+// of this header is about translations.
+//
 // Per message
 //   1. run    content_daily.translate, key content_daily.translate:<translation_id>:<lang>:<for_date>,
 //             parent_run_id; an existing final run -> ack; an existing running run at the first delivery that
@@ -11,6 +15,7 @@
 //             with reason flag_off or shadow; above the monthly AI cost cap likewise (monthly_cap)
 //   3. exists the language row of the group exists -> ack, 'skipped' (reason exists)
 //   4. master the English article (language en); missing -> ack, 'failed' (master_missing)
+//             it waits for a person (article_reviews) -> ack, 'skipped' (review_open)
 //   5. translate content/translate.ts over content/gemini-chain.ts (90 s per call, model chain)
 //   6. insert articles; 23505 with the language row of the group present = success (a concurrent duplicate, as
 //      live); 23505 with the row still missing (the slug belongs to another article of the language) -> ack, run
@@ -33,6 +38,9 @@ import { getRun } from '../db/repos/agent-runs';
 import { BACKFILL_HOLD_DAYS, SLUG_CONFLICT } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, snapshotFlag, tenantOf } from '../content/flag';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded, isProviderRefusal, PROVIDER_REFUSAL_ALERT_MS } from '../content/gemini-chain';
+import { handleFactCheck, isFactCheckMessage, reviewOpen } from '../article-review/check';
+import { studyWithdrawn } from '../case-studies/articles';
+import { handleQuestions, isQuestionsMessage } from '../content/chat-questions';
 import { submitIndexNow, translationUrls, type IndexNowResult } from '../content/indexnow';
 import { isTargetLang, LANGUAGE_NAMES, TARGET_LANGS } from '../content/languages';
 import { retranslateRunKey, translateRunKey } from '../content/report';
@@ -43,7 +51,7 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { notifyText } from '../notify/index';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
-import type { TranslationMessageV1 } from './messages';
+import type { FactCheckMessageV1, QuestionsMessageV1, TranslationMessageV1 } from './messages';
 
 /** max_retries of the consumer (wrangler.jsonc): deliveries 1..6. */
 export const TRANSLATION_MAX_RETRIES = 5;
@@ -86,7 +94,7 @@ function log(event: string, fields: Record<string, string | number | boolean | u
 }
 
 export async function translationsConsumer(
-  batch: MessageBatch<TranslationMessageV1>,
+  batch: MessageBatch<TranslationMessageV1 | QuestionsMessageV1 | FactCheckMessageV1>,
   env: OpsEnv,
   ctx: ExecutionContext,
   deps?: TranslationsDeps,
@@ -95,6 +103,18 @@ export async function translationsConsumer(
   let ports = deps?.ports;
   let p5 = deps?.p5;
   for (const msg of batch.messages) {
+    if (isQuestionsMessage(msg.body)) {
+      ports ??= makePorts(env);
+      p5 ??= makeP5Ports(env);
+      await handleQuestions(msg as Message<QuestionsMessageV1>, env, ports, p5, deps ?? {});
+      continue;
+    }
+    if (isFactCheckMessage(msg.body)) {
+      ports ??= makePorts(env);
+      p5 ??= makeP5Ports(env);
+      await handleFactCheck(msg as Message<FactCheckMessageV1>, env, ports, p5);
+      continue;
+    }
     if (!isTranslationMessage(msg.body)) {
       log('translation message invalid', { id: msg.id });
       msg.ack();
@@ -102,7 +122,7 @@ export async function translationsConsumer(
     }
     ports ??= makePorts(env);
     p5 ??= makeP5Ports(env);
-    await handleTranslation(msg, env, ports, p5, deps ?? {});
+    await handleTranslation(msg as Message<TranslationMessageV1>, env, ports, p5, deps ?? {});
   }
 }
 
@@ -175,13 +195,15 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
     const target = existing[0] ?? null;
 
     // 4 master
-    const masters = await db.select<{ id: string; title: string; slug: string; content: string | null; excerpt: string | null; meta_title: string | null; meta_description: string | null; translation_id: string | null; featured_image: string | null; featured_image_alt: string | null }>('articles', {
-      columns: 'id,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt',
+    const masters = await db.select<{ id: string; title: string; slug: string; content: string | null; excerpt: string | null; meta_title: string | null; meta_description: string | null; translation_id: string | null; featured_image: string | null; featured_image_alt: string | null; status: string | null }>('articles', {
+      columns: 'id,status,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt',
       filters: [['id', 'eq', m.en_article_id], ['language', 'eq', 'en']],
       limit: 1,
     });
     const master = masters[0];
     if (!master || !master.translation_id) throw new Done('failed', { language: m.language, origin: m.origin }, 'master_missing');
+    if (master.status !== 'published' && (await reviewOpen(db, master.id))) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'review_open' });
+    if (await studyWithdrawn(db, master.translation_id)) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'case_study_withdrawn' });
     slug = master.slug;
 
     // 5 translate

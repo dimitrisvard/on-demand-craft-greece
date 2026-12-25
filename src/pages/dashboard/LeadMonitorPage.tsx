@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
 import ChatContactList from "@/components/leads/ChatContactList";
+import DirectoryList from "@/components/leads/DirectoryList";
 import LeadCard from "@/components/leads/LeadCard";
 import LeadFiltersPanel from "@/components/leads/LeadFilters";
 import LeadStatsBar from "@/components/leads/LeadStatsBar";
@@ -441,6 +442,9 @@ export default function LeadMonitorPage() {
 
         {/* Contacts from the website assistant; nothing without one */}
         <ChatContactList />
+
+        {/* Our entries in supplier directories; nothing without one */}
+        <DirectoryList />
 
         {/* Stats Bar */}
         <LeadStatsBar stats={stats} loading={statsLoading} />

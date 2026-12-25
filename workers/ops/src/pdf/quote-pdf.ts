@@ -147,12 +147,13 @@ function descriptionText(d: string): string {
     .join('\n');
 }
 
-/** The PDF lines of a pricing: one per quote line, plus the minimum-order surcharge when there is one (in `language`). */
+/** The PDF lines of a pricing: one per quote line, plus the minimum-order surcharge when there is one (in `language`).
+ *  The name of a quality document stands in the wide column: the part column would break its words. */
 export function pdfLines(pricing: PricingV1, language?: string | null): QuotePdfLine[] {
   const lines: QuotePdfLine[] = pricing.lines.map((l, i) => ({
     pos: i + 1,
-    product_name: l.product_name,
-    description: l.description,
+    product_name: l.document ? quotePdfText(language, 'doc_part') : l.product_name,
+    description: l.document ? `${quotePdfText(language, `doc_${l.document}`)}\n${quotePdfText(language, 'doc_scope')}` : l.description,
     files: l.files,
     qty: l.qty,
     unit_price: l.unit_price,

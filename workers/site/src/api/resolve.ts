@@ -129,6 +129,8 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   flags: 'GET',
   contacts: 'GET',
   calls: 'GET',
+  'chat-questions': 'GET',
+  directories: 'GET',
   start: 'POST',
   file: 'GET',
   'partner-cost': 'POST',
@@ -390,7 +392,8 @@ function resolveAction(endpoint: EndpointId, i: Input): Resolution {
     case 'cad-compat':
     case 'chat':
     case 'call':
-      // chat, call: src/api/chat.ts and call.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
+    case 'drawing-check':
+      // chat, call and drawing-check: src/api/<name>.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
       return { action: '#unknown', rawAction: undefined };
   }
 }

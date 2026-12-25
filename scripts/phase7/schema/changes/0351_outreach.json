@@ -1,0 +1,254 @@
+{
+  "description": "Roadmap WP 6.2: companies written to first (outreach_prospects) and the domains that are never written to again (outreach_suppressions).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "outreach_prospects",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 6.2",
+        "notes": [
+          "One row per company for which the job outreach (workers/ops/src/outreach/) made a draft in the owner's mailbox. The row is written before the draft: it is the claim, and the rows of a day are the daily limit for every source. contact_email is a general business address (info@) that the company shows on its own website; quote is a line from that website. status: reserved, drafted, followed_up, replied, closed. Rows without a reply are deleted 90 days after they were written, others after 13 months, by agent_retention_purge, together with their drafts."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "domain",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "source_id",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "company_name",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "contact_email",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "contact_url",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "page_url",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "quote",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "body",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "score",
+            "type": "integer",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'reserved'::text"
+          },
+          {
+            "name": "closed_reason",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "run_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "sender_account_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "gmail_message_id",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "sent_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "follow_up_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "follow_up_drafted_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "closed_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "outreach_prospects_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "outreach_prospects_domain_key",
+            "columns": [
+              "domain"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "outreach_prospects",
+      "index": {
+        "name": "idx_outreach_prospects_status_follow_up_at",
+        "unique": false,
+        "keys": [
+          "status",
+          "follow_up_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "outreach_prospects",
+      "index": {
+        "name": "idx_outreach_prospects_created_at",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "outreach_suppressions",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 6.2",
+        "notes": [
+          "Company domains that no draft is written to (again), with a code as reason: contacted, replied, bounced, declined. Only the domain, no address and no name. Stays when the row in outreach_prospects is deleted, because it is what keeps a company from being written to twice."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "domain",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "outreach_suppressions_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "outreach_suppressions_domain_key",
+            "columns": [
+              "domain"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    }
+  ]
+}

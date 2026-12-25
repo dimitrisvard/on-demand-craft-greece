@@ -20,6 +20,8 @@ import {
   isAgentStatus,
   isChatContacts,
   isPhoneCalls,
+  isChatQuestions,
+  isDirectoryListings,
   isDecisionBodyDashboard,
   isDecisionResult,
   isFlagEditBody,
@@ -33,6 +35,8 @@ import {
   type AgentStatus,
   type ChatContacts,
   type PhoneCalls,
+  type ChatQuestions,
+  type DirectoryListings,
   type DecisionBodyDashboard,
   type DecisionResult,
   type DraftCardRow,
@@ -101,6 +105,10 @@ export interface AgentApiClient {
   chatContacts(): Promise<ChatContacts>;
   /** Calls of the phone assistant. */
   phoneCalls(): Promise<PhoneCalls>;
+  /** What visitors asked the website assistant: topic input for articles. */
+  chatQuestions(): Promise<ChatQuestions>;
+  /** Our entries in supplier directories. */
+  directories(): Promise<DirectoryListings>;
   start(body: StartBody): Promise<StartResult>;
   /** What can be asked from a production partner for a request, and what was asked and answered. */
   partnerCosts(rfqId: string): Promise<PartnerCostState>;
@@ -140,7 +148,7 @@ export function agentFileUrl(key: string): string {
   return `${AGENT_API_BASE}/file?k=${encodeURIComponent(key).replace(/%2F/g, '/')}`;
 }
 
-async function getJson<T>(action: 'flags' | 'contacts' | 'calls', accept: (x: unknown) => x is T): Promise<T> {
+async function getJson<T>(action: 'flags' | 'contacts' | 'calls' | 'chat-questions' | 'directories', accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
@@ -193,6 +201,12 @@ function createClient(status: AgentStatus): AgentApiClient {
     },
     async phoneCalls() {
       return getJson('calls', isPhoneCalls);
+    },
+    async chatQuestions() {
+      return getJson('chat-questions', isChatQuestions);
+    },
+    async directories() {
+      return getJson('directories', isDirectoryListings);
     },
     async start(body) {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);
@@ -254,7 +268,7 @@ export async function probeAgentApi(): Promise<AgentApiProbe> {
 export function dashboardDecision(run: Pick<AgentRunRow, 'id' | 'approval_token_sha256'>, verb: string, extra: { edits?: QuoteEdits; note?: string } = {}): DecisionBodyDashboard {
   const body: DecisionBodyDashboard = { v: 1, run_id: run.id, token_sha256: run.approval_token_sha256 ?? '', verb };
   const edits = extra.edits;
-  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.options?.length || edits.revision !== undefined)) body.edits = edits;
+  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.options?.length || edits.documents || edits.revision !== undefined)) body.edits = edits;
   if (extra.note && extra.note.trim() !== '') body.note = extra.note.trim();
   return body;
 }

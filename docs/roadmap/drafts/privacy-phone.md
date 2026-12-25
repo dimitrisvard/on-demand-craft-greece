@@ -45,6 +45,10 @@ up. Is the sentence enough to say that it is an AI? The same questions for Greec
 | Telegram message to the owner | shortened number (first three and last two characters), language, minutes; no name, address or word of the call | in Telegram |
 | Cost, model and result of an answer, without text | `agent_runs` | as every AI run |
 
+The questions (without the answers to the fixed questions) are also a source of topics for our articles, once a week, when the owner has
+switched that on (value `topics` of the flag `agent.content_daily`): a question that holds the caller's name, company or address is left out, every word our own articles do not use is
+masked, and only then it goes to Anthropic. The card with the proposed title shows how often something was asked, not the words.
+
 A caller who wants a quote gets one e-mail with a link, to the address he spelled and confirmed. It contains nothing he said.
 
 Services that receive data: Twilio (telephone line, speech to text and back, with the speech services Twilio uses for
@@ -60,7 +64,8 @@ The assistant takes no decision about the caller, names no price and no date, an
 > turns your words into text and takes written notes of the call, which we keep for 180 days together with your number and
 > the details you give, to answer you and to prepare a quote. We record the call only if you say yes at the start; you can take that back during the call or
 > later. Recordings are deleted after 30 days. If you give an e-mail address and confirm it, we send one message with a link for your drawing to it.
-> A question you ask is passed on word for word to write the answer, so please leave personal details out of it.
+> A question you ask is passed on word for word to write the answer, so please leave personal details out of it. We also look at
+> questions, without names and contact details as far as a program recognises them, to choose topics for our articles.
 > For this we use service providers for the telephone line and speech recognition (Twilio), for hosting (Cloudflare), for writing
 > answers (Anthropic) and for e-mail (Resend). If you do not want this, please write to us instead of calling.
 

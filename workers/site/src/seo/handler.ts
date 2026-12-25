@@ -17,9 +17,12 @@
 //   - seo.strict_404 (SEO_PARITY.md §7), wired but off by default: see softNotFound below. The FLAGS read has a
 //     deadline (FLAG_READ_TIMEOUT_MS) after which the SEO_STRICT_404 fallback applies. A failed database lookup is
 //     never a 404; for a one-segment address that is no known page it is repeated once (retryContentPage).
+//   - agent.chat (roadmap WP 3.3): while the website assistant is on, the head says on which pages it stands
+//     (<meta name="mh-chat">), so the page knows it without a request. Off or unreadable: the bytes are unchanged.
 
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
+import { readSiteFlags } from '../site-flags';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
@@ -36,7 +39,6 @@ import { renderHomepage } from '../../../../middleware/renderers/homepage';
 import { renderServicesIndex } from '../../../../middleware/renderers/servicesIndex';
 import { renderServiceDetail } from '../../../../middleware/renderers/serviceDetail';
 import { renderIndustries } from '../../../../middleware/renderers/industries';
-import { readSiteFlags } from '../site-flags';
 import { renderSimplePage } from '../../../../middleware/renderers/simplePage';
 import { renderBlogIndex, paginationHeadLinks } from '../../../../middleware/renderers/blogIndex';
 import { renderBlogCategory, blogCategoryDescription } from '../../../../middleware/renderers/blogCategory';
@@ -45,7 +47,8 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
-import { renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
+import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
+import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
   fetchArticleMeta,
@@ -155,6 +158,11 @@ export interface SeoHandler {
   readonly caches: SeoCaches;
 }
 
+/** As workers/ops/src/chat/settings.ts reads it: an unknown value never means more pages. */
+function chatPagesOf(pages: unknown): 'all' | 'services' | 'articles' {
+  return pages === undefined || pages === 'all' ? 'all' : pages === 'services' ? 'services' : 'articles';
+}
+
 function logError(msg: string, fields: Record<string, unknown>): void {
   console.error(`${LOG_PREFIX} ${JSON.stringify({ msg, ...fields })}`);
 }
@@ -226,8 +234,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // Every request gets the full SSR body injected into a <article id="seo-content"> sibling of <div id="root">
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
     // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
+    // The website assistant (roadmap WP 3.3) likewise: a tag in the head while its switch is on, else nothing.
     // And what the call button offers (roadmap WP 5.2): null while site.call_button is off.
-    const [shell, tools, call] = await Promise.all([fetchShell(env, url), readTools(env), readCallOffer(env, url)]);
+    const [shell, tools, assistant, call] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readCallOffer(env, url)]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -473,10 +482,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       }
 
       case 'tools-index':
-      case 'tool-detail': {
+      case 'tool-detail':
+      case 'drawing-check': {
         // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
+        // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check.
         // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
-        const rendered = renderToolRoute(route, tools);
+        const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null) : renderToolRoute(route, tools);
         if (!rendered) {
           const missing = notFoundResponse(shell, route.lang);
           if (!tools.failed) return missing;
@@ -592,6 +603,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           category: articleCategory,
           related,
           translationId: article.translation_id,
+          tool: articleToolLink(route.lang, article.translation_id, tools.live),
         });
         seoSource = 'db';
         break;
@@ -608,10 +620,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (out) out.card = card;
     meta = { ...meta, image: ownImage ?? cardUrl(SITE_BASE, canonicalPath), imageAlt: card.heading };
 
-    if (tools.live.length > 0 && bodyHtml) bodyHtml = withToolsLink(bodyHtml, route.lang, educationPath(route.lang));
+    const toolLinks = toolMenuLinks(route.lang, tools);
+    if (toolLinks.length > 0 && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, educationPath(route.lang), toolLinks);
     if (call && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withCallBlock(bodyHtml, route.lang, call);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
+      ...(assistant.on('agent.chat') ? { chatPages: chatPagesOf(assistant.value('agent.chat').pages) } : {}),
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).

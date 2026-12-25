@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import ChatQuestionList from "@/components/leads/ChatQuestionList";
 import {
   Dialog,
   DialogContent,
@@ -280,8 +281,10 @@ const AutoBlogDashboard = () => {
         });
       } else if (result.success) {
         toast({
-          title: "Article Generated Successfully!",
-          description: `"${result.title}" has been published. Translations will follow in 2 hours.`,
+          title: result.status === "draft" ? "Article Draft Written" : "Article Generated Successfully!",
+          description: result.status === "draft"
+            ? `"${result.title}" is a draft. Open it under Blog, read it and publish it there.`
+            : `"${result.title}" has been published. Translations will follow in 2 hours.`,
         });
         // Refresh the lists
         fetchTitles();
@@ -536,6 +539,8 @@ const AutoBlogDashboard = () => {
           </TabsList>
 
           <TabsContent value="titles" className="space-y-4">
+            {/* Topic input: questions from the website assistant; nothing without one */}
+            <ChatQuestionList />
             <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
                 <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Add New Title</CardTitle>

@@ -17,6 +17,7 @@ import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJo
 import { chatCleanup, chatTurnBegin } from './chat';
 import { phoneCallBegin, phoneCleanup, phoneLinkClaim } from './phone';
 import { phoneWebClaim, phoneWebGrant } from './phone-web';
+import { drawingCheckBegin, drawingCheckCleanup, drawingCheckMailBegin } from './drawing-check';
 import { createEmailRfq } from './email-rfq';
 import {
   featureFlagsKvKey,
@@ -99,6 +100,9 @@ const ALL: readonly RpcSpec[] = [
   phoneLinkClaim,
   phoneWebClaim,
   phoneWebGrant,
+  drawingCheckBegin,
+  drawingCheckMailBegin,
+  drawingCheckCleanup,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

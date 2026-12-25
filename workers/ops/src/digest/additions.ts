@@ -8,12 +8,15 @@
 //   costs   per flag with paid AI calls: spent since the first of the month (UTC, now) and the cap; the same numbers as
 //           on "Agent switches"
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
+//   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
+//           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
 //               button that waits for a parcel (WAITS_BY_NATURE of stuck.ts) is no overdue decision.
 //   2 request   the oldest request of the last REQUEST_LOOKBACK_DAYS days in status draft or received that nobody quoted
-//               (wasQuoted: status and prices, an e-mailed quote, a quote_sent event). Older ones are left out: one
+//               (wasQuoted: status and prices, an e-mailed quote, a quote_sent event). A request staff made themselves of a
+//               marketplace request (WP 6.1) waits for no answer and does not count. Older ones are left out: one
 //               forgotten request would hide every new one.
 //   3 blocked   the first of these facts, each of which only a person can change:
 //                 a flag that is on while something it needs is missing (flags/needs.ts, order of the flag list);
@@ -22,7 +25,9 @@
 //                 (agents/runs.ts failRun);
 //                 the newest completed poll of the mail reader says that a Gmail account refuses its access;
 //                 the newest answer of Xometry to its reader is a refusal;
-//                 the newest Search Console report (WP 7.2) says that Google wants to be connected
+//                 the newest Search Console report (WP 7.2) says that Google wants to be connected;
+//                 the newest run of the daily shortlist (WP 6.2) was refused by the mailbox or by a missing entry;
+//                 the radar (WP 10.2) has no country to look in, or nobody to ask for the headcount of its companies
 //               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
@@ -30,6 +35,7 @@
 //     the title of a card and the parts of a request are read or compared here and stay here.
 //   - Needs that only microns-site can answer (worker 'site') are skipped: this Worker does not know them.
 
+import { outreachStateText } from '../../../shared/src/business/outreach';
 import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
 import { flagSpend, monthSpend } from '../agents/monthly-cap';
@@ -37,10 +43,14 @@ import { wasQuoted } from '../business/row-events';
 import { flagKeyFor } from '../cron/dispatcher';
 import { POLLER_AGENT } from '../cron/gmail-poller';
 import { FORM_ERRORS_TABLE, QUOTE_FORM } from '../data-plane/form-errors';
+import { draftsWaiting, engineSettings } from '../content/engine';
+import { CONTENT_FLAG } from '../content/flag';
 import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
+import { settleListings } from '../directories/store';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
+import { ownRequests } from '../marketplace/store';
 import { ORDER_FLAG } from '../orders/facts';
 import { STATUS_AGENT } from '../orders/status-card';
 import { siteFindings, type SiteFindingsSummary } from '../site-findings/repair';
@@ -76,6 +86,8 @@ export interface DigestAdditions {
   forms: Record<string, Record<string, number>>;
   costs: CostLine[];
   site: SiteFindingsSummary;
+  /** Missing in a result stored before WP 6.3. */
+  directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
   needs_you: NeedItem[];
 }
 
@@ -119,6 +131,18 @@ export async function collectCosts(db: Db, values: ReadonlyMap<string, Readonly<
   return paid.map(({ key, label, agents }) => ({ key, label, ...flagSpend(spend, agents), cap_cents: monthlyCapCents(key, values.get(key), registry) }));
 }
 
+export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Promise<DigestAdditions['directories']> {
+  // Decisions on the cards first: with the job switched off nothing else may have brought them into the rows.
+  const rows = await settleListings(db, now);
+  if (rows.length === 0) return null;
+  const inWeek = (at: string | null) => at !== null && Date.parse(at) >= Date.parse(w.start) && Date.parse(at) < Date.parse(w.end);
+  const listed = rows.filter((r) => r.status === 'listed');
+  return {
+    proposed: rows.filter((r) => inWeek(r.created_at)).length, submitted: rows.filter((r) => inWeek(r.submitted_at)).length,
+    listed: listed.length, lost: listed.filter((r) => r.link_state === 'gone' || r.link_state === 'no_link').length,
+  };
+}
+
 // ----- needs you -----
 
 async function oldestApproval(db: Db): Promise<NeedItem | null> {
@@ -133,9 +157,11 @@ async function oldestApproval(db: Db): Promise<NeedItem | null> {
 
 async function oldestRequest(db: Db, now: Date): Promise<NeedItem | null> {
   const since = new Date(now.getTime() - REQUEST_LOOKBACK_DAYS * DAY_MS).toISOString();
-  const rows = await readAll<Row>(db, 'rfqs', 'id,rfq_number,status,created_at', [['status', 'in', ['draft', 'received']], ['created_at', 'gte', since]]);
+  const rows = await readAll<Row>(db, 'rfqs', 'id,rfq_number,status,source,created_at', [['status', 'in', ['draft', 'received']], ['created_at', 'gte', since]]);
+  const own = await ownRequests(db, rows.map((r) => ({ id: String(r.id), source: typeof r.source === 'string' ? r.source : null })));
   for (const r of rows.sort(byTime('created_at'))) {
     const id = String(r.id);
+    if (own.has(id)) continue;
     // Only 'received' needs the prices to tell (business/quoted.ts).
     const [row] = r.status === 'received' ? await db.select<Row>('rfqs', { columns: 'status,parts_details', filters: [['id', 'eq', id]], limit: 1 }) : [r];
     if (!row || (await wasQuoted(db, id, row))) continue;
@@ -153,7 +179,7 @@ interface FlagState {
 const isBlocked = (r: Row): boolean => /\bconfig_missing\b/.test(String(r.error));
 
 /** Jobs whose switch has another name than the job. */
-const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit' };
+const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit', drawing_check: 'site.drawing_check', phone: 'agent.voice' };
 
 /** The switch of a job: as the dispatcher knows it, else 'agent.<job>' of the flag list (rfq_suggest, site_index). */
 function switchOf(agent: string): string | null {
@@ -224,6 +250,27 @@ async function googleRefused(db: Db): Promise<boolean> {
   return report?.state === 'not_connected' || report?.state === 'reconnect_needed';
 }
 
+/** What the newest run of the radar lacks. Without company data it picks nobody (radar/store.ts). */
+async function radarLacks(db: Db): Promise<string | null> {
+  const [run] = await db.select<Row>('agent_runs', {
+    columns: 'output', filters: [['agent', 'eq', 'lead_radar'], ['status', 'in', ['succeeded', 'skipped']]], order: [{ column: 'started_at', ascending: false }], limit: 1,
+  });
+  const o = (run?.output ?? {}) as { state?: unknown; size_open?: unknown; provider?: unknown };
+  if (o.state === 'no_countries') return 'Enter a country in the switch "Drafts to new companies": the radar for new companies finds nothing until then';
+  if (Number(o.size_open) > 0 && o.provider === 'off') return 'Switch on "Look up companies and score leads": the radar for new companies picks nobody whose headcount is not known';
+  if (Number(o.size_open) > 0 && o.provider === 'no_key') return 'Store the access key of the company data service in Settings, Integrations: the radar for new companies picks nobody whose headcount is not known';
+  return null;
+}
+
+/** Why the newest finished run of the daily shortlist made no drafts, when only a person can change it. */
+async function outreachRefused(db: Db): Promise<string | null> {
+  const [run] = await db.select<Row>('agent_runs', {
+    columns: 'output', filters: [['agent', 'eq', 'outreach'], ['status', 'in', ['succeeded', 'skipped']]], order: [{ column: 'started_at', ascending: false }], limit: 1,
+  });
+  const state = String((run?.output as { state?: unknown } | null | undefined)?.state);
+  return ['no_countries', 'no_mailbox', 'permission_missing', 'reconnect_needed'].includes(state) ? outreachStateText(state) : null;
+}
+
 async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, registry: FlagRegistry): Promise<NeedItem | null> {
   const item = (text: string, run?: Row): NeedItem => ({ rule: 'blocked', text, path: run ? `${APPROVALS}?run=${encodeURIComponent(String(run.id))}` : APPROVALS });
   for (const key of Object.keys(registry)) {
@@ -240,6 +287,12 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
+  const radar = flags.on.has('agent.lead_radar') ? await radarLacks(db) : null;
+  if (radar) return { rule: 'blocked', text: radar, path: '/dashboard/settings' };
+  const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
+  if (outreach) return { rule: 'blocked', text: outreach, path: '/dashboard/settings' };
+  const content = flags.values.get(CONTENT_FLAG);
+  if (flags.on.has(CONTENT_FLAG) && content && engineSettings({ enabled: true, value: content }).review && (await draftsWaiting(db))) return { rule: 'blocked', text: 'Read the article drafts: five are waiting, and no new article is written until one is published or deleted', path: '/dashboard/blog' };
   return null;
 }
 
@@ -253,6 +306,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     forms: await collectForms(db, w),
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
+    directories: await collectDirectories(db, w, now),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

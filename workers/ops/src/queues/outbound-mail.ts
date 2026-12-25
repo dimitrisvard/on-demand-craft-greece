@@ -14,7 +14,9 @@
 //   5 compose  subscriber, the message's one 'sent' event (src/marketing/events.ts; its id is derived from idem), the
 //              subscriber's status at send time (not 'active', or a follow-up whose subscriber has replied -> final
 //              non-send: event 'bounced' {error subscriber_inactive | subscriber_replied}, recipient row 'skipped',
-//              limiter release), body (CSV row custom_body, else the campaign body; follow-up: the row's custom_body),
+//              limiter release), on the Resend path the subscriber's consent (roadmap WP 6.2: the newest `consents` row
+//              for marketing e-mail says yes, else final non-send {error no_consent}; a failed read is retried; the
+//              Gmail path is as before), body (CSV row custom_body, else the campaign body; follow-up: the row's custom_body),
 //              spintax (drawn from the message's own seeded source, so every delivery has the same payload) and
 //              variables, then pixel, click tracking and unsubscribe link (src/marketing/tracking.ts)
 //   6 send     google_workspace account -> Gmail (Phase 4 access token, Phase 5 gmailSend); resend account or the
@@ -38,6 +40,7 @@
 
 import { formatLogLine } from '../../../shared/src/http/log';
 import { isConfigMissing, need } from '../agents/config';
+import { readConsent } from '../business/records';
 import { DbError, type Db } from '../db/postgrest';
 import type { SenderLimiter } from '../do/sender-limiter';
 import { DEFAULT_SENDER } from '../do/sender-limiter';
@@ -397,6 +400,10 @@ async function handle(c: MessageContext): Promise<void> {
   const inactive = subscriber.status !== 'active' ? 'subscriber_inactive' : body.kind === 'followup' && subscriber.replied_at ? 'subscriber_replied' : null;
   if (inactive) {
     await finalFailure(c, inactive, chosen.name, 'skipped');
+    return;
+  }
+  if (chosen.row?.provider !== 'google_workspace' && !(await readConsent(db, subscriber.email, 'marketing_email'))) {
+    await finalFailure(c, 'no_consent', chosen.name, 'skipped');
     return;
   }
   const template = await bodyTemplate(c, campaign);

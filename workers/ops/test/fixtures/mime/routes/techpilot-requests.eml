@@ -1,0 +1,18 @@
+From: Techpilot <notifications@techpilot.net>
+To: rfq@example.com
+Subject: 3 new requests match your profile
+Date: Mon, 05 Oct 2026 14:30:00 +0100
+Message-ID: <tp-2@mail.example.com>
+Authentication-Results: mx.example.net; spf=pass smtp.mailfrom=techpilot.net; dkim=pass header.d=techpilot.net; dmarc=pass header.from=techpilot.net
+Precedence: bulk
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>INVENTED SAMPLE, not a real layout. New requests match your profile.</p>
+<p>Request no.: TP-1000001<br>Title: Example bracket<br>Process: Laser cutting<br>Material: S235JR<br>Quantity: 1.000 pcs<br>Dimensions: 40 x 120 x 3 mm<br>Tolerance: +/- 0.2 mm<br>Drawing: yes (sign in)<br>Country: Germany<br>Deadline: 20 October 2026</p>
+<p><a href="https://portal.techpilot.net/requests/1000001?token=secret123&amp;id=1000001">Open request TP-1000001</a></p>
+<p>Request no.: TP-1000002<br>Title: Example shaft<br>Process: Turning<br>Material: 1.4301<br>Quantity: 50<br>Country: Austria<br>Deadline: 05/06/2026</p>
+<p><a href="https://portal.techpilot.net.evil.example.com/requests/1000002">Open request TP-1000002</a></p>
+<p>Request no.: see portal<br>Title: Example cover</p>
+<p>Contact: Eva Muster, eva.muster@example.de, +49 30 000000</p>
+</body></html>

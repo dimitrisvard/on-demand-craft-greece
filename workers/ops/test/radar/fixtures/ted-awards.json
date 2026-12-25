@@ -1,0 +1,720 @@
+{
+ "recorded": "2026-12-25, POST https://api.ted.europa.eu/v3/notices/search. Source: TED (Tenders Electronic Daily), European Union. Shortened: links and other languages are left out, addresses are cut to info@ and the domain.",
+ "notices": [
+  {
+   "notice-type": "can-standard",
+   "publication-number": "862546-2026",
+   "contract-conclusion-date": [
+    "2026-11-10+01:00",
+    "2026-11-13+01:00"
+   ],
+   "result-value-notice": "585925.00",
+   "organisation-email-tenderer": [
+    "info@korvustech.com",
+    "info@stinstruments.com"
+   ],
+   "winner-country": [
+    "GBR",
+    "NLD"
+   ],
+   "buyer-country": [
+    "BEL"
+   ],
+   "winner-selection-status": [
+    "selec-w",
+    "selec-w",
+    "open-nw"
+   ],
+   "BT-165-Organization-Company": [
+    "large",
+    "small"
+   ],
+   "publication-date": "2026-12-11+01:00",
+   "organisation-name-tenderer": {
+    "nld": [
+     "Korvus Technology LTD",
+     "ST Instruments B.V."
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "GBR",
+    "NLD"
+   ],
+   "winner-name": {
+    "nld": [
+     "Korvus Technology LTD",
+     "ST Instruments B.V."
+    ]
+   },
+   "notice-title": {
+    "hun": "Belgium – Laboratóriumi, optikai és precíziós felszerelések (kivéve szemüvegek) – 2 PVD systemen en materiaal",
+    "swe": "Belgien – Laboratorieutrustning, optisk utrustning och precisionsutrustning (exkl. glas) – 2 PVD systemen en materiaal",
+    "spa": "Bélgica – Equipo de laboratorio, óptico y de precisión (excepto gafas) – 2 PVD systemen en materiaal",
+    "nld": "België – Laboratoriuminstrumenten, optische en precisie-instrumenten (uitgezonderd brillen) – 2 PVD systemen en materiaal",
+    "fin": "Belgia – Laboratoriolaitteet, optiset ja tarkkuuslaitteet (lukuun ottamatta silmälaseja) – 2 PVD systemen en materiaal",
+    "pol": "Belgia – Sprzęt laboratoryjny, optyczny i precyzyjny (z wyjątkiem szklanego) – 2 PVD systemen en materiaal",
+    "ces": "Belgie – Laboratorní, optické a přesné přístroje a zařízení (mimo skel) – 2 PVD systemen en materiaal",
+    "dan": "Belgien – Laboratorieudstyr, optisk udstyr og præcisionsudstyr (ikke briller) – 2 PVD systemen en materiaal",
+    "por": "Bélgica – Equipamento laboratorial, óptico e de precisão (exc. óculos) – 2 PVD systemen en materiaal",
+    "fra": "Belgique – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – 2 PVD systemen en materiaal",
+    "deu": "Belgien – Laborgeräte, optische Geräte und Präzisionsgeräte (außer Gläser) – 2 PVD systemen en materiaal",
+    "ita": "Belgio – Attrezzature da laboratorio, ottiche e di precisione (escluso vetri) – 2 PVD systemen en materiaal",
+    "eng": "Belgium – Laboratory, optical and precision equipments (excl. glasses) – 2 PVD systemen en materiaal"
+   },
+   "result-value-cur-notice": "EUR",
+   "buyer-city": {
+    "mul": [
+     "Gent"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "890760-2026",
+   "contract-conclusion-date": [
+    "2026-10-28Z",
+    "2026-10-28Z"
+   ],
+   "organisation-email-tenderer": [
+    "info@nesve.se",
+    "info@vingmed.se",
+    "info@ajmedical.se"
+   ],
+   "winner-country": [
+    "SWE",
+    "SWE",
+    "SWE"
+   ],
+   "buyer-country": [
+    "SWE"
+   ],
+   "winner-selection-status": [
+    "selec-w",
+    "selec-w"
+   ],
+   "BT-165-Organization-Company": [
+    "medium",
+    "medium",
+    "medium"
+   ],
+   "publication-date": "2026-12-22+01:00",
+   "winner-decision-date": [
+    "2026-10-16Z",
+    "2026-10-16Z"
+   ],
+   "organisation-name-tenderer": {
+    "swe": [
+     "Nesve AB",
+     "Vingmed AB",
+     "AJ Medical KB"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "SWE",
+    "SWE",
+    "SWE"
+   ],
+   "winner-name": {
+    "swe": [
+     "Vingmed AB",
+     "Vingmed AB"
+    ]
+   },
+   "notice-title": {
+    "hun": "Svédország – Orvosi felszerelések – CTG med telemetri",
+    "swe": "Sverige – Medicinsk utrustning – CTG med telemetri",
+    "spa": "Suecia – Equipamiento médico – CTG med telemetri",
+    "nld": "Zweden – Medische apparatuur – CTG med telemetri",
+    "fin": "Ruotsi – Lääketieteelliset laitteet – CTG med telemetri",
+    "pol": "Szwecja – Urządzenia medyczne – CTG med telemetri",
+    "ces": "Švédsko – Zdravotnické přístroje – CTG med telemetri",
+    "dan": "Sverige – Medicinsk udstyr – CTG med telemetri",
+    "por": "Suécia – Equipamento médico – CTG med telemetri",
+    "fra": "Suède – Équipements médicaux – CTG med telemetri",
+    "deu": "Schweden – Medizinische Geräte – CTG med telemetri",
+    "ita": "Svezia – Apparecchiature mediche – CTG med telemetri",
+    "eng": "Sweden – Medical equipments – CTG med telemetri"
+   },
+   "buyer-city": {
+    "mul": [
+     "Uppsala"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "892409-2026",
+   "winner-selection-status": [
+    "clos-nw",
+    "clos-nw"
+   ],
+   "publication-date": "2026-12-22+01:00",
+   "organisation-name-tenderer": {
+    "fra": [
+     "FLOWBIRD",
+     "IEM"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "FRA",
+    "FRA"
+   ],
+   "buyer-country": [
+    "FRA"
+   ],
+   "notice-title": {
+    "hun": "Franciaország – Időpontrögzítő készülékek – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "swe": "Frankrike – Tidskrivare – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "spa": "Francia – Fechadores y contadores – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "nld": "Frankrijk – Stempelklokken – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "fin": "Ranska – Aikapiirturit – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "pol": "Francja – Rejestratory czasu – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "ces": "Francie – Časová počitadla – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "dan": "Frankrig – Tidsstemplere – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "por": "França – Relógios gravadores de tempo – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "fra": "France – Horodateurs – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "deu": "Frankreich – Stechuhren – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "ita": "Francia – Orodatori – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE",
+    "eng": "France – Time recorders – ACQUISITION D'HORODATEURS, DE PIECES ET CONSOMMABLES ET SERVICES ASSOCIES POUR LE STATIONNEMENT EN VOIRIE"
+   },
+   "buyer-city": {
+    "mul": [
+     "Aix les bains"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "895286-2026",
+   "contract-conclusion-date": [
+    "2026-12-22Z"
+   ],
+   "result-value-notice": "1990000",
+   "organisation-email-tenderer": [
+    "info@novielliboats.com",
+    "info@nimbus.se",
+    "info@alucat.fi"
+   ],
+   "winner-country": [
+    "USA",
+    "SWE",
+    "FIN"
+   ],
+   "buyer-country": [
+    "SWE"
+   ],
+   "winner-selection-status": [
+    "selec-w"
+   ],
+   "BT-165-Organization-Company": [
+    "sme",
+    "large",
+    "small"
+   ],
+   "publication-date": "2026-12-23+01:00",
+   "winner-decision-date": [
+    "2026-12-11Z"
+   ],
+   "organisation-name-tenderer": {
+    "swe": [
+     "Novielli boat builders",
+     "Nimbus Group Sweden Retail AB",
+     "Alucat catamarans Ltd"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "USA",
+    "SWE",
+    "FIN"
+   ],
+   "winner-name": {
+    "swe": [
+     "Nimbus Group Sweden Retail AB"
+    ]
+   },
+   "notice-title": {
+    "hun": "Svédország – Hajók és csónakok – Arbetsbåt med ramp, inkl. trailer",
+    "swe": "Sverige – Fartyg och båtar – Arbetsbåt med ramp, inkl. trailer",
+    "spa": "Suecia – Buques y barcos – Arbetsbåt med ramp, inkl. trailer",
+    "nld": "Zweden – Schepen en boten – Arbetsbåt med ramp, inkl. trailer",
+    "fin": "Ruotsi – Laivat ja veneet – Arbetsbåt med ramp, inkl. trailer",
+    "pol": "Szwecja – Statki i łodzie – Arbetsbåt med ramp, inkl. trailer",
+    "ces": "Švédsko – Lodě a čluny – Arbetsbåt med ramp, inkl. trailer",
+    "dan": "Sverige – Skibe og både – Arbetsbåt med ramp, inkl. trailer",
+    "por": "Suécia – Navios e barcos – Arbetsbåt med ramp, inkl. trailer",
+    "fra": "Suède – Navires et bateaux – Arbetsbåt med ramp, inkl. trailer",
+    "deu": "Schweden – Schiffe und Boote – Arbetsbåt med ramp, inkl. trailer",
+    "ita": "Svezia – Navi e imbarcazioni – Arbetsbåt med ramp, inkl. trailer",
+    "eng": "Sweden – Ships and boats – Arbetsbåt med ramp, inkl. trailer"
+   },
+   "result-value-cur-notice": "SEK",
+   "buyer-city": {
+    "mul": [
+     "NORRKÖPING"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "896772-2026",
+   "contract-conclusion-date": [
+    "2026-09-23+02:00",
+    "2026-09-25+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00",
+    "2026-09-23+02:00"
+   ],
+   "result-value-notice": "72000000",
+   "organisation-email-tenderer": [
+    "info@thermofisher.com",
+    "info@launchdiagnostics.fr",
+    "info@siemens-healthineers.com",
+    "info@sebia.com",
+    "info@alivedx.com",
+    "info@werfen.com",
+    "info@euroimmun.fr"
+   ],
+   "winner-country": [
+    "FRA",
+    "FRA",
+    "FRA",
+    "FRA",
+    "CHE",
+    "FRA",
+    "FRA"
+   ],
+   "buyer-country": [
+    "FRA"
+   ],
+   "winner-selection-status": [
+    "selec-w",
+    "selec-w",
+    "open-nw",
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "open-nw",
+    "selec-w",
+    "open-nw",
+    "selec-w",
+    "selec-w"
+   ],
+   "BT-165-Organization-Company": [
+    "sme",
+    "sme",
+    "sme",
+    "sme",
+    "sme",
+    "sme",
+    "sme"
+   ],
+   "publication-date": "2026-12-23+01:00",
+   "winner-decision-date": [
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00",
+    "2026-08-31+02:00"
+   ],
+   "organisation-name-tenderer": {
+    "fra": [
+     "Thermo Fisher Diagnostics S.AS",
+     "Launch Diagnostics France SAS",
+     "Siemens Healthcare - S.A.S",
+     "SEBIA",
+     "AliveDx Suisse S.A.",
+     "WERFEN",
+     "EUROIMMUN France"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "FRA",
+    "FRA",
+    "FRA",
+    "FRA",
+    "CHE",
+    "FRA",
+    "FRA"
+   ],
+   "winner-name": {
+    "fra": [
+     "Thermo Fisher Diagnostics S.AS",
+     "Launch Diagnostics France SAS",
+     "Siemens Healthcare - S.A.S",
+     "SEBIA",
+     "AliveDx Suisse S.A.",
+     "WERFEN",
+     "EUROIMMUN France",
+     "EUROIMMUN France",
+     "EUROIMMUN France",
+     "EUROIMMUN France",
+     "SEBIA"
+    ]
+   },
+   "notice-title": {
+    "hun": "Franciaország – Laboratóriumi, optikai és precíziós felszerelések (kivéve szemüvegek) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "swe": "Frankrike – Laboratorieutrustning, optisk utrustning och precisionsutrustning (exkl. glas) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "spa": "Francia – Equipo de laboratorio, óptico y de precisión (excepto gafas) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "nld": "Frankrijk – Laboratoriuminstrumenten, optische en precisie-instrumenten (uitgezonderd brillen) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "fin": "Ranska – Laboratoriolaitteet, optiset ja tarkkuuslaitteet (lukuun ottamatta silmälaseja) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "pol": "Francja – Sprzęt laboratoryjny, optyczny i precyzyjny (z wyjątkiem szklanego) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "ces": "Francie – Laboratorní, optické a přesné přístroje a zařízení (mimo skel) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "dan": "Frankrig – Laboratorieudstyr, optisk udstyr og præcisionsudstyr (ikke briller) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "por": "França – Equipamento laboratorial, óptico e de precisão (exc. óculos) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "fra": "France – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "deu": "Frankreich – Laborgeräte, optische Geräte und Präzisionsgeräte (außer Gläser) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "ita": "Francia – Attrezzature da laboratorio, ottiche e di precisione (escluso vetri) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES",
+    "eng": "France – Laboratory, optical and precision equipments (excl. glasses) – AUTOMATES D’AUTO-IMMUNITES, ALLERGIE ET PRESTATIONS ASSOCIEES"
+   },
+   "result-value-cur-notice": "EUR",
+   "buyer-city": {
+    "mul": [
+     "PARIS"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "899426-2026",
+   "contract-conclusion-date": [
+    "2026-12-04+02:00",
+    "2026-12-04+02:00",
+    "2026-12-04+02:00"
+   ],
+   "winner-country": [
+    "LVA",
+    "FIN",
+    "FIN",
+    "FIN"
+   ],
+   "buyer-country": [
+    "FIN",
+    "FIN",
+    "FIN",
+    "FIN",
+    "FIN"
+   ],
+   "winner-selection-status": [
+    "selec-w",
+    "selec-w",
+    "selec-w"
+   ],
+   "BT-165-Organization-Company": [
+    "sme",
+    "sme",
+    "sme",
+    "sme"
+   ],
+   "publication-date": "2026-12-23+01:00",
+   "organisation-name-tenderer": {
+    "fin": [
+     "Inesta Consulting and Trading SIA",
+     "Fincumet Container Oy",
+     "Oulun Konttivuokraus oy",
+     "NK-Yhtymä Oy"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "LVA",
+    "FIN",
+    "FIN",
+    "FIN"
+   ],
+   "winner-name": {
+    "fin": [
+     "NK-Yhtymä Oy",
+     "Fincumet Container Oy",
+     "Inesta Consulting and Trading SIA",
+     "Fincumet Container Oy",
+     "Inesta Consulting and Trading SIA",
+     "Oulun Konttivuokraus oy",
+     "NK-Yhtymä Oy",
+     "Fincumet Container Oy",
+     "Inesta Consulting and Trading SIA"
+    ]
+   },
+   "notice-title": {
+    "hun": "Finnország – Szállítófelszerelések és kiegészítő szállítási cikkek – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "swe": "Finland – Transportutrustning och transporthjälpmedel – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "spa": "Finlandia – Equipos de transporte y productos auxiliares – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "nld": "Finland – Vervoersmaterieel en bijbehorende producten – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "fin": "Suomi – Kuljetusvälineet ja kuljetuksessa käytettävät aputuotteet – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "pol": "Finlandia – Sprzęt transportowy i produkty pomocnicze dla transportu – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "ces": "Finsko – Přepravní zařízení a pomocné výrobky pro přepravu – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "dan": "Finland – Transportudstyr og transporthjælpemidler – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "por": "Finlândia – Equipamento e produtos auxiliares de transporte – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "fra": "Finlande – Équipement de transport et produits auxiliaires pour le transport – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "deu": "Finnland – Transportmittel und Erzeugnisse für Verkehrszwecke – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "ita": "Finlandia – Attrezzature di trasporto e prodotti ausiliari per il trasporto – JÄLKI-ILMOITUS Vaihtolavat ja kontit",
+    "eng": "Finland – Transport equipment and auxiliary products to transportation – JÄLKI-ILMOITUS Vaihtolavat ja kontit"
+   },
+   "buyer-city": {
+    "mul": [
+     "Kuopio",
+     "Kuopio",
+     "Iisalmi",
+     "Kajaani",
+     "Oulu"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "899953-2026",
+   "contract-conclusion-date": [
+    "2026-11-10-04:00",
+    "2026-11-10-04:00",
+    "2026-11-10-04:00"
+   ],
+   "result-value-notice": "274942",
+   "organisation-email-tenderer": [
+    "info@orange.fr",
+    "info@sodimatgp.fr"
+   ],
+   "winner-country": [
+    "FRA",
+    "FRA"
+   ],
+   "buyer-country": [
+    "FRA"
+   ],
+   "winner-selection-status": [
+    "selec-w",
+    "selec-w",
+    "selec-w"
+   ],
+   "BT-165-Organization-Company": [
+    "sme",
+    "sme"
+   ],
+   "publication-date": "2026-12-24+01:00",
+   "organisation-name-tenderer": {
+    "fra": [
+     "LOCA BTP",
+     "SODIMAT"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "FRA",
+    "FRA"
+   ],
+   "winner-name": {
+    "fra": [
+     "SODIMAT",
+     "LOCA BTP",
+     "SODIMAT"
+    ]
+   },
+   "notice-title": {
+    "hun": "Franciaország – Gépjárművek – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "swe": "Frankrike – Motorfordon – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "spa": "Francia – Vehículos de motor – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "nld": "Frankrijk – Motorvoertuigen – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "fin": "Ranska – Moottoriajoneuvot – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "pol": "Francja – Pojazdy silnikowe – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "ces": "Francie – Motorová vozidla – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "dan": "Frankrig – Motorkøretøjer – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "por": "França – Veículos a motor – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "fra": "France – Véhicules à moteur – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "deu": "Frankreich – Kraftfahrzeuge – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "ita": "Francia – Veicoli a motore – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS",
+    "eng": "France – Motor vehicles – ACQUISITION DE VEHICULES NEUFS POUR LES SERVICES TECHNIQUES ET LES AUTRES SERVICES DE LA VILLE DE BAIE-MAHAULT CONSECUTIVE A LA DECLARATION SANS SUITE DE L'ENSEMBLE DES LOTS"
+   },
+   "result-value-cur-notice": "EUR",
+   "buyer-city": {
+    "mul": [
+     "Baie-Mahault"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "899973-2026",
+   "contract-conclusion-date": [
+    "2026-11-18+01:00",
+    "2026-11-18+01:00"
+   ],
+   "winner-country": [
+    "FRA",
+    "DEU"
+   ],
+   "buyer-country": [
+    "DEU"
+   ],
+   "winner-selection-status": [
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "selec-w",
+    "selec-w"
+   ],
+   "BT-165-Organization-Company": [
+    "small",
+    "medium"
+   ],
+   "publication-date": "2026-12-24+01:00",
+   "organisation-name-tenderer": {
+    "deu": [
+     "ENERTEX SAS",
+     "Franklin Electric Europa GmbH"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "FRA",
+    "DEU"
+   ],
+   "winner-name": {
+    "deu": [
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "Franklin Electric Europa GmbH",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS",
+     "ENERTEX SAS"
+    ]
+   },
+   "notice-title": {
+    "hun": "Németország – Vízszivattyú – Water pumps",
+    "swe": "Tyskland – Vattenpumpar – Water pumps",
+    "spa": "Alemania – Bombas de agua – Water pumps",
+    "nld": "Duitsland – Waterpompen – Water pumps",
+    "fin": "Saksa – Vesipumput – Water pumps",
+    "pol": "Niemcy – Pompy wodne – Water pumps",
+    "ces": "Německo – Vodní čerpadla – Water pumps",
+    "dan": "Tyskland – Vandpumper – Water pumps",
+    "por": "Alemanha – Bombas de água – Water pumps",
+    "fra": "Allemagne – Pompes à eau – Water pumps",
+    "deu": "Deutschland – Wasserpumpen – Water pumps",
+    "ita": "Germania – Pompe ad acqua – Water pumps",
+    "eng": "Germany – Water pumps – Water pumps"
+   },
+   "result-value-cur-notice": "EUR",
+   "buyer-city": {
+    "mul": [
+     "Eschborn"
+    ]
+   }
+  },
+  {
+   "notice-type": "can-standard",
+   "publication-number": "902562-2026",
+   "contract-conclusion-date": [
+    "2026-12-22Z"
+   ],
+   "organisation-email-tenderer": [
+    "info@directhealthcaregroup.com",
+    "info@comfortsystem.se"
+   ],
+   "winner-country": [
+    "SWE",
+    "SWE"
+   ],
+   "buyer-country": [
+    "SWE"
+   ],
+   "winner-selection-status": [
+    "selec-w"
+   ],
+   "BT-165-Organization-Company": [
+    "small",
+    "micro"
+   ],
+   "publication-date": "2026-12-24+01:00",
+   "winner-decision-date": [
+    "2026-12-10Z"
+   ],
+   "organisation-name-tenderer": {
+    "swe": [
+     "Direct Healthcare Group Sverige AB",
+     "Comfort System Scandinavia Aktiebolag"
+    ]
+   },
+   "contract-nature-main-proc": "supplies",
+   "organisation-country-tenderer": [
+    "SWE",
+    "SWE"
+   ],
+   "winner-name": {
+    "swe": [
+     "Comfort System Scandinavia Aktiebolag"
+    ]
+   },
+   "notice-title": {
+    "hun": "Svédország – Kórházi ágyak – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "swe": "Sverige – Sjukhussängar – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "spa": "Suecia – Camas de hospital – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "nld": "Zweden – Ziekenhuisbedden – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "fin": "Ruotsi – Sairaalavuoteet – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "pol": "Szwecja – Łóżka szpitalne – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "ces": "Švédsko – Nemocniční lůžka – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "dan": "Sverige – Hospitalssenge – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "por": "Suécia – Camas de hospital – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "fra": "Suède – Lits d'hôpital – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "deu": "Schweden – Krankenhausbetten – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "ita": "Svezia – Letti d'ospedale – Ramavtal - Motoriserat vändsystem till vårdsängar",
+    "eng": "Sweden – Hospital beds – Ramavtal - Motoriserat vändsystem till vårdsängar"
+   },
+   "buyer-city": {
+    "mul": [
+     "GÄVLE"
+    ]
+   }
+  }
+ ]
+}
