@@ -1,8 +1,12 @@
 {
   "classify_reply.v1.md": "3cdcdf9f2aa3653feadbe06bd8170e83bff26f6b6cb30acf3bc6863a100fc035",
   "classify_reply.v1.schema.json": "c8c8f5322a865ea2b31f95a96f516b511335d235d547f32536aaf60364b57bb0",
+  "classify_reply.v2.md": "52b40cf01ec20d1d871d2df00b84d3d0818caba04ed0f0092b153c740edc7d18",
+  "classify_reply.v2.schema.json": "a01011f371b80a2f5babd4f725ed7c89a3232f501503cd28f3e88b8ab1dd4594",
   "cover_email.v1.md": "ac4ab331a6d4b99c0568fe29e5ff69dd42856f0c302de74bef9bc2c3f695a725",
   "cover_email.v1.schema.json": "dd9e2695508abab8b92fe27646a94d08310869b5cb62c8ddf42f61a3719c0305",
+  "cover_email.v2.md": "92dc956dee79244a71af4e424e206298c15bca55f35016d0f622cea4a620b5c9",
+  "cover_email.v2.schema.json": "01743664074743be057710ba0590d40006e4e86d7ce7d8f6f729eecd69fa8dbb",
   "price_notes.v1.md": "675b4430190f48dfd0a196101995feace8e02adca451ad95dca6172547492279",
   "price_notes.v1.schema.json": "f69e260fc742bba6f423af36e64552cdf7c17dfeea9982376a74f6270f5f5058"
 }

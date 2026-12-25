@@ -36,6 +36,8 @@ const Services = lazy(() => import('./pages/Services'));
 const ServicePage = lazy(() => import('./pages/ServicePage'));
 const MaterialsIndex = lazy(() => import('./pages/MaterialsIndex'));
 const MaterialPage = lazy(() => import('./pages/MaterialPage'));
+const ToolsIndex = lazy(() => import('./pages/ToolsIndex'));
+const ToolPage = lazy(() => import('./pages/ToolPage'));
 const ServiceSubPage = lazy(() => import('./pages/ServiceSubPage'));
 // Content-pages-backed pages. Used for every language now that content_pages
 // is seeded in all 14 languages — useContentPage keys off i18n.language so
@@ -210,6 +212,9 @@ function AppContent() {
                     language without a complete text file (middleware/data/materialLanguages.ts). */}
                 <Route path="/:lang/materials" element={<MaterialsIndex />} />
                 <Route path="/:lang/materials/:slug" element={<MaterialPage />} />
+                {/* Calculators (roadmap WP 7.6): the 404 page while a tool is not live. */}
+                <Route path="/:lang/tools" element={<ToolsIndex />} />
+                <Route path="/:lang/tools/:slug" element={<ToolPage />} />
                 <Route path="/en/industries" element={<IndustriesPageDB />} />
                 <Route path="/en/our-work" element={<OurWorkPageDB />} />
                 <Route path="/en/about" element={<AboutPageDB />} />

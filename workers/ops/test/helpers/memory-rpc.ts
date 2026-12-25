@@ -684,6 +684,15 @@ const TENDERS: TableSpec = {
   unique: [pkey('tenders'), plainKey('tenders_country_code_tender_reference_key', ['country_code', 'tender_reference'])],
 };
 
+// Roadmap WP 2.3: why a quote was not ordered.
+const QUOTE_OUTCOMES: TableSpec = {
+  id: true,
+  defaults: (now) => ({ quote_version: 0, quote_workflow_id: null, free_text: false, ended_at: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'rfq_id', 'quote_version', 'reason', 'source'],
+  checks: [],
+  unique: [pkey('quote_outcomes'), plainKey('quote_outcomes_once_key', ['rfq_id', 'quote_version', 'source'])],
+};
+
 // Roadmap WP 4.1 (schema change 0316): cost requests to production partners.
 const PARTNER_COST_REQUESTS: TableSpec = {
   id: true,
@@ -733,6 +742,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   partner_cost_requests: PARTNER_COST_REQUESTS,
   notice_log: NOTICE_LOG,
   intake_routes: INTAKE_ROUTES_SPEC,
+  quote_outcomes: QUOTE_OUTCOMES,
   tenders: TENDERS,
   site_index_pages: SITE_INDEX_PAGES,
 };
@@ -771,6 +781,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   notice_log: [['id'], ['notice_key']],
   intake_routes: [['id'], ['sender_pattern', 'subject_pattern']],
   site_index_pages: [['id']],
+  quote_outcomes: [['id'], ['rfq_id', 'quote_version', 'source']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 
@@ -790,6 +801,7 @@ const FK_ACTIONS: Readonly<Record<string, ReadonlyArray<{ table: string; column:
     { table: 'rfq_files', column: 'rfq_id', action: 'cascade' },
     { table: 'quote_workflows', column: 'rfq_id', action: 'cascade' },
     { table: 'cad_jobs', column: 'rfq_id', action: 'cascade' },
+    { table: 'quote_outcomes', column: 'rfq_id', action: 'cascade' },
     { table: 'inbound_emails', column: 'rfq_id', action: 'set_null' },
     { table: 'orders', column: 'rfq_id', action: 'set_null' },
   ],
@@ -1397,6 +1409,8 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   const goneDraft = (r: MemoryRow): boolean => (before(r.created_at, addMonths(at, -13)) && !inList(r.status, ['pending', 'approved'])) || (r.subject_type === 'rfq' && !requests.has(r.subject_id));
   for (const i of indexWhere(tables, 'drafts', goneDraft).reverse()) deleteRow(tables, 'drafts', i, now);
   for (const i of indexWhere(tables, 'notice_log', (r) => before(r.created_at, addMs(at, -90 * DAY_MS))).reverse()) deleteRow(tables, 'notice_log', i, now);
+  for (const i of indexWhere(tables, 'gsc_query_stats', (r) => before(r.created_at, addMonths(at, -6))).reverse()) deleteRow(tables, 'gsc_query_stats', i, now);
+  for (const i of indexWhere(tables, 'oauth_state_uses', (r) => before(r.used_at, addMonths(at, -1))).reverse()) deleteRow(tables, 'oauth_state_uses', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 

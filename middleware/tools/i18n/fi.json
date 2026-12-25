@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Laskurit",
+    "indexTitle": "Laskurit metalliosille",
+    "indexDescription": "Maksuttomat laskurit oikaistulle pituudelle, levyn painolle, ISO 286 -sovitteille ja metrisille kierteille. Jokainen sivu kertoo kaavan ja lähteen.",
+    "indexH1": "Laskurit osille ja piirustuksille",
+    "indexLead": "Pieniä työkaluja luvuille, joita tarvitset osaa piirtäessäsi. Jokainen sivu näyttää kaavansa ja lähteensä.",
+    "indexList": "Kaikki laskurit",
+    "inputs": "Arvosi",
+    "result": "Tulos",
+    "formula": "Kaava",
+    "source": "Lähde",
+    "notes": "Hyvä tietää",
+    "other": "Lisää laskureita",
+    "all": "Kaikki laskurit",
+    "invalid": "Tarkista merkityt arvot. Ne puuttuvat tai ovat laskurin alueen ulkopuolella.",
+    "range": "{from} – {to}",
+    "quote": "Pyydä tarjous näillä arvoilla",
+    "quoteHint": "Syöttämäsi arvot siirtyvät tarjouslomakkeelle.",
+    "from": "Laskurista",
+    "ctaTitle": "Tarvitsetko osan valmistettuna?",
+    "ctaText": "Lähetä piirustus tai 3D-malli. Saat tarjouksen osastasi suoraan valmistajalta.",
+    "contact": "Keskustele insinöörin kanssa",
+    "notOffer": "Tämä on arvio, ei tarjous."
+  },
+  "families": {
+    "steel": "Teräs",
+    "stainless-steel": "Ruostumaton teräs",
+    "aluminum": "Alumiini",
+    "titanium": "Titaani",
+    "copper": "Kupari",
+    "brass": "Messinki",
+    "plastic": "Muovi"
+  },
+  "words": {
+    "clearance": "Välyssovite",
+    "transition": "Välisovite",
+    "interference": "Ahdistussovite"
+  },
+  "labels": {
+    "thickness_mm": "Levyn paksuus",
+    "inside_radius_mm": "Sisätaivutussäde",
+    "bend_angle_deg": "Taivutuskulma",
+    "k_factor": "K-kerroin",
+    "leg_a_mm": "Sivu a, ulkomitta",
+    "leg_b_mm": "Sivu b, ulkomitta",
+    "material": "Materiaali",
+    "length_mm": "Pituus",
+    "width_mm": "Leveys",
+    "quantity_pcs": "Osien määrä",
+    "nominal_mm": "Nimellismitta",
+    "hole_class": "Reiän toleranssi",
+    "shaft_class": "Akselin toleranssi",
+    "thread": "Kierre",
+    "flat_length_mm": "Oikaistu pituus",
+    "bend_allowance_mm": "Neutraaliakselin pituus (BA)",
+    "bend_deduction_mm": "Taivutusvähennys (BD)",
+    "outside_setback_mm": "Ulkokulman etäisyys (OSSB)",
+    "mass_per_piece_kg": "Yhden osan paino",
+    "mass_total_kg": "Kokonaispaino",
+    "mass_per_area_kg_m2": "Paino pinta-alaa kohti",
+    "density_g_cm3": "Tiheys",
+    "cost_range_eur": "Suuntaa antava kustannusväli",
+    "area_total_m2": "Levyn kokonaisala",
+    "fit": "Sovitteen tyyppi",
+    "clearance_um": "Välys",
+    "hole_size_mm": "Reiän mitta",
+    "hole_deviation_um": "Reiän eromitat",
+    "shaft_size_mm": "Akselin mitta",
+    "shaft_deviation_um": "Akselin eromitat",
+    "tapping_drill_mm": "Kierrereiän pora",
+    "pitch_mm": "Nousu (P)",
+    "pitch_diameter_mm": "Kylkihalkaisija (d₂)",
+    "minor_diameter_mm": "Sisähalkaisija (d₁)",
+    "root_diameter_mm": "Ydinhalkaisija (d₃)",
+    "stress_area_mm2": "Jännityspinta-ala (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Oikaistu pituus",
+      "title": "Levyn oikaistun pituuden laskuri",
+      "description": "Laske taivutetun levyosan oikaistu pituus ja taivutusvähennys levyn paksuudesta, sisäsäteestä, kulmasta ja K-kertoimesta.",
+      "h1": "Levyn oikaistun pituuden laskuri",
+      "lead": "Laske yhden taivutuksen levyosan oikaistu pituus ja taivutusvähennys.",
+      "formula": "BA on neutraaliakselin pituus taivutuksessa. K kertoo, kuinka syvällä akseli on levyssä, osuutena paksuudesta.",
+      "notes": [
+        "Mittaa kumpikin sivu reunasta ulkokulmaan. Kulma on se, jonka verran levyä taivutetaan, joten suora levy on 0°.",
+        "K-kerroin riippuu materiaalista, työkaluista ja taivutustavasta. 0,33 on vain esimerkki. Käytä osan taivuttavan konepajan arvoa tai mittaa koetaivutus."
+      ],
+      "charts": [
+        "Neutraaliakseli ja vähennys, kun säde on sama kuin paksuus"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Levyn paino",
+      "title": "Levyn painolaskuri",
+      "description": "Laske teräs-, ruostumattoman, alumiini- ja kuparilevyn paino pituudesta, leveydestä ja paksuudesta. Mukana taulukko, kg neliömetriä kohti.",
+      "h1": "Levyn painolaskuri",
+      "lead": "Suoran levyn tai aihion paino mitoista, paksuudesta ja materiaalista.",
+      "formula": "Paino on pituus kertaa leveys kertaa paksuus kertaa tiheys. Yhden neliömetrin ja 1 mm:n paksuisen levyn tilavuus on yksi litra.",
+      "notes": [
+        "Tiheydet ovat materiaalisivujemme arvoja. Reikiä ja aukkoja ei vähennetä.",
+        "Valssatun levyn paksuus voi poiketa nimellisestä standardin toleranssin rajoissa, joten vaaka voi näyttää hieman eri painoa."
+      ],
+      "charts": [
+        "Paino kilogrammoina neliömetriä kohti"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Laserleikkauksen hinta",
+      "title": "Laserleikkauksen hinta-arvio",
+      "description": "Suuntaa antava kustannusväli laserleikatuille levyosille mittojen, paksuuden, materiaalin ja määrän mukaan. Arvio, ei tarjous.",
+      "h1": "Laserleikkauksen hinta-arvio",
+      "lead": "Katso suuntaa antava kustannusväli tasomaisille laserleikatuille osille ennen piirustuksen lähettämistä.",
+      "formula": "Arvio on pinta-ala kertaa kerroin. Pinta-ala on osan ympärille piirretty suorakulmio kertaa osien määrä. Kertoimella f on materiaalin ja paksuuden mukaan alempi ja ylempi arvo neliömetriä kohti.",
+      "notes": [
+        "Tämä on suuntaa antava väli eikä tarjous. Leikkauspituus, reiät, sijoittelu, pintakäsittely ja toimitus eivät sisälly siihen.",
+        "Voimassa on hinta, jonka annamme tarjouksessa piirustuksellesi."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Sovitteet ja toleranssit",
+      "title": "ISO 286 -sovitteet ja toleranssitaulukko",
+      "description": "Reiän ja akselin rajamitat ISO 286 -standardin mukaan 500 mm:iin asti: eromitat, välys tai ahdistus sekä taulukot yleisille toleranssiluokille.",
+      "h1": "ISO 286 -sovitteet ja toleranssit",
+      "lead": "Anna nimellismitta ja kaksi toleranssiluokkaa. Saat rajamitat ja sovitteen tyypin.",
+      "formula": "ISO 286 johtaa toleranssit arvosta i, jossa D on mitta-alueen geometrinen keskiarvo. Muut kirjaimet seuraavat yllä olevien kaltaisia kaavoja.",
+      "notes": [
+        "Näytetyt arvot ovat ISO 286 -standardin taulukkoarvoja. Kun taulukko ja pyöristetty kaava eroavat, standardin mukaan taulukko ratkaisee.",
+        "Negatiivinen välys on ahdistus."
+      ],
+      "charts": [
+        "Yleiset reikätoleranssit, eromitat µm",
+        "Yleiset akselitoleranssit, eromitat µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metriset kierteet",
+      "title": "Metristen kierteiden taulukko ja porat",
+      "description": "Metriset ISO-kierteet M1,6–M39: nousu, kylkihalkaisija, sisähalkaisija, jännityspinta-ala ja kierrereiän pora, vakio- ja taajakierteet.",
+      "h1": "Metristen kierteiden taulukko",
+      "lead": "Metristen ISO-kierteiden mitat M1,6–M39, vakio- ja taajakierteet, sekä pora kierrereiälle.",
+      "formula": "Kaikki halkaisijat saadaan nimellishalkaisijasta d ja noususta P. Viimeinen rivi on kierrereiän pora.",
+      "notes": [
+        "Pora noudattaa lastuttujen kierteiden tavallista sääntöä: nimellishalkaisija miinus nousu. Valitse lähin pora. Muovatut kierteet tarvitsevat suuremman reiän.",
+        "Taulukko näyttää perusmitat ilman toleransseja."
+      ],
+      "charts": [
+        "Vakiokierteet",
+        "Taajakierteet"
+      ]
+    }
+  }
+}

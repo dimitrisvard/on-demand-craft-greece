@@ -11,7 +11,7 @@
 //   - Nothing here carries a raw approval token: the dashboard decides with run_id + token_sha256 as read under
 //     staff RLS.
 
-import type { LinePartnerCost } from '../../workers/shared/src/business/partner-cost';
+import type { LinePartnerCost, PartnerPrice } from '../../workers/shared/src/business/partner-cost';
 import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/business/intake-routes';
 
 export const AGENT_API_VERSION = 1 as const;
@@ -19,8 +19,8 @@ export const AGENT_API_VERSION = 1 as const;
 export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'order_status' | 'draft' | 'failure' | 'test';
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'start' | 'file' | 'partner-cost';
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'start', 'file', 'partner-cost'];
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'start' | 'file' | 'partner-cost';
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'start', 'file', 'partner-cost'];
 
 /** Verb -> Telegram code per card kind (null: dashboard only). */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -82,6 +82,8 @@ export interface QuoteEdits {
   overrides?: Array<{ line_no: number; unit_price: number; note?: string }>;
   shipping?: number;
   drafts?: { subject?: string; body_text?: string };
+  /** pricing.revision of the quote the editor showed. */
+  revision?: number;
 }
 
 export interface DecisionBodyDashboard {
@@ -168,6 +170,27 @@ export interface FlagStates {
   flags: FlagState[];
 }
 
+/** A visitor of the website assistant who asked to be contacted (GET /api/agent/contacts; staff). */
+export interface ChatContact {
+  id: string;
+  email: string;
+  at: string;
+  language: string;
+  /** Path of the page where the conversation started. */
+  page: string | null;
+  /** What the visitor asked, oldest first. */
+  questions: string[];
+}
+
+export interface ChatContacts {
+  v: 1;
+  ok: true;
+  /** Newest first. */
+  contacts: ChatContact[];
+  /** There are older ones that are not in the list. */
+  more: boolean;
+}
+
 export type StartBody =
   | { v: 1; kind: 'quote'; rfq_id: string }
   /** route: staff choose where the mail goes; remember (ADMIN): the same for every later mail of this sender. */
@@ -249,7 +272,7 @@ function optional<T>(x: Obj, key: string, check: (v: unknown) => v is T): boolea
 const isNote = (x: unknown): x is string => isStr(x) && x.length <= NOTE_MAX;
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'revision'])) return false;
   if (has(x, 'overrides')) {
     if (!Array.isArray(x.overrides)) return false;
     for (const o of x.overrides) {
@@ -257,7 +280,7 @@ export function isQuoteEdits(x: unknown): x is QuoteEdits {
       if (!isSafeInt(o.line_no) || !isFiniteNumber(o.unit_price) || !optional(o, 'note', isStr)) return false;
     }
   }
-  if (!optional(x, 'shipping', isFiniteNumber)) return false;
+  if (!optional(x, 'shipping', isFiniteNumber) || !optional(x, 'revision', isSafeInt)) return false;
   if (has(x, 'drafts')) {
     const d = x.drafts;
     if (!isObj(d) || !hasOnlyKeys(d, [], ['subject', 'body_text'])) return false;
@@ -360,6 +383,16 @@ export function isFlagStates(x: unknown): x is FlagStates {
   return x.v === 1 && x.ok === true && isStr(x.month) && /^\d{4}-\d{2}$/.test(x.month) && Array.isArray(x.flags) && x.flags.every(isFlagState);
 }
 
+function isChatContact(x: unknown): x is ChatContact {
+  if (!isObj(x) || !hasOnlyKeys(x, ['id', 'email', 'at', 'language', 'page', 'questions'])) return false;
+  return isStr(x.id) && UUID_RE.test(x.id) && isStr(x.email) && isStr(x.at) && isStr(x.language) && (x.page === null || isStr(x.page)) && Array.isArray(x.questions) && x.questions.every(isStr);
+}
+
+export function isChatContacts(x: unknown): x is ChatContacts {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'contacts', 'more'])) return false;
+  return x.v === 1 && x.ok === true && Array.isArray(x.contacts) && x.contacts.every(isChatContact) && typeof x.more === 'boolean';
+}
+
 export function isStartBody(x: unknown): x is StartBody {
   if (!isObj(x) || x.v !== 1) return false;
   switch (x.kind) {
@@ -401,6 +434,7 @@ export const AGENT_API_GUARDS = {
   FlagEditBody: isFlagEditBody,
   FlagEditResult: isFlagEditResult,
   FlagStates: isFlagStates,
+  ChatContacts: isChatContacts,
   StartBody: isStartBody,
   StartResult: isStartResult,
   AgentApiErrorBody: isAgentApiErrorBody,
@@ -517,6 +551,20 @@ export interface InboundEmailRow {
   error?: string | null;
 }
 
+/** The non-disclosure agreement accepted before a request (table nda_acceptances, roadmap WP 2.5). */
+export interface RfqNda {
+  id: string;
+  text_version: string;
+  name: string;
+  company: string;
+  /** As typed in; nobody checked it. */
+  email: string;
+  accepted_at: string;
+  pdf_key: string | null;
+  visitor_mail: string;
+  owner_mail: string;
+}
+
 /** The reading of the files of a web request (agent_runs.output.suggestion, workers/ops/src/rfq-suggest/). */
 export interface RfqSuggestion {
   open: Array<{ part: number; fields: Array<'material' | 'quantity' | 'tolerance'> }>;
@@ -554,6 +602,19 @@ export interface QuotePricingLine {
   manual_reasons?: string[];
   /** What a production partner asks (roadmap WP 4.1). */
   partner_cost?: LinePartnerCost;
+  /** The price the margin rule makes of it (roadmap WP 4.2). */
+  partner_price?: PartnerPrice;
+}
+
+/** A past quote line like one of this quote. */
+export interface SimilarQuoteHit {
+  quote_workflow_id: string;
+  line_no: number;
+  score: number;
+  unit_price_eur: number;
+  outcome: string;
+  rfq_id?: string;
+  qty?: number;
 }
 
 export interface QuotePricing {
@@ -565,6 +626,11 @@ export interface QuotePricing {
   shipping?: number | null;
   total_net?: number | null;
   complete?: boolean;
+  similar?: Array<{ line_no: number; hits: SimilarQuoteHit[] }>;
+  /** Counts how often a partner's cost changed the prices of this draft; absent = never. */
+  revision?: number;
+  /** The amounts the quote was calculated with; the minimum counts once per quote. */
+  basis?: { min_order_value: number | null; shipping_flat: number | null };
   notes?: { summary?: string; suggestions?: Array<{ line_no: number; reason?: string }> } | null;
 }
 
@@ -577,7 +643,13 @@ export interface QuoteWorkflowRow {
   total_amount?: number | string | null;
   currency?: string;
   quote_pdf_r2_key?: string | null;
-  drafts?: { subject?: string; body_text?: string; language?: string } | null;
+  drafts?: {
+    subject?: string;
+    body_text?: string;
+    language?: string;
+    followups?: Array<{ subject?: string; body_text?: string }>;
+    closing?: { subject?: string; body_text?: string };
+  } | null;
   error?: string | null;
 }
 

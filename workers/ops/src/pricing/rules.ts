@@ -12,10 +12,13 @@
 //     rules must be in EUR. A rule with another unit or currency is never applied; it is listed in the quote's
 //     rule warnings, so a typo shows up instead of silently changing a price.
 //   - Percentages: a margin entered in 'pct' (or '%') is divided by 100; one entered as 'fraction' is used as it is.
+//   - Two margins: margin_pct is added to the calculator's own cost (price = cost * (1 + margin)); margin_on_partner_cost
+//     is a share of the price (price = cost / (1 - margin), roadmap WP 4.2), process 'global' only, 0 to below 100 percent.
 //   - rules_version = first 12 hex of the SHA-256 of the canonical JSON of the active rules (sorted by id) + '.v' +
 //     the highest version among them ('none' without rules).
 
 import { canonicalJson, sha256hex } from '../agents/ids';
+import { isMargin, MARGIN_RULE } from '../../../shared/src/business/partner-cost';
 import { recogniseMaterial } from './materials';
 import type { PricingRuleRow } from './types';
 
@@ -32,6 +35,7 @@ export type RuleKey =
   | 'cnc_mrr_cm3_min'
   | 'cnc_setup'
   | 'margin_pct'
+  | typeof MARGIN_RULE
   | 'min_order_value'
   | 'shipping_flat'
   | `finish_${string}_per_m2`;
@@ -49,13 +53,14 @@ const UNITS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   cnc_mrr_cm3_min: ['cm3/min'],
   cnc_setup: ['eur'],
   margin_pct: ['pct', '%', 'percent', 'fraction'],
+  [MARGIN_RULE]: ['pct', '%', 'percent', 'fraction'],
   min_order_value: ['eur'],
   shipping_flat: ['eur'],
   finish: ['eur/m2', 'eur/sqm'],
 });
 
 /** Keys whose value is an amount of money (the rule's currency must be EUR). */
-const MONEY_KEYS = new Set(['laser_rate_per_h', 'bend_per_hit', 'bend_setup', 'setup_fixed', 'cnc_rate_per_h', 'cnc_setup', 'min_order_value', 'shipping_flat']);
+const MONEY_KEYS = new Set(['laser_rate_per_h', 'bend_per_hit', 'bend_setup', 'setup_fixed', 'cnc_rate_per_h', 'cnc_setup', 'min_order_value', 'shipping_flat', MARGIN_RULE]);
 
 /** Older names an owner may have used for a key (the migration's table comment names kerf_factor). */
 const KEY_ALIASES: Readonly<Record<string, readonly string[]>> = Object.freeze({
@@ -103,6 +108,10 @@ export function ruleProblem(rule: PricingRuleRow): string | null {
   if (isMoneyKey(canonical) && String(rule.currency ?? 'EUR').toUpperCase() !== 'EUR') return `${rule.rule_key}: currency ${rule.currency} is not EUR`;
   const value = numberOf(rule.value);
   if (value === null || value < 0) return `${rule.rule_key}: value is not a non-negative number`;
+  if (rule.rule_key === MARGIN_RULE) {
+    if (rule.process !== 'global') return `${rule.rule_key}: process must be global`;
+    if (!isMargin(ruleValue(rule))) return `${rule.rule_key}: the margin must be below 100 percent`;
+  }
   return null;
 }
 
@@ -194,7 +203,7 @@ function compareRank(a: number[], b: number[]): number {
 export function ruleValue(rule: PricingRuleRow): number {
   const value = numberOf(rule.value) ?? 0;
   const unit = normaliseUnit(rule.unit);
-  return unitKey(rule.rule_key) === 'margin_pct' && unit !== 'fraction' ? value / 100 : value;
+  return (rule.rule_key === 'margin_pct' || rule.rule_key === MARGIN_RULE) && unit !== 'fraction' ? value / 100 : value;
 }
 
 /** Warnings for active rules that can never apply (unit or currency). */

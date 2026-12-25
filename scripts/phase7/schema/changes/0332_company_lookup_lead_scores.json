@@ -1,0 +1,271 @@
+{
+  "description": "Roadmap WP 6.4: company_profiles (cache of company look-ups by domain), company_lookups (count for the caps) and lead_scores (score with its explanation); server only.",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "company_profiles",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 6.4",
+        "notes": [
+          "Cache of the company look-ups (workers/ops/src/enrichment/companies.ts): one row per company domain, 'not_found' included. Company data only, never a person. A row counts until expires_at (90 days); the retention purge deletes it afterwards. status has no CHECK; the values are in that file."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "domain",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "website",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "industry",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "employees",
+            "type": "integer",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "fetched_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "company_profiles_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "company_profiles_domain_key",
+            "columns": [
+              "domain"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "company_lookups",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 6.4",
+        "notes": [
+          "One row per request to the data provider, written before it leaves: the daily and monthly cap count the rows with counted = true. No domain and no lead: it says how often we asked, not about whom. Deleted after 90 days."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "provider",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "purpose",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "outcome",
+            "type": "text",
+            "nullable": false,
+            "default": "'started'::text"
+          },
+          {
+            "name": "counted",
+            "type": "boolean",
+            "nullable": false,
+            "default": "true"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "company_lookups_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "company_lookups",
+      "index": {
+        "name": "idx_company_lookups_created",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "lead_scores",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 6.4",
+        "notes": [
+          "The score of a request, chat contact or call (workers/ops/src/enrichment/leads.ts): one row per subject. points holds what each line of the weight table gave. No foreign key because the subject may be of several kinds; the rows of a deleted request go with it (hook on rfqs)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "subject_type",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "subject_id",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "company_state",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "score",
+            "type": "integer",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "known",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "hot",
+            "type": "boolean",
+            "nullable": false,
+            "default": "false"
+          },
+          {
+            "name": "points",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "weights",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "notified_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "lead_scores_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "lead_scores_subject_key",
+            "columns": [
+              "subject_type",
+              "subject_id"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    }
+  ]
+}

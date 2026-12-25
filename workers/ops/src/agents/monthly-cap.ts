@@ -106,6 +106,7 @@ const MEANWHILE: Partial<Record<string, string>> = {
   'agent.post_order': ' New orders wait and are prepared by themselves as soon as the cap allows it.',
   'agent.rfq_suggest': ' New website requests arrive as always, without a suggestion.',
   'agent.growth.reddit': ' New Reddit leads are listed as always, without a drafted reply.',
+  'agent.chat': ' The website assistant tells visitors that it is not available.',
   'agent.rfq_intake': ' New request mails are marked "needs review" and are not read by the AI.',
 };
 
@@ -114,25 +115,35 @@ export function capNotice(key: string, label: string, cap: number, month: string
   return `AI cost cap reached: "${label}" may spend ${usd(cap)} a month and has used it for ${month}. It makes no more AI calls until the 1st of next month (UTC).${MEANWHILE[key] ?? ''} You can change the cap in the dashboard: Approvals, Agent switches.`;
 }
 
-async function sendNotice(env: Pick<OpsEnv, 'AGENT_TENANT_ID' | 'FLAGS'>, ports: CapPorts, key: string, cap: number, month: string, tenant: string): Promise<void> {
+/** Sends a notice about a reached cap once per `runKey` (a run row of agent 'flags'); it never throws. */
+export async function sendCapNotice(env: Pick<OpsEnv, 'AGENT_TENANT_ID' | 'FLAGS'>, ports: CapPorts, n: { flag: string; runKey: string; text: string; output: Record<string, unknown> }): Promise<void> {
   try {
-    const run = await openRun(ports.db, { agent: 'flags', trigger: 'workflow', idempotency_key: `monthly-cap:${key}:${month}`, tenant_id: tenant });
+    const run = await openRun(ports.db, { agent: 'flags', trigger: 'workflow', idempotency_key: n.runKey, tenant_id: env.AGENT_TENANT_ID || DEFAULT_TENANT_ID });
     if (!run.created) {
       if (run.status !== 'failed') return;
       await patchRun(ports.db, run.run_id, { status: 'running', finished_at: null, error: null });
     }
     const none = { ...EMPTY_USAGE, by_step: {} };
-    const output = { flag: key, month, cap_cents: cap };
-    const sent = await notifyVia(env, ports, { type: 'ai_limit', content: { text: capNotice(key, flagSpec(key)?.label ?? key, cap, month) }, subject: { type: 'run', id: run.run_id } });
+    const sent = await notifyVia(env, ports, { type: 'ai_limit', content: { text: n.text }, subject: { type: 'run', id: run.run_id } });
     if (sent.outcome === 'failed') {
-      console.error(formatLogLine(LOG_PREFIX, 'monthly cap notice failed', { flag: key }));
-      await closeRun(ports.db, run.run_id, { status: 'failed', error: 'notice_failed', output }, none);
+      console.error(formatLogLine(LOG_PREFIX, 'monthly cap notice failed', { flag: n.flag }));
+      await closeRun(ports.db, run.run_id, { status: 'failed', error: 'notice_failed', output: n.output }, none);
       return;
     }
-    await closeRun(ports.db, run.run_id, { status: 'succeeded', output }, none);
+    await closeRun(ports.db, run.run_id, { status: 'succeeded', output: n.output }, none);
   } catch {
-    console.error(formatLogLine(LOG_PREFIX, 'monthly cap notice not recorded', { flag: key }));
+    console.error(formatLogLine(LOG_PREFIX, 'monthly cap notice not recorded', { flag: n.flag }));
   }
+}
+
+/** The notice of a monthly cap, once per flag and month. */
+export function sendMonthlyCapNotice(env: Pick<OpsEnv, 'AGENT_TENANT_ID' | 'FLAGS'>, ports: CapPorts, key: string, cap: number, month: string): Promise<void> {
+  return sendCapNotice(env, ports, {
+    flag: key,
+    runKey: `monthly-cap:${key}:${month}`,
+    text: capNotice(key, flagSpec(key)?.label ?? key, cap, month),
+    output: { flag: key, month, cap_cents: cap },
+  });
 }
 
 /** True when the agent of this flag must make no further model call this month; sends the month's notice. */
@@ -142,6 +153,6 @@ export async function monthlyCapReached(env: Pick<OpsEnv, 'AGENT_TENANT_ID' | 'F
   const c = await checkMonthlyCap(ports.db, key, flag, now, tenant);
   if (!c.reached || c.cap_cents === null) return false;
   console.log(formatLogLine(LOG_PREFIX, 'monthly cap reached', { flag: key, cap_cents: c.cap_cents }));
-  await sendNotice(env, ports, key, c.cap_cents, monthKey(now), tenant);
+  await sendMonthlyCapNotice(env, ports, key, c.cap_cents, monthKey(now));
   return true;
 }

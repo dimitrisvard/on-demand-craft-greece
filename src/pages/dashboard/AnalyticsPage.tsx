@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
+import { LostReasonsCard } from "@/components/dashboard/LostReasonsCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
@@ -525,6 +526,8 @@ const AnalyticsPage = () => {
           </Card>
           
         </div>
+
+        <LostReasonsCard />
       </div>
     </PersistentDashboardLayout>
   );

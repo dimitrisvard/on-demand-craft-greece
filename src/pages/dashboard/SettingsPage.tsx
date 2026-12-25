@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { dataBaseUrl } from '@/integrations/supabase/data-url';
 import { Badge } from '@/components/ui/badge';
+import GoogleConnectionCard from '@/components/dashboard/GoogleConnectionCard';
 import ImpressumSettingsForm from '@/components/dashboard/ImpressumSettingsForm';
 
 // ── Integration settings stored in Supabase app_settings table ──────────────
@@ -251,6 +252,8 @@ const SettingsPage = () => {
 
           {/* ── INTEGRATIONS TAB ── */}
           <TabsContent value="integrations" className="space-y-4 mt-4">
+
+            <GoogleConnectionCard />
 
             {/* Apollo.io */}
             <Card className="overflow-hidden rounded-[10px] border-mh-rule shadow-none">

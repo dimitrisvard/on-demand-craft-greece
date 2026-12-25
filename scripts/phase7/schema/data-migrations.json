@@ -311,6 +311,15 @@
     "0321_quote_no_account_flags.sql": "Roadmap WP 2.1: data only. The flags quote.no_account and quote.turnstile_enforce, switched off, with the next two flag revisions.",
     "0322_rfq_suggest_flag.sql": "Roadmap WP 2.2: data only. The flag agent.rfq_suggest, switched off, with the next flag revision.",
     "0325_order_updates_flag.sql": "Roadmap WP 4.4 and 7.5: data only. The flag agent.order_updates, switched off, with the next flag revision.",
-    "0326_reddit_alert_mail.sql": "Roadmap WP 6.5: data only. value.alert_mail = false and value.collector = true on the flag agent.growth.reddit where they are missing (enabled is not changed)."
+    "0327_quote_follow_up_days.sql": "Roadmap WP 2.3: data only. value.follow_up_days of agent.quote from the old default 3, 4, 7 to 2, 3, 5, only while the flag is off and still has the old default.",
+    "0328_missing_info_flag.sql": "Roadmap WP 4.3: data only. The flag agent.missing_info, switched off, with the next flag revision.",
+    "0330_site_calculators_flag.sql": "Roadmap WP 7.6: data only. The flag site.calculators, switched off, with the next flag revision.",
+    "0331_translation_check_flag.sql": "Roadmap WP 7.6: data only. The flag agent.translation_check, switched off, with the next flag revision.",
+    "0333_enrichment_flag.sql": "Roadmap WP 6.4: data only. The flag agent.enrichment, switched off, with the next flag revision.",
+    "0335_chat_flag.sql": "Roadmap WP 3.2: data only. The flag agent.chat, switched off, with the next flag revision.",
+    "0337_gsc_weekly_flag.sql": "Roadmap WP 7.2: data only. The flag agent.gsc_weekly, switched off, with the next flag revision.",
+    "0339_nda_flag.sql": "Roadmap WP 2.5: data only. The flag quote.nda, switched off and without a text, with the next flag revision.",
+    "0340_sketch_upload_flag.sql": "Roadmap WP 2.6: data only. The flag quote.sketch_upload, switched off, with the next flag revision.",
+    "0341_reddit_alert_mail.sql": "Roadmap WP 6.5: data only. value.alert_mail = false and value.collector = true on the flag agent.growth.reddit where they are missing (enabled is not changed)."
   }
 }

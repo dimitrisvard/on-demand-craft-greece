@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { translateToolPath } from '../../middleware/tools/slugs';
+import type { Lang } from '../../middleware/types';
 import { translateUrlPath, reverseTranslateUrlPath } from '@/utils/urlSlugTranslator';
 import { getSlugT, clearLanguageGuess } from '@/i18n';
 import { isMaterialLanguage } from '../../middleware/data/materialSlugs';
@@ -183,6 +185,13 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
       
       // Only update URL if current route should have language prefix
       if (shouldHaveLanguagePrefix(location.pathname)) {
+        // Calculators (/{lang}/tools[/<slug>]): the slugs come from their own table, not from the url_slug_* texts.
+        const toolPage = translateToolPath(location.pathname, lang as Lang);
+        if (toolPage) {
+          navigate(toolPage);
+          return;
+        }
+
         // Step 1: Clean path (remove language prefix)
         let cleanCurrentPath = cleanPath(location.pathname);
         

@@ -24,7 +24,7 @@ const REGISTRY: FlagRegistry = FLAG_REGISTRY;
 const ENTRIES = Object.entries(REGISTRY);
 
 /** Agent flags without paid AI calls: they collect or count data only, or (site_repair) hand paid work to the queue of another flag. A new agent.* flag needs a cost entry or a line here. */
-const NO_AI_COST = ['agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.daily_digest', 'agent.site_repair', 'agent.order_updates'];
+const NO_AI_COST = ['agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.daily_digest', 'agent.site_repair', 'agent.translation_check', 'agent.order_updates', 'agent.enrichment'];
 
 const TEST: FlagRegistry = {
   'quote.test_box': {

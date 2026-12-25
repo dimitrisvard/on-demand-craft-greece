@@ -104,6 +104,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   said "intermediation service that does not produce parts"). Please read them in English.
 - **Cookie policy** (new page `/{lang}/cookie-policy`): read it, including Google's cookie lifetimes (2 years and 90 days)
   and that Google tags load in restricted mode before consent.
+- **Privacy policy, company look-up:** before you switch on C18, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
+  stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -191,7 +193,64 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      only happy customers.
   6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
   The reorder reminder is not sent yet; its page comes with a later package.
-- **C14 Reddit leads from alert mails, with a drafted reply:** nothing here writes to Reddit; you paste every reply yourself.
+- **C14 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
+  (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
+  on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
+  check Dashboard → Analytics → **Lost reasons by month**. There you can also set the reason yourself.
+- **C15 Margin on a partner's cost:** Settings → Automation flags → **Ask partners for cost** → **Price from the partner's
+  cost**. You need to be signed in as admin.
+  1. Enter your margin as a share of the price. The example below the field shows what a cost of 100 euros becomes; check that
+     it is what you mean before you save.
+  2. Enter your minimum order value, or leave it empty for none. It counts for every quote, also without a partner.
+  3. Tap **Save**. Until a margin is stored, a partner's cost is only shown and you enter each price yourself.
+  4. Test it with yourself as the partner: enter a cost, then compare cost, margin and price on the approval card.
+- **C16 Fit score and questions to the customer:** Settings → Automation flags → **Ask for missing information**. Enter your real limits
+  (largest part, quantities, tightest tolerance, countries); an empty field means "not checked". Then switch it on: when a new
+  request lacks something, a draft with the questions waits for your approval. Nothing goes out without it. Try it first with a request
+  of your own that has no drawing, and check that the answer arrives in the same mail thread.
+- **C17 Calculators:** Settings → Automation flags → **Calculators**: choose the calculators visitors may use and switch it on.
+  Read the pages in the languages you know first. They enter the sitemap with its next daily build.
+  - The laser cutting estimate stays off until it has rates. Send them for each material and thickness range as a lowest
+    and a highest price in EUR per square metre of sheet, and a minimum order value if there is one. Visitors can see these rates.
+  - **Translation check** on the same page reads some pages of each language every Tuesday. The daily digest
+    counts what looks wrong under "needs a look"; the texts are in the run. It repairs nothing.
+- **C18 Look up companies and score leads:** first approve the privacy text (B-legal). Then check that the access key of the
+  company data service works (Actions → "Ops diagnostics (read only)", line `apollo`) and switch on Settings → Automation flags →
+  **Look up companies and score leads**. At most 20 look-ups a day and 200 a month; both can be changed on the card. Test: send a
+  request from a company address with a file and 100 pieces; within some minutes a message "Hot lead" lists the points. Off =
+  no look-up and no score.
+- **C19 Website assistant** (switched off; do this after C9 and before the chat box goes live):
+  1. Give `docs/roadmap/drafts/privacy-chat.md` to a lawyer: the text for the privacy policy, 180 days of storage, the sentence beside
+     the e-mail field. The new text must be on the website before the assistant is switched on.
+  2. Cloudflare → Turnstile: the widget of the website must be active; the assistant does not start a conversation without this check.
+  3. Decide the highest cost (now 2 USD a day, 20 USD a month) in the dashboard, Approvals, Agent switches, "Website assistant".
+  4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
+  5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
+     questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
+- **C20 Weekly Google search report:** Settings → Integrations → **Connect Google**, once, on www.micronshub.eu.
+  1. Sign in with the Google account that owns the website in Search Console and tick every permission. The window closes and
+     the card lists what is allowed. If Google shows a message about the redirect address
+     instead, add the address from that message to the OAuth client in the Google Cloud console and press the button again.
+  2. Switch on Settings → Automation flags → **Weekly Google search report**. It runs on Monday mornings; the figures are in the
+     SEO Console, tab **Weekly report**.
+  3. Proposed titles and paragraphs come as cards. Read them like any text on the website: approving changes the article at once.
+- **C21 Non-disclosure agreement before the upload:** Settings → Automation flags → **Non-disclosure agreement before the upload**. It is
+  off and cannot be switched on before your text is stored.
+  1. Read `docs/roadmap/drafts/nda.md`, let a lawyer check it, answer the questions there and send the final English text. We then
+     store it and translate it. The privacy policy needs the addition of section 3 there.
+  2. Enter the id you get (for example `nda_v1`) as **Id of the approved text** and switch it on.
+  3. On the quote page open **Request an NDA first** and accept it with a private e-mail address. One PDF must arrive there and one at
+     info@micronshub.eu. Then send a request in the same visit: the request page in the dashboard shows the agreement.
+  4. Tick **Show the confidentiality sentence** only if you confirm it (F-20 in `docs/rebuild/FACTS.md`).
+  5. Deletion of old files: tell us a number of days (F-21). Then set a lifecycle rule for the folder of request files (`rfq/`) in the
+     private file storage (Cloudflare → R2 → bucket → Settings → Object lifecycle rules). Do not include `nda/`: those
+     PDFs are your proof. Only after that may a page name the period.
+- **C22 Sketches and photos:** Settings → Automation flags → **Sketches and photos in quote requests**. It is off.
+  1. Switch it on and wait two minutes. On an iPhone and on an Android phone, open the quote page, take a photo of a sketch and send
+     a request. The photo must show in the form and as a small picture in the request in the dashboard.
+  2. With **Read drawings of web requests** on as well (C11, steps 1 and 5), choose "Not sure" as material: after about 10 minutes
+     the request shows what the AI read from the photo.
+- **C23 Reddit leads from alert mails, with a drafted reply:** nothing here writes to Reddit; you paste every reply yourself.
   1. Set up **F5Bot** (f5bot.com, free) with your own business mailbox as its address, and confirm it there. Good keywords
      are phrases of people who look for something ("machine shop recommendation", "sheet metal prototype", "CNC quote").
      Another service works too when it mails the title and the link of each post.
@@ -235,7 +294,7 @@ Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's
 - **Phase 5:** funnel events table and attribution fields on requests (language, landing page, UTM), a signed link to
   add files later without an account.
 - **Phase 6:** request and order state machines on the server with an activity log; the "Needs your action" work queue;
-  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings.
+  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings (built: C20).
 - **Phase 7:** content engine v2 (structured output, validators, briefs, review screen) and the repair scripts for the
   existing 199 articles and 2,252 translations (broken links, cut titles, boilerplate, missing images and authors).
 - **Phase 8:** country pages, comparison pages, industry child pages, case studies, reviews.

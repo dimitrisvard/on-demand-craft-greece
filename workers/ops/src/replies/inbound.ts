@@ -12,7 +12,8 @@
 //   1-3       confirmed (authenticated, and for rule 3 also same_domain) -> attach: attachments stored
 //             (email/<sha>/att/…), RFQ-file kinds copied to rfq/<rfq_id>/… with rfq_files rows, body_excerpt
 //             written; RfqThread(<rfq_id>).appendInbound() forwards 'customer-reply' to the bound quote instance; row
-//             'matched' with rfq_id and quote_workflow_id; rule 3 also posts a notice card. Not confirmed -> the
+//             'matched' with rfq_id and quote_workflow_id; rule 3 also posts a notice card, and so does a reply to a quote
+//             that is lost or expired (its Workflow has ended, e.g. an answer to the closing question). Not confirmed -> the
 //             confirmation card (kind reply_pick, the one RFQ as candidate 1, flag dmarc_fail unless authenticated);
 //             row 'needs_review'; files are copied and the reply forwarded only after attach_1
 //   4         "Which RFQ?" card (kind reply_pick, candidates in output.candidates); row 'needs_review'
@@ -31,10 +32,11 @@ import { UUID_RE } from '../../../shared/src/agent-api';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { request } from '../agents/approval';
 import { maskEmail } from '../agents/cards/index';
-import { replyAttachedCard, replyPickCard, type ReplyCandidateSummary } from '../agents/cards/reply';
+import { replyAfterEndCard, replyAttachedCard, replyPickCard, type ReplyCandidateSummary } from '../agents/cards/reply';
 import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun, type AgentKey, type UsageAcc } from '../agents/runs';
+import { companyName } from '../business/company';
 import type { Db } from '../db/postgrest';
 import { notifyVia } from '../notify/index';
 import { getRun } from '../db/repos/agent-runs';
@@ -148,7 +150,7 @@ async function attach(d: ReplyDeps, row: InboundEmailRow, target: { rfq_id: stri
 
 async function rfqInfo(db: Db, rfqId: string): Promise<{ rfq_number: string | null; company: string | null; contact_email: string | null }> {
   const rows = await db.select<{ rfq_number: string | null; company_name: string | null; contact_email: string | null }>('rfqs', { columns: 'rfq_number,company_name,contact_email', filters: [['id', 'eq', rfqId]], limit: 1 });
-  return { rfq_number: rows[0]?.rfq_number ?? null, company: rows[0]?.company_name ?? null, contact_email: rows[0]?.contact_email ?? null };
+  return { rfq_number: rows[0]?.rfq_number ?? null, company: companyName(rows[0]?.company_name), contact_email: rows[0]?.contact_email ?? null };
 }
 
 async function candidateSummaries(db: Db, candidates: ReadonlyArray<{ rfq_id: string; quote_workflow_id: string | null }>): Promise<ReplyCandidateSummary[]> {
@@ -223,8 +225,11 @@ export async function handleInboundReply(m: { inbound_email_id: string; tenant_i
       return 'card';
     }
     const done = await attach(d, row, match);
-    if (match.rule === 3) {
-      const card = replyAttachedCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, rfq_number: rfq.rfq_number, sender_masked: row.from_email ? maskEmail(row.from_email) : null, attachments: done.attachments, quote_waiting: match.quote_workflow_id !== null, authenticated: sender.authenticated });
+    const ended = match.quote_workflow_id
+      ? (await db.select<{ status: string }>('quote_workflows', { columns: 'status', filters: [['id', 'eq', match.quote_workflow_id], ['status', 'in', ['lost', 'expired']]], limit: 1 }))[0]
+      : undefined;
+    if (match.rule === 3 || ended) {
+      const card = ended ? replyAfterEndCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, rfq_number: rfq.rfq_number, sender_masked: row.from_email ? maskEmail(row.from_email) : null, status: ended.status }) : replyAttachedCard({ run_id: run.run_id, site_origin: env.SITE_ORIGIN, rfq_number: rfq.rfq_number, sender_masked: row.from_email ? maskEmail(row.from_email) : null, attachments: done.attachments, quote_waiting: match.quote_workflow_id !== null, authenticated: sender.authenticated });
       const sent = await notifyVia(d.env, ports, { type: 'customer_reply', content: { card }, subject: { type: 'run', id: run.run_id } });
       if (sent.outcome === 'failed') console.error(formatLogLine(LOG_PREFIX, 'card send failed', { run_id: run.run_id, kind: 'reply' }));
     }

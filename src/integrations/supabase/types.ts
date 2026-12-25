@@ -1139,8 +1139,10 @@ export type Database = {
         Row: {
           client_id: string
           client_secret: string
+          google_email: string | null
           id: number
           refresh_token: string
+          scopes: string | null
           service_account: Json
           site_url: string
           updated_at: string
@@ -1148,8 +1150,10 @@ export type Database = {
         Insert: {
           client_id: string
           client_secret: string
+          google_email?: string | null
           id?: number
           refresh_token: string
+          scopes?: string | null
           service_account: Json
           site_url?: string
           updated_at?: string
@@ -1157,8 +1161,10 @@ export type Database = {
         Update: {
           client_id?: string
           client_secret?: string
+          google_email?: string | null
           id?: number
           refresh_token?: string
+          scopes?: string | null
           service_account?: Json
           site_url?: string
           updated_at?: string

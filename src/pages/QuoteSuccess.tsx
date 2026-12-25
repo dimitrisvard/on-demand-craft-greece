@@ -14,6 +14,7 @@ interface SuccessState {
   partCount?: number;
   stored?: string[];
   missing?: string[];
+  ndaVersion?: string;
 }
 
 /**
@@ -22,6 +23,8 @@ interface SuccessState {
  * Design system since p4-misc-pages; no response-time or staffing promise (docs/rebuild/FACTS.md F-13).
  * While quote.no_account is on (roadmap WP 2.1) the confirmation mail carries a link into the portal: the page says so
  * instead of offering an account, with the same words for every address.
+ * While quote.nda is on (roadmap WP 2.5) it names the agreement the request is linked to and, only once confirmed, the
+ * confidentiality sentence.
  * noindex: a confirmation page has nothing to rank for.
  */
 const QuoteSuccess = () => {
@@ -29,6 +32,7 @@ const QuoteSuccess = () => {
   const { getLocalizedPath } = useLanguage();
   const state = (useLocation().state ?? {}) as SuccessState;
   const noAccount = useSiteFlag('quote.no_account').on;
+  const nda = useSiteFlag('quote.nda');
   const stored = state.stored ?? [];
   const missing = state.missing ?? [];
   const title = t('mh_quote_success_title', 'Request received');
@@ -53,6 +57,13 @@ const QuoteSuccess = () => {
               ? t('quote_success_number', 'Your request number is {{number}}. We have sent a confirmation to your e-mail address.', { number: state.rfqNumber })
               : t('mh_quote_success_message', 'Thank you for your request. We have received it and will review it.')}
           </p>
+
+          {nda.on && (state.ndaVersion || nda.value.confidential_line === true) ? (
+            <div className="mt-4 flex flex-col gap-1" data-testid="nda-success">
+              {state.ndaVersion ? <p className="m-0">{t('mh_nda_success', 'This request is linked to the non-disclosure agreement you accepted (version {{version}}).', { version: state.ndaVersion })}</p> : null}
+              {nda.value.confidential_line === true ? <p className="m-0">{t('mh_nda_confidential', 'We treat your files as confidential.')}</p> : null}
+            </div>
+          ) : null}
 
           {stored.length || missing.length ? (
             <section className="mt-10" aria-labelledby="qs-files">

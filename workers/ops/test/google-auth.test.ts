@@ -1,8 +1,11 @@
 // Gmail connect in microns-ops: signed state, JSON authorize for admins, escaped pages, callback writes only the
-// account named in the state, refresh never returns a token. Google and PostgREST are fakes on the global fetch.
+// account named in the state, refresh never returns a token. Roadmap WP 7.2: the state works once and only in the browser
+// that started it, Search Console, permissions and the status step. Google and PostgREST are fakes on the global fetch.
 
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GOOGLE_PERMISSIONS, permissionsOf, requestedScopes } from '../../shared/src/google/permissions';
+import { sha256hex } from '../src/agents/ids';
 import type { OpsCall, Principal } from '../../shared/src/http/rpc';
 import type { OpsEnv, OpsHono } from '../src/env';
 import { escapeHtml, handleGoogleAuth, jsonForScript, signState, verifyState, type OAuthState } from '../src/routes/google-auth';
@@ -14,9 +17,17 @@ const ACCOUNT_ID = '5b0c8f3e-2d1a-4c6b-9e7f-0a1b2c3d4e5f';
 const ADMIN: Principal = { class: 'ADMIN', uid: 'b7e1c2d3-0000-4000-8000-000000000001', roles: ['admin'] };
 const PREVIEW_ORIGIN = 'https://abc123-microns-site.example-sub.workers.dev';
 
+const GMAIL = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
+const SEARCH = 'https://www.googleapis.com/auth/webmasters';
+/** The one-time cookie value of the browser that started the sign-in. */
+const BINDING = 'b'.repeat(43);
+
 interface Call { method: string; url: string; body: string }
 let calls: Call[];
-let accounts: Array<{ id: string; provider_config?: Record<string, unknown> }>;
+let accounts: Array<{ id: string; email?: string; provider?: string; is_active?: boolean; provider_config?: Record<string, unknown> }>;
+let usedStates: Set<string>;
+let gscConfig: Record<string, unknown> | null;
+let siteAnswer: { status: number; body: Record<string, unknown> };
 let tokenAnswer: { status: number; body: Record<string, unknown> };
 
 function env(overrides: Partial<OpsEnv> = {}): OpsEnv {
@@ -36,11 +47,12 @@ function env(overrides: Partial<OpsEnv> = {}): OpsEnv {
 
 const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
 
-async function run(functionUrl: string, o: { principal?: Principal; openerOrigin?: string; accept?: string; env?: OpsEnv } = {}) {
+async function run(functionUrl: string, o: { principal?: Principal; openerOrigin?: string; accept?: string; env?: OpsEnv; binding?: string | null } = {}) {
   const app = new Hono<OpsHono>();
   app.use('*', async (c, next) => {
     const call: OpsCall = { v: 1, requestId: 'r', endpoint: 'marketing', action: 'google-auth', functionUrl, principal: o.principal ?? { class: 'ANON' } };
     if (o.openerOrigin) call.openerOrigin = o.openerOrigin;
+    if (o.binding !== null) call.oauthBinding = o.binding ?? BINDING;
     c.set('call', call);
     await next();
   });
@@ -56,6 +68,9 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   calls = [];
   accounts = [{ id: ACCOUNT_ID, provider_config: { refresh_token: 'rt-old', access_token: 'at-old', google_email: 'box@example.test' } }];
+  usedStates = new Set();
+  gscConfig = { site_url: 'sc-domain:micronshub.eu', scopes: null, google_email: null, updated_at: '2026-04-01T00:00:00+00:00' };
+  siteAnswer = { status: 200, body: { permissionLevel: 'siteOwner' } };
   tokenAnswer = { status: 200, body: { access_token: 'at-new', refresh_token: 'rt-new', expires_in: 3599 } };
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const request = input instanceof Request ? input : new Request(String(input), init);
@@ -63,11 +78,21 @@ beforeEach(() => {
     const body = request.method === 'GET' ? '' : await request.text();
     calls.push({ method: request.method, url: url.href, body });
     if (url.href === 'https://oauth2.googleapis.com/token') return Response.json(tokenAnswer.body, { status: tokenAnswer.status });
-    if (url.href === 'https://www.googleapis.com/oauth2/v2/userinfo') return Response.json({ email: 'box@example.test', name: 'Box' });
+    if (url.href === 'https://gmail.googleapis.com/gmail/v1/users/me/profile') return Response.json({ emailAddress: 'box@example.test', messagesTotal: 1, historyId: '1' });
+    if (url.href === 'https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Amicronshub.eu') return Response.json(siteAnswer.body, { status: siteAnswer.status });
+    if (url.origin === SUPABASE_URL && url.pathname === '/rest/v1/oauth_state_uses') {
+      const hash = (JSON.parse(body) as { state_sha256: string }).state_sha256;
+      const first = !usedStates.has(hash);
+      usedStates.add(hash);
+      return Response.json(first ? [{ state_sha256: hash }] : [], { status: 201 });
+    }
+    if (url.origin === SUPABASE_URL && url.pathname === '/rest/v1/gsc_config') return request.method === 'GET' ? Response.json(gscConfig ? [gscConfig] : []) : new Response(null, { status: 204 });
+    if (url.origin === SUPABASE_URL && url.pathname === '/rest/v1/gsc_weekly_reports') return Response.json([{ iso_week: '2026-W52', state: 'ok', updated_at: '2026-12-21T05:31:00+00:00' }]);
     if (url.origin === SUPABASE_URL && url.pathname === '/rest/v1/marketing_sender_accounts') {
       if (request.method === 'GET') {
         const id = url.searchParams.get('id')?.replace(/^eq\./, '');
-        return Response.json(accounts.filter((a) => a.id === id));
+        const email = url.searchParams.get('email')?.replace(/^eq\./, '');
+        return Response.json(accounts.filter((a) => (id === undefined || a.id === id) && (email === undefined || a.email === email)));
       }
       return new Response(null, { status: 204 });
     }
@@ -84,8 +109,9 @@ function stateFrom(url: string): string {
   return new URL(url).searchParams.get('state')!;
 }
 
+let nonces = 0;
 async function validState(o: Partial<OAuthState> = {}): Promise<string> {
-  return signState(CLIENT_SECRET, { v: 1, aid: ACCOUNT_ID, uid: ADMIN.uid!, origin: 'https://www.micronshub.eu', n: 'nonce', exp: Math.floor(Date.now() / 1000) + 600, ...o });
+  return signState(CLIENT_SECRET, { v: 1, aid: ACCOUNT_ID, t: 'mailbox', uid: ADMIN.uid!, origin: 'https://www.micronshub.eu', n: `nonce-${++nonces}`, b: await sha256hex(BINDING), exp: Math.floor(Date.now() / 1000) + 600, ...o });
 }
 
 describe('state', () => {
@@ -194,7 +220,7 @@ describe('callback (MK-4, T17)', () => {
     expect(response.status).toBe(200);
     const exchange = calls.find((c) => c.url === 'https://oauth2.googleapis.com/token')!;
     expect(Object.fromEntries(new URLSearchParams(exchange.body))).toMatchObject({ code: 'auth-code', redirect_uri: REDIRECT_URI, grant_type: 'authorization_code' });
-    const writes = calls.filter((c) => c.url.startsWith(SUPABASE_URL));
+    const writes = calls.filter((c) => c.url.startsWith(SUPABASE_URL) && !c.url.includes('oauth_state_uses'));
     expect(writes).toHaveLength(1);
     expect(writes[0].method).toBe('PATCH');
     expect(writes[0].url).toBe(`${SUPABASE_URL}/rest/v1/marketing_sender_accounts?id=eq.${ACCOUNT_ID}`);
@@ -203,13 +229,23 @@ describe('callback (MK-4, T17)', () => {
     expect(text).not.toContain('at-new');
   });
 
-  it('aid "new" upserts on the Google address', async () => {
-    const state = await validState({ aid: 'new' });
-    await run(`/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(state)}`);
-    const write = calls.find((c) => c.url.startsWith(SUPABASE_URL))!;
-    expect(write.method).toBe('POST');
-    expect(write.url).toBe(`${SUPABASE_URL}/rest/v1/marketing_sender_accounts?on_conflict=email`);
-    expect(JSON.parse(write.body)).toMatchObject({ email: 'box@example.test', display_name: 'Box', provider: 'google_workspace', is_active: true });
+  it('aid "new": a new address gets an account; a known Google mailbox new tokens and is switched on; another provider is left alone', async () => {
+    const go = async () => (await run(`/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(await validState({ aid: 'new' }))}`)).text;
+    const writes = () => calls.filter((c) => c.url.includes('marketing_sender_accounts') && c.method !== 'GET');
+    await go();
+    expect(writes()).toHaveLength(1);
+    expect(writes()[0].method).toBe('POST');
+    expect(JSON.parse(writes()[0].body)).toMatchObject({ email: 'box@example.test', provider: 'google_workspace', is_active: true, provider_config: { refresh_token: 'rt-new', scopes: GMAIL } });
+
+    calls = [];
+    accounts = [{ id: ACCOUNT_ID, email: 'box@example.test', provider: 'google_workspace' }];
+    await go();
+    expect(writes().map((w) => [w.method, new URL(w.url).searchParams.get('id'), JSON.parse(w.body)])).toEqual([['PATCH', `eq.${ACCOUNT_ID}`, { provider_config: expect.any(Object), updated_at: expect.any(String), is_active: true }]]);
+
+    calls = [];
+    accounts[0].provider = 'resend';
+    expect(await go()).toContain('"error":"other_provider"');
+    expect(writes()).toEqual([]);
   });
 
   it('a token error from Google is shown as a code, escaped, without a database write', async () => {
@@ -218,16 +254,149 @@ describe('callback (MK-4, T17)', () => {
     const { text } = await run(`/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(state)}`);
     expect(text).toContain('"error":"invalid_grant"');
     tokenAnswer = { status: 400, body: { error: "</script><script>alert('x')</script>" } };
-    const second = await run(`/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(state)}`);
+    const second = await run(`/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(await validState())}`);
     expect(second.text).toContain('"error":"token_error"');
     expect(second.text).not.toContain('alert(');
-    expect(calls.some((c) => c.url.startsWith(SUPABASE_URL))).toBe(false);
+    expect(calls.some((c) => c.url.includes('marketing_sender_accounts'))).toBe(false);
   });
 
   it('no code with a valid state -> no_code posted to the state origin', async () => {
     const state = await validState({ origin: PREVIEW_ORIGIN });
     const { text } = await run(`/api/marketing?action=google-auth&step=callback&state=${encodeURIComponent(state)}`);
     expect(text).toContain(`"error":"no_code"}, "${PREVIEW_ORIGIN}"`);
+  });
+});
+
+describe('one sign-in, one browser (WP 7.2)', () => {
+  const callback = (state: string) => `/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(state)}`;
+
+  it('authorize sets a cookie for this host only, and its hash is in the state; the callback removes it', async () => {
+    const { response, text } = await run('/api/marketing?action=google-auth&step=authorize', { principal: ADMIN, accept: 'application/json' });
+    const cookie = response.headers.get('Set-Cookie')!;
+    const [, value] = /^__Host-mh-google-connect=([A-Za-z0-9_-]{43}); Path=\/; Max-Age=600; HttpOnly; Secure; SameSite=Lax$/.exec(cookie)!;
+    const state = stateFrom(JSON.parse(text).url);
+    expect(await verifyState(CLIENT_SECRET, state, 0)).toMatchObject({ b: await sha256hex(value), t: 'mailbox' });
+    expect(text).not.toContain(value);
+    const done = await run(callback(state), { binding: value });
+    expect(done.text).toContain('google-oauth-success');
+    expect(done.response.headers.get('Set-Cookie')).toContain('__Host-mh-google-connect=; Path=/; Max-Age=0');
+  });
+
+  it('a state opened in another browser, or without the cookie: no Google call, no database access', async () => {
+    const state = await validState();
+    for (const binding of [null, 'x'.repeat(43)]) expect((await run(callback(state), { binding })).text).toContain('"error":"invalid_state"');
+    expect(calls).toEqual([]);
+  });
+
+  it('the second use of a state stops before the code is exchanged', async () => {
+    const state = await validState();
+    expect((await run(callback(state))).text).toContain('google-oauth-success');
+    calls = [];
+    expect((await run(callback(state))).text).toContain('"error":"state_used"');
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(['/rest/v1/oauth_state_uses']);
+    expect(calls[0].body).not.toContain('nonce');
+  });
+
+  it('the redirect address and the scopes never come from the request', async () => {
+    const { text } = await run('/api/marketing?action=google-auth&step=authorize&redirect_uri=https%3A%2F%2Fevil.example&scope=everything&connect=evil', { principal: ADMIN, accept: 'application/json' });
+    const p = new URL(JSON.parse(text).url).searchParams;
+    expect([p.get('redirect_uri'), p.get('scope')]).toEqual([REDIRECT_URI, GMAIL]);
+  });
+});
+
+describe('Connect Google in Settings (WP 7.2)', () => {
+  const go = async (scope?: string) => {
+    if (scope !== undefined) tokenAnswer.body.scope = scope;
+    return (await run(`/api/marketing?action=google-auth&step=callback&code=c&state=${encodeURIComponent(await validState({ aid: 'new', t: 'all' }))}`)).text;
+  };
+  const writes = (table: string) => calls.filter((c) => c.url.includes(`/rest/v1/${table}`) && c.method !== 'GET').map((c) => ({ method: c.method, body: JSON.parse(c.body) as Record<string, unknown> }));
+
+  it('asks for exactly the permissions of the shared list, whatever account_id says', async () => {
+    const { text } = await run(`/api/marketing?action=google-auth&step=authorize&connect=all&account_id=${ACCOUNT_ID}`, { principal: ADMIN, accept: 'application/json' });
+    const url = JSON.parse(text).url as string;
+    expect(new URL(url).searchParams.get('scope')).toBe(`${GMAIL} ${SEARCH}`);
+    expect(requestedScopes('all').split(' ')).toEqual(GOOGLE_PERMISSIONS.map((p) => p.scope));
+    expect(await verifyState(CLIENT_SECRET, stateFrom(url), 0)).toMatchObject({ aid: 'new', t: 'all' });
+  });
+
+  it('stores both connections with the granted scopes; the page holds no token; the new mailbox is no campaign sender yet', async () => {
+    const text = await go(`${SEARCH} ${GMAIL}`);
+    expect(text).toContain('{"type":"google-oauth-success","email":"box@example.test","mailbox":"connected","search_console":"connected"}');
+    expect(text).not.toMatch(/rt-new|at-new|google-client/);
+    expect(writes('gsc_config')).toEqual([{ method: 'PATCH', body: { client_id: 'client-id.apps.example', client_secret: CLIENT_SECRET, refresh_token: 'rt-new', scopes: `${SEARCH} ${GMAIL}`, google_email: 'box@example.test', updated_at: expect.any(String) } }]);
+    expect(writes('marketing_sender_accounts')[0].body).toMatchObject({ is_active: false });
+  });
+
+  it('a mailbox that is stored and switched off stays switched off', async () => {
+    accounts = [{ id: ACCOUNT_ID, email: 'box@example.test', provider: 'google_workspace', is_active: false }];
+    await go(`${SEARCH} ${GMAIL}`);
+    expect(Object.keys(writes('marketing_sender_accounts')[0].body)).toEqual(['provider_config', 'updated_at']);
+  });
+
+  it('the first connection creates the row', async () => {
+    gscConfig = null;
+    await go();
+    expect(writes('gsc_config')[0]).toMatchObject({ method: 'POST', body: { id: 1, service_account: {}, refresh_token: 'rt-new' } });
+  });
+
+  it('a permission that was unticked: the rest is stored, the missing one is named and the old Search Console connection stays', async () => {
+    expect(await go(GMAIL)).toContain('"mailbox":"connected","search_console":"permission_missing"');
+    expect(writes('gsc_config')).toEqual([]);
+    calls = [];
+    expect(await go(SEARCH)).toContain('"mailbox":"permission_missing","search_console":"connected"');
+    expect(writes('marketing_sender_accounts')).toEqual([]);
+    calls = [];
+    expect(await go('openid')).toContain('"error":"permission_missing"');
+    expect(calls.filter((c) => c.method !== 'GET').map((c) => new URL(c.url).pathname)).toEqual(['/rest/v1/oauth_state_uses', '/token']);
+  });
+
+  it('an account that cannot open the property, or Google not answering, never replaces the stored connection', async () => {
+    for (const [status, body, code] of [[403, {}, 'no_property'], [404, {}, 'no_property'], [200, { permissionLevel: 'siteUnverifiedUser' }, 'no_property'], [503, {}, 'google_unavailable']] as const) {
+      siteAnswer = { status, body };
+      expect(await go()).toContain(`"search_console":"${code}"`);
+    }
+    expect(writes('gsc_config')).toEqual([]);
+  });
+
+  it('no refresh token in the answer: nothing is stored', async () => {
+    delete tokenAnswer.body.refresh_token;
+    expect(await go()).toContain('"error":"token_error"');
+    expect(writes('gsc_config')).toEqual([]);
+    expect(writes('marketing_sender_accounts')).toEqual([]);
+  });
+});
+
+describe('status (MK-9)', () => {
+  const url = '/api/marketing?action=google-auth&step=status';
+
+  it('administrators see permissions and the last report, never a token', async () => {
+    accounts = [
+      { id: ACCOUNT_ID, email: 'box@example.test', provider: 'google_workspace', is_active: true, provider_config: { refresh_token: 'rt-old', access_token: 'at-old', scopes: 'https://www.googleapis.com/auth/gmail.send' } },
+      { id: 'x', email: 'old@example.test', provider: 'google_workspace', is_active: false, provider_config: { refresh_token: 'rt-older' } },
+    ];
+    gscConfig = { ...gscConfig, scopes: SEARCH, google_email: 'box@example.test' };
+    const { response, text } = await run(url, { principal: ADMIN });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(text).not.toMatch(/rt-|at-old|client_secret|refresh_token/);
+    const body = JSON.parse(text);
+    expect(body).toMatchObject({ ready: true, search_console: { connected: true, account: 'box@example.test', permissions: [{ key: 'search_console', granted: true }] }, last_report: { iso_week: '2026-W52', state: 'ok' } });
+    expect(body.mailboxes).toMatchObject([{ email: 'box@example.test', active: true, connected: true, permissions: [{ key: 'gmail_send', granted: true }, { key: 'gmail_read', granted: false }] }, { connected: true, permissions: null }]);
+    // Only named columns leave the database for Search Console.
+    expect(calls.find((c) => c.url.includes('gsc_config'))!.url).not.toMatch(/refresh_token|client_/);
+  });
+
+  it('nobody else, and a missing client is named as not ready', async () => {
+    for (const principal of [{ class: 'STAFF', uid: 'u' }, { class: 'ANON' }] as Principal[]) expect((await run(url, { principal })).response.status).toBe(403);
+    expect(calls).toEqual([]);
+    expect(JSON.parse((await run(url, { principal: ADMIN, env: env({ GOOGLE_CLIENT_ID: '' }) })).text)).toMatchObject({ ready: false });
+  });
+
+  it('a wider scope covers a narrower one', () => {
+    expect(permissionsOf('gmail', 'https://mail.google.com/')).toMatchObject([{ granted: true }, { granted: true }]);
+    // Reading alone is not enough: the sitemap buttons write.
+    expect(permissionsOf('search_console', 'https://www.googleapis.com/auth/webmasters.readonly')).toMatchObject([{ granted: false }]);
+    expect(permissionsOf('gmail', '')).toBeNull();
   });
 });
 

@@ -5,6 +5,7 @@
 //        ask      stores the request and mails the partner (the button "Send" of the dialog)
 //        cancel   closes the link; a cost that came no longer counts
 //        sample   ADMIN: the address of the page with invented data
+//        margin, save_margin   ADMIN: the margin on a partner's cost and the minimum order value (partner-cost/margin.ts)
 //   /partner-cost-page/<token>[/file/<n>]   the page itself. The site hands /partner/cost/<token> over as principal
 //        ANON (workers/site/src/partner-cost.ts); nothing else routes here.
 //        GET, HEAD   the form (?lang=<language>), or a file of it
@@ -14,19 +15,24 @@
 //   - A wrong token answers 404 without a body text: the site then serves what it served there before.
 //   - Flag off, withdrawn, expired, or the partner no longer active: 410 and a page that says so, without the request. The sample works with the flag
 //     off, reads no row and stores nothing.
+//   - A photo leaves without position, device and time data, whatever way it came in, with the type its bytes say
+//     (shared/src/storage/pictures.ts). One that cannot be read is not shown.
 //   - A file is named by its number on the page, never by a key; only pictures and PDFs open in the browser.
 //   - Nothing here logs a token, an address, a file or a value.
 
 import type { Context, Hono } from 'hono';
-import { isPartnerCostBody, PARTNER_LANGUAGES, PARTNER_LINK_DAYS, type PartnerFile } from '../../../shared/src/business/partner-cost';
+import { isPartnerCostBody, PARTNER_COST_ADMIN_OPS, PARTNER_LANGUAGES, PARTNER_LINK_DAYS, type PartnerFile } from '../../../shared/src/business/partner-cost';
 import type { AgentApiError } from '../../../shared/src/agent-api';
 import { configError } from '../../../shared/src/http/env-check';
 import { jsonResponse } from '../../../shared/src/http/json';
+import { cleanPicture, isPictureName, MAX_PICTURE_BYTES, pictureBody } from '../../../shared/src/storage/pictures';
 import { ConfigMissingError } from '../agents/config';
+import { DEFAULT_TENANT_ID } from '../agents/flags';
 import { getPartnerCost } from '../db/repos/partner-costs';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { formValues, readAnswers, valuesOf, type FormErrors, type FormValues } from '../partner-cost/form';
 import { closedPage, costPage, PAGE_HEADERS, pageFiles, type PageInput } from '../partner-cost/page';
+import { loadMargin, saveMargin } from '../partner-cost/margin';
 import { SAMPLE_CONTENT, sampleFile } from '../partner-cost/sample';
 import { ask, cancel, isOpen, linkEnabled, loadState, partnerActive, submit } from '../partner-cost/service';
 import { linkExpiry, pageLanguage } from '../partner-cost/texts';
@@ -54,6 +60,7 @@ export async function handlePartnerCost(c: Context<OpsHono>, ports: Ports): Prom
     return refuse(400, 'bad_request');
   }
   if (!isPartnerCostBody(body)) return refuse(400, 'bad_request');
+  if (PARTNER_COST_ADMIN_OPS.includes(body.op) && principal.class !== 'ADMIN') return refuse(403, 'forbidden');
   try {
     switch (body.op) {
       case 'load': {
@@ -61,8 +68,13 @@ export async function handlePartnerCost(c: Context<OpsHono>, ports: Ports): Prom
         return state ? answer(200, state) : refuse(404, 'not_found');
       }
       case 'sample':
-        if (principal.class !== 'ADMIN') return refuse(403, 'forbidden');
         return answer(200, { v: 1, ok: true, url: await partnerUrl(c.env, { kind: 'sample' }) });
+      case 'margin':
+        return answer(200, await loadMargin(ports, c.env.AGENT_TENANT_ID || DEFAULT_TENANT_ID));
+      case 'save_margin': {
+        const saved = await saveMargin(ports, c.env.AGENT_TENANT_ID || DEFAULT_TENANT_ID, principal.uid ?? null, body);
+        return saved === 'stale' ? refuse(409, 'stale') : answer(200, saved);
+      }
       case 'cancel': {
         const done = await cancel(ports, body.id);
         return done ? answer(200, done) : refuse(404, 'not_found');
@@ -111,6 +123,12 @@ async function serveFile(ports: Ports, files: readonly PartnerFile[], n: number,
   }
   const object = await ports.blob.get(file.key);
   if (!object) return gone();
+  if (isPictureName(file.name)) {
+    const picture = object.size <= MAX_PICTURE_BYTES ? cleanPicture(new Uint8Array(await new Response(object.body).arrayBuffer())) : null;
+    if (!picture?.ok) return gone();
+    const headers = picture.kind === 'heic' ? fileHeaders({ ...file, kind: 'other' }) : fileHeaders({ ...file, kind: 'image' }, picture.type);
+    return new Response(pictureBody(picture.chunks), { headers: { ...headers, 'Content-Length': String(picture.size) } });
+  }
   return new Response(object.body, { headers: { ...fileHeaders(file), 'Content-Length': String(object.size) } });
 }
 

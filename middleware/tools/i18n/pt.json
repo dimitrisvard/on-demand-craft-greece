@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Calculadoras",
+    "indexTitle": "Calculadoras para peças metálicas",
+    "indexDescription": "Calculadoras gratuitas para planificação de chapa, peso, ajustes ISO 286 e roscas métricas. Cada página mostra a fórmula e a fonte dos valores.",
+    "indexH1": "Calculadoras para peças e desenhos",
+    "indexLead": "Pequenas ferramentas para os números que se procuram ao desenhar uma peça. Cada página mostra a fórmula e a fonte.",
+    "indexList": "Todas as calculadoras",
+    "inputs": "Os seus valores",
+    "result": "Resultado",
+    "formula": "Fórmula",
+    "source": "Fonte",
+    "notes": "Bom saber",
+    "other": "Mais calculadoras",
+    "all": "Todas as calculadoras",
+    "invalid": "Verifique os valores assinalados. Estão em falta ou fora do intervalo desta calculadora.",
+    "range": "{from} a {to}",
+    "quote": "Pedir orçamento com estes valores",
+    "quoteHint": "Os valores introduzidos são acrescentados ao formulário de orçamento.",
+    "from": "Da calculadora",
+    "ctaTitle": "Precisa da peça fabricada?",
+    "ctaText": "Envie-nos o desenho ou o modelo 3D. Recebe um orçamento para a sua peça diretamente do fabricante.",
+    "contact": "Falar com um engenheiro",
+    "notOffer": "Isto é uma estimativa, não uma proposta."
+  },
+  "families": {
+    "steel": "Aço",
+    "stainless-steel": "Aço inoxidável",
+    "aluminum": "Alumínio",
+    "titanium": "Titânio",
+    "copper": "Cobre",
+    "brass": "Latão",
+    "plastic": "Plástico"
+  },
+  "words": {
+    "clearance": "Ajuste com folga",
+    "transition": "Ajuste incerto",
+    "interference": "Ajuste com aperto"
+  },
+  "labels": {
+    "thickness_mm": "Espessura da chapa",
+    "inside_radius_mm": "Raio interior",
+    "bend_angle_deg": "Ângulo de dobra",
+    "k_factor": "Fator K",
+    "leg_a_mm": "Aba a, exterior",
+    "leg_b_mm": "Aba b, exterior",
+    "material": "Material",
+    "length_mm": "Comprimento",
+    "width_mm": "Largura",
+    "quantity_pcs": "Número de peças",
+    "nominal_mm": "Dimensão nominal",
+    "hole_class": "Tolerância do furo",
+    "shaft_class": "Tolerância do veio",
+    "thread": "Rosca",
+    "flat_length_mm": "Comprimento planificado",
+    "bend_allowance_mm": "Arco da fibra neutra (BA)",
+    "bend_deduction_mm": "Dedução de dobra (BD)",
+    "outside_setback_mm": "Recuo exterior (OSSB)",
+    "mass_per_piece_kg": "Peso por peça",
+    "mass_total_kg": "Peso total",
+    "mass_per_area_kg_m2": "Peso por área",
+    "density_g_cm3": "Densidade",
+    "cost_range_eur": "Intervalo de custo aproximado",
+    "area_total_m2": "Área total de chapa",
+    "fit": "Tipo de ajuste",
+    "clearance_um": "Folga",
+    "hole_size_mm": "Dimensão do furo",
+    "hole_deviation_um": "Desvios do furo",
+    "shaft_size_mm": "Dimensão do veio",
+    "shaft_deviation_um": "Desvios do veio",
+    "tapping_drill_mm": "Broca para roscar",
+    "pitch_mm": "Passo (P)",
+    "pitch_diameter_mm": "Diâmetro médio (d₂)",
+    "minor_diameter_mm": "Diâmetro interior (d₁)",
+    "root_diameter_mm": "Diâmetro do núcleo (d₃)",
+    "stress_area_mm2": "Secção resistente (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Planificação de chapa",
+      "title": "Cálculo da planificação de chapa dobrada",
+      "description": "Calcule o comprimento planificado e a dedução de dobra de uma peça em chapa a partir da espessura, do raio interior, do ângulo e do fator K.",
+      "h1": "Cálculo da planificação de chapa",
+      "lead": "Obtenha o comprimento planificado de uma peça em chapa com uma dobra e a respetiva dedução.",
+      "formula": "BA é o comprimento da fibra neutra na dobra. K indica a profundidade dessa fibra na chapa, como parte da espessura.",
+      "notes": [
+        "Meça cada aba do bordo até ao canto exterior. O ângulo é aquele em que a chapa é dobrada: uma chapa plana tem 0°.",
+        "O fator K depende do material, da ferramenta e do método de dobragem. 0,33 é apenas um exemplo. Use o valor da oficina que dobra a peça ou meça uma dobra de ensaio."
+      ],
+      "charts": [
+        "Arco neutro e dedução com raio igual à espessura"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Peso de chapa",
+      "title": "Cálculo do peso de chapa",
+      "description": "Calcule o peso de chapa de aço, inox, alumínio e cobre a partir do comprimento, da largura e da espessura, com tabela em kg por metro quadrado.",
+      "h1": "Cálculo do peso de chapa",
+      "lead": "Peso de uma chapa ou planificação a partir das dimensões, da espessura e do material.",
+      "formula": "O peso é comprimento vezes largura vezes espessura vezes densidade. Um metro quadrado com 1 mm de espessura tem o volume de um litro.",
+      "notes": [
+        "As densidades são as das nossas páginas de materiais. Furos e recortes não são descontados.",
+        "A espessura real de uma chapa laminada pode variar dentro da tolerância da norma, por isso uma balança pode mostrar um peso um pouco diferente."
+      ],
+      "charts": [
+        "Peso em kg por metro quadrado"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Custo de corte a laser",
+      "title": "Estimativa do custo de corte a laser",
+      "description": "Intervalo de custo aproximado para peças em chapa cortadas a laser por dimensões, espessura, material e quantidade. Uma estimativa, não uma proposta.",
+      "h1": "Estimativa do custo de corte a laser",
+      "lead": "Veja um intervalo de custo aproximado para peças planas cortadas a laser antes de enviar um desenho.",
+      "formula": "A estimativa é área vezes um fator. A área é o retângulo à volta da peça vezes a quantidade. O fator f tem um valor baixo e um alto por metro quadrado, conforme o material e a espessura.",
+      "notes": [
+        "É um intervalo aproximado e não uma proposta. Comprimento do contorno, furos, aproveitamento, acabamento e entrega não estão incluídos.",
+        "O preço que conta é o do nosso orçamento para o seu desenho."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Ajustes e tolerâncias",
+      "title": "Ajustes ISO 286 e tabela de tolerâncias",
+      "description": "Limites de furo e veio segundo a ISO 286 até 500 mm: desvios, folga ou aperto e tabelas das classes de tolerância mais usadas.",
+      "h1": "Ajustes e tolerâncias ISO 286",
+      "lead": "Introduza uma dimensão nominal e duas classes de tolerância. Obtém as dimensões limite e o tipo de ajuste.",
+      "formula": "A ISO 286 deriva as tolerâncias de i, em que D é a média geométrica do grupo de dimensões. As outras letras seguem fórmulas como as de cima.",
+      "notes": [
+        "Os valores mostrados são os das tabelas da ISO 286. Quando a tabela e a fórmula arredondada diferem, a norma dá prioridade à tabela.",
+        "Uma folga negativa é um aperto."
+      ],
+      "charts": [
+        "Tolerâncias comuns de furos, desvios em µm",
+        "Tolerâncias comuns de veios, desvios em µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Roscas métricas",
+      "title": "Tabela de roscas métricas e brocas",
+      "description": "Roscas métricas ISO de M1,6 a M39 com passo, diâmetro médio, diâmetro interior, secção resistente e broca para roscar, passo normal e fino.",
+      "h1": "Tabela de roscas métricas",
+      "lead": "Dimensões de roscas métricas ISO de M1,6 a M39, passo normal e fino, com a broca para o furo prévio.",
+      "formula": "Todos os diâmetros resultam do diâmetro nominal d e do passo P. A última linha é a broca para roscar.",
+      "notes": [
+        "A broca segue a regra habitual para roscas cortadas: diâmetro nominal menos passo. Escolha a broca mais próxima. As roscas laminadas precisam de um furo maior.",
+        "A tabela mostra dimensões básicas sem tolerâncias."
+      ],
+      "charts": [
+        "Passo normal",
+        "Passo fino"
+      ]
+    }
+  }
+}

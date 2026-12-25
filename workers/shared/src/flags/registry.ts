@@ -36,14 +36,25 @@ export const FLAG_GROUPS = {
 
 export type FlagGroup = keyof typeof FLAG_GROUPS;
 
-export type FlagNeed =
+export type FlagNeed = FlagNeedKind & {
+  /** Only when the list `field` of the flag's value names `includes` (for example one tool of several). */
+  when?: { field: string; includes: string };
+};
+
+type FlagNeedKind =
   /** A secret, variable or binding. Several names: all of them, or one of them with any: true. worker 'site' = the
-   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops. */
-  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; first: string }
+   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops.
+   *  setting: a value stored under this key in app_settings (Settings, Integrations) will do instead. */
+  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; setting?: string; first: string }
   /** A field of the flag's own value: a non-empty text or list, a number, or true. */
   | { kind: 'value'; field: string; first: string }
-  /** A table with at least one row, or one row that matches `where`. */
-  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; first: string }
+  /** The text in `field` of the flag's value has this form. An empty field is met: add a need 'value' for it. */
+  | { kind: 'value_format'; field: string; pattern: RegExp; first: string }
+  /** A table with at least one row, or one row that matches `where`. `usable`: the row must also pass this check
+   *  (ROW_CHECKS in workers/ops/src/flags/needs.ts). */
+  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate'; first: string }
+  /** A row whose `column` is the text in `field` of the flag's value, and that also matches `where`. */
+  | { kind: 'value_row'; field: string; table: string; column: string; where?: Readonly<Record<string, string | boolean>>; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
 
@@ -82,6 +93,9 @@ export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 /** What every agent that calls a model needs. */
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
+/** The calculators of middleware/tools/slugs.ts (TOOL_IDS; a test compares them: this file has no imports). */
+const CALCULATORS = ['bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart'] as const;
+
 /** '00:00' to '23:00'. */
 const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
 
@@ -117,6 +131,7 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
     ],
     cost: { agents: ['quote'], default_cap_cents: 2000 },
+    settings: [{ field: 'follow_up_confirm', label: 'Ask before each follow-up', type: 'boolean', help: 'No: the three follow-ups and the closing question go out by themselves once you have approved the quote. Yes: each one waits for your tap.' }],
   },
   'quote.partner_cost_link': {
     group: 'sales',
@@ -128,6 +143,23 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['AGENT_APPROVAL_SECRET', 'RESEND_API_KEY', 'QUOTE_FROM'], first: 'Set up the sending of quote e-mails.' },
       { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
     ],
+  },
+  // Its settings are also the confirmed limits of the fit score (business/fit-score.ts), whether the switch is on or off.
+  'agent.missing_info': {
+    group: 'sales',
+    label: 'Ask for missing information',
+    summary: 'Drafts an e-mail that asks the customer for what is missing in a new request; it is sent only after you approve it.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the e-mail service of the background worker.' }, AI_ACCESS],
+    settings: [
+      { field: 'max_size_sheet_mm', label: 'Largest sheet metal part (longest side, mm)', type: 'number', min: 1, max: 100_000, help: 'These limits are used by the fit score, also while the switch is off. Empty = not checked.' },
+      { field: 'max_size_cnc_mm', label: 'Largest machined part (longest side, mm)', type: 'number', min: 1, max: 100_000 },
+      { field: 'min_quantity', label: 'Smallest quantity', type: 'number', min: 1, max: 10_000_000 },
+      { field: 'max_quantity', label: 'Largest quantity', type: 'number', min: 1, max: 10_000_000 },
+      { field: 'min_tolerance_mm', label: 'Tightest tolerance (plus/minus mm)', type: 'number', min: 0.0001, max: 10 },
+      { field: 'countries', label: 'Countries you deliver to', type: 'list', help: 'One per line: two-letter codes such as DE, or English names.' },
+    ],
+    cost: { agents: ['missing_info'], default_cap_cents: 200 },
   },
   'agent.post_order': {
     group: 'sales',
@@ -195,6 +227,17 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
   },
+  'agent.enrichment': {
+    group: 'leads',
+    label: 'Look up companies and score leads',
+    summary: 'Looks up size and industry of the company behind a new request by its e-mail domain, scores the request and tells you at once about a hot one.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['APOLLO_API_KEY'], setting: 'apollo_api_key', first: 'Store the access key of the company data service (Settings, Integrations, or the secret APOLLO_API_KEY).' }],
+    settings: [
+      { field: 'max_per_day', label: 'Look-ups a day at most', type: 'number', min: 0, max: 900, help: 'Only the domain is sent, never a name or an address. A company is looked up once in 90 days; each one found costs one credit.' },
+      { field: 'max_per_month', label: 'Look-ups a month at most', type: 'number', min: 0, max: 900 },
+    ],
+  },
   'agent.content_daily': {
     group: 'content',
     label: 'Daily article',
@@ -223,6 +266,37 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['SITE_INDEX'], first: 'Run the GitHub workflow "Site index setup" and then deploy the background worker once.' },
     ],
     cost: { agents: ['site_index'], default_cap_cents: 200 },
+  },
+  'agent.chat': {
+    group: 'website',
+    label: 'Website assistant',
+    summary: 'Answers questions of visitors from the pages of the website and never names a price or a delivery date.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'table', table: 'site_index_pages', first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' },
+    ],
+    settings: [
+      { field: 'pages', label: 'Pages with the assistant', type: 'choice', options: ['articles', 'services', 'all'], help: 'On other pages it does not answer.' },
+      { field: 'max_cost_cents_per_day', label: 'Highest AI cost per day (US cents)', type: 'number', min: 0, max: 10_000, help: 'The assistant stops until the next day (UTC) when it is reached.' },
+      { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
+    ],
+    cost: { agents: ['chat'], default_cap_cents: 2000 },
+  },
+  'agent.gsc_weekly': {
+    group: 'content',
+    label: 'Weekly Google search report',
+    summary: 'Shows once a week how our pages do in Google search and proposes changes to articles close to page one; the website changes only after you approve.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'table', table: 'gsc_config', first: 'Press "Connect Google" in Settings, Integrations.' }],
+    settings: [
+      { field: 'min_impressions', label: 'Propose changes from this many impressions in 4 weeks', type: 'number', min: 10, max: 100000, help: 'Without an entry: 50.' },
+      { field: 'max_proposals', label: 'Proposals a week at most', type: 'number', min: 0, max: 20, help: 'Without an entry: 5. Each proposal is one or two AI calls.' },
+      { field: 'inspections', label: 'Pages to look up in the index each week', type: 'number', min: 0, max: 1500, help: 'Without an entry: 300. Google allows 2,000 a day.' },
+    ],
+    cost: { agents: ['gsc_weekly'], default_cap_cents: 200 },
   },
   'agent.ops_digest': {
     group: 'reports',
@@ -257,6 +331,12 @@ export const FLAG_REGISTRY = {
     settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],
     public_values: ['marketing_box'],
   },
+  'quote.sketch_upload': {
+    group: 'quotes',
+    label: 'Sketches and photos in quote requests',
+    summary: 'The quote form and the service pages invite customers to send a sketch or a photo; photos are checked, cleaned of position data and shown as pictures.',
+    edit: true,
+  },
   'quote.turnstile_enforce': {
     group: 'quotes',
     label: 'Security check for quote requests',
@@ -267,6 +347,46 @@ export const FLAG_REGISTRY = {
       { kind: 'value', field: 'widget_seen', first: 'Check on the live contact page that the security check appears there, then tick the box.' },
     ],
     settings: [{ field: 'widget_seen', label: 'The security check appears on the contact page', type: 'boolean' }],
+  },
+  'agent.translation_check': {
+    group: 'reports',
+    label: 'Translation check',
+    summary: 'Reads some pages of every language once a week and lists English leftovers, wrong decimal signs and units, and broken links.',
+    edit: true,
+  },
+  'site.calculators': {
+    group: 'website',
+    label: 'Calculators',
+    summary: 'Shows free calculators for metal parts on the website, each with a button that takes the values into the quote form.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'live', first: 'Choose at least one calculator that visitors may use.' },
+      {
+        kind: 'table', table: 'public_estimate_rules', where: { tool: 'laser-cutting-cost', unit: 'm2', is_active: true }, usable: 'laser_rate', when: { field: 'live', includes: 'laser-cutting-cost' },
+        first: 'Enter the rates for the laser cutting estimate, or leave that calculator out.',
+      },
+    ],
+    settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
+    public_values: ['live'],
+  },
+  'quote.nda': {
+    group: 'quotes',
+    label: 'Non-disclosure agreement before the upload',
+    summary: 'Visitors can accept your non-disclosure agreement before they send files; they and you get a PDF copy by e-mail, and the request shows it.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'text_id', first: 'Approve the text of the agreement and enter its id.' },
+      // The same form as NDA_TEXT_ID_RE (business/nda.ts); another id could be shown but never accepted.
+      { kind: 'value_format', field: 'text_id', pattern: /^[a-z0-9][a-z0-9_-]{0,55}$/, first: 'The id may have only small letters, digits, _ and - (for example nda_v1). Ask for the text to be stored under such an id.' },
+      { kind: 'value_row', field: 'text_id', table: 'nda_texts', column: 'text_id', where: { language: 'en' }, first: 'The approved text with this id is not stored yet.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the copies.' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+    ],
+    settings: [
+      { field: 'text_id', label: 'Id of the approved text', type: 'text', help: 'You get the id when your approved text has been stored: small letters, digits, _ and - only, for example nda_v1. A new wording gets a new id; earlier acceptances keep their text.' },
+      { field: 'confidential_line', label: 'Show the confidentiality sentence', type: 'boolean', help: 'A public promise under the upload box and on the success page. Switch it on only after you confirmed it (FACTS.md F-20).' },
+    ],
+    public_values: ['confidential_line'],
   },
   'mcp.remote': {
     group: 'reports',
@@ -331,6 +451,13 @@ export function isFieldSet(v: unknown): boolean {
   if (typeof v === 'string') return v.trim() !== '';
   if (Array.isArray(v)) return v.length > 0;
   return v === true || (typeof v === 'number' && Number.isFinite(v));
+}
+
+/** True when a need counts for this value (FlagNeed.when). */
+export function needApplies(need: FlagNeed, value: Readonly<Record<string, unknown>>): boolean {
+  if (!need.when) return true;
+  const list = value[need.when.field];
+  return Array.isArray(list) && list.includes(need.when.includes);
 }
 
 const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;

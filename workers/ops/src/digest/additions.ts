@@ -21,7 +21,8 @@
 //                 BLOCKED_LOOKBACK_DAYS days, or a Workflow run that waits on its failure card, however old
 //                 (agents/runs.ts failRun);
 //                 the newest completed poll of the mail reader says that a Gmail account refuses its access;
-//                 the newest answer of Xometry to its reader is a refusal
+//                 the newest answer of Xometry to its reader is a refusal;
+//                 the newest Search Console report (WP 7.2) says that Google wants to be connected
 //               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
@@ -217,6 +218,12 @@ async function xometryRefused(db: Db, since: string): Promise<boolean> {
   return answers[0] === 'rejected';
 }
 
+/** True when the newest Search Console report ended because Google is not connected or wants a new sign-in. */
+async function googleRefused(db: Db): Promise<boolean> {
+  const [report] = await db.select<Row>('gsc_weekly_reports', { columns: 'state', order: [{ column: 'iso_week', ascending: false }], limit: 1 });
+  return report?.state === 'not_connected' || report?.state === 'reconnect_needed';
+}
+
 async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, registry: FlagRegistry): Promise<NeedItem | null> {
   const item = (text: string, run?: Row): NeedItem => ({ rule: 'blocked', text, path: run ? `${APPROVALS}?run=${encodeURIComponent(String(run.id))}` : APPROVALS });
   for (const key of Object.keys(registry)) {
@@ -232,6 +239,7 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (run) return item(`The job "${String(run.agent)}" stopped because a setting is missing; the run names it`, run);
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
+  if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
   return null;
 }
 

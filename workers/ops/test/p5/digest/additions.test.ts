@@ -8,12 +8,13 @@ import { CAP_FIELD, FLAG_REGISTRY as REGISTRY, type FlagRegistry } from '../../.
 import { createSqliteDriver, type SqliteD1 } from '../../../../shared/test/helpers/sqlite-driver';
 import { dbFromEnv } from '../../../src/db/factory';
 import type { Db, Row } from '../../../src/db/postgrest';
+import { createDraft } from '../../../src/drafts/index';
 import { collectAdditions, REQUEST_LOOKBACK_DAYS, type DigestAdditions } from '../../../src/digest/additions';
 import { collectMetrics, reportWindow } from '../../../src/digest/collect';
 import { additionRows, figureRows } from '../../../src/digest/render';
 import { collectStuck } from '../../../src/digest/stuck';
 import type { OpsEnv } from '../../../src/env';
-import { agentBindings, FakeKV } from '../../helpers/agent-env';
+import { agentBindings, agentPorts, FakeClock, FakeKV } from '../../helpers/agent-env';
 import { opsEnv } from '../../helpers/ops';
 import { digestHarness, VECTORS, VECTORS_V2 } from './helpers';
 
@@ -60,11 +61,20 @@ const switchOn = (...keys: string[]): void => {
 };
 const token = (c: string) => c.repeat(64);
 
+/** Cost rows of paid flags that came after the vectors were written (vector files are never edited): nothing spent in the seed. */
+const LATER_COSTS = [{ section: 'costs', figure: 'Ask for missing information: this month so far (now)', value: '0.00 USD of 2.00 USD' }];
+
 describe('oracle version 2', () => {
   it('the figures and the list are the hand-computed ones', async () => {
     await seed();
     const a = await collect();
-    expect(additionRows(a)).toEqual(VECTORS_V2.expected_figures);
+    // Paid flags that came after the vectors: the rows of the vectors cost them nothing, and their line shows it.
+    const known = new Set(VECTORS_V2.expected_figures.map((r) => r.figure));
+    const isLater = (r: { section: string; figure: string }) => r.section === 'costs' && !known.has(r.figure);
+    const later = additionRows(a).filter(isLater);
+    expect(additionRows(a).filter((r) => !isLater(r))).toEqual(VECTORS_V2.expected_figures);
+    for (const figure of ['Website assistant', 'Ask for missing information']) expect(later.map((r) => r.figure)).toContain(`${figure}: this month so far (now)`);
+    for (const r of later) expect(r.value, r.figure).toMatch(/^0\.00 USD (of \d+\.\d\d USD|\(no cap\))$/);
     expect(a.needs_you).toEqual(VECTORS_V2.expected_needs_you);
   });
 
@@ -94,6 +104,22 @@ describe('oracle version 2', () => {
   });
 });
 
+describe('figures of later packages', () => {
+  it('the AI cost of the website assistant stands beside its cap', async () => {
+    await db.insert('agent_runs', [run(1, { agent: 'chat', trigger: 'manual', status: 'succeeded', started_at: '2026-10-05T08:00:00Z', cost_cents: 12 })]);
+    expect((await collect()).costs).toContainEqual({ key: 'agent.chat', label: 'Website assistant', spent_cents: 12, cap_cents: 2000, unpriced_runs: 0 });
+  });
+
+  it('findings of the translation check need a look, with their own words, also while the nightly repair is on', async () => {
+    switchOn('agent.site_repair', 'agent.content_daily');
+    const at = '2026-10-06T05:10:00Z';
+    await db.insert('site_findings', ['english_leftover', 'link_broken'].map((check_name) => ({ check_name, url: `/de/${check_name}`, target_url: '', first_seen_at: at, last_seen_at: at })));
+    const a = await collect();
+    expect(a.site).toEqual({ person: { english_leftover: 1, link_broken: 1 }, waiting: 0, fixed: 0 });
+    expect(additionRows(a).filter((r) => r.section === 'site').map((r) => r.figure)).toEqual(expect.arrayContaining(['needs a look: translated pages with English text', 'needs a look: links that do not open']));
+  });
+});
+
 describe('needs you: approval', () => {
   it('only a run with a live token counts, the oldest first; the title of the card stays out', async () => {
     await db.insert('agent_runs', [
@@ -118,6 +144,18 @@ describe('orders on their way', () => {
     await db.insert('agent_runs', [run(2, { ...card, status: 'running', approval_token_sha256: null })]);
     expect((await collectStuck(db, W, NOW)).stale_runs.count).toBe(1);
     expect(count()).toBe('1');
+  });
+});
+
+describe('drafts of the later packages', () => {
+  it('follow-ups of a quote, questions and order mails that wait are no stale runs; the oldest one is named', async () => {
+    const clock = new FakeClock(new Date('2026-10-01T08:00:00Z').getTime());
+    const ports = agentPorts({ db: db as never, clock });
+    for (const channel of ['quote_follow_up', 'missing_info', 'order_update'] as const) await createDraft({ ...env, AGENT_APPROVAL_SECRET: 'approval-test-value' } as OpsEnv, ports, { channel, source: 'test', dedupe_key: channel, title: 'T', subject: 'S', body: 'B' });
+    sqlite.exec("UPDATE agent_runs SET started_at = '2026-10-01T08:00:00Z'");
+    expect(sqlite.rows("SELECT status FROM agent_runs WHERE agent = 'drafts'").map((r) => r.status)).toEqual(Array(3).fill('waiting_human'));
+    expect((await collectStuck(db, W, NOW)).stale_runs.count).toBe(0);
+    expect((await needs()).map((x) => [x.rule, x.text])).toEqual([['approval', 'Decide about a drafted text: the oldest open approval, from 2026-10-01 08:00 UTC']]);
   });
 });
 
@@ -199,7 +237,7 @@ describe('needs you: a blocked step', () => {
     expect((await needs())[0].path).toContain(rid(3));
   });
 
-  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake']])('the job %s counts only while %s is on', async (agent, key) => {
+  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info']])('the job %s counts only while %s is on', async (agent, key) => {
     await db.insert('agent_runs', [failed(1, { agent })]);
     expect(await needs()).toEqual([]);
     switchOn(key);
@@ -210,6 +248,31 @@ describe('needs you: a blocked step', () => {
     switchOn('quote.partner_cost_link');
     sqlite.exec('UPDATE production_partners SET active = 0');
     expect((await needs()).map((x) => x.text)).toEqual(['"Ask partners for cost" is switched on, but something is missing. Add a production partner with an e-mail address.']);
+  });
+
+  it('"Look up companies" without a key is named; a key stored in the settings is enough', async () => {
+    switchOn('agent.enrichment');
+    (env as unknown as Record<string, unknown>).APOLLO_API_KEY = '';
+    expect((await needs()).map((x) => x.text)).toEqual([expect.stringMatching(/^"Look up companies and score leads" is switched on, but something is missing\./)]);
+    await db.insert('app_settings', { key: 'apollo_api_key', value: 'stored' });
+    expect(await needs()).toEqual([]);
+  });
+
+  it('the calculators: a live cost estimate without rates is named, the others need nothing', async () => {
+    switchOn('site.calculators');
+    const live = (...tools: string[]) => sqlite.exec(`UPDATE feature_flags SET value = '${JSON.stringify({ live: tools })}' WHERE key = 'site.calculators'`);
+    live('sheet-weight');
+    expect(await needs()).toEqual([]);
+    live('sheet-weight', 'laser-cutting-cost');
+    expect((await needs()).map((x) => x.text)).toEqual(['"Calculators" is switched on, but something is missing. Enter the rates for the laser cutting estimate, or leave that calculator out.']);
+  });
+
+  it.each([['agent.chat', 'chat'], ['agent.translation_check', 'translation_check']])('%s: a run that stopped for a missing setting counts only while the switch is on', async (key, agent) => {
+    await db.insert('agent_runs', [failed(1, { agent })]);
+    expect(await needs()).toEqual([]);
+    switchOn(key);
+    if (key === 'agent.chat') await db.insert('site_index_pages', { id: 'p', kind: 'article', language: 'en', url: '/en/a', sections: [], pending: [], indexed_at: NOW.toISOString() });
+    expect((await needs()).map((x) => x.path)).toEqual([`/dashboard/approvals?run=${rid(1)}`]);
   });
 
   it('a refused mail account stays named after a reply run and an interrupted poll; gone after a good poll', async () => {
@@ -240,6 +303,18 @@ describe('needs you: a blocked step', () => {
     expect((await needs()).map((x) => x.text)).toEqual(['Renew the access of the Xometry account: its jobs are not read until then']);
     await db.insert('agent_runs', [run(2, { agent: 'quote.reply_poller', status: 'succeeded', output: { accounts: { a1: { errors: ['invalid_grant'] } } } })]);
     expect((await needs()).map((x) => x.text)).toEqual(['Connect the Gmail account again: customer replies in it are not read until then']);
+  });
+
+  it('Google search: without a connection, then while the newest report was refused; not while the switch is off', async () => {
+    const refused = { iso_week: '2026-W41', state: 'reconnect_needed', summary: {} };
+    await db.insert('gsc_weekly_reports', refused);
+    expect(await needs()).toEqual([]);
+    switchOn('agent.gsc_weekly');
+    expect((await needs()).map((x) => x.text)).toEqual(['"Weekly Google search report" is switched on, but something is missing. Press "Connect Google" in Settings, Integrations.']);
+    await db.insert('gsc_config', { id: 1, client_id: 'c', client_secret: 'made-up', refresh_token: 'made-up', service_account: {} });
+    expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('Press "Connect Google"'), path: '/dashboard/settings' }]);
+    await db.insert('gsc_weekly_reports', { ...refused, iso_week: '2026-W42', state: 'rate_limited' });
+    expect(await needs()).toEqual([]);
   });
 
   it('three rules, three items, always in the same order', async () => {

@@ -11,6 +11,7 @@
 //                        back with a note
 //   failDraftSend()      the consumer's last attempt threw: the card comes back
 //   repairDrafts()       dispatcher job: closes the cards of deleted drafts and brings back what died on the way
+//   withdrawDraft()      the producer no longer needs it: a draft nobody has decided is closed with its card
 //   expireDrafts()       dispatcher job: no answer for 7 days -> 'expired', without a reminder
 //
 // Rules
@@ -27,7 +28,7 @@
 //   - These functions change the Telegram card themselves; decide() leaves draft cards alone.
 
 import {
-  DRAFT_TITLE_MAX, draftChannelLabel, draftTextProblem, isDraftChannel, OPEN_DRAFT_STATUSES, safeTargetUrl, type DraftChannel,
+  DRAFT_TITLE_MAX, draftChannelInfo, draftChannelLabel, draftTextProblem, isDraftChannel, OPEN_DRAFT_STATUSES, safeTargetUrl, type DraftChannel,
 } from '../../../shared/src/business/drafts';
 import type { QuoteEdits } from '../../../shared/src/agent-api';
 import { formatLogLine } from '../../../shared/src/http/log';
@@ -346,8 +347,23 @@ export async function sendApprovedDraft(env: OpsEnv, ports: Ports, run: AgentRun
   }
   await patchDraft(db, draft.id, { status: 'sent', sent_ref: result.ref?.slice(0, 200) ?? null, finished_at: ports.clock.now().toISOString() }, ['approved']);
   await closeRun(db, run.id, { status: 'succeeded' }, EMPTY_USAGE);
-  await retireCard(ports, run.id, output.telegram_message_id, output.card, 'Sent', 'system');
+  await retireCard(ports, run.id, output.telegram_message_id, output.card, (isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).done) || 'Sent', 'system');
   return 'sent';
+}
+
+/** Closes a draft that still waits for its decision, because what it was for is over; `label` goes on the Telegram card.
+ *  An approved draft (being sent, or posted by the owner) is left alone. */
+export async function withdrawDraft(ports: Ports, channel: DraftChannel, dedupeKey: string, label: string): Promise<boolean> {
+  const draft = await draftByKey(ports.db, channel, dedupeKey);
+  if (draft?.status !== 'pending') return false;
+  if (!(await patchDraft(ports.db, draft.id, { status: 'expired', finished_at: ports.clock.now().toISOString() }, ['pending']))) return false;
+  const run = draft.agent_run_id ? await getRun(ports.db, draft.agent_run_id) : null;
+  if (run && !isFinal(run.status)) {
+    await closeRun(ports.db, run.id, { status: 'cancelled', error: 'draft_withdrawn' }, EMPTY_USAGE);
+    await retireCard(ports, run.id, run.output?.telegram_message_id, run.output?.card, label, 'system');
+  }
+  log('draft', { draft_id: draft.id, channel, outcome: 'withdrawn' });
+  return true;
 }
 
 const REPAIR_PAGE = 100;

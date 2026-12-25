@@ -13,6 +13,7 @@ import {
   monitoredUrlRows,
   pageDatesFromRows,
   SITEMAP_LANGUAGES,
+  sitemapUrls,
   SLUGS,
   sortLikeLive,
   STATIC_PAGES,
@@ -221,5 +222,18 @@ describe('live query order (language ascending, updated_at descending)', () => {
     ];
     expect(sortLikeLive(rows).map((r) => r.slug)).toEqual(['c', 'e', 'b', 'd', 'a', 'f']);
     expect(instantKey('2026-09-01T00:00:00.000001+00:00')! - instantKey('2026-09-01T00:00:00+00:00')!).toBe(1);
+  });
+});
+
+describe('sitemapUrls', () => {
+  it('lists every page of the sitemap once, unescaped, without picture addresses', () => {
+    const rows = sortLikeLive(published());
+    const urls = sitemapUrls(rows, SITE);
+    const build = buildSitemapXml(rows, { siteUrl: SITE, today: '2026-12-24' });
+    expect(urls.map((u) => escapeXml(u))).toEqual([...new Set([...build.xml.matchAll(/<url>\s*<loc>(.*?)<\/loc>/g)].map((m) => m[1]))]);
+    expect(urls.length).toBeGreaterThan(STATIC_URL_COUNT + MATERIAL_URL_COUNT);
+    for (const row of monitoredUrlRows(rows, SITE)) expect(urls).toContain(row.url);
+    const withTool = sitemapUrls(rows, SITE, ['sheet-weight']);
+    expect(withTool.length - urls.length, 'index and calculator page in each language').toBe(2 * SITEMAP_LANGUAGES.length);
   });
 });

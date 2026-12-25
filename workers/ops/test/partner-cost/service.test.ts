@@ -1,9 +1,10 @@
 // "Ask partner for cost" over the real engine and the migrated schema (roadmap WP 4.1): asking, the page a partner gets,
 // his answer, the quote draft, the reminder and the switch. Customers, partners and prices are invented.
 
+import { sample } from '../../../shared/test/helpers/pictures';
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isPartnerCostState, isPartnerSampleResult, type PartnerAskBody, type PartnerCostState } from '../../../shared/src/business/partner-cost';
+import { isMarginRulesState, isPartnerCostState, isPartnerSampleResult, type PartnerAskBody, type PartnerCostState } from '../../../shared/src/business/partner-cost';
 import type { OpsCall, Principal } from '../../../shared/src/http/rpc';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { dispatcherTick } from '../../src/cron/dispatcher';
@@ -12,6 +13,7 @@ import type { Db } from '../../src/db/postgrest';
 import { answeredLineCosts, getPartnerCost, type PartnerCostRow } from '../../src/db/repos/partner-costs';
 import type { OpsEnv, OpsHono } from '../../src/env';
 import { addPartnerCosts } from '../../src/partner-cost/quote';
+import { loadMargin, saveMargin } from '../../src/partner-cost/margin';
 import { ask, cancel, loadState, sendReminders, submit } from '../../src/partner-cost/service';
 import { partnerToken } from '../../src/partner-cost/token';
 import type { Ports } from '../../src/ports/index';
@@ -157,6 +159,25 @@ describe('the page', () => {
     expect((await page('/file/3')).status).toBe(404);
   });
 
+  it('a photo leaves without position and device, one that is no picture stays here', async () => {
+    let nextAsk = 20;
+    const open = async (n: string, body: Uint8Array) => {
+      sqlite.exec(`UPDATE rfq_files SET file_name = '${n}' WHERE id = '${SHARED}'`);
+      sqlite.exec('DELETE FROM partner_cost_requests');
+      await test.bucket.put('rfq/a/all.step', body);
+      const requestId = id(nextAsk++);
+      expect(await ask(env, ports, bodyFrom(await state(), { id: requestId }), null)).toMatchObject({ ok: true });
+      return page('/file/2', {}, requestId);
+    };
+    const photo = await open('all.jpg', sample('jpeg'));
+    expect([photo.status, photo.headers.get('Content-Type'), photo.headers.get('X-Content-Type-Options')]).toEqual([200, 'image/jpeg', 'nosniff']);
+    expect(new TextDecoder('latin1').decode(await photo.arrayBuffer())).not.toContain('HIDDEN');
+    const heic = await open('all.heic', sample('heic'));
+    expect(heic.headers.get('Content-Disposition')).toMatch(/^attachment/);
+    expect(new TextDecoder('latin1').decode(await heic.arrayBuffer())).not.toContain('HIDDEN');
+    expect((await open('all.jpg', new TextEncoder().encode('<html></html>'))).status).toBe(404);
+  });
+
   it('an answer is stored for the margin rule, told once, and can be changed', async () => {
     const res = await answer(GOOD);
     expect(res.status).toBe(303);
@@ -239,9 +260,94 @@ describe('the quote draft', () => {
     await ask(env, ports, bodyFrom(await state()), null);
     await answer(GOOD);
     const p = pricing();
-    expect((await addPartnerCosts(env, db, RFQ, TENANT, p)).lines[0].partner_cost?.unit_cost).toBe(3.2);
+    expect((await addPartnerCosts(env, db, RFQ, TENANT, p, new Date(now))).lines[0].partner_cost?.unit_cost).toBe(3.2);
     flag(false);
-    expect(await addPartnerCosts(env, db, RFQ, TENANT, p)).toBe(p);
+    expect(await addPartnerCosts(env, db, RFQ, TENANT, p, new Date(now))).toBe(p);
+  });
+});
+
+describe('the price of an open draft (roadmap WP 4.2)', () => {
+  const line = (line_no: number, part_id: string, qty: number) => ({ line_no, part_id, qty, material: { text: '', grade: null, family: null, thickness_mm: null }, catalog_material_id: null, suggested_unit_price: null, unit_price: null, line_total: null, manual: true, manual_reasons: ['process_not_priced'], override: null });
+  const open = () => ({ v: 1, currency: 'EUR', rules_version: 'none', lines: [line(1, P1, 50), line(2, P2, 10)], manual_lines: [1, 2], subtotal: 0, min_order_surcharge: null, shipping: 35, shipping_source: 'rule', vat: { mode: 'intra_community_notice', country: null }, total_net: null, complete: false, overrides: [], rule_warnings: [], basis: { min_order_value: null, shipping_flat: 35 } }) as unknown as PricingV1;
+  const stored = () => {
+    const row = sqlite.rows('SELECT pricing, total_amount FROM quote_workflows')[0];
+    return { pricing: JSON.parse(String(row.pricing)) as PricingV1, total: row.total_amount };
+  };
+  const BOTH = { c_1_0: '7', t_1: '6', c_2_0: '3,50', t_2: '4' };
+
+  beforeEach(async () => {
+    await db.insert('quote_workflows', { id: WF, rfq_id: RFQ, tenant_id: TENANT, workflow_instance_id: `quote-${RFQ}-v1`, status: 'awaiting_approval', quote_version: 1, pricing: open() });
+    await ask(env, ports, bodyFrom(await state()), null);
+  });
+
+  it('without a margin an answer changes no price', async () => {
+    await answer(BOTH);
+    expect(stored().pricing).toMatchObject({ manual_lines: [1, 2], complete: false });
+    expect(stored().pricing).not.toHaveProperty('revision');
+    expect(test.telegram.texts[0].text).not.toContain('new prices');
+  });
+
+  it('with a margin and a minimum it is priced, the revision rises with every change, and the owner is told', async () => {
+    await saveMargin(ports, TENANT, null, { margin_percent: 30, min_order_value: 600, currency: 'EUR' });
+    await answer(BOTH);
+    expect(stored()).toMatchObject({ total: 635, pricing: { complete: true, subtotal: 550, min_order_surcharge: 50, revision: 1, lines: [{ unit_price: 10, line_total: 500 }, { unit_price: 5, line_total: 50 }] } });
+    expect(test.telegram.texts[0].text).toContain('The open quote draft has new prices.');
+    now += 60_000;
+    await answer({ ...BOTH, n_1: 'only a note' });
+    expect(stored().pricing).toMatchObject({ revision: 1, lines: [{ partner_cost: { note: 'only a note' } }, {}] });
+    await cancel(ports, ASK);
+    expect(stored()).toMatchObject({ total: null, pricing: { revision: 2, manual_lines: [1, 2], total_net: null } });
+  });
+
+  it('a quote that was sent is never priced again', async () => {
+    await saveMargin(ports, TENANT, null, { margin_percent: 30, min_order_value: null, currency: 'EUR' });
+    await db.update('quote_workflows', { status: 'sent' }, { filters: [['id', 'eq', WF]] });
+    await answer(BOTH);
+    expect(stored().pricing).toEqual(open());
+  });
+
+  it('the partner sees neither his price to the customer nor our margin', async () => {
+    await saveMargin(ports, TENANT, null, { margin_percent: 30, min_order_value: 600, currency: 'EUR' });
+    await answer(BOTH);
+    const html = (await (await page('?lang=en')).text()).replace(/<style>[\s\S]*?<\/style>/, '');
+    expect(html).toContain('value="3.50"');
+    expect(html).not.toMatch(/margin|\b(500|600|635)\b/i);
+    expect(JSON.stringify(test.mailer.sent)).not.toMatch(/margin|600/i);
+  });
+});
+
+describe('the margin rules', () => {
+  const rules = () => sqlite.rows('SELECT rule_key, value, unit, currency, process, version, is_active, updated_by FROM pricing_rules ORDER BY rule_key, version');
+  const save = (margin_percent: number | null, min_order_value: number | null) => saveMargin(ports, TENANT, null, { margin_percent, min_order_value, currency: 'EUR' });
+
+  it('nothing is proposed; a change is a new row, the old one is kept switched off; empty switches the rule off', async () => {
+    expect(await loadMargin(ports, TENANT)).toEqual({ v: 1, ok: true, margin_percent: null, min_order_value: null, currency: 'EUR', special_rules: 0 });
+    expect(rules()).toEqual([]);
+    expect(await save(28.5, 120)).toMatchObject({ margin_percent: 28.5, min_order_value: 120 });
+    await save(28.5, 120);
+    expect(rules()).toHaveLength(2);
+    expect(await save(0, 120)).toMatchObject({ margin_percent: 0, min_order_value: 120 });
+    expect(rules().map((r) => [r.rule_key, r.value, r.unit, r.currency, r.process, r.version, r.is_active])).toEqual([
+      ['margin_on_partner_cost', 28.5, 'pct', 'EUR', 'global', 1, 0],
+      ['margin_on_partner_cost', 0, 'pct', 'EUR', 'global', 2, 1],
+      ['min_order_value', 120, 'EUR', 'EUR', 'global', 1, 1],
+    ]);
+    expect(await save(null, null)).toMatchObject({ margin_percent: null, min_order_value: null });
+    expect(rules().every((r) => r.is_active === 0)).toBe(true);
+    expect(await save(28.5, null)).toMatchObject({ margin_percent: 28.5 });
+  });
+
+  it('rows for a quantity or another date are counted and left alone', async () => {
+    const row = { tenant_id: TENANT, process: 'global', rule_key: 'margin_on_partner_cost', unit: 'pct', currency: 'EUR', version: 1, valid_from: '2026-01-01' };
+    await db.insert('pricing_rules', [{ ...row, value: 15, qty_min: 100 }, { ...row, value: 40, version: 2, valid_from: '2099-01-01' }]);
+    expect(await save(30, null)).toMatchObject({ margin_percent: 30, special_rules: 2 });
+    expect(rules().map((r) => [r.value, r.is_active])).toEqual([[15, 1], [40, 1], [30, 1]]);
+  });
+
+  it('two people at the same moment: one of them is told', async () => {
+    const results = await Promise.all([save(30, null), save(35, null)]);
+    expect(rules().filter((r) => r.is_active === 1)).toHaveLength(1);
+    expect(results.filter((r) => r === 'stale').length).toBeLessThanOrEqual(1);
   });
 });
 
@@ -311,6 +417,14 @@ describe('POST /api/agent/partner-cost', () => {
     expect((await post({ v: 1, op: 'sample' }, STAFF)).status).toBe(403);
     const sample = await (await post({ v: 1, op: 'sample' }, ADMIN)).json();
     expect(isPartnerSampleResult(sample)).toBe(true);
+    const rules = { v: 1, op: 'save_margin', margin_percent: 30, min_order_value: 100, currency: 'EUR' };
+    for (const body of [{ v: 1, op: 'margin' }, rules]) for (const who of [STAFF, { class: 'ANON' } as Principal]) expect((await post(body, who)).status).toBe(403);
+    expect((await post({ ...rules, margin_percent: 100 }, ADMIN)).status).toBe(400);
+    expect(sqlite.rows('SELECT id FROM pricing_rules')).toEqual([]);
+    await db.insert('auth_users', { id: id(30), email: 'admin@example.test', encrypted_password: 'x' });
+    const saved = await (await post(rules, ADMIN)).json();
+    expect(isMarginRulesState(saved)).toBe(true);
+    expect(await (await post({ v: 1, op: 'margin' }, ADMIN)).json()).toEqual(saved);
     expect((sample as { url: string }).url).toMatch(/^https:\/\/www\.micronshub\.eu\/partner\/cost\/sample-[\w-]{43}$/);
   });
 });

@@ -16,6 +16,8 @@ interface DraftChannelInfo {
   approve?: string;
   /** The button that leads to the target (default 'Open target', after the approval 'Open and paste'). */
   open?: string;
+  /** The card after the system has acted (default 'Sent'). */
+  done?: string;
 }
 
 export const DRAFT_CHANNELS = {
@@ -30,7 +32,9 @@ export const DRAFT_CHANNELS = {
   review_request: { label: 'Review request', hand_over_only: false },
   missing_info: { label: 'Missing information', hand_over_only: false },
   order_update: { label: 'Order update', hand_over_only: false },
+  quote_follow_up: { label: 'Quote follow-up', hand_over_only: false },
   article_topic: { label: 'Article topic', hand_over_only: false, approve: 'Approve topic' },
+  article_edit: { label: 'Article change', hand_over_only: false, approve: 'Approve and change', done: 'Changed on the website' },
   test: { label: 'Test', hand_over_only: true },
 } as const satisfies Record<string, DraftChannelInfo>;
 

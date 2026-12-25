@@ -247,6 +247,13 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   intake_routes: SERVER,
   // Roadmap WP 1.6: findings of the nightly site audit (server only).
   site_findings: SERVER,
+  // Roadmap WP 2.3: why a quote was not ordered (codes only). Staff add and correct their own answer; the customer's
+  // answers (source 'reply', 'link') are written by the server.
+  quote_outcomes: browser({
+    select: { staff: true },
+    insert: { staff: sqlTrue((r) => `${r}.source = 'staff'`) },
+    update: { staff: { using: sqlTrue((r) => `${r}.source = 'staff'`), check: sqlTrue((r) => `${r}.source = 'staff'`) } },
+  }),
   // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
   partner_cost_requests: SERVER,
   // Roadmap WP 3.1: what the search index of the website holds (server only).
@@ -259,6 +266,24 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   order_mails: SERVER,
   order_photos: SERVER,
   order_reviews: SERVER,
+  // Roadmap WP 7.6: rates of the public cost estimates (server only; the site hands out the ones that are active).
+  public_estimate_rules: SERVER,
+  // Roadmap WP 6.4: company look-ups by domain, their count and the lead scores (server only).
+  company_profiles: SERVER,
+  company_lookups: SERVER,
+  lead_scores: SERVER,
+  // Roadmap WP 3.2: conversations with the website assistant and its counters (server only).
+  chat_sessions: SERVER,
+  chat_messages: SERVER,
+  chat_limits: SERVER,
+  // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
+  gsc_query_stats: SERVER,
+  gsc_weekly_reports: STAFF_READ,
+  oauth_state_uses: SERVER,
+  // Roadmap WP 2.5: non-disclosure agreements (staff see an acceptance on the request page; the server does the rest).
+  nda_texts: SERVER,
+  nda_acceptances: STAFF_READ,
+  nda_requests: STAFF_READ,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

@@ -44,7 +44,9 @@
   "main": "src/index.ts",
   // Must stay >= 2025-04-01 (nodejs_compat populates process.env from that date on; api/*.js read it).
   "compatibility_date": "2026-09-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: a request to our own zone (the weekly translation check reads www) reaches the site
+  // Worker as a visitor's would; without it fetch() goes to the origin server and skips Workers.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": false,
   "preview_urls": false,
   "observability": {
@@ -136,6 +138,8 @@
     { "name": "ops-digest", "binding": "OPS_DIGEST", "class_name": "OpsDigestWorkflow" },
     // Roadmap WP 3.1: reads the flag agent.site_index first.
     { "name": "site-index", "binding": "SITE_INDEXER", "class_name": "SiteIndexWorkflow" },
+    // Roadmap WP 7.2
+    { "name": "gsc-weekly", "binding": "GSC_WEEKLY", "class_name": "GscWeeklyWorkflow" },
     // Roadmap WP 0: started by hand from ops-diagnostics.yml, never by the schedule.
     { "name": "provider-check", "binding": "PROVIDER_CHECK", "class_name": "ProviderCheckWorkflow" },
     // Roadmap WP 1.6: started by seo-audit.yml when the check after a deploy fails, never by the schedule.

@@ -98,6 +98,15 @@ describe('MK-5 refresh', () => {
   });
 });
 
+describe('MK-9 status (WP 7.2)', () => {
+  it('requires ADMIN', async () => {
+    const status: ApiCall = { endpoint: 'marketing', action: 'google-auth', step: 'status', functionUrl: '/api/marketing?action=google-auth&step=status' };
+    await denied(await gate(status), 401, 'unauthorized');
+    await denied(await gate({ ...status, headers: bearer(staff) }), 403, 'forbidden');
+    expect(await gate({ ...status, headers: bearer(admin) })).toMatchObject({ kind: 'allow', actionId: 'MK-9', principal: { class: 'ADMIN' } });
+  });
+});
+
 describe('MK-4 callback', () => {
   const callback: ApiCall = { endpoint: 'marketing', action: 'google-auth', step: 'callback', functionUrl: '/api/marketing?action=google-auth&step=callback&code=c&state=s' };
 
@@ -114,6 +123,17 @@ describe('MK-4 callback', () => {
     const html = await bodyText(outcome.response);
     expect(html).toContain("postMessage({ type: 'google-oauth-error', error: 'rate_limited' }, \"https://www.micronshub.eu\")");
     expect((env.API_RATE_LIMIT as unknown as ReturnType<typeof fakeLimiter>).counts.get('oauth:198.51.100.20')).toBe(31);
+  });
+
+  it('hands over the one-time cookie of the sign-in and no other cookie (WP 7.2)', async () => {
+    const value = 'aZ09_-'.repeat(7) + 'x';
+    const outcome = await gate({ ...callback, headers: { cookie: `other=secret; __Host-mh-google-connect=${value}; x=y` } });
+    expect(outcome).toMatchObject({ kind: 'allow', oauthBinding: value });
+    expect(JSON.stringify(outcome)).not.toContain('secret');
+    for (const cookie of ['other=secret', '__Host-mh-google-connect=short', `mh-google-connect=${value}`, '']) {
+      const o = await gate({ ...callback, headers: { cookie } });
+      expect(o.kind === 'allow' && o.oauthBinding).toBeUndefined();
+    }
   });
 
   it('makes no Supabase call (state is verified in ops)', async () => {

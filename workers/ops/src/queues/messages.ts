@@ -139,6 +139,21 @@ export interface DirectoryScanMessage {
   requested_by: string;
 }
 
+/** Queue "scrapes": company look-up and score of one lead (src/enrichment/leads.ts, roadmap WP 6.4). */
+export interface ScoreLeadMessage {
+  v: 1;
+  kind: 'score-lead';
+  /** event: the business event whose loader knows the facts; subject_id: its subject. */
+  params: { event: BusinessEventType; subject_id: string };
+  enqueued_at: string;
+}
+
+export function isScoreLeadMessage(body: unknown): body is ScoreLeadMessage {
+  if (typeof body !== 'object' || body === null) return false;
+  const message = body as { v?: unknown; kind?: unknown };
+  return message.v === 1 && message.kind === 'score-lead';
+}
+
 /** v === 1 and kind === 'directory-scan' (the envelope check that routes a scrapes message). */
 export function isDirectoryScanMessage(body: unknown): body is DirectoryScanMessage {
   if (typeof body !== 'object' || body === null) return false;

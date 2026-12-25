@@ -181,6 +181,17 @@ describe('approval', () => {
     expect(w.ports.mailer.sent).toEqual([]);
   });
 
+  it('a quote that was mailed counts, whatever became of it (WP 2.3): expired, lost or won on the portal', async () => {
+    flagOn(w, { confirm: false });
+    const seen: unknown[] = [];
+    for (const [i, status] of (['cancelled', 'expired', 'lost', 'won'] as const).entries()) {
+      await w.db.insert('quote_workflows', { id: `70000000-0000-4000-8000-00000000000${i}`, rfq_id: RFQ, quote_version: i + 1, workflow_instance_id: `quote-${RFQ}-v${i + 1}`, status, sent_at: status === 'cancelled' ? null : '2026-10-01T08:00:00Z' });
+      seen.push((await orderFacts(w.db, ORDER))?.quoted);
+      w.sqlite.exec('DELETE FROM quote_workflows');
+    }
+    expect(seen).toEqual([false, true, true, true]);
+  });
+
   it('without approval, a direct order of the public form still waits for a person', async () => {
     flagOn(w, { confirm: false });
     const r = await call(w, 'POST', '/rest/v1/rpc/create_public_rfq', { p_payload: { company_name: 'V', contact_email: 'victim@example.test', contact_first_name: 'Visit www.evil.example', is_order: true, terms_accepted: true, parts: [{ id: '1', name: 'Part', quantity: 1 }] } });

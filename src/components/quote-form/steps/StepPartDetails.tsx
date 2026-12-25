@@ -2,7 +2,9 @@
 // part. Each dropped file becomes a part with a preview, the detected size, quantity, process, material and grade
 // filtered by process, finish, tolerance (ISO 2768-m by default) and notes. Files stay in the browser until the
 // request is sent; they are then uploaded one by one with progress and retry (UploadProgressPanel).
-import React, { useRef, useState, useCallback, useEffect } from 'react';
+// With quote.sketch_upload (roadmap WP 2.6) the form also takes WebP and HEIC, asks for sketches and photos, prepares each
+// photo when it is added (src/lib/preparePicture.ts) and shows it as a picture. Off: the lists and texts are as before.
+import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { getIn } from 'formik';
 import { useTranslation } from 'react-i18next';
 import { Upload as UploadIcon, Box as BoxIcon, FileText, Copy, X, Pencil, ChevronUp, Plus, Paperclip } from 'lucide-react';
@@ -10,18 +12,21 @@ import { useToast } from '@/hooks/use-toast';
 import { useTenant } from '@/contexts/TenantContext';
 import type { StepComponentProps, PartDetails } from '../types';
 import Embedded3DPreview from '../PartPreview';
-import { quotePageCopy } from '../../../../middleware/labels/quoteLabels';
+import PhotoPreview from '../PhotoPreview';
+import { isPicture, preparedForUpload, SKETCH_EXTENSIONS, uniqueNames } from '@/lib/pictures';
+import { useSiteFlag } from '@/lib/siteFlags';
+import { quotePageCopy, sketchCopy, withSketchFormats } from '../../../../middleware/labels/quoteLabels';
 import { Field, FieldError, IconButton, controlClass, describedBy } from '../fields';
 import {
   CAPABILITY_TO_PROCESS, PROCESS_VALUES, THICKNESS_PROCESSES, TOLERANCE_VALUES, ROUGHNESS_VALUES, DOCUMENTATION_VALUES,
   materialsForProcess, gradesFor, materialFits, finishesFor, processLabel, materialLabel, gradeLabel, finishLabel,
   toleranceLabel, roughnessLabel, documentationLabel, suggestProcess, emptyPart, formatBytes, fileKind, hasPreview,
-  fieldId, METAL_3D_PRINTING, type Translate,
+  fieldId, renumberParts, METAL_3D_PRINTING, type Translate,
 } from '../quoteOptions';
 
 /** Formats the form accepts; the server allow-list (workers/site/src/auth/constraints.ts) accepts all of them. */
 export const ACCEPTED_EXTENSIONS = ['stp', 'step', 'igs', 'iges', 'stl', 'obj', '3mf', 'x_t', 'x_b', 'sldprt', 'dxf', 'dwg', 'pdf', 'png', 'jpg', 'jpeg', 'tif', 'tiff', 'zip'];
-const ACCEPT_ATTR = ACCEPTED_EXTENSIONS.map((e) => `.${e}`).join(',');
+const acceptAttr = (extensions: readonly string[]) => extensions.map((e) => `.${e}`).join(',');
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 let uidCounter = 0;
@@ -31,7 +36,7 @@ function extOf(name: string): string {
   return name.toLowerCase().split('.').pop() ?? '';
 }
 
-const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
+const StepPartDetails: React.FC<StepComponentProps & { underUpload?: React.ReactNode }> = ({ formikProps, underUpload }) => {
   const { values, errors, touched, setFieldValue, handleBlur } = formikProps;
   const { t } = useTranslation();
   const tr = t as unknown as Translate;
@@ -41,6 +46,16 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
   const dropInput = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [rejected, setRejected] = useState<string[]>([]);
+  const sketches = useSiteFlag('quote.sketch_upload').on;
+  const extensions = useMemo<readonly string[]>(() => (sketches ? [...ACCEPTED_EXTENSIONS, ...SKETCH_EXTENSIONS] : ACCEPTED_EXTENSIONS), [sketches]);
+  const sketchText = sketchCopy((k, d) => t(k, d));
+  /** Photos that are being prepared; the form stays usable. */
+  const [preparing, setPreparing] = useState(0);
+  // The parts as they are when a photo is ready, not as they were when it was chosen. setParts writes here at once: two
+  // photos can be ready before the next render, and the second must find the first.
+  const latestParts = useRef(values.parts);
+  const renderedParts = useRef(values.parts);
+  if (renderedParts.current !== values.parts) renderedParts.current = latestParts.current = values.parts;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(values.parts.slice(-1).map((p) => p.uid ?? '')));
 
   const enabledProcesses = tenant?.capabilities
@@ -48,16 +63,17 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
     : null;
   const processes = PROCESS_VALUES.filter((p) => p === 'not-sure' || !enabledProcesses || enabledProcesses.includes(p));
 
-  const partName = (i: number) => `${t('quote_form_part', 'Part')} ${i + 1}`;
-  const renumber = (parts: PartDetails[]) => parts.map((p, i) => (p.userModifiedName ? p : { ...p, name: partName(i) }));
-  const setParts = (parts: PartDetails[]) => setFieldValue('parts', renumber(parts));
+  const setParts = (parts: PartDetails[]) => {
+    latestParts.current = renumberParts(tr, parts);
+    return setFieldValue('parts', latestParts.current);
+  };
 
   /** Splits a file selection into accepted files and visible rejections (type or size). */
   const screen = (list: File[]): File[] => {
     const ok: File[] = [];
     const bad: string[] = [];
     for (const f of list) {
-      if (!ACCEPTED_EXTENSIONS.includes(extOf(f.name))) bad.push(t('mh_q_file_type_rejected', '{{name}}: this file type is not accepted.', { name: f.name }));
+      if (!extensions.includes(extOf(f.name))) bad.push(t('mh_q_file_type_rejected', '{{name}}: this file type is not accepted.', { name: f.name }));
       else if (f.size > MAX_FILE_BYTES) bad.push(t('mh_q_file_size_rejected', '{{name}}: larger than 50 MB. Send it as a ZIP or by e-mail.', { name: f.name }));
       else ok.push(f);
     }
@@ -68,42 +84,56 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
     return ok;
   };
 
-  /** Every accepted file becomes its own part. */
-  const addFilesAsParts = (list: File[]) => {
+  /** Hands the accepted files on: at once, or after the photos among them are prepared. */
+  const withPrepared = (list: File[], add: (files: File[]) => void) => {
     const files = screen(list);
     if (!files.length) return;
+    if (!sketches || !files.some((f) => isPicture(f.name))) return add(files);
+    setPreparing((n) => n + 1);
+    void preparedForUpload(files)
+      .then(({ files: ready, refused }) => {
+        if (refused.length) setRejected((prev) => [...prev, ...refused.map((name) => t('mh_q_photo_refused', '{{name}}: we cannot read this file as a photo. Please send it as JPG or PNG.', { name }))]);
+        if (ready.length) add(ready);
+      })
+      .finally(() => setPreparing((n) => n - 1));
+  };
+
+  /** Every accepted file becomes its own part. */
+  const addFilesAsParts = (list: File[]) => withPrepared(list, (files) => {
     const added = files.map((f) => {
       const process = suggestProcess(f.name);
       return emptyPart('', { uid: newUid(), files: [f], process: processes.includes(process as typeof processes[number]) ? process : '' });
     });
-    setParts([...values.parts, ...added]);
+    setParts([...latestParts.current, ...added]);
     setExpanded(new Set([added[added.length - 1].uid as string]));
-  };
+  });
 
-  const addFilesToPart = (index: number, list: File[]) => {
-    const files = screen(list);
-    if (!files.length) return;
-    const part = values.parts[index];
+  const addFilesToPart = (uid: string | undefined, position: number, list: File[]) => withPrepared(list, (chosen) => {
+    const parts = latestParts.current;
+    const index = uid ? parts.findIndex((p) => p.uid === uid) : position;
+    const part = parts[index];
+    if (!part) return;
+    const files = sketches ? uniqueNames(chosen, part.files.map((f) => f.name)) : chosen;
     const names = files.map((f) => f.name);
     const next = { ...part, files: [...part.files, ...files], draftFileNames: (part.draftFileNames ?? []).filter((n) => !names.includes(n)) };
     if (!part.process && part.files.length === 0) next.process = suggestProcess(files[0].name);
-    setParts(values.parts.map((p, i) => (i === index ? next : p)));
-  };
+    setParts(parts.map((p, i) => (i === index ? next : p)));
+  });
 
   const removeFile = (index: number, fileIndex: number) => {
-    const part = values.parts[index];
-    setParts(values.parts.map((p, i) => (i === index ? { ...part, files: part.files.filter((_, j) => j !== fileIndex) } : p)));
+    const part = latestParts.current[index];
+    setParts(latestParts.current.map((p, i) => (i === index ? { ...part, files: part.files.filter((_, j) => j !== fileIndex) } : p)));
   };
 
   const removePart = (index: number) => {
-    setParts(values.parts.filter((_, i) => i !== index));
+    setParts(latestParts.current.filter((_, i) => i !== index));
     // Focus moves to the drop zone button so keyboard users do not lose their place.
     setTimeout(() => document.getElementById('q-browse')?.focus(), 0);
   };
 
   const duplicatePart = (index: number) => {
-    const copy = { ...values.parts[index], uid: newUid(), userModifiedName: false };
-    const parts = [...values.parts];
+    const copy = { ...latestParts.current[index], uid: newUid(), userModifiedName: false };
+    const parts = [...latestParts.current];
     parts.splice(index + 1, 0, copy);
     setParts(parts);
     setExpanded(new Set([copy.uid as string]));
@@ -111,7 +141,7 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
 
   const addEmptyPart = () => {
     const part = emptyPart('', { uid: newUid() });
-    setParts([...values.parts, part]);
+    setParts([...latestParts.current, part]);
     setExpanded(new Set([part.uid as string]));
   };
 
@@ -165,17 +195,23 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
           <span className="text-[16px] font-bold text-mh-graphite">
             {values.parts.length
               ? t('mh_q_drop_more', 'Drop more files here')
-              : t('mh_q_drop_first', 'Drop your 3D models or drawings here')}
+              : sketches ? sketchText.drop : t('mh_q_drop_first', 'Drop your 3D models or drawings here')}
           </span>
           <span id="q-drop-hint" className="text-[13px] leading-[1.6] text-mh-muted">
-            {t('mh_q_drop_hint', 'STEP, IGES, STL, OBJ, 3MF, Parasolid, SolidWorks, DXF, DWG, PDF, PNG, JPG, TIFF or ZIP. Up to 50 MB per file. Each file becomes one part.')}
+            {(sketches ? withSketchFormats : String)(t('mh_q_drop_hint', 'STEP, IGES, STL, OBJ, 3MF, Parasolid, SolidWorks, DXF, DWG, PDF, PNG, JPG, TIFF or ZIP. Up to 50 MB per file. Each file becomes one part.'))}
           </span>
+          {sketches && (
+            <span id="q-sketch-hint" className="mt-2 text-[14px] leading-[1.5] text-mh-slate">
+              <strong className="block text-mh-graphite">{sketchText.title}</strong>
+              {sketchText.text}
+            </span>
+          )}
         </div>
         <button
           id="q-browse"
           type="button"
           onClick={() => dropInput.current?.click()}
-          aria-describedby={`q-drop-hint${listError ? ' q-parts-error' : ''}`}
+          aria-describedby={`q-drop-hint${sketches ? ' q-sketch-hint' : ''}${listError ? ' q-parts-error' : ''}`}
           className={`mh-btn ${values.parts.length ? 'mh-btn-outline' : 'mh-btn-action'}`}
         >
           {t('mh_q_browse', 'Browse files')}
@@ -184,7 +220,7 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
           ref={dropInput}
           type="file"
           multiple
-          accept={ACCEPT_ATTR}
+          accept={acceptAttr(extensions)}
           className="sr-only"
           tabIndex={-1}
           aria-hidden="true"
@@ -192,11 +228,13 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
         />
       </div>
       <FieldError id="q-parts" error={listError} />
+      {sketches && <p role="status" className={preparing > 0 ? 'm-0 text-[14px] text-mh-slate' : 'sr-only'}>{preparing > 0 ? t('mh_q_photo_busy', 'Preparing your photo') : ''}</p>}
       {rejected.length > 0 && (
         <ul className="m-0 list-none p-0 text-[14px] text-mh-problem" aria-live="polite">
           {rejected.map((r) => <li key={r}>{r}</li>)}
         </ul>
       )}
+      {underUpload}
 
       {values.parts.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-4 p-0" aria-label={t('mh_q_parts_list', 'Your parts')}>
@@ -216,7 +254,9 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
               onToggle={() => toggle(part.uid ?? '')}
               onRemove={() => removePart(index)}
               onDuplicate={() => duplicatePart(index)}
-              onAddFiles={(files) => addFilesToPart(index, files)}
+              onAddFiles={(files) => addFilesToPart(part.uid, index, files)}
+              accept={acceptAttr(extensions)}
+              sketches={sketches}
               onRemoveFile={(fi) => removeFile(index, fi)}
             />
           ))}
@@ -258,9 +298,13 @@ interface PartRowProps {
   onDuplicate: () => void;
   onAddFiles: (files: File[]) => void;
   onRemoveFile: (fileIndex: number) => void;
+  accept: string;
+  /** quote.sketch_upload is on. */
+  sketches: boolean;
 }
 
-function PartRow({ part, index, open, canCollapse, processes, t, errors, touched, setFieldValue, onBlur, onToggle, onRemove, onDuplicate, onAddFiles, onRemoveFile }: PartRowProps) {
+function PartRow({ part, index, open, canCollapse, processes, t, errors, touched, setFieldValue, onBlur, onToggle, onRemove, onDuplicate, onAddFiles, onRemoveFile, accept, sketches }: PartRowProps) {
+  const photos = sketches && !part.files.some((f) => hasPreview(f.name)) ? part.files.filter((f) => isPicture(f.name)) : [];
   const drawingInput = useRef<HTMLInputElement>(null);
   const base = `parts[${index}]`;
   const id = (f: string) => fieldId(`${base}.${f}`);
@@ -367,7 +411,7 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
           {open && (
             <>
               <div className="flex min-w-0 flex-[1_1_300px] flex-col bg-mh-desk">
-                <Embedded3DPreview files={part.files} onDimensionsChange={onDims} />
+                {photos.length > 0 ? <PhotoPreview files={photos} /> : <Embedded3DPreview files={part.files} onDimensionsChange={onDims} />}
               </div>
               <div className="grid min-w-0 flex-[2_1_400px] content-start gap-4 p-4 md:p-6 [grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))]">
                 {missingDraftFiles.length > 0 && (
@@ -497,7 +541,7 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
                       {part.files.length ? t('mh_q_attach_drawing', 'Attach a drawing (PDF)') : t('mh_q_attach_file', 'Attach a file')}
                     </button>
                     <span className="text-[14px] text-mh-muted">{t('mh_q_drawing_hint', 'A drawing is needed for threads and tight tolerances.')}</span>
-                    <input ref={drawingInput} type="file" multiple accept={ACCEPT_ATTR} className="sr-only" tabIndex={-1} aria-hidden="true"
+                    <input ref={drawingInput} type="file" multiple accept={accept} className="sr-only" tabIndex={-1} aria-hidden="true"
                       onChange={(e) => { onAddFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
                   </div>
                 </div>
