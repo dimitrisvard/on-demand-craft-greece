@@ -39,7 +39,8 @@ export const FLAG_GROUPS = {
 export type FlagGroup = keyof typeof FLAG_GROUPS;
 
 export type FlagNeed = FlagNeedKind & {
-  /** Only when the list `field` of the flag's value names `includes` (for example one tool of several). */
+  /** Only when the list `field` of the flag's value names `includes` (for example one tool of several), or the choice
+   *  `field` is `includes`. */
   when?: { field: string; includes: string };
 };
 
@@ -104,6 +105,8 @@ const DIRECTORY_COUNTRIES = ['AT', 'BE', 'CH', 'CZ', 'DE', 'DK', 'ES', 'FI', 'FR
 
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
+/** The sources of business/radar.ts (RADAR_SOURCE_KEYS; a test compares them: this file has no imports). */
+const RADAR_SOURCES = ['ted_awards', 'grants', 'fairs'] as const;
 /** The calculators of middleware/tools/slugs.ts (CALCULATOR_IDS; a test compares them: this file has no imports). */
 const CALCULATORS = [
   'bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart',
@@ -214,6 +217,28 @@ export const FLAG_REGISTRY = {
       { field: 'reorder_after_months', label: 'Remind of an order after this many months', type: 'number', min: 1, max: 36, help: 'The reminder is only prepared for now; it is sent once the reorder page exists.' },
     ],
   },
+  'agent.case_studies': {
+    group: 'content',
+    label: 'Case studies',
+    summary: 'Some days after a delivery it asks you whether to ask the customer for a case study; with his written yes and his photos it drafts the article, which you publish or not.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the answer links (AGENT_APPROVAL_SECRET).' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'value', field: 'days', first: 'Enter after how many days the customer may be asked.' },
+      { kind: 'value', field: 'text_id', first: 'Approve the consent text for case studies and enter its id.' },
+      // The same form as CASE_STUDY_TEXT_ID_RE (business/case-studies.ts).
+      { kind: 'value_format', field: 'text_id', pattern: /^[a-z0-9][a-z0-9_-]{0,55}$/, first: 'The id may have only small letters, digits, _ and - (for example case_study_v1). Ask for the text to be stored under such an id.' },
+      { kind: 'value_row', field: 'text_id', table: 'case_study_texts', column: 'text_id', where: { language: 'en' }, first: 'The approved consent text with this id is not stored yet.' },
+    ],
+    settings: [
+      { field: 'days', label: 'Ask this many days after the delivery', type: 'number', min: 2, max: 180, help: 'The request for a rating always goes first; the two never go out on the same day.' },
+      { field: 'text_id', label: 'Id of the approved consent text', type: 'text', help: 'You get the id when your approved text has been stored, for example case_study_v1. A new wording gets a new id; earlier answers keep their text.' },
+    ],
+    cost: { agents: ['case_studies'], default_cap_cents: 500 },
+  },
   'agent.growth.reddit': {
     group: 'leads',
     label: 'Watch Reddit',
@@ -317,6 +342,16 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['outreach'], default_cap_cents: 500 },
   },
+  'agent.lead_radar': {
+    group: 'leads',
+    label: 'Radar for new companies',
+    summary: 'Looks every Monday in public sources for companies with a reason to need parts now, such as a contract they won, and puts the best five on the list of "Drafts to new companies"; it writes to nobody.',
+    edit: true,
+    needs: [{ kind: 'value', field: 'sources', first: 'Choose at least one source.' }],
+    settings: [
+      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. grants: small companies and universities in new EU research projects that build something. fairs: exhibitors of the fairs you entered on the page Radar, proposed eight to four weeks before. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found. Only companies whose headcount is known are picked (universities need none), so "Look up companies and score leads" must be on as well.' },
+    ],
+  },
   'agent.content_daily': {
     group: 'content',
     label: 'Daily article',
@@ -418,6 +453,30 @@ export const FLAG_REGISTRY = {
       { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
     ],
     cost: { agents: ['phone'], default_cap_cents: 3000 },
+  },
+  // What the fields mean: workers/shared/src/business/call-button.ts.
+  'site.call_button': {
+    group: 'website',
+    label: 'Call button',
+    summary: 'Shows "Call us now" with your number in the header and on the contact page and says who answers; if you want, also a call from the browser.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'number', first: 'Enter the telephone number visitors should call.' },
+      { kind: 'value_format', field: 'number', pattern: /^\+[1-9](?:[\s()/.-]*\d){6,14}$/, first: 'Enter the number with + and the country code, for example +30 and then the number.' },
+      { kind: 'value_format', field: 'number', pattern: /^(?!.*\(\s*0\s*\))/, first: 'Enter the number as it is dialled from abroad, without "(0)".' },
+      { kind: 'value', field: 'answered_by', first: 'Choose who answers the number: a person or the AI assistant.' },
+      { kind: 'table', table: 'feature_flags', where: { key: 'agent.voice', enabled: true }, when: { field: 'answered_by', includes: 'assistant' }, first: 'Switch the telephone assistant on first, or choose "person".' },
+      { kind: 'table', table: 'feature_flags', where: { key: 'agent.voice', enabled: true }, when: { field: 'ways', includes: 'browser' }, first: 'Calls from the browser are answered by the telephone assistant: switch it on first, or take "browser" out.' },
+      { kind: 'env', names: ['TWILIO_API_KEY_SID', 'TWILIO_API_KEY_SECRET', 'TWILIO_APP_SID'], when: { field: 'ways', includes: 'browser' }, first: 'Store the access for calls from the browser, or take "browser" out.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', when: { field: 'ways', includes: 'browser' }, first: 'Set up the check against robots for the website (Turnstile), or take "browser" out.' },
+    ],
+    settings: [
+      { field: 'number', label: 'Telephone number (with + and country code)', type: 'text', help: 'Shown to visitors exactly as you type it. While the button is on, it takes the place of the number in the header.' },
+      { field: 'answered_by', label: 'Who answers this number', type: 'choice', options: ['person', 'assistant'], help: 'Visitors read this before they call. The number of the telephone assistant always says "AI assistant". Nothing is shown while an assistant that should answer is off.' },
+      { field: 'ways', label: 'Also offer a call from', type: 'list', options: ['browser'], help: 'browser: visitors talk to the telephone assistant with the microphone of their computer or phone, after they agreed to it.' },
+      { field: 'max_calls_per_visitor_per_day', label: 'Browser calls per visitor and day at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 5.' },
+      { field: 'max_browser_calls_per_day', label: 'Browser calls per day at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 30. They also take at most half of the calls per hour of the telephone assistant.' },
+    ],
   },
   'agent.gsc_weekly': {
     group: 'content',
@@ -533,6 +592,19 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['drawing_check'], default_cap_cents: 2000 },
   },
+  'site.bend_data': {
+    group: 'website',
+    label: 'Bend data for CAD programs',
+    summary: 'Shows a page with your own bending values and free downloads for SolidWorks, Inventor and FreeCAD, as a table and as a printable chart.',
+    edit: true,
+    needs: [{ kind: 'data_file', file: 'data/bend-rules.json', first: 'Send the bending values of your own test bends as a table; the file still holds examples.' }],
+  },
+  'site.replacement_parts': {
+    group: 'website',
+    label: 'Part no longer available?',
+    summary: 'Shows a page where maintenance staff send photos of a broken part that nobody sells any more; the request reaches you marked as urgent.',
+    edit: true,
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',
@@ -568,6 +640,31 @@ export const FLAG_REGISTRY = {
       },
     ],
     public_values: ['documents'],
+  },
+  'portal.customer_area': {
+    group: 'portal',
+    label: 'Order status, parts and reorder',
+    summary: 'Signed-in customers see the steps of their orders, the photos you release and all their parts, and can ask for the same order again.',
+    edit: true,
+  },
+  'portal.po_terms': {
+    group: 'portal',
+    label: 'Pay by invoice against a purchase order',
+    summary: 'Customers you allowed on their request page can accept a quote with their own purchase order number and pay the invoice later; everybody else pays as today.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'payment_days', first: 'Enter the payment term in days, and ask your accountant first how these invoices are issued.' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+    ],
+    settings: [{ field: 'payment_days', label: 'Payment term in days', type: 'number', min: 1, max: 180, help: 'Days after the invoice. The customer sees it before he accepts; an accepted order keeps the term it was accepted with.' }],
+  },
+  'portal.vat_check': {
+    group: 'portal',
+    label: 'Check of EU VAT numbers',
+    summary: 'When a customer accepts a quote, his VAT number is looked up in the EU register (VIES); he is asked to check a wrong one, you see the result on the order, and no price or VAT rate changes.',
+    edit: true,
+    needs: [{ kind: 'value_format', field: 'own_vat_number', pattern: /^[A-Z]{2}[A-Z0-9]{2,12}$/, first: 'Write your own VAT number with its two letters and without spaces (Greece: EL), or leave the field empty.' }],
+    settings: [{ field: 'own_vat_number', label: 'Your own VAT number (optional)', type: 'text', help: 'With it the register gives a consultation number for every check, which proves the date of the check. Ask your accountant whether you need it.' }],
   },
   'quote.target_price': {
     group: 'quotes',
@@ -651,7 +748,7 @@ export function isFieldSet(v: unknown): boolean {
 export function needApplies(need: FlagNeed, value: Readonly<Record<string, unknown>>): boolean {
   if (!need.when) return true;
   const list = value[need.when.field];
-  return Array.isArray(list) && list.includes(need.when.includes);
+  return list === need.when.includes || (Array.isArray(list) && list.includes(need.when.includes));
 }
 
 const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;

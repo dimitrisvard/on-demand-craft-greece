@@ -89,6 +89,7 @@ export interface OpsEnv {
   SITE_INDEXER?: Workflow<SiteIndexParams>;              // workflow "site-index" (roadmap WP 3.1)
   GSC_WEEKLY?: Workflow<GscWeeklyParams>;                // workflow "gsc-weekly" (roadmap WP 7.2)
   OUTREACH?: Workflow<OutreachParams>;                   // workflow "outreach" (roadmap WP 6.2)
+  LEAD_RADAR?: Workflow<LeadRadarParams>;                // workflow "lead-radar" (roadmap WP 10.2)
   PROVIDER_CHECK?: Workflow<unknown>;                    // workflow "provider-check" (roadmap WP 0, started by hand)
   SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
@@ -121,6 +122,9 @@ export interface OpsEnv {
   XOMETRY_COOKIE?: string;
   TWILIO_ACCOUNT_SID?: string;                           // telephone account (roadmap WP 5.1)
   TWILIO_AUTH_TOKEN?: string;                            // signature of its requests and the recording API
+  TWILIO_API_KEY_SID?: string;                           // calls from the browser (roadmap WP 5.2): signs their tokens
+  TWILIO_API_KEY_SECRET?: string;
+  TWILIO_APP_SID?: string;                               // the application a browser may call; its voice URL is /voice/incoming
 }
 
 /** Parameters of the Workflow "content-daily" (instance content-daily-<date>). */
@@ -163,6 +167,13 @@ export interface OpsDigestParams {
 /** Parameters of the Workflow "gsc-weekly" (instance gsc-weekly-<YYYY>-W<ww>). */
 export interface GscWeeklyParams {
   /** YYYY-Www of the Monday it runs on */
+  iso_week: string;
+  trigger: 'cron' | 'manual';
+}
+
+/** Parameters of the Workflow "lead-radar" (instance lead-radar-<iso week>). */
+export interface LeadRadarParams {
+  /** YYYY-Www */
   iso_week: string;
   trigger: 'cron' | 'manual';
 }

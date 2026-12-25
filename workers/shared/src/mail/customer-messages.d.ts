@@ -41,14 +41,16 @@ export interface CustomerCatalogue {
     button: string; thanks_title: string; thanks: string; already: string; invalid_title: string; invalid: string; retry: string;
   };
   order: { number: string; parts: string; account: string; questions: string };
-  order_confirmed: { subject: string; intro: string };
+  order_confirmed: { subject: string; intro: string; purchase_order: string; purchase_terms: string };
   order_in_production: { subject: string; intro: string; photo: string };
   order_shipped: { subject: string; intro: string; carrier: string; tracking: string };
   order_delivered: { subject: string; intro: string; problem: string };
   order_review: { subject: string; intro: string; rate: string; public: string; once: string };
   order_review_page: { title: string; lead: string; stars: string; button: string; choose: string; thanks: string; public: string; low: string; comment: string; comment_button: string; comment_thanks: string; invalid: string };
   order_reorder: { subject: string; intro: string; action: string; changes: string };
-  outreach: { hello: string; subject: string; who: string; source: string; follow_up: string };
+  case_study_mail: { subject: string; intro: string; ask: string; choose: string; action: string; free: string };
+  case_study_page: { title: string; lead: string; choose: string; always: string; name: string; logo: string; photos: string; quantity: string; lead_time: string; files: string; yes: string; no: string; agreed_title: string; agreed: string; received: string; add_photos: string; withdraw_info: string; withdraw: string; declined_title: string; declined: string; withdrawn_title: string; withdrawn: string; bad_photo: string; rights_missing: string; too_many: string; invalid_title: string; invalid: string; retry: string };
+  outreach: { hello: string; subject: string; who: string; source: string; follow_up: string; /** Reason of the radar (WP 10.2). */ won_contract: string; /** Reasons of the radar (WP 10.3). */ eu_project: string; exhibits: string };
 }
 
 export type CustomerGroup = keyof CustomerCatalogue;

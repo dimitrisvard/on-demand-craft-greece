@@ -159,6 +159,28 @@ describe('retention', () => {
     expect(w.rows('outreach_suppressions')).toHaveLength(1);
   });
 
+  it('the purge deletes companies of the radar after 180 days (roadmap WP 10.2)', async () => {
+    const { w } = world();
+    const row = (name: string, days: number) => ({ source: 'ted_awards', source_ref: name, company_name: name, company_key: name, country: 'SE', status: 'drafted', created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('radar_companies', [row('old', 181), row('new', 179)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('radar_companies').map((r) => r.company_name)).toEqual(['new']);
+  });
+
+  it('the purge deletes a fair 30 days after its last day, with its companies and only them; deleting a fair by hand does the same (roadmap WP 10.3)', async () => {
+    const { w } = world();
+    const day = (n: number) => new Date(w.now.getTime() + n * 86_400_000).toISOString();
+    const ids = ['0f000000-0000-4000-8000-000000000001', '0f000000-0000-4000-8000-000000000002', '0f000000-0000-4000-8000-000000000003'];
+    await w.insert('radar_fairs', [-31, -29, 60].map((n, i) => ({ id: ids[i], name: `F${i}`, place: 'Lyon', country: 'FR', starts_on: day(n - 2).slice(0, 10), ends_on: day(n).slice(0, 10) })));
+    const row = (name: string, source: string, ref: string, days: number) => ({ source, source_ref: ref, company_name: name, company_key: name, country: 'FR', created_at: day(-days) });
+    await w.insert('radar_companies', [row('over', 'fairs', ids[0], 5), row('waits', 'fairs', ids[1], 200), row('soon', 'fairs', ids[2], 1), row('grant', 'grants', ids[0], 5)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('radar_fairs').map((r) => r.name).sort()).toEqual(['F1', 'F2']);
+    expect(w.rows('radar_companies').map((r) => r.company_name).sort()).toEqual(['grant', 'soon', 'waits']);
+    await w.remove('radar_fairs', { id: ids[2] });
+    expect(w.rows('radar_companies').map((r) => r.company_name).sort()).toEqual(['grant', 'waits']);
+  });
+
   it('the purge deletes search figures after 6 months and used sign-ins after one (roadmap WP 7.2)', async () => {
     const { w } = world();
     const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();

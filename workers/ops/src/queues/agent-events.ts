@@ -11,6 +11,8 @@
 //                   the monthly cap reached -> acked, the dispatcher sends it again while the request is new
 //   reddit-reply    a reply to a Reddit lead is drafted for the owner (src/reddit-replies/); switched off or the monthly
 //                   cap reached -> acked, the dispatcher sends it again while the lead is new
+//   case-study      the article of a case study a customer agreed to is drafted (src/case-studies/draft.ts); switched off or
+//                   the monthly cap reached -> acked, the dispatcher sends it again
 //   card            a notice card of a consumer or cron unit, without buttons, through notify(); a passing failure is
 //                   retried, any other or the last one is acked, logged and counted in the daily digest
 //   decision        a decision on a card of a run without a Workflow instance (decide() sends it): reply_pick cards
@@ -28,7 +30,7 @@
 //     code, row 'failed' (the dispatcher no longer sends it). A reply_pick decision that fails on its last attempt
 //     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'. An approved draft
 //     comes back as a card; when even that fails, the dispatcher's draft_repair job does it later.
-//   - The rfq-suggest and reddit-reply messages of a batch come last: a model call can take minutes, and a decision, a reply or a card must
+//   - The rfq-suggest, reddit-reply and case-study messages of a batch come last: a model call can take minutes, and a decision, a reply or a card must
 //     not wait for it.
 //   - A message of an unknown shape is acked and logged (retrying cannot fix it).
 //   - Log lines carry the message type, ids and outcome only.
@@ -37,6 +39,7 @@ import { UUID_RE } from '../../../shared/src/agent-api';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
+import { failCaseStudy, handleCaseStudy } from '../case-studies/draft';
 import { failDraftSend, sendApprovedDraft } from '../drafts/index';
 import type { SenderRegistry } from '../drafts/senders';
 import { isAlreadyExists, postOrderInstanceId } from '../agents/ids';
@@ -45,6 +48,7 @@ import { getRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { handleOrderEvent } from '../orders/index';
+import { onOrderCreated } from '../vat/index';
 import { applyStatusDecision } from '../orders/status-card';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
@@ -162,9 +166,10 @@ async function decision(d: ReplyDeps, m: DecisionMessageV1, attempts: number, se
 async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV1, attempts: number): Promise<string> {
   const again = attempts < MAX_ATTEMPTS;
   const order = await handleOrderEvent(env, ports, m, again);
+  const vat = await onOrderCreated(env, ports, m, again);
   const announced = await announceEvent(env, ports, m, again);
   await queueLeadScore(env, m);
-  const said = order === null ? announced : `${order},${announced}`;
+  const said = [order, vat, announced].filter((x) => x !== null).join(',');
   if (m.event !== 'rfq_received') return said;
   return `${said}, ${await askForMissing(env, ports, m.subject_id, { last: attempts >= MAX_ATTEMPTS })}`;
 }
@@ -200,6 +205,14 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
         await failRedditReply(ports, body);
         return 'failed';
       }
+    case 'case-study':
+      try {
+        return await handleCaseStudy(env, ports, body, attempts);
+      } catch (error) {
+        if (attempts < MAX_ATTEMPTS) throw error;
+        await failCaseStudy(ports, body);
+        return 'failed';
+      }
     case 'card':
       return sendCard(env, ports, body, attempts);
     case 'decision':
@@ -227,7 +240,7 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
   }
 }
 
-const isReading = (m: { body: AgentEventV1 }): boolean => m.body?.type === 'rfq-suggest' || m.body?.type === 'reddit-reply';
+const isReading = (m: { body: AgentEventV1 }): boolean => m.body?.type === 'rfq-suggest' || m.body?.type === 'reddit-reply' || m.body?.type === 'case-study';
 
 export async function agentEventsConsumer(batch: MessageBatch<AgentEventV1>, env: OpsEnv, ctx: ExecutionContext, deps: AgentEventsDeps = {}): Promise<void> {
   void ctx;

@@ -332,6 +332,17 @@ describe('needs you: a blocked step', () => {
     expect(await needs()).toEqual([]);
   });
 
+  it('orders whose VAT number is wrong or could not be checked, until somebody has looked at them (WP 8.2)', async () => {
+    const [order, other] = [rid(71), rid(72)];
+    await db.insert('orders', [order, other].map((id) => ({ id, title: 'x', status: 'new' })));
+    await db.insert('order_vat_checks', [{ order_id: order, state: 'invalid', given: 'DE1' }, { order_id: other, state: 'valid' }]);
+    expect(await needs()).toEqual([]);
+    switchOn('portal.vat_check');
+    expect(await needs()).toEqual([{ rule: 'blocked', text: 'Look at the VAT number of an order before the invoice: it is wrong or could not be checked', path: `/dashboard/orders/${order}` }]);
+    await db.update('order_vat_checks', { reviewed_at: '2026-10-01T00:00:00Z' }, { filters: [['order_id', 'eq', order]] });
+    expect(await needs()).toEqual([]);
+  });
+
   it('new companies: while the newest run was refused by something only the owner can change', async () => {
     const at = (n: number, state: string) => run(n, { agent: 'outreach', status: 'skipped', started_at: `2026-10-0${n}T05:20:00Z`, output: { state } });
     await db.insert('agent_runs', [at(1, 'permission_missing')]);
@@ -340,6 +351,21 @@ describe('needs you: a blocked step', () => {
     switchOn('agent.outreach');
     expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('tick every box'), path: '/dashboard/settings' }]);
     await db.insert('agent_runs', [at(2, 'google_unavailable')]);
+    expect(await needs()).toEqual([]);
+  });
+
+  it('the radar: while it has no country to look in', async () => {
+    const at = (n: number, state: string) => run(n, { agent: 'lead_radar', status: 'skipped', started_at: `2026-10-0${n}T04:50:00Z`, output: { state } });
+    await db.insert('agent_runs', [at(1, 'no_countries')]);
+    expect(await needs()).toEqual([]);
+    sqlite.exec(`UPDATE feature_flags SET value = '{"sources":["ted_awards"]}' WHERE key = 'agent.lead_radar'`);
+    switchOn('agent.lead_radar');
+    expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('Enter a country'), path: '/dashboard/settings' }]);
+    await db.insert('agent_runs', [at(2, 'ok')]);
+    expect(await needs()).toEqual([]);
+    await db.insert('agent_runs', [{ ...at(3, 'ok'), output: { state: 'ok', size_open: 4, provider: 'off' } }]);
+    expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('Look up companies'), path: '/dashboard/settings' }]);
+    await db.insert('agent_runs', [{ ...at(4, 'ok'), output: { state: 'ok', size_open: 4, provider: 'capped' } }]);
     expect(await needs()).toEqual([]);
   });
 

@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Dati di piegatura: SolidWorks, Inventor, FreeCAD",
+    "description": "Fattore K, deduzione di piega e lato minimo dalle nostre pieghe di prova. File gratuiti per SolidWorks, Inventor e FreeCAD e una tabella in PDF.",
+    "nav": "Dati di piegatura",
+    "h1": "Dati di piegatura per il vostro CAD",
+    "lead": "Caricate i valori di piegatura della nostra officina nel vostro CAD: lo sviluppo si adatta così ai nostri utensili. Gratis e senza account.",
+    "version": "Versione {version}, {date}",
+    "filesTitle": "Download",
+    "allMaterials": "Tutti i materiali",
+    "chart": "Tabella da stampare (PDF)",
+    "csv": "Tabella (CSV)",
+    "json": "File di dati (JSON)",
+    "tableTitle": "Tutti i valori",
+    "howTitle": "Come usare i file",
+    "solidworks": "Salvate il file del vostro materiale. Attivate la tabella degli spessori quando create la flangia base o modificate la funzione lamiera e scegliete il file. Copre pieghe da 15° a 150°. Se la vostra versione accetta solo .xls, aprite il file in Excel e salvatelo come cartella di lavoro Excel 97-2003. La struttura segue la guida di SolidWorks; confrontate la vostra prima lunghezza sviluppata con la tabella di questa pagina.",
+    "inventor": "Aprite il file CSV in Excel. Nell'editor degli stili create una regola di sviluppo con il metodo «tabella di piegatura» e l'unità mm, poi aggiungete uno spessore. Copiate in Excel la colonna degli angoli insieme alla riga dei raggi e incollatele lì. I valori arrivano a 90°. Offriamo un file CSV perché la guida di Inventor non descrive del tutto il proprio formato di testo.",
+    "freecad": "Mettete il file nella cartella dei fogli di definizione del materiale indicata nelle preferenze dell'ambiente SheetMetal (0.8.25 o successivo). Sceglietelo quando sviluppate il pezzo, con il fattore K secondo lo standard ANSI. Contiene un fattore K per spessore, quello del raggio standard.",
+    "notesTitle": "Buono a sapersi",
+    "calculator": "Controllare una lunghezza sviluppata con il calcolatore",
+    "ctaTitle": "Vi serve il pezzo finito?",
+    "ctaText": "Inviateci il disegno o il modello 3D. Riceverete un preventivo per il vostro pezzo direttamente dal produttore."
+  },
+  "columns": {
+    "material": "Materiale",
+    "thickness": "Spessore della lamiera (mm)",
+    "tool": "Utensile",
+    "die": "Apertura della matrice, V (mm)",
+    "radius": "Raggio interno (mm)",
+    "k": "Fattore K",
+    "deduction": "Deduzione di piega, 90° (mm)",
+    "flange": "Lato più corto, esterno (mm)"
+  },
+  "notes": [
+    "I valori vengono dalle nostre pieghe di prova a 90°. Un'altra macchina, un altro utensile o un'altra lamiera danno valori diversi.",
+    "Il fattore K indica a quale profondità si trova la fibra neutra nella lamiera, come quota dello spessore dall'interno. Per la lunghezza sviluppata sommate i due lati esterni e sottraete la deduzione di piega.",
+    "Per altri angoli i file calcolano con il fattore K della piega a 90°. L'angolo è quello di cui si piega la lamiera: una lamiera piana è a 0°.",
+    "Deduzione e fattore K danno la stessa lunghezza sviluppata entro 0,03 mm. La differenza viene dall'arrotondamento.",
+    "Il lato più corto è una quota esterna e vale per una piega a 90° con l'utensile della stessa riga.",
+    "* indica il raggio standard di uno spessore. Il file FreeCAD lo usa.",
+    "I file CSV hanno una virgola tra le colonne e il punto decimale. Se Excel mette tutto in una colonna, aprite il file con «Dati, Da testo/CSV»."
+  ]
+}

@@ -12,13 +12,16 @@ import type { DataEngine } from '../../../../shared/src/data/engine';
 import type { AuthContext, DataPrincipal, SessionChecker, SqlDriver } from '../../../../shared/src/data/types';
 import type { DataPlaneEnv } from '../env';
 import { articleReview } from './article-review';
+import { caseStudy } from './case-study';
 import { extractFlatPattern, generateManufacturingPdf } from './cad';
 import { sendCampaign } from './campaign';
 import { hnCollector, redditCollector } from './collectors';
 import { fixArticleLinks, generateDailyArticle, generateSitemap, saveArticle, translateArticle } from './content';
+import { customerArea } from './customer-area';
 import { leadsApi } from './leads';
 import { orderReview } from './order-review';
 import { orderUpdates } from './order-updates';
+import { purchaseTerms } from './purchase-terms';
 import { createPartnerAuthUser, updatePartnerPassword } from './partner-auth';
 import { sendUserEmail } from './send-user-email';
 import { postToSocialMedia } from './social';
@@ -50,10 +53,14 @@ export type FnHandler = (request: Request, rest: string, fc: FnContext) => Promi
 
 /** The 17 routed names of §4.11, plus save-article (SEO work order 2026-12-15), article-review (roadmap WP 7.1) and
  * order-updates and order-review (roadmap WP 4.4 and 7.5; 404 like an unknown name while agent.order_updates is off, except that
- * order-updates tells signed-in staff and partners that it is off); the 17 dropped names answer 404. */
+ * order-updates tells signed-in staff and partners that it is off) and case-study (roadmap WP 7.4, staff only)
+ * and customer-area (roadmap WP 8.1; 404 while portal.customer_area is off)
+ * and purchase-terms (roadmap WP 8.2); the 17 dropped names answer 404. */
 export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'article-review': articleReview,
+  'case-study': caseStudy,
   'create-partner-auth-user': createPartnerAuthUser,
+  'customer-area': customerArea,
   'extract-flat-pattern': extractFlatPattern,
   'fix-article-links': fixArticleLinks,
   'generate-daily-article': generateDailyArticle,
@@ -64,6 +71,7 @@ export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'order-review': orderReview,
   'order-updates': orderUpdates,
   'post-to-social-media': postToSocialMedia,
+  'purchase-terms': purchaseTerms,
   'reddit-collector': redditCollector,
   'save-article': saveArticle,
   'send-campaign': sendCampaign,

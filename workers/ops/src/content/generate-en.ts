@@ -42,6 +42,7 @@ import { renderTemplate } from './template';
 import generateTemplate from './prompts/generate_en.v2.md';
 import groundedTemplate from './prompts/generate_en.v3.md';
 import { sourcesFor, sourceText } from '../article-review/sources';
+import { studyGroups } from '../case-studies/articles';
 
 export { BRAND_NAME, formatSiloArticlesForPrompt, QUOTE_TEXTS, SERVICE_PAGES, type SiloNeighbor } from './generate-prompt';
 
@@ -131,16 +132,17 @@ export interface GenerationPrep {
   sources: number;
 }
 
-/** The prompt and the link context of one generation. */
+/** The prompt and the link context of one generation. No case study is offered as a link: its title goes to a model. */
 export async function prepareGeneration(db: Db, title: string, siloCategory: string | null, o: { grounded?: boolean } = {}): Promise<GenerationPrep> {
   const links = await loadLinkData(db);
   const english = await selectAll<{ id: string; translation_id: string | null; title: string; created_at: string | null }>(db, 'articles', {
     columns: 'id,translation_id,title,created_at',
     filters: [['language', 'eq', 'en'], ['status', 'eq', 'published']],
   });
+  const studies = await studyGroups(db);
   english.sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
   const candidates: ArticleCandidate[] = english
-    .filter((a): a is typeof a & { translation_id: string } => !!a.translation_id && a.title.trim().toLowerCase() !== title.trim().toLowerCase())
+    .filter((a): a is typeof a & { translation_id: string } => !!a.translation_id && !studies.has(a.translation_id) && a.title.trim().toLowerCase() !== title.trim().toLowerCase())
     .map((a) => ({ translationId: a.translation_id, title: a.title }));
   const articles = rankByOverlap(title, candidates, (a) => a.title, ARTICLE_CANDIDATES);
   const pool = await selectAll<{ id: string; title: string; publisher: string; supports: string | null; status: string }>(db, 'outbound_link_pool', {

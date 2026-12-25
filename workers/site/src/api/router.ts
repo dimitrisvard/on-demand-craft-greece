@@ -83,10 +83,12 @@ export const ENDPOINT_TARGETS: TargetTable = {
   agent: 'ops',
   // Phase 5: /api/cad/<token>/flat-pattern (CAD compat path), served by microns-ops, never forwarded.
   'cad-compat': 'ops',
-  // Served before the router (src/api/chat.ts); resolve() never answers this endpoint.
+  // Served before the router (src/api/chat.ts, call.ts); resolve() never answers these endpoints.
   chat: 'ops',
-  // The same for src/api/drawing-check.ts.
+  call: 'ops',
+  // The same for src/api/drawing-check.ts and src/bend-data.ts.
   'drawing-check': 'ops',
+  'bend-data': 'ops',
 };
 
 /** Dispatch key: the concrete module behind a target. */

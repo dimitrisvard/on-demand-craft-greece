@@ -55,3 +55,9 @@ declare module '*/lib/notice.js' {
 declare module '*/lib/scoring.js' {
   export function scoreTender(tender: { title?: string; description?: string; cpvCodes?: string[] }): { score: number; matchedKeywords: string[]; matchedCpv: string[]; isRelevant: boolean };
 }
+
+declare module '*/lib/connectors/ted.js' {
+  export const TED_SEARCH_URL: string;
+  export const CC3: Readonly<Record<string, string>>;
+  export function tedNoticeUrl(publicationNumber: string): string;
+}

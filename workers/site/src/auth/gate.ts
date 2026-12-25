@@ -37,6 +37,7 @@ import {
   isFlagEditBody,
   isStartBody,
 } from '../../../shared/src/agent-api';
+import { isFairsBody } from '../../../shared/src/business/fairs';
 import { isPartnerCostBody, PARTNER_COST_ADMIN_OPS } from '../../../shared/src/business/partner-cost';
 import { isEditableFlag } from '../../../shared/src/flags/registry';
 import { rateKey } from '../../../shared/src/auth/rate-limit';
@@ -741,6 +742,13 @@ async function partnerCostGate(c: Ctx): Promise<GateOutcome> {
   return allowWith(c, caller.principal);
 }
 
+/** AG-9: staff entering a trade fair of the radar or importing a part of its list of exhibitors. */
+async function radarFairsGate(c: Ctx): Promise<GateOutcome> {
+  const caller = await callerWithRate(c, 'STAFF');
+  if (caller.kind === 'stop') return caller.outcome;
+  return isFairsBody(agentJsonBody(c.r)) ? allowWith(c, caller.principal) : badAgentBody(c);
+}
+
 // ----- Phase 5: marketing send-campaign (MK-8), CAD compat path (CD-1) -----
 
 const CAD_COMPAT: Principal = { class: 'MACHINE', machine: 'cad-compat' };
@@ -865,6 +873,8 @@ export async function applyGate(r: ResolvedApi, request: Request, env: Env, ctx:
       return staffFileGate(c);
     case 'AG-8':
       return partnerCostGate(c);
+    case 'AG-9':
+      return radarFairsGate(c);
     case 'MK-8':
       return sendCampaignGate(c);
     case 'CD-1':

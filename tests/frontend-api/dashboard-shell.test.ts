@@ -51,6 +51,7 @@ describe('visibleNav', () => {
       'Lead Feed',
       'Company Scanner',
       'Tender Monitor',
+      'Radar',
       'Funded Startups',
       'Email Marketing',
       'Xometry Queue',
@@ -73,6 +74,7 @@ describe('visibleNav', () => {
     expect(tenant).not.toContain('requests/approvals');
     expect(tenant).not.toContain('settings/automation-flags');
     expect(tenant).not.toContain('leads');
+    expect(tenant).not.toContain('radar');
     expect(tenant).not.toContain('xometry');
     expect(tenant).toContain('email-marketing');
     expect(tenant).toContain('settings/tenants');
@@ -84,6 +86,7 @@ describe('visibleNav', () => {
   it('agent pages need a staff role', () => {
     const notStaff = ids({ isPartner: false, isTenantAdmin: false, isStaff: false, growthTools: false });
     expect(notStaff).not.toContain('requests/rfq-inbox');
+    expect(ids({ isPartner: false, isTenantAdmin: false, isStaff: false, growthTools: true })).not.toContain('radar');
     expect(notStaff).not.toContain('settings/automation-flags');
   });
 

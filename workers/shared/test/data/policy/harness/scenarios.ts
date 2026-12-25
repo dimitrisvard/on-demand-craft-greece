@@ -325,6 +325,14 @@ export const SCENARIOS: readonly Scenario[] = [
     for (const id of [NDA_1, NDA_2]) put(t, 'nda_acceptances', ndaRow(id));
     for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
   }, () => ({ rfq_id: NDA_RFQ_1, acceptance_id: NDA_1 }), () => ({ rfq_id: NDA_RFQ_2, acceptance_id: NDA_1 }), { acceptance_id: NDA_2 }),
+  // Answers of the page "Part no longer available?" (roadmap WP 10.7).
+  withParents('replacement_requests', (t) => {
+    for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
+  }, () => ({ rfq_id: NDA_RFQ_1, safety: 'yes', rights_version: 'v1', created_at: '2026-12-01T00:00:00+00:00' }), () => ({ rfq_id: NDA_RFQ_2, safety: 'no', rights_version: 'v1', created_at: '2026-12-01T00:00:00+00:00' }), { safety: 'unsure' }),
+  // Requests made with "Reorder" in the customer area (roadmap WP 8.1): staff read, nobody writes.
+  withParents('reorders', (t) => {
+    for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
+  }, () => ({ id: newId(), rfq_id: NDA_RFQ_1, request_id: NDA_RFQ_1, user_id: newId(), created_at: '2026-12-01T00:00:00Z' }), () => ({ id: newId(), rfq_id: NDA_RFQ_2, request_id: NDA_RFQ_2, user_id: newId(), created_at: '2026-12-01T00:00:00Z' }), { order_number: 'touched' }),
   // Texts waiting for approval (roadmap WP 1.2).
   single('drafts', () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'Seeded', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }),
     () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'New', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }), { title: 'touched' }),
@@ -369,6 +377,10 @@ export const SCENARIOS: readonly Scenario[] = [
   // Search Console.
   // Weekly Search Console report (roadmap WP 7.2).
   single('gsc_weekly_reports', () => ({ id: newId(), iso_week: newId(), state: 'ok' }), () => ({ id: newId(), iso_week: newId(), state: 'ok' }), { state: 'touched' }),
+  // Companies of the radar (roadmap WP 10.2).
+  single('radar_companies', () => ({ id: newId(), source: 'ted_awards', source_ref: newId(), company_name: 'A', company_key: 'a', country: 'SE' }), () => ({ id: newId(), source: 'ted_awards', source_ref: newId(), company_name: 'B', company_key: 'b', country: 'SE' }), { status: 'filtered' }),
+  // Trade fairs of the radar (roadmap WP 10.3).
+  single('radar_fairs', () => ({ id: newId(), name: newId(), place: 'Lyon', country: 'FR', starts_on: '2027-03-09', ends_on: '2027-03-12' }), () => ({ id: newId(), name: newId(), place: 'Lyon', country: 'FR', starts_on: '2027-03-09', ends_on: '2027-03-12' }), { place: 'Paris' }),
   single('gsc_inspection_cache', () => ({ url: 'https://example.test/a' }), () => ({ url: 'https://example.test/b' }), { coverage_state: 'touched' }),
   labelled('gsc_latest_submissions', (t) => {
     put(t, 'gsc_indexing_log', { id: 1, url: 'https://example.test/a', action: 'URL_UPDATED', status: 'success', submitted_at: LONG_AGO });

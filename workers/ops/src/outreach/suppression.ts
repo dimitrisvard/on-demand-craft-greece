@@ -4,8 +4,9 @@
 //   blocks(s, company)             the reason, or null
 //
 // Rules
-//   - A company is recognised by its domain, a free mailbox by the whole address, and a customer or a request also by the
-//     company name without its legal form.
+//   - A company is recognised by its domain, a free mailbox by the whole address, and a customer, a request, a closed company
+//     of the lead list or one we have written to also by the company name without its legal form: a public notice can name
+//     another domain of the same company (radar, WP 10.2).
 //   - Customers, their contacts, every request (open or not), production partners; whoever accepted our non-disclosure
 //     agreement, left an address in the website chat or called the phone assistant (they talk to us already, and neither is a yes to advertising);
 //     addresses that unsubscribed, bounced,
@@ -74,11 +75,19 @@ export async function loadSuppression(db: Db): Promise<Suppression> {
     if (domain && domainKind(domain) === 'company' && !domains.has(domain)) domains.set(domain, why);
   };
   const own = await readAll<Row>(db, 'outreach_suppressions', 'id,domain,reason', []);
-  const leads = await readAll<Row>(db, 'company_leads', 'id,website_url,email,outreach_status', [['outreach_status', 'in', [...LEAD_CLOSED]]]);
+  const leads = await readAll<Row>(db, 'company_leads', 'id,company_name,website_url,email,outreach_status', [['outreach_status', 'in', [...LEAD_CLOSED]]]);
   for (const r of own) if (r.reason !== 'contacted') put(String(r.domain), 'said_no');
-  for (const r of leads) if (r.outreach_status !== 'contacted') put(leadDomain(r), 'lead_closed');
-  for (const r of leads) put(leadDomain(r), 'lead_contacted');
+  for (const r of leads) {
+    if (r.outreach_status === 'contacted') continue;
+    put(leadDomain(r), 'lead_closed');
+    add('lead_closed', null, r.company_name);
+  }
+  for (const r of leads) {
+    put(leadDomain(r), 'lead_contacted');
+    add('lead_contacted', null, r.company_name);
+  }
   for (const r of own) put(String(r.domain), 'written_before');
+  for (const r of await readAll<Row>(db, 'outreach_prospects', 'id,company_name', [['status', 'in', ['reserved', 'drafted', 'followed_up', 'replied', 'closed']]])) add('written_before', null, r.company_name);
   return { domains, addresses, names };
 }
 
@@ -95,8 +104,9 @@ export function leadDomain(r: Row): string | null {
   return domain && domainKind(domain) === 'company' ? domain : null;
 }
 
-export function blocks(s: Suppression, c: { domain: string; company_name: string; email?: string | null }, o: { except?: readonly Block[] } = {}): Block | null {
+/** other_domain: a second domain of the same company, from its row in the lead list. */
+export function blocks(s: Suppression, c: { domain: string; other_domain?: string | null; company_name: string; email?: string | null }, o: { except?: readonly Block[] } = {}): Block | null {
   const key = nameKey(c.company_name);
-  const found = [s.domains.get(c.domain), c.email ? s.addresses.get(c.email.toLowerCase()) : undefined, key ? s.names.get(key) : undefined];
+  const found = [s.domains.get(c.domain), c.other_domain ? s.domains.get(c.other_domain) : undefined, c.email ? s.addresses.get(c.email.toLowerCase()) : undefined, key ? s.names.get(key) : undefined];
   return found.find((b) => b !== undefined && !o.except?.includes(b)) ?? null;
 }

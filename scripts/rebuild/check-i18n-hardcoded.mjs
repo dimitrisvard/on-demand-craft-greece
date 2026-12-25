@@ -214,7 +214,7 @@ function walk(p, out = []) {
 
 const LANGS = ['cs', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'pt', 'sv'];
 /** Keys whose text is the same in every language on purpose (abbreviations, formulas). */
-const SAME_EVERYWHERE = new Set(['dash_nav_seo', 'mh_portal_line_priced']);
+const SAME_EVERYWHERE = new Set(['dash_nav_radar', 'dash_nav_seo', 'mh_portal_line_priced']);
 
 /** Keys of t('key', ...) / t("key", ...) calls and of `key: '...'` / `labelKey: '...'` data rows. */
 export function keysOf(text) {

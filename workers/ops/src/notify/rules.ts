@@ -27,6 +27,9 @@ export const NOTICE_TYPES = [
   'run_failed',
   /** A connection or service refuses to work until somebody repairs it. */
   'service_problem',
+  /** A request of the page "Part no longer available?" (roadmap WP 10.7), sent instead of rfq_received. A public form
+   *  must not wake anybody: in the quiet hours it is held like every request, but named by its own label. */
+  'urgent_request',
   /** A lead with a high score. */
   'hot_lead',
   'lead_found',
@@ -44,6 +47,8 @@ export const NOTICE_TYPES = [
   'order_update',
   /** A rating of three or fewer, and what the customer wrote with it. */
   'low_rating',
+  /** A customer agreed to a case study, declined it or took his consent back. */
+  'case_study_answer',
   'stock_notice',
   /** A daily run limit or the monthly AI cost cap. */
   'ai_limit',
@@ -106,6 +111,7 @@ export const NOTIFY_RULES = {
   approval_waiting: { route: 'instant', label: 'New approvals', path: P.approvals },
   run_failed: { route: 'instant', breaks_quiet: true, label: 'Failure messages', path: P.approvals },
   service_problem: { route: 'instant', breaks_quiet: true, label: 'Service problems', path: P.approvals },
+  urgent_request: { route: 'instant', label: 'Urgent requests for replacement parts', path: P.requests },
   hot_lead: { route: 'instant', label: 'Leads with a high score', path: P.leads },
   lead_found: { route: 'digest', label: 'Other new leads', path: P.leads },
   tender_found: { route: 'digest', label: 'Tenders that fit', path: P.tenders },
@@ -117,6 +123,7 @@ export const NOTIFY_RULES = {
   forward_confirmation: { route: 'instant', label: 'Forwarding confirmations', path: P.inbox },
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },
   low_rating: { route: 'instant', breaks_quiet: true, label: 'Low ratings', path: P.orders },
+  case_study_answer: { route: 'digest', label: 'Answers about case studies', path: P.orders },
   stock_notice: { route: 'digest', label: 'Stock notices', path: P.stock },
   ai_limit: { route: 'digest', label: 'AI limits reached', path: P.approvals },
   settings_check: { route: 'digest', label: 'Switches out of step', path: P.approvals },

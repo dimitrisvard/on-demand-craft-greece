@@ -133,6 +133,7 @@ export const DASHBOARD_NAV: NavGroup[] = [
       { id: 'leads', icon: 'growth', labelKey: 'dash_nav_leads', label: 'Lead Feed', to: '/dashboard/leads', match: ['/dashboard/leads'], visible: growthTool(internalOnly) },
       { id: 'company-scanner', icon: 'growth', labelKey: 'dash_nav_company_scanner', label: 'Company Scanner', to: '/dashboard/company-scanner', match: ['/dashboard/company-scanner'], visible: growthTool(internalOnly) },
       { id: 'tenders', icon: 'growth', labelKey: 'dash_nav_tenders', label: 'Tender Monitor', to: '/dashboard/tenders', match: ['/dashboard/tenders'], visible: growthTool(internalOnly) },
+      { id: 'radar', icon: 'growth', labelKey: 'dash_nav_radar', label: 'Radar', to: '/dashboard/radar', match: ['/dashboard/radar'], visible: growthTool(agentPages) },
       { id: 'funded-startups', icon: 'growth', labelKey: 'dash_nav_funded_startups', label: 'Funded Startups', to: '/dashboard/funded-startups', match: ['/dashboard/funded-startups'], visible: growthTool(internalOnly) },
       { id: 'email-marketing', icon: 'growth', labelKey: 'dash_nav_email_marketing', label: 'Email Marketing', to: '/dashboard/email-marketing', match: ['/dashboard/email-marketing'], visible: growthTool(notPartner) },
       { id: 'xometry', icon: 'growth', labelKey: 'dash_nav_xometry', label: 'Xometry Queue', to: '/dashboard/xometry', match: ['/dashboard/xometry'], visible: growthTool(internalOnly) },

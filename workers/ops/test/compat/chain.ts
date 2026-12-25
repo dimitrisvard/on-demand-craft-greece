@@ -299,7 +299,8 @@ function literalPatch(c: CallShape, table: string): Row {
       const other = allowed?.find((v) => v !== f.literal);
       if (other !== undefined) out[f.column] = other;
       else if (col.kind === 'uuid') out[f.column] = crypto.randomUUID();
-      else if (typeof f.literal === 'string') out[f.column] = `${f.literal}-other`;
+      // a short code column (country_code) holds no suffix
+      else if (typeof f.literal === 'string') out[f.column] = col.maxLength && col.maxLength < f.literal.length + 6 ? 'x'.repeat(col.maxLength) : `${f.literal}-other`;
     }
   }
   return out;

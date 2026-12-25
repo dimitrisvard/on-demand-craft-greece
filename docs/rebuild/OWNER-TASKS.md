@@ -108,6 +108,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Privacy policy, telephone assistant:** before you switch on C34, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
   "approved" and I will add the text in all 14 languages.
+- **Privacy policy, calls from the browser:** before step 5 of C37, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
+- **Privacy policy, photos of replacement parts:** before you switch on C42, read `docs/roadmap/drafts/replacement-part-texts.md`. Send me
+  "approved" and I will add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -194,7 +197,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
      only happy customers.
   6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
-  The reorder reminder is not sent yet; its page comes with a later package.
+  The reorder reminder is sent only after the customer area is switched on (C39).
 - **C14 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
   (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
   on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
@@ -365,7 +368,78 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
      an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
      Then read the calls in the RFQ inbox and see that a refused recording is not there.
-- **C35 Shared quotes and target price:** two switches under Settings → Automation flags, both off, independent of each other.
+- **C35 Radar for new companies:** works together with C27 and uses its countries.
+  1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
+     (`docs/roadmap/drafts/outreach.md`).
+  2. Dashboard → Settings → Agent switches: switch on **Radar for new companies**. It runs on Mondays.
+     **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
+  3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
+     were left out wrongly or should not be there.
+- **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
+- **C36 Case studies** (switched off):
+  1. Read `docs/roadmap/drafts/case-study-consent.md`, have a lawyer check it, fill the open points and send the approved text back. It is then stored under an id.
+  2. Settings → Automation flags → content → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
+  3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
+  4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
+  5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
+- **C37 Call button:** Settings → Automation flags → **Call button**. Shows "Call us now" in the header and on the contact page.
+  1. Number only (possible at once): enter the number with + and country code and choose who answers it. Visitors read "A person from our team answers" before
+     they call, so choose `person` only for a telephone that somebody answers. The number in the header is replaced; the contact page also keeps the one it has now.
+     For the number of the telephone assistant finish C34 first.
+  2. Calls from the browser (after C34 works): give `docs/roadmap/drafts/privacy-call-button.md` to the lawyer; the privacy policy must be on the website first.
+  3. At Twilio → Voice → TwiML Apps: create one, Voice request URL `https://voice.micronshub.eu/voice/incoming`, POST. Leave the rest empty.
+  4. At Twilio → API keys: create a standard key for this only. Tell the next session; it names the three values to store in Cloudflare.
+  5. In the switch add `browser` under "Also offer a call from". It refuses while something is missing and says what.
+  6. Test on a computer and on a telephone (Chrome, Safari, Firefox): allow the microphone once and block it once, speak German from a German page, hang up on both
+     sides, change the page during a call. Then see in the RFQ inbox that the call says "Browser call from the website".
+- **C38 Bend data for CAD programs** (switched off; the page answers "not found" until your own values are in):
+  1. Open `data/bend-rules-template.csv` in Excel and replace the example rows with your own test bends at 90°, one row per material, thickness and
+     inside radius: tool, V opening, inside radius, K-factor **or** bend deduction (the other one is calculated), shortest outside leg.
+     Where a thickness has several radii, write "yes" under `standard` for the usual one. Use only values you measured.
+     First format the columns `material` and `tool` as **text** and save as an Excel file (.xlsx): as a number, 1.4310 becomes 1.431.
+  2. Send the table (Excel or CSV). One command checks it, `npm run bend-data -- <table>`, and names every value that cannot be right.
+  3. Before it goes live, open one file per program: in SolidWorks as a gauge table (try .xlsx, else save it as .xls), in Inventor by pasting
+     the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
+     the files in these programs yet.
+  4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
+- **C39 Customer area:** Settings → Automation flags → **Order status, parts and reorder**. It is off, and customers see the portal as before.
+  1. Switch it on, wait two minutes and sign in with a customer account of your own: Orders, one order, Parts.
+  2. No production photo is visible at first. Open an order in the dashboard and press **Show in portal** on the approved photos the customer may see.
+  3. Press **Reorder** on a test order. A new request must arrive with "please quote fast", with the files and without prices. Delete it afterwards; its copied files are removed a few minutes later.
+  4. Reorder reminders that were prepared earlier are now sent or come as cards. Check their waiting time first (C13, step 2).
+  5. Customers without an account can open the page only when sign-in by e-mail link is on too.
+  6. The list of parts fills slowly: old files are read ten at a time. Files that are only in the old storage do not appear.
+- **C40 VAT check and payment against a purchase order** (two switches, both off):
+  1. Ask your accountant: how is an invoice against a customer's purchase order issued (does its number have to stand on it), when is
+     the VAT 0 % (reverse charge), and what do you do when a VAT number is not valid? Important: quotes and orders already show 0 % for a
+     company in another EU country that gives a number. The new check does not change that; it only tells you about a wrong number.
+  2. Let a lawyer read `docs/roadmap/drafts/privacy-vat-check.md` and add the text to the privacy policy.
+  3. Settings → Automation flags → **Check of EU VAT numbers**: switch it on. Your own VAT number is optional; with it every check gets a
+     consultation number as proof.
+  4. When a number is wrong you get a message and the Monday report names it. When the register does not answer, the order says so at
+     once, the Monday report names it, and a message comes after about four days. Open the order, look, press **I have looked at it**.
+  5. **Payment against a purchase order**: enter the days until payment. We propose no number. Then switch it on.
+  6. Nobody can use it yet. Open a request of a customer who has paid an order before and tick **This customer may pay by invoice
+     against a purchase order**. The system does not know who has paid; that is your decision.
+     A customer without any order cannot be ticked.
+  7. Test with an account of your own that already has an order: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
+- **C41 Research projects and trade fairs in the radar:** after C35.
+  1. If your privacy note is online already, add the sentences about research projects and exhibitor lists (`docs/roadmap/drafts/outreach.md`).
+  2. Dashboard → Settings → Agent switches → **Radar for new companies**: in the setting `sources` add `"grants"` and `"fairs"`, each when you want it.
+  3. MECSPE: open **Radar**, "Add a fair", "Fill in MECSPE", check the dates, save. Then "Import exhibitors" and paste the list you got from the
+     organiser. This works without the switches. The page may ask which names are companies: tick
+     them, the others are not stored.
+  4. **Italy gets no drafts:** Italian law asks for consent before an advertising e-mail, also from companies. For MECSPE the list is for your own
+     visits, unless a lawyer clears it. Exhibitors from France, Finland, Sweden and the United Kingdom can be proposed between 6 January and
+     3 February 2027, when you chose these countries in C27.
+  5. For your visits: "Show its list", then "Builders of machines or equipment". Look through the whole list once and tell us which companies are marked as competitor wrongly.
+- **C42 "Part no longer available?" page:** Settings → Automation flags → **Part no longer available?**. It is off, and the page answers "not found".
+  1. Read `docs/roadmap/drafts/replacement-part-texts.md` with a lawyer: the safety question, the confirmation about protected parts, the text for the privacy policy.
+  2. Switch it on, wait two minutes and open https://www.micronshub.eu/en/replacement-parts on a phone. Take two photos with a ruler, answer the safety question
+     with "I am not sure" and send. The message must say URGENT and "Needs a drawing and a person's check", and the photos must open in the request.
+  3. For such a request no agent writes a question, a suggestion or a quote. Ask for a drawing or make one, check it, then quote by hand.
+  4. The page never shows a postal address. When a customer can post the old part, write the address in your answer.
+- **C45 Shared quotes and target price:** two switches under Settings → Automation flags, both off, independent of each other.
   1. **Share a quote with a colleague:** switch it on, open one of your own test quotes in the customer portal, make a link and open it in a private window. You see
      parts, quantities and prices, and no button. Then switch the link off: the page must say that it does not work.
   2. Part names are shown as they stand on the quote. Do not write a customer's name or a note into them.

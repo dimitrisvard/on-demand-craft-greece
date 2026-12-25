@@ -6,9 +6,9 @@ import { bindingFor, rateKey } from '../../shared/src/auth/rate-limit';
 import { ACTION_RULES, ALL_ACTION_IDS, machinesFor, parseGateModes, userScopeOf, type ActionId } from '../src/auth/policy';
 
 describe('ACTION_RULES', () => {
-  it('has a rule for each of the 45 action IDs (34 of Phase 2, AG-1…AG-7 of Phase 4, MK-8 and CD-1 of Phase 5, AG-8 of roadmap WP 4.1, MK-9 of WP 7.2)', () => {
-    expect(ALL_ACTION_IDS).toHaveLength(45);
-    expect(new Set(ALL_ACTION_IDS).size).toBe(45);
+  it('has a rule for each of the 46 action IDs (34 of Phase 2, AG-1…AG-7 of Phase 4, MK-8 and CD-1 of Phase 5, AG-8 of roadmap WP 4.1, MK-9 of WP 7.2, AG-9 of WP 10.3)', () => {
+    expect(ALL_ACTION_IDS).toHaveLength(46);
+    expect(new Set(ALL_ACTION_IDS).size).toBe(46);
   });
 
   it('allows machine callers exactly as listed', () => {
@@ -87,18 +87,18 @@ describe('parseGateModes', () => {
   });
 });
 
-describe('rows AG-1…AG-8 (/api/agent/*)', () => {
-  const AG: ActionId[] = ['AG-1', 'AG-2', 'AG-3', 'AG-4', 'AG-5', 'AG-6', 'AG-7', 'AG-8'];
+describe('rows AG-1…AG-9 (/api/agent/*)', () => {
+  const AG: ActionId[] = ['AG-1', 'AG-2', 'AG-3', 'AG-4', 'AG-5', 'AG-6', 'AG-7', 'AG-8', 'AG-9'];
 
   it('access per row; no machine caller of the policy', () => {
     expect(Object.fromEntries(AG.map((id) => [id, ACTION_RULES[id].access]))).toEqual({
-      'AG-1': 'staff', 'AG-2': 'relay', 'AG-3': 'signed-link', 'AG-4': 'admin', 'AG-5': 'staff', 'AG-6': 'staff', 'AG-7': 'staff', 'AG-8': 'staff',
+      'AG-1': 'staff', 'AG-2': 'relay', 'AG-3': 'signed-link', 'AG-4': 'admin', 'AG-5': 'staff', 'AG-6': 'staff', 'AG-7': 'staff', 'AG-8': 'staff', 'AG-9': 'staff',
     });
     for (const id of AG) expect(ACTION_RULES[id].machines, id).toBeUndefined();
   });
 
   it('signed-in rows count against u:<uid>:agent on the default binding; relay and link rows have no user scope', () => {
-    for (const id of ['AG-1', 'AG-4', 'AG-5', 'AG-6', 'AG-7', 'AG-8'] as ActionId[]) {
+    for (const id of ['AG-1', 'AG-4', 'AG-5', 'AG-6', 'AG-7', 'AG-8', 'AG-9'] as ActionId[]) {
       expect(rateKey('u', 'uid', userScopeOf(id, 'POST')!), id).toBe('u:uid:agent');
       expect(bindingFor(rateKey('u', 'uid', userScopeOf(id, 'GET')!)), id).toBe('default');
     }

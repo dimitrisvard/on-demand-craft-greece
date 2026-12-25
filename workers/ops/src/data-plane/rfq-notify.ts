@@ -15,11 +15,15 @@
 //   - Every mail carries an Idempotency-Key 'rfq-created:<id>:<recipient kind>', so a retry never sends twice.
 //   - A failure never reaches the visitor: it is logged with the RFQ id and the provider status only (no address,
 //     no name, no body), and the admin Telegram message says when the customer confirmation could not be sent.
+//   - A request of the page "Part no longer available?" (roadmap WP 10.7) is urgent: its messages say so first, with the
+//     answer to the safety question, and Telegram counts it as urgent_request. A reorder of such a part (WP 8.1) has no
+//     answer of its own: the same, with "Not answered".
 //   - The texts are built from the stored row; values are HTML-escaped in the HTML part.
 
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { QUALITY_DOC_NAMES, qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
+import { answerLines, hasReplacementPart, needsPerson, PERSON_LABEL, RIGHTS_LINE, URGENT_LABEL } from '../../../shared/src/business/replacement-part';
 import { targetPriceText, type TargetPrice } from '../../../shared/src/business/target-price';
 import { QUOTE_MARKETING_VERSION } from '../../../shared/src/business/consent';
 import { readFlag } from '../agents/flags';
@@ -64,6 +68,8 @@ export interface SubmitHints {
   /** The visitor ticked the news box. */
   marketing?: boolean;
   contactEmail?: string;
+  /** Made with "Reorder" in the customer area (roadmap WP 8.1): the number of the earlier order. */
+  reorder_of?: string;
 }
 
 export interface RfqForMail {
@@ -82,6 +88,8 @@ export interface RfqForMail {
   nda_version?: string | null;
   /** Quality documents asked for on the form (roadmap WP 4.5). */
   quality_docs?: QualityDoc[];
+  /** Answers of the page "Part no longer available?" (roadmap WP 10.7); comments = machine and note of the visitor. */
+  replacement?: { safety: string; urgency: string | null; can_post: boolean | null; comments: string | null } | null;
   /** The price the customer hopes for (roadmap WP 9.4): the two messages to staff only, never the customer's mail. */
   target_price?: TargetPrice | null;
 }
@@ -121,7 +129,8 @@ export function partsOf(raw: unknown): RfqForMail['parts'] {
     const ov = part.original_values && typeof part.original_values === 'object' ? (part.original_values as Record<string, unknown>) : {};
     const material = [str(ov.materialLabel) ?? str(ov.material), str(ov.materialSubtypeLabel)].filter(Boolean).join(' ');
     const files = Array.isArray(ov.files) ? ov.files.filter((f): f is string => typeof f === 'string') : [];
-    const qty = typeof part.quantity === 'number' ? part.quantity : Number(part.quantity);
+    // Number(null) and Number('') are 0: a quantity nobody gave must stay unknown.
+    const qty = part.quantity === null || part.quantity === undefined || part.quantity === '' ? NaN : Number(part.quantity);
     return {
       name: str(part.product_name) ?? str(part.name) ?? `Part ${i + 1}`,
       quantity: Number.isFinite(qty) ? qty : null,
@@ -143,12 +152,35 @@ function docsOf(raw: unknown): QualityDoc[] {
 
 const docNames = (r: RfqForMail): string => (r.quality_docs ?? []).map((k) => QUALITY_DOC_NAMES[k]).join(', ');
 
+/** The stored answers with the free text of the one part; a request with such a part but no answers says so ('' = not
+ *  answered); null for every other request. */
+function replacementOf(answers: unknown, parts: unknown): RfqForMail['replacement'] {
+  if (typeof answers !== 'string' && !hasReplacementPart(parts)) return null;
+  const a = (typeof answers === 'string' ? JSON.parse(answers) : { safety: '', urgency: null, can_post: null }) as { safety: string; urgency: string | null; can_post: number | null };
+  let comments: string | null = null;
+  try {
+    comments = str((typeof parts === 'string' ? JSON.parse(parts) : parts)?.[0]?.original_values?.comments);
+  } catch {
+    // the answers are enough
+  }
+  return { safety: a.safety, urgency: a.urgency, can_post: a.can_post === null ? null : a.can_post === 1, comments };
+}
+
+/** What staff read first about a replacement part. */
+function replacementLines(r: RfqForMail): string[] {
+  const p = r.replacement;
+  if (!p) return [];
+  return [URGENT_LABEL, ...(needsPerson(p.safety) ? [PERSON_LABEL] : []), ...answerLines(p).map(([k, v]) => `${k}${k.endsWith('?') ? '' : ':'} ${v}`), RIGHTS_LINE];
+}
+
 export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail | null> {
   const r = await driver.all({
     sql: 'SELECT "id", "rfq_number", "company_name", "contact_first_name", "contact_last_name", "contact_email", "contact_phone", '
       + '"country", "delivery_speed", "description", "parts_details", '
       + '(SELECT a."text_version" FROM "nda_requests" n JOIN "nda_acceptances" a ON a."id" = n."acceptance_id" WHERE n."rfq_id" = "rfqs"."id") AS "nda_version", "quality_docs", '
-      + '(SELECT json_object(\'amount\', t."amount", \'basis\', t."basis") FROM "rfq_target_prices" t WHERE t."rfq_id" = "rfqs"."id") AS "target_price" FROM "rfqs" WHERE "id" = ?',
+      + '(SELECT json_object(\'safety\', p."safety", \'urgency\', p."urgency", \'can_post\', p."can_post") FROM "replacement_requests" p WHERE p."rfq_id" = "rfqs"."id") AS "replacement", '
+      + '(SELECT json_object(\'amount\', t."amount", \'basis\', t."basis") FROM "rfq_target_prices" t WHERE t."rfq_id" = "rfqs"."id") AS "target_price" '
+      + 'FROM "rfqs" WHERE "id" = ?',
     params: [id],
   });
   const row = r.rows[0];
@@ -167,9 +199,13 @@ export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail
     parts: partsOf(row.parts_details),
     nda_version: str(row.nda_version),
     quality_docs: docsOf(row.quality_docs),
+    replacement: replacementOf(row.replacement, row.parts_details),
     target_price: typeof row.target_price === 'string' ? (JSON.parse(row.target_price) as TargetPrice) : null,
   };
 }
+
+/** Tells staff that a request is a reorder; '' for every other request. */
+const reorderLine = (hints: SubmitHints): string => (hints.reorder_of ? `Reorder of ${hints.reorder_of}: please quote fast.` : '');
 
 const SPEED_LABEL: Record<string, string> = { standard: 'Standard', express: 'Express', urgent: 'Urgent' };
 
@@ -197,7 +233,9 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
   const link = `${SITE_ORIGIN}/dashboard/rfq/${r.id}`;
   const lines = [
     `New quote request ${r.rfq_number}`,
+    ...(hints.reorder_of ? [reorderLine(hints)] : []),
     '',
+    ...(r.replacement ? [...replacementLines(r), ''] : []),
     `Company: ${r.company_name}`,
     `Contact: ${contactName(r)}`,
     `E-mail: ${r.contact_email ?? 'not given'}`,
@@ -211,6 +249,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     '',
     'Parts:',
     ...partLines(r, hints),
+    ...(r.replacement?.comments ? ['', 'From the visitor:', ...r.replacement.comments.split('\n')] : []),
     ...(r.description ? ['', 'Notes:', r.description] : []),
     '',
     `Open in the dashboard: ${link}`,
@@ -223,7 +262,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     from: NOTIFY_FROM,
     to,
     reply_to: r.contact_email ?? undefined,
-    subject: `New quote request ${r.rfq_number} - ${r.company_name}`,
+    subject: `${r.replacement ? 'URGENT: replacement part' : hints.reorder_of ? 'Reorder: new quote request' : 'New quote request'} ${r.rfq_number} - ${r.company_name}`,
     text,
     html,
     idempotency_key: `rfq-created:${r.id}:admin`,
@@ -300,10 +339,10 @@ function telegramOf(deps: NotifyDeps): NotifyChannel {
   };
 }
 
-async function sendTelegram(deps: NotifyDeps, rfqId: string, text: string): Promise<NotifyResult['telegram']> {
+async function sendTelegram(deps: NotifyDeps, rfqId: string, text: string, urgent = false): Promise<NotifyResult['telegram']> {
   if (!deps.env.TELEGRAM_BOT_TOKEN || !deps.env.TELEGRAM_CHAT_ID) return 'skipped';
   const env = deps.env as Parameters<typeof notify>[0]['env'];
-  const sent = await notify({ env, db: deps.db ?? null, channel: telegramOf(deps) }, { type: 'rfq_received', content: { text }, subject: { type: 'rfq', id: rfqId }, key: `rfq_received:${rfqId}` });
+  const sent = await notify({ env, db: deps.db ?? null, channel: telegramOf(deps) }, { type: urgent ? 'urgent_request' : 'rfq_received', content: { text }, subject: { type: 'rfq', id: rfqId }, key: `rfq_received:${rfqId}` });
   return sent.outcome;
 }
 
@@ -345,7 +384,9 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
 
   const fileCount = r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
   const tg = [
-    `New quote request ${r.rfq_number}`,
+    r.replacement ? `URGENT: replacement part, request ${r.rfq_number}` : `New quote request ${r.rfq_number}`,
+    hints.reorder_of ? reorderLine(hints) : null,
+    ...replacementLines(r).slice(1),
     `${r.company_name}${r.country ? ` (${r.country})` : ''}`,
     `${r.parts.length} part(s), ${fileCount} file(s)`,
     r.delivery_speed ? `Lead time: ${SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed}` : null,
@@ -355,7 +396,7 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
     `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,
   ].filter(Boolean).join('\n');
-  result.telegram = await sendTelegram(deps, r.id, tg);
+  result.telegram = await sendTelegram(deps, r.id, tg, Boolean(r.replacement));
   log('rfq notify', { rfq_id: rfqId, admin: result.admin, customer: result.customer, telegram: result.telegram });
   return result;
 }

@@ -3,6 +3,7 @@
 //
 //   open-run            agent_runs row (agent quote, key '<rfq_id>:v<n>'); a final run exits; prompts pinned
 //   daily-cap           above value.max_runs_per_day (daily_cap): run 'skipped', no LLM call
+//                       a replacement part that needs a person's check: run 'skipped' (needs_person), no quote, no LLM call
 //   flag-start          agent.quote off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled); monthly AI
 //                       cost cap reached -> parked (monthly_cap) for as long as it is reached, no LLM call before
 //   supersede           version > 1: the active quote of the RFQ is cancelled and its instance terminated
@@ -74,7 +75,8 @@
 //   closing             a lost or expired quote gets one question, with four answer links (src/outcomes/), unless the
 //                       reason is known, the customer wants no further mail (said in a reply, or recorded in consents), or the request was ordered after all.
 //                       With value.follow_up_confirm, when a person was in contact with the customer, or when it was not the
-//                       customer who declined on the portal but the team that rejected the request, it waits for the
+//                       customer who declined on the portal but the team that rejected the request, or when a rating or
+//                       a case study was asked for within a day (one question a day, WP 7.4 and 7.5), it waits for the
 //                       owner's tap; with the flag off it is not sent. The outcome of the quote never depends on it
 // Business events (src/business/events.ts): record-send reports quote_sent, outcome-<tag> quote_won, quote_lost,
 // quote_expired or quote_counter_offer. They follow the step's own writes, never throw and never add a step.
@@ -112,6 +114,7 @@ import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/bus
 import { confirmedDocs, docOfPart, QUALITY_DOCS_FLAG, qualityDocsOf } from '../../../shared/src/business/quality-docs';
 import { hasChoices, QUOTE_OPTIONS_FLAG, validUntilDay, type StoredChoice } from '../../../shared/src/business/quote-options';
 import { isLostReason, type LostReason } from '../../../shared/src/business/quote-outcomes';
+import { isPersonOnly } from '../business/replacement';
 import { companyName } from '../business/company';
 import { emitEvent, quoteWon } from '../business/events';
 import { cadKindOf, isFinalCadStatus } from '../cad/types';
@@ -169,6 +172,7 @@ import replyPrompt from '../agents/prompts/quote/classify_reply.v1.md';
 import replySchema from '../agents/prompts/quote/classify_reply.v1.schema.json';
 import replyPromptV2 from '../agents/prompts/quote/classify_reply.v2.md';
 import replySchemaV2 from '../agents/prompts/quote/classify_reply.v2.schema.json';
+import { questionRecently } from '../case-studies/eligible';
 
 registerPromptSource('quote.price_notes@v1', notesPrompt, notesSchema as Record<string, unknown>);
 registerPromptSource('quote.cover_email@v1', coverPrompt, coverSchema as Record<string, unknown>);
@@ -620,7 +624,18 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
   const prompts = opened.prompts as { notes: PromptId; cover: PromptId; reply: PromptId };
 
   // 0b daily-cap
-  const capped = await run('daily-cap', DB, async () => applyDailyCap(env, ports, { run_id: main.id, agent: AGENT, flag: await readFlag(env, FLAG, tenant) }));
+  const capped = await run<boolean | 'needs_person'>('daily-cap', DB, async () => {
+    // The start refuses such a request already (routes/agent-admin.ts); this holds for every other way in.
+    if (await isPersonOnly(db, rfqId)) {
+      await closeRun(db, main.id, { status: 'skipped', error: 'needs_person' }, main.acc);
+      return 'needs_person';
+    }
+    return applyDailyCap(env, ports, { run_id: main.id, agent: AGENT, flag: await readFlag(env, FLAG, tenant) });
+  });
+  if (capped === 'needs_person') {
+    log('needs_person');
+    return { outcome: 'cancelled', run_id: main.id };
+  }
   if (capped) {
     log('daily_cap');
     return { outcome: 'daily_cap', run_id: main.id };
@@ -1364,6 +1379,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         if (!isMailAddress(email)) return 'no_recipient';
         if (await withdrawn(db, email)) return 'no_contact';
         if (inContact || flag.value.follow_up_confirm === true) return 'ask';
+        // One question a day: a rating or a case study was asked for within a day.
+        if (await questionRecently(db, email, ports.clock.now())) return 'ask';
         return row.outcome_reason === 'rfq_declined' && !(await declinedOnPortal(db, rfqId, row.sent_at)) ? 'ask' : 'send';
       });
       if (how === 'send') {

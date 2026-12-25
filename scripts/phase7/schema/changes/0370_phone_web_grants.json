@@ -1,0 +1,91 @@
+{
+  "description": "Roadmap WP 5.2: phone_web_grants (one row per token for a call from the browser; server only) and phone_calls.source.",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "phone_web_grants",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 5.2",
+        "notes": [
+          "One permission to call the telephone assistant from the browser. identity: the random name in the token, without any meaning. ip_key: keyed hash of the visitor's network address and the day. A grant is good for one call that starts before expires_at: used_at and call_sid are set by the webhook. Deleted after two days (rpc phone_cleanup)."
+        ],
+        "columns": [
+          {
+            "name": "identity",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "ip_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "used_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "call_sid",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "phone_web_grants_pkey",
+          "columns": [
+            "identity"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "phone_web_grants",
+      "index": {
+        "name": "idx_phone_web_grants_visitor",
+        "unique": false,
+        "keys": [
+          "ip_key",
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "phone_web_grants",
+      "index": {
+        "name": "idx_phone_web_grants_created",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "phone_calls",
+      "column": { "name": "source", "type": "text", "nullable": true, "default": null }
+    }
+  ]
+}

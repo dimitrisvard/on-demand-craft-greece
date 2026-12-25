@@ -25,7 +25,11 @@ import {
   Box
 } from "lucide-react";
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
+import PurchaseCard from '@/components/shared/PurchaseCard';
+import { fetchStaffPurchase } from '@/lib/purchaseTerms';
+import { purchasePdfLines } from '@/utils/purchasePdf';
 import OrderUpdatesPanel from '@/components/shared/OrderUpdatesPanel';
+import CaseStudyPanel from '@/components/shared/CaseStudyPanel';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import jsPDF from 'jspdf';
@@ -740,6 +744,13 @@ export default function OrderDetailsPage() {
     
     console.log('Final itemsWithFiles:', itemsWithFiles);
 
+    // Payment against the customer's purchase order (roadmap WP 8.2); a partner's copy names neither.
+    const purchase = isPartner ? null : await fetchStaffPurchase({ order: order.id }).catch(() => {
+      toast({ title: 'Check the payment terms', description: 'It could not be read whether this order is paid against a purchase order. The PDF shows the usual terms.', variant: 'destructive' });
+      return null;
+    });
+    const againstPo = purchasePdfLines(purchase?.terms ?? null);
+
     // Prepare the data structure for PDF
     const data = {
       seller: {
@@ -782,7 +793,7 @@ export default function OrderDetailsPage() {
       conditions: {
         delivery_time: '21 working days',
         shipping_terms: 'CIP',
-        payment_terms: '14 days net',
+        payment_terms: againstPo?.payment ?? '14 days net',
         validity_days: '14 days',
       },
       footer_notes: [
@@ -829,6 +840,7 @@ export default function OrderDetailsPage() {
           <b>Start Date:</b> ${data.start_date ? format(new Date(data.start_date), 'yyyy-MM-dd') : 'Not set'}<br/>
           <b>Delivery Date:</b> ${data.delivery_date ? format(new Date(data.delivery_date), 'yyyy-MM-dd') : 'Not set'}<br/>
           <b>Status:</b> ${data.status.toUpperCase()}<br/>
+          ${againstPo ? `<b>Customer PO:</b> ${againstPo.number}<br/>` : ''}
           ${data.partner ? `<b>Production Partner:</b> ${data.partner}` : ''}
         </div>
       </div>
@@ -1837,6 +1849,10 @@ export default function OrderDetailsPage() {
             productionStatus={order.production_status}
             onProductionStatus={(s) => setOrder(prev => prev ? { ...prev, production_status: s as Order['production_status'] } : null)}
           />
+
+          {/* Staff only; renders nothing while agent.case_studies is off and nothing was asked */}
+          {user?.role !== 'partner_seller' && <CaseStudyPanel orderId={order.id} />}
+          {user?.role !== 'partner_seller' && <PurchaseCard orderId={order.id} />}
 
           {/* Customer Information */}
           {user?.role !== 'partner_seller' && (

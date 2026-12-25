@@ -26,9 +26,10 @@ import type { RpcContext, RpcSpec } from './registry';
 import { CHECK_TOKEN_RE } from '../../business/drawing-check';
 import { UUID_RE } from '../../business/nda';
 import { sha256Hex } from '../../sha256';
-import { rfqAttribution, type LeadChannel } from '../../business/attribution';
+import { cleanLanguage, rfqAttribution, type LeadChannel } from '../../business/attribution';
 import { eventKey } from '../../business/events';
 import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs, withoutAddedMark, type QualityDoc } from '../../business/quality-docs';
+import { REPLACEMENT_FLAG, replacementOf, replacementPart, RIGHTS_VERSION, withoutSource, type Replacement } from '../../business/replacement-part';
 import { TARGET_PRICE_FLAG, targetPriceOf } from '../../business/target-price';
 import type { SqlStatement, SqlValue } from '../types';
 import {
@@ -304,21 +305,48 @@ export function reportNewRfq(rc: RpcContext, rfqId: string, payload: unknown, fa
   }
 }
 
+/** A flag of this tenant as stored; null = off, missing or unreadable. */
+async function flagValue(rc: RpcContext, key: string): Promise<{ value: unknown } | null> {
+  const row = (await runOne(rc.driver, { sql: 'SELECT "enabled", "value" FROM "feature_flags" WHERE "key" = ? AND "tenant_id" = ?', params: [key, DEFAULT_TENANT_ID] })).rows[0];
+  if (Number(row?.enabled ?? 0) !== 1) return null;
+  try {
+    return { value: typeof row?.value === 'string' ? JSON.parse(row.value) : row?.value };
+  } catch {
+    return null;
+  }
+}
+
+/** The payload of the page "Part no longer available?" (roadmap WP 10.7) as an ordinary one, built from checked answers
+ *  only: one part, never an order, no delivery promise. Refused while its flag is off, without an answer to the safety
+ *  question, without the confirmation, or without an e-mail address to answer to. */
+async function replacementPayload(rc: RpcContext, payload: Record<string, unknown>): Promise<{ payload: Record<string, unknown>; replacement: Replacement }> {
+  if (!(await flagValue(rc, REPLACEMENT_FLAG))) raise('replacement part requests are not available');
+  const r = replacementOf(payload.replacement);
+  if (!r.ok) return raise(r.error);
+  const email = nonEmpty(txt(payload, 'contact_email'))?.trim() ?? '';
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) raise('contact_email is required');
+  const raw = isObject(payload.replacement) ? payload.replacement : {};
+  const partId = typeof raw.part_id === 'string' && UUID_RE.test(raw.part_id) ? raw.part_id : rc.uuid();
+  const language = cleanLanguage(payload.language);
+  return {
+    replacement: r.value,
+    payload: {
+      company_name: email,
+      contact_email: email,
+      language,
+      attribution: payload.attribution,
+      nda_acceptance: payload.nda_acceptance,
+      parts: [replacementPart(r.value, { id: partId, language, now: rc.now.toISOString() })],
+    },
+  };
+}
+
 /** The quality documents the visitor ticked, as far as the owner confirmed them (flag quote.quality_docs, roadmap WP 4.5);
  *  anything else in payload.quality_docs is ignored: a request is never refused because of it. */
 async function askedDocs(rc: RpcContext, payload: Record<string, unknown>): Promise<QualityDoc[]> {
   if (!Array.isArray(payload.quality_docs) || payload.quality_docs.length === 0) return [];
-  const row = (await runOne(rc.driver, { sql: 'SELECT "enabled", "value" FROM "feature_flags" WHERE "key" = ? AND "tenant_id" = ?', params: [QUALITY_DOCS_FLAG, DEFAULT_TENANT_ID] })).rows[0];
-  if (Number(row?.enabled ?? 0) !== 1) return [];
-  let value: unknown = row?.value;
-  if (typeof value === 'string') {
-    try {
-      value = JSON.parse(value);
-    } catch {
-      return [];
-    }
-  }
-  return requestedDocs(payload.quality_docs, confirmedDocs(value));
+  const flag = await flagValue(rc, QUALITY_DOCS_FLAG);
+  return flag ? requestedDocs(payload.quality_docs, confirmedDocs(flag.value)) : [];
 }
 
 /**
@@ -332,7 +360,9 @@ export const createPublicRfq: RpcSpec = {
   result: 'rows',
   callers: ['anon', 'signed_in'],
   async run(args, rc) {
-    const payload = withCompanyFallback(checkPublicPayload(args.p_payload));
+    const sent = checkPublicPayload(args.p_payload);
+    const old = sent.replacement === undefined ? null : await replacementPayload(rc, sent);
+    const payload = old ? old.payload : withCompanyFallback({ ...sent, ...(sent.parts === undefined ? {} : { parts: withoutSource(sent.parts) }) });
     const p = rc.ctx.principal;
     const mode: CustomerMode = p.kind === 'user'
       ? { kind: 'user', uid: p.uid, accountEmail: await accountEmail(rc, p.uid) }
@@ -343,6 +373,12 @@ export const createPublicRfq: RpcSpec = {
       w.statements.push({
         sql: 'INSERT INTO "nda_requests" ("rfq_id", "acceptance_id", "created_at") SELECT ?, "id", ? FROM "nda_acceptances" WHERE "id" = ?',
         params: [w.id, nowText(rc.now), payload.nda_acceptance],
+      });
+    }
+    if (old) {
+      w.statements.push({
+        sql: 'INSERT INTO "replacement_requests" ("rfq_id", "safety", "urgency", "can_post", "rights_version", "created_at") VALUES (?, ?, ?, ?, ?, ?)',
+        params: [w.id, old.replacement.safety, old.replacement.urgency, old.replacement.can_post === null ? null : Number(old.replacement.can_post), RIGHTS_VERSION, nowText(rc.now)],
       });
     }
     // The price the customer hopes for (roadmap WP 9.4), read by staff only: into a table of its own, never into the request
@@ -367,7 +403,7 @@ export const createPublicRfq: RpcSpec = {
     const row = results[w.rfqIndex].rows[0];
     if (!row) throw new Error('create_public_rfq: the RFQ insert returned no row');
     const checked = check !== null && results[results.length - 1].rows.length > 0;
-    reportNewRfq(rc, String(row.id), payload, checked ? 'drawing_check' : 'web_form');
+    reportNewRfq(rc, String(row.id), payload, old ? 'replacement_part' : checked ? 'drawing_check' : 'web_form');
     const answer = { id: row.id, rfq_number: row.rfq_number };
     return [p.kind === 'anon' ? answer : { ...answer, customer_id: row.customer_id ?? null }];
   },

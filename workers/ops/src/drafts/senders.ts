@@ -13,6 +13,8 @@
 //     registry is built, and senderFor() ignores it.
 
 import { DRAFT_CHANNELS, isDraftChannel, type SendableChannel } from '../../../shared/src/business/drafts';
+import { CASE_STUDY_REQUEST_SENDER } from '../case-studies/mail';
+import { CASE_STUDY_SENDER } from '../case-studies/publish';
 import { missingInfoSender } from '../missing-info/send';
 import type { OpsEnv } from '../env';
 import { ORDER_MAIL_SENDER } from '../orders/sender';
@@ -62,6 +64,9 @@ export const DRAFT_SENDERS: SenderRegistry = senderRegistry({
   review_request: ORDER_MAIL_SENDER,
   // Roadmap WP 7.2.
   article_edit: articleEditSender,
+  // Roadmap WP 7.4.
+  case_study_request: CASE_STUDY_REQUEST_SENDER,
+  case_study: CASE_STUDY_SENDER,
   // Roadmap WP 7.3.
   linkedin_post: linkedinSender(),
   facebook_post: facebookSender(),

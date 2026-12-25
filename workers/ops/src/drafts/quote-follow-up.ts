@@ -5,11 +5,13 @@
 //   before   everything is read again at the tap: the flag, the quote (still waiting; for the closing question lost or
 //            expired and without a known reason) and the request (neither ordered nor declined). A reply of the customer
 //            withdraws the draft in the quote Workflow (withdrawDraft).
-//   refused  the card comes back with the code: flag_off, quote_closed, answered, no_subject, no_recipient, config_missing
+//   refused  the card comes back with the code: flag_off, quote_closed, answered, no_subject, no_recipient, config_missing,
+//            other_question_today (a rating or a case study was asked for within a day; approve it again tomorrow)
 
 import { UUID_RE } from '../../../shared/src/agent-api';
 import { isConfigMissing } from '../agents/config';
 import { readFlag } from '../agents/flags';
+import { questionRecently } from '../case-studies/eligible';
 import { getQuoteWorkflow } from '../db/repos/quote-workflows';
 import { CLOSING_NO, isMailAddress, isQuoteMailNo, readContact, recordQuoteMail, sendQuoteMail, type FollowUpNo, type QuoteRef } from '../mail-out/quote-send';
 import { requestState } from '../outcomes/request-state';
@@ -40,7 +42,9 @@ export const quoteFollowUpSender: DraftSender = {
     const request = await requestState(ports.db, quote.rfq_id);
     if (!statuses.includes(quote.status) || request.state === 'accepted' || (k !== CLOSING_NO && request.state === 'declined')) return refused('quote_closed');
     if (k === CLOSING_NO && (await hasOutcome(ports.db, quote))) return refused('answered');
-    if (!isMailAddress((await readContact(ports.db, quote.rfq_id)).email)) return refused('no_recipient');
+    const { email } = await readContact(ports.db, quote.rfq_id);
+    if (!isMailAddress(email)) return refused('no_recipient');
+    if (k === CLOSING_NO && (await questionRecently(ports.db, email, ports.clock.now()))) return refused('other_question_today');
     const rfq = (await ports.db.select<{ rfq_number: string | null }>('rfqs', { columns: 'rfq_number', filters: [['id', 'eq', quote.rfq_id]], limit: 1 }))[0];
     const ref: QuoteRef = { rfq_id: quote.rfq_id, rfq_number: rfq?.rfq_number ?? '', version: quote.quote_version, quote_workflow_id: quote.id };
     try {

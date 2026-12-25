@@ -134,6 +134,7 @@ export default async function handler(req, res) {
     }
 
     await adoptAlertRows(rawTenders);
+    if (code === 'EU') rawTenders = await withoutCountryRows(rawTenders);
 
     // Score and upsert tenders
     let newCount = 0;
@@ -252,10 +253,13 @@ export default async function handler(req, res) {
 }
 
 // ─── Rows of the TED e-mail alert ───────────────────
+const EU_PORTALS = ['TED (e-mail alert)', 'TED (Tenders Electronic Daily)'];
+
 /**
- * A notice added from an alert mail is stored as (EU, ted-<publication number>), because the mail names no country.
- * When the scan finds the same notice, that row takes the scan's key, so that the upsert fills it instead of adding a
- * second row. Status, notes and discovered_at stay. If the scan already has a row of its own, nothing changes.
+ * A notice added from an alert mail is stored as (EU, ted-<publication number>), because the mail names no country; one
+ * of the EU-wide scan as well. When the scan of a country finds the same notice, that row takes the scan's key, so that
+ * the upsert fills it instead of adding a second row. Status, notes and discovered_at stay. If the scan already has a
+ * row of its own, nothing changes.
  */
 export async function adoptAlertRows(rawTenders) {
   const byReference = new Map();
@@ -268,10 +272,11 @@ export async function adoptAlertRows(rawTenders) {
     .from('tenders')
     .select('id, tender_reference')
     .eq('country_code', 'EU')
-    .eq('portal_name', 'TED (e-mail alert)')
+    .in('portal_name', EU_PORTALS)
     .in('tender_reference', [...byReference.keys()]);
   for (const row of rows || []) {
     const raw = byReference.get(row.tender_reference);
+    if (raw.countryCode === 'EU' && raw.tenderReference === row.tender_reference) continue;
     const { error } = await supabase
       .from('tenders')
       .update({ country_code: raw.countryCode, tender_reference: raw.tenderReference })
@@ -281,7 +286,40 @@ export async function adoptAlertRows(rawTenders) {
   }
 }
 
+/** The EU-wide scan leaves out what the scan of a country has stored already: one notice, one row, one message. */
+export async function withoutCountryRows(rawTenders) {
+  if (rawTenders.length === 0) return rawTenders;
+  const { data: rows } = await supabase
+    .from('tenders')
+    .select('tender_reference')
+    .neq('country_code', 'EU')
+    .in('tender_reference', rawTenders.map((t) => t.tenderReference));
+  const known = new Set((rows || []).map((r) => r.tender_reference));
+  return rawTenders.filter((t) => !known.has(t.tenderReference));
+}
+
 // ─── Telegram high-score alerts ─────────────────────
+/**
+ * Messages a day (UTC) at most, over all countries: the first ones of a day get one, the rest is on the page. Counted are
+ * the messages, by tenders.alerted_at, not the tenders found.
+ */
+export const ALERTS_PER_DAY = 10;
+
+/** Marks the tender as announced. False: the day is full, or that cannot be read (no message rather than a flood). */
+async function takeAlertPlace(id) {
+  const now = new Date().toISOString();
+  const { error } = await supabase.from('tenders').update({ alerted_at: now }).eq('id', id);
+  if (error) return false;
+  const { data, error: countError } = await supabase
+    .from('tenders')
+    .select('id')
+    .gte('alerted_at', `${now.slice(0, 10)}T00:00:00.000Z`)
+    .limit(ALERTS_PER_DAY + 1);
+  if (!countError && data.length <= ALERTS_PER_DAY) return true;
+  await supabase.from('tenders').update({ alerted_at: null }).eq('id', id);
+  return false;
+}
+
 async function sendHighScoreAlerts(countryCode) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -301,7 +339,10 @@ async function sendHighScoreAlerts(countryCode) {
 
     if (!highTenders || highTenders.length === 0) return;
 
-    for (const t of highTenders) {
+    // Repeated within minutes: the best three were announced already, and the next three are not news.
+    for (const t of highTenders.filter((h) => !h.alerted_at)) {
+      // Marked first and counted together with the others, so that scans at the same time never go over the limit.
+      if (!(await takeAlertPlace(t.id))) return;
       const flagMap = {
         NL: '🇳🇱', IE: '🇮🇪', FR: '🇫🇷', DE: '🇩🇪', IT: '🇮🇹',
         ES: '🇪🇸', PL: '🇵🇱', BE: '🇧🇪', SE: '🇸🇪', AT: '🇦🇹',

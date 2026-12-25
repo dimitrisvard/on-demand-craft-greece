@@ -81,6 +81,7 @@ import { listKey, purgeSeoKeys, translationsKey } from '../../content/seo-purge'
 import { liveTools } from '../../content/live-tools';
 import { draftsWaiting, storedEngineSettings } from '../../content/engine';
 import { openReview, requestCheck, reviewOpen } from '../../article-review/check';
+import { STUDY_WITHDRAWN_MESSAGE, studyWithdrawn } from '../../case-studies/articles';
 import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_LANGUAGES, SITEMAP_PAGE_COLUMNS, sortLikeLive, type SitemapArticle, type SitemapPageRow } from '../../content/sitemap-xml';
 import { TRANSLATE_META_PROMPT_ID, TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage, TranslationRejectedError } from '../../content/translate';
 import { DbError, type Db } from '../../db/postgrest';
@@ -356,11 +357,12 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     }
     if (Object.keys(patch).length === 0) return jsonResponse(400, { error: 'Nothing to save' });
     const db = dbOf(fc);
-    const [row] = await db.select<StoredArticle>('articles', { columns: 'id,language,slug,status,content,updated_at', filters: [['id', 'eq', id.toLowerCase()]] });
+    const [row] = await db.select<StoredArticle & { translation_id: string | null }>('articles', { columns: 'id,language,slug,status,content,updated_at,translation_id', filters: [['id', 'eq', id.toLowerCase()]] });
     if (!row) return jsonResponse(404, { error: 'Article not found' });
     if (patch.status === 'published' && row.status !== 'published') patch.published_at = fc.now().toISOString();
     const underReview = row.status !== 'published' && (await reviewOpen(db, row.id));
     if (underReview && patch.status === 'published') return jsonResponse(409, { error: REVIEW_OPEN_MESSAGE, code: 'review_open' });
+    if (patch.status === 'published' && row.status !== 'published' && (await studyWithdrawn(db, row.translation_id))) return jsonResponse(409, { error: STUDY_WITHDRAWN_MESSAGE, code: 'case_study_withdrawn' });
     const saved = await saveArticleFields(db, row, patch, { changeSet: `editor-${fc.now().toISOString()}`, relinkChangeSet: manualChangeSet, tablesEdited: tables_edited === true });
     if (!saved.ok) {
       if (saved.code === 'tables_removed') {
@@ -618,6 +620,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     if (!master) return jsonResponse(404, { error: 'English article not found' });
     if (!master.translation_id) return jsonResponse(400, { error: 'English article has no translation group' });
     if (await reviewOpen(db, master.id)) return jsonResponse(409, { error: REVIEW_OPEN_MESSAGE, code: 'review_open' });
+    if (await studyWithdrawn(db, master.translation_id)) return jsonResponse(409, { error: STUDY_WITHDRAWN_MESSAGE, code: 'case_study_withdrawn' });
     const group = master.translation_id;
 
     const present = await db.select<{ id: string; language: string; slug: string }>('articles', { columns: 'id,language,slug', filters: [['translation_id', 'eq', group]] });

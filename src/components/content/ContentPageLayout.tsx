@@ -5,6 +5,8 @@ import { MhButton, CtaBand, SectionHeading } from '@/design';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useContentPage } from '@/hooks/useContentPage';
 import { ChevronRight } from 'lucide-react';
+import { CallOptions } from '@/components/call/CallOptions';
+import { callOfferOfPage } from '@/lib/callOffer';
 import ContentHero from './ContentHero';
 import { IconTile } from './HeroGrid';
 import { industryIcon } from './industryIcons';
@@ -108,6 +110,7 @@ const ContentPageLayout: React.FC<Props> = ({ slug, messageSlot, fallbackH1, fal
 
 /** Contact: the form on the left, "Need a price?" and the direct contact details on the right, the FAQ below. */
 function ContactBlocks({ sections, messageSlot }: { sections: ViewSection[]; messageSlot?: React.ReactNode }) {
+  const callOffer = callOfferOfPage();
   const left: ViewSection[] = sections.filter((s) => s.kind === 'message');
   const right: ViewSection[] = sections.filter((s) => s.kind === 'price' || s.kind === 'direct');
   const rest = sections.filter((s) => s.kind !== 'message' && s.kind !== 'price' && s.kind !== 'direct');
@@ -116,6 +119,7 @@ function ContactBlocks({ sections, messageSlot }: { sections: ViewSection[]; mes
       {size === 'h2'
         ? <SectionHeading id={`h-${s.id}`} title={s.title} />
         : <div className="mb-5"><h2 id={`h-${s.id}`} className="mh-h3">{s.title}</h2></div>}
+      {s.kind === 'direct' && callOffer && <CallOptions offer={callOffer} className="mb-6 pb-6 border-b border-mh-rule" />}
       <SectionBody section={s} messageSlot={messageSlot} />
     </section>
   );

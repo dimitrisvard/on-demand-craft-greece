@@ -20,7 +20,10 @@ describe('chatPlacement', () => {
     ['/en/tools/materials-table', 'launcher', null, null],
     ['/de/tools/preisrahmen', 'launcher', null, null],
     ['/en/tools/drawing-check', 'launcher', null, null],
+    ['/en/tools/bend-data', 'launcher', null, null],
     ['/en/tools/unknown', null, null, null],
+    // a form that asks a safety question: neither the assistant nor the quote popup
+    ['/en/replacement-parts', null, null, null],
     ['/en/quote', null, null, null],
     ['/en/quote/success', null, null, null],
     ['/en/privacy-policy', null, null, null],

@@ -55,7 +55,13 @@ export function orderMailText(kind: OrderMailKind, o: OrderFacts, x: MailExtras)
   switch (kind) {
     case 'order_confirmed':
       subject = t('order_confirmed', 'subject');
-      blocks = [t('order_confirmed', 'intro'), facts, account, questions];
+      blocks = [
+        t('order_confirmed', 'intro'),
+        facts,
+        o.purchase ? `${t('order_confirmed', 'purchase_order', { po: oneLine(o.purchase.po_number) })}\n${t('order_confirmed', 'purchase_terms', { days: o.purchase.payment_days })}` : null,
+        account,
+        questions,
+      ];
       break;
     case 'order_in_production':
       subject = t('order_in_production', 'subject');

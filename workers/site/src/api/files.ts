@@ -30,6 +30,10 @@
 //   - presign-upload also allows WebP and HEIC, at most MAX_CHECKED_BYTES, and answers for every picture (staff too)
 //     with the Worker's own address, which checks the content and removes position and device data (./direct-upload.ts).
 //   - presign-download of a picture in R2 answers with a link to the Worker (/api/picture/, ./checked-upload.ts), up to the same size.
+//
+// The page "Part no longer available?" (roadmap WP 10.7) takes pictures by its own flag site.replacement_parts and does
+// not need quote.sketch_upload: a picture whose key is '<request>/replacement-part/<file>' is handled the same way. It stays
+// a picture for staff after either flag was switched off; the picture address checks the content again.
 
 import { weakEtag } from '../../../shared/src/compat/etag';
 import type { Principal } from '../../../shared/src/http/rpc';
@@ -47,6 +51,7 @@ import {
   type S3Target,
 } from '../../../shared/src/storage/s3-presign';
 import { extensionOf, isPictureName, PICTURE_EXTENSIONS } from '../../../shared/src/storage/pictures';
+import { REPLACEMENT_FLAG, REPLACEMENT_FOLDER } from '../../../shared/src/business/replacement-part';
 import type { FileConstraints } from '../auth/constraints';
 import type { Env } from '../env';
 import { readSiteFlags } from '../site-flags';
@@ -154,10 +159,15 @@ function isoDate(value: string): string {
   return Number.isNaN(d.getTime()) ? value : d.toISOString();
 }
 
-/** True for a sketch or photo while quote.sketch_upload is on (rules in the header). */
-async function asPicture(env: FilesEnv, scope: Scope, name: string): Promise<boolean> {
-  if (scope !== 'rfq' || !env.FLAGS || !isPictureName(name)) return false;
-  return (await readSiteFlags({ FLAGS: env.FLAGS }, ['quote.sketch_upload'])).on('quote.sketch_upload');
+/** True for a sketch or photo while quote.sketch_upload is on, and for one of a replacement part (rules in the header). */
+async function asPicture(env: FilesEnv, scope: Scope, key: string, stored = false): Promise<boolean> {
+  if (scope !== 'rfq' || !isPictureName(key)) return false;
+  const folders = key.split('/');
+  const old = folders.length === 3 && folders[1] === REPLACEMENT_FOLDER;
+  if (old && stored) return true;
+  if (!env.FLAGS) return false;
+  const flags = await readSiteFlags({ FLAGS: env.FLAGS }, old ? ['quote.sketch_upload', REPLACEMENT_FLAG] : ['quote.sketch_upload']);
+  return flags.on('quote.sketch_upload') || (old && flags.on(REPLACEMENT_FLAG));
 }
 
 function storesFor(env: FilesEnv, scope: Scope, fetchImpl: typeof fetch): Stores {
@@ -239,7 +249,7 @@ async function presignUpload(s: Stores, scope: Scope, body: any, c: FileConstrai
   const type = String(contentType || 'application/octet-stream');
   if (type.length > MAX_CONTENT_TYPE_LENGTH || !HEADER_VALUE.test(type)) return apiError(400, 'invalid_field');
 
-  const picture = await asPicture(s.env, scope, safeName);
+  const picture = await asPicture(s.env, scope, key);
   let contentLength: number | undefined;
   if (!c.staff) {
     const allowed = picture ? PICTURE_EXTENSIONS : c.extensionAllowList;
@@ -291,7 +301,7 @@ async function presignDownload(s: Stores, scope: Scope, body: any, c: FileConstr
   const ttl = Math.min(Number(expiresIn) || DOWNLOAD_EXPIRES_SEC, c.maxExpiresIn);
   const head = scope === 'rfq' ? await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + k) : null;
   const inR2 = head !== null;
-  if (inR2 && head.size <= MAX_CHECKED_BYTES && (await asPicture(s.env, scope, k))) {
+  if (inR2 && head.size <= MAX_CHECKED_BYTES && (await asPicture(s.env, scope, k, true))) {
     return handlerJson(200, { url: await pictureUrl(s.env.R2_SECRET_ACCESS_KEY.trim(), origin, k, Math.floor(Date.now() / 1000) + Math.max(1, Math.floor(ttl))) });
   }
   const url = inR2 ? await presignGet(s.r2, R2_RFQ_PREFIX + k, ttl) : await presignGet(s.legacy, k, ttl);

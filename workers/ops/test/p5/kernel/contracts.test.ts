@@ -86,6 +86,7 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['retranslate', '7,22,37,52 * * * *', 'agent.content_daily', 'inline'],
       ['gsc-weekly', '30 5 * * 1', 'agent.gsc_weekly', 'workflow'],
       ['outreach', '20 5 * * 1-5', 'agent.outreach', 'workflow'],
+      ['lead-radar', '50 4 * * 1', 'agent.lead_radar', 'workflow'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
       ['article-topics', '10 6 * * 1', 'agent.content_daily', 'inline'],
       ['article-merge', '20 5 3 * *', 'agent.content_daily', 'inline'],

@@ -1,0 +1,6 @@
+{
+  "description": "Roadmap WP 10.2: tenders.alerted_at (when the owner got a message about the tender), added. The daily limit of these messages counts it.",
+  "operations": [
+    { "op": "add_column", "table": "tenders", "column": { "name": "alerted_at", "type": "timestamp with time zone", "nullable": true, "default": null } }
+  ]
+}

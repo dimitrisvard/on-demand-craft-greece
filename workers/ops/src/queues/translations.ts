@@ -39,6 +39,7 @@ import { BACKFILL_HOLD_DAYS, SLUG_CONFLICT } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, snapshotFlag, tenantOf } from '../content/flag';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded, isProviderRefusal, PROVIDER_REFUSAL_ALERT_MS } from '../content/gemini-chain';
 import { handleFactCheck, isFactCheckMessage, reviewOpen } from '../article-review/check';
+import { studyWithdrawn } from '../case-studies/articles';
 import { handleQuestions, isQuestionsMessage } from '../content/chat-questions';
 import { submitIndexNow, translationUrls, type IndexNowResult } from '../content/indexnow';
 import { isTargetLang, LANGUAGE_NAMES, TARGET_LANGS } from '../content/languages';
@@ -202,6 +203,7 @@ async function handleTranslation(msg: Message<TranslationMessageV1>, env: OpsEnv
     const master = masters[0];
     if (!master || !master.translation_id) throw new Done('failed', { language: m.language, origin: m.origin }, 'master_missing');
     if (master.status !== 'published' && (await reviewOpen(db, master.id))) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'review_open' });
+    if (await studyWithdrawn(db, master.translation_id)) throw new Done('skipped', { language: m.language, origin: m.origin, reason: 'case_study_withdrawn' });
     slug = master.slug;
 
     // 5 translate

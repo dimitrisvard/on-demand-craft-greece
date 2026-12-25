@@ -33,6 +33,7 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { readFlag } from '../../agents/flags';
 import { MONTHLY_CAP, monthlyCapReached } from '../../agents/monthly-cap';
 import { addUsage, closeRun, EMPTY_USAGE, openRun, type UsageAcc } from '../../agents/runs';
+import { isStudy } from '../../case-studies/articles';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded } from '../../content/gemini-chain';
 import { CONTENT_FLAG, tenantOf } from '../../content/flag';
 import type { Db } from '../../db/postgrest';
@@ -303,6 +304,7 @@ export function createSocialFunction(deps: SocialFnDeps = {}): FnHandler {
     const article = found[0];
     if (!article) return jsonResponse(404, { error: 'Article not found' });
     if (article.status !== 'published') return jsonResponse(400, { error: 'Article must be published before posting to social media' });
+    if (await isStudy(db, article.translation_id)) return jsonResponse(409, { error: 'This is a case study: the customer agreed to the page on our website, not to posts on social media.', code: 'case_study' });
 
     let english: ArticleRow = article;
     if (article.language !== 'en' && article.translation_id) {
