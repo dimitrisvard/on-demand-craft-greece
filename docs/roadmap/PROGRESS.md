@@ -163,7 +163,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `checkForCustomer(env, db, given, country, now)` (`workers/ops/src/vat/index.ts`: register, stored answers). The result of an order is
   in `order_vat_checks`; `flaggedOrders(db)` lists those a person must look at. No answer is ever a reason to stop a customer.
 - **May this customer pay against a purchase order = `offeredDays(ctx, customerId)`** (`workers/shared/src/data/rpc/purchase-terms.ts`), the
-  payment days or null. "Paid" is recorded nowhere in this system: `customer_po_terms` holds the decision of staff. What was agreed: `order_po_terms`.
+  payment days or null (also null for a first order). "Paid" is recorded nowhere in this system: `customer_po_terms` holds the decision of staff. What was agreed: `order_po_terms`.
 - In React: `preparedForUpload(files)` and `uniqueNames()` (`src/lib/pictures.ts`; the converter loads only with a photo),
   `uploadRfqFile()`, and `<PictureThumb file fallback>` (`src/components/rfq/`) for a stored picture.
 - An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
@@ -409,15 +409,17 @@ What visitors can see without a switch; newest last.
 
 - **Flags, both off:** `portal.po_terms` (value `payment_days`, no default: it cannot be switched on without) and, separate, `portal.vat_check`
   (optional `own_vat_number`, for a consultation number). They work alone. Off: no request from the portal, same page, same call.
-- **VAT check:** form per member state first; GB, CH, NO and other countries outside the register are marked "outside", XI is checked. Then
+- **VAT check:** form per member state first; GB, CH, NO and other countries outside the register are marked "outside", whatever the billing country, XI is checked. Then
   the REST service of the Commission (5 s), an answer kept 24 h (valid) or 1 h (not valid). The customer hears only "please check it" for a
   wrong number and goes on with the next click. Outage, timeout, limit, blocked member state: he sees nothing.
 - **On the order:** the `order_created` event writes one row, the 10-minute dispatcher asks, again after 10 min to 24 h, for about four days; then
-  "did not answer". A wrong or unanswered number is a message to the owner and stands under "Needs you" of the Monday report until somebody pressed
-  "I have looked at it". This covers acceptance on the portal and orders staff create.
+  "did not answer". From the first silence on the card says "Look at the VAT number before the invoice" and the order stands under "Needs you" of the
+  Monday report, as a wrong number does, until an answer comes or somebody pressed "I have looked at it". The owner gets a message for a wrong
+  number and after the four days, not for every short outage. "Check again" without an answer changes nothing and says so. This covers acceptance on the portal and orders staff create.
 - **No price, VAT rate or status changes.** Today's rule (`vatTreatment`: 0 % with a number of another member state) does not look at the result.
 - **Purchase order:** for customers whom staff allowed on the request page. **"Paid" is recorded nowhere**, so it cannot be read; the card shows
-  the number of earlier orders and a person decides. `quote_accept` checks flag, customer, term, number and file again and writes the
+  the number of orders and a person decides. The server refuses a customer without an order that is not cancelled, so a first order
+  is always paid as usual. `quote_accept` checks flag, customer, orders, term, number and file again and writes the
   terms in the batch of the order. A repeat with the same terms gives the same order, with others a refusal.
 - **Number:** 40 characters, letters, digits, spaces and `. / _ # -`. **File:** PDF or picture by content, 10 MB, five per request, private; staff and that
   customer only, always a download; deleted after 7 days when no order uses it. Partners see none of it.
@@ -427,7 +429,7 @@ What visitors can see without a switch; newest last.
 - **Migrations:** three (five new tables, two flags). **Deploy:** pending; ops first (migrations, function, acceptance), then site.
 - **Checked:** the real service with the public number of one large company, the documented test service and the status page (28 areas,
   no GB); every error code with a stand-in; chromium at 390 and 1280 px with a stubbed backend: [portal](screenshots/wp-8-2-portal-390.png),
-  [staff](screenshots/wp-8-2-staff-390.png).
+  [staff](screenshots/wp-8-2-staff-390.png) (taken before the last line of the staff card became "Orders of this customer").
 - **Not checked:** the table of forms on the Commission's page (it needs a browser; the forms are the known ones), the service from a
   deployed Worker, a real order mail, translations by native speakers. The Commission publishes no numeric limits.
 - **Known:** in Hungarian the quote page is 4 px too wide at 390 px, with the flags off as well.

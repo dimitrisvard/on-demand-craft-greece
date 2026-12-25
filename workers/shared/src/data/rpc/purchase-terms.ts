@@ -10,7 +10,8 @@
 //
 // Rules
 //   - Everything is read here, when the quote is accepted: the flag portal.po_terms, the owner's payment term, the switch of
-//     the customer (customer_po_terms). What the browser says counts for nothing but the number and the file.
+//     the customer (customer_po_terms), and that he has an order which is not cancelled: a first order is paid as usual.
+//     What the browser says counts for nothing but the number and the file.
 //   - The file must have been uploaded for this very request, and a day before its deletion at the latest.
 //   - The portal matches the texts (src/components/customer-portal/portalQuote.ts portalErrorText).
 
@@ -41,13 +42,15 @@ const json = (v: unknown): Record<string, unknown> => {
   }
 };
 
-/** The term a customer is offered now, or null: the flag is off, no term is entered, or staff have not allowed him. */
+/** The term a customer is offered now, or null: the flag is off, no term is entered, staff have not allowed him, or
+ *  this would be his first order. */
 export async function offeredDays(rc: Pick<RpcContext, 'driver'>, customerId: unknown): Promise<number | null> {
   if (typeof customerId !== 'string') return null;
   const row = (await runOne(rc.driver, {
     sql: 'SELECT f."value" FROM "feature_flags" f WHERE f."key" = \'portal.po_terms\' AND f."tenant_id" = ? AND f."enabled" = 1 '
-      + 'AND EXISTS (SELECT 1 FROM "customer_po_terms" c WHERE c."customer_id" = ? AND c."allowed" = 1)',
-    params: [DEFAULT_TENANT_ID, customerId],
+      + 'AND EXISTS (SELECT 1 FROM "customer_po_terms" c WHERE c."customer_id" = ? AND c."allowed" = 1) '
+      + 'AND EXISTS (SELECT 1 FROM "orders" o WHERE o."customer_id" = ? AND coalesce(o."status", \'\') <> \'cancelled\')',
+    params: [DEFAULT_TENANT_ID, customerId, customerId],
   })).rows[0];
   return row ? paymentDays(json(row.value)) : null;
 }

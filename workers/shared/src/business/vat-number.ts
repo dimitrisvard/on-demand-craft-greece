@@ -8,7 +8,8 @@
 //
 // Rules
 //   - Spaces, dots, dashes and strokes do not count, nor does small or large writing. GR is written EL, as the register does.
-//   - The two letters in front decide. Without them (or when they do not fit) the country of the invoice address does.
+//   - The letters in front decide, those of Great Britain, Switzerland and Norway included. Without them (or when they do not
+//     fit) the country of the invoice address does: the loose forms of France and the Netherlands would take "GB123456789".
 //   - The register has no numbers of Great Britain since 2021 (prefix GB); Northern Ireland has its own prefix XI.
 //   - The forms follow the table of the Commission for the register (VIES, questions and answers). That page needs a
 //     browser and could not be read when this was written: compare it when a right number is refused. No check digits:
@@ -51,6 +52,8 @@ export const VAT_FORMS: Readonly<Record<string, RegExp>> = Object.freeze({
 
 /** Prefixes of numbers that are in no EU register. */
 const OUTSIDE = /^(?:GB|CHE|CH|NO|IS|LI)(?=[A-Z0-9]*\d)/;
+/** The whole form of such a number (Norway MVA, Switzerland MWST and the like behind it): no national form is tried on it. */
+const CLEARLY_OUTSIDE = /^(?:GB(?:\d{9}|\d{12})|CHE\d{9}|NO\d{9})[A-Z]*$/;
 /** What people and forms write when there is none. */
 const NONE = new Set(['', 'NA', 'NONE', 'NO', 'NULL', '0']);
 export const VAT_MAX = 40;
@@ -83,7 +86,7 @@ export function readVatNumber(given: unknown, country: unknown): VatNumber {
   const prefix = member(text.slice(0, 2));
   const own = prefix ? fits(prefix, text.slice(2)) : null;
   if (prefix && own) return { kind: 'eu', country: prefix, number: own };
-  const national = home ? fits(home, text) : null;
+  const national = home && !CLEARLY_OUTSIDE.test(text) ? fits(home, text) : null;
   if (home && national) return { kind: 'eu', country: home, number: national };
   if (prefix) return { kind: 'bad_form', country: prefix };
   const outside = OUTSIDE.exec(text);
@@ -97,6 +100,10 @@ export type VatState = 'pending' | 'valid' | 'invalid' | 'bad_form' | 'outside' 
 
 /** Somebody has to look at these before the invoice is written. */
 export const VAT_FLAGGED: readonly VatState[] = ['invalid', 'bad_form', 'unanswered'];
+
+/** The same for one order: also while the register is asked again after a question without an answer, for the invoice may be
+ *  written meanwhile. The mark goes by itself when the answer is "valid". */
+export const vatFlagged = (v: { state: VatState; attempts: number }): boolean => VAT_FLAGGED.includes(v.state) || (v.state === 'pending' && v.attempts > 0);
 
 /** For staff (the dashboard is English). */
 export const VAT_STATE_LABELS: Readonly<Record<VatState, string>> = Object.freeze({

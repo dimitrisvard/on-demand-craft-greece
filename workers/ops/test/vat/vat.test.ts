@@ -174,6 +174,54 @@ describe('the result on the order', () => {
     expect(await flaggedOrders(w.db)).toEqual([]);
   });
 
+  it('one question without an answer: marked for staff at once, without a message; "valid" clears it, "not valid" marks it anew', async () => {
+    flag('vat_check');
+    for (const [later, flagged] of [[VALID, 0], [INVALID, 1]] as const) {
+      w.sqlite.exec('DELETE FROM order_vat_checks; DELETE FROM vat_checks');
+      register = failure('MS_UNAVAILABLE');
+      await created();
+      await drain(w);
+      expect(await flaggedOrders(w.db)).toEqual([]); // nobody has been asked yet
+      await sweepVat(w.env, w.ports, w.clock.now());
+      expect((await read()).vat).toMatchObject({ state: 'pending', attempts: 1 });
+      expect([await flaggedOrders(w.db), notices()]).toEqual([[{ order_id: ORDER }], []]);
+      await post({ action: 'reviewed', order_id: ORDER }, 'staff');
+      expect(await flaggedOrders(w.db)).toEqual([]);
+      register = later;
+      w.clock.advance(11 * 60_000);
+      await sweepVat(w.env, w.ports, w.clock.now());
+      expect(await flaggedOrders(w.db)).toHaveLength(flagged);
+      expect(notices()).toHaveLength(flagged);
+    }
+  });
+
+  it('"Check again" while the register is silent keeps the answer, its date, its consultation number and the review', async () => {
+    flag('vat_check');
+    register = { ...VALID, requestIdentifier: 'WAPIAAAA1' };
+    await check();
+    await created();
+    await drain(w);
+    await post({ action: 'reviewed', order_id: ORDER }, 'staff');
+    const before = rows('order_vat_checks');
+    expect(before).toMatchObject([{ state: 'valid', consultation_number: 'WAPIAAAA1' }]);
+    const recheck = async () => (await (await post({ action: 'recheck', order_id: ORDER }, 'staff')).json()) as { no_answer?: boolean; vat: unknown };
+    register = failure('MS_UNAVAILABLE');
+    for (const stored of ['good', 'expired']) {
+      if (stored === 'expired') w.sqlite.exec(`UPDATE vat_checks SET expires_at = '2020-01-01T00:00:00Z'`);
+      expect(await recheck(), stored).toMatchObject({ no_answer: true, vat: { state: 'valid', consultation_number: 'WAPIAAAA1' } });
+      expect(rows('order_vat_checks'), stored).toEqual(before);
+    }
+    // A real answer replaces it; so does another number, which starts again.
+    register = INVALID;
+    const answered = await recheck();
+    expect(answered).toMatchObject({ vat: { state: 'invalid', reviewed_at: null } });
+    expect(answered.no_answer).toBeUndefined();
+    register = failure('MS_UNAVAILABLE');
+    w.sqlite.exec(`UPDATE customers SET vat_tax_id = 'DE999999999'`);
+    expect(await recheck()).toMatchObject({ no_answer: true, vat: { state: 'pending', number: 'DE999999999', checked_at: null } });
+    expect(await flaggedOrders(w.db)).toEqual([{ order_id: ORDER }]);
+  });
+
   it('it comes back in between: answered by the next tick', async () => {
     flag('vat_check');
     register = failure('TIMEOUT');
@@ -226,13 +274,25 @@ describe('the purchase order', () => {
     expect(await offer()).toEqual({ po: null });
     flag('po_terms', true, { payment_days: 30 });
     expect(await offer()).toEqual({ po: null });
-    expect(await (await allow(true)).json()).toMatchObject({ customer: { id: CUSTOMER, allowed: true, earlier_orders: 1 } });
+    expect(await (await allow(true)).json()).toMatchObject({ customer: { id: CUSTOMER, allowed: true, orders: 1 } });
     expect(await offer()).toEqual({ po: { payment_days: 30 } });
     expect((await allow('yes')).status).toBe(400);
     await allow(false);
     expect(await offer()).toEqual({ po: null });
     expect((await upload(PDF)).status).toBe(409);
     expect(w.sqlite.rows('SELECT changed_by FROM customer_po_terms')).toEqual([{ changed_by: UID.staff }]);
+  });
+
+  it('a customer without an order that stands cannot be allowed, and an old permission is worth nothing to him', async () => {
+    flag('po_terms', true, { payment_days: 30 });
+    await allow(true);
+    w.sqlite.exec(`UPDATE orders SET status = 'cancelled'`);
+    expect(await offer()).toEqual({ po: null });
+    expect((await accept({ po_number: '4500', payment_days: 30 })).ok).toBe(false);
+    expect((await allow(false)).status).toBe(200);
+    const r = await allow(true);
+    expect([r.status, await r.json()]).toEqual([409, { error: 'no_order_yet' }]);
+    expect(w.sqlite.rows('SELECT allowed FROM customer_po_terms')).toEqual([{ allowed: 0 }]);
   });
 
   it('a PDF or picture by its content, five at most, readable by staff and this customer only', async () => {

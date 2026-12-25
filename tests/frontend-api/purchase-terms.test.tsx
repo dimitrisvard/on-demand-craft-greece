@@ -3,6 +3,7 @@
 import { createElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { portalErrorText } from '@/components/customer-portal/portalQuote';
 import PurchaseCard from '@/components/shared/PurchaseCard';
 import { resetSiteFlags } from '@/lib/siteFlags';
@@ -165,9 +166,9 @@ describe('accepting in the portal', () => {
 describe('for staff', () => {
   const state = (o: Partial<StaffPurchase> = {}): StaffPurchase => ({
     vat_check: true, po_terms: true, order_id: 'o1',
-    vat: { state: 'invalid', given: 'DE1<b>', number: 'DE123456789', country: 'DE', checked_at: '2026-10-01T10:00:00Z', consultation_number: null, reviewed_at: null, register: null },
+    vat: { state: 'invalid', given: 'DE1<b>', number: 'DE123456789', country: 'DE', checked_at: '2026-10-01T10:00:00Z', consultation_number: null, attempts: 1, reviewed_at: null, register: null },
     terms: { po_number: '4500<img src=x>', payment_days: 30, accepted_at: '2026-10-01T10:00:00Z', file: { id: 'f1', name: 'po-1.pdf' } },
-    customer: { id: 'c1', allowed: false, changed_at: null, earlier_orders: 2 }, ...o,
+    customer: { id: 'c1', allowed: false, changed_at: null, orders: 2 }, ...o,
   });
 
   it('result, purchase order as text, and what can be done', async () => {
@@ -185,11 +186,31 @@ describe('for staff', () => {
     expect(button('I have looked at it')).toBeUndefined();
   });
 
+  it('a register that is silent: marked after the first question, and "Check again" says so', async () => {
+    const pending = (attempts: number) => state({ vat: { ...state().vat!, state: 'pending', checked_at: null, attempts } });
+    answers.staff = pending(0);
+    serve({});
+    await show(createElement(PurchaseCard, { orderId: 'o1' }));
+    expect(mounted!.container.textContent).not.toContain('before the invoice');
+    answers.staff = { ...pending(1), no_answer: true };
+    const [info, success] = [vi.spyOn(toast, 'info'), vi.spyOn(toast, 'success')];
+    await click(button('Check again'));
+    expect([info.mock.calls.length, success.mock.calls.length]).toEqual([1, 0]);
+    expect(mounted!.container.textContent).toContain('Look at the VAT number before the invoice is written.');
+  });
+
+  it('a customer without an order cannot be allowed', async () => {
+    answers.staff = state({ customer: { id: 'c1', allowed: false, changed_at: null, orders: 0 } });
+    serve({});
+    await show(createElement(PurchaseCard, { rfqId: ID }));
+    expect([box()!.disabled, mounted!.container.textContent!.includes('A first order is paid as usual.')]).toEqual([true, true]);
+  });
+
   it('the switch per customer; nothing at all while both flags are off and nothing is recorded', async () => {
     answers.staff = state({ vat: null, terms: null, order_id: null });
     serve({});
     await show(createElement(PurchaseCard, { rfqId: ID }));
-    expect(mounted!.container.textContent).toContain('Earlier orders of this customer: 2.');
+    expect(mounted!.container.textContent).toContain('Orders of this customer: 2.');
     await click(box()!);
     expect(JSON.parse(ours().at(-1)!.body!)).toEqual({ action: 'allow', rfq_id: ID, allowed: true });
     await mounted!.unmount();

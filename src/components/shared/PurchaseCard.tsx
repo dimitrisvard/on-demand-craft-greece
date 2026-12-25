@@ -5,7 +5,8 @@
 //     was recorded; what was agreed with an order stays visible when they are off.
 //   - The register's name and address stand next to the customer's own for a person to compare. The card changes no price and
 //     no VAT rate, and says so.
-//   - Whether an earlier order was paid is recorded nowhere: the switch per customer is a person's decision.
+//   - Whether an order was paid is recorded nowhere: the switch per customer is a person's decision. The server refuses it for a
+//     customer without any order.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -13,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CARD } from '@/components/dashboard/orders/opsStyles';
 import { fetchStaffPurchase, openPurchaseFile, staffPurchaseAction } from '@/lib/purchaseTerms';
-import { VAT_FLAGGED, VAT_STATE_LABELS } from '../../../workers/shared/src/business/vat-number';
+import { vatFlagged, VAT_STATE_LABELS } from '../../../workers/shared/src/business/vat-number';
 
 const when = (iso: string): string => `${iso.slice(0, 16).replace('T', ' ')} UTC`;
 
@@ -30,8 +31,10 @@ export default function PurchaseCard({ orderId, rfqId }: { orderId?: string; rfq
   const act = async (body: Record<string, unknown>, done: string) => {
     setBusy(true);
     try {
-      queries.setQueryData(queryKey, await staffPurchaseAction(body));
-      toast.success(done);
+      const state = await staffPurchaseAction(body);
+      queries.setQueryData(queryKey, state);
+      if (state.no_answer) toast.info('The EU register did not answer. Try again later.');
+      else toast.success(done);
     } catch {
       toast.error('That did not work. Reload the page and try again.');
     } finally {
@@ -39,7 +42,7 @@ export default function PurchaseCard({ orderId, rfqId }: { orderId?: string; rfq
     }
   };
   const { vat, terms, customer } = p;
-  const flagged = !!vat && VAT_FLAGGED.includes(vat.state) && !vat.reviewed_at;
+  const flagged = !!vat && vatFlagged(vat) && !vat.reviewed_at;
   const rows: Array<[string, string | null | undefined]> = [
     ['VAT number given', vat?.given || null],
     ['EU register', vat ? VAT_STATE_LABELS[vat.state] : null],
@@ -90,13 +93,13 @@ export default function PurchaseCard({ orderId, rfqId }: { orderId?: string; rfq
           <div className="border-t border-mh-rule pt-3">
             <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm">
               <input
-                type="checkbox" className="h-5 w-5 shrink-0 accent-[#0369A1]" checked={customer.allowed} disabled={busy} aria-describedby={note}
+                type="checkbox" className="h-5 w-5 shrink-0 accent-[#0369A1]" checked={customer.allowed} disabled={busy || (customer.orders === 0 && !customer.allowed)} aria-describedby={note}
                 onChange={(e) => void act({ action: 'allow', rfq_id: rfqId, allowed: e.target.checked }, 'Saved')}
               />
               This customer may pay by invoice against a purchase order
             </label>
             <p id={note} className="m-0 text-sm text-mh-muted">
-              {customer.earlier_orders === 0 ? 'No earlier order of this customer.' : `Earlier orders of this customer: ${customer.earlier_orders}.`} Whether one is paid is not recorded here: allow it only when you know that one is.
+              {customer.orders === 0 ? 'This customer has no order yet. A first order is paid as usual.' : `Orders of this customer: ${customer.orders}. Whether one is paid is not recorded here: allow it only when you know that one is.`}
             </p>
           </div>
         ) : <p className="m-0 border-t border-mh-rule pt-3 text-sm text-mh-muted">Payment against a purchase order can be allowed once the request belongs to a customer.</p>)}

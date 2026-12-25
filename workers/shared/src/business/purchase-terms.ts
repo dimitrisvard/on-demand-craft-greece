@@ -2,7 +2,8 @@
 // server, which decides, and by the portal, which only shows.
 //
 // Rules
-//   - Who may: a customer staff allowed (table customer_po_terms). Nothing in the database says that an order was paid.
+//   - Who may: a customer staff allowed (table customer_po_terms) who has an order that is not cancelled; a first order is
+//     paid as usual. Nothing in the database says that an order was paid.
 //   - po_number is the customer's own number and goes on the order, the order mail and the order PDF. It is the customer's
 //     free text, so it is short, one line, and only of letters, digits, spaces and . / _ # -; it never holds a web address.
 //     Every page still escapes it.
@@ -60,10 +61,15 @@ export interface StaffPurchase {
     country: string | null;
     checked_at: string | null;
     consultation_number: string | null;
+    /** Questions to the register so far, for vatFlagged(). */
+    attempts: number;
     reviewed_at: string | null;
     /** What the register returned, while it is kept. */
     register: { name: string | null; address: string | null } | null;
   } | null;
   terms: { po_number: string; payment_days: number; accepted_at: string; file: { id: string; name: string } | null } | null;
-  customer: { id: string; allowed: boolean; changed_at: string | null; earlier_orders: number } | null;
+  /** orders: those not cancelled. Without one the customer cannot be allowed. */
+  customer: { id: string; allowed: boolean; changed_at: string | null; orders: number } | null;
+  /** After "Check again": the register did not answer. */
+  no_answer?: boolean;
 }

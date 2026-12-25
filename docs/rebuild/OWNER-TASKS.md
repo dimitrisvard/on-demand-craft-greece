@@ -337,11 +337,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   2. Let a lawyer read `docs/roadmap/drafts/privacy-vat-check.md` and add the text to the privacy policy.
   3. Settings → Automation flags → **Check of EU VAT numbers**: switch it on. Your own VAT number is optional; with it every check gets a
      consultation number as proof.
-  4. When a number is wrong you get a message and the Monday report names it. Open the order, look, press **I have looked at it**.
+  4. When a number is wrong you get a message and the Monday report names it. When the register does not answer, the order says so at
+     once, the Monday report names it, and a message comes after about four days. Open the order, look, press **I have looked at it**.
   5. **Payment against a purchase order**: enter the days until payment. We propose no number. Then switch it on.
   6. Nobody can use it yet. Open a request of a customer who has paid an order before and tick **This customer may pay by invoice
      against a purchase order**. The system does not know who has paid; that is your decision.
-  7. Test with an account of your own: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
+     A customer without any order cannot be ticked.
+  7. Test with an account of your own that already has an order: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
 
 ## D. After each deploy (5 minutes)
 

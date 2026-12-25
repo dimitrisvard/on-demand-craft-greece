@@ -7,8 +7,9 @@
 //   GET  /file?file=<id>     the purchase order file, as a download: staff and the customer of the request
 //   POST { action: 'check_vat', rfq_id, vat_id?, country? }   customer or staff: { state: 'ok' | 'check' | 'skip' }
 //   POST /file?rfq=<id>&name=<file name>&size=<bytes>   the customer of the request; body = the file. { id, name }
-//   POST { action: 'allow', rfq_id, allowed }                 staff: may this customer pay against a purchase order
-//   POST { action: 'recheck' | 'reviewed', order_id }         staff
+//   POST { action: 'allow', rfq_id, allowed }                 staff: may this customer pay against a purchase order;
+//                                                             409 for one without an order that is not cancelled
+//   POST { action: 'recheck' | 'reviewed', order_id }         staff; no_answer: true when the register did not answer
 //
 // Rules
 //   - Somebody else's request, order or file answers 404, like one that does not exist. Partners are "somebody else".
@@ -54,26 +55,26 @@ async function loadRfq(db: Db, fc: FnContext, id: unknown): Promise<Rfq | null> 
   return rfq && (isStaff(fc) || owns(fc, rfq)) ? rfq : null;
 }
 
-async function staffState(db: Db, fc: FnContext, at: { order: string | null; rfq: string | null; customer: string | null }): Promise<StaffPurchase> {
+async function staffState(db: Db, fc: FnContext, at: { order: string | null; customer: string | null }): Promise<StaffPurchase> {
   const vat = at.order ? await one<OrderVatRow>(db, 'order_vat_checks', 'order_id', at.order) : null;
   const terms = at.order ? await one<Row & { po_number: string; payment_days: number; file_id: string | null; accepted_at: string }>(db, 'order_po_terms', 'order_id', at.order) : null;
   const file = terms?.file_id ? await one<PoFile>(db, 'po_files', 'id', terms.file_id, 'id,file_name') : null;
   const register = vat?.number ? await registerRow(db, vat.number) : null;
   const allowed = at.customer ? await one<Row & { allowed: boolean; changed_at: string }>(db, 'customer_po_terms', 'customer_id', at.customer) : null;
-  const orders = at.customer ? await db.select<{ id: string; status: string | null; rfq_id: string | null }>('orders', { columns: 'id,status,rfq_id', filters: [['customer_id', 'eq', at.customer]], limit: 200 }) : [];
+  const orders = at.customer ? await db.select<{ status: string | null }>('orders', { columns: 'status', filters: [['customer_id', 'eq', at.customer]], limit: 200 }) : [];
   return {
     vat_check: (await readFlag(fc.env, VAT_FLAG)).enabled,
     po_terms: (await readFlag(fc.env, 'portal.po_terms')).enabled,
     order_id: at.order,
     vat: vat
       ? {
-          state: vat.state, given: vat.given, number: vat.number, country: vat.country, checked_at: vat.checked_at, consultation_number: vat.consultation_number, reviewed_at: vat.reviewed_at,
+          state: vat.state, given: vat.given, number: vat.number, country: vat.country, checked_at: vat.checked_at, consultation_number: vat.consultation_number, attempts: vat.attempts, reviewed_at: vat.reviewed_at,
           register: register && (register.name || register.address) ? { name: register.name, address: register.address } : null,
         }
       : null,
     terms: terms ? { po_number: terms.po_number, payment_days: terms.payment_days, accepted_at: terms.accepted_at, file: file ? { id: file.id, name: file.file_name } : null } : null,
     customer: at.customer
-      ? { id: at.customer, allowed: allowed?.allowed === true, changed_at: allowed?.changed_at ?? null, earlier_orders: orders.filter((o) => o.status !== 'cancelled' && o.id !== at.order && (at.rfq === null || o.rfq_id !== at.rfq)).length }
+      ? { id: at.customer, allowed: allowed?.allowed === true, changed_at: allowed?.changed_at ?? null, orders: orders.filter((o) => o.status !== 'cancelled').length }
       : null,
   };
 }
@@ -81,12 +82,12 @@ async function staffState(db: Db, fc: FnContext, at: { order: string | null; rfq
 /** The order the acceptance of this request wrote: the first one. */
 async function stateOfRfq(db: Db, fc: FnContext, rfq: Rfq): Promise<StaffPurchase> {
   const [order] = await db.select<{ id: string }>('orders', { columns: 'id', filters: [['rfq_id', 'eq', rfq.id]], order: [{ column: 'created_at', ascending: true }], limit: 1 });
-  return staffState(db, fc, { order: order?.id ?? null, rfq: rfq.id, customer: rfq.customer_id });
+  return staffState(db, fc, { order: order?.id ?? null, customer: rfq.customer_id });
 }
 
 async function stateOfOrder(db: Db, fc: FnContext, id: string): Promise<StaffPurchase | null> {
-  const order = await one<Row & { id: string; rfq_id: string | null; customer_id: string | null }>(db, 'orders', 'id', id, 'id,rfq_id,customer_id');
-  return order ? staffState(db, fc, { order: order.id, rfq: order.rfq_id, customer: order.customer_id }) : null;
+  const order = await one<Row & { id: string; customer_id: string | null }>(db, 'orders', 'id', id, 'id,customer_id');
+  return order ? staffState(db, fc, { order: order.id, customer: order.customer_id }) : null;
 }
 
 async function sendFile(db: Db, fc: FnContext, id: unknown): Promise<Response> {
@@ -161,19 +162,23 @@ async function staffAction(db: Db, fc: FnContext, body: Record<string, unknown>)
     if (!rfq) return refuse(404, 'not_found');
     if (typeof body.allowed !== 'boolean') return refuse(400, 'bad_value');
     if (!rfq.customer_id) return refuse(409, 'no_customer');
+    if (body.allowed && (await stateOfRfq(db, fc, rfq)).customer?.orders === 0) return refuse(409, 'no_order_yet');
     await db.insert('customer_po_terms', { customer_id: rfq.customer_id, allowed: body.allowed, changed_by: by, changed_at: at }, { onConflict: ['customer_id'], ignoreDuplicates: false });
     return answer(200, await stateOfRfq(db, fc, rfq));
   }
   const id = uuid(body.order_id);
   if (!id) return refuse(404, 'not_found');
+  let silent = false;
   if (body.action === 'recheck') {
     if (!(await readFlag(fc.env, VAT_FLAG)).enabled) return refuse(409, 'switched_off');
-    if (!(await checkAgain(fc.env, db, id, fc.now()))) return refuse(404, 'not_found');
+    const outcome = await checkAgain(fc.env, db, id, fc.now());
+    if (outcome === 'not_found') return refuse(404, 'not_found');
+    silent = outcome === 'no_answer';
   } else if (body.action === 'reviewed') {
     await db.update('order_vat_checks', { reviewed_at: at, reviewed_by: by }, { filters: [['order_id', 'eq', id]] });
   } else return refuse(400, 'bad_action');
   const state = await stateOfOrder(db, fc, id);
-  return state ? answer(200, state) : refuse(404, 'not_found');
+  return state ? answer(200, silent ? { ...state, no_answer: true } : state) : refuse(404, 'not_found');
 }
 
 export async function purchaseTerms(request: Request, rest: string, fc: FnContext): Promise<Response> {

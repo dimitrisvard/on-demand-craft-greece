@@ -15,7 +15,10 @@
 //     of the register stay there for staff to compare, 30 days at most; the order keeps result, date and consultation number.
 //   - The queue consumer asks nobody: it takes the answer the acceptance left behind, else the row waits for the next tick
 //     of the dispatcher (at most ten minutes), so the mails about the order never wait for the register.
-//   - No answer: asked again after RETRY_MINUTES, then 'unanswered' and the owner hears of it.
+//   - No answer: marked for staff on the order and in the report from the first silence on (vatFlagged), asked again after
+//     RETRY_MINUTES, then 'unanswered' and the owner gets a message. An answer clears the mark, or sets it anew when the number
+//     is wrong, also after somebody has looked at the order meanwhile.
+//   - An answer an order has is replaced by a newer answer only, never by silence.
 //   - The number is the one on the customer record, where the invoice address is; without one there, that of the request.
 //   - Log lines: order id, state and code.
 
@@ -24,7 +27,7 @@ import { readVatNumber, VAT_FLAGGED } from '../../../shared/src/business/vat-num
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
-import type { Db, Row } from '../db/postgrest';
+import type { Db, Filter, Row } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { notifyVia } from '../notify/index';
 import type { Ports } from '../ports/index';
@@ -177,12 +180,13 @@ async function askFor(env: OpsEnv, ports: Ports, row: OrderVatRow, d: VatDeps): 
   const attempts = Number(row.attempts) + 1;
   const pause = RETRY_MINUTES[attempts - 1];
   const patch: Row = answer
-    ? { state: answer.result, checked_at: answer.checked_at, consultation_number: answer.consultation_number, attempts, next_attempt_at: null }
+    ? { state: answer.result, checked_at: answer.checked_at, consultation_number: answer.consultation_number, attempts, next_attempt_at: null, reviewed_at: null, reviewed_by: null }
     : pause === undefined
       ? { state: 'unanswered', attempts, next_attempt_at: null }
       : { attempts, next_attempt_at: new Date(now.getTime() + pause * MINUTE).toISOString() };
-  const changed = await ports.db.update('order_vat_checks', patch, { filters: [['order_id', 'eq', row.order_id], ['state', 'eq', 'pending'], ['number', 'eq', String(row.number)]], returning: 'order_id' });
-  if (changed.length > 0 && patch.state) await tell(env, ports, row.order_id, patch.state as VatState);
+  const changed = await ports.db.update('order_vat_checks', patch, { filters: [['order_id', 'eq', row.order_id], ['state', 'eq', 'pending'], ['number', 'eq', String(row.number)]], returning: 'order_id,reviewed_at' });
+  // Somebody who has looked at the order meanwhile knows that there was no answer.
+  if (changed.length > 0 && patch.state && !changed[0].reviewed_at) await tell(env, ports, row.order_id, patch.state as VatState);
   return answer !== null;
 }
 
@@ -213,22 +217,31 @@ export async function sweepVat(env: OpsEnv, ports: Ports, now: Date, d: VatDeps 
   return done;
 }
 
-/** The number may have been corrected since; the old review no longer counts. Staff wait for this one. */
-export async function checkAgain(env: OpsEnv, db: Db, orderId: string, now: Date, d: VatDeps = {}): Promise<boolean> {
+/**
+ * Staff wait for this one. The number may have been corrected since: then the row starts again and the old review no longer
+ * counts. While the register is silent about the number the row is about, the row stays as it is, review included: date and
+ * consultation number of an earlier answer are the proof that belongs to the order.
+ */
+export async function checkAgain(env: OpsEnv, db: Db, orderId: string, now: Date, d: VatDeps = {}): Promise<'done' | 'no_answer' | 'not_found'> {
   const order = await orderOf(db, orderId);
-  if (!order) return false;
+  if (!order) return 'not_found';
   const known = await knownVat(db, order.customer_id, order.rfq_id);
-  if (known.number.kind === 'eu') await lookUp(env, db, known.number.number, now, d, true);
+  const number = known.number.kind === 'eu' ? known.number.number : null;
+  const silent = number !== null && (await lookUp(env, db, number, now, d, true)) === null;
   const row = await firstState(db, known, now);
+  if (silent) {
+    const [old] = await db.select<OrderVatRow>('order_vat_checks', { filters: [['order_id', 'eq', orderId]], limit: 1 });
+    if (old?.number === number && (old.checked_at !== null || row.state === 'pending')) return 'no_answer';
+  }
   const next = row.state === 'pending' ? { next_attempt_at: new Date(now.getTime() + RETRY_MINUTES[0] * MINUTE).toISOString(), attempts: 1 } : {};
   await db.insert('order_vat_checks', { order_id: orderId, ...row, ...next, reviewed_at: null, reviewed_by: null, created_at: now.toISOString() }, { onConflict: ['order_id'], ignoreDuplicates: false });
-  return true;
+  return silent && row.state === 'pending' ? 'no_answer' : 'done';
 }
 
+/** Wrong numbers first, then those the register has not answered for (vatFlagged). */
 export async function flaggedOrders(db: Db): Promise<Array<{ order_id: string }>> {
-  const rows = await db.select<{ order_id: string }>('order_vat_checks', {
-    columns: 'order_id', filters: [['state', 'in', [...VAT_FLAGGED]], ['reviewed_at', 'is', null]], order: [{ column: 'created_at', ascending: true }], limit: 100,
-  });
+  const open = (filters: Filter[]) => db.select<{ order_id: string }>('order_vat_checks', { columns: 'order_id', filters: [...filters, ['reviewed_at', 'is', null]], order: [{ column: 'created_at', ascending: true }], limit: 100 });
+  const rows = [...(await open([['state', 'in', [...VAT_FLAGGED]]])), ...(await open([['state', 'eq', 'pending'], ['attempts', 'gte', 1]]))].slice(0, 100);
   if (rows.length === 0) return [];
   const live = new Set((await db.select<{ id: string; status: string | null }>('orders', { columns: 'id,status', filters: [['id', 'in', rows.map((r) => r.order_id)]], limit: rows.length })).filter((o) => o.status !== 'cancelled').map((o) => o.id));
   return rows.filter((r) => live.has(r.order_id));

@@ -38,6 +38,16 @@ describe('readVatNumber', () => {
     expect(readVatNumber('XI123456789', 'United Kingdom')).toEqual(eu('XI', 'XI123456789'));
   });
 
+  it('they stay outside with a billing address whose own numbers have a loose form', () => {
+    for (const country of ['France', 'Netherlands', 'Germany', 'Spain', '']) {
+      for (const [given, code] of [['GB123456789', 'GB'], ['GB 123 456 789 012', 'GB'], ['NO123456789', 'NO'], ['NO 123 456 789 MVA', 'NO'], ['CHE123456789', 'CH'], ['CHE-123.456.789 TVA', 'CH']]) {
+        expect(readVatNumber(given, country), `${given} ${country}`).toEqual({ kind: 'outside', country: code });
+      }
+    }
+    expect(readVatNumber('XX123456789', 'France')).toEqual(eu('FR', 'FRXX123456789'));
+    expect(readVatNumber('123456789B01', 'Netherlands')).toEqual(eu('NL', 'NL123456789B01'));
+  });
+
   it('a wrong form and nothing at all', () => {
     expect(readVatNumber('DE12345', 'Germany')).toEqual({ kind: 'bad_form', country: 'DE' });
     expect(readVatNumber('123/456/78901', 'Germany')).toEqual({ kind: 'bad_form', country: 'DE' });

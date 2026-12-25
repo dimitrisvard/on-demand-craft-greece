@@ -5,10 +5,11 @@ import { addUser, attempt, makeWorld, user, type World } from './harness';
 
 const id = (n: number) => `d8000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const [UID, STAFF, CUST, RFQ, FILE] = [1, 2, 3, 4, 5].map(id);
+const EARLIER = id(30);
 const TERMS = { po_number: '4500012345', payment_days: 30 };
 const parts = JSON.stringify([{ product_name: 'Part 1', quantity: 2, unit_price: 50, total_price: 100 }]);
 
-async function world(o: { on?: boolean; days?: unknown; allowed?: boolean | null } = {}): Promise<World> {
+async function world(o: { on?: boolean; days?: unknown; allowed?: boolean | null; earlier?: string | null } = {}): Promise<World> {
   const w = makeWorld();
   addUser(w, UID, 'cust@example.test', ['customer']);
   addUser(w, STAFF, 'staff@example.test', ['sales_rep']);
@@ -16,12 +17,15 @@ async function world(o: { on?: boolean; days?: unknown; allowed?: boolean | null
   w.exec(`INSERT INTO "rfqs" ("id", "company_name", "rfq_number", "status", "customer_id", "parts_details", "currency") VALUES ('${RFQ}', 'Cust', 'RFQ-06122026-7', 'sent', '${CUST}', '${parts}', 'EUR')`);
   w.exec(`UPDATE "feature_flags" SET "enabled" = ${o.on === false ? 0 : 1}, "value" = '${JSON.stringify({ payment_days: o.days === undefined ? 30 : o.days })}' WHERE "key" = 'portal.po_terms'`);
   if (o.allowed !== null) await w.insert('customer_po_terms', { customer_id: CUST, allowed: o.allowed ?? true, changed_by: STAFF, changed_at: w.now.toISOString() });
+  if (o.earlier !== null) await w.insert('orders', { id: EARLIER, title: 'Earlier', customer_id: CUST, status: o.earlier ?? 'delivered' });
   return w;
 }
+/** Without the earlier order of the customer. */
+const orders = (w: World) => w.rows('orders', `"id" <> '${EARLIER}'`);
 const customer = (w: World) => w.ctx(user(UID, 'cust@example.test'), { customerIds: [CUST] });
 const accept = (w: World, p_terms?: unknown) => attempt(() => w.rpc('quote_accept', { p_rfq_id: RFQ, ...(p_terms === undefined ? {} : { p_terms }) }, customer(w), 'rest')) as Promise<Array<Record<string, unknown>> & { error?: { message: string } }>;
 const file = (w: World, days = 0, rfq_id = RFQ, n = FILE) => w.insert('po_files', { id: n, rfq_id, object_name: `po/${n}`, file_name: 'po.pdf', content_type: 'application/pdf', size: 1, sha256: 'x', created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
-const nothingWritten = (w: World) => expect([w.rows('orders').length, w.rows('order_po_terms').length, w.rows('rfqs')[0].status]).toEqual([0, 0, 'sent']);
+const nothingWritten = (w: World) => expect([orders(w).length, w.rows('order_po_terms').length, w.rows('rfqs')[0].status]).toEqual([0, 0, 'sent']);
 
 describe('quote_accept with a purchase order', () => {
   it('the seed is off and has no term', () => {
@@ -38,18 +42,18 @@ describe('quote_accept with a purchase order', () => {
     expect(await accept(w, TERMS)).toMatchObject([{ order_id: first.order_id, created: false }]);
     expect(await accept(w)).toMatchObject([{ order_id: first.order_id, created: false }]);
     expect((await accept(w, { ...TERMS, po_number: '9' })).error?.message).toBe('This quote is already accepted with other payment terms.');
-    expect([w.rows('orders').length, w.rows('order_po_terms').length]).toEqual([1, 1]);
+    expect([orders(w).length, w.rows('order_po_terms').length]).toEqual([1, 1]);
   });
 
   it('two calls at once write one order with one set of terms', async () => {
     const w = await world();
     const both = await Promise.all([accept(w, TERMS), accept(w, { ...TERMS, po_number: 'B-2' })]);
-    expect([w.rows('orders').length, w.rows('order_po_terms').length]).toEqual([1, 1]);
+    expect([orders(w).length, w.rows('order_po_terms').length]).toEqual([1, 1]);
     expect(both.filter((r) => Array.isArray(r))).toHaveLength(1);
   });
 
-  it('only for a customer staff allowed, with the flag on and a term entered: decided by the server', async () => {
-    for (const o of [{ on: false }, { days: null }, { days: 0 }, { allowed: false }, { allowed: null }] as const) {
+  it('only for a customer staff allowed who has an order that stands, with the flag on and a term entered: decided by the server', async () => {
+    for (const o of [{ on: false }, { days: null }, { days: 0 }, { allowed: false }, { allowed: null }, { earlier: null }, { earlier: 'cancelled' }] as const) {
       const w = await world(o);
       expect((await accept(w, TERMS)).error?.message, JSON.stringify(o)).toBe('Payment by purchase order is not available for this account.');
       nothingWritten(w);
