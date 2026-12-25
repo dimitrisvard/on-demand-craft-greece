@@ -439,6 +439,31 @@ describe('consent on the Resend path (roadmap WP 6.2)', () => {
     expect(events(h)).toEqual([['bounced', 'no_consent'], ['bounced', 'no_consent']]);
   });
 
+  it('an accepted non-disclosure agreement and an address left in the chat are no consent to campaigns', async () => {
+    const h = marketingHarness();
+    seedCampaign(h, { subscribers: 2, noConsent: [1, 2] });
+    h.db.seed('consents', [
+      { id: 'c0c0c0c0-0000-4000-8000-000000000103', email: email(1), purpose: 'nda', granted: true, source: 'quote_form', text_version: 'nda_v1.en', created_at: '2026-02-01T00:00:00.000Z' },
+    ]);
+    h.db.seed('chat_sessions', [
+      { id: 'c0c0c0c0-0000-4000-8000-000000000104', token_sha256: 'a', language: 'en', contact_email: email(2), contact_consent: 'chat_contact_v1.en', contact_at: '2026-02-01T00:00:00.000Z' },
+    ]);
+    await h.consume((await queued(h)).map((b) => message(b)));
+    expect(h.resend).toEqual([]);
+    expect(events(h)).toEqual([['bounced', 'no_consent'], ['bounced', 'no_consent']]);
+  });
+
+  it('an accepted agreement does not hide an earlier yes to marketing', async () => {
+    const h = marketingHarness();
+    seedCampaign(h, { subscribers: 1 });
+    h.db.seed('consents', [
+      ...h.rows('consents'),
+      { id: 'c0c0c0c0-0000-4000-8000-000000000105', email: email(1), purpose: 'nda', granted: true, source: 'quote_form', text_version: 'nda_v1.en', created_at: '2027-02-01T00:00:00.000Z' },
+    ]);
+    await h.consume((await queued(h)).map((b) => message(b)));
+    expect(h.resend).toHaveLength(1);
+  });
+
   it('a failed read is repeated, not taken for a no', async () => {
     const h = marketingHarness();
     seedCampaign(h, { subscribers: 1 });

@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Upload, X, CheckCircle, Loader2 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { Button } from '../../components/ui/button';
-import { uploadRfqFile } from '../../utils/rfqFileStorage';
+import { preparedForUpload, SKETCH_EXTENSIONS, uniqueNames } from '../../lib/pictures';
+import { useSiteFlag } from '../../lib/siteFlags';
+import { getRfqFiles, uploadRfqFile } from '../../utils/rfqFileStorage';
 
 interface RfqFileUploadProps {
   rfqId: string;
@@ -25,10 +27,23 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{[key: string]: number}>({});
   const { toast } = useToast();
+  // Sketches and photos (roadmap WP 2.6).
+  const sketches = useSiteFlag('quote.sketch_upload').on;
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      const newFiles = Array.from(e.target.files);
+      let newFiles = Array.from(e.target.files);
+      if (sketches) {
+        // Busy from here on: a second choice would not know the names of this one yet.
+        setIsUploading(true);
+        const [prepared, stored] = await Promise.all([preparedForUpload(newFiles), getRfqFiles(rfqId, partId)]).finally(() => setIsUploading(false));
+        // An upload by staff replaces a stored file of the same name.
+        newFiles = uniqueNames(prepared.files, stored.map((f) => f.file_name));
+        if (prepared.refused.length) {
+          toast({ title: 'Not a photo', description: `${prepared.refused.join(', ')}: this file cannot be read as a photo.`, variant: 'destructive' });
+        }
+        if (!newFiles.length) return;
+      }
       console.log(`Selected ${newFiles.length} files:`, newFiles.map(f => `${f.name} (${f.size} bytes)`));
       
       setFiles(newFiles);
@@ -165,7 +180,7 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
           multiple
           onChange={handleFileChange}
           disabled={isUploading}
-          accept=".pdf,.stl,.step,.stp,.igs,.iges,.obj,.dxf,.dwg,.png,.jpg,.jpeg,.tiff"
+          accept={`.pdf,.stl,.step,.stp,.igs,.iges,.obj,.dxf,.dwg,.png,.jpg,.jpeg,.tiff${sketches ? SKETCH_EXTENSIONS.map((x) => `,.${x}`).join('') : ''}`}
         />
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-[10px] bg-mh-tint text-mh-teal"><Upload className="h-6 w-6" aria-hidden="true" /></span>
         <p className="mt-3 text-sm font-semibold text-mh-graphite">

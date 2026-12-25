@@ -5,11 +5,12 @@ import { escapeHtml, renderFooterLinks, renderBreadcrumbs } from './common';
 import { breadcrumbSchema, faqPageSchemaFromRow } from '../schema';
 import { contentPageView } from '../labels/contentPageLabels';
 import { renderContentView } from './contentPage';
-import { quotePageCopy } from '../labels/quoteLabels';
+import { quotePageCopy, sketchCopy } from '../labels/quoteLabels';
 
 type SimpleType = 'about' | 'contact' | 'quote' | 'our-work';
 
-export function renderSimplePage(lang: Lang, type: SimpleType): { bodyHtml: string; jsonLd: string[] } {
+/** `sketches`: quote.sketch_upload is on (quote page only). */
+export function renderSimplePage(lang: Lang, type: SimpleType, sketches = false): { bodyHtml: string; jsonLd: string[] } {
   // About, contact and our work without a content_pages row: the same view model the React pages render with
   // no row, so H1 and H2s match (rebuild step p4-content-pages).
   if (type !== 'quote') {
@@ -19,7 +20,9 @@ export function renderSimplePage(lang: Lang, type: SimpleType): { bodyHtml: stri
   }
   // The quote page (rebuild step p5-quote-design): the same copy as src/pages/Quote.tsx and the first form step,
   // so H1 and the ordered H2s (first step, questions) match the visible page.
-  const c = quotePageCopy((k, d) => t(lang, k, d));
+  const c = quotePageCopy((k, d) => t(lang, k, d), sketches);
+  const sketch = sketchCopy((k, d) => t(lang, k, d));
+  const sketchHtml = sketches ? `\n    <p><strong>${escapeHtml(sketch.title)}</strong> ${escapeHtml(sketch.text)}</p>` : '';
   const title = t(lang, 'seo_quote_title', 'Get a Quote');
   const crumbs = [
     { label: t(lang, 'home', 'Home'), href: localizedPath(lang, 'homepage') },
@@ -35,7 +38,7 @@ export function renderSimplePage(lang: Lang, type: SimpleType): { bodyHtml: stri
 ${renderBreadcrumbs(lang, crumbs)}
   <section>
     <h2>${escapeHtml(c.stepPartsTitle)}</h2>
-    <p>${escapeHtml(c.stepPartsIntro)}</p>
+    <p>${escapeHtml(c.stepPartsIntro)}</p>${sketchHtml}
   </section>
   <section>
     <h2>${escapeHtml(c.faq.title)}</h2>

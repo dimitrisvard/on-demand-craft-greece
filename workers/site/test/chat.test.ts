@@ -134,11 +134,31 @@ describe('switched on', () => {
   });
 
   it('answers a preflight and other methods with 405', async () => {
-    for (const method of ['OPTIONS', 'GET', 'PUT', 'DELETE']) {
+    for (const method of ['OPTIONS', 'HEAD', 'PUT', 'DELETE']) {
       const r = await send(post(BODY, {}, method));
       expect(r.status).toBe(405);
       expect(r.headers.get('access-control-allow-origin')).toBeNull();
     }
+  });
+
+  it('GET: hands the page over and nothing about the visitor; another website, a burst and a missing service are refused', async () => {
+    const get = (headers: Record<string, string> = {}, e = env({ API_RATE_LIMIT_BULK: { limit: async ({ key }: { key: string }) => { limited.push(key); return { success: true }; } } } as unknown as Partial<Env>)) =>
+      send(new Request(`${URL_}?page=%2Fen%2Fblog%2Fwalls&x=1`, { headers: { 'CF-Connecting-IP': IP, Cookie: 'a=b', ...headers } }), e);
+    answer = () => new Response('{"v":1,"questions":["How thin?"]}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } });
+    const r = await get({ 'Sec-Fetch-Site': 'same-origin' });
+    expect([r.status, await r.json(), r.headers.get('cache-control')]).toEqual([200, { v: 1, questions: ['How thin?'] }, 'public, max-age=300']);
+    const [{ request, call }] = calls;
+    expect([request.method, new URL(request.url).search, [...request.headers.keys()]]).toEqual(['GET', '?page=%2Fen%2Fblog%2Fwalls', []]);
+    expect(call).toMatchObject({ endpoint: 'chat', action: 'get', principal: { class: 'ANON' } });
+    expect(call.chat).toBeUndefined();
+    expect(limited).toEqual([`chat-questions:${IP}`]);
+    expect(up.siteverifyCalls).toHaveLength(0);
+    calls = [];
+    expect((await get({ 'Sec-Fetch-Site': 'cross-site' })).status).toBe(403);
+    expect((await get({ Origin: 'https://evil.example' })).status).toBe(403);
+    expect((await get({}, env({ API_RATE_LIMIT_BULK: { limit: async () => ({ success: false }) } } as unknown as Partial<Env>))).status).toBe(429);
+    expect((await get({}, env())).status).toBe(503);
+    expect(calls).toEqual([]);
   });
 
   it('refuses a form post, broken JSON and a long body', async () => {

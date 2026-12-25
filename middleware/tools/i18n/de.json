@@ -17,11 +17,13 @@
     "range": "{from} bis {to}",
     "quote": "Angebot mit diesen Werten anfragen",
     "quoteHint": "Ihre Eingaben werden in das Anfrageformular übernommen.",
+    "quoteHintQuantity": "Nur die Stückzahl wird in das Anfrageformular übernommen, nicht Ihre Beträge.",
     "from": "Aus dem Rechner",
     "ctaTitle": "Soll das Teil gefertigt werden?",
     "ctaText": "Senden Sie uns Ihre Zeichnung oder Ihr 3D-Modell. Sie erhalten ein Angebot für Ihr Teil direkt vom Hersteller.",
     "contact": "Mit einem Techniker sprechen",
-    "notOffer": "Das ist eine Schätzung, kein Angebot."
+    "notOffer": "Das ist eine Schätzung, kein Angebot.",
+    "article": "Rechner zum Thema"
   },
   "families": {
     "steel": "Stahl",
@@ -35,7 +37,95 @@
   "words": {
     "clearance": "Spielpassung",
     "transition": "Übergangspassung",
-    "interference": "Übermaßpassung"
+    "interference": "Übermaßpassung",
+    "transverse": "Quer",
+    "parallel": "Längs",
+    "from_mm": "Millimeter",
+    "from_inch": "Zoll",
+    "from_fraction": "Zollbruch",
+    "from_gauge": "Gauge-Nummer",
+    "gauge_steel": "Stahl",
+    "gauge_stainless": "Edelstahl",
+    "gauge_aluminium": "Aluminium",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "N-Klasse",
+    "from_cutting_speed": "Schnittgeschwindigkeit",
+    "from_spindle_speed": "Drehzahl",
+    "fit_fine": "Fein",
+    "fit_medium": "Mittel",
+    "fit_coarse": "Grob",
+    "own_value": "Eigener Wert",
+    "round_bar": "Rundstab",
+    "square_bar": "Vierkantstab",
+    "flat_bar": "Flachstab",
+    "hex_bar": "Sechskantstab",
+    "round_tube": "Rundrohr",
+    "rect_tube": "Rechteckrohr",
+    "plate": "Platte oder Blech",
+    "item_taper_pin": "Kegelstift",
+    "item_parallel_pin": "Zylinderstift",
+    "item_slotted_cheese": "Zylinderschraube mit Schlitz",
+    "item_slotted_pan": "Flachkopfschraube mit Schlitz",
+    "item_split_pin": "Splint",
+    "item_washer": "Scheibe",
+    "item_spring_washer": "Federring",
+    "item_thin_nut": "Flache Sechskantmutter",
+    "item_retaining_ring": "Sicherungsring für Wellen",
+    "item_coach_bolt": "Flachrundschraube mit Vierkantansatz",
+    "item_socket_cap": "Zylinderschraube mit Innensechskant",
+    "item_set_screw": "Gewindestift mit Innensechskant",
+    "item_hex_bolt": "Sechskantschraube mit Schaft",
+    "item_hex_screw": "Sechskantschraube, Gewinde bis Kopf",
+    "item_hex_nut": "Sechskantmutter",
+    "item_slotted_countersunk": "Senkschraube mit Schlitz",
+    "item_cross_countersunk": "Senkschraube mit Kreuzschlitz",
+    "item_lock_nut": "Mutter mit Klemmteil",
+    "item_spring_pin": "Spannstift",
+    "item_toothed_washer": "Zahnscheibe",
+    "item_flange_bolt": "Sechskantschraube mit Flansch",
+    "item_flange_nut": "Sechskantmutter mit Flansch",
+    "item_tapping_screw": "Blechschraube",
+    "item_cross_pan": "Flachkopfschraube mit Kreuzschlitz",
+    "item_socket_countersunk": "Senkschraube mit Innensechskant",
+    "item_large_washer": "Große Scheibe",
+    "no_iso": "Keine in den verwendeten Listen",
+    "use_frames": "Gestelle und Schweißkonstruktionen",
+    "use_shafts": "Wellen und Bolzen",
+    "use_gear_shafts": "Zahnräder und hoch belastete Wellen",
+    "use_food": "Lebensmitteltechnik und Gehäuse",
+    "use_turned": "Drehteile",
+    "use_marine": "Schiffbau und Chemieanlagen",
+    "use_tanks": "Tanks und Fahrzeugaufbauten",
+    "use_housings": "Gehäuse und Halter",
+    "use_machine_parts": "Maschinenteile und Rahmen",
+    "use_light_strong": "leichte Teile unter hoher Last",
+    "use_busbars": "Stromschienen und Kontakte",
+    "use_formed": "Umformteile und Federn",
+    "use_fittings": "Armaturen und Drehteile",
+    "use_aerospace": "Luftfahrt und Motorsport",
+    "use_sliding": "Zahnräder und Gleitteile",
+    "use_hot_seals": "Dichtungen und Teile für hohe Temperatur",
+    "use_prototypes": "Prototypen und Kleinserien",
+    "machining": "Zerspanung",
+    "sheet_metal": "Blechbearbeitung",
+    "moulding": "Spritzguss",
+    "printing_3d": "3D-Druck",
+    "cnc-milling": "CNC-Fräsen",
+    "turning": "CNC-Drehen",
+    "sheet-metal": "Blechbearbeitung",
+    "laser-cutting": "Laserschneiden",
+    "3d-printing": "3D-Druck",
+    "injection-molding": "Spritzguss",
+    "by_size": "Maße des Rohteils",
+    "by_weight": "Gewicht des Rohteils",
+    "no_finish": "Keine Behandlung",
+    "anodizing": "Eloxieren",
+    "powder-coating": "Pulverbeschichten",
+    "galvanizing": "Feuerverzinken",
+    "black-finishing": "Brünieren",
+    "passivating": "Passivieren",
+    "nickel-plating": "Vernickeln"
   },
   "labels": {
     "thickness_mm": "Blechdicke",
@@ -73,7 +163,118 @@
     "pitch_diameter_mm": "Flankendurchmesser (d₂)",
     "minor_diameter_mm": "Kerndurchmesser (d₁)",
     "root_diameter_mm": "Kerndurchmesser Bolzen (d₃)",
-    "stress_area_mm2": "Spannungsquerschnitt (Aₛ)"
+    "stress_area_mm2": "Spannungsquerschnitt (Aₛ)",
+    "linear_class": "Toleranzklasse für Längenmaße",
+    "geometric_class": "Toleranzklasse für Form und Lage",
+    "linear_tolerance_mm": "Grenzabmaß",
+    "size_limits_mm": "Kleinstmaß und Größtmaß",
+    "edge_tolerance_mm": "Rundung und Fase",
+    "angle_tolerance": "Winkel",
+    "flatness_mm": "Geradheit und Ebenheit",
+    "perpendicularity_mm": "Rechtwinkligkeit",
+    "symmetry_mm": "Symmetrie",
+    "runout_mm": "Lauf",
+    "tensile_mpa": "Zugfestigkeit (Rm)",
+    "bend_length_mm": "Biegelänge",
+    "die_opening_mm": "Gesenkweite (V)",
+    "force_kn": "Biegekraft",
+    "force_per_metre_kn": "Kraft pro Meter",
+    "die_suggested_mm": "Übliche Gesenkweite",
+    "formed_radius_mm": "Innenradius, der entsteht",
+    "min_leg_mm": "Kürzester Schenkel, außen",
+    "bend_grade": "Werkstoff",
+    "bend_direction": "Biegelinie zur Walzrichtung",
+    "min_radius_mm": "Kleinster Innenradius",
+    "radius_factor": "Radius geteilt durch Dicke",
+    "hole_distance_mm": "Lochrand bis Biegung, mindestens",
+    "convert_from": "Umrechnen von",
+    "length_in_mm": "Länge in mm",
+    "length_in_inch": "Länge in Zoll",
+    "inch_whole": "Ganze Zoll",
+    "inch_top": "Zähler",
+    "inch_bottom": "Nenner",
+    "gauge_system": "Gauge für",
+    "gauge": "Gauge-Nummer",
+    "result_mm": "Millimeter",
+    "result_inch": "Zoll",
+    "result_fraction": "Nächster Bruch",
+    "fraction_error_mm": "Abweichung des Bruchs",
+    "n_grade": "N-Klasse",
+    "tool_diameter_mm": "Werkzeugdurchmesser",
+    "cutting_speed_m_min": "Schnittgeschwindigkeit",
+    "spindle_speed_rpm": "Drehzahl",
+    "teeth": "Zähnezahl",
+    "feed_per_tooth_mm": "Vorschub pro Zahn",
+    "depth_mm": "Schnitttiefe",
+    "width_cut_mm": "Schnittbreite",
+    "feed_mm_min": "Vorschubgeschwindigkeit",
+    "removal_cm3_min": "Zeitspanvolumen",
+    "hardness_scale": "Skala",
+    "hardness_value": "Wert",
+    "screw_size": "Schraubengröße",
+    "hole_fit": "Ausführung",
+    "clearance_hole_mm": "Durchgangsloch",
+    "counterbore_diameter_mm": "Durchmesser der Zylindersenkung",
+    "counterbore_depth_mm": "Tiefe der Zylindersenkung",
+    "countersink_diameter_mm": "Durchmesser der Kegelsenkung",
+    "strength_class": "Festigkeitsklasse",
+    "friction": "Reibungszahl (µ)",
+    "torque_nm": "Anziehdrehmoment",
+    "preload_kn": "Vorspannkraft",
+    "alpha_um_m_k": "Ausdehnungskoeffizient (α)",
+    "from_c": "Anfangstemperatur",
+    "to_c": "Endtemperatur",
+    "change_mm": "Längenänderung",
+    "new_length_mm": "Neue Länge",
+    "shape": "Form",
+    "diameter_mm": "Außendurchmesser",
+    "across_flats_mm": "Schlüsselweite",
+    "height_mm": "Höhe",
+    "wall_mm": "Wandstärke",
+    "mass_per_metre_kg": "Gewicht pro Meter",
+    "major_diameter_mm": "Außendurchmesser (d)",
+    "threads_per_inch": "Gänge pro Zoll",
+    "bore_mm": "Bohrung, Innengewinde",
+    "gauge_length_mm": "Bezugslänge",
+    "useful_length_mm": "Nutzbare Gewindelänge",
+    "surface_total_m2": "Oberfläche gesamt",
+    "surface_piece_dm2": "Oberfläche pro Teil",
+    "surface_per_metre_m2": "Mantelfläche pro Meter",
+    "din_number": "DIN-Nummer",
+    "iso_number": "ISO- oder EN-Nummer",
+    "iso_status": "ISO- oder EN-Nummer",
+    "fastener_item": "Teil",
+    "setup_eur": "Rüstkosten pro Los",
+    "piece_eur": "Kosten pro Teil ohne Rüsten",
+    "unit_cost_eur": "Kosten pro Teil",
+    "batch_cost_eur": "Kosten des Loses",
+    "setup_share_eur": "Rüstanteil pro Teil",
+    "setup_share_percent": "Rüstanteil",
+    "en_name": "EN-Name",
+    "material_number": "Werkstoffnummer",
+    "typical_use": "Typische Verwendung",
+    "suited_process": "Passendes Verfahren",
+    "price_band_eur_kg": "Preisspanne",
+    "price_band_date": "Stand der Preisspanne",
+    "price_process": "Verfahren",
+    "price_basis": "Eingabe als",
+    "raw_weight_kg": "Gewicht eines Rohteils",
+    "price_finish": "Oberflächenbehandlung",
+    "unit_range_eur": "Pro Teil",
+    "raw_weight_total_kg": "Rohmaterial gesamt",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +351,263 @@
         "Regelgewinde",
         "Feingewinde"
       ]
+    },
+    "general-tolerances": {
+      "name": "Allgemeintoleranzen",
+      "title": "Allgemeintoleranzen ISO 2768 berechnen",
+      "description": "Grenzabmaße nach ISO 2768-1 und ISO 2768-2 für Längen, Kanten, Winkel, Ebenheit, Rechtwinkligkeit, Symmetrie und Lauf, mit der Tabelle für Längenmaße.",
+      "h1": "Allgemeintoleranzen nach ISO 2768",
+      "lead": "Nennmaß und Klasse aus der Zeichnung eingeben, zum Beispiel mK. Sie erhalten das Grenzabmaß und beide Grenzmaße.",
+      "formula": "N ist das Nennmaß und t das Grenzabmaß seines Nennmaßbereichs. Ein Maß am Ende eines Bereichs gehört zum unteren Bereich.",
+      "notes": [
+        "Eine Toleranz direkt am Maß geht immer vor. Der Winkelwert gilt für einen Winkel, dessen kürzerer Schenkel das Nennmaß hat.",
+        "ISO 2768-2 wurde 2021 zurückgezogen, an ihre Stelle trat ISO 22081. Viele Zeichnungen nennen sie noch, deshalb stehen ihre Werte bis 3000 mm hier."
+      ],
+      "charts": [
+        "Grenzabmaße für Längenmaße"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Abkantkraft",
+      "title": "Abkantkraft und Gesenkweite berechnen",
+      "description": "Biegekraft beim Freibiegen aus Blechdicke, Zugfestigkeit, Biegelänge und Gesenkweite, mit üblichem V-Gesenk, Innenradius und kürzestem Schenkel.",
+      "h1": "Abkantkraft berechnen",
+      "lead": "Wie viel Kraft braucht die Biegung, welches Gesenk ist üblich und wie kurz darf der Schenkel sein?",
+      "formula": "F ist die Kraft in Newton, Rm die Zugfestigkeit, s die Dicke, l die Biegelänge und V die Gesenkweite. Radius und kürzester Schenkel ergeben sich aus dem Gesenk.",
+      "notes": [
+        "Die Formel gilt für Freibiegen um 90°. Prägebiegen braucht mehr Kraft.",
+        "Geliefertes Blech ist oft fester als der Mindestwert der Norm. Planen Sie eine Reserve ein.",
+        "Der kürzeste Schenkel ist ein Richtwert aus veröffentlichten Biegerichtlinien. Entscheidend ist der Betrieb, der das Teil kantet."
+      ],
+      "charts": [
+        "Kraft und Gesenk nach Dicke, für die eingegebene Festigkeit"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Mindestbiegeradius",
+      "title": "Mindestbiegeradius für Blech: Tabelle",
+      "description": "Kleinster Innenradius beim Kaltbiegen von Baustahl und Aluminium nach Dicke und Walzrichtung, dazu der Mindestabstand von Löchern zur Biegung.",
+      "h1": "Mindestbiegeradius für Blech",
+      "lead": "Werkstoff und Dicke wählen. Sie erhalten den kleinsten empfohlenen Innenradius und den Abstand, den ein Loch halten sollte.",
+      "formula": "a ist der Abstand vom Lochrand bis zum Beginn der Biegung, s die Dicke und r der Innenradius.",
+      "notes": [
+        "Die Radien sind die empfohlenen Mindestwerte für Kaltbiegen um 90° aus EN 10025-2 und EN 485-2. Längs zur Walzrichtung ist oft ein größerer Radius nötig.",
+        "Der Lochabstand ist eine Faustregel aus Konstruktionsleitfäden. Löcher näher an der Biegung können sich verziehen."
+      ],
+      "charts": [
+        "Kleinster Innenradius nach Dicke und Werkstoff"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Gauge und Zoll umrechnen",
+      "title": "Gauge und Zoll in mm umrechnen",
+      "description": "Gauge-Nummern für Blech, Zoll und Zollbrüche in Millimeter umrechnen und zurück, mit Tabellen für Stahl, Edelstahl und Aluminium.",
+      "h1": "Gauge, Zoll und Zollbruch in mm",
+      "lead": "Eine Gauge-Nummer, einen Zollwert oder einen Bruch in Millimeter umrechnen, oder umgekehrt.",
+      "formula": "Ein Zoll ist genau 25,4 mm. Die zweite Zeile ergibt die Dicke von Aluminium für die Gauge-Nummer n.",
+      "notes": [
+        "Dieselbe Gauge-Nummer bedeutet bei Stahl, Edelstahl und Aluminium eine andere Dicke. Verzinktes Blech hat eine eigene Reihe, die hier fehlt.",
+        "Geben Sie die Dicke in der Zeichnung in Millimetern an, dann gibt es keine Zweifel."
+      ],
+      "charts": [
+        "Gauge-Nummern in mm",
+        "Zollbrüche in mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Oberflächenrauheit",
+      "title": "Rauheit umrechnen: Ra, Rz und N-Klasse",
+      "description": "Ra in Rz, in Mikrozoll und in N-Klassen umrechnen. Mit Tabelle von N1 bis N12 und der Erklärung, warum es keine genaue Umrechnung von Ra in Rz gibt.",
+      "h1": "Oberflächenrauheit: Ra, Rz und N-Klasse",
+      "lead": "Einen Rauheitswert aus einer älteren oder ausländischen Zeichnung umrechnen.",
+      "formula": "Für Ra und Rz gibt es keine genaue Umrechnung. Der Bereich ist der übliche für spanend bearbeitete Flächen.",
+      "notes": [
+        "Rz hängt vom Verfahren und vom Profil ab. Verlangt die Zeichnung Rz, muss Rz gemessen werden.",
+        "Angezeigt wird die gröbste N-Klasse, die Ihren Wert noch einhält."
+      ],
+      "charts": [
+        "N-Klassen mit Ra und Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Schnittgeschwindigkeit und Vorschub",
+      "title": "Schnittgeschwindigkeit und Drehzahl berechnen",
+      "description": "Drehzahl aus der Schnittgeschwindigkeit oder umgekehrt, dazu Vorschubgeschwindigkeit und Zeitspanvolumen beim Fräsen. Mit Formeln und Drehzahltabelle.",
+      "h1": "Schnittgeschwindigkeit, Drehzahl und Vorschub",
+      "lead": "Werkzeug und Schnittdaten eingeben. Sie erhalten Drehzahl, Vorschub und Zeitspanvolumen.",
+      "formula": "n ist die Drehzahl, v_c die Schnittgeschwindigkeit, D der Werkzeugdurchmesser, f_z der Vorschub pro Zahn, z die Zähnezahl, a_p die Schnitttiefe und a_e die Schnittbreite.",
+      "notes": [
+        "Schnittgeschwindigkeit und Vorschub pro Zahn nennt der Werkzeughersteller. Diese Seite empfiehlt keine Werte.",
+        "Beim Drehen ist D der Durchmesser des Werkstücks."
+      ],
+      "charts": [
+        "Drehzahl in 1/min nach Durchmesser und Schnittgeschwindigkeit"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Härte umrechnen",
+      "title": "Härte umrechnen: HRC, HV, HB, HRB",
+      "description": "Rockwell-, Vickers- und Brinellhärte von Stahl umrechnen und die zugehörige Zugfestigkeit ablesen. Näherungswerte nach ISO 18265 mit Tabelle.",
+      "h1": "Härte umrechnen: HRC, HV, HB und Zugfestigkeit",
+      "lead": "Eine Härte in einer Skala eingeben und in den anderen ablesen.",
+      "formula": "Der Rechner nutzt Punkte der Umwertungstabelle und verbindet sie mit geraden Linien.",
+      "notes": [
+        "Die Tabelle gilt für unlegierten und niedrig legierten Stahl. Für andere Werkstoffe gelten andere Beziehungen.",
+        "Jede Umrechnung ist eine Näherung. Nennt die Zeichnung eine Skala, prüfen Sie in dieser Skala."
+      ],
+      "charts": [
+        "Härte und Zugfestigkeit von Stahl"
+      ]
+    },
+    "screw-holes": {
+      "name": "Schraubenlöcher",
+      "title": "Durchgangsloch und Senkung: Tabelle",
+      "description": "Durchgangslöcher nach ISO 273 für M1,6 bis M36, Senkungen für Zylinderschrauben und 90°-Senkungen für Senkschrauben in einer Tabelle.",
+      "h1": "Durchgangslöcher, Zylinder- und Kegelsenkungen",
+      "lead": "Schraubengröße wählen und die Bohrungen für die Zeichnung ablesen.",
+      "formula": "ISO 273 nennt Durchgangslöcher in drei Ausführungen. Die Zylindersenkung passt zu Zylinderschrauben, die Kegelsenkung zu Senkschrauben mit Innensechskant.",
+      "notes": [
+        "Die Kegelsenkung ist für M3 bis M20 angegeben, mit einem Winkel von 90°.",
+        "Die Senktiefe nimmt den Schraubenkopf ohne Scheibe auf. Mit Scheibe muss sie um deren Dicke tiefer sein."
+      ],
+      "charts": [
+        "Lochmaße nach Schraubengröße"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Anziehdrehmoment",
+      "title": "Anziehdrehmoment für metrische Schrauben",
+      "description": "Anziehdrehmoment und Vorspannkraft für Schrauben M4 bis M30 der Klassen 8.8, 10.9 und 12.9 nach VDI 2230, für die eingegebene Reibungszahl.",
+      "h1": "Anziehdrehmoment für metrische Schrauben",
+      "lead": "Größe und Festigkeitsklasse wählen, Reibungszahl eingeben. Sie erhalten das Drehmoment und die Vorspannkraft dazu.",
+      "formula": "F ist die Vorspannkraft und M das Drehmoment. Die Schraube wird zu 90 % ihrer Streckgrenze ausgenutzt. µ ist die Reibung im Gewinde und unter dem Kopf.",
+      "notes": [
+        "Die Werte gelten für Sechskantschrauben mit Regelgewinde und mittleren Durchgangslöchern.",
+        "Es sind Richtwerte. Die Reibung ändert die Vorspannkraft stark. Eine sicherheitsrelevante Verbindung braucht eine eigene Berechnung nach VDI 2230."
+      ],
+      "charts": [
+        "Anziehdrehmoment für die eingegebene Reibungszahl"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Wärmeausdehnung",
+      "title": "Wärmeausdehnung von Metallen berechnen",
+      "description": "Längenänderung von Teilen aus Stahl, Edelstahl, Aluminium, Kupfer und Messing bei Temperaturwechsel, mit Ausdehnungskoeffizient und Tabelle pro Meter.",
+      "h1": "Wärmeausdehnung berechnen",
+      "lead": "Wie stark dehnt sich ein Teil aus oder zieht sich zusammen, wenn sich die Temperatur ändert?",
+      "formula": "α ist der Ausdehnungskoeffizient, L die Länge und T die Temperatur.",
+      "notes": [
+        "Die Koeffizienten sind Mittelwerte zwischen etwa 20 und 100 °C.",
+        "Geben Sie für Kunststoffe den Wert aus dem Datenblatt ein. Er ist je nach Sorte sehr unterschiedlich."
+      ],
+      "charts": [
+        "Längenänderung in mm pro Meter Länge"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Stab- und Rohrgewicht",
+      "title": "Gewicht von Stäben und Rohren berechnen",
+      "description": "Gewicht von Rund-, Vierkant-, Flach- und Sechskantstäben sowie Rohren aus Stahl, Edelstahl, Aluminium, Kupferlegierungen und Kunststoff.",
+      "h1": "Gewicht von Stäben und Rohren",
+      "lead": "Form und Werkstoff wählen und Maße eingeben. Sie erhalten das Gewicht pro Teil, pro Meter und gesamt.",
+      "formula": "A ist der Querschnitt, l die Länge, ρ die Dichte, d ein Durchmesser, s die Schlüsselweite und t die Wandstärke.",
+      "notes": [
+        "Rechteckrohre sind mit scharfen Ecken gerechnet. Echte Rohre haben runde Ecken und wiegen etwas weniger.",
+        "Die Dichten stammen von unseren Werkstoffseiten und aus den Datenblättern der Werkstofftabelle."
+      ],
+      "charts": [
+        "Gewicht pro Meter von Vollstäben"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Rohrgewinde",
+      "title": "Rohrgewinde-Tabelle: G und R",
+      "description": "Maße der Rohrgewinde G nach ISO 228-1 und R nach ISO 7-1: Außen-, Flanken- und Kerndurchmesser, Gänge pro Zoll, Bohrung und Bezugslänge.",
+      "h1": "Rohrgewinde G und R",
+      "lead": "Gewinde wählen und alle Maße in Millimetern ablesen.",
+      "formula": "z ist die Zahl der Gänge pro Zoll und d der Außendurchmesser. R ist kegelig 1 zu 16, seine Durchmesser gelten in der Bezugsebene.",
+      "notes": [
+        "G ist ein zylindrisches Gewinde und braucht eine Dichtung. R ist ein kegeliges Außengewinde, das im Gewinde dichtet.",
+        "Die Größe in Zoll ist ein Name und kein Durchmesser. G 1/2 misst etwa 21 mm."
+      ],
+      "charts": [
+        "Gewinde G nach ISO 228-1",
+        "Gewinde R nach ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Oberfläche",
+      "title": "Oberfläche für die Beschichtung berechnen",
+      "description": "Oberfläche von Platten, Stäben und Rohren in Quadratdezimetern und Quadratmetern, zum Eloxieren, Galvanisieren, Pulverbeschichten und Lackieren.",
+      "h1": "Oberfläche für die Beschichtung",
+      "lead": "Beschichtungen werden oft nach Fläche berechnet. Hier erhalten Sie die Fläche einfacher Teile in dm² und m².",
+      "formula": "l ist die Länge, b die Breite, s die Dicke, d der Außendurchmesser und t die Wandstärke.",
+      "notes": [
+        "Alle Seiten zählen, beim Rohr auch die Innenseite und beide Enden.",
+        "Löcher und Ausschnitte sind nicht berücksichtigt. Ein Quadratdezimeter sind 100 cm²."
+      ],
+      "charts": [
+        "Mantelfläche von Rundstäben und Rohren"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN und ISO für Schrauben",
+      "title": "DIN in ISO umschlüsseln: Schrauben und Muttern",
+      "description": "Welche ISO- oder EN-Norm ersetzt die DIN-Norm? Für Schrauben, Muttern, Scheiben und Stifte, mit den geänderten Schlüsselweiten.",
+      "h1": "DIN- und ISO-Nummern für Verbindungselemente",
+      "lead": "Die Zeichnung nennt eine DIN-Nummer, der Lieferant eine ISO-Nummer? Hier finden Sie das Paar.",
+      "formula": "Diese vier Größen haben in den ISO-Normen für Sechskantschrauben und Muttern eine andere Schlüsselweite.",
+      "notes": [
+        "Eine neue Nummer bedeutet nicht immer das gleiche Teil. Vergleichen Sie Schlüsselweite, Kopfhöhe und Festigkeitsklasse, bevor Sie mischen.",
+        "Jedes Paar steht in mindestens zwei veröffentlichten Listen. Ein Strich heißt, dass diese Listen keinen Nachfolger nennen."
+      ],
+      "charts": [
+        "DIN-Nummern und ihre Nachfolger"
+      ]
+    },
+    "price-break": {
+      "name": "Staffelpreis",
+      "title": "Stückkosten nach Losgröße berechnen",
+      "description": "Sehen Sie, wie die Kosten pro Teil sinken, wenn sich die Rüstkosten auf ein größeres Los verteilen. Mit Ihren eigenen Zahlen, nichts wird gespeichert.",
+      "h1": "Stückkosten nach Losgröße",
+      "lead": "Rüsten kostet für ein Teil so viel wie für hundert. Geben Sie eigene Zahlen ein und sehen Sie, was ein größeres Los spart.",
+      "formula": "k sind die Kosten pro Teil, R die Rüstkosten, n die Stückzahl und e die Kosten eines Teils ohne Rüsten.",
+      "notes": [
+        "Alle Beträge sind Ihre eigenen Zahlen. Sie werden nicht an uns gesendet, auch nicht mit einer Anfrage.",
+        "Günstigere Materialpreise bei größeren Mengen sind nicht enthalten."
+      ],
+      "charts": [
+        "Kosten pro Teil nach Losgröße"
+      ]
+    },
+    "materials-table": {
+      "name": "Werkstofftabelle",
+      "title": "Werkstofftabelle: EN, DIN, AISI und JIS",
+      "description": "Gängige Stähle, Edelstähle, Aluminium, Kupferlegierungen und Kunststoffe mit Namen nach EN, DIN, AISI und JIS, Dichte, Verwendung und Verfahren.",
+      "h1": "Werkstofftabelle mit EN-, DIN-, AISI- und JIS-Namen",
+      "lead": "Wie heißt ein Werkstoff in einer anderen Norm, wie schwer ist er und wofür wird er verwendet?",
+      "formula": "Das Gewicht m eines Teils ist sein Volumen V mal die Dichte ρ.",
+      "notes": [
+        "Namen in anderen Systemen sind die nächsten Entsprechungen. Zusammensetzung und Festigkeit weichen im Detail ab. Prüfen Sie das Zeugnis, bevor Sie tauschen.",
+        "Ein Strich heißt, dass uns kein gesicherter Name oder Wert vorliegt."
+      ],
+      "charts": [
+        "Namen und Dichte",
+        "Typische Verwendung und passendes Verfahren"
+      ]
+    },
+    "price-range": {
+      "name": "Preisrahmen",
+      "title": "Preisrahmen für Sonderteile",
+      "description": "Grober Preisrahmen für Sonderteile aus Verfahren, Werkstoff, Maßen oder Gewicht, Stückzahl und Oberfläche. Eine Schätzung, kein Angebot.",
+      "h1": "Preisrahmen für Ihr Teil",
+      "lead": "Eine erste Vorstellung vom Preis, bevor Sie eine Zeichnung senden.",
+      "formula": "R ist das Rüsten, n die Stückzahl, m das Gewicht des Rohteils und f der Satz für Verfahren, Werkstoff und Oberfläche. Jeder Wert hat eine untere und eine obere Grenze.",
+      "notes": [
+        "Das ist ein grober Rahmen und kein Angebot. Form, Toleranzen, Verpackung und Lieferung sind nicht enthalten.",
+        "Es gilt der Preis in unserem Angebot zu Ihrer Zeichnung."
+      ],
+      "charts": []
     }
   }
 }

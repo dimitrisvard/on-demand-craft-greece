@@ -23,6 +23,7 @@
 import { MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
 import { hookedInsert, type HookContext } from '../hooks';
 import type { RpcContext, RpcSpec } from './registry';
+import { UUID_RE } from '../../business/nda';
 import { rfqAttribution, type LeadChannel } from '../../business/attribution';
 import { eventKey } from '../../business/events';
 import type { SqlStatement, SqlValue } from '../types';
@@ -314,6 +315,13 @@ export const createPublicRfq: RpcSpec = {
       ? { kind: 'user', uid: p.uid, accountEmail: await accountEmail(rc, p.uid) }
       : { kind: 'anon' };
     const w = buildRfqWrite(payload, mode, rc);
+    // The non-disclosure agreement accepted in the same visit (roadmap WP 2.5); an unknown id links nothing.
+    if (typeof payload.nda_acceptance === 'string' && UUID_RE.test(payload.nda_acceptance)) {
+      w.statements.push({
+        sql: 'INSERT INTO "nda_requests" ("rfq_id", "acceptance_id", "created_at") SELECT ?, "id", ? FROM "nda_acceptances" WHERE "id" = ?',
+        params: [w.id, nowText(rc.now), payload.nda_acceptance],
+      });
+    }
     const results = await runBatch(rc.driver, w.statements);
     const row = results[w.rfqIndex].rows[0];
     if (!row) throw new Error('create_public_rfq: the RFQ insert returned no row');

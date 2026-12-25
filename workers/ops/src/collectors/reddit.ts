@@ -4,7 +4,8 @@
 //
 // Per message (assist / auto)
 //   1. the run: missing -> ack; already final (a redelivery) -> ack
-//   2. flag agent.growth.reddit re-read: off -> run 'skipped' {reason: 'flag_off'}, ack
+//   2. flag agent.growth.reddit re-read: off -> run 'skipped' {reason: 'flag_off'}, ack; value.collector
+//      false -> 'skipped' {reason: 'collector_off'}, ack
 //   3. monitored_subreddits with is_active, source 'reddit', tier <= N, ordered by tier (one read); due = never
 //      scanned, or now - last_scanned_at >= (scan_interval_minutes or 30) minutes; the first `max` (40) due ones
 //   4. the active lead_keywords (one read)
@@ -16,7 +17,7 @@
 //         is 0 posts (status counted in pullpush_status)
 //      c. per post: live keyword scoring (reddit variant); noise is skipped; the live leads row is upserted with
 //         on_conflict=source_url, ignore-duplicates, return=representation; an upsert error is counted and the
-//         next post follows; the live Telegram text is sent for a 'high' row only when the upsert inserted it
+//         next post follows (a post an alert mail brought first is known by its id, no error); the live Telegram text is sent for a 'high' row only when the upsert inserted it
 //         (D-14: a re-read post never alerts twice)
 //      d. monitored_subreddits.last_scanned_at = now; then a 500 ms pause
 //      A subreddit whose fetch, answer or re-check throws is counted in errors; its last_scanned_at stays as it was
@@ -35,6 +36,7 @@
 
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
+import { redditCollectorOn } from '../cron/schedule';
 import { DbError } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 import { notifyText } from '../notify/index';
@@ -202,6 +204,7 @@ async function collectSubreddit(c: ScanContext, subreddit: string, lastScannedAt
       inserted = await c.db.insert('leads', row, { onConflict: ['source_url'], ignoreDuplicates: true, returning: 'id' });
     } catch (e) {
       if (!(e instanceof DbError)) throw e;
+      if (e.code === '23505') continue;
       c.out.errors++;
       continue;
     }
@@ -283,6 +286,12 @@ export function makeRedditTierHandler(o: CollectorOptions = {}): P5ScrapeHandler
     if (!flag.enabled) {
       await closeQuietly(db, runId, { status: 'skipped', output: { reason: 'flag_off', tier: params.tier } }, 'reddit');
       logCollector('reddit', { tier: params.tier, run_id: runId, outcome: 'flag_off' });
+      msg.ack();
+      return;
+    }
+    if (!redditCollectorOn(flag)) {
+      await closeQuietly(db, runId, { status: 'skipped', output: { reason: 'collector_off', tier: params.tier } }, 'reddit');
+      logCollector('reddit', { tier: params.tier, run_id: runId, outcome: 'collector_off' });
       msg.ack();
       return;
     }

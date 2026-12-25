@@ -26,6 +26,7 @@ import { register as registerChat } from './routes/chat';
 import { register as registerFundedStartups } from './routes/funded-startups';
 import { register as registerGsc } from './routes/gsc';
 import { register as registerMarketing } from './routes/marketing';
+import { register as registerNda } from './routes/nda';
 import { register as registerNotifications } from './routes/notifications';
 import { register as registerPartnerCost } from './routes/partner-cost';
 import { register as registerScanDirectory } from './routes/scan-directory';
@@ -80,6 +81,7 @@ registerScanDirectory(app);
 registerAgent(app);
 registerQuoteReason(app);
 registerPartnerCost(app);
+registerNda(app);
 registerCadCompat(app);
 registerChat(app);
 

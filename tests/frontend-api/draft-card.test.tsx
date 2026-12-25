@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { DraftCard } from '@/pages/dashboard/agent/DraftCard';
 import type { AgentRunRow, DraftCardRow } from '@/types/agent';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { render, type Mounted } from './helpers';
 
 const draft = (o: Partial<DraftCardRow>): DraftCardRow => ({ id: 'd1', channel: 'outreach_email', status: 'approved', title: 'Maker', subject: 'Parts', body: 'Hello', version: 1, language: 'en', target: 'Maker, GB', target_url: 'https://mail.google.com/mail/#drafts/m1', details: [], expires_at: '2027-01-11T00:00:00Z', ...o }) as DraftCardRow;
@@ -11,7 +12,7 @@ const run = (labels: Record<string, string>) => ({ id: 'r1', approval_token_sha2
 let mounted: Mounted | null = null;
 afterEach(async () => { await mounted?.unmount(); mounted = null; });
 const show = async (d: DraftCardRow, labels: Record<string, string> = {}) => {
-  mounted = await render(createElement(QueryClientProvider, { client: new QueryClient() }, createElement(DraftCard, { run: run(labels), draft: d, api: {} as never, onChanged: () => {} })));
+  mounted = await render(createElement(QueryClientProvider, { client: new QueryClient() }, createElement(MemoryRouter, null, createElement(DraftCard, { run: run(labels), draft: d, api: {} as never, onChanged: () => {} }))));
 };
 const text = () => document.body.textContent ?? '';
 
@@ -29,7 +30,7 @@ describe('DraftCard', () => {
 
   it('an answer for another website is copied and pasted as before', async () => {
     await show(draft({ channel: 'reddit_reply', target_url: 'https://www.reddit.com/r/x' }));
-    expect(document.querySelector('[data-testid="copy-open"]')?.textContent).toBe('Copy text and open');
+    expect(document.querySelector('[data-testid="copy-open"]')?.textContent).toBe('Copy text and open thread');
     expect(text()).toContain('Open and paste');
     expect(document.querySelector('[data-testid="verb-posted"]')?.textContent).toBe('Mark as posted');
   });

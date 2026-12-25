@@ -17,11 +17,13 @@
     "range": "{from} – {to}",
     "quote": "Pyydä tarjous näillä arvoilla",
     "quoteHint": "Syöttämäsi arvot siirtyvät tarjouslomakkeelle.",
+    "quoteHintQuantity": "Vain määrä siirtyy tarjouslomakkeelle, eivät summasi.",
     "from": "Laskurista",
     "ctaTitle": "Tarvitsetko osan valmistettuna?",
     "ctaText": "Lähetä piirustus tai 3D-malli. Saat tarjouksen osastasi suoraan valmistajalta.",
     "contact": "Keskustele insinöörin kanssa",
-    "notOffer": "Tämä on arvio, ei tarjous."
+    "notOffer": "Tämä on arvio, ei tarjous.",
+    "article": "Laskuri tästä aiheesta"
   },
   "families": {
     "steel": "Teräs",
@@ -35,7 +37,95 @@
   "words": {
     "clearance": "Välyssovite",
     "transition": "Välisovite",
-    "interference": "Ahdistussovite"
+    "interference": "Ahdistussovite",
+    "transverse": "Poikittain",
+    "parallel": "Pitkittäin",
+    "from_mm": "Millimetrit",
+    "from_inch": "Tuumat",
+    "from_fraction": "Tuuman murtoluku",
+    "from_gauge": "Gauge-numero",
+    "gauge_steel": "Teräs",
+    "gauge_stainless": "Ruostumaton teräs",
+    "gauge_aluminium": "Alumiini",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "N-luokka",
+    "from_cutting_speed": "Lastuamisnopeus",
+    "from_spindle_speed": "Karan pyörimisnopeus",
+    "fit_fine": "Hieno",
+    "fit_medium": "Keskikarkea",
+    "fit_coarse": "Karkea",
+    "own_value": "Oma arvo",
+    "round_bar": "Pyörötanko",
+    "square_bar": "Neliötanko",
+    "flat_bar": "Lattatanko",
+    "hex_bar": "Kuusiotanko",
+    "round_tube": "Pyöreä putki",
+    "rect_tube": "Suorakaideputki",
+    "plate": "Levy",
+    "item_taper_pin": "Kartiosokka",
+    "item_parallel_pin": "Lieriösokka",
+    "item_slotted_cheese": "Uraruuvi, lieriökanta",
+    "item_slotted_pan": "Uraruuvi, matala lieriökanta",
+    "item_split_pin": "Saksisokka",
+    "item_washer": "Aluslaatta",
+    "item_spring_washer": "Jousialuslaatta",
+    "item_thin_nut": "Matala kuusiomutteri",
+    "item_retaining_ring": "Akselin lukkorengas",
+    "item_coach_bolt": "Lukkoruuvi",
+    "item_socket_cap": "Kuusiokoloruuvi, lieriökanta",
+    "item_set_screw": "Pidätinruuvi kuusiokololla",
+    "item_hex_bolt": "Kuusioruuvi varrella",
+    "item_hex_screw": "Kuusioruuvi täyskierteellä",
+    "item_hex_nut": "Kuusiomutteri",
+    "item_slotted_countersunk": "Uraruuvi, uppokanta",
+    "item_cross_countersunk": "Ristiuraruuvi, uppokanta",
+    "item_lock_nut": "Lukkomutteri",
+    "item_spring_pin": "Jousisokka",
+    "item_toothed_washer": "Hammasaluslaatta",
+    "item_flange_bolt": "Laippakuusioruuvi",
+    "item_flange_nut": "Laippakuusiomutteri",
+    "item_tapping_screw": "Peltiruuvi",
+    "item_cross_pan": "Ristiuraruuvi, matala lieriökanta",
+    "item_socket_countersunk": "Kuusiokoloruuvi, uppokanta",
+    "item_large_washer": "Suuri aluslaatta",
+    "no_iso": "Ei mainittu käytetyissä luetteloissa",
+    "use_frames": "rungot ja hitsatut rakenteet",
+    "use_shafts": "akselit ja tapit",
+    "use_gear_shafts": "hammaspyörät ja raskaasti kuormitetut akselit",
+    "use_food": "elintarvikelaitteet ja kotelot",
+    "use_turned": "sorvatut osat",
+    "use_marine": "meri- ja kemianlaitteet",
+    "use_tanks": "säiliöt ja ajoneuvojen korit",
+    "use_housings": "kotelot ja kannakkeet",
+    "use_machine_parts": "koneenosat ja kehykset",
+    "use_light_strong": "kevyet, raskaasti kuormitetut osat",
+    "use_busbars": "virtakiskot ja koskettimet",
+    "use_formed": "muovatut osat ja jouset",
+    "use_fittings": "liittimet ja sorvatut osat",
+    "use_aerospace": "ilmailu ja moottoriurheilu",
+    "use_sliding": "hammaspyörät ja liukuosat",
+    "use_hot_seals": "tiivisteet ja kuuman ympäristön osat",
+    "use_prototypes": "prototyypit ja piensarjat",
+    "machining": "lastuava työstö",
+    "sheet_metal": "levytyö",
+    "moulding": "ruiskuvalu",
+    "printing_3d": "3D-tulostus",
+    "cnc-milling": "CNC-jyrsintä",
+    "turning": "CNC-sorvaus",
+    "sheet-metal": "Levytyö",
+    "laser-cutting": "Laserleikkaus",
+    "3d-printing": "3D-tulostus",
+    "injection-molding": "Ruiskuvalu",
+    "by_size": "Aihion mitat",
+    "by_weight": "Aihion paino",
+    "no_finish": "Ei käsittelyä",
+    "anodizing": "Anodisointi",
+    "powder-coating": "Jauhemaalaus",
+    "galvanizing": "Kuumasinkitys",
+    "black-finishing": "Mustaoksidointi",
+    "passivating": "Passivointi",
+    "nickel-plating": "Niklaus"
   },
   "labels": {
     "thickness_mm": "Levyn paksuus",
@@ -73,7 +163,118 @@
     "pitch_diameter_mm": "Kylkihalkaisija (d₂)",
     "minor_diameter_mm": "Sisähalkaisija (d₁)",
     "root_diameter_mm": "Ydinhalkaisija (d₃)",
-    "stress_area_mm2": "Jännityspinta-ala (Aₛ)"
+    "stress_area_mm2": "Jännityspinta-ala (Aₛ)",
+    "linear_class": "Pituusmittojen toleranssiluokka",
+    "geometric_class": "Muodon ja sijainnin toleranssiluokka",
+    "linear_tolerance_mm": "Sallittu poikkeama",
+    "size_limits_mm": "Pienin ja suurin mitta",
+    "edge_tolerance_mm": "Pyöristys ja viiste",
+    "angle_tolerance": "Kulma",
+    "flatness_mm": "Suoruus ja tasomaisuus",
+    "perpendicularity_mm": "Kohtisuoruus",
+    "symmetry_mm": "Symmetrisyys",
+    "runout_mm": "Heitto",
+    "tensile_mpa": "Vetomurtolujuus (Rm)",
+    "bend_length_mm": "Taivutuspituus",
+    "die_opening_mm": "V-aukko (V)",
+    "force_kn": "Taivutusvoima",
+    "force_per_metre_kn": "Voima metriä kohti",
+    "die_suggested_mm": "Tavallinen V-aukko",
+    "formed_radius_mm": "Syntyvä sisäsäde",
+    "min_leg_mm": "Lyhin sivu, ulkomitta",
+    "bend_grade": "Laatu",
+    "bend_direction": "Taivutuslinja valssaussuuntaan nähden",
+    "min_radius_mm": "Pienin sisäsäde",
+    "radius_factor": "Säde jaettuna paksuudella",
+    "hole_distance_mm": "Reiän reunasta taivutukseen vähintään",
+    "convert_from": "Muunna yksiköstä",
+    "length_in_mm": "Pituus, mm",
+    "length_in_inch": "Pituus, tuumaa",
+    "inch_whole": "Kokonaiset tuumat",
+    "inch_top": "Osoittaja",
+    "inch_bottom": "Nimittäjä",
+    "gauge_system": "Gauge materiaalille",
+    "gauge": "Gauge-numero",
+    "result_mm": "Millimetriä",
+    "result_inch": "Tuumaa",
+    "result_fraction": "Lähin murtoluku",
+    "fraction_error_mm": "Murtoluvun ero",
+    "n_grade": "N-luokka",
+    "tool_diameter_mm": "Työkalun halkaisija",
+    "cutting_speed_m_min": "Lastuamisnopeus",
+    "spindle_speed_rpm": "Karan pyörimisnopeus",
+    "teeth": "Hampaiden määrä",
+    "feed_per_tooth_mm": "Syöttö hammasta kohti",
+    "depth_mm": "Lastuamissyvyys",
+    "width_cut_mm": "Lastuamisleveys",
+    "feed_mm_min": "Syöttönopeus",
+    "removal_cm3_min": "Lastuvirta",
+    "hardness_scale": "Asteikko",
+    "hardness_value": "Arvo",
+    "screw_size": "Ruuvin koko",
+    "hole_fit": "Sovite",
+    "clearance_hole_mm": "Vapaareikä",
+    "counterbore_diameter_mm": "Lieriöupotuksen halkaisija",
+    "counterbore_depth_mm": "Lieriöupotuksen syvyys",
+    "countersink_diameter_mm": "Kartioupotuksen halkaisija",
+    "strength_class": "Lujuusluokka",
+    "friction": "Kitkakerroin (µ)",
+    "torque_nm": "Kiristysmomentti",
+    "preload_kn": "Esijännitysvoima",
+    "alpha_um_m_k": "Lämpölaajenemiskerroin (α)",
+    "from_c": "Alkulämpötila",
+    "to_c": "Loppulämpötila",
+    "change_mm": "Pituuden muutos",
+    "new_length_mm": "Uusi pituus",
+    "shape": "Muoto",
+    "diameter_mm": "Ulkohalkaisija",
+    "across_flats_mm": "Avainväli",
+    "height_mm": "Korkeus",
+    "wall_mm": "Seinämän paksuus",
+    "mass_per_metre_kg": "Paino metriä kohti",
+    "major_diameter_mm": "Ulkohalkaisija (d)",
+    "threads_per_inch": "Kierteitä tuumalla",
+    "bore_mm": "Reikä, sisäkierre",
+    "gauge_length_mm": "Mittapituus",
+    "useful_length_mm": "Hyödyllinen kierrepituus",
+    "surface_total_m2": "Pinta-ala yhteensä",
+    "surface_piece_dm2": "Pinta-ala osaa kohti",
+    "surface_per_metre_m2": "Ulkopinta metriä kohti",
+    "din_number": "DIN-numero",
+    "iso_number": "ISO- tai EN-numero",
+    "iso_status": "ISO- tai EN-numero",
+    "fastener_item": "Osa",
+    "setup_eur": "Asetuskustannus sarjaa kohti",
+    "piece_eur": "Kappalekustannus ilman asetusta",
+    "unit_cost_eur": "Kappalekustannus",
+    "batch_cost_eur": "Sarjan kustannus",
+    "setup_share_eur": "Asetuksen osuus kappaleesta",
+    "setup_share_percent": "Asetuksen osuus",
+    "en_name": "EN-nimi",
+    "material_number": "Materiaalinumero",
+    "typical_use": "Tavallinen käyttö",
+    "suited_process": "Sopiva menetelmä",
+    "price_band_eur_kg": "Hintahaarukka",
+    "price_band_date": "Hintahaarukan päiväys",
+    "price_process": "Menetelmä",
+    "price_basis": "Syötä",
+    "raw_weight_kg": "Yhden aihion paino",
+    "price_finish": "Pintakäsittely",
+    "unit_range_eur": "Kappaletta kohti",
+    "raw_weight_total_kg": "Raaka-aine yhteensä",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +351,263 @@
         "Vakiokierteet",
         "Taajakierteet"
       ]
+    },
+    "general-tolerances": {
+      "name": "Yleistoleranssit",
+      "title": "ISO 2768 -yleistoleranssien laskuri",
+      "description": "Sallitut poikkeamat standardien ISO 2768-1 ja ISO 2768-2 mukaan pituuksille, reunoille, kulmille, tasomaisuudelle, kohtisuoruudelle ja heitolle.",
+      "h1": "Yleistoleranssit ISO 2768",
+      "lead": "Anna nimellismitta ja piirustuksen luokka, esimerkiksi mK. Saat poikkeaman ja molemmat rajamitat.",
+      "formula": "N on nimellismitta ja t sen mitta-alueen poikkeama. Alueen päässä oleva mitta kuuluu alempaan alueeseen.",
+      "notes": [
+        "Mitan yhteyteen merkitty toleranssi on aina ensisijainen. Kulman arvo koskee kulmaa, jonka lyhyempi sivu on nimellismitan pituinen.",
+        "ISO 2768-2 kumottiin vuonna 2021 ja sen tilalle tuli ISO 22081. Moni piirustus viittaa siihen yhä, joten arvot ovat tässä 3000 mm:iin asti."
+      ],
+      "charts": [
+        "Pituuksien sallitut poikkeamat"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Taivutusvoima",
+      "title": "Särmäyspuristimen voimalaskuri",
+      "description": "Vapaataivutuksen voima paksuudesta, murtolujuudesta, taivutuspituudesta ja V-aukosta sekä tavallinen vastin, sisäsäde ja lyhin sivu.",
+      "h1": "Taivutusvoiman laskuri",
+      "lead": "Katso, paljonko voimaa taivutus vaatii, mikä vastin on tavallinen ja kuinka lyhyt sivu voi olla.",
+      "formula": "F on voima newtoneina, Rm vetomurtolujuus, s paksuus, l taivutuspituus ja V vastimen aukko. Säde ja lyhin sivu seuraavat vastimesta.",
+      "notes": [
+        "Kaava koskee 90° vapaataivutusta. Pohjaaniskutaivutus vaatii enemmän voimaa.",
+        "Toimitettu levy on usein standardin vähimmäisarvoa lujempaa. Jätä varaa.",
+        "Lyhin sivu on ohjearvo julkaistuista taivutusohjeista. Osan taivuttava konepaja ratkaisee."
+      ],
+      "charts": [
+        "Voima ja vastin paksuuden mukaan annetulla lujuudella"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Pienin taivutussäde",
+      "title": "Levyn pienin taivutussäde: taulukko",
+      "description": "Rakenneteräksen ja alumiinin pienin sisäsäde kylmätaivutuksessa paksuuden ja valssaussuunnan mukaan sekä reiän etäisyys taivutuksesta.",
+      "h1": "Pienin taivutussäde",
+      "lead": "Valitse laatu ja paksuus. Saat pienimmän suositellun sisäsäteen ja etäisyyden, joka reiän tulisi pitää.",
+      "formula": "a on etäisyys reiän reunasta taivutuksen alkuun, s paksuus ja r sisäsäde.",
+      "notes": [
+        "Säteet ovat standardien EN 10025-2 ja EN 485-2 suosittelemia pienimpiä arvoja 90° kylmätaivutukselle. Valssaussuuntainen taivutus vaatii usein suuremman säteen.",
+        "Reiän etäisyys on suunnitteluohjeiden nyrkkisääntö. Lähempänä taivutusta oleva reikä voi vääntyä."
+      ],
+      "charts": [
+        "Pienin sisäsäde paksuuden ja laadun mukaan"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Gauge- ja tuumamuunnin",
+      "title": "Gauge ja tuumat millimetreiksi",
+      "description": "Muunna levyn gauge-numerot, tuumat ja tuuman murtoluvut millimetreiksi ja takaisin. Taulukot teräkselle, ruostumattomalle ja alumiinille.",
+      "h1": "Gauge, tuumat ja murtoluvut millimetreiksi",
+      "lead": "Muunna gauge-numero, tuumamitta tai murtoluku millimetreiksi tai päinvastoin.",
+      "formula": "Tuuma on tasan 25,4 mm. Toinen rivi antaa alumiinin paksuuden gauge-numerolle n.",
+      "notes": [
+        "Sama gauge-numero on eri paksuus teräkselle, ruostumattomalle ja alumiinille. Sinkityllä levyllä on oma sarjansa, jota tässä ei ole.",
+        "Merkitse paksuus piirustukseen millimetreinä, niin epäselvyyttä ei synny."
+      ],
+      "charts": [
+        "Gauge-numerot millimetreinä",
+        "Tuuman murtoluvut millimetreinä"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Pinnankarheus",
+      "title": "Pinnankarheuden muunnin: Ra, Rz, N-luokka",
+      "description": "Muunna Ra arvoksi Rz, mikrotuumiksi ja N-luokiksi. Taulukko N1–N12 ja selitys, miksi Ra- ja Rz-arvoilla ei ole tarkkaa muunnosta.",
+      "h1": "Pinnankarheus: Ra, Rz ja N-luokka",
+      "lead": "Muunna vanhan tai ulkomaisen piirustuksen karheusarvo.",
+      "formula": "Ra- ja Rz-arvojen välillä ei ole tarkkaa muunnosta. Väli on tavallinen lastuten työstetyille pinnoille.",
+      "notes": [
+        "Rz riippuu menetelmästä ja profiilista. Jos piirustus vaatii Rz-arvon, se on mitattava.",
+        "Näytetty N-luokka on karhein, joka vielä täyttää arvosi."
+      ],
+      "charts": [
+        "N-luokat sekä Ra ja Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Lastuamisnopeus ja syöttö",
+      "title": "Lastuamisnopeus, pyörimisnopeus ja syöttö",
+      "description": "Laske pyörimisnopeus lastuamisnopeudesta tai päinvastoin sekä jyrsinnän syöttönopeus ja lastuvirta. Kaavat ja pyörimisnopeustaulukko.",
+      "h1": "Lastuamisnopeus, pyörimisnopeus ja syöttö",
+      "lead": "Anna työkalu ja lastuamisarvot. Saat pyörimisnopeuden, syötön ja lastuvirran.",
+      "formula": "n on pyörimisnopeus, v_c lastuamisnopeus, D työkalun halkaisija, f_z syöttö hammasta kohti, z hampaiden määrä, a_p lastuamissyvyys ja a_e lastuamisleveys.",
+      "notes": [
+        "Ota lastuamisnopeus ja syöttö työkalun valmistajan tiedoista. Tämä sivu ei suosittele arvoja.",
+        "Sorvauksessa D on työkappaleen halkaisija."
+      ],
+      "charts": [
+        "Pyörimisnopeus 1/min halkaisijan ja lastuamisnopeuden mukaan"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Kovuusmuunnos",
+      "title": "Kovuusmuunnos: HRC, HV, HB, HRB",
+      "description": "Muunna teräksen Rockwell-, Vickers- ja Brinell-kovuus ja katso vastaava murtolujuus. Likimääräiset arvot standardin ISO 18265 mukaan.",
+      "h1": "Kovuusmuunnos: HRC, HV, HB ja murtolujuus",
+      "lead": "Anna kovuus yhdellä asteikolla ja lue se muilla.",
+      "formula": "Laskuri käyttää muunnostaulukon pisteitä ja yhdistää ne suorilla.",
+      "notes": [
+        "Taulukko koskee seostamatonta ja niukkaseosteista terästä. Muilla materiaaleilla suhteet ovat toiset.",
+        "Jokainen muunnos on likimääräinen. Jos piirustus mainitsee asteikon, mittaa sillä asteikolla."
+      ],
+      "charts": [
+        "Teräksen kovuus ja vetomurtolujuus"
+      ]
+    },
+    "screw-holes": {
+      "name": "Ruuvinreiät",
+      "title": "Vapaareikä ja upotus: taulukko",
+      "description": "Vapaareiät standardin ISO 273 mukaan kooille M1,6–M36, lieriöupotukset kuusiokoloruuveille ja 90° kartioupotukset uppokantaruuveille.",
+      "h1": "Vapaareiät ja upotukset",
+      "lead": "Valitse ruuvin koko ja lue reiät piirustusta varten.",
+      "formula": "ISO 273 antaa vapaareiät kolmena sovitteena. Lieriöupotus sopii lieriökantaisille kuusiokoloruuveille ja kartioupotus uppokantaisille.",
+      "notes": [
+        "Kartioupotus on annettu kooille M3–M20, kulma 90°.",
+        "Lieriöupotuksen syvyyteen mahtuu ruuvin kanta ilman aluslaattaa. Lisää aluslaatan paksuus, jos käytät sellaista."
+      ],
+      "charts": [
+        "Reikien mitat ruuvin koon mukaan"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Kiristysmomentti",
+      "title": "Metristen ruuvien kiristysmomentit: taulukko",
+      "description": "Kiristysmomentti ja esijännitysvoima ruuveille M4–M30 lujuusluokissa 8.8, 10.9 ja 12.9 ohjeen VDI 2230 mukaan antamallasi kitkakertoimella.",
+      "h1": "Metristen ruuvien kiristysmomentti",
+      "lead": "Valitse koko ja lujuusluokka ja anna kitka. Saat momentin ja sen tuottaman esijännitysvoiman.",
+      "formula": "F on esijännitysvoima ja M momentti. Ruuvi kuormitetaan 90 prosenttiin myötörajasta. µ on kitka kierteessä ja kannan alla.",
+      "notes": [
+        "Arvot koskevat kuusioruuveja, joissa on vakiokierre ja keskikarkea vapaareikä.",
+        "Arvot ovat ohjeellisia. Kitka muuttaa esijännitystä paljon. Turvallisuuden kannalta tärkeä liitos vaatii oman laskelman ohjeen VDI 2230 mukaan."
+      ],
+      "charts": [
+        "Kiristysmomentti annetulla kitkalla"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Lämpölaajeneminen",
+      "title": "Metallien lämpölaajenemislaskuri",
+      "description": "Teräksen, ruostumattoman, alumiinin, kuparin ja messingin pituuden muutos lämpötilan mukana. Kertoimet ja taulukko metriä kohti.",
+      "h1": "Lämpölaajenemisen laskuri",
+      "lead": "Katso, paljonko osa pitenee tai lyhenee, kun lämpötila muuttuu.",
+      "formula": "α on lämpölaajenemiskerroin, L pituus ja T lämpötila.",
+      "notes": [
+        "Kertoimet ovat keskiarvoja noin 20 ja 100 °C:n välillä.",
+        "Anna muoveille tietolehden arvo. Se vaihtelee paljon laadusta toiseen."
+      ],
+      "charts": [
+        "Muutos millimetreinä pituusmetriä kohti"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Tangon ja putken paino",
+      "title": "Tankojen ja putkien painolaskuri",
+      "description": "Pyörö-, neliö-, latta- ja kuusiotankojen sekä putkien paino teräksestä, ruostumattomasta, alumiinista, kupariseoksista ja muovista.",
+      "h1": "Tankojen ja putkien painolaskuri",
+      "lead": "Valitse muoto ja materiaali ja anna mitat. Saat painon kappaletta ja metriä kohti sekä yhteensä.",
+      "formula": "A on poikkipinta, l pituus, ρ tiheys, d halkaisija, s avainväli ja t seinämän paksuus.",
+      "notes": [
+        "Suorakaideputket lasketaan terävin kulmin. Todellisissa putkissa kulmat ovat pyöristetyt ja paino on hieman pienempi.",
+        "Tiheydet ovat materiaalisivuiltamme ja materiaalitaulukon tietolehdistä."
+      ],
+      "charts": [
+        "Umpitankojen paino metriä kohti"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Putkikierteet",
+      "title": "Putkikierretaulukko: G ja R",
+      "description": "Putkikierteiden G (ISO 228-1) ja R (ISO 7-1) mitat: ulko-, kylki- ja sisähalkaisija, kierteitä tuumalla, reikä ja mittapituus.",
+      "h1": "Putkikierteet G ja R",
+      "lead": "Valitse kierre ja lue kaikki mitat millimetreinä.",
+      "formula": "z on kierteiden määrä tuumalla ja d ulkohalkaisija. R on kartiokierre 1:16, ja sen halkaisijat pätevät mittatasossa.",
+      "notes": [
+        "G on lieriökierre ja tarvitsee tiivisteen. R on kartiomainen ulkokierre, joka tiivistyy kierteessä.",
+        "Tuumakoko on nimi eikä halkaisija. G 1/2 on noin 21 mm."
+      ],
+      "charts": [
+        "Kierre G, ISO 228-1",
+        "Kierre R, ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Pinta-ala",
+      "title": "Pinta-alalaskuri pinnoitusta varten",
+      "description": "Levyjen, tankojen ja putkien pinta-ala neliödesimetreinä ja neliömetreinä anodisointia, galvanointia, jauhemaalausta ja maalausta varten.",
+      "h1": "Pinta-ala pinnoitusta varten",
+      "lead": "Pinnoitus hinnoitellaan usein pinta-alan mukaan. Laske yksinkertaisten osien ala, dm² ja m².",
+      "formula": "l on pituus, b leveys, s paksuus, d ulkohalkaisija ja t seinämän paksuus.",
+      "notes": [
+        "Kaikki pinnat lasketaan, putkessa myös sisäpinta ja molemmat päät.",
+        "Reikiä ja aukkoja ei oteta huomioon. Neliödesimetri on 100 cm²."
+      ],
+      "charts": [
+        "Pyörötankojen ja putkien ulkopinta"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "Ruuvien DIN ja ISO",
+      "title": "DIN–ISO-muunnos: ruuvit ja mutterit",
+      "description": "Etsi ISO- tai EN-standardi, joka korvasi DIN-standardin ruuveille, muttereille, aluslaatoille ja sokille, sekä muuttuneet avainvälit.",
+      "h1": "Kiinnittimien DIN- ja ISO-numerot",
+      "lead": "Piirustuksessa on DIN-numero ja toimittajalla ISO-numero? Etsi pari täältä.",
+      "formula": "Näillä neljällä koolla on ISO-standardien kuusioruuveissa ja muttereissa eri avainväli.",
+      "notes": [
+        "Uusi numero ei aina tarkoita samaa osaa. Vertaa avainväliä, kannan korkeutta ja lujuusluokkaa ennen kuin sekoitat osia.",
+        "Jokainen pari on vähintään kahdessa julkaistussa luettelossa. Viiva tarkoittaa, etteivät luettelot mainitse seuraajaa."
+      ],
+      "charts": [
+        "DIN-numerot ja niiden seuraajat"
+      ]
+    },
+    "price-break": {
+      "name": "Hinta määrän mukaan",
+      "title": "Kappalekustannus määrän mukaan",
+      "description": "Katso, miten kappalekustannus laskee, kun asetus jaetaan suuremmalle sarjalle. Käytät omia lukujasi, mitään ei tallenneta.",
+      "h1": "Kappalekustannus määrän mukaan",
+      "lead": "Asetus maksaa saman yhdelle osalle ja sadalle. Anna omat lukusi ja katso, mitä suurempi sarja säästää.",
+      "formula": "k on kappalekustannus, R asetuskustannus, n osien määrä ja e yhden osan kustannus ilman asetusta.",
+      "notes": [
+        "Kaikki summat ovat omia lukujasi. Niitä ei lähetetä meille, ei edes tarjouspyynnön mukana.",
+        "Suurten määrien halvempi materiaalihinta ei ole mukana."
+      ],
+      "charts": [
+        "Kappalekustannus sarjakoon mukaan"
+      ]
+    },
+    "materials-table": {
+      "name": "Materiaalitaulukko",
+      "title": "Materiaalitaulukko: EN, DIN, AISI ja JIS",
+      "description": "Tavalliset teräkset, ruostumattomat, alumiinit, kupariseokset ja muovit nimineen: EN, DIN, AISI ja JIS, tiheys, käyttö ja menetelmä.",
+      "h1": "Materiaalitaulukko: EN-, DIN-, AISI- ja JIS-nimet",
+      "lead": "Katso, mikä materiaalin nimi on toisessa standardissa, paljonko se painaa ja mihin sitä käytetään.",
+      "formula": "Osan paino m on sen tilavuus V kertaa tiheys ρ.",
+      "notes": [
+        "Muiden järjestelmien nimet ovat lähimpiä vastineita. Koostumus ja lujuus eroavat hieman. Tarkista ainestodistus ennen vaihtoa.",
+        "Viiva tarkoittaa, että meillä ei ole vahvistettua nimeä tai arvoa."
+      ],
+      "charts": [
+        "Nimet ja tiheys",
+        "Tavallinen käyttö ja sopiva menetelmä"
+      ]
+    },
+    "price-range": {
+      "name": "Hintahaarukka",
+      "title": "Hintahaarukka tilausosille",
+      "description": "Suuntaa antava hintahaarukka tilausosille menetelmän, materiaalin, mittojen tai painon, määrän ja pintakäsittelyn mukaan. Arvio, ei tarjous.",
+      "h1": "Osasi hintahaarukka",
+      "lead": "Ensimmäinen käsitys hinnasta ennen piirustuksen lähettämistä.",
+      "formula": "R on asetus, n osien määrä, m aihion paino ja f menetelmän, materiaalin ja pintakäsittelyn hinta. Jokaisella arvolla on ala- ja yläraja.",
+      "notes": [
+        "Tämä on suuntaa antava väli eikä tarjous. Muoto, toleranssit, pakkaus ja toimitus eivät sisälly siihen.",
+        "Voimassa on hinta, jonka annamme tarjouksessa piirustuksellesi."
+      ],
+      "charts": []
     }
   }
 }

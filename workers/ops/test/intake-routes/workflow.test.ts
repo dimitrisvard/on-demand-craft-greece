@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LlmCall, LlmFailure, LlmPort, LlmResult } from '../../src/ports/index';
 import { ROUTE_HANDLERS, type RouteHandlers } from '../../src/intake-routes/handlers';
+import { P5MemoryDb } from '../../src/ports/p5-stub/index';
 import type { IntakeDeps } from '../../src/workflows/rfq-intake';
 import { FakeStep } from '../helpers/fake-step';
 import { RecordingLogger } from '../helpers/recorders';
@@ -73,12 +74,12 @@ async function go(file: string, o: { mode?: string; routes?: unknown; verb?: str
 }
 const nothingCreated = (r: { rows: (t: string) => Row[] }) => expect(['rfqs', 'customers', 'tenders', 'orders'].map((t) => r.rows(t).length)).toEqual([0, 0, 0, 0]);
 
-describe('stored with the route until a package registers a parser', () => {
-  it('Techpilot notification: kind techpilot, a notice, no model call although it has bulk headers', async () => {
+describe('stored with the route while its switch is off or it has no parser', () => {
+  it('Techpilot notification with agent.techpilot off: kind techpilot, a notice, no model call although it has bulk headers', async () => {
     const r = await go('routes/techpilot.eml', { mode: 'auto', deps: { authserv: AUTHSERV } });
     expect(r.result.outcome).toBe('routed');
     expect(r.inbound).toMatchObject({ kind: 'techpilot', status: 'parsed', classification: { route: 'techpilot', route_by: 'rule' } });
-    expect(r.run).toMatchObject({ status: 'skipped', output: { route: 'techpilot', reason: 'no_parser' } });
+    expect(r.run).toMatchObject({ status: 'skipped', output: { route: 'techpilot', reason: 'switched_off' } });
     expect(r.cards.map((c) => [c.card.title.startsWith('Techpilot'), c.card.allowed_verbs])).toEqual([[true, []]]);
     expect(r.llm.calls).toEqual([]);
     nothingCreated(r);
@@ -96,6 +97,49 @@ describe('stored with the route until a package registers a parser', () => {
     expect(seen[0]).toContain('Reddit Posts');
     expect(r.inbound).toMatchObject({ status: 'parsed', parsed: { posts: 1 } });
     expect(r.run).toMatchObject({ status: 'succeeded', output: { route: 'reddit_alert', count: 1 } });
+  });
+});
+
+describe('Reddit alert (WP 6.5)', () => {
+  const world = (value: Row = { alert_mail: true }, mode = 'assist') => {
+    const h = harness({ flag: { enabled: true, value: { mode, routes: true }, rev: 1 } });
+    (h.env.FLAGS as unknown as { setJson(k: string, v: unknown): void }).setJson('agent.growth.reddit', { enabled: true, value: { mode: 'assist', ...value }, rev: 1 });
+    // The lead tables with the unique keys of the migrations.
+    const leads = new P5MemoryDb();
+    const db = h.ports.db as unknown as Record<string, (table: string, ...a: unknown[]) => unknown>;
+    for (const m of ['select', 'insert', 'rows']) {
+      const other = db[m].bind(db);
+      db[m] = (table, ...a) => (table.startsWith('lead') ? (leads as unknown as typeof db)[m](table, ...a) : other(table, ...a));
+    }
+    return h;
+  };
+  const ids = (r: { rows: (t: string) => Row[] }) => r.rows('leads').map((l) => l.external_id);
+  it('its own switch off: stored only, as without a parser', async () => {
+    const r = await go('routes/f5bot-html.eml', { h: world({ alert_mail: false }) });
+    expect(r.run).toMatchObject({ status: 'skipped', output: { reason: 'switched_off' } });
+    expect([ids(r), r.cards.length, r.inbound.status]).toEqual([[], 0, 'parsed']);
+  });
+  it('an authenticated sender: leads without a card, no model call', async () => {
+    const r = await go('routes/f5bot-html.eml', { h: world(), deps: { authserv: AUTHSERV } });
+    expect(ids(r)).toEqual(['abc123', 'def456']);
+    expect([r.cards.length, r.llm.calls.length]).toEqual([0, 0]);
+    expect(r.inbound).toMatchObject({ kind: 'other', status: 'matched', parsed: { layout: 'f5bot', layout_verified: false } });
+  });
+  it('a sender that is not authenticated: a person decides first', async () => {
+    const r = await go('routes/f5bot.eml', { h: world({ alert_mail: true }, 'auto') });
+    expect([r.result.outcome, ids(r)]).toEqual(['timed_out', []]);
+    expect(r.cards[0].card).toMatchObject({ allowed_verbs: ['add_items', 'ignore'] });
+    expect(ids(await go('routes/f5bot.eml', { h: world(), verb: 'add_items' }))).toEqual(['abc123']);
+  });
+  it('nothing recognised: needs review with a notice', async () => {
+    const r = await go('routes/f5bot.eml', { h: world(), edit: (raw) => raw.replace('www.reddit.com', 'www.reddit.example') });
+    expect(r.inbound).toMatchObject({ status: 'needs_review', error: 'route_not_readable' });
+    expect([r.cards.length, ids(r)]).toEqual([1, []]);
+  });
+  it('partly read: the leads are stored and the mail stays for a person', async () => {
+    const r = await go('routes/f5bot-html.eml', { h: world(), deps: { authserv: AUTHSERV }, edit: (raw) => raw.replace('?u=https%3A%2F%2Fwww.reddit.com%2Fr%2Fother_sub', '?u=x%2Fr%2Fother_sub') });
+    expect(ids(r)).toEqual(['abc123']);
+    expect(r.inbound).toMatchObject({ status: 'needs_review', error: 'route_partly_read' });
   });
 });
 
@@ -126,6 +170,48 @@ describe('Gmail verification mail', () => {
     step.crashAt('route-close');
     const r = await go('routes/gmail-verification.eml', { step });
     expect(r.texts).toHaveLength(1);
+  });
+});
+
+describe('Techpilot notification with agent.techpilot on (roadmap WP 6.1; invented samples)', () => {
+  const on = (mode = 'assist') => {
+    const h = harness({ flag: { enabled: true, value: { mode, routes: true }, rev: 1 } });
+    h.kv.setJson('agent.techpilot', { enabled: true, value: {}, rev: 1 });
+    return h;
+  };
+  const numbers = (r: { rows: (t: string) => Row[] }) => r.rows('techpilot_rfqs').map((x) => x.request_number);
+
+  it('one row per request after a yes; the entry that could not be read keeps the mail in review', async () => {
+    const h = on();
+    const r = await go('routes/techpilot-requests.eml', { h, verb: 'add_items' });
+    expect(r.cards[0].card).toMatchObject({ allowed_verbs: ['add_items', 'ignore'] });
+    expect(r.cards[0].card.title).toContain('2 requests (1 more not readable)');
+    expect(numbers(r)).toEqual(['TP-1000001', 'TP-1000002']);
+    expect(r.rows('techpilot_rfqs')[0]).toMatchObject({ marketplace: 'techpilot', deadline: '2026-10-20', inbound_email_id: r.inbound.id, rfq_id: null, shown_at: null });
+    expect(r.inbound).toMatchObject({ kind: 'techpilot', status: 'needs_review', error: 'route_partly_read' });
+    expect(r.run).toMatchObject({ status: 'succeeded', output: { created: 2, known: 0, unread: 1 } });
+    expect([r.llm.calls, r.texts]).toEqual([[], []]);
+    nothingCreated(r);
+  });
+  it('mode auto: an authenticated mail is added without a card and what is missing is said; a forged one asks', async () => {
+    const r = await go('routes/techpilot-requests.eml', { h: on('auto'), deps: { authserv: AUTHSERV } });
+    expect(numbers(r)).toHaveLength(2);
+    expect(r.cards.map((c) => c.card.allowed_verbs)).toEqual([[]]);
+    expect(JSON.stringify(r.cards)).toContain('1 of its entries could not be read');
+    const forged = await go('routes/techpilot-requests.eml', { h: on('auto'), verb: 'ignore' });
+    expect([numbers(forged), forged.cards[0].card.flags]).toEqual([[], ['dmarc_fail']]);
+  });
+  it('a complete mail is done', async () => {
+    const r = await go('routes/techpilot-de.eml', { h: on(), verb: 'add_items' });
+    expect(r.inbound).toMatchObject({ status: 'matched' });
+    expect(numbers(r)).toEqual(['1000003']);
+  });
+  it('an unknown layout waits for a person with its reason', async () => {
+    const r = await go('routes/techpilot.eml', { h: on('auto'), deps: { authserv: AUTHSERV } });
+    expect(r.inbound).toMatchObject({ kind: 'techpilot', status: 'needs_review', error: 'route_not_readable', parsed: { problem: 'unknown_layout' } });
+    expect(r.run).toMatchObject({ status: 'skipped', output: { reason: 'not_readable', problem: 'unknown_layout' } });
+    expect(JSON.stringify(r.cards)).toContain('no line with a request number was found');
+    expect(numbers(r)).toEqual([]);
   });
 });
 

@@ -17,9 +17,12 @@
 //   - seo.strict_404 (SEO_PARITY.md §7), wired but off by default: see softNotFound below. The FLAGS read has a
 //     deadline (FLAG_READ_TIMEOUT_MS) after which the SEO_STRICT_404 fallback applies. A failed database lookup is
 //     never a 404; for a one-segment address that is no known page it is repeated once (retryContentPage).
+//   - agent.chat (roadmap WP 3.3): while the website assistant is on, the head says on which pages it stands
+//     (<meta name="mh-chat">), so the page knows it without a request. Off or unreadable: the bytes are unchanged.
 
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
+import { readSiteFlags } from '../site-flags';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
@@ -44,7 +47,7 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
-import { renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
+import { articleToolLink, renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
   fetchArticleMeta,
@@ -152,6 +155,11 @@ export interface SeoHandler {
   readonly caches: SeoCaches;
 }
 
+/** As workers/ops/src/chat/settings.ts reads it: an unknown value never means more pages. */
+function chatPagesOf(pages: unknown): 'all' | 'services' | 'articles' {
+  return pages === undefined || pages === 'all' ? 'all' : pages === 'services' ? 'services' : 'articles';
+}
+
 function logError(msg: string, fields: Record<string, unknown>): void {
   console.error(`${LOG_PREFIX} ${JSON.stringify({ msg, ...fields })}`);
 }
@@ -223,7 +231,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // Every request gets the full SSR body injected into a <article id="seo-content"> sibling of <div id="root">
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
     // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
-    const [shell, tools] = await Promise.all([fetchShell(env, url), readTools(env)]);
+    // The website assistant (roadmap WP 3.3) likewise: a tag in the head while its switch is on, else nothing.
+    const [shell, tools, assistant] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat'])]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -294,16 +303,17 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       }
 
       case 'service-detail': {
-        const [row, svcBlog] = await Promise.all([
+        const [row, svcBlog, flags] = await Promise.all([
           fetchServicePage(caches, io, route.lang, route.serviceId!),
           loadBlogData(route.lang, () => fetchBlogList(caches, io, route.lang), () => fetchEnglishIndex(caches, io)),
+          readSiteFlags(env, ['quote.sketch_upload']),
         ]);
         meta = getMeta(route, row);
         canonicalPath = localizedPath(route.lang, 'service-detail', route.serviceId);
         hreflangTags = staticHreflangs((l) => localizedPath(l, 'service-detail', route.serviceId));
         seoSource = row ? 'db' : 'i18n';
         cardBackground = backgroundForService(route.serviceId!);
-        const rendered = renderServiceDetail(route.lang, route.serviceId!, row, svcBlog);
+        const rendered = renderServiceDetail(route.lang, route.serviceId!, row, svcBlog, flags.on('quote.sketch_upload'));
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
         break;
@@ -364,7 +374,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         meta = getMeta(route);
         canonicalPath = localizedPath(route.lang, route.type);
         hreflangTags = staticHreflangs((l) => localizedPath(l, route.type));
-        const rendered = renderSimplePage(route.lang, route.type);
+        const rendered = renderSimplePage(route.lang, route.type, route.type === 'quote' && (await readSiteFlags(env, ['quote.sketch_upload'])).on('quote.sketch_upload'));
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
         break;
@@ -587,6 +597,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           category: articleCategory,
           related,
           translationId: article.translation_id,
+          tool: articleToolLink(route.lang, article.translation_id, tools.live),
         });
         seoSource = 'db';
         break;
@@ -606,6 +617,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (tools.live.length > 0 && bodyHtml) bodyHtml = withToolsLink(bodyHtml, route.lang, educationPath(route.lang));
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
+      ...(assistant.on('agent.chat') ? { chatPages: chatPagesOf(assistant.value('agent.chat').pages) } : {}),
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).

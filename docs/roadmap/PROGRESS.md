@@ -19,16 +19,23 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | 24 Dec, ops `ff287ab8` |
+| 13 | WP 2.4 Quotes with choices | done, needs owner test | 25 Dec, ops `ae3eaf73` |
+| 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C21) | 25 Dec, ops `0cceb16c` |
+| 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | 25 Dec, ops `0cceb16c` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | 25 Dec, ops `3204bbab` |
+| 18 | WP 3.3 Chat box on the pages | done, switched off; needs owner test | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
+| 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
+| 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | |
-| 32 | WP 7.2 Search Console weekly report | done, needs owner test | |
+| 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
+| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -80,7 +87,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   those files without a tenant. The tests that count flags and revisions name themselves. Key type, server refusal, dashboard card, cap and page state follow from the entry; tests in
   `workers/shared/test/flags/registry.test.ts` name what is missing. A key without an entry is refused, whatever its prefix.
 - Kinds of `needs`: `env` (secret, var or binding; `any: true`; `setting` = a stored `app_settings` value will do instead; `worker: 'site'` for a name that only microns-site has),
-  `value` (field of the flag; declare it in `settings` too), `table` (one row, optional `where`), `data_file` (add the
+  `value` (field of the flag; declare it in `settings` too), `value_format` (the text in that field has this form), `value_row` (that field names a stored row, for example an
+  approved text), `table` (one row, optional `where`), `data_file` (add the
   import to `FLAG_DATA_FILES` in `workers/ops/src/flags/data-files.ts`; not ready while marked `"status": "example"`).
 - Monthly AI cost cap (`workers/ops/src/agents/monthly-cap.ts`): a flag with paid AI calls has `cost: { agents,
   default_cap_cents }`. Before the first model call: `applyDailyCap` after `openRun`, then
@@ -105,8 +113,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   owner reads it twice. `output.shadow: true` keeps a trial run silent.
 - **A mail to the request mailbox with its own route** (`intake_routes`: sender address or domain, optional subject text).
   Routes and matching: `workers/shared/src/business/intake-routes.ts`. A new route = one entry in `INTAKE_ROUTES`, one in
-  `ROUTE_HANDLERS`, no migration. **WP 6.1 and WP 6.5 register their parser** by replacing `null` for `techpilot` and
-  `reddit_alert` in `workers/ops/src/intake-routes/handlers.ts`: `parse(mail)` only reads (null = "needs review"), `apply(db,
+  `ROUTE_HANDLERS`, no migration. **WP 6.1 registers its parser** by replacing `null` for `techpilot` in
+  `workers/ops/src/intake-routes/handlers.ts`: `parse(mail)` only reads (null = "needs review"), `apply(db,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
@@ -129,8 +137,20 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   with a staff, admin, partner or tenant role gets null for `customersOnly` purposes: never show the difference.
 - **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
   model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
-  No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. **WP 2.6:** uploads get their suggestion from the existing job
-  as soon as the form allows them (a request with an open field); HEIC must become JPEG before the upload.
+  No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. Uploaded sketches and photos (WP 2.6) get their suggestion
+  from the same job, when the request has an open field.
+- **What is this file, really = `kindOfContent(bytes)`** (`workers/shared/src/storage/pictures.ts`): jpeg, png, webp, heic, pdf,
+  step, dxf or null, from the bytes. **A photo without position, device and time = `cleanPicture(bytes)`** (same file): pieces
+  to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
+- **An upload the Worker checks (WP 10.1, 10.6, 10.7) = `storeChecked(bucket, { key, bytes, accept, overwrite? })`**
+  (`workers/site/src/api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
+  file; 415 `content_not_accepted`, 413, 409. The caller decides who, how much and where, and reads the bytes with `takeMemory()`
+  and `readBody()` (`api/picture-memory.ts`: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
+  `pictureUrl()`, answered at `/api/picture/<token>` (cleaned again, nosniff, sandbox; HEIC and others as a download). Any other
+  signed token in an address: `signClaim(label, ...)` / `verifyClaim()` in `api/signed-claim.ts`, one label per use;
+  add its path to `pathForLog()` there, so that no log line holds the token.
+- In React: `preparedForUpload(files)` and `uniqueNames()` (`src/lib/pictures.ts`; the converter loads only with a photo),
+  `uploadRfqFile()`, and `<PictureThumb file fallback>` (`src/components/rfq/`) for a stored picture.
 - An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
   (`mail-out/rfq-ack.ts`) first, send `Auto-Submitted: auto-replied`, one `agent_runs` row as the claim.
 - Staff see read values with `FieldValue` / `ReadingTable` / `DrawingPreview` (`src/pages/dashboard/agent/ReadingTable.tsx`).
@@ -155,8 +175,22 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   - Refusal: JSON `{error, text?, url?}`; show `text` with the link `url` when present. 400 `invalid_request`; 403 `forbidden`,
     `turnstile_failed`, `verification_required`, `page_not_covered` (hide the box); 409 `session_expired` (start again without
     `session`), `busy`, `exists`; 413; 429 `rate_limited`, `session_limit`, `ip_limit`; 503 `unavailable`, `turnstile_unavailable`. 404 = switched off.
-  - Whether to show the box: `agent.*` flags are not in `GET /api/site-flags`; WP 3.3 needs its own page flag or a public field.
-  - Questions for the dashboard: `chat_messages` (role `user`, `outcome` on the assistant row), server only: read them in an ops route.
+  - Suggested questions: `GET /api/chat?page=<path>` gives `{v: 1, questions: []}` (at most three; `suggestionsFor()` in `content/chat-questions.ts`).
+  - Where the box stands: the Worker writes `<meta name="mh-chat" content="all|articles|services">` into the head while `agent.chat` is on
+    (`chatPagesOf()` in `workers/site/src/seo/handler.ts`), nothing while it is off. React reads only that (`src/components/chat/chatPages.ts`)
+    and asks `GET /api/site-flags` when the box is about to load. A page made before a switch keeps its head until its cache ends.
+- **An `agent.*` flag the pages may know:** `public_state: true` and `public_values: [...]` in `FLAG_REGISTRY` put the state and exactly these
+  values into `GET /api/site-flags`. Only `agent.chat` has it (`pages`, `contact_text`): no cap, cost or threshold.
+- **Topic input for WP 7.1: what visitors asked.** `listQuestions(db)` in `workers/ops/src/chat/questions.ts` (staff: `GET /api/agent/chat-questions`,
+  shown on the Auto-Blog page, tab Titles, by `src/components/leads/ChatQuestionList.tsx`). Per question: `text`, `language`, `page`, `count` (same
+  words, language and page), `last_at`, `outcome` (of the newest answer that did not fail technically), `suggested` (our own suggested question,
+  weak evidence of demand). A missing topic is only what `missingTopic(outcome)` in `workers/shared/src/business/chat-outcome.ts` says
+  (`no_answer`, `filtered`); `failed` and null are technical failures, `refused` was declined by the model. Last 180 days. E-mail addresses and telephone numbers are taken out when a question is stored and again when it is
+  read; names are not recognised. It is text of strangers: give it to a model only in a data block.
+- **One text per article, made once and translated:** `content/chat-questions.ts` is the pattern (row in its own table, `[]` = tried and nothing
+  usable, English first, other languages through the queue `translations` with kind `questions`).
+- **A link from stored or foreign text on a page of ours:** `safePath()` in `src/lib/safePath.ts` (path on this site, or null).
+- Lower right corner of the pages: `src/lib/pageCorner.ts` decides between quote card and chat. A new element there must ask it.
 - **Its knowledge part, for the phone (WP 5.1):** `answerQuestion(deps, { question, lang, page?, history, first, minScore, style, meta })` in
   `workers/ops/src/chat/answer.ts`: an async generator of checked sentences; the return value has `outcome`, `sources`, `usage`, `costKnown`.
   `style: 'phone'` leaves out `[n]` and the closing line. The caller reserves and records the cost, checks its flag and takes personal
@@ -177,6 +211,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A draft that is already with the owner changes only through `attachPartnerCosts(draft, costs, rules)`; when prices change,
   `pricing.revision` rises. An approval counts only for the revision the person saw (step `apply-edits`), else a new card
   asks again. New code that changes prices of an open draft must raise it too.
+- **An order made by staff in the browser:** `createOrder()` in `src/components/quotes/OrderChoice.tsx`, never an insert.
+- **Choices of a quote** (WP 2.4): every rule is in `workers/shared/src/business/quote-options.ts` (header = specification).
+  `lineOffer()` is the only way options leave the staff area, `pricedChoice()` looks a choice up in the approved pricing,
+  `quoteSums()` and `roundMoney()` make every total. `STANDARD_WORKING_DAYS` and `OFFER_VALID_DAYS` live there too.
+  RPCs read a sent offer through `loadOffer()` (`data/rpc/quote-choice.ts`). What was ordered: `quote_workflows.choice`, null = as requested.
+- **Date of an offer:** `quote_workflows.offer_date` (`offerDay(row)`, `validUntilDay(day)`), the day of the card that was approved.
+  Never count a validity from `created_at`. The cover prompt from v3 on gets no date.
+- UI of choices: `ChoicePicker.tsx` (portal), `QuoteChoices.tsx` (approval), `components/quotes/OrderChoice.tsx` (Create Order).
 - Partner notes are free text and stay on the row: a Workflow step returns a pricing only through `withoutPartnerNotes()`
   (`workers/ops/src/partner-cost/quote.ts`) and writes one only from the stored pricing.
 - A reminder card that must show fresh data: options `prepare` and `onReminded` of `waitWithReminder()` (`agents/approval.ts`).
@@ -200,6 +242,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   not live, dashboard choice and quote hand-over follow. A tool that prints money also goes into `NEEDS_RATES`.
   Which rate rows count is decided in `rates.ts`, also for the dashboard check.
   Live tools: `readTools(env)` on the site, `liveTools(env, db)` in ops, `useTools()` in React.
+  Since WP 10.4 the definition of a tool is a file of its own, `defs/<id>.ts` (a browser loads only the open one through
+  `src/lib/toolDefs.ts`; `registry.ts` is for the Worker). New there: inputs with `when`, options that depend on other values,
+  `family`, word outputs, `quote.fields`. A tool with its own flag = `OWN_FLAGS` in `slugs.ts`. `materialList.ts` = materials with names and density.
+- Prices from `public_estimate_rules` (`middleware/tools/rates.ts` names the columns per `tool`): `toolRateOfRow` accepts or drops a row.
+- The calculator of an article: `middleware/tools/articles.ts` (translation id to tool), one line below the article while the tool is live.
 - A need of a flag may depend on a setting: `when: { field, includes }` in `needs`.
 - Checks on public pages: `checkPage(html, lang)` in `workers/ops/src/content/translation-check.ts` (pure). The run
   (`translation-check-run.ts`) stores addresses through `pageFindings(db, origin)` (`site-findings/record.ts`). Another writer of
@@ -264,6 +311,27 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Draft the questions again after a change of a request: `askForMissing(env, ports, rfq_id)` in `workers/ops/src/missing-info/index.ts`;
   safe to repeat, once per state. Automatic senders: `isAutomaticAddress()` and `automaticMail()`; reply headers of a stored mail:
   `threadHeaders()` (`missing-info/recipient.ts`). Dashboard block: `src/components/rfq/FitBlock.tsx`.
+- Non-disclosure agreement (WP 2.5): `workers/ops/src/nda/`. An approved text = rows in `nda_texts` through a data migration
+  (`docs/roadmap/drafts/nda.md`, section 4), never changed afterwards. The id accepted in the visit: `acceptedNda()` in
+  `src/components/quote-form/ndaVisit.ts`; the request's agreement: table `nda_requests`.
+- A visitor's name that we print or mail: `cleanPartyText()` in `workers/shared/src/business/nda.ts` (one line, only signs the PDF font has, no links;
+  a bare domain such as `example.com` is a link too: `hasWebAddress()` in `business/web-address.ts`).
+- A public route of microns-site that reads a body: `readBodyCapped(request, limit)` in `workers/site/src/api/body.ts`.
+- **A route parser** (`intake-routes/handlers.ts`) may have its own switch (`enabled()`), report `unread` entries (the mail then stays
+  "needs review") and be `informs: true`: an authenticated sender then needs no card, for rows that only fill a list for staff.
+- **A Reddit thread:** `threadOf(link)` reads it out of a link or a tracking link without a request, `threadUrl(id)` builds the only
+  address we show (`intake-routes/reddit-alert.ts`). `replyProblems(text)` (`reddit-replies/check.ts`) refuses links, our name,
+  the first person, prices and every unconfirmed claim in a text for a public place.
+- A hand-over channel can name its button: `open` in `DRAFT_CHANNELS`.
+
+- **Requests of a marketplace** (`workers/ops/src/marketplace/`, names and hosts in `workers/shared/src/business/marketplaces.ts`): a second
+  source = one entry in `MARKETPLACES`, one mail layout in `layouts.ts`, its intake route (`INTAKE_ROUTES`, handler
+  `marketplaceHandler('<key>')`) and its hand-over channel. Parser, table `techpilot_rfqs`, morning list and card stay as they are. The switch
+  is the handler's `enabled()` in `marketplace/store.ts`, today `agent.techpilot` for every marketplace.
+- A text of a stranger on a Telegram card: `cleanValue()` (`marketplace/parse.ts`) takes out links, addresses, mentions and hidden characters.
+- `PartFacts.drawing` may be `null` (the source cannot tell): the fit rule says "not checked", no question is asked about it.
+- `reopenDraft()` (`drafts/index.ts`) shows a draft again that expired or was withdrawn before anybody decided it: new version, new card, own run.
+- `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
 
 - **First mail to a company that does not know us** (WP 6.2; WP 10.2 must use the same): `reserveFirstDraft(db, row, { max, now })` in
   `workers/ops/src/outreach/limit.ts` is the one daily limit for all sources (10, in code) and the claim of the company. Before it
@@ -294,12 +362,32 @@ What visitors can see without a switch; newest last.
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 - WP 7.6: a new address `GET /api/tools` answers the list of live calculators (empty today). The site asks it only on a calculator page.
   `robots.txt` allows crawlers to read it.
+- WP 2.6: the service pages and the file lists of the portal and dashboard now ask `GET /api/site-flags`; they look and work as
+  before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
+- WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
+  their date. The page has a choice only for a quote that was approved with one.
 - WP 6.2: a campaign or its follow-up that goes out through Resend (no Gmail account chosen, or a Resend account) reaches only subscribers
   whose newest row in `consents` says yes to marketing e-mail. The others are skipped (`no_consent` in the figures of the campaign).
   Subscribers without such a row, for example imported lists, got these mails before. Campaigns through a Gmail account and every
   other mail are unchanged.
 
 ## Entries
+
+### WP 6.2 landed after WP 10.4
+
+What holds only together:
+
+- **Whom nobody writes to:** also everybody who accepted the non-disclosure agreement (2.5; address, domain and company name) or left an address in
+  the website chat (3.2, 3.3). Quote choices (2.4) belong to a request, and requests were left out before.
+- **Campaigns:** an accepted agreement (`consents`, purpose `nda`) and a chat contact (not in `consents` at all) are no consent to marketing; only the
+  purpose `marketing_email` counts. Tests in `test/p5/marketing/outbound-mail.test.ts`.
+- **Drafts:** `reopenDraft()` of 6.1 refuses a channel whose text lies in the owner's mailbox (`hand_over` in `DRAFT_CHANNELS`): the text there would be
+  another one. `open` of 6.5 and `hand_over` stand side by side; the channel still cannot get a sender.
+- **No text of a draft in `agent_runs`:** the English version on the article cards of 7.2 is now marked `of_text` as well. The details of 6.1, 6.5,
+  2.4, 4.3 and 4.4 are facts, not text.
+- **Times (UTC):** shortlist 05:20 on weekdays, search report 05:30 on Mondays, Techpilot list 05:40; no two of them start in the same minute.
+- **Owner steps** are C27 and C28. **Migrations** follow those of WP 10.4.
+- **Deploy:** pending; ops first, then site.
 
 ### WP 6.2 Daily prospecting shortlist
 
@@ -325,14 +413,259 @@ What visitors can see without a switch; newest last.
 - **Campaigns:** the Resend path needs a consent, see Unflagged public changes. Used today by Email marketing in the dashboard (send button
   and the follow-up job, which is off).
 - **Flags:** `agent.outreach`, off, cap 500 cents a month; in the cost lines and "Needs you" of the weekly report.
-- **Migrations:** 0338 (`outreach_prospects`, `outreach_suppressions`), 0339 (flag row). Additive. **Deploy:** pending; microns-ops first.
+- **Migrations:** two, the tables `outreach_prospects` and `outreach_suppressions`, and the flag row. Additive. **Deploy:** pending; microns-ops first.
 - **Checked:** tests with made-up websites, Gmail, data service and model; type checks; all migrations through local
   wrangler. Card in a browser at 390 and 1280 px with made-up answers; screenshot `wp-6-2-card-390.png`.
 - **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs; the Google sign-in asks for one permission more; campaign
   tests give their subscribers a consent.
 - **Not checked:** a real draft in Gmail, the link to a draft (`#drafts/<id>`, not documented by Google), real websites, real model texts, the
   sentences by native speakers. Five of the eight consent countries were read only in summaries, which is why they are left out.
-- **Owner:** C21 in `docs/rebuild/OWNER-TASKS.md`; privacy note in `docs/roadmap/drafts/outreach.md`.
+- **Owner:** C27 and C28 in `docs/rebuild/OWNER-TASKS.md`; privacy note in `docs/roadmap/drafts/outreach.md`.
+### WP 10.4 landed after WP 6.1 and WP 3.3
+
+What holds only together:
+
+- **Below an article:** the text, the block with the calculator line, then the box of the assistant (it stood above that block before).
+  The article waits for the text of its line (at most 2 seconds), so the line does not arrive later and move the box. Both off: the page is
+  the one without them (`tests/frontend-api/article-additions.test.tsx`).
+- **Assistant:** with `pages` = `all` its button stands on the new pages as well. Its search index holds no calculator, materials table or price
+  range page, so no answer links one, live or not; it reads no rates and still names no price.
+- **Search Console report:** the index figures count the materials table and the price range only while they are live, like the sitemap.
+- **Weekly report:** "Needs you" names the price range when it is on and its rates are missing.
+- **Rates:** there is no dashboard page for `public_estimate_rules`; the owner sends them (C17, C26).
+- **Owner steps:** more calculators, materials table and price range are C26. **Migrations** follow those of WP 3.3.
+- **Deploy:** pending; ops first, then site.
+
+### WP 10.4 Fifteen more calculators, materials table, price range
+
+Changed: 15 calculators, the materials table (19 materials) and `tools/price-range`, each a page in 14 languages in the registry of WP 7.6.
+A page loads the code of its own tool only. The quote form also gets tolerance class, roughness and finish. Amounts never travel, not even in the address.
+An article shows one line to the calculator of its topic (34 articles mapped) in the existing block, only while that tool is live.
+**Sources:** every tool page and `middleware/tools/expected/*.json` name them. Tables: ISO 2768, 273, 228, 7, 898, 4014 and 1302 from the public Indian
+Standards with the same content (IS); gauge from 15 U.S.C. 206 and two published tables; hardness from a steel maker's table of ISO 18265; DIN/ISO: 36 pairs, each in at
+least two of three published lists. ISO 2768-2 was withdrawn in 2021; its page says so.
+**Copyright:** formulas and single facts; the hardness table only as some points with straight lines between them.
+**Only one source** (look at these before you name the tool in `value.live`): `screw-holes` (counterbore depth; countersink above M10),
+`minimum-bend-radius` (steel: two sheets of one publisher; 5754; hole distance is a rule of thumb), densities of CuZn37, 1.4305, 5754 and 5083,
+the density of CuZn39Pb3 is that of our material page.
+**Left out, sources missing or not agreeing:** galvanised gauge, bend radius of S275 and stainless, expansion of plastics, density of 42CrMo4 (7.7 or 7.9; its
+price range therefore asks for the weight, not the size).
+A torque table of a supplier shows 4.6 Nm for M4 10.9, the formula gives 4.4; every other row agrees within 1.5 %.
+**Rates** (`public_estimate_rules`, unit `kg`, material = id of `materialList.ts`): `price-range:<process>`, `price-range:finish:<finish>`
+(material `*` = all) with `setup_low_eur`/`setup_high_eur`, and `material-price` with `valid_on`; thickness columns 0 and 1. A test proves that
+only this table is read and only named columns leave; `pricing_rules` is never asked.
+**Flags:** `site.calculators` (now 20 tools), new `site.materials` and `site.price_range`, all off. **Migrations:** three (three columns; two flags).
+**Deploy:** pending; microns-ops first (columns, flags, sitemap), then the site.
+**Tests changed on purpose:** number of addresses (308), flags and flag revisions, the flags a page reads (`seo-soft404`), rates now carry `tool` and `unit`.
+**Checked:** expected values (a test asks for a case with its source for every cell of the bend radius, gauge and ISO 2768 tables), limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
+and 1280 px (en), no sideways scrolling (`screenshots/wp-10-4-price-range-materials-390.png`).
+**Not checked:** translations by a native speaker; the article line in a browser; real rates. **Owner:** C17 and C26. The switch-on guide (WP 11 M) should propose five new tools a month.
+
+### WP 6.1 and WP 3.3 landed after WP 6.5 and WP 2.4
+
+What holds only together:
+
+- **A request made by "Ask partners for cost"** on a Techpilot card is ours, not a customer's. It has no address and raises no `rfq_received`, so it gets no
+  mail, no questions (4.3), no lead score (6.4) and no agreement (2.5). New: the weekly report leaves it out of the new requests and of "Needs you"
+  (`ownRequests()` in `marketplace/store.ts`; test in `test/marketplace/shortlist.test.ts`). A Techpilot mail handled as a request does count.
+- **Its price** is for the quantity asked; the choices of 2.4 are not on the card.
+- **Route handlers:** Techpilot uses `enabled()` and `unread` of WP 6.5. It is not `informs`: in mode assist every mail still asks first.
+- **Link button of a draft:** the name in `DRAFT_CHANNELS` now stays after the approval too ("Open on Techpilot").
+- **Morning list at 05:40 UTC**, ten minutes later than built: at 05:30 on Mondays the Search Console report starts.
+- **Assistant on the calculators:** with `pages` = `all` its button stands there as well. The boxes for photos and for the agreement are on pages without
+  the button (quote form) or inside the page (services), so only the quote card and the assistant share the corner.
+- **`GET /api/site-flags`** names `agent.chat` only while it is on, with `pages` and `contact_text`; flags marked `internal` stay out.
+- **Owner steps:** Techpilot is C25; the chat box is C19, steps 6 to 8. **Migrations** follow those of WP 2.4.
+- **Deploy:** pending; ops first, then site.
+
+### WP 6.1 Techpilot daily shortlist
+
+- **Reading:** with `agent.techpilot` on, a mail of the route `techpilot` is read without a model into one row per request (`techpilot_rfqs`,
+  key: marketplace and its request number). A repeated mail adds what was missing and the later deadline, never a second row. Rows are stored
+  after a yes on the card, or by themselves in mode `auto` when the sender is authenticated.
+- **The mail layout is assumed (unverified):** Techpilot publishes none (searched on 24 December 2026) and no sample was available. All samples in the
+  tests are invented. A mail that does not fit stays in the RFQ inbox as "needs review" with its reason, and a notice says so; the same for single
+  entries of a mail: a number that may go on after what was read, a number that comes twice with other details, details before the first number.
+- **Untrusted mail:** lengths and counts are cut; only an https link to Techpilot's own hosts that carries the request number becomes the button.
+  Redirects, sign-in paths and long pieces that look like a token are refused; a short token in another path cannot be told from an id. No link is
+  ever requested. Addresses are taken out of every value and there is no field for a contact person; a title is stored as the mail words it.
+- **Morning list:** 05:40 UTC, the best three open requests that were not suggested before, by the fit rules only. Limits without the owner's
+  confirmation read "not checked". Expired requests drop out and their cards close; without a readable deadline a request counts for 30 days.
+  Nothing open: no message. A size with two readings (`2.500 mm`) and a process we do not offer (laser welding) are not guessed.
+- **While a request is open** its card follows it: a later deadline is put on the card the next morning, and a card that closed without a decision
+  comes back when a partner's cost arrives after its 7 days, or when the deadline that had closed it is extended. Rejected and approved cards stay.
+- **Card:** hand-over only: "Open on Techpilot", facts, fit, draft cost and an offer text in the buyer's language. The system never submits
+  and never signs in. "Needs cost" until a partner answered: **Ask partners for cost** on the dashboard makes a request of it, once, without a
+  contact address. The answer updates the card (cost, margin, price); the text holds the price only, and a text you edited is kept.
+- **Checked:** parser with hostile samples; intake Workflow; scheduler, cards, partner cost, decision and the numbers of requests over the
+  migrated database (Telegram is a fake); frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed backend: no
+  sideways scrolling (`screenshots/wp-6-1-card-390.png`, `wp-6-1-inbox-390.png`, invented data).
+- **Flags:** `agent.techpilot`, off, no AI cost. **Migrations:** two, the table and the flag row. **Deploy:** pending; ops first (table, start action).
+- **Tests changed on purpose:** counts of tables, flags, revisions and jobs; the routed Techpilot mail now ends with `switched_off`, not `no_parser`.
+- **Owner:** OWNER-TASKS C25. **Not checked:** a real Techpilot mail, its links and sender; the offer form of Techpilot (which fields it has).
+
+### WP 3.3 Chat box on the pages
+
+- **Changed:** "Ask a question about this article" below the article body, and a button on service, material and (with `pages` = `all`) other public
+  pages. Not on the quote flow, legal pages, sign-in, dashboard, portals and tenant pages. BlogPost.tsx has one new line for the block.
+- **Before typing** the visitor reads that an AI answers, that it can be wrong, and finds the link to the privacy policy. Answers are text; links come
+  only from the fields of the server and stay on this site. The contact step stays hidden until the owner chooses the text (setting `contact_text`),
+  and in the 13 languages without a text; the server refuses an address without it too. The box is never ticked in advance.
+- **Suggested questions:** new daily job (08:40 UTC) and queue kind `questions`. English once per article, the other languages translated from it.
+  Each line passes the claim filter and may hold no price, date, certificate, company name, link or number that is not in the article. Cap 2 USD a month.
+- **Data:** table `article_questions` (server only). **Migrations:** two, `article_questions` and `chat_questions_flag`.
+- **Flags:** `agent.chat_questions` (new, off; `per_day` 10, `max_cost_cents_per_month` 200); `agent.chat` has the new setting `contact_text` (empty).
+- **Checked in a browser** (built site, answers and robot check stubbed) at 390 and 1280 px. Off: the DOM of an article, the services page and the home
+  page is the one of the build before, same number of scripts, no request. On: layout shift 0 while scrolling to the block, at most 0.006 in a
+  conversation; block fits its reserved height in 14 languages; keyboard, focus and Escape. Server HTML off: same bytes (test over 12 pages).
+- **Bundle:** the first load grows by about 3 kB gzip to about 212 kB (budget 350 kB). Lighthouse itself did not run here; CI runs it.
+- **Not checked:** a live answer and live questions of the model, the real Turnstile widget, a real screen reader, the texts in 13 languages by a native speaker.
+- **Tests changed on purpose:** lists of tables, flags, jobs, prompts and endpoints; `GET /api/chat` is now an address; contact tests choose the text first;
+  a page now reads one more flag from KV.
+- **Deploy:** pending; ops first, then site.
+- **Owner:** `OWNER-TASKS.md` C19, steps 6 to 8.
+
+### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6
+
+What holds only together:
+
+- **Accepting on the portal:** with `quote.no_account` and `quote.options` on, `quote_accept` gets the details and the choice in one call. It checks
+  the choice and the validity first; a refused acceptance changes nothing on the customer or the request.
+- **Orders from the request list** come from `order_create_from_rfq`, so each one is reported once as `order_created` (the confirmation mail of
+  WP 4.4) and once as `quote_won`, also when the button is pressed twice.
+- **Owner steps:** Reddit is C23, quotes with choices C24.
+- **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`; ops first, then site.
+
+### WP 6.5 Reddit lead cards
+
+- **Changed:** a keyword-alert mail (route `reddit_alert`) becomes one lead per Reddit thread. Every new Reddit lead scored medium or
+  high, from a mail or from the collector, gets a drafted answer as a hand-over card with "Open thread" and the text to copy.
+  Nothing calls Reddit, opens a link of the mail or posts.
+- **Duplicates:** by thread id, which the collector stores as well; whichever comes first stays. The collector now takes a
+  thread stored under another address as known, before it counted an error.
+- **The mail** is untrusted: only a thread id survives of a link, and every address is built from it. Not recognised: the mail is
+  "needs review" with a notice. Partly recognised: the leads are stored and the mail is "needs review" too; a
+  post without a title, or with text that may belong to its neighbour, counts as that. Each line is cut before it is read.
+- **A match in a comment** is marked in the lead, on the card and for the model: the post itself is not known.
+- **Confirmation:** a sender that passes DMARC needs no card in mode assist, because the rows only fill the lead list (new:
+  `informs`). Any other sender waits for a person, in mode auto as well. Tender alerts are as before.
+- **The draft:** at most two model calls per lead; code refuses links, our name, the first person, prices in any
+  common currency, times and certificates. A score set by hand counts like an automatic one.
+  Then, or when the post is no question, there is no draft; a high lead from an alert mail is still announced (the
+  collector announces its own when it finds them). Two leads per 10 minutes,
+  none older than 48 hours.
+- **Flags:** `agent.growth.reddit` has two new settings: `alert_mail` (off) and `collector` (on = the archive search as before), and
+  a cap of 5 USD a month. `enabled` is untouched; WP 0 recorded it as off, it was not read again. The weekly report
+  shows one more cost line. **Migration:** one, data only. **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`
+- **Checked:** both orders of arrival on the migrated schema, hostile links and texts, the queue with a crash after the text, card up to
+  "Mark as posted". Card and switch at 390 px in Chromium with a stubbed backend (`screenshots/wp-6-5-open-thread-390.png`,
+  `screenshots/wp-6-5-switch-390.png`).
+- **Tests changed on purpose:** button "Open thread" (drafts), collector duplicate is no error, schedule condition of the Reddit
+  tiers, flag revisions, list of flags without AI cost, cost line in `digest.v2.json`.
+- **Not checked:** no real alert mail was available. All layouts (F5Bot, linked titles, title and address) are **unverified** and the
+  samples are invented. No real model answer was read. The word lists of the check cover the common languages, not all.
+- **Owner:** `OWNER-TASKS.md` C23.
+
+### WP 2.4 Quotes with choices
+
+- **Changed (behind `quote.options`, off):** the agent proposes up to two further quantities per line, from the partner's cost, else
+  from the calculator (2 and 5 times the requested one), and express delivery. The approval window shows the grid: change
+  quantities, type prices, set express days, or take a line out. Dearer prices for more pieces stop the approval. Where
+  nothing gives a price, the quantities (with the partner's cost) are suggested without one; they count once a price is typed.
+- **Express** appears only with a price (typed, or the rule `express_factor`) and working days (typed, or the rule
+  `express_lead_days`). Neither rule exists, so nothing is proposed until a person types both.
+  Both rules hold for a line with all its quantities: a row with a quantity range is never applied and is named in the warnings.
+- **Customer:** options table per line on the PDF, one more sentence in the mail (14 languages), and a choice per part in the
+  portal. The browser sends quantity and speed. `quote_accept` takes prices from the approved quote; anything else is refused.
+- **Order:** quantities, prices, minimum order value (once, on the chosen total) and delivery date follow the choice; an express line says so
+  in its text. One atomic batch: of two tabs with two choices one wins, the other gets a message. Acceptance by e-mail stays
+  with a person: "Create Order" on the request asks for the choice; the button on the reply card orders as requested.
+- **Request list (no flag, staff only):** "Convert to Order" and "Approve & Create Order" now use `order_create_from_rfq` like the
+  request page: one order per request, total with shipping and VAT, delivery date from the request, request approved. With
+  choices they open the "Create Order" window. If the quote cannot be read, no order is made. A partner is told the order's own date.
+- **Found, not changed:** the partner list in "Create Order" is never loaded, so it stays empty (also before this package).
+  Partners are assigned on the order page. Before it is repaired: decide whether the partner's mail may name the customer's total.
+- **Unchanged:** quotes without choices, and all quotes from before. The PDF without choices is byte for byte the same.
+- **Open point (a), closed:** the validity counts from the day of the card (`offer_date`); a card of a later day, a reminder included, has a new PDF.
+  An approval or a send on the last valid day or later sends nothing and brings a card "New date". Follow-ups count from the sent
+  offer. For this the cover mail (`quote.cover_email@v3`) names no date any more; this part belongs to `agent.quote`.
+- **Open point (b), closed:** the same step-name clash was in `rfq-intake.ts` and `post-order.ts`; now `flag-<step>-on<k>`.
+- **Checked:** rules, refusals, two tabs, totals of page, quote and order equal, old stored pricing, no cost or margin in PDF, mails and
+  portal answers, dates over several cards, texts and PDF in 14 languages, sample PDF looked at (`pdf:samples`). Browser at 390 and 1280 px
+  with stubs: [portal](screenshots/wp-2-4-portal-390.png), [approval](screenshots/wp-2-4-editor-390.png),
+  [create order](screenshots/wp-2-4-create-order-390.png).
+- **Tests changed on purpose:** prompt version and model fixture, step names, day of the closing question's draft, lists of flags and columns.
+- **Migrations:** two, the columns `offer_date` and `choice`, and the flag. **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`; ops first (it migrates, the site reads the columns).
+- **Not checked:** the real model with the new prompt, real mail, `test/t2/*`, translations by native speakers. The quote page in Hungarian is 4 px
+  wider than a 390 px screen, also without choices (not changed). There is no invoice store yet; an invoice is written from the order.
+- **Owner:** `OWNER-TASKS.md` C24.
+
+### WP 2.5 and WP 2.6 landed after WP 7.2
+
+What holds only together:
+
+- **First step of the quote form, from top to bottom:** upload box with the invitation to send a sketch, "Preparing your photo",
+  files that were refused, then the confidentiality sentence and the link to the agreement, then the parts. Each part comes with its own
+  flag; both off = as before (`tests/frontend-api/sketch-upload.test.tsx`).
+- **Log lines:** `pathForLog()` also takes the token out of an answer link of a quote (2.3) and of a partner's cost page (4.1).
+- **A sketch or photo counts as a drawing** in the fit score, in the questions about what is missing (4.3) and in the lead score (6.4), WebP
+  and HEIC too. A model reads no HEIC, so with one the owner sees no suggestion.
+- **Weekly report:** "Needs you" names the agreement when it is on and its text or the mail service is missing.
+- `readBodyCapped()` now lives in `workers/site/src/api/body.ts`. The assistant and the partner page keep their own readers: they stop reading a
+  body that is too long, this one reads it to the end and throws it away.
+- **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; ops first, then site.
+
+### WP 2.6 No CAD file? Send a sketch or a photo
+
+- **Form, quote page, service pages** (flag on, 14 languages): "No CAD file? Send a sketch or a photo. Dimensions written on the
+  sketch are enough to start." WebP and HEIC are accepted besides JPG and PNG. Photos show as pictures in the form, dashboard and portal,
+  never in the 3D viewer.
+- **Check on the server:** with the flag on every picture goes through our Worker, which decides by the bytes. SVG, HTML and
+  anything else that is not JPEG, PNG, WebP or HEIC is refused, whatever its name. The form takes 50 MB as before and
+  makes photos above 7 MB smaller; the Worker reads at most 20 MB (a larger HEIC that the browser cannot show is refused: "send it as JPG").
+- **Protection of the Worker:** pictures share 40 MB of memory per isolate, more wait 8 s and then get 503; crafted files with
+  millions of empty parts are refused; no log line holds the token of an upload or a picture.
+- **Position, device, time:** removed **before the file is stored**, so no reader, copy or backup ever has them. Colour profile and
+  orientation stay; pixels are untouched. Pictures are cleaned again when shown (older and e-mailed photos), also on the partner cost page.
+- **HEIC:** Safari 17 and later converts it to JPEG before the upload. No other browser can read it: there it is stored as HEIC, offered as a
+  download and not read by the model. No library: the available ones wrap libheif (LGPL, 2.7 to 26 MB). Cloudflare Images can read
+  HEIC, but is a paid product we do not use.
+- **Suggestion:** the job of WP 2.2, unchanged (its own flag and cap; only when material, quantity or tolerance is open).
+- **Checked:** real files from Pillow and libheif: nothing hidden left, same pixels after decoding; upload, second upload, refusal and
+  view in workerd with local R2; form, service page and dashboard list in Chromium at 390 px (`screenshots/wp-2-6-*.png`), with the
+  data API stubbed. Flag off: same accept lists in browser and server, same HTML from the renderers.
+- **Not checked:** a real iPhone or Android phone, Safari (no WebKit here) and so the HEIC conversion, real photos of phones, a real
+  model answer. The portal and request pages were only type-checked; their thumbnail component is tested.
+- **Limits:** TIFF, GIF and ZIP files keep their hidden data, as today. Pictures still only in the old AWS store or above 20 MB are
+  served as before.
+- **Flag:** `quote.sketch_upload` off. **Migration:** 0340 (flag row). **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; either order (without the row the flag is off).
+- **Tests changed on purpose:** counts of flags and revisions.
+- **Owner:** `OWNER-TASKS.md` C22.
+
+### WP 2.5 NDA and confidentiality
+
+- **Quote page** (`quote.nda` on): a line and the link "Request an NDA first" under the upload box, 14 languages. A dialog takes name,
+  company and e-mail, shows the approved text and a box to tick. The text is in the page language if approved in it, else English.
+- **Acceptance** (`/api/nda`, microns-site to microns-ops): one row in `nda_acceptances` and one in `consents` (purpose `nda`, version
+  with language, for example `nda_v1.en`), a PDF with both parties, version, time and full text (R2 `nda/<id>.pdf`), one mail to the
+  visitor and one to us. A repeat changes and sends nothing. Failed mails are tried again every 10 minutes for 23 h; then the owner gets a message.
+- **Protection:** 5 posts a minute per IP address, 5 a minute and 3 in 24 h per e-mail address, Turnstile while `quote.turnstile_enforce` is
+  on, JSON from our own pages only. The visitor's mail repeats nothing he typed; name and company are only in the PDF,
+  and a web address in them is refused, also without `www.` (so a company called `example.com` has to write its name without the ending).
+- **Request:** the id goes with every request sent in the same page visit (memory only; a reload ends it). A new try with the
+  same entries after a lost answer, also in a dialog opened again, is the same acceptance. The request page shows the
+  agreement and warns when its address differs from the request's; the request mail to us names the version.
+- **No text is live.** `quote.nda` refuses to be switched on until `value.text_id` names a stored English text in the
+  form `nda_v1` (small letters, digits, `_`, `-`; new kinds of need `value_row` and `value_format`), and the endpoint answers as an unknown address until then. Draft: `docs/roadmap/drafts/nda.md`.
+- **Confidentiality sentence:** not confirmed in `FACTS.md` (new F-20), so it has its own setting, off. No deletion period anywhere (F-21, D-6).
+- **Checked:** the whole way over the real engine and schema (33 tests: repeats, parallel requests, limits, texts that change, failing
+  mails, bad input, PDF in 14 languages). In Chromium at 390 and 1280 px with stubbed answers: dialog, acceptance, and at 1280 px the request
+  with the id up to the success page (`screenshots/wp-2-5-nda-390.png`).
+- **Not checked:** a real mail, a real Turnstile check in the dialog, the staff card in a browser (component test only), the
+  translations by native speakers.
+- **Flags:** `quote.nda` off. **Migrations:** 0338 (three tables), 0339 (flag row). **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; ops first.
+- **Tests changed on purpose:** lists and counts of tables, flags and revisions; policy matrix; the pattern of files staff may open (`nda/<id>.pdf` added).
+- **Owner:** C21 in `docs/rebuild/OWNER-TASKS.md`.
 
 ### WP 7.2 Search Console weekly report
 
@@ -353,7 +686,7 @@ What visitors can see without a switch; newest last.
 - **Flags:** `agent.gsc_weekly`, off, cap 200 cents a month. The Connect Google card has no flag (dashboard, administrators).
 - **Migrations:** 0336 (tables `gsc_query_stats`, `gsc_weekly_reports`, `oauth_state_uses`; two columns on `gsc_config`), 0337 (flag
   row). Additive.
-- **Deploy:** pending. microns-ops first: the site asks it for the new status step.
+- **Deploy:** 25 Dec, ops `bd5bb600`, site `68a79822-4b0d-4d1f-9b9d-4c35e550e72a`. microns-ops first: the site asks it for the new status step.
 - **Checked:** tests with a made-up Search Console (figures, every refusal, proposals, approval, sign-in, digest), site gate and cookie,
   dashboard components, type checks; all migrations through local wrangler. Browser at 390 and 1280 px with made-up answers;
   screenshots `wp-7-2-*`. Google's documentation read on 24 Dec 2026.
@@ -524,8 +857,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
 - **Checked:** `workers/ops/test/quote/partner-price-follow-ups.test.ts` (new price while the card waits, one tap each, a "no", a crash and
   restart before a follow-up, flag off when one is due, replay from stored results), card, editor; the tests of the touched areas and all type
   checks. The complete suite runs at landing.
-- **Open point:** an offer is valid from the day its draft was made. Each new price gives the card up to 14 more days, so a quote can
-  be approved after its own end of validity. It then goes out with the old date and gets no follow-up.
+- **Open point, closed with WP 2.4:** an offer's validity counted from the day of the draft. It now counts from the day of the card.
 - **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`.
 
 ### WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason

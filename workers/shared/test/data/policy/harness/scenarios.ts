@@ -106,6 +106,13 @@ function single(table: string, row: () => Row, candidate: () => Row, touch: Row,
   return s;
 }
 
+const [NDA_1, NDA_2] = ['7d000000-0000-4000-8000-000000000001', '7d000000-0000-4000-8000-000000000002'];
+const [NDA_RFQ_1, NDA_RFQ_2] = ['7d000000-0000-4000-8000-000000000011', '7d000000-0000-4000-8000-000000000012'];
+const ndaRow = (id: string, name = 'A'): Row => ({ id, consent_id: newId(), text_version: 'nda.en', name, company: 'B', email: 'a@example.test', accepted_at: '2026-12-24T10:00:00+00:00' });
+function seedNdaText(t: TestDb): void {
+  put(t, 'nda_texts', { id: 'nda.en', text_id: 'nda', language: 'en', title: 'T', body: 'B', accept_label: 'L', approved_at: '2026-12-01T00:00:00+00:00' });
+}
+
 /** As `single`, with parents seeded first. */
 function withParents(table: string, parents: (t: TestDb) => void, row: () => Row, candidate: () => Row, touch: Row): Scenario {
   const s: Scenario = {
@@ -311,6 +318,13 @@ export const SCENARIOS: readonly Scenario[] = [
   // Source of each request (roadmap WP 1.1).
   single('lead_attribution', () => ({ id: newId(), subject_type: 'rfq', subject_id: newId(), channel: 'web_form' }),
     () => ({ id: newId(), subject_type: 'rfq', subject_id: newId(), channel: 'email' }), { language: 'de' }),
+  // Accepted non-disclosure agreements and their requests (roadmap WP 2.5).
+  withParents('nda_acceptances', seedNdaText, () => ndaRow(newId()), () => ndaRow(newId(), 'New'), { visitor_mail: 'sent' }),
+  withParents('nda_requests', (t) => {
+    seedNdaText(t);
+    for (const id of [NDA_1, NDA_2]) put(t, 'nda_acceptances', ndaRow(id));
+    for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
+  }, () => ({ rfq_id: NDA_RFQ_1, acceptance_id: NDA_1 }), () => ({ rfq_id: NDA_RFQ_2, acceptance_id: NDA_1 }), { acceptance_id: NDA_2 }),
   // Texts waiting for approval (roadmap WP 1.2).
   single('drafts', () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'Seeded', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }),
     () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'New', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }), { title: 'touched' }),

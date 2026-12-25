@@ -223,11 +223,20 @@ describe('limits', () => {
 
 describe('whom nobody writes to', () => {
   const put = (table: string, row: Record<string, unknown>) => h.ports.db.insert(table, row);
+  const accepted = async (o: { email: string; company: string }) => {
+    await put('nda_texts', { id: 'nda_v1.en', text_id: 'nda_v1', language: 'en', title: 'T', body: 'B', accept_label: 'L', approved_at: '2026-12-01T00:00:00Z' });
+    // The yes to the agreement stands in consents as well; it is none to advertising.
+    await put('consents', { id: lead(97), email: o.email, purpose: 'nda', granted: true, source: 'quote_form', text_version: 'nda_v1.en' });
+    await put('nda_acceptances', { id: lead(98), consent_id: lead(97), text_version: 'nda_v1.en', name: 'A B', accepted_at: '2027-01-01T00:00:00Z', ...o });
+  };
   it.each<[string, () => Promise<unknown>]>([
     ['a customer, by domain', () => put('customers', { id: lead(90), email: 'buyer@maker1.example', first_name: 'A', last_name: 'B' })],
     ['a customer, by company name', () => put('customers', { id: lead(90), email: 'buyer@gmail.com', first_name: 'A', last_name: 'B', company_name: 'MAKER 1 Limited' })],
     ['a request', () => put('rfqs', { id: lead(91), rfq_number: 'RFQ-01012027-1', company_name: 'Else', contact_email: 'eng@sub.maker1.example', status: 'draft' })],
     ['a partner', () => put('production_partners', { id: lead(92), company_name: 'Else', contact_name: 'A', email: 'x@maker1.example' })],
+    ['somebody who accepted our non-disclosure agreement, by domain', () => accepted({ email: 'dev@maker1.example', company: 'Else' })],
+    ['somebody who accepted our non-disclosure agreement, by company name', () => accepted({ email: 'dev@gmail.com', company: 'Maker 1 Ltd.' })],
+    ['somebody who left an address in the chat', () => put('chat_sessions', { id: lead(96), token_sha256: 'a', language: 'en', contact_email: 'dev@maker1.example', contact_consent: 'chat_contact_v1.en', contact_at: '2027-01-01T00:00:00Z' })],
     ['an unsubscribed address', () => put('marketing_subscribers', { id: lead(93), email: 'info@maker1.example', status: 'unsubscribed' })],
     ['a bounced address', () => put('marketing_subscribers', { id: lead(93), email: 'info@maker1.example', status: 'active', bounce_count: 1 })],
     ['somebody who answered a campaign', () => put('marketing_subscribers', { id: lead(93), email: 'info@maker1.example', status: 'active', replied_at: '2026-01-01T00:00:00Z' })],

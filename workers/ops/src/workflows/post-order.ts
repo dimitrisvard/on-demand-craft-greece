@@ -299,7 +299,8 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
    *  cost cap is reached. 'auto' counts as 'assist'. */
   const flagGate = async (name: string): Promise<'shadow' | 'assist'> => {
     for (let k = 1; ; k++) {
-      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
+      // '-on<k>' as in the quote and intake Workflows, where '-<k>' was the name of another gate
+      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-on${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
         const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));

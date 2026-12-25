@@ -27,6 +27,11 @@ describe('ChatContactList', () => {
     expect(c.textContent).toContain('And in steel?');
   });
 
+  it('links a page of this site only', async () => {
+    const c = await open(() => jsonResponse(200, { v: 1, ok: true, contacts: [{ ...CONTACT, page: '/\\evil.example/login' }], more: false }));
+    expect([...c.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['mailto:jane@example.test']);
+  });
+
   it('shows nothing without a contact, and says so when the list cannot be read', async () => {
     expect((await open(() => jsonResponse(200, { v: 1, ok: true, contacts: [], more: false }))).textContent).toBe('');
     await mounted!.unmount();

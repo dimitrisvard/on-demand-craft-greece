@@ -14,7 +14,7 @@ please have both parts checked by somebody who knows the law of the countries yo
 | Never used | an address with a person's name, personal profiles, bought lists |
 | What comes out | a draft in your Gmail and a card with "Open in Gmail". **Only you can send it.** At most 10 new ones a day, 5 without a setting |
 | After 7 days | one follow-up draft when you sent the first mail and no answer came; then the company is closed |
-| Who is left out | customers, everybody who sent a request, partners, everybody who unsubscribed, bounced, answered or said no, and every company written to before |
+| Who is left out | customers, everybody who sent a request, accepted our non-disclosure agreement or left an address in the website chat, partners, everybody who unsubscribed, bounced, answered or said no, and every company written to before |
 | How long | deleted after 90 days without an answer, with an answer after 13 months, by the monthly clean-up with the weekly report; keep that switched on |
 | What stays | only the domain and "written to", "answered", "bounced" or "declined", so that nobody is written to twice |
 | Who gets data | Google (your mailbox), the AI service (company name and text of the public page, not the address), the company data service (the domain), our internal Telegram chat (the card) |

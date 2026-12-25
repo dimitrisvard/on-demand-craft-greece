@@ -203,7 +203,7 @@ export async function proposeChange(env: OpsEnv, ports: Ports, job: ProposalJob,
         choice.kind === 'title'
           ? { label: 'Title now', value: cut(article.meta_title || 'none') }
           : { label: 'Goes under', value: cut(choice.section.heading) },
-        ...(english ? [{ label: 'In English', value: cut(english) }] : []),
+        ...(english ? [{ label: 'In English', value: cut(english), of_text: true as const }] : []),
       ],
       subject_type: 'article',
       subject_id: article.id,

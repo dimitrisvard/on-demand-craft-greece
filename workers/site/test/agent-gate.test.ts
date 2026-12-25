@@ -122,6 +122,7 @@ describe('actionIdOf for endpoint agent', () => {
     expect(id('status')).toBe('AG-5');
     expect(id('flags')).toBe('AG-5');
     expect(id('contacts')).toBe('AG-5');
+    expect(id('chat-questions')).toBe('AG-5');
     expect(id('start')).toBe('AG-6');
     expect(id('partner-cost')).toBe('AG-8');
     expect(id('file', '/api/agent/file?k=a&exp=1&sig=x')).toBe('AG-3');
@@ -351,6 +352,7 @@ describe('AG-6 start', () => {
     await expectDeny(await gate(call({ v: 1, kind: 'test_draft' }, users.STAFF)), 403, 'forbidden');
     expectAllow(await gate(call({ v: 1, kind: 'test_draft' }, users.ADMIN)));
     expectAllow(await gate(call({ v: 1, kind: 'rfq_intake', inbound_email_id: RUN }, users.STAFF)));
+    expectAllow(await gate(call({ v: 1, kind: 'marketplace_request', draft_id: RUN }, users.STAFF)));
   });
 
   it('wrong shapes -> 400', async () => {
