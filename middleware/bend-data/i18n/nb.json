@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Bøyedata for SolidWorks, Inventor og FreeCAD",
+    "description": "K-faktor, bøyefradrag og korteste ben fra våre egne prøvebøyer. Gratis filer for SolidWorks, Inventor og FreeCAD og en tabell som PDF.",
+    "nav": "Bøyedata",
+    "h1": "Bøyedata for CAD-programmet ditt",
+    "lead": "Last bøyeverdiene fra verkstedet vårt inn i CAD-programmet ditt, så passer utbrettingen til verktøyet vårt. Gratis og uten konto.",
+    "version": "Versjon {version}, {date}",
+    "filesTitle": "Filer til nedlasting",
+    "allMaterials": "Alle materialer",
+    "chart": "Tabell til utskrift (PDF)",
+    "csv": "Tabell (CSV)",
+    "json": "Datafil (JSON)",
+    "tableTitle": "Alle verdier",
+    "howTitle": "Slik bruker du filene",
+    "solidworks": "Lagre filen for materialet ditt. Slå på tykkelsestabellen når du lager basisflensen eller redigerer platefunksjonen, og velg filen. Den gjelder bøyer fra 15° til 150°. Hvis versjonen din bare tar .xls, åpner du filen i Excel og lagrer den som Excel 97-2003-arbeidsbok. Oppsettet følger hjelpen til SolidWorks; sammenlign den første utbrettede lengden med tabellen på denne siden.",
+    "inventor": "Åpne CSV-filen i Excel. Lag i stilredigeringen en utbrettingsregel med metoden \"bøyetabell\" og enheten mm, og legg til en tykkelse. Kopier vinkelkolonnen sammen med raden med radier i Excel og lim dem inn der. Verdiene går opp til 90°. Vi tilbyr en CSV-fil fordi hjelpen til Inventor ikke beskriver sitt eget tekstformat fullt ut.",
+    "freecad": "Legg filen i mappen for materialdefinisjoner som er valgt i innstillingene for arbeidsbenken SheetMetal (0.8.25 eller nyere). Velg den når du bretter ut, med K-faktorstandard ANSI. Den inneholder én K-faktor per tykkelse, den for standardradien.",
+    "notesTitle": "Greit å vite",
+    "calculator": "Kontroller en utbrettet lengde med kalkulatoren",
+    "ctaTitle": "Skal delen produseres?",
+    "ctaText": "Send oss tegningen eller 3D-modellen. Du får et tilbud på delen direkte fra produsenten."
+  },
+  "columns": {
+    "material": "Materiale",
+    "thickness": "Platetykkelse (mm)",
+    "tool": "Verktøy",
+    "die": "V-åpning, V (mm)",
+    "radius": "Innvendig bøyeradius (mm)",
+    "k": "K-faktor",
+    "deduction": "Bøyefradrag, 90° (mm)",
+    "flange": "Korteste ben, utvendig (mm)"
+  },
+  "notes": [
+    "Verdiene kommer fra våre egne prøvebøyer på 90°. En annen maskin, et annet verktøy eller en annen plate gir andre verdier.",
+    "K-faktoren sier hvor dypt nøytrallinjen ligger i platen, som andel av tykkelsen fra innsiden. For den utbrettede lengden legger du sammen begge de utvendige bena og trekker fra bøyefradraget.",
+    "For andre vinkler regner filene med K-faktoren fra 90°-bøyen. Vinkelen er den platen bøyes, så en plan plate er 0°.",
+    "Bøyefradrag og K-faktor gir samme utbrettede lengde innenfor 0,03 mm. Forskjellen skyldes avrunding.",
+    "Det korteste benet er et utvendig mål og gjelder en 90°-bøy med verktøyet i samme rad.",
+    "* markerer standardradien for en tykkelse. FreeCAD-filen bruker den.",
+    "CSV-filene har komma mellom kolonnene og desimalpunktum. Hvis Excel legger alt i én kolonne, åpner du filen med \"Data, Fra tekst/CSV\"."
+  ]
+}

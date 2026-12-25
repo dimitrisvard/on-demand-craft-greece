@@ -11,6 +11,7 @@ describe('OPS RPC contract', () => {
       | 'cad-compat'
       | 'chat'
       | 'drawing-check'
+      | 'bend-data'
     >();
   });
 

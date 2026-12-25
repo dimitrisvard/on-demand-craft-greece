@@ -2,6 +2,9 @@ import { DEFAULT_IMAGE, SITE_BASE, type Lang, type ParsedRoute } from '../types'
 import { t } from '../i18n';
 import { breadcrumbSchema, itemListSchema } from '../schema';
 import { localizedPath } from '../slugs';
+import { bendDataText } from '../bend-data/i18n';
+import { bendDataPath } from '../bend-data/slugs';
+import { bendDataLink } from '../bend-data/view';
 import { drawingCheckText } from '../drawing-check/i18n';
 import { drawingCheckPath } from '../drawing-check/slugs';
 import { drawingCheckLink } from '../drawing-check/view';
@@ -24,6 +27,8 @@ export interface LiveTools {
   rates: readonly ToolRate[];
   /** The free drawing check (roadmap WP 10.1) is live: it is listed with the calculators. */
   drawingCheck?: boolean;
+  /** The same for the bend data (roadmap WP 10.5). */
+  bendData?: boolean;
 }
 
 const e = escapeHtml;
@@ -72,7 +77,7 @@ ${renderBreadcrumbs(lang, view.crumbs)}
     <h1>${e(view.h1)}</h1>
     <p>${e(view.lead)}</p>
   </header>
-${section('calculators', ui.indexList, toolList([...view.tools, ...(tools.drawingCheck ? [drawingCheckLink(lang, drawingCheckText(lang))] : [])]))}
+${section('calculators', ui.indexList, toolList([...view.tools, ...(tools.drawingCheck ? [drawingCheckLink(lang, drawingCheckText(lang))] : []), ...(tools.bendData ? [bendDataLink(lang, bendDataText(lang))] : [])]))}
 ${ctaBlock(lang, ui.ctaTitle, ui.ctaText, ui.contact)}
 ${renderFooterLinks(lang)}
 `,
@@ -141,10 +146,11 @@ export function articleToolLink(lang: Lang, translationId: string | null | undef
   return { label: text.ui.article, name: text.tools[id].name, href: toolPath(lang, id) };
 }
 
-/** Menu links of the tools that are live: the calculators, then the free drawing check. */
+/** Menu links of the tools that are live: the calculators, then the free drawing check and the bend data. */
 export const toolMenuLinks = (lang: Lang, tools: LiveTools): Array<{ href: string; label: string }> => [
   ...(tools.live.length > 0 ? [{ href: toolsIndexPath(lang), label: toolsText(lang).ui.nav }] : []),
   ...(tools.drawingCheck ? [{ href: drawingCheckPath(lang), label: drawingCheckText(lang).ui.nav }] : []),
+  ...(tools.bendData ? [{ href: bendDataPath(lang), label: bendDataText(lang).ui.nav }] : []),
 ];
 
 /** The links after the Education link of the page's link list; the body unchanged when that link is not in it. Only

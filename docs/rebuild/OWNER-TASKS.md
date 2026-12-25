@@ -321,6 +321,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      worker needs an access to the LinkedIn company page and, if you want, to the Facebook page; the Facebook card appears only then.
   4. After the first approved post, open the page on LinkedIn and check text, hashtags and link. When a card says "It is not clear whether
      this was sent", look at the page before you approve again.
+- **C31 Bend data for CAD programs** (switched off; the page answers "not found" until your own values are in):
+  1. Open `data/bend-rules-template.csv` in Excel and replace the example rows with your own test bends at 90°, one row per material, thickness and
+     inside radius: tool, V opening, inside radius, K-factor **or** bend deduction (the other one is calculated), shortest outside leg.
+     Where a thickness has several radii, write "yes" under `standard` for the usual one. Use only values you measured.
+  2. Send the table (Excel or CSV). One command checks it, `npm run bend-data -- <table>`, and names every value that cannot be right.
+  3. Before it goes live, open one file per program: in SolidWorks as a gauge table (try .xlsx, else save it as .xls), in Inventor by pasting
+     the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
+     the files in these programs yet.
+  4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
 
 ## D. After each deploy (5 minutes)
 

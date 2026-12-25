@@ -28,7 +28,7 @@ import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/type
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
 import { resolvePageType, localizedPath, localizedContentSlug, quoteRequestRedirectTarget } from '../../../../middleware/slugs';
 import { getMeta } from '../../../../middleware/meta';
-import { buildHreflangTags, rewriteHtml } from '../../../../middleware/inject';
+import { buildHreflangTags, escapeHtml, rewriteHtml } from '../../../../middleware/inject';
 import { articleSchema, breadcrumbSchema, organizationSchema, websiteSchemaFromRow } from '../../../../middleware/schema';
 import { articleSources, wordCountOf } from '../../../../middleware/articleExtras';
 import { blogIndexPath, blogCategoryPath, classifyArticleSlug, loadBlogData, parseBlogPage, relatedArticles, usableImage } from '../../../../middleware/blog';
@@ -47,6 +47,8 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
+import { bendData } from '../../../../middleware/bend-data/source';
+import { renderBendData } from '../../../../middleware/renderers/bendData';
 import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
 import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
@@ -480,14 +482,18 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
       case 'tools-index':
       case 'tool-detail':
-      case 'drawing-check': {
+      case 'drawing-check':
+      case 'bend-data': {
         // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
-        // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check.
+        // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check,
+        // the bend data (WP 10.5) with site.bend_data and its source file.
         // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
-        const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null) : renderToolRoute(route, tools);
+        const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null)
+          : route.type === 'bend-data' ? (tools.bendData ? renderBendData(route.lang, bendData()!, tools.live) : null) : renderToolRoute(route, tools);
         if (!rendered) {
           const missing = notFoundResponse(shell, route.lang);
-          if (!tools.failed) return missing;
+          // An example file is no outage: the page does not exist, whatever the flag says.
+          if (!tools.failed || (route.type === 'bend-data' && !bendData())) return missing;
           missing.headers.set('Retry-After', '120');
           missing.headers.set('Cache-Control', 'no-store');
           return new Response(missing.body, { status: 503, headers: missing.headers });
@@ -626,7 +632,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).
     const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail');
-    if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}  </head>`);
+    const rules = route.type === 'bend-data' && tools.bendData ? `  <meta name="mh-bend-rules" content="${escapeHtml(JSON.stringify(bendData()))}" />\n` : '';
+    if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}${rules}  </head>`);
 
     return new Response(modifiedHtml, {
       status: 200,

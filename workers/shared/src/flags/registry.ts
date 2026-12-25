@@ -471,6 +471,13 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['drawing_check'], default_cap_cents: 2000 },
   },
+  'site.bend_data': {
+    group: 'website',
+    label: 'Bend data for CAD programs',
+    summary: 'Shows a page with your own bending values and free downloads for SolidWorks, Inventor and FreeCAD, as a table and as a printable chart.',
+    edit: true,
+    needs: [{ kind: 'data_file', file: 'data/bend-rules.json', first: 'Send the bending values of your own test bends as a table; the file still holds examples.' }],
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',

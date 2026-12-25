@@ -11,6 +11,7 @@
 //      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
 //   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
 //      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
+//      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
@@ -41,6 +42,8 @@
 
 import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
+import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
+import { handleBendData } from './bend-data';
 import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
@@ -150,6 +153,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
     // 3a5b. Free drawing check (src/api/drawing-check.ts); with the flag off an unknown /api path as well.
     if (isDrawingCheckPath(url.pathname) && (await drawingCheckEnabled(env))) return await handleDrawingCheck(request, env);
+    // 3a5c. Downloads of the bend data page (src/bend-data.ts); 404 while it is not live.
+    if (url.pathname.startsWith(BEND_DATA_FILES_PATH)) return await handleBendData(request, url, env, ctx);
     // 3a6. Answer links of a quote's closing question (src/api/quote-reason.ts).
     if (url.pathname.startsWith(REASON_PATH)) return await handleQuoteReason(request, env);
     // 3a7. The non-disclosure agreement of the quote form (src/nda.ts); the path continues below while its flag is off.

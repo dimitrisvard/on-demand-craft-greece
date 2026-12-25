@@ -38,6 +38,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C31) | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -360,6 +361,16 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Text of a stranger's page:** `readPage(html, url)` (`outreach/page.ts`) gives main text, language and general address;
   `research()` fetches with robots, address rules and size limit. `openingProblem()` checks that a quote stands on the page.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
+- **Bend data (WP 10.5; WP 10.6 reads the same file):** `data/bend-rules.json` is the only source. Schema 1:
+  `schema`, `status` (`example` = never served, `workshop` = the workshop's own test bends), `name`, `version` (counts up), `date`, `page`, `process`,
+  `bend_angle_deg` (always 90), `rules[]` with `material`, `thickness_mm`, `tool`, `die_opening_mm` (or null), `inside_radius_mm`, `k_factor`
+  (ANSI, 3 decimals), `bend_deduction_mm` (at 90 degrees, 2 decimals), `min_flange_mm` (outside), `standard` (exactly one radius per material and
+  thickness). Types, checks and grouping: `middleware/bend-data/rules.ts`: `bendDataProblems()` names every problem, `usableBendData()` is null for an example
+  or a wrong file, `byMaterial()`. A Worker asks `bendData()` (`source.ts`); never import the JSON or `source.ts` in React. An add-in outside the
+  repo takes the values from `/api/bend-data/microns-hub-bend-data.json` (404 while not live) and must still check `status`.
+  Change the file only with `npm run bend-data -- <table>`; it sets version and date.
+- An Excel file without a library: `sheetFile()` (`middleware/bend-data/xlsx.ts`). A text for a spreadsheet cell, safe against formulas: `cellText()`, same file.
+- Column widths of a PDF table from its words: `chartWidths()` (`workers/ops/src/bend-data/pdf.ts`).
 
 ## Unflagged public changes
 
@@ -391,6 +402,33 @@ What visitors can see without a switch; newest last.
   No page shows it.
 
 ## Entries
+
+### WP 10.5 Bend data for CAD programs
+
+- **Page** `/en/tools/bend-data` (own address in 14 languages): table, how to use the files, and downloads per material: SolidWorks (.xlsx), Inventor (CSV),
+  FreeCAD (CSV); for all materials PDF chart, CSV and JSON. All are made from `data/bend-rules.json` when asked for; nothing generated is committed. Each
+  carries name, version, date and page address. The files are in English; page and PDF are in the visitor's language.
+- **Off twice:** `site.bend_data` cannot be switched on while the source file is an example or has a problem, and page, downloads, PDF, sitemap and menus ask the
+  file again. Then everything answers 404, even with the flag on. The file in the repo is an example.
+- **The owner's values:** a table with the columns of `data/bend-rules-template.csv`, then `npm run bend-data -- <table.xlsx|.csv>`. It checks and
+  writes, or names every problem by row and changes nothing. One of K-factor and deduction is enough. `--preview <folder>` writes the downloads.
+- **Refused:** K-factor not above 0 or above 0.5; a deduction that does not fit radius, thickness and K-factor; an outside leg shorter than radius plus
+  thickness or than the V opening / 1.414; a die narrower than the bend; names that start like a formula.
+- **Equal to the calculator of WP 7.6** (tests): SolidWorks and Inventor files to 0.0001 mm, table with its rounded deduction to 0.03 mm (stated on the page).
+- **Sources, 25 Dec 2026.** SolidWorks 2026 help, [Sheet Metal Gauge Tables](https://help.solidworks.com/2026/english/solidworks/sldshellutils/c_sheet_metal_gauge_tables.htm),
+  [Bend Table](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Table_Overview.htm), [K-Factor](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm);
+  its text could not be opened again for the final check, only search extracts (interpolation, formula, ascending order in the 2018 edition). The cells were compared with the picture
+  of the program's own sample at [MECAD](https://faq.mecad.co.za/knowledge/sheetmetal-setting-up-custom-bend-tables): same labels and order, there one row lower. Inventor 2026 help,
+  [To Work with Bend Tables](https://help.autodesk.com/cloudhelp/2026/ENU/Inventor-Help/files/GUID-48045F68-14D4-4861-9200-50EE59913FD4.htm). FreeCAD: README and `SheetMetalLookup.py` of the
+  [SheetMetal workbench](https://github.com/shaise/FreeCAD_SheetMetal) (external sheets since 0.8.25).
+- **Not confirmed:** no file was opened in SolidWorks, Inventor or FreeCAD. That SolidWorks takes .xlsx is said by two resellers
+  ([CADimensions](https://knowledge.cadimensions.com/knowledge/how-do-i-create-gauge-tables-in-solidworks), MECAD), not by the help; the page says how to save as .xls.
+  Inventor's own .txt format is shown only by an example, so the page offers CSV to paste and says why; it ends at 90 degrees, because the help does not say how legs are measured above.
+- **Checked:** tests of files, page, PDF, switch, sitemap and command; the Excel file opened in LibreOffice; the built site in Chromium with test values and stubbed
+  endpoints: en, de, hu, fi, pl at 390 px, fr at 320, en at 1280, no sideways scrolling, off = 404 page (`screenshots/wp-10-5-bend-data-390.png`).
+- **Not checked:** the 13 translations by native speakers; a real edge cache for the PDF.
+- **Tests changed on purpose:** counts of flags and revisions; the page flags are read with one more name in the same KV read.
+- **Flag:** `site.bend_data` off. **Migration:** one (flag row). **Deploy:** pending; ops first, then site. A change of `data/` now deploys ops too. **Owner:** C31.
 
 ### WP 10.1 and WP 7.3 landed after WP 10.4 and WP 6.2
 

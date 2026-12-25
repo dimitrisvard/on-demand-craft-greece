@@ -21,6 +21,7 @@ import { describeError } from '../../shared/src/compat/vercel-node';
 import { LOG_PREFIX, type OpsHono } from './env';
 import { register as registerQuoteReason } from './outcomes/page';
 import { register as registerAgent } from './routes/agent';
+import { register as registerBendData } from './routes/bend-data';
 import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerChat } from './routes/chat';
 import { register as registerDrawingCheck } from './routes/drawing-check';
@@ -86,6 +87,7 @@ registerNda(app);
 registerCadCompat(app);
 registerChat(app);
 registerDrawingCheck(app);
+registerBendData(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));
 

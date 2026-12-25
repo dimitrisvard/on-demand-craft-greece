@@ -13,7 +13,9 @@ export type EndpointId =
   // /api/chat (roadmap WP 3.2, website assistant), sent by workers/site/src/api/chat.ts, never by the API router.
   | 'chat'
   // /api/drawing-check (roadmap WP 10.1), sent by workers/site/src/api/drawing-check.ts, never by the API router.
-  | 'drawing-check';
+  | 'drawing-check'
+  // /api/bend-data (roadmap WP 10.5): the PDF chart, asked for by workers/site/src/bend-data.ts, never by the API router.
+  | 'bend-data';
 
 /** Set by ops on the authorize answer, read by the site gate at the callback. */
 export const GOOGLE_CONNECT_COOKIE = '__Host-mh-google-connect';
