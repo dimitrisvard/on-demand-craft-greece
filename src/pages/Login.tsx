@@ -2,9 +2,9 @@
 //
 // Behaviour is unchanged: password sign-in through AuthContext (returnTo honoured, otherwise AuthContext routes by
 // role), registration through supabase.auth.signUp with the customer_profiles / customers upserts, ?tab=register
-// opens the registration form. The mockup's "Email me a sign-in link" is not shown: the auth backend (microns-ops
-// /auth/v1, workers/ops/src/data-plane/auth/router.ts) has no magic-link or OTP grant, only password, refresh,
-// signup, recover and verify. The mockup's "Invite colleagues later" bullet is an unconfirmed offer and is left out.
+// opens the registration form. "E-mail me a link" (roadmap WP 2.1) shows while quote.no_account is on: it asks
+// POST /auth/v1/access/request (workers/ops/src/data-plane/auth/access.ts), which answers the same for every address;
+// the page therefore says the same for every address too. The link's own page starts the session. The mockup's "Invite colleagues later" bullet is an unconfirmed offer and is left out.
 import { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { MhButton } from "@/design";
+import { useSiteFlag } from "@/lib/siteFlags";
 import { legalPath } from "../../middleware/legal";
 import { HeroGrid } from "@/components/content/HeroGrid";
 
@@ -70,6 +71,53 @@ function ErrorBox({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Asks for a sign-in link by e-mail. The answer never tells whether the address is known. */
+function LinkSignIn({ email, language }: { email: string; language: string }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<'idle' | 'sent' | 'email' | 'busy' | 'failed'>('idle');
+
+  const ask = async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setState('email');
+      document.getElementById('login-email')?.focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch('/auth/v1/access/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit',
+        body: JSON.stringify({ email: email.trim(), language }),
+      });
+      setState(res.ok ? 'sent' : res.status === 429 ? 'busy' : 'failed');
+    } catch {
+      setState('failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="flex flex-col gap-3 border-t border-mh-rule pt-4" aria-labelledby="login-link">
+      <h2 id="login-link" className="m-0 text-[15px] font-semibold text-mh-graphite">{t('mh_auth_link_title', 'Or sign in without a password')}</h2>
+      {state === 'sent' ? (
+        <p role="status" className="m-0 text-[15px]">{t('mh_auth_link_sent', 'If this address can sign in by link, we have sent one to it. The link works once. Check the spam folder if it does not arrive.')}</p>
+      ) : (
+        <>
+          {state === 'email' && <ErrorBox>{t('mh_auth_err_email', 'Please enter a valid e-mail address.')}</ErrorBox>}
+          {state === 'busy' && <ErrorBox>{t('mh_auth_err_rate', 'Too many attempts. Please wait a moment and try again.')}</ErrorBox>}
+          {state === 'failed' && <ErrorBox>{t('mh_auth_err_server', 'Server error. Please try again in a moment or contact us.')}</ErrorBox>}
+          <div>
+            <button type="button" className="mh-btn mh-btn-outline disabled:opacity-60" disabled={busy} onClick={() => void ask()}>{t('mh_auth_link_button', 'E-mail me a link')}</button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 const Login = () => {
   const { t } = useTranslation();
   const { currentLanguage, getLocalizedPath } = useLanguage();
@@ -80,6 +128,7 @@ const Login = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const { toast } = useToast();
   const { signIn } = useAuth();
+  const linkSignIn = useSiteFlag('quote.no_account').on;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const returnTo = searchParams.get('returnTo');
@@ -289,6 +338,7 @@ const Login = () => {
                 {t('mh_auth_forgot', 'Forgot your password?')}
               </Link>
             </div>
+            {linkSignIn && <LinkSignIn email={email} language={currentLanguage} />}
             <p className="m-0 text-[15px] border-t border-mh-rule pt-4">
               {t('mh_auth_no_account', 'No account yet?')}{' '}
               <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer font-semibold text-[15px]" onClick={() => switchTo('register')}>

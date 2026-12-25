@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Kalkulátorok",
+    "indexTitle": "Kalkulátorok fém alkatrészekhez",
+    "indexDescription": "Ingyenes kalkulátorok: terítékhossz, lemezsúly, ISO 286 illesztések és metrikus menetek. Minden oldal megadja a képletet és az értékek forrását.",
+    "indexH1": "Kalkulátorok alkatrészekhez és rajzokhoz",
+    "indexLead": "Kis eszközök azokhoz a számokhoz, amelyeket rajzolás közben keres. Minden oldal megmutatja a képletét és a forrását.",
+    "indexList": "Összes kalkulátor",
+    "inputs": "Az Ön értékei",
+    "result": "Eredmény",
+    "formula": "Képlet",
+    "source": "Forrás",
+    "notes": "Jó tudni",
+    "other": "További kalkulátorok",
+    "all": "Összes kalkulátor",
+    "invalid": "Ellenőrizze a megjelölt értékeket. Hiányoznak, vagy a kalkulátor tartományán kívül esnek.",
+    "range": "{from} – {to}",
+    "quote": "Ajánlatkérés ezekkel az értékekkel",
+    "quoteHint": "A megadott értékek átkerülnek az ajánlatkérő űrlapra.",
+    "from": "A kalkulátorból",
+    "ctaTitle": "Le kell gyártani az alkatrészt?",
+    "ctaText": "Küldje el rajzát vagy 3D modelljét. Közvetlenül a gyártótól kap ajánlatot az alkatrészére.",
+    "contact": "Beszéljen egy mérnökkel",
+    "notOffer": "Ez becslés, nem ajánlat."
+  },
+  "families": {
+    "steel": "Acél",
+    "stainless-steel": "Rozsdamentes acél",
+    "aluminum": "Alumínium",
+    "titanium": "Titán",
+    "copper": "Réz",
+    "brass": "Sárgaréz",
+    "plastic": "Műanyag"
+  },
+  "words": {
+    "clearance": "Laza illesztés",
+    "transition": "Átmeneti illesztés",
+    "interference": "Szilárd illesztés"
+  },
+  "labels": {
+    "thickness_mm": "Lemezvastagság",
+    "inside_radius_mm": "Belső hajlítási sugár",
+    "bend_angle_deg": "Hajlítási szög",
+    "k_factor": "K-tényező",
+    "leg_a_mm": "a szár, külső",
+    "leg_b_mm": "b szár, külső",
+    "material": "Anyag",
+    "length_mm": "Hosszúság",
+    "width_mm": "Szélesség",
+    "quantity_pcs": "Darabszám",
+    "nominal_mm": "Névleges méret",
+    "hole_class": "A furat tűrése",
+    "shaft_class": "A csap tűrése",
+    "thread": "Menet",
+    "flat_length_mm": "Terítékhossz",
+    "bend_allowance_mm": "Semleges szál hossza (BA)",
+    "bend_deduction_mm": "Hajlítási levonás (BD)",
+    "outside_setback_mm": "Külső visszalépés (OSSB)",
+    "mass_per_piece_kg": "Egy darab tömege",
+    "mass_total_kg": "Teljes tömeg",
+    "mass_per_area_kg_m2": "Felületegység tömege",
+    "density_g_cm3": "Sűrűség",
+    "cost_range_eur": "Hozzávetőleges költségsáv",
+    "area_total_m2": "Teljes lemezfelület",
+    "fit": "Az illesztés típusa",
+    "clearance_um": "Játék",
+    "hole_size_mm": "Furatméret",
+    "hole_deviation_um": "A furat határeltérései",
+    "shaft_size_mm": "Csapméret",
+    "shaft_deviation_um": "A csap határeltérései",
+    "tapping_drill_mm": "Magfúró",
+    "pitch_mm": "Menetemelkedés (P)",
+    "pitch_diameter_mm": "Középátmérő (d₂)",
+    "minor_diameter_mm": "Belső átmérő (d₁)",
+    "root_diameter_mm": "Magátmérő (d₃)",
+    "stress_area_mm2": "Feszültségi keresztmetszet (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Terítékhossz",
+      "title": "Hajlított lemez terítékhossza",
+      "description": "Számítsa ki egy hajlított lemezalkatrész terítékhosszát és hajlítási levonását a vastagságból, a belső sugárból, a szögből és a K-tényezőből.",
+      "h1": "Terítékhossz-kalkulátor lemezhez",
+      "lead": "Egy hajlítást tartalmazó lemezalkatrész terítékhossza és hajlítási levonása.",
+      "formula": "A BA a semleges szál hossza a hajlításban. A K megmutatja, milyen mélyen fekszik ez a szál a lemezben, a vastagság arányában.",
+      "notes": [
+        "Minden szárat a szélétől a külső sarokig mérjen. A szög az, amennyivel a lemezt meghajlítják, a sík lemez tehát 0°.",
+        "A K-tényező az anyagtól, a szerszámtól és a hajlítási eljárástól függ. A 0,33 csak példa. Használja a hajlítást végző üzem értékét, vagy mérjen le egy próbahajlítást."
+      ],
+      "charts": [
+        "Semleges szál és levonás, ha a sugár egyenlő a vastagsággal"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Lemezsúly",
+      "title": "Lemezsúly-kalkulátor",
+      "description": "Számítsa ki acél, rozsdamentes, alumínium és réz lemez súlyát hosszból, szélességből és vastagságból, kg/négyzetméter táblázattal.",
+      "h1": "Lemezsúly-kalkulátor",
+      "lead": "Sík lemez vagy teríték súlya a méretekből, a vastagságból és az anyagból.",
+      "formula": "A tömeg hosszúság szorozva szélességgel, vastagsággal és sűrűséggel. Egy négyzetméter 1 mm vastag lemez térfogata egy liter.",
+      "notes": [
+        "A sűrűségek az anyagoldalainkon szereplő értékek. A furatokat és kivágásokat nem vonjuk le.",
+        "A hengerelt lemez vastagsága a szabvány tűrésén belül eltérhet a névlegestől, ezért a mérleg kissé mást mutathat."
+      ],
+      "charts": [
+        "Tömeg kg-ban négyzetméterenként"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Lézervágás költsége",
+      "title": "Lézervágás árbecslése",
+      "description": "Hozzávetőleges költségsáv lézerrel vágott lemezalkatrészekhez méret, vastagság, anyag és darabszám alapján. Becslés, nem ajánlat.",
+      "h1": "Lézervágás árbecslése",
+      "lead": "Nézze meg a sík, lézerrel vágott alkatrészek hozzávetőleges költségsávját, mielőtt rajzot küld.",
+      "formula": "A becslés felület szorozva egy tényezővel. A felület az alkatrész köré írt téglalap szorozva a darabszámmal. Az f tényezőnek anyagonként és vastagságonként van alsó és felső értéke négyzetméterenként.",
+      "notes": [
+        "Ez hozzávetőleges sáv, nem ajánlat. A kontúrhossz, a furatok, a terítés, a felületkezelés és a szállítás nincs benne.",
+        "Az az ár érvényes, amelyet a rajzára adott ajánlatunk tartalmaz."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Illesztések és tűrések",
+      "title": "ISO 286 illesztések és tűréstáblázat",
+      "description": "Furat és csap határméretei az ISO 286 szerint 500 mm-ig: határeltérések, játék vagy fedés, és táblázatok a gyakori tűrésosztályokhoz.",
+      "h1": "ISO 286 illesztések és tűrések",
+      "lead": "Adjon meg egy névleges méretet és két tűrésosztályt. Megkapja a határméreteket és az illesztés típusát.",
+      "formula": "Az ISO 286 a tűréseket az i értékből vezeti le, ahol D a mérettartomány mértani közepe. A többi betű a fentiekhez hasonló képletekből adódik.",
+      "notes": [
+        "A megjelenített értékek az ISO 286 táblázati értékei. Ha a táblázat és a kerekített képlet eltér, a szabvány szerint a táblázat az irányadó.",
+        "A negatív játék fedést jelent."
+      ],
+      "charts": [
+        "Gyakori furattűrések, eltérések µm-ben",
+        "Gyakori csaptűrések, eltérések µm-ben"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metrikus menetek",
+      "title": "Metrikus menettáblázat magfúróval",
+      "description": "Metrikus ISO menetek M1,6-tól M39-ig: menetemelkedés, középátmérő, belső átmérő, feszültségi keresztmetszet és magfúró, normál és finom menet.",
+      "h1": "Metrikus menettáblázat",
+      "lead": "Metrikus ISO menetek méretei M1,6-tól M39-ig, normál és finom menettel, a magfurat fúrójával.",
+      "formula": "Minden átmérő a d névleges átmérőből és a P menetemelkedésből adódik. Az utolsó sor a magfúró.",
+      "notes": [
+        "A magfúró a vágott menetek szokásos szabályát követi: névleges átmérő mínusz menetemelkedés. Válassza a legközelebbi fúrót. A mángorolt menethez nagyobb furat kell.",
+        "A táblázat az alapméreteket mutatja, tűrések nélkül."
+      ],
+      "charts": [
+        "Normál menetek",
+        "Finommenetek"
+      ]
+    }
+  }
+}

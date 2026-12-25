@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Kalkylatorer",
+    "indexTitle": "Kalkylatorer för metalldetaljer",
+    "indexDescription": "Kostnadsfria kalkylatorer för utbredd längd, plåtvikt, passningar enligt ISO 286 och metriska gängor. Varje sida visar formel och källa.",
+    "indexH1": "Kalkylatorer för detaljer och ritningar",
+    "indexLead": "Små verktyg för siffrorna du slår upp när du ritar en detalj. Varje sida visar sin formel och sin källa.",
+    "indexList": "Alla kalkylatorer",
+    "inputs": "Dina värden",
+    "result": "Resultat",
+    "formula": "Formel",
+    "source": "Källa",
+    "notes": "Bra att veta",
+    "other": "Fler kalkylatorer",
+    "all": "Alla kalkylatorer",
+    "invalid": "Kontrollera de markerade värdena. De saknas eller ligger utanför kalkylatorns område.",
+    "range": "{from} till {to}",
+    "quote": "Begär offert med dessa värden",
+    "quoteHint": "Värdena du har angett följer med till offertformuläret.",
+    "from": "Från kalkylatorn",
+    "ctaTitle": "Ska detaljen tillverkas?",
+    "ctaText": "Skicka din ritning eller 3D-modell. Du får en offert på din detalj direkt från tillverkaren.",
+    "contact": "Prata med en ingenjör",
+    "notOffer": "Detta är en uppskattning, inte ett anbud."
+  },
+  "families": {
+    "steel": "Stål",
+    "stainless-steel": "Rostfritt stål",
+    "aluminum": "Aluminium",
+    "titanium": "Titan",
+    "copper": "Koppar",
+    "brass": "Mässing",
+    "plastic": "Plast"
+  },
+  "words": {
+    "clearance": "Spelpassning",
+    "transition": "Mellanpassning",
+    "interference": "Greppassning"
+  },
+  "labels": {
+    "thickness_mm": "Plåttjocklek",
+    "inside_radius_mm": "Inre bockningsradie",
+    "bend_angle_deg": "Bockningsvinkel",
+    "k_factor": "K-faktor",
+    "leg_a_mm": "Ben a, utvändigt",
+    "leg_b_mm": "Ben b, utvändigt",
+    "material": "Material",
+    "length_mm": "Längd",
+    "width_mm": "Bredd",
+    "quantity_pcs": "Antal detaljer",
+    "nominal_mm": "Basmått",
+    "hole_class": "Hålets tolerans",
+    "shaft_class": "Axelns tolerans",
+    "thread": "Gänga",
+    "flat_length_mm": "Utbredd längd",
+    "bend_allowance_mm": "Neutrallinjens längd (BA)",
+    "bend_deduction_mm": "Bockningsavdrag (BD)",
+    "outside_setback_mm": "Yttre avstånd till hörn (OSSB)",
+    "mass_per_piece_kg": "Vikt per detalj",
+    "mass_total_kg": "Total vikt",
+    "mass_per_area_kg_m2": "Vikt per yta",
+    "density_g_cm3": "Densitet",
+    "cost_range_eur": "Ungefärligt kostnadsintervall",
+    "area_total_m2": "Total plåtyta",
+    "fit": "Typ av passning",
+    "clearance_um": "Spel",
+    "hole_size_mm": "Hålets mått",
+    "hole_deviation_um": "Hålets avmått",
+    "shaft_size_mm": "Axelns mått",
+    "shaft_deviation_um": "Axelns avmått",
+    "tapping_drill_mm": "Borr för gängning",
+    "pitch_mm": "Stigning (P)",
+    "pitch_diameter_mm": "Medeldiameter (d₂)",
+    "minor_diameter_mm": "Innerdiameter (d₁)",
+    "root_diameter_mm": "Kärndiameter (d₃)",
+    "stress_area_mm2": "Spänningsarea (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Utbredd längd",
+      "title": "Beräkna utbredd längd för bockad plåt",
+      "description": "Beräkna utbredd längd och bockningsavdrag för en bockad plåtdetalj från plåttjocklek, inre radie, vinkel och K-faktor.",
+      "h1": "Beräkna utbredd längd för plåt",
+      "lead": "Få den utbredda längden för en plåtdetalj med en bock, tillsammans med bockningsavdraget.",
+      "formula": "BA är neutrallinjens längd genom bocken. K anger hur djupt linjen ligger i plåten, som andel av tjockleken.",
+      "notes": [
+        "Mät varje ben från kanten till det yttre hörnet. Vinkeln är den som plåten bockas, så plan plåt är 0°.",
+        "K-faktorn beror på material, verktyg och bockningsmetod. 0,33 är bara ett exempel. Använd värdet från verkstaden som bockar detaljen eller mät en provbock."
+      ],
+      "charts": [
+        "Neutrallinje och avdrag när radien är lika med tjockleken"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Plåtvikt",
+      "title": "Beräkna plåtvikt",
+      "description": "Beräkna vikten för plåt i stål, rostfritt, aluminium och koppar från längd, bredd och tjocklek, med tabell i kg per kvadratmeter.",
+      "h1": "Beräkna plåtvikt",
+      "lead": "Vikt för en plan plåt eller ett ämne från mått, tjocklek och material.",
+      "formula": "Vikten är längd gånger bredd gånger tjocklek gånger densitet. En kvadratmeter som är 1 mm tjock har volymen en liter.",
+      "notes": [
+        "Densiteterna är de som står på våra materialsidor. Hål och urtag dras inte av.",
+        "Valsad plåt får avvika från sin nominella tjocklek inom standardens tolerans, så en våg kan visa en något annan vikt."
+      ],
+      "charts": [
+        "Vikt i kg per kvadratmeter"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Kostnad för laserskärning",
+      "title": "Uppskatta kostnaden för laserskärning",
+      "description": "Ungefärligt kostnadsintervall för laserskurna plåtdetaljer från mått, tjocklek, material och antal. En uppskattning, inte ett anbud.",
+      "h1": "Uppskatta kostnaden för laserskärning",
+      "lead": "Se ett ungefärligt kostnadsintervall för plana laserskurna detaljer innan du skickar en ritning.",
+      "formula": "Uppskattningen är yta gånger en faktor. Ytan är rektangeln runt detaljen gånger antalet. Faktorn f har ett lågt och ett högt värde per kvadratmeter för material och tjocklek.",
+      "notes": [
+        "Detta är ett ungefärligt intervall och inte ett anbud. Konturlängd, hål, nestning, ytbehandling och leverans ingår inte.",
+        "Priset som gäller står i vår offert på din ritning."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Passningar och toleranser",
+      "title": "ISO 286 passningar och toleranstabell",
+      "description": "Gränsmått för hål och axel enligt ISO 286 upp till 500 mm: avmått, spel eller grepp och tabeller för vanliga toleransklasser.",
+      "h1": "Passningar och toleranser enligt ISO 286",
+      "lead": "Ange ett basmått och två toleransklasser. Du får gränsmåtten och typen av passning.",
+      "formula": "ISO 286 härleder toleranserna från i, där D är det geometriska medelvärdet av måttområdet. Övriga bokstäver följer formler som de ovan.",
+      "notes": [
+        "Värdena är tabellvärdena i ISO 286. När tabellen och den avrundade formeln skiljer sig åt gäller tabellen enligt standarden.",
+        "Ett negativt spel är ett grepp."
+      ],
+      "charts": [
+        "Vanliga håltoleranser, avmått i µm",
+        "Vanliga axeltoleranser, avmått i µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metriska gängor",
+      "title": "Tabell för metriska gängor med borr",
+      "description": "Metriska ISO-gängor från M1,6 till M39 med stigning, medeldiameter, innerdiameter, spänningsarea och borr för gängning, grov och fin.",
+      "h1": "Tabell för metriska gängor",
+      "lead": "Mått för metriska ISO-gängor från M1,6 till M39, grova och fina, med borr för gänghålet.",
+      "formula": "Alla diametrar följer av den nominella diametern d och stigningen P. Sista raden är borren för gängning.",
+      "notes": [
+        "Borren följer den vanliga regeln för skurna gängor: nominell diameter minus stigning. Välj närmaste borr. Pressade gängor kräver ett större hål.",
+        "Tabellen visar basmått utan toleranser."
+      ],
+      "charts": [
+        "Grovgänga",
+        "Fingänga"
+      ]
+    }
+  }
+}

@@ -2,12 +2,14 @@
 // deleted and excerpts older than 90 days cleared; finished runs older than 13 months are deleted and their outputs
 // cleared after 90 days. Roadmap WP 1.1: ad click ids older than 90 days are cleared and the source rows of deleted
 // requests removed. Roadmap WP 1.2: closed drafts older than 13 months and the drafts of deleted requests are deleted.
-// Roadmap WP 1.4: rows of the notice log older than 90 days are deleted.
-// Roadmap WP 7.2: search figures older than 6 months and used Google sign-ins older than one month are deleted.
-// (None of these is counted: the answer keeps the shape its callers know.) One batch; the counts are the rows each
-// statement changed itself (the foreign-key actions of a delete are not counted, as ROW_COUNT does not count them).
+// Roadmap WP 1.4: rows of the notice log older than 90 days are deleted. Roadmap WP 2.1: access links are deleted
+// 30 days after they expired. Roadmap WP 6.4: company profiles past their date, look-up counts older than 90 days,
+// scores older than 13 months and those of deleted requests are deleted. Roadmap WP 7.2: search figures older than
+// 6 months and used Google sign-ins older than one month are deleted. (None of these is counted: the answer keeps
+// the shape its callers know.) One batch; the counts are the rows each statement
+// changed itself (the foreign-key actions of a delete are not counted, as ROW_COUNT does not count them).
 
-import { RFQ_ATTRIBUTION_SWEEP, RFQ_DRAFT_SWEEP } from '../hooks';
+import { RFQ_ATTRIBUTION_SWEEP, RFQ_DRAFT_SWEEP, RFQ_SCORE_SWEEP } from '../hooks';
 import type { RpcSpec } from './registry';
 import { addMonths, DAY_MS, nowText, runBatch, timestampArg } from './util';
 
@@ -43,7 +45,12 @@ export const agentRetentionPurge: RpcSpec = {
       { ...RFQ_ATTRIBUTION_SWEEP },
       { sql: 'DELETE FROM "drafts" WHERE "created_at" < ? AND "status" NOT IN (\'pending\', \'approved\')', params: [before(addMonths(at, -13))] },
       { ...RFQ_DRAFT_SWEEP },
+      { sql: 'DELETE FROM "customer_access_links" WHERE "expires_at" < ?', params: [before(new Date(at.getTime() - 30 * DAY_MS))] },
       { sql: 'DELETE FROM "notice_log" WHERE "created_at" < ?', params: [before(new Date(at.getTime() - 90 * DAY_MS))] },
+      { sql: 'DELETE FROM "company_profiles" WHERE "expires_at" < ?', params: [before(at)] },
+      { sql: 'DELETE FROM "company_lookups" WHERE "created_at" < ?', params: [before(new Date(at.getTime() - 90 * DAY_MS))] },
+      { sql: 'DELETE FROM "lead_scores" WHERE "created_at" < ?', params: [before(addMonths(at, -13))] },
+      { ...RFQ_SCORE_SWEEP },
       { sql: 'DELETE FROM "gsc_query_stats" WHERE "created_at" < ?', params: [before(addMonths(at, -6))] },
       { sql: 'DELETE FROM "oauth_state_uses" WHERE "used_at" < ?', params: [before(addMonths(at, -1))] },
     ]);

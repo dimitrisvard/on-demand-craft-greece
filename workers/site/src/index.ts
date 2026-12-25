@@ -8,6 +8,8 @@
 //   2 sitemap routes (src/sitemap.ts)              vercel.json rewrites to api/sitemap.js, and /api/sitemap
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
+//      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
+//   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
@@ -34,8 +36,11 @@
 // Every 500 is text/plain "Internal Server Error". (The task text asked for a fall-through in steps 2 and 4;
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
+import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
+import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
+import { handleQuoteReason } from './api/quote-reason';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
@@ -49,7 +54,9 @@ import { fetchShell, notFoundResponse, strict404Enabled } from './seo/not-found'
 import { canonicalRedirect, isAppPath, isLanguageLessUnknown } from './seo-routing';
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
 import { handleSiteFlags, SITE_FLAGS_PATH } from './site-flags';
+import { handleVisitorCountry, VISITOR_COUNTRY_PATH } from './visitor-country';
 import { hasStaticFile, serveStatic } from './static';
+import { handleTools, TOOLS_PATH } from './tools';
 
 type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'og-card' | 'seo' | 'static';
 
@@ -120,6 +127,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
+    // 3a3. Country for the quote form (src/visitor-country.ts); the path continues below while its flag is off.
+    if (url.pathname === VISITOR_COUNTRY_PATH) {
+      const country = await handleVisitorCountry(request, env);
+      if (country) return country;
+    }
+    // 3a4. Live calculators and the rates of the cost estimate for the React pages (src/tools.ts).
+    if (url.pathname === TOOLS_PATH) return await handleTools(request, env);
+    // 3a5. Website assistant (src/api/chat.ts); with the flag off the path is an unknown /api path like any other.
+    if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
+    // 3a6. Answer links of a quote's closing question (src/api/quote-reason.ts).
+    if (url.pathname.startsWith(REASON_PATH)) return await handleQuoteReason(request, env);
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only

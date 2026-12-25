@@ -25,9 +25,10 @@ this page. The new version stays live until you go back.
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
 - **D1: Edit** (so new database migrations, such as the new page titles and descriptions, are applied automatically),
-- **Workers R2 Storage: Edit** (for A3).
+- **Workers R2 Storage: Edit** (for A3),
+- **Vectorize: Edit** (for C9).
 
-Cloudflare dashboard → My Profile → API Tokens → edit the token → add the two permissions → Save. The token value stays the same.
+Cloudflare dashboard → My Profile → API Tokens → edit the token → add the missing permissions → Save. The token value stays the same.
 
 ### A3. R2 upload settings (manual item M-01) — done 13 Dec (you ran the one-click workflow; it succeeded)
 Left for reference and for the check below.
@@ -103,6 +104,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   said "intermediation service that does not produce parts"). Please read them in English.
 - **Cookie policy** (new page `/{lang}/cookie-policy`): read it, including Google's cookie lifetimes (2 years and 90 days)
   and that Google tags load in restricted mode before consent.
+- **Privacy policy, company look-up:** before you switch on C18, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
+  stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -148,7 +151,83 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Check that your partner has an e-mail address on the production partners page, then switch it on. On a request,
      **Ask partner for cost** shows the whole mail and every file before anything is sent. Look into the files: a drawing often
      has the customer's name in its title block. Try it first with yourself as the partner.
-- **C9 Weekly Google search report:** Settings → Integrations → **Connect Google**, once, on www.micronshub.eu.
+- **C9 Search index of the website** (the website assistant will answer from it):
+  1. GitHub → Actions → **Site index setup** → Run workflow. Green: the index is there. Red with "not permitted": add the
+     permission **Vectorize: Edit** to the Cloudflare API token (A2) and run it again, or run on your computer in `workers/ops`:
+     `npx wrangler vectorize create site-v1 --dimensions=1024 --metric=cosine`, then
+     `npx wrangler vectorize create-metadata-index site-v1 --property-name=<p> --type=string` for `lang`, `page` and `kind`.
+     The token must at least be able to read Vectorize: the deploy looks for the index before it connects it.
+  2. After the next deploy of the background worker, switch on **Search index of the website** in the dashboard
+     (Settings → Automation flags). The next night fills it once (about 0.20 to 0.30 USD), later nights cost about 0.001 USD. Visitors see nothing of it.
+- **C10 Quote without an account:** Settings → Automation flags → **Quote request with an e-mail address only**. Both switches are off.
+  1. Read `docs/roadmap/drafts/quote-without-account.md` and answer "approved" or send changes (privacy policy and news box).
+  2. Switch it on, then send a request in a private window with only a private e-mail address and one file. One mail must arrive;
+     its button opens the portal with the request. Click the link in the mail again: the page must offer a new link.
+  3. Tick **Show the news box** only after you approved its text.
+  4. Later, if spam requests arrive: **Security check for quote requests**. First check that the security check shows on the contact page.
+  5. To accept a quote, customers must then give a VAT number. Those without one write to you; you can accept for them in the dashboard.
+- **C11 Requests by e-mail:** Settings → Automation flags → **Read quote requests from e-mail**. Everything is off. C6 comes
+  with step 2.
+  1. Read `docs/roadmap/drafts/reading-requests-with-ai.md` (privacy policy) and answer "approved" or send
+     changes. Then do OW-9 of `docs/migration/MANUAL_STEPS.md` (mail routing). OW-18 is step 2 here; OW-19 (comparison with past
+     request mails) comes before step 3.
+  2. Leave the mode on `shadow` and switch it on for one week. Each mail gives a card without buttons and creates nothing. Compare
+     the cards with the real mails: "Open drawing" shows the drawing beside what was read.
+  3. If the cards are right, set the mode to `assist`: you confirm each request with a button. Do not use `auto`.
+  4. Then tick **Send the customer a confirmation mail**. Send a request with a drawing from a private address, confirm the card:
+     one mail in the language of your request must arrive. Platform mails such as Techpilot get none; write to those contacts yourself.
+  5. **Read drawings of web requests** is separate: it shows a suggestion on the request page when a customer left material,
+     quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
+- **C12 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
+  on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
+  summary in it has a cap of 2 USD a month. Off = no report, as now.
+- **C13 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
+  1. Enter your Google and Trustpilot review addresses if you want them in the mail. Without them that part is left out.
+  2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
+  3. Ask your lawyer once: in some countries a request for a rating counts as advertising. If in doubt, clear the number of days;
+     then no request is sent.
+  4. Switch it on with "confirm" on. Every mail waits as a card. Try it with an order of your own address first: open the
+     order and use the buttons under **Delivery updates** (in production, ready to ship, shipped, delivered),
+     approve the cards and look at the mails and at the rating page on your phone.
+  5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
+     only happy customers.
+  6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
+  The reorder reminder is not sent yet; its page comes with a later package.
+- **C14 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
+  (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
+  on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
+  check Dashboard → Analytics → **Lost reasons by month**. There you can also set the reason yourself.
+- **C15 Margin on a partner's cost:** Settings → Automation flags → **Ask partners for cost** → **Price from the partner's
+  cost**. You need to be signed in as admin.
+  1. Enter your margin as a share of the price. The example below the field shows what a cost of 100 euros becomes; check that
+     it is what you mean before you save.
+  2. Enter your minimum order value, or leave it empty for none. It counts for every quote, also without a partner.
+  3. Tap **Save**. Until a margin is stored, a partner's cost is only shown and you enter each price yourself.
+  4. Test it with yourself as the partner: enter a cost, then compare cost, margin and price on the approval card.
+- **C16 Fit score and questions to the customer:** Settings → Automation flags → **Ask for missing information**. Enter your real limits
+  (largest part, quantities, tightest tolerance, countries); an empty field means "not checked". Then switch it on: when a new
+  request lacks something, a draft with the questions waits for your approval. Nothing goes out without it. Try it first with a request
+  of your own that has no drawing, and check that the answer arrives in the same mail thread.
+- **C17 Calculators:** Settings → Automation flags → **Calculators**: choose the calculators visitors may use and switch it on.
+  Read the pages in the languages you know first. They enter the sitemap with its next daily build.
+  - The laser cutting estimate stays off until it has rates. Send them for each material and thickness range as a lowest
+    and a highest price in EUR per square metre of sheet, and a minimum order value if there is one. Visitors can see these rates.
+  - **Translation check** on the same page reads some pages of each language every Tuesday. The daily digest
+    counts what looks wrong under "needs a look"; the texts are in the run. It repairs nothing.
+- **C18 Look up companies and score leads:** first approve the privacy text (B-legal). Then check that the access key of the
+  company data service works (Actions → "Ops diagnostics (read only)", line `apollo`) and switch on Settings → Automation flags →
+  **Look up companies and score leads**. At most 20 look-ups a day and 200 a month; both can be changed on the card. Test: send a
+  request from a company address with a file and 100 pieces; within some minutes a message "Hot lead" lists the points. Off =
+  no look-up and no score.
+- **C19 Website assistant** (switched off; do this after C9 and before the chat box goes live):
+  1. Give `docs/roadmap/drafts/privacy-chat.md` to a lawyer: the text for the privacy policy, 180 days of storage, the sentence beside
+     the e-mail field. The new text must be on the website before the assistant is switched on.
+  2. Cloudflare → Turnstile: the widget of the website must be active; the assistant does not start a conversation without this check.
+  3. Decide the highest cost (now 2 USD a day, 20 USD a month) in the dashboard, Approvals, Agent switches, "Website assistant".
+  4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
+  5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
+     questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
+- **C20 Weekly Google search report:** Settings → Integrations → **Connect Google**, once, on www.micronshub.eu.
   1. Sign in with the Google account that owns the website in Search Console and tick every permission. The window closes and
      the card lists what is allowed. If Google shows a message about the redirect address
      instead, add the address from that message to the OAuth client in the Google Cloud console and press the button again.
@@ -186,7 +265,7 @@ Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's
 - **Phase 5:** funnel events table and attribution fields on requests (language, landing page, UTM), a signed link to
   add files later without an account.
 - **Phase 6:** request and order state machines on the server with an activity log; the "Needs your action" work queue;
-  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings (built: C9).
+  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings (built: C20).
 - **Phase 7:** content engine v2 (structured output, validators, briefs, review screen) and the repair scripts for the
   existing 199 articles and 2,252 translations (broken links, cut titles, boilerplate, missing images and authors).
 - **Phase 8:** country pages, comparison pages, industry child pages, case studies, reviews.

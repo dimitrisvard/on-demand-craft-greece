@@ -25,6 +25,7 @@
 
 import { SLUGS as ROUTE_SLUGS, localizedPath } from '../../../../middleware/slugs';
 import { SERVICE_SUB_IDS, SERVICE_SUB_PAGES_LASTMOD, serviceSubLanguages } from '../../../../middleware/data/serviceSubs';
+import { TOOL_PAGES_LASTMOD, toolPath, toolsIndexPath, type ToolId } from '../../../../middleware/tools/slugs';
 import type { Lang } from '../../../../middleware/types';
 
 export const SITEMAP_LANGUAGES: readonly string[] = Object.freeze(['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs']);
@@ -147,6 +148,33 @@ ${hreflang}
 
 /** Number of service sub-page <url> entries. */
 export const SERVICE_SUB_URL_COUNT = serviceSubLanguages().includes('en') ? SERVICE_SUB_IDS.length * serviceSubLanguages().length : 0;
+
+/**
+ * Calculators (roadmap WP 7.6): /{lang}/tools and one page per live tool, in all languages with hreflang and x-default
+ * (English), lastmod TOOL_PAGES_LASTMOD (they have no row). No live tool = no entry, so the sitemap is unchanged while
+ * site.calculators is off. Counted with the material pages.
+ */
+export function toolEntries(siteUrl: string, live: readonly ToolId[]): string[] {
+  if (live.length === 0) return [];
+  const pages: Array<{ path: (lang: Lang) => string; priority: string }> = [
+    { path: toolsIndexPath, priority: '0.7' },
+    ...live.map((id) => ({ path: (lang: Lang) => toolPath(lang, id), priority: '0.7' })),
+  ];
+  return pages.flatMap((page) => {
+    const urlFor = (lang: string) => escapeXml(encodeSitemapUrl(`${siteUrl}${page.path(lang as Lang)}`));
+    const hreflang = [
+      ...SITEMAP_LANGUAGES.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${urlFor(lang)}"/>`),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('en')}"/>`,
+    ].join('\n');
+    return SITEMAP_LANGUAGES.map((lang) => `  <url>
+    <loc>${urlFor(lang)}</loc>
+    <lastmod>${TOOL_PAGES_LASTMOD}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>${page.priority}</priority>
+${hreflang}
+  </url>`);
+  });
+}
 
 /** Number of static <url> entries (18 pages x 14 languages; the material pages are not counted). */
 export const STATIC_URL_COUNT = STATIC_PAGES.length * SITEMAP_LANGUAGES.length;
@@ -409,11 +437,12 @@ ${hreflang}
  * The complete sitemap for rows in live query order; today = YYYY-MM-DD (UTC) of the generation, used only for an
  * article without dates. pageDates: lastmod of the static pages from their rows (pageDatesFromRows).
  * materialPages (default true) adds the material pages after the static pages (before the blog category pages);
- * false leaves them out (the oracle tests, which compare with the generator v19 output plus the Phase 2 changes).
+ * tools: the live calculators (content/live-tools.ts), after the material pages; none by default.
+ * materialPages false leaves both out (the oracle tests, which compare with the generator v19 output plus the Phase 2 changes).
  */
 export function buildSitemapXml(
   articles: readonly SitemapArticle[],
-  o: { siteUrl: string; today: string; pageDates?: PageDates; materialPages?: boolean },
+  o: { siteUrl: string; today: string; pageDates?: PageDates; materialPages?: boolean; tools?: readonly ToolId[] },
 ): SitemapBuild {
   const { siteUrl, today } = o;
   const pageDates = o.pageDates ?? {};
@@ -436,7 +465,7 @@ export function buildSitemapXml(
   }
   let materialUrls = 0;
   if (o.materialPages !== false) {
-    const entries = [...materialEntries(siteUrl, MATERIAL_PAGES_LASTMOD), ...serviceSubEntries(siteUrl)];
+    const entries = [...materialEntries(siteUrl, MATERIAL_PAGES_LASTMOD), ...serviceSubEntries(siteUrl), ...toolEntries(siteUrl, o.tools ?? [])];
     materialUrls = entries.length;
     staticEntries.push(...entries);
   }
@@ -483,10 +512,10 @@ export function countUrlElements(xml: string): number {
   return (xml.match(/<url>/g) || []).length;
 }
 
-/** Every page address of the sitemap for these articles, each once, in sitemap order (static pages first). Read from the
+/** Every page address of the sitemap for these articles and live calculators, each once, in sitemap order (static pages first). Read from the
  *  built XML, so a page kind that is added to the sitemap is in this list as well. */
-export function sitemapUrls(articles: readonly SitemapArticle[], siteUrl: string): string[] {
-  const { xml } = buildSitemapXml(articles, { siteUrl, today: '1970-01-01' });
+export function sitemapUrls(articles: readonly SitemapArticle[], siteUrl: string, tools: readonly ToolId[] = []): string[] {
+  const { xml } = buildSitemapXml(articles, { siteUrl, today: '1970-01-01', tools });
   return [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&(?:lt|gt|quot|apos|#39|amp);/g, (e) => UNESCAPED[e])))];
 }
 

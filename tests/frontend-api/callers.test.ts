@@ -58,10 +58,12 @@ describe('/api callers', () => {
     expect(page).toMatch(/to=\{`\/login\?returnTo=/);
   });
 
-  it('leave request notifications to the server: the quote form sends no mail and waits on no Turnstile token (rebuild Phase 1)', () => {
+  it('leave request notifications to the server: the quote form sends no mail and waits on no Turnstile token unless quote.turnstile_enforce is on (rebuild Phase 1, roadmap WP 2.1)', () => {
     const form = readFileSync(join(repoRoot(), 'src/components/quote-form/MultiStepQuoteForm.tsx'), 'utf8');
     expect(form).not.toMatch(/sendRFQEmails|\/api\/emails/);
-    expect(form).not.toMatch(/getToken\(\)/);
+    expect(form.match(/getToken\(\)/g)).toHaveLength(1);
+    expect(form).toMatch(/checkVisitor = useSiteFlag\('quote\.turnstile_enforce'\)\.on && !user;/);
+    expect(form).toMatch(/const newToken = async \(\) => \(checkVisitor \? .*getToken\(\)\) \?\? null : null\);/);
     expect(form).toMatch(/rpc\('create_public_rfq'/);
   });
 

@@ -381,6 +381,11 @@ export function emptyPart(name: string, fields: Partial<PartDetails> = {}): Part
   };
 }
 
+/** "Part 1", "Part 2", ... for every part the visitor has not named; the form has no name field but requires a name. */
+export function renumberParts(t: Translate, parts: PartDetails[]): PartDetails[] {
+  return parts.map((p, i) => (p.userModifiedName ? p : { ...p, name: `${t('quote_form_part', 'Part')} ${i + 1}` }));
+}
+
 /** Bytes as "31 KB" / "2.4 MB". */
 export function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -419,7 +424,7 @@ export function serializeDraft(values: FormValues, now: number): string {
     const names = [...(p.draftFileNames ?? []), ...(p.files ?? []).map((f) => f.name)];
     return { ...p, files: [], draftFileNames: Array.from(new Set(names)) };
   });
-  const draft: QuoteDraft = { v: DRAFT_VERSION, savedAt: now, values: { ...values, parts, termsAccepted: false, captchaToken: '' } };
+  const draft: QuoteDraft = { v: DRAFT_VERSION, savedAt: now, values: { ...values, parts, termsAccepted: false, marketingOptIn: undefined, captchaToken: '' } };
   return JSON.stringify(draft);
 }
 
@@ -440,6 +445,7 @@ export function parseDraft(raw: string | null, defaults: FormValues, now: number
       delivery: { ...defaults.delivery, ...(v.delivery ?? {}) },
       parts,
       termsAccepted: false,
+      marketingOptIn: undefined,
       captchaToken: '',
     };
   } catch {

@@ -64,7 +64,7 @@ describe('renderTelegram', () => {
     expect(big.text.length).toBeLessThanOrEqual(4096);
     const clamped = clampCard(card({ title: 't'.repeat(500), lines: Array.from({ length: 30 }, () => ({ label: 'L', value: 'v'.repeat(400) })) }));
     expect(clamped.title).toHaveLength(120);
-    expect(clamped.lines).toHaveLength(12);
+    expect(clamped.lines).toHaveLength(24);
     expect(clamped.lines[0].value).toHaveLength(200);
   });
 
@@ -74,7 +74,7 @@ describe('renderTelegram', () => {
   });
 
   it('a card at its limits whose text grows by escaping stays within 4,096 characters, cuts no entity and keeps the title and the flags line', () => {
-    const lines = Array.from({ length: 12 }, (_, i) => ({ label: `L${i}`, value: (i % 2 ? '"' : '&').repeat(200) }));
+    const lines = Array.from({ length: 22 }, (_, i) => ({ label: `L${i}`, value: (i % 2 ? '"' : '&').repeat(200) }));
     for (const flags of [['injection_suspected'], ['dmarc_fail', 'injection_suspected', 'low_confidence', 'flag_off', 'manual_lines']] as CardV1['flags'][]) {
       const m = renderTelegram(card({ title: '<'.repeat(120), lines, flags }), null);
       expect(m.text.length).toBeLessThanOrEqual(4096);
@@ -188,6 +188,10 @@ describe('prompt files present under src/agents/prompts/', () => {
         const id = `${folder}.${step}@${version}` as PromptId;
         expect(PROMPTS[id], `${id} in PROMPTS`).toBeDefined();
         expect(frontMatterProblems(id, parseFrontMatter(readFileSync(dir + f, 'utf8')).meta), id).toEqual([]);
+        if (PROMPTS[id].schema === null) {
+          expect(PROMPTS[id].route, `${id}: only a chat prompt answers in plain text`).toBe('chat');
+          continue;
+        }
         const schemaFile = `${dir}${step}.${version}.schema.json`;
         expect(existsSync(schemaFile), `${id} schema file`).toBe(true);
         expect(schemaRuleProblems(JSON.parse(readFileSync(schemaFile, 'utf8'))), id).toEqual([]);
@@ -200,7 +204,7 @@ describe('prompt files present under src/agents/prompts/', () => {
       const [agentStep, version] = id.split('@');
       const [agent, step] = agentStep.split('.');
       expect(entry.file).toBe(`${agent}/${step}.${version}.md`);
-      expect(entry.schema).toBe(`${agent}/${step}.${version}.schema.json`);
+      expect(entry.schema).toBe(entry.route === 'chat' ? null : `${agent}/${step}.${version}.schema.json`);
       expect(entry.route === 'classify' ? entry.effort : 'n/a').toBe(entry.route === 'classify' ? null : 'n/a');
     }
   });

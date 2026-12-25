@@ -1,0 +1,124 @@
+{
+  "description": "Roadmap WP 7.6: public_estimate_rules (rates of the public cost estimates; created empty, server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "public_estimate_rules",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.6",
+        "notes": [
+          "One row = one rate of a public calculator: low and high price per unit for a material and a thickness range (above thickness_from_mm, up to and including thickness_to_mm). Never filled by code: without rows no cost estimate is live. tool, material and unit have no CHECK (WP 10.4 adds tools); the known values are in middleware/tools."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "tool",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "material",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "thickness_from_mm",
+            "type": "numeric",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "thickness_to_mm",
+            "type": "numeric",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "unit",
+            "type": "text",
+            "nullable": false,
+            "default": "'m2'::text"
+          },
+          {
+            "name": "low_eur_per_unit",
+            "type": "numeric",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "high_eur_per_unit",
+            "type": "numeric",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "minimum_order_eur",
+            "type": "numeric",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "nullable": false,
+            "default": "true"
+          },
+          {
+            "name": "note",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "public_estimate_rules_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "public_estimate_rules_range_key",
+            "columns": [
+              "tool",
+              "material",
+              "thickness_from_mm",
+              "unit"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "public_estimate_rules_range_check",
+            "sqlite": "\"thickness_to_mm\" > \"thickness_from_mm\" AND \"thickness_from_mm\" >= 0"
+          },
+          {
+            "name": "public_estimate_rules_price_check",
+            "sqlite": "\"low_eur_per_unit\" > 0 AND \"high_eur_per_unit\" >= \"low_eur_per_unit\""
+          }
+        ]
+      }
+    }
+  ]
+}

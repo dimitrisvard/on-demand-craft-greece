@@ -160,4 +160,11 @@ describe('retention', () => {
     await w.rpc('agent_retention_purge', {});
     expect(w.rows('notice_log').map((r) => r.notice_key)).toEqual(['new']);
   });
+  it('the purge deletes links in mails 30 days after they expired', async () => {
+    const { w } = world();
+    const row = (n: string, days: number) => ({ token_sha256: n, email: 'a@example.test', expires_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('customer_access_links', [row('old', 31), row('new', 29)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('customer_access_links').map((r) => r.token_sha256)).toEqual(['new']);
+  });
 });

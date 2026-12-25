@@ -2,6 +2,7 @@
 // (quote_accept, quote_decline); the offer's dates come from my_quote_offer. The browser never writes a request's
 // status or prices, nor inserts orders.
 import { supabase } from '@/integrations/supabase/client';
+import type { AcceptDetails } from './acceptDetails';
 import type { QuoteOffer } from './portalQuote';
 
 type RpcClient = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> };
@@ -34,11 +35,19 @@ export async function fetchQuoteOffers(rfqIds: string[], limit = 20): Promise<Re
   return out;
 }
 
-export async function acceptQuote(rfqId: string): Promise<{ orderId: string | null; poNumber: string | null }> {
-  const { data, error } = await client.rpc('quote_accept', { p_rfq_id: rfqId });
+/** details: only while quote.no_account is on (roadmap WP 2.1). */
+export async function acceptQuote(rfqId: string, details?: AcceptDetails): Promise<{ orderId: string | null; poNumber: string | null }> {
+  const { data, error } = await client.rpc('quote_accept', { p_rfq_id: rfqId, ...(details ? { p_details: details } : {}) });
   if (error) throw new Error(error.message);
   const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | undefined;
   return { orderId: typeof row?.order_id === 'string' ? row.order_id : null, poNumber: typeof row?.po_number === 'string' ? row.po_number : null };
+}
+
+/** The customer record of a request as the customer may read it, or null. */
+export async function fetchOwnCustomer(customerId: unknown): Promise<Record<string, unknown> | null> {
+  if (typeof customerId !== 'string') return null;
+  const { data } = await supabase.from('customers').select('*').eq('id', customerId).maybeSingle();
+  return (data as Record<string, unknown> | null) ?? null;
 }
 
 export async function declineQuote(rfqId: string): Promise<void> {

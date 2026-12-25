@@ -2,6 +2,7 @@
 //
 // Rules
 //   - The card shows output.card as stored by microns-ops: business fields only, rendered as text.
+//   - card.link ("Open drawing") is followed only when it leads to our own dashboard.
 //   - One button per verb of output.allowed_verbs, labelled as on Telegram. A decision sends run_id + token_sha256
 //     (as read under staff RLS) with the verb; the buttons are disabled until the agent API answered the status probe.
 //   - Quote approvals open the editor (prices, shipping, texts, PDF preview); verbs that need input elsewhere
@@ -9,6 +10,7 @@
 //   - 409 (decided elsewhere, or the card was replaced by a reminder) and 422 reload the list; every outcome is shown
 //     as a toast.
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +50,17 @@ export interface ApprovalCardProps {
   onChanged: () => void;
 }
 
+/** Path inside the dashboard of a card link, or null for anything else. */
+export function dashboardPath(url: unknown): string | null {
+  if (typeof url !== 'string') return null;
+  try {
+    const u = new URL(url, window.location.origin);
+    return /^https?:$/.test(u.protocol) && u.pathname.startsWith('/dashboard/') ? `${u.pathname}${u.search}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export function ApprovalCard({ run, api, highlighted = false, onChanged }: ApprovalCardProps) {
   const [editorOpen, setEditorOpen] = useState(false);
   const output = run.output ?? {};
@@ -72,6 +85,7 @@ export function ApprovalCard({ run, api, highlighted = false, onChanged }: Appro
     },
   });
 
+  const linkPath = dashboardPath(card?.link?.url);
   const disabled = !api || decide.isPending || !run.approval_token_sha256;
 
   return (
@@ -105,6 +119,11 @@ export function ApprovalCard({ run, api, highlighted = false, onChanged }: Appro
               </Badge>
             ))}
           </div>
+        )}
+        {linkPath && (
+          <Link to={linkPath} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-mh-teal underline underline-offset-2 hover:text-[#075985]">
+            {card?.link?.label}
+          </Link>
         )}
         <div className="flex flex-wrap gap-2">
           {verbs.map((verb) => {

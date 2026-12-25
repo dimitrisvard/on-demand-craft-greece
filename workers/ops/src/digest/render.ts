@@ -1,24 +1,32 @@
 // The ops digest as an e-mail and a Telegram line (PHASE5_SPEC §6.6; AGENTS.md §3.6 "Human view").
 //
 // Rules
-//   - Sections, in order: Summary (the narrative), Pipeline, Quotes, Orders and margin, Agents and cost, Content and
-//     lag, Collectors, Marketing, Stuck items (with dashboard links); then Google search, when the report of WP 7.2 ran.
+//   - Sections, in order: Needs you (at most three items with their links; left out when there is none), Summary (the
+//     narrative), Pipeline, Quotes, Orders and margin, Agents and cost, AI cost against the caps, Content and lag,
+//     Collectors, Marketing, Mail and forms, Site check, Stuck items (with dashboard links); then Google search,
+//     when the report of WP 7.2 ran.
 //   - figureRows() lists every figure as (section, figure, value) with exactly the labels and number formats of
 //     scripts/phase5/parity.sql Q12b, so the owner can compare the e-mail with the SQL spot check row by row; the
-//     plain-text part of the e-mail is made of these rows.
+//     plain-text part of the e-mail is made of these rows. One rule has changed since Q12b: waiting drafts are not stale.
+//   - additionRows() does the same for the figures of additions.ts (roadmap WP 1.7), with the labels of
+//     scripts/roadmap/digest-figures.v2.sql. The narrative prompt (v1) does not know them, so they are not in its input.
 //   - Every value written into HTML is escaped; narrative lines are model output and are escaped like any value.
 //   - Nothing here contains the recipient address, customer names or message text: the inputs are figures, ids and
 //     times only.
 //   - Telegram: one plain line "Digest W<ww> sent: <n> RFQs, <m> quotes, win rate <x> %" (ww = the reported week).
 
-import { DIGEST_TARGET_LANGS, type DigestMetrics } from './collect';
+import { siteCheck } from '../site-findings/checks';
+import type { DigestAdditions } from './additions';
+import { DIGEST_TARGET_LANGS, divRound, fixed, toMicro, type DigestMetrics } from './collect';
 import type { StuckReport } from './stuck';
 
-export const DIGEST_SECTIONS = ['summary', 'pipeline', 'quotes', 'orders', 'agents', 'content', 'collectors', 'marketing', 'stuck'] as const;
+/** The sections made of figures. */
+const FIGURE_SECTIONS = ['pipeline', 'quotes', 'orders', 'agents', 'costs', 'content', 'collectors', 'marketing', 'mail_forms', 'site', 'stuck'] as const;
+export const DIGEST_SECTIONS = ['needs_you', 'summary', ...FIGURE_SECTIONS] as const;
 export type DigestSection = (typeof DIGEST_SECTIONS)[number];
 
 export interface FigureRow {
-  section: Exclude<DigestSection, 'summary'>;
+  section: (typeof FIGURE_SECTIONS)[number];
   figure: string;
   value: string;
 }
@@ -64,6 +72,37 @@ export function figureRows(m: DigestMetrics, s: StuckReport): FigureRow[] {
   add('stuck', 'cad jobs failed, timed out or dead-lettered', s.cad_failed);
   add('stuck', 'runs running or waiting > 48 h (now)', s.stale_runs.count);
   add('stuck', 'quotes awaiting approval (now)', s.quotes_awaiting_approval.count);
+  return rows;
+}
+
+/** Cents rounded half up, as the costs of the section "Agents and cost" (toFixed would make 0.01 of 1.5 cents). */
+const usd = (cents: number): string => `${fixed(divRound(toMicro(cents) ?? 0n, 1_000_000n), 2)} USD`;
+
+const REASON_LABELS: Readonly<Record<string, string>> = {
+  refused: 'refused (missing or invalid data, expired sign-in)',
+  rate_limited: 'too many in a short time',
+  security_check: 'security check not passed',
+  server: 'our server failed',
+};
+
+/** The figures of additions.ts, in the same form. */
+export function additionRows(a: DigestAdditions): FigureRow[] {
+  const rows: FigureRow[] = [];
+  const add = (section: FigureRow['section'], figure: string, value: string | number) => rows.push({ section, figure, value: String(value) });
+  for (const c of a.costs) {
+    const unpriced = c.unpriced_runs > 0 ? ` (and ${c.unpriced_runs} runs without a known price)` : '';
+    add('costs', `${c.label}: this month so far (now)`, `${usd(c.spent_cents)} ${c.cap_cents === null ? '(no cap)' : `of ${usd(c.cap_cents)}`}${unpriced}`);
+  }
+  add('mail_forms', 'mails bounced', a.mail.bounced);
+  add('mail_forms', 'mails marked as spam', a.mail.complained);
+  for (const [form, reasons] of Object.entries(a.forms)) {
+    add('mail_forms', `${form} form: failed attempts`, Object.values(reasons).reduce((x, y) => x + y, 0));
+    for (const [reason, n] of Object.entries(reasons)) add('mail_forms', `${form} form: ${REASON_LABELS[reason] ?? reason}`, n);
+  }
+  add('site', 'open findings (now)', Object.values(a.site.person).reduce((x, y) => x + y, a.site.waiting));
+  for (const [check, n] of Object.entries(a.site.person)) add('site', `needs a look: ${siteCheck(check).label}`, n);
+  if (a.site.waiting > 0) add('site', 'waits for the nightly repair', a.site.waiting);
+  add('site', 'fixed in the week', a.site.fixed);
   return rows;
 }
 
@@ -131,14 +170,18 @@ export function telegramLine(m: DigestMetrics): string {
 }
 
 const SECTION_TITLES: Record<DigestSection, string> = {
+  needs_you: 'Needs you',
   summary: 'Summary',
   pipeline: 'Pipeline',
   quotes: 'Quotes',
   orders: 'Orders and margin',
   agents: 'Agents and cost',
+  costs: 'AI cost against the caps',
   content: 'Content and lag',
   collectors: 'Collectors',
   marketing: 'Marketing',
+  mail_forms: 'Mail and forms',
+  site: 'Site check',
   stuck: 'Stuck items',
 };
 
@@ -163,18 +206,21 @@ function stuckLinks(s: StuckReport, origin: string): { runs: Array<{ label: stri
   };
 }
 
-export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; narrative: NarrativeResult; siteOrigin: string; search?: readonly string[] }): RenderedDigest {
+export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; additions: DigestAdditions; narrative: NarrativeResult; siteOrigin: string; search?: readonly string[] }): RenderedDigest {
   const { metrics: m, stuck: s } = i;
   const origin = i.siteOrigin.replace(/\/+$/, '');
-  const rows = figureRows(m, s);
+  const rows = [...figureRows(m, s), ...additionRows(i.additions)];
+  const needs = i.additions.needs_you.map((n) => ({ text: n.text, href: `${origin}${n.path}` }));
   const summary = narrativeText(i.narrative);
   const links = stuckLinks(s, origin);
   const subject = digestSubject(m);
   const period = `${dayOf(m.window.start)} to ${lastDay(m)} (UTC)`;
 
   // ----- text -----
-  const text: string[] = [subject, `Week ${m.window.report_week}: ${period}`, '', SECTION_TITLES.summary, ...summary.map((l) => `- ${l}`)];
-  for (const section of DIGEST_SECTIONS.slice(1) as Array<FigureRow['section']>) {
+  const text: string[] = [subject, `Week ${m.window.report_week}: ${period}`];
+  if (needs.length > 0) text.push('', SECTION_TITLES.needs_you, ...needs.map((n, k) => `${k + 1}. ${n.text}: ${n.href}`));
+  text.push('', SECTION_TITLES.summary, ...summary.map((l) => `- ${l}`));
+  for (const section of FIGURE_SECTIONS) {
     text.push('', SECTION_TITLES[section]);
     for (const r of rows.filter((x) => x.section === section)) text.push(`  ${r.figure}: ${r.value}`);
     if (section === 'stuck') {
@@ -184,15 +230,18 @@ export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; na
     }
   }
   if (i.search?.length) text.push('', SEARCH_TITLE, ...i.search.map((l) => `  - ${l}`));
-  text.push('', 'Figures follow scripts/phase5/parity.sql Q12b (point-in-time figures are marked "now").');
+  text.push('', 'Figures follow scripts/phase5/parity.sql Q12b and scripts/roadmap/digest-figures.v2.sql (point-in-time figures are marked "now").');
 
   // ----- html -----
   const h: string[] = [];
   h.push('<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1a1a1a">');
   h.push(`<h2 style="margin:0 0 4px 0">${escapeHtml(subject)}</h2>`);
   h.push(`<p style="margin:0 0 12px 0;color:#555">Week ${escapeHtml(m.window.report_week)}: ${escapeHtml(period)}</p>`);
+  if (needs.length > 0) {
+    h.push(`<h3>${SECTION_TITLES.needs_you}</h3><ol>${needs.map((n) => `<li><a href="${escapeHtml(n.href)}">${escapeHtml(n.text)}</a></li>`).join('')}</ol>`);
+  }
   h.push(`<h3>${SECTION_TITLES.summary}</h3><ul>${summary.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`);
-  for (const section of DIGEST_SECTIONS.slice(1) as Array<FigureRow['section']>) {
+  for (const section of FIGURE_SECTIONS) {
     h.push(`<h3>${escapeHtml(SECTION_TITLES[section])}</h3>`);
     const sectionRows = rows.filter((x) => x.section === section);
     h.push('<table cellpadding="4" cellspacing="0" style="border-collapse:collapse">');
@@ -207,7 +256,7 @@ export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; na
     }
   }
   if (i.search?.length) h.push(`<h3>${SEARCH_TITLE}</h3><ul>${i.search.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`);
-  h.push('<p style="color:#777;font-size:12px">Figures follow scripts/phase5/parity.sql Q12b (point-in-time figures are marked &quot;now&quot;).</p>');
+  h.push('<p style="color:#777;font-size:12px">Figures follow scripts/phase5/parity.sql Q12b and scripts/roadmap/digest-figures.v2.sql (point-in-time figures are marked &quot;now&quot;).</p>');
   h.push('</body></html>');
 
   return { subject, text: text.join('\n'), html: h.join('\n') };

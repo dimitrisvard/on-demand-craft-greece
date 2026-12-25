@@ -47,7 +47,7 @@ describe('COLUMN_GUARDS', () => {
       rfqs: ['id', 'total_amount', 'currency', 'status', 'parts_details', 'rfq_number', 'shipping_cost', 'source', 'inbound_email_id'],
       rfq_files: ['source', 'r2_key', 'sha256'],
       customers: ['email', 'user_id'],
-      orders: ['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id'],
+      orders: ['customer_id', 'rfq_id', 'total_amount', 'currency', 'po_number', 'from_rfq_number', 'tenant_id', 'shipping_status', 'carrier', 'tracking_number', 'shipped_at', 'delivered_at'],
       app_settings: ['is_secret'],
     });
     for (const [table, gs] of Object.entries(COLUMN_GUARDS)) {
@@ -67,9 +67,9 @@ describe('COLUMN_GUARDS', () => {
     expect(columnsOf(guardsFor('rfqs', ADMIN))).toEqual(['id', 'source', 'inbound_email_id']);
     expect(columnsOf(guardsFor('rfqs', TENANT_ADMIN))).toEqual(['id', 'source', 'inbound_email_id']);
     expect(columnsOf(guardsFor('rfq_files', STAFF))).toEqual(['source', 'r2_key', 'sha256']);
-    expect(columnsOf(guardsFor('orders', PARTNER))).toEqual(['customer_id', 'rfq_id', 'total_amount', 'currency', 'tenant_id']);
-    expect(guardsFor('orders', STAFF)).toEqual([]);
-    expect(guardsFor('orders', TENANT_ADMIN)).toEqual([]);
+    expect(columnsOf(guardsFor('orders', PARTNER))).toEqual(['customer_id', 'rfq_id', 'total_amount', 'currency', 'po_number', 'from_rfq_number', 'tenant_id', 'shipping_status', 'carrier', 'tracking_number', 'shipped_at', 'delivered_at']);
+    // The delivery state goes through a function only (roadmap WP 4.4), for staff as well.
+    for (const p of [STAFF, ADMIN, TENANT_ADMIN]) expect(columnsOf(guardsFor('orders', p))).toEqual(['shipping_status', 'carrier', 'tracking_number', 'shipped_at', 'delivered_at']);
     expect(columnsOf(guardsFor('customers', CUSTOMER))).toEqual(['email', 'user_id']);
     expect(columnsOf(guardsFor('customers', PARTNER))).toEqual(['email', 'user_id']);
     expect(columnsOf(guardsFor('customers', TENANT_ADMIN))).toEqual(['user_id']);

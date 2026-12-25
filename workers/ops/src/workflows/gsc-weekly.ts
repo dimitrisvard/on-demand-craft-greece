@@ -28,6 +28,7 @@ import { DEFAULT_TENANT_ID, readFlag, type AgentFlag } from '../agents/flags';
 import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { registerPromptSource } from '../agents/prompts/registry';
 import { addUsage, closeRun, EMPTY_USAGE, isFinal, openRun, type UsageAcc } from '../agents/runs';
+import { liveTools } from '../content/live-tools';
 import { DbError } from '../db/postgrest';
 import { isoWeekMonday } from '../digest/collect';
 import { LOG_PREFIX, type GscWeeklyParams, type OpsEnv } from '../env';
@@ -187,7 +188,7 @@ export async function runGscWeekly(p: GscWeeklyParams, instanceId: string, d: Gs
 
     const pages = await google('pages', async () => {
       const rows = await readPageRows(await d.gsc(), periods.current, env.SITE_ORIGIN);
-      return { near: nearPages(rows, flag.min_impressions), ask: await inspectionPlan(db, new Set(rows.map((r) => r.page)), env.SITE_ORIGIN, flag.inspections) };
+      return { near: nearPages(rows, flag.min_impressions), ask: await inspectionPlan(db, new Set(rows.map((r) => r.page)), env.SITE_ORIGIN, await liveTools(env, db), flag.inspections) };
     });
     if (pages.state !== 'ok') return await refused(pages.state);
 
@@ -200,7 +201,7 @@ export async function runGscWeekly(p: GscWeeklyParams, instanceId: string, d: Gs
     }
     const index = await google('index', async () => {
       const shown = new Set((await readPageRows(await d.gsc(), periods.current, env.SITE_ORIGIN)).map((r) => r.page));
-      return { index: await indexSummary(db, shown, env.SITE_ORIGIN, checkedNow) };
+      return { index: await indexSummary(db, shown, env.SITE_ORIGIN, await liveTools(env, db), checkedNow) };
     });
     if (index.state !== 'ok') return await refused(index.state);
 

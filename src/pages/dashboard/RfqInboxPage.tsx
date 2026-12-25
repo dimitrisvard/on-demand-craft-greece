@@ -10,7 +10,8 @@
 //     specified (src/utils/agentApi.ts).
 //   - "Handle this mail as" gives a mail another route (roadmap WP 1.5) while nothing was created from it; an admin may
 //     keep the choice for every later mail of the sender. The server checks all of it again.
-//   - ?email=<id> (the "Open" button of an intake card) opens that message.
+//   - ?email=<id> (the "Open" button of an intake card) opens that message; &file=<n> also shows attachment n beside what
+//     the agent read ("Open drawing", roadmap WP 2.2).
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,12 +31,13 @@ import { INBOUND_KINDS, INBOUND_MAILBOXES, INBOUND_STATUSES, RERUNNABLE_INBOUND,
 import { describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { INTAKE_ROUTE_KEYS, INTAKE_ROUTES, isIntakeRoute, REROUTABLE_STATUSES, type IntakeRoute } from '../../../workers/shared/src/business/intake-routes';
+import { MailFitBlock } from '@/components/rfq/FitBlock';
 import { ApprovalCard } from './agent/ApprovalCard';
+import { DrawingPreview, isReading, LOW_CONFIDENCE, previewType, ReadingTable } from './agent/ReadingTable';
 import { ApiStateNotice, NotInstalled, SignInAgain } from './agent/NotInstalled';
 import { CARD, ICON_TILE, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, TABLE, TAG, TD, TH, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
 
 const INBOX_POLL_MS = 60_000;
-const LOW_CONFIDENCE = 0.7;
 const VALUE_PREVIEW_CHARS = 400;
 
 function numberOf(value: unknown): number | null {
@@ -131,7 +133,17 @@ function RouteForm({ row, api, onChanged }: { row: InboundEmailRow; api: AgentAp
   );
 }
 
-function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: InboundEmailRow | null; api: AgentApiClient | null; onChanged: () => void }) {
+interface InboundDetailProps {
+  id: string;
+  listed: InboundEmailRow | null;
+  api: AgentApiClient | null;
+  /** Number of the attachment shown as a preview. */
+  file: number | null;
+  onFile: (n: number | null) => void;
+  onChanged: () => void;
+}
+
+export function InboundDetail({ id, listed, api, file, onFile, onChanged }: InboundDetailProps) {
   const queryClient = useQueryClient();
   const single = useQuery({ queryKey: ['agent-inbound', id], queryFn: () => agentQueries.getInbound(id), retry: agentRetry, enabled: listed === null });
   const row = listed ?? single.data ?? null;
@@ -174,6 +186,7 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
   }
   const parsed = (row.parsed ?? {}) as Record<string, unknown>;
   const confidences = (typeof parsed.field_confidence === 'object' && parsed.field_confidence !== null ? parsed.field_confidence : {}) as Record<string, unknown>;
+  const shown = file === null ? null : ((row.attachments ?? []).find((a) => a.n === file) ?? null);
   const canRoute = row.mailbox === 'rfq' && !row.rfq_id && (REROUTABLE_STATUSES as readonly string[]).includes(row.status) && pending.isSuccess && pending.data === null;
   const canRerun = row.mailbox === 'rfq' && RERUNNABLE_INBOUND.includes(row.status) && pending.isSuccess && pending.data === null;
 
@@ -208,10 +221,14 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
 
       {canRoute && <RouteForm key={row.id} row={row} api={api} onChanged={refresh} />}
 
+      <MailFitBlock parsed={parsed} attachments={row.attachments ?? []} process={row.classification?.process ?? null} />
+
+      <div className={shown ? 'grid grid-cols-1 gap-4 lg:grid-cols-2' : ''}>
+      {shown && <DrawingPreview attachment={shown} api={api} onClose={() => onFile(null)} />}
       {Object.keys(parsed).length > 0 && (
-        <div>
+        <div className="min-w-0">
           <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">What the agent read</h3>
-          <dl className="grid grid-cols-[max-content_1fr_max-content] gap-x-3 gap-y-1.5 rounded-[10px] border border-mh-rule bg-white p-3 text-sm">
+          {isReading(parsed) ? <ReadingTable parsed={parsed} /> : <dl className="grid grid-cols-[max-content_1fr_max-content] gap-x-3 gap-y-1.5 rounded-[10px] border border-mh-rule bg-white p-3 text-sm">
             {Object.entries(parsed)
               .filter(([key]) => key !== 'field_confidence')
               .map(([key, value]) => (
@@ -223,9 +240,10 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
                   </dd>
                 </div>
               ))}
-          </dl>
+          </dl>}
         </div>
       )}
+      </div>
 
       <div>
         <h3 className="mb-2 text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">Original text</h3>
@@ -249,9 +267,16 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
               {a.size_bytes ? ` (${Math.ceil(a.size_bytes / 1024)} KB)` : ''}
               {a.kind ? ` · ${a.kind}` : ''}
             </span>
-            <Button size="sm" variant="outline" disabled={!api} onClick={() => void download(a.r2_key, a.filename)}>
-              <Download className="h-4 w-4" />
-            </Button>
+            <span className="flex shrink-0 gap-2">
+              {previewType(a) && (
+                <Button size="sm" variant="outline" className="h-11 sm:h-9" disabled={!api} onClick={() => onFile(a.n)}>
+                  Show
+                </Button>
+              )}
+              <Button size="sm" variant="outline" className="h-11 sm:h-9" disabled={!api} aria-label={`Download ${a.filename}`} onClick={() => void download(a.r2_key, a.filename)}>
+                <Download className="h-4 w-4" />
+              </Button>
+            </span>
           </div>
         ))}
         {row.raw_r2_key && (
@@ -267,6 +292,8 @@ function InboundDetail({ id, listed, api, onChanged }: { id: string; listed: Inb
 function InboxContent() {
   const [params, setParams] = useSearchParams();
   const selected = params.get('email');
+  const fileParam = params.get('file');
+  const file = fileParam && /^\d{1,3}$/.test(fileParam) ? Number(fileParam) : null;
   const [filter, setFilter] = useState<InboxFilter>({ status: 'all', mailbox: 'all', kind: 'all', page: 0 });
   const queryClient = useQueryClient();
   const apiUnauthorized = useApiUnauthorized();
@@ -287,6 +314,13 @@ function InboxContent() {
     const next = new URLSearchParams(params);
     if (id) next.set('email', id);
     else next.delete('email');
+    next.delete('file');
+    setParams(next, { replace: true });
+  };
+  const showFile = (n: number | null) => {
+    const next = new URLSearchParams(params);
+    if (n !== null) next.set('file', String(n));
+    else next.delete('file');
     setParams(next, { replace: true });
   };
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ['agent-inbox'] });
@@ -411,7 +445,7 @@ function InboxContent() {
       )}
 
       <Sheet open={selected !== null && !notInstalled} onOpenChange={(o) => !o && open(null)}>
-        <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+        <SheetContent className={`w-full overflow-y-auto ${file !== null ? 'sm:max-w-xl lg:max-w-6xl' : 'sm:max-w-xl'}`}>
           {selected && (
             <>
               <SheetHeader>
@@ -419,7 +453,7 @@ function InboxContent() {
                 <SheetDescription>Shown as received; links and markup are not followed.</SheetDescription>
               </SheetHeader>
               <div className="mt-4">
-                <InboundDetail id={selected} listed={rows.find((r) => r.id === selected) ?? null} api={api} onChanged={refresh} />
+                <InboundDetail id={selected} listed={rows.find((r) => r.id === selected) ?? null} api={api} file={file} onFile={showFile} onChanged={refresh} />
               </div>
             </>
           )}

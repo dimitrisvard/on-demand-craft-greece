@@ -82,7 +82,7 @@ describe('acceptance of WP 1.1', () => {
   it('a web request leaves one attribution row and rfq_received, and answers as before', async () => {
     const r = await call('POST', '/rest/v1/rpc/create_public_rfq', { p_payload: PAYLOAD });
     const [row] = (await r.json()) as Array<Record<string, string>>;
-    expect([r.status, Object.keys(row)]).toEqual([200, ['id', 'rfq_number', 'customer_id']]);
+    expect([r.status, Object.keys(row)]).toEqual([200, ['id', 'rfq_number']]);
     expect(attributions()).toMatchObject([{ subject_type: 'rfq', subject_id: row.id, channel: 'web_form', language: 'de', landing_path: '/de/blog/x', referrer_host: 'www.google.com', utm_source: 'news', gclid: 'Cj0KCQiA_abc-123' }]);
     expect(events()).toEqual([{ type: 'rfq_received', subject_type: 'rfq', subject_id: row.id, payload: { channel: 'web_form', parts: 1 } }]);
     expect(queue.sent.map((m) => m.body)).toMatchObject([{ v: 1, type: 'business-event', event: 'rfq_received', subject_id: row.id }]);
@@ -199,16 +199,18 @@ describe('acceptance of WP 1.1', () => {
     expect(events().slice(1)).toEqual([{ type: 'order_created', subject_type: 'order', subject_id: order.id, payload: { rfq_id: rfq.id } }]);
   });
 
-  it('deleting a request deletes its source and its drafts, and only its own', async () => {
+  it('deleting a request deletes its source, its drafts and its score, and only its own', async () => {
     const auth = await staff();
     const second = RFQ.replace(/1$/, '2');
     for (const [id, n] of [[RFQ, 1], [second, 2]] as const) await seedRfq({ id, rfq_number: `RFQ-${n}` });
     for (const subject_id of [RFQ, second]) await recordAttribution(db, { subject_type: 'rfq', subject_id, channel: 'web_form', gclid: 'Cj0KCQiA_abc-123' });
     await recordAttribution(db, { subject_type: 'lead', subject_id: 'l-1', channel: 'reddit' });
     for (const subject_id of [RFQ, second]) await db.insert('drafts', { channel: 'missing_info', source: 'test', dedupe_key: subject_id, title: 't', body: 'b', expires_at: '2027-01-01T00:00:00Z', subject_type: 'rfq', subject_id });
+    for (const subject_id of [RFQ, second]) await db.insert('lead_scores', { subject_type: 'rfq', subject_id, company_state: 'found', weights: 'v1' });
     expect((await call('DELETE', `/rest/v1/rfqs?id=eq.${RFQ}`, undefined, auth)).status).toBe(204);
     expect(attributions().map((a) => a.subject_id)).toEqual([second, 'l-1']);
     expect(sqlite.rows('SELECT subject_id FROM drafts')).toEqual([{ subject_id: second }]);
+    expect(sqlite.rows('SELECT subject_id FROM lead_scores')).toEqual([{ subject_id: second }]);
   });
 });
 

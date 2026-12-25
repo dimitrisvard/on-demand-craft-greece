@@ -1,0 +1,286 @@
+{
+  "description": "Weekly report figures, version 2 (roadmap WP 1.7): the rows of digest.json plus these; the figures that come on top, computed by hand. digest.json (version 1) stays as it is and stays valid: none of these rows changes one of its figures. Two drafts wait for the owner longer than 48 hours; version 1's SQL would count them as stale runs, version 2 does not, so 'runs running or waiting > 48 h (now)' stays 2. A draft whose decision died ('running') is still stale: see the tests. Used by workers/ops/test/p5/digest/additions.test.ts for the Worker code and for scripts/roadmap/digest-figures.v2.sql. Synthetic data only.",
+  "extends": "digest.json",
+  "seed": {
+    "agent_runs": [
+      {
+        "id": "d5000000-0000-4000-8000-000000000001",
+        "agent": "drafts",
+        "trigger": "workflow",
+        "idempotency_key": "drafts:v2-1",
+        "status": "waiting_human",
+        "started_at": "2026-10-04T10:00:00Z",
+        "finished_at": null,
+        "cost_cents": "0",
+        "approval_token_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "output": {
+          "card_kind": "draft"
+        }
+      },
+      {
+        "id": "d5000000-0000-4000-8000-000000000002",
+        "agent": "drafts",
+        "trigger": "workflow",
+        "idempotency_key": "drafts:v2-2",
+        "status": "waiting_human",
+        "started_at": "2026-10-04T12:00:00Z",
+        "finished_at": null,
+        "cost_cents": "0",
+        "approval_token_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "output": {
+          "card_kind": "draft"
+        }
+      }
+    ],
+    "business_events": [
+      {
+        "id": "e6000000-0000-4000-8000-000000000001",
+        "type": "mail_bounced",
+        "subject_type": "mail",
+        "subject_id": "mail-1",
+        "event_key": "mail_bounced:mail-1",
+        "created_at": "2026-10-05T00:00:00Z"
+      },
+      {
+        "id": "e6000000-0000-4000-8000-000000000002",
+        "type": "mail_bounced",
+        "subject_type": "mail",
+        "subject_id": "mail-2",
+        "event_key": "mail_bounced:mail-2",
+        "created_at": "2026-10-11T23:59:59Z"
+      },
+      {
+        "id": "e6000000-0000-4000-8000-000000000003",
+        "type": "mail_bounced",
+        "subject_type": "mail",
+        "subject_id": "mail-3",
+        "event_key": "mail_bounced:mail-3",
+        "created_at": "2026-10-12T00:00:00Z"
+      },
+      {
+        "id": "e6000000-0000-4000-8000-000000000004",
+        "type": "mail_complained",
+        "subject_type": "mail",
+        "subject_id": "mail-4",
+        "event_key": "mail_complained:mail-4",
+        "created_at": "2026-10-07T10:00:00Z"
+      },
+      {
+        "id": "e6000000-0000-4000-8000-000000000005",
+        "type": "mail_complained",
+        "subject_type": "mail",
+        "subject_id": "mail-5",
+        "event_key": "mail_complained:mail-5",
+        "created_at": "2026-10-04T23:59:59Z"
+      },
+      {
+        "id": "e6000000-0000-4000-8000-000000000006",
+        "type": "quote_sent",
+        "subject_type": "mail",
+        "subject_id": "mail-6",
+        "event_key": "quote_sent:mail-6",
+        "created_at": "2026-10-07T10:00:00Z"
+      }
+    ],
+    "form_errors": [
+      {
+        "id": "f7000000-0000-4000-8000-000000000001",
+        "day": "2026-10-05",
+        "form": "quote",
+        "reason": "refused",
+        "count": 3
+      },
+      {
+        "id": "f7000000-0000-4000-8000-000000000002",
+        "day": "2026-10-11",
+        "form": "quote",
+        "reason": "refused",
+        "count": 2
+      },
+      {
+        "id": "f7000000-0000-4000-8000-000000000003",
+        "day": "2026-10-08",
+        "form": "quote",
+        "reason": "rate_limited",
+        "count": 4
+      },
+      {
+        "id": "f7000000-0000-4000-8000-000000000004",
+        "day": "2026-10-12",
+        "form": "quote",
+        "reason": "server",
+        "count": 9
+      },
+      {
+        "id": "f7000000-0000-4000-8000-000000000005",
+        "day": "2026-10-04",
+        "form": "quote",
+        "reason": "server",
+        "count": 7
+      },
+      {
+        "id": "f7000000-0000-4000-8000-000000000006",
+        "day": "2026-10-09",
+        "form": "quote",
+        "reason": "security_check",
+        "count": 1
+      }
+    ],
+    "site_findings": [
+      {
+        "id": "a8000000-0000-4000-8000-000000000001",
+        "check_name": "dead_links",
+        "url": "/en/blog/a",
+        "target_url": "",
+        "first_seen_at": "2026-10-01T05:00:00Z",
+        "last_seen_at": "2026-10-11T05:00:00Z",
+        "fixed_at": null
+      },
+      {
+        "id": "a8000000-0000-4000-8000-000000000002",
+        "check_name": "dead_links",
+        "url": "/en/blog/b",
+        "target_url": "",
+        "first_seen_at": "2026-10-01T05:00:00Z",
+        "last_seen_at": "2026-10-11T05:00:00Z",
+        "fixed_at": null
+      },
+      {
+        "id": "a8000000-0000-4000-8000-000000000003",
+        "check_name": "h1",
+        "url": "/en/services",
+        "target_url": "",
+        "first_seen_at": "2026-10-01T05:00:00Z",
+        "last_seen_at": "2026-10-11T05:00:00Z",
+        "fixed_at": null
+      },
+      {
+        "id": "a8000000-0000-4000-8000-000000000004",
+        "check_name": "h1",
+        "url": "/de/services",
+        "target_url": "",
+        "first_seen_at": "2026-10-01T05:00:00Z",
+        "last_seen_at": "2026-10-11T05:00:00Z",
+        "fixed_at": "2026-10-06T05:00:00Z"
+      },
+      {
+        "id": "a8000000-0000-4000-8000-000000000005",
+        "check_name": "h1",
+        "url": "/fr/services",
+        "target_url": "",
+        "first_seen_at": "2026-10-01T05:00:00Z",
+        "last_seen_at": "2026-10-11T05:00:00Z",
+        "fixed_at": "2026-10-12T05:00:00Z"
+      }
+    ]
+  },
+  "caps": [
+    {
+      "key": "agent.rfq_intake",
+      "cap_cents": 500
+    },
+    {
+      "key": "agent.quote",
+      "cap_cents": null
+    }
+  ],
+  "expected_figures": [
+    {
+      "section": "costs",
+      "figure": "Read quote requests from e-mail: this month so far (now)",
+      "value": "0.00 USD of 5.00 USD"
+    },
+    {
+      "section": "costs",
+      "figure": "Read drawings of web requests: this month so far (now)",
+      "value": "0.00 USD of 10.00 USD"
+    },
+    {
+      "section": "costs",
+      "figure": "Prepare quotes: this month so far (now)",
+      "value": "0.08 USD (no cap)"
+    },
+    {
+      "section": "costs",
+      "figure": "Prepare the work after an order: this month so far (now)",
+      "value": "0.00 USD of 10.00 USD"
+    },
+    {
+      "section": "costs",
+      "figure": "Daily article: this month so far (now)",
+      "value": "0.13 USD (no cap)"
+    },
+    {
+      "section": "costs",
+      "figure": "Search index of the website: this month so far (now)",
+      "value": "0.00 USD of 2.00 USD"
+    },
+    {
+      "section": "costs",
+      "figure": "Weekly report: this month so far (now)",
+      "value": "0.02 USD of 2.00 USD"
+    },
+    {
+      "section": "mail_forms",
+      "figure": "mails bounced",
+      "value": "2"
+    },
+    {
+      "section": "mail_forms",
+      "figure": "mails marked as spam",
+      "value": "1"
+    },
+    {
+      "section": "mail_forms",
+      "figure": "quote form: failed attempts",
+      "value": "10"
+    },
+    {
+      "section": "mail_forms",
+      "figure": "quote form: refused (missing or invalid data, expired sign-in)",
+      "value": "5"
+    },
+    {
+      "section": "mail_forms",
+      "figure": "quote form: too many in a short time",
+      "value": "4"
+    },
+    {
+      "section": "mail_forms",
+      "figure": "quote form: security check not passed",
+      "value": "1"
+    },
+    {
+      "section": "site",
+      "figure": "open findings (now)",
+      "value": "3"
+    },
+    {
+      "section": "site",
+      "figure": "needs a look: dead internal links",
+      "value": "2"
+    },
+    {
+      "section": "site",
+      "figure": "needs a look: pages without one main heading",
+      "value": "1"
+    },
+    {
+      "section": "site",
+      "figure": "fixed in the week",
+      "value": "1"
+    }
+  ],
+  "expected_needs_you": [
+    {
+      "rule": "approval",
+      "text": "Decide about a drafted text: the oldest open approval, from 2026-10-04 10:00 UTC",
+      "path": "/dashboard/approvals?run=d5000000-0000-4000-8000-000000000001"
+    },
+    {
+      "rule": "request",
+      "text": "Answer request: the oldest one without a quote, from 2026-10-11 23:59 UTC",
+      "path": "/dashboard/requests/a1000000-0000-4000-8000-000000000003"
+    }
+  ]
+}

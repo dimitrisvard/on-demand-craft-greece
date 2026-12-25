@@ -25,11 +25,13 @@ export type JobId =
   | 'content-daily'
   | 'sitemap'
   | 'content-links'
+  | 'site-index'
   | 'retranslate'
   | 'ops-digest'
   | 'gsc-weekly'
   | 'daily-digest'
   | 'site-repair'
+  | 'translation-check'
   | 'marketing-followups'
   | 'marketing-warmup';
 
@@ -63,6 +65,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'content-links', cron: '20 3 * * *', gate: { flag: 'agent.content_daily' }, action: 'workflow' },
   // Roadmap WP 1.6: repairs of audit findings (src/site-findings/repair.ts), between the link pass and the full audit.
   { job: 'site-repair', cron: '10 4 * * *', gate: { flag: 'agent.site_repair' }, action: 'inline' },
+  // Roadmap WP 3.1: the nightly catch-up of the search index, after the link pass and the meta repair have changed rows.
+  { job: 'site-index', cron: '40 4 * * *', gate: { flag: 'agent.site_index' }, action: 'workflow' },
   // SEO work order 2026-12-15, Phase 8: article_retranslate_requests into the translations queue (src/content/retranslate.ts).
   { job: 'retranslate', cron: '7,22,37,52 * * * *', gate: { flag: 'agent.content_daily' }, action: 'inline' },
   // Roadmap WP 7.2: the Search Console report, an hour before the digest.
@@ -70,6 +74,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },
+  // Roadmap WP 7.6: a sample of the public pages per language (src/content/translation-check-run.ts), Tuesdays.
+  { job: 'translation-check', cron: '10 5 * * 2', gate: { flag: 'agent.translation_check' }, action: 'inline' },
   { job: 'marketing-followups', cron: '5 * * * *', gate: { varName: 'MARKETING_FOLLOWUPS_ENABLED' }, action: 'inline' },
   { job: 'marketing-warmup', cron: '5 0 * * *', gate: { varName: 'MARKETING_WARMUP_ENABLED' }, action: 'inline' },
 ] satisfies ScheduleEntry[]);

@@ -1,7 +1,8 @@
 // Message ids, reply headers and idempotency keys of outbound agent mail.
 //
-//   quote Message-ID     '<q.<quote_workflow_id>.<k>@<MESSAGE_ID_DOMAIN>>', k = 0 for the quote, 1-2 for follow-ups
-//   Idempotency-Key      'quote/<qwid>/send', 'quote/<qwid>/fu<k>', 'order/<order_id>/handoff'
+//   quote Message-ID     '<q.<quote_workflow_id>.<k>@<MESSAGE_ID_DOMAIN>>', k = 0 for the quote, 1-3 for
+//                        follow-ups, 4 for the closing question
+//   Idempotency-Key      'quote/<qwid>/send', 'quote/<qwid>/fu<k>', 'quote/<qwid>/closing', 'order/<order_id>/handoff'
 //   follow-up headers    In-Reply-To = the first quote's Message-ID; References = every stored id of the thread
 // Rules
 //   - Message ids are stored and compared trimmed, case kept, with their angle brackets (reply attribution compares
@@ -25,9 +26,9 @@ export function withBrackets(id: string | null | undefined): string | null {
   return v.startsWith('<') && v.endsWith('>') ? v : `<${v.replace(/^<|>$/g, '')}>`;
 }
 
-export function quoteIdempotencyKey(quoteWorkflowId: string, kind: 'send' | 1 | 2): string {
+export function quoteIdempotencyKey(quoteWorkflowId: string, kind: 'send' | 'closing' | 1 | 2 | 3): string {
   if (!UUID.test(quoteWorkflowId)) throw new Error('quoteIdempotencyKey: quote workflow id must be a uuid');
-  return kind === 'send' ? `quote/${quoteWorkflowId}/send` : `quote/${quoteWorkflowId}/fu${kind}`;
+  return typeof kind === 'string' ? `quote/${quoteWorkflowId}/${kind}` : `quote/${quoteWorkflowId}/fu${kind}`;
 }
 
 export function handoffIdempotencyKey(orderId: string): string {

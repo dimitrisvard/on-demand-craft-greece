@@ -18,6 +18,7 @@ import { downloadWithAuth, fetchWithAuth, openInNewWindow } from '@/utils/apiAut
 import {
   isAgentApiErrorBody,
   isAgentStatus,
+  isChatContacts,
   isDecisionBodyDashboard,
   isDecisionResult,
   isFlagEditBody,
@@ -29,6 +30,7 @@ import {
   type AgentApiError,
   type AgentRunRow,
   type AgentStatus,
+  type ChatContacts,
   type DecisionBodyDashboard,
   type DecisionResult,
   type DraftCardRow,
@@ -41,10 +43,13 @@ import {
 } from '@/types/agent';
 
 import {
+  isMarginRulesState,
   isPartnerCostBody,
   isPartnerCostDone,
   isPartnerCostState,
   isPartnerSampleResult,
+  type MarginRules,
+  type MarginRulesState,
   type PartnerAskBody,
   type PartnerCostBody,
   type PartnerCostDone,
@@ -90,6 +95,8 @@ export interface AgentApiClient {
   editFlag(body: FlagEditBody): Promise<FlagEditResult>;
   /** What each editable switch still needs, and this month's AI cost. */
   flagStates(): Promise<FlagStates>;
+  /** Visitors of the website assistant who asked to be contacted. */
+  chatContacts(): Promise<ChatContacts>;
   start(body: StartBody): Promise<StartResult>;
   /** What can be asked from a production partner for a request, and what was asked and answered. */
   partnerCosts(rfqId: string): Promise<PartnerCostState>;
@@ -97,12 +104,15 @@ export interface AgentApiClient {
   askPartner(body: PartnerAskBody): Promise<PartnerCostDone>;
   /** Closes a partner's link. */
   cancelPartnerCost(id: string): Promise<PartnerCostDone>;
+  /** The margin on a partner's cost and the minimum order value (ADMIN). */
+  marginRules(): Promise<MarginRulesState>;
+  saveMarginRules(rules: MarginRules): Promise<MarginRulesState>;
   /** Address of the partner page with invented data (ADMIN). */
   partnerSampleUrl(): Promise<string>;
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
   downloadFile(key: string, filename: string): Promise<void>;
   /** A stored PDF as an object URL for an in-page preview (revoke it when done). */
-  previewFile(key: string): Promise<PreviewTarget>;
+  previewFile(key: string, type?: string): Promise<PreviewTarget>;
   /** Opens a stored file in a new window (call from the click handler, before any await). */
   openFile(key: string, filename: string): Promise<boolean>;
 }
@@ -126,7 +136,7 @@ export function agentFileUrl(key: string): string {
   return `${AGENT_API_BASE}/file?k=${encodeURIComponent(key).replace(/%2F/g, '/')}`;
 }
 
-async function getJson<T>(action: 'flags', accept: (x: unknown) => x is T): Promise<T> {
+async function getJson<T>(action: 'flags' | 'contacts', accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
@@ -174,6 +184,9 @@ function createClient(status: AgentStatus): AgentApiClient {
     async flagStates() {
       return getJson('flags', isFlagStates);
     },
+    async chatContacts() {
+      return getJson('contacts', isChatContacts);
+    },
     async start(body) {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);
       return postJson('start', body, isStartResult);
@@ -181,15 +194,18 @@ function createClient(status: AgentStatus): AgentApiClient {
     partnerCosts: (rfqId) => partnerCost({ v: 1, op: 'load', rfq_id: rfqId }, isPartnerCostState),
     askPartner: (body) => partnerCost(body, isPartnerCostDone),
     cancelPartnerCost: (id) => partnerCost({ v: 1, op: 'cancel', id }, isPartnerCostDone),
+    marginRules: () => partnerCost({ v: 1, op: 'margin' }, isMarginRulesState),
+    saveMarginRules: (rules) => partnerCost({ v: 1, op: 'save_margin', ...rules }, isMarginRulesState),
     partnerSampleUrl: async () => (await partnerCost({ v: 1, op: 'sample' }, isPartnerSampleResult)).url,
     async downloadFile(key, filename) {
       await downloadWithAuth(agentFileUrl(key), filename);
     },
-    async previewFile(key) {
+    async previewFile(key, type) {
       const url = agentFileUrl(key);
       const res = await fetchWithAuth(url, { cache: 'no-store' });
       if (!res.ok) throw new AgentApiRequestError('invalid_response', res.status);
-      const blob = await res.blob();
+      const loaded = await res.blob();
+      const blob = type ? new Blob([loaded], { type }) : loaded;
       const href = URL.createObjectURL(blob);
       return { href, revoke: () => URL.revokeObjectURL(href) };
     },
@@ -231,7 +247,7 @@ export async function probeAgentApi(): Promise<AgentApiProbe> {
 export function dashboardDecision(run: Pick<AgentRunRow, 'id' | 'approval_token_sha256'>, verb: string, extra: { edits?: QuoteEdits; note?: string } = {}): DecisionBodyDashboard {
   const body: DecisionBodyDashboard = { v: 1, run_id: run.id, token_sha256: run.approval_token_sha256 ?? '', verb };
   const edits = extra.edits;
-  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts)) body.edits = edits;
+  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.revision !== undefined)) body.edits = edits;
   if (extra.note && extra.note.trim() !== '') body.note = extra.note.trim();
   return body;
 }

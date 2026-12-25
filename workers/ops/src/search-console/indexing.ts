@@ -1,7 +1,7 @@
 // Which of our pages Google has in its index (roadmap WP 7.2).
 //
-// The list of pages is what the sitemap would hold now (content/sitemap-xml.ts): static, material and category pages and
-// the published articles. gsc_monitored_urls is not used: it lacks the static pages and keeps articles that are gone.
+// The list of pages is what the sitemap would hold now (content/sitemap-xml.ts): static, material and category pages,
+// the calculators that are live (content/live-tools.ts) and the published articles. gsc_monitored_urls is not used: it lacks the static pages and keeps articles that are gone.
 // Google's API has no list of indexed pages, only
 // one question per address (URL Inspection: 2,000 a day and 600 a minute per site,
 // developers.google.com/webmaster-tools/limits, read 24 Dec 2026), so a part of the pages is asked every week, never
@@ -12,6 +12,7 @@
 //   not indexed   Google's last answer was something else; the reason is Google's own wording
 //   not checked   never shown and never asked
 
+import type { ToolId } from '../../../../middleware/tools/slugs';
 import type { SearchSummary } from '../../../shared/src/business/search-report';
 import type { Db, Filter } from '../db/postgrest';
 import { selectAll } from '../content/paged';
@@ -43,17 +44,17 @@ async function checkedPages(db: Db): Promise<Map<string, Checked>> {
   }
 }
 
-async function sitePages(db: Db, siteOrigin: string): Promise<string[]> {
+async function sitePages(db: Db, siteOrigin: string, tools: readonly ToolId[]): Promise<string[]> {
   const articles = await selectAll<SitemapArticle & { id: string }>(db, 'articles', { columns: SITEMAP_ARTICLE_COLUMNS, filters: [['status', 'eq', 'published']] });
-  return sitemapUrls(sortLikeLive(articles), siteOrigin.replace(/\/+$/, ''));
+  return sitemapUrls(sortLikeLive(articles), siteOrigin.replace(/\/+$/, ''), tools);
 }
 
 /** The addresses to ask Google about now: not shown in the period; never asked, then the oldest answers. */
-export async function inspectionPlan(db: Db, shown: ReadonlySet<string>, siteOrigin: string, limit: number): Promise<string[]> {
+export async function inspectionPlan(db: Db, shown: ReadonlySet<string>, siteOrigin: string, tools: readonly ToolId[], limit: number): Promise<string[]> {
   if (limit <= 0) return [];
   const checked = await checkedPages(db);
   const at = (url: string) => checked.get(url)?.inspected_at ?? '';
-  return (await sitePages(db, siteOrigin))
+  return (await sitePages(db, siteOrigin, tools))
     .filter((url) => {
       const path = ownPath(url, siteOrigin);
       return path !== null && !shown.has(path);
@@ -85,14 +86,14 @@ export async function inspectPages(db: Db, gsc: SearchPort, urls: readonly strin
   return { checked, stopped };
 }
 
-export async function indexSummary(db: Db, shown: ReadonlySet<string>, siteOrigin: string, checkedNow: number): Promise<SearchSummary['index']> {
+export async function indexSummary(db: Db, shown: ReadonlySet<string>, siteOrigin: string, tools: readonly ToolId[], checkedNow: number): Promise<SearchSummary['index']> {
   const checked = await checkedPages(db);
   const reasons = new Map<string, number>();
   const out: Checked[] = [];
   let known = 0;
   let indexed = 0;
   let notChecked = 0;
-  for (const url of await sitePages(db, siteOrigin)) {
+  for (const url of await sitePages(db, siteOrigin, tools)) {
     known++;
     const path = ownPath(url, siteOrigin);
     const c = checked.get(url);

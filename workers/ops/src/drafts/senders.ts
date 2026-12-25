@@ -11,8 +11,11 @@
 //     registry is built, and senderFor() ignores it.
 
 import { DRAFT_CHANNELS, isDraftChannel, type SendableChannel } from '../../../shared/src/business/drafts';
+import { missingInfoSender } from '../missing-info/send';
 import type { OpsEnv } from '../env';
+import { ORDER_MAIL_SENDER } from '../orders/sender';
 import type { Ports } from '../ports/index';
+import { quoteFollowUpSender } from './quote-follow-up';
 import { articleEditSender } from '../search-console/article-edit';
 import type { DraftRow } from './store';
 
@@ -43,7 +46,17 @@ export function senderRegistry(senders: SenderMap): SenderRegistry {
   return new Map(Object.entries(senders));
 }
 
-export const DRAFT_SENDERS: SenderRegistry = senderRegistry({ article_edit: articleEditSender });
+export const DRAFT_SENDERS: SenderRegistry = senderRegistry({
+  // Roadmap WP 2.3.
+  quote_follow_up: quoteFollowUpSender,
+  // Roadmap WP 4.3.
+  missing_info: missingInfoSender,
+  // Roadmap WP 4.4 and 7.5.
+  order_update: ORDER_MAIL_SENDER,
+  review_request: ORDER_MAIL_SENDER,
+  // Roadmap WP 7.2.
+  article_edit: articleEditSender,
+});
 
 export function senderFor(channel: string, registry: SenderRegistry = DRAFT_SENDERS): DraftSender | null {
   if (!isDraftChannel(channel) || DRAFT_CHANNELS[channel].hand_over_only) return null;

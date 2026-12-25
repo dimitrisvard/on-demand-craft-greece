@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Calculateurs",
+    "indexTitle": "Calculateurs pour pièces métalliques",
+    "indexDescription": "Calculateurs gratuits : perte au pli, poids de tôle, ajustements ISO 286 et filetages métriques. Chaque page indique sa formule et la source des valeurs.",
+    "indexH1": "Calculateurs pour pièces et plans",
+    "indexLead": "De petits outils pour les chiffres que l'on cherche en dessinant une pièce. Chaque page affiche sa formule et sa source.",
+    "indexList": "Tous les calculateurs",
+    "inputs": "Vos valeurs",
+    "result": "Résultat",
+    "formula": "Formule",
+    "source": "Source",
+    "notes": "Bon à savoir",
+    "other": "Autres calculateurs",
+    "all": "Tous les calculateurs",
+    "invalid": "Vérifiez les valeurs signalées. Elles manquent ou sortent de la plage de ce calculateur.",
+    "range": "{from} à {to}",
+    "quote": "Demander un devis avec ces valeurs",
+    "quoteHint": "Les valeurs saisies sont reprises dans le formulaire de devis.",
+    "from": "Depuis le calculateur",
+    "ctaTitle": "Vous voulez faire fabriquer la pièce ?",
+    "ctaText": "Envoyez-nous votre plan ou votre modèle 3D. Vous recevez un devis pour votre pièce, directement du fabricant.",
+    "contact": "Parler à un ingénieur",
+    "notOffer": "Ceci est une estimation, pas une offre."
+  },
+  "families": {
+    "steel": "Acier",
+    "stainless-steel": "Acier inoxydable",
+    "aluminum": "Aluminium",
+    "titanium": "Titane",
+    "copper": "Cuivre",
+    "brass": "Laiton",
+    "plastic": "Plastique"
+  },
+  "words": {
+    "clearance": "Ajustement avec jeu",
+    "transition": "Ajustement incertain",
+    "interference": "Ajustement avec serrage"
+  },
+  "labels": {
+    "thickness_mm": "Épaisseur de la tôle",
+    "inside_radius_mm": "Rayon intérieur",
+    "bend_angle_deg": "Angle de pliage",
+    "k_factor": "Facteur K",
+    "leg_a_mm": "Aile a, extérieur",
+    "leg_b_mm": "Aile b, extérieur",
+    "material": "Matière",
+    "length_mm": "Longueur",
+    "width_mm": "Largeur",
+    "quantity_pcs": "Nombre de pièces",
+    "nominal_mm": "Cote nominale",
+    "hole_class": "Tolérance de l'alésage",
+    "shaft_class": "Tolérance de l'arbre",
+    "thread": "Filetage",
+    "flat_length_mm": "Longueur développée",
+    "bend_allowance_mm": "Longueur de l'arc neutre (BA)",
+    "bend_deduction_mm": "Perte au pli (BD)",
+    "outside_setback_mm": "Retrait extérieur (OSSB)",
+    "mass_per_piece_kg": "Poids par pièce",
+    "mass_total_kg": "Poids total",
+    "mass_per_area_kg_m2": "Poids par surface",
+    "density_g_cm3": "Masse volumique",
+    "cost_range_eur": "Fourchette de coût approximative",
+    "area_total_m2": "Surface totale de tôle",
+    "fit": "Type d'ajustement",
+    "clearance_um": "Jeu",
+    "hole_size_mm": "Cote de l'alésage",
+    "hole_deviation_um": "Écarts de l'alésage",
+    "shaft_size_mm": "Cote de l'arbre",
+    "shaft_deviation_um": "Écarts de l'arbre",
+    "tapping_drill_mm": "Foret avant taraudage",
+    "pitch_mm": "Pas (P)",
+    "pitch_diameter_mm": "Diamètre sur flancs (d₂)",
+    "minor_diameter_mm": "Diamètre intérieur (d₁)",
+    "root_diameter_mm": "Diamètre du noyau (d₃)",
+    "stress_area_mm2": "Section résistante (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Perte au pli",
+      "title": "Calcul de la perte au pli et du développé",
+      "description": "Calculez la longueur développée et la perte au pli d'une pièce en tôle à partir de l'épaisseur, du rayon intérieur, de l'angle et du facteur K.",
+      "h1": "Calcul de la perte au pli",
+      "lead": "Obtenez la longueur développée d'une pièce en tôle avec un pli, ainsi que la perte au pli.",
+      "formula": "BA est la longueur de la fibre neutre dans le pli. K indique la profondeur de cette fibre dans la tôle, en part de l'épaisseur.",
+      "notes": [
+        "Mesurez chaque aile du bord jusqu'au coin extérieur. L'angle est celui dont la tôle est pliée : une tôle plate est à 0°.",
+        "Le facteur K dépend de la matière, de l'outillage et du procédé de pliage. 0,33 n'est qu'un exemple. Prenez la valeur de l'atelier qui plie la pièce, ou mesurez un pli d'essai."
+      ],
+      "charts": [
+        "Arc neutre et perte au pli, rayon égal à l'épaisseur"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Poids de tôle",
+      "title": "Calcul du poids d'une tôle",
+      "description": "Calculez le poids d'une tôle en acier, inox, aluminium ou cuivre selon sa longueur, sa largeur et son épaisseur, avec un tableau en kg par mètre carré.",
+      "h1": "Calcul du poids d'une tôle",
+      "lead": "Poids d'une tôle ou d'un flan selon ses dimensions, son épaisseur et sa matière.",
+      "formula": "Le poids est la longueur fois la largeur, l'épaisseur et la masse volumique. Un mètre carré de 1 mm d'épaisseur a un volume d'un litre.",
+      "notes": [
+        "Les masses volumiques sont celles de nos pages matières. Les trous et les découpes ne sont pas déduits.",
+        "L'épaisseur réelle d'une tôle laminée peut varier dans la tolérance de sa norme. Une balance peut donc indiquer un poids un peu différent."
+      ],
+      "charts": [
+        "Poids en kg par mètre carré"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Coût de découpe laser",
+      "title": "Estimation du coût de découpe laser",
+      "description": "Fourchette de coût approximative pour des pièces en tôle découpées au laser selon dimensions, épaisseur, matière et quantité. Pas une offre.",
+      "h1": "Estimation du coût de découpe laser",
+      "lead": "Voyez une fourchette de coût pour des pièces plates découpées au laser avant d'envoyer un plan.",
+      "formula": "L'estimation est une surface multipliée par un facteur. La surface est le rectangle autour de la pièce fois la quantité. Le facteur f a une valeur basse et une valeur haute par mètre carré selon la matière et l'épaisseur.",
+      "notes": [
+        "C'est une fourchette approximative et non une offre. Longueur de contour, trous, imbrication, finition et livraison ne sont pas compris.",
+        "Le prix qui compte est celui de notre devis pour votre plan."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Ajustements et tolérances",
+      "title": "Ajustements ISO 286 et tableau de tolérances",
+      "description": "Limites d'alésage et d'arbre selon ISO 286 jusqu'à 500 mm : écarts, jeu ou serrage, et tableaux des classes de tolérance courantes.",
+      "h1": "Ajustements et tolérances ISO 286",
+      "lead": "Saisissez une cote nominale et deux classes de tolérance. Vous obtenez les cotes limites et le type d'ajustement.",
+      "formula": "L'ISO 286 déduit ses tolérances de i, où D est la moyenne géométrique du palier de cotes. Les autres lettres suivent des formules comme celles ci-dessus.",
+      "notes": [
+        "Les valeurs affichées sont celles des tableaux de l'ISO 286. Quand le tableau et la formule arrondie diffèrent, la norme donne priorité au tableau.",
+        "Un jeu négatif est un serrage."
+      ],
+      "charts": [
+        "Tolérances d'alésage courantes, écarts en µm",
+        "Tolérances d'arbre courantes, écarts en µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Filetages métriques",
+      "title": "Tableau des filetages métriques et forets",
+      "description": "Filetages métriques ISO de M1,6 à M39 : pas, diamètre sur flancs, diamètre intérieur, section résistante et foret avant taraudage, pas gros et fin.",
+      "h1": "Tableau des filetages métriques",
+      "lead": "Dimensions des filetages métriques ISO de M1,6 à M39, pas gros et pas fin, avec le foret avant taraudage.",
+      "formula": "Tous les diamètres découlent du diamètre nominal d et du pas P. La dernière ligne donne le foret avant taraudage.",
+      "notes": [
+        "Le foret suit la règle courante pour les filets taillés : diamètre nominal moins le pas. Prenez le foret le plus proche. Les filets formés demandent un trou plus grand.",
+        "Le tableau donne les dimensions de base, sans tolérances."
+      ],
+      "charts": [
+        "Pas gros",
+        "Pas fin"
+      ]
+    }
+  }
+}

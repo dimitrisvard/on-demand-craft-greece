@@ -108,6 +108,8 @@ export interface MailSignals {
   dmarc_pass: boolean;
   /** Forwarded automatically by another mailbox (the sender could claim it; it opens the way to the model and forces a card). */
   forwarded?: boolean;
+  /** The header that says no person wrote the mail (parse.ts automaticHeader()); such a mail gets no acknowledgement. */
+  automatic?: string | null;
   in_reply_to: boolean;
   references: number;
   /** First RFQ number (RFQ-<8 digits>-<n>) named in the subject. */
@@ -133,6 +135,7 @@ export function mailSignals(parsed: Pick<ParsedMail, 'headers'>, auth: AuthResul
     dmarc_fail: Boolean(auth?.trusted) && auth?.dmarc === 'fail',
     dmarc_pass: dmarcPass(auth, h.from_email),
     forwarded: h.forwarded === true,
+    automatic: h.automatic ?? null,
     in_reply_to: Boolean(h.in_reply_to),
     references: h.references.length,
     rfq_number: rfqNumberIn(h.subject),
@@ -216,7 +219,7 @@ export interface ProcessDecision {
   source: 'rules' | 'model' | 'agree';
 }
 
-function clamp01(n: unknown): number {
+export function clamp01(n: unknown): number {
   return typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
 }
 
@@ -327,7 +330,7 @@ export function contactEmailFor(kind: 'rfq' | 'techpilot', fromEmail: string | n
 // ----- LLM content -----
 
 /** Attribute-safe text of a sender-controlled name. */
-function attr(value: string, max = 100): string {
+export function attr(value: string, max = 100): string {
   return String(value ?? '')
     .replace(/[\u0000-\u001f\u007f<>"&]/g, '_')
     .slice(0, max);
@@ -335,7 +338,7 @@ function attr(value: string, max = 100): string {
 
 /** Mail text with tag-like sequences that could open or close the data blocks neutralised. */
 export function neutralise(text: string): string {
-  return String(text ?? '').replace(/<(\s*\/?\s*)(untrusted_email|attachments?)\b/gi, '‹$1$2');
+  return String(text ?? '').replace(/<(\s*\/?\s*)(untrusted_email|untrusted_request|attachments?)\b/gi, '‹$1$2');
 }
 
 export interface EmailForModel {
@@ -512,7 +515,8 @@ export function rfqPayload(i: PayloadInput): EmailRfqPayload {
         needsBending: null,
         source: i.source,
         attachment_refs: p.attachment_refs.filter((n) => Number.isSafeInteger(n) && n > 0),
-        confidence: { quantity: clamp01(p.quantity.confidence), material: clamp01(p.material.confidence), thickness: clamp01(p.thickness_mm.confidence) },
+        // quantity 0 = the mail names none; the stored 1 is a placeholder (request-facts.ts reads it so).
+        confidence: { quantity: quantity ? clamp01(p.quantity.confidence) || 0.01 : 0, material: clamp01(p.material.confidence), thickness: clamp01(p.thickness_mm.confidence) },
       },
     };
   });

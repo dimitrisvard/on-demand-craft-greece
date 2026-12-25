@@ -9,6 +9,7 @@ import { signAccessToken } from '../../../shared/src/auth/session-token';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { handleDataPlane } from '../../src/data-plane/app';
 import type { DataPlaneEnv } from '../../src/data-plane/env';
+import { resetFormErrors } from '../../src/data-plane/form-errors';
 import { OpsApi } from '../../src/index';
 import { FakeR2Bucket } from '../helpers/agent-env';
 import { opsEnv, testContext } from '../helpers/ops';
@@ -191,15 +192,23 @@ describe('new-request notifications (rebuild Phase 1)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('a refused create_public_rfq sends nothing', async () => {
+  it('a refused create_public_rfq sends nothing; it only adds one to the counter of failed form calls (roadmap WP 1.7)', async () => {
+    resetFormErrors();
+    const fetched = vi.fn();
+    vi.stubGlobal('fetch', fetched);
     const ctx = testContext();
     const r = await handleDataPlane(new Request(`${BASE}/rest/v1/rpc/create_public_rfq`, {
       method: 'POST',
       headers: { ...anonHeaders, 'content-type': 'application/json' },
       body: JSON.stringify({ p_payload: { parts: [] } }),
-    }), env(), ctx);
+    }), env({ RESEND_API_KEY: 'k'.repeat(20) }), ctx);
     expect(r.status).toBeGreaterThanOrEqual(400);
-    expect((ctx as unknown as { pending: Promise<unknown>[] }).pending).toHaveLength(0);
+    const { pending } = ctx as unknown as { pending: Promise<unknown>[] };
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+    expect(sqlite.rows('SELECT form, reason, count FROM form_errors')).toEqual([{ form: 'quote', reason: 'refused', count: 1 }]);
+    expect(fetched).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });
 

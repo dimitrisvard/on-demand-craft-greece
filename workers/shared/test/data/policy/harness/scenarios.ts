@@ -314,6 +314,18 @@ export const SCENARIOS: readonly Scenario[] = [
   // Texts waiting for approval (roadmap WP 1.2).
   single('drafts', () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'Seeded', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }),
     () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'New', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }), { title: 'touched' }),
+  // Lost reasons (roadmap WP 2.3): staff write their own answer only.
+  labelled('quote_outcomes', (t) => {
+    seedRfq(t, R.MINE, {});
+    const row = (source: string) => put(t, 'quote_outcomes', { id: newId(), rfq_id: R.MINE, quote_version: 1, reason: 'price', source });
+    return { staff: row('staff'), link: row('link'), reply: row('reply') };
+  }, {
+    inserts: () => ({
+      staff_new: { id: newId(), rfq_id: R.MINE, quote_version: 2, reason: 'other', source: 'staff' },
+      link_new: { id: newId(), rfq_id: R.MINE, quote_version: 2, reason: 'other', source: 'link' },
+    }),
+    touch: { reason: 'delivery_time' },
+  }),
   // Outbound link pool and its article assignments (SEO work order 15 Dec 2026, Phase 2.4).
   single('outbound_link_pool', () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'Seeded', url: 'https://www.iso.org/standard/1.html' }),
     () => ({ id: `pool-${newId()}`, publisher: 'ISO', kind: 'standard', title: 'New', url: 'https://www.iso.org/standard/2.html' }), { note: 'touched' }),

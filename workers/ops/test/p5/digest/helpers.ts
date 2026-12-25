@@ -22,6 +22,18 @@ export const VECTORS: DigestVectors = JSON.parse(
   readFileSync(new URL('../../../../../supabase/tests/phase5/vectors/digest.json', import.meta.url), 'utf8'),
 ) as DigestVectors;
 
+export interface DigestVectorsV2 {
+  seed: Record<string, Row[]>;
+  caps: Array<{ key: string; cap_cents: number | null }>;
+  expected_figures: DigestVectors['expected_figures'];
+  expected_needs_you: Array<{ rule: string; text: string; path: string }>;
+}
+
+/** Version 2 (roadmap WP 1.7): rows and figures on top of version 1. */
+export const VECTORS_V2: DigestVectorsV2 = JSON.parse(
+  readFileSync(new URL('../../../../../supabase/tests/phase5/vectors/digest.v2.json', import.meta.url), 'utf8'),
+) as DigestVectorsV2;
+
 /** The digest recipient of the tests (an example domain; built at runtime). */
 export const RECIPIENT = ['owner', 'example.test'].join('@');
 export const DIGEST_FROM = 'MicronsHub Ops <info@micronshub.eu>';

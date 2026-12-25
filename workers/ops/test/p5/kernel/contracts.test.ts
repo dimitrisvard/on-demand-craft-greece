@@ -79,10 +79,12 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['sitemap', '0 9 * * *', 'agent.content_daily', 'workflow'],
       ['content-links', '20 3 * * *', 'agent.content_daily', 'workflow'],
       ['site-repair', '10 4 * * *', 'agent.site_repair', 'inline'],
+      ['site-index', '40 4 * * *', 'agent.site_index', 'workflow'],
       ['retranslate', '7,22,37,52 * * * *', 'agent.content_daily', 'inline'],
       ['gsc-weekly', '30 5 * * 1', 'agent.gsc_weekly', 'workflow'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
       ['daily-digest', '30 16 * * *', 'agent.daily_digest', 'inline'],
+      ['translation-check', '10 5 * * 2', 'agent.translation_check', 'inline'],
       ['marketing-followups', '5 * * * *', 'MARKETING_FOLLOWUPS_ENABLED', 'inline'],
       ['marketing-warmup', '5 0 * * *', 'MARKETING_WARMUP_ENABLED', 'inline'],
     ];

@@ -89,6 +89,24 @@ export function replyPickCard(i: ReplyPickCardInput): CardV1 {
   };
 }
 
+/** Notice: a customer wrote in the thread of a quote that is over (lost or expired), so no Workflow reads it. */
+export function replyAfterEndCard(i: { run_id: string; site_origin: string; rfq_number: string | null; sender_masked: string | null; status: string }): CardV1 {
+  return {
+    v: 1,
+    kind: 'reply',
+    run_id: i.run_id,
+    title: `Reply after the quote ended · ${i.rfq_number ?? 'an RFQ'}`,
+    lines: [
+      { label: 'Sender', value: i.sender_masked ?? 'unknown' },
+      { label: 'Quote', value: i.status },
+      { label: 'Action', value: 'Read it in the mailbox; a reason it names can be recorded on the Analytics page' },
+    ],
+    flags: [],
+    allowed_verbs: [],
+    open_url: cardOpenUrl(i.site_origin, i.run_id),
+  };
+}
+
 /** Notice: a reply was attached to an RFQ because its subject names the RFQ number (rule 3). */
 export function replyAttachedCard(i: { run_id: string; site_origin: string; rfq_number: string | null; sender_masked: string | null; attachments: number; quote_waiting: boolean; authenticated?: boolean }): CardV1 {
   return {

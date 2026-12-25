@@ -1,0 +1,36 @@
+{
+  "prompt": "rfq_intake.triage@v1",
+  "request_sha256": "7b1d877bd7c5e49441f90486804026eeed25e2f3aa4a3d8dfe79a368ac2a9b08",
+  "case": "nl-pdf-drawing",
+  "user": [
+    {
+      "type": "text",
+      "text": "<untrusted_email>\nSubject: Prijsaanvraag montageplaat\nFrom: Eva de Vries <e.devries@example.com>\n\nGoedemorgen,\n\ngraag een offerte volgens de tekening in de bijlage.\n\nMet vriendelijke groet,\nEva de Vries\nVoorbeeld Machinebouw BV\n</untrusted_email>\n<attachments>\n<attachment n=\"1\" name=\"tekening.pdf\" kind=\"pdf\" size_bytes=\"1077\"/>\n</attachments>"
+    }
+  ],
+  "response": {
+    "id": "msg_fixture",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-haiku-4-5-20251001",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"kind\":\"rfq\",\"language\":\"nl\",\"injection_suspected\":false,\"confidence\":0.96}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 640,
+      "output_tokens": 38,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "expected": {
+    "kind": "rfq",
+    "language": "nl",
+    "injection_suspected": false
+  }
+}

@@ -2,8 +2,9 @@
 // fallback when the summary is missing, stuck links, the narrative input (figures only) and the line format.
 
 import { describe, expect, it } from 'vitest';
+import type { DigestAdditions } from '../../../src/digest/additions';
 import { collectMetrics, reportWindow, type DigestMetrics } from '../../../src/digest/collect';
-import { DIGEST_SECTIONS, escapeHtml, figureRows, narrativeInput, narrativeLines, renderDigest, telegramLine } from '../../../src/digest/render';
+import { additionRows, DIGEST_SECTIONS, escapeHtml, figureRows, narrativeInput, narrativeLines, renderDigest, telegramLine } from '../../../src/digest/render';
 import { collectStuck, type StuckReport } from '../../../src/digest/stuck';
 import { digestHarness, VECTORS } from './helpers';
 
@@ -14,15 +15,26 @@ async function figures(): Promise<{ m: DigestMetrics; s: StuckReport }> {
 }
 
 const SITE = 'https://www.micronshub.eu';
+const RUN = 'd5000000-0000-4000-8000-000000000001';
+const ADDED: DigestAdditions = {
+  mail: { bounced: 2, complained: 1 },
+  forms: { quote: { refused: 3, server: 1 } },
+  costs: [
+    { key: 'agent.quote', label: 'Prepare quotes', spent_cents: 812.4, cap_cents: 2000, unpriced_runs: 2 },
+    { key: 'agent.content_daily', label: 'Daily article', spent_cents: 40, cap_cents: null, unpriced_runs: 0 },
+  ],
+  site: { person: { h1: 4 }, waiting: 2, fixed: 5 },
+  needs_you: [{ rule: 'approval', text: 'Decide about a quote & more', path: `/dashboard/approvals?run=${RUN}` }],
+};
 
 describe('renderDigest', () => {
   it('subject, sections in order, every figure row in the text part', async () => {
     const { m, s } = await figures();
-    expect(renderDigest({ metrics: m, stuck: s, narrative: { ok: false, lines: [] }, siteOrigin: SITE, search: [] }).text).not.toContain('Google search');
-    expect(renderDigest({ metrics: m, stuck: s, narrative: { ok: false, lines: [] }, siteOrigin: SITE, search: ['<b> 3'] }).html).toContain('<h3>Google search</h3><ul><li>&lt;b&gt; 3</li></ul>');
-    const r = renderDigest({ metrics: m, stuck: s, narrative: { ok: true, lines: ['Line one.', 'Line two.', 'Line three.', 'Line four.', 'Line five.'] }, siteOrigin: SITE });
+    expect(renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: false, lines: [] }, siteOrigin: SITE, search: [] }).text).not.toContain('Google search');
+    expect(renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: false, lines: [] }, siteOrigin: SITE, search: ['<b> 3'] }).html).toContain('<h3>Google search</h3><ul><li>&lt;b&gt; 3</li></ul>');
+    const r = renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: true, lines: ['Line one.', 'Line two.', 'Line three.', 'Line four.', 'Line five.'] }, siteOrigin: SITE });
     expect(r.subject).toBe('MicronsHub ops digest 2026-W41 (2026-10-05 to 2026-10-11)');
-    const titles = ['Summary', 'Pipeline', 'Quotes', 'Orders and margin', 'Agents and cost', 'Content and lag', 'Collectors', 'Marketing', 'Stuck items'];
+    const titles = ['Needs you', 'Summary', 'Pipeline', 'Quotes', 'Orders and margin', 'Agents and cost', 'AI cost against the caps', 'Content and lag', 'Collectors', 'Marketing', 'Mail and forms', 'Site check', 'Stuck items'];
     let at = -1;
     for (const t of titles) {
       const i = r.text.indexOf(`\n${t}\n`);
@@ -31,14 +43,37 @@ describe('renderDigest', () => {
       expect(r.html).toContain(`<h3>${t}</h3>`);
     }
     expect(DIGEST_SECTIONS).toHaveLength(titles.length);
-    for (const row of figureRows(m, s)) expect(r.text).toContain(`  ${row.figure}: ${row.value}`);
+    for (const row of [...figureRows(m, s), ...additionRows(ADDED)]) expect(r.text).toContain(`  ${row.figure}: ${row.value}`);
     expect(r.text).toContain('- Line five.');
+  });
+
+  it('the figures of WP 1.7, and the list "Needs you" with its links (left out when it is empty)', async () => {
+    const { m, s } = await figures();
+    const input = { metrics: m, stuck: s, narrative: { ok: true as const, lines: ['x'] }, siteOrigin: SITE };
+    expect(additionRows(ADDED).map((r) => `${r.figure}: ${r.value}`)).toEqual([
+      'Prepare quotes: this month so far (now): 8.12 USD of 20.00 USD (and 2 runs without a known price)',
+      'Daily article: this month so far (now): 0.40 USD (no cap)',
+      'mails bounced: 2',
+      'mails marked as spam: 1',
+      'quote form: failed attempts: 4',
+      'quote form: refused (missing or invalid data, expired sign-in): 3',
+      'quote form: our server failed: 1',
+      'open findings (now): 6',
+      'needs a look: pages without one main heading: 4',
+      'waits for the nightly repair: 2',
+      'fixed in the week: 5',
+    ]);
+    const r = renderDigest({ ...input, additions: ADDED });
+    expect(r.text).toContain(`\nNeeds you\n1. Decide about a quote & more: ${SITE}/dashboard/approvals?run=${RUN}\n`);
+    expect(r.html).toContain(`<li><a href="${SITE}/dashboard/approvals?run=${RUN}">Decide about a quote &amp; more</a></li>`);
+    const none = renderDigest({ ...input, additions: { ...ADDED, needs_you: [] } });
+    expect(none.text + none.html).not.toContain('Needs you');
   });
 
   it('escapes model output and every value written into HTML', async () => {
     const { m, s } = await figures();
     const evil = '<img src=x onerror="alert(1)"> & <script>';
-    const r = renderDigest({ metrics: { ...m, agents: { ...m.agents, by_agent: [{ agent: '<b>x</b>', runs: 1, failed: 0, skipped: 0, usd: '0.00' }] } }, stuck: s, narrative: { ok: true, lines: [evil] }, siteOrigin: SITE });
+    const r = renderDigest({ metrics: { ...m, agents: { ...m.agents, by_agent: [{ agent: '<b>x</b>', runs: 1, failed: 0, skipped: 0, usd: '0.00' }] } }, stuck: s, additions: ADDED, narrative: { ok: true, lines: [evil] }, siteOrigin: SITE });
     expect(r.html).not.toContain('<img');
     expect(r.html).not.toContain('<script>');
     expect(r.html).not.toContain('<b>x</b>');
@@ -48,14 +83,14 @@ describe('renderDigest', () => {
 
   it('a missing summary is stated; the figures are complete anyway', async () => {
     const { m, s } = await figures();
-    const r = renderDigest({ metrics: m, stuck: s, narrative: { ok: false, lines: [], code: 'llm_unavailable' }, siteOrigin: SITE });
+    const r = renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: false, lines: [], code: 'llm_unavailable' }, siteOrigin: SITE });
     expect(r.text).toContain('Summary unavailable this week (llm_unavailable); the figures below are complete.');
     expect(r.html).toContain('Summary unavailable this week (llm_unavailable)');
   });
 
   it('stuck items link to the approvals page; no address, name or message text', async () => {
     const { m, s } = await figures();
-    const r = renderDigest({ metrics: m, stuck: s, narrative: { ok: true, lines: ['x'] }, siteOrigin: `${SITE}/` });
+    const r = renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: true, lines: ['x'] }, siteOrigin: `${SITE}/` });
     expect(r.html).toContain(`href="${SITE}/dashboard/approvals?run=d4000000-0000-4000-8000-000000000009"`);
     expect(r.html).toContain(`href="${SITE}/dashboard/approvals?run=d4000000-0000-4000-8000-000000000007"`);
     expect(r.text).toContain('quote b2000000 awaiting approval since 2026-10-11 23:59 UTC');

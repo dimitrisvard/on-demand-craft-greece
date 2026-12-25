@@ -111,6 +111,8 @@ export type AgentEventV1 =
   | { v: 1; type: 'inbound-reply'; inbound_email_id: string; tenant_id: string }
   | { v: 1; type: 'order-created'; order_id: string; tenant_id: string; source: 'quote' | 'portal' | 'dashboard' }
   | { v: 1; type: 'resume-parked'; run_id: string }
+  /** Read the files of a web request for a suggestion (src/rfq-suggest/). */
+  | { v: 1; type: 'rfq-suggest'; rfq_id: string; tenant_id: string }
   /** notice: the rule of the card (src/notify/rules.ts) when its kind does not say it. */
   | { v: 1; type: 'card'; card: CardV1; run_id: string; notice?: NotifyType }
   | DecisionMessageV1
@@ -133,6 +135,21 @@ export interface DirectoryScanMessage {
   run_id: string;
   enqueued_at: string;
   requested_by: string;
+}
+
+/** Queue "scrapes": company look-up and score of one lead (src/enrichment/leads.ts, roadmap WP 6.4). */
+export interface ScoreLeadMessage {
+  v: 1;
+  kind: 'score-lead';
+  /** event: the business event whose loader knows the facts; subject_id: its subject. */
+  params: { event: BusinessEventType; subject_id: string };
+  enqueued_at: string;
+}
+
+export function isScoreLeadMessage(body: unknown): body is ScoreLeadMessage {
+  if (typeof body !== 'object' || body === null) return false;
+  const message = body as { v?: unknown; kind?: unknown };
+  return message.v === 1 && message.kind === 'score-lead';
 }
 
 /** v === 1 and kind === 'directory-scan' (the envelope check that routes a scrapes message). */

@@ -183,6 +183,14 @@ describe('a week with a working connection', () => {
     expect(sqlite.rows("SELECT cost_cents FROM agent_runs WHERE agent = 'gsc_weekly'")[0].cost_cents).toBeCloseTo(0.6);
   });
 
+  it('the calculators that are live belong to the pages of the site', async () => {
+    flags.setJson('site.calculators', { enabled: true, mode: 'assist', value: { live: ['sheet-weight'] }, rev: 1 });
+    await go();
+    const tools = sitemapUrls([], SITE, ['sheet-weight']).length - sitemapUrls([], SITE).length;
+    expect(tools).toBeGreaterThan(0);
+    expect(report().summary.index.known).toBe(otherPages.length + 3 + tools);
+  });
+
   it('a second start and a replay do nothing twice; the next weeks leave an article alone for eight weeks', async () => {
     answers = [TITLE, SECTION];
     const step = new FakeStep();

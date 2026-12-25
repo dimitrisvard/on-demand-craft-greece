@@ -36,21 +36,28 @@ export const FLAG_GROUPS = {
 
 export type FlagGroup = keyof typeof FLAG_GROUPS;
 
-export type FlagNeed =
+export type FlagNeed = FlagNeedKind & {
+  /** Only when the list `field` of the flag's value names `includes` (for example one tool of several). */
+  when?: { field: string; includes: string };
+};
+
+type FlagNeedKind =
   /** A secret, variable or binding. Several names: all of them, or one of them with any: true. worker 'site' = the
-   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops. */
-  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; first: string }
+   *  name is set on microns-site only (for example the Turnstile secret); the default is microns-ops.
+   *  setting: a value stored under this key in app_settings (Settings, Integrations) will do instead. */
+  | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; setting?: string; first: string }
   /** A field of the flag's own value: a non-empty text or list, a number, or true. */
   | { kind: 'value'; field: string; first: string }
-  /** A table with at least one row, or one row that matches `where`. */
-  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; first: string }
+  /** A table with at least one row, or one row that matches `where`. `usable`: the row must also pass this check
+   *  (ROW_CHECKS in workers/ops/src/flags/needs.ts). */
+  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate'; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
 
 export interface FlagSetting {
   field: string;
   label: string;
-  type: 'text' | 'email' | 'number' | 'boolean' | 'list' | 'choice';
+  type: 'text' | 'email' | 'url' | 'number' | 'boolean' | 'list' | 'choice';
   /** Allowed values of a choice, or of the entries of a list. */
   options?: readonly string[];
   min?: number;
@@ -82,6 +89,9 @@ export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 /** What every agent that calls a model needs. */
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
+/** The calculators of middleware/tools/slugs.ts (TOOL_IDS; a test compares them: this file has no imports). */
+const CALCULATORS = ['bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart'] as const;
+
 /** '00:00' to '23:00'. */
 const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
 
@@ -92,8 +102,19 @@ export const FLAG_REGISTRY = {
     summary: 'Turns a quote request that arrives by e-mail into a request in the dashboard and asks you to confirm it.',
     edit: true,
     needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
-    settings: [{ field: 'routes', label: 'Sort platform mails and alerts', type: 'boolean', help: 'Techpilot, tender and Reddit alerts, directory enquiries and forwarding confirmations each take their own way.' }],
+    settings: [
+      { field: 'routes', label: 'Sort platform mails and alerts', type: 'boolean', help: 'Techpilot, tender and Reddit alerts, directory enquiries and forwarding confirmations each take their own way.' },
+      { field: 'ack', label: 'Send the customer a confirmation mail', type: 'boolean', help: 'Only in assist mode and only after you confirmed the request; in the language of the mail, never to platforms or no-reply addresses.' },
+    ],
     cost: { agents: ['rfq_intake'], default_cap_cents: 2000 },
+  },
+  'agent.rfq_suggest': {
+    group: 'sales',
+    label: 'Read drawings of web requests',
+    summary: 'When a customer leaves material, quantity or tolerance open on the website, the AI reads the attached drawing or photo and shows you a suggestion on the request page.',
+    edit: true,
+    needs: [AI_ACCESS, { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' }],
+    cost: { agents: ['rfq_suggest'], default_cap_cents: 1000 },
   },
   'agent.quote': {
     group: 'sales',
@@ -106,6 +127,7 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['QUOTE_FROM', 'QUOTE_REPLY_TO', 'MESSAGE_ID_DOMAIN'], first: 'Set the sender and reply address of quote e-mails.' },
     ],
     cost: { agents: ['quote'], default_cap_cents: 2000 },
+    settings: [{ field: 'follow_up_confirm', label: 'Ask before each follow-up', type: 'boolean', help: 'No: the three follow-ups and the closing question go out by themselves once you have approved the quote. Yes: each one waits for your tap.' }],
   },
   'quote.partner_cost_link': {
     group: 'sales',
@@ -118,6 +140,23 @@ export const FLAG_REGISTRY = {
       { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
     ],
   },
+  // Its settings are also the confirmed limits of the fit score (business/fit-score.ts), whether the switch is on or off.
+  'agent.missing_info': {
+    group: 'sales',
+    label: 'Ask for missing information',
+    summary: 'Drafts an e-mail that asks the customer for what is missing in a new request; it is sent only after you approve it.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the e-mail service of the background worker.' }, AI_ACCESS],
+    settings: [
+      { field: 'max_size_sheet_mm', label: 'Largest sheet metal part (longest side, mm)', type: 'number', min: 1, max: 100_000, help: 'These limits are used by the fit score, also while the switch is off. Empty = not checked.' },
+      { field: 'max_size_cnc_mm', label: 'Largest machined part (longest side, mm)', type: 'number', min: 1, max: 100_000 },
+      { field: 'min_quantity', label: 'Smallest quantity', type: 'number', min: 1, max: 10_000_000 },
+      { field: 'max_quantity', label: 'Largest quantity', type: 'number', min: 1, max: 10_000_000 },
+      { field: 'min_tolerance_mm', label: 'Tightest tolerance (plus/minus mm)', type: 'number', min: 0.0001, max: 10 },
+      { field: 'countries', label: 'Countries you deliver to', type: 'list', help: 'One per line: two-letter codes such as DE, or English names.' },
+    ],
+    cost: { agents: ['missing_info'], default_cap_cents: 200 },
+  },
   'agent.post_order': {
     group: 'sales',
     label: 'Prepare the work after an order',
@@ -125,6 +164,24 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [AI_ACCESS, { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the file links for partners (AGENT_APPROVAL_SECRET).' }],
     cost: { agents: ['post_order'], default_cap_cents: 1000 },
+  },
+  'agent.order_updates': {
+    group: 'sales',
+    label: 'Order status mails and ratings',
+    summary: 'Writes to the customer when an order is confirmed, in production, shipped or delivered, and asks once for a rating afterwards.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the rating links (AGENT_APPROVAL_SECRET).' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+    ],
+    settings: [
+      { field: 'confirm', label: 'Show me every mail before it goes out', type: 'boolean', help: 'When this is off, the mails go out at once; an order without an accepted quote still waits for you.' },
+      { field: 'review_after_days', label: 'Ask for a rating after this many days', type: 'number', min: 1, max: 60, help: 'Empty: no request is sent.' },
+      { field: 'google_review_url', label: 'Link to your Google reviews', type: 'url', help: 'Every customer sees the same links, whatever the rating. Without a link the line is left out.' },
+      { field: 'trustpilot_review_url', label: 'Link to your Trustpilot page', type: 'url' },
+      { field: 'reorder_after_months', label: 'Remind of an order after this many months', type: 'number', min: 1, max: 36, help: 'The reminder is only prepared for now; it is sent once the reorder page exists.' },
+    ],
   },
   'agent.growth.reddit': {
     group: 'leads',
@@ -161,6 +218,17 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'env', names: ['XOMETRY_TOKEN', 'XOMETRY_COOKIE'], any: true, first: 'Store the access of your Xometry partner account.' }],
   },
+  'agent.enrichment': {
+    group: 'leads',
+    label: 'Look up companies and score leads',
+    summary: 'Looks up size and industry of the company behind a new request by its e-mail domain, scores the request and tells you at once about a hot one.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['APOLLO_API_KEY'], setting: 'apollo_api_key', first: 'Store the access key of the company data service (Settings, Integrations, or the secret APOLLO_API_KEY).' }],
+    settings: [
+      { field: 'max_per_day', label: 'Look-ups a day at most', type: 'number', min: 0, max: 900, help: 'Only the domain is sent, never a name or an address. A company is looked up once in 90 days; each one found costs one credit.' },
+      { field: 'max_per_month', label: 'Look-ups a month at most', type: 'number', min: 0, max: 900 },
+    ],
+  },
   'agent.content_daily': {
     group: 'content',
     label: 'Daily article',
@@ -178,6 +246,35 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'env', names: ['SEO_CACHE', 'SITEMAP'], first: 'Connect the page cache and the sitemap job to the background worker.' }],
     settings: [{ field: 'max_per_night', label: 'Repairs a night at most', type: 'number', min: 1, max: 50, help: 'Each missing translation counts as one repair and costs one AI call. Links, translations and sitemap also need "Daily article" to be on.' }],
+  },
+  'agent.site_index': {
+    group: 'content',
+    label: 'Search index of the website',
+    summary: 'Keeps an AI search index of all published pages up to date, which the website assistant answers from.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['AI', 'AI_GATEWAY_ID'], first: 'Set up the AI gateway for the background worker.' },
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Run the GitHub workflow "Site index setup" and then deploy the background worker once.' },
+    ],
+    cost: { agents: ['site_index'], default_cap_cents: 200 },
+  },
+  'agent.chat': {
+    group: 'website',
+    label: 'Website assistant',
+    summary: 'Answers questions of visitors from the pages of the website and never names a price or a delivery date.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'table', table: 'site_index_pages', first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' },
+    ],
+    settings: [
+      { field: 'pages', label: 'Pages with the assistant', type: 'choice', options: ['articles', 'services', 'all'], help: 'On other pages it does not answer.' },
+      { field: 'max_cost_cents_per_day', label: 'Highest AI cost per day (US cents)', type: 'number', min: 0, max: 10_000, help: 'The assistant stops until the next day (UTC) when it is reached.' },
+      { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
+    ],
+    cost: { agents: ['chat'], default_cap_cents: 2000 },
   },
   'agent.gsc_weekly': {
     group: 'content',
@@ -215,6 +312,47 @@ export const FLAG_REGISTRY = {
       { field: 'quiet_to', label: 'Quiet hours end', type: 'choice', options: FULL_HOURS, help: 'Between these hours only failures come at once; the rest is named in one message afterwards.' },
       { field: 'time_zone', label: 'Time zone of the quiet hours', type: 'choice', options: ['Europe/Athens', 'Europe/Berlin', 'Europe/London', 'UTC'] },
     ],
+  },
+  'quote.no_account': {
+    group: 'quotes',
+    label: 'Quote request with an e-mail address only',
+    summary: 'Customers send files with only an e-mail address and open their portal with a link in the confirmation mail, without a password.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the confirmation mails.' }],
+    settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],
+    public_values: ['marketing_box'],
+  },
+  'quote.turnstile_enforce': {
+    group: 'quotes',
+    label: 'Security check for quote requests',
+    summary: 'A visitor who is not signed in can send a quote request only after the security check of the page has passed.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the security check for the website.' },
+      { kind: 'value', field: 'widget_seen', first: 'Check on the live contact page that the security check appears there, then tick the box.' },
+    ],
+    settings: [{ field: 'widget_seen', label: 'The security check appears on the contact page', type: 'boolean' }],
+  },
+  'agent.translation_check': {
+    group: 'reports',
+    label: 'Translation check',
+    summary: 'Reads some pages of every language once a week and lists English leftovers, wrong decimal signs and units, and broken links.',
+    edit: true,
+  },
+  'site.calculators': {
+    group: 'website',
+    label: 'Calculators',
+    summary: 'Shows free calculators for metal parts on the website, each with a button that takes the values into the quote form.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'live', first: 'Choose at least one calculator that visitors may use.' },
+      {
+        kind: 'table', table: 'public_estimate_rules', where: { tool: 'laser-cutting-cost', unit: 'm2', is_active: true }, usable: 'laser_rate', when: { field: 'live', includes: 'laser-cutting-cost' },
+        first: 'Enter the rates for the laser cutting estimate, or leave that calculator out.',
+      },
+    ],
+    settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
+    public_values: ['live'],
   },
   'mcp.remote': {
     group: 'reports',
@@ -281,7 +419,25 @@ export function isFieldSet(v: unknown): boolean {
   return v === true || (typeof v === 'number' && Number.isFinite(v));
 }
 
+/** True when a need counts for this value (FlagNeed.when). */
+export function needApplies(need: FlagNeed, value: Readonly<Record<string, unknown>>): boolean {
+  if (!need.when) return true;
+  const list = value[need.when.field];
+  return Array.isArray(list) && list.includes(need.when.includes);
+}
+
 const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
+
+/** A plain https address of a named host, without a user name in it. */
+export function isHttpsUrl(v: unknown): v is string {
+  if (typeof v !== 'string' || v.length > 500 || !/^https:\/\/[^\s"'<>\\]+$/.test(v)) return false;
+  try {
+    const url = new URL(v);
+    return url.username === '' && url.password === '' && url.hostname.includes('.');
+  } catch {
+    return false;
+  }
+}
 
 /** Why a value is not allowed for a setting, or null when it is. null (remove the field) is always allowed. */
 export function settingProblem(setting: FlagSetting, v: unknown): string | null {
@@ -291,6 +447,8 @@ export function settingProblem(setting: FlagSetting, v: unknown): string | null 
       return typeof v === 'string' && v.trim() !== '' && v.length <= 500 ? null : 'a text of at most 500 characters';
     case 'email':
       return typeof v === 'string' && v.length <= 254 && EMAIL_RE.test(v) ? null : 'an e-mail address';
+    case 'url':
+      return isHttpsUrl(v) ? null : 'a web address that starts with https://';
     case 'number':
       return typeof v === 'number' && Number.isFinite(v) && v >= (setting.min ?? -Infinity) && v <= (setting.max ?? Infinity) ? null : 'a number in the allowed range';
     case 'boolean':

@@ -3,6 +3,7 @@
 // the customer candidates of a sender. Service role through the Db port.
 
 import type { LeadChannel } from '../../../../shared/src/business/attribution';
+import { domainKind } from '../../../../shared/src/business/company-domain';
 import type { Db } from '../postgrest';
 
 /** = rfqs_source_check */
@@ -98,9 +99,6 @@ export interface CustomerCandidates {
   suggestions: Array<{ id: string; reason: 'same_domain' | 'same_vat' }>;
 }
 
-/** Domains of free mail providers, where "same domain" says nothing about the company. */
-const FREE_MAIL_DOMAINS = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'gmx.de', 'gmx.net', 'web.de', 't-online.de', 'icloud.com', 'aol.com', 'mail.com', 'proton.me', 'protonmail.com']);
-
 /** Customer match for an RFQ sender: exact e-mail (ilike with %, _ and \ escaped by the Db), then suggestions. */
 export async function customerCandidates(db: Db, tenantId: string, email: string | null, vatId: string | null): Promise<CustomerCandidates> {
   const out: CustomerCandidates = { customer_id: null, suggestions: [] };
@@ -117,7 +115,7 @@ export async function customerCandidates(db: Db, tenantId: string, email: string
   if (out.customer_id) return out;
   const seen = new Set<string>();
   const domain = address.includes('@') ? address.slice(address.lastIndexOf('@') + 1).toLowerCase() : '';
-  if (domain && !FREE_MAIL_DOMAINS.has(domain) && /^[a-z0-9.-]+$/.test(domain)) {
+  if (domain && domainKind(domain) === 'company' && /^[a-z0-9.-]+$/.test(domain)) {
     // The Db matches ilike literally (no wildcard), so the domain is compared on the most recent customers here.
     const rows = await db.select<{ id: string; email: string | null }>('customers', {
       columns: 'id,email',

@@ -28,7 +28,7 @@ export interface GatewayMeta {
   prompt: string;
 }
 
-export type LlmRoute = 'extract' | 'classify';
+export type LlmRoute = 'extract' | 'classify' | 'chat';
 
 export interface RouteConfig {
   model: string;
@@ -41,6 +41,9 @@ export interface RouteConfig {
 export const LLM_ROUTES: Readonly<Record<LlmRoute, RouteConfig>> = Object.freeze({
   extract: { model: 'claude-sonnet-5-5', betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' },
   classify: { model: 'claude-haiku-4-5', betas: [], fallbacks: null },
+  // The website assistant (src/chat/, roadmap WP 3.2): anonymous visitors, short grounded answers, so the cheap and
+  // fast model; the rules do not depend on it (src/chat/output-filter.ts).
+  chat: { model: 'claude-haiku-5-5', betas: [], fallbacks: null },
 });
 
 export const EMBED_MODEL = '@cf/baai/bge-m3';

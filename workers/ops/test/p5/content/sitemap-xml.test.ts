@@ -233,5 +233,7 @@ describe('sitemapUrls', () => {
     expect(urls.map((u) => escapeXml(u))).toEqual([...new Set([...build.xml.matchAll(/<url>\s*<loc>(.*?)<\/loc>/g)].map((m) => m[1]))]);
     expect(urls.length).toBeGreaterThan(STATIC_URL_COUNT + MATERIAL_URL_COUNT);
     for (const row of monitoredUrlRows(rows, SITE)) expect(urls).toContain(row.url);
+    const withTool = sitemapUrls(rows, SITE, ['sheet-weight']);
+    expect(withTool.length - urls.length, 'index and calculator page in each language').toBe(2 * SITEMAP_LANGUAGES.length);
   });
 });

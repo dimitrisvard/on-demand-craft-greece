@@ -97,6 +97,8 @@ export interface DecisionEventPayload {
   overrides?: QuoteEdits['overrides'];
   shipping?: number;
   drafts?: QuoteEdits['drafts'];
+  /** pricing.revision the dashboard showed; absent on Telegram and MCP, where the card's prices were seen. */
+  revision?: number;
 }
 
 /** Text of a decision on the card and in DecisionResult.label (at most 200 characters). */
@@ -120,6 +122,8 @@ export const DECISION_LABELS: Readonly<Record<string, string>> = Object.freeze({
   hold: 'On hold',
   change_partner: 'Partner change requested',
   approve_draft: 'Draft approved',
+  shipped: 'Marked as shipped',
+  delivered: 'Marked as delivered',
   dismiss: 'Dismissed',
   retry: 'Retrying',
 });
@@ -171,7 +175,7 @@ export function editsProblem(edits: QuoteEdits, lineCount: number | null): strin
 
 /** Edits of a draft card: a changed subject or text only. */
 export function draftEditsProblem(edits: QuoteEdits): string | null {
-  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined) return 'shape';
+  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined || edits.revision !== undefined) return 'shape';
   return draftTextProblem({ subject: edits.drafts.subject, body: edits.drafts.body_text });
 }
 
@@ -269,6 +273,7 @@ async function act(env: OpsEnv, ports: Ports, run: WaitingRun, kind: CardKind, v
     if (i.edits.overrides) payload.overrides = i.edits.overrides;
     if (i.edits.shipping !== undefined) payload.shipping = i.edits.shipping;
     if (i.edits.drafts) payload.drafts = i.edits.drafts;
+    if (i.edits.revision !== undefined) payload.revision = i.edits.revision;
   }
 
   if (instanceId) {
@@ -315,6 +320,9 @@ export async function decide(env: OpsEnv, ports: Ports, i: DecideInput): Promise
     const lineCount = typeof output.line_count === 'number' && Number.isSafeInteger(output.line_count) && output.line_count > 0 ? output.line_count : null;
     if (editsProblem(i.edits, lineCount)) return fail('bad_request');
   }
+
+  // Such a button can lead to a mail to the customer: a person presses it, not an assistant.
+  if (kind === 'order_status' && i.channel === 'mcp') return fail('verb_not_allowed');
 
   // 4 Claim
   const humanAction: Record<string, unknown> = { channel: i.channel, actor: i.actor, verb };

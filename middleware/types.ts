@@ -1,3 +1,5 @@
+import type { ToolId } from './tools/slugs';
+
 export const LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs'] as const;
 export type Lang = typeof LANGUAGES[number];
 
@@ -28,6 +30,9 @@ export type PageType =
   | 'material-detail'
   // Service sub-pages (SEO work order Phase 6.2): /{lang}/<services>/<parent>/<sub> for serviceSubLanguages().
   | 'service-sub'
+  // Calculators (roadmap WP 7.6): /{lang}/tools[/<slug>], live per tool (middleware/tools/slugs.ts).
+  | 'tools-index'
+  | 'tool-detail'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [
@@ -68,6 +73,8 @@ export interface ParsedRoute {
   /** Service sub-page id (type service-sub; serviceId is its parent). */
   subId?: string;
   pathAfterLang: string;
+  /** Only with type 'tool-detail'. */
+  toolId?: ToolId;
 }
 
 export interface PageMeta {

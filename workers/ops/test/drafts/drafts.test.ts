@@ -66,7 +66,7 @@ function sender(answers: Array<SendResult | Error> = [{ ok: true, ref: 'p-1' }],
 }
 
 describe('sender registry', () => {
-  it('no hand-over-only channel can have a sender; the registered senders are the known ones', () => {
+  it('no hand-over-only channel can have a sender; only quote follow-ups, questions about a request the mails about an order and article changes are carried out by the system', () => {
     const s = { idempotent: true, send: async () => ({ ok: true as const }) };
     const only = (Object.keys(DRAFT_CHANNELS) as DraftChannel[]).filter((c) => DRAFT_CHANNELS[c].hand_over_only);
     expect(only).toEqual(expect.arrayContaining(['reddit_reply', 'techpilot_offer', 'directory_listing', 'outreach_email']));
@@ -77,7 +77,7 @@ describe('sender registry', () => {
     // @ts-expect-error the type refuses it as well
     const refused: SenderMap = { reddit_reply: s };
     expect(refused).toBeDefined();
-    expect([...DRAFT_SENDERS.keys()]).toEqual(['article_edit']);
+    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
     expect(SEND_ATTEMPTS).toBe(MAX_ATTEMPTS);
   });
 });
@@ -147,7 +147,7 @@ describe('hand-over', () => {
 
   it('a forged decision message, and a card made before its sender existed, never send', async () => {
     const s = sender();
-    const d = await createDraft(env, ports, MAIL);
+    const d = await createDraft(env, ports, MAIL, { senders: senderRegistry({}) });
     const forged: AgentEventV1 = { v: 1, type: 'decision', run_id: d.run_id, card_kind: 'draft', verb: 'approve', actor: ACTOR, channel: 'dashboard' };
     await deliver(forged, s.map);
     await decide(env, ports, dash(d.run_id, 'approve'));
@@ -165,7 +165,8 @@ describe('send', () => {
     (DRAFT_SENDERS as Map<string, unknown>).set('review_request', s.map.review_request);
     return d;
   };
-  afterEach(() => (DRAFT_SENDERS as Map<string, unknown>).delete('review_request'));
+  const registered = DRAFT_SENDERS.get('review_request');
+  afterEach(() => void (DRAFT_SENDERS as Map<string, unknown>).set('review_request', registered));
 
   it('approve queues one message without the text; the sender gets the approved text once', async () => {
     const s = sender();

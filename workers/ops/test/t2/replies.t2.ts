@@ -7,7 +7,7 @@
 //     not authenticated and the reply waits on its confirmation card (reply_pick, flag dmarc_fail, nothing forwarded)
 //     -> relay-signed decision a1 -> row matched, reply run succeeded -> RfqThread.appendInbound -> 'customer-reply'
 //     reaches the waiting quote instance: the Local Explorer instance details show the completed event step
-//     'wait-reply-s1-r0' and the instance goes on to classify the reply (a quote.classify_reply@v1 request at the
+//     'wait-reply-s1-r0' and the instance goes on to classify the reply (a quote.classify_reply@v2 request at the
 //     Anthropic stub; what the quote does with the answer is the quote unit's Q-5)
 //   - dispatcher path: POST /cdn-cgi/local/explorer/api/local/scheduled?worker=microns-ops with
 //     {"cron":"*/10 * * * *"} runs the Gmail poller (token refresh at the Google token stub, inbox list, metadata and
@@ -119,7 +119,7 @@ describe.skipIf(!ENABLED)('reply attribution in workerd (R-3, own harness instan
       const q = (await rows(u(), 'quote_workflows')).find((r) => r.id === QWID);
       return q && q.status === 'sent' && Array.isArray(q.outbound_message_ids) && (q.outbound_message_ids as string[]).includes(OUR_ID) ? q : null;
     }, 120_000);
-    const classifyBefore = (await llmRequests(u())).filter((r) => r.prompt === 'quote.classify_reply@v1').length;
+    const classifyBefore = (await llmRequests(u())).filter((r) => r.prompt === 'quote.classify_reply@v2').length;
 
     // the customer answers our mail
     const mail = await sendMail(u(), {
@@ -169,7 +169,7 @@ describe.skipIf(!ENABLED)('reply attribution in workerd (R-3, own harness instan
       throw new Error(`${error.message}; steps seen: ${seen.map((s) => `${String(s.name)}:${String(s.type)}:${String(s.success)}`).join(', ')}`);
     });
     expect(String(eventStep.name)).toMatch(/^wait-reply-s1-r0(-1)?$/);
-    await until('the reply classification request', async () => ((await llmRequests(u())).filter((r) => r.prompt === 'quote.classify_reply@v1').length > classifyBefore ? true : null), 60_000);
+    await until('the reply classification request', async () => ((await llmRequests(u())).filter((r) => r.prompt === 'quote.classify_reply@v2').length > classifyBefore ? true : null), 60_000);
 
     // no customer address in the ops log lines of this flow
     for (const line of logLines(u(), '[microns-ops]')) expect(line).not.toContain(CONTACT_EMAIL);
