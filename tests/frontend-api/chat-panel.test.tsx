@@ -5,6 +5,7 @@ import { createElement, type ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { LANGUAGES } from '../../middleware/types';
 import { chatContactText } from '../../workers/shared/src/business/chat-contact';
+import { usePageCorner } from '@/lib/pageCorner';
 import { resetSiteFlags } from '@/lib/siteFlags';
 import { act, flush, jsonResponse, render, stubFetch, typeInto, type Mounted, type RecordedCall } from './helpers';
 
@@ -291,6 +292,16 @@ describe('the button in the corner', () => {
     expect(document.activeElement).toBe(button(c, EN.title));
     await act(async () => { button(c, EN.title).click(); });
     expect(c.querySelector('[role=log]')?.textContent).toContain('How thin?');
+  });
+
+  it('tells the footer while it is on the page, so that it never lies on the last line', async () => {
+    const Room = () => createElement('i', null, String(usePageCorner().chatButton));
+    const c = await show('/en/services', createElement(ChatLauncherSlot, { key: 'b' }), createElement(Room, { key: 'r' }));
+    await until(() => button(c, EN.title) !== undefined);
+    expect(c.querySelector('i')?.textContent).toBe('true');
+    mounted!.unmount();
+    mounted = await render(createElement(Room));
+    expect(mounted.container.textContent).toBe('false');
   });
 
   it('the quote card stays away from a page where the chat was opened, and the button waits beside the card elsewhere', async () => {

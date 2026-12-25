@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0388_ai_visibility_answers+3247e4f7e0ce',
+  version: '0390_supplier_applications+cf256180d998',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2325,6 +2325,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'partner\'', json: 'partner' } },
       ],
     },
     products: {
@@ -3004,6 +3005,45 @@ export const SCHEMA: SchemaMeta = {
         { name: 'session_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
         { name: 'notes', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'created_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    supplier_applications: {
+      name: 'supplier_applications', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['partner_id']],
+      foreignKeys: [
+        { name: 'supplier_applications_partner_id_fkey', columns: ['partner_id'], refTable: 'production_partners', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'partner_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'new\'', json: 'new' } },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'website', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'processes', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'materials', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'machine_sizes', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'capacity', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'certificates_claimed', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'message', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'decided_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'decided_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    supplier_attempts: {
+      name: 'supplier_attempts', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'ip_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'day', kind: 'date', pgType: 'date', nullable: false, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
@@ -3809,6 +3849,13 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   stock_transactions: [
     { name: 'stock_transactions_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  supplier_applications: [
+    { name: 'supplier_applications_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'supplier_applications_partner_key', columns: ['partner_id'], primary: false, where: null, expression: false },
+  ],
+  supplier_attempts: [
+    { name: 'supplier_attempts_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   techpilot_rfqs: [
     { name: 'techpilot_rfqs_pkey', columns: ['id'], primary: true, where: null, expression: false },

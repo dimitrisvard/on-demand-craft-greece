@@ -56,7 +56,7 @@ export async function linkTokenStatement(o: { tokenId: string; userId: string; e
     statement: {
       sql: 'INSERT INTO auth_one_time_tokens (id, user_id, token_type, token_sha256, redirect_to, created_at, expires_at, used_at) '
         + "SELECT ?, ?, 'link', ?, ?, ?, ?, NULL "
-        + 'WHERE NOT EXISTS (SELECT 1 FROM production_partners WHERE lower(email) = ?) '
+        + 'WHERE NOT EXISTS (SELECT 1 FROM production_partners WHERE lower(email) = ? AND status = \'partner\') '
         + 'AND EXISTS (SELECT 1 FROM customers WHERE email IS NOT NULL AND lower(email) = ? AND user_id IS NULL) RETURNING id',
       params: [o.tokenId, o.userId, sha256, o.redirect, createdAt, expiresAt, o.email, o.email],
     },

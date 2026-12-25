@@ -53,6 +53,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
 | 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | |
 | 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | |
+| 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
 | 51 | WP 11 Closing checks | partial: part A done (claims, private repository, leftovers); points 1, 2, 4 and 5 come when all packages are in | |
@@ -489,6 +490,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Target price** (WP 9.4, `quote.target_price`): table `rfq_target_prices`, staff read, written by `create_public_rfq` only. `targetPriceText()`,
   `parseAmount(typed, lang)` in `workers/shared/src/business/target-price.ts`. `rpc/target-price.test.ts` lists the files that may name it: no pricing, draft or partner file.
 
+- **Partners and applicants (WP 9.5):** `production_partners` also holds companies that only sent the supplier form: `status` = `applicant`, and a database check
+  keeps them inactive. **Every new reader of the table must ask for `status` = `partner`.** Readers today: `db/repos/partners.ts` (hand-off, cost links),
+  `partner-auth.ts`, `auth/{signup,link,access-link}.ts`, `enrichment/companies.ts`, `mcp/tools/orders.ts`, the needs of `quote.partner_cost_link`, partner ids and
+  rules in `data/policy/{context,rules}.ts` (every browser read, and no order may name an applicant). Two differ on purpose: `outreach/suppression.ts` leaves an applicant
+  out as a contact, and the file gate of the site (`auth/db.ts`) asks for active partners. Test: `workers/ops/test/supplier-enquiries/`.
+- Text for a name that may land in a spreadsheet: `cleanName()`; a web address from a stranger: `cleanWebsite()` (`business/supplier-enquiry.ts`).
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -527,9 +535,45 @@ What visitors can see without a switch; newest last.
   (`tenders.alerted_at`). No model reads them.
 - WP 9.4: `/quote/shared` answers the English 404 page for every method while `portal.quote_share` is off, also if `seo.strict_404` were off.
 - Header on a phone (found with WP 9.1, PLAN WP 11 point 4): the logo becomes a little narrower where the word on the quote button is long. Before, the
-  button covered the end of the logo at 390 px: 23 px in Italian, 1 to 2 px in German and French. From 640 px nothing changes; below 390 px more languages get the narrower logo.
+  button covered the end of the logo at 390 px: 23 px in Italian, 1 to 2 px in German and French. In Spanish and Dutch the logo is about 4 px narrower too. From 640 px nothing changes; below 390 px more languages get the narrower logo.
+- WP 9.5 (staff only): Suppliers has a button "Enquiries from the website"; the list is empty while the form is off.
 
 ## Entries
+
+### WP 9.1, WP 9.3 and WP 9.5 landed after WP 9.4 and WP 11 part A
+
+What holds only together:
+
+- **On a phone with every switch on** (PLAN WP 11 point 4; Chromium at 390 and 1280 px, 14 languages, built site with a stubbed server): call button, WhatsApp sign,
+  sign-in, logo, quote button and menu stand side by side; the panel of the call button, the menu and the chat window lie over the page and can be closed. The quote card is
+  for wide screens only and takes turns with the chat button. Two things were found and corrected: the quote button lay on the logo (see "Unflagged public changes"), and at the
+  end of a page the chat button lay on the language menu of the footer. The footer has more room there now, only while that button is on the page.
+- **One rule for numbers:** `phoneNumber()` in `workers/shared/src/business/phone-number.ts`; call button, telephone assistant and WhatsApp link use it.
+- **Applicants (9.5)** against the readers that came since: customer area (8.1), purchase terms (8.2), radar (10.3), quote tool (9.2) and shared quotes (9.4) do not read
+  `production_partners`; all others ask for `status` = `partner`.
+- **Weekly report:** the SQL spot check had six SELECTs in one UNION after the merge, and D1 refuses that. It is grouped again, ran on a local D1, and a test counts them now.
+- **Contact page:** call button, then e-mail, telephone and address, then WhatsApp; the supplier link stands in the footer only.
+- **Test of long mail texts** in `send-user-email.test.ts` compares computing times instead of the clock.
+- **Owner steps** are C47 (9.1), C48 (9.3) and C49 (9.5). **Migrations** follow those of WP 9.4: 0387 to 0391. **Deploy:** pending; ops first, then site.
+
+### WP 9.5 Supplier enquiry form
+
+- **Page** in 14 languages (`/en/supplier-enquiry`, own slug each), `noindex`, in no sitemap or menu, linked from the footer only. It says "direct manufacturer"
+  as every page does and never "partner" (D-2); no promise of orders, no conditions. Only on our own host, not on a tenant's domain.
+- **Flag** `site.supplier_form`, off: page 404 in every language, other pages the same byte for byte, `POST /api/supplier-enquiry` as an unknown address. After a failed
+  read of the flag the page answers 503. Limits in its value: 3 a day per visitor, 50 a day in total.
+- **Endpoint:** origin, burst limit, Turnstile, 16 KB, honeypot, fields. An e-mail address we know (partner or applicant) changes nothing
+  and gets the answer of a new one. A known domain or website keeps nobody out, because nobody has checked it: staff see "Possible duplicate" with the names
+  (`business/supplier-same.ts`; social networks and website builders name no company). **No confirmation mail:** the address is not proven, and we must not write to strangers. At most one message a day to the owner, without
+  content, sent after the answer. No file upload.
+- **An applicant is no partner:** see "Partners and applicants" in the Map; each path has a test.
+- **Review** under Suppliers → Enquiries from the website, staff only: accept, reject, delete, and "Make partner" as a second step with the fields and password of "Add
+  New Partner" and a tick that somebody was in touch. Certificates show as "claimed, not checked". No button sends a mail.
+- **Retention:** 12 months after the decision or, undecided, after arrival; a job every 10 minutes, also with the form off. Privacy text: `drafts/privacy-supplier-form.md`.
+- **Weekly report:** three counts once there is an enquiry. No model, MCP tool or export reads the enquiries.
+- **Migrations:** the table change and the flag of WP 9.5. **Owner:** C49. **Deploy:** pending; ops first, then site.
+- **Checked:** unit and data tests of ops, shared, site and React; Chromium at 390 and 1280 px in 14 languages without overflow (server and data were stand-ins; Turnstile did not
+  run). Screenshots `wp-9-5-*`. **Not checked:** a real enquiry through Turnstile and both Workers; the translations by native speakers.
 
 ### WP 9.3 AI-visibility tracker
 

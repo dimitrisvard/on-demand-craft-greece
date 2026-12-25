@@ -6,14 +6,15 @@
 //   - It appears after the cookie banner is answered (both stand at the lower edge) and not beside the quote card.
 //   - The window is not modal: the page stays usable. Opening moves the focus into the field, Escape or Close gives it
 //     back to the button. A closed window keeps the conversation, also on the next page.
-//   - Fixed in the corner: nothing on the page moves.
+//   - Fixed in the corner: nothing on the page moves. Only the footer gets more room below its last line (pageCorner.ts), so
+//     that the button never lies on the language menu there.
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MessageCircle, X } from 'lucide-react';
 import { useTenant } from '@/contexts/TenantContext';
 import { isLanguage } from '@/i18n';
-import { openedChat, usePageCorner } from '@/lib/pageCorner';
+import { openedChat, showChatButton, usePageCorner } from '@/lib/pageCorner';
 import { turnstileSiteKey } from '@/utils/turnstile';
 import { chatMarker, chatPlacement } from './chatPages';
 import { useChatBox } from './useChatBox';
@@ -48,6 +49,7 @@ function Launcher({ pathname, here }: { pathname: string; here: boolean }) {
   useEffect(() => { if (here) setPage(pathname); }, [here, pathname]);
   const chat = useChatBox(ready, lang, here ? pathname : page, 'launcher');
   const shown = open && here;
+  const there = here && chat.state === 'ready';
 
   useEffect(() => {
     if (ready) return;
@@ -55,6 +57,10 @@ function Launcher({ pathname, here }: { pathname: string; here: boolean }) {
     return () => window.clearInterval(timer);
   }, [ready]);
   useEffect(() => { if (shown) openedChat(pathname); }, [shown, pathname]);
+  useEffect(() => {
+    showChatButton(there);
+    return () => showChatButton(false);
+  }, [there]);
   useEffect(() => { if (open) field.current?.focus({ preventScroll: true }); }, [open]);
 
   if (chat.state !== 'ready') return null;

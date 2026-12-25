@@ -2847,6 +2847,7 @@ export type Database = {
           id: string
           phone: string | null
           specializations: string[] | null
+          status: string
           tenant_id: string | null
           updated_at: string | null
         }
@@ -2860,6 +2861,7 @@ export type Database = {
           id?: string
           phone?: string | null
           specializations?: string[] | null
+          status?: string
           tenant_id?: string | null
           updated_at?: string | null
         }
@@ -2873,6 +2875,7 @@ export type Database = {
           id?: string
           phone?: string | null
           specializations?: string[] | null
+          status?: string
           tenant_id?: string | null
           updated_at?: string | null
         }

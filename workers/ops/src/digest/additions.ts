@@ -14,6 +14,8 @@
 //           drawing and a person's check. Left out in a week without one.
 //   ai_visibility  answers of the newest measurement of WP 9.3, at most VISIBILITY_DAYS old (now): how many, how many name us,
 //           the best place, day and models, and how many answers the run had planned (from its output). Only while its switch is on; null without an answer, so the line is left out.
+//   suppliers  supplier enquiries (WP 9.5): received in the reported week; without a decision, and accepted but not yet a
+//           partner (now). Counts only, empty without a row.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -101,6 +103,8 @@ export interface DigestAdditions {
   replacement?: { received: number; person: number } | null;
   /** Missing in a result stored before WP 9.3. */
   ai_visibility?: { answers: number; /** null = the run left no figures: it did not end. */ planned: number | null; named: number; best_position: number | null; asked_on: string; models: string[] } | null;
+  /** Supplier enquiries of the website (WP 9.5); null while there is none. Missing in a result stored before. */
+  suppliers?: { received: number; waiting: number; accepted: number } | null;
   needs_you: NeedItem[];
 }
 
@@ -176,6 +180,13 @@ export async function collectAiVisibility(db: Db, now: Date): Promise<DigestAddi
     answers: answers.length, planned: planned.length > 0 ? Math.max(...planned) : null, named: answers.filter((r) => r.named === true).length, best_position: places.length > 0 ? Math.min(...places) : null,
     asked_on: new Date(String(answers[0].created_at)).toISOString().slice(0, 10), models: [...new Set(answers.map((r) => String(r.model)))].sort(),
   };
+}
+
+export async function collectSuppliers(db: Db, w: DigestWindow): Promise<DigestAdditions['suppliers']> {
+  const rows = await readAll<Row>(db, 'supplier_applications', 'id,state,created_at', []);
+  if (rows.length === 0) return null;
+  const of = (state: string) => rows.filter((r) => r.state === state).length;
+  return { received: rows.filter((r) => Date.parse(String(r.created_at)) >= Date.parse(w.start) && Date.parse(String(r.created_at)) < Date.parse(w.end)).length, waiting: of('new'), accepted: of('accepted') };
 }
 
 // ----- needs you -----
@@ -347,6 +358,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     directories: await collectDirectories(db, w, now),
     replacement: await collectReplacement(db, w),
     ai_visibility: flags.on.has(AI_VISIBILITY_FLAG) ? await collectAiVisibility(db, now) : null,
+    suppliers: await collectSuppliers(db, w),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

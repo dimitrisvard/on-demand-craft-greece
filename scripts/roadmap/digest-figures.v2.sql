@@ -25,6 +25,12 @@ SELECT 'mail_forms', "form" || ' form: ' || CASE "reason" WHEN 'refused' THEN 'r
     WHEN 'rate_limited' THEN 'too many in a short time' WHEN 'security_check' THEN 'security check not passed'
     WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
   FROM errors
+UNION ALL
+SELECT 'mail_forms', f.figure, CAST(f.n AS TEXT) FROM (
+  SELECT 'supplier enquiries in the week' AS figure, (SELECT count(*) FROM "supplier_applications", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
+  UNION ALL SELECT 'supplier enquiries without a decision (now)', (SELECT count(*) FROM "supplier_applications" WHERE "state" = 'new')
+  UNION ALL SELECT 'supplier enquiries accepted, not yet a partner (now)', (SELECT count(*) FROM "supplier_applications" WHERE "state" = 'accepted')
+) AS f WHERE EXISTS (SELECT 1 FROM "supplier_applications")
 )
 UNION ALL
 SELECT * FROM (
@@ -43,6 +49,7 @@ SELECT 'content', 'AI answers that name us (what the model knows, not what ChatG
   FROM "ai_visibility_answers" JOIN (SELECT max("iso_week") AS iso_week FROM "ai_visibility_answers" WHERE "created_at" >= strftime('%Y-%m-%dT%H:%M:%f', 'now', '-8 days')) AS w ON "ai_visibility_answers"."iso_week" = w.iso_week
   WHERE EXISTS (SELECT 1 FROM "feature_flags" WHERE "key" = 'agent.ai_visibility' AND "enabled" = 1) HAVING count(*) > 0
 UNION ALL
+SELECT * FROM (
 SELECT 'directories', f.figure, CAST(f.n AS TEXT) FROM (
   SELECT 'proposed in the week' AS figure, (SELECT count(*) FROM "directory_listings", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
   UNION ALL SELECT 'submitted in the week', (SELECT count(*) FROM "directory_listings", win WHERE "submitted_at" >= win.s AND "submitted_at" < win.e)
@@ -54,6 +61,7 @@ SELECT 'replacement', f.figure, CAST(f.n AS TEXT) FROM (
   SELECT 'requests received' AS figure, (SELECT count(*) FROM "replacement_requests", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
   UNION ALL SELECT 'need a drawing and a person''s check', (SELECT count(*) FROM "replacement_requests", win WHERE "safety" <> 'no' AND "created_at" >= win.s AND "created_at" < win.e)
 ) AS f WHERE EXISTS (SELECT 1 FROM "replacement_requests", win WHERE "created_at" >= win.s AND "created_at" < win.e)
+)
 UNION ALL
 SELECT 'stuck', 'runs running or waiting > 48 h (now)', CAST(count(*) AS TEXT)
   FROM "agent_runs"
