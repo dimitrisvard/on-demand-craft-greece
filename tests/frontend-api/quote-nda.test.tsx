@@ -96,6 +96,24 @@ describe('beside the upload box', () => {
     expect([localStorage.length, sessionStorage.length]).toEqual([0, 0]);
   });
 
+  it('closing the dialog after a lost answer keeps the id: the same entries are the same acceptance', async () => {
+    const { calls } = serve(FLAGS, () => jsonResponse(503, { error: 'unavailable' }));
+    const c = await page(box({ name: 'Ada', company: 'Muster', email: 'ada@customer.test' }));
+    const attempt = async (company?: string) => {
+      await click(c.querySelector('button') as HTMLButtonElement);
+      if (company) await typeInto(field('company'), company);
+      await click(field('tick'));
+      await click(document.querySelector('[role="dialog"] button[type="submit"]') as HTMLButtonElement);
+      await click(button('Close') ?? document.querySelector('[role="dialog"] > button') as HTMLButtonElement);
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+      return JSON.parse(calls.filter((x) => x.url === '/api/nda').at(-1)?.body as string).id as string;
+    };
+    const first = await attempt();
+    expect(await attempt()).toBe(first);
+    expect(await attempt('Other')).not.toBe(first);
+    expect(await attempt()).toBe(first);
+  });
+
   it('a text that changed is loaded again and has to be ticked again', async () => {
     const { calls } = serve(FLAGS, () => jsonResponse(409, { error: 'changed' }));
     const c = await page(box({ name: 'Ada', company: 'Muster', email: 'ada@customer.test' }));

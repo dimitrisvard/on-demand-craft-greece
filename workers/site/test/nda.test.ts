@@ -68,6 +68,19 @@ describe('/api/nda', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('a long body without a declared length is not kept: 400, and ops is not asked', async () => {
+    let pulled = 0;
+    const chunk = new Uint8Array(1024);
+    const text = vi.spyOn(Request.prototype, 'text');
+    const stream = new ReadableStream<Uint8Array>({ pull: (c) => { if (pulled++ < 200) c.enqueue(chunk); else c.close(); } });
+    expect((await visit({ method: 'POST', body: stream, duplex: 'half', headers: { 'Content-Type': 'application/json' } } as RequestInit))?.status).toBe(400);
+    expect(text).not.toHaveBeenCalled();
+    // The limit counts bytes, not characters.
+    expect((await post({}, 'é'.repeat(4097)))?.status).toBe(400);
+    expect(calls).toEqual([]);
+    expect((await post({}, 'é'.repeat(4096)))?.status).toBe(200);
+  });
+
   it('without a limiter nothing is accepted', async () => {
     expect((await post({}, '{}', env({ API_RATE_LIMIT: undefined, API_RATE_LIMIT_MAIL: undefined })))?.status).toBe(503);
     expect(calls).toEqual([]);

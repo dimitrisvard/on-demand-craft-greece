@@ -79,7 +79,8 @@ your lawyer, and the matching rule for the file storage has to be set first.
 
 1. A data migration adds one row per approved language to `nda_texts`, copied from the approved text: `id` = `nda_v1.en`,
    `text_id` = `nda_v1`, `language`, `title`, `body` (paragraphs separated by an empty line, headings start with `# `),
-   `accept_label`, `approved_at` = the day of the approval. English first: without it the switch refuses. The other 13
+   `accept_label`, `approved_at` = the day of the approval. A `text_id` has only small letters, digits, `_` and `-` (at most 56,
+   the first a letter or digit): `nda_v1`, never `nda_v1.1` or `NDA_v1`. The switch refuses any other form. English first: without it the switch refuses. The other 13
    languages only after the English text is approved; until then their pages show the English text and say so.
 2. The owner enters `nda_v1` as **Id of the approved text** and switches `quote.nda` on.
 3. A changed wording is a new id (`nda_v2`) with new rows. Rows are never changed or deleted: every accepted version stays

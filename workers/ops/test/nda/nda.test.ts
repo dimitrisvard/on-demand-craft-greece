@@ -4,7 +4,7 @@
 
 import fontkit from '@pdf-lib/fontkit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanNdaEmail, cleanPartyText, isNdaText, NDA_NAME_RE, ndaAcceptBody } from '../../../shared/src/business/nda';
+import { cleanNdaEmail, cleanPartyText, isNdaText, NDA_NAME_RE, NDA_TEXT_ID_RE, ndaAcceptBody } from '../../../shared/src/business/nda';
 import { FLAG_REGISTRY } from '../../../shared/src/flags/registry';
 import { CUSTOMER_LANGUAGES, customerText } from '../../../shared/src/mail/customer-messages.js';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
@@ -97,6 +97,19 @@ describe('without an approved text', () => {
     await addText('only_de', 'de');
     expect((await need({ text_id: 'only_de' })).length).toBe(1);
     expect(await need({ text_id: 'test_v1' })).toEqual([]);
+  });
+
+  it('a text id that no acceptance could name is refused by the switch and never shown', async () => {
+    const spec = FLAG_REGISTRY['quote.nda'];
+    expect(spec.needs?.flatMap((n) => (n.kind === 'value_format' ? [n.pattern.source] : []))).toEqual([NDA_TEXT_ID_RE.source]);
+    for (const textId of ['nda_v1.1', 'NDA_v1', 'nda v1', 'x'.repeat(57)]) {
+      await addText(textId, 'en');
+      expect(await missingNeeds(spec, { text_id: textId }, { env, db } as never), textId).toEqual([expect.stringContaining('only small letters')]);
+      flag(true, { text_id: textId });
+      expect((await read('en')).status, textId).toBe(404);
+    }
+    expect(ndaAcceptBody(body({ text_version: `${'x'.repeat(56)}.en` }))).not.toBeNull();
+    for (const version of ['nda_v1.1.en', 'NDA_v1.en', 'nda_v1xen', 'nda_v1.en\n']) expect(ndaAcceptBody(body({ text_version: version })), version).toBeNull();
   });
 
   it('the migrations bring the switch off and no text', () => {
@@ -204,11 +217,13 @@ describe('the text', () => {
 
 describe('what a visitor may type', () => {
   it('refuses control characters, markup, links, hidden and unprintable signs, and long texts', async () => {
-    for (const bad of ['', '   ', 'a\u0000b', 'a\u001bb', 'a\u202eb', 'a\u200bb', '<b>x</b>', 'see https://evil.test', 'www.evil.test', 'x@y.test', '=1;2', '漢字', '😀', '---', 'x'.repeat(81), 7, null]) {
+    for (const bad of ['', '   ', 'a\u0000b', 'a\u001bb', 'a\u202eb', 'a\u200bb', '<b>x</b>', 'see https://evil.test', 'www.evil.test', 'evil.com/claim', 'evil.test/claim', 'pay at dhl-pay.com', 'Pay at Dhl-Pay.Com now', 'dhl-pay.shop', 'dhl.pay.co.uk', 'x@y.test', '=1;2', '漢字', '😀', '---', 'x'.repeat(81), 7, null]) {
       expect(cleanPartyText(bad, 80), JSON.stringify(bad)).toBeNull();
       expect((await send(body({ name: bad }))).status, JSON.stringify(bad)).toBe(400);
     }
     expect([cleanPartyText('  Ada\r\n  O’Neil ', 80), cleanPartyText('Ελένη Παπαδοπούλου', 80), cleanPartyText('Łódź Sp. z o.o.', 80)]).toEqual(['Ada O’Neil', 'Ελένη Παπαδοπούλου', 'Łódź Sp. z o.o.']);
+    expect(cleanPartyText('Your parcel is held, pay 2.99 EUR at dhl-pay.com/x7k', 120)).toBeNull();
+    for (const good of ['Muster S.p.A.', 'Muster S.A. de C.V.', 'Muster S.A.de C.V.', 'Muster GmbH & Co.KG', 'Muster A/S', 'Dr.-Ing. J.P. Muster', 'Muster s.r.o.', 'St.Muster Ltd., c/o Example Inc.', 'Muster 3.5 AB']) expect(cleanPartyText(good, 80)).toBe(good);
     for (const bad of ['a@b', 'a@b.test,c@d.test', 'a b@c.test', 'a@b.test\r\nBcc: c@d.test', '<a@b.test>', 'ä@b.test', `${'a'.repeat(60)}@${'b'.repeat(200)}.test`]) expect(cleanNdaEmail(bad), bad).toBeNull();
     expect(cleanNdaEmail(' A.B+c@Sub.Example.test ')).toBe('a.b+c@sub.example.test');
     for (const bad of [{ accepted: false }, { accepted: 'true' }, { id: 'x' }, { text_version: '../x' }]) expect(ndaAcceptBody(body(bad))).toBeNull();

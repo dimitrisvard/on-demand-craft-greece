@@ -144,7 +144,9 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Non-disclosure agreement (WP 2.5): `workers/ops/src/nda/`. An approved text = rows in `nda_texts` through a data migration
   (`docs/roadmap/drafts/nda.md`, section 4), never changed afterwards. The id accepted in the visit: `acceptedNda()` in
   `src/components/quote-form/ndaVisit.ts`; the request's agreement: table `nda_requests`.
-- A visitor's name that we print or mail: `cleanPartyText()` in `workers/shared/src/business/nda.ts` (one line, only signs the PDF font has, no links).
+- A visitor's name that we print or mail: `cleanPartyText()` in `workers/shared/src/business/nda.ts` (one line, only signs the PDF font has, no links;
+  a bare domain such as `example.com` is a link too: `hasWebAddress()` in `business/web-address.ts`).
+- A public route of microns-site that reads a body: `readBodyCapped(request, limit)` in `workers/site/src/api/body.ts`.
 
 ## Unflagged public changes
 
@@ -171,13 +173,15 @@ What visitors can see without a switch; newest last.
   with language, for example `nda_v1.en`), a PDF with both parties, version, time and full text (R2 `nda/<id>.pdf`), one mail to the
   visitor and one to us. A repeat changes and sends nothing. Failed mails are tried again every 10 minutes for 23 h; then the owner gets a message.
 - **Protection:** 5 posts a minute per IP address, 5 a minute and 3 in 24 h per e-mail address, Turnstile while `quote.turnstile_enforce` is
-  on, JSON from our own pages only. The visitor's mail repeats nothing he typed; name and company are only in the PDF.
-- **Request:** the id goes with every request sent in the same page visit (memory only; a reload ends it). The request page shows the
+  on, JSON from our own pages only. The visitor's mail repeats nothing he typed; name and company are only in the PDF,
+  and a web address in them is refused, also without `www.` (so a company called `example.com` has to write its name without the ending).
+- **Request:** the id goes with every request sent in the same page visit (memory only; a reload ends it). A new try with the
+  same entries after a lost answer, also in a dialog opened again, is the same acceptance. The request page shows the
   agreement and warns when its address differs from the request's; the request mail to us names the version.
-- **No text is live.** `quote.nda` refuses to be switched on until `value.text_id` names a stored English text (new kind of need,
-  `value_row`), and the endpoint answers as an unknown address until then. Draft: `docs/roadmap/drafts/nda.md`.
+- **No text is live.** `quote.nda` refuses to be switched on until `value.text_id` names a stored English text in the
+  form `nda_v1` (small letters, digits, `_`, `-`; new kinds of need `value_row` and `value_format`), and the endpoint answers as an unknown address until then. Draft: `docs/roadmap/drafts/nda.md`.
 - **Confidentiality sentence:** not confirmed in `FACTS.md` (new F-20), so it has its own setting, off. No deletion period anywhere (F-21, D-6).
-- **Checked:** the whole way over the real engine and schema (32 tests: repeats, parallel requests, limits, texts that change, failing
+- **Checked:** the whole way over the real engine and schema (33 tests: repeats, parallel requests, limits, texts that change, failing
   mails, bad input, PDF in 14 languages). In Chromium at 390 and 1280 px with stubbed answers: dialog, acceptance, and at 1280 px the request
   with the id up to the success page (`screenshots/wp-2-5-nda-390.png`).
 - **Not checked:** a real mail, a real Turnstile check in the dialog, the staff card in a browser (component test only), the

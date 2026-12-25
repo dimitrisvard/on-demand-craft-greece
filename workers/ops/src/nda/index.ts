@@ -7,7 +7,8 @@
 // The link to the request sent afterwards is written by create_public_rfq (shared/src/data/rpc/public-rfq.ts).
 //
 // Rules
-//   - No approved text, no agreement: with the flag off, without value.text_id or without a row for it, there is no text
+//   - No approved text, no agreement: with the flag off, without value.text_id, with one in another form
+//     than NDA_TEXT_ID_RE or without a row for it, there is no text
 //     and nothing can be accepted. The language falls back to English, and consents.text_version names what was shown.
 //   - Only the version in force can be accepted. A repeated request (same id, same values) gets the first answer, no new
 //     row and no new mail.
@@ -20,7 +21,7 @@
 //     GIVE_UP_MS (Resend keeps a key for 24 hours) an open mail is 'failed' and the owner gets one message.
 //   - Log lines and that message carry ids and codes only.
 
-import type { NdaAcceptBody, NdaAccepted, NdaText } from '../../../shared/src/business/nda';
+import { NDA_TEXT_ID_RE, type NdaAcceptBody, type NdaAccepted, type NdaText } from '../../../shared/src/business/nda';
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { customerLanguage, customerText, greeting, type CustomerKey } from '../../../shared/src/mail/customer-messages.js';
@@ -75,7 +76,7 @@ export async function ndaTextByVersion(db: Db, version: string): Promise<NdaText
 export async function currentNdaText(env: OpsEnv, db: Db, lang: unknown): Promise<NdaTextRow | null> {
   const flag = await readFlag(env, NDA_FLAG);
   const textId = flag.enabled && typeof flag.value.text_id === 'string' ? flag.value.text_id.trim() : '';
-  if (!textId) return null;
+  if (!NDA_TEXT_ID_RE.test(textId)) return null;
   const language = customerLanguage(lang);
   return (await ndaTextByVersion(db, `${textId}.${language}`)) ?? (language === 'en' ? null : ndaTextByVersion(db, `${textId}.en`));
 }

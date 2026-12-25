@@ -43,6 +43,10 @@ async function isMet(need: FlagNeed, value: Readonly<Record<string, unknown>>, c
     }
     case 'value':
       return isFieldSet(value[need.field]);
+    case 'value_format': {
+      const text = value[need.field];
+      return !isFieldSet(text) || (typeof text === 'string' && need.pattern.test(text.trim()));
+    }
     case 'table':
       return hasRow(c.db, need);
     case 'value_row': {

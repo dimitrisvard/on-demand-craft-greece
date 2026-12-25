@@ -7,6 +7,7 @@
 //     minute for one IP address (limit 'form', shared with the contact form; without a limiter it is refused), and the
 //     security check while quote.turnstile_enforce is on, as for the quote request itself. ops limits per e-mail address.
 //   - A POST must be JSON and must not come from another site, so no other page can make a visitor accept something.
+//   - The body has at most NDA_LIMITS.body bytes; nothing over that is kept in memory, also without a Content-Length.
 //   - The caller is always ANON: no session, cookie or authorization of the browser goes on.
 
 import { NDA_LIMITS, NDA_PATH, type NdaError } from '../../shared/src/business/nda';
@@ -14,6 +15,7 @@ import { describeError } from '../../shared/src/compat/vercel-node';
 import { jsonResponse } from '../../shared/src/http/json';
 import { formatLogLine } from '../../shared/src/http/log';
 import type { OpsApiRpc, OpsCall } from '../../shared/src/http/rpc';
+import { readBodyCapped } from './api/body';
 import { opsHeaders } from './api/ops-client';
 import { checkRate } from './auth/rate-limit';
 import { checkTurnstile } from './auth/turnstile';
@@ -43,7 +45,7 @@ export async function handleNda(request: Request, url: URL, env: Env): Promise<R
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
   const rate = await checkRate(env, post ? `form:${ip}` : `nda:${ip}:r`);
   if (rate.kind === 'limited') return refuse(429, 'rate_limited');
-  let body: string | undefined;
+  let body: Uint8Array | undefined;
   if (post) {
     if (rate.kind === 'config') return refuse(503, 'unavailable');
     if (fromOtherSite(request, url) || !/^application\/json\b/i.test(request.headers.get('content-type') ?? '')) return refuse(400, 'bad_request');
@@ -52,8 +54,9 @@ export async function handleNda(request: Request, url: URL, env: Env): Promise<R
       const check = await checkTurnstile(request, env, url, ['quote']);
       if (check.kind !== 'ok') return check.kind === 'config' || check.status === 503 ? refuse(503, 'unavailable') : refuse(403, 'turnstile_failed');
     }
-    body = await request.text();
-    if (body.length > NDA_LIMITS.body) return refuse(400, 'bad_request');
+    const read = await readBodyCapped(request, NDA_LIMITS.body);
+    if (!read.ok) return refuse(400, 'bad_request');
+    body = read.bytes;
   }
 
   const requestId = crypto.randomUUID();

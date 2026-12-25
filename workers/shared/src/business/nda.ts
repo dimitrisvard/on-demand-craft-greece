@@ -4,9 +4,13 @@
 // Rules
 //   - Name, company and address come from anybody. They are printed in a PDF and in mails, so they are cleaned the same
 //     way on both sides: one line, limited length, and only letters, digits and signs that the PDF font can print
-//     (Latin, Greek, Cyrillic). Anything else (control characters, markup, a web address) is refused, never repaired.
+//     (Latin, Greek, Cyrillic). Anything else (control characters, markup, a web address, also one without http:// or
+//     www.) is refused, never repaired.
 //   - id is chosen by the browser (a random UUID) for one acceptance, so sending it twice is one acceptance.
-//   - text_version is the id of the row in nda_texts that the visitor saw ('<text_id>.<language>').
+//   - text_version is the id of the row in nda_texts that the visitor saw ('<text_id>.<language>'). A text whose text_id is
+//     not in the form NDA_TEXT_ID_RE is never shown, and quote.nda cannot be switched on with it (flags/registry.ts).
+
+import { hasWebAddress } from './web-address';
 
 /** Route of microns-site; the same path for reading the text (GET ?lang=) and accepting it (POST). */
 export const NDA_PATH = '/api/nda';
@@ -46,7 +50,9 @@ export interface NdaAccepted {
 export type NdaError = 'bad_request' | 'changed' | 'rate_limited' | 'turnstile_failed' | 'unavailable';
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export const NDA_VERSION_RE = /^[a-z0-9][a-z0-9_-]{0,55}\.[a-z]{2}$/;
+/** The form of nda_texts.text_id; the need of quote.nda in flags/registry.ts repeats it (that file has no imports). */
+export const NDA_TEXT_ID_RE = /^[a-z0-9][a-z0-9_-]{0,55}$/;
+export const NDA_VERSION_RE = new RegExp(`${NDA_TEXT_ID_RE.source.slice(0, -1)}\\.[a-z]{2}$`);
 /** Characters of a name; workers/ops/test/nda proves that the PDF font has all of them. */
 export const NDA_NAME_RE = /^[A-Za-z0-9\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f\u0218-\u021b\u1e80-\u1e85\u1e9e\u0386\u0388-\u038a\u038c\u038e-\u03a1\u03a3-\u03ce\u0400-\u045f\u0490\u0491 .,'!\u2019\u2018\u201c\u201d\u201e\u00ab\u00bb&()+/\u2013\u2014-]+$/u;
 const EMAIL_RE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
@@ -57,7 +63,7 @@ export function cleanPartyText(v: unknown, max: number): string | null {
   if (typeof v !== 'string' || v.length > max * 4) return null;
   const text = v.normalize('NFC').replace(/[ \t\r\n\u00a0]+/g, ' ').trim();
   if (text === '' || text.length > max || !NDA_NAME_RE.test(text) || !/[\p{L}\p{N}]/u.test(text)) return null;
-  return /\/\/|www\./i.test(text) ? null : text;
+  return hasWebAddress(text) ? null : text;
 }
 
 /** The address in lower case, or null. ASCII only: nothing that could be read as a second address or a header. */

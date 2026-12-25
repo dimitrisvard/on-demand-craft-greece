@@ -7,7 +7,8 @@
 //     value.confidential_line (FACTS.md F-20). No deletion period is named anywhere (decision D-6).
 //   - The accepted agreement lives in memory for this visit (page load): nothing new is kept in the browser. Every
 //     request sent afterwards in the visit carries its id (ndaVisit.ts).
-//   - One id per set of entries: a second click or a lost answer repeats the same acceptance and sends no second mail.
+//   - One id per set of entries (ndaVisit.ts): a second click, or a new try after a lost answer, also in a dialog opened
+//     again, repeats the same acceptance and sends no second mail.
 //   - The text comes from the server and is rendered as text only.
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,7 @@ import { useSiteFlag } from '@/lib/siteFlags';
 import { fetchWithTurnstile } from '@/utils/turnstile';
 import { cleanNdaEmail, cleanPartyText, isNdaAccepted, isNdaText, NDA_LIMITS, NDA_PATH, ndaParagraphs, type NdaText } from '../../../workers/shared/src/business/nda';
 import { controlClass, describedBy, Field, FieldError } from './fields';
-import { acceptedNda, setAcceptedNda, type VisitNda } from './ndaVisit';
+import { acceptedNda, attemptId, forgetAttempt, setAcceptedNda, type VisitNda } from './ndaVisit';
 
 export interface NdaParty {
   name: string;
@@ -74,7 +75,6 @@ function NdaForm({ prefill, onDone }: { prefill: NdaParty; onDone: (a: VisitNda,
   const id = useId();
   const checkVisitor = useSiteFlag('quote.turnstile_enforce').on;
   const turnstile = useRef<TurnstileWidgetHandle>(null);
-  const attempt = useRef<{ key: string; id: string } | null>(null);
   const [text, setText] = useState<NdaText | null>(null);
   const [party, setParty] = useState<NdaParty>(prefill);
   const [ticked, setTicked] = useState(false);
@@ -120,14 +120,13 @@ function NdaForm({ prefill, onDone }: { prefill: NdaParty; onDone: (a: VisitNda,
     }
     const entries = { name, company, email, text_version: text.text_version };
     const key = JSON.stringify(entries);
-    if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
     setBusy(true);
     try {
       const res = await fetchWithTurnstile(NDA_PATH, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         credentials: 'omit',
-        body: JSON.stringify({ id: attempt.current.id, ...entries, accepted: true }),
+        body: JSON.stringify({ id: attemptId(key), ...entries, accepted: true }),
       }, checkVisitor ? async () => (await turnstile.current?.getToken()) ?? null : undefined);
       const body: unknown = await res.json().catch(() => null);
       if (res.ok && isNdaAccepted(body)) {
@@ -135,7 +134,7 @@ function NdaForm({ prefill, onDone }: { prefill: NdaParty; onDone: (a: VisitNda,
         return;
       }
       if (res.status === 409) {
-        attempt.current = null;
+        forgetAttempt(key);
         setTicked(false);
         setText(null);
         setProblem(t('mh_nda_changed', 'The agreement has changed. Please read the new text and tick the box again.'));
