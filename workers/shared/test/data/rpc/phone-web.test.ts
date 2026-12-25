@@ -61,6 +61,7 @@ describe('phone_web_claim', () => {
     await begin(w, 1);
     expect(w.rows('phone_calls')).toMatchObject([{ source: 'web', language: 'de', caller: null }]);
     expect([await claim(w, 2), await claim(w, 3)]).toEqual([{ ok: false }, { ok: true }]);
+    w.exec(`UPDATE phone_calls SET connected_at = '${w.now.toISOString()}', state = 'talking'`);
     w.tick(70_000);
     expect(await grant(w, 4, 1, { ...LIMITS, per_visitor: 9 })).toEqual(no('busy'));
     w.exec(`UPDATE phone_calls SET ended_at = '${w.now.toISOString()}'`);
@@ -69,6 +70,18 @@ describe('phone_web_claim', () => {
     expect(await grant(w, 5, 1, { ...LIMITS, per_visitor: 9, per_hour: 9, per_day: 9 })).toEqual(no('busy'));
     w.tick(61_000);
     expect(await grant(w, 6, 1, { ...LIMITS, per_visitor: 9, per_hour: 9, per_day: 9 })).toEqual({ ok: true });
+  });
+
+  it('a call that was hung up before it connected blocks only for a minute, though its row is still open', async () => {
+    const w = makeWorld();
+    await grant(w, 1);
+    await claim(w, 1);
+    await begin(w, 1);
+    w.tick(59_000);
+    expect(await grant(w, 2)).toEqual(no('busy'));
+    w.tick(2_000);
+    expect(w.rows('phone_calls')).toMatchObject([{ state: 'ringing', connected_at: null, ended_at: null }]);
+    expect([await grant(w, 2), await claim(w, 2)]).toEqual([{ ok: true }, { ok: true }]);
   });
 
   it('two calls with one token at the same time: one', async () => {

@@ -9,7 +9,9 @@
 //
 // Rules
 //   - Only on the site's own host and on previews; a tenant's domain is another company.
-//   - Fail closed: a KV error, a malformed record or a read slower than SITE_FLAGS_TIMEOUT_MS = nothing is offered.
+//   - Fail closed: a KV error, a missing or malformed record or a read slower than SITE_FLAGS_TIMEOUT_MS = nothing is
+//     offered. That holds for agent.voice too, also while it is off: without its record nobody knows which number is the
+//     assistant's, and a person could be promised there. The mirror writes the record of every flag, on or off.
 //   - The microphone is refused by the header of every page (preview.ts SECURITY_HEADERS). It is allowed for this site
 //     itself only on pages that offer the browser call. The Content-Security-Policy has no rule for scripts or
 //     connections, so it needs no change.
@@ -34,17 +36,16 @@ import { ipKeyOf, networkOf } from './chat';
 import { forwardToVercel } from './forward';
 
 export const TURNSTILE_ACTION = 'call';
-const OFF: FlagState = Object.freeze({ enabled: false, value: {} });
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** agent.* flags are not page flags (site-flags.ts), and nothing of this one but "is it ready" and its number is used. */
-async function readVoice(env: Pick<Env, 'FLAGS'>): Promise<FlagState> {
+async function readVoice(env: Pick<Env, 'FLAGS'>): Promise<FlagState | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), SITE_FLAGS_TIMEOUT_MS); });
     const raw: unknown = await Promise.race([env.FLAGS.get('agent.voice', { type: 'json', cacheTtl: 60 }), deadline]);
-    return isObj(raw) && isObj(raw.value) ? { enabled: raw.enabled === true, value: raw.value } : OFF;
+    return isObj(raw) && isObj(raw.value) ? { enabled: raw.enabled === true, value: raw.value } : null;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
@@ -56,7 +57,8 @@ export async function readCallOffer(env: Pick<Env, 'FLAGS' | 'SITE_ORIGIN' | 'PR
     if (url.hostname !== new URL(env.SITE_ORIGIN).hostname && !isPreviewHost(url.hostname, env as Env)) return null;
     const flags = await readSiteFlags(env, [CALL_FLAG]);
     if (!flags.on(CALL_FLAG)) return null;
-    return callOffer({ enabled: true, value: flags.value(CALL_FLAG) }, await readVoice(env));
+    const voice = await readVoice(env);
+    return voice && callOffer({ enabled: true, value: flags.value(CALL_FLAG) }, voice);
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'call button not shown', { reason: 'flag_read_failed' }));
     return null;

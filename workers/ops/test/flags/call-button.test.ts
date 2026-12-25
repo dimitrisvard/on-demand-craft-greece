@@ -52,6 +52,7 @@ it('needs a number with country code and a word on who answers', async () => {
   const s = setup();
   expect((await s.edit({ ways: [] })).needs).toEqual(['Enter the telephone number visitors should call.', 'Choose who answers the number: a person or the AI assistant.']);
   expect((await s.edit({ number: '01632 960011', answered_by: 'person' })).needs).toEqual(['Enter the number with + and the country code, for example +30 and then the number.']);
+  expect((await s.edit({ number: '+44 (0)1632 960011', answered_by: 'person' })).needs).toEqual(['Enter the number as it is dialled from abroad, without "(0)".']);
   expect((await s.edit({ number: '+44 1632 960011', answered_by: 'robot' })).status).toBe(400);
   expect((await s.edit({ number: '+44 1632 960011', answered_by: 'person' })).status).toBe(200);
 });

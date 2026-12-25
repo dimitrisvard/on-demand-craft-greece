@@ -4,6 +4,8 @@
 //
 //   - The only thing sent with the call is the page language; the server checks it. There is no parameter for a number.
 //   - The device never registers, so nobody can call this browser.
+//   - Errors end the call only before it is accepted. Afterwards the SDK reports them also for a lost connection that it
+//     restores itself (Wi-Fi to mobile data); when it cannot, it raises 'disconnect' (read in the code of 2.19.2).
 //   - From here on the browser talks to Twilio: signalling and voice, its sounds, and quality data of the call.
 import { Device } from '@twilio/voice-sdk';
 import type { Line, LineEvents } from './browserCall';
@@ -21,15 +23,16 @@ export async function connect(token: string, lang: string, stream: MediaStream, 
     done = true;
     device.destroy();
   };
-  device.on('error', () => over(true));
+  let live = false;
+  const failed = (): void => { if (!live) over(true); };
+  device.on('error', failed);
   try {
     const call = await device.connect({ params: { lang } });
-    let live = false;
     call.on('accept', () => { live = true; on.live(); });
     call.on('disconnect', () => over(!live));
     call.on('cancel', () => over(true));
     call.on('reject', () => over(true));
-    call.on('error', () => over(true));
+    call.on('error', failed);
   } catch (error) {
     end();
     throw error;

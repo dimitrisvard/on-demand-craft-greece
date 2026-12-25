@@ -72,8 +72,15 @@ describe('pages', () => {
     expect(MICROPHONE_POLICY).toBe('camera=(), microphone=(self), geolocation=(), interest-cohort=()');
     expect(await policy(flagsOf(button()))).toBe(MICROPHONE_POLICY);
     expect(await policy(flagsOf(button({ ways: [] })))).toBeUndefined();
+    expect(await policy(flagsOf(button(), { ...VOICE, enabled: false }))).toBeUndefined();
     expect(await policy(flagsOf(button(), null))).toBeUndefined();
     expect(Object.fromEntries(SECURITY_HEADERS)['Permissions-Policy']).toContain('microphone=()');
+  });
+
+  it('without a readable record of the assistant nothing is offered: its number must not be called a person', async () => {
+    const offer = (voice: unknown) => readCallOffer({ FLAGS: flagsOf(button({ number: VOICE.value.number, ways: [] }), voice).asBinding(), SITE_ORIGIN: 'https://www.micronshub.eu', PREVIEW_HOSTNAMES: '' }, new URL('https://www.micronshub.eu/en'));
+    expect(await offer(VOICE)).toMatchObject({ answers: 'assistant' });
+    for (const voice of [null, 'x', { enabled: true }, { enabled: true, value: 'x' }, { ...VOICE, enabled: false }]) expect(await offer(voice), JSON.stringify(voice)).toBeNull();
   });
 
   it("not on a tenant's domain", async () => {

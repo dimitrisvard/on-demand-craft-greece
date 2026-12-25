@@ -16,8 +16,9 @@ import { DAY_MS, nowText, RpcError, runBatch, textArg } from './util';
 
 /** From the token to the start of the call. The token itself lives as long as the longest call. */
 export const GRANT_SECONDS = 120;
-/** A used grant whose call has no row (it was refused) blocks the visitor only so long. */
-const NO_ROW_MS = 60_000;
+/** A used grant whose call has no row (it was refused) or never connected (hung up at once; upkeep closes the row minutes
+ *  later) blocks the visitor only so long. */
+const NOT_CONNECTED_MS = 60_000;
 /** Longer than the longest call. */
 const CALL_MS = 45 * 60_000;
 
@@ -33,8 +34,8 @@ function idle(key: string, params: string[], now: Date): SqlStatement {
   const ago = (ms: number): string => nowText(new Date(now.getTime() - ms));
   return {
     sql: `NOT EXISTS (SELECT 1 FROM "phone_web_grants" b LEFT JOIN "phone_calls" c ON c."call_sid" = b."call_sid" WHERE b."ip_key" = ${key} AND b."used_at" IS NOT NULL `
-      + 'AND ((c."id" IS NULL AND b."used_at" > ?) OR (c."id" IS NOT NULL AND c."ended_at" IS NULL AND b."used_at" > ?)))',
-    params: [...params, ago(NO_ROW_MS), ago(CALL_MS)],
+      + 'AND c."ended_at" IS NULL AND b."used_at" > CASE WHEN c."connected_at" IS NULL THEN ? ELSE ? END)',
+    params: [...params, ago(NOT_CONNECTED_MS), ago(CALL_MS)],
   };
 }
 

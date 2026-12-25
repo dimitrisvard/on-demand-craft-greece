@@ -334,6 +334,7 @@ export const FLAG_REGISTRY = {
     needs: [
       { kind: 'value', field: 'number', first: 'Enter the telephone number visitors should call.' },
       { kind: 'value_format', field: 'number', pattern: /^\+[1-9](?:[\s()/.-]*\d){6,14}$/, first: 'Enter the number with + and the country code, for example +30 and then the number.' },
+      { kind: 'value_format', field: 'number', pattern: /^(?!.*\(\s*0\s*\))/, first: 'Enter the number as it is dialled from abroad, without "(0)".' },
       { kind: 'value', field: 'answered_by', first: 'Choose who answers the number: a person or the AI assistant.' },
       { kind: 'table', table: 'feature_flags', where: { key: 'agent.voice', enabled: true }, when: { field: 'answered_by', includes: 'assistant' }, first: 'Switch the telephone assistant on first, or choose "person".' },
       { kind: 'table', table: 'feature_flags', where: { key: 'agent.voice', enabled: true }, when: { field: 'ways', includes: 'browser' }, first: 'Calls from the browser are answered by the telephone assistant: switch it on first, or take "browser" out.' },

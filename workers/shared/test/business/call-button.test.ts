@@ -17,6 +17,11 @@ describe('callOffer', () => {
     for (const answered_by of [undefined, '', 'nobody']) expect(callOffer(button({ answered_by }), voice())).toBeNull();
   });
 
+  it('a zero in brackets is no number: neither a wrong link nor the number of the assistant as a person', () => {
+    expect(callOffer(button({ number: '+30 (0)210 0000000' }), voice())).toBeNull();
+    expect(phoneNumber('+30 (210) 000-0000')).toBe(VOICE);
+  });
+
   it('a person: the number as it was typed; no browser call unless it was chosen', () => {
     expect(callOffer(button({ number: ' +44 1632 960011 ' }), OFF)).toEqual({ number: OWN, display: '+44 1632 960011', answers: 'person', browser: false });
     expect(callOffer(button({ ways: ['browser'] }), voice())).toMatchObject({ answers: 'person', browser: true });
@@ -45,6 +50,6 @@ it('page languages are those of the website, and nothing else is one', () => {
 });
 
 it('the switch accepts a number exactly when the site would show it', () => {
-  const need = FLAG_REGISTRY['site.call_button'].needs.find((n) => n.kind === 'value_format') as { pattern: RegExp };
-  for (const n of ['+44 1632 960011', '+30 (210) 000-0000', '+441632960011', '441632960011', '+0 1632 960011', '+44', '+44 1632 960011 ext 5', '+4416329600111234567']) expect([n, need.pattern.test(n)]).toEqual([n, phoneNumber(n) !== null]);
+  const needs = FLAG_REGISTRY['site.call_button'].needs.filter((n) => n.kind === 'value_format') as Array<{ pattern: RegExp }>;
+  for (const n of ['+44 1632 960011', '+30 (210) 000-0000', '+441632960011', '441632960011', '+0 1632 960011', '+44', '+44 1632 960011 ext 5', '+4416329600111234567', '+30 (0)210 0000000', '+30 ( 0 ) 210 0000000']) expect([n, needs.every((need) => need.pattern.test(n))]).toEqual([n, phoneNumber(n) !== null]);
 });

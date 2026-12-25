@@ -33,10 +33,11 @@ export interface CallOffer {
   browser: boolean;
 }
 
-/** Spaces and brackets of a number typed by a person are ignored. "+266696687" is "anonymous" on a keypad: networks send
+/** Spaces and brackets of a number typed by a person are ignored. "(0)" is no number: most countries leave that zero out
+ *  when called from abroad, Italy dials it, so the person has to say which. "+266696687" is "anonymous" on a keypad: networks send
  *  it for a hidden number. */
 export function phoneNumber(v: unknown): string | null {
-  const n = typeof v === 'string' ? v.replace(/[\s()/.-]/g, '') : '';
+  const n = typeof v === 'string' && !/\(\s*0\s*\)/.test(v) ? v.replace(/[\s()/.-]/g, '') : '';
   return /^\+[1-9]\d{6,14}$/.test(n) && n !== '+266696687' ? n : null;
 }
 

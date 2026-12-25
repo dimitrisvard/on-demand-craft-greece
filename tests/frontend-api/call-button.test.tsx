@@ -174,6 +174,26 @@ describe('a call from the browser', () => {
     expect(status()).toBe('The call has ended.');
   });
 
+  it('an error of a running call does not end it: the SDK reconnects or raises disconnect', async () => {
+    stubFetch(() => jsonResponse(200, { token: 't' }));
+    await ui(<CallOptions offer={OFFER} />);
+    await click(button('Agree and call'));
+    const [device] = sdk.devices;
+    await act(async () => { device.call('accept'); device.emit('error'); device.call('error'); });
+    expect([status(), device.destroyed, track.stop.mock.calls.length]).toEqual(['You are connected. Please speak.', 0, 0]);
+    await act(async () => device.call('disconnect'));
+    expect([status(), device.destroyed, track.stop.mock.calls.length]).toEqual(['The call has ended.', 1, 1]);
+  });
+
+  it.each(['device', 'call'])('an error of the %s before the call is accepted ends it', async (from) => {
+    stubFetch(() => jsonResponse(200, { token: 't' }));
+    await ui(<CallOptions offer={OFFER} />);
+    await click(button('Agree and call'));
+    const [device] = sdk.devices;
+    await act(async () => (from === 'device' ? device.emit : device.call)('error'));
+    expect([status(), device.destroyed, track.stop.mock.calls.length]).toEqual(['The call could not be connected. Please call the number instead.', 1, 1]);
+  });
+
   it('hanging up while it still connects: no device, microphone off', async () => {
     let answer: (r: Response) => void = () => {};
     stubFetch(() => new Promise((r) => { answer = r; }));
