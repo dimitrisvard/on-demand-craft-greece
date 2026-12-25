@@ -104,11 +104,29 @@ describe('createDraft', () => {
     await expect(createDraft(env, ports, REDDIT)).rejects.toThrow('down');
     ports.db.update = request as never;
     ports.telegram.failNext();
+    // The time to answer starts with the card.
+    ports.clock.set(ports.clock.now().getTime() + DRAFT_TTL_MS - 60_000);
     const d = await createDraft(env, ports, REDDIT);
     expect(d.created).toBe(false);
+    expect(Date.parse(String(row('drafts', d.draft_id).expires_at))).toBe(ports.clock.now().getTime() + DRAFT_TTL_MS);
     expect(row('agent_runs', d.run_id).status).toBe('waiting_human');
     expect(output(d.run_id)).toMatchObject({ draft_id: d.draft_id, draft_mode: 'hand_over', telegram_message_id: null });
   });
+
+  it.each([['pending', {}], ['approved', { channel: 'outreach_email', target_url: 'https://mail.google.com/mail/#drafts/m1', handed_over: true }]] as const)(
+    'the shorter life of a producer (meta.ttl_days) also starts with the card, not with the row (%s)', async (status, over) => {
+      const SHORT: NewDraft = { ...REDDIT, ...over, meta: { ttl_days: 3 } };
+      const update = ports.db.update.bind(ports.db);
+      ports.db.update = (async () => { throw new Error('down'); }) as never;
+      await expect(createDraft(env, ports, SHORT)).rejects.toThrow('down');
+      ports.db.update = update as never;
+      clock.advance(2 * 86_400_000);
+      const d = await createDraft(env, ports, SHORT);
+      expect([d.created, row('drafts', d.draft_id).status, ports.telegram.cards.length]).toEqual([false, status, 1]);
+      expect(Date.parse(String(row('drafts', d.draft_id).expires_at))).toBe(clock.now().getTime() + 3 * 86_400_000);
+      expect(await expireDrafts(ports, new Date(clock.now().getTime() + 3 * 86_400_000 - 1000))).toBe(0);
+      expect(await expireDrafts(ports, new Date(clock.now().getTime() + 3 * 86_400_000 + 1000))).toBe(1);
+    });
 
   it('refuses an empty or too long text, a link that is no web address and an unknown channel', async () => {
     for (const bad of [{ body: ' ' }, { body: 'x'.repeat(10_001) }, { target_url: 'javascript:alert(1)' }, { channel: 'fax' as never }, { dedupe_key: '' }]) {

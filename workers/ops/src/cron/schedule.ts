@@ -23,6 +23,7 @@ export type JobId =
   | 'tenders'
   | 'xometry'
   | 'techpilot'
+  | 'directories'
   | 'content-daily'
   | 'sitemap'
   | 'content-links'
@@ -71,6 +72,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   // Roadmap WP 6.1: the best three open requests of the marketplaces (src/marketplace/shortlist.ts), in the morning in
   // Athens and after the Monday start of gsc-weekly.
   { job: 'techpilot', cron: '40 5 * * *', gate: { flag: 'agent.techpilot' }, action: 'inline' },
+  // Roadmap WP 6.3: the next supplier directories to enter ourselves in (src/directories/), before the weekly report.
+  { job: 'directories', cron: '50 5 * * 1', gate: { flag: 'agent.directories' }, action: 'inline' },
   { job: 'content-daily', cron: '0 7 * * *', gate: { flag: 'agent.content_daily', when: (f) => !sitemapOnly(f) }, action: 'workflow' },
   { job: 'sitemap', cron: '0 9 * * *', gate: { flag: 'agent.content_daily', when: sitemapOnly }, action: 'workflow' },
   // SEO work order 2026-12-15: the link pass over stored articles. Hourly slot, one instance per day

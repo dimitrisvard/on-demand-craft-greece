@@ -330,6 +330,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Test: send a request to yourself with a tick, look at the approval window and the PDF, accept, and check the order.
      "Ask partner for cost" shows the same documents; the partner reads which ones to supply.
   4. Tell us which ones are confirmed, so that FACTS.md F-22 can say so.
+- **C32 Supplier directories:**
+  1. Settings → Automation flags → leads → **Supplier directories**: choose the countries whose buyers should find you, then switch it on.
+     On Mondays you get at most three cards. The cap is 1 USD a month.
+  2. A card brings the text, the address of the website and what the entry costs. Search the directory for Microns Hub first. Read the text,
+     tap **Approve**, open the directory, register and submit yourself. Company data the card lists under "Fill in yourself" is not
+     confirmed anywhere: enter only what is true. Then tap **Mark as submitted**, or **Decline**.
+  3. Read the price on the page again before you confirm, above all where the card says "Not stated".
+  4. When an entry is online: Dashboard → leads → **Supplier directories**, paste its address, **Mark as listed**. With the setting
+     **Look once a week** the system tells you in the weekly report when it is gone.
 - **C29 Radar for new companies:** works together with C27 and uses its countries.
   1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
      (`docs/roadmap/drafts/outreach.md`).
