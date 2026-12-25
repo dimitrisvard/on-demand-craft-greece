@@ -106,6 +106,8 @@ function PortalHeader() {
   const area = useSiteFlag('portal.customer_area').on;
   const office = useIsOffice();
   const items = [...NAV, ...(area ? [PARTS] : []), ...(office ? [CLIENTS] : []), ...(PORTAL_HAS_INVOICES ? [FINANCE] : [])];
+  // Five links leave no room for "New quote" beside them on a tablet: then the second row stays up to 1280px.
+  const long = items.length > 4;
   const link = (item: PortalNavItem, extra = '') => {
     const active = item.match(location.pathname, location.search);
     return (
@@ -134,7 +136,7 @@ function PortalHeader() {
               </picture>
             )}
           </Link>
-          <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className="hidden md:flex items-center gap-1">
+          <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className={`hidden ${long ? 'xl:flex' : 'md:flex'} items-center gap-1`}>
             {items.map((i) => link(i))}
           </nav>
         </div>
@@ -148,8 +150,8 @@ function PortalHeader() {
           <AccountMenu />
         </div>
       </div>
-      {/* Below 768px the same links sit in a second row of the one bar. */}
-      <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className="md:hidden border-t border-mh-rule overflow-x-auto">
+      {/* Below 768px (1280px with five links) the same links sit in a second row of the one bar. */}
+      <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className={`${long ? 'xl:hidden' : 'md:hidden'} border-t border-mh-rule overflow-x-auto`}>
         <div className="mh-wrap flex items-center gap-1 py-1.5">{items.map((i) => link(i))}</div>
       </nav>
     </header>

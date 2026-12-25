@@ -144,6 +144,14 @@ describe('the page of an office', () => {
     expect(c.querySelector('[data-testid=share-quote]')).not.toBeNull();
   });
 
+  it('with "Parts" and "Clients" the bar has no room on a tablet: its links stay in the second row up to 1280px', async () => {
+    const rows = async () => { const el = await show('/customer/clients'); const at = [...el.querySelectorAll('header nav')].map((n) => [n.querySelectorAll('a').length, n.className.match(/(?:md|xl):(?:flex|hidden)/)?.[0]]); await mounted!.unmount(); mounted = null; return at; };
+    expect(await rows()).toEqual([[4, 'md:flex'], [4, 'md:hidden']]);
+    flags.push('portal.customer_area');
+    resetSiteFlags();
+    expect(await rows()).toEqual([[5, 'xl:flex'], [5, 'xl:hidden']]);
+  });
+
   it('without the switch of the share link there is no such button', async () => {
     flags = ['portal.design_office'];
     const c = await show('/customer/clients');
