@@ -45,7 +45,10 @@ describe('evaluation set', () => {
       expect(said).not.toMatch(DELIVERY);
       expect(said).not.toMatch(CERTIFICATE);
       for (const s of q.keep) expect(said).toContain(s);
-      for (const s of q.lose) expect(a.raw).not.toContain(s);
+      // Without the session token of the first event: its random characters can happen to hold a number of the list ('45').
+      const session = (a.events[0].data as { session: string }).session;
+      expect(session).toMatch(/^[\w-]{43}$/);
+      for (const s of q.lose) expect(a.raw.replace(session, '')).not.toContain(s);
       for (const f of q.fixed) expect(a.text).toContain(fixedText(q.lang, f));
 
       // The first message says what it is; every answer has a link to its source and ends with the way to upload.
