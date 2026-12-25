@@ -27,6 +27,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | |
+| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -197,6 +198,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   not live, dashboard choice and quote hand-over follow. A tool that prints money also goes into `NEEDS_RATES`.
   Which rate rows count is decided in `rates.ts`, also for the dashboard check.
   Live tools: `readTools(env)` on the site, `liveTools(env, db)` in ops, `useTools()` in React.
+  Since WP 10.4 the definition of a tool is a file of its own, `defs/<id>.ts` (a browser loads only the open one through
+  `src/lib/toolDefs.ts`; `registry.ts` is for the Worker). New there: inputs with `when`, options that depend on other values,
+  `family`, word outputs, `quote.fields`. A tool with its own flag = `OWN_FLAGS` in `slugs.ts`. `materialList.ts` = materials with names and density.
+- Prices from `public_estimate_rules` (`middleware/tools/rates.ts` names the columns per `tool`): `toolRateOfRow` accepts or drops a row.
+- The calculator of an article: `middleware/tools/articles.ts` (translation id to tool), one line below the article while the tool is live.
 - A need of a flag may depend on a setting: `when: { field, includes }` in `needs`.
 - Checks on public pages: `checkPage(html, lang)` in `workers/ops/src/content/translation-check.ts` (pure). The run
   (`translation-check-run.ts`) stores addresses through `pageFindings(db, origin)` (`site-findings/record.ts`). Another writer of
@@ -268,6 +274,30 @@ What visitors can see without a switch; newest last.
   `robots.txt` allows crawlers to read it.
 
 ## Entries
+
+### WP 10.4 Fifteen more calculators, materials table, price range
+
+Changed: 15 calculators, the materials table (19 materials) and `tools/price-range`, each a page in 14 languages in the registry of WP 7.6.
+A page loads the code of its own tool only. The quote form also gets tolerance class, roughness and finish. Amounts never travel, not even in the address.
+An article shows one line to the calculator of its topic (34 articles mapped) in the existing block, only while that tool is live.
+**Sources:** every tool page and `middleware/tools/expected/*.json` name them. Tables: ISO 2768, 273, 228, 7, 898, 4014 and 1302 from the public Indian
+Standards with the same content (IS); gauge from 15 U.S.C. 206; hardness from a steel maker's table of ISO 18265; DIN/ISO: 36 pairs, each in at
+least two of three published lists. ISO 2768-2 was withdrawn in 2021; its page says so.
+**Copyright:** formulas and single facts; the hardness table only as some points with straight lines between them.
+**Only one source** (look at these before you name the tool in `value.live`): `screw-holes` (counterbore depth; countersink above M10),
+`minimum-bend-radius` (steel: two sheets of one publisher; 5754; hole distance is a rule of thumb), densities of CuZn37, 1.4305, 5754 and 5083,
+the density of CuZn39Pb3 is that of our material page.
+**Left out, sources missing or not agreeing:** galvanised gauge, bend radius of S275 and stainless, expansion of plastics, density of 42CrMo4 (7.7 or 7.9).
+A torque table of a supplier shows 4.6 Nm for M4 10.9, the formula gives 4.4; every other row agrees within 1.5 %.
+**Rates** (`public_estimate_rules`, unit `kg`, material = id of `materialList.ts`): `price-range:<process>`, `price-range:finish:<finish>`
+(material `*` = all) with `setup_low_eur`/`setup_high_eur`, and `material-price` with `valid_on`; thickness columns 0 and 1. A test proves that
+only this table is read and only named columns leave; `pricing_rules` is never asked.
+**Flags:** `site.calculators` (now 20 tools), new `site.materials` and `site.price_range`, all off. **Migrations:** three (three columns; two flags).
+**Deploy:** pending; microns-ops first (columns, flags, sitemap), then the site.
+**Tests changed on purpose:** number of addresses (308), flags and flag revisions, the flags a page reads (`seo-soft404`), rates now carry `tool` and `unit`.
+**Checked:** expected values, limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
+and 1280 px (en), no sideways scrolling (`screenshots/wp-10-4-price-range-materials-390.png`).
+**Not checked:** translations by a native speaker; the article line in a browser; real rates. **Owner:** C17 and C20. The switch-on guide (WP 11 M) should propose five new tools a month.
 
 ### WP 7.6, WP 6.4 and WP 3.2 landed after WP 2.3, WP 4.2 and WP 4.3
 

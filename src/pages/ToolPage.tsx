@@ -158,13 +158,13 @@ const Calculator: React.FC<{ view: ToolView; rates: readonly ToolRate[] }> = ({ 
 
       {charts.map((c, i) => (
         <section key={c.title} id={`table-${i + 1}`} aria-labelledby={`h-table-${i + 1}`} className="mh-section">
-          {/* Column heads as they are: h7 is a shaft, H7 a hole. */}
+          {/* Column heads as they are: h7 is a shaft, H7 a hole. Numbers stay on one line, words may wrap. */}
           <div className="mh-wrap [&_thead_th]:!normal-case [&_dt]:!normal-case">
             <SectionHeading id={`h-table-${i + 1}`} title={c.title} />
             <SpecTable
               caption={c.title}
               columns={c.headers.map((header, k) => ({ key: `c${k}`, header }))}
-              rows={c.rows.map((r) => ({ id: r[0], ...Object.fromEntries(r.map((v, k) => [`c${k}`, <span key={k} className="mh-mono whitespace-nowrap">{v}</span>])) }))}
+              rows={c.rows.map((r) => ({ id: r[0], ...Object.fromEntries(r.map((v, k) => [`c${k}`, <span key={k} className={v.length > 16 ? 'break-words' : 'mh-mono whitespace-nowrap'}>{v}</span>])) }))}
             />
           </div>
         </section>

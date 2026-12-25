@@ -227,6 +227,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
   5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
      questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
+- **C20 More calculators, materials table and price range** (all switched off):
+  1. Add about five calculators a month in C17, not all at once. Read each page in the languages you know before you add it.
+     Before you add **Screw holes** or **Minimum bend radius**, compare a few values with your own tables: some come from one source only.
+  2. Settings → Automation flags → **Materials table**: switch it on when you have read the page. If you want a price band per material, send
+     the lowest and highest price in EUR per kg and the date it holds from. Without it the page shows no price.
+  3. **Price range** stays off until it has rates. Send for each process and material a lowest and a highest price in EUR per kg of raw
+     material and the setup cost per order, the same for each surface finish, and a minimum order value if there is one. Visitors can see
+     these rates, so send round figures, not your internal ones. The page says that the range is not an offer.
 
 ## D. After each deploy (5 minutes)
 
