@@ -70,7 +70,7 @@ export interface FileSize {
 
 export const PARTS_MAX = 100;
 
-const PLASTIC = /pl[aá]sti|\bplast\b|kunststof|plastov|muovi|m[uű]anyag|tworzyw|acetal|polystyr|\b(ps|san|ppsu|pps|pvdf|pbt|pei|ultem|abs|asa|pla|petg?|pa ?6(6|\.6)?|pa ?1[12]|nylon|polyamid[e]?|pom|delrin|peek|pc|polycarbonate?|pmma|acryl\w*|plexiglas|pp|polypropylen\w*|pe|hdpe|pe-?hd|pvc|ptfe|teflon|tpu|resin)\b/i;
+export const PLASTIC = /pl[aá]sti|\bplast\b|kunststof|plastov|muovi|m[uű]anyag|tworzyw|acetal|polystyr|\b(ps|san|ppsu|pps|pvdf|pbt|pei|ultem|abs|asa|pla|petg?|pa ?6(6|\.6)?|pa ?1[12]|nylon|polyamid[e]?|pom|delrin|peek|pc|polycarbonate?|pmma|acryl\w*|plexiglas|pp|polypropylen\w*|pe|hdpe|pe-?hd|pvc|ptfe|teflon|tpu|resin)\b/i;
 const NOT_SAID = new Set(['', 'not-sure', 'not sure', 'unknown', 'other', 'n/a', '-', '?', 'tbd', 'tba', 'any', 'none', 'unbekannt', 'egal']);
 const MODEL_3D = /\.(step|stp|stl|iges|igs|obj|3mf|x_t|x_b|sldprt|ipt|prt|catpart|f3d|jt)$/i;
 const DRAWING = /\.(pdf|dxf|dwg|png|jpe?g|webp|tiff?|bmp|heic|zip)$/i;

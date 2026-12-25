@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0338_nda+459de344b02b',
+  version: '0341_drawing_check+d833728590bf',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -738,6 +738,43 @@ export const SCHEMA: SchemaMeta = {
         { name: 'finished_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    drawing_check_mails: {
+      name: 'drawing_check_mails', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['check_id', 'email']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'check_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+      ],
+    },
+    drawing_checks: {
+      name: 'drawing_checks', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['token_sha256']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'token_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'day', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'ip_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'file_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'file_object', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'kind', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'running\'', json: 'running' } },
+        { name: 'reading', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
+        { name: 'run_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     feature_flags: {
@@ -2825,6 +2862,14 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   drafts: [
     { name: 'drafts_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'drafts_channel_dedupe_key', columns: ['channel', 'dedupe_key'], primary: false, where: null, expression: false },
+  ],
+  drawing_check_mails: [
+    { name: 'drawing_check_mails_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'drawing_check_mails_check_id_email_key', columns: ['check_id', 'email'], primary: false, where: null, expression: false },
+  ],
+  drawing_checks: [
+    { name: 'drawing_checks_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'drawing_checks_token_sha256_key', columns: ['token_sha256'], primary: false, where: null, expression: false },
   ],
   feature_flags: [
     { name: 'feature_flags_pkey', columns: ['key', 'tenant_id'], primary: true, where: null, expression: false },

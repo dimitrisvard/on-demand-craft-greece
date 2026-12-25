@@ -15,6 +15,7 @@
 
 import { escapeHtml } from '../../../middleware/inject';
 import { effectiveLive, NEEDS_RATES, TOOLS_FLAG, isToolId, type ToolId } from '../../../middleware/tools/slugs';
+import { DRAWING_CHECK_FLAG } from '../../../middleware/drawing-check/slugs';
 import type { AreaRate } from '../../../middleware/tools/compute/laserCost';
 import { RATE_COLUMNS, rateOfRow } from '../../../middleware/tools/rates';
 import { rowsOf } from '../../shared/src/auth/postgrest';
@@ -33,9 +34,11 @@ export interface SiteTools {
   rates: readonly AreaRate[];
   /** True when a read failed: something that should be live may be missing. */
   failed: boolean;
+  /** The free drawing check (roadmap WP 10.1, flag site.drawing_check) is live; read with the same KV read. */
+  drawingCheck: boolean;
 }
 
-const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false });
+const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false });
 
 let cached: { at: number; rates: readonly AreaRate[] } | null = null;
 
@@ -56,21 +59,23 @@ async function readRates(env: Env): Promise<readonly AreaRate[] | null> {
 
 /** Rules in the header. Never throws. */
 export async function readTools(env: Env): Promise<SiteTools> {
-  const flags = await readSiteFlags(env, [TOOLS_FLAG]);
+  const flags = await readSiteFlags(env, [TOOLS_FLAG, DRAWING_CHECK_FLAG]);
   if (flags.failed) return { ...NONE, failed: true };
-  if (!flags.on(TOOLS_FLAG)) return NONE;
+  const drawingCheck = flags.on(DRAWING_CHECK_FLAG);
+  if (!flags.on(TOOLS_FLAG)) return drawingCheck ? { ...NONE, drawingCheck } : NONE;
   const wanted = flags.value(TOOLS_FLAG).live;
   const wantsRates = Array.isArray(wanted) && wanted.some((id) => isToolId(id) && NEEDS_RATES.has(id));
   const rates = wantsRates ? await readRates(env).catch(() => null) : [];
-  return { live: effectiveLive(wanted, () => (rates?.length ?? 0) > 0), rates: rates ?? [], failed: rates === null };
+  return { live: effectiveLive(wanted, () => (rates?.length ?? 0) > 0), rates: rates ?? [], failed: rates === null, drawingCheck };
 }
 
 /** Head tags for the React pages while a tool is live, else ''. mh-tools (every page): the live ids, also the sign for
- *  the menu link. mh-tool-rates (calculator pages, only with rates): the rates. */
+ *  the menu link. mh-drawing-check: the free drawing check is live (menu link and page). mh-tool-rates (calculator pages, only with rates): the rates. */
 export function toolsHead(tools: SiteTools, withRates: boolean): string {
-  if (tools.live.length === 0) return '';
+  const check = tools.drawingCheck ? '  <meta name="mh-drawing-check" content="on" />\n' : '';
+  if (tools.live.length === 0) return check;
   const rates = withRates && tools.live.some((id) => NEEDS_RATES.has(id)) ? `  <meta name="mh-tool-rates" content="${escapeHtml(JSON.stringify(tools.rates))}" />\n` : '';
-  return `  <meta name="mh-tools" content="${tools.live.join(' ')}" />\n${rates}`;
+  return `  <meta name="mh-tools" content="${tools.live.join(' ')}" />\n${rates}${check}`;
 }
 
 /** GET /api/tools (rules in the header). */

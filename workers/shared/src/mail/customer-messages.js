@@ -10,6 +10,7 @@
 //                                                the requested portal link (portal_link)
 //   - workers/ops/src/data-plane/auth/access-page.ts  the page behind a portal link (access_page)
 //   - workers/ops/src/nda/  copy of an accepted non-disclosure agreement (nda_accepted) and its PDF (nda_pdf)
+//   - workers/ops/src/drawing-check/              the mail with the result of a free drawing check (drawing_check)
 //   - workers/ops/src/outcomes/                  closing question of a quote: the four answers under the mail and the
 //                                                 page behind each answer link (quote_reason, roadmap WP 2.3)
 //   - api/emails.js (run by the site Worker)      contact-form auto-reply (contact_reply), quote sent from the
@@ -191,6 +192,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Too many attempts. Wait a minute and try again.',
       script: 'Turn on JavaScript in your browser to open this link.',
     },
+    drawing_check: {
+      subject: 'Result of your drawing check',
+      intro: 'You asked for the result of your free drawing check on our website. It is attached as a PDF.',
+      first_check: 'It is a first check by software, not an approval of the drawing.',
+      next: 'If you would like a quote, reply to this e-mail with your drawing or use the quote form on our website.',
+      not_you: 'If you did not ask for this, you can ignore this e-mail. The result is deleted after one day.',
+    },
     nda_accepted: {
       subject: 'Your accepted non-disclosure agreement',
       intro: 'On {date} someone entered this e-mail address on www.micronshub.eu and accepted our non-disclosure agreement.',
@@ -364,6 +372,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Pokud pro tuto adresu máme poptávku nebo účet, nový odkaz je na cestě k Vám.',
       busy: 'Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.',
       script: 'Pro otevření odkazu zapněte v prohlížeči JavaScript.',
+    },
+    drawing_check: {
+      subject: 'Výsledek kontroly výkresu',
+      intro: 'Na našem webu jste požádali o výsledek bezplatné kontroly výkresu. Najdete ho v příloze jako PDF.',
+      first_check: 'Je to první kontrola softwarem, ne schválení výkresu.',
+      next: 'Pokud chcete nabídku, odpovězte na tento e-mail a přiložte výkres, nebo použijte poptávkový formulář na našem webu.',
+      not_you: 'Pokud jste o to nežádali, e-mail můžete ignorovat. Výsledek po jednom dni smažeme.',
     },
     nda_accepted: {
       subject: 'Vaše přijatá dohoda o mlčenlivosti',
@@ -539,6 +554,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'For mange forsøg. Vent et minut, og prøv igen.',
       script: 'Slå JavaScript til i din browser for at åbne linket.',
     },
+    drawing_check: {
+      subject: 'Resultat af dit tegningstjek',
+      intro: 'Du har bedt om resultatet af dit gratis tegningstjek på vores hjemmeside. Det er vedhæftet som PDF.',
+      first_check: 'Det er et første tjek udført af software, ikke en godkendelse af tegningen.',
+      next: 'Hvis du ønsker et tilbud, kan du svare på denne e-mail med din tegning eller bruge tilbudsformularen på vores hjemmeside.',
+      not_you: 'Hvis du ikke har bedt om dette, kan du se bort fra e-mailen. Resultatet slettes efter en dag.',
+    },
     nda_accepted: {
       subject: 'Din accepterede fortrolighedsaftale',
       intro: 'Den {date} blev denne e-mailadresse indtastet på www.micronshub.eu, og vores fortrolighedsaftale blev accepteret.',
@@ -712,6 +734,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Wenn uns zu dieser Adresse eine Anfrage oder ein Konto vorliegt, ist ein neuer Link unterwegs zu Ihnen.',
       busy: 'Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.',
       script: 'Aktivieren Sie JavaScript in Ihrem Browser, um diesen Link zu öffnen.',
+    },
+    drawing_check: {
+      subject: 'Ergebnis Ihres Zeichnungschecks',
+      intro: 'Sie haben auf unserer Website das Ergebnis Ihres kostenlosen Zeichnungschecks angefordert. Es ist als PDF angehängt.',
+      first_check: 'Es ist eine erste Prüfung durch Software, keine Freigabe der Zeichnung.',
+      next: 'Wenn Sie ein Angebot möchten, antworten Sie mit Ihrer Zeichnung auf diese E-Mail oder nutzen Sie das Anfrageformular auf unserer Website.',
+      not_you: 'Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren. Das Ergebnis wird nach einem Tag gelöscht.',
     },
     nda_accepted: {
       subject: 'Ihre angenommene Geheimhaltungsvereinbarung',
@@ -887,6 +916,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Demasiados intentos. Espere un minuto y vuelva a intentarlo.',
       script: 'Active JavaScript en su navegador para abrir este enlace.',
     },
+    drawing_check: {
+      subject: 'Resultado de la revisión de su plano',
+      intro: 'Ha pedido en nuestra web el resultado de la revisión gratuita de su plano. Lo adjuntamos en PDF.',
+      first_check: 'Es una primera revisión hecha por software, no una aprobación del plano.',
+      next: 'Si desea un presupuesto, responda a este correo con su plano o use el formulario de nuestra web.',
+      not_you: 'Si no lo ha pedido usted, puede ignorar este correo. El resultado se borra después de un día.',
+    },
     nda_accepted: {
       subject: 'Su acuerdo de confidencialidad aceptado',
       intro: 'El {date} alguien introdujo esta dirección de correo en www.micronshub.eu y aceptó nuestro acuerdo de confidencialidad.',
@@ -1060,6 +1096,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Jos meillä on tälle osoitteelle tarjouspyyntö tai tili, uusi linkki on matkalla sinulle.',
       busy: 'Liian monta yritystä. Odota minuutti ja yritä uudelleen.',
       script: 'Ota JavaScript käyttöön selaimessasi, jotta voit avata linkin.',
+    },
+    drawing_check: {
+      subject: 'Piirustustarkistuksesi tulos',
+      intro: 'Pyysit sivustollamme maksuttoman piirustustarkistuksen tulosta. Se on liitteenä PDF-tiedostona.',
+      first_check: 'Se on ohjelmiston tekemä alustava tarkistus, ei piirustuksen hyväksyntä.',
+      next: 'Jos haluat tarjouksen, vastaa tähän viestiin ja liitä piirustus mukaan tai käytä sivustomme tarjouslomaketta.',
+      not_you: 'Jos et pyytänyt tätä, voit jättää viestin huomiotta. Tulos poistetaan vuorokauden kuluttua.',
     },
     nda_accepted: {
       subject: 'Hyväksymäsi salassapitosopimus',
@@ -1235,6 +1278,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Trop de tentatives. Patientez une minute, puis réessayez.',
       script: 'Activez JavaScript dans votre navigateur pour ouvrir ce lien.',
     },
+    drawing_check: {
+      subject: 'Résultat de la vérification de votre plan',
+      intro: 'Vous avez demandé sur notre site le résultat de la vérification gratuite de votre plan. Il est joint en PDF.',
+      first_check: 'C’est une première vérification par un logiciel, pas une validation du plan.',
+      next: 'Si vous souhaitez un devis, répondez à cet e-mail avec votre plan ou utilisez le formulaire de devis sur notre site.',
+      not_you: 'Si vous n’avez rien demandé, vous pouvez ignorer cet e-mail. Le résultat est supprimé après un jour.',
+    },
     nda_accepted: {
       subject: 'Votre accord de confidentialité accepté',
       intro: 'Le {date}, cette adresse e-mail a été saisie sur www.micronshub.eu et notre accord de confidentialité a été accepté.',
@@ -1408,6 +1458,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Ha ehhez a címhez tartozik nálunk ajánlatkérés vagy fiók, az új hivatkozás már úton van Önhöz.',
       busy: 'Túl sok próbálkozás. Várjon egy percet, majd próbálja újra.',
       script: 'A hivatkozás megnyitásához kapcsolja be a JavaScriptet a böngészőjében.',
+    },
+    drawing_check: {
+      subject: 'A rajzellenőrzés eredménye',
+      intro: 'Honlapunkon az ingyenes rajzellenőrzés eredményét kérte. PDF-ben csatoltuk.',
+      first_check: 'Ez egy szoftver által végzett első ellenőrzés, nem a rajz jóváhagyása.',
+      next: 'Ha ajánlatot szeretne, válaszoljon erre az e-mailre a rajzzal együtt, vagy használja a honlapunkon az ajánlatkérő űrlapot.',
+      not_you: 'Ha nem Ön kérte, hagyja figyelmen kívül ezt az e-mailt. Az eredményt egy nap után töröljük.',
     },
     nda_accepted: {
       subject: 'Az Ön által elfogadott titoktartási megállapodás',
@@ -1583,6 +1640,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Troppi tentativi. Attenda un minuto e riprovi.',
       script: 'Attivi JavaScript nel browser per aprire questo link.',
     },
+    drawing_check: {
+      subject: 'Risultato del controllo del disegno',
+      intro: 'Ha chiesto sul nostro sito il risultato del controllo gratuito del disegno. Lo trova allegato in PDF.',
+      first_check: 'È un primo controllo fatto da un software, non un’approvazione del disegno.',
+      next: 'Se desidera un preventivo, risponda a questa e-mail con il disegno o usi il modulo sul nostro sito.',
+      not_you: 'Se non lo ha chiesto Lei, può ignorare questa e-mail. Il risultato viene cancellato dopo un giorno.',
+    },
     nda_accepted: {
       subject: 'Il Suo accordo di riservatezza accettato',
       intro: 'Il {date} qualcuno ha inserito questo indirizzo e-mail su www.micronshub.eu e ha accettato il nostro accordo di riservatezza.',
@@ -1756,6 +1820,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Hvis vi har en forespørsel eller en konto på denne adressen, er en ny lenke på vei til deg.',
       busy: 'For mange forsøk. Vent et minutt, og prøv igjen.',
       script: 'Slå på JavaScript i nettleseren for å åpne lenken.',
+    },
+    drawing_check: {
+      subject: 'Resultatet av tegningssjekken din',
+      intro: 'Du ba om resultatet av den gratis tegningssjekken på nettstedet vårt. Det er vedlagt som PDF.',
+      first_check: 'Det er en første sjekk utført av programvare, ikke en godkjenning av tegningen.',
+      next: 'Hvis du ønsker et tilbud, kan du svare på denne e-posten med tegningen din eller bruke tilbudsskjemaet på nettstedet vårt.',
+      not_you: 'Hvis du ikke har bedt om dette, kan du se bort fra e-posten. Resultatet slettes etter én dag.',
     },
     nda_accepted: {
       subject: 'Din godtatte taushetsavtale',
@@ -1931,6 +2002,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Te veel pogingen. Wacht een minuut en probeer het opnieuw.',
       script: 'Zet JavaScript aan in uw browser om deze link te openen.',
     },
+    drawing_check: {
+      subject: 'Resultaat van uw tekeningcheck',
+      intro: 'U vroeg op onze website om het resultaat van uw gratis tekeningcheck. Het is als pdf bijgevoegd.',
+      first_check: 'Dit is een eerste controle door software, geen goedkeuring van de tekening.',
+      next: 'Wilt u een offerte, beantwoord deze e-mail dan met uw tekening of gebruik het offerteformulier op onze website.',
+      not_you: 'Hebt u hier niet om gevraagd, dan kunt u deze e-mail negeren. Het resultaat wordt na één dag verwijderd.',
+    },
     nda_accepted: {
       subject: 'Uw geaccepteerde geheimhoudingsovereenkomst',
       intro: 'Op {date} is dit e-mailadres ingevuld op www.micronshub.eu en is onze geheimhoudingsovereenkomst geaccepteerd.',
@@ -2104,6 +2182,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Jeśli mamy zapytanie lub konto z tym adresem, nowy link jest już w drodze.',
       busy: 'Zbyt wiele prób. Prosimy odczekać minutę i spróbować ponownie.',
       script: 'Aby otworzyć ten link, prosimy włączyć JavaScript w przeglądarce.',
+    },
+    drawing_check: {
+      subject: 'Wynik sprawdzenia rysunku',
+      intro: 'Na naszej stronie poproszono o wynik bezpłatnego sprawdzenia rysunku. Wynik jest w załączonym pliku PDF.',
+      first_check: 'To wstępne sprawdzenie przez program, a nie zatwierdzenie rysunku.',
+      next: 'Jeśli potrzebna jest wycena, prosimy odpowiedzieć na ten e-mail z rysunkiem lub skorzystać z formularza na naszej stronie.',
+      not_you: 'Jeśli to nie była Państwa prośba, można zignorować ten e-mail. Wynik usuwamy po jednym dniu.',
     },
     nda_accepted: {
       subject: 'Zaakceptowana umowa o zachowaniu poufności',
@@ -2279,6 +2364,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Demasiadas tentativas. Aguarde um minuto e tente novamente.',
       script: 'Ative o JavaScript no seu navegador para abrir esta ligação.',
     },
+    drawing_check: {
+      subject: 'Resultado da verificação do seu desenho',
+      intro: 'Pediu no nosso site o resultado da verificação gratuita do seu desenho. Segue em anexo em PDF.',
+      first_check: 'É uma primeira verificação feita por software, não uma aprovação do desenho.',
+      next: 'Se quiser um orçamento, responda a este e-mail com o seu desenho ou use o formulário no nosso site.',
+      not_you: 'Se não pediu isto, pode ignorar este e-mail. O resultado é apagado após um dia.',
+    },
     nda_accepted: {
       subject: 'O seu acordo de confidencialidade aceite',
       intro: 'Em {date}, alguém introduziu este endereço de e-mail em www.micronshub.eu e aceitou o nosso acordo de confidencialidade.',
@@ -2452,6 +2544,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Om vi har en förfrågan eller ett konto med den här adressen är en ny länk på väg till dig.',
       busy: 'För många försök. Vänta en minut och försök igen.',
       script: 'Slå på JavaScript i webbläsaren för att öppna länken.',
+    },
+    drawing_check: {
+      subject: 'Resultat av din ritningskontroll',
+      intro: 'Du bad om resultatet av din kostnadsfria ritningskontroll på vår webbplats. Det är bifogat som PDF.',
+      first_check: 'Det är en första kontroll av ett program, inte ett godkännande av ritningen.',
+      next: 'Om du vill ha en offert kan du svara på det här mejlet med din ritning eller använda offertformuläret på vår webbplats.',
+      not_you: 'Om du inte har bett om det här kan du bortse från mejlet. Resultatet raderas efter en dag.',
     },
     nda_accepted: {
       subject: 'Ditt godkända sekretessavtal',

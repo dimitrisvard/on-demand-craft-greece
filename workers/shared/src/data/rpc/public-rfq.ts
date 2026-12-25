@@ -23,7 +23,9 @@
 import { MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
 import { hookedInsert, type HookContext } from '../hooks';
 import type { RpcContext, RpcSpec } from './registry';
+import { CHECK_TOKEN_RE } from '../../business/drawing-check';
 import { UUID_RE } from '../../business/nda';
+import { sha256Hex } from '../../sha256';
 import { rfqAttribution, type LeadChannel } from '../../business/attribution';
 import { eventKey } from '../../business/events';
 import type { SqlStatement, SqlValue } from '../types';
@@ -322,10 +324,19 @@ export const createPublicRfq: RpcSpec = {
         params: [w.id, nowText(rc.now), payload.nda_acceptance],
       });
     }
+    // Sent from the result page of the free drawing check (roadmap WP 10.1); an unknown or expired token links nothing.
+    const check = typeof payload.drawing_check === 'string' && CHECK_TOKEN_RE.test(payload.drawing_check) ? payload.drawing_check : null;
+    if (check !== null) {
+      w.statements.push({
+        sql: 'UPDATE "drawing_checks" SET "rfq_id" = ? WHERE "token_sha256" = ? AND "rfq_id" IS NULL AND "expires_at" > ? RETURNING "id"',
+        params: [w.id, await sha256Hex(check), nowText(rc.now)],
+      });
+    }
     const results = await runBatch(rc.driver, w.statements);
     const row = results[w.rfqIndex].rows[0];
     if (!row) throw new Error('create_public_rfq: the RFQ insert returned no row');
-    reportNewRfq(rc, String(row.id), payload, 'web_form');
+    const checked = check !== null && results[results.length - 1].rows.length > 0;
+    reportNewRfq(rc, String(row.id), payload, checked ? 'drawing_check' : 'web_form');
     const answer = { id: row.id, rfq_number: row.rfq_number };
     return [p.kind === 'anon' ? answer : { ...answer, customer_id: row.customer_id ?? null }];
   },

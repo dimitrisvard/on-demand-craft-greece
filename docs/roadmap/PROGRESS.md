@@ -27,6 +27,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
+| 24 | WP 10.1 Free drawing check | built, reading quality not measured (C23) | |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
@@ -281,6 +282,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `src/components/quote-form/ndaVisit.ts`; the request's agreement: table `nda_requests`.
 - A visitor's name that we print or mail: `cleanPartyText()` in `workers/shared/src/business/nda.ts` (one line, only signs the PDF font has, no links;
   a bare domain such as `example.com` is a link too: `hasWebAddress()` in `business/web-address.ts`).
+- **Free drawing check (WP 10.1):** prompt fields → `checkResult(reading)` in `workers/shared/src/business/drawing-check-rules.ts`: pure,
+  cleans every read text and gives codes only; the sentences are in `middleware/drawing-check/i18n/`. A new point = its code in
+  `MISSING_CODES` or `PRICE_CODES`, a rule with its source, one sentence in 14 languages and a drawing that plants it in `workers/ops/eval/drawing-check/drawings.ts`.
+- Read files with another prompt: `readFiles(ports, {files, prompt, meta})` in `workers/ops/src/rfq-suggest/read.ts` (`readDrawings` uses it).
+  How much text a PDF would cost: `pdfTextBytes()` in `ops/src/drawing-check/pdf-text-size.ts`.
+- Tool pages with a flag of their own beside the calculators: `toolMenuLinks()` (`middleware/renderers/tools.ts`), `toolLinks(lang)` (`src/lib/tools.ts`),
+  `liveTools()` (ops, sitemap). A file taken from a page to the quote form: `src/components/quote-form/drawingVisit.ts`.
+- SHA-256 as hex in every Worker: `sha256Hex()` in `workers/shared/src/sha256.ts`.
 - A public route of microns-site that reads a body: `readBodyCapped(request, limit)` in `workers/site/src/api/body.ts`.
 
 ## Unflagged public changes
@@ -305,6 +314,29 @@ What visitors can see without a switch; newest last.
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 
 ## Entries
+
+### WP 10.1 Free drawing check
+
+- **Page** `/en/tools/drawing-check` (own address in 14 languages): one PDF or photo in, two lists out, "Missing or unclear" and "What may
+  raise the price", one sentence each. Unsure = "please check". Then "Get a quote with this drawing" (form opens with the file and the surely read
+  values) and "E-mail me this as a PDF" (one per check and address, at most 3 addresses per check and 3 mails per address and day; unticked news box).
+- **The model only reads:** the schema has fields and confidences, no judgement. The rules are in code; read text is cut to known forms
+  (a grade, a thread, a scale), so a sentence, link or HTML on a drawing cannot reach the page, PDF or mail.
+- **Before a model call:** Turnstile (refuses without its secret), burst limit, kind and size by content, one running check per file, per visitor and
+  day, per day, monthly cap (counts a reservation at the start), at most 5 pages, no password, amount of text. At the cap the page offers the quote form.
+- **Deletion:** file, result and mail address after one day by the 10-minute job, also with the flag off; after a quote request the copy goes at
+  the next run and the request has its own. A file that could not be deleted is tried again.
+- **Reading quality and cost per check: NOT MEASURED.** No model access here. The set has 26 own drawings with planted gaps; with a
+  simulated reader (patterns over the text) all 44 gaps are found, which proves the path and the rules, not the 90 % of the plan. Run
+  `npm run eval:drawings:live` (`workers/ops/eval/README.md`) and enter both figures here before switching on.
+- **Checked:** tests for limits, deletion through the job, orders on a drawing, off = unknown address, 14 languages. In Chromium at 390 px with the
+  real page, both endpoints and SQLite: check, mail, quote request, deletion, cap, off (`screenshots/wp-10-1-*.png`); reader, Turnstile and mail were stubbed.
+- **Not checked:** a real model answer, workerd with real R2, a real phone, the 13 translations by native speakers.
+- **Sources read 25 Dec 2026:** page and picture limits of the AI service; the rule for small inside radii (Sandvik Coromant). Each rule names its source.
+- **Double opt-in:** the box stores a consent like the one of the quote form; the confirming mail comes with the newsletter (WP 5.3).
+- **Flag:** `site.drawing_check` off. **Migrations:** 0341 (two tables), 0342 (flag row). **Deploy:** pending; ops first, then site.
+- **Tests changed on purpose:** counts of tables, flags and RPCs; the page flags are read with one more name in the same KV read.
+- **Owner:** `OWNER-TASKS.md` C23; privacy text `drafts/privacy-drawing-check.md`.
 
 ### WP 2.5 and WP 2.6 landed after WP 7.2
 

@@ -284,6 +284,9 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   nda_texts: SERVER,
   nda_acceptances: STAFF_READ,
   nda_requests: STAFF_READ,
+  // Roadmap WP 10.1: free drawing checks and the mails with their results, one day long (server only).
+  drawing_checks: SERVER,
+  drawing_check_mails: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

@@ -8,14 +8,18 @@
 //   - `ready` tells "not known yet" from "not live", `failed` tells "could not be asked" from "not live": a page shows the
 //     404 page (noindex) only for the latter. After a failure what the page itself said stays valid, without a tool whose
 //     rates are missing.
-//   - Menus never ask: the Worker puts <meta name="mh-tools"> into the page while a tool is live (toolsInMenu).
+//   - Menus never ask: the Worker puts <meta name="mh-tools"> into the page while a tool is live (toolsInMenu),
+//     and mh-drawing-check while the free drawing check is (toolLinks).
 //   - Entered values travel in the address of the quote page (?calc=<id>&<field>=<value>): numbers and list ids only,
 //     checked again with the registry before they reach the form. The registry (tables, formulas) is loaded by the pages
 //     and the hand-over only, never by the header.
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { DRAWING_CHECK_SLUGS } from '../../middleware/drawing-check/slugs';
+import { DRAWING_CHECK_NAV, TOOLS_NAV } from '../../middleware/nav';
 import type { AreaRate } from '../../middleware/tools/compute/laserCost';
 import { isToolId, NEEDS_RATES, type ToolId } from '../../middleware/tools/slugs';
 import type { ToolsText } from '../../middleware/tools/types';
+import type { Lang } from '../../middleware/types';
 
 export const TOOLS_URL = '/api/tools';
 const TIMEOUT_MS = 4000;
@@ -104,6 +108,14 @@ export function resetTools(): void {
 /** True when the page came with the sign that at least one calculator is live. */
 export function toolsInMenu(): boolean {
   return metaOf('mh-tools') !== '';
+}
+
+/** The links of the live tools for a menu; `path` without the language folder, as in design/nav.ts. */
+export function toolLinks(lang: string): Array<{ path: string; key: string; label: string }> {
+  return [
+    ...(toolsInMenu() ? [TOOLS_NAV] : []),
+    ...(metaOf('mh-drawing-check') !== '' && lang in DRAWING_CHECK_SLUGS ? [{ path: `/tools/${DRAWING_CHECK_SLUGS[lang as Lang]}`, ...DRAWING_CHECK_NAV }] : []),
+  ];
 }
 
 // ---- texts ----

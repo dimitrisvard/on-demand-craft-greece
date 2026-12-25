@@ -3,13 +3,21 @@
 // in value.live, and for a cost estimate at least one usable active row of public_estimate_rules (rates.ts). Whatever cannot be
 // read counts as not live.
 
+import { DRAWING_CHECK_FLAG } from '../../../../middleware/drawing-check/slugs';
 import { RATE_COLUMNS, rateOfRow } from '../../../../middleware/tools/rates';
 import { effectiveLive, NEEDS_RATES, isToolId, TOOLS_FLAG, type ToolId } from '../../../../middleware/tools/slugs';
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
+import type { LivePage } from './sitemap-xml';
 
-export async function liveTools(env: OpsEnv, db: Db): Promise<ToolId[]> {
+/** The calculators, then the free drawing check (roadmap WP 10.1), which has a flag of its own. */
+export async function liveTools(env: OpsEnv, db: Db): Promise<LivePage[]> {
+  const check: LivePage[] = (await readFlag(env, DRAWING_CHECK_FLAG)).enabled ? ['drawing-check'] : [];
+  return [...(await liveCalculators(env, db)), ...check];
+}
+
+async function liveCalculators(env: OpsEnv, db: Db): Promise<ToolId[]> {
   const flag = await readFlag(env, TOOLS_FLAG);
   if (!flag.enabled) return [];
   const wanted = Array.isArray(flag.value.live) ? flag.value.live.filter(isToolId) : [];

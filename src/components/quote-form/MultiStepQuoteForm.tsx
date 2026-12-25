@@ -29,12 +29,15 @@ import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } f
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import NdaBox, { type NdaParty } from './NdaBox';
 import { acceptedNda } from './ndaVisit';
+import { checkedDrawing, checkTokenFor, dropCheckedDrawing } from './drawingVisit';
 import { QuoteSummary } from './QuoteSummary';
 import { buildSchemas, errorsFromYup, type StepKey } from './validation';
 import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
 
 // Values of a calculator in the address (roadmap WP 7.6); nothing is loaded without them.
 const CalculatorPrefill = lazy(() => import('./CalculatorPrefill'));
+// The drawing of the free drawing check (roadmap WP 10.1); only after its button was pressed in this visit.
+const DrawingPrefill = lazy(() => import('./DrawingPrefill'));
 
 const initialValues: FormValues = {
   // Contact (step 2)
@@ -115,6 +118,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const draftKey = skipCompanyStep ? DRAFT_KEY_PORTAL : DRAFT_KEY_PUBLIC;
   const [restored, setRestored] = useState<FormValues | null>(() => parseDraft(readStorage(draftKey), initialValues, Date.now()));
   const [fromCalculator] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('calc'));
+  const [fromDrawingCheck] = useState(() => !skipCompanyStep && checkedDrawing() !== null);
   const [formKey, setFormKey] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
   const [prefillValues, setPrefillValues] = useState<Partial<typeof initialValues> | null>(null);
@@ -420,6 +424,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       // Create the RFQ via a SECURITY DEFINER RPC. Number generation, insertion
       // and parts_details assembly all happen server-side, so the public quote
       // form needs no direct access to the rfqs table under RLS.
+      // While the file of the drawing check is in the request: its copy there is deleted, this request has its own.
+      const checkToken = checkTokenFor(values.parts.flatMap((p) => p.files ?? []));
       const payload = {
         company_name: values.companyName.trim(),
         vat_id: values.vatId,
@@ -447,6 +453,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         parts: partsDetails,
         // Accepted in this visit; only possible while quote.nda is on.
         ...(acceptedNda() ? { nda_acceptance: acceptedNda()?.id } : {}),
+        ...(checkToken ? { drawing_check: checkToken } : {}),
         ...(marketingBox && values.marketingOptIn === true ? { marketing_opt_in: true } : {}),
       };
       const send = async (token: string | null) => {
@@ -467,6 +474,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       }
 
       const rfqRow = Array.isArray(rpcResult) ? rpcResult[0] : rpcResult;
+      if (rfqRow?.id) dropCheckedDrawing();
       if (!rfqRow?.id) {
         throw new Error('RFQ creation did not return an id');
       }
@@ -618,6 +626,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
             <Form noValidate>
               <DraftAutosave values={values} storageKey={draftKey} enabled={!isSubmitting} />
               {fromCalculator && <Suspense fallback={null}><CalculatorPrefill /></Suspense>}
+              {fromDrawingCheck && <Suspense fallback={null}><DrawingPrefill /></Suspense>}
 
               <nav aria-label={t('mh_quote_steps_label', 'Quote steps')} className="mb-6 rounded-[10px] border border-mh-rule bg-white px-4 py-3 sm:px-5">
                 <p className="m-0 mb-2 text-[14px] font-semibold text-mh-muted sm:hidden">

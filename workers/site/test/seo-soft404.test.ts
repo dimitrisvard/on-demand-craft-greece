@@ -144,8 +144,8 @@ describe('seo.strict_404 off (default): shadow mode', () => {
   it('reads the flag from KV FLAGS with the SEO_STRICT_404 var as fallback', async () => {
     const off = await runWorker('/en/zz-parity-404', { emptyForUnknown: true, flags: flagsWith(null) });
     expect(off.result).toBeNull();
-    // site.calculators (WP 7.6) decides on every rendered page whether the menu shows the calculators
-    expect(off.flags.gets).toEqual(['site.calculators', 'seo.strict_404']);
+    // site.calculators (WP 7.6) and site.drawing_check (WP 10.1) decide on every rendered page which links the menu shows
+    expect(off.flags.gets).toEqual(['site.calculators', 'site.drawing_check', 'seo.strict_404']);
   });
 
   it('no would_404 for client routes, documents, and non-language paths', async () => {

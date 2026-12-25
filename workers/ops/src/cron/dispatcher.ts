@@ -37,6 +37,8 @@
 //                 still runs (the quote's own await-cad timeout covers a thread that missed the final state)
 //   chat_cleanup  rpc chat_cleanup: conversations of the website assistant after the retention period, old address
 //                 counters, turns a stopped Worker left open. Not gated: it runs with agent.chat off, too
+//   drawing_checks  files, results and mail rows of the free drawing check after one day (src/drawing-check/). Not
+//                 gated: it runs with site.drawing_check off, too
 //   poller        cron/gmail-poller.ts (its own run row, agent quote.reply_poller), last, so every other job of the
 //                 tick has finished before it reads mail
 // Rules
@@ -58,6 +60,7 @@ import type { Db } from '../db/postgrest';
 import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
 import { startIntakeFor } from '../entrypoints/mail-ingest';
+import { cleanChecks } from '../drawing-check/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { deliverPending } from '../nda/index';
 import { releaseHeld } from '../notify/digest';
@@ -102,6 +105,7 @@ export interface DispatcherReport {
   nda_mails: number;
   cad_dead_lettered: number;
   chats_deleted: number;
+  drawing_checks_deleted: number;
   errors: string[];
 }
 
@@ -362,7 +366,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, drawing_checks_deleted: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -378,6 +382,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['nda_mails', async () => { report.nda_mails = await deliverPending(env, ports, now); }],
     ['suggest', async () => { report.suggestions_queued = await queueSuggestions(env, ports, now); }],
     ['chat_cleanup', async () => { report.chats_deleted = Number((await ports.db.rpc<{ sessions_deleted?: number }>('chat_cleanup', { p_now: now.toISOString() }))?.sessions_deleted ?? 0); }],
+    ['drawing_checks', async () => { report.drawing_checks_deleted = await cleanChecks(ports.db, env.PRIVATE_FILES, now); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {
       const p = await gmailPollerTick(env, controller, { ports });

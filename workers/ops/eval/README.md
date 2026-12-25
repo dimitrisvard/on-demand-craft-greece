@@ -28,3 +28,15 @@ at least 0.7, the auto-accept threshold), failures by code, tokens and cost. `EV
 metrics as JSON; `EVAL_BASELINE=<file>` fails the run when a prompt's ok rate or field accuracy drops by more than
 2 points against that earlier report. A new prompt version or model ships only with no such regression on the
 same set; the PR states the numbers only.
+
+## Free drawing check (roadmap WP 10.1)
+
+`eval/drawing-check/drawings.ts` makes 26 own drawings with known gaps and price points; `score.ts` compares.
+
+| Command (in `workers/ops`) | Reader | Network | What it says |
+|---|---|---|---|
+| `npm run eval:drawings` | patterns over the text of these PDFs | none | the path from file to result works; NOT how well a model reads |
+| `npm run eval:drawings:live` | the real prompt | the AI Gateway (`EVAL_GATEWAY_BASE_URL`, `AI_GATEWAY_TOKEN`) | the figures of the acceptance criteria: at least 90 % of the planted gaps found, at most one false "missing" per drawing, cost per check |
+
+`EVAL_DRAWINGS_OUT=<folder>` writes the PDFs there as well. Run it again after every new version of the prompt
+`drawing_check/read` and after a change of the model.

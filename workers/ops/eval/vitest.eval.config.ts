@@ -10,7 +10,8 @@ export default defineConfig({
   plugins: [wranglerRules()],
   resolve: base.resolve,
   test: {
-    include: ['eval/*.eval.ts'],
+    // The drawings of the free drawing check are a set of their own (npm run eval:drawings).
+    include: [process.env.EVAL_SET === 'drawings' ? 'eval/drawing-check/*.eval.ts' : 'eval/*.eval.ts'],
     environment: 'node',
     server: base.test?.server,
     testTimeout: 600_000,

@@ -11,7 +11,7 @@ import { buildSitemapXml } from '../../src/content/sitemap-xml';
 import { D1Db } from '../../src/db/d1';
 import type { OpsHono } from '../../src/env';
 import { createAgentAdminHandlers } from '../../src/routes/agent-admin';
-import { agentBindings, agentPorts } from '../helpers/agent-env';
+import { agentBindings, agentPorts, FakeKV } from '../helpers/agent-env';
 import { opsCall, opsEnv } from '../helpers/ops';
 
 const ADMIN: Principal = { class: 'ADMIN', uid: '1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', roles: ['admin'] };
@@ -100,5 +100,21 @@ describe('sitemap', () => {
     expect(two.materialUrls - none.materialUrls).toBe(42);
     expect(two.xml).toContain('<loc>https://www.micronshub.eu/de/tools/blechgewicht-berechnen</loc>');
     expect(two.xml).not.toContain('laser-cutting-cost');
+  });
+
+  it('the free drawing check (roadmap WP 10.1) is listed in 14 languages while its own switch is on, without the index of the calculators', async () => {
+    const s = setup();
+    expect(await s.db.select('feature_flags', { columns: 'enabled', filters: [['key', 'eq', 'site.drawing_check']] })).toEqual([{ enabled: false }]);
+    const mirror = new FakeKV();
+    mirror.setJson('site.drawing_check', { enabled: true, mode: 'auto', value: {}, rev: 2 });
+    const env = opsEnv(agentBindings({ FLAGS: mirror as unknown as KVNamespace }));
+    const live = await liveTools(env, s.db);
+    expect(live).toEqual(['drawing-check']);
+    const none = buildSitemapXml([], base);
+    const one = buildSitemapXml([], { ...base, tools: live });
+    expect([one.urls - none.urls, one.materialUrls - none.materialUrls]).toEqual([14, 14]);
+    expect(one.xml).toContain('<loc>https://www.micronshub.eu/de/tools/zeichnung-pruefen</loc>');
+    expect(one.xml).not.toContain('/de/tools</loc>');
+    expect(none.xml).not.toContain('zeichnung-pruefen');
   });
 });

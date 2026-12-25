@@ -364,6 +364,23 @@ export const FLAG_REGISTRY = {
     settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
     public_values: ['live'],
   },
+  'site.drawing_check': {
+    group: 'website',
+    label: 'Free drawing check',
+    summary: 'Shows a page where visitors drop a part drawing and see at once what is missing on it and what may raise the price; from there they can ask for a quote.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the result as a PDF.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' },
+    ],
+    settings: [
+      { field: 'max_checks_per_ip_day', label: 'Checks per visitor and day', type: 'number', min: 0, max: 100, help: 'Counted per internet connection; a company often shares one. Without an entry: 5.' },
+      { field: 'max_checks_per_day', label: 'Checks per day, all visitors', type: 'number', min: 0, max: 10_000, help: 'After that the page offers the normal quote form until midnight UTC. Without an entry: 100.' },
+    ],
+    cost: { agents: ['drawing_check'], default_cap_cents: 2000 },
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',

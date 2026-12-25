@@ -250,6 +250,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      a request. The photo must show in the form and as a small picture in the request in the dashboard.
   2. With **Read drawings of web requests** on as well (C11, steps 1 and 5), choose "Not sure" as material: after about 10 minutes
      the request shows what the AI read from the photo.
+- **C23 Free drawing check:** Settings → Automation flags → **Free drawing check**. It is off, and the page answers "not found".
+  1. Let a lawyer read `docs/roadmap/drafts/privacy-drawing-check.md` and add the text to the privacy policy.
+  2. First measure how well it reads. Whoever operates the AI Gateway runs, in `workers/ops`, `npm run eval:drawings:live`
+     (`workers/ops/eval/README.md`). It must find at least 90 % of the planted gaps. It also prints the cost per check. Nobody has
+     measured either figure yet.
+  3. Check the three limits: 5 checks per visitor and day, 100 per day in all, 20 USD per month. They are cautious starting values,
+     not measured ones. Set them from the cost of step 2.
+  4. Switch it on, wait two minutes and open https://www.micronshub.eu/en/tools/drawing-check on a phone. Check a drawing of your own,
+     ask for the PDF by e-mail and send a quote request with it. The request must show the file.
 
 ## D. After each deploy (5 minutes)
 
