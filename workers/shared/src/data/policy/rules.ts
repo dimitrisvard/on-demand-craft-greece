@@ -311,6 +311,12 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   article_reviews: SERVER,
   // Roadmap WP 10.2: companies of the radar, read by the page Radar.
   radar_companies: STAFF_READ,
+  // Roadmap WP 8.2: check of VAT numbers and payment against a purchase order (server only; the function purchase-terms).
+  vat_checks: SERVER,
+  order_vat_checks: SERVER,
+  customer_po_terms: SERVER,
+  order_po_terms: SERVER,
+  po_files: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

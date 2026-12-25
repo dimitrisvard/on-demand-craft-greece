@@ -31,6 +31,7 @@ import { completeNestingSession } from './nesting';
 import { createOrderFromQuote } from './order-from-quote';
 import { nextPoNumber } from './po-number';
 import { createPublicRfq } from './public-rfq';
+import { purchaseCleanup } from './purchase-terms';
 import { orderCreateFromRfq, quoteAccept } from './quote-accept';
 import { myQuoteOffer, quoteDecline } from './portal-quote';
 import { agentRetentionPurge } from './retention';
@@ -104,6 +105,7 @@ const ALL: readonly RpcSpec[] = [
   // Roadmap WP 8.1: customer area of the portal (service only)
   createReorderRfq,
   partFilesUnhashed,
+  purchaseCleanup,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

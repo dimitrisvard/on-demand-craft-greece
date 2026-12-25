@@ -609,6 +609,25 @@ export const FLAG_REGISTRY = {
     summary: 'Signed-in customers see the steps of their orders, the photos you release and all their parts, and can ask for the same order again.',
     edit: true,
   },
+  'portal.po_terms': {
+    group: 'portal',
+    label: 'Pay by invoice against a purchase order',
+    summary: 'Customers you allowed on their request page can accept a quote with their own purchase order number and pay the invoice later; everybody else pays as today.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'payment_days', first: 'Enter the payment term in days, and ask your accountant first how these invoices are issued.' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+    ],
+    settings: [{ field: 'payment_days', label: 'Payment term in days', type: 'number', min: 1, max: 180, help: 'Days after the invoice. The customer sees it before he accepts; an accepted order keeps the term it was accepted with.' }],
+  },
+  'portal.vat_check': {
+    group: 'portal',
+    label: 'Check of EU VAT numbers',
+    summary: 'When a customer accepts a quote, his VAT number is looked up in the EU register (VIES); he is asked to check a wrong one, you see the result on the order, and no price or VAT rate changes.',
+    edit: true,
+    needs: [{ kind: 'value_format', field: 'own_vat_number', pattern: /^[A-Z]{2}[A-Z0-9]{2,12}$/, first: 'Write your own VAT number with its two letters and without spaces (Greece: EL), or leave the field empty.' }],
+    settings: [{ field: 'own_vat_number', label: 'Your own VAT number (optional)', type: 'text', help: 'With it the register gives a consultation number for every check, which proves the date of the check. Ask your accountant whether you need it.' }],
+  },
   'mcp.remote': {
     group: 'reports',
     label: 'Access for AI assistants',

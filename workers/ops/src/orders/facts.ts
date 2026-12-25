@@ -36,6 +36,8 @@ export interface OrderFacts {
   tracking_number: string | null;
   delivered_at: string | null;
   items: Array<{ name: string; quantity: number | null }>;
+  /** Accepted with payment against the customer's own purchase order (roadmap WP 8.2). */
+  purchase: { po_number: string; payment_days: number } | null;
 }
 
 const EMAIL_RE = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
@@ -80,6 +82,7 @@ export async function orderFacts(db: Db, id: string): Promise<OrderFacts | null>
   const items = stored.length > 0
     ? stored.map((i) => ({ name: nameOf(i.product_name), quantity: Number.isFinite(Number(i.quantity)) ? Number(i.quantity) : null }))
     : partsOf(rfq?.parts_details).map((p) => ({ name: nameOf(p.name), quantity: p.quantity }));
+  const [purchase] = await db.select<{ po_number: string; payment_days: number }>('order_po_terms', { columns: 'po_number,payment_days', filters: [['order_id', 'eq', id]], limit: 1 });
   return {
     id,
     number: numberOf(order.po_number) ?? numberOf(order.from_rfq_number) ?? `PO-${id.slice(0, 8).toUpperCase()}`,
@@ -97,6 +100,7 @@ export async function orderFacts(db: Db, id: string): Promise<OrderFacts | null>
     tracking_number: str(order.tracking_number),
     delivered_at: str(order.delivered_at),
     items,
+    purchase: purchase ? { po_number: String(purchase.po_number), payment_days: Number(purchase.payment_days) } : null,
   };
 }
 

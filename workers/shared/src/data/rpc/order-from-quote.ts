@@ -22,6 +22,7 @@ import { poNumberSql } from './po-number';
 import { orderCreatedEvent, quoteWonEvent } from '../../business/events';
 import { quotedByStatus } from '../../business/quoted';
 import { partsWithChoice, surchargePartOf, type QuoteChoice, type StoredChoice } from '../../business/quote-options';
+import { termsStatement, type AcceptedTerms } from './purchase-terms';
 import { loadOffer, OFFER_CHANGED, sameChoiceOrRaise, storedChoice, type SentOffer } from './quote-choice';
 import {
   columnMeta,
@@ -98,6 +99,8 @@ export interface OrderWriteOptions {
   offer?: SentOffer | null;
   choice?: QuoteChoice | null;
   by?: StoredChoice['by'];
+  /** Payment against a purchase order (roadmap WP 8.2), checked by the caller. */
+  terms?: AcceptedTerms | null;
 }
 
 const DATE_TIME_OF_DAY = 'T12:00:00.000Z';
@@ -199,6 +202,7 @@ export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFal
         params: [orderId, (tenant as SqlValue) ?? null, now, JSON.stringify(items), orderId],
       });
     }
+    if (o.terms) statements.push(termsStatement(o.terms, orderId, rfqId, rc.ctx.uid, now));
     const results = await runBatch(rc.driver, statements);
     const inserted = results[chosen ? 0 : 1].rows[0];
     if (inserted) {

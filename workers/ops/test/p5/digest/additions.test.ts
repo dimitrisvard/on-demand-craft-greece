@@ -332,6 +332,17 @@ describe('needs you: a blocked step', () => {
     expect(await needs()).toEqual([]);
   });
 
+  it('orders whose VAT number is wrong or could not be checked, until somebody has looked at them (WP 8.2)', async () => {
+    const [order, other] = [rid(71), rid(72)];
+    await db.insert('orders', [order, other].map((id) => ({ id, title: 'x', status: 'new' })));
+    await db.insert('order_vat_checks', [{ order_id: order, state: 'invalid', given: 'DE1' }, { order_id: other, state: 'valid' }]);
+    expect(await needs()).toEqual([]);
+    switchOn('portal.vat_check');
+    expect(await needs()).toEqual([{ rule: 'blocked', text: 'Look at the VAT number of an order before the invoice: it is wrong or could not be checked', path: `/dashboard/orders/${order}` }]);
+    await db.update('order_vat_checks', { reviewed_at: '2026-10-01T00:00:00Z' }, { filters: [['order_id', 'eq', order]] });
+    expect(await needs()).toEqual([]);
+  });
+
   it('new companies: while the newest run was refused by something only the owner can change', async () => {
     const at = (n: number, state: string) => run(n, { agent: 'outreach', status: 'skipped', started_at: `2026-10-0${n}T05:20:00Z`, output: { state } });
     await db.insert('agent_runs', [at(1, 'permission_missing')]);

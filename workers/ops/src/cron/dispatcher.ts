@@ -25,6 +25,10 @@
 //   drafts        drafted texts nobody answered in time (7 days, or what the producer set) -> 'expired' (src/drafts/), without a reminder
 //   order_mails   mails about orders whose event got lost, requests for a rating and reorder reminders that are due
 //                 (src/orders/); skipped while agent.order_updates is off
+//   vat_checks    VAT numbers of new orders the EU register has not answered for yet (src/vat/); skipped while
+//                 portal.vat_check is off
+//   purchase_cleanup  answers of the EU register after 30 days and purchase order files no order uses after 7
+//                 (src/vat/cleanup.ts). Not gated: it runs with the flags off, too
 //   notices       what the quiet hours held, once they are over (src/notify/digest.ts)
 //   failed_runs   runs closed 'failed' without a message of their own, named in one (src/notify/failed-runs.ts)
 //   suggest       web requests of the last 48 hours with an empty material, quantity or tolerance and a readable file
@@ -76,6 +80,8 @@ import type { Db } from '../db/postgrest';
 import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
 import { startIntakeFor } from '../entrypoints/mail-ingest';
+import { cleanPurchases } from '../vat/cleanup';
+import { sweepVat } from '../vat/index';
 import { cleanChecks } from '../drawing-check/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { deliverPending } from '../nda/index';
@@ -118,6 +124,8 @@ export interface DispatcherReport {
   drafts_repaired: number;
   drafts_expired: number;
   order_mails: number;
+  vat_checks: number;
+  purchase_files_deleted: number;
   notices_released: number;
   failed_runs_named: number;
   suggestions_queued: number;
@@ -395,7 +403,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, part_files_hashed: 0, reorders_finished: 0, reorders_announced: 0, reorder_copies_removed: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, vat_checks: 0, purchase_files_deleted: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, part_files_hashed: 0, reorders_finished: 0, reorders_announced: 0, reorder_copies_removed: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -405,6 +413,8 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['draft_repair', async () => { report.drafts_repaired = await repairDrafts(env, ports, now); }],
     ['drafts', async () => { report.drafts_expired = await expireDrafts(ports, now); }],
     ['order_mails', async () => { report.order_mails = await sweepOrders(env, ports, now); }],
+    ['vat_checks', async () => { report.vat_checks = await sweepVat(env, ports, now); }],
+    ['purchase_cleanup', async () => { report.purchase_files_deleted = await cleanPurchases(ports.db, env.PRIVATE_FILES, now); }],
     ['notices', async () => { report.notices_released = await releaseHeld(env, ports, now); }],
     ['failed_runs', async () => { report.failed_runs_named = await announceFailedRuns(env, ports, now); }],
     ['partner_reminders', async () => { report.partner_reminders = await sendReminders(env, ports, now); }],

@@ -1,0 +1,479 @@
+{
+  "description": "Roadmap WP 8.2: vat_checks, order_vat_checks, customer_po_terms, order_po_terms and po_files (server only): the check of EU VAT numbers and payment by invoice against a purchase order.",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "vat_checks",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 8.2",
+        "notes": [
+          "Answers of the EU register of VAT numbers (VIES), one row per number, used again until expires_at. name and address are what the register gave: only for staff who compare them with the order. The row is deleted 30 days after the check."
+        ],
+        "columns": [
+          {
+            "name": "number",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "result",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "checked_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "consultation_number",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "vat_checks_pkey",
+          "columns": [
+            "number"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "vat_checks_result_check",
+            "sqlite": "\"result\" IN ('valid', 'invalid')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "order_vat_checks",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 8.2",
+        "notes": [
+          "What the check of the VAT number of an order said (src/vat in microns-ops). given is the number as the customer wrote it, number the normalised one that was asked for. While state is 'pending' the register has not answered; next_attempt_at says when it is asked again. It never changes a price or a VAT rate."
+        ],
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "given",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "number",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "state",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "checked_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "consultation_number",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "attempts",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "next_attempt_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "reviewed_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "reviewed_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "order_vat_checks_pkey",
+          "columns": [
+            "order_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "order_vat_checks_order_id_fkey",
+            "columns": [
+              "order_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "orders",
+            "ref_columns": [
+              "id"
+            ],
+            "on_update": "NO ACTION",
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": [
+          {
+            "name": "order_vat_checks_state_check",
+            "sqlite": "\"state\" IN ('pending', 'valid', 'invalid', 'bad_form', 'outside', 'missing', 'unanswered')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "customer_po_terms",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 8.2",
+        "notes": [
+          "Customers staff allow to pay by invoice against a purchase order. Nothing in the database says that an order was paid, so a person decides. No row = not allowed."
+        ],
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "allowed",
+            "type": "boolean",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "changed_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "changed_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "customer_po_terms_pkey",
+          "columns": [
+            "customer_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "customer_po_terms_customer_id_fkey",
+            "columns": [
+              "customer_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "customers",
+            "ref_columns": [
+              "id"
+            ],
+            "on_update": "NO ACTION",
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "order_po_terms",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 8.2",
+        "notes": [
+          "An order accepted with payment by invoice against the customer's purchase order. Written in the batch of the order (quote_accept) and never changed: po_number is the customer's number (orders.po_number is ours), payment_days the term he saw when he accepted."
+        ],
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "po_number",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "payment_days",
+            "type": "integer",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "file_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "accepted_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "accepted_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "order_po_terms_pkey",
+          "columns": [
+            "order_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "order_po_terms_order_id_fkey",
+            "columns": [
+              "order_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "orders",
+            "ref_columns": [
+              "id"
+            ],
+            "on_update": "NO ACTION",
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": [
+          {
+            "name": "order_po_terms_payment_days_check",
+            "sqlite": "\"payment_days\" BETWEEN 1 AND 180"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "po_files",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 8.2",
+        "notes": [
+          "Purchase orders customers uploaded for a request (PDF or picture, private storage under po/). A file that no order names is deleted after seven days, and the file of a deleted order as well."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "uploaded_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "object_name",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "file_name",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "content_type",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "size",
+            "type": "bigint",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "po_files_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "order_vat_checks",
+      "index": {
+        "name": "idx_order_vat_checks_due",
+        "unique": false,
+        "keys": [
+          "state",
+          "next_attempt_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "order_vat_checks",
+      "index": {
+        "name": "idx_order_vat_checks_rfq",
+        "unique": false,
+        "keys": [
+          "rfq_id"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "order_po_terms",
+      "index": {
+        "name": "idx_order_po_terms_rfq",
+        "unique": false,
+        "keys": [
+          "rfq_id"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "order_po_terms",
+      "index": {
+        "name": "idx_order_po_terms_file",
+        "unique": false,
+        "keys": [
+          "file_id"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "po_files",
+      "index": {
+        "name": "idx_po_files_rfq",
+        "unique": false,
+        "keys": [
+          "rfq_id"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "vat_checks",
+      "index": {
+        "name": "idx_vat_checks_checked_at",
+        "unique": false,
+        "keys": [
+          "checked_at"
+        ]
+      }
+    }
+  ]
+}
