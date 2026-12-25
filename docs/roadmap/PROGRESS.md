@@ -482,6 +482,22 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 8.1 and WP 8.2 landed after WP 5.2 and WP 10.5
+
+What holds only together:
+
+- **The order page of the customer** shows his own purchase order: number, term and file of the order accepted with it, also after `portal.po_terms` is off
+  again. Read as the customer; a second customer, partners and visitors get 404 or nothing. The result of the VAT check is in no answer of the area.
+- **Reorder** copies parts and files. It takes no quality document (4.5), surcharge, purchase order, payment term or VAT result; the old file does not fit the
+  new request. The same when the request is gone and only the items of the order are left: there such lines are known by their names (`realItems()`).
+- **One mail a day that asks for something:** the reorder reminder (4.4) really goes out since 8.1. It waits a day after a request for a rating, a question
+  about a case study (7.4) or about a lost quote (2.3), and none of them follows it within a day (`mailedRecently()`, `case-studies/eligible.ts`).
+- **Checked upload:** one copy in `workers/shared/src/storage/`, used by 2.6, 7.4, 8.2 and 10.1.
+- **Monday report:** an order whose VAT number needs a look comes before the setup steps of radar, outreach and content.
+- **Owner steps** are C39 (8.1) and C40 (8.2). **Migrations** follow those of WP 5.2: 0373 to 0377. **Deploy:** pending; ops first, then site.
+- **Checked:** `workers/ops/test/customer-area/with-purchase.test.ts` runs both with every switch on, and off. A wish for quality documents is not carried
+  into a reorder; the customer ticks it again.
+
 ### WP 8.2 Purchase order and VAT check
 
 - **Flags, both off:** `portal.po_terms` (value `payment_days`, no default: it cannot be switched on without) and, separate, `portal.vat_check`
