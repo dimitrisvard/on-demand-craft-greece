@@ -21,7 +21,8 @@
     "ctaTitle": "Potřebujete díl vyrobit?",
     "ctaText": "Pošlete nám výkres nebo 3D model. Dostanete nabídku na svůj díl přímo od výrobce.",
     "contact": "Promluvit s technikem",
-    "notOffer": "Toto je odhad, ne nabídka."
+    "notOffer": "Toto je odhad, ne nabídka.",
+    "article": "Kalkulačka k tomuto tématu"
   },
   "families": {
     "steel": "Ocel",
@@ -35,7 +36,95 @@
   "words": {
     "clearance": "Uložení s vůlí",
     "transition": "Přechodné uložení",
-    "interference": "Uložení s přesahem"
+    "interference": "Uložení s přesahem",
+    "transverse": "Napříč",
+    "parallel": "Podél",
+    "from_mm": "Milimetry",
+    "from_inch": "Palce",
+    "from_fraction": "Zlomek palce",
+    "from_gauge": "Číslo gauge",
+    "gauge_steel": "Ocel",
+    "gauge_stainless": "Nerezová ocel",
+    "gauge_aluminium": "Hliník",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "Stupeň N",
+    "from_cutting_speed": "Řezná rychlost",
+    "from_spindle_speed": "Otáčky vřetena",
+    "fit_fine": "Jemné",
+    "fit_medium": "Střední",
+    "fit_coarse": "Hrubé",
+    "own_value": "Vlastní hodnota",
+    "round_bar": "Kruhová tyč",
+    "square_bar": "Čtyřhranná tyč",
+    "flat_bar": "Plochá tyč",
+    "hex_bar": "Šestihranná tyč",
+    "round_tube": "Kruhová trubka",
+    "rect_tube": "Obdélníkový profil",
+    "plate": "Deska nebo plech",
+    "item_taper_pin": "Kuželový kolík",
+    "item_parallel_pin": "Válcový kolík",
+    "item_slotted_cheese": "Šroub s válcovou hlavou a drážkou",
+    "item_slotted_pan": "Šroub s nízkou válcovou hlavou a drážkou",
+    "item_split_pin": "Závlačka",
+    "item_washer": "Podložka",
+    "item_spring_washer": "Pružná podložka",
+    "item_thin_nut": "Nízká šestihranná matice",
+    "item_retaining_ring": "Pojistný kroužek na hřídel",
+    "item_coach_bolt": "Vratový šroub",
+    "item_socket_cap": "Imbusový šroub s válcovou hlavou",
+    "item_set_screw": "Stavěcí šroub s vnitřním šestihranem",
+    "item_hex_bolt": "Šestihranný šroub s dříkem",
+    "item_hex_screw": "Šestihranný šroub, celý závit",
+    "item_hex_nut": "Šestihranná matice",
+    "item_slotted_countersunk": "Zápustný šroub s drážkou",
+    "item_cross_countersunk": "Zápustný šroub s křížovou drážkou",
+    "item_lock_nut": "Samojistná matice",
+    "item_spring_pin": "Pružný kolík",
+    "item_toothed_washer": "Ozubená podložka",
+    "item_flange_bolt": "Šestihranný šroub s přírubou",
+    "item_flange_nut": "Šestihranná matice s přírubou",
+    "item_tapping_screw": "Šroub do plechu",
+    "item_cross_pan": "Šroub s nízkou válcovou hlavou a křížovou drážkou",
+    "item_socket_countersunk": "Zápustný imbusový šroub",
+    "item_large_washer": "Velká podložka",
+    "no_iso": "V použitých seznamech není",
+    "use_frames": "rámy a svařované konstrukce",
+    "use_shafts": "hřídele a čepy",
+    "use_gear_shafts": "ozubená kola a silně zatížené hřídele",
+    "use_food": "potravinářská zařízení a skříně",
+    "use_turned": "soustružené díly",
+    "use_marine": "lodní a chemická zařízení",
+    "use_tanks": "nádrže a nástavby vozidel",
+    "use_housings": "skříně a držáky",
+    "use_machine_parts": "díly strojů a rámy",
+    "use_light_strong": "lehké díly s vysokým zatížením",
+    "use_busbars": "přípojnice a kontakty",
+    "use_formed": "tvářené díly a pružiny",
+    "use_fittings": "armatury a soustružené díly",
+    "use_aerospace": "letectví a motorsport",
+    "use_sliding": "ozubená kola a kluzné díly",
+    "use_hot_seals": "těsnění a díly pro vysoké teploty",
+    "use_prototypes": "prototypy a malé série",
+    "machining": "obrábění",
+    "sheet_metal": "zpracování plechu",
+    "moulding": "vstřikování plastů",
+    "printing_3d": "3D tisk",
+    "cnc-milling": "CNC frézování",
+    "turning": "CNC soustružení",
+    "sheet-metal": "Zpracování plechu",
+    "laser-cutting": "Řezání laserem",
+    "3d-printing": "3D tisk",
+    "injection-molding": "Vstřikování plastů",
+    "by_size": "Rozměry polotovaru",
+    "by_weight": "Hmotnost polotovaru",
+    "no_finish": "Bez úpravy",
+    "anodizing": "Eloxování",
+    "powder-coating": "Práškové lakování",
+    "galvanizing": "Žárové zinkování",
+    "black-finishing": "Černění",
+    "passivating": "Pasivace",
+    "nickel-plating": "Niklování"
   },
   "labels": {
     "thickness_mm": "Tloušťka plechu",
@@ -73,7 +162,118 @@
     "pitch_diameter_mm": "Střední průměr (d₂)",
     "minor_diameter_mm": "Malý průměr (d₁)",
     "root_diameter_mm": "Průměr jádra (d₃)",
-    "stress_area_mm2": "Výpočtový průřez (Aₛ)"
+    "stress_area_mm2": "Výpočtový průřez (Aₛ)",
+    "linear_class": "Toleranční třída délek",
+    "geometric_class": "Toleranční třída tvaru a polohy",
+    "linear_tolerance_mm": "Dovolená úchylka",
+    "size_limits_mm": "Nejmenší a největší rozměr",
+    "edge_tolerance_mm": "Zaoblení a sražení",
+    "angle_tolerance": "Úhel",
+    "flatness_mm": "Přímost a rovinnost",
+    "perpendicularity_mm": "Kolmost",
+    "symmetry_mm": "Souměrnost",
+    "runout_mm": "Házení",
+    "tensile_mpa": "Pevnost v tahu (Rm)",
+    "bend_length_mm": "Délka ohybu",
+    "die_opening_mm": "Rozevření matrice (V)",
+    "force_kn": "Ohýbací síla",
+    "force_per_metre_kn": "Síla na metr",
+    "die_suggested_mm": "Obvyklé rozevření matrice",
+    "formed_radius_mm": "Výsledný vnitřní poloměr",
+    "min_leg_mm": "Nejkratší rameno, vnější",
+    "bend_grade": "Jakost",
+    "bend_direction": "Linie ohybu vůči směru válcování",
+    "min_radius_mm": "Nejmenší vnitřní poloměr",
+    "radius_factor": "Poloměr dělený tloušťkou",
+    "hole_distance_mm": "Okraj otvoru od ohybu, nejméně",
+    "convert_from": "Převést z",
+    "length_in_mm": "Délka v mm",
+    "length_in_inch": "Délka v palcích",
+    "inch_whole": "Celé palce",
+    "inch_top": "Čitatel",
+    "inch_bottom": "Jmenovatel",
+    "gauge_system": "Gauge pro",
+    "gauge": "Číslo gauge",
+    "result_mm": "Milimetry",
+    "result_inch": "Palce",
+    "result_fraction": "Nejbližší zlomek",
+    "fraction_error_mm": "Odchylka zlomku",
+    "n_grade": "Stupeň N",
+    "tool_diameter_mm": "Průměr nástroje",
+    "cutting_speed_m_min": "Řezná rychlost",
+    "spindle_speed_rpm": "Otáčky vřetena",
+    "teeth": "Počet zubů",
+    "feed_per_tooth_mm": "Posuv na zub",
+    "depth_mm": "Hloubka řezu",
+    "width_cut_mm": "Šířka řezu",
+    "feed_mm_min": "Rychlost posuvu",
+    "removal_cm3_min": "Úběr materiálu",
+    "hardness_scale": "Stupnice",
+    "hardness_value": "Hodnota",
+    "screw_size": "Velikost šroubu",
+    "hole_fit": "Uložení",
+    "clearance_hole_mm": "Průchozí otvor",
+    "counterbore_diameter_mm": "Průměr válcového zahloubení",
+    "counterbore_depth_mm": "Hloubka válcového zahloubení",
+    "countersink_diameter_mm": "Průměr kuželového zahloubení",
+    "strength_class": "Pevnostní třída",
+    "friction": "Součinitel tření (µ)",
+    "torque_nm": "Utahovací moment",
+    "preload_kn": "Předpětí",
+    "alpha_um_m_k": "Součinitel roztažnosti (α)",
+    "from_c": "Počáteční teplota",
+    "to_c": "Konečná teplota",
+    "change_mm": "Změna délky",
+    "new_length_mm": "Nová délka",
+    "shape": "Tvar",
+    "diameter_mm": "Vnější průměr",
+    "across_flats_mm": "Rozměr přes plochy",
+    "height_mm": "Výška",
+    "wall_mm": "Tloušťka stěny",
+    "mass_per_metre_kg": "Hmotnost na metr",
+    "major_diameter_mm": "Velký průměr (d)",
+    "threads_per_inch": "Počet závitů na palec",
+    "bore_mm": "Otvor, vnitřní závit",
+    "gauge_length_mm": "Měřicí délka",
+    "useful_length_mm": "Užitečná délka závitu",
+    "surface_total_m2": "Celkový povrch",
+    "surface_piece_dm2": "Povrch dílu",
+    "surface_per_metre_m2": "Vnější povrch na metr",
+    "din_number": "Číslo DIN",
+    "iso_number": "Číslo ISO nebo EN",
+    "iso_status": "Číslo ISO nebo EN",
+    "fastener_item": "Díl",
+    "setup_eur": "Náklady na seřízení na dávku",
+    "piece_eur": "Náklady na kus bez seřízení",
+    "unit_cost_eur": "Náklady na kus",
+    "batch_cost_eur": "Náklady na dávku",
+    "setup_share_eur": "Podíl seřízení na kus",
+    "setup_share_percent": "Podíl seřízení",
+    "en_name": "Název EN",
+    "material_number": "Číslo materiálu",
+    "typical_use": "Obvyklé použití",
+    "suited_process": "Vhodný proces",
+    "price_band_eur_kg": "Cenové rozpětí",
+    "price_band_date": "Datum cenového rozpětí",
+    "price_process": "Proces",
+    "price_basis": "Zadat jako",
+    "raw_weight_kg": "Hmotnost jednoho polotovaru",
+    "price_finish": "Povrchová úprava",
+    "unit_range_eur": "Za kus",
+    "raw_weight_total_kg": "Surový materiál celkem",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +350,263 @@
         "Hrubé závity",
         "Jemné závity"
       ]
+    },
+    "general-tolerances": {
+      "name": "Všeobecné tolerance",
+      "title": "Kalkulačka všeobecných tolerancí ISO 2768",
+      "description": "Dovolené úchylky podle ISO 2768-1 a ISO 2768-2 pro délky, hrany, úhly, rovinnost, kolmost, souměrnost a házení, s tabulkou délek.",
+      "h1": "Všeobecné tolerance ISO 2768",
+      "lead": "Zadejte jmenovitý rozměr a třídu z výkresu, například mK. Získáte úchylku a oba mezní rozměry.",
+      "formula": "N je jmenovitý rozměr a t úchylka jeho rozsahu. Rozměr na konci rozsahu patří do nižšího rozsahu.",
+      "notes": [
+        "Tolerance uvedená přímo u rozměru má vždy přednost. Hodnota úhlu platí pro úhel, jehož kratší rameno má jmenovitý rozměr.",
+        "Norma ISO 2768-2 byla v roce 2021 zrušena a nahrazena normou ISO 22081. Mnoho výkresů ji stále uvádí, proto jsou její hodnoty zde do 3000 mm."
+      ],
+      "charts": [
+        "Dovolené úchylky délek"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Ohýbací síla",
+      "title": "Výpočet ohýbací síly na ohraňovacím lisu",
+      "description": "Síla při ohýbání do vzduchu z tloušťky, pevnosti, délky ohybu a rozevření matrice, s obvyklou matricí, vnitřním poloměrem a nejkratším ramenem.",
+      "h1": "Výpočet ohýbací síly",
+      "lead": "Zjistěte, jakou sílu ohyb potřebuje, která matrice je obvyklá a jak krátké může být rameno.",
+      "formula": "F je síla v newtonech, Rm pevnost v tahu, s tloušťka, l délka ohybu a V rozevření matrice. Poloměr a nejkratší rameno vyplývají z matrice.",
+      "notes": [
+        "Vzorec platí pro ohýbání do vzduchu o 90°. Kalibrování potřebuje větší sílu.",
+        "Dodaný plech bývá pevnější než minimum normy. Nechte si rezervu.",
+        "Nejkratší rameno je orientační hodnota ze zveřejněných pokynů pro ohýbání. Rozhoduje dílna, která díl ohýbá."
+      ],
+      "charts": [
+        "Síla a matrice podle tloušťky, pro zadanou pevnost"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Minimální poloměr ohybu",
+      "title": "Minimální poloměr ohybu plechu: tabulka",
+      "description": "Nejmenší vnitřní poloměr při ohýbání konstrukční oceli a hliníku za studena podle tloušťky a směru válcování a vzdálenost otvoru od ohybu.",
+      "h1": "Minimální poloměr ohybu",
+      "lead": "Zvolte jakost a tloušťku. Získáte nejmenší doporučený vnitřní poloměr a vzdálenost, kterou má otvor dodržet.",
+      "formula": "a je vzdálenost okraje otvoru od začátku ohybu, s tloušťka a r vnitřní poloměr.",
+      "notes": [
+        "Poloměry jsou doporučená minima pro ohýbání za studena o 90° podle EN 10025-2 a EN 485-2. Ohyb podél směru válcování často potřebuje větší poloměr.",
+        "Vzdálenost otvoru je praktické pravidlo z konstrukčních příruček. Otvor blíže k ohybu se může zdeformovat."
+      ],
+      "charts": [
+        "Nejmenší vnitřní poloměr podle tloušťky a jakosti"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Převod gauge a palců",
+      "title": "Převod gauge a palců na mm",
+      "description": "Převod čísel gauge u plechu, palců a zlomků palce na milimetry a zpět, s tabulkami pro ocel, nerezovou ocel a hliník.",
+      "h1": "Gauge, palce a zlomky na mm",
+      "lead": "Převeďte číslo gauge, hodnotu v palcích nebo zlomek na milimetry, nebo naopak.",
+      "formula": "Palec je přesně 25,4 mm. Druhý řádek udává tloušťku hliníku pro číslo gauge n.",
+      "notes": [
+        "Stejné číslo gauge znamená u oceli, nerezu a hliníku jinou tloušťku. Pozinkovaný plech má vlastní řadu, která zde není.",
+        "Uveďte tloušťku na výkresu v milimetrech a nevzniknou pochybnosti."
+      ],
+      "charts": [
+        "Čísla gauge v mm",
+        "Zlomky palce v mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Drsnost povrchu",
+      "title": "Převod drsnosti: Ra, Rz a stupeň N",
+      "description": "Převod Ra na Rz, na mikropalce a na stupně N. S tabulkou od N1 do N12 a vysvětlením, proč Ra a Rz nelze převést přesně.",
+      "h1": "Drsnost povrchu: Ra, Rz a stupeň N",
+      "lead": "Převeďte drsnost ze staršího nebo zahraničního výkresu.",
+      "formula": "Přesný převod mezi Ra a Rz neexistuje. Rozmezí je obvyklé pro obráběné plochy.",
+      "notes": [
+        "Rz závisí na procesu a na profilu. Pokud výkres žádá Rz, je třeba měřit Rz.",
+        "Zobrazený stupeň N je nejhrubší, který ještě splní vaši hodnotu."
+      ],
+      "charts": [
+        "Stupně N s Ra a Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Řezná rychlost a posuv",
+      "title": "Řezná rychlost, otáčky a posuv",
+      "description": "Výpočet otáček z řezné rychlosti nebo naopak, s rychlostí posuvu a úběrem materiálu při frézování. Vzorce a tabulka otáček.",
+      "h1": "Řezná rychlost, otáčky a posuv",
+      "lead": "Zadejte nástroj a řezné podmínky. Získáte otáčky, posuv a úběr materiálu.",
+      "formula": "n jsou otáčky, v_c řezná rychlost, D průměr nástroje, f_z posuv na zub, z počet zubů, a_p hloubka a a_e šířka řezu.",
+      "notes": [
+        "Řeznou rychlost a posuv na zub převezměte z údajů výrobce nástroje. Tato stránka žádné hodnoty nedoporučuje.",
+        "Při soustružení je D průměr obrobku."
+      ],
+      "charts": [
+        "Otáčky v 1/min podle průměru a řezné rychlosti"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Převod tvrdosti",
+      "title": "Převod tvrdosti: HRC, HV, HB, HRB",
+      "description": "Převod tvrdosti oceli podle Rockwella, Vickerse a Brinella s odpovídající pevností v tahu. Přibližné hodnoty podle ISO 18265 s tabulkou.",
+      "h1": "Převod tvrdosti: HRC, HV, HB a pevnost v tahu",
+      "lead": "Zadejte tvrdost v jedné stupnici a odečtěte ji v ostatních.",
+      "formula": "Kalkulačka používá body převodní tabulky a spojuje je přímkami.",
+      "notes": [
+        "Tabulka platí pro nelegovanou a nízkolegovanou ocel. Jiné materiály mají jiné vztahy.",
+        "Každý převod je přibližný. Uvádí-li výkres stupnici, zkoušejte v ní."
+      ],
+      "charts": [
+        "Tvrdost a pevnost oceli v tahu"
+      ]
+    },
+    "screw-holes": {
+      "name": "Otvory pro šrouby",
+      "title": "Průchozí otvor a zahloubení: tabulka",
+      "description": "Průchozí otvory podle ISO 273 pro M1,6 až M36, válcová zahloubení pro imbusové šrouby a kuželová zahloubení 90° v jedné tabulce.",
+      "h1": "Průchozí otvory a zahloubení",
+      "lead": "Zvolte velikost šroubu a odečtěte otvory pro výkres.",
+      "formula": "ISO 273 uvádí průchozí otvory ve třech uloženích. Válcové zahloubení je pro šrouby s válcovou hlavou, kuželové pro zápustné imbusové šrouby.",
+      "notes": [
+        "Kuželové zahloubení je uvedeno pro M3 až M20 s úhlem 90°.",
+        "Do hloubky válcového zahloubení se vejde hlava bez podložky. S podložkou přičtěte její tloušťku."
+      ],
+      "charts": [
+        "Rozměry otvorů podle velikosti šroubu"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Utahovací moment",
+      "title": "Utahovací momenty metrických šroubů: tabulka",
+      "description": "Utahovací moment a předpětí šroubů M4 až M30 ve třídách 8.8, 10.9 a 12.9 podle VDI 2230 pro zadaný součinitel tření.",
+      "h1": "Utahovací moment metrických šroubů",
+      "lead": "Zvolte velikost a pevnostní třídu a zadejte tření. Získáte moment a předpětí, které vytvoří.",
+      "formula": "F je předpětí a M moment. Šroub je využit na 90 % meze kluzu. µ je tření v závitu a pod hlavou.",
+      "notes": [
+        "Hodnoty platí pro šestihranné šrouby s hrubým závitem a střední průchozí otvory.",
+        "Jde o orientační hodnoty. Tření předpětí silně mění. Spoj důležitý pro bezpečnost potřebuje vlastní výpočet podle VDI 2230."
+      ],
+      "charts": [
+        "Utahovací moment pro zadané tření"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Tepelná roztažnost",
+      "title": "Výpočet tepelné roztažnosti kovů",
+      "description": "Změna délky dílů z oceli, nerezu, hliníku, mědi a mosazi s teplotou podle součinitele roztažnosti. Tabulka na metr délky.",
+      "h1": "Výpočet tepelné roztažnosti",
+      "lead": "Zjistěte, o kolik se díl prodlouží nebo zkrátí při změně teploty.",
+      "formula": "α je součinitel roztažnosti, L délka a T teplota.",
+      "notes": [
+        "Součinitele jsou střední hodnoty mezi asi 20 a 100 °C.",
+        "U plastů zadejte hodnotu z datového listu. Podle druhu se velmi liší."
+      ],
+      "charts": [
+        "Změna v mm na metr délky"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Hmotnost tyčí a trubek",
+      "title": "Výpočet hmotnosti tyčí a trubek",
+      "description": "Hmotnost kruhových, čtyřhranných, plochých a šestihranných tyčí a trubek z oceli, nerezu, hliníku, slitin mědi a plastů.",
+      "h1": "Výpočet hmotnosti tyčí a trubek",
+      "lead": "Zvolte tvar a materiál a zadejte rozměry. Získáte hmotnost kusu, metru a celkem.",
+      "formula": "A je průřez, l délka, ρ hustota, d průměr, s rozměr přes plochy a t tloušťka stěny.",
+      "notes": [
+        "Obdélníkové profily se počítají s ostrými rohy. Skutečné mají rohy zaoblené a váží o něco méně.",
+        "Hustoty pocházejí z našich stránek materiálů a z datových listů uvedených v tabulce materiálů."
+      ],
+      "charts": [
+        "Hmotnost plných tyčí na metr"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Trubkové závity",
+      "title": "Tabulka trubkových závitů G a R",
+      "description": "Rozměry trubkových závitů G podle ISO 228-1 a R podle ISO 7-1: velký, střední a malý průměr, počet závitů na palec, otvor a měřicí délka.",
+      "h1": "Trubkové závity G a R",
+      "lead": "Zvolte závit a odečtěte všechny rozměry v milimetrech.",
+      "formula": "z je počet závitů na palec a d velký průměr. R je kuželový 1 ku 16 a jeho průměry platí v měřicí rovině.",
+      "notes": [
+        "G je válcový závit a potřebuje těsnění. R je kuželový vnější závit, který těsní v závitu.",
+        "Velikost v palcích je název, ne průměr. G 1/2 měří asi 21 mm."
+      ],
+      "charts": [
+        "Závit G podle ISO 228-1",
+        "Závit R podle ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Povrch",
+      "title": "Výpočet povrchu pro povlakování",
+      "description": "Povrch desek, tyčí a trubek v decimetrech a metrech čtverečních, pro eloxování, galvanické pokovení, práškové lakování a lakování.",
+      "h1": "Povrch pro povlakování",
+      "lead": "Povrchová úprava se často účtuje podle plochy. Zde získáte plochu jednoduchých dílů v dm² a m².",
+      "formula": "l je délka, b šířka, s tloušťka, d vnější průměr a t tloušťka stěny.",
+      "notes": [
+        "Počítají se všechny strany, u trubky i vnitřek a oba konce.",
+        "Otvory a výřezy zahrnuty nejsou. Decimetr čtvereční je 100 cm²."
+      ],
+      "charts": [
+        "Vnější povrch kruhových tyčí a trubek"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN a ISO pro šrouby",
+      "title": "Převod DIN na ISO: šrouby a matice",
+      "description": "Najděte normu ISO nebo EN, která nahradila normu DIN pro šrouby, matice, podložky a kolíky, včetně změněných rozměrů klíče.",
+      "h1": "Čísla DIN a ISO spojovacích prvků",
+      "lead": "Výkres uvádí číslo DIN a dodavatel číslo ISO? Najděte dvojici zde.",
+      "formula": "Tyto čtyři velikosti mají v normách ISO pro šestihranné šrouby a matice jiný rozměr přes plochy.",
+      "notes": [
+        "Nové číslo neznamená vždy stejný díl. Než je smícháte, porovnejte rozměr přes plochy, výšku hlavy a pevnostní třídu.",
+        "Každá dvojice je nejméně ve dvou zveřejněných seznamech. Pomlčka znamená, že tyto seznamy žádného nástupce neuvádějí."
+      ],
+      "charts": [
+        "Čísla DIN a jejich nástupci"
+      ]
+    },
+    "price-break": {
+      "name": "Cena podle množství",
+      "title": "Náklady na kus podle množství",
+      "description": "Podívejte se, jak klesají náklady na kus, když se seřízení rozloží na větší dávku. S vašimi vlastními čísly, nic se neukládá.",
+      "h1": "Náklady na kus podle množství",
+      "lead": "Seřízení stojí stejně pro jeden díl i pro sto. Zadejte vlastní čísla a zjistěte, co ušetří větší dávka.",
+      "formula": "k jsou náklady na kus, R náklady na seřízení, n počet dílů a e náklady na jeden díl bez seřízení.",
+      "notes": [
+        "Všechny částky jsou vaše vlastní čísla. Neposílají se nám, ani s poptávkou.",
+        "Nižší cena materiálu při větším množství zahrnuta není."
+      ],
+      "charts": [
+        "Náklady na kus podle velikosti dávky"
+      ]
+    },
+    "materials-table": {
+      "name": "Tabulka materiálů",
+      "title": "Tabulka materiálů: EN, DIN, AISI a JIS",
+      "description": "Běžné oceli, nerezové oceli, hliník, slitiny mědi a plasty s názvy EN, DIN, AISI a JIS, hustotou, použitím a vhodným procesem.",
+      "h1": "Tabulka materiálů s názvy EN, DIN, AISI a JIS",
+      "lead": "Zjistěte, jak se materiál jmenuje v jiné normě, jak je těžký a k čemu se používá.",
+      "formula": "Hmotnost m dílu je jeho objem V krát hustota ρ.",
+      "notes": [
+        "Názvy v jiných systémech jsou nejbližší protějšky. Složení a pevnost se v detailech liší. Před záměnou zkontrolujte atest.",
+        "Pomlčka znamená, že jsme nenašli název nebo hodnotu, kterou by potvrdily dva zdroje."
+      ],
+      "charts": [
+        "Názvy a hustota",
+        "Obvyklé použití a vhodný proces"
+      ]
+    },
+    "price-range": {
+      "name": "Cenové rozpětí",
+      "title": "Cenové rozpětí dílů na zakázku",
+      "description": "Orientační cenové rozpětí dílů na zakázku podle procesu, materiálu, rozměrů nebo hmotnosti, množství a povrchové úpravy. Odhad, ne nabídka.",
+      "h1": "Cenové rozpětí vašeho dílu",
+      "lead": "První představa o ceně, než pošlete výkres.",
+      "formula": "R je seřízení, n počet dílů, m hmotnost polotovaru a f sazba za proces, materiál a povrchovou úpravu. Každá hodnota má dolní a horní mez.",
+      "notes": [
+        "Je to orientační rozpětí, ne nabídka. Tvar, tolerance, balení a doprava v něm nejsou.",
+        "Platí cena uvedená v naší nabídce k vašemu výkresu."
+      ],
+      "charts": []
     }
   }
 }

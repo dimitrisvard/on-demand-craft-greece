@@ -44,7 +44,7 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
-import { renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
+import { articleToolLink, renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
   fetchArticleMeta,
@@ -587,6 +587,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           category: articleCategory,
           related,
           translationId: article.translation_id,
+          tool: articleToolLink(route.lang, article.translation_id, tools.live),
         });
         seoSource = 'db';
         break;

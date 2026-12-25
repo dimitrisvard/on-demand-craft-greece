@@ -21,7 +21,8 @@
     "ctaTitle": "Le kell gyártani az alkatrészt?",
     "ctaText": "Küldje el rajzát vagy 3D modelljét. Közvetlenül a gyártótól kap ajánlatot az alkatrészére.",
     "contact": "Beszéljen egy mérnökkel",
-    "notOffer": "Ez becslés, nem ajánlat."
+    "notOffer": "Ez becslés, nem ajánlat.",
+    "article": "Kalkulátor ehhez a témához"
   },
   "families": {
     "steel": "Acél",
@@ -35,7 +36,95 @@
   "words": {
     "clearance": "Laza illesztés",
     "transition": "Átmeneti illesztés",
-    "interference": "Szilárd illesztés"
+    "interference": "Szilárd illesztés",
+    "transverse": "Keresztben",
+    "parallel": "Hosszában",
+    "from_mm": "Milliméter",
+    "from_inch": "Hüvelyk",
+    "from_fraction": "Hüvelyktört",
+    "from_gauge": "Gauge-szám",
+    "gauge_steel": "Acél",
+    "gauge_stainless": "Rozsdamentes acél",
+    "gauge_aluminium": "Alumínium",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "N-osztály",
+    "from_cutting_speed": "Forgácsolási sebesség",
+    "from_spindle_speed": "Orsófordulatszám",
+    "fit_fine": "Finom",
+    "fit_medium": "Közepes",
+    "fit_coarse": "Durva",
+    "own_value": "Saját érték",
+    "round_bar": "Körrúd",
+    "square_bar": "Négyzetrúd",
+    "flat_bar": "Laposrúd",
+    "hex_bar": "Hatszögrúd",
+    "round_tube": "Kör cső",
+    "rect_tube": "Téglalap cső",
+    "plate": "Lap vagy lemez",
+    "item_taper_pin": "Kúpos szeg",
+    "item_parallel_pin": "Hengeres szeg",
+    "item_slotted_cheese": "Hornyos hengeresfejű csavar",
+    "item_slotted_pan": "Hornyos lapos hengeresfejű csavar",
+    "item_split_pin": "Sasszeg",
+    "item_washer": "Alátét",
+    "item_spring_washer": "Rugós alátét",
+    "item_thin_nut": "Alacsony hatlapú anya",
+    "item_retaining_ring": "Biztosítógyűrű tengelyre",
+    "item_coach_bolt": "Kapupántcsavar",
+    "item_socket_cap": "Belső kulcsnyílású hengeresfejű csavar",
+    "item_set_screw": "Belső kulcsnyílású hernyócsavar",
+    "item_hex_bolt": "Hatlapfejű szárcsavar",
+    "item_hex_screw": "Hatlapfejű csavar, végig menetes",
+    "item_hex_nut": "Hatlapú anya",
+    "item_slotted_countersunk": "Hornyos süllyesztettfejű csavar",
+    "item_cross_countersunk": "Kereszthornyos süllyesztettfejű csavar",
+    "item_lock_nut": "Önzáró anya",
+    "item_spring_pin": "Hasított rugós szeg",
+    "item_toothed_washer": "Fogazott alátét",
+    "item_flange_bolt": "Hatlapfejű peremes csavar",
+    "item_flange_nut": "Hatlapú peremes anya",
+    "item_tapping_screw": "Lemezcsavar",
+    "item_cross_pan": "Kereszthornyos lapos hengeresfejű csavar",
+    "item_socket_countersunk": "Belső kulcsnyílású süllyesztettfejű csavar",
+    "item_large_washer": "Nagy alátét",
+    "no_iso": "A használt jegyzékekben nincs",
+    "use_frames": "vázak és hegesztett szerkezetek",
+    "use_shafts": "tengelyek és csapok",
+    "use_gear_shafts": "fogaskerekek és erősen terhelt tengelyek",
+    "use_food": "élelmiszeripari berendezések és házak",
+    "use_turned": "esztergált alkatrészek",
+    "use_marine": "hajózási és vegyipari berendezések",
+    "use_tanks": "tartályok és járműfelépítmények",
+    "use_housings": "házak és konzolok",
+    "use_machine_parts": "gépalkatrészek és keretek",
+    "use_light_strong": "könnyű, erősen terhelt alkatrészek",
+    "use_busbars": "áramsínek és érintkezők",
+    "use_formed": "alakított alkatrészek és rugók",
+    "use_fittings": "szerelvények és esztergált alkatrészek",
+    "use_aerospace": "légi közlekedés és motorsport",
+    "use_sliding": "fogaskerekek és csúszó alkatrészek",
+    "use_hot_seals": "tömítések és magas hőmérsékletű alkatrészek",
+    "use_prototypes": "prototípusok és kis sorozatok",
+    "machining": "forgácsolás",
+    "sheet_metal": "lemezmegmunkálás",
+    "moulding": "fröccsöntés",
+    "printing_3d": "3D nyomtatás",
+    "cnc-milling": "CNC marás",
+    "turning": "CNC esztergálás",
+    "sheet-metal": "Lemezmegmunkálás",
+    "laser-cutting": "Lézervágás",
+    "3d-printing": "3D nyomtatás",
+    "injection-molding": "Fröccsöntés",
+    "by_size": "A nyersdarab méretei",
+    "by_weight": "A nyersdarab tömege",
+    "no_finish": "Nincs felületkezelés",
+    "anodizing": "Eloxálás",
+    "powder-coating": "Porfestés",
+    "galvanizing": "Tűzihorganyzás",
+    "black-finishing": "Barnítás",
+    "passivating": "Passziválás",
+    "nickel-plating": "Nikkelezés"
   },
   "labels": {
     "thickness_mm": "Lemezvastagság",
@@ -73,7 +162,118 @@
     "pitch_diameter_mm": "Középátmérő (d₂)",
     "minor_diameter_mm": "Belső átmérő (d₁)",
     "root_diameter_mm": "Magátmérő (d₃)",
-    "stress_area_mm2": "Feszültségi keresztmetszet (Aₛ)"
+    "stress_area_mm2": "Feszültségi keresztmetszet (Aₛ)",
+    "linear_class": "Hosszméretek tűrésosztálya",
+    "geometric_class": "Alak és helyzet tűrésosztálya",
+    "linear_tolerance_mm": "Megengedett eltérés",
+    "size_limits_mm": "Legkisebb és legnagyobb méret",
+    "edge_tolerance_mm": "Lekerekítés és letörés",
+    "angle_tolerance": "Szög",
+    "flatness_mm": "Egyenesség és síklapúság",
+    "perpendicularity_mm": "Merőlegesség",
+    "symmetry_mm": "Szimmetria",
+    "runout_mm": "Ütés",
+    "tensile_mpa": "Szakítószilárdság (Rm)",
+    "bend_length_mm": "Hajlítási hossz",
+    "die_opening_mm": "V-nyílás (V)",
+    "force_kn": "Hajlítóerő",
+    "force_per_metre_kn": "Erő méterenként",
+    "die_suggested_mm": "Szokásos V-nyílás",
+    "formed_radius_mm": "Kialakuló belső sugár",
+    "min_leg_mm": "Legrövidebb szár, külső",
+    "bend_grade": "Minőség",
+    "bend_direction": "Hajlítási vonal a hengerlési irányhoz képest",
+    "min_radius_mm": "Legkisebb belső sugár",
+    "radius_factor": "Sugár osztva a vastagsággal",
+    "hole_distance_mm": "Furat szélétől a hajlításig, legalább",
+    "convert_from": "Átváltás ebből",
+    "length_in_mm": "Hossz mm-ben",
+    "length_in_inch": "Hossz hüvelykben",
+    "inch_whole": "Egész hüvelyk",
+    "inch_top": "Számláló",
+    "inch_bottom": "Nevező",
+    "gauge_system": "Gauge ehhez",
+    "gauge": "Gauge-szám",
+    "result_mm": "Milliméter",
+    "result_inch": "Hüvelyk",
+    "result_fraction": "Legközelebbi tört",
+    "fraction_error_mm": "A tört eltérése",
+    "n_grade": "N-osztály",
+    "tool_diameter_mm": "Szerszámátmérő",
+    "cutting_speed_m_min": "Forgácsolási sebesség",
+    "spindle_speed_rpm": "Orsófordulatszám",
+    "teeth": "Fogak száma",
+    "feed_per_tooth_mm": "Fogankénti előtolás",
+    "depth_mm": "Fogásmélység",
+    "width_cut_mm": "Fogásszélesség",
+    "feed_mm_min": "Előtolási sebesség",
+    "removal_cm3_min": "Leválasztott anyagmennyiség",
+    "hardness_scale": "Skála",
+    "hardness_value": "Érték",
+    "screw_size": "Csavarméret",
+    "hole_fit": "Illeszkedés",
+    "clearance_hole_mm": "Átmenőfurat",
+    "counterbore_diameter_mm": "Hengeres süllyesztés átmérője",
+    "counterbore_depth_mm": "Hengeres süllyesztés mélysége",
+    "countersink_diameter_mm": "Kúpos süllyesztés átmérője",
+    "strength_class": "Szilárdsági osztály",
+    "friction": "Súrlódási tényező (µ)",
+    "torque_nm": "Meghúzási nyomaték",
+    "preload_kn": "Előfeszítő erő",
+    "alpha_um_m_k": "Hőtágulási együttható (α)",
+    "from_c": "Kezdő hőmérséklet",
+    "to_c": "Véghőmérséklet",
+    "change_mm": "Hosszváltozás",
+    "new_length_mm": "Új hossz",
+    "shape": "Alak",
+    "diameter_mm": "Külső átmérő",
+    "across_flats_mm": "Laptáv",
+    "height_mm": "Magasság",
+    "wall_mm": "Falvastagság",
+    "mass_per_metre_kg": "Tömeg méterenként",
+    "major_diameter_mm": "Külső átmérő (d)",
+    "threads_per_inch": "Menetszám hüvelykenként",
+    "bore_mm": "Furat, belső menet",
+    "gauge_length_mm": "Mérőhossz",
+    "useful_length_mm": "Hasznos menethossz",
+    "surface_total_m2": "Teljes felület",
+    "surface_piece_dm2": "Egy darab felülete",
+    "surface_per_metre_m2": "Külső felület méterenként",
+    "din_number": "DIN-szám",
+    "iso_number": "ISO- vagy EN-szám",
+    "iso_status": "ISO- vagy EN-szám",
+    "fastener_item": "Elem",
+    "setup_eur": "Beállítási költség sorozatonként",
+    "piece_eur": "Darabköltség beállítás nélkül",
+    "unit_cost_eur": "Darabköltség",
+    "batch_cost_eur": "A sorozat költsége",
+    "setup_share_eur": "Beállítás egy darabra",
+    "setup_share_percent": "A beállítás aránya",
+    "en_name": "EN-név",
+    "material_number": "Anyagszám",
+    "typical_use": "Szokásos felhasználás",
+    "suited_process": "Megfelelő eljárás",
+    "price_band_eur_kg": "Ársáv",
+    "price_band_date": "Az ársáv dátuma",
+    "price_process": "Eljárás",
+    "price_basis": "Megadás módja",
+    "raw_weight_kg": "Egy nyersdarab tömege",
+    "price_finish": "Felületkezelés",
+    "unit_range_eur": "Darabonként",
+    "raw_weight_total_kg": "Nyersanyag összesen",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +350,263 @@
         "Normál menetek",
         "Finommenetek"
       ]
+    },
+    "general-tolerances": {
+      "name": "Általános tűrések",
+      "title": "ISO 2768 általános tűrések kalkulátor",
+      "description": "Megengedett eltérések az ISO 2768-1 és ISO 2768-2 szerint hosszakra, élekre, szögekre, síklapúságra, merőlegességre, szimmetriára és ütésre.",
+      "h1": "Általános tűrések az ISO 2768 szerint",
+      "lead": "Adja meg a névleges méretet és a rajz tűrésosztályát, például mK. Megkapja az eltérést és mindkét határméretet.",
+      "formula": "N a névleges méret, t a mérettartomány eltérése. A tartomány végére eső méret az alsó tartományhoz tartozik.",
+      "notes": [
+        "A méretnél megadott tűrés mindig elsőbbséget élvez. A szög értéke olyan szögre érvényes, amelynek rövidebb szára a névleges méret.",
+        "Az ISO 2768-2 szabványt 2021-ben visszavonták, helyébe az ISO 22081 lépett. Sok rajz még hivatkozik rá, ezért az értékek itt vannak 3000 mm-ig."
+      ],
+      "charts": [
+        "Hosszak megengedett eltérései"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Hajlítóerő",
+      "title": "Élhajlító gép hajlítóerő-kalkulátor",
+      "description": "Levegőben hajlítás ereje vastagságból, szakítószilárdságból, hajlítási hosszból és V-nyílásból, a szokásos matricával, sugárral és legrövidebb szárral.",
+      "h1": "Hajlítóerő-kalkulátor",
+      "lead": "Mekkora erő kell a hajlításhoz, melyik matrica a szokásos, és milyen rövid lehet a szár?",
+      "formula": "F az erő newtonban, Rm a szakítószilárdság, s a vastagság, l a hajlítási hossz, V a matrica nyílása. A sugár és a legrövidebb szár a matricából következik.",
+      "notes": [
+        "A képlet 90°-os, levegőben végzett hajlításra érvényes. A kalibráló hajlítás több erőt igényel.",
+        "A szállított lemez gyakran erősebb a szabvány minimumánál. Hagyjon tartalékot.",
+        "A legrövidebb szár közzétett hajlítási útmutatók irányértéke. A hajlítást végző üzem dönt."
+      ],
+      "charts": [
+        "Erő és matrica vastagság szerint, a megadott szilárdsággal"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Legkisebb hajlítási sugár",
+      "title": "Lemez legkisebb hajlítási sugara: táblázat",
+      "description": "Szerkezeti acél és alumínium legkisebb belső sugara hideghajlításnál vastagság és hengerlési irány szerint, valamint a furat távolsága a hajlítástól.",
+      "h1": "Legkisebb hajlítási sugár",
+      "lead": "Válasszon minőséget és vastagságot. Megkapja a legkisebb ajánlott belső sugarat és a furat szükséges távolságát.",
+      "formula": "a a furat szélének távolsága a hajlítás kezdetétől, s a vastagság, r a belső sugár.",
+      "notes": [
+        "A sugarak az EN 10025-2 és az EN 485-2 ajánlott legkisebb értékei 90°-os hideghajlításra. A hengerlési iránnyal párhuzamos hajlítás gyakran nagyobb sugarat kíván.",
+        "A furattávolság tervezési útmutatók ökölszabálya. A hajlításhoz közelebbi furat eltorzulhat."
+      ],
+      "charts": [
+        "Legkisebb belső sugár vastagság és minőség szerint"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Gauge és hüvelyk átváltó",
+      "title": "Gauge és hüvelyk átváltása mm-re",
+      "description": "Lemezek gauge-számának, hüvelyknek és hüvelyktörtnek az átváltása milliméterre és vissza, táblázattal acélra, rozsdamentes acélra és alumíniumra.",
+      "h1": "Gauge, hüvelyk és tört milliméterben",
+      "lead": "Váltson át egy gauge-számot, hüvelykértéket vagy törtet milliméterre, vagy fordítva.",
+      "formula": "Egy hüvelyk pontosan 25,4 mm. A második sor az alumínium vastagságát adja az n gauge-számhoz.",
+      "notes": [
+        "Ugyanaz a gauge-szám más vastagságot jelent acélnál, rozsdamentes acélnál és alumíniumnál. A horganyzott lemeznek saját sora van, amely itt nem szerepel.",
+        "Írja a vastagságot milliméterben a rajzra, és nem lesz kétség."
+      ],
+      "charts": [
+        "Gauge-számok mm-ben",
+        "Hüvelyktörtek mm-ben"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Felületi érdesség",
+      "title": "Felületi érdesség átváltó: Ra, Rz, N-osztály",
+      "description": "Ra átváltása Rz-re, mikrohüvelykre és N-osztályra. Táblázattal N1-től N12-ig és magyarázattal, miért nem váltható át pontosan az Ra és az Rz.",
+      "h1": "Felületi érdesség: Ra, Rz és N-osztály",
+      "lead": "Váltsa át egy régebbi vagy külföldi rajz érdességi értékét.",
+      "formula": "Az Ra és az Rz között nincs pontos átváltás. A tartomány a forgácsolt felületeknél szokásos.",
+      "notes": [
+        "Az Rz az eljárástól és a profiltól függ. Ha a rajz Rz-t kér, az Rz-t kell mérni.",
+        "A megjelenő N-osztály a legdurvább, amely még megfelel az Ön értékének."
+      ],
+      "charts": [
+        "N-osztályok Ra és Rz értékkel"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Forgácsolási sebesség és előtolás",
+      "title": "Forgácsolási sebesség, fordulat, előtolás",
+      "description": "Fordulatszám számítása a forgácsolási sebességből vagy fordítva, előtolással és anyagleválasztással marásnál. Képletek és fordulatszám-táblázat.",
+      "h1": "Forgácsolási sebesség, fordulatszám és előtolás",
+      "lead": "Adja meg a szerszámot és a forgácsolási adatokat. Megkapja a fordulatszámot, az előtolást és az anyagleválasztást.",
+      "formula": "n a fordulatszám, v_c a forgácsolási sebesség, D a szerszámátmérő, f_z a fogankénti előtolás, z a fogak száma, a_p a fogásmélység, a_e a fogásszélesség.",
+      "notes": [
+        "A forgácsolási sebességet és a fogankénti előtolást a szerszámgyártó adatai adják. Ez az oldal nem ajánl értékeket.",
+        "Esztergálásnál D a munkadarab átmérője."
+      ],
+      "charts": [
+        "Fordulatszám 1/min-ben átmérő és forgácsolási sebesség szerint"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Keménység átváltása",
+      "title": "Keménység átváltása: HRC, HV, HB, HRB",
+      "description": "Acél Rockwell-, Vickers- és Brinell-keménységének átváltása a hozzá tartozó szakítószilárdsággal. Közelítő értékek az ISO 18265 szerint.",
+      "h1": "Keménység átváltása: HRC, HV, HB és szilárdság",
+      "lead": "Adjon meg egy keménységet az egyik skálán, és olvassa le a többin.",
+      "formula": "A kalkulátor az átváltási táblázat pontjait használja, és egyenesekkel köti össze őket.",
+      "notes": [
+        "A táblázat ötvözetlen és gyengén ötvözött acélra érvényes. Más anyagoknál más az összefüggés.",
+        "Minden átváltás közelítő. Ha a rajz megnevez egy skálát, abban mérjen."
+      ],
+      "charts": [
+        "Acél keménysége és szakítószilárdsága"
+      ]
+    },
+    "screw-holes": {
+      "name": "Csavarfuratok",
+      "title": "Átmenőfurat és süllyesztés: táblázat",
+      "description": "Átmenőfuratok az ISO 273 szerint M1,6-tól M36-ig, hengeres süllyesztések és 90°-os kúpos süllyesztések egy táblázatban.",
+      "h1": "Átmenőfuratok és süllyesztések",
+      "lead": "Válasszon csavarméretet, és olvassa le a rajzra kerülő furatokat.",
+      "formula": "Az ISO 273 három illeszkedésben adja meg az átmenőfuratokat. A hengeres süllyesztés hengeresfejű, a kúpos süllyesztettfejű, belső kulcsnyílású csavarokhoz való.",
+      "notes": [
+        "A kúpos süllyesztés M3 és M20 között szerepel, 90°-os szöggel.",
+        "A hengeres süllyesztés mélysége alátét nélkül fogadja be a csavarfejet. Alátéttel adja hozzá annak vastagságát."
+      ],
+      "charts": [
+        "Furatméretek csavarméret szerint"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Meghúzási nyomaték",
+      "title": "Metrikus csavarok meghúzási nyomatéka",
+      "description": "Meghúzási nyomaték és előfeszítő erő M4–M30 csavarokhoz 8.8, 10.9 és 12.9 osztályban a VDI 2230 szerint, a megadott súrlódási tényezővel.",
+      "h1": "Metrikus csavarok meghúzási nyomatéka",
+      "lead": "Válasszon méretet és szilárdsági osztályt, és adja meg a súrlódást. Megkapja a nyomatékot és a hozzá tartozó előfeszítő erőt.",
+      "formula": "F az előfeszítő erő, M a nyomaték. A csavar a folyáshatár 90 %-áig van kihasználva. µ a súrlódás a menetben és a fej alatt.",
+      "notes": [
+        "Az értékek normál menetű hatlapfejű csavarokra és közepes átmenőfuratokra érvényesek.",
+        "Ezek irányértékek. A súrlódás erősen változtatja az előfeszítést. Biztonsági szempontból fontos kötéshez külön számítás kell a VDI 2230 szerint."
+      ],
+      "charts": [
+        "Meghúzási nyomaték a megadott súrlódással"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Hőtágulás",
+      "title": "Fémek hőtágulásának kiszámítása",
+      "description": "Acél, rozsdamentes acél, alumínium, réz és sárgaréz alkatrészek hosszváltozása a hőmérséklettel, a hőtágulási együtthatóból. Táblázat méterenként.",
+      "h1": "Hőtágulás-kalkulátor",
+      "lead": "Nézze meg, mennyit nyúlik vagy rövidül egy alkatrész, ha változik a hőmérséklete.",
+      "formula": "α a hőtágulási együttható, L a hossz, T a hőmérséklet.",
+      "notes": [
+        "Az együtthatók átlagértékek körülbelül 20 és 100 °C között.",
+        "Műanyagnál az adatlap értékét adja meg. Ez típusonként nagyon eltér."
+      ],
+      "charts": [
+        "Változás mm-ben egy méter hosszra"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Rúd és cső tömege",
+      "title": "Rudak és csövek súlykalkulátora",
+      "description": "Kör, négyzet, lapos és hatszög rudak, valamint csövek tömege acélból, rozsdamentes acélból, alumíniumból, rézötvözetből és műanyagból.",
+      "h1": "Rudak és csövek súlykalkulátora",
+      "lead": "Válasszon alakot és anyagot, és adja meg a méreteket. Megkapja a tömeget darabonként, méterenként és összesen.",
+      "formula": "A a keresztmetszet, l a hossz, ρ a sűrűség, d az átmérő, s a laptáv, t a falvastagság.",
+      "notes": [
+        "A téglalap csöveket éles sarkokkal számoljuk. A valódi csövek sarka lekerekített, ezért valamivel könnyebbek.",
+        "A sűrűségek az anyagoldalainkról és az anyagtáblázatban megnevezett adatlapokról származnak."
+      ],
+      "charts": [
+        "Tömör rudak tömege méterenként"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Csőmenetek",
+      "title": "Csőmenet-táblázat: G és R",
+      "description": "G csőmenetek az ISO 228-1 és R csőmenetek az ISO 7-1 szerint: külső, közép- és belső átmérő, menetszám hüvelykenként, furat és mérőhossz.",
+      "h1": "G és R csőmenetek",
+      "lead": "Válasszon menetet, és olvassa le minden méretét milliméterben.",
+      "formula": "z a hüvelykenkénti menetszám, d a külső átmérő. Az R menet kúpos, 1 a 16-hoz, átmérői a mérősíkban érvényesek.",
+      "notes": [
+        "A G hengeres menet, tömítés kell hozzá. Az R kúpos külső menet, amely a menetben tömít.",
+        "A hüvelykméret név, nem átmérő. A G 1/2 körülbelül 21 mm."
+      ],
+      "charts": [
+        "G menet az ISO 228-1 szerint",
+        "R menet az ISO 7-1 szerint"
+      ]
+    },
+    "surface-area": {
+      "name": "Felület",
+      "title": "Bevonandó felület kiszámítása",
+      "description": "Lapok, rudak és csövek felülete négyzetdeciméterben és négyzetméterben, eloxáláshoz, galvanizáláshoz, porfestéshez és festéshez.",
+      "h1": "Bevonandó felület",
+      "lead": "A bevonatot gyakran felület szerint árazzák. Itt egyszerű alkatrészek felületét kapja meg dm²-ben és m²-ben.",
+      "formula": "l a hossz, b a szélesség, s a vastagság, d a külső átmérő, t a falvastagság.",
+      "notes": [
+        "Minden oldal számít, csőnél a belső felület és a két vég is.",
+        "A furatok és kivágások nincsenek benne. Egy négyzetdeciméter 100 cm²."
+      ],
+      "charts": [
+        "Kör rudak és csövek külső felülete"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN és ISO csavarokhoz",
+      "title": "DIN–ISO átváltás: csavarok és anyák",
+      "description": "Keresse meg, melyik ISO- vagy EN-szabvány váltotta fel a DIN-szabványt csavaroknál, anyáknál, alátéteknél és szegeknél, a változott laptávokkal.",
+      "h1": "Kötőelemek DIN- és ISO-számai",
+      "lead": "A rajz DIN-számot ad meg, a beszállító pedig ISO-számot? Itt megtalálja a párját.",
+      "formula": "Ennek a négy méretnek más a laptávja a hatlapfejű csavarok és anyák ISO-szabványaiban.",
+      "notes": [
+        "Az új szám nem mindig ugyanazt az elemet jelenti. Hasonlítsa össze a laptávot, a fejmagasságot és a szilárdsági osztályt, mielőtt keveri őket.",
+        "Minden pár legalább két közzétett jegyzékben szerepel. A vonal azt jelenti, hogy ezek nem neveznek meg utódot."
+      ],
+      "charts": [
+        "DIN-számok és utódaik"
+      ]
+    },
+    "price-break": {
+      "name": "Ár a darabszám szerint",
+      "title": "Darabköltség a mennyiség szerint",
+      "description": "Nézze meg, hogyan csökken a darabköltség, ha a beállítás nagyobb sorozatra oszlik el. Saját számaival, semmit nem tárolunk.",
+      "h1": "Darabköltség a mennyiség szerint",
+      "lead": "A beállítás ugyanannyiba kerül egy darabnál, mint száznál. Adja meg saját számait, és nézze meg, mennyit takarít meg egy nagyobb sorozat.",
+      "formula": "k a darabköltség, R a beállítási költség, n a darabszám, e egy darab költsége beállítás nélkül.",
+      "notes": [
+        "Minden összeg az Ön saját száma. Nem jutnak el hozzánk, ajánlatkéréssel sem.",
+        "A nagyobb mennyiség olcsóbb anyagára nincs benne."
+      ],
+      "charts": [
+        "Darabköltség a sorozat nagysága szerint"
+      ]
+    },
+    "materials-table": {
+      "name": "Anyagtáblázat",
+      "title": "Anyagtáblázat: EN, DIN, AISI és JIS",
+      "description": "Gyakori acélok, rozsdamentes acélok, alumíniumok, rézötvözetek és műanyagok EN-, DIN-, AISI- és JIS-névvel, sűrűséggel és felhasználással.",
+      "h1": "Anyagtáblázat EN-, DIN-, AISI- és JIS-nevekkel",
+      "lead": "Nézze meg, hogy hívják az anyagot egy másik szabványban, milyen nehéz és mire használják.",
+      "formula": "Az alkatrész m tömege a V térfogat és a ρ sűrűség szorzata.",
+      "notes": [
+        "A más rendszerek nevei a legközelebbi megfelelők. Az összetétel és a szilárdság részletekben eltér. Csere előtt ellenőrizze a műbizonylatot.",
+        "A vonal azt jelenti, hogy nem találtunk két forrással igazolt nevet vagy értéket."
+      ],
+      "charts": [
+        "Nevek és sűrűség",
+        "Szokásos felhasználás és megfelelő eljárás"
+      ]
+    },
+    "price-range": {
+      "name": "Ársáv",
+      "title": "Ársáv egyedi alkatrészekhez",
+      "description": "Hozzávetőleges ársáv egyedi alkatrészekhez eljárás, anyag, méret vagy tömeg, darabszám és felületkezelés szerint. Becslés, nem ajánlat.",
+      "h1": "Az Ön alkatrészének ársávja",
+      "lead": "Első elképzelés az árról, mielőtt rajzot küld.",
+      "formula": "R a beállítás, n a darabszám, m a nyersdarab tömege, f az eljárás, az anyag és a felületkezelés díja. Minden értéknek van alsó és felső határa.",
+      "notes": [
+        "Ez hozzávetőleges sáv, nem ajánlat. Az alak, a tűrések, a csomagolás és a szállítás nincs benne.",
+        "Az az ár érvényes, amelyet a rajzára adott ajánlatunk tartalmaz."
+      ],
+      "charts": []
     }
   }
 }

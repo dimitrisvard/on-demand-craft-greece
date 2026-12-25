@@ -7,12 +7,13 @@ import { Breadcrumbs, CtaBand, MhButton, SectionHeading, SpecTable } from '@/des
 import ToolsUnavailable from '@/components/content/ToolsUnavailable';
 import ToolCards from '@/components/content/ToolCards';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
+import { useToolDef } from '@/lib/toolDefs';
 import { useTools, useToolsText } from '@/lib/tools';
 import { quoteQuery, valuesFrom } from '@/lib/toolValues';
-import type { AreaRate } from '../../middleware/tools/compute/laserCost';
+import type { ToolRate } from '../../middleware/tools/rates';
 import { localizedPath } from '../../middleware/slugs';
 import { toolBySlug, toolsIndexPath } from '../../middleware/tools/slugs';
-import { choiceLabel, fieldLabel, formatNumber, invalidInputs, printRange, runTool, toolCharts, toolView, type ToolView } from '../../middleware/tools/view';
+import { activeInputs, choiceLabel, fieldLabel, formatNumber, invalidInputs, printRange, runTool, toolCharts, toolView, type ToolView } from '../../middleware/tools/view';
 import { withBrand } from '../../middleware/titles';
 import type { Lang } from '../../middleware/types';
 import NotFound from './NotFound';
@@ -32,26 +33,37 @@ const ToolPage: React.FC = () => {
   const lang = param as Lang;
   const text = useToolsText(lang);
   const tools = useTools();
-  if (!text || !tools.ready) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
   const id = toolBySlug(lang, slug);
-  const view = id && toolView(id, lang, text, tools.live, tools.rates, { home: t('home', 'Home'), materials: t('mh_nav_materials', 'Materials') });
+  const live = id !== null && tools.live.includes(id);
+  const def = useToolDef(live ? id : null);
+  if (!text || !tools.ready || (live && !def)) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  const view = def && toolView(def, lang, text, tools.live, tools.rates, { home: t('home', 'Home'), materials: t('mh_nav_materials', 'Materials') });
   if (!view) return id && tools.failed ? <ToolsUnavailable title={withBrand(text.tools[id].title)} h1={text.tools[id].h1} /> : <NotFound />;
   return <Calculator key={`${lang}-${view.id}`} view={view} rates={tools.rates} />;
 };
 
-const Calculator: React.FC<{ view: ToolView; rates: readonly AreaRate[] }> = ({ view, rates }) => {
+const Calculator: React.FC<{ view: ToolView; rates: readonly ToolRate[] }> = ({ view, rates }) => {
   const { t } = useTranslation();
-  const { lang, text, def, id } = view;
+  const { lang, text, def } = view;
   const { ui } = text;
   const [entered, setEntered] = useState<Record<string, string>>(() =>
     Object.fromEntries(def.inputs.map((i) => [i.id, i.kind === 'number' ? formatNumber(lang, Number(view.values[i.id]), 4, { trim: true }) : String(view.values[i.id])])));
   const values = useMemo(() => valuesFrom(def, entered), [def, entered]);
   const invalid = invalidInputs(def, values, rates);
-  const result = runTool(id, values, rates, text, lang);
+  const result = runTool(def, values, rates, text, lang);
   // The table follows the entered angle and K-factor; while a value is not valid it stays on the example.
-  const charts = invalid.length === 0 ? toolCharts(id, values, rates, text, lang) : view.charts;
-  const set = (field: string, value: string) => setEntered((old) => ({ ...old, [field]: value }));
-  const quote = `${localizedPath(lang, 'quote')}${quoteQuery(id, values, rates)}`;
+  const charts = invalid.length === 0 ? toolCharts(def, values, rates, text, lang) : view.charts;
+  const set = (field: string, value: string) => setEntered((old) => {
+    const next = { ...old, [field]: value };
+    // A choice that the new value does not offer any more (a finish for another material) falls back to its first one.
+    for (const i of def.inputs) {
+      if (i.kind !== 'choice' || i.id === field) continue;
+      const options = i.options(rates, valuesFrom(def, next));
+      if (options.length > 0 && !options.includes(next[i.id])) next[i.id] = options[0];
+    }
+    return next;
+  });
+  const quote = `${localizedPath(lang, 'quote')}${quoteQuery(def, values, rates)}`;
 
   return (
     <main id="main" className="mh">
@@ -77,7 +89,7 @@ const Calculator: React.FC<{ view: ToolView; rates: readonly AreaRate[] }> = ({ 
           <div id="values" className="mh-card p-5 sm:p-8">
             <h2 className="mh-h3 !m-0 !mb-5">{ui.inputs}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              {def.inputs.map((i) => {
+              {activeInputs(def, values).map((i) => {
                 const fid = `calc-${i.id}`;
                 const bad = invalid.includes(i.id);
                 return (
@@ -90,7 +102,7 @@ const Calculator: React.FC<{ view: ToolView; rates: readonly AreaRate[] }> = ({ 
                       />
                     ) : (
                       <select id={fid} value={entered[i.id]} onChange={(e) => set(i.id, e.target.value)} className={controlClass(bad)}>
-                        {i.options(rates).map((o) => <option key={o} value={o}>{choiceLabel(i, o, text, lang)}</option>)}
+                        {i.options(rates, values).map((o) => <option key={o} value={o}>{choiceLabel(i, o, text, lang)}</option>)}
                       </select>
                     )}
                     {bad && i.kind === 'number' && (
@@ -117,7 +129,7 @@ const Calculator: React.FC<{ view: ToolView; rates: readonly AreaRate[] }> = ({ 
                 </dl>
               ) : <p className="m-0 text-[16px] text-mh-problem">{ui.invalid}</p>}
             </div>
-            {id === 'laser-cutting-cost' && <p className="mt-4 mb-0 font-semibold">{ui.notOffer}</p>}
+            {def.notOffer && <p className="mt-4 mb-0 font-semibold">{ui.notOffer}</p>}
             <div className="mt-6">
               <MhButton to={quote} className="w-full sm:w-auto !px-4 !whitespace-normal text-center">{ui.quote}</MhButton>
               <p className="mh-small mh-muted mt-3 mb-0">{ui.quoteHint}</p>

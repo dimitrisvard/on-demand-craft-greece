@@ -1,4 +1,4 @@
-// Calculators in React (roadmap WP 7.6): the page (inputs, invalid values, quote link), the 404 page while a tool is
+// Calculators in React (roadmap WP 7.6 and 10.4): the page (inputs, invalid values, quote link), the 404 page while a tool is
 // not live, the hand-over of the values to the quote form and the menu switch.
 // Globals: describe/it/expect/vi (tests/frontend-api/vitest.config.mjs).
 import { act, createElement } from 'react';
@@ -16,17 +16,26 @@ vi.mock('@/pages/NotFound', () => ({ default: () => createElement('p', { id: 'nf
 import CalculatorPrefill from '@/components/quote-form/CalculatorPrefill';
 import type { FormValues } from '@/components/quote-form/types';
 import { loadTools, parseTools, resetTools, toolsInMenu } from '@/lib/tools';
-import { parseEntered, partFromValues, quoteQuery, valuesFromQuery } from '@/lib/toolValues';
+import { parseEntered, partFromValues, quoteQuery, toolOfQuery, valuesFromQuery } from '@/lib/toolValues';
 import ToolPage from '@/pages/ToolPage';
 import { buildSchemas } from '@/components/quote-form/validation';
-import { gradesFor, materialsForProcess } from '@/components/quote-form/quoteOptions';
+import { FINISH_VALUES, finishesFor, gradesFor, materialFits, materialsForProcess, PROCESS_VALUES, ROUGHNESS_VALUES, TOLERANCE_VALUES } from '@/components/quote-form/quoteOptions';
 import { toolsText } from '../../middleware/tools/i18n';
-import { SHEET_MATERIALS, TOOLS } from '../../middleware/tools/registry';
-import { LASER_MATERIALS } from '../../middleware/tools/rates';
+import { LIST_MATERIALS } from '../../middleware/tools/materialList';
+import { LASER_MATERIALS, PRICE_FINISHES, PRICE_PROCESSES } from '../../middleware/tools/rates';
+import { TOOLS } from '../../middleware/tools/registry';
+import { SHEET_MATERIALS } from '../../middleware/tools/sheetMaterials';
 import { TOOL_IDS } from '../../middleware/tools/slugs';
-import { initialValues } from '../../middleware/tools/view';
+import { initialValues, runTool } from '../../middleware/tools/view';
 
-const RATES = [{ material: 'steel', thickness_from_mm: 0, thickness_to_mm: 6, low_eur_per_m2: 100, high_eur_per_m2: 200, minimum_order_eur: null }]; // made up
+const PRICE = { kind: 'price' as const, finish: null, low_eur_per_kg: 10, high_eur_per_kg: 20, setup_low_eur: 100, setup_high_eur: 200, minimum_order_eur: null };
+// made up
+const RATES = [
+  { material: 'steel', thickness_from_mm: 0, thickness_to_mm: 6, low_eur_per_m2: 100, high_eur_per_m2: 200, minimum_order_eur: null },
+  { ...PRICE, process: 'cnc-milling', material: '6082' },
+  { ...PRICE, process: 'cnc-milling', material: '1.4301' },
+  { ...PRICE, process: null, finish: 'anodizing', material: '*' },
+];
 const answer = (live: readonly string[], rates: unknown[] = []) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ v: 1, live, rates }))));
 
 beforeEach(() => resetTools());
@@ -119,11 +128,13 @@ describe('entered values', () => {
   it('every tool survives the way through the address; a bad value is refused', () => {
     for (const id of TOOL_IDS) {
       const values = initialValues(TOOLS[id], RATES);
-      expect(valuesFromQuery(quoteQuery(id, values, RATES), RATES)).toEqual({ id, values });
+      expect(valuesFromQuery(TOOLS[id], quoteQuery(TOOLS[id], values, RATES), RATES), id).toEqual(values);
+      for (const other of TOOL_IDS) if (other !== id) expect(valuesFromQuery(TOOLS[other], quoteQuery(TOOLS[id], values, RATES), RATES)).toBeNull();
     }
-    expect(valuesFromQuery('?calc=sheet-weight&material=gold&length_mm=1&width_mm=1&thickness_mm=1&quantity_pcs=1', [])).toBeNull();
-    expect(valuesFromQuery('?calc=nope', [])).toBeNull();
-    expect(quoteQuery('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), length_mm: 0 }, [])).toBe('');
+    expect(valuesFromQuery(TOOLS['sheet-weight'], '?calc=sheet-weight&material=gold&length_mm=1&width_mm=1&thickness_mm=1&quantity_pcs=1', [])).toBeNull();
+    expect(toolOfQuery('?calc=nope')).toBeNull();
+    expect(toolOfQuery('?calc=price-range')).toBe('price-range');
+    expect(quoteQuery(TOOLS['sheet-weight'], { ...initialValues(TOOLS['sheet-weight']), length_mm: 0 }, [])).toBe('');
   });
 
   it('an answer of another shape counts as nothing live', () => {
@@ -148,7 +159,7 @@ describe('the quote form', () => {
 
   it('gets one part with the values, and the address is clean afterwards', async () => {
     answer(TOOL_IDS, RATES);
-    const parts = await prefill(`${quoteQuery('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), material: 'stainless-steel-304', quantity_pcs: 20 }, [])}&utm_source=x`);
+    const parts = await prefill(`${quoteQuery(TOOLS['sheet-weight'], { ...initialValues(TOOLS['sheet-weight']), material: 'stainless-steel-304', quantity_pcs: 20 }, [])}&utm_source=x`);
     expect(parts).toHaveLength(1);
     expect(parts[0]).toMatchObject({ process: 'sheet-metal', material: 'stainless-steel', materialSubtype: '304', thickness: '2', quantity: 20 });
     expect(parts[0].comments).toContain('From the calculator: Sheet weight');
@@ -160,11 +171,11 @@ describe('the quote form', () => {
     const schema = buildSchemas((_k, d) => d).parts;
     const open_ = async (parts: unknown) => schema.validate({ parts }, { abortEarly: false }).then(() => [], (e: { inner: Array<{ path: string }> }) => e.inner.map((x) => x.path));
     answer(TOOL_IDS, RATES);
-    const full = await prefill(quoteQuery('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), material: 'stainless-steel-304' }, []));
+    const full = await prefill(quoteQuery(TOOLS['sheet-weight'], { ...initialValues(TOOLS['sheet-weight']), material: 'stainless-steel-304' }, []));
     expect(full[0].name).toBe('Part 1');
     expect(await open_(full)).toEqual([]);
     for (const id of TOOL_IDS) {
-      const fields = await open_(await prefill(quoteQuery(id, initialValues(TOOLS[id], RATES), RATES)));
+      const fields = await open_(await prefill(quoteQuery(TOOLS[id], initialValues(TOOLS[id], RATES), RATES)));
       expect(fields.filter((f) => !/\.(process|material|materialSubtype|thickness)$/.test(f)), id).toEqual([]);
     }
   });
@@ -172,8 +183,8 @@ describe('the quote form', () => {
   it('only gets a material and grade that its lists offer', () => {
     const text = toolsText('en');
     const parts = [
-      ...SHEET_MATERIALS.map((m) => partFromValues('sheet-weight', { ...initialValues(TOOLS['sheet-weight']), material: m.slug }, [], text, 'en')),
-      ...LASER_MATERIALS.map((material) => partFromValues('laser-cutting-cost', { ...initialValues(TOOLS['laser-cutting-cost'], RATES), material }, RATES, text, 'en')),
+      ...SHEET_MATERIALS.map((m) => partFromValues(TOOLS['sheet-weight'], { ...initialValues(TOOLS['sheet-weight']), material: m.slug }, [], text, 'en')),
+      ...LASER_MATERIALS.map((material) => partFromValues(TOOLS['laser-cutting-cost'], { ...initialValues(TOOLS['laser-cutting-cost'], RATES), material }, RATES, text, 'en')),
     ];
     for (const p of parts) {
       expect(materialsForProcess(p.process), p.material).toContain(p.material);
@@ -183,16 +194,67 @@ describe('the quote form', () => {
     expect(parts.filter((p) => p.process === 'not-sure')).toHaveLength(3); // titanium twice, POM
   });
 
+  it('one test over all tools: the example computes, and what the form gets is one of its own values', () => {
+    const text = toolsText('en');
+    for (const id of TOOL_IDS) {
+      const def = TOOLS[id];
+      const first = initialValues(def, RATES);
+      expect(runTool(def, first, RATES, text, 'en')?.length, id).toBeGreaterThan(0);
+      // the example, and the example with every other choice
+      const all = [first, ...def.inputs.flatMap((i) => (i.kind === 'choice' ? i.options(RATES, first).map((o) => ({ ...first, [i.id]: o })) : []))];
+      for (const values of all) {
+        const p = partFromValues(def, values, RATES, text, 'en');
+        const at = `${id} ${JSON.stringify(values)}`;
+        expect(PROCESS_VALUES, at).toContain(p.process);
+        if (p.material) expect(materialFits(p.process, p.material, p.materialSubtype), at).toBe(true);
+        if (p.materialSubtype) expect(gradesFor(p.material, p.process), at).toContain(p.materialSubtype);
+        expect(TOLERANCE_VALUES, at).toContain(p.tolerance);
+        expect(ROUGHNESS_VALUES, at).toContain(p.surfaceRoughness);
+        if (p.surfaceTreatment !== 'none') expect(finishesFor(p.material), at).toContain(p.surfaceTreatment);
+        expect(Number.isInteger(p.quantity) && p.quantity >= 1, at).toBe(true);
+        expect(p.comments, at).not.toMatch(/EUR|undefined|NaN/);
+      }
+    }
+  });
+
+  it('the price range hands over everything but the price', () => {
+    const def = TOOLS['price-range'];
+    const p = partFromValues(def, { ...initialValues(def, RATES), material: '6082', price_finish: 'anodizing', quantity_pcs: 25 }, RATES, toolsText('en'), 'en');
+    expect(p).toMatchObject({ process: 'cnc-milling', material: 'aluminum', materialSubtype: '6082', surfaceTreatment: 'anodizing', quantity: 25 });
+    expect(p.comments).toContain('Length: 100 mm');
+  });
+
+  it('own costs do not travel, not even in the address', () => {
+    const def = TOOLS['price-break'];
+    expect(quoteQuery(def, { setup_eur: 777, piece_eur: 555, quantity_pcs: 40 }, [])).toBe('?calc=price-break&quantity_pcs=40');
+  });
+
+  it('the lists of the calculators are those of the form', () => {
+    const WORD = { machining: ['cnc-milling', 'turning'], sheet_metal: ['sheet-metal', 'laser-cutting'], moulding: ['injection-molding'], printing_3d: ['3d-printing'] } as const;
+    for (const m of LIST_MATERIALS) {
+      for (const [word, processes] of Object.entries(WORD)) {
+        const fits = processes.some((x) => gradesFor(m.form.material, x).includes(m.form.materialSubtype));
+        expect(m.processes.includes(word as keyof typeof WORD), `${m.id} ${word}`).toBe(fits);
+      }
+    }
+    for (const x of PRICE_PROCESSES) expect(PROCESS_VALUES).toContain(x);
+    for (const [finish, materials] of Object.entries(PRICE_FINISHES)) {
+      expect(FINISH_VALUES).toContain(finish);
+      const listed = [...new Set(LIST_MATERIALS.map((m) => m.form.material))].filter((m) => finishesFor(m).includes(finish));
+      expect([...materials].sort(), finish).toEqual(listed.sort());
+    }
+  });
+
   it('never carries an estimated price', async () => {
     answer(TOOL_IDS, RATES);
-    const [part] = await prefill(quoteQuery('laser-cutting-cost', initialValues(TOOLS['laser-cutting-cost'], RATES), RATES));
+    const [part] = await prefill(quoteQuery(TOOLS['laser-cutting-cost'], initialValues(TOOLS['laser-cutting-cost'], RATES), RATES));
     expect(part).toMatchObject({ process: 'laser-cutting', material: 'steel' });
     expect(part.comments).not.toMatch(/EUR|cost range/);
   });
 
   it('gets nothing from a tool that is not live or a changed address', async () => {
     answer(['thread-chart']);
-    expect(await prefill(quoteQuery('sheet-weight', initialValues(TOOLS['sheet-weight']), []))).toEqual([]);
+    expect(await prefill(quoteQuery(TOOLS['sheet-weight'], initialValues(TOOLS['sheet-weight']), []))).toEqual([]);
     expect(await prefill('?calc=thread-chart&thread=M9999')).toEqual([]);
     expect(window.location.search).not.toContain('calc');
   });

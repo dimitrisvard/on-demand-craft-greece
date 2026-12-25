@@ -4,13 +4,13 @@
 //   - env: a name counts as set when it is a binding (any object) or a text that is not empty, not an empty JSON
 //     object or list, and not a deploy placeholder ("<NAME>"). Names with worker 'site' are looked up in the list of
 //     names microns-site reported with the call (OpsCall.siteNames); no list = not set.
-//   - table: one row is read; with `usable`, up to 200 rows, of which one has to pass the named check. A table that cannot be read counts as empty.
+//   - table: one row is read; with `usable`, up to 1000 rows, of which one has to pass the named check. A table that cannot be read counts as empty.
 //   - A need with `when` counts only while the named list of the flag's value holds the named entry.
 //   - env with `setting`: a stored app_settings value that is not empty counts as well.
 //   - Fail closed: whatever cannot be checked is reported as missing.
 //   - Only the `first` sentences leave this file, never a value.
 
-import { rateOfRow } from '../../../../middleware/tools/rates';
+import { hasRatesFor, rateOfRow, toolRateOfRow } from '../../../../middleware/tools/rates';
 import { isFieldSet, needApplies, type FlagNeed, type FlagSpec } from '../../../shared/src/flags/registry';
 import type { Db, Filter } from '../db/postgrest';
 import { FLAG_DATA_FILES, isDataFileReady } from './data-files';
@@ -30,12 +30,18 @@ export function isEnvSet(value: unknown): boolean {
 }
 
 /** Checks of FlagNeed.usable. */
-const ROW_CHECKS: Readonly<Record<'laser_rate', (row: unknown) => boolean>> = { laser_rate: (row) => rateOfRow(row) !== null };
+const ROW_CHECKS: Readonly<Record<'laser_rate' | 'price_rate', (row: unknown) => boolean>> = {
+  laser_rate: (row) => rateOfRow(row) !== null,
+  price_rate: (row) => {
+    const rate = toolRateOfRow(row);
+    return rate !== null && hasRatesFor('price-range', [rate]);
+  },
+};
 
 async function hasRow(db: Db, need: Extract<FlagNeed, { kind: 'table' }>): Promise<boolean> {
   const filters = Object.entries(need.where ?? {}).map(([column, v]): Filter => (typeof v === 'boolean' ? [column, 'is', v] : [column, 'eq', v]));
   try {
-    const rows = await db.select(need.table, { columns: '*', filters, limit: need.usable ? 200 : 1 });
+    const rows = await db.select(need.table, { columns: '*', filters, limit: need.usable ? 1000 : 1 });
     return need.usable ? rows.some(ROW_CHECKS[need.usable]) : rows.length > 0;
   } catch {
     return false;

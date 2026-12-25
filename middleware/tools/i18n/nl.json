@@ -21,7 +21,8 @@
     "ctaTitle": "Moet het onderdeel gemaakt worden?",
     "ctaText": "Stuur ons uw tekening of 3D-model. U krijgt een offerte voor uw onderdeel rechtstreeks van de fabrikant.",
     "contact": "Praat met een engineer",
-    "notOffer": "Dit is een schatting, geen aanbod."
+    "notOffer": "Dit is een schatting, geen aanbod.",
+    "article": "Rekentool bij dit onderwerp"
   },
   "families": {
     "steel": "Staal",
@@ -35,7 +36,95 @@
   "words": {
     "clearance": "Losse passing",
     "transition": "Overgangspassing",
-    "interference": "Vaste passing"
+    "interference": "Vaste passing",
+    "transverse": "Dwars",
+    "parallel": "In de lengte",
+    "from_mm": "Millimeter",
+    "from_inch": "Inch",
+    "from_fraction": "Breuk van een inch",
+    "from_gauge": "Gaugenummer",
+    "gauge_steel": "Staal",
+    "gauge_stainless": "Roestvast staal",
+    "gauge_aluminium": "Aluminium",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "N-klasse",
+    "from_cutting_speed": "Snijsnelheid",
+    "from_spindle_speed": "Toerental",
+    "fit_fine": "Fijn",
+    "fit_medium": "Middel",
+    "fit_coarse": "Grof",
+    "own_value": "Eigen waarde",
+    "round_bar": "Ronde staf",
+    "square_bar": "Vierkante staf",
+    "flat_bar": "Platte staf",
+    "hex_bar": "Zeskantstaf",
+    "round_tube": "Ronde buis",
+    "rect_tube": "Rechthoekige buis",
+    "plate": "Plaat",
+    "item_taper_pin": "Conische pen",
+    "item_parallel_pin": "Cilindrische pen",
+    "item_slotted_cheese": "Cilinderkopschroef met sleuf",
+    "item_slotted_pan": "Bolcilinderkopschroef met sleuf",
+    "item_split_pin": "Splitpen",
+    "item_washer": "Sluitring",
+    "item_spring_washer": "Veerring",
+    "item_thin_nut": "Lage zeskantmoer",
+    "item_retaining_ring": "Borgring voor assen",
+    "item_coach_bolt": "Slotbout",
+    "item_socket_cap": "Cilinderkopschroef met binnenzeskant",
+    "item_set_screw": "Stelschroef met binnenzeskant",
+    "item_hex_bolt": "Zeskantbout met schacht",
+    "item_hex_screw": "Zeskanttapbout",
+    "item_hex_nut": "Zeskantmoer",
+    "item_slotted_countersunk": "Verzonken schroef met sleuf",
+    "item_cross_countersunk": "Verzonken schroef met kruisgleuf",
+    "item_lock_nut": "Borgmoer",
+    "item_spring_pin": "Spanstift",
+    "item_toothed_washer": "Tandveerring",
+    "item_flange_bolt": "Zeskantflensbout",
+    "item_flange_nut": "Zeskantflensmoer",
+    "item_tapping_screw": "Plaatschroef",
+    "item_cross_pan": "Bolcilinderkopschroef met kruisgleuf",
+    "item_socket_countersunk": "Verzonken schroef met binnenzeskant",
+    "item_large_washer": "Grote sluitring",
+    "no_iso": "Geen in de gebruikte lijsten",
+    "use_frames": "frames en lasconstructies",
+    "use_shafts": "assen en pennen",
+    "use_gear_shafts": "tandwielen en zwaar belaste assen",
+    "use_food": "voedingsmiddelentechniek en behuizingen",
+    "use_turned": "draaidelen",
+    "use_marine": "scheepsbouw en chemische installaties",
+    "use_tanks": "tanks en carrosserieën",
+    "use_housings": "behuizingen en steunen",
+    "use_machine_parts": "machineonderdelen en frames",
+    "use_light_strong": "lichte delen onder hoge belasting",
+    "use_busbars": "stroomrails en contacten",
+    "use_formed": "omgevormde delen en veren",
+    "use_fittings": "armaturen en draaidelen",
+    "use_aerospace": "luchtvaart en motorsport",
+    "use_sliding": "tandwielen en glijdende delen",
+    "use_hot_seals": "afdichtingen en delen voor hoge temperatuur",
+    "use_prototypes": "prototypes en kleine series",
+    "machining": "verspanen",
+    "sheet_metal": "plaatbewerking",
+    "moulding": "spuitgieten",
+    "printing_3d": "3D-printen",
+    "cnc-milling": "CNC-frezen",
+    "turning": "CNC-draaien",
+    "sheet-metal": "Plaatbewerking",
+    "laser-cutting": "Lasersnijden",
+    "3d-printing": "3D-printen",
+    "injection-molding": "Spuitgieten",
+    "by_size": "Afmetingen van het ruwe stuk",
+    "by_weight": "Gewicht van het ruwe stuk",
+    "no_finish": "Geen behandeling",
+    "anodizing": "Anodiseren",
+    "powder-coating": "Poedercoaten",
+    "galvanizing": "Thermisch verzinken",
+    "black-finishing": "Zwartoxideren",
+    "passivating": "Passiveren",
+    "nickel-plating": "Vernikkelen"
   },
   "labels": {
     "thickness_mm": "Plaatdikte",
@@ -73,7 +162,118 @@
     "pitch_diameter_mm": "Flankdiameter (d₂)",
     "minor_diameter_mm": "Kerndiameter (d₁)",
     "root_diameter_mm": "Kerndiameter bout (d₃)",
-    "stress_area_mm2": "Spanningsdoorsnede (Aₛ)"
+    "stress_area_mm2": "Spanningsdoorsnede (Aₛ)",
+    "linear_class": "Tolerantieklasse voor lengtematen",
+    "geometric_class": "Tolerantieklasse voor vorm en plaats",
+    "linear_tolerance_mm": "Toelaatbare afwijking",
+    "size_limits_mm": "Kleinste en grootste maat",
+    "edge_tolerance_mm": "Afronding en afschuining",
+    "angle_tolerance": "Hoek",
+    "flatness_mm": "Rechtheid en vlakheid",
+    "perpendicularity_mm": "Haaksheid",
+    "symmetry_mm": "Symmetrie",
+    "runout_mm": "Slag",
+    "tensile_mpa": "Treksterkte (Rm)",
+    "bend_length_mm": "Buiglengte",
+    "die_opening_mm": "V-opening (V)",
+    "force_kn": "Buigkracht",
+    "force_per_metre_kn": "Kracht per meter",
+    "die_suggested_mm": "Gebruikelijke V-opening",
+    "formed_radius_mm": "Binnenradius die ontstaat",
+    "min_leg_mm": "Kortste been, buitenmaat",
+    "bend_grade": "Kwaliteit",
+    "bend_direction": "Buiglijn ten opzichte van de walsrichting",
+    "min_radius_mm": "Kleinste binnenradius",
+    "radius_factor": "Radius gedeeld door dikte",
+    "hole_distance_mm": "Gatrand tot zetting, minstens",
+    "convert_from": "Omrekenen van",
+    "length_in_mm": "Lengte in mm",
+    "length_in_inch": "Lengte in inch",
+    "inch_whole": "Hele inches",
+    "inch_top": "Teller",
+    "inch_bottom": "Noemer",
+    "gauge_system": "Gauge voor",
+    "gauge": "Gaugenummer",
+    "result_mm": "Millimeter",
+    "result_inch": "Inch",
+    "result_fraction": "Dichtstbijzijnde breuk",
+    "fraction_error_mm": "Verschil van de breuk",
+    "n_grade": "N-klasse",
+    "tool_diameter_mm": "Gereedschapsdiameter",
+    "cutting_speed_m_min": "Snijsnelheid",
+    "spindle_speed_rpm": "Toerental",
+    "teeth": "Aantal tanden",
+    "feed_per_tooth_mm": "Voeding per tand",
+    "depth_mm": "Snedediepte",
+    "width_cut_mm": "Snedebreedte",
+    "feed_mm_min": "Voedingssnelheid",
+    "removal_cm3_min": "Verspaningsvolume",
+    "hardness_scale": "Schaal",
+    "hardness_value": "Waarde",
+    "screw_size": "Schroefmaat",
+    "hole_fit": "Passing",
+    "clearance_hole_mm": "Doorgangsgat",
+    "counterbore_diameter_mm": "Diameter van de cilinderverzinking",
+    "counterbore_depth_mm": "Diepte van de cilinderverzinking",
+    "countersink_diameter_mm": "Diameter van de verzinking",
+    "strength_class": "Sterkteklasse",
+    "friction": "Wrijvingscoëfficiënt (µ)",
+    "torque_nm": "Aanhaalmoment",
+    "preload_kn": "Voorspankracht",
+    "alpha_um_m_k": "Uitzettingscoëfficiënt (α)",
+    "from_c": "Begintemperatuur",
+    "to_c": "Eindtemperatuur",
+    "change_mm": "Lengteverandering",
+    "new_length_mm": "Nieuwe lengte",
+    "shape": "Vorm",
+    "diameter_mm": "Buitendiameter",
+    "across_flats_mm": "Sleutelwijdte",
+    "height_mm": "Hoogte",
+    "wall_mm": "Wanddikte",
+    "mass_per_metre_kg": "Gewicht per meter",
+    "major_diameter_mm": "Buitendiameter (d)",
+    "threads_per_inch": "Gangen per inch",
+    "bore_mm": "Boring, binnendraad",
+    "gauge_length_mm": "Meetlengte",
+    "useful_length_mm": "Bruikbare draadlengte",
+    "surface_total_m2": "Totaal oppervlak",
+    "surface_piece_dm2": "Oppervlak per onderdeel",
+    "surface_per_metre_m2": "Buitenoppervlak per meter",
+    "din_number": "DIN-nummer",
+    "iso_number": "ISO- of EN-nummer",
+    "iso_status": "ISO- of EN-nummer",
+    "fastener_item": "Onderdeel",
+    "setup_eur": "Instelkosten per serie",
+    "piece_eur": "Kosten per stuk zonder instellen",
+    "unit_cost_eur": "Kosten per stuk",
+    "batch_cost_eur": "Kosten van de serie",
+    "setup_share_eur": "Instelaandeel per stuk",
+    "setup_share_percent": "Instelaandeel",
+    "en_name": "EN-naam",
+    "material_number": "Materiaalnummer",
+    "typical_use": "Gebruikelijke toepassing",
+    "suited_process": "Geschikt proces",
+    "price_band_eur_kg": "Prijsmarge",
+    "price_band_date": "Datum van de prijsmarge",
+    "price_process": "Proces",
+    "price_basis": "Invoeren als",
+    "raw_weight_kg": "Gewicht van één ruw stuk",
+    "price_finish": "Oppervlaktebehandeling",
+    "unit_range_eur": "Per stuk",
+    "raw_weight_total_kg": "Ruw materiaal totaal",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +350,263 @@
         "Grove schroefdraad",
         "Fijne schroefdraad"
       ]
+    },
+    "general-tolerances": {
+      "name": "Algemene toleranties",
+      "title": "Algemene toleranties ISO 2768 berekenen",
+      "description": "Toelaatbare afwijkingen volgens ISO 2768-1 en ISO 2768-2 voor lengtes, randen, hoeken, vlakheid, haaksheid, symmetrie en slag, met de lengtetabel.",
+      "h1": "Algemene toleranties volgens ISO 2768",
+      "lead": "Vul een nominale maat en de klasse van de tekening in, bijvoorbeeld mK. U krijgt de afwijking en beide grensmaten.",
+      "formula": "N is de nominale maat en t de afwijking van het bijbehorende maatgebied. Een maat aan het einde van een gebied hoort bij het onderste gebied.",
+      "notes": [
+        "Een tolerantie bij de maat zelf gaat altijd voor. De hoekwaarde geldt voor een hoek waarvan de kortste zijde de nominale maat heeft.",
+        "ISO 2768-2 is in 2021 ingetrokken en vervangen door ISO 22081. Veel tekeningen noemen haar nog, daarom staan de waarden hier tot 3000 mm."
+      ],
+      "charts": [
+        "Toelaatbare afwijkingen voor lengtematen"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Kantkracht",
+      "title": "Kantkracht en V-opening berekenen",
+      "description": "Buigkracht bij luchtbuigen uit dikte, treksterkte, buiglengte en V-opening, met de gebruikelijke matrijs, de binnenradius en het kortste been.",
+      "h1": "Kantkracht berekenen",
+      "lead": "Hoeveel kracht vraagt de zetting, welke matrijs is gebruikelijk en hoe kort mag het been zijn?",
+      "formula": "F is de kracht in newton, Rm de treksterkte, s de dikte, l de buiglengte en V de V-opening. Radius en kortste been volgen uit de matrijs.",
+      "notes": [
+        "De formule geldt voor luchtbuigen over 90°. Persend buigen vraagt meer kracht.",
+        "Geleverde plaat is vaak sterker dan het minimum van de norm. Houd reserve aan.",
+        "Het kortste been is een richtwaarde uit gepubliceerde buigrichtlijnen. Het bedrijf dat het deel zet, beslist."
+      ],
+      "charts": [
+        "Kracht en matrijs per dikte, voor de ingevulde sterkte"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Minimale buigradius",
+      "title": "Minimale buigradius van plaat: tabel",
+      "description": "Kleinste binnenradius bij koud buigen van constructiestaal en aluminium naar dikte en walsrichting, en de afstand van een gat tot de zetting.",
+      "h1": "Minimale buigradius",
+      "lead": "Kies kwaliteit en dikte. U krijgt de kleinste aanbevolen binnenradius en de afstand die een gat moet houden.",
+      "formula": "a is de afstand van de gatrand tot het begin van de zetting, s de dikte en r de binnenradius.",
+      "notes": [
+        "De radii zijn de aanbevolen minima voor koud buigen over 90° uit EN 10025-2 en EN 485-2. Een zetting in de walsrichting vraagt vaak een grotere radius.",
+        "De gatafstand is een vuistregel uit ontwerprichtlijnen. Een gat dichter bij de zetting kan vervormen."
+      ],
+      "charts": [
+        "Kleinste binnenradius per dikte en kwaliteit"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Gauge en inch omrekenen",
+      "title": "Gauge en inch naar mm omrekenen",
+      "description": "Reken gaugenummers van plaat, inches en breuken van een inch om naar millimeters en terug, met tabellen voor staal, roestvast staal en aluminium.",
+      "h1": "Gauge, inch en breuk naar mm",
+      "lead": "Reken een gaugenummer, een waarde in inch of een breuk om naar millimeters, of andersom.",
+      "formula": "Een inch is precies 25,4 mm. De tweede regel geeft de dikte van aluminium voor gaugenummer n.",
+      "notes": [
+        "Hetzelfde gaugenummer is bij staal, roestvast staal en aluminium een andere dikte. Verzinkte plaat heeft een eigen reeks, die hier ontbreekt.",
+        "Zet de dikte in millimeters op uw tekening, dan is er geen twijfel."
+      ],
+      "charts": [
+        "Gaugenummers in mm",
+        "Breuken van een inch in mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Oppervlakteruwheid",
+      "title": "Ruwheid omrekenen: Ra, Rz en N-klasse",
+      "description": "Reken Ra om naar Rz, naar micro-inch en naar N-klassen. Met tabel van N1 tot N12 en uitleg waarom Ra en Rz niet exact om te rekenen zijn.",
+      "h1": "Oppervlakteruwheid: Ra, Rz en N-klasse",
+      "lead": "Reken een ruwheid om uit een oudere of buitenlandse tekening.",
+      "formula": "Tussen Ra en Rz bestaat geen exacte omrekening. Het bereik is het gebruikelijke voor verspaande vlakken.",
+      "notes": [
+        "Rz hangt af van het proces en het profiel. Vraagt de tekening Rz, dan moet Rz gemeten worden.",
+        "De getoonde N-klasse is de ruwste die nog aan uw waarde voldoet."
+      ],
+      "charts": [
+        "N-klassen met Ra en Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Snijsnelheid en voeding",
+      "title": "Snijsnelheid, toerental en voeding berekenen",
+      "description": "Bereken het toerental uit de snijsnelheid of andersom, met voedingssnelheid en verspaningsvolume bij frezen. Formules en toerentabel.",
+      "h1": "Snijsnelheid, toerental en voeding",
+      "lead": "Vul het gereedschap en de snijgegevens in. U krijgt toerental, voeding en verspaningsvolume.",
+      "formula": "n is het toerental, v_c de snijsnelheid, D de gereedschapsdiameter, f_z de voeding per tand, z het aantal tanden, a_p de diepte en a_e de breedte van de snede.",
+      "notes": [
+        "Neem snijsnelheid en voeding per tand uit de gegevens van de gereedschapsfabrikant. Deze pagina beveelt geen waarden aan.",
+        "Bij draaien is D de diameter van het werkstuk."
+      ],
+      "charts": [
+        "Toerental in 1/min per diameter en snijsnelheid"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Hardheid omrekenen",
+      "title": "Hardheid omrekenen: HRC, HV, HB, HRB",
+      "description": "Reken Rockwell-, Vickers- en Brinellhardheid van staal om en lees de treksterkte af. Benaderde waarden volgens ISO 18265 met tabel.",
+      "h1": "Hardheid omrekenen: HRC, HV, HB en treksterkte",
+      "lead": "Vul een hardheid in één schaal in en lees haar af in de andere.",
+      "formula": "De rekentool gebruikt punten van de omrekentabel en verbindt ze met rechte lijnen.",
+      "notes": [
+        "De tabel geldt voor ongelegeerd en laaggelegeerd staal. Andere materialen volgen andere verbanden.",
+        "Elke omrekening is een benadering. Noemt de tekening een schaal, meet dan in die schaal."
+      ],
+      "charts": [
+        "Hardheid en treksterkte van staal"
+      ]
+    },
+    "screw-holes": {
+      "name": "Schroefgaten",
+      "title": "Doorgangsgat en verzinking: tabel",
+      "description": "Doorgangsgaten volgens ISO 273 voor M1,6 tot M36, cilinderverzinkingen voor inbusschroeven en verzinkingen van 90° in één tabel.",
+      "h1": "Doorgangsgaten en verzinkingen",
+      "lead": "Kies een schroefmaat en lees de gaten voor uw tekening af.",
+      "formula": "ISO 273 geeft doorgangsgaten in drie passingen. De cilinderverzinking past bij cilinderkopschroeven, de verzinking bij verzonken schroeven met binnenzeskant.",
+      "notes": [
+        "De verzinking is gegeven voor M3 tot M20, met een hoek van 90°.",
+        "De diepte van de cilinderverzinking biedt plaats aan de kop zonder sluitring. Tel met sluitring de dikte ervan op."
+      ],
+      "charts": [
+        "Gatmaten per schroefmaat"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Aanhaalmoment",
+      "title": "Aanhaalmoment voor metrische bouten: tabel",
+      "description": "Aanhaalmoment en voorspankracht voor bouten M4 tot M30 in klasse 8.8, 10.9 en 12.9 volgens VDI 2230, voor de ingevulde wrijving.",
+      "h1": "Aanhaalmoment voor metrische bouten",
+      "lead": "Kies maat en sterkteklasse en vul de wrijving in. U krijgt het moment en de voorspankracht die daarbij hoort.",
+      "formula": "F is de voorspankracht en M het moment. De bout wordt tot 90 % van de vloeigrens belast. µ is de wrijving in de draad en onder de kop.",
+      "notes": [
+        "De waarden gelden voor zeskantbouten met grove draad en middelgrote doorgangsgaten.",
+        "Het zijn richtwaarden. Wrijving verandert de voorspankracht sterk. Een verbinding die voor de veiligheid telt, vraagt een eigen berekening volgens VDI 2230."
+      ],
+      "charts": [
+        "Aanhaalmoment voor de ingevulde wrijving"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Thermische uitzetting",
+      "title": "Thermische uitzetting van metalen berekenen",
+      "description": "Lengteverandering van delen uit staal, roestvast staal, aluminium, koper en messing door temperatuur, met uitzettingscoëfficiënt en tabel per meter.",
+      "h1": "Thermische uitzetting berekenen",
+      "lead": "Zie hoeveel een onderdeel langer of korter wordt als de temperatuur verandert.",
+      "formula": "α is de uitzettingscoëfficiënt, L de lengte en T de temperatuur.",
+      "notes": [
+        "De coëfficiënten zijn gemiddelden tussen ongeveer 20 en 100 °C.",
+        "Vul voor kunststoffen de waarde uit het gegevensblad in. Die verschilt sterk per soort."
+      ],
+      "charts": [
+        "Verandering in mm per meter lengte"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Gewicht van staf en buis",
+      "title": "Gewicht van staven en buizen berekenen",
+      "description": "Gewicht van ronde, vierkante, platte en zeskante staven en van buizen in staal, roestvast staal, aluminium, koperlegeringen en kunststof.",
+      "h1": "Gewicht van staven en buizen",
+      "lead": "Kies een vorm en materiaal en vul de maten in. U krijgt het gewicht per stuk, per meter en totaal.",
+      "formula": "A is de doorsnede, l de lengte, ρ de dichtheid, d een diameter, s de sleutelwijdte en t de wanddikte.",
+      "notes": [
+        "Rechthoekige buizen zijn met scherpe hoeken berekend. Echte buizen hebben ronde hoeken en wegen iets minder.",
+        "De dichtheden komen van onze materiaalpagina's en uit de gegevensbladen in de materialentabel."
+      ],
+      "charts": [
+        "Gewicht per meter van massieve staven"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Pijpdraad",
+      "title": "Pijpdraadtabel: G en R",
+      "description": "Maten van pijpdraad G volgens ISO 228-1 en R volgens ISO 7-1: buiten-, flank- en kerndiameter, gangen per inch, boring en meetlengte.",
+      "h1": "Pijpdraad G en R",
+      "lead": "Kies een draad en lees alle maten in millimeters af.",
+      "formula": "z is het aantal gangen per inch en d de buitendiameter. R is conisch, 1 op 16, en de diameters gelden in het meetvlak.",
+      "notes": [
+        "G is een cilindrische draad en heeft een afdichting nodig. R is een conische buitendraad die in de draad afdicht.",
+        "De maat in inch is een naam en geen diameter. G 1/2 meet ongeveer 21 mm."
+      ],
+      "charts": [
+        "Draad G volgens ISO 228-1",
+        "Draad R volgens ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Oppervlak",
+      "title": "Oppervlak voor coating berekenen",
+      "description": "Oppervlak van platen, staven en buizen in vierkante decimeters en vierkante meters, voor anodiseren, galvaniseren, poedercoaten en lakken.",
+      "h1": "Oppervlak voor coating",
+      "lead": "Coating wordt vaak per oppervlak berekend. Hier krijgt u het oppervlak van eenvoudige delen in dm² en m².",
+      "formula": "l is de lengte, b de breedte, s de dikte, d de buitendiameter en t de wanddikte.",
+      "notes": [
+        "Alle zijden tellen mee, bij een buis ook de binnenkant en beide uiteinden.",
+        "Gaten en uitsparingen zijn niet meegerekend. Een vierkante decimeter is 100 cm²."
+      ],
+      "charts": [
+        "Buitenoppervlak van ronde staven en buizen"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN en ISO voor bouten",
+      "title": "DIN naar ISO voor bouten en moeren",
+      "description": "Vind de ISO- of EN-norm die een DIN-norm heeft vervangen voor schroeven, bouten, moeren, ringen en pennen, met de gewijzigde sleutelwijdten.",
+      "h1": "DIN- en ISO-nummers voor bevestigingsmiddelen",
+      "lead": "De tekening noemt een DIN-nummer en de leverancier een ISO-nummer? Zoek hier het paar op.",
+      "formula": "Deze vier maten hebben in de ISO-normen voor zeskantbouten en moeren een andere sleutelwijdte.",
+      "notes": [
+        "Een nieuw nummer is niet altijd hetzelfde onderdeel. Vergelijk sleutelwijdte, kophoogte en sterkteklasse voordat u ze mengt.",
+        "Elk paar staat in minstens twee gepubliceerde lijsten. Een streepje betekent dat deze lijsten geen opvolger noemen."
+      ],
+      "charts": [
+        "DIN-nummers en hun opvolgers"
+      ]
+    },
+    "price-break": {
+      "name": "Staffelprijs",
+      "title": "Kosten per stuk bij grotere aantallen",
+      "description": "Zie hoe de kosten per stuk dalen als de instelkosten over een grotere serie worden verdeeld. Met uw eigen cijfers, er wordt niets opgeslagen.",
+      "h1": "Kosten per stuk per seriegrootte",
+      "lead": "Instellen kost voor één stuk evenveel als voor honderd. Vul eigen cijfers in en zie wat een grotere serie scheelt.",
+      "formula": "k zijn de kosten per stuk, R de instelkosten, n het aantal stuks en e de kosten van één stuk zonder instellen.",
+      "notes": [
+        "Alle bedragen zijn uw eigen cijfers. Ze worden niet naar ons gestuurd, ook niet met een aanvraag.",
+        "Lagere materiaalprijzen bij grote aantallen zitten er niet in."
+      ],
+      "charts": [
+        "Kosten per stuk per seriegrootte"
+      ]
+    },
+    "materials-table": {
+      "name": "Materialentabel",
+      "title": "Materialentabel: EN, DIN, AISI en JIS",
+      "description": "Gangbare staalsoorten, roestvast staal, aluminium, koperlegeringen en kunststoffen met EN-, DIN-, AISI- en JIS-naam, dichtheid en toepassing.",
+      "h1": "Materialentabel met EN-, DIN-, AISI- en JIS-namen",
+      "lead": "Zoek op hoe een materiaal in een andere norm heet, hoe zwaar het is en waarvoor het wordt gebruikt.",
+      "formula": "Het gewicht m van een onderdeel is het volume V maal de dichtheid ρ.",
+      "notes": [
+        "Namen in andere systemen zijn de dichtstbijzijnde tegenhangers. Samenstelling en sterkte verschillen in details. Controleer het certificaat voordat u vervangt.",
+        "Een streepje betekent dat we geen naam of waarde vonden die twee bronnen bevestigen."
+      ],
+      "charts": [
+        "Namen en dichtheid",
+        "Gebruikelijke toepassing en geschikt proces"
+      ]
+    },
+    "price-range": {
+      "name": "Prijsindicatie",
+      "title": "Prijsindicatie voor onderdelen op maat",
+      "description": "Globale prijsmarge voor onderdelen op maat uit proces, materiaal, maten of gewicht, aantal en oppervlaktebehandeling. Een schatting, geen aanbod.",
+      "h1": "Prijsindicatie voor uw onderdeel",
+      "lead": "Een eerste idee van de prijs voordat u een tekening stuurt.",
+      "formula": "R is het instellen, n het aantal stuks, m het gewicht van het ruwe stuk en f het tarief voor proces, materiaal en behandeling. Elke waarde heeft een onder- en bovengrens.",
+      "notes": [
+        "Dit is een globale marge en geen aanbod. Vorm, toleranties, verpakking en levering zitten er niet in.",
+        "De prijs die telt staat in onze offerte voor uw tekening."
+      ],
+      "charts": []
     }
   }
 }

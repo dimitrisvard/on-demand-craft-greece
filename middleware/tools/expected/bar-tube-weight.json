@@ -1,0 +1,23 @@
+{
+  "tool": "bar-tube-weight",
+  "about": "Plane geometry times the density of the material pages.",
+  "sources": [
+    {"name": "Zhejiang Guanyu, theoretical weight of steel", "url": "https://tubingchina.com/Calculation-of-theoretical-weight-of-steel.htm"}
+  ],
+  "cases": [
+    {"input": {"shape": "round_bar", "size_a_mm": 100, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_metre_kg": 61.65}, "tolerance": 0.01, "source": "Zhejiang Guanyu, theoretical weight of steel: 61.65 kg/m"},
+    {"input": {"shape": "round_bar", "size_a_mm": 12, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_metre_kg": 0.89}, "tolerance": 0.005, "source": "Zhejiang Guanyu, theoretical weight of steel: 0.89 kg/m"},
+    {"input": {"shape": "square_bar", "size_a_mm": 20, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_metre_kg": 3.14}, "tolerance": 1e-09, "source": "Zhejiang Guanyu, theoretical weight of steel: 3.14 kg/m"},
+    {"input": {"shape": "flat_bar", "size_a_mm": 40, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1, "size_b_mm": 5}, "expected": {"mass_per_metre_kg": 1.57}, "tolerance": 1e-09, "source": "Zhejiang Guanyu, theoretical weight of steel: 1.57 kg/m"},
+    {"input": {"shape": "hex_bar", "size_a_mm": 50, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": {"mass_per_metre_kg": 17}, "tolerance": 0.01, "source": "Zhejiang Guanyu, theoretical weight of steel: 17 kg/m"},
+    {"input": {"shape": "round_tube", "size_a_mm": 48.3, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1, "wall_mm": 3.2}, "expected": {"mass_per_metre_kg": 3.559}, "tolerance": 0.001, "source": "0.02466 x s x (D - s), the usual tube formula: 0.02466 x 3.2 x 45.1"},
+    {"input": {"shape": "rect_tube", "size_a_mm": 40, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1, "size_b_mm": 20, "wall_mm": 2}, "expected": {"mass_per_metre_kg": 1.7584}, "tolerance": 1e-09, "source": "by hand: (40 x 20 - 36 x 16) x 7.85 / 1000, sharp corners"},
+    {"input": {"shape": "square_bar", "size_a_mm": 20, "length_mm": 250, "density_g_cm3": 7.85, "quantity_pcs": 10}, "expected": {"mass_per_piece_kg": 0.785, "mass_total_kg": 7.85}, "tolerance": 1e-09, "source": "by hand: 3.14 x 0.25 x 10"},
+    {"input": {"shape": "round_tube", "size_a_mm": 20, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1, "wall_mm": 10}, "expected": null, "source": "the wall fills the tube"},
+    {"input": {"shape": "rect_tube", "size_a_mm": 40, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1, "size_b_mm": 20, "wall_mm": 10}, "expected": null, "source": "the wall fills the tube"},
+    {"input": {"shape": "round_bar", "size_a_mm": 0, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": null, "source": "zero"},
+    {"input": {"shape": "round_bar", "size_a_mm": -5, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": null, "source": "negative"},
+    {"input": {"shape": "flat_bar", "size_a_mm": 20, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1}, "expected": null, "source": "second side missing"},
+    {"input": {"shape": "round_bar", "size_a_mm": 10, "length_mm": 1000, "density_g_cm3": 7.85, "quantity_pcs": 1.5}, "expected": null, "source": "half a piece"}
+  ]
+}

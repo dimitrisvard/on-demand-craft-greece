@@ -21,7 +21,8 @@
     "ctaTitle": "Precisa da peça fabricada?",
     "ctaText": "Envie-nos o desenho ou o modelo 3D. Recebe um orçamento para a sua peça diretamente do fabricante.",
     "contact": "Falar com um engenheiro",
-    "notOffer": "Isto é uma estimativa, não uma proposta."
+    "notOffer": "Isto é uma estimativa, não uma proposta.",
+    "article": "Calculadora sobre este tema"
   },
   "families": {
     "steel": "Aço",
@@ -35,7 +36,95 @@
   "words": {
     "clearance": "Ajuste com folga",
     "transition": "Ajuste incerto",
-    "interference": "Ajuste com aperto"
+    "interference": "Ajuste com aperto",
+    "transverse": "Transversal",
+    "parallel": "Longitudinal",
+    "from_mm": "Milímetros",
+    "from_inch": "Polegadas",
+    "from_fraction": "Fração de polegada",
+    "from_gauge": "Número de gauge",
+    "gauge_steel": "Aço",
+    "gauge_stainless": "Aço inoxidável",
+    "gauge_aluminium": "Alumínio",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "Grau N",
+    "from_cutting_speed": "Velocidade de corte",
+    "from_spindle_speed": "Velocidade do fuso",
+    "fit_fine": "Fino",
+    "fit_medium": "Médio",
+    "fit_coarse": "Grosseiro",
+    "own_value": "Valor próprio",
+    "round_bar": "Barra redonda",
+    "square_bar": "Barra quadrada",
+    "flat_bar": "Barra chata",
+    "hex_bar": "Barra sextavada",
+    "round_tube": "Tubo redondo",
+    "rect_tube": "Tubo retangular",
+    "plate": "Placa ou chapa",
+    "item_taper_pin": "Cavilha cónica",
+    "item_parallel_pin": "Cavilha cilíndrica",
+    "item_slotted_cheese": "Parafuso de cabeça cilíndrica com fenda",
+    "item_slotted_pan": "Parafuso de cabeça larga com fenda",
+    "item_split_pin": "Contrapino",
+    "item_washer": "Anilha",
+    "item_spring_washer": "Anilha de mola",
+    "item_thin_nut": "Porca sextavada baixa",
+    "item_retaining_ring": "Freio para veios",
+    "item_coach_bolt": "Parafuso de carroçaria",
+    "item_socket_cap": "Parafuso sextavado interior de cabeça cilíndrica",
+    "item_set_screw": "Perno roscado com sextavado interior",
+    "item_hex_bolt": "Parafuso sextavado com espiga",
+    "item_hex_screw": "Parafuso sextavado, rosca total",
+    "item_hex_nut": "Porca sextavada",
+    "item_slotted_countersunk": "Parafuso de embeber com fenda",
+    "item_cross_countersunk": "Parafuso de embeber com fenda cruzada",
+    "item_lock_nut": "Porca autoblocante",
+    "item_spring_pin": "Cavilha elástica",
+    "item_toothed_washer": "Anilha dentada",
+    "item_flange_bolt": "Parafuso sextavado com flange",
+    "item_flange_nut": "Porca sextavada com flange",
+    "item_tapping_screw": "Parafuso para chapa",
+    "item_cross_pan": "Parafuso de cabeça larga com fenda cruzada",
+    "item_socket_countersunk": "Parafuso de embeber com sextavado interior",
+    "item_large_washer": "Anilha larga",
+    "no_iso": "Nenhum nas listas usadas",
+    "use_frames": "estruturas e construções soldadas",
+    "use_shafts": "veios e pinos",
+    "use_gear_shafts": "engrenagens e veios muito carregados",
+    "use_food": "equipamento alimentar e caixas",
+    "use_turned": "peças torneadas",
+    "use_marine": "equipamento marítimo e químico",
+    "use_tanks": "depósitos e carroçarias",
+    "use_housings": "caixas e suportes",
+    "use_machine_parts": "peças de máquinas e quadros",
+    "use_light_strong": "peças leves muito carregadas",
+    "use_busbars": "barramentos e contactos",
+    "use_formed": "peças conformadas e molas",
+    "use_fittings": "acessórios e peças torneadas",
+    "use_aerospace": "aeronáutica e desporto motorizado",
+    "use_sliding": "engrenagens e peças deslizantes",
+    "use_hot_seals": "vedantes e peças para alta temperatura",
+    "use_prototypes": "protótipos e pequenas séries",
+    "machining": "maquinagem",
+    "sheet_metal": "trabalho de chapa",
+    "moulding": "moldação por injeção",
+    "printing_3d": "impressão 3D",
+    "cnc-milling": "Fresagem CNC",
+    "turning": "Torneamento CNC",
+    "sheet-metal": "Trabalho de chapa",
+    "laser-cutting": "Corte a laser",
+    "3d-printing": "Impressão 3D",
+    "injection-molding": "Moldação por injeção",
+    "by_size": "Dimensões da peça em bruto",
+    "by_weight": "Peso da peça em bruto",
+    "no_finish": "Sem acabamento",
+    "anodizing": "Anodização",
+    "powder-coating": "Pintura eletrostática a pó",
+    "galvanizing": "Galvanização a quente",
+    "black-finishing": "Oxidação negra",
+    "passivating": "Passivação",
+    "nickel-plating": "Niquelagem"
   },
   "labels": {
     "thickness_mm": "Espessura da chapa",
@@ -73,7 +162,118 @@
     "pitch_diameter_mm": "Diâmetro médio (d₂)",
     "minor_diameter_mm": "Diâmetro interior (d₁)",
     "root_diameter_mm": "Diâmetro do núcleo (d₃)",
-    "stress_area_mm2": "Secção resistente (Aₛ)"
+    "stress_area_mm2": "Secção resistente (Aₛ)",
+    "linear_class": "Classe de tolerância para comprimentos",
+    "geometric_class": "Classe de tolerância de forma e posição",
+    "linear_tolerance_mm": "Desvio admissível",
+    "size_limits_mm": "Dimensão mínima e máxima",
+    "edge_tolerance_mm": "Raio e chanfro",
+    "angle_tolerance": "Ângulo",
+    "flatness_mm": "Retitude e planeza",
+    "perpendicularity_mm": "Perpendicularidade",
+    "symmetry_mm": "Simetria",
+    "runout_mm": "Batimento",
+    "tensile_mpa": "Resistência à tração (Rm)",
+    "bend_length_mm": "Comprimento da dobra",
+    "die_opening_mm": "Abertura da matriz (V)",
+    "force_kn": "Força de quinagem",
+    "force_per_metre_kn": "Força por metro",
+    "die_suggested_mm": "Abertura habitual da matriz",
+    "formed_radius_mm": "Raio interior resultante",
+    "min_leg_mm": "Aba mais curta, exterior",
+    "bend_grade": "Classe do material",
+    "bend_direction": "Linha de dobra face à laminagem",
+    "min_radius_mm": "Raio interior mínimo",
+    "radius_factor": "Raio dividido pela espessura",
+    "hole_distance_mm": "Bordo do furo à dobra, no mínimo",
+    "convert_from": "Converter de",
+    "length_in_mm": "Comprimento em mm",
+    "length_in_inch": "Comprimento em polegadas",
+    "inch_whole": "Polegadas inteiras",
+    "inch_top": "Numerador",
+    "inch_bottom": "Denominador",
+    "gauge_system": "Gauge para",
+    "gauge": "Número de gauge",
+    "result_mm": "Milímetros",
+    "result_inch": "Polegadas",
+    "result_fraction": "Fração mais próxima",
+    "fraction_error_mm": "Diferença da fração",
+    "n_grade": "Grau N",
+    "tool_diameter_mm": "Diâmetro da ferramenta",
+    "cutting_speed_m_min": "Velocidade de corte",
+    "spindle_speed_rpm": "Velocidade do fuso",
+    "teeth": "Número de dentes",
+    "feed_per_tooth_mm": "Avanço por dente",
+    "depth_mm": "Profundidade de corte",
+    "width_cut_mm": "Largura de corte",
+    "feed_mm_min": "Velocidade de avanço",
+    "removal_cm3_min": "Taxa de remoção",
+    "hardness_scale": "Escala",
+    "hardness_value": "Valor",
+    "screw_size": "Tamanho do parafuso",
+    "hole_fit": "Ajuste",
+    "clearance_hole_mm": "Furo de passagem",
+    "counterbore_diameter_mm": "Diâmetro do rebaixo",
+    "counterbore_depth_mm": "Profundidade do rebaixo",
+    "countersink_diameter_mm": "Diâmetro do escareado",
+    "strength_class": "Classe de resistência",
+    "friction": "Coeficiente de atrito (µ)",
+    "torque_nm": "Binário de aperto",
+    "preload_kn": "Pré-carga",
+    "alpha_um_m_k": "Coeficiente de dilatação (α)",
+    "from_c": "Temperatura inicial",
+    "to_c": "Temperatura final",
+    "change_mm": "Variação do comprimento",
+    "new_length_mm": "Novo comprimento",
+    "shape": "Forma",
+    "diameter_mm": "Diâmetro exterior",
+    "across_flats_mm": "Medida entre faces",
+    "height_mm": "Altura",
+    "wall_mm": "Espessura da parede",
+    "mass_per_metre_kg": "Peso por metro",
+    "major_diameter_mm": "Diâmetro exterior (d)",
+    "threads_per_inch": "Fios por polegada",
+    "bore_mm": "Furo, rosca interior",
+    "gauge_length_mm": "Comprimento de calibre",
+    "useful_length_mm": "Comprimento útil da rosca",
+    "surface_total_m2": "Superfície total",
+    "surface_piece_dm2": "Superfície por peça",
+    "surface_per_metre_m2": "Superfície exterior por metro",
+    "din_number": "Número DIN",
+    "iso_number": "Número ISO ou EN",
+    "iso_status": "Número ISO ou EN",
+    "fastener_item": "Peça",
+    "setup_eur": "Custo de preparação por lote",
+    "piece_eur": "Custo por peça sem preparação",
+    "unit_cost_eur": "Custo por peça",
+    "batch_cost_eur": "Custo do lote",
+    "setup_share_eur": "Parte da preparação por peça",
+    "setup_share_percent": "Parte da preparação",
+    "en_name": "Nome EN",
+    "material_number": "Número do material",
+    "typical_use": "Utilização habitual",
+    "suited_process": "Processo adequado",
+    "price_band_eur_kg": "Faixa de preço",
+    "price_band_date": "Data da faixa de preço",
+    "price_process": "Processo",
+    "price_basis": "Introduzir como",
+    "raw_weight_kg": "Peso de uma peça em bruto",
+    "price_finish": "Acabamento superficial",
+    "unit_range_eur": "Por peça",
+    "raw_weight_total_kg": "Material em bruto total",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +350,263 @@
         "Passo normal",
         "Passo fino"
       ]
+    },
+    "general-tolerances": {
+      "name": "Tolerâncias gerais",
+      "title": "Calculadora de tolerâncias gerais ISO 2768",
+      "description": "Desvios admissíveis segundo ISO 2768-1 e ISO 2768-2 para comprimentos, arestas, ângulos, planeza, perpendicularidade, simetria e batimento, com tabela.",
+      "h1": "Tolerâncias gerais ISO 2768",
+      "lead": "Introduza uma dimensão nominal e a classe do desenho, por exemplo mK. Obtém o desvio e as duas dimensões limite.",
+      "formula": "N é a dimensão nominal e t o desvio do seu intervalo. Uma dimensão no fim de um intervalo pertence ao inferior.",
+      "notes": [
+        "Uma tolerância escrita na cota vem sempre antes da geral. O valor angular vale para um ângulo cujo lado mais curto tem a dimensão nominal.",
+        "A ISO 2768-2 foi retirada em 2021 e substituída pela ISO 22081. Muitos desenhos ainda a citam, por isso os seus valores ficam aqui até 3000 mm."
+      ],
+      "charts": [
+        "Desvios admissíveis para comprimentos"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Força de quinagem",
+      "title": "Calculadora da força de quinagem",
+      "description": "Força de quinagem no ar a partir de espessura, resistência, comprimento e abertura da matriz, com matriz habitual, raio interior e aba mais curta.",
+      "h1": "Cálculo da força de quinagem",
+      "lead": "Saiba que força a dobra exige, que matriz é habitual e quão curta pode ser a aba.",
+      "formula": "F é a força em newtons, Rm a resistência à tração, s a espessura, l o comprimento da dobra e V a abertura da matriz. O raio e a aba mais curta resultam da matriz.",
+      "notes": [
+        "A fórmula vale para quinagem no ar a 90°. A quinagem a fundo e a cunhagem exigem mais força.",
+        "A chapa fornecida é muitas vezes mais resistente do que o mínimo da norma. Deixe uma reserva.",
+        "A aba mais curta é um valor indicativo de guias de quinagem publicados. Decide a oficina que dobra a peça."
+      ],
+      "charts": [
+        "Força e matriz por espessura, para a resistência indicada"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Raio mínimo de quinagem",
+      "title": "Raio mínimo de quinagem de chapa: tabela",
+      "description": "Raio interior mínimo para dobrar a frio aço estrutural e alumínio, por espessura e sentido de laminagem, e distância de um furo à dobra.",
+      "h1": "Raio mínimo de quinagem",
+      "lead": "Escolha o material e a espessura. Obtém o raio interior mínimo recomendado e a distância que um furo deve manter.",
+      "formula": "a é a distância do bordo do furo ao início da dobra, s a espessura e r o raio interior.",
+      "notes": [
+        "Os raios são os mínimos recomendados para dobragem a frio a 90° segundo EN 10025-2 e EN 485-2. Uma dobra no sentido da laminagem exige muitas vezes um raio maior.",
+        "A distância do furo é uma regra prática de guias de projeto. Um furo mais perto da dobra pode deformar-se."
+      ],
+      "charts": [
+        "Raio interior mínimo por espessura e material"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Conversor de gauge e polegadas",
+      "title": "Conversor de gauge e polegadas para mm",
+      "description": "Converta números de gauge de chapa, polegadas e frações de polegada para milímetros e vice-versa, com tabelas para aço, inox e alumínio.",
+      "h1": "Gauge, polegadas e frações para mm",
+      "lead": "Converta um número de gauge, um valor em polegadas ou uma fração para milímetros, ou ao contrário.",
+      "formula": "Uma polegada são exatamente 25,4 mm. A segunda linha dá a espessura do alumínio para o número de gauge n.",
+      "notes": [
+        "O mesmo número de gauge é uma espessura diferente em aço, inox e alumínio. A chapa galvanizada tem uma série própria, não incluída aqui.",
+        "Indique a espessura em milímetros no desenho e não haverá dúvidas."
+      ],
+      "charts": [
+        "Números de gauge em mm",
+        "Frações de polegada em mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Rugosidade",
+      "title": "Conversor de rugosidade: Ra, Rz e grau N",
+      "description": "Converta Ra em Rz, em micropolegadas e em graus N. Com tabela de N1 a N12 e a razão por que Ra e Rz não têm conversão exata.",
+      "h1": "Rugosidade: Ra, Rz e grau N",
+      "lead": "Converta a rugosidade de um desenho antigo ou estrangeiro.",
+      "formula": "Não há conversão exata entre Ra e Rz. O intervalo é o habitual em superfícies maquinadas.",
+      "notes": [
+        "Rz depende do processo e do perfil. Se o desenho pede Rz, é preciso medir Rz.",
+        "O grau N mostrado é o mais rugoso que ainda cumpre o seu valor."
+      ],
+      "charts": [
+        "Graus N com Ra e Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Velocidade de corte e avanço",
+      "title": "Velocidade de corte, fuso e avanço",
+      "description": "Calcule a velocidade do fuso a partir da velocidade de corte ou ao contrário, com avanço e taxa de remoção em fresagem. Fórmulas e tabela.",
+      "h1": "Velocidade de corte, velocidade do fuso e avanço",
+      "lead": "Introduza a ferramenta e os dados de corte. Obtém velocidade do fuso, avanço e taxa de remoção.",
+      "formula": "n é a velocidade do fuso, v_c a velocidade de corte, D o diâmetro da ferramenta, f_z o avanço por dente, z o número de dentes, a_p a profundidade e a_e a largura de corte.",
+      "notes": [
+        "Use a velocidade de corte e o avanço por dente dos dados do fabricante da ferramenta. Esta página não recomenda valores.",
+        "No torneamento, D é o diâmetro da peça."
+      ],
+      "charts": [
+        "Velocidade do fuso em 1/min por diâmetro e velocidade de corte"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Conversão de dureza",
+      "title": "Conversão de dureza: HRC, HV, HB, HRB",
+      "description": "Converta a dureza Rockwell, Vickers e Brinell do aço e leia a resistência à tração. Valores aproximados segundo ISO 18265, com tabela.",
+      "h1": "Conversão de dureza: HRC, HV, HB e resistência",
+      "lead": "Introduza uma dureza numa escala e leia-a nas outras.",
+      "formula": "A calculadora usa pontos da tabela de conversão e liga-os com linhas retas.",
+      "notes": [
+        "A tabela vale para aço não ligado e de baixa liga. Outros materiais seguem outras relações.",
+        "Toda a conversão é aproximada. Se o desenho indica uma escala, ensaie nessa escala."
+      ],
+      "charts": [
+        "Dureza e resistência à tração do aço"
+      ]
+    },
+    "screw-holes": {
+      "name": "Furos para parafusos",
+      "title": "Furo de passagem, rebaixo e escareado: tabela",
+      "description": "Furos de passagem segundo ISO 273 de M1,6 a M36, rebaixos para parafusos de cabeça cilíndrica e escareados de 90° para parafusos de embeber.",
+      "h1": "Furos de passagem, rebaixos e escareados",
+      "lead": "Escolha o tamanho do parafuso e leia os furos a desenhar.",
+      "formula": "A ISO 273 dá os furos de passagem em três ajustes. O rebaixo serve para parafusos de cabeça cilíndrica e o escareado para parafusos de embeber com sextavado interior.",
+      "notes": [
+        "O escareado é dado de M3 a M20, com um ângulo de 90°.",
+        "A profundidade do rebaixo recebe a cabeça sem anilha. Com anilha, some a espessura dela."
+      ],
+      "charts": [
+        "Dimensões dos furos por parafuso"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Binário de aperto",
+      "title": "Binário de aperto de parafusos métricos: tabela",
+      "description": "Binário de aperto e pré-carga de parafusos M4 a M30 das classes 8.8, 10.9 e 12.9 segundo VDI 2230, para o coeficiente de atrito indicado.",
+      "h1": "Binário de aperto de parafusos métricos",
+      "lead": "Escolha tamanho e classe de resistência e indique o atrito. Obtém o binário e a pré-carga que ele dá.",
+      "formula": "F é a pré-carga e M o binário. O parafuso é usado até 90 % do limite de elasticidade. µ é o atrito na rosca e sob a cabeça.",
+      "notes": [
+        "Os valores valem para parafusos sextavados de rosca grossa e furos de passagem médios.",
+        "São valores indicativos. O atrito altera muito a pré-carga. Uma ligação de segurança exige cálculo próprio segundo VDI 2230."
+      ],
+      "charts": [
+        "Binário de aperto para o atrito indicado"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Dilatação térmica",
+      "title": "Calculadora da dilatação térmica de metais",
+      "description": "Variação do comprimento de peças de aço, inox, alumínio, cobre e latão com a temperatura, pelo coeficiente de dilatação. Tabela por metro.",
+      "h1": "Cálculo da dilatação térmica",
+      "lead": "Veja quanto uma peça cresce ou encolhe quando a temperatura muda.",
+      "formula": "α é o coeficiente de dilatação, L o comprimento e T a temperatura.",
+      "notes": [
+        "Os coeficientes são valores médios entre cerca de 20 e 100 °C.",
+        "Para plásticos, introduza o valor da ficha técnica. Varia muito de um tipo para outro."
+      ],
+      "charts": [
+        "Variação em mm por metro de comprimento"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Peso de barras e tubos",
+      "title": "Calculadora do peso de barras e tubos",
+      "description": "Peso de barras redondas, quadradas, chatas e sextavadas e de tubos em aço, inox, alumínio, ligas de cobre e plásticos.",
+      "h1": "Cálculo do peso de barras e tubos",
+      "lead": "Escolha a forma e o material e introduza as dimensões. Obtém o peso por peça, por metro e total.",
+      "formula": "A é a secção, l o comprimento, ρ a densidade, d um diâmetro, s a medida entre faces e t a espessura da parede.",
+      "notes": [
+        "Os tubos retangulares são calculados com cantos vivos. Os tubos reais têm cantos arredondados e pesam um pouco menos.",
+        "As densidades vêm das nossas páginas de materiais e das fichas citadas na tabela de materiais."
+      ],
+      "charts": [
+        "Peso por metro de barras maciças"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Roscas de tubo",
+      "title": "Tabela de roscas de tubo G e R",
+      "description": "Dimensões das roscas de tubo G segundo ISO 228-1 e R segundo ISO 7-1: diâmetros, fios por polegada, furo e comprimento de calibre.",
+      "h1": "Roscas de tubo G e R",
+      "lead": "Escolha uma rosca e leia todas as dimensões em milímetros.",
+      "formula": "z é o número de fios por polegada e d o diâmetro exterior. R é cónica, 1 para 16, e os seus diâmetros valem no plano de calibre.",
+      "notes": [
+        "G é uma rosca cilíndrica e precisa de vedante. R é uma rosca exterior cónica que veda na própria rosca.",
+        "O tamanho em polegadas é um nome, não o diâmetro. G 1/2 mede cerca de 21 mm."
+      ],
+      "charts": [
+        "Rosca G segundo ISO 228-1",
+        "Rosca R segundo ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Superfície",
+      "title": "Calculadora da superfície a revestir",
+      "description": "Superfície de placas, barras e tubos em decímetros e metros quadrados, para anodização, galvanoplastia, pintura a pó e pintura líquida.",
+      "h1": "Superfície a revestir",
+      "lead": "O revestimento é muitas vezes cobrado por área. Obtenha a de peças simples em dm² e m².",
+      "formula": "l é o comprimento, b a largura, s a espessura, d o diâmetro exterior e t a espessura da parede.",
+      "notes": [
+        "Contam todos os lados, num tubo também o interior e as duas pontas.",
+        "Furos e recortes não estão incluídos. Um decímetro quadrado são 100 cm²."
+      ],
+      "charts": [
+        "Superfície exterior de barras redondas e tubos"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN e ISO em parafusos",
+      "title": "Conversão DIN para ISO: parafusos e porcas",
+      "description": "Encontre a norma ISO ou EN que substituiu uma norma DIN de parafusos, porcas, anilhas e cavilhas, com as medidas entre faces que mudaram.",
+      "h1": "Números DIN e ISO de elementos de fixação",
+      "lead": "O desenho cita um número DIN e o fornecedor um número ISO? Procure aqui o par.",
+      "formula": "Estes quatro tamanhos têm outra medida entre faces nas normas ISO de parafusos e porcas sextavados.",
+      "notes": [
+        "Um número novo nem sempre é a mesma peça. Compare a medida entre faces, a altura da cabeça e a classe de resistência antes de misturar.",
+        "Cada par consta de pelo menos duas listas publicadas. Um traço significa que essas listas não indicam sucessor."
+      ],
+      "charts": [
+        "Números DIN e os seus sucessores"
+      ]
+    },
+    "price-break": {
+      "name": "Preço por quantidade",
+      "title": "Custo por peça segundo a quantidade",
+      "description": "Veja como o custo por peça desce quando a preparação se reparte por um lote maior. Com os seus próprios números, nada é guardado.",
+      "h1": "Custo por peça segundo a quantidade",
+      "lead": "A preparação custa o mesmo para uma peça ou para cem. Introduza os seus números e veja quanto poupa um lote maior.",
+      "formula": "k é o custo por peça, R o custo de preparação, n o número de peças e e o custo de uma peça sem preparação.",
+      "notes": [
+        "Todos os valores são números seus. Não nos são enviados, nem com um pedido.",
+        "A descida do preço do material em grandes quantidades não está incluída."
+      ],
+      "charts": [
+        "Custo por peça por tamanho do lote"
+      ]
+    },
+    "materials-table": {
+      "name": "Tabela de materiais",
+      "title": "Tabela de materiais: EN, DIN, AISI e JIS",
+      "description": "Aços, inoxidáveis, alumínio, ligas de cobre e plásticos comuns com nomes EN, DIN, AISI e JIS, densidade, utilização e processo adequado.",
+      "h1": "Tabela de materiais com nomes EN, DIN, AISI e JIS",
+      "lead": "Veja como um material se chama noutra norma, quanto pesa e para que serve.",
+      "formula": "O peso m de uma peça é o seu volume V vezes a densidade ρ.",
+      "notes": [
+        "Os nomes noutros sistemas são os equivalentes mais próximos. Composição e resistência diferem em pormenores. Verifique o certificado antes de substituir.",
+        "Um traço significa que não encontrámos um nome ou valor confirmado por duas fontes."
+      ],
+      "charts": [
+        "Nomes e densidade",
+        "Utilização habitual e processo adequado"
+      ]
+    },
+    "price-range": {
+      "name": "Intervalo de preço",
+      "title": "Intervalo de preço para peças por medida",
+      "description": "Intervalo de preço aproximado para peças por medida segundo processo, material, dimensões ou peso, quantidade e acabamento. Não é uma proposta.",
+      "h1": "Intervalo de preço da sua peça",
+      "lead": "Uma primeira ideia do preço antes de enviar um desenho.",
+      "formula": "R é a preparação, n o número de peças, m o peso da peça em bruto e f a taxa para processo, material e acabamento. Cada valor tem um mínimo e um máximo.",
+      "notes": [
+        "É um intervalo aproximado e não uma proposta. Forma, tolerâncias, embalagem e entrega não estão incluídas.",
+        "O preço que conta é o do nosso orçamento para o seu desenho."
+      ],
+      "charts": []
     }
   }
 }

@@ -1,26 +1,25 @@
-// The public calculators that answer 200, for the sitemap and the page checks (roadmap WP 7.6): the same rule as the
-// site (workers/site/src/tools.ts, middleware/tools/slugs.ts effectiveLive): flag site.calculators on, the tool named
-// in value.live, and for a cost estimate at least one usable active row of public_estimate_rules (rates.ts). Whatever cannot be
-// read counts as not live.
+// The public calculators that answer 200, for the sitemap and the page checks (roadmap WP 7.6 and 10.4): the same rule as
+// the site (workers/site/src/tools.ts, middleware/tools/slugs.ts wantedTools and effectiveLive): site.calculators on and
+// the tool named in value.live, or its own switch on; and for a price at least one usable active row of
+// public_estimate_rules (rates.ts). Whatever cannot be read counts as not live.
 
-import { RATE_COLUMNS, rateOfRow } from '../../../../middleware/tools/rates';
-import { effectiveLive, NEEDS_RATES, isToolId, TOOLS_FLAG, type ToolId } from '../../../../middleware/tools/slugs';
+import { hasRatesFor, toolRateOfRow, type ToolRate } from '../../../../middleware/tools/rates';
+import { effectiveLive, NEEDS_RATES, TOOL_FLAGS, wantedTools, type ToolId } from '../../../../middleware/tools/slugs';
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 
 export async function liveTools(env: OpsEnv, db: Db): Promise<ToolId[]> {
-  const flag = await readFlag(env, TOOLS_FLAG);
-  if (!flag.enabled) return [];
-  const wanted = Array.isArray(flag.value.live) ? flag.value.live.filter(isToolId) : [];
-  const withRates = new Set<ToolId>();
-  for (const id of wanted.filter((x) => NEEDS_RATES.has(x))) {
+  const flags = new Map(await Promise.all(TOOL_FLAGS.map(async (key) => [key, await readFlag(env, key)] as const)));
+  const wanted = wantedTools({ on: (key) => flags.get(key)!.enabled, value: (key) => flags.get(key)!.value });
+  let rates: ToolRate[] = [];
+  if (wanted.some((id) => NEEDS_RATES.has(id))) {
     try {
-      const rows = await db.select('public_estimate_rules', { columns: RATE_COLUMNS, filters: [['tool', 'eq', id], ['unit', 'eq', 'm2'], ['is_active', 'is', true]], limit: 200 });
-      if (rows.some((r) => rateOfRow(r) !== null)) withRates.add(id);
+      const rows = await db.select('public_estimate_rules', { columns: '*', filters: [['is_active', 'is', true]], limit: 1000 });
+      rates = rows.map(toolRateOfRow).filter((r): r is ToolRate => r !== null);
     } catch {
-      // not live in this run
+      // no price is live in this run
     }
   }
-  return effectiveLive(wanted, (id) => withRates.has(id));
+  return effectiveLive(wanted, (id) => hasRatesFor(id, rates));
 }
