@@ -24,14 +24,14 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | 25 Dec, ops `0cceb16c` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | 25 Dec, ops `3204bbab` |
-| 18 | WP 3.3 Chat box on the pages | done, switched off; needs owner test | |
+| 18 | WP 3.3 Chat box on the pages | done, switched off; needs owner test | 25 Dec, ops `34e86a98` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
-| 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
+| 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
@@ -476,7 +476,7 @@ What holds only together:
   the button (quote form) or inside the page (services), so only the quote card and the assistant share the corner.
 - **`GET /api/site-flags`** names `agent.chat` only while it is on, with `pages` and `contact_text`; flags marked `internal` stay out.
 - **Owner steps:** Techpilot is C25; the chat box is C19, steps 6 to 8. **Migrations** follow those of WP 2.4.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `34e86a98`, site `32e627ca-1d53-42a4-90b7-6dfc99304744`; ops first, then site.
 
 ### WP 6.1 Techpilot daily shortlist
 
@@ -500,7 +500,7 @@ What holds only together:
 - **Checked:** parser with hostile samples; intake Workflow; scheduler, cards, partner cost, decision and the numbers of requests over the
   migrated database (Telegram is a fake); frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed backend: no
   sideways scrolling (`screenshots/wp-6-1-card-390.png`, `wp-6-1-inbox-390.png`, invented data).
-- **Flags:** `agent.techpilot`, off, no AI cost. **Migrations:** two, the table and the flag row. **Deploy:** pending; ops first (table, start action).
+- **Flags:** `agent.techpilot`, off, no AI cost. **Migrations:** two, the table and the flag row. **Deploy:** 25 Dec, ops `34e86a98`, site `32e627ca-1d53-42a4-90b7-6dfc99304744`; ops first (table, start action).
 - **Tests changed on purpose:** counts of tables, flags, revisions and jobs; the routed Techpilot mail now ends with `switched_off`, not `no_parser`.
 - **Owner:** OWNER-TASKS C25. **Not checked:** a real Techpilot mail, its links and sender; the offer form of Techpilot (which fields it has).
 
@@ -522,7 +522,7 @@ What holds only together:
 - **Not checked:** a live answer and live questions of the model, the real Turnstile widget, a real screen reader, the texts in 13 languages by a native speaker.
 - **Tests changed on purpose:** lists of tables, flags, jobs, prompts and endpoints; `GET /api/chat` is now an address; contact tests choose the text first;
   a page now reads one more flag from KV.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `34e86a98`, site `32e627ca-1d53-42a4-90b7-6dfc99304744`; ops first, then site.
 - **Owner:** `OWNER-TASKS.md` C19, steps 6 to 8.
 
 ### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6
