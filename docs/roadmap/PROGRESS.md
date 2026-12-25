@@ -37,7 +37,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
-| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
+| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -521,7 +521,7 @@ What holds only together:
 - **Weekly report:** "Needs you" names the price range when it is on and its rates are missing.
 - **Rates:** there is no dashboard page for `public_estimate_rules`; the owner sends them (C17, C26).
 - **Owner steps:** more calculators, materials table and price range are C26. **Migrations** follow those of WP 3.3.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `b8ec0056`, site `db305521-7940-40ed-ac31-baea8ac571ad`; ops first, then site.
 
 ### WP 10.4 Fifteen more calculators, materials table, price range
 
@@ -542,7 +542,7 @@ A torque table of a supplier shows 4.6 Nm for M4 10.9, the formula gives 4.4; ev
 (material `*` = all) with `setup_low_eur`/`setup_high_eur`, and `material-price` with `valid_on`; thickness columns 0 and 1. A test proves that
 only this table is read and only named columns leave; `pricing_rules` is never asked.
 **Flags:** `site.calculators` (now 20 tools), new `site.materials` and `site.price_range`, all off. **Migrations:** three (three columns; two flags).
-**Deploy:** pending; microns-ops first (columns, flags, sitemap), then the site.
+**Deploy:** 25 Dec, ops `b8ec0056`, site `db305521-7940-40ed-ac31-baea8ac571ad`; microns-ops first (columns, flags, sitemap), then the site.
 **Tests changed on purpose:** number of addresses (308), flags and flag revisions, the flags a page reads (`seo-soft404`), rates now carry `tool` and `unit`.
 **Checked:** expected values (a test asks for a case with its source for every cell of the bend radius, gauge and ISO 2768 tables), limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
 and 1280 px (en), no sideways scrolling (`screenshots/wp-10-4-price-range-materials-390.png`).
