@@ -283,6 +283,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   chat_limits: SERVER,
   // Roadmap WP 5.1: calls to the telephone assistant (server only; staff read them through /api/agent/calls).
   phone_calls: SERVER,
+  // Roadmap WP 5.2: permissions to call the assistant from the browser (server only).
+  phone_web_grants: SERVER,
   // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
   gsc_query_stats: SERVER,
   gsc_weekly_reports: STAFF_READ,

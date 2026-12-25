@@ -35,6 +35,8 @@ export type PageType =
   | 'tool-detail'
   // Free drawing check (roadmap WP 10.1): /{lang}/tools/<slug>, live with its own flag (middleware/drawing-check/slugs.ts).
   | 'drawing-check'
+  // Bend data for CAD programs (roadmap WP 10.5): /{lang}/tools/<slug> (middleware/bend-data/slugs.ts).
+  | 'bend-data'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [

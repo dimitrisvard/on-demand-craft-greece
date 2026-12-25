@@ -12,6 +12,7 @@
 //                      address, per number and in total only so many a day. Hidden numbers share one key, so they have no limit per number.
 //   phone_cleanup      deletes calls after CALL_RETENTION_DAYS with their lead score, but only those whose files are gone:
 //                      the caller (workers/ops/src/phone/upkeep.ts) deletes the files first and empties the columns.
+//                      Permissions for calls from the browser (phone-web.ts) after GRANT_DAYS.
 
 import type { SqlStatement } from '../types';
 import type { RpcSpec } from './registry';
@@ -19,6 +20,9 @@ import { DAY_MS, isObject, nowText, RpcError, runBatch, textArg, timestampArg, u
 
 /** Decision D-6 of docs/roadmap/PLAN.md; also in docs/roadmap/drafts/privacy-phone.md. */
 export const CALL_RETENTION_DAYS = 180;
+
+/** The limits of phone-web.ts look back one day. */
+const GRANT_DAYS = 2;
 
 const REPEAT_MS = 60_000;
 /** More refused calls in an hour are not written down: hidden numbers have no limit of their own. */
@@ -30,7 +34,7 @@ export const LINK_REFUSALS = ['claimed', 'address_limit', 'number_limit', 'day_l
 export type LinkRefusal = (typeof LINK_REFUSALS)[number];
 
 /** Every limit is required: a missing one is an error, never "no limit". */
-function limits<K extends string>(fn: string, v: unknown, keys: readonly K[]): Record<K, number> {
+export function limits<K extends string>(fn: string, v: unknown, keys: readonly K[]): Record<K, number> {
   const out = {} as Record<K, number>;
   for (const key of keys) {
     const n = isObject(v) ? v[key] : undefined;
@@ -43,11 +47,11 @@ function limits<K extends string>(fn: string, v: unknown, keys: readonly K[]): R
 const count = (where: string, ...params: Array<string | number>): SqlStatement => ({ sql: `(SELECT count(*) FROM "phone_calls" WHERE ${where})`, params });
 
 /** The first condition that does not hold. */
-function refused<R extends string>(conditions: ReadonlyArray<readonly [R, SqlStatement]>, row: Record<string, unknown> | undefined): R {
+export function refused<R extends string>(conditions: ReadonlyArray<readonly [R, SqlStatement]>, row: Record<string, unknown> | undefined): R {
   const i = conditions.findIndex((_, n) => !Number(row?.[`c${n}`]));
   return conditions[Math.max(0, i)][0];
 }
-const selectAll = (conditions: ReadonlyArray<readonly [string, SqlStatement]>): SqlStatement => ({
+export const selectAll = (conditions: ReadonlyArray<readonly [string, SqlStatement]>): SqlStatement => ({
   sql: `SELECT ${conditions.map(([, c], i) => `(${c.sql}) AS "c${i}"`).join(', ')}`,
   params: conditions.flatMap(([, c]) => c.params),
 });
@@ -60,6 +64,8 @@ export const phoneCallBegin: RpcSpec = {
     /** null: the caller hides the number. The limit per number does not apply then, the limit per hour does. */
     p_caller: { kind: 'text', required: false },
     p_language: { kind: 'text', required: true },
+    /** 'web': a call from the browser (phone-web.ts); without it a telephone. */
+    p_source: { kind: 'text', required: false },
     p_limits: { kind: 'json_object', required: true },
   },
   result: 'json',
@@ -69,6 +75,8 @@ export const phoneCallBegin: RpcSpec = {
     const number = textArg(args.p_number_key) ?? '';
     const caller = textArg(args.p_caller);
     if (!/^CA[0-9a-zA-Z]{8,64}$/.test(sid) || !/^[0-9a-f]{64}$/.test(number)) throw new RpcError('22023', 'phone_call_begin: invalid argument');
+    const source = textArg(args.p_source);
+    if (source !== null && source !== 'web') throw new RpcError('22023', 'phone_call_begin: invalid argument');
     const l = limits('phone_call_begin', args.p_limits, ['calls_per_hour', 'calls_per_number'] as const);
     const now = nowText(rc.now);
     const ago = (ms: number): string => nowText(new Date(rc.now.getTime() - ms));
@@ -89,14 +97,14 @@ export const phoneCallBegin: RpcSpec = {
       selectAll(conditions),
       { sql: `SELECT ${thisHour.sql} AS "n"`, params: thisHour.params },
       {
-        sql: 'INSERT INTO "phone_calls" ("id", "call_sid", "number_key", "caller", "language", "created_at") '
-          + `SELECT ?, ?, ?, ?, ?, ? WHERE ${conditions.map(([, c]) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
-        params: [rc.uuid(), sid, number, caller, textArg(args.p_language) ?? 'en', now, ...conditions.flatMap(([, c]) => c.params)],
+        sql: 'INSERT INTO "phone_calls" ("id", "call_sid", "number_key", "caller", "language", "source", "created_at") '
+          + `SELECT ?, ?, ?, ?, ?, ?, ? WHERE ${conditions.map(([, c]) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
+        params: [rc.uuid(), sid, number, caller, textArg(args.p_language) ?? 'en', source, now, ...conditions.flatMap(([, c]) => c.params)],
       },
       {
-        sql: 'INSERT INTO "phone_calls" ("id", "call_sid", "number_key", "caller", "language", "state", "reason", "created_at", "ended_at") '
-          + `SELECT ?, ?, ?, ?, ?, 'missed', 'hour_limit', ?, ? WHERE ${[...others, { sql: `${lately.sql} < ?`, params: [...lately.params, REFUSED_PER_HOUR] }].map((c) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
-        params: [rc.uuid(), sid, number, caller, textArg(args.p_language) ?? 'en', now, now, ...others.flatMap((c) => c.params), ...lately.params, REFUSED_PER_HOUR],
+        sql: 'INSERT INTO "phone_calls" ("id", "call_sid", "number_key", "caller", "language", "source", "state", "reason", "created_at", "ended_at") '
+          + `SELECT ?, ?, ?, ?, ?, ?, 'missed', 'hour_limit', ?, ? WHERE ${[...others, { sql: `${lately.sql} < ?`, params: [...lately.params, REFUSED_PER_HOUR] }].map((c) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
+        params: [rc.uuid(), sid, number, caller, textArg(args.p_language) ?? 'en', source, now, now, ...others.flatMap((c) => c.params), ...lately.params, REFUSED_PER_HOUR],
       },
     ]);
     if (ins.rows.length > 0) return { ok: true, call_id: ins.rows[0].id };
@@ -155,6 +163,7 @@ export const phoneCleanup: RpcSpec = {
     const [calls] = await runBatch(rc.driver, [
       { sql: 'DELETE FROM "phone_calls" WHERE "created_at" < ? AND "recording_object" IS NULL AND "transcript_object" IS NULL', params: [nowText(new Date(Date.parse(now) - CALL_RETENTION_DAYS * DAY_MS))] },
       { sql: 'DELETE FROM "lead_scores" WHERE "subject_type" = \'call\' AND NOT EXISTS (SELECT 1 FROM "phone_calls" c WHERE c."id" = "lead_scores"."subject_id")', params: [] },
+      { sql: 'DELETE FROM "phone_web_grants" WHERE "created_at" < ?', params: [nowText(new Date(Date.parse(now) - GRANT_DAYS * DAY_MS))] },
     ]);
     return { calls_deleted: calls.changes };
   },

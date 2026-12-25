@@ -115,7 +115,7 @@ export function corsMode(env: CorsModeEnv): CorsMode {
 
 const corsFree = new WeakSet<Response>();
 
-/** Marks an answer that must carry no CORS grant in any mode (only src/api/chat.ts); finalise() reads the mark. */
+/** Marks an answer that must carry no CORS grant in any mode (only src/api/chat.ts and call.ts); finalise() reads the mark. */
 export function withoutCors(response: Response): Response {
   corsFree.add(response);
   return response;

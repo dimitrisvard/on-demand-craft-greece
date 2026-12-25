@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0369_tender_alerted_at+b880044e0fff',
+  version: '0370_phone_web_grants+08005f21bb81',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2124,6 +2124,22 @@ export const SCHEMA: SchemaMeta = {
         { name: 'connected_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'ended_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: true, default: null },
+      ],
+    },
+    phone_web_grants: {
+      name: 'phone_web_grants', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['identity'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'identity', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'ip_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'used_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'call_sid', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     pricing_rules: {
@@ -3382,6 +3398,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   phone_calls: [
     { name: 'phone_calls_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'phone_calls_call_sid_key', columns: ['call_sid'], primary: false, where: null, expression: false },
+  ],
+  phone_web_grants: [
+    { name: 'phone_web_grants_pkey', columns: ['identity'], primary: true, where: null, expression: false },
   ],
   pricing_rules: [
     { name: 'pricing_rules_pkey', columns: ['id'], primary: true, where: null, expression: false },
