@@ -84,11 +84,13 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['chat-questions', '40 8 * * *', 'agent.chat_questions', 'inline'],
       ['retranslate', '7,22,37,52 * * * *', 'agent.content_daily', 'inline'],
       ['gsc-weekly', '30 5 * * 1', 'agent.gsc_weekly', 'workflow'],
+      ['outreach', '20 5 * * 1-5', 'agent.outreach', 'workflow'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
       ['article-topics', '10 6 * * 1', 'agent.content_daily', 'inline'],
       ['article-merge', '20 5 3 * *', 'agent.content_daily', 'inline'],
       ['daily-digest', '30 16 * * *', 'agent.daily_digest', 'inline'],
       ['translation-check', '10 5 * * 2', 'agent.translation_check', 'inline'],
+      ['social-drafts', '20 10 * * *', 'agent.social_drafts', 'inline'],
       ['marketing-followups', '5 * * * *', 'MARKETING_FOLLOWUPS_ENABLED', 'inline'],
       ['marketing-warmup', '5 0 * * *', 'MARKETING_WARMUP_ENABLED', 'inline'],
     ];

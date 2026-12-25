@@ -70,7 +70,7 @@ describe('Connect Google', () => {
 
   it('an error code is shown without anything else in it', () => {
     expect(resultLines({ type: 'google-oauth-error', error: '<img src=x>' })[0].text).toBe('Google could not be connected (imgsrcx).');
-    expect(requestedScopes('all').split(' ')).toHaveLength(3);
+    expect(requestedScopes('all').split(' ')).toHaveLength(4);
   });
 });
 

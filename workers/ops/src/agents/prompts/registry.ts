@@ -57,12 +57,18 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'post_order.reorder_draft@v1': { file: 'post_order/reorder_draft.v1.md', schema: 'post_order/reorder_draft.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   // Roadmap WP 4.3: words the fixed list of missing points (input = the points and the part names).
   'missing_info.questions@v1': { file: 'missing_info/questions.v1.md', schema: 'missing_info/questions.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
+  // Roadmap WP 7.3: post, video script and carousel text from one published article (src/social-drafts/).
+  'social_drafts.story@v1': { file: 'social_drafts/story.v1.md', schema: 'social_drafts/story.v1.schema.json', route: 'extract', max_tokens: 3072, effort: 'low' },
   // Phase 5: the weekly ops digest narrative (input = the metrics JSON only).
   'ops_digest.narrative@v1': { file: 'ops_digest/narrative.v1.md', schema: 'ops_digest/narrative.v1.schema.json', route: 'extract', max_tokens: 800, effort: 'low' },
   // Roadmap WP 3.2: one answer of the website assistant (streamed text, no structured output, no tool).
   'chat.answer@v1': { file: 'chat/answer.v1.md', schema: null, route: 'chat', max_tokens: 1200, effort: 'low' },
   // Roadmap WP 7.2: the wording of one proposed article change (input = <search_data>).
   'gsc_weekly.propose@v1': { file: 'gsc_weekly/propose.v1.md', schema: 'gsc_weekly/propose.v1.schema.json', route: 'extract', max_tokens: 1200, effort: 'low' },
+  // Roadmap WP 6.2: the first sentences of a mail to a new company (input = <company_page>).
+  'outreach.opening@v1': { file: 'outreach/opening.v1.md', schema: 'outreach/opening.v1.schema.json', route: 'extract', max_tokens: 1000, effort: 'low' },
+  // Roadmap WP 10.1: what one drawing of the free drawing check shows (src/drawing-check/); the rules are in code.
+  'drawing_check.read@v1': { file: 'drawing_check/read.v1.md', schema: 'drawing_check/read.v1.schema.json', route: 'extract', max_tokens: 3000, effort: 'low' },
   // Roadmap WP 7.1: titles from real questions (input = <questions>); the check of a draft against its sources.
   'content_daily.topics@v1': { file: 'content_daily/topics.v1.md', schema: 'content_daily/topics.v1.schema.json', route: 'extract', max_tokens: 1500, effort: 'low' },
   'content_daily.fact_check@v1': { file: 'content_daily/fact_check.v1.md', schema: 'content_daily/fact_check.v1.schema.json', route: 'extract', max_tokens: 8000, effort: 'low' },

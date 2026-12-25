@@ -87,6 +87,7 @@ export interface OpsEnv {
   OPS_DIGEST?: Workflow<OpsDigestParams>;                // workflow "ops-digest"
   SITE_INDEXER?: Workflow<SiteIndexParams>;              // workflow "site-index" (roadmap WP 3.1)
   GSC_WEEKLY?: Workflow<GscWeeklyParams>;                // workflow "gsc-weekly" (roadmap WP 7.2)
+  OUTREACH?: Workflow<OutreachParams>;                   // workflow "outreach" (roadmap WP 6.2)
   PROVIDER_CHECK?: Workflow<unknown>;                    // workflow "provider-check" (roadmap WP 0, started by hand)
   SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
@@ -158,6 +159,13 @@ export interface OpsDigestParams {
 export interface GscWeeklyParams {
   /** YYYY-Www of the Monday it runs on */
   iso_week: string;
+  trigger: 'cron' | 'manual';
+}
+
+/** Parameters of the Workflow "outreach" (instance outreach-<date>). */
+export interface OutreachParams {
+  /** YYYY-MM-DD */
+  date: string;
   trigger: 'cron' | 'manual';
 }
 

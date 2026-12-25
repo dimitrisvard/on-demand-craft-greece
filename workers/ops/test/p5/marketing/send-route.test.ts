@@ -382,6 +382,7 @@ describe('expected while it is not known', () => {
     errors.mockRestore();
     expect(runsOf(h).find((r) => String(r.idempotency_key).endsWith(':r2'))?.output).toMatchObject({ expected: null });
     h.db.seed('marketing_subscribers', [{ id: sub(151), email: 'person151@example.test', name: null, status: 'active', tags: ['cnc'], replied_at: null }]);
+    h.db.seed('consents', [{ id: 'c0c0c0c0-0000-4000-8000-000000000151', email: 'person151@example.test', purpose: 'marketing_email', granted: true, source: 'test', text_version: 'test', created_at: '2026-01-01T00:00:00.000Z' }]);
     const [, out] = await answer(await h.route({ campaign_id: CAMPAIGN }));
     expect(out).toMatchObject({ queued: 51 });
     // 100 recipients with a final event + 51 queued now

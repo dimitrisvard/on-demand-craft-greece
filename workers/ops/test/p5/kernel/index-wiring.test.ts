@@ -176,7 +176,7 @@ describe('class exports for the Phase 5 bindings', () => {
   it('every class named in wrangler.jsonc (Workflows, Durable Objects, containers) is exported by the entry module', () => {
     const text = readFileSync(new URL('../../../wrangler.jsonc', import.meta.url), 'utf8');
     const named = [...text.matchAll(/"class_name":\s*"([A-Za-z]+)"/g)].map((m) => m[1]);
-    for (const name of ['ContentDailyWorkflow', 'SitemapWorkflow', 'OpsDigestWorkflow', 'GscWeeklyWorkflow', 'SenderLimiter', 'CadContainer']) expect(named).toContain(name);
+    for (const name of ['ContentDailyWorkflow', 'SitemapWorkflow', 'OpsDigestWorkflow', 'GscWeeklyWorkflow', 'OutreachWorkflow', 'SenderLimiter', 'CadContainer']) expect(named).toContain(name);
     const exported = index as unknown as Record<string, unknown>;
     for (const name of named) expect(typeof exported[name], name).toBe('function');
   });

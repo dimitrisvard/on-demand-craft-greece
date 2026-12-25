@@ -1,0 +1,86 @@
+{
+  "description": "Roadmap WP 7.3: social_stories (which article was used for social drafts in which format; server only) and articles.published_at (when a stored draft was published; null = published when it was created).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "social_stories",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.3",
+        "notes": [
+          "One row = one article used once in one format (workers/ops/src/social-drafts/). format has no CHECK: the known values are FORMATS in formats.ts. status: drafted (at least one card), refused (no text passed the checks, or the model gave none) or unusable (the article has no text to work with). An article is never used twice in a format, whatever became of the cards."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "article_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "format",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "agent_run_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "social_stories_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "social_stories_article_format_key",
+            "columns": [
+              "article_id",
+              "format"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "social_stories_status_check",
+            "sqlite": "\"status\" IN ('drafted', 'refused', 'unusable')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "articles",
+      "column": {
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "nullable": true,
+        "default": null
+      }
+    }
+  ]
+}

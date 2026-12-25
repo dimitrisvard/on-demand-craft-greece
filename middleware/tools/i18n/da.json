@@ -17,11 +17,13 @@
     "range": "{from} til {to}",
     "quote": "Bed om tilbud med disse værdier",
     "quoteHint": "De indtastede værdier kommer med i tilbudsformularen.",
+    "quoteHintQuantity": "Kun antallet kommer med i tilbudsformularen, ikke dine beløb.",
     "from": "Fra beregneren",
     "ctaTitle": "Skal emnet fremstilles?",
     "ctaText": "Send din tegning eller 3D-model. Du får et tilbud på dit emne direkte fra producenten.",
     "contact": "Tal med en ingeniør",
-    "notOffer": "Dette er et overslag, ikke et tilbud."
+    "notOffer": "Dette er et overslag, ikke et tilbud.",
+    "article": "Beregner til dette emne"
   },
   "families": {
     "steel": "Stål",
@@ -35,7 +37,95 @@
   "words": {
     "clearance": "Løs pasning",
     "transition": "Mellempasning",
-    "interference": "Fast pasning"
+    "interference": "Fast pasning",
+    "transverse": "På tværs",
+    "parallel": "På langs",
+    "from_mm": "Millimeter",
+    "from_inch": "Tommer",
+    "from_fraction": "Brøkdel af en tomme",
+    "from_gauge": "Gaugenummer",
+    "gauge_steel": "Stål",
+    "gauge_stainless": "Rustfrit stål",
+    "gauge_aluminium": "Aluminium",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "N-klasse",
+    "from_cutting_speed": "Skærehastighed",
+    "from_spindle_speed": "Omdrejningstal",
+    "fit_fine": "Fin",
+    "fit_medium": "Middel",
+    "fit_coarse": "Grov",
+    "own_value": "Egen værdi",
+    "round_bar": "Rundstang",
+    "square_bar": "Firkantstang",
+    "flat_bar": "Fladstang",
+    "hex_bar": "Sekskantstang",
+    "round_tube": "Rundt rør",
+    "rect_tube": "Rektangulært rør",
+    "plate": "Plade",
+    "item_taper_pin": "Konisk stift",
+    "item_parallel_pin": "Cylindrisk stift",
+    "item_slotted_cheese": "Cylinderskrue med kærv",
+    "item_slotted_pan": "Panhovedskrue med kærv",
+    "item_split_pin": "Split",
+    "item_washer": "Skive",
+    "item_spring_washer": "Fjederskive",
+    "item_thin_nut": "Lav sekskantmøtrik",
+    "item_retaining_ring": "Låsering til aksel",
+    "item_coach_bolt": "Bræddebolt",
+    "item_socket_cap": "Cylinderskrue med indvendig sekskant",
+    "item_set_screw": "Pinolskrue med indvendig sekskant",
+    "item_hex_bolt": "Sekskantbolt med hals",
+    "item_hex_screw": "Sætskrue med sekskanthoved",
+    "item_hex_nut": "Sekskantmøtrik",
+    "item_slotted_countersunk": "Undersænket skrue med kærv",
+    "item_cross_countersunk": "Undersænket skrue med krydskærv",
+    "item_lock_nut": "Låsemøtrik",
+    "item_spring_pin": "Rørstift",
+    "item_toothed_washer": "Tandskive",
+    "item_flange_bolt": "Flangebolt med sekskant",
+    "item_flange_nut": "Flangemøtrik med sekskant",
+    "item_tapping_screw": "Pladeskrue",
+    "item_cross_pan": "Panhovedskrue med krydskærv",
+    "item_socket_countersunk": "Undersænket skrue med indvendig sekskant",
+    "item_large_washer": "Stor skive",
+    "no_iso": "Ingen i de anvendte lister",
+    "use_frames": "stativer og svejste konstruktioner",
+    "use_shafts": "aksler og bolte",
+    "use_gear_shafts": "tandhjul og hårdt belastede aksler",
+    "use_food": "fødevareudstyr og kabinetter",
+    "use_turned": "drejede emner",
+    "use_marine": "marint og kemisk udstyr",
+    "use_tanks": "tanke og karrosserier",
+    "use_housings": "kabinetter og beslag",
+    "use_machine_parts": "maskindele og rammer",
+    "use_light_strong": "lette dele med høj belastning",
+    "use_busbars": "strømskinner og kontakter",
+    "use_formed": "formede dele og fjedre",
+    "use_fittings": "fittings og drejede emner",
+    "use_aerospace": "luftfart og motorsport",
+    "use_sliding": "tandhjul og glidende dele",
+    "use_hot_seals": "tætninger og dele til høj temperatur",
+    "use_prototypes": "prototyper og små serier",
+    "machining": "spåntagende bearbejdning",
+    "sheet_metal": "pladebearbejdning",
+    "moulding": "sprøjtestøbning",
+    "printing_3d": "3D-print",
+    "cnc-milling": "CNC-fræsning",
+    "turning": "CNC-drejning",
+    "sheet-metal": "Pladebearbejdning",
+    "laser-cutting": "Laserskæring",
+    "3d-printing": "3D-print",
+    "injection-molding": "Sprøjtestøbning",
+    "by_size": "Råemnets mål",
+    "by_weight": "Råemnets vægt",
+    "no_finish": "Ingen behandling",
+    "anodizing": "Anodisering",
+    "powder-coating": "Pulverlakering",
+    "galvanizing": "Varmforzinkning",
+    "black-finishing": "Sortoxidering",
+    "passivating": "Passivering",
+    "nickel-plating": "Fornikling"
   },
   "labels": {
     "thickness_mm": "Pladetykkelse",
@@ -73,7 +163,118 @@
     "pitch_diameter_mm": "Flankediameter (d₂)",
     "minor_diameter_mm": "Kernediameter (d₁)",
     "root_diameter_mm": "Kernediameter bolt (d₃)",
-    "stress_area_mm2": "Spændingsareal (Aₛ)"
+    "stress_area_mm2": "Spændingsareal (Aₛ)",
+    "linear_class": "Toleranceklasse for længdemål",
+    "geometric_class": "Toleranceklasse for form og beliggenhed",
+    "linear_tolerance_mm": "Tilladt afvigelse",
+    "size_limits_mm": "Mindste og største mål",
+    "edge_tolerance_mm": "Radius og fas",
+    "angle_tolerance": "Vinkel",
+    "flatness_mm": "Rethed og planhed",
+    "perpendicularity_mm": "Vinkelrethed",
+    "symmetry_mm": "Symmetri",
+    "runout_mm": "Kast",
+    "tensile_mpa": "Trækstyrke (Rm)",
+    "bend_length_mm": "Bukkelængde",
+    "die_opening_mm": "V-åbning (V)",
+    "force_kn": "Bukkekraft",
+    "force_per_metre_kn": "Kraft pr. meter",
+    "die_suggested_mm": "Sædvanlig V-åbning",
+    "formed_radius_mm": "Indvendig radius, der opstår",
+    "min_leg_mm": "Korteste ben, udvendigt",
+    "bend_grade": "Kvalitet",
+    "bend_direction": "Bukkelinje i forhold til valseretningen",
+    "min_radius_mm": "Mindste indvendige radius",
+    "radius_factor": "Radius divideret med tykkelse",
+    "hole_distance_mm": "Hulkant til buk, mindst",
+    "convert_from": "Omregn fra",
+    "length_in_mm": "Længde i mm",
+    "length_in_inch": "Længde i tommer",
+    "inch_whole": "Hele tommer",
+    "inch_top": "Tæller",
+    "inch_bottom": "Nævner",
+    "gauge_system": "Gauge for",
+    "gauge": "Gaugenummer",
+    "result_mm": "Millimeter",
+    "result_inch": "Tommer",
+    "result_fraction": "Nærmeste brøk",
+    "fraction_error_mm": "Brøkens afvigelse",
+    "n_grade": "N-klasse",
+    "tool_diameter_mm": "Værktøjsdiameter",
+    "cutting_speed_m_min": "Skærehastighed",
+    "spindle_speed_rpm": "Omdrejningstal",
+    "teeth": "Antal tænder",
+    "feed_per_tooth_mm": "Tilspænding pr. tand",
+    "depth_mm": "Spåndybde",
+    "width_cut_mm": "Spånbredde",
+    "feed_mm_min": "Tilspændingshastighed",
+    "removal_cm3_min": "Spånvolumen",
+    "hardness_scale": "Skala",
+    "hardness_value": "Værdi",
+    "screw_size": "Skruestørrelse",
+    "hole_fit": "Pasning",
+    "clearance_hole_mm": "Frihul",
+    "counterbore_diameter_mm": "Diameter for planforsænkning",
+    "counterbore_depth_mm": "Dybde for planforsænkning",
+    "countersink_diameter_mm": "Diameter for konisk undersænkning",
+    "strength_class": "Styrkeklasse",
+    "friction": "Friktionskoefficient (µ)",
+    "torque_nm": "Tilspændingsmoment",
+    "preload_kn": "Forspænding",
+    "alpha_um_m_k": "Udvidelseskoefficient (α)",
+    "from_c": "Starttemperatur",
+    "to_c": "Sluttemperatur",
+    "change_mm": "Længdeændring",
+    "new_length_mm": "Ny længde",
+    "shape": "Form",
+    "diameter_mm": "Udvendig diameter",
+    "across_flats_mm": "Nøglevidde",
+    "height_mm": "Højde",
+    "wall_mm": "Vægtykkelse",
+    "mass_per_metre_kg": "Vægt pr. meter",
+    "major_diameter_mm": "Udvendig diameter (d)",
+    "threads_per_inch": "Gænger pr. tomme",
+    "bore_mm": "Hul, indvendigt gevind",
+    "gauge_length_mm": "Målelængde",
+    "useful_length_mm": "Nyttig gevindlængde",
+    "surface_total_m2": "Samlet overflade",
+    "surface_piece_dm2": "Overflade pr. emne",
+    "surface_per_metre_m2": "Udvendig overflade pr. meter",
+    "din_number": "DIN-nummer",
+    "iso_number": "ISO- eller EN-nummer",
+    "iso_status": "ISO- eller EN-nummer",
+    "fastener_item": "Del",
+    "setup_eur": "Opstilling pr. serie",
+    "piece_eur": "Pris pr. emne uden opstilling",
+    "unit_cost_eur": "Pris pr. emne",
+    "batch_cost_eur": "Pris for serien",
+    "setup_share_eur": "Opstillingens andel pr. emne",
+    "setup_share_percent": "Opstillingens andel",
+    "en_name": "EN-navn",
+    "material_number": "Materialenummer",
+    "typical_use": "Typisk anvendelse",
+    "suited_process": "Egnet proces",
+    "price_band_eur_kg": "Prisbånd",
+    "price_band_date": "Prisbåndets dato",
+    "price_process": "Proces",
+    "price_basis": "Indtast som",
+    "raw_weight_kg": "Vægt af ét råemne",
+    "price_finish": "Overfladebehandling",
+    "unit_range_eur": "Pr. emne",
+    "raw_weight_total_kg": "Råmateriale i alt",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +351,263 @@
         "Grovgevind",
         "Fingevind"
       ]
+    },
+    "general-tolerances": {
+      "name": "Generelle tolerancer",
+      "title": "Beregner for generelle tolerancer ISO 2768",
+      "description": "Tilladte afvigelser efter ISO 2768-1 og ISO 2768-2 for længder, kanter, vinkler, planhed, vinkelrethed, symmetri og kast, med tabellen for længder.",
+      "h1": "Generelle tolerancer efter ISO 2768",
+      "lead": "Indtast et nominelt mål og klassen på tegningen, for eksempel mK. Du får afvigelsen og begge grænsemål.",
+      "formula": "N er det nominelle mål og t afvigelsen for dets område. Et mål ved enden af et område hører til det lavere område.",
+      "notes": [
+        "En tolerance ved selve målet går altid forud. Vinkelværdien gælder en vinkel, hvis korteste side har det nominelle mål.",
+        "ISO 2768-2 blev trukket tilbage i 2021 og afløst af ISO 22081. Mange tegninger nævner den stadig, så værdierne står her op til 3000 mm."
+      ],
+      "charts": [
+        "Tilladte afvigelser for længder"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Bukkekraft",
+      "title": "Beregn bukkekraft i kantpresse",
+      "description": "Bukkekraft ved luftbukning ud fra tykkelse, trækstyrke, bukkelængde og V-åbning, med sædvanlig matrice, indvendig radius og korteste ben.",
+      "h1": "Beregn bukkekraft",
+      "lead": "Se, hvor meget kraft bukket kræver, hvilken matrice der er sædvanlig, og hvor kort benet må være.",
+      "formula": "F er kraften i newton, Rm trækstyrken, s tykkelsen, l bukkelængden og V matricens åbning. Radius og korteste ben følger af matricen.",
+      "notes": [
+        "Formlen gælder luftbukning i 90°. Bundbukning og prægning kræver mere kraft.",
+        "Leveret plade er ofte stærkere end standardens minimum. Hold en reserve.",
+        "Det korteste ben er en vejledende værdi fra offentliggjorte bukkevejledninger. Værkstedet, der bukker emnet, afgør det."
+      ],
+      "charts": [
+        "Kraft og matrice efter tykkelse, for den indtastede styrke"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Mindste bukkeradius",
+      "title": "Mindste bukkeradius for plade: tabel",
+      "description": "Mindste indvendige radius ved koldbukning af konstruktionsstål og aluminium efter tykkelse og valseretning, og afstanden fra et hul til bukket.",
+      "h1": "Mindste bukkeradius",
+      "lead": "Vælg kvalitet og tykkelse. Du får den mindste anbefalede indvendige radius og den afstand, et hul bør holde.",
+      "formula": "a er afstanden fra hulkanten til bukkets begyndelse, s tykkelsen og r den indvendige radius.",
+      "notes": [
+        "Radierne er de anbefalede mindste værdier for koldbukning i 90° efter EN 10025-2 og EN 485-2. Et buk langs valseretningen kræver ofte en større radius.",
+        "Hulafstanden er en tommelfingerregel fra konstruktionsvejledninger. Et hul tættere på bukket kan blive trukket skævt."
+      ],
+      "charts": [
+        "Mindste indvendige radius efter tykkelse og kvalitet"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Omregn gauge og tommer",
+      "title": "Omregn gauge og tommer til mm",
+      "description": "Omregn gaugenumre for plade, tommer og brøkdele af en tomme til millimeter og tilbage, med tabeller for stål, rustfrit stål og aluminium.",
+      "h1": "Gauge, tommer og brøk til mm",
+      "lead": "Omregn et gaugenummer, en værdi i tommer eller en brøk til millimeter, eller omvendt.",
+      "formula": "En tomme er præcis 25,4 mm. Den anden linje giver tykkelsen af aluminium for gaugenummer n.",
+      "notes": [
+        "Det samme gaugenummer er en anden tykkelse for stål, rustfrit stål og aluminium. Galvaniseret plade har sin egen række, som ikke er med her.",
+        "Skriv tykkelsen i millimeter på tegningen, så er der ingen tvivl."
+      ],
+      "charts": [
+        "Gaugenumre i mm",
+        "Brøkdele af en tomme i mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Overfladeruhed",
+      "title": "Omregn ruhed: Ra, Rz og N-klasse",
+      "description": "Omregn Ra til Rz, til mikrotommer og til N-klasser. Med tabel fra N1 til N12 og forklaring på, hvorfor Ra og Rz ikke kan omregnes præcist.",
+      "h1": "Overfladeruhed: Ra, Rz og N-klasse",
+      "lead": "Omregn en ruhed fra en ældre eller udenlandsk tegning.",
+      "formula": "Der findes ingen præcis omregning mellem Ra og Rz. Området er det sædvanlige for bearbejdede flader.",
+      "notes": [
+        "Rz afhænger af proces og profil. Kræver tegningen Rz, skal Rz måles.",
+        "Den viste N-klasse er den groveste, der stadig overholder din værdi."
+      ],
+      "charts": [
+        "N-klasser med Ra og Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Skærehastighed og tilspænding",
+      "title": "Skærehastighed, omdrejninger og tilspænding",
+      "description": "Beregn omdrejningstal ud fra skærehastighed eller omvendt, med tilspænding og spånvolumen ved fræsning. Formler og tabel over omdrejningstal.",
+      "h1": "Skærehastighed, omdrejningstal og tilspænding",
+      "lead": "Indtast værktøj og skæredata. Du får omdrejningstal, tilspænding og spånvolumen.",
+      "formula": "n er omdrejningstallet, v_c skærehastigheden, D værktøjets diameter, f_z tilspændingen pr. tand, z antallet af tænder, a_p spåndybden og a_e spånbredden.",
+      "notes": [
+        "Tag skærehastighed og tilspænding pr. tand fra værktøjsproducentens data. Denne side anbefaler ingen værdier.",
+        "Ved drejning er D emnets diameter."
+      ],
+      "charts": [
+        "Omdrejningstal i 1/min efter diameter og skærehastighed"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Omregn hårdhed",
+      "title": "Omregn hårdhed: HRC, HV, HB, HRB",
+      "description": "Omregn stålets hårdhed i Rockwell, Vickers og Brinell, og aflæs trækstyrken. Omtrentlige værdier efter ISO 18265 med tabel.",
+      "h1": "Omregn hårdhed: HRC, HV, HB og trækstyrke",
+      "lead": "Indtast en hårdhed i én skala, og aflæs den i de andre.",
+      "formula": "Beregneren bruger punkter fra omregningstabellen og trækker rette linjer imellem dem.",
+      "notes": [
+        "Tabellen gælder ulegeret og lavtlegeret stål. Andre materialer følger andre sammenhænge.",
+        "Enhver omregning er omtrentlig. Nævner tegningen en skala, skal du prøve i den skala."
+      ],
+      "charts": [
+        "Hårdhed og trækstyrke for stål"
+      ]
+    },
+    "screw-holes": {
+      "name": "Skruehuller",
+      "title": "Frihul og undersænkning: tabel",
+      "description": "Frihuller efter ISO 273 for M1,6 til M36, planforsænkninger til cylinderskruer og 90° undersænkninger til undersænkede skruer i én tabel.",
+      "h1": "Frihuller og undersænkninger",
+      "lead": "Vælg en skruestørrelse, og aflæs hullerne til tegningen.",
+      "formula": "ISO 273 giver frihuller i tre pasninger. Planforsænkningen passer til cylinderskruer, den koniske til undersænkede skruer med indvendig sekskant.",
+      "notes": [
+        "Den koniske undersænkning er angivet for M3 til M20 med en vinkel på 90°.",
+        "Planforsænkningens dybde giver plads til hovedet uden skive. Læg skivens tykkelse til, hvis du bruger en."
+      ],
+      "charts": [
+        "Hulmål efter skruestørrelse"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Tilspændingsmoment",
+      "title": "Tilspændingsmoment for metriske skruer: tabel",
+      "description": "Tilspændingsmoment og forspænding for skruer M4 til M30 i klasse 8.8, 10.9 og 12.9 efter VDI 2230, for den friktion du indtaster.",
+      "h1": "Tilspændingsmoment for metriske skruer",
+      "lead": "Vælg størrelse og styrkeklasse, og indtast friktionen. Du får momentet og den forspænding, det giver.",
+      "formula": "F er forspændingen og M momentet. Skruen udnyttes til 90 % af flydegrænsen. µ er friktionen i gevindet og under hovedet.",
+      "notes": [
+        "Værdierne gælder sekskantskruer med groft gevind og middel frihuller.",
+        "Det er vejledende værdier. Friktionen ændrer forspændingen meget. En samling, der er vigtig for sikkerheden, kræver sin egen beregning efter VDI 2230."
+      ],
+      "charts": [
+        "Tilspændingsmoment for den indtastede friktion"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Varmeudvidelse",
+      "title": "Beregn varmeudvidelse for metaller",
+      "description": "Længdeændring af emner i stål, rustfrit stål, aluminium, kobber og messing med temperaturen, ud fra udvidelseskoefficienten. Tabel pr. meter.",
+      "h1": "Beregn varmeudvidelse",
+      "lead": "Se, hvor meget et emne vokser eller krymper, når temperaturen ændrer sig.",
+      "formula": "α er udvidelseskoefficienten, L længden og T temperaturen.",
+      "notes": [
+        "Koefficienterne er middelværdier mellem cirka 20 og 100 °C.",
+        "For plast indtaster du værdien fra databladet. Den varierer meget fra type til type."
+      ],
+      "charts": [
+        "Ændring i mm pr. meter længde"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Vægt af stænger og rør",
+      "title": "Beregn vægt af stænger og rør",
+      "description": "Vægt af runde, firkantede, flade og sekskantede stænger og af rør i stål, rustfrit stål, aluminium, kobberlegeringer og plast.",
+      "h1": "Beregn vægt af stænger og rør",
+      "lead": "Vælg form og materiale, og indtast målene. Du får vægten pr. emne, pr. meter og i alt.",
+      "formula": "A er tværsnittet, l længden, ρ densiteten, d en diameter, s nøglevidden og t vægtykkelsen.",
+      "notes": [
+        "Rektangulære rør er beregnet med skarpe hjørner. Rigtige rør har runde hjørner og vejer lidt mindre.",
+        "Densiteterne kommer fra vores materialesider og fra databladene i materialetabellen."
+      ],
+      "charts": [
+        "Vægt pr. meter for massive stænger"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Rørgevind",
+      "title": "Tabel over rørgevind G og R",
+      "description": "Mål for rørgevind G efter ISO 228-1 og R efter ISO 7-1: udvendig, flanke- og kernediameter, gænger pr. tomme, hul og målelængde.",
+      "h1": "Rørgevind G og R",
+      "lead": "Vælg et gevind, og aflæs alle mål i millimeter.",
+      "formula": "z er antallet af gænger pr. tomme og d den udvendige diameter. R er konisk, 1 til 16, og diametrene gælder i måleplanet.",
+      "notes": [
+        "G er et cylindrisk gevind og kræver en pakning. R er et konisk udvendigt gevind, der tætner i gevindet.",
+        "Størrelsen i tommer er et navn og ikke diameteren. G 1/2 måler cirka 21 mm."
+      ],
+      "charts": [
+        "Gevind G efter ISO 228-1",
+        "Gevind R efter ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Overfladeareal",
+      "title": "Beregn overfladeareal til belægning",
+      "description": "Overflade af plader, stænger og rør i kvadratdecimeter og kvadratmeter, til anodisering, galvanisering, pulverlakering og maling.",
+      "h1": "Overfladeareal til belægning",
+      "lead": "Belægning prissættes ofte efter areal. Her får du arealet af enkle emner i dm² og m².",
+      "formula": "l er længden, b bredden, s tykkelsen, d den udvendige diameter og t vægtykkelsen.",
+      "notes": [
+        "Alle sider tæller, for et rør også indersiden og begge ender.",
+        "Huller og udskæringer er ikke med. En kvadratdecimeter er 100 cm²."
+      ],
+      "charts": [
+        "Udvendig overflade af rundstænger og rør"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN og ISO for skruer",
+      "title": "DIN til ISO for skruer og møtrikker",
+      "description": "Find den ISO- eller EN-standard, der afløste en DIN-standard for skruer, møtrikker, skiver og stifter, med ændrede nøglevidder.",
+      "h1": "DIN- og ISO-numre for befæstelse",
+      "lead": "Tegningen nævner et DIN-nummer, og leverandøren et ISO-nummer? Slå parret op her.",
+      "formula": "Disse fire størrelser har en anden nøglevidde i ISO-standarderne for sekskantskruer og møtrikker.",
+      "notes": [
+        "Et nyt nummer er ikke altid den samme del. Sammenlign nøglevidde, hovedhøjde og styrkeklasse, før du blander.",
+        "Hvert par står i mindst to offentliggjorte lister. En streg betyder, at listerne ikke nævner en afløser."
+      ],
+      "charts": [
+        "DIN-numre og deres afløsere"
+      ]
+    },
+    "price-break": {
+      "name": "Mængdepris",
+      "title": "Pris pr. emne efter antal",
+      "description": "Se, hvordan prisen pr. emne falder, når opstillingen fordeles på en større serie. Med dine egne tal, intet bliver gemt.",
+      "h1": "Pris pr. emne efter antal",
+      "lead": "Opstillingen koster det samme for ét emne som for hundrede. Indtast dine egne tal, og se, hvad en større serie sparer.",
+      "formula": "k er prisen pr. emne, R opstillingen, n antallet af emner og e prisen for ét emne uden opstilling.",
+      "notes": [
+        "Alle beløb er dine egne tal. De sendes ikke til os, heller ikke med en forespørgsel.",
+        "Lavere materialepris ved store mængder er ikke med."
+      ],
+      "charts": [
+        "Pris pr. emne efter seriestørrelse"
+      ]
+    },
+    "materials-table": {
+      "name": "Materialetabel",
+      "title": "Materialetabel: EN, DIN, AISI og JIS",
+      "description": "Almindelige stål, rustfrit stål, aluminium, kobberlegeringer og plast med navne i EN, DIN, AISI og JIS, densitet, anvendelse og proces.",
+      "h1": "Materialetabel med navne i EN, DIN, AISI og JIS",
+      "lead": "Slå op, hvad et materiale hedder i en anden standard, hvor tungt det er, og hvad det bruges til.",
+      "formula": "Vægten m af et emne er volumen V gange densiteten ρ.",
+      "notes": [
+        "Navne i andre systemer er de nærmeste modstykker. Sammensætning og styrke er lidt forskellige. Kontrollér certifikatet, før du bytter.",
+        "En streg betyder, at vi ikke har et bekræftet navn eller en bekræftet værdi."
+      ],
+      "charts": [
+        "Navne og densitet",
+        "Typisk anvendelse og egnet proces"
+      ]
+    },
+    "price-range": {
+      "name": "Prisinterval",
+      "title": "Prisinterval for emner efter mål",
+      "description": "Omtrentligt prisinterval for emner efter mål ud fra proces, materiale, mål eller vægt, antal og overflade. Et skøn, ikke et tilbud.",
+      "h1": "Prisinterval for dit emne",
+      "lead": "En første idé om prisen, før du sender en tegning.",
+      "formula": "R er opstillingen, n antallet af emner, m råemnets vægt og f satsen for proces, materiale og overflade. Hver værdi har en nedre og en øvre grænse.",
+      "notes": [
+        "Dette er et omtrentligt interval og ikke et tilbud. Form, tolerancer, emballage og levering er ikke med.",
+        "Den pris, der gælder, står i vores tilbud på din tegning."
+      ],
+      "charts": []
     }
   }
 }

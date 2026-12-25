@@ -17,11 +17,13 @@
     "range": "od {from} do {to}",
     "quote": "Poproś o wycenę z tymi wartościami",
     "quoteHint": "Wpisane wartości trafią do formularza wyceny.",
+    "quoteHintQuantity": "Do formularza wyceny trafi tylko liczba części, a nie Twoje kwoty.",
     "from": "Z kalkulatora",
     "ctaTitle": "Potrzebujesz tej części?",
     "ctaText": "Prześlij rysunek lub model 3D. Otrzymasz wycenę swojej części bezpośrednio od producenta.",
     "contact": "Porozmawiaj z inżynierem",
-    "notOffer": "To szacunek, a nie oferta."
+    "notOffer": "To szacunek, a nie oferta.",
+    "article": "Kalkulator na ten temat"
   },
   "families": {
     "steel": "Stal",
@@ -35,7 +37,95 @@
   "words": {
     "clearance": "Pasowanie luźne",
     "transition": "Pasowanie mieszane",
-    "interference": "Pasowanie ciasne"
+    "interference": "Pasowanie ciasne",
+    "transverse": "Poprzecznie",
+    "parallel": "Wzdłuż",
+    "from_mm": "Milimetry",
+    "from_inch": "Cale",
+    "from_fraction": "Ułamek cala",
+    "from_gauge": "Numer gauge",
+    "gauge_steel": "Stal",
+    "gauge_stainless": "Stal nierdzewna",
+    "gauge_aluminium": "Aluminium",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "Klasa N",
+    "from_cutting_speed": "Prędkość skrawania",
+    "from_spindle_speed": "Prędkość obrotowa",
+    "fit_fine": "Dokładne",
+    "fit_medium": "Średnie",
+    "fit_coarse": "Zgrubne",
+    "own_value": "Własna wartość",
+    "round_bar": "Pręt okrągły",
+    "square_bar": "Pręt kwadratowy",
+    "flat_bar": "Płaskownik",
+    "hex_bar": "Pręt sześciokątny",
+    "round_tube": "Rura okrągła",
+    "rect_tube": "Profil prostokątny",
+    "plate": "Płyta lub blacha",
+    "item_taper_pin": "Kołek stożkowy",
+    "item_parallel_pin": "Kołek walcowy",
+    "item_slotted_cheese": "Wkręt z łbem walcowym i rowkiem",
+    "item_slotted_pan": "Wkręt z łbem walcowym szerokim i rowkiem",
+    "item_split_pin": "Zawleczka",
+    "item_washer": "Podkładka",
+    "item_spring_washer": "Podkładka sprężysta",
+    "item_thin_nut": "Nakrętka sześciokątna niska",
+    "item_retaining_ring": "Pierścień osadczy na wał",
+    "item_coach_bolt": "Śruba zamkowa",
+    "item_socket_cap": "Śruba imbusowa z łbem walcowym",
+    "item_set_screw": "Wkręt dociskowy imbusowy",
+    "item_hex_bolt": "Śruba z łbem sześciokątnym i trzpieniem",
+    "item_hex_screw": "Śruba z łbem sześciokątnym, pełny gwint",
+    "item_hex_nut": "Nakrętka sześciokątna",
+    "item_slotted_countersunk": "Wkręt stożkowy z rowkiem",
+    "item_cross_countersunk": "Wkręt stożkowy z gniazdem krzyżowym",
+    "item_lock_nut": "Nakrętka samohamowna",
+    "item_spring_pin": "Kołek sprężysty",
+    "item_toothed_washer": "Podkładka zębata",
+    "item_flange_bolt": "Śruba sześciokątna z kołnierzem",
+    "item_flange_nut": "Nakrętka sześciokątna z kołnierzem",
+    "item_tapping_screw": "Blachowkręt",
+    "item_cross_pan": "Wkręt z łbem walcowym szerokim i gniazdem krzyżowym",
+    "item_socket_countersunk": "Śruba imbusowa stożkowa",
+    "item_large_washer": "Podkładka powiększona",
+    "no_iso": "Brak na użytych listach",
+    "use_frames": "ramy i konstrukcje spawane",
+    "use_shafts": "wały i sworznie",
+    "use_gear_shafts": "koła zębate i mocno obciążone wały",
+    "use_food": "urządzenia spożywcze i obudowy",
+    "use_turned": "części toczone",
+    "use_marine": "wyposażenie morskie i chemiczne",
+    "use_tanks": "zbiorniki i zabudowy pojazdów",
+    "use_housings": "obudowy i wsporniki",
+    "use_machine_parts": "części maszyn i ramy",
+    "use_light_strong": "lekkie części pod dużym obciążeniem",
+    "use_busbars": "szyny prądowe i styki",
+    "use_formed": "części gięte i sprężyny",
+    "use_fittings": "armatura i części toczone",
+    "use_aerospace": "lotnictwo i sporty motorowe",
+    "use_sliding": "koła zębate i części ślizgowe",
+    "use_hot_seals": "uszczelnienia i części do wysokich temperatur",
+    "use_prototypes": "prototypy i małe serie",
+    "machining": "obróbka skrawaniem",
+    "sheet_metal": "obróbka blach",
+    "moulding": "formowanie wtryskowe",
+    "printing_3d": "druk 3D",
+    "cnc-milling": "Frezowanie CNC",
+    "turning": "Toczenie CNC",
+    "sheet-metal": "Obróbka blach",
+    "laser-cutting": "Cięcie laserowe",
+    "3d-printing": "Druk 3D",
+    "injection-molding": "Formowanie wtryskowe",
+    "by_size": "Wymiary półfabrykatu",
+    "by_weight": "Waga półfabrykatu",
+    "no_finish": "Bez wykończenia",
+    "anodizing": "Anodowanie",
+    "powder-coating": "Malowanie proszkowe",
+    "galvanizing": "Cynkowanie ogniowe",
+    "black-finishing": "Czernienie",
+    "passivating": "Pasywacja",
+    "nickel-plating": "Niklowanie"
   },
   "labels": {
     "thickness_mm": "Grubość blachy",
@@ -73,7 +163,118 @@
     "pitch_diameter_mm": "Średnica podziałowa (d₂)",
     "minor_diameter_mm": "Średnica wewnętrzna (d₁)",
     "root_diameter_mm": "Średnica rdzenia (d₃)",
-    "stress_area_mm2": "Przekrój czynny (Aₛ)"
+    "stress_area_mm2": "Przekrój czynny (Aₛ)",
+    "linear_class": "Klasa tolerancji wymiarów liniowych",
+    "geometric_class": "Klasa tolerancji kształtu i położenia",
+    "linear_tolerance_mm": "Odchyłka dopuszczalna",
+    "size_limits_mm": "Wymiar najmniejszy i największy",
+    "edge_tolerance_mm": "Promień i faza",
+    "angle_tolerance": "Kąt",
+    "flatness_mm": "Prostoliniowość i płaskość",
+    "perpendicularity_mm": "Prostopadłość",
+    "symmetry_mm": "Symetria",
+    "runout_mm": "Bicie",
+    "tensile_mpa": "Wytrzymałość na rozciąganie (Rm)",
+    "bend_length_mm": "Długość gięcia",
+    "die_opening_mm": "Szerokość matrycy (V)",
+    "force_kn": "Siła gięcia",
+    "force_per_metre_kn": "Siła na metr",
+    "die_suggested_mm": "Typowa szerokość matrycy",
+    "formed_radius_mm": "Powstający promień wewnętrzny",
+    "min_leg_mm": "Najkrótsze ramię, zewnętrzne",
+    "bend_grade": "Gatunek",
+    "bend_direction": "Linia gięcia względem kierunku walcowania",
+    "min_radius_mm": "Najmniejszy promień wewnętrzny",
+    "radius_factor": "Promień podzielony przez grubość",
+    "hole_distance_mm": "Od krawędzi otworu do gięcia, co najmniej",
+    "convert_from": "Przelicz z",
+    "length_in_mm": "Długość w mm",
+    "length_in_inch": "Długość w calach",
+    "inch_whole": "Pełne cale",
+    "inch_top": "Licznik",
+    "inch_bottom": "Mianownik",
+    "gauge_system": "Gauge dla",
+    "gauge": "Numer gauge",
+    "result_mm": "Milimetry",
+    "result_inch": "Cale",
+    "result_fraction": "Najbliższy ułamek",
+    "fraction_error_mm": "Różnica ułamka",
+    "n_grade": "Klasa N",
+    "tool_diameter_mm": "Średnica narzędzia",
+    "cutting_speed_m_min": "Prędkość skrawania",
+    "spindle_speed_rpm": "Prędkość obrotowa",
+    "teeth": "Liczba ostrzy",
+    "feed_per_tooth_mm": "Posuw na ostrze",
+    "depth_mm": "Głębokość skrawania",
+    "width_cut_mm": "Szerokość skrawania",
+    "feed_mm_min": "Prędkość posuwu",
+    "removal_cm3_min": "Wydajność skrawania",
+    "hardness_scale": "Skala",
+    "hardness_value": "Wartość",
+    "screw_size": "Rozmiar śruby",
+    "hole_fit": "Pasowanie",
+    "clearance_hole_mm": "Otwór przelotowy",
+    "counterbore_diameter_mm": "Średnica pogłębienia walcowego",
+    "counterbore_depth_mm": "Głębokość pogłębienia walcowego",
+    "countersink_diameter_mm": "Średnica pogłębienia stożkowego",
+    "strength_class": "Klasa wytrzymałości",
+    "friction": "Współczynnik tarcia (µ)",
+    "torque_nm": "Moment dokręcania",
+    "preload_kn": "Napięcie wstępne",
+    "alpha_um_m_k": "Współczynnik rozszerzalności (α)",
+    "from_c": "Temperatura początkowa",
+    "to_c": "Temperatura końcowa",
+    "change_mm": "Zmiana długości",
+    "new_length_mm": "Nowa długość",
+    "shape": "Kształt",
+    "diameter_mm": "Średnica zewnętrzna",
+    "across_flats_mm": "Rozwartość klucza",
+    "height_mm": "Wysokość",
+    "wall_mm": "Grubość ścianki",
+    "mass_per_metre_kg": "Waga metra",
+    "major_diameter_mm": "Średnica zewnętrzna (d)",
+    "threads_per_inch": "Liczba zwojów na cal",
+    "bore_mm": "Otwór, gwint wewnętrzny",
+    "gauge_length_mm": "Długość pomiarowa",
+    "useful_length_mm": "Użyteczna długość gwintu",
+    "surface_total_m2": "Powierzchnia łączna",
+    "surface_piece_dm2": "Powierzchnia części",
+    "surface_per_metre_m2": "Powierzchnia zewnętrzna na metr",
+    "din_number": "Numer DIN",
+    "iso_number": "Numer ISO lub EN",
+    "iso_status": "Numer ISO lub EN",
+    "fastener_item": "Element",
+    "setup_eur": "Koszt przezbrojenia na serię",
+    "piece_eur": "Koszt części bez przezbrojenia",
+    "unit_cost_eur": "Koszt części",
+    "batch_cost_eur": "Koszt serii",
+    "setup_share_eur": "Udział przezbrojenia na część",
+    "setup_share_percent": "Udział przezbrojenia",
+    "en_name": "Nazwa EN",
+    "material_number": "Numer materiału",
+    "typical_use": "Typowe zastosowanie",
+    "suited_process": "Odpowiedni proces",
+    "price_band_eur_kg": "Przedział cenowy",
+    "price_band_date": "Data przedziału cenowego",
+    "price_process": "Proces",
+    "price_basis": "Wprowadź jako",
+    "raw_weight_kg": "Waga jednego półfabrykatu",
+    "price_finish": "Wykończenie powierzchni",
+    "unit_range_eur": "Za sztukę",
+    "raw_weight_total_kg": "Materiał surowy łącznie",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +351,263 @@
         "Gwinty zwykłe",
         "Gwinty drobnozwojne"
       ]
+    },
+    "general-tolerances": {
+      "name": "Tolerancje ogólne",
+      "title": "Kalkulator tolerancji ogólnych ISO 2768",
+      "description": "Odchyłki dopuszczalne według ISO 2768-1 i ISO 2768-2 dla długości, krawędzi, kątów, płaskości, prostopadłości, symetrii i bicia, z tabelą długości.",
+      "h1": "Tolerancje ogólne ISO 2768",
+      "lead": "Podaj wymiar nominalny i klasę z rysunku, na przykład mK. Otrzymasz odchyłkę i oba wymiary graniczne.",
+      "formula": "N to wymiar nominalny, a t odchyłka jego przedziału. Wymiar na końcu przedziału należy do niższego przedziału.",
+      "notes": [
+        "Tolerancja podana przy wymiarze zawsze ma pierwszeństwo. Wartość kąta dotyczy kąta, którego krótszy bok ma wymiar nominalny.",
+        "Norma ISO 2768-2 została wycofana w 2021 roku i zastąpiona przez ISO 22081. Wiele rysunków nadal ją podaje, dlatego jej wartości są tu do 3000 mm."
+      ],
+      "charts": [
+        "Odchyłki dopuszczalne dla długości"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Siła gięcia",
+      "title": "Kalkulator siły gięcia na prasie",
+      "description": "Siła gięcia w powietrzu z grubości, wytrzymałości, długości gięcia i szerokości matrycy, z typową matrycą, promieniem i najkrótszym ramieniem.",
+      "h1": "Kalkulator siły gięcia",
+      "lead": "Sprawdź, jakiej siły wymaga gięcie, jaka matryca jest typowa i jak krótkie może być ramię.",
+      "formula": "F to siła w niutonach, Rm wytrzymałość na rozciąganie, s grubość, l długość gięcia, a V szerokość matrycy. Promień i najkrótsze ramię wynikają z matrycy.",
+      "notes": [
+        "Wzór dotyczy gięcia w powietrzu pod kątem 90°. Dotłaczanie wymaga większej siły.",
+        "Dostarczona blacha bywa mocniejsza niż minimum normy. Zostaw zapas.",
+        "Najkrótsze ramię to wartość orientacyjna z opublikowanych wytycznych gięcia. Decyduje zakład, który gnie część."
+      ],
+      "charts": [
+        "Siła i matryca według grubości, dla podanej wytrzymałości"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Minimalny promień gięcia",
+      "title": "Minimalny promień gięcia blachy: tabela",
+      "description": "Najmniejszy promień wewnętrzny gięcia na zimno stali konstrukcyjnej i aluminium według grubości i kierunku walcowania oraz odległość otworu od gięcia.",
+      "h1": "Minimalny promień gięcia",
+      "lead": "Wybierz gatunek i grubość. Otrzymasz najmniejszy zalecany promień i odległość, jaką powinien zachować otwór.",
+      "formula": "a to odległość od krawędzi otworu do początku gięcia, s grubość, a r promień wewnętrzny.",
+      "notes": [
+        "Promienie to zalecane minima dla gięcia na zimno o 90° z EN 10025-2 i EN 485-2. Gięcie wzdłuż kierunku walcowania często wymaga większego promienia.",
+        "Odległość otworu to praktyczna reguła z poradników projektowania. Otwór bliżej gięcia może się odkształcić."
+      ],
+      "charts": [
+        "Najmniejszy promień wewnętrzny według grubości i gatunku"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Przelicznik gauge i cali",
+      "title": "Przelicznik gauge i cali na mm",
+      "description": "Przelicz numery gauge blachy, cale i ułamki cala na milimetry i odwrotnie, z tabelami dla stali, stali nierdzewnej i aluminium.",
+      "h1": "Gauge, cale i ułamki na mm",
+      "lead": "Przelicz numer gauge, wartość w calach lub ułamek na milimetry albo odwrotnie.",
+      "formula": "Cal to dokładnie 25,4 mm. Drugi wiersz podaje grubość aluminium dla numeru gauge n.",
+      "notes": [
+        "Ten sam numer gauge oznacza inną grubość dla stali, stali nierdzewnej i aluminium. Blacha ocynkowana ma własny szereg, którego tu nie ma.",
+        "Podaj grubość na rysunku w milimetrach, a nie będzie wątpliwości."
+      ],
+      "charts": [
+        "Numery gauge w mm",
+        "Ułamki cala w mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Chropowatość powierzchni",
+      "title": "Przelicznik chropowatości: Ra, Rz, klasa N",
+      "description": "Przelicz Ra na Rz, na mikrocale i na klasy N. Z tabelą od N1 do N12 i wyjaśnieniem, dlaczego Ra i Rz nie da się przeliczyć dokładnie.",
+      "h1": "Chropowatość powierzchni: Ra, Rz i klasa N",
+      "lead": "Przelicz chropowatość ze starszego lub zagranicznego rysunku.",
+      "formula": "Nie ma dokładnego przeliczenia między Ra i Rz. Zakres jest typowy dla powierzchni obrabianych skrawaniem.",
+      "notes": [
+        "Rz zależy od procesu i profilu. Jeśli rysunek wymaga Rz, trzeba zmierzyć Rz.",
+        "Pokazana klasa N to najbardziej chropowata, która jeszcze spełnia Twoją wartość."
+      ],
+      "charts": [
+        "Klasy N z Ra i Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Prędkość skrawania i posuw",
+      "title": "Prędkość skrawania, obroty i posuw",
+      "description": "Oblicz obroty z prędkości skrawania lub odwrotnie, razem z posuwem i wydajnością skrawania przy frezowaniu. Wzory i tabela obrotów.",
+      "h1": "Prędkość skrawania, obroty i posuw",
+      "lead": "Podaj narzędzie i parametry skrawania. Otrzymasz obroty, posuw i wydajność skrawania.",
+      "formula": "n to prędkość obrotowa, v_c prędkość skrawania, D średnica narzędzia, f_z posuw na ostrze, z liczba ostrzy, a_p głębokość, a a_e szerokość skrawania.",
+      "notes": [
+        "Prędkość skrawania i posuw na ostrze weź z danych producenta narzędzia. Ta strona nie zaleca żadnych wartości.",
+        "Przy toczeniu D to średnica przedmiotu."
+      ],
+      "charts": [
+        "Obroty w 1/min według średnicy i prędkości skrawania"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Przeliczanie twardości",
+      "title": "Przeliczanie twardości: HRC, HV, HB, HRB",
+      "description": "Przelicz twardość stali w skalach Rockwella, Vickersa i Brinella i odczytaj wytrzymałość. Wartości przybliżone według ISO 18265 z tabelą.",
+      "h1": "Przeliczanie twardości: HRC, HV, HB i wytrzymałość",
+      "lead": "Podaj twardość w jednej skali i odczytaj ją w pozostałych.",
+      "formula": "Kalkulator korzysta z punktów tabeli przeliczeniowej i łączy je prostymi.",
+      "notes": [
+        "Tabela dotyczy stali niestopowej i niskostopowej. Inne materiały mają inne zależności.",
+        "Każde przeliczenie jest przybliżone. Jeśli rysunek podaje skalę, badaj w tej skali."
+      ],
+      "charts": [
+        "Twardość i wytrzymałość stali na rozciąganie"
+      ]
+    },
+    "screw-holes": {
+      "name": "Otwory pod śruby",
+      "title": "Otwór przelotowy i pogłębienie: tabela",
+      "description": "Otwory przelotowe według ISO 273 dla M1,6 do M36, pogłębienia walcowe pod śruby imbusowe i stożkowe 90° w jednej tabeli.",
+      "h1": "Otwory przelotowe i pogłębienia",
+      "lead": "Wybierz rozmiar śruby i odczytaj otwory na rysunek.",
+      "formula": "ISO 273 podaje otwory przelotowe w trzech pasowaniach. Pogłębienie walcowe pasuje do śrub imbusowych z łbem walcowym, a stożkowe do śrub imbusowych stożkowych.",
+      "notes": [
+        "Pogłębienie stożkowe podano dla M3 do M20, z kątem 90°.",
+        "Głębokość pogłębienia walcowego mieści łeb bez podkładki. Z podkładką dodaj jej grubość."
+      ],
+      "charts": [
+        "Wymiary otworów według rozmiaru śruby"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Moment dokręcania",
+      "title": "Moment dokręcania śrub metrycznych: tabela",
+      "description": "Moment dokręcania i napięcie wstępne śrub M4 do M30 w klasach 8.8, 10.9 i 12.9 według VDI 2230, dla podanego współczynnika tarcia.",
+      "h1": "Moment dokręcania śrub metrycznych",
+      "lead": "Wybierz rozmiar i klasę wytrzymałości oraz podaj tarcie. Otrzymasz moment i napięcie wstępne.",
+      "formula": "F to napięcie wstępne, a M moment. Śruba jest wykorzystana do 90 % granicy plastyczności. µ to tarcie w gwincie i pod łbem.",
+      "notes": [
+        "Wartości dotyczą śrub z łbem sześciokątnym, z gwintem zwykłym i średnimi otworami przelotowymi.",
+        "To wartości orientacyjne. Tarcie mocno zmienia napięcie wstępne. Połączenie ważne dla bezpieczeństwa wymaga własnych obliczeń według VDI 2230."
+      ],
+      "charts": [
+        "Moment dokręcania dla podanego tarcia"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Rozszerzalność cieplna",
+      "title": "Kalkulator rozszerzalności cieplnej metali",
+      "description": "Zmiana długości części ze stali, stali nierdzewnej, aluminium, miedzi i mosiądzu wraz z temperaturą, ze współczynnikiem i tabelą na metr.",
+      "h1": "Kalkulator rozszerzalności cieplnej",
+      "lead": "Sprawdź, o ile część się wydłuży lub skróci przy zmianie temperatury.",
+      "formula": "α to współczynnik rozszerzalności, L długość, a T temperatura.",
+      "notes": [
+        "Współczynniki to wartości średnie między około 20 a 100 °C.",
+        "Dla tworzyw podaj wartość z karty danych. Mocno zależy ona od gatunku."
+      ],
+      "charts": [
+        "Zmiana w mm na metr długości"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Waga prętów i rur",
+      "title": "Kalkulator wagi prętów i rur",
+      "description": "Waga prętów okrągłych, kwadratowych, płaskich i sześciokątnych oraz rur ze stali, stali nierdzewnej, aluminium, stopów miedzi i tworzyw.",
+      "h1": "Kalkulator wagi prętów i rur",
+      "lead": "Wybierz kształt i materiał i podaj wymiary. Otrzymasz wagę sztuki, metra i łączną.",
+      "formula": "A to przekrój, l długość, ρ gęstość, d średnica, s rozwartość klucza, a t grubość ścianki.",
+      "notes": [
+        "Profile prostokątne liczymy z ostrymi narożami. Rzeczywiste mają naroża zaokrąglone i ważą trochę mniej.",
+        "Gęstości pochodzą z naszych stron o materiałach i z kart danych podanych w tabeli materiałów."
+      ],
+      "charts": [
+        "Waga metra prętów pełnych"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Gwinty rurowe",
+      "title": "Tabela gwintów rurowych G i R",
+      "description": "Wymiary gwintów rurowych G według ISO 228-1 i R według ISO 7-1: średnice, liczba zwojów na cal, otwór i długość pomiarowa.",
+      "h1": "Gwinty rurowe G i R",
+      "lead": "Wybierz gwint i odczytaj wszystkie wymiary w milimetrach.",
+      "formula": "z to liczba zwojów na cal, a d średnica zewnętrzna. R jest stożkowy 1 do 16, a jego średnice obowiązują w płaszczyźnie pomiarowej.",
+      "notes": [
+        "G to gwint walcowy i wymaga uszczelki. R to stożkowy gwint zewnętrzny, który uszczelnia w gwincie.",
+        "Rozmiar w calach to nazwa, a nie średnica. G 1/2 ma około 21 mm."
+      ],
+      "charts": [
+        "Gwint G według ISO 228-1",
+        "Gwint R według ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Pole powierzchni",
+      "title": "Kalkulator powierzchni do powlekania",
+      "description": "Powierzchnia płyt, prętów i rur w decymetrach i metrach kwadratowych, do anodowania, galwanizacji, malowania proszkowego i lakierowania.",
+      "h1": "Powierzchnia do powlekania",
+      "lead": "Powłoki często wycenia się według powierzchni. Oblicz ją dla prostych części w dm² i m².",
+      "formula": "l to długość, b szerokość, s grubość, d średnica zewnętrzna, a t grubość ścianki.",
+      "notes": [
+        "Liczą się wszystkie strony, w rurze także wnętrze i oba końce.",
+        "Otwory i wycięcia nie są uwzględnione. Decymetr kwadratowy to 100 cm²."
+      ],
+      "charts": [
+        "Powierzchnia zewnętrzna prętów okrągłych i rur"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN i ISO dla śrub",
+      "title": "Zamiana DIN na ISO: śruby i nakrętki",
+      "description": "Znajdź normę ISO lub EN, która zastąpiła normę DIN dla śrub, nakrętek, podkładek i kołków, ze zmienionymi rozmiarami kluczy.",
+      "h1": "Numery DIN i ISO elementów złącznych",
+      "lead": "Rysunek podaje numer DIN, a dostawca numer ISO? Znajdź tu parę.",
+      "formula": "Te cztery rozmiary mają w normach ISO dla śrub i nakrętek sześciokątnych inną rozwartość klucza.",
+      "notes": [
+        "Nowy numer nie zawsze oznacza tę samą część. Porównaj rozwartość klucza, wysokość łba i klasę wytrzymałości, zanim je zmieszasz.",
+        "Każda para występuje w co najmniej dwóch opublikowanych listach. Kreska oznacza, że listy nie podają następcy."
+      ],
+      "charts": [
+        "Numery DIN i ich następcy"
+      ]
+    },
+    "price-break": {
+      "name": "Cena a liczba sztuk",
+      "title": "Koszt części w zależności od liczby sztuk",
+      "description": "Zobacz, jak spada koszt części, gdy przezbrojenie rozkłada się na większą serię. Podajesz własne liczby, nic nie jest zapisywane.",
+      "h1": "Koszt części według wielkości serii",
+      "lead": "Przezbrojenie kosztuje tyle samo dla jednej części i dla stu. Podaj własne liczby i sprawdź, ile daje większa seria.",
+      "formula": "k to koszt części, R koszt przezbrojenia, n liczba części, a e koszt jednej części bez przezbrojenia.",
+      "notes": [
+        "Wszystkie kwoty to Twoje własne liczby. Nie są do nas wysyłane, także z zapytaniem.",
+        "Niższe ceny materiału przy większych ilościach nie są uwzględnione."
+      ],
+      "charts": [
+        "Koszt części według wielkości serii"
+      ]
+    },
+    "materials-table": {
+      "name": "Tabela materiałów",
+      "title": "Tabela materiałów: EN, DIN, AISI i JIS",
+      "description": "Popularne stale, stale nierdzewne, aluminium, stopy miedzi i tworzywa z nazwami EN, DIN, AISI i JIS, gęstością, zastosowaniem i procesem.",
+      "h1": "Tabela materiałów z nazwami EN, DIN, AISI i JIS",
+      "lead": "Sprawdź, jak materiał nazywa się w innej normie, ile waży i do czego służy.",
+      "formula": "Waga m części to jej objętość V razy gęstość ρ.",
+      "notes": [
+        "Nazwy w innych systemach to najbliższe odpowiedniki. Skład i wytrzymałość różnią się w szczegółach. Sprawdź atest, zanim zamienisz materiał.",
+        "Kreska oznacza, że nie mamy potwierdzonej nazwy ani wartości."
+      ],
+      "charts": [
+        "Nazwy i gęstość",
+        "Typowe zastosowanie i odpowiedni proces"
+      ]
+    },
+    "price-range": {
+      "name": "Zakres cenowy",
+      "title": "Zakres cenowy części na zamówienie",
+      "description": "Orientacyjny zakres ceny części na zamówienie z procesu, materiału, wymiarów lub wagi, liczby sztuk i wykończenia. Szacunek, a nie oferta.",
+      "h1": "Zakres cenowy Twojej części",
+      "lead": "Pierwsze wyobrażenie o cenie, zanim wyślesz rysunek.",
+      "formula": "R to przezbrojenie, n liczba części, m waga półfabrykatu, a f stawka za proces, materiał i wykończenie. Każda wartość ma dolną i górną granicę.",
+      "notes": [
+        "To orientacyjny zakres, a nie oferta. Nie obejmuje kształtu, tolerancji, pakowania ani dostawy.",
+        "Liczy się cena w naszej wycenie do Twojego rysunku."
+      ],
+      "charts": []
     }
   }
 }

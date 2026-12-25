@@ -284,6 +284,43 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Settings → Automation flags → leads → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
      Each morning you get at most three cards; you open Techpilot, paste the text and submit yourself.
   5. For a price: tap **Ask partners for cost** on the card in the dashboard. It needs your margin (C15); your limits (C16) make the order better.
+- **C26 More calculators, materials table and price range** (all switched off):
+  1. Add about five calculators a month in C17, not all at once. Read each page in the languages you know before you add it.
+     Before you add **Screw holes** or **Minimum bend radius**, compare a few values with your own tables: some come from one source only.
+  2. Settings → Automation flags → **Materials table**: switch it on when you have read the page. If you want a price band per material, send
+     the lowest and highest price in EUR per kg and the date it holds from. Without it the page shows no price.
+  3. **Price range** stays off until it has rates. Send for each process and material a lowest and a highest price in EUR per kg of raw
+     material and the setup cost per order, the same for each surface finish, and a minimum order value if there is one. Visitors can see
+     these rates, so send round figures, not your internal ones. The page says that the range is not an offer.
+     For 42CrMo4 visitors enter the weight of the raw piece, because its density is not confirmed; a rate for it works like the others.
+- **C27 Drafts to new companies:** the system writes drafts into your Gmail; only you send them.
+  1. Read `docs/roadmap/drafts/outreach.md`: cold mail rules differ per country, and in Germany a company must generally agree first. Have the
+     privacy note checked and put on the website.
+  2. Settings → Integrations → **Connect Google** again, with the mailbox you want to write from, and tick every permission,
+     "Manage drafts and send emails" included. Google does not offer drafts without sending; the system uses it for drafts only.
+  3. Settings → Automation flags → **Drafts to new companies**: enter countries (possible today: FR, FI, SE, GB), your name, the
+     Gmail address, and that the privacy note is published. Then switch it on.
+  4. Cards come on weekday mornings. **Open in Gmail**, check the company's website, change what you like, send it yourself,
+     then press **Mark as sent**. Begin with 2 or 3 a day.
+- **C28 Newsletter campaigns:** a campaign without a Gmail account now reaches only subscribers whose consent is recorded. Before the next
+  campaign, check how your subscribers agreed; the others are skipped.
+- **C29 Free drawing check:** Settings → Automation flags → **Free drawing check**. It is off, and the page answers "not found".
+  1. Let a lawyer read `docs/roadmap/drafts/privacy-drawing-check.md` and add the text to the privacy policy.
+  2. First measure how well it reads. Whoever operates the AI Gateway runs, in `workers/ops`, `npm run eval:drawings:live`
+     (`workers/ops/eval/README.md`). It must find at least 90 % of the planted gaps. It also prints the cost per check. Nobody has
+     measured either figure yet.
+  3. Check the three limits: 5 checks per visitor and day, 100 per day in all, 20 USD per month. They are cautious starting values,
+     not measured ones. Set them from the cost of step 2.
+  4. Switch it on, wait two minutes and open https://www.micronshub.eu/en/tools/drawing-check on a phone. Check a drawing of your own,
+     ask for the PDF by e-mail and send a quote request with it. The request must show the file.
+- **C30 Drafts for social media** (switched off; nothing is posted without your approval):
+  1. Dashboard, Approvals, Agent switches: switch on "Drafts for social media". "Articles a week" is 7 (one a day), the highest cost 5 USD a month.
+  2. The next day three cards arrive: a LinkedIn post, a video script for TikTok and YouTube, and a carousel text for Instagram. Compare
+     the first ones with the article: every statement must stand there. Unanswered cards close after three days.
+  3. Without a connection you copy the LinkedIn text yourself ("Open and paste"). To let the system post after your approval, the background
+     worker needs an access to the LinkedIn company page and, if you want, to the Facebook page; the Facebook card appears only then.
+  4. After the first approved post, open the page on LinkedIn and check text, hashtags and link. When a card says "It is not clear whether
+     this was sent", look at the page before you approve again.
 - **C26 Article topics from real questions, and the fact check:** Settings → Automation flags → **Daily article**. Both switches are off; until then articles are written and published as today.
   1. Switch on **Check facts before publishing** first. From then on a new article is a draft. A message tells you when it can be read.
   2. Open the draft in the dashboard (Blog). The box **Fact check** marks each number, standard or claim without a source. Change the text and save, or tap **I have checked this**

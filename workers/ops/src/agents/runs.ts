@@ -79,6 +79,8 @@ export type AgentKey =
   | 'ops_digest'
   /** The weekly Search Console report (src/workflows/gsc-weekly.ts). */
   | 'gsc_weekly'
+  /** The daily shortlist of new companies (src/workflows/outreach.ts). */
+  | 'outreach'
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */
@@ -88,12 +90,16 @@ export type AgentKey =
   | 'site_index'
   /** One answer of the website assistant (src/chat/); the row is made by rpc chat_turn_begin. */
   | 'chat'
+  /** One free drawing check (src/drawing-check/); the row is made by rpc drawing_check_begin. */
+  | 'drawing_check'
   /** Questions about what is missing in a request (src/missing-info/). */
   | 'missing_info'
   /** The morning list of marketplace requests (src/marketplace/). */
   | 'techpilot'
   /** Suggested questions under articles (src/content/chat-questions.ts). */
   | 'chat_questions'
+  /** Drafts of social posts from articles (src/social-drafts/). */
+  | 'social_drafts'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
   | 'drafts'
   /** The buttons "Mark as shipped" and "Mark as delivered" (src/orders/status-card.ts). */
