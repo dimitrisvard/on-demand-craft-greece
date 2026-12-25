@@ -28,6 +28,22 @@ describe('the guide for switching on', () => {
     else expect(text).not.toMatch(/\bCap \d/);
   });
 
+  // agent_retention_purge runs only inside the weekly report, and the privacy texts of these functions name times of deletion.
+  it.each(['quote.no_account', 'agent.rfq_intake', 'site.ai_quote_tool', 'agent.enrichment', 'agent.lead_radar', 'agent.outreach'])(
+    '%s: the weekly report is on before it',
+    (key) => {
+      expect(block('agent.ops_digest')).toMatch(/^2\.2 /);
+      expect(/^- \*\*First:\*\* (.*)$/m.exec(block(key))?.[1]).toMatch(/\b2\.2 on\b/);
+    },
+  );
+
+  // Gmail's confirmation reaches the owner only through the running intake, and mails that arrive before would all be read at once.
+  it('sets up the forwarding from Gmail after the mail intake is switched on', () => {
+    const text = block('agent.rfq_intake');
+    expect(/^- \*\*First:\*\* (.*)$/m.exec(text)?.[1]).toContain('Not yet C6');
+    expect(/^- \*\*Switch on:\*\* (.*)$/m.exec(text)?.[1]).toContain('set up the forwarding (C6)');
+  });
+
   it('follows the order of PLAN 0.8', () => {
     const order = [
       'quote.no_account', 'quote.sketch_upload', 'quote.turnstile_enforce', 'agent.daily_digest', 'agent.rfq_intake', 'agent.quote', 'quote.options',

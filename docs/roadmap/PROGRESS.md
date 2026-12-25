@@ -56,7 +56,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
-| 51 | WP 11 Closing checks | done; parts A and B. After WP 10.8 lands, check the lines marked "WP 10.8" | |
+| 51 | WP 11 Closing checks | partial: parts A and B done; the design-office portal was not driven with everything on. When WP 10.8 lands: the steps at the end of the entry of part B, then `done` | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -561,13 +561,16 @@ What visitors can see without a switch; newest last.
 - **Fixed, with tests:** language of the portal on a new device; "Contact: there" in the new-request mail.
 - **Found, not changed (all older than the roadmap):** the names of material and process choices are stored in English, so mails, portal and shared quote show them in English in every language; two articles are wider than a
   1280 px screen (the German one on overmolding by 142 px, the Italian one on GD&T by 2 px). New but small: the drawing check writes tolerances with a point in German.
-- **Deletion of old data hangs on the weekly report:** `agent_retention_purge` runs only inside `agent.ops_digest`, on the first Monday of a month. While that switch is off, nothing it covers is deleted. The guide says so and puts
-  the report before mail intake and outreach. Better: a job of its own.
+- **Deletion of old data hangs on the weekly report:** `agent_retention_purge` runs only inside `agent.ops_digest`, on the first Monday of a month. While that switch is off, nothing it covers is deleted. The guide says so and asks for
+  the report before every switch whose privacy text names such a time: 1.1, 3.1, 8.2, 9.1, 9.2, 9.3 (the test checks it). Better: a job of its own.
 - **Phone corner** (point 4): `scripts/roadmap/phone-corner.mjs <origin>`, 360, 390 and 1280 px, 14 languages, three pages more in en, de, it: cookie banner, chat button, call button, WhatsApp link, quote card: 2,734 controls
-  looked at, none covered.
-- **Guide** (point 5): [SWITCH-ON.md](SWITCH-ON.md), one block per switch in the order of PLAN 0.8, the others where they belong. `workers/shared/test/flags/switch-on-guide.test.ts` compares it with the flag list: keys, section, card, cap, order.
-- **Owner list:** finished rows out (A3, B2, B4, B6, C1 and parts of A1, B-lang and "Still to build"), numbers kept.
+  looked at, none covered. That run counted the header menus as the call button. Corrected (only visible controls count) and run again on the built site with the tags of the call button and the WhatsApp link put in by a stand-in server:
+  both seen, 2,484 controls, none covered; the chat button did not show there, it was seen only in the first run. The quote card may lie over the footer until it is closed.
+- **Guide** (point 5): [SWITCH-ON.md](SWITCH-ON.md), one block per switch in the order of PLAN 0.8, the others where they belong. `workers/shared/test/flags/switch-on-guide.test.ts` compares it with the flag list: keys, section, card, cap, order, the weekly report before the switches that need its deletion, C6 after the switch.
+- **Owner list:** finished rows out (A3, B2, B4, B6, C1 and parts of A1, B-lang and "Still to build"), numbers kept. Still open there: analytics on the server with a funnel table, and
+  server rules for the status of requests and orders with a log.
 - **Flags, migrations:** none. **Deploy:** pending; ops and site in either order. **On landing of WP 10.8:** `git grep "WP 10.8:" docs/roadmap/SWITCH-ON.md docs/rebuild/OWNER-TASKS.md` and compare block 9.6 with its flag and C50.
+  Then drive the design-office portal with every switch on (en, de, it; 390 px and desktop; signed out and in), run `phone-corner.mjs` with `portal.design_office` on, write both results here and set row 51 to `done`.
 
 ### WP 9.1, WP 9.3 and WP 9.5 landed after WP 9.4 and WP 11 part A
 

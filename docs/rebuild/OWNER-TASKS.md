@@ -159,8 +159,8 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
      quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
 - **C12 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
   on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
-  summary in it has a cap of 2 USD a month. Once a month the same job deletes old data (texts of mails, look-ups, old links). Switch it on before C11, C18
-  and C27, because their privacy texts name times of deletion. Off = no report and no monthly deletion, as now.
+  summary in it has a cap of 2 USD a month. Once a month the same job deletes old data (texts of mails, look-ups, old links). Switch it on before C10, C11,
+  C18, C27, C35 and C43, because their privacy texts name times of deletion. Off = no report and no monthly deletion, as now.
 - **C13 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
   1. Enter your Google and Trustpilot review addresses if you want them in the mail. Without them that part is left out.
   2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
@@ -495,6 +495,9 @@ Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's
 - **SEO parity baselines:** re-capture against the deployed site.
 - **Dashboard:** show missing files and failed mails of a request at the request itself; a "System health" button (upload, download and delete test).
 - **Tests:** visual snapshot tests, the full render-parity test across all routes, a dead-link check.
+- **Analytics:** figures computed on the server (requests to orders, speed, money, customers, content), with a table of the steps a visitor takes before a request. Today the page
+  Analytics calculates in the browser: costs that are not entered count as 60 % of the revenue, and growth and conversion always show 0. Do not decide anything by these three.
+- **Status of requests and orders:** rules on the server which status may follow which, with a log of the changes.
 - **Work queue:** a page "Needs your action"; the weekly report (C12) has the three most important things already.
 - **Articles:** repair of the
   existing 199 articles and 2,252 translations (broken links, cut titles, boilerplate, missing images and authors).

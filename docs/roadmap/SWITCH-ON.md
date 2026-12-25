@@ -28,12 +28,12 @@ cautious starting values, not forecasts. Amounts in the AI lines are US dollars 
 
 ## Step 1. Easier requests
 
-Before you start: send a request through the website as it is today. Two mails must arrive, one to you and one to the customer address.
+Before you start: send a request through the website as it is today. Two mails must arrive, one to you and one to the customer address. Then take 2.2 (weekly report) first, although it stands in step 2: it also deletes old data.
 
 ### 1.1 Quote request with an e-mail address only (`quote.no_account`)
 
 - **What it does:** A customer needs only an e-mail address to ask for a quote. A link in the confirmation mail opens his request, without a password.
-- **First:** The privacy text of C10, step 1, approved and on the website. **Show the news box** stays empty until you approve its text.
+- **First:** The privacy text of C10, step 1, approved and on the website. 2.2 on: it deletes the old sign-in links, as that text promises. **Show the news box** stays empty until you approve its text.
 - **Switch on:** Section "Quote requests on the website", card **Quote request with an e-mail address only**.
 - **Test in five minutes:** Send a request with one file and an e-mail address, nothing else. Click the link in the mail: the request opens. Click it a second time: the page must offer a new link.
 - **First week:** Does every request bring a confirmation mail? Do more requests come, and do senseless ones come? To accept a quote, a customer must then give a VAT number; those without one will write to you.
@@ -78,7 +78,7 @@ Before you start: send a request through the website as it is today. Two mails m
 
 - **What it does:** One e-mail on Monday morning: at most three things that wait for you, then requests, quotes, orders and what is stuck. On the first Monday of a month the same job deletes old data, for example
   the text of mails, look-ups of companies and old links.
-- **First:** C12: enter the address under **Send the report to**. Have this switch on before step 3, because the privacy texts name times after which data is deleted.
+- **First:** C12: enter the address under **Send the report to**. Have this switch on before 1.1, before step 3, and before 8.2, 9.1, 9.2 and 9.3, because their privacy texts name times after which data is deleted.
 - **Switch on:** Section "Reports and tools", card **Weekly report**.
 - **Test in five minutes:** Not possible at once. The first report comes on the next Monday at about 06:30 UTC. Compare one number in it with the dashboard.
 - **First week:** Does it arrive, and is the list "Needs you" right?
@@ -92,11 +92,11 @@ Before you start: send a request through the website as it is today. Two mails m
 ### 3.1 Read quote requests from e-mail (`agent.rfq_intake`)
 
 - **What it does:** A request that arrives by e-mail becomes a card, and after your yes a request in the dashboard.
-- **First:** The privacy text of C11, step 1. OW-9 (mail routing). 2.2 on. C6 (forwarding from Gmail). OW-19 (comparison with old mails) before you leave the try-out.
-- **Switch on:** Section "Quotes, orders and mail", card **Read quote requests from e-mail**. Under **How it works** leave **Try-out (shadow)** for one week. If the cards are right, choose **Normal (assist)**. Do not use "On its own (auto)".
+- **First:** The privacy text of C11, step 1. OW-9 (mail routing). 2.2 on. Not yet C6 (forwarding from Gmail). OW-19 (comparison with old mails) before you leave the try-out.
+- **Switch on:** Section "Quotes, orders and mail", card **Read quote requests from e-mail**. Under **How it works** leave **Try-out (shadow)** for one week. Then, with the switch on, set up the forwarding (C6): the message that confirms it comes only now. If the cards are right, choose **Normal (assist)**. Do not use "On its own (auto)".
 - **Test in five minutes:** Send a mail with a drawing to your request mailbox. A card must come. In the try-out it has no buttons and creates nothing. Compare it with your mail.
 - **First week:** Compare every card with its mail: customer, quantity, material, files. Count the wrong ones. Only then tick **Send the customer a confirmation mail**.
-- **Switch off:** Mails no longer become requests; answer them by hand. Requests already created stay. End the forwarding in Gmail if you do not want to use it again.
+- **Switch off:** Mails no longer become requests; answer them by hand. Requests already created stay. End the forwarding in Gmail too (C6): mails that still arrive wait, and all of them are read when you switch it on again.
 - **Cost:** Cap 20.00 USD a month.
 
 ### 3.2 Read drawings of web requests (`agent.rfq_suggest`)
@@ -382,7 +382,7 @@ Before you start: send a request through the website as it is today. Two mails m
 ### 8.2 Quote tool for AI assistants (`site.ai_quote_tool`)
 
 - **What it does:** The AI assistant of a customer can send you a quote request, after its user agrees. Every request waits for you; the address gets no automatic mail.
-- **First:** C43, step 1: the privacy text on the website.
+- **First:** C43, step 1: the privacy text on the website. 2.2 on: it deletes the codes of these requests after the time that text names.
 - **Switch on:** Section "Website pages", card **Quote tool for AI assistants**. The limit is requests a day (20).
 - **Test in five minutes:** C43, step 3: let your own AI assistant ask for a quote for a test part. It must show you the data and ask first.
 - **First week:** Read these requests with care. Nobody has proven the address or the text. Do not open links that look odd.
@@ -398,7 +398,7 @@ Wait one month after step 4. Your won and lost quotes then show which customers 
 ### 9.1 Look up companies and score leads (`agent.enrichment`)
 
 - **What it does:** Looks up size and industry of the company behind a request and gives it a score. A hot lead brings a message at once.
-- **First:** C18: the privacy text on the website, and the test of the access to the company data service. Only the part of the address after the @ is sent.
+- **First:** 2.2 on. C18: the privacy text on the website, and the test of the access to the company data service. Only the part of the address after the @ is sent.
 - **Switch on:** Section "Finding new customers", card **Look up companies and score leads**. The limits are look-ups a day (20) and a month (200).
 - **Test in five minutes:** Send a request from a company address with a file and 100 pieces. A message "Hot lead" must list the points.
 - **First week:** Are the hot leads really the good ones? Tell us which points are wrong.

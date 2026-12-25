@@ -10,7 +10,7 @@
 // Rules
 //   - Every address except the site itself is refused, so no outside service is reached. It never sends a form.
 //   - It checks what it finds. With the flags off that is the cookie banner and the phone number; it prints what it saw, so a
-//     control that is missing is not taken for one that passed.
+//     control that is missing is not taken for one that passed. Only what a visitor can see counts as seen.
 //   - A control passes when the middle and four points near its corners belong to it. Text of the page may pass under a
 //     button while one scrolls; at the end of the page nothing of the footer may lie under a button.
 //   - Accepted, and so before the roadmap: the footer passes under the header (scroll back); the cookie banner lies over the
@@ -49,7 +49,7 @@ function covered(where) {
     const x = Math.min(6, r.width / 4), y = Math.min(6, r.height / 4);
     for (const [px, py] of [[r.left + r.width / 2, r.top + r.height / 2], [r.left + x, r.top + y], [r.right - x, r.top + y], [r.left + x, r.bottom - y], [r.right - x, r.bottom - y]]) {
       const hit = document.elementFromPoint(px, py);
-      if (own(el, hit) || (el.closest('footer') && hit?.closest('header'))) continue;
+      if (own(el, hit) || (el.closest('footer') && hit?.closest('header, .mh.fixed.bottom-6.right-6'))) continue;
       if ((!el.closest('header') || el.closest('main')) && hit?.closest('[style*="position: fixed"]')) continue;
       const name = (e) => (e?.getAttribute('aria-label') || e?.innerText || e?.tagName || 'nothing').replace(/\s+/g, ' ').slice(0, 40);
       bad.push(`"${name(el)}" under "${name(hit)}"`);
@@ -88,8 +88,8 @@ for (const size of SIZES) {
       const chat = page.locator('button[aria-haspopup=dialog].fixed');
       await chat.waitFor({ timeout: 4000 }).catch(() => {});
       if (await chat.count()) found.add('chat button');
-      if (await page.locator('header a[href*="wa.me"], a[href*="wa.me"]').count()) found.add('WhatsApp link');
-      if (await page.locator('[aria-controls][aria-expanded]').filter({ hasText: /./ }).count()) found.add('call button');
+      if (await page.locator('a[href*="wa.me"]:visible').count()) found.add('WhatsApp link');
+      if (await page.locator('[aria-controls="mh-call-panel"]:visible').count()) found.add('call button');
       await look('cookies answered');
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(500);
