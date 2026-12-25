@@ -23,6 +23,8 @@
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
 import { readSiteFlags } from '../site-flags';
+import { readWhatsapp, whatsappHead } from '../whatsapp';
+import { withWhatsappBlock } from '../../../../middleware/renderers/whatsappBlock';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
@@ -233,7 +235,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
     // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
     // The website assistant (roadmap WP 3.3) likewise: a tag in the head while its switch is on, else nothing.
-    const [shell, tools, assistant] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat'])]);
+    // And the number of the WhatsApp link (roadmap WP 9.1): null while site.whatsapp_link is off.
+    const [shell, tools, assistant, whatsapp] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readWhatsapp(env, url)]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -619,13 +622,14 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
     const toolLinks = toolMenuLinks(route.lang, tools);
     if (toolLinks.length > 0 && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, educationPath(route.lang), toolLinks);
+    if (whatsapp && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withWhatsappBlock(bodyHtml, route.lang, whatsapp);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
       ...(assistant.on('agent.chat') ? { chatPages: chatPagesOf(assistant.value('agent.chat').pages) } : {}),
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).
-    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail');
+    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + whatsappHead(whatsapp);
     if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}  </head>`);
 
     return new Response(modifiedHtml, {

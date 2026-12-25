@@ -6,6 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useContentPage } from '@/hooks/useContentPage';
 import { ChevronRight } from 'lucide-react';
 import ContentHero from './ContentHero';
+import { WhatsappLink } from '@/components/WhatsappLink';
 import { IconTile } from './HeroGrid';
 import { industryIcon } from './industryIcons';
 import ContentSkeleton from './ContentSkeleton';
@@ -117,6 +118,7 @@ function ContactBlocks({ sections, messageSlot }: { sections: ViewSection[]; mes
         ? <SectionHeading id={`h-${s.id}`} title={s.title} />
         : <div className="mb-5"><h2 id={`h-${s.id}`} className="mh-h3">{s.title}</h2></div>}
       <SectionBody section={s} messageSlot={messageSlot} />
+      {s.kind === 'direct' && <WhatsappLink place="contact" />}
     </section>
   );
   return (

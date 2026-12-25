@@ -6,6 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { WhatsappLink } from '@/components/WhatsappLink';
 import { MhButton } from './Button';
 import { CONTACT } from '../facts';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
@@ -97,6 +98,8 @@ export function SiteHeader() {
           <div className="flex items-center gap-x-6">
             <a href={phone.href} className="inline-flex items-center gap-1.5 text-[#E2E8F0] no-underline min-h-[44px] hover:text-white hover:underline underline-offset-4"><Phone className="w-[15px] h-[15px]" aria-hidden="true" /><span className="mh-mono">{phone.display}</span></a>
             <a href={`mailto:${email}`} className="hidden sm:inline-flex items-center gap-1.5 text-[#E2E8F0] no-underline min-h-[44px] hover:text-white hover:underline underline-offset-4"><Mail className="w-[15px] h-[15px]" aria-hidden="true" />{email}</a>
+            {/* Nothing while its switch is off (roadmap WP 9.1). */}
+            <WhatsappLink place="header" signedIn={Boolean(user)} />
           </div>
           <div className="flex items-center gap-x-5">
             <div className="hidden sm:block"><LanguageSwitcher tone="dark" /></div>

@@ -43,6 +43,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -408,6 +409,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   person, trader, branch, own domain: `radar/rules.ts`.
 - **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
   parallel and which do not).
+- **Link to a chat of another service** (WP 9.1): `whatsappHref(number, text)` and `whatsappNumber()` in `workers/shared/src/business/whatsapp.ts`. A page reads the number from
+  a `<meta>` in the head that only the Worker writes (`workers/site/src/whatsapp.ts`, `src/lib/whatsapp.ts`): no request, and no shift while the page loads.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
 ## Unflagged public changes
@@ -448,6 +451,26 @@ What visitors can see without a switch; newest last.
   (`tenders.alerted_at`). No model reads them.
 
 ## Entries
+
+### WP 9.1 WhatsApp link
+
+- **Changed:** "Chat on WhatsApp" in the dark bar of the header and at the end of "Direct contact" on the contact page, in 14 languages: a plain
+  `https://wa.me/<number>?text=<first line>` in a new tab, `rel="noopener noreferrer"`. No widget, no script; nothing goes to Meta before the click.
+  Next to it: WhatsApp is run by Meta. The first line is one fixed sentence per language, without a page address or data of the visitor.
+- **The number** is only in the value of the switch. It must be an international number with its country code (the rules of the call button, WP 5.2);
+  the switch refuses without one, and a wrong stored one shows nothing.
+- **Where:** public pages under `/{lang}/`, except sign-in. Not on staff, portal, partner, signed or quote-link pages. `BlogPost.tsx` is untouched.
+- **The bar never gets a second row:** a sign without the word on phones; no link in the bar under 375 px, from 640 to 1023 px, and under 1024 px for signed-in
+  visitors, because there is no room next to the call button. The contact page always shows it.
+- **The click is not counted:** the consent texts name nothing of that kind, so the source of a lead (WP 1.1) does not know WhatsApp.
+- **Checked:** tests of the number rules, the switch, the Worker (pages byte for byte as before while off), the components. In Chromium, on a trial merge with
+  WP 5.2: 14 languages, with and without the call button, 375, 390, 768 and 1024 px: same height of the bar as without the link, no sideways scrolling, no request to Meta.
+  The number was an invented one and the page came from a small local server, not from the Worker.
+- **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C39. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
+- **Not checked:** a real click into WhatsApp. The help page about `wa.me` links could only be read through a search engine; it asks for digits only, without plus or zeros.
+- **Landing:** `whatsappNumber()` repeats the rules of `phoneNumber()` of WP 5.2 and may call it once both are on main.
+- **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** pending
+
 
 ### WP 10.2 and WP 7.4 landed after WP 7.1 and WP 5.1
 
