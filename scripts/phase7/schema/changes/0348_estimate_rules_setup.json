@@ -1,0 +1,8 @@
+{
+  "description": "Roadmap WP 10.4: public_estimate_rules.setup_low_eur, setup_high_eur (setup per order, price range) and valid_on (date of the owner's own material price band), added.",
+  "operations": [
+    { "op": "add_column", "table": "public_estimate_rules", "column": { "name": "setup_low_eur", "type": "numeric", "nullable": true, "default": null } },
+    { "op": "add_column", "table": "public_estimate_rules", "column": { "name": "setup_high_eur", "type": "numeric", "nullable": true, "default": null } },
+    { "op": "add_column", "table": "public_estimate_rules", "column": { "name": "valid_on", "type": "date", "nullable": true, "default": null } }
+  ]
+}

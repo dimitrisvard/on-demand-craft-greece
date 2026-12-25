@@ -1,4 +1,4 @@
-// The switch site.calculators (roadmap WP 7.6) on the real data engine with the migrated schema and the real flag list:
+// The switches site.calculators, site.materials and site.price_range (roadmap WP 7.6 and 10.4) on the real data engine with the migrated schema and the real flag list:
 // the cost estimate cannot be put live without rates, the other tools can; and which tools the sitemap lists.
 
 import { Hono } from 'hono';
@@ -40,15 +40,15 @@ function setup() {
   ports.clock.set(NOW);
   const env = opsEnv(agentBindings());
   const handlers = createAgentAdminHandlers(() => ports);
-  const row = async () => (await db.select<{ rev: number; enabled: boolean; value: Record<string, unknown> }>('feature_flags', { filters: [['key', 'eq', KEY]] }))[0];
-  const edit = async (change: Record<string, unknown>) => {
+  const row = async (key = KEY) => (await db.select<{ rev: number; enabled: boolean; value: Record<string, unknown> }>('feature_flags', { filters: [['key', 'eq', key]] }))[0];
+  const edit = async (change: Record<string, unknown>, key = KEY) => {
     const a = new Hono<OpsHono>();
     a.use('*', async (c, next) => {
       c.set('call', opsCall({ endpoint: 'agent', functionUrl: '/api/agent/flag', action: 'flag', principal: ADMIN }) as OpsCall);
       await next();
     });
     a.all('*', (c) => handlers.handleFlag(c));
-    const res = await a.request('https://x/api/agent/flag', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: 1, key: KEY, expected_rev: Number((await row()).rev), enabled: true, ...change }) }, env);
+    const res = await a.request('https://x/api/agent/flag', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: 1, key, expected_rev: Number((await row(key)).rev), enabled: true, ...change }) }, env);
     return { status: res.status, body: (await res.json()) as Record<string, unknown> };
   };
   return { env, db, row, edit, sql: (s: string) => own.db.exec(s) };
@@ -78,6 +78,26 @@ describe('site.calculators', () => {
     expect(await liveTools(s.env, s.db)).toEqual(['sheet-weight', 'laser-cutting-cost']);
     s.sql('UPDATE "public_estimate_rules" SET "is_active" = 0');
     expect(await liveTools(s.env, s.db)).toEqual(['sheet-weight']);
+  });
+
+  it('the materials table needs nothing; the price range needs a rate it can use', async () => {
+    const s = setup();
+    for (const key of ['site.materials', 'site.price_range']) expect(await s.row(key)).toMatchObject({ enabled: false, value: {} });
+    expect((await s.edit({}, 'site.materials')).status).toBe(200);
+    expect(await liveTools(s.env, s.db)).toEqual(['materials-table']);
+    const first = { status: 409, body: { needs: ['Enter your rates for the price range: at least one process with one material.'] } };
+    const rate = (tool: string, material: string) => `INSERT INTO "public_estimate_rules" ("tool", "material", "unit", "thickness_to_mm", "low_eur_per_unit", "high_eur_per_unit", "setup_low_eur", "setup_high_eur") VALUES ('${tool}', '${material}', 'kg', 1, 10, 20, 100, 200)`;
+    expect(await s.edit({}, 'site.price_range')).toMatchObject(first);
+    // the laser rate, a finish alone and an unknown material are no price range
+    s.sql(RATE);
+    s.sql(rate('price-range:finish:anodizing', '*'));
+    s.sql(rate('price-range:cnc-milling', 'aluminium'));
+    expect(await s.edit({}, 'site.price_range')).toMatchObject(first);
+    s.sql(rate('price-range:cnc-milling', '6082'));
+    expect((await s.edit({}, 'site.price_range')).status).toBe(200);
+    expect(await liveTools(s.env, s.db)).toEqual(['materials-table', 'price-range']);
+    s.sql('UPDATE "public_estimate_rules" SET "is_active" = 0');
+    expect(await liveTools(s.env, s.db)).toEqual(['materials-table']);
   });
 
   it('the rates table refuses a rate without a price or with an empty range', () => {

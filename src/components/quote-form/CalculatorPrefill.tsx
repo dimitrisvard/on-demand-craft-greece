@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'react';
 import { useFormikContext } from 'formik';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { loadToolDef } from '@/lib/toolDefs';
 import { loadTools, loadToolsText } from '@/lib/tools';
-import { CALC_PARAM, partFromValues, valuesFromQuery } from '@/lib/toolValues';
+import { CALC_PARAM, partFromValues, toolOfQuery, valuesFromQuery } from '@/lib/toolValues';
 import { renumberParts, type Translate } from './quoteOptions';
 import type { FormValues } from './types';
 
@@ -23,14 +24,16 @@ export default function CalculatorPrefill() {
     let on = true;
     void (async () => {
       const tools = await loadTools();
-      const calc = valuesFromQuery(search.current, tools.rates);
-      const text = calc && tools.live.includes(calc.id) ? await loadToolsText(lang) : null;
+      const id = toolOfQuery(search.current);
+      const def = id && tools.live.includes(id) ? await loadToolDef(id) : null;
+      const calc = def && valuesFromQuery(def, search.current, tools.rates);
+      const text = calc ? await loadToolsText(lang) : null;
       if (!on) return;
       const url = new URL(window.location.href);
-      for (const key of [...new URLSearchParams(search.current).keys()]) if (key === CALC_PARAM || (calc && key in calc.values)) url.searchParams.delete(key);
+      for (const key of [...new URLSearchParams(search.current).keys()]) if (key === CALC_PARAM || (calc && key in calc)) url.searchParams.delete(key);
       window.history.replaceState(window.history.state, '', url);
-      if (!calc || !text) return;
-      const part = partFromValues(calc.id, calc.values, tools.rates, text, lang);
+      if (!def || !calc || !text) return;
+      const part = partFromValues(def, calc, tools.rates, text, lang);
       void setFieldValue('parts', renumberParts(t as unknown as Translate, [...latest.current.parts, { ...part, uid: `calc-${Date.now()}` }]));
     })().catch(() => { /* the form works without the values */ });
     return () => { on = false; };

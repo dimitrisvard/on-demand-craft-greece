@@ -1,0 +1,17 @@
+{
+  "tool": "surface-area",
+  "about": "Geometry of solids.",
+  "sources": [
+    {"name": "Engineering ToolBox, surface and volume of solids", "url": "https://www.engineeringtoolbox.com/surface-volume-solids-d_322.html"}
+  ],
+  "cases": [
+    {"input": {"shape": "plate", "length_mm": 500, "width_mm": 300, "thickness_mm": 3, "quantity_pcs": 10}, "expected": {"area_piece_dm2": 30.48, "area_total_m2": 3.048}, "tolerance": 1e-09, "source": "by hand: 2 x (500 x 300 + 500 x 3 + 300 x 3) = 304 800 mm2"},
+    {"input": {"shape": "plate", "length_mm": 100, "width_mm": 100, "thickness_mm": 100, "quantity_pcs": 1}, "expected": {"area_piece_dm2": 6}, "tolerance": 1e-09, "source": "cube: 6 a2 (Engineering ToolBox)"},
+    {"input": {"shape": "round_bar", "length_mm": 100, "diameter_mm": 50, "quantity_pcs": 1}, "expected": {"area_piece_dm2": 1.9635}, "tolerance": 0.0001, "source": "by hand: pi x 50 x 100 + 2 x pi x 25 x 25 = 19 635 mm2"},
+    {"input": {"shape": "round_tube", "length_mm": 1000, "diameter_mm": 50, "wall_mm": 5, "quantity_pcs": 2}, "expected": {"area_piece_dm2": 28.4157, "area_total_m2": 0.568314}, "tolerance": 0.0001, "source": "by hand: pi x 50 x 1000 + pi x 40 x 1000 + 2 x pi x (25 x 25 - 20 x 20) = 284 157 mm2"},
+    {"input": {"shape": "round_tube", "length_mm": 1000, "diameter_mm": 50, "wall_mm": 25, "quantity_pcs": 1}, "expected": null, "source": "the wall fills the tube"},
+    {"input": {"shape": "plate", "length_mm": 0, "width_mm": 1, "thickness_mm": 1, "quantity_pcs": 1}, "expected": null, "source": "zero"},
+    {"input": {"shape": "plate", "length_mm": 10, "width_mm": -1, "thickness_mm": 1, "quantity_pcs": 1}, "expected": null, "source": "negative"},
+    {"input": {"shape": "round_bar", "length_mm": 10, "quantity_pcs": 1}, "expected": null, "source": "diameter missing"}
+  ]
+}

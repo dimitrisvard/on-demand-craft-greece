@@ -324,6 +324,8 @@
     "0343_quote_options_flag.sql": "Roadmap WP 2.4: data only. The flag quote.options, switched off, with the next flag revision.",
     "0345_techpilot_flag.sql": "Roadmap WP 6.1: data only. The flag agent.techpilot, switched off, with the next flag revision.",
     "0347_chat_questions_flag.sql": "Roadmap WP 3.3: data only. The flag agent.chat_questions, switched off, with the next flag revision.",
+    "0349_site_materials_flag.sql": "Roadmap WP 10.4: data only. The flag site.materials, switched off, with the next flag revision.",
+    "0350_site_price_range_flag.sql": "Roadmap WP 10.4: data only. The flag site.price_range, switched off, with the next flag revision.",
     "0354_drawing_check_flag.sql": "Roadmap WP 10.1: data only. The flag site.drawing_check, switched off and with a monthly cap, with the next flag revision.",
     "0356_social_drafts_flag.sql": "Roadmap WP 7.3: data only. The flag agent.social_drafts, switched off, with the next flag revision."
   }

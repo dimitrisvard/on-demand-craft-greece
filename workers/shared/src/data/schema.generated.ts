@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0346_article_questions+72cb73b169f5',
+  version: '0348_estimate_rules_setup+d7057ded0599',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1982,6 +1982,9 @@ export const SCHEMA: SchemaMeta = {
         { name: 'note', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'setup_low_eur', kind: 'real', pgType: 'numeric', nullable: true, default: null },
+        { name: 'setup_high_eur', kind: 'real', pgType: 'numeric', nullable: true, default: null },
+        { name: 'valid_on', kind: 'date', pgType: 'date', nullable: true, default: null },
       ],
     },
     quote_fields_registry: {
