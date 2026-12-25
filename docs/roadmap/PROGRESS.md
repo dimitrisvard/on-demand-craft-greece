@@ -381,7 +381,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   published articles use and masks the rest. Questions of callers (WP 5.1) are source `call` in `topics/inputs.ts`.
 - **Is there an article about it already?** `duplicateOf(title, existingTitles)` (`topics/duplicates.ts`, `topics/existing.ts`): articles, queued and proposed titles, calculators.
 
-- **Case studies (WP 7.4):** `workers/ops/src/case-studies/`. `askedRecently(db, email, now)` (`eligible.ts`) tells whether an address was asked
+- **Case studies (WP 7.4):** `workers/ops/src/case-studies/`. A job that picks articles leaves out `studyGroups(db)` (`articles.ts`): the consent covers our
+  website only. `questionRecently(db, email, now)` and `quoteQuestionRecently` (`eligible.ts`) tell whether an address was asked
   within a day: every other mail that asks a customer for something should check it. An approved text = rows in `case_study_texts` through a data
   migration (`docs/roadmap/drafts/case-study-consent.md`). A photo of a customer: `storeChecked()` in `workers/shared/src/storage/checked-upload.ts` (both Workers).
 - **Take a case study offline (staff):** the order page in the dashboard, block "Case study", **Withdraw consent**. One action, also while the
@@ -447,6 +448,24 @@ What visitors can see without a switch; newest last.
   (`tenders.alerted_at`). No model reads them.
 
 ## Entries
+
+### WP 10.2 and WP 7.4 landed after WP 7.1 and WP 5.1
+
+What holds only together:
+
+- **A case study is no article for other jobs:** the consent text covers our website only. `case-studies/articles.ts` (`studyGroups`, `isStudy`) keeps studies out of
+  social drafts and the social button (7.3), topics, known words and merge plans (7.1), links of generated articles, and `article_edit` cards (7.2; an old card is refused).
+- **A withdrawn study stays offline:** the hook of `articles` that holds unread drafts back (7.1) also holds a study whose consent was taken back. The editor and the
+  translation button say why; a translation that was under way is skipped.
+- **Withdrawal, complete:** article, translations and photos as before; now also the entries of the search index of the website assistant (3.1, at once instead of
+  the next night) and drafts about the article that wait for a tap. The sweep repeats what failed or arrived later. The repair of translations (7.6) reads published articles only.
+- **The fact check of 7.1 does not read a study:** `case-studies/check.ts` compares it with the facts of the order. It gets a `published_at` like every article.
+- **One question a day:** a rating (7.5), a case study (7.4) and the question after a lost quote (2.3) never reach the same address within a day. The last one waits as a
+  card then (`other_question_today` when it is approved too early). Cold mail (6.2) leaves out every customer anyway.
+- **Tender messages** follow the notification rules of 1.4 (`tender_found`); the radar itself only reports a failed run. **Times (UTC):** radar Mondays 04:50, before outreach (05:20).
+- **Checked upload** lives once, in `workers/shared/src/storage/checked-upload.ts`; the drawing check (10.1) and the sketches (2.6) use it through the site's file.
+- **Test made steady:** `article-additions.test.tsx` failed when reading the text files took longer than the two seconds an article waits for its lines. The page was right; the test now takes the limit out.
+- **Owner steps** are C35 (10.2) and C36 (7.4). **Migrations** follow those of WP 5.1. **Deploy:** pending; ops first, then site.
 
 ### WP 10.2 Contract-winner radar
 

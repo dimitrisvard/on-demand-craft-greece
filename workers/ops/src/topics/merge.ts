@@ -5,12 +5,14 @@
 //   - Nothing is merged or redirected by this code: the card is a plan to hand over (channel article_merge). An approval
 //     only records the decision.
 //   - A pair needs the same subject by its titles, or searches that show both pages. At least one of the two is weak:
-//     fewer than WEAK_IMPRESSIONS in the 28 stored days. Only articles older than 90 days count.
+//     fewer than WEAK_IMPRESSIONS in the 28 stored days. Only articles older than 90 days count, and no
+//     case studies (case-studies/articles.ts).
 //   - The one with more impressions stays; with the same number the older one. A pair is proposed once.
 //   - The plan on the card is complete: a pair that no longer fits into the text comes with the next month's card.
 //   - Figures come from the stored Search Console rows (the most shown ones); a page without a row counts as 0. Without any
 //     stored period there is no list.
 
+import { studyGroups } from '../case-studies/articles';
 import { selectAll } from '../content/paged';
 import { blogSegment } from '../content/languages';
 import { contentFlag, engineSettings, MERGE_AGENT } from '../content/engine';
@@ -84,8 +86,9 @@ export async function runMergeList(env: OpsEnv, ports: Ports, o: { run_id: strin
   const figures = await latestQueries(db, { language: 'en' });
   if (figures.length === 0) return { skipped: 'no_figures' };
   const before = new Date(ports.clock.now().getTime() - MIN_AGE_MS).toISOString();
+  const studies = await studyGroups(db);
   const articles = (await selectAll<Row & { id: string; translation_id: string | null; title: string; slug: string; created_at: string }>(db, 'articles', { columns: 'translation_id,title,slug,created_at', filters: [['language', 'eq', 'en'], ['status', 'eq', 'published'], ['created_at', 'lt', before]] }))
-    .filter((a): a is typeof a & MergeArticle => a.translation_id !== null);
+    .filter((a): a is typeof a & MergeArticle => a.translation_id !== null && !studies.has(a.translation_id));
   const earlier = await selectAll<Row & { id: string; meta: { pairs?: unknown } | null }>(db, 'drafts', { columns: 'meta', filters: [['channel', 'eq', 'article_merge']] });
   const done = new Set(earlier.flatMap((d) => (Array.isArray(d.meta?.pairs) ? d.meta.pairs.map(String) : [])));
   const pairs = mergePairs(articles, figures, done);

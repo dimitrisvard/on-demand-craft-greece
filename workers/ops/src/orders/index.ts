@@ -34,7 +34,7 @@
 import type { OrderMailKind } from '../../../shared/src/business/order-mails';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
-import { askedRecently } from '../case-studies/eligible';
+import { askedRecently, quoteQuestionRecently } from '../case-studies/eligible';
 import { DEFAULT_TENANT_ID, readFlag, type AgentFlag } from '../agents/flags';
 import { maskEmail } from '../agents/cards/index';
 import type { Db } from '../db/postgrest';
@@ -123,7 +123,7 @@ export async function takeUp(env: OpsEnv, ports: Ports, settings: OrderSettings,
   if (before && !over && before.status !== 'new' && before.status !== 'prepared') return 'already';
   const order = await orderFacts(db, orderId);
   if (!order || !stillTrue(kind, order)) return 'not_now';
-  if (kind === 'review_request' && (await askedRecently(db, order.email, ports.clock.now()))) return 'not_now';
+  if (kind === 'review_request' && ((await askedRecently(db, order.email, ports.clock.now())) || (await quoteQuestionRecently(db, order.email, ports.clock.now())))) return 'not_now';
   const reorder_url = kind === 'reorder_reminder' ? (deps.reorderLink ?? reorderLink)(env, orderId) : null;
   if (before?.status === 'prepared' && !reorder_url) return 'already';
   const row = before ?? (await claimOrderMail(db, orderId, kind, ports.clock.now()));

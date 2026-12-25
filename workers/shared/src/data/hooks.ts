@@ -426,14 +426,15 @@ const rfqsHooks: TableHooks = {
 
 const articlesHooks: TableHooks = {
   // Roadmap WP 7.1: an article with an open review (article_reviews, released_at null) does not become 'published',
-  // whoever asks, and gets no published_at; every other status and every other column is written as asked. "id" is the article's: article_reviews
+  // whoever asks, and gets no published_at; neither does a case study whose consent was taken back (WP 7.4). Every other status and every other column is written as asked. "id" is the article's: article_reviews
   // has no column of that name.
   updateSet(patch, hc) {
     const none: Record<string, SetExpr> = {};
     if (!sets(patch, 'status')) return none;
     const status = newValue(schemaOf(hc), 'articles', patch, 'status');
     if (status.params[0] !== 'published') return none;
-    const held = q`"status" IS NOT 'published' AND EXISTS (SELECT 1 FROM "article_reviews" r WHERE r."article_id" = "id" AND r."released_at" IS NULL)`;
+    const held = q`"status" IS NOT 'published' AND EXISTS (SELECT 1 FROM "article_reviews" r WHERE r."article_id" = "id" AND r."released_at" IS NULL)
+      OR "status" IS NOT 'published' AND "translation_id" IN (SELECT s."translation_id" FROM "case_studies" s WHERE s."status" = 'withdrawn' AND s."translation_id" IS NOT NULL)`;
     const kept = (col: string): SetExpr => q`CASE WHEN ${held} THEN ${ident(col)} ELSE ${newValue(schemaOf(hc), 'articles', patch, col)} END`;
     // The date of a publication that did not happen is not written either.
     return { status: kept('status'), ...(sets(patch, 'published_at') ? { published_at: kept('published_at') } : {}) };

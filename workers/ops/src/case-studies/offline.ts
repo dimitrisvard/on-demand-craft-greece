@@ -5,9 +5,9 @@
 //                       study of that address with a yes is marked in one write, then each is taken offline
 //   takeOffline()       one study: status 'withdrawn' first, so an approval that is being carried out stops; the article
 //                       leaves the website in every language (status 'draft'); the photos are deleted; a waiting card is
-//                       closed; caches and the sitemap follow
+//                       closed; caches, the search index of the website assistant and the sitemap follow (website.ts)
 //   sweepOffline()      dispatcher job, also while the flag is off: studies of erased orders, a withdrawal or a take-down
-//                       that was interrupted, and translations or photos that arrived after it
+//                       that was interrupted, and translations, photos or index entries that arrived after it
 // Rules
 //   - Every step can be repeated. A study is 'withdrawn' before anything else, so nothing publishes it again.
 //   - The reason is 'going_offline' until the last step is done, and the sweep repeats all steps of such a study. An error
@@ -23,6 +23,8 @@ import type { Db } from '../db/postgrest';
 import { withdrawDraft } from '../drafts/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
+import { articleKey } from '../site-index/pages';
+import { indexedArticles } from '../site-index/sync';
 import { LIVE_STATUSES, photoFolder, photosOf, type CaseStudyRow } from './rows';
 import { refreshSitemap, unpublish } from './website';
 
@@ -54,7 +56,7 @@ export async function takeOffline(env: OpsEnv, ports: Ports, from: CaseStudyRow,
   if (!study) return;
   await withdrawDraft(ports, 'case_study', `${study.id}:${study.draft_no}`, 'Withdrawn: the consent was taken back');
   if (study.order_id) await withdrawDraft(ports, 'case_study_request', study.order_id, 'Withdrawn');
-  const pages = await unpublish(env, db, study.translation_id);
+  const pages = await unpublish(env, ports, study.translation_id);
   await deletePhotos(env, db, study.id, now);
   if (pages > 0) await refreshSitemap(env, now, `off-${study.id.slice(0, 8)}`);
   // The end of the work; a row that still says 'going_offline' is taken up by the sweep.
@@ -120,14 +122,16 @@ export async function sweepOffline(env: OpsEnv, ports: Ports, now: Date): Promis
   for (const s of stopped.filter((x) => x.order_id !== null)) await attempt(s.id, () => takeOffline(env, ports, s, { reason: 'withdrawn' }));
   for (const s of await forgotten(db, now)) await attempt(s.id, () => takeOffline(env, ports, s, { reason: 'withdrawn' }));
 
-  // Finished ones, where a translation or an upload that was on its way arrived afterwards.
+  // Finished ones, where a translation, an upload or an entry of the search index (a run that had read the page) that was on its way arrived afterwards.
   const recent = await db.select<CaseStudyRow>('case_studies', { filters: [['status', 'eq', 'withdrawn'], ['withdrawn_at', 'gte', new Date(now.getTime() - LATE_MS).toISOString()]], limit: 100 });
   const finished = recent.filter((s) => s.reason !== 'going_offline');
   if (finished.length > 0) {
     const groups = finished.flatMap((s) => (s.translation_id ? [s.translation_id] : []));
-    const pages = groups.length > 0 ? await db.select<{ translation_id: string }>('articles', { columns: 'translation_id', filters: [['translation_id', 'in', groups], ['status', 'eq', 'published']], limit: 500 }) : [];
+    const pages: Array<{ id: string; translation_id: string; status: string | null }> = [];
+    for (let i = 0; i < groups.length; i += 50) pages.push(...(await db.select<(typeof pages)[number]>('articles', { columns: 'id,translation_id,status', filters: [['translation_id', 'in', groups.slice(i, i + 50)]], limit: 1000 })));
+    const indexed = new Set((await indexedArticles(db, pages.map((p) => p.id))).map((r) => r.id));
     const photos = await db.select<{ case_study_id: string }>('case_study_photos', { columns: 'case_study_id', filters: [['case_study_id', 'in', finished.map((s) => s.id)], ['deleted_at', 'is', null]], limit: 500 });
-    const late = new Set([...pages.map((r) => r.translation_id), ...photos.map((r) => r.case_study_id)]);
+    const late = new Set([...pages.filter((p) => p.status === 'published' || indexed.has(articleKey(p))).map((p) => p.translation_id), ...photos.map((r) => r.case_study_id)]);
     for (const s of finished.filter((x) => late.has(x.id) || (x.translation_id !== null && late.has(x.translation_id)))) {
       await attempt(s.id, () => takeOffline(env, ports, s, { reason: s.reason ?? 'withdrawn', erased: s.order_id === null }));
     }

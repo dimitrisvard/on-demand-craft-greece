@@ -6,6 +6,10 @@
 // round, a rating is not asked for within a day of this question (orders/index.ts, askedRecently). So one customer never
 // gets both on the same day, also when they are about two orders.
 //
+// The question after a lost or expired quote (WP 2.3) counts as well: within a day of it neither of the two is asked
+// (quoteQuestionRecently), and within a day of one of them it does not go out by itself but waits as a card for the owner
+// (workflows/quote.ts, drafts/quote-follow-up.ts, questionRecently).
+//
 // never   the order is not asked about at all; the reason is stored
 //   order_missing, cancelled, no_recipient, nda (an accepted non-disclosure agreement belongs to the request), no_facts
 //   (material and process are both unknown), low_rating (three stars or fewer), mail_trouble (a mail about the order
@@ -13,13 +17,13 @@
 //   asked_before (this address said no, took a consent back, or never answered)
 // wait    looked at again by a later sweep
 //   not_delivered, review_first, customer_mail (a mail of the customer since the delivery that nobody has dealt with),
-//   other_question (a card about another order of this address waits)
+//   other_question (a card about another order of this address waits, or a quote of this address ended within a day)
 // notes   what the owner should look at before he approves: there is no table of complaints, so mails and a comment
 //   since the delivery are named
 
 import { consentEmail } from '../../../shared/src/business/consent';
 import { readFlag } from '../agents/flags';
-import type { Db } from '../db/postgrest';
+import type { Db, Filter } from '../db/postgrest';
 import { getDraft } from '../drafts/store';
 import type { OpsEnv } from '../env';
 import { withdrawn } from '../orders/consent';
@@ -86,6 +90,27 @@ export async function askedRecently(db: Db, email: string | null, now: Date): Pr
   return (await db.select('case_studies', { columns: 'id', filters: [['email', 'eq', address], ['asked_at', 'gte', new Date(now.getTime() - DAY_MS).toISOString()]], limit: 1 })).length > 0;
 }
 
+/** One of the two questions about an order went to this address within a day before `now`. */
+export async function questionRecently(db: Db, email: string | null, now: Date): Promise<boolean> {
+  const address = consentEmail(email ?? '');
+  if (!address) return false;
+  return (await askedRecently(db, address, now)) || sentReviewSince(db, await ordersOf(db, address), new Date(now.getTime() - DAY_MS));
+}
+
+/** A quote of this address was lost or expired within a day before `now`, so the question about the reason goes out about
+ *  now, or the owner sent it from its card within that day. */
+export async function quoteQuestionRecently(db: Db, email: string | null, now: Date): Promise<boolean> {
+  const address = consentEmail(email ?? '');
+  if (!address) return false;
+  const customers = (await db.select<{ id: string }>('customers', { columns: 'id', filters: [['email', 'ilike', address]], limit: 20 })).map((r) => r.id);
+  const newest = async (filter: Filter): Promise<string[]> => (await db.select<{ id: string }>('rfqs', { columns: 'id', filters: [filter], order: [{ column: 'created_at', ascending: false }], limit: 40 })).map((r) => r.id);
+  const rfqs = [...new Set([...(await newest(['contact_email', 'ilike', address])), ...(customers.length > 0 ? await newest(['customer_id', 'in', customers]) : [])])];
+  if (rfqs.length === 0) return false;
+  const since = new Date(now.getTime() - DAY_MS).toISOString();
+  if ((await db.select('quote_workflows', { columns: 'id', filters: [['rfq_id', 'in', rfqs], ['status', 'in', ['lost', 'expired']], ['last_event_at', 'gte', since]], limit: 1 })).length > 0) return true;
+  return (await db.select('drafts', { columns: 'id', filters: [['channel', 'eq', 'quote_follow_up'], ['status', 'eq', 'sent'], ['subject_id', 'in', rfqs], ['finished_at', 'gte', since]], limit: 1 })).length > 0;
+}
+
 async function mailTrouble(db: Db, orderId: string): Promise<boolean> {
   const refs = (await db.select<{ provider_ref: string | null }>('order_mails', { columns: 'provider_ref', filters: [['order_id', 'eq', orderId]], limit: 20 })).flatMap((m) => (m.provider_ref ? [m.provider_ref] : []));
   if (refs.length === 0) return false;
@@ -122,6 +147,7 @@ export async function eligible(env: OpsEnv, db: Db, order: OrderFacts | null, no
     const draft = s.request_draft_id ? await getDraft(db, s.request_draft_id) : null;
     if (draft?.status === 'pending' || draft?.status === 'approved') return wait('other_question');
   }
+  if (await quoteQuestionRecently(db, address, now)) return wait('other_question');
   const notes = [
     ...(mails.length > 0 ? [`the customer wrote ${mails.length === 1 ? 'a mail' : `${mails.length} mails`} since the delivery; no question if it was a complaint or a return`] : []),
     ...(review?.comment ? ['the customer left a comment with the rating'] : []),

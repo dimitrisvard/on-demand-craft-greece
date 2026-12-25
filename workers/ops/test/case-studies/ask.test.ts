@@ -135,6 +135,15 @@ describe('the request for a rating goes first', () => {
     expect(JSON.stringify(w.ports.telegram.cards.at(-1))).toContain('review_first');
   });
 
+  it('a quote of the address that was lost or expired within a day: the question waits', async () => {
+    flagOn(w);
+    await reviewRow('skipped');
+    await w.db.insert('quote_workflows', { rfq_id: RFQ, quote_version: 1, workflow_instance_id: `quote-${RFQ}-v1`, status: 'lost', last_event_at: w.clock.now().toISOString() });
+    expect(await propose()).toBe(0);
+    w.clock.advance(1.1 * DAY);
+    expect(await propose()).toBe(1);
+  });
+
   it('the other way round: no rating within a day of the question', async () => {
     flagOn(w);
     await reviewRow('skipped');

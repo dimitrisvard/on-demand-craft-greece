@@ -18,6 +18,7 @@
 import type { NearPage } from '../../../shared/src/business/search-report';
 import { DRAFT_TITLE_MAX } from '../../../shared/src/business/drafts';
 import { loadPrompt, type PromptId } from '../agents/prompts/registry';
+import { isStudy } from '../case-studies/articles';
 import { LANGUAGE_NAMES } from '../content/languages';
 import { fitMetaTitle, META_TITLE_MAX } from '../content/meta-rules';
 import type { Db } from '../db/postgrest';
@@ -67,9 +68,10 @@ export async function planProposals(db: Db, rows: readonly PageRow[], o: { max: 
     let articleId = '';
     if (route?.type !== 'blog-article' || !route.blogSlug) outcome = 'not_an_article';
     else {
-      const [article] = await db.select<{ id: string }>('articles', { columns: 'id', filters: [['slug', 'eq', route.blogSlug], ['language', 'eq', route.lang], ['status', 'eq', 'published']], limit: 1 });
+      const [article] = await db.select<{ id: string; translation_id: string | null }>('articles', { columns: 'id,translation_id', filters: [['slug', 'eq', route.blogSlug], ['language', 'eq', route.lang], ['status', 'eq', 'published']], limit: 1 });
       articleId = article?.id ?? '';
       if (!article) outcome = 'not_found';
+      else if (await isStudy(db, article.translation_id)) outcome = 'case_study';
       else if (!query) outcome = 'no_query';
       else if (jobs.length >= o.max) outcome = 'limit';
       else {

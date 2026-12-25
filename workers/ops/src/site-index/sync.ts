@@ -3,6 +3,7 @@
 //
 //   syncBatch(d, at, o)   one part of the work: reads pages from `at` on until the budget is used; answers where to go on
 //   sweep(d)              pages that are no longer published: their vectors are deleted, the row stays with sections []
+//   dropPages(d, rows)    the vectors of these pages go now (sweep, and a case study that is taken offline)
 //   resetPages(d)         before a rebuild: no vector counts as confirmed any more, so the normal comparison writes all
 //
 // Rules
@@ -23,7 +24,7 @@ import { sha256hex } from '../agents/ids';
 import { selectAll } from '../content/paged';
 import type { Db, Row } from '../db/postgrest';
 import type { EmbedPort, EmbedUsage } from '../ports/index';
-import { keysOf, PAGE_SOURCES, readPages, type PageKind, type PageSource, type SitePage } from './pages';
+import { articleKey, keysOf, PAGE_SOURCES, readPages, type PageKind, type PageSource, type SitePage } from './pages';
 import type { SiteVectorMeta, SiteVectors } from './vectors';
 
 export const TABLE = 'site_index_pages';
@@ -171,6 +172,29 @@ export async function resetPages(d: SyncDeps): Promise<number> {
   return rows.length;
 }
 
+/** The vectors of these pages leave the index; stopped in the middle, the rows still name them. The number of vectors. */
+export async function dropPages(d: Pick<SyncDeps, 'db' | 'vectors' | 'now'>, rows: ReadonlyArray<Pick<IndexRow, 'id' | 'sections' | 'pending'>>): Promise<number> {
+  let removed = 0;
+  for (const r of rows) {
+    const ids = [...new Set([...r.sections, ...r.pending])];
+    const put = (pending: string[]) => d.db.update(TABLE, { sections: [], pending, url: '', indexed_at: d.now().toISOString() }, { filters: [['id', 'eq', r.id]] });
+    await put(ids);
+    await d.vectors.remove(ids);
+    await put([]);
+    removed += ids.length;
+  }
+  return removed;
+}
+
+/** The rows of these articles that still have vectors in the index. */
+export async function indexedArticles(db: Db, articleIds: readonly string[]): Promise<Array<IndexRow>> {
+  const out: IndexRow[] = [];
+  for (let i = 0; i < articleIds.length; i += READ_PAGES) {
+    out.push(...(await db.select<IndexRow>(TABLE, { columns: 'id,kind,sections,pending', filters: [['id', 'in', articleIds.slice(i, i + READ_PAGES).map((id) => articleKey({ id }))]] })));
+  }
+  return out.filter((r) => r.sections.length + r.pending.length > 0);
+}
+
 /** Removes what is no longer published. */
 export async function sweep(d: SyncDeps): Promise<{ gone_pages: number; removed: number }> {
   const rows = (await selectAll<IndexRow>(d.db, TABLE, { columns: 'kind,sections,pending' })).filter((r) => r.sections.length + r.pending.length > 0);
@@ -181,14 +205,7 @@ export async function sweep(d: SyncDeps): Promise<{ gone_pages: number; removed:
     const live = new Set(await keysOf(d.db, source));
     const gone = mine.filter((r) => !live.has(r.id));
     if (mine.length > GUARD_MIN && gone.length * 2 > mine.length) throw new SiteIndexGuard();
-    for (const r of gone) {
-      const ids = [...new Set([...r.sections, ...r.pending])];
-      const put = (pending: string[]) => d.db.update(TABLE, { sections: [], pending, url: '', indexed_at: d.now().toISOString() }, { filters: [['id', 'eq', r.id]] });
-      await put(ids);
-      await d.vectors.remove(ids);
-      await put([]);
-      removed += ids.length;
-    }
+    removed += await dropPages(d, gone);
     gonePages += gone.length;
   }
   return { gone_pages: gonePages, removed };

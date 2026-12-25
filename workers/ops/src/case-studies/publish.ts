@@ -106,12 +106,14 @@ export const CASE_STUDY_SENDER: DraftSender = {
     if (!row) return no('slug_taken');
     // The address stays the one of the row: another article may own the wanted one.
     const { slug: _wanted, ...fields } = article;
-    const saved = await saveArticleFields(db, row, { ...fields, status: 'published' }, { changeSet: `case-study-${study.id.slice(0, 8)}`, tablesEdited: true });
+    // published_at says since when, as for every other article (social-drafts/pick.ts); a second attempt keeps it.
+    const since = row.status === 'published' ? {} : { published_at: ports.clock.now().toISOString() };
+    const saved = await saveArticleFields(db, row, { ...fields, ...since, status: 'published' }, { changeSet: `case-study-${study.id.slice(0, 8)}`, tablesEdited: true });
     if (!saved.ok) return no(saved.code);
     const now = ports.clock.now();
     if (!(await moveStudy(db, study.id, ['drafted'], { status: 'published', reason: null, published_at: now.toISOString() }))) {
       try {
-        await unpublish(env, db, translationId);
+        await unpublish(env, ports, translationId);
       } catch (error) {
         // The take-down can be finished by now; so the sweep does it once more.
         await moveStudy(db, study.id, ['withdrawn'], { reason: 'going_offline' });
