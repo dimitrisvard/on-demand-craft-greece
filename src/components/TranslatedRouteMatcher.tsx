@@ -10,7 +10,9 @@ import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import NotFound from '../pages/NotFound';
+import { isReplacementSlug } from '../../middleware/replacement-parts/slugs';
 import { renamedServiceRedirectTarget } from '../../middleware/slugs';
+import type { Lang } from '../../middleware/types';
 
 // Lazy load page components (code-splitting)
 const Services = lazy(() => import('../pages/Services'));
@@ -19,6 +21,8 @@ const QuoteSuccess = lazy(() => import('../pages/QuoteSuccess'));
 const QuoteRequestForm = lazy(() => import('../pages/QuoteRequestForm'));
 const ContactSuccess = lazy(() => import('../pages/ContactSuccess'));
 const ServicePage = lazy(() => import('../pages/ServicePage'));
+// "Part no longer available?" (roadmap WP 10.7): its slug comes from its own table, not from the url_slug_* texts.
+const ReplacementPartsPage = lazy(() => import('../pages/ReplacementPartsPage'));
 // DB-backed content pages. Reused across all 14 languages because
 // content_pages is seeded in every language; useContentPage keys off
 // i18n.language so the same component renders the correct localized row.
@@ -175,6 +179,10 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
     return <Navigate to={renamedTarget + location.search + location.hash} replace />;
   }
   
+  if (currentSlug && !currentSubSlug && isReplacementSlug(lang, currentSlug)) {
+    return <Suspense fallback={<main id="main" className="mh min-h-[60vh]" aria-busy="true" />}><ReplacementPartsPage lang={lang as Lang} /></Suspense>;
+  }
+
   // Build the current path segment from params
   let pathSegment = '';
   if (currentSubSlug && currentSlug) {

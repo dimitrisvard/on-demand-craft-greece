@@ -1,0 +1,98 @@
+{
+  "description": "Roadmap WP 9.2: assistant_requests, the counter and duplicate check of the quote tool for AI assistants (server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "assistant_requests",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 9.2",
+        "notes": [
+          "One call of request_quote that was accepted (src/assistant-quote in microns-ops). ip_key: keyed hash of the network address and the day. content_key: hash of the cleaned request, so that the same one sent twice is one. rfq_id: null only while the request is being written. No text and no address. Deleted after 30 days (agent_retention_purge)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "day",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "ip_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "content_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "assistant_requests_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "assistant_requests",
+      "index": {
+        "name": "idx_assistant_requests_day",
+        "unique": false,
+        "keys": [
+          "day",
+          "ip_key"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "assistant_requests",
+      "index": {
+        "name": "idx_assistant_requests_content_key",
+        "unique": false,
+        "keys": [
+          "content_key",
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "assistant_requests",
+      "index": {
+        "name": "idx_assistant_requests_created_at",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

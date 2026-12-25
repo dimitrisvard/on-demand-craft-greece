@@ -6,8 +6,10 @@ import { Breadcrumbs, CtaBand, MhButton, SectionHeading } from '@/design';
 import ToolsUnavailable from '@/components/content/ToolsUnavailable';
 import ToolCards from '@/components/content/ToolCards';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
+import { bendDataOnPage, useBendDataText } from '@/lib/bendData';
 import { drawingCheckOnPage, useDrawingCheckText } from '@/lib/drawingCheck';
 import { useTools, useToolsText } from '@/lib/tools';
+import { bendDataLink } from '../../middleware/bend-data/view';
 import { drawingCheckLink } from '../../middleware/drawing-check/view';
 import { localizedPath } from '../../middleware/slugs';
 import { toolsIndexView } from '../../middleware/tools/view';
@@ -29,6 +31,7 @@ const ToolsIndex: React.FC = () => {
   const text = useToolsText(lang);
   const tools = useTools();
   const checkText = useDrawingCheckText(drawingCheckOnPage() ? lang : null);
+  const bendText = useBendDataText(bendDataOnPage() ? lang : null);
   if (!text || !tools.ready) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
   const view = toolsIndexView(lang, text, tools.live, { home: t('home', 'Home'), materials: t('mh_nav_materials', 'Materials') });
   if (!view) return tools.failed ? <ToolsUnavailable title={withBrand(text.ui.indexTitle)} h1={text.ui.indexH1} /> : <NotFound />;
@@ -52,7 +55,7 @@ const ToolsIndex: React.FC = () => {
       <section id="calculators" aria-labelledby="h-calculators" className="mh-section">
         <div className="mh-wrap">
           <SectionHeading id="h-calculators" title={ui.indexList} />
-          <ToolCards tools={checkText ? [...view.tools, drawingCheckLink(lang, checkText)] : view.tools} />
+          <ToolCards tools={[...view.tools, ...(checkText ? [drawingCheckLink(lang, checkText)] : []), ...(bendText ? [bendDataLink(lang, bendText)] : [])]} />
         </div>
       </section>
       <CtaBand

@@ -7,6 +7,8 @@
 //   POST {order_id, action, ...}           in_production | ready
 //                                          shipped | delivered | details   {carrier?, tracking_number?}
 //                                          undo | approve_photo | remove_photo {photo_id}   staff only
+//                                          release_photo | withdraw_photo {photo_id}   staff only: whether the customer
+//                                          sees the photo in the portal (roadmap WP 8.1, flag portal.customer_area)
 //                                          no_requests   staff only: the customer wants no mails that ask for something
 //   POST /photo?order=<id>                 a JPEG as the body
 // Every POST answers the new state, or {error: <code>}.
@@ -18,9 +20,11 @@
 //   - A partner moves the status forward only and sees neither the mails nor the rating.
 //   - A photo of a partner goes into a mail only after staff agreed to it. Every photo loses its metadata first
 //     (src/orders/photo.ts) and is stored under orders/<order id>/photos/.
+//   - The customer area shows a photo only after release_photo. Agreeing to a photo for the mail does not release it.
 //   - Log lines: action, outcome and order id.
 
 import { CARRIER_MAX, PHOTO_MAX_BYTES, PHOTOS_PER_ORDER, shippingText, TRACKING_MAX, type OrderMailKind, type OrderMailStatus, type OrderUpdatesState, type ShippingStatus } from '../../../../shared/src/business/order-mails';
+import { CUSTOMER_AREA_FLAG } from '../../../../shared/src/business/customer-area';
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { describeError } from '../../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../../shared/src/http/log';
@@ -78,11 +82,12 @@ async function mailsOf(db: Db, orderId: string) {
 
 async function state(db: Db, fc: FnContext, order: Order): Promise<OrderUpdatesState> {
   const staff = fc.auth?.staff === true;
-  const photos = await db.select<{ id: string; created_at: string; approved_at: string | null; uploaded_role: string }>('order_photos', {
-    columns: 'id,created_at,approved_at,uploaded_role', filters: [['order_id', 'eq', order.id]], order: [{ column: 'created_at', ascending: false }], limit: PHOTOS_PER_ORDER,
+  const photos = await db.select<{ id: string; created_at: string; approved_at: string | null; customer_released_at: string | null; uploaded_role: string }>('order_photos', {
+    columns: 'id,created_at,approved_at,customer_released_at,uploaded_role', filters: [['order_id', 'eq', order.id]], order: [{ column: 'created_at', ascending: false }], limit: PHOTOS_PER_ORDER,
   });
   const [review] = staff ? await db.select<{ rating: number; comment: string | null; updated_at: string }>('order_reviews', { columns: 'rating,comment,updated_at', filters: [['order_id', 'eq', order.id]], limit: 1 }) : [];
   const facts = staff ? await orderFacts(db, order.id) : null;
+  const portal = staff && (await readFlag(fc.env, CUSTOMER_AREA_FLAG)).enabled;
   return {
     enabled: true,
     role: staff ? 'staff' : 'partner',
@@ -92,7 +97,7 @@ async function state(db: Db, fc: FnContext, order: Order): Promise<OrderUpdatesS
     tracking_number: order.tracking_number,
     shipped_at: order.shipped_at,
     delivered_at: order.delivered_at,
-    photos: photos.map((p) => ({ id: p.id, created_at: p.created_at, approved: p.approved_at !== null, by: p.uploaded_role === 'partner' ? 'partner' : 'staff' })),
+    photos: photos.map((p) => ({ id: p.id, created_at: p.created_at, approved: p.approved_at !== null, by: p.uploaded_role === 'partner' ? 'partner' : 'staff', ...(portal ? { released: p.customer_released_at !== null } : {}) })),
     ...(staff ? { mails: await mailsOf(db, order.id), review: review ? { rating: review.rating, comment: review.comment, at: review.updated_at } : null, no_requests: facts?.email ? await withdrawn(db, facts.email) : null } : {}),
   };
 }
@@ -204,6 +209,17 @@ async function act(fc: FnContext, db: Db, order: Order, body: Record<string, unk
       await fc.env.PRIVATE_FILES?.delete(photo.r2_key);
       return null;
     }
+    case 'release_photo':
+    case 'withdraw_photo': {
+      if (!staff) return refuse(403, 'forbidden');
+      const release = body.action === 'release_photo';
+      if (release && !(await readFlag(fc.env, CUSTOMER_AREA_FLAG)).enabled) return refuse(409, 'switched_off');
+      const photo = await photoOf(db, order, body.photo_id);
+      if (!photo) return refuse(404, 'not_found');
+      // Only a photo staff have agreed to; the condition is part of the write.
+      const written = await db.update('order_photos', { customer_released_at: release ? now.toISOString() : null }, { filters: [['id', 'eq', photo.id], ...(release ? [['approved_at', 'gte', '1970-01-01T00:00:00Z'] as const] : [])], returning: 'id' });
+      return written.length > 0 ? null : refuse(409, 'not_approved');
+    }
     default:
       return refuse(400, 'bad_action');
   }
@@ -240,7 +256,7 @@ export async function orderUpdates(request: Request, rest: string, fc: FnContext
     const code = await addPhoto(request, fc, db, order);
     problem = code ? refuse(code === 'too_large' ? 413 : code === 'too_many' ? 409 : code === 'storage_missing' ? 503 : 400, code) : null;
   } else problem = await act(fc, db, order, body);
-  const known = ['in_production', 'ready', 'no_requests', 'shipped', 'delivered', 'details', 'undo', 'approve_photo', 'remove_photo'];
+  const known = ['in_production', 'ready', 'no_requests', 'shipped', 'delivered', 'details', 'undo', 'approve_photo', 'remove_photo', 'release_photo', 'withdraw_photo'];
   console.log(formatLogLine(LOG_PREFIX, 'fn order updates', { order_id: order.id, action: rest === '/photo' ? 'photo' : known.includes(String(body.action)) ? String(body.action) : 'unknown', status: problem?.status ?? 200 }));
   if (problem) return problem;
   return answer(200, await state(db, fc, (await loadOrder(db, fc, order.id)) ?? order));

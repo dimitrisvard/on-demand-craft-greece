@@ -22,6 +22,7 @@ import type {
   InboundStatus,
   QuoteWorkflowRow,
   RfqNda,
+  RfqReplacement,
   RfqStartRow,
   RfqSuggestion,
 } from '@/types/agent';
@@ -118,6 +119,15 @@ export interface InboxFilter {
   page?: number;
 }
 
+/** A request made with "Reorder" in the customer portal. */
+export interface RfqReorder {
+  order_id: string | null;
+  order_number: string | null;
+  from_rfq_id: string | null;
+  files_state: 'pending' | 'done';
+  files_missing: number;
+}
+
 export interface AgentQueries {
   /** inbound_emails, newest first, one page. */
   listInbound(filter?: InboxFilter): Promise<InboundEmailRow[]>;
@@ -133,6 +143,11 @@ export interface AgentQueries {
   rfqSuggestion(rfqId: string): Promise<RfqSuggestion | null>;
   /** The non-disclosure agreement accepted in the visit of this request, or null. */
   rfqNda(rfqId: string): Promise<RfqNda | null>;
+  rfqReplacement(rfqId: string): Promise<RfqReplacement | null>;
+  /** The order a request was made from with "Reorder" (roadmap WP 8.1), or null. */
+  rfqReorder(rfqId: string): Promise<RfqReorder | null>;
+  /** The requests made with "Reorder", newest first. */
+  reorderRfqIds(): Promise<string[]>;
   /** The texts of the draft cards. */
   listDrafts(ids: string[]): Promise<DraftCardRow[]>;
   getQuoteWorkflow(id: string): Promise<QuoteWorkflowRow | null>;
@@ -233,6 +248,18 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
       const link = oneOf(await client.from('nda_requests').select('acceptance_id').eq('rfq_id', rfqId).maybeSingle() as Answer<{ acceptance_id: string } | null>);
       if (!link) return null;
       return oneOf(await client.from('nda_acceptances').select('id,text_version,name,company,email,accepted_at,pdf_key,visitor_mail,owner_mail').eq('id', link.acceptance_id).maybeSingle() as Answer<RfqNda | null>);
+    },
+
+    async rfqReplacement(rfqId) {
+      return oneOf(await client.from('replacement_requests').select('safety,urgency,can_post').eq('rfq_id', rfqId).maybeSingle() as Answer<RfqReplacement | null>);
+    },
+
+    async rfqReorder(rfqId) {
+      return oneOf(await client.from('reorders').select('order_id,order_number,from_rfq_id,files_state,files_missing').eq('rfq_id', rfqId).maybeSingle() as Answer<RfqReorder | null>);
+    },
+
+    async reorderRfqIds() {
+      return rowsOf(await client.from('reorders').select('rfq_id').order('created_at', { ascending: false }).limit(500) as Answer<Array<{ rfq_id: string | null }>>).flatMap((r) => r.rfq_id ?? []);
     },
 
     async listFlags() {

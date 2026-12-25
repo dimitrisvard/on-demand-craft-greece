@@ -25,6 +25,10 @@
 //   drafts        drafted texts nobody answered in time (7 days, or what the producer set) -> 'expired' (src/drafts/), without a reminder
 //   order_mails   mails about orders whose event got lost, requests for a rating and reorder reminders that are due
 //                 (src/orders/); skipped while agent.order_updates is off
+//   vat_checks    VAT numbers of new orders the EU register has not answered for yet (src/vat/); skipped while
+//                 portal.vat_check is off
+//   purchase_cleanup  answers of the EU register after 30 days and purchase order files no order uses after 7
+//                 (src/vat/cleanup.ts). Not gated: it runs with the flags off, too
 //   notices       what the quiet hours held, once they are over (src/notify/digest.ts)
 //   failed_runs   runs closed 'failed' without a message of their own, named in one (src/notify/failed-runs.ts)
 //   suggest       web requests of the last 48 hours with an empty material, quantity or tolerance and a readable file
@@ -47,6 +51,13 @@
 //                 and calls (src/phone/upkeep.ts). Not gated: it runs with agent.voice off, too
 //   drawing_checks  files, results and mail rows of the free drawing check after one day (src/drawing-check/). Not
 //                 gated: it runs with site.drawing_check off, too
+//   addin_handovers  files of the Fusion add-in after one day, or once a request has its own copies (src/addin-handover/).
+//                 Not gated either
+//   part_hashes   hashes of customers' part files for the parts library, 10 a tick (src/customer-area/files.ts); nothing is
+//                 read while portal.customer_area is off
+//   reorder_notices  the mails about a reorder that the run after the click left over (src/customer-area/notice.ts)
+//   reorder_files  its files, the same way (files.ts). Both not gated: the request exists
+//   reorder_cleanup  file copies of reorders whose request was deleted
 //   poller        cron/gmail-poller.ts (its own run row, agent quote.reply_poller), last, so every other job of the
 //                 tick has finished before it reads mail
 // Rules
@@ -64,10 +75,16 @@ import { decidedCard, type CardV1 } from '../agents/cards/index';
 import { DEFAULT_TENANT_ID, readFlag, type AgentFlagKey } from '../agents/flags';
 import { checkMonthlyCap } from '../agents/monthly-cap';
 import { closeRun, MONTHLY_CAP, usageFromRow } from '../agents/runs';
+import { d1Driver } from '../../../shared/src/data/driver';
+import { finishCopies, removeCopies, sweepHashes } from '../customer-area/files';
+import { sendMissedNotices } from '../customer-area/notice';
 import type { Db } from '../db/postgrest';
 import { hasWonQuote, recentNewOrders } from '../db/repos/orders';
 import { expireDrafts, repairDrafts } from '../drafts/index';
 import { startIntakeFor } from '../entrypoints/mail-ingest';
+import { cleanHandovers } from '../addin-handover/index';
+import { cleanPurchases } from '../vat/cleanup';
+import { sweepVat } from '../vat/index';
 import { cleanChecks } from '../drawing-check/index';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { deliverPending } from '../nda/index';
@@ -110,6 +127,8 @@ export interface DispatcherReport {
   drafts_repaired: number;
   drafts_expired: number;
   order_mails: number;
+  vat_checks: number;
+  purchase_files_deleted: number;
   notices_released: number;
   failed_runs_named: number;
   suggestions_queued: number;
@@ -123,6 +142,11 @@ export interface DispatcherReport {
   chats_deleted: number;
   calls_deleted: number;
   drawing_checks_deleted: number;
+  addin_handovers_deleted: number;
+  part_files_hashed: number;
+  reorders_finished: number;
+  reorders_announced: number;
+  reorder_copies_removed: number;
   errors: string[];
 }
 
@@ -383,7 +407,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, vat_checks: 0, purchase_files_deleted: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, addin_handovers_deleted: 0, part_files_hashed: 0, reorders_finished: 0, reorders_announced: 0, reorder_copies_removed: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -393,6 +417,8 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['draft_repair', async () => { report.drafts_repaired = await repairDrafts(env, ports, now); }],
     ['drafts', async () => { report.drafts_expired = await expireDrafts(ports, now); }],
     ['order_mails', async () => { report.order_mails = await sweepOrders(env, ports, now); }],
+    ['vat_checks', async () => { report.vat_checks = await sweepVat(env, ports, now); }],
+    ['purchase_cleanup', async () => { report.purchase_files_deleted = await cleanPurchases(ports.db, env.PRIVATE_FILES, now); }],
     ['notices', async () => { report.notices_released = await releaseHeld(env, ports, now); }],
     ['failed_runs', async () => { report.failed_runs_named = await announceFailedRuns(env, ports, now); }],
     ['partner_reminders', async () => { report.partner_reminders = await sendReminders(env, ports, now); }],
@@ -405,6 +431,11 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['chat_cleanup', async () => { report.chats_deleted = Number((await ports.db.rpc<{ sessions_deleted?: number }>('chat_cleanup', { p_now: now.toISOString() }))?.sessions_deleted ?? 0); }],
     ['phone', async () => { report.calls_deleted = (await phoneUpkeep(env, ports, now)).calls_deleted; }],
     ['drawing_checks', async () => { report.drawing_checks_deleted = await cleanChecks(ports.db, env.PRIVATE_FILES, now); }],
+    ['addin_handovers', async () => { report.addin_handovers_deleted = await cleanHandovers(ports.db, env.PRIVATE_FILES, now); }],
+    ['reorder_notices', async () => { const { DB } = env as { DB?: D1Database }; report.reorders_announced = await sendMissedNotices({ env, db: ports.db, driver: DB ? d1Driver(DB) : null, mailer: ports.mailer }, now); }],
+    ['reorder_cleanup', async () => { report.reorder_copies_removed = await removeCopies(env, ports.db, now); }],
+    ['reorder_files', async () => { report.reorders_finished = await finishCopies(env, ports.db, now); }],
+    ['part_hashes', async () => { report.part_files_hashed = await sweepHashes(env, ports.db, now); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {
       const p = await gmailPollerTick(env, controller, { ports });

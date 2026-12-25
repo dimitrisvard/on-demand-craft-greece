@@ -23,6 +23,7 @@ import type { FormValues } from '@/components/quote-form/types';
 import { partsWithoutPrices, quoteTotals, sentParts, totalPieces, type PortalRfq } from '@/components/customer-portal/portalQuote';
 import { AskPartnerButton } from '@/components/partner-cost/PartnerCost';
 import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
+import { assistantNote } from '../../workers/shared/src/business/assistant-quote';
 import { resetSiteFlags } from '@/lib/siteFlags';
 import QuoteDetailPage from '@/pages/customer/QuoteDetailPage';
 import { QuoteApprovalEditor } from '@/pages/dashboard/agent/QuoteApprovalEditor';
@@ -212,4 +213,13 @@ it('staff read what was asked for; a request without it shows no row', async () 
   expect(c.textContent).toContain("Quality documentsMaterial supplier's certificate");
   await mounted?.unmount();
   expect((await show(createElement(SubmittedDetailsCard, { rfq: { id: id(3), quality_docs: null }, customer: null } as never))).textContent).not.toContain('Quality documents');
+});
+
+it('a request from an AI assistant shows its text and link as plain text, below a warning (WP 9.2)', async () => {
+  const text = assistantNote({ description: 'Part <b>bold</b>', quantity: 2, material: null, file_url: 'https://files.example/a.step' });
+  const c = await show(createElement(SubmittedDetailsCard, { rfq: { id: id(3), description: text }, customer: null } as never));
+  expect(c.querySelector('[role="note"]')?.textContent).toContain(text);
+  expect(c.querySelectorAll('a, b')).toHaveLength(0);
+  await mounted?.unmount();
+  expect((await show(createElement(SubmittedDetailsCard, { rfq: { id: id(3), description: 'My notes' }, customer: null } as never))).textContent).not.toContain('My notes');
 });

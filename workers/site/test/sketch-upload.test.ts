@@ -7,7 +7,7 @@ import { handleFiles, type FilesEnv } from '../src/api/files';
 import type { ResolvedApi } from '../src/api/resolve';
 import { handlePicture, PICTURE_KINDS, pictureUrl, storeChecked } from '../src/api/checked-upload';
 import { handleDirectUpload, signUploadClaim } from '../src/api/direct-upload';
-import { MAX_CHECKED_BYTES, MEMORY_BUDGET, readBody, takeMemory } from '../src/api/picture-memory';
+import { MAX_CHECKED_BYTES, MEMORY_BUDGET, readBody, takeMemory, UNCHECKED_BUDGET } from '../src/api/picture-memory';
 import { pathForLog } from '../src/api/signed-claim';
 import worker from '../src/index';
 import { UPLOAD_EXTENSIONS, type FileConstraints } from '../src/auth/constraints';
@@ -44,11 +44,13 @@ beforeEach(() => {
   flagReads = 0;
 });
 
+let flagOn = 'quote.sketch_upload';
+beforeEach(() => { flagOn = 'quote.sketch_upload'; });
 const env = (on: boolean): FilesEnv =>
   ({
     PRIVATE_FILES: bucket, R2_ACCOUNT_ID: 'acc', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: SECRET,
     LEGACY_S3_REGION: 'eu-north-1', LEGACY_S3_RFQ_BUCKET: 'old', LEGACY_S3_ARTICLES_BUCKET: 'art', LEGACY_AWS_ACCESS_KEY_ID: 'id', LEGACY_AWS_SECRET_ACCESS_KEY: 'x',
-    FLAGS: { get: async (keys: string[]) => (flagReads++, new Map(keys.map((k) => [k, on && k === 'quote.sketch_upload' ? '{"enabled":true,"value":{}}' : null]))) },
+    FLAGS: { get: async (keys: string[]) => (flagReads++, new Map(keys.map((k) => [k, on && k === flagOn ? '{"enabled":true,"value":{}}' : null]))) },
   }) as unknown as FilesEnv;
 const VISITOR: FileConstraints = { staff: false, maxExpiresIn: 3600, noOverwrite: true, extensionAllowList: UPLOAD_EXTENSIONS, maxSizeBytes: 209_715_200 };
 const STAFF: FileConstraints = { staff: true, maxExpiresIn: 604_800, noOverwrite: false };
@@ -98,6 +100,28 @@ describe('what may be uploaded', () => {
     for (const name of ['a.svg', 'a.html', 'a.gif']) expect((await upload(name, true)).status).toBe(400);
     expect(new URL((await upload('a.step', true)).body.uploadUrl).host).toContain('r2.cloudflarestorage.com');
     expect(flagReads).toBe(0);
+  });
+});
+
+describe('photos of a replacement part (roadmap WP 10.7), quote.sketch_upload off', () => {
+  const prefix = 'RFQ-1/replacement-part';
+  beforeEach(() => { flagOn = 'site.replacement_parts'; });
+
+  it('its own flag takes pictures in its folder through the check, and nowhere else', async () => {
+    const r = await upload('image.heic', true, { prefix });
+    expect([r.status, r.body.key]).toEqual([200, `${prefix}/image.heic`]);
+    expect(r.body.uploadUrl).toMatch(/^\/api\/upload\//);
+    expect((await upload('image.svg', true, { prefix })).status).toBe(400);
+    for (const p of ['RFQ-1', 'RFQ-1/part-1', 'RFQ-1/replacement-part/x', 'replacement-part']) expect((await upload('image.heic', true, { prefix: p })).status, p).toBe(400);
+    expect((await upload('image.heic', false, { prefix })).status).toBe(400);
+  });
+
+  it('is stored without position data and shown to staff as a picture, also after the flag was switched off', async () => {
+    const sent = await upload('image.jpg', true, { prefix, size: sample('jpeg').length });
+    expect((await put(sent.body.uploadUrl, sample('jpeg'))).status).toBe(200);
+    expect(text(stored(`${prefix}/image.jpg`)?.bytes)).not.toContain('HIDDEN');
+    const link = await s3('presign-download', { key: `${prefix}/image.jpg`, scope: 'rfq' }, false, STAFF);
+    expect(link.body.url).toContain('/api/picture/');
   });
 });
 
@@ -205,6 +229,16 @@ describe('memory and failures', () => {
     all?.();
   });
 
+  it('unchecked callers fill only their half', async () => {
+    const first = await takeMemory(UNCHECKED_BUDGET, 0, true);
+    expect(first).not.toBeNull();
+    expect(await takeMemory(1, 0, true)).toBeNull();
+    const photo = await takeMemory(MEMORY_BUDGET - UNCHECKED_BUDGET, 0);
+    expect(photo).not.toBeNull();
+    first?.();
+    photo?.();
+  });
+
   it('no room: 503 for an upload and a view, and the body is not read', async () => {
     bucket.objects.set('rfq/RFQ-1/b.jpg', { bytes: sample('jpeg') });
     const url = await pictureUrl(SECRET, ORIGIN, 'RFQ-1/b.jpg', 9_999_999_999);
@@ -242,6 +276,8 @@ describe('memory and failures', () => {
     expect(await readBody(body([1, 2]), 3)).toBeNull();
     expect(await readBody(body([1, 2], [3, 4]), 3)).toBeNull();
     expect(await readBody(new ReadableStream(), 3, 20)).toBeNull();
+    // Sends one byte and then nothing: ends after the pause, not after the whole time.
+    expect(await readBody(new ReadableStream({ start: (c) => c.enqueue(new Uint8Array(1)) }), 3, 60_000, 20)).toBeNull();
   });
 
   it('a store or a client that fails gets an answer, and no log line holds the token', async () => {

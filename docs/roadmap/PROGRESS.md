@@ -36,16 +36,24 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | 25 Dec, ops `630cd593` |
-| 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
-| 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | 25 Dec, ops `0a3d65fd` |
+| 30 | WP 10.2 Contract-winner radar | done, needs owner test | 25 Dec, ops `ee77322b` |
+| 31 | WP 10.3 Grants and trade fairs in the radar | done, needs owner test | 25 Dec, ops `59f5fe6b` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
+| 33 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | 25 Dec, ops `0a3d65fd` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
-| 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
+| 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | 25 Dec, ops `ee77322b` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
+| 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | |
+| 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
+| 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
+| 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
+| 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | |
 | 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
 | 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
+| 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -159,12 +167,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   step, dxf or null, from the bytes. **A photo without position, device and time = `cleanPicture(bytes)`** (same file): pieces
   to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
 - **An upload the Worker checks (WP 10.1, 10.6, 10.7) = `storeChecked(bucket, { key, bytes, accept, overwrite? })`**
-  (`workers/site/src/api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
+  (`workers/shared/src/storage/checked-upload.ts`, in microns-site through `api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
   file; 415 `content_not_accepted`, 413, 409. The caller decides who, how much and where, and reads the bytes with `takeMemory()`
-  and `readBody()` (`api/picture-memory.ts`: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
+  and `readBody()` (`picture-memory.ts` next to it: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
   `pictureUrl()`, answered at `/api/picture/<token>` (cleaned again, nosniff, sandbox; HEIC and others as a download). Any other
   signed token in an address: `signClaim(label, ...)` / `verifyClaim()` in `api/signed-claim.ts`, one label per use;
   add its path to `pathForLog()` there, so that no log line holds the token.
+- **Is this VAT number real = `readVatNumber(given, country)`** (form only, `workers/shared/src/business/vat-number.ts`), then
+  `checkForCustomer(env, db, given, country, now)` (`workers/ops/src/vat/index.ts`: register, stored answers). The result of an order is
+  in `order_vat_checks`; `flaggedOrders(db)` lists those a person must look at. No answer is ever a reason to stop a customer.
+- **May this customer pay against a purchase order = `offeredDays(ctx, customerId)`** (`workers/shared/src/data/rpc/purchase-terms.ts`), the
+  payment days or null (also null for a first order). "Paid" is recorded nowhere in this system: `customer_po_terms` holds the decision of staff. What was agreed: `order_po_terms`.
 - In React: `preparedForUpload(files)` and `uniqueNames()` (`src/lib/pictures.ts`; the converter loads only with a photo),
   `uploadRfqFile()`, and `<PictureThumb file fallback>` (`src/components/rfq/`) for a stored picture.
 - An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
@@ -216,8 +229,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Telephone (WP 5.1, `workers/ops/src/phone/`, object `src/do/phone-call.ts`):** each file says in its header what it does. What a
   call does is `conversation.ts` alone (pure, no I/O). A call is a row of `phone_calls`; staff read it with `GET /api/agent/calls`
   (`phone/list.ts`, `phoneCalls()` in `src/utils/agentApi.ts`). Attribution subject `call`, channel `phone`; events `call_received` and `call_missed`.
-  - **WP 5.2 (call button) starts here:** header of `phone/number.ts`, "PLACE FOR WP 5.2": where the token for the browser goes, what it
-    signs, which limit the button needs itself. The call then arrives in `handler.ts` like one from a telephone.
+  - **Call button (WP 5.2):** what the flag means is `callOffer()` in `workers/shared/src/business/call-button.ts`, used by both Workers. The site
+    puts `<meta name="mh-call">` into the page (`workers/site/src/call-offer.ts`), React reads it (`src/lib/callOffer.ts`): no request, no shift.
+    A browser call is a `client:` caller: token `phone/web-call.ts`, one-time permission `phone_web_grants` (rpc `phone_web_grant`, `phone_web_claim`), `phone_calls.source` = `web`.
+    To show the button on another page: `<CallOptions offer={callOfferOfPage()}>`. A page that needs the microphone gets it through `withMicrophone()`.
   - The opening sentence has an id (`VOICE_OPENING` in the flag registry). Other words = another id, and the draft for the lawyer with them; a test compares both.
   - `recording.ts` is the only file that calls the telephone API; `test/phone/no-outbound.test.ts` fails when a call could be started from anywhere.
 - New words for the filter: the lists in `chat/output-filter.ts`, numbers written as words in `chat/number-words.ts` (`numberWordsOf()`); a wrong answer seen live becomes a line in `test/chat/evaluation.json`.
@@ -259,8 +274,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Mails about an order** (`workers/ops/src/orders/`, limits and labels in `workers/shared/src/business/order-mails.ts`): one row
   per order and kind in `order_mails`, for ever; that row is what "once" means. What comes after production is
   `orders.shipping_status` (`shipped`, `delivered`, written by `setShipping()` only). Production photos: `order_photos`, use only
-  rows with `approved_at`. **WP 8.1:** make `reorderLink()` in `orders/index.ts` return the address of the reorder page; the
-  reminders with status `prepared` are then sent by the next runs of the dispatcher.
+  rows with `approved_at`. `reorderLink()` (`customer-area/link.ts`) gives the address of the
+  order page, or null while `portal.customer_area` is off; prepared reminders are then sent by the next runs of the dispatcher.
 - A setting of type `url` in `FLAG_REGISTRY` accepts https addresses only (`isHttpsUrl`).
 - A photo from a browser: `cleanJpeg()` (`workers/ops/src/orders/photo.ts`) removes place, time and comments and refuses
   what is not a JPEG.
@@ -407,7 +422,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   sentence from `customer-messages.js` or null. Import, filters, look-ups, five a week over all sources (`pickOfWeek`), hand-over to the
   shortlist and page are shared (`radar/store.ts`). A new reason to leave a company out: a code in `REASONS` (`business/radar.ts`). A source
   that is no CPV list fills `what` in the languages it has; English is the fallback. Company names, towns, dates: `radar/clean.ts`;
-  person, trader, branch, own domain: `radar/rules.ts`.
+  person, trader, branch, own domain: `radar/rules.ts`. Optional in a source (WP 10.3): `prepare` (a first step whose small result `find` gets back, for
+  a source that is read in two passes), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then) and
+  `keep(row, industry)`. `file` and `unchanged` skip a file that was read before. `kind: 'university'` has no headcount check, at most two a week
+  and no model in the mail; `event_name` is the project or fair.
+- **One file out of a large ZIP on another server:** `openZip()` and `readCsv()` (`workers/ops/src/radar/zip-csv.ts`): byte ranges, unpacked and read row by row, with limits
+  for bytes, rows and one row. **A list the owner pastes:** `parseExhibitors()` and `batches()` (`workers/shared/src/business/fairs.ts`): text or CSV, formula signs,
+  addresses and control signs taken out, parts that fit the site's limit of 64 KB.
 - **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
   parallel and which do not).
 - **Is a company named in a text?** (WP 9.3) `namesUs()` in `workers/ops/src/ai-visibility/match.ts` knows our name and address as whole words; `cleanName()` makes a company name
@@ -416,6 +437,43 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   a `<meta>` in the head that only the Worker writes (`workers/site/src/whatsapp.ts`, `src/lib/whatsapp.ts`): no request, and no shift while the page loads. Without the tag, on a page the Worker did
   not render (no `#seo-content`), `useWhatsappNumber()` asks `/api/site-flags`: copy this for anything that must also appear after an in-app change from sign-in or a portal.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
+- **Quote tool for AI assistants (WP 9.2):** values, texts and the tool definition in `workers/shared/src/business/assistant-quote.ts`; protocol in
+  `workers/site/src/api/assistant-mcp.ts`; limits and storing in `workers/ops/src/assistant-quote/`. It shares nothing with the staff MCP (`workers/ops/src/mcp/`).
+  Another machine-readable fact = a line in `middleware/capabilities.ts`, only if `docs/rebuild/FACTS.md` confirms it. `/llms.txt` = `buildLlmsTxt()`.
+- **A request whose address nobody proved:** hint `assistant` of `notifyNewRfq()` (no mail to the contact, no portal link, Telegram on demand); every job that
+  reacts to `rfq_received` must leave out the channel `ai_assistant` (`businessEvent()`). In SQL: `fromAssistantSql(alias)`. `isAssistantNote(description)` recognises the text of such a request.
+- **Bend data (WP 10.5; WP 10.6 reads the same file):** `data/bend-rules.json` is the only source. Schema 1:
+  `schema`, `status` (`example` = never served, `workshop` = the workshop's own test bends), `name`, `version` (counts up), `date`, `page`, `process`,
+  `bend_angle_deg` (always 90), `rules[]` with `material`, `thickness_mm`, `tool`, `die_opening_mm` (or null), `inside_radius_mm`, `k_factor`
+  (ANSI, 3 decimals), `bend_deduction_mm` (at 90 degrees, 2 decimals), `min_flange_mm` (outside), `standard` (exactly one radius per material and
+  thickness). Types, checks and grouping: `middleware/bend-data/rules.ts`: `bendDataProblems()` names every problem, `usableBendData()` is null for an example
+  or a wrong file, `byMaterial()`. A Worker asks `bendData()` (`source.ts`); never import the JSON or `source.ts` in React. An add-in outside the
+  repo takes the values from `/api/bend-data/microns-hub-bend-data.json` (404 while not live) and must still check `status`.
+  Change the file only with `npm run bend-data -- <table>`; it sets version and date.
+- An Excel file without a library: `sheetFile()` (`middleware/bend-data/xlsx.ts`). A text for a spreadsheet cell, safe against formulas: `cellText()`, same file.
+- Column widths of a PDF table from its words: `chartWidths()` (`workers/ops/src/bend-data/pdf.ts`).
+- **Files a program outside the browser hands to the quote form (WP 10.6):** contract in `workers/shared/src/business/addin-handover.ts`
+  (addresses, header with names and sizes, limits, `kindOfName()`, `cleanFileName()`). `POST /api/addin-handover` gives a token; the program opens
+  `/{lang}/addin-handover#<token>`; that page puts it into the history state of the tab, never into an address, and goes on to the quote form.
+  Another program needs only this contract. Database side: `rpc/addin-handover.ts`; job `addin_handovers` deletes after one day.
+- **Fusion add-in:** `apps/fusion-addin/README.md`. Texts of its own in `MicronsHubQuote/lib/i18n/`, not in `src/locales`.
+  Its Python tests run with `npm run test:node`; a part of the Fusion API you use for the first time goes into `tests/stub/adsk`.
+
+- **Parts library** (WP 8.1; WP 10.8 builds on it): `loadParts(engine, driver, ownContext(auth))` in `workers/ops/src/customer-area/parts.ts`
+  returns `{ parts, pending, unavailable }`: one entry per SHA-256 of a CAD file with `file`, `other_files` (same part; two of one name = different content), `last_price` (only from an
+  order or a sent quote) and `uses` (newest first). The merge is the pure `partsLibrary()` in `shared/src/business/customer-area.ts`. A file's hash is
+  `rfq_files.sha256`, else `rfq_file_hashes.sha256` (`state` `ok`). The browser never gets a hash.
+- **Rows as the customer:** `ownContext(auth)` cuts a login down to the customer class (also staff and partners), `ownRows()` reads
+  requests, files, orders and items with it under the row policies. Tables without a customer policy: only by ids found that way, named fields only.
+- **Files to another request:** `copyReorderFiles()` (`customer-area/files.ts`) copies the object and gives it a new row; the ids follow from the source, so a
+  repeat copies nothing. The copies of a deleted reorder go with `removeCopies()`. Never point a second request at the same path: the download check goes by the request in the path.
+- **A photo for the customer:** `order_photos.customer_released_at` (actions `release_photo`, `withdraw_photo` of `order-updates`). `approved_at` means "may go
+  with a mail" and is not enough for the portal.
+- **Pages of the area:** `<AreaPage>` (`components/customer-portal/AreaPage.tsx`) does the flag, the sign-in with the way back and the frame.
+
+- **A request that no agent may work on** (WP 10.7): `personOnly(db, rfqIds)` / `isPersonOnly(db, rfqId)` in `workers/ops/src/business/replacement.ts`,
+  true for a replacement part whose failure can hurt somebody ("yes" or "not sure") and for a copied one without an answer. It throws when it cannot read. Every new path that suggests, asks,
+  prices or quotes by itself must call it first. Marks and answers of such a request: `workers/shared/src/business/replacement-part.ts`.
 
 ## Unflagged public changes
 
@@ -494,6 +552,279 @@ What visitors can see without a switch; newest last.
 - **Landing:** `whatsappNumber()` repeats the rules of `phoneNumber()` of WP 5.2 and may call it once both are on main.
 - **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** pending
 
+### WP 9.2 and WP 10.6 landed after WP 10.3 and WP 10.7
+
+What holds only together:
+
+- **One request, five senders:** `create_public_rfq` takes `replacement` (10.7) before everything else and then reads nothing of the others. `assistant_request` (9.2)
+  counts only from microns-ops, `addin_handover` (10.6) and `drawing_check` (10.1) only with their token; with both, the source is the add-in. A reorder (8.1) takes none of
+  them. Test: `workers/shared/test/data/rpc/public-rfq-callers.test.ts`.
+- **Two rules keep agents away from a request,** and both hold: the event with the channel `ai_assistant` stops in `businessEvent()` before the look-up and the questions (9.2);
+  `personOnly()` (10.7) is asked by each job itself, also when staff start it. Staff may start a quote for a request of an assistant, never for a part that needs a person.
+- **A reorder** of an order that began with an assistant is an ordinary request of a signed-in customer: we have answered the address by then, and the mark of the first text is not copied.
+- **Memory for uploads:** one copy of the code, `workers/shared/src/storage/picture-memory.ts`. The half for unchecked callers (10.6) counts within the budget of microns-site, which
+  2.6, 10.1 and the photos of 10.7 share; microns-ops (7.4, 8.2) has a budget of its own.
+- **Owner steps** are C43 (9.2) and C44 (10.6). **Migrations** follow those of WP 10.7: 0381 to 0384. **Deploy:** pending; ops first, then site.
+
+### WP 9.2 Quote tool for AI assistants
+
+- **Changed:** with the flag on, `/api/assistants/mcp` is a public MCP endpoint with one tool, `request_quote`; `/capabilities.json` says what we make; `/llms.txt`
+  has one more section. With the flag off the first two are unknown addresses and `/llms.txt` is the file as before (tests compare status, headers and body).
+- **Apart from the staff MCP:** own route on microns-site, no shared code or sign-in. Tests list the tools and call every staff tool by name: refused before microns-ops is asked.
+- **Protocol:** revision 2026-07-28 (no session), and the handshake of 2025-11-25 and 2025-06-18. POST only, one message, no batch, 16 KB, a foreign Origin is refused, errors without detail.
+- **A person decides:** stored with `create_public_rfq`, channel `ai_assistant`, status draft. No look-up, lead score, question, suggestion, topic or price runs by itself.
+  **No mail to the address:** a stranger typed it, so a confirmation would let anybody make us write to anybody; the assistant is told to give the user the number.
+  Until we have quoted, such a request does not make the address known to "send me a new link", and it never counts towards the quote form's limit per address.
+- **Never set:** news consent, terms, order. The link (https only) is not opened by any code; staff see it as plain text below a warning in "Submitted with this request".
+  Later, when staff start a quote, the text goes to the model in the notes data block, beginning with the mark.
+- **Limits:** 20 a day (setting), one network half of it, because AI services send for many people from few addresses; bursts 300 messages and 30 calls a minute per
+  network. No limit per address: its refusal would show that the address was used. The same request within 7 days gets the same number (linked in the batch that stores it). A hidden field is
+  no trap here (a model reads the schema): unknown fields, placeholder and throw-away addresses, markup and filler text are refused instead.
+- **Notices:** a mail for each request, Telegram for the first three a day and for any whose mail failed, one message a day per reached limit. The request list shows "AI assistant" as source; the weekly report needs no line (no agent run of its own).
+- **Flag:** `site.ai_quote_tool`, off, `max_per_day` 20. **Migrations:** two, table `assistant_requests` (hashes only, 30 days) and the flag row. **Deploy:** pending; ops first, then site.
+- **Drafts:** `drafts/marketplace/ai-quote-tool-manifest.json`, `ai-quote-tool-publisher-declaration.md`, `drafts/privacy-ai-quote-tool.md`. Nothing submitted. **Owner:** C43.
+- **Read on 25 Dec 2026:** modelcontextprotocol.io/specification/2026-07-28: basic/transports/streamable-http, basic/versioning, server/discover, server/tools.
+- **Checked:** both official client packages (already dependencies) against site, ops and the migrated database; all tests of microns-site; tests of the lists, data plane, mails, staff MCP; types.
+- **Tests changed on purpose:** counts and lists of tables, flags and revisions. **Not checked:** a real assistant, and whether each AI service asks its user first.
+
+### WP 10.6 Fusion add-in "Get a quote from Microns Hub"
+
+- **State: needs owner test.** Fusion does not run here. The Python code ran against a stand-in for its API only; the ten steps are in `FUSION-TEST.md`.
+- **Flow:** pick a component or body, export (STEP; DXF in mm with a flat pattern), a question with names, sizes and address, then the upload and the browser with
+  the quote form. Fusion exports whole components, so a picked body sends its component and the question says so. Nothing leaves before OK. After OK the add-in first asks
+  without data whether the service is on: with the flag off no file is sent.
+- **Single use:** the first browser tab whose own random key asks for the files owns the token, by one atomic update. The same tab may ask again (reload) until the
+  request is sent or the hour ends; everybody else gets 410. Opening the address (GET, a mail scanner) uses nothing. A robot that runs JavaScript up to the form would use it.
+- **Token:** after `#`, then in the history state of the tab, gone after sending. Only its hash is stored. Seen in Chromium: in no request address or header, cookie,
+  storage or source record. The source of the request is `fusion_addin`.
+- **Misuse without Turnstile:** 20 uploads a day per network address, 200 in all (values of the flag; one notice to the owner when the total is reached), a short-term
+  limit, 20 MB, STEP and DXF by name and content, nothing is ever shown publicly, one reader, deleted after one day. An upload is claimed before its body is read, so one that
+  stalls or fails counts for its address all day. Its uploads hold at most half of the memory for pictures (`takeMemory(..., true)`) and end after 15 s without data. What remains:
+  somebody can use up the daily total, or keep other add-ins (not the photos of the forms) waiting for some minutes a day per address.
+- **Upload with the request** goes through the normal path, so the rules of the form apply unchanged. The handover copy is deleted
+  at the next run once `rfq_files` has every file (name and size), otherwise after the day: the form uploads only after the request exists.
+- **Bend rules:** the package holds them only when `data/bend-rules.json` is `workshop`; now it is an example, so the button does not exist. mm to cm is tested. All rules of one click or none.
+- **Package:** `python3 apps/fusion-addin/build.py` (same bytes every time, not committed). **Python tests:** `scripts/roadmap/fusion-addin.test.mjs` in `npm run test:node`, the check before a push (no GitHub workflow runs it).
+- **Autodesk pages read on 25 Dec 2026:** [publisher guidelines](https://aps.autodesk.com/marketplace/publisher-center/fusion-publisher-guidelines), [getting started](https://aps.autodesk.com/app-store/app-store-getting-started)
+  (privacy policy in listing and app), [PackageContents.xml](https://help.autodesk.com/cloudhelp/2021/ENU/AutoCAD-Customization/files/GUID-BC76355D-682B-46ED-B9B7-66C95EEF2BD0.htm) (AutoCAD's), and in the
+  [Fusion API help](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/WritingDebugging_UM.htm), same folder: `PythonTemplate_UM`, `fusion_ExportManager_createSTEPExportOptions`,
+  `fusion_ExportManager_createDXFFlatPatternExportOptions`, `SheetMetalRules_UM`, `fusion_SheetMetalRules_addByCopy`, `core_GeneralPreferences_userLanguage`, `core_UserLanguages`, `core_HttpRequest`
+  (text only, so Python's `urllib` sends the files), `PythonSpecific_UM`, `Threading_UM`.
+- **Not confirmed:** a PackageContents reference for Fusion itself (built after a published example), the publisher agreement and the submission form (behind a login), certificates of the
+  Python on Mac, hidden bodies in the STEP file, start time, the look of the dialogs, whether Cloudflare lets the add-in through. Fusion has no Dutch, Swedish, Danish, Finnish and Norwegian: the dialog has a language list.
+- **Checked:** tests of server, form and add-in; the real Python client against the real handlers (SQLite) and the built site in Chromium at 390 px: sample STEP and DXF attached, still there
+  after a reload, second browser refused, request sent with both files, flag off (`screenshots/wp-10-6-*.png`). File storage, mail and limits were stand-ins.
+- **Not checked:** the 13 translations by native speakers.
+- **Tests changed on purpose:** counts of tables, flags, server functions and revisions.
+- **Flag:** `site.addin_handover` off. **Migrations:** two (table, flag row). **Deploy:** pending; ops first, then site. **Owner:** C44. Drafts: `drafts/marketplace/`.
+  The Monday report needs no new list: the package makes no AI runs; its requests carry their source.
+
+### WP 10.3 and WP 10.7 landed after WP 8.1 and WP 8.2
+
+What holds only together:
+
+- **Reorder of a replacement part (8.1):** the part keeps its mark and the new request has no answer to the safety question, so it needs a person whatever the
+  first answer was: no reading of files, question, quote or price by an agent. The mail and Telegram say URGENT, "Needs a drawing and a person's check" and
+  "Not answered", next to "please quote fast". When the earlier request is gone, the first line of the order item ("Replacement part") tells; an item whose
+  text staff rewrote is not recognised.
+- **Photos of such a reorder** lie in the folder of the new request, so the dashboard shows them as small pictures only while `quote.sketch_upload` is on;
+  they can always be opened as files.
+- **One read of the switches:** `site.drawing_check`, `site.bend_data` and `site.replacement_parts` together. Menus and sitemap: calculators, drawing check,
+  bend data, replacement parts. With all of them off every page is as before.
+- **Website assistant and telephone:** neither knows the page: it is not in the search index, and their requests cannot carry its mark.
+- **Radar (10.3)** stands on the tables of 10.2 as they are live. The purge keeps exhibitors until 30 days after their fair, all others 180 days.
+- **Owner steps** are C41 (10.3) and C42 (10.7). **Migrations** follow those of WP 8.2: 0378 to 0380. **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; ops first, then site.
+- **Checked:** `workers/ops/test/customer-area/area.test.ts` reorders such a part with and without the earlier request.
+
+### WP 10.7 "Part no longer available?" page
+
+- **Page** in 14 languages with its own address each (`/en/replacement-parts`, `/de/ersatzteile-fertigen`, ...): photos, machine, number, urgency, whether the
+  old part can be posted, safety question, confirmation, e-mail address. Needed are only a photo, the two answers and the address. On a phone "Take a photo" opens the camera.
+- **Request:** `create_public_rfq` with `replacement`. Channel `replacement_part`; answers in `replacement_requests` (one row per request). The server refuses an
+  unanswered safety question, a missing confirmation and a missing address, and stores nothing then. That a photo is there is checked only in the browser, because files follow the request.
+- **Urgent:** every request of this page, whatever the visitor chose: Telegram message, office mail, request list and request page say so. New notice type
+  `urgent_request`, sent at once; quiet hours hold it like any other request. The answer to "How urgent" is shown but changes nothing.
+- **Safety "yes" or "not sure":** mark "Needs a drawing and a person's check". Blocked on the server: reading of the files (queue and consumer), drafted questions, the
+  quote agent (start and run) and taking a partner's cost into a quote. When the answer cannot be read, nothing runs. There is no button that lifts the block:
+  staff quote by hand. "Ask partner for cost" stays possible, because a person presses it.
+- **Copy made in the customer portal:** it carries the mark of the part but no answer, so it counts as unanswered: same block, same mark, and the request page says why.
+  Editing the part in the portal keeps the mark. This holds also when the first answer was "no".
+- **Safety "no":** the agents work as for other requests, but do not ask for a drawing, material or quantity. The delivery country is not on the form and may be asked.
+- **Own flag for pictures:** `quote.sketch_upload` is not needed. With `site.replacement_parts` on, pictures are taken only in the folder `<request>/replacement-part/`,
+  through the same check of WP 2.6 (kind by content, location data removed, memory limits).
+- **`quote.no_account` off:** the page works the same with an e-mail address only. The confirmation then has no portal link and the limits per address of WP 2.1 do not apply.
+  With `quote.turnstile_enforce` on, the check against robots applies here too.
+- **Off:** 404 in all languages, not in sitemap, hreflang or menus, no upload, request refused. Quote popup and chat do not appear on this page.
+- **Weekly report:** section "Replacement parts" (received, need a person's check), only in a week with such a request.
+- **Checked:** tests on the real schema for refusals, each blocked path, notices and report; page tests in 14 languages; Chromium at 390 px with the built page, real
+  request function, upload check and SQLite, from two photos to the stored files and the message (`screenshots/wp-10-7-*.png`). Stubbed: mail, Telegram, file storage, the routing in front of the upload.
+- **Not checked:** a real phone, real HEIC photos, the 13 translations by native speakers; the marks in the dashboard only in component tests.
+- **Tests changed on purpose:** counts of tables, flags and revisions, the list of instant notices, one MCP stub that now answers for the new table.
+- **Flag:** `site.replacement_parts` off. **Migrations:** two (table, flag row). **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; ops first (migrations), then site.
+- **Owner:** `OWNER-TASKS.md` C42; texts `drafts/replacement-part-texts.md`.
+
+### WP 10.3 Grants and trade fairs in the radar
+
+- **Changed:** two more sources of the job `lead-radar`, in the same table, page, five a week and daily limit. Nothing new writes to anybody.
+- **Grants:** [CORDIS projects of Horizon Europe](https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027), produced monthly. Chosen: the CSV archive (38.6 MB; JSON is
+  148.5 MB, the query services need a login). Two steps, each a byte range of one file, read as a stream; an unchanged file is not read again. Kept:
+  projects signed in the last 120 days whose text has fixed words for hardware, and their small companies and universities.
+- **Licence:** [legal notice](https://cordis.europa.eu/about/legal): EU content CC BY 4.0 with credit; texts of the projects are not free. So title and
+  objective are read and dropped; stored are acronym, date, organisation and our own word ("robot"). Credit line on the page and in the code.
+- **Universities:** no headcount check, two a week, and the mail says one fixed sentence about the project (14 languages), without a model.
+- **Fairs:** the owner enters a fair on the page Radar and pastes or uploads the exhibitors (text or CSV, 1 MB, 3,000 lines). Only name, country,
+  website and category leave the browser. Counts are shown; competitors are marked and never proposed. Builders are
+  proposed 56 to 28 days before the first day. The website of a fair is never read. MECSPE (3 to 5 March 2027, dates on https://mecspe.com/en/) only fills the form.
+- **Names:** a name ends before a contact person, telephone number or street, in the browser and again on the server. A name that can be a person's (no legal
+  form, no website that goes with it, no country behind it) is not stored; the page shows it and stores it only when the owner ticks it as a company. A
+  list with columns for surnames and none for the company is refused. A second list completes the first (website, category, country).
+- **Builders** (`is_builder`) are marked for every country, by words and by company data that is there already; the list of a fair can show only them. The general
+  list shows exhibitors only when they were proposed or the source "Trade fairs" is chosen.
+- **Gate:** action AG-9 for `POST /api/agent/radar-fairs` (staff; body checked).
+- **Italy** asks for consent (WP 6.2): the page says that its exhibitors get no draft and that the list is for the owner's visits.
+- **Flags:** `agent.lead_radar`, `value.sources.grants` and `.fairs`, both off. Entering a fair and a list works without them.
+- **Migration:** one, additive: table `radar_fairs`, columns `kind`, `event_name` and `is_builder` of `radar_companies`. A fair and its list go 30 days after its last
+  day or when it is deleted; other radar rows after 180 days as before. **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; microns-ops first, then the site.
+- **Checked:** the grants source once against the real file (25 Dec 2026, read only): 24,628 projects, 41 kept, 36 organisations, half of them universities; about 3 s of
+  computing and 26 MB. Tests with twelve recorded rows (texts replaced, no persons) up to `radar_companies` and the draft; 200 pasted names; trade names without a legal form; hostile values.
+  Page in a browser at 390 and 1280 px with stubbed answers, pictures `wp-10-3-fairs-390.png` and `wp-10-3-fairs-asked-390.png`.
+- **Small companies in CORDIS mostly have no website there** (102 of 119 rows on that day): they are listed as "no website found" and get no draft.
+- **Tests changed on purpose:** lists and counts of tables, hooks, gates and action IDs (AG-9); the unknown source of `radar/run.test.ts`; company names of the radar are level-3 headings.
+- **Not checked:** a run in a deployed Worker, a real exhibitor list, the new sentences by native speakers. Word lists make mistakes in both directions.
+- **Owner:** C41 in `docs/rebuild/OWNER-TASKS.md`; rows and sentences in `docs/roadmap/drafts/outreach.md`.
+
+### WP 8.1 and WP 8.2 landed after WP 5.2 and WP 10.5
+
+What holds only together:
+
+- **The order page of the customer** shows his own purchase order: number, term and file of the order accepted with it, also after `portal.po_terms` is off
+  again. Read as the customer; a second customer, partners and visitors get 404 or nothing. The result of the VAT check is in no answer of the area.
+- **Reorder** copies parts and files. It takes no quality document (4.5), surcharge, purchase order, payment term or VAT result; the old file does not fit the
+  new request. The same when the request is gone and only the items of the order are left: there such lines are known by their names (`realItems()`).
+- **One mail a day that asks for something:** the reorder reminder (4.4) really goes out since 8.1. It waits a day after a request for a rating, a question
+  about a case study (7.4) or about a lost quote (2.3), and none of them follows it within a day (`mailedRecently()`, `case-studies/eligible.ts`).
+- **Checked upload:** one copy in `workers/shared/src/storage/`, used by 2.6, 7.4, 8.2 and 10.1.
+- **Monday report:** an order whose VAT number needs a look comes before the setup steps of radar, outreach and content.
+- **Owner steps** are C39 (8.1) and C40 (8.2). **Migrations** follow those of WP 5.2: 0373 to 0377. **Deploy:** 25 Dec, ops `c67e7c5c`, site `60ab8448-6c41-46d6-931d-cad489ce39cb`; ops first, then site.
+- **Checked:** `workers/ops/test/customer-area/with-purchase.test.ts` runs both with every switch on, and off. A wish for quality documents is not carried
+  into a reorder; the customer ticks it again.
+
+### WP 8.2 Purchase order and VAT check
+
+- **Flags, both off:** `portal.po_terms` (value `payment_days`, no default: it cannot be switched on without) and, separate, `portal.vat_check`
+  (optional `own_vat_number`, for a consultation number). They work alone. Off: no request from the portal, same page, same call.
+- **VAT check:** form per member state first; GB, CH, NO and other countries outside the register are marked "outside", whatever the billing country, XI is checked. Then
+  the REST service of the Commission (5 s), an answer kept 24 h (valid) or 1 h (not valid). The customer hears only "please check it" for a
+  wrong number and goes on with the next click. Outage, timeout, limit, blocked member state: he sees nothing.
+- **On the order:** the `order_created` event writes one row, the 10-minute dispatcher asks, again after 10 min to 24 h, for about four days; then
+  "did not answer". From the first silence on the card says "Look at the VAT number before the invoice" and the order stands under "Needs you" of the
+  Monday report, as a wrong number does, until an answer comes or somebody pressed "I have looked at it". The owner gets a message for a wrong
+  number and after the four days, not for every short outage. "Check again" without an answer changes nothing and says so. This covers acceptance on the portal and orders staff create.
+- **No price, VAT rate or status changes.** Today's rule (`vatTreatment`: 0 % with a number of another member state) does not look at the result.
+- **Purchase order:** for customers whom staff allowed on the request page. **"Paid" is recorded nowhere**, so it cannot be read; the card shows
+  the number of orders and a person decides. The server refuses a customer without an order that is not cancelled, so a first order
+  is always paid as usual. `quote_accept` checks flag, customer, orders, term, number and file again and writes the
+  terms in the batch of the order. A repeat with the same terms gives the same order, with others a refusal.
+- **Number:** 40 characters, letters, digits, spaces and `. / _ # -`. **File:** PDF or picture by content, 10 MB, five per request, private; staff and that
+  customer only, always a download; deleted after 7 days when no order uses it. Partners see none of it.
+- **Where it shows:** card on request and order, order confirmation (14 languages), order PDF of the dashboard. There is no invoice generator
+  here: whoever writes the invoice takes number and term from the order. The two staff pages ask the function with the flags off as well. "Create Order" by staff has no field for a PO number.
+- **Kept:** result, date and consultation number with the order; name and address of the register 30 days, for staff only.
+- **Migrations:** three (five new tables, two flags). **Deploy:** 25 Dec, ops `c67e7c5c`, site `60ab8448-6c41-46d6-931d-cad489ce39cb`; ops first (migrations, function, acceptance), then site.
+- **Checked:** the real service with the public number of one large company, the documented test service and the status page (28 areas,
+  no GB); every error code with a stand-in; chromium at 390 and 1280 px with a stubbed backend: [portal](screenshots/wp-8-2-portal-390.png),
+  [staff](screenshots/wp-8-2-staff-390.png) (taken before the last line of the staff card became "Orders of this customer").
+- **Not checked:** the table of forms on the Commission's page (it needs a browser; the forms are the known ones), the service from a
+  deployed Worker, a real order mail, translations by native speakers. The Commission publishes no numeric limits.
+- **Known:** in Hungarian the quote page is 4 px too wide at 390 px, with the flags off as well.
+- **Tests changed on purpose:** lists and counts of flags, tables, functions, RPCs and flag revisions.
+- **Owner:** `OWNER-TASKS.md` C40; privacy text in `drafts/privacy-vat-check.md`.
+
+### WP 8.1 Customer area
+
+- **Pages** (flag on): `/customer/orders/<id>` with the steps, dates, "e-mail sent to you on", carrier, released photos, parts and "Reorder";
+  `/customer/parts` with one entry per exact file, files, last price and where it was used; "Orders" lists the orders themselves. 14 languages.
+- **Own rows only:** the function `customer-area` reads as the customer under the row policies, also for staff and partners. A foreign order, photo or
+  part answers like one that does not exist. Answers carry named fields: no partner, cost, margin, note, unsent quote or hash.
+- **Steps** come from the status events and the state of the order. A mail counts only when it was sent. An old order without events shows the step without a date.
+- **Photos:** none is visible by itself. Staff press "Show in portal" on the order page, for a photo that is already approved.
+- **Last price:** from the customer's order or a sent quote, with day and quantity and "not an offer". When staff mark a request as sent, its prices are kept in
+  `quote_sent_prices` (also while the flag is off), so a later change, a refusal or "Mark as Received" does not touch them. A quote sent by hand before this
+  deploy has no such row: its price shows only while the request is not changed again. A price for a choice of several quantities or one that
+  fits no single file is not shown.
+- **Old files:** no backfill. Only files of customers with an account are read, 10 a tick by the job `part_hashes`, and 10 more when a customer opens
+  his library; the page says that files are still being added. Files over 100 MB or only in the old store are written down as not available and never tried again.
+- **Reorder:** a new request through `create_public_rfq`, from the parts of the order without any price (`partsWithoutPrices()`), files copied. One per order
+  within 14 days while it is open, also on a double click; at most 10 a day per account, deleted ones included. The messages go out before the files are copied;
+  the dispatcher sends or copies what was cut off. When the request is deleted, its file copies are removed within minutes. Staff see "Reorder of PO-..., please quote fast" in the mail and on Telegram,
+  a badge in the list and a card on the request, with the number of files that could not be copied.
+- **Reminder of WP 4.4** links to the order page. Flag off, or no account and sign-in by link off: it stays `prepared` as before. A card that waits
+  while the flag is switched off is not sent. A sign-in link asked for from an order page leads back to it.
+- **Checked:** tests for a second customer, a partner, staff, an anonymous visitor, guessed ids and paths, double click, flag off, file copies and hashes (D1 in
+  SQLite, storage in memory). Chromium with a stubbed server: the three pages in 14 languages at 390 px and in English at 1280 px, no sideways scrolling;
+  Reorder by keyboard, two presses, one request.
+- **Not checked:** real files in R2, a real mail, the pages against a running Worker, the translations by native speakers.
+- **Flag:** `portal.customer_area`, off. **Owner steps:** C39. **Migrations:** two, the tables `rfq_file_hashes`, `reorders` and `quote_sent_prices` with the column
+  `order_photos.customer_released_at`, and the flag row. Additive. **Deploy:** 25 Dec, ops `c67e7c5c`, site `60ab8448-6c41-46d6-931d-cad489ce39cb`; ops first, then site.
+
+### WP 5.2 and WP 10.5 landed after WP 10.2 and WP 7.4
+
+What holds only together:
+
+- **Head of a page:** the tags of the calculators, the drawing check, the bend data and the call button are written side by side; each only while its switch is on.
+  With all of them off every page is as before.
+- **Calls from the browser as source of topics (7.1):** their notes are read like those of a telephone call. **Contacts (6.2):** a caller who gave an address or
+  a company is left out of outreach; without a number there is nothing else to compare.
+- **Deploy:** `data/` in `cf-deploy-main.yml` only decides that ops is deployed; migrations still depend on `workers/ops/migrations/` alone, and ops runs once before the site.
+- **Owner steps** are C37 (5.2) and C38 (10.5); the telephone assistant is C34. The line for the number in the structured data is F-23 in FACTS.md.
+  **Migrations** follow those of WP 10.2. **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site.
+
+### WP 10.5 Bend data for CAD programs
+
+- **Page** `/en/tools/bend-data` (own address in 14 languages): table, how to use the files, and downloads per material: SolidWorks (.xlsx), Inventor (CSV),
+  FreeCAD (CSV); for all materials PDF chart, CSV and JSON. All are made from `data/bend-rules.json` when asked for; nothing generated is committed. Each
+  carries name, version, date and page address. The files are in English; page and PDF are in the visitor's language.
+- **Off twice:** `site.bend_data` cannot be switched on while the source file is an example or has a problem, and page, downloads, PDF, sitemap and menus ask the
+  file again. Then everything answers 404, even with the flag on. The file in the repo is an example.
+- **The owner's values:** a table with the columns of `data/bend-rules-template.csv`, then `npm run bend-data -- <table.xlsx|.csv>`. It checks and
+  writes, or names every problem by row and changes nothing. One of K-factor and deduction is enough. `--preview <folder>` writes the downloads.
+- **Refused:** K-factor not above 0 or above 0.5; a deduction that does not fit radius, thickness and K-factor; an outside leg shorter than radius plus
+  thickness or than 0.6 times the V opening (usual charts say about 0.7; rounded die edges allow a little less); a die narrower than the bend; names that start
+  like a formula; in Excel a material or tool stored as a number, and a material number without four decimals (1.4310 becomes 1.431).
+- **Equal to the calculator of WP 7.6** (tests): SolidWorks and Inventor files to 0.0001 mm, table with its rounded deduction to 0.03 mm (stated on the page).
+- **Sources, 25 Dec 2026.** SolidWorks 2026 help, [Sheet Metal Gauge Tables](https://help.solidworks.com/2026/english/solidworks/sldshellutils/c_sheet_metal_gauge_tables.htm),
+  [Bend Table](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Table_Overview.htm), [K-Factor](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm);
+  its text could not be opened again for the final check, only search extracts (interpolation, formula, ascending order in the 2018 edition). The cells were compared with the picture
+  of the program's own sample at [MECAD](https://faq.mecad.co.za/knowledge/sheetmetal-setting-up-custom-bend-tables): same labels and order, there one row lower. Inventor 2026 help,
+  [To Work with Bend Tables](https://help.autodesk.com/cloudhelp/2026/ENU/Inventor-Help/files/GUID-48045F68-14D4-4861-9200-50EE59913FD4.htm). FreeCAD: README and `SheetMetalLookup.py` of the
+  [SheetMetal workbench](https://github.com/shaise/FreeCAD_SheetMetal) (external sheets since 0.8.25).
+- **Not confirmed:** no file was opened in SolidWorks, Inventor or FreeCAD. That SolidWorks takes .xlsx is said by two resellers
+  ([CADimensions](https://knowledge.cadimensions.com/knowledge/how-do-i-create-gauge-tables-in-solidworks), MECAD), not by the help; the page says how to save as .xls.
+  Inventor's own .txt format is shown only by an example, so the page offers CSV to paste and says why; it ends at 90 degrees, because the help does not say how legs are measured above.
+- **Checked:** tests of files, page, PDF, switch, sitemap and command; the Excel file opened in LibreOffice; the built site in Chromium with test values and stubbed
+  endpoints: en, de, hu, fi, pl at 390 px, fr at 320, en at 1280, no sideways scrolling, off = 404 page (`screenshots/wp-10-5-bend-data-390.png`).
+- **Not checked:** the 13 translations by native speakers; a real edge cache for the PDF.
+- **Tests changed on purpose:** counts of flags and revisions; the page flags are read with one more name in the same KV read.
+- **Flag:** `site.bend_data` off. **Migration:** one (flag row). **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site. A change of `data/` now deploys ops too. **Owner:** C38.
+
+### WP 5.2 Call button on the site
+
+- **Changed:** with the switch on, "Call us now" takes the place of the telephone link in the dark bar of the header and opens a small panel; the contact page has
+  the same block at the top of "Direct contact", also in the HTML for crawlers. Who answers (a person or the AI assistant) stands before the number. 14 languages, no opening hours.
+- **Number:** only the one entered in the switch; without a valid one, or without a word on who answers, it refuses, also with "(0)" in it. The assistant's own number always says "AI assistant", and nothing is shown while an assistant that should answer is off or the record of `agent.voice` cannot be read.
+- **Browser call** (setting "Also offer a call from: browser"; needs `agent.voice` on, the access for it and Turnstile): notice, then "Agree and call". Only after that click: microphone, SDK, robot check, token, connection. "Hang up" stays in sight on every page. A blocked or missing microphone and every failure point to the number. A lost connection during the call is left to the SDK, which reconnects or ends it.
+- **Token:** lives for the longest call plus 2 minutes; no incoming calls; the only grant is our own application, whose answer never dials. It is good for one call that starts within 2 minutes; a second use hears the busy signal.
+- **Limits:** 5 tokens per visitor and day, 30 a day, at most half of the calls of an hour (telephones keep the rest), one call at a time (one that never connected blocks for a minute), none when the monthly cap of the assistant is reached.
+- **Webhook of WP 5.1:** takes `client:` callers without a number; ignores what the browser writes into `To`; page language from a fixed list (de and it, all others start in English). Staff read "Browser call from the website".
+- **Headers:** `microphone=()` becomes `microphone=(self)` only on pages that offer the browser call. The Content-Security-Policy has only `frame-ancestors`: no change.
+- **Flag:** `site.call_button`, off, no number. Off: pages byte for byte as before (test), `POST /api/call` answers as an unknown address. **Migrations:** two (table `phone_web_grants` and column `phone_calls.source`; the flag, data only). **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site.
+- **SDK:** `@twilio/voice-sdk` 2.19.2, Apache-2.0, served by us (`public/licenses/twilio-voice-sdk.txt`) as a chunk of its own, 52 KB gzip, loaded by the click. Entry 205 of 250 KB. Read on 24 and 25 December:
+  [SDK](https://www.twilio.com/docs/voice/sdks/javascript), [device](https://www.twilio.com/docs/voice/sdks/javascript/twiliodevice), [access tokens](https://www.twilio.com/docs/iam/access-tokens).
+- **Structured data:** unchanged; FACTS.md allows no new number (F-23 pending).
+- **Checked:** tests of shared, ops, site, frontend; Chromium at 390 and 1280 px with a built site, a fake microphone and stubbed answers: header height and page position the same with and without the button, no request before the click.
+- **Also corrected:** two tests in `scripts/phase7/test` still expected 29 flags; they were red before this package.
+- **Not checked:** a real call, and the SDK against the real service. Not in its documentation, so to be seen in the test call: what `To` and `ApplicationSid` hold for a browser call, and whether a running call survives the end of its token (it lives longer than the call for that reason). Translations not read by native speakers. The 404 page and the login page keep the old telephone link.
+- **Owner:** C37; draft `docs/roadmap/drafts/privacy-call-button.md`.
 
 ### WP 10.2 and WP 7.4 landed after WP 7.1 and WP 5.1
 
@@ -511,7 +842,7 @@ What holds only together:
 - **Tender messages** follow the notification rules of 1.4 (`tender_found`); the radar itself only reports a failed run. **Times (UTC):** radar Mondays 04:50, before outreach (05:20).
 - **Checked upload** lives once, in `workers/shared/src/storage/checked-upload.ts`; the drawing check (10.1) and the sketches (2.6) use it through the site's file.
 - **Test made steady:** `article-additions.test.tsx` failed when reading the text files took longer than the two seconds an article waits for its lines. The page was right; the test now takes the limit out.
-- **Owner steps** are C35 (10.2) and C36 (7.4). **Migrations** follow those of WP 5.1. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C35 (10.2) and C36 (7.4). **Migrations** follow those of WP 5.1. **Deploy:** 25 Dec, ops `ee77322b`, site `f6fa66ea-6398-404e-9314-af1f26c0edda`; ops first, then site.
 
 ### WP 10.2 Contract-winner radar
 
@@ -532,7 +863,7 @@ What holds only together:
 - **Repaired:** `lib/connectors/ted.js` (request, fields, dates, values in other currencies no longer taken for euro); news feed kept as fallback, but
   TED answers it with an empty bot check from here. Bounds, and one notice = one row between country and EU scan: see Unflagged public changes.
 - **Flags:** `agent.lead_radar`, off, `value.sources` = `["ted_awards"]`; no AI cost. "Needs you" of the weekly report says when it has no country.
-- **Migrations:** three: table `radar_companies` (deleted after 180 days), the flag row, column `tenders.alerted_at`. Additive. **Deploy:** pending; microns-ops first, then the site.
+- **Migrations:** three: table `radar_companies` (deleted after 180 days), the flag row, column `tenders.alerted_at`. Additive. **Deploy:** 25 Dec, ops `ee77322b`, site `f6fa66ea-6398-404e-9314-af1f26c0edda`; microns-ops first, then the site.
 - **Checked:** TED service live on 25 Dec 2026, read only (field list, 162 award notices, repaired monitor search for eight countries); recorded
   notices of French, Finnish, Swedish, German and Belgian buyers as fixtures, without personal data; type checks; tests of data, flags, jobs, outreach,
   dashboard. Page in a browser at 390 and 1280 px with made-up rows: `wp-10-2-radar-390.png`.
@@ -560,7 +891,7 @@ What holds only together:
 - **Taking back:** all studies of the address are marked in one write, then taken offline one by one. The dispatcher repeats what was interrupted (one of several
   studies, an erased order, a cache that was not emptied) and removes photos and translations that arrive within 14 days afterwards.
 - **Flag:** `agent.case_studies` off, no value, cap 5 USD a month; it refuses without days and a stored English text. The weekly report lists its cost and open cards like the others.
-- **Migrations:** two (three tables; the flag row). **Deploy:** pending; microns-ops first, then the site.
+- **Migrations:** two (three tables; the flag row). **Deploy:** 25 Dec, ops `ee77322b`, site `f6fa66ea-6398-404e-9314-af1f26c0edda`; microns-ops first, then the site.
 - **Tests changed on purpose:** lists and counts of tables, flags, revisions, functions, hooks and senders; policy matrix.
 - **Checked:** the whole way over the real schema with a stubbed model and mailer; in Chromium at 390 px the answer pages in 13 languages (Norwegian not) with the draft text and a posted form
   against a local stand-in server, and the order block with stubbed answers (`screenshots/wp-7-4-answer-page-390.png`, `wp-7-4-order-panel-390.png`).
@@ -1365,7 +1696,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   the panel ("Customer wants no more requests") when a customer answers the request that way.
 - **Order numbers:** a partner can no longer write `orders.po_number` and `from_rfq_number` over REST (403), also with the flag off;
   no page did that.
-- **Reorder reminder:** recorded as `prepared`, not sent, until WP 8.1 builds its page.
+- **Reorder reminder:** recorded as `prepared`, not sent, until the page of WP 8.1 is switched on.
 - **Outside documents read:** Resend send API (Idempotency-Key 24 h and 256 characters, attachments 40 MB). Google and Trustpilot
   rules on choosing whom to ask were checked in search results only, not on their policy pages.
 - **Checked:** the status steps through the real REST write, queue consumer, drafts, sender and data plane on the migrated

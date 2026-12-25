@@ -12,8 +12,16 @@ export type EndpointId =
   | 'cad-compat'
   // /api/chat (roadmap WP 3.2, website assistant), sent by workers/site/src/api/chat.ts, never by the API router.
   | 'chat'
+  // /api/call (roadmap WP 5.2, call button), sent by workers/site/src/api/call.ts only.
+  | 'call'
   // /api/drawing-check (roadmap WP 10.1), sent by workers/site/src/api/drawing-check.ts, never by the API router.
-  | 'drawing-check';
+  | 'drawing-check'
+  // /api/bend-data (roadmap WP 10.5): the PDF chart, asked for by workers/site/src/bend-data.ts, never by the API router.
+  | 'bend-data'
+  // /api/addin-handover (roadmap WP 10.6), sent by workers/site/src/api/addin-handover.ts, never by the API router.
+  | 'addin-handover'
+  // The public MCP endpoint (roadmap WP 9.2), sent by workers/site/src/api/assistant-mcp.ts, never by the API router.
+  | 'assistant-quote';
 
 /** Set by ops on the authorize answer, read by the site gate at the callback. */
 export const GOOGLE_CONNECT_COOKIE = '__Host-mh-google-connect';
@@ -52,12 +60,16 @@ export interface OpsCall {
   /** agent flag and flags only: which of the names that the flag list looks for on microns-site (FlagNeed worker
    *  'site') are set there. Names only, never values. */
   siteNames?: string[];
-  /** chat only. ipKey: keyed hash of the visitor's network address and the day, never the address itself. verified:
+  /** chat and call only. ipKey: keyed hash of the visitor's network address and the day, never the address itself. verified:
    *  the Turnstile check of this request passed. */
   chat?: { ipKey: string; verified: boolean };
   /** drawing-check only. ipKey as for chat; the site has passed the Turnstile check before it calls. country: two-letter
    *  country of the visitor (request.cf.country), for a consent. */
   drawingCheck?: { ipKey: string; country: string | null };
+  /** addin-handover only. ipKey as for chat. */
+  addinHandover?: { ipKey: string };
+  /** assistant-quote only. ipKey as for chat: of the caller, which is usually a server of the AI service. */
+  assistantQuote?: { ipKey: string };
 }
 
 export interface OpsApiRpc {

@@ -30,7 +30,7 @@ import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/type
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
 import { resolvePageType, localizedPath, localizedContentSlug, quoteRequestRedirectTarget } from '../../../../middleware/slugs';
 import { getMeta } from '../../../../middleware/meta';
-import { buildHreflangTags, rewriteHtml } from '../../../../middleware/inject';
+import { buildHreflangTags, escapeHtml, rewriteHtml } from '../../../../middleware/inject';
 import { articleSchema, breadcrumbSchema, organizationSchema, websiteSchemaFromRow } from '../../../../middleware/schema';
 import { articleSources, wordCountOf } from '../../../../middleware/articleExtras';
 import { blogIndexPath, blogCategoryPath, classifyArticleSlug, loadBlogData, parseBlogPage, relatedArticles, usableImage } from '../../../../middleware/blog';
@@ -49,7 +49,10 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
+import { bendData } from '../../../../middleware/bend-data/source';
+import { renderBendData } from '../../../../middleware/renderers/bendData';
 import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
+import { renderReplacementParts } from '../../../../middleware/renderers/replacementParts';
 import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
@@ -69,6 +72,8 @@ import { isClientRoute } from './clientRoutes';
 import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
+import { callHead, readCallOffer, withMicrophone } from '../call-offer';
+import { withCallBlock } from '../../../../middleware/renderers/callBlock';
 import { readTools, toolsHead } from '../tools';
 import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from '../og/card';
 export { FLAG_READ_TIMEOUT_MS, fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
@@ -235,8 +240,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
     // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
     // The website assistant (roadmap WP 3.3) likewise: a tag in the head while its switch is on, else nothing.
+    // And what the call button offers (roadmap WP 5.2): null while site.call_button is off.
     // And the number of the WhatsApp link (roadmap WP 9.1): null while site.whatsapp_link is off.
-    const [shell, tools, assistant, whatsapp] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readWhatsapp(env, url)]);
+    const [shell, tools, assistant, call, whatsapp] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readCallOffer(env, url), readWhatsapp(env, url)]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -483,14 +489,21 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
       case 'tools-index':
       case 'tool-detail':
-      case 'drawing-check': {
+      case 'drawing-check':
+      case 'bend-data':
+      case 'replacement-parts': {
         // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
-        // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check.
+        // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check,
+        // the bend data (WP 10.5) with site.bend_data and its source file, "Part no longer available?" (WP 10.7) with site.replacement_parts.
         // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
-        const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null) : renderToolRoute(route, tools);
+        const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null)
+          : route.type === 'bend-data' ? (tools.bendData ? renderBendData(route.lang, bendData()!, tools.live) : null)
+          : route.type === 'replacement-parts' ? (tools.replacementParts ? renderReplacementParts(route.lang) : null)
+          : renderToolRoute(route, tools);
         if (!rendered) {
           const missing = notFoundResponse(shell, route.lang);
-          if (!tools.failed) return missing;
+          // An example file is no outage: the page does not exist, whatever the flag says.
+          if (!tools.failed || (route.type === 'bend-data' && !bendData())) return missing;
           missing.headers.set('Retry-After', '120');
           missing.headers.set('Cache-Control', 'no-store');
           return new Response(missing.body, { status: 503, headers: missing.headers });
@@ -622,6 +635,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
     const toolLinks = toolMenuLinks(route.lang, tools);
     if (toolLinks.length > 0 && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, educationPath(route.lang), toolLinks);
+    if (call && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withCallBlock(bodyHtml, route.lang, call);
     if (whatsapp && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withWhatsappBlock(bodyHtml, route.lang, whatsapp);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
@@ -629,8 +643,9 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).
-    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + whatsappHead(whatsapp);
-    if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}  </head>`);
+    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + callHead(call) + whatsappHead(whatsapp);
+    const rules = route.type === 'bend-data' && tools.bendData ? `  <meta name="mh-bend-rules" content="${escapeHtml(JSON.stringify(bendData()))}" />\n` : '';
+    if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}${rules}  </head>`);
 
     return new Response(modifiedHtml, {
       status: 200,
@@ -638,6 +653,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Seo-Source': seoSource,
+        ...withMicrophone(call),
       },
     });
   }

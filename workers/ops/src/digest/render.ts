@@ -21,10 +21,10 @@ import { DIGEST_TARGET_LANGS, divRound, fixed, toMicro, type DigestMetrics } fro
 import type { StuckReport } from './stuck';
 
 /** The sections made of figures. */
-const FIGURE_SECTIONS = ['pipeline', 'quotes', 'orders', 'agents', 'costs', 'content', 'collectors', 'marketing', 'mail_forms', 'site', 'directories', 'stuck'] as const;
+const FIGURE_SECTIONS = ['pipeline', 'quotes', 'orders', 'agents', 'costs', 'content', 'collectors', 'marketing', 'mail_forms', 'site', 'directories', 'replacement', 'stuck'] as const;
 export const DIGEST_SECTIONS = ['needs_you', 'summary', ...FIGURE_SECTIONS] as const;
-/** The sections of one report: supplier directories (WP 6.3) only once there is an entry. */
-export const sectionsOf = <T extends string>(all: readonly T[], a: DigestAdditions): T[] => all.filter((x) => x !== 'directories' || Boolean(a.directories));
+/** The sections of one report: supplier directories (WP 6.3) only once there is an entry, replacement parts (WP 10.7) only in a week with a request. */
+export const sectionsOf = <T extends string>(all: readonly T[], a: DigestAdditions): T[] => all.filter((x) => (x !== 'directories' || Boolean(a.directories)) && (x !== 'replacement' || Boolean(a.replacement)));
 export type DigestSection = (typeof DIGEST_SECTIONS)[number];
 
 export interface FigureRow {
@@ -116,6 +116,10 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
     add('directories', 'listed (now)', a.directories.listed);
     add('directories', 'listed, but gone or without our address (now)', a.directories.lost);
   }
+  if (a.replacement) {
+    add('replacement', 'requests received', a.replacement.received);
+    add('replacement', 'need a drawing and a person\'s check', a.replacement.person);
+  }
   return rows;
 }
 
@@ -196,6 +200,7 @@ const SECTION_TITLES: Record<DigestSection, string> = {
   mail_forms: 'Mail and forms',
   site: 'Site check',
   directories: 'Supplier directories',
+  replacement: 'Replacement parts',
   stuck: 'Stuck items',
 };
 

@@ -49,6 +49,11 @@ SELECT 'directories', f.figure, CAST(f.n AS TEXT) FROM (
   UNION ALL SELECT 'listed, but gone or without our address (now)', (SELECT count(*) FROM "directory_listings" WHERE "status" = 'listed' AND "link_state" IN ('gone', 'no_link'))
 ) AS f WHERE EXISTS (SELECT 1 FROM "directory_listings")
 UNION ALL
+SELECT 'replacement', f.figure, CAST(f.n AS TEXT) FROM (
+  SELECT 'requests received' AS figure, (SELECT count(*) FROM "replacement_requests", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
+  UNION ALL SELECT 'need a drawing and a person''s check', (SELECT count(*) FROM "replacement_requests", win WHERE "safety" <> 'no' AND "created_at" >= win.s AND "created_at" < win.e)
+) AS f WHERE EXISTS (SELECT 1 FROM "replacement_requests", win WHERE "created_at" >= win.s AND "created_at" < win.e)
+UNION ALL
 SELECT 'stuck', 'runs running or waiting > 48 h (now)', CAST(count(*) AS TEXT)
   FROM "agent_runs"
   WHERE "status" IN ('running', 'waiting_human') AND NOT ("agent" IN ('drafts', 'order_status') AND "status" = 'waiting_human')

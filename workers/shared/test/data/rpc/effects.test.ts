@@ -35,6 +35,18 @@ describe('new requests', () => {
     }
   });
 
+  it('only the server links a request to a call of the quote tool for AI assistants, once (roadmap WP 9.2)', async () => {
+    const { w } = world();
+    const id = '50000000-0000-4000-8000-000000000001';
+    await w.insert('assistant_requests', [{ id, day: '2026-01-01', ip_key: 'k', content_key: 'c', created_at: w.now.toISOString() }]);
+    const send = async (ctx?: ReturnType<World['ctx']>) => ((await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, assistant_request: id } }, ctx)) as Array<{ id: string }>)[0].id;
+    await send(w.ctx(ANON));
+    expect(w.rows('assistant_requests')[0].rfq_id).toBeNull();
+    const first = await send();
+    await send();
+    expect(w.rows('assistant_requests')[0].rfq_id).toBe(first);
+  });
+
   it('a refused request reports nothing; a failing or throwing host never fails the call', async () => {
     const { w, seen } = world();
     await attempt(() => w.rpc('create_public_rfq', { p_payload: {} }, w.ctx(ANON), 'rest'));
@@ -165,6 +177,28 @@ describe('retention', () => {
     await w.insert('radar_companies', [row('old', 181), row('new', 179)]);
     await w.rpc('agent_retention_purge', {});
     expect(w.rows('radar_companies').map((r) => r.company_name)).toEqual(['new']);
+  });
+
+  it('the purge deletes a fair 30 days after its last day, with its companies and only them; deleting a fair by hand does the same (roadmap WP 10.3)', async () => {
+    const { w } = world();
+    const day = (n: number) => new Date(w.now.getTime() + n * 86_400_000).toISOString();
+    const ids = ['0f000000-0000-4000-8000-000000000001', '0f000000-0000-4000-8000-000000000002', '0f000000-0000-4000-8000-000000000003'];
+    await w.insert('radar_fairs', [-31, -29, 60].map((n, i) => ({ id: ids[i], name: `F${i}`, place: 'Lyon', country: 'FR', starts_on: day(n - 2).slice(0, 10), ends_on: day(n).slice(0, 10) })));
+    const row = (name: string, source: string, ref: string, days: number) => ({ source, source_ref: ref, company_name: name, company_key: name, country: 'FR', created_at: day(-days) });
+    await w.insert('radar_companies', [row('over', 'fairs', ids[0], 5), row('waits', 'fairs', ids[1], 200), row('soon', 'fairs', ids[2], 1), row('grant', 'grants', ids[0], 5)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('radar_fairs').map((r) => r.name).sort()).toEqual(['F1', 'F2']);
+    expect(w.rows('radar_companies').map((r) => r.company_name).sort()).toEqual(['grant', 'soon', 'waits']);
+    await w.remove('radar_fairs', { id: ids[2] });
+    expect(w.rows('radar_companies').map((r) => r.company_name).sort()).toEqual(['grant', 'waits']);
+  });
+
+  it('the purge deletes calls of the quote tool for AI assistants after 30 days, not their requests (roadmap WP 9.2)', async () => {
+    const { w } = world();
+    const row = (key: string, days: number) => ({ id: crypto.randomUUID(), day: '2026-01-01', ip_key: 'k', content_key: key, created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('assistant_requests', [row('old', 31), row('new', 29)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('assistant_requests').map((r) => r.content_key)).toEqual(['new']);
   });
 
   it('the purge clears the excerpts of model answers after 90 days and deletes the rows after 13 months (roadmap WP 9.3)', async () => {

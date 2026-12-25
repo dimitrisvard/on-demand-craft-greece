@@ -5,6 +5,7 @@
 //   file      GET   signed partner link (k, exp, sig) here; staff preview -> handleStaffFile
 //   status, flag, flags, contacts, calls, chat-questions, directories, start -> src/routes/agent-admin.ts
 //   partner-cost  POST  staff -> src/routes/partner-cost.ts
+//   radar-fairs   POST  staff -> src/routes/radar-fairs.ts
 // Answers are JSON with Cache-Control: no-store (file: the object stream). Errors use {"error": <AgentApiError>}.
 //
 // Rules
@@ -30,6 +31,7 @@ import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { handleCalls, handleChatQuestions, handleContacts, handleDirectories, handleFlag, handleFlags, handleStaffFile, handleStart, handleStatus } from './agent-admin';
 import { handlePartnerCost } from './partner-cost';
+import { handleRadarFairs } from './radar-fairs';
 
 /** Function path of every action: /api/agent/<action>. */
 export const AGENT_ROUTE = '/api/agent/*';
@@ -49,6 +51,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   start: 'POST',
   file: 'GET',
   'partner-cost': 'POST',
+  'radar-fairs': 'POST',
 });
 
 export const FILE_LINK_INFO = 'microns-file-link-v1';
@@ -242,6 +245,8 @@ export function createAgentHandler(portsFor: (env: OpsEnv) => Ports = (env) => m
         return handleStart(c);
       case 'partner-cost':
         return handlePartnerCost(c, portsFor(c.env));
+      case 'radar-fairs':
+        return handleRadarFairs(c, portsFor(c.env));
     }
   };
 }

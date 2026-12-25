@@ -10,6 +10,8 @@
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
 //   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
 //           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
+//   replacement  requests of the page "Part no longer available?" (WP 10.7) of the reported week, and those that need a
+//           drawing and a person's check. Left out in a week without one.
 //   ai_visibility  answers of the newest measurement of WP 9.3, at most VISIBILITY_DAYS old (now): how many, how many name us,
 //           the best place, day and models, and how many answers the run had planned (from its output). Only while its switch is on; null without an answer, so the line is left out.
 //
@@ -30,6 +32,7 @@
 //                 the newest Search Console report (WP 7.2) says that Google wants to be connected;
 //                 the newest run of the daily shortlist (WP 6.2) was refused by the mailbox or by a missing entry;
 //                 the radar (WP 10.2) has no country to look in, or nobody to ask for the headcount of its companies
+//                 an order whose VAT number is wrong or could not be checked, and nobody has looked at it (WP 8.2)
 //               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
@@ -37,6 +40,7 @@
 //     the title of a card and the parts of a request are read or compared here and stay here.
 //   - Needs that only microns-site can answer (worker 'site') are skipped: this Worker does not know them.
 
+import { needsPerson } from '../../../shared/src/business/replacement-part';
 import { outreachStateText } from '../../../shared/src/business/outreach';
 import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
@@ -57,6 +61,7 @@ import { ownRequests } from '../marketplace/store';
 import { ORDER_FLAG } from '../orders/facts';
 import { STATUS_AGENT } from '../orders/status-card';
 import { siteFindings, type SiteFindingsSummary } from '../site-findings/repair';
+import { flaggedOrders, VAT_FLAG } from '../vat/index';
 import { XOMETRY_AGENT, XOMETRY_FLAG } from '../xometry/tick';
 import { readAll, type DigestWindow } from './collect';
 import { WAITS_BY_NATURE } from './stuck';
@@ -92,6 +97,8 @@ export interface DigestAdditions {
   site: SiteFindingsSummary;
   /** Missing in a result stored before WP 6.3. */
   directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
+  /** Missing in a result stored before WP 10.7. */
+  replacement?: { received: number; person: number } | null;
   /** Missing in a result stored before WP 9.3. */
   ai_visibility?: { answers: number; /** null = the run left no figures: it did not end. */ planned: number | null; named: number; best_position: number | null; asked_on: string; models: string[] } | null;
   needs_you: NeedItem[];
@@ -147,6 +154,12 @@ export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Pr
     proposed: rows.filter((r) => inWeek(r.created_at)).length, submitted: rows.filter((r) => inWeek(r.submitted_at)).length,
     listed: listed.length, lost: listed.filter((r) => r.link_state === 'gone' || r.link_state === 'no_link').length,
   };
+}
+
+export async function collectReplacement(db: Db, w: DigestWindow): Promise<DigestAdditions['replacement']> {
+  // One row per request, keyed by it (readAll() needs an id).
+  const rows = await db.select<Row>('replacement_requests', { columns: 'rfq_id,safety', filters: [['created_at', 'gte', w.start], ['created_at', 'lt', w.end]], limit: 1000 });
+  return rows.length === 0 ? null : { received: rows.length, person: rows.filter((r) => needsPerson(r.safety)).length };
 }
 
 export async function collectAiVisibility(db: Db, now: Date): Promise<DigestAdditions['ai_visibility']> {
@@ -309,6 +322,9 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
+  // Roadmap WP 8.2: the order went on, but its invoice needs a person who looks at the number.
+  const vat = flags.on.has(VAT_FLAG) ? await flaggedOrders(db) : [];
+  if (vat.length > 0) return { rule: 'blocked', text: `Look at the VAT number of ${vat.length === 1 ? 'an order' : `${vat.length} orders`} before the invoice: it is wrong or could not be checked`, path: `/dashboard/orders/${vat[0].order_id}` };
   const radar = flags.on.has('agent.lead_radar') ? await radarLacks(db) : null;
   if (radar) return { rule: 'blocked', text: radar, path: '/dashboard/settings' };
   const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
@@ -329,6 +345,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
     directories: await collectDirectories(db, w, now),
+    replacement: await collectReplacement(db, w),
     ai_visibility: flags.on.has(AI_VISIBILITY_FLAG) ? await collectAiVisibility(db, now) : null,
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };

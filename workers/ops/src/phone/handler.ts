@@ -17,6 +17,9 @@
 //   - Limits: more calls of one number than allowed hear the busy signal; more calls in an hour than allowed, and any
 //     failure here, hear a fixed sentence in their language, and the alert "Missed call" goes out. A call over the limit
 //     of the hour is a missed call in the inbox; the alert is sent for the first of an hour only.
+//   - A call from the browser (roadmap WP 5.2, web-call.ts) has From = "client:<identity>" and no number: it needs a grant that is
+//     used up with it, else the busy signal. Its field `lang` (page language) only chooses from a fixed list. It counts in
+//     the limit of the hour.
 //   - Nothing of the form is logged. The number is stored in phone_calls only.
 //   - Only answers to incoming calls: there is no code that calls anybody.
 
@@ -36,6 +39,7 @@ import { isRecordingSid, keepRecording } from './recording';
 import { isSigned } from './signature';
 import { PHONE_TEXTS } from './texts';
 import { connectCall, hangUp, rejectCall, sayAndHangUp } from './twiml';
+import { claimWebCall, webIdentity, webLanguage } from './web-call';
 
 const FORM_MAX = 64 * 1024;
 const CALL_SID = /^CA[0-9a-zA-Z]{8,64}$/;
@@ -87,19 +91,23 @@ export async function handleVoice(request: Request, env: OpsEnv, ctx: Pick<Execu
 
 async function incoming(request: Request, env: OpsEnv, ctx: Pick<ExecutionContext, 'waitUntil'>, account: VoiceAccount, settings: VoiceSettings, d: VoiceDeps): Promise<Response> {
   const form = await signedForm(request, account);
-  if (!form || phoneNumber(form.get('To')) !== settings.number || (form.get('Direction') ?? 'inbound') !== 'inbound') return notFound();
+  const web = webIdentity(form?.get('From') ?? null);
+  // What a browser call has in To is not documented, and a visitor could write there what he likes: it is not looked at.
+  if (!form || (web === null && phoneNumber(form.get('To')) !== settings.number) || (form.get('Direction') ?? 'inbound') !== 'inbound') return notFound();
   const sid = form.get('CallSid') as string;
   const caller = phoneNumber(form.get('From'));
-  const lang = languageOfNumber(caller);
+  const lang = web === null ? languageOfNumber(caller) : webLanguage(form.get('lang'));
+  const source = web === null ? null : 'web';
   const refuse = (work: Promise<void>): Response => {
     ctx.waitUntil(work);
     return xml(sayAndHangUp(lang, PHONE_TEXTS[lang].failure));
   };
-  const missed = (reason: EndReason, key: string): Promise<void> => announce({ env, ports: d.ports }, { type: 'call_missed', caller, language: lang, reason, key });
+  const missed = (reason: EndReason, key: string): Promise<void> => announce({ env, ports: d.ports }, { type: 'call_missed', caller, source, language: lang, reason, key });
   let begun: { ok?: unknown; reason?: CallRefusal; call_id?: string; language?: string; first?: boolean } | null;
   try {
+    if (web !== null && !(await claimWebCall(env, d.ports.db, web, sid, form.get('ApplicationSid')))) return xml(rejectCall());
     begun = await d.ports.db.rpc('phone_call_begin', {
-      p_call_sid: sid, p_number_key: await numberKey(account, caller), p_caller: caller, p_language: lang, p_limits: { calls_per_hour: settings.calls_per_hour, calls_per_number: settings.calls_per_number },
+      p_call_sid: sid, p_number_key: await numberKey(account, caller), p_caller: caller, p_language: lang, ...(source ? { p_source: source } : {}), p_limits: { calls_per_hour: settings.calls_per_hour, calls_per_number: settings.calls_per_number },
     });
     if (begun?.ok !== true && !begun?.reason) throw new Error('phone_call_begin: unexpected answer');
   } catch {

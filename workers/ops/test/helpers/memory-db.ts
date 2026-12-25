@@ -116,7 +116,9 @@ export class MemoryDb implements Db {
     // The same for calls: test/phone/upkeep.test.ts.
     const phone_cleanup: MemoryRpcFn = () => ({ calls_deleted: 0 });
     const drawing_check_cleanup: MemoryRpcFn = () => ({ files: [], checks_deleted: 0, runs_closed: 0 });
-    this.rpcs = { ...(MEMORY_RPCS as Record<string, MemoryRpcFn>), chat_cleanup, phone_cleanup, drawing_check_cleanup, ...o.rpc } as Record<string, MemoryRpc>;
+    const addin_handover_cleanup: MemoryRpcFn = () => ({ due: [], deleted: 0 });
+    const purchase_cleanup: MemoryRpcFn = () => ({ files: [], files_deleted: 0, answers_deleted: 0 });
+    this.rpcs = { ...(MEMORY_RPCS as Record<string, MemoryRpcFn>), chat_cleanup, phone_cleanup, drawing_check_cleanup, addin_handover_cleanup, purchase_cleanup, ...o.rpc } as Record<string, MemoryRpc>;
     for (const [table, rows] of Object.entries(o.seed ?? {})) this.seed(table, rows);
   }
 

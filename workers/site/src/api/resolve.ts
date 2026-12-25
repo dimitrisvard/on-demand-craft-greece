@@ -134,6 +134,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   start: 'POST',
   file: 'GET',
   'partner-cost': 'POST',
+  'radar-fairs': 'POST',
 });
 
 /** True when the canonical spelling of the path is /api/agent or lies under /api/agent/. */
@@ -391,8 +392,12 @@ function resolveAction(endpoint: EndpointId, i: Input): Resolution {
     case 'agent':
     case 'cad-compat':
     case 'chat':
+    case 'call':
     case 'drawing-check':
-      // chat and drawing-check: src/api/<name>.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
+    case 'bend-data':
+    case 'addin-handover':
+    case 'assistant-quote':
+      // chat, call, drawing-check, addin-handover and assistant-quote: src/api/chat.ts, drawing-check.ts, addin-handover.ts, assistant-mcp.ts, bend-data: src/bend-data.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
       return { action: '#unknown', rawAction: undefined };
   }
 }

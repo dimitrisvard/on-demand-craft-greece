@@ -174,7 +174,7 @@ describe('the weekly run', () => {
   it.each([
     ['switched off', { enabled: false }, 'flag_off'],
     ['no source chosen', { value: {} }, 'no_sources'],
-    ['a source nobody knows', { value: { sources: ['grants'] } }, 'no_sources'],
+    ['a source nobody knows', { value: { sources: ['design_offices'] } }, 'no_sources'],
   ])('%s: no request, nothing stored', async (_, flag, outcome) => {
     setRadar(flag);
     notices = [award(1)];

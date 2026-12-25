@@ -137,6 +137,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Your order {number} is confirmed',
       intro: 'Thank you for your order. We have confirmed it under the number {number}.',
+      purchase_order: 'Your purchase order: {po}',
+      purchase_terms: 'Payment: by invoice, within {days} days',
     },
     order_in_production: {
       subject: 'Your order {number} is in production',
@@ -245,6 +247,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'We found this address on your website {site}. If you do not want to hear from us, reply with “no” and we will not write again. How we handle data: {link}',
       follow_up: 'I wrote to you recently about sheet metal and CNC parts for {company}. If this is of interest, a short reply or a drawing is enough. If not, you do not need to do anything: this is my last message.',
       won_contract: 'According to TED, the EU tender portal, {company} has won a contract: “{what}” ({where}).',
+      eu_project: 'According to CORDIS, the EU portal for research projects, {company} takes part in the project {project}.',
+      exhibits: '{company} is on the list of exhibitors of {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Result of your drawing check',
@@ -367,6 +371,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Vaše objednávka {number} je potvrzena',
       intro: 'Děkujeme za objednávku. Potvrdili jsme ji pod číslem {number}.',
+      purchase_order: 'Vaše číslo objednávky: {po}',
+      purchase_terms: 'Platba: na fakturu, splatnost {days} dní',
     },
     order_in_production: {
       subject: 'Vaše objednávka {number} je ve výrobě',
@@ -475,6 +481,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Tuto adresu jsme našli na vašem webu {site}. Pokud od nás nechcete dostávat zprávy, odpovězte „ne“ a už vám nenapíšeme. Jak zacházíme s údaji: {link}',
       follow_up: 'nedávno jste ode mě dostali zprávu ohledně plechových a CNC dílů pro {company}. Pokud vás to zajímá, stačí krátká odpověď nebo výkres. Pokud ne, nemusíte nic dělat: toto je moje poslední zpráva.',
       won_contract: 'Podle portálu TED, kde EU zveřejňuje veřejné zakázky, získala firma {company} zakázku: „{what}“ ({where}).',
+      eu_project: 'Podle portálu CORDIS, kde EU zveřejňuje výzkumné projekty, se {company} účastní projektu {project}.',
+      exhibits: '{company} je na seznamu vystavovatelů veletrhu {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Výsledek kontroly výkresu',
@@ -597,6 +605,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Din ordre {number} er bekræftet',
       intro: 'Tak for din ordre. Vi har bekræftet den under nummer {number}.',
+      purchase_order: 'Din indkøbsordre: {po}',
+      purchase_terms: 'Betaling: på faktura, senest {days} dage efter fakturadato',
     },
     order_in_production: {
       subject: 'Din ordre {number} er i produktion',
@@ -705,6 +715,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Vi fandt denne adresse på jeres hjemmeside {site}. Hvis I ikke ønsker at høre fra os, så svar “nej”, og vi skriver ikke igen. Sådan behandler vi data: {link}',
       follow_up: 'Jeg skrev for nylig til jer om pladedele og CNC-dele til {company}. Hvis det har interesse, er et kort svar eller en tegning nok. Hvis ikke, behøver I ikke gøre noget: dette er min sidste besked.',
       won_contract: 'Ifølge TED, EU’s udbudsportal, har {company} vundet en kontrakt: “{what}” ({where}).',
+      eu_project: 'Ifølge CORDIS, EU’s portal for forskningsprojekter, deltager {company} i projektet {project}.',
+      exhibits: '{company} står på listen over udstillere på {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Resultat af dit tegningstjek',
@@ -827,6 +839,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Ihr Auftrag {number} ist bestätigt',
       intro: 'Vielen Dank für Ihren Auftrag. Wir haben ihn unter der Nummer {number} bestätigt.',
+      purchase_order: 'Ihre Bestellnummer: {po}',
+      purchase_terms: 'Zahlung: auf Rechnung, innerhalb von {days} Tagen',
     },
     order_in_production: {
       subject: 'Ihr Auftrag {number} ist in Produktion',
@@ -935,6 +949,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Diese Adresse haben wir auf Ihrer Website {site} gefunden. Wenn Sie nichts von uns hören möchten, antworten Sie mit „Nein“, und wir schreiben Ihnen nicht mehr. So gehen wir mit Daten um: {link}',
       follow_up: 'vor Kurzem habe ich Ihnen wegen Blech- und CNC-Teilen für {company} geschrieben. Wenn das für Sie interessant ist, genügt eine kurze Antwort oder eine Zeichnung. Wenn nicht, brauchen Sie nichts zu tun: Das ist meine letzte Nachricht.',
       won_contract: 'Laut TED, dem EU-Portal für öffentliche Ausschreibungen, hat {company} einen Auftrag gewonnen: „{what}“ ({where}).',
+      eu_project: 'Laut CORDIS, dem EU-Portal für Forschungsprojekte, ist {company} am Projekt {project} beteiligt.',
+      exhibits: '{company} steht auf der Ausstellerliste der Messe {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Ergebnis Ihres Zeichnungschecks',
@@ -1057,6 +1073,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Su pedido {number} está confirmado',
       intro: 'Gracias por su pedido. Lo hemos confirmado con el número {number}.',
+      purchase_order: 'Su orden de compra: {po}',
+      purchase_terms: 'Pago: con factura, en un plazo de {days} días',
     },
     order_in_production: {
       subject: 'Su pedido {number} está en producción',
@@ -1165,6 +1183,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Hemos encontrado esta dirección en su sitio web {site}. Si no desea recibir mensajes nuestros, responda «no» y no volveremos a escribirle. Cómo tratamos los datos: {link}',
       follow_up: 'Hace poco le escribí sobre piezas de chapa y piezas CNC para {company}. Si le interesa, basta con una respuesta breve o un plano. Si no, no tiene que hacer nada: este es mi último mensaje.',
       won_contract: 'Según TED, el portal de contratación pública de la UE, {company} ha ganado un contrato: «{what}» ({where}).',
+      eu_project: 'Según CORDIS, el portal de la UE sobre proyectos de investigación, {company} participa en el proyecto {project}.',
+      exhibits: '{company} figura en la lista de expositores de {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Resultado de la revisión de su plano',
@@ -1287,6 +1307,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Tilauksesi {number} on vahvistettu',
       intro: 'Kiitos tilauksestasi. Olemme vahvistaneet sen numerolla {number}.',
+      purchase_order: 'Ostotilauksesi numero: {po}',
+      purchase_terms: 'Maksu: laskulla, maksuaika {days} päivää',
     },
     order_in_production: {
       subject: 'Tilauksesi {number} on tuotannossa',
@@ -1395,6 +1417,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Löysimme tämän osoitteen verkkosivustoltanne {site}. Jos ette halua viestejä meiltä, vastatkaa ”ei”, niin emme kirjoita uudelleen. Näin käsittelemme tietoja: {link}',
       follow_up: 'kirjoitin teille äskettäin ohutlevy- ja CNC-osista yritykselle {company}. Jos asia kiinnostaa, lyhyt vastaus tai piirustus riittää. Jos ei, teidän ei tarvitse tehdä mitään: tämä on viimeinen viestini.',
       won_contract: 'EU:n hankintaportaalin TEDin mukaan {company} on voittanut hankintasopimuksen: ”{what}” ({where}).',
+      eu_project: 'EU:n tutkimushankkeiden portaalin CORDISin mukaan {company} on mukana hankkeessa {project}.',
+      exhibits: '{company} on messujen {fair} näytteilleasettajien luettelossa ({where}).',
     },
     drawing_check: {
       subject: 'Piirustustarkistuksesi tulos',
@@ -1517,6 +1541,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Votre commande {number} est confirmée',
       intro: "Merci pour votre commande. Nous l'avons confirmée sous le numéro {number}.",
+      purchase_order: 'Votre bon de commande : {po}',
+      purchase_terms: 'Paiement : sur facture, sous {days} jours',
     },
     order_in_production: {
       subject: 'Votre commande {number} est en production',
@@ -1625,6 +1651,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Nous avons trouvé cette adresse sur votre site {site}. Si vous ne souhaitez plus recevoir de messages de notre part, répondez « non » et nous ne vous écrirons plus. Notre traitement des données : {link}',
       follow_up: 'Je vous ai écrit récemment au sujet de pièces de tôlerie et de pièces CNC pour {company}. Si cela vous intéresse, une courte réponse ou un plan suffit. Sinon, vous n’avez rien à faire : ceci est mon dernier message.',
       won_contract: 'Selon TED, le portail des marchés publics de l’UE, {company} a remporté un marché : « {what} » ({where}).',
+      eu_project: 'Selon CORDIS, le portail de l’UE sur les projets de recherche, {company} participe au projet {project}.',
+      exhibits: '{company} figure sur la liste des exposants du salon {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Résultat de la vérification de votre plan',
@@ -1747,6 +1775,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Visszaigazoltuk a(z) {number} számú rendelését',
       intro: 'Köszönjük a rendelését. A(z) {number} számon visszaigazoltuk.',
+      purchase_order: 'Az Ön megrendelésszáma: {po}',
+      purchase_terms: 'Fizetés: számla alapján, {days} napon belül',
     },
     order_in_production: {
       subject: 'Megkezdtük a(z) {number} számú rendelés gyártását',
@@ -1855,6 +1885,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Ezt a címet az Önök {site} weboldalán találtuk. Ha nem szeretnének levelet kapni tőlünk, válaszoljanak annyit, hogy „nem”, és nem írunk többet. Így kezeljük az adatokat: {link}',
       follow_up: 'Nemrég írtam Önöknek lemez- és CNC-alkatrészekről ({company}). Ha érdekli Önöket, elég egy rövid válasz vagy egy rajz. Ha nem, nincs teendőjük: ez az utolsó üzenetem.',
       won_contract: 'A TED, az EU közbeszerzési portálja szerint a(z) {company} szerződést nyert el: „{what}” ({where}).',
+      eu_project: 'A CORDIS, az EU kutatási projektjeinek portálja szerint a(z) {company} részt vesz a(z) {project} projektben.',
+      exhibits: 'A(z) {company} szerepel a(z) {fair} kiállítóinak listáján ({where}).',
     },
     drawing_check: {
       subject: 'A rajzellenőrzés eredménye',
@@ -1977,6 +2009,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Il Suo ordine {number} è confermato',
       intro: 'Grazie per il Suo ordine. Lo abbiamo confermato con il numero {number}.',
+      purchase_order: 'Il Suo ordine di acquisto: {po}',
+      purchase_terms: 'Pagamento: su fattura, entro {days} giorni',
     },
     order_in_production: {
       subject: 'Il Suo ordine {number} è in produzione',
@@ -2085,6 +2119,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Abbiamo trovato questo indirizzo sul vostro sito {site}. Se non desiderate ricevere nostri messaggi, rispondete «no» e non vi scriveremo più. Come trattiamo i dati: {link}',
       follow_up: 'di recente vi ho scritto a proposito di parti in lamiera e parti CNC per {company}. Se vi interessa, basta una breve risposta o un disegno. In caso contrario non dovete fare nulla: questo è il mio ultimo messaggio.',
       won_contract: 'Secondo TED, il portale degli appalti pubblici dell’UE, {company} si è aggiudicata un appalto: «{what}» ({where}).',
+      eu_project: 'Secondo CORDIS, il portale dell’UE sui progetti di ricerca, {company} partecipa al progetto {project}.',
+      exhibits: '{company} è nell’elenco degli espositori di {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Risultato del controllo del disegno',
@@ -2207,6 +2243,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Ordren din {number} er bekreftet',
       intro: 'Takk for ordren. Vi har bekreftet den med nummer {number}.',
+      purchase_order: 'Din innkjøpsordre: {po}',
+      purchase_terms: 'Betaling: på faktura, innen {days} dager',
     },
     order_in_production: {
       subject: 'Ordren din {number} er i produksjon',
@@ -2315,6 +2353,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Vi fant denne adressen på nettstedet deres {site}. Hvis dere ikke ønsker å høre fra oss, svar «nei», så skriver vi ikke igjen. Slik behandler vi data: {link}',
       follow_up: 'Jeg skrev nylig til dere om platedeler og CNC-deler til {company}. Hvis det er interessant, holder det med et kort svar eller en tegning. Hvis ikke, trenger dere ikke å gjøre noe: dette er min siste melding.',
       won_contract: 'Ifølge TED, EUs anbudsportal, har {company} vunnet en kontrakt: «{what}» ({where}).',
+      eu_project: 'Ifølge CORDIS, EUs portal for forskningsprosjekter, deltar {company} i prosjektet {project}.',
+      exhibits: '{company} står på listen over utstillere på {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Resultatet av tegningssjekken din',
@@ -2437,6 +2477,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Uw bestelling {number} is bevestigd',
       intro: 'Bedankt voor uw bestelling. We hebben deze bevestigd onder nummer {number}.',
+      purchase_order: 'Uw inkoopordernummer: {po}',
+      purchase_terms: 'Betaling: op factuur, binnen {days} dagen',
     },
     order_in_production: {
       subject: 'Uw bestelling {number} is in productie',
@@ -2545,6 +2587,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'We hebben dit adres op uw website {site} gevonden. Wilt u niets meer van ons horen, antwoord dan met “nee” en wij schrijven u niet meer. Zo gaan wij met gegevens om: {link}',
       follow_up: 'Onlangs schreef ik u over plaatwerk en CNC-onderdelen voor {company}. Hebt u interesse, dan is een kort antwoord of een tekening genoeg. Zo niet, dan hoeft u niets te doen: dit is mijn laatste bericht.',
       won_contract: 'Volgens TED, het aanbestedingsportaal van de EU, heeft {company} een opdracht gewonnen: “{what}” ({where}).',
+      eu_project: 'Volgens CORDIS, het EU-portaal voor onderzoeksprojecten, neemt {company} deel aan het project {project}.',
+      exhibits: '{company} staat op de exposantenlijst van {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Resultaat van uw tekeningcheck',
@@ -2667,6 +2711,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Zamówienie {number} zostało potwierdzone',
       intro: 'Dziękujemy za zamówienie. Potwierdziliśmy je pod numerem {number}.',
+      purchase_order: 'Państwa numer zamówienia: {po}',
+      purchase_terms: 'Płatność: na podstawie faktury, w ciągu {days} dni',
     },
     order_in_production: {
       subject: 'Zamówienie {number} jest w produkcji',
@@ -2775,6 +2821,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Ten adres znaleźliśmy na Państwa stronie {site}. Jeśli nie chcą Państwo otrzymywać od nas wiadomości, wystarczy odpowiedzieć „nie”, a nie napiszemy ponownie. Jak przetwarzamy dane: {link}',
       follow_up: 'Niedawno otrzymali Państwo ode mnie wiadomość w sprawie części z blachy i części CNC dla {company}. Jeśli to Państwa interesuje, wystarczy krótka odpowiedź lub rysunek. Jeśli nie, nie trzeba nic robić: to ostatnia wiadomość ode mnie.',
       won_contract: 'Według portalu TED, na którym UE publikuje zamówienia publiczne, firma {company} zdobyła zamówienie: „{what}” ({where}).',
+      eu_project: 'Według portalu CORDIS, na którym UE publikuje projekty badawcze, {company} uczestniczy w projekcie {project}.',
+      exhibits: '{company} znajduje się na liście wystawców targów {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Wynik sprawdzenia rysunku',
@@ -2897,6 +2945,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'A sua encomenda {number} está confirmada',
       intro: 'Obrigado pela sua encomenda. Confirmámo-la com o número {number}.',
+      purchase_order: 'A sua ordem de compra: {po}',
+      purchase_terms: 'Pagamento: por fatura, no prazo de {days} dias',
     },
     order_in_production: {
       subject: 'A sua encomenda {number} está em produção',
@@ -3005,6 +3055,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Encontrámos este endereço no vosso site {site}. Se não quiser receber mensagens nossas, responda «não» e não voltaremos a escrever. Como tratamos os dados: {link}',
       follow_up: 'Escrevi-lhe recentemente sobre peças em chapa e peças CNC para {company}. Se tiver interesse, basta uma resposta curta ou um desenho. Se não, não precisa de fazer nada: esta é a minha última mensagem.',
       won_contract: 'Segundo o TED, o portal de contratos públicos da UE, a empresa {company} ganhou um contrato: «{what}» ({where}).',
+      eu_project: 'Segundo o CORDIS, o portal da UE sobre projetos de investigação, {company} participa no projeto {project}.',
+      exhibits: '{company} consta da lista de expositores da {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Resultado da verificação do seu desenho',
@@ -3127,6 +3179,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Din order {number} är bekräftad',
       intro: 'Tack för din order. Vi har bekräftat den med nummer {number}.',
+      purchase_order: 'Ditt inköpsordernummer: {po}',
+      purchase_terms: 'Betalning: mot faktura, inom {days} dagar',
     },
     order_in_production: {
       subject: 'Din order {number} är i produktion',
@@ -3235,6 +3289,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Vi hittade den här adressen på er webbplats {site}. Om ni inte vill höra från oss, svara ”nej” så skriver vi inte igen. Så hanterar vi uppgifter: {link}',
       follow_up: 'Jag skrev nyligen till er om plåtdetaljer och CNC-detaljer till {company}. Om det är intressant räcker det med ett kort svar eller en ritning. Om inte behöver ni inte göra något: det här är mitt sista meddelande.',
       won_contract: 'Enligt TED, EU:s upphandlingsportal, har {company} vunnit ett kontrakt: ”{what}” ({where}).',
+      eu_project: 'Enligt CORDIS, EU:s portal för forskningsprojekt, deltar {company} i projektet {project}.',
+      exhibits: '{company} finns med på listan över utställare på {fair} ({where}).',
     },
     drawing_check: {
       subject: 'Resultat av din ritningskontroll',

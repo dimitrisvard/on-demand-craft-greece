@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Ohybová data pro SolidWorks, Inventor a FreeCAD",
+    "description": "K-faktor, odečet ohybu a nejkratší rameno z našich zkušebních ohybů. Soubory zdarma pro SolidWorks, Inventor a FreeCAD a tabulka v PDF.",
+    "nav": "Ohybová data",
+    "h1": "Ohybová data pro váš CAD program",
+    "lead": "Načtěte hodnoty ohýbání z naší dílny do svého CAD programu, aby rozvin odpovídal našim nástrojům. Zdarma a bez účtu.",
+    "version": "Verze {version}, {date}",
+    "filesTitle": "Soubory ke stažení",
+    "allMaterials": "Všechny materiály",
+    "chart": "Tabulka k tisku (PDF)",
+    "csv": "Tabulka (CSV)",
+    "json": "Datový soubor (JSON)",
+    "tableTitle": "Všechny hodnoty",
+    "howTitle": "Jak soubory použít",
+    "solidworks": "Uložte soubor pro svůj materiál. Při vytváření základního plechu nebo úpravě prvku plechového dílu zapněte tabulku tlouštěk a vyberte soubor. Platí pro ohyby od 15° do 150°. Pokud vaše verze přijímá jen .xls, otevřete soubor v Excelu a uložte ho jako sešit Excelu 97-2003. Uspořádání odpovídá nápovědě SolidWorks; první rozvinutou délku porovnejte s tabulkou na této stránce.",
+    "inventor": "Otevřete soubor CSV v Excelu. V editoru stylů vytvořte pravidlo rozvinu s metodou „tabulka ohybů“ a jednotkou mm a přidejte tloušťku. V Excelu zkopírujte sloupec úhlů spolu s řádkem poloměrů a vložte je tam. Hodnoty sahají do 90°. Nabízíme soubor CSV, protože nápověda programu Inventor nepopisuje úplně jeho vlastní textový formát.",
+    "freecad": "Vložte soubor do složky pro definice materiálů, která je zadaná v předvolbách pracovního prostředí SheetMetal (0.8.25 nebo novější). Při rozvíjení ho vyberte a zvolte standard K-faktoru ANSI. Obsahuje jeden K-faktor pro každou tloušťku, a to pro standardní poloměr.",
+    "notesTitle": "Dobré vědět",
+    "calculator": "Zkontrolovat rozvinutou délku v kalkulačce",
+    "ctaTitle": "Potřebujete díl vyrobit?",
+    "ctaText": "Pošlete nám výkres nebo 3D model. Dostanete nabídku na svůj díl přímo od výrobce."
+  },
+  "columns": {
+    "material": "Materiál",
+    "thickness": "Tloušťka plechu (mm)",
+    "tool": "Nástroj",
+    "die": "Rozevření matrice, V (mm)",
+    "radius": "Vnitřní poloměr ohybu (mm)",
+    "k": "K-faktor",
+    "deduction": "Odečet ohybu, 90° (mm)",
+    "flange": "Nejkratší rameno, vnější (mm)"
+  },
+  "notes": [
+    "Hodnoty pocházejí z našich vlastních zkušebních ohybů 90°. Jiný stroj, jiný nástroj nebo jiný plech dává jiné hodnoty.",
+    "K-faktor udává, jak hluboko leží neutrální osa v plechu, jako podíl tloušťky od vnitřní strany. Pro rozvinutou délku sečtěte obě vnější ramena a odečtěte odečet ohybu.",
+    "Pro jiné úhly počítají soubory s K-faktorem ohybu 90°. Úhel je ten, o který se plech ohýbá, rovný plech má tedy 0°.",
+    "Odečet a K-faktor dávají stejnou rozvinutou délku s rozdílem nejvýše 0,03 mm. Rozdíl je způsoben zaokrouhlením.",
+    "Nejkratší rameno je vnější rozměr a platí pro ohyb 90° nástrojem ve stejném řádku.",
+    "* označuje standardní poloměr dané tloušťky. Používá ho soubor pro FreeCAD.",
+    "Soubory CSV mají mezi sloupci čárku a desetinnou tečku. Pokud Excel dá vše do jednoho sloupce, otevřete soubor přes „Data, Z textu/CSV“."
+  ]
+}

@@ -1,6 +1,7 @@
 // Portal projects list (/customer/projects, ?tab=orders; rebuild Phase 5, mockup PortalProjects). Every request with
 // its plain-word status (portalQuote.ts, one mapping), filter by status, a notice for a quote that is ready, and the
 // price only when one exists. Copying a request makes a new draft without prices; only drafts can be deleted.
+// While portal.customer_area is on (roadmap WP 8.1), ?tab=orders lists the orders themselves (OrderList).
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,8 @@ import { Check, Copy, Search, Tag, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getMyCustomerIds } from '@/utils/myCustomer';
 import { useToast } from '@/hooks/use-toast';
+import { useSiteFlag } from '@/lib/siteFlags';
+import OrderList from '@/components/customer-portal/OrderList';
 import { StatusPill } from '@/components/customer-portal/StatusPill';
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import { fetchQuoteOffers } from '@/components/customer-portal/portalApi';
@@ -38,6 +41,7 @@ export default function MyProjectsPage() {
   const { toast } = useToast();
   const [params, setParams] = useSearchParams();
   const ordersView = params.get('tab') === 'orders';
+  const area = useSiteFlag('portal.customer_area').on;
   const [rows, setRows] = useState<Row[]>([]);
   const [offers, setOffers] = useState<Record<string, QuoteOffer>>({});
   const [loading, setLoading] = useState(true);
@@ -120,6 +124,8 @@ export default function MyProjectsPage() {
       </button>
     </li>
   );
+
+  if (area && ordersView) return <OrderList />;
 
   return (
     <div>
