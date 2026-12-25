@@ -381,6 +381,8 @@ What visitors can see without a switch; newest last.
 - **Draft:** the model sees fixed words for material, process and (if allowed) quantity, in `<order_facts>`; never the name or the time. Code writes the list of
   facts. Names, prices, other numbers, quotations, links and unconfirmed claims are refused, also in your edit. No photos: "Draft without photos" on the order page.
 - **Card 2** publishes `/en/blog/case-study-...` and queues the 13 translations; consent, NDA and order are read again before.
+- **Taking back:** all studies of the address are marked in one write, then taken offline one by one. The dispatcher repeats what was interrupted (one of several
+  studies, an erased order, a cache that was not emptied) and removes photos and translations that arrive within 14 days afterwards.
 - **Flag:** `agent.case_studies` off, no value, cap 5 USD a month; it refuses without days and a stored English text. The weekly report lists its cost and open cards like the others.
 - **Migrations:** two (three tables; the flag row). **Deploy:** pending; microns-ops first, then the site.
 - **Tests changed on purpose:** lists and counts of tables, flags, revisions, functions, hooks and senders; policy matrix.

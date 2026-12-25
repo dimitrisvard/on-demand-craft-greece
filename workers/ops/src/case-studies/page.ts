@@ -15,7 +15,8 @@
 //   - Works while the flag is off: whoever was asked may answer, and may take it back.
 //   - Photos go through the checked upload (shared/src/storage/checked-upload.ts): the kind comes from the bytes and the
 //     hidden data is removed before the file is stored, in the private bucket. When one of them cannot be used, or the
-//     answer cannot be stored, none is kept.
+//     answer cannot be stored, none is kept. An upload takes minutes: when the consent was taken back meanwhile, or the
+//     article was drafted, the photos are not kept either.
 //   - The text is the approved row of case_study_texts, written as text. The ticks are never set beforehand.
 //   - Never cached or indexed, no scripts, no referrer (the address carries the token), form only to itself.
 //   - Log lines carry the outcome only, never the token.
@@ -168,6 +169,27 @@ async function dropFiles(bucket: R2Bucket, stored: readonly Stored[]): Promise<v
 const saveRows = (ports: Ports, study: CaseStudyRow, stored: readonly Stored[]): Promise<unknown> =>
   stored.length === 0 ? Promise.resolve() : ports.db.insert('case_study_photos', stored.map((s) => ({ ...s, case_study_id: study.id, rights_version: study.text_version ?? '', created_at: ports.clock.now().toISOString() })));
 
+/** The rows of stored photos, while the study still takes some; false: it does not, and nothing of them is kept. */
+async function keepPhotos(ports: Ports, bucket: R2Bucket | undefined, study: CaseStudyRow, stored: readonly Stored[]): Promise<boolean> {
+  if (stored.length === 0 || !bucket) return true;
+  const { db } = ports;
+  const drop = async (): Promise<false> => {
+    await dropFiles(bucket, stored);
+    await db.update('case_study_photos', { deleted_at: ports.clock.now().toISOString() }, { filters: [['id', 'in', stored.map((s) => s.id)]] });
+    return false;
+  };
+  if ((await studyById(db, study.id))?.status !== 'agreed') return drop();
+  try {
+    await saveRows(ports, study, stored);
+  } catch (error) {
+    await drop();
+    throw error;
+  }
+  // A withdrawal between the two lines above has emptied the folder before the rows were there.
+  const now = await studyById(db, study.id);
+  return now && LIVE_STATUSES.includes(now.status) ? true : drop();
+}
+
 const scopeWords = (p: CaseStudyPermissions): string => [p.name ? 'company name' : 'without the name', ...(p.logo ? ['logo'] : []), ...(p.photos ? ['photos'] : []), ...(p.quantity ? ['quantity'] : []), ...(p.lead_time ? ['time to delivery'] : [])].join(', ');
 const LATER = 'The article is drafted when his photos are here.';
 const NO_PHOTOS = 'He allowed no photos. "Draft without photos" on the order page starts the article.';
@@ -237,7 +259,7 @@ export function createCaseStudyHandler(portsFor: (env: OpsEnv) => Ports = (env) 
       const stored = form.files.length > 0 && bucket ? await storePhotos(bucket, study.id, form.files) : [];
       if (!stored) return done('bad_photo', await again('bad_photo'));
       if (adding) {
-        await saveRows(ports, study, stored);
+        if (!(await keepPhotos(ports, bucket, study, stored))) return done('changed_meanwhile', await again());
         await tellOwner(c.env, ports, study, `${stored.length === 1 ? 'a photo' : `${stored.length} photos`} arrived.`, `photos-${stored[0].id}`);
         return done('photos', await again());
       }
@@ -247,7 +269,7 @@ export function createCaseStudyHandler(portsFor: (env: OpsEnv) => Ports = (env) 
         if (bucket) await dropFiles(bucket, stored);
         return answered === 'already' ? done('already', await again()) : done('not_stored', failed(v));
       }
-      await saveRows(ports, study, stored);
+      if (!(await keepPhotos(ports, bucket, study, stored))) return done('changed_meanwhile', await again());
       await tellOwner(c.env, ports, study, `the customer said yes (${scopeWords({ ...wanted, name: wanted.name && study.customer_name !== null })}). ${stored.length > 0 ? `${stored.length} photo${stored.length === 1 ? '' : 's'} arrived; the article is drafted for your approval.` : wanted.photos ? LATER : NO_PHOTOS}`, 'answer');
       return done('yes', await again());
     } catch (error) {

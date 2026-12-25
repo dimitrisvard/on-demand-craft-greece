@@ -16,7 +16,7 @@ export async function refreshSitemap(env: OpsEnv, now: Date, why: string): Promi
   });
 }
 
-interface PageRow extends Record<string, unknown> { id: string; language: string; slug: string; translation_id: string }
+interface PageRow extends Record<string, unknown> { id: string; language: string; slug: string; translation_id: string; status?: string }
 
 export async function purgePages(env: OpsEnv, rows: readonly PageRow[]): Promise<void> {
   const keys = rows.flatMap((r) => pageCacheKeys({ lang: r.language as ParsedRoute['lang'], type: 'blog-article', blogSlug: r.slug, pathAfterLang: '' }, { translation_id: r.translation_id }));
@@ -24,12 +24,13 @@ export async function purgePages(env: OpsEnv, rows: readonly PageRow[]): Promise
   if (done.failed > 0) throw new Error('purge_failed');
 }
 
-/** Every published language version leaves the website; the number of pages. */
+/** Every published language version leaves the website; the number of its pages. The caches of all of them are emptied,
+ *  also of those that are a draft by now: an earlier attempt may have stopped between the two steps. */
 export async function unpublish(env: OpsEnv, db: Db, translationId: string | null): Promise<number> {
   if (!translationId) return 0;
-  const rows = await db.select<PageRow>('articles', { columns: 'id,language,slug,translation_id', filters: [['translation_id', 'eq', translationId], ['status', 'eq', 'published']], limit: 50 });
+  const rows = await db.select<PageRow>('articles', { columns: 'id,language,slug,translation_id,status', filters: [['translation_id', 'eq', translationId]], limit: 50 });
   if (rows.length === 0) return 0;
-  await db.update('articles', { status: 'draft' }, { filters: [['translation_id', 'eq', translationId], ['status', 'eq', 'published']] });
+  if (rows.some((r) => r.status === 'published')) await db.update('articles', { status: 'draft' }, { filters: [['translation_id', 'eq', translationId], ['status', 'eq', 'published']] });
   await purgePages(env, rows);
   return rows.length;
 }

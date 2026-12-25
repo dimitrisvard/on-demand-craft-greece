@@ -110,7 +110,13 @@ export const CASE_STUDY_SENDER: DraftSender = {
     if (!saved.ok) return no(saved.code);
     const now = ports.clock.now();
     if (!(await moveStudy(db, study.id, ['drafted'], { status: 'published', reason: null, published_at: now.toISOString() }))) {
-      await unpublish(env, db, translationId);
+      try {
+        await unpublish(env, db, translationId);
+      } catch (error) {
+        // The take-down can be finished by now; so the sweep does it once more.
+        await moveStudy(db, study.id, ['withdrawn'], { reason: 'going_offline' });
+        throw error;
+      }
       return no('no_consent');
     }
     await afterwards(env, study, row, translationId, draft.agent_run_id ?? study.id, now);

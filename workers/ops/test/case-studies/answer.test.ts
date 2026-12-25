@@ -121,6 +121,31 @@ describe('the page', () => {
     expect((await visit(w, url)).html).not.toContain('<form');
   });
 
+  it.each<[string, 'file' | 'row']>([['the file', 'file'], ['its row', 'row']])('a consent taken back while a photo arrives, just before %s is stored: nothing of it stays', async (_n, at) => {
+    await visit(w, url, { do: 'yes', photos: '1' });
+    const withdraw = async () => expect((await post('withdraw')).status).toBe(200);
+    const bucket = w.env.PRIVATE_FILES!;
+    const put = bucket.put.bind(bucket) as (...a: unknown[]) => Promise<unknown>;
+    const insert = w.ports.db.insert.bind(w.ports.db) as (...a: unknown[]) => Promise<never>;
+    let calls = 0;
+    if (at === 'file') Object.assign(bucket, { put: async (...a: unknown[]) => { if (calls++ === 0) await withdraw(); return put(...a); } });
+    else Object.assign(w.ports.db, { insert: async (...a: unknown[]) => { if (a[0] === 'case_study_photos' && calls++ === 0) await withdraw(); return insert(...a); } });
+    const r = await visit(w, url, { do: 'photos', rights: '1', photo: [photo(PICTURE)] });
+    expect(calls).toBeGreaterThan(0);
+    expect(r.html).toContain('Votre autorisation est retirée');
+    expect(study(w)).toMatchObject({ status: 'withdrawn', reason: 'withdrawn_staff' });
+    expect(await files()).toEqual([]);
+    expect(photos().filter((p) => p.deleted_at === null)).toEqual([]);
+    expect(JSON.stringify(logger.lines)).toContain('outcome=changed_meanwhile');
+  });
+
+  it('a photo row cannot be stored: the file is not kept', async () => {
+    await visit(w, url, { do: 'yes', photos: '1' });
+    w.sqlite.exec("CREATE TRIGGER no_photos BEFORE INSERT ON case_study_photos BEGIN SELECT RAISE(ABORT, 'no'); END");
+    expect((await visit(w, url, { do: 'photos', rights: '1', photo: [photo(PICTURE)] })).status).toBe(503);
+    expect(await files()).toEqual([]);
+  });
+
   it('a forged, changed or cut link, and a link with a word more', async () => {
     const [, id, exp, sig] = /([0-9a-f-]{36})\.(\d+)\.(.+)$/.exec(url)!;
     const at = (t: string) => url.replace(`${id}.${exp}.${sig}`, t);

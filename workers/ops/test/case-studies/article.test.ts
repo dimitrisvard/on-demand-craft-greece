@@ -6,7 +6,7 @@ import { proposeStudies, queueStudies } from '../../src/case-studies/index';
 import { sweepOffline } from '../../src/case-studies/offline';
 import { metaDescription, studyHtml } from '../../src/case-studies/study';
 import { metaDescriptionOk } from '../../src/content/meta-rules';
-import { call, caseFlag, caseWorld, consents, DAY, drafts, drain, GOOD, PICTURE, linkOf, ORDER, photo, press, study, visit, type CaseWorld } from './helpers';
+import { call, caseFlag, caseWorld, consents, CUSTOMER, DAY, drafts, drain, GOOD, PICTURE, linkOf, ORDER, photo, press, study, visit, type CaseWorld } from './helpers';
 
 let w: CaseWorld;
 let url: string;
@@ -176,6 +176,114 @@ describe('publishing and withdrawing', () => {
     expect(await sweepOffline(w.env, w.ports, w.clock.now())).toBe(1);
     expect(study(w)).toMatchObject({ status: 'withdrawn', reason: 'order_erased', email: null, customer_name: null });
     expect(articles()[0].status).toBe('draft');
+  });
+});
+
+describe('a take-down that is interrupted', () => {
+  const OTHER = '9a000000-0000-4000-8000-000000000001';
+  const GROUP = '9a000000-0000-4000-8000-000000000002';
+  const sweep = () => sweepOffline(w.env, w.ports, w.clock.now());
+  const photoFiles = async () => (await w.env.PRIVATE_FILES!.list({ prefix: 'case-studies/' })).objects.length;
+  const published = async () => { await agree({ name: '1' }); await draftIt(); await press(w, 'ok', drain); };
+  /** A second published study of the same address; its own order does not matter here. */
+  const second = async () => {
+    await w.db.insert('articles', { title: 'B', slug: 'case-study-b', content: 'x', language: 'en', status: 'published', translation_id: GROUP });
+    const { id: _id, ...row } = study(w);
+    await w.db.insert('orders', { id: OTHER, title: 'More brackets', po_number: 'PO-2', customer_id: CUSTOMER, status: 'new', production_status: 'pending' });
+    await w.db.insert('case_studies', { ...row, order_id: OTHER, study_draft_id: null, translation_id: GROUP });
+  };
+  /** The next call of one method of a binding fails. */
+  const failOnce = (target: object, method: string) => {
+    const real = (target as Record<string, (...a: unknown[]) => Promise<unknown>>)[method].bind(target);
+    let failed = false;
+    Object.assign(target, { [method]: async (...a: unknown[]) => { if (failed) return real(...a); failed = true; throw new Error('down'); } });
+  };
+  const states = () => (w.sqlite.rows('SELECT status, reason FROM case_studies ORDER BY rowid') as Array<Record<string, unknown>>).map((s) => `${s.status} ${s.reason}`);
+
+  it('an error with the first study of an address does not keep the second one online, and the sweep finishes the first', async () => {
+    await published();
+    await second();
+    failOnce(w.env.PRIVATE_FILES!, 'list');
+    expect((await visit(w, url, { do: 'withdraw' })).status).toBe(503);
+    expect(articles().map((a) => a.status)).toEqual(['draft', 'draft']);
+    expect(states()).toEqual(['withdrawn going_offline', 'withdrawn withdrawn_page']);
+    expect(await sweep()).toBe(1);
+    expect(states()).toEqual(['withdrawn withdrawn', 'withdrawn withdrawn_page']);
+    expect(await photoFiles()).toBe(0);
+    expect(await sweep()).toBe(0);
+  });
+
+  it('a withdrawal that was stored and went no further is carried out by the sweep; an answer of this moment is left alone', async () => {
+    await published();
+    await second();
+    const at = w.clock.now();
+    await w.db.insert('consents', { email: 'buyer@example.test', purpose: 'case_study', granted: false, source: 'case_study_page:anonymous', text_version: String(study(w).text_version), created_at: '2099-01-01T00:00:00+00:00' });
+    w.sqlite.exec(`UPDATE case_studies SET answered_at = '${at.toISOString()}'`);
+    expect(await sweep()).toBe(0);
+    w.clock.advance(DAY);
+    expect(await sweep()).toBe(2);
+    expect(articles().map((a) => a.status)).toEqual(['draft', 'draft']);
+  });
+
+  it('an erased order: the sweep repeats the work until the photos are gone', async () => {
+    await published();
+    w.sqlite.exec(`DELETE FROM orders WHERE id = '${ORDER}'`);
+    failOnce(w.env.PRIVATE_FILES!, 'list');
+    await expect(sweep()).rejects.toThrow('down');
+    expect(await photoFiles()).toBe(2);
+    expect(await sweep()).toBe(1);
+    expect(study(w)).toMatchObject({ status: 'withdrawn', reason: 'order_erased', email: null });
+    expect(await photoFiles()).toBe(0);
+    expect(w.sqlite.rows('SELECT id FROM case_study_photos WHERE deleted_at IS NULL')).toEqual([]);
+    expect(await sweep()).toBe(0);
+  });
+
+  it('a cache that could not be emptied is emptied by the sweep, and the sitemap follows', async () => {
+    await published();
+    const gone: string[] = [];
+    const cache = { delete: async (k: string) => void gone.push(k) };
+    Object.assign(w.env, { SEO_CACHE: cache });
+    failOnce(cache, 'delete');
+    expect((await post('withdraw')).status).toBeGreaterThanOrEqual(500);
+    expect(articles()[0].status).toBe('draft');
+    gone.length = 0;
+    expect(w.sitemaps).toHaveLength(1);
+    expect(await sweep()).toBe(1);
+    expect(gone).toContain(`seo:v1:article:en:${articles()[0].slug}`);
+    expect(gone).toContain(`seo:v1:translations:${articles()[0].translation_id}`);
+    expect(w.sitemaps).toHaveLength(2);
+  });
+
+  it('a consent taken back while the article is being published, and its cache not emptied: the sweep does it', async () => {
+    await agree({ name: '1' });
+    await draftIt();
+    const insert = w.ports.db.insert.bind(w.ports.db) as (...a: unknown[]) => Promise<never>;
+    let calls = 0;
+    Object.assign(w.ports.db, { insert: async (...a: unknown[]) => { if (a[0] === 'articles' && calls++ === 0) expect((await post('withdraw')).status).toBe(200); return insert(...a); } });
+    const gone: string[] = [];
+    const cache = { delete: async (k: string) => void gone.push(k) };
+    Object.assign(w.env, { SEO_CACHE: cache });
+    failOnce(cache, 'delete');
+    await press(w, 'ok', drain).catch(() => undefined);
+    expect(calls).toBe(1);
+    expect(articles().map((a) => a.status)).toEqual(['draft']);
+    expect(study(w)).toMatchObject({ status: 'withdrawn', reason: 'going_offline' });
+    gone.length = 0;
+    expect(await sweep()).toBe(1);
+    expect(gone).toContain(`seo:v1:article:en:${articles()[0].slug}`);
+    expect(study(w).reason).toBe('withdrawn');
+  });
+
+  it('a photo that was stored after the take-down goes as well', async () => {
+    await published();
+    expect((await post('withdraw')).status).toBe(200);
+    const { id } = study(w);
+    await w.env.PRIVATE_FILES!.put(`case-studies/${id}/late`, PICTURE);
+    await w.db.insert('case_study_photos', { case_study_id: id, file_key: `case-studies/${id}/late`, content_type: 'image/jpeg', size: 1, rights_version: 'x' });
+    expect(await sweep()).toBe(1);
+    expect(await photoFiles()).toBe(0);
+    expect(study(w).reason).toBe('withdrawn_staff');
+    expect(await sweep()).toBe(0);
   });
 });
 
