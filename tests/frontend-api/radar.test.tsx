@@ -17,11 +17,18 @@ vi.mock('@/integrations/supabase/client', () => ({
       const q: Record<string, unknown> = {
         in: (c: string, v: unknown[]) => ((rows = rows.filter((r) => v.includes(r[c]))), q),
         eq: (c: string, v: unknown) => ((rows = rows.filter((r) => r[c] === v)), gone && fake.deleted.push([table, c, v]), q),
+        // The one or() of the page: exhibitors of fairs only when they were proposed.
+        or: (v: string) => {
+          expect(v).toBe('source.neq.fairs,status.in.(shortlisted,drafted,dropped)');
+          rows = rows.filter((r) => r.source !== 'fairs' || ['shortlisted', 'drafted', 'dropped'].includes(String(r.status)));
+          return q;
+        },
+        limit: (n: number) => ((rows = rows.slice(0, n)), q),
         delete: () => ((gone = true), q),
         then: (ok: (a: unknown) => unknown) => Promise.resolve(fake.error ? { data: null, error: fake.error } : { data: rows, error: null }).then(ok),
       };
       fake.reads.push(table);
-      for (const m of ['select', 'order', 'limit']) q[m] = () => q;
+      for (const m of ['select', 'order']) q[m] = () => q;
       return q;
     },
   },
@@ -76,6 +83,21 @@ describe('Radar', () => {
     expect(c.textContent).toContain('Left out: sells, rents or services goods of others');
   });
 
+  it('a long list of exhibitors hides no other company: filters are part of the query', async () => {
+    fake.rows = [...Array.from({ length: 400 }, (_, i) => row(`f${i}`, { source: 'fairs', source_url: null, country: 'IT', status: 'new', is_builder: i === 0 ? true : null })), row('9', { source: 'fairs' }), row('1', { source: 'grants', country: 'SE' }), row('2')];
+    const c = await open();
+    expect(cards(c)).toEqual(['Maker 9', 'Maker 1', 'Maker 2']);
+    await choose(c, 'radar-source', 'grants');
+    expect(cards(c)).toEqual(['Maker 1']);
+    await choose(c, 'radar-source', 'fairs');
+    expect(cards(c)).toHaveLength(300);
+    expect(c.textContent).toContain('Builds machines or equipment');
+    await choose(c, 'radar-country', 'FR');
+    expect(cards(c)).toEqual(['Maker 9']);
+    await choose(c, 'radar-country', 'FI');
+    expect(c.textContent).toContain('No company with this source and country.');
+  });
+
   it('hostile values stay text, and only https addresses become links', async () => {
     fake.rows = [row('1', { title: '<img src=x onerror=alert(1)>', website: 'javascript:alert(1)', source_url: 'http://x.example' })];
     const c = await open();
@@ -100,7 +122,7 @@ describe('Trade fairs', () => {
     await act(async () => button(c, text).click());
     await flush(20);
   };
-  const answer = (o: Partial<FairsAnswer> = {}): FairsAnswer => ({ v: 1, ok: true, fair_id: FAIR.id, added: 0, duplicates: 0, persons: 0, unusable: 0, competitors: 0, ...o });
+  const answer = (o: Partial<FairsAnswer> = {}): FairsAnswer => ({ v: 1, ok: true, fair_id: FAIR.id, added: 0, completed: 0, duplicates: 0, persons: [], unusable: 0, competitors: 0, ...o });
   const paste = async (c: HTMLElement, text: string) => {
     const area = c.querySelector('textarea')!;
     await act(async () => {
@@ -138,13 +160,19 @@ describe('Trade fairs', () => {
     fake.fairs = [FAIR];
     const c = await open(RadarContent);
     await click(c, 'Import exhibitors');
-    fake.api.importExhibitors.mockResolvedValueOnce(answer({ added: 140, duplicates: 10 })).mockResolvedValueOnce(answer({ added: 47, duplicates: 1, persons: 2, competitors: 3 }));
+    fake.api.importExhibitors.mockResolvedValueOnce(answer({ added: 140, duplicates: 10 })).mockResolvedValueOnce(answer({ added: 47, duplicates: 1, persons: [0, 49], competitors: 3 }));
     await paste(c, Array.from({ length: 200 }, (_, i) => `Company ${i} SRL`).join('\n'));
     expect(fake.api.importExhibitors.mock.calls.map((x) => [x[0], x[1], x[2].length])).toEqual([[FAIR.id, 'IT', 150], [FAIR.id, 'IT', 50]]);
     expect([...c.querySelectorAll('[data-testid=fair-result] li')].map((x) => x.textContent)).toEqual([
       '187 companies added.', '11 duplicates left out.', '3 of them are marked as competitor and never proposed.',
-      '2 names left out: possibly a person. If it is a company, write its legal form behind the name and import it again.',
+      '2 names not stored yet: possibly a person.',
     ]);
+    expect([...c.querySelectorAll('[data-testid=fair-asked] li')].map((x) => x.textContent)).toEqual(['Company 150 SRL', 'Company 199 SRL']);
+    await act(async () => c.querySelectorAll<HTMLInputElement>('[data-testid=fair-asked] input')[1].click());
+    fake.api.importExhibitors.mockResolvedValueOnce(answer({ added: 1 }));
+    await click(c, 'Add the ticked companies');
+    expect(fake.api.importExhibitors).toHaveBeenLastCalledWith(FAIR.id, 'IT', [{ name: 'Company 199 SRL', company: true }]);
+    expect([...c.querySelectorAll('[data-testid=fair-asked] li')].map((x) => x.textContent)).toEqual(['Company 150 SRL']);
     expect(c.querySelector('textarea')!.value).toBe('');
     fake.api.importExhibitors.mockRejectedValueOnce(new Error('raw'));
     await paste(c, 'Alfa SRL');
@@ -163,6 +191,8 @@ describe('Trade fairs', () => {
     expect(cards(c)).toEqual(['Maker 2']);
     expect(c.textContent).toContain('Exhibitors of MECSPE');
     expect(c.textContent).toContain('Left out: competitor');
+    await choose(c, 'radar-builders', 'yes');
+    expect(c.textContent).toContain('No exhibitor with this choice.');
     await click(c, 'Delete');
     expect(fake.deleted).toEqual([]);
     await click(c, 'Yes, delete the fair and its list');

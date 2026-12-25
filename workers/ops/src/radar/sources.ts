@@ -46,6 +46,8 @@ export interface Find {
   kind?: 'company' | 'university';
   /** Name of the project or fair, cleaned; it stands in the mail. */
   event_name?: string | null;
+  /** Fairs: builds machines or equipment; null when nobody knows. */
+  is_builder?: boolean | null;
 }
 
 export interface SourceInput {

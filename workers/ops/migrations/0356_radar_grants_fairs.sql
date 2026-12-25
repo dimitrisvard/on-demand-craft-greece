@@ -20,3 +20,5 @@ CREATE TABLE "radar_fairs" (
 ALTER TABLE "radar_companies" ADD COLUMN "kind" TEXT NOT NULL DEFAULT 'company';
 
 ALTER TABLE "radar_companies" ADD COLUMN "event_name" TEXT;
+
+ALTER TABLE "radar_companies" ADD COLUMN "is_builder" INTEGER CONSTRAINT "radar_companies_is_builder_bool" CHECK ("is_builder" IS NULL OR ("is_builder" IN (0, 1)));

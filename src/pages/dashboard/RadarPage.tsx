@@ -1,14 +1,15 @@
 // "Radar" (roadmap WP 10.2 and 10.3): companies with a public reason to write to them now, read from radar_companies (staff only, by
 // the rule of the table). The list is read only: drafts are made by "Drafts to new companies". Fairs: FairsPanel. Titles are text of strangers: shown as
-// text, never as a link.
+// text, never as a link. Every filter is part of the query, because only the newest rows are read. A list of exhibitors can have thousands: in the
+// general list they stand only when they were proposed, or when "Trade fairs" is chosen.
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import PersistentDashboardLayout from '@/components/dashboard/PersistentDashboardLayout';
 import { supabase } from '@/integrations/supabase/client';
-import { FairsPanel, type Fair } from '@/components/radar/FairsPanel';
-import { RADAR_SOURCES, RADAR_SOURCE_KEYS, RADAR_STATUS, isRadarSource, radarReasonText, type RadarStatus } from '../../../workers/shared/src/business/radar';
+import { COUNTRIES, FairsPanel, type Fair } from '@/components/radar/FairsPanel';
+import { RADAR_SOURCES, RADAR_SOURCE_KEYS, RADAR_STATUS, builderText, isRadarSource, radarReasonText, type RadarStatus } from '../../../workers/shared/src/business/radar';
 
 export interface RadarCompany {
   id: string;
@@ -27,9 +28,10 @@ export interface RadarCompany {
   value_currency: string | null;
   status: string;
   status_reason: string | null;
+  is_builder?: boolean | null;
 }
 
-const COLUMNS = 'id,source,source_url,company_name,country,website,what,title,event_name,place,event_on,published_on,value_amount,value_currency,status,status_reason';
+const COLUMNS = 'id,source,source_url,company_name,country,website,what,title,event_name,place,event_on,published_on,value_amount,value_currency,status,status_reason,is_builder';
 const LIMIT = 300;
 const CARD = 'rounded-[10px] border border-mh-rule bg-white p-4';
 const LINK = 'inline-flex min-h-[44px] items-center font-semibold text-mh-teal underline';
@@ -54,6 +56,7 @@ export function RadarCard({ row }: { row: RadarCompany }) {
       <p className="mt-2 break-words text-sm text-mh-graphite">
         {[row.what?.en, row.event_name, row.place, row.event_on ? date(row.event_on) : row.published_on ? `published ${date(row.published_on)}` : null].filter(Boolean).join(', ')}
       </p>
+      {row.source === 'fairs' && row.status_reason !== 'competitor' && row.status_reason !== 'not_builder' && <p className="mt-1 text-sm text-mh-slate">{builderText(row.is_builder)}</p>}
       {row.title && <p className="mt-1 break-words text-sm text-mh-slate">{row.title}</p>}
       {row.value_amount !== null && row.value_currency && <p className="mt-1 text-sm text-mh-slate">Value: {Number(row.value_amount).toLocaleString('en-US', { maximumFractionDigits: 0 })} {row.value_currency}</p>}
       <div className="mt-1 flex flex-wrap gap-x-5">
@@ -80,28 +83,35 @@ export function RadarList({ fair = null }: { fair?: Fair | null }) {
   const [source, setSource] = useState('');
   const [country, setCountry] = useState('');
   const [show, setShow] = useState('usable');
+  const [builders, setBuilders] = useState('');
   const [pages, setPages] = useState(1);
   const limit = fair ? LIMIT * pages : LIMIT;
   const { data, isPending, error, refetch } = useQuery({
-    queryKey: ['radar-companies', show, fair?.id ?? null, limit],
+    queryKey: ['radar-companies', show, source, country, builders, fair?.id ?? null, limit],
     queryFn: async (): Promise<RadarCompany[]> => {
       let q = (supabase as unknown as SupabaseClient).from('radar_companies').select(COLUMNS);
       if (fair) q = q.eq('source', 'fairs').eq('source_ref', fair.id);
-      else if (show === 'usable') q = q.in('status', ['new', 'shortlisted', 'drafted']);
+      else {
+        if (show === 'usable') q = q.in('status', ['new', 'shortlisted', 'drafted']);
+        q = source ? q.eq('source', source) : q.or('source.neq.fairs,status.in.(shortlisted,drafted,dropped)');
+      }
+      if (country) q = q.eq('country', country);
+      if (fair && builders) q = q.eq('is_builder', true);
       const { data: rows, error: failed } = await (fair ? q.order('company_name', { ascending: true }) : q.order('created_at', { ascending: false })).limit(limit);
       if (failed) throw new Error('radar');
       return (rows ?? []) as RadarCompany[];
     },
   });
-  const all = data ?? [];
-  const countries = [...new Set([...all.map((r) => r.country), ...(country ? [country] : [])])].sort((a, b) => countryName(a).localeCompare(countryName(b)));
-  const rows = all.filter((r) => (fair || !source || r.source === source) && (!country || r.country === country));
-  const credits = [...new Set(all.map((r) => r.source).filter(isRadarSource))].map((s) => RADAR_SOURCES[s].credit);
+  const rows = data ?? [];
+  const filtered = Boolean(country || (fair ? builders : source));
+  const countries = [...new Set([...COUNTRIES, 'ZZ', ...rows.map((r) => r.country), ...(country ? [country] : [])])].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+  const credits = [...new Set(rows.map((r) => r.source).filter(isRadarSource))].map((s) => RADAR_SOURCES[s].credit);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3">
         {!fair && <Filter id="radar-source" label="Source" value={source} onChange={setSource} options={[['', 'All sources'], ...RADAR_SOURCE_KEYS.map((k) => [k, RADAR_SOURCES[k].label] as const)]} />}
         <Filter id="radar-country" label="Country" value={country} onChange={setCountry} options={[['', 'All countries'], ...countries.map((c) => [c, countryName(c)] as const)]} />
+        {fair && <Filter id="radar-builders" label="Show" value={builders} onChange={setBuilders} options={[['', 'All exhibitors'], ['yes', 'Builders of machines or equipment']]} />}
         {!fair && <Filter id="radar-show" label="Show" value={show} onChange={setShow} options={[['usable', 'Usable companies'], ['all', 'All, also left out']]} />}
       </div>
       {isPending && <p role="status" className="text-sm text-mh-muted">Loading</p>}
@@ -113,12 +123,13 @@ export function RadarList({ fair = null }: { fair?: Fair | null }) {
       )}
       {data && rows.length === 0 && (
         <p className={`${CARD} text-sm text-mh-slate`}>
-          {fair ? all.length > 0 ? 'No exhibitor from this country.' : 'No exhibitor yet. Import the list of the fair above.' : all.length > 0 ? 'No company with this source and country.' : 'No company yet. The list is filled on Mondays while "Radar for new companies" is on and "Drafts to new companies" names at least one country.'}
+          {fair ? filtered ? 'No exhibitor with this choice.' : 'No exhibitor yet. Import the list of the fair above.' : filtered ? 'No company with this source and country.' : 'No company yet. The list is filled on Mondays while "Radar for new companies" is on and "Drafts to new companies" names at least one country.'}
         </p>
       )}
       <ul className="space-y-3">{rows.map((r) => <RadarCard key={r.id} row={r} />)}</ul>
-      {fair && all.length === limit && <button type="button" className={LINK} onClick={() => setPages(pages + 1)}>Show more</button>}
-      {!fair && all.length === LIMIT && <p className="text-sm text-mh-muted">Only the newest {LIMIT} are shown.</p>}
+      {fair && rows.length === limit && <button type="button" className={LINK} onClick={() => setPages(pages + 1)}>Show more</button>}
+      {!fair && rows.length === LIMIT && <p className="text-sm text-mh-muted">Only the newest {LIMIT} are shown. Choose a source or a country to see others.</p>}
+      {!fair && !source && <p className="text-sm text-mh-muted">Exhibitors of trade fairs are here only when they were proposed. The rest is under the source &quot;Trade fairs&quot; and in the list of the fair.</p>}
       {credits.map((c) => <p key={c} className="text-sm text-mh-muted">{c}</p>)}
     </div>
   );

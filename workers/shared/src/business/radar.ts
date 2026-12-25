@@ -23,6 +23,9 @@ export type RadarSourceKey = keyof typeof RADAR_SOURCES;
 export const RADAR_SOURCE_KEYS = Object.keys(RADAR_SOURCES) as RadarSourceKey[];
 export const isRadarSource = (v: unknown): v is RadarSourceKey => (RADAR_SOURCE_KEYS as readonly unknown[]).includes(v);
 
+/** What is known of an exhibitor (is_builder), for the list of a fair. */
+export const builderText = (v: unknown): string => (v === true || v === 1 ? 'Builds machines or equipment' : v === false || v === 0 ? 'No builder of machines' : 'Not known whether it builds machines');
+
 export type RadarStatus = 'new' | 'filtered' | 'shortlisted' | 'drafted' | 'dropped';
 export const RADAR_STATUS: Readonly<Record<RadarStatus, string>> = {
   new: 'Found',

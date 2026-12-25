@@ -406,17 +406,23 @@ What visitors can see without a switch; newest last.
   objective are read and dropped; stored are acronym, date, organisation and our own word ("robot"). Credit line on the page and in the code.
 - **Universities:** no headcount check, two a week, and the mail says one fixed sentence about the project (14 languages), without a model.
 - **Fairs:** the owner enters a fair on the page Radar and pastes or uploads the exhibitors (text or CSV, 1 MB, 3,000 lines). Only name, country,
-  website and category leave the browser. Counts are shown; possible persons are not stored; competitors are marked and never proposed. Builders are
+  website and category leave the browser. Counts are shown; competitors are marked and never proposed. Builders are
   proposed 56 to 28 days before the first day. The website of a fair is never read. MECSPE (3 to 5 March 2027, dates on https://mecspe.com/en/) only fills the form.
+- **Names:** a name ends before a contact person, telephone number or street, in the browser and again on the server. A name that can be a person's (no legal
+  form, no website that goes with it, no country behind it) is not stored; the page shows it and stores it only when the owner ticks it as a company. A
+  list with columns for surnames and none for the company is refused. A second list completes the first (website, category, country).
+- **Builders** (`is_builder`) are marked for every country, by words and by company data that is there already; the list of a fair can show only them. The general
+  list shows exhibitors only when they were proposed or the source "Trade fairs" is chosen.
+- **Gate:** action AG-9 for `POST /api/agent/radar-fairs` (staff; body checked).
 - **Italy** asks for consent (WP 6.2): the page says that its exhibitors get no draft and that the list is for the owner's visits.
 - **Flags:** `agent.lead_radar`, `value.sources.grants` and `.fairs`, both off. Entering a fair and a list works without them.
-- **Migration:** one, additive: table `radar_fairs`, columns `kind` and `event_name` of `radar_companies`. A fair and its list go 30 days after its last
+- **Migration:** one, additive: table `radar_fairs`, columns `kind`, `event_name` and `is_builder` of `radar_companies`. A fair and its list go 30 days after its last
   day or when it is deleted; other radar rows after 180 days as before. **Deploy:** pending; microns-ops first, then the site.
 - **Checked:** the grants source once against the real file (25 Dec 2026, read only): 24,628 projects, 41 kept, 36 organisations, half of them universities; about 3 s of
-  computing and 26 MB. Tests with twelve recorded rows (texts replaced, no persons) up to `radar_companies` and the draft; 200 pasted names; hostile values.
-  Page in a browser at 390 and 1280 px with stubbed answers, picture `wp-10-3-fairs-390.png`.
+  computing and 26 MB. Tests with twelve recorded rows (texts replaced, no persons) up to `radar_companies` and the draft; 200 pasted names; trade names without a legal form; hostile values.
+  Page in a browser at 390 and 1280 px with stubbed answers, pictures `wp-10-3-fairs-390.png` and `wp-10-3-fairs-asked-390.png`.
 - **Small companies in CORDIS mostly have no website there** (102 of 119 rows on that day): they are listed as "no website found" and get no draft.
-- **Tests changed on purpose:** lists and counts of tables, hooks and gates; the unknown source of `radar/run.test.ts`; company names of the radar are level-3 headings.
+- **Tests changed on purpose:** lists and counts of tables, hooks, gates and action IDs (AG-9); the unknown source of `radar/run.test.ts`; company names of the radar are level-3 headings.
 - **Not checked:** a run in a deployed Worker, a real exhibitor list, the new sentences by native speakers. Word lists make mistakes in both directions.
 - **Owner:** C30 in `docs/rebuild/OWNER-TASKS.md`; rows and sentences in `docs/roadmap/drafts/outreach.md`.
 

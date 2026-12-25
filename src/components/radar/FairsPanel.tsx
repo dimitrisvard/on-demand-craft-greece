@@ -4,6 +4,7 @@
 // Rules
 //   - The list is read here (workers/shared/src/business/fairs.ts): only name, country, website and category are sent, in
 //     parts, and cleaned once more by microns-ops. Everything else of the file stays in this browser.
+//   - A name that can be a person's is not stored. It stands here in the browser until the owner ticks it as a company or leaves.
 //   - The suggested fair only fills the form. Nothing is stored before "Save fair".
 //   - Italy asks for consent before an advertising e-mail, also from companies (ops/src/outreach/countries.ts): the panel
 //     says so for every fair in a country without drafts.
@@ -13,14 +14,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { AgentApiRequestError, describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/agentApi';
-import { batches, DRAFT_COUNTRIES, FAIR_LIMITS, FAIR_SUGGESTIONS, fairProblem, parseExhibitors, UNKNOWN_COUNTRY, type FairInput } from '../../../workers/shared/src/business/fairs';
+import { batches, DRAFT_COUNTRIES, FAIR_LIMITS, FAIR_SUGGESTIONS, fairProblem, parseExhibitors, UNKNOWN_COUNTRY, type ExhibitorEntry, type FairInput } from '../../../workers/shared/src/business/fairs';
 
 export interface Fair extends FairInput {
   id: string;
 }
 
 const db = supabase as unknown as SupabaseClient;
-const COUNTRIES = ['AT', 'BE', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HU', 'IE', 'IT', 'LT', 'LV', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'TR'];
+export const COUNTRIES = ['AT', 'BE', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HU', 'IE', 'IT', 'LT', 'LV', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'TR'];
 const names = new Intl.DisplayNames('en', { type: 'region' });
 const countryName = (code: string): string => (code === UNKNOWN_COUNTRY ? 'Not known' : names.of(code) ?? code);
 const SORTED = [...COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b)));
@@ -101,6 +102,7 @@ const LIST_PROBLEMS = {
   too_large: 'This list is larger than 1 MB. Import it in parts.',
   not_text: 'This is not a text file. Save the table as CSV first, or paste the names.',
   empty: 'No company was found in this list.',
+  no_company: 'This looks like a list of persons: no column is named Company. Nothing was sent. Write Company above the column with the companies.',
 } as const;
 
 const plural = (n: number, one: string, many: string): string => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
@@ -112,36 +114,56 @@ function ListImport({ api, fair, onImported }: { api: AgentApiClient; fair: Fair
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [result, setResult] = useState<string[]>([]);
+  /** Names that can be a person's: not stored, and only here until the owner says which are companies. */
+  const [asked, setAsked] = useState<ExhibitorEntry[]>([]);
+  const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
 
   const run = async (raw: string) => {
     setProblem('');
     setResult([]);
+    setAsked([]);
     const list = parseExhibitors(raw);
     if (list.ok === false) {
       setProblem(LIST_PROBLEMS[list.error]);
       return;
     }
+    if (await send(list.entries, list.empty, list.more)) setText('');
+  };
+  const confirm = async () => {
+    setProblem('');
+    const rest = asked.filter((_, i) => !ticked.has(i));
+    const chosen = asked.filter((_, i) => ticked.has(i)).map((e) => ({ ...e, company: true as const }));
+    // The rest stays in question.
+    if (await send(chosen, 0, false)) setAsked(rest);
+  };
+  const send = async (all: ExhibitorEntry[], empty: number, more: boolean): Promise<boolean> => {
     setBusy(true);
-    const sum = { added: 0, duplicates: 0, persons: 0, unusable: list.empty, competitors: 0 };
+    const sum = { added: 0, completed: 0, duplicates: 0, unusable: empty, competitors: 0 };
+    const persons: ExhibitorEntry[] = [];
     let done = 0;
     try {
-      for (const entries of batches(list.entries)) {
+      for (const entries of batches(all)) {
         const a = await api.importExhibitors(fair.id, country, entries);
         for (const k of Object.keys(sum) as Array<keyof typeof sum>) sum[k] += a[k];
+        persons.push(...a.persons.flatMap((at) => entries[at] ?? []));
         done += entries.length;
       }
-      setText('');
+      setAsked(persons);
+      setTicked(new Set());
+      return true;
     } catch (e) {
       setProblem(`${failed(e)} ${done > 0 ? `The first ${done} lines are imported. ` : ''}You can import the same list again: nothing is added twice.`);
+      return false;
     } finally {
       setBusy(false);
       setResult([
         `${plural(sum.added, 'company', 'companies')} added.`,
+        ...(sum.completed ? [`${plural(sum.completed, 'company', 'companies')} on the list already, now with more details.`] : []),
         `${plural(sum.duplicates, 'duplicate', 'duplicates')} left out.`,
         ...(sum.competitors ? [`${plural(sum.competitors, 'of them is', 'of them are')} marked as competitor and never proposed.`] : []),
-        ...(sum.persons ? [`${plural(sum.persons, 'name', 'names')} left out: possibly a person. If it is a company, write its legal form behind the name and import it again.`] : []),
+        ...(persons.length ? [`${plural(persons.length, 'name', 'names')} not stored yet: possibly a person.`] : []),
         ...(sum.unusable ? [`${plural(sum.unusable, 'line', 'lines')} without a usable name.`] : []),
-        ...(list.more ? [`Only the first ${FAIR_LIMITS.entries.toLocaleString('en-US')} lines were read. Import the rest as a second list.`] : []),
+        ...(more ? [`Only the first ${FAIR_LIMITS.entries.toLocaleString('en-US')} lines were read. Import the rest as a second list.`] : []),
       ]);
       onImported();
     }
@@ -178,6 +200,24 @@ function ListImport({ api, fair, onImported }: { api: AgentApiClient; fair: Fair
         {busy && <p>Importing</p>}
         {result.length > 0 && <ul className="list-disc pl-5" data-testid="fair-result">{result.map((r) => <li key={r}>{r}</li>)}</ul>}
       </div>
+      {asked.length > 0 && (
+        <fieldset className="space-y-1" data-testid="fair-asked">
+          <legend className={LABEL}>Which of these are companies?</legend>
+          <p className="text-sm text-mh-slate">They have no legal form and no website that goes with the name, so they could be persons. Only what you tick is stored.</p>
+          <button type="button" className={LINK} onClick={() => setTicked(ticked.size === asked.length ? new Set() : new Set(asked.keys()))}>{ticked.size === asked.length ? 'Untick all' : 'Tick all'}</button>
+          <ul className="max-h-80 overflow-y-auto">
+            {asked.map((e, i) => (
+              <li key={i}>
+                <label className="flex min-h-[44px] items-center gap-3 text-base text-mh-graphite">
+                  <input type="checkbox" className="h-5 w-5 shrink-0" checked={ticked.has(i)} onChange={() => setTicked((old) => { const next = new Set(old); if (!next.delete(i)) next.add(i); return next; })} />
+                  <span className="min-w-0 break-words">{e.name}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className={BUTTON} disabled={busy || ticked.size === 0} onClick={() => void confirm()}>Add the ticked companies</button>
+        </fieldset>
+      )}
       {problem && <p role="alert" className="text-sm font-semibold text-mh-problem">{problem}</p>}
     </div>
   );

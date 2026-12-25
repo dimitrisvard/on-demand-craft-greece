@@ -9,8 +9,9 @@
 //   - An address in a notice is often the buyer's. A domain counts only when it goes with the name of the company.
 
 import { companyDomain, domainKind, registrableDomain } from '../../../shared/src/business/company-domain';
+import { LEGAL_FORMS } from '../../../shared/src/business/legal-forms';
 
-const LEGAL = /(?<![\p{L}\d])(?:gmbh|mbh|kg|kgaa|ohg|ag|se|ug|ltd|limited|llp|plc|inc|llc|corp|corporation|sarl|s\.?a\.?r\.?l|sas|s\.?a\.?s|sasu|sa|s\.a|eurl|snc|scop|gie|oy|oyj|ky|ab|aktiebolag|hb|handelsbolag|kb|kommanditbolag|as|a\/s|asa|aps|bv|b\.v|nv|n\.v|srl|s\.r\.l|spa|s\.p\.a|sl|s\.l|slu|lda|kft|zrt|sro|s\.r\.o|sia|uab|ou|filial|soc|societe|société|sté|ets|etablissements?|établissements?)(?![\p{L}\d])/iu;
+const LEGAL = new RegExp(String.raw`(?<![\p{L}\d])(?:${LEGAL_FORMS})(?![\p{L}\d])`, 'iu');
 /** Forms of one person trading alone. */
 const SOLE = /(?<![\p{L}\d])(?:e\.?\s?k\.?|e\.\s?kfm|ei|e\.i\.|eirl|auto-?entrepreneur|enskild\s+(?:firma|näringsidkare)|enskild|t:?mi|toiminimi|sole\s+trader|t\/a|trading\s+as|m\.|mr|mrs|ms|mme|mlle|monsieur|madame|herr|frau|dr)(?![\p{L}\d])/iu;
 /** Whole words, or whole ends of the long words of Swedish, Finnish and German. No beginnings of words: "fabri" is in Fabrice,

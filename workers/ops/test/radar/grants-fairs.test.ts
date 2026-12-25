@@ -38,13 +38,15 @@ const create = async (o: Record<string, unknown> = {}) => ((await (await call({ 
 async function paste(fair_id: string, text: string, country = 'IT') {
   const list = parseExhibitors(text);
   if (!list.ok) throw new Error(list.error);
-  const sum = { added: 0, duplicates: 0, persons: 0, unusable: 0, competitors: 0 };
+  const sum = { added: 0, completed: 0, duplicates: 0, unusable: 0, competitors: 0 };
+  let persons = 0;
   for (const entries of batches(list.entries)) {
     const a: unknown = await (await call({ v: 1, op: 'import', fair_id, country, entries })).json();
     if (!isFairsAnswer(a)) throw new Error(JSON.stringify(a));
     for (const k of Object.keys(sum) as Array<keyof typeof sum>) sum[k] += a[k];
+    persons += a.persons.length;
   }
-  return sum;
+  return { ...sum, persons };
 }
 
 beforeEach(async () => {
@@ -140,11 +142,68 @@ describe('fairs', () => {
     const names = Array.from({ length: 170 }, (_, i) => `Macchine Prova ${i + 1} S.r.l.`);
     const twice = Array.from({ length: 30 }, (_, i) => `MACCHINE PROVA ${i + 1} SRL`);
     const text = [...names, ...twice].join('\n');
-    expect(await paste(id, text)).toEqual({ added: 170, duplicates: 30, persons: 0, unusable: 0, competitors: 0 });
-    expect(await paste(id, text)).toEqual({ added: 0, duplicates: 200, persons: 0, unusable: 0, competitors: 0 });
+    expect(await paste(id, text)).toEqual({ added: 170, completed: 0, duplicates: 30, persons: 0, unusable: 0, competitors: 0 });
+    expect(await paste(id, text)).toEqual({ added: 0, completed: 0, duplicates: 200, persons: 0, unusable: 0, competitors: 0 });
     expect(rows()).toHaveLength(170);
     expect(new Set(rows().map((r) => r.company_key)).size).toBe(170);
     expect(rows()[0]).toMatchObject({ source: 'fairs', source_ref: id, country: 'IT', event_name: 'MECSPE', place: 'Bologna', event_on: '2027-03-03' });
+  });
+
+  it('trade names without a legal form come in with their website or country; the rest is asked, and stored when the owner says so', async () => {
+    const id = await create();
+    const own = ['Bosch Rexroth;boschrexroth.example', 'Sandvik Coromant;sandvik.example', 'Prima Power;primapower.example', 'Yamazaki Mazak;mazak.example', 'Carl Zeiss;zeiss.example', 'Fanuc Italia;', 'Pilz Italia;', 'Kennametal Italia;', 'DMG MORI;', 'Trumpf;', 'Hexagon Technologies;'];
+    const bare = ['Schunk Intec;', 'Hexagon Metrology;', 'Mario Rossi;'];
+    expect(await paste(id, ['Exhibitor;Website', ...own, ...bare].join('\n'))).toEqual({ added: 11, completed: 0, duplicates: 0, persons: 3, unusable: 0, competitors: 0 });
+    const send = async (entries: ExhibitorEntry[]) => (await (await call({ v: 1, op: 'import', fair_id: id, country: 'IT', entries })).json()) as FairsAnswer;
+    // A category is no proof: a sole trader has one too.
+    expect(await send([{ name: 'Alfa Macchine SRL' }, { name: 'Mario Rossi', category: 'Pumps' }, { name: 'Schunk Intec' }])).toMatchObject({ added: 1, persons: [1, 2] });
+    expect(JSON.stringify(rows())).not.toMatch(/Rossi|Schunk/);
+    expect(await send([{ name: 'Schunk Intec', company: true }])).toMatchObject({ added: 1, persons: [] });
+    expect(await send([{ name: 'Schunk Intec' }])).toMatchObject({ added: 0, duplicates: 1, persons: [] });
+  });
+
+  it('a contact person, telephone number or street behind the name is stored neither from the page nor from a request', async () => {
+    const id = await create();
+    const lines = ['Rossi Srl, Via Roma 12, Bologna, Mario Rossi, Tel. +39 051 123456', 'Bianchi Macchine, Contact: Anna Bianchi, +39 333 1234567', 'Verdi Robotica SRL Tel. 051 123456 Luca Verdi'];
+    await paste(id, lines.join('\n'));
+    const names = ['Bianchi Macchine', 'Rossi Srl', 'Verdi Robotica SRL'];
+    expect(rows().map((r) => r.company_name)).toEqual(names);
+    h.sqlite.exec('DELETE FROM radar_companies');
+    const a = (await (await call({ v: 1, op: 'import', fair_id: id, country: 'IT', entries: [...lines, 'Tel. +39 051 123456'].map((name) => ({ name, category: 'Pumps - Contact Anna Bianchi' })) })).json()) as FairsAnswer;
+    expect(a).toMatchObject({ added: 3, unusable: 1 });
+    expect(rows().map((r) => [r.company_name, r.title])).toEqual(names.map((n) => [n, 'Pumps']));
+  });
+
+  it('a second, better list fills what was missing and corrects the country; picked rows stay as they are', async () => {
+    const id = await create();
+    await h.ports.db.insert('company_profiles', [profile('papier-nord.example', { industry: 'packaging & containers' })]);
+    expect(await paste(id, 'Company;Country\nDurand Presses SAS;\nPapier Nord SAS;France\nOfficina Alfa SRL;Italy\nBeta Macchine SRL;Italy')).toMatchObject({ added: 4 });
+    expect(rows().map((r) => r.status_reason)).toEqual(['no_website', 'no_website', 'no_website', 'no_website']);
+    h.sqlite.exec("UPDATE radar_companies SET status = 'dropped', status_reason = 'robots' WHERE company_name = 'Beta Macchine SRL'");
+    const better = ['Company;Website;Country;Category', 'Durand Presses SAS;durand-presses.example;France;Machine tools', 'Papier Nord SAS;papier-nord.example;;', 'Officina Alfa SRL;;;Lavorazioni conto terzi', 'Beta Macchine SRL;beta-macchine.example;;'].join('\n');
+    expect(await paste(id, better)).toEqual({ added: 0, completed: 3, duplicates: 1, persons: 0, unusable: 0, competitors: 1 });
+    expect(rows().map((r) => [r.company_name, r.country, r.domain, r.title, r.status, r.status_reason])).toEqual([
+      ['Beta Macchine SRL', 'IT', null, null, 'dropped', 'robots'],
+      ['Durand Presses SAS', 'FR', 'durand-presses.example', 'Machine tools', 'new', null],
+      ['Officina Alfa SRL', 'IT', null, 'Lavorazioni conto terzi', 'filtered', 'competitor'],
+      ['Papier Nord SAS', 'FR', 'papier-nord.example', null, 'filtered', 'not_builder'],
+    ]);
+    expect(await paste(id, better)).toMatchObject({ added: 0, completed: 0, duplicates: 4 });
+    // Twice in one list: the second line completes the first.
+    expect(await paste(id, 'Company;Website\nGamma Robot SRL;\nGamma Robot S.r.l.;gamma-robot.example')).toMatchObject({ added: 1, duplicates: 1 });
+    expect(rows().find((r) => r.company_name === 'Gamma Robot SRL')).toMatchObject({ domain: 'gamma-robot.example', status: 'new' });
+  });
+
+  it('Italian exhibitors are sorted into builders and others for the visits, never looked up, never proposed', async () => {
+    const id = await create();
+    await paste(id, ['Company;Website;Country;Category', 'Rossi Macchine SRL;rossi-macchine.example;Italy;', 'Papier Nord SRL;papier-nord.example;Italy;Office paper', 'Alfa Tre SRL;alfa-tre.example;Italy;', 'Gamma SRL;gamma.example;Italy;', 'Senza Sito Robotica SRL;;Italy;'].join('\n'));
+    const state = () => Object.fromEntries(rows().map((r) => [String(r.company_name).split(' ')[0], [r.status, r.status_reason, r.is_builder === null ? null : Boolean(r.is_builder)]]));
+    const before = { Alfa: ['new', null, null], Gamma: ['new', null, null], Papier: ['new', null, null], Rossi: ['new', null, true], Senza: ['filtered', 'no_website', true] };
+    expect(state()).toEqual(before);
+    await h.ports.db.insert('company_profiles', [profile('papier-nord.example', { industry: 'packaging & containers' }), profile('alfa-tre.example')]);
+    await go();
+    expect(state()).toEqual({ ...before, Alfa: ['new', null, true], Papier: ['filtered', 'not_builder', false] });
+    expect(output()).toMatchObject({ shortlisted: 0, lookups: 0 });
   });
 
   it('values of the list are harmless: no markup, formula, address, person or second line is stored', async () => {
@@ -153,7 +212,7 @@ describe('fairs', () => {
       'Company;Contact;Country;Website;Category', '"=HYPERLINK(""http://evil.example"") Alfa Machines Ltd";Anna Smith;United Kingdom;https://www.alfa-machines.example;"<script>x()</script> +Pumps"',
       '<b>Beta</b> Robotics SAS;b@beta.example;Francia;beta-robotics.example;', 'Mario Rossi;;Italy;;', '@Gamma Systems AB;;Sverige;gamma-systems.example;"two\nlines"', ';nobody;;;',
     ].join('\n');
-    expect(await paste(id, csv)).toEqual({ added: 3, duplicates: 0, persons: 1, unusable: 0, competitors: 0 });
+    expect(await paste(id, csv)).toEqual({ added: 3, completed: 0, duplicates: 0, persons: 1, unusable: 0, competitors: 0 });
     expect(rows().map((r) => [r.company_name, r.country, r.domain, r.title])).toEqual([
       ['Beta Robotics SAS', 'FR', 'beta-robotics.example', null], ['Gamma Systems AB', 'SE', 'gamma-systems.example', 'two lines'], ['HYPERLINK( ) Alfa Machines Ltd', 'GB', 'alfa-machines.example', 'x() +Pumps'],
     ]);
@@ -227,8 +286,15 @@ describe('fairs', () => {
 describe('rules for exhibitors', () => {
   it.each([
     ['Rossi Carpenteria Metallica SRL', true], ['Officina Meccanica Bianchi SRL Lavorazioni conto terzi', true], ['Taglio laser lamiera', true], ['CNC machining, subcontracting on machine tools', true], ['Lohnfertigung Müller GmbH', true],
+    ['CNC machining of parts for medical and packaging machines', true], ['Tournage Alpes SAS, CNC machining of parts for medical and packaging machines', true], ['Precision turned parts for engines and pumps', true],
+    ['Sheet metal working for medical equipment', true], ['Precision engineering, CNC milling', true], ['Rossi Engineering SRL, lavorazioni meccaniche di precisione', true], ['Tôlerie fine pour équipements', true], ['Sous traitance industrielle', true],
+    ['Alfa Systems SRL, lavorazioni meccaniche', true], ['Your partner for CNC machining', true], ['CNC machining on 5-axis machine tools', true], ['CNC milling: medical, automation, vehicles', true], ['Machining of machine parts', true],
+    ['Laser cutting systems', false], ['Press brakes, sheet metal working', false], ['CNC machining centres', false], ['Machines and equipment for sheet metal', false], ['Tools for machining', false], ['Utensili per lavorazioni meccaniche', false], ['Pumps, valves', false],
     ['Laser cutting machines', false], ['Macchine per la lavorazione della lamiera', false], ['Robot cells', false], ['Software', false],
-  ])('%s: competitor %s', (text, yes) => expect(isCompetitor(text)).toBe(yes));
+  ])('%s: competitor %s', (text, yes) => {
+    expect(isCompetitor(text)).toBe(yes);
+    if (yes) expect(isBuilder({ company_name: 'Alfa SRL', title: text }, null)).toBe(false);
+  });
 
   it('builders are told by their words or their industry; metals and plastics are no sign', () => {
     const none = { company_name: 'Alfa SRL', title: null };

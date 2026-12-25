@@ -1,7 +1,7 @@
-// Trade fairs of the radar (roadmap WP 10.3): what the page Radar and microns-ops share. Pure and without
-// imports.
+// Trade fairs of the radar (roadmap WP 10.3): what the page Radar and microns-ops share. Pure.
 //
 //   parseExhibitors(text)   a pasted or uploaded list to entries, in the browser: text with one company a line, or CSV
+//   exhibitorName, withoutContact   what of a name or a category may be kept: used here and once more by the server
 //   batches(entries)        the entries in requests the server takes
 //   isFairsBody, isFairsAnswer   the contract of POST /api/agent/radar-fairs
 //
@@ -11,7 +11,12 @@
 //     number or a contact person of the list is never sent. An e-mail address inside a used column is taken out here.
 //   - A value never begins with a sign that a spreadsheet reads as a formula (= + - @), and has no line break. The server
 //     cleans every value again (ops/src/radar/fairs.ts): it does not trust this file.
-//   - A comma separates columns only when the first line names the columns: "Rossi, S.p.A." is one company.
+//   - A comma separates columns only when the first line names the columns. In every other line the name ends at the first
+//     comma, unless a legal form comes behind it ("Rossi, S.p.A."), and before a street, a telephone number or a contact person.
+//   - The column of the company is the one that says so (company, azienda, Firma). "Name" counts only without such a column
+//     and without one for surnames or first names: that is a list of persons, and nothing of it is sent.
+
+import { LEGAL_FORMS } from './legal-forms';
 
 export const FAIR_LIMITS = { file: 1_000_000, entries: 3000, batch: 150, batch_bytes: 45_000, name: 120, place: 60, value: 160, days_ahead: 400, days_long: 21 } as const;
 
@@ -41,6 +46,8 @@ export interface ExhibitorEntry {
   country?: string;
   website?: string;
   category?: string;
+  /** The owner confirmed that this name is a company's, not a person's. */
+  company?: true;
 }
 
 export type FairsBody = ({ v: 1; op: 'create' } & FairInput) | { v: 1; op: 'import'; fair_id: string; country: string; entries: ExhibitorEntry[] };
@@ -50,18 +57,24 @@ export interface FairsAnswer {
   ok: true;
   fair_id: string;
   added: number;
+  /** Imported before, and this list added what was missing: website, country or category. */
+  completed: number;
   /** Twice in the list, or imported before. */
   duplicates: number;
-  /** Names that can be a person's: not stored. */
-  persons: number;
+  /** Names that can be a person's: not stored. Their places in `entries`, for the question on the page. */
+  persons: number[];
   /** Not usable as a name of a company. */
   unusable: number;
   /** Of the added ones: do our own trade. */
   competitors: number;
 }
 
-const HEADERS: ReadonlyArray<readonly [keyof ExhibitorEntry, RegExp]> = [
-  ['name', /^(?:name|company(?: name)?|exhibitors?(?: name)?|organi[sz]ation|firma|firmenname|aussteller|unternehmen|azienda|nome(?: azienda)?|ragione sociale|espositor[ei]|ditta|soci[eé]t[eé]|entreprise|exposants?|nom|empresa|expositor|bedrijf|exposant|yritys|företag|utställare)$/i],
+type Column = 'name' | 'country' | 'website' | 'category';
+const COMPANY_HEADER = /^(?:(?:company|exhibitor|organi[sz]ation|business)(?: name)?|companies|exhibitors|firma|firmenname|name der firma|aussteller|unternehmen|azienda|nome (?:azienda|espositore|ditta)|ragione sociale|espositor[ei]|ditta|soci[eé]t[eé]|raison sociale|nom (?:de l['\u2019]entreprise|de la soci[eé]t[eé]|exposant)|entreprise|exposants?|empresa|raz[oó]n social|expositor(?:es)?|bedrijf(?:snaam)?|yritys|företag|utställare)$/i;
+/** The name of whom? A company's only when nothing else in the line speaks of persons or companies. */
+const NAME_HEADER = /^(?:name|nome|nom|nombre|naam|namn|nimi)$/i;
+const PERSON_HEADER = /^(?:cognome|(?:sur|last ?|family ?|first ?|given ?)name|nachname|familienname|vorname|pr[eé]nom|nom de famille|apellidos?|achternaam|voornaam|efternamn|förnamn|sukunimi|etunimi)$/i;
+const HEADERS: ReadonlyArray<readonly [Column, RegExp]> = [
   ['country', /^(?:country|land|paese|nazione|stato|pays|pa[ií]s|maa)$/i],
   ['website', /^(?:web ?site|web|url|homepage|sito(?: web| internet)?|site(?: web| internet)?|internet|p[aá]gina web)$/i],
   ['category', /^(?:categor(?:y|ies|ia|ie|ía)|sectors?|settor[ei]|products?|prodotti|produits?|produkte|kategorie|branche|secteur|activit(?:y|é)|description|descrizione|beschreibung)$/i],
@@ -78,6 +91,39 @@ export function plainValue(v: string, max: number = FAIR_LIMITS.value): string {
     .trim()
     .slice(0, max)
     .trim();
+}
+
+const LEGAL_START = new RegExp(`^\\s*(?:${LEGAL_FORMS})(?![\\p{L}\\d])`, 'iu');
+const LEGAL_INSIDE = new RegExp(`(?:^|[^\\p{L}\\d])(?:${LEGAL_FORMS})(?![\\p{L}\\d])`, 'iu');
+const CONTACT = 'tel|telephone|phone|telefono?|t[e\u00e9]l[e\u00e9]phone|puhelin|fax|contacts?|contact person|contatt[oi]|referente|responsabile|ansprechpartner(?:in)?|kontakt|yhteyshenkil\u00f6|attn|c\\/o';
+/** Where something else than the company begins. */
+const NOT_COMPANY: readonly RegExp[] = [
+  // "Tel. 051 ...", "Contact: Anna"; not "Phoenix Contact GmbH".
+  new RegExp(`(?:^|[^\\p{L}\\d])(?:${CONTACT}|mob|mobile?|cell|cellulare|handy|e-?mail)\\s*(?:[.:]|\\(?\\+?\\d[\\d\\s./()-]{4})`, 'iu'),
+  new RegExp(`(?:\\s[-\\u2013|/]|[(,;:|])\\s*(?:${CONTACT})(?![\\p{L}\\d])`, 'iu'),
+  // Seven digits and more with the signs of a telephone number between them.
+  /(?:\+|\()?\d(?:[\s()./-]{0,3}\d){6,}/u,
+  // A street with a number: "Via Roma 12", "10 rue de Lyon", "Hauptstr. 5".
+  /\s(?:via|viale|v\.le|piazza|p\.zza|corso|strada|calle|avenida|rue|avenue|boulevard|route de|chemin)\s(?:[^\d]{1,60})\d/iu,
+  /\s\d+\s*(?:bis|ter)?,?\s+(?:rue|avenue|boulevard|route|chemin|all[eé]e)\s/iu,
+  /\s[\p{L}.-]*(?:str\.|stra(?:ss|\u00df)e|gatan|v[aä]gen|straat|katu)\s*\d/iu,
+];
+
+/** The value up to a contact person, a telephone number or a street. */
+export function withoutContact(v: string): string {
+  const at = NOT_COMPANY.map((r) => v.search(r)).filter((i) => i >= 0);
+  return (at.length > 0 ? v.slice(0, Math.min(...at)) : v).replace(/[\s,;:|/(\u2013-]+$/u, '').trim();
+}
+
+/** The name of the company alone, '' when nothing of the value is one. */
+export function exhibitorName(v: string): string {
+  const parts = withoutContact(v).split(',');
+  const last = parts[parts.length - 1];
+  // "Smith, Jones & Co. Ltd" is one name.
+  if (parts.length > 1 && !LEGAL_INSIDE.test(parts[0]) && /[&+]|\s(?:and|und|et|e|och|ja|y)\s/i.test(last) && LEGAL_INSIDE.test(last)) return parts.join(',').trim();
+  let end = 1;
+  while (end < parts.length && LEGAL_START.test(parts[end])) end++;
+  return parts.slice(0, end).join(',').trim();
 }
 
 /** Rows of a CSV text with quotes; stops after `max` rows. */
@@ -110,7 +156,7 @@ function csvRows(text: string, separator: string, max: number): string[][] {
   return rows;
 }
 
-export type ParsedList = { ok: true; entries: ExhibitorEntry[]; /** Lines without a name. */ empty: number; more: boolean } | { ok: false; error: 'too_large' | 'not_text' | 'empty' };
+export type ParsedList = { ok: true; entries: ExhibitorEntry[]; /** Lines without a name. */ empty: number; more: boolean } | { ok: false; error: 'too_large' | 'not_text' | 'empty' | 'no_company' };
 
 const looksLikeSite = (v: string): boolean => /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,24}(?:[/?#]\S*)?$/i.test(v.trim());
 
@@ -121,13 +167,21 @@ export function parseExhibitors(raw: string): ParsedList {
   const text = raw.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').trim();
   if (!text) return { ok: false, error: 'empty' };
   const first = text.split('\n', 1)[0];
-  const roles = (separator: string) => (csvRows(first, separator, 1)[0] ?? []).map((h) => HEADERS.find(([, words]) => words.test(plainValue(h)))?.[0] ?? null);
+  const headings = (separator: string): string[] => (csvRows(first, separator, 1)[0] ?? []).map((h) => plainValue(h));
+  const ofPersons = (separator: string): boolean => headings(separator).some((h) => PERSON_HEADER.test(h));
+  const roles = (separator: string): Array<Column | null> => {
+    const all = headings(separator);
+    const company = all.findIndex((h) => COMPANY_HEADER.test(h));
+    const name = company >= 0 || ofPersons(separator) ? company : all.findIndex((h) => NAME_HEADER.test(h));
+    return all.map((h, i) => (i === name ? 'name' : HEADERS.find(([, words]) => words.test(h))?.[0] ?? null));
+  };
   const separators = ['\t', ';', ','];
   const headed = separators.find((s) => first.includes(s) && roles(s).includes('name'));
+  if (!headed && separators.some((s) => first.includes(s) && ofPersons(s))) return { ok: false, error: 'no_company' };
   const separator = headed ?? separators.slice(0, 2).find((s) => first.includes(s));
   const max = FAIR_LIMITS.entries + 2;
   const rows = separator ? csvRows(text, separator, max) : text.split('\n').slice(0, max).map((line) => [line]);
-  let columns: Array<keyof ExhibitorEntry | null> | null = headed ? roles(headed) : null;
+  let columns: Array<Column | null> | null = headed ? roles(headed) : null;
   if (columns) rows.shift();
   else if (!separator && roles('\n')[0] === 'name') {
     rows.shift();
@@ -142,10 +196,10 @@ export function parseExhibitors(raw: string): ParsedList {
       if (!role || e[role]) return;
       // "1. Company", "- Company", "Company | Hall 14 Stand B32".
       const v = role === 'name' && !columns ? cell.slice(0, 500).replace(/^\s*(?:[-*\u2022\u00b7]|\d{1,4}[.)])\s+/, '').replace(/[\s|,;\u2013-]+(?:hall|pad(?:iglione)?|stand|booth|halle)\b\.?\s*[A-Z]{0,2}[ .-]?\d.*$/i, '') : cell.slice(0, 500);
-      const value = plainValue(v);
+      const value = role === 'name' ? exhibitorName(plainValue(v, 500)).slice(0, FAIR_LIMITS.value) : plainValue(role === 'category' ? withoutContact(v) : v);
       if (value) e[role] = value;
     });
-    if (e.name) entries.push(e);
+    if (e.name.length > 1) entries.push(e);
     else empty++;
   }
   if (entries.length === 0) return { ok: false, error: 'empty' };
@@ -190,7 +244,7 @@ export function fairProblem(f: FairInput, today: string): string | null {
 }
 
 const isEntry = (x: unknown): x is ExhibitorEntry =>
-  isObj(x) && only(x, ['name', 'country', 'website', 'category']) && text(x.name, FAIR_LIMITS.value) && ['country', 'website', 'category'].every((k) => x[k] === undefined || text(x[k], FAIR_LIMITS.value));
+  isObj(x) && only(x, ['name', 'country', 'website', 'category', 'company']) && (x.company === undefined || x.company === true) && text(x.name, FAIR_LIMITS.value) && ['country', 'website', 'category'].every((k) => x[k] === undefined || text(x[k], FAIR_LIMITS.value));
 
 export function isFairsBody(x: unknown): x is FairsBody {
   if (!isObj(x) || x.v !== 1) return false;
@@ -199,6 +253,6 @@ export function isFairsBody(x: unknown): x is FairsBody {
     && Array.isArray(x.entries) && x.entries.length > 0 && x.entries.length <= FAIR_LIMITS.batch && x.entries.every(isEntry);
 }
 
-const COUNTS = ['added', 'duplicates', 'persons', 'unusable', 'competitors'] as const;
+const COUNTS = ['added', 'completed', 'duplicates', 'unusable', 'competitors'] as const;
 export const isFairsAnswer = (x: unknown): x is FairsAnswer =>
-  isObj(x) && x.v === 1 && x.ok === true && typeof x.fair_id === 'string' && COUNTS.every((k) => Number.isInteger(x[k]) && Number(x[k]) >= 0);
+  isObj(x) && x.v === 1 && x.ok === true && typeof x.fair_id === 'string' && [...COUNTS.map((k) => x[k]), ...(Array.isArray(x.persons) ? x.persons : [null])].every((n) => Number.isInteger(n) && Number(n) >= 0);

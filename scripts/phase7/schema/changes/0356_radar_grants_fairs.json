@@ -1,5 +1,5 @@
 {
-  "description": "Roadmap WP 10.3: trade fairs whose exhibitor lists the owner imports into the radar (radar_fairs), and two facts of a radar company: what kind of organisation it is and the name of the project or fair.",
+  "description": "Roadmap WP 10.3: trade fairs whose exhibitor lists the owner imports into the radar (radar_fairs), and three facts of a radar company: what kind of organisation it is, the name of the project or fair, and whether an exhibitor builds machines or equipment (null: not known).",
   "operations": [
     {
       "op": "create_table",
@@ -27,6 +27,7 @@
       }
     },
     { "op": "add_column", "table": "radar_companies", "column": { "name": "kind", "type": "text", "nullable": false, "default": "'company'::text" } },
-    { "op": "add_column", "table": "radar_companies", "column": { "name": "event_name", "type": "text", "nullable": true, "default": null } }
+    { "op": "add_column", "table": "radar_companies", "column": { "name": "event_name", "type": "text", "nullable": true, "default": null } },
+    { "op": "add_column", "table": "radar_companies", "column": { "name": "is_builder", "type": "boolean", "nullable": true, "default": null } }
   ]
 }

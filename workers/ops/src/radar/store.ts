@@ -1,6 +1,7 @@
 // The table radar_companies (roadmap WP 10.2): found, sorted out, picked, handed to the shortlist of WP 6.2.
 //
-//   importFinds()     new rows; a company that a source names again for the same entry changes nothing
+//   importFinds()     new rows; a company that a source names again for the same entry changes nothing, unless the
+//                     source hands over the rows it knows (fairs): open ones are then brought up to date
 //   pickOfWeek()      the best five of an ISO week over all sources: status 'shortlisted'
 //   radarCandidates() the picked companies as candidates of outreach (workers/ops/src/outreach/candidates.ts)
 //   radarOutcome()    what became of one: 'drafted' or 'dropped'
@@ -20,7 +21,8 @@
 //   - A university (kind, source grants) needs no headcount: 30,000 people say nothing about a workshop that orders parts. It
 //     is not looked up, it is there once however many projects it has, and at most UNIVERSITIES_A_WEEK of the five are one.
 //   - A source with a window (fairs) is picked and drafted only inside it, however long the row has waited. Its companies in
-//     countries without drafts stay as they are: the owner reads that list for his visits.
+//     countries without drafts are never picked or looked up, only sorted (is_builder) by company data that is there
+//     already: the owner reads that list for his visits.
 //   - A place on the shortlist lasts FRESH_DAYS. A company nobody wrote to in that time is closed ('expired') and can come
 //     back with a new reason.
 
@@ -33,6 +35,7 @@ import type { CompanyLookup, LookupState } from '../enrichment/companies';
 import { PART_BUYING_INDUSTRY } from '../enrichment/score';
 import { elsewhere, employeesOf, fit, merge, PROVIDER_STOPPED, type Candidate, type Facts, type Limits, type Profile } from '../outreach/candidates';
 import { blocks, leadDomain, loadSuppression, nameKey } from '../outreach/suppression';
+import { builderSign } from './fair-rules';
 import { nameProblem, type Size } from './rules';
 import { SOURCES, type Find } from './sources';
 
@@ -66,6 +69,8 @@ export interface RadarRow extends Row {
   size: Size | null;
   kind: string;
   event_name: string | null;
+  /** Fairs: builds machines or equipment; null when nobody knows. */
+  is_builder: boolean | null;
   company_lead_id: string | null;
   score: number | null;
   status: string;
@@ -77,8 +82,8 @@ export interface RadarRow extends Row {
 
 const patch = (db: Db, id: string, values: Row) => db.update(RADAR_TABLE, values, { filters: [['id', 'eq', id]] });
 
-export async function importFinds(db: Db, source: RadarSourceKey, finds: readonly Find[], now: Date): Promise<{ added: number; filtered: number; competitors: number }> {
-  if (finds.length === 0) return { added: 0, filtered: 0, competitors: 0 };
+export async function importFinds(db: Db, source: RadarSourceKey, finds: readonly Find[], now: Date, existing: ReadonlyMap<string, RadarRow> = new Map()): Promise<{ added: number; completed: number; filtered: number; competitors: number }> {
+  if (finds.length === 0) return { added: 0, completed: 0, filtered: 0, competitors: 0 };
   const leads = new Map<string, Row[]>();
   for (const l of await readAll<Row>(db, 'company_leads', 'id,company_name,country,website_url,email', [])) {
     const key = nameKey(l.company_name);
@@ -93,20 +98,33 @@ export async function importFinds(db: Db, source: RadarSourceKey, finds: readonl
     // The words for traders and branches ("transport", "UK") are ordinary ones in the name of a university.
     const why = problem ?? (f.kind === 'university' ? null : nameProblem(f.company_name)) ?? (domain ? null : 'no_website');
     return {
-      ...values, kind: f.kind ?? 'company', event_name: f.event_name ?? null, source, domain, website: f.website ?? (domain ? `https://${domain}/` : null), company_lead_id: lead ? String(lead.id) : null,
+      ...values, kind: f.kind ?? 'company', event_name: f.event_name ?? null, is_builder: f.is_builder ?? null, source, domain, website: f.website ?? (domain ? `https://${domain}/` : null), company_lead_id: lead ? String(lead.id) : null,
       status: why ? 'filtered' : 'new', status_reason: why, created_at: now.toISOString(),
     };
   });
   let added = 0;
+  let completed = 0;
   let filtered = 0;
   let competitors = 0;
-  for (let i = 0; i < rows.length; i += ROWS_PER_INSERT) {
-    const written = await db.insert(RADAR_TABLE, rows.slice(i, i + ROWS_PER_INSERT), { onConflict: ['source', 'source_ref', 'company_key'], ignoreDuplicates: true, returning: 'id,status,status_reason' });
+  for (const r of rows) {
+    const old = existing.get(r.company_key);
+    if (!old || !(old.status === 'new' || (old.status === 'filtered' && old.status_reason === 'no_website'))) continue;
+    // A row that waits for its headcount goes on waiting.
+    const status_reason = r.status === 'new' && old.status === 'new' ? old.status_reason : r.status_reason;
+    const next = { country: r.country, domain: r.domain, website: r.website, title: r.title, company_lead_id: r.company_lead_id, is_builder: r.is_builder, status: r.status, status_reason };
+    if (Object.entries(next).every(([k, v]) => (old[k] ?? null) === v)) continue;
+    await patch(db, old.id, next);
+    completed++;
+    if (status_reason === 'competitor') competitors++;
+  }
+  const fresh = rows.filter((r) => !existing.has(r.company_key));
+  for (let i = 0; i < fresh.length; i += ROWS_PER_INSERT) {
+    const written = await db.insert(RADAR_TABLE, fresh.slice(i, i + ROWS_PER_INSERT), { onConflict: ['source', 'source_ref', 'company_key'], ignoreDuplicates: true, returning: 'id,status,status_reason' });
     added += written.length;
     filtered += written.filter((w) => w.status === 'filtered').length;
     competitors += written.filter((w) => w.status_reason === 'competitor').length;
   }
-  return { added, filtered, competitors };
+  return { added, completed, filtered, competitors };
 }
 
 /** From 0 to 100: industry and headcount when they are known, a small or medium company (not "sme", which stands there for groups too), a published value, how new. */
@@ -158,7 +176,7 @@ export async function pickOfWeek(db: Db, o: { sources: readonly RadarSourceKey[]
   const rows = await readAll<RadarRow>(db, RADAR_TABLE, '*', [['status', 'eq', 'new'], ['source', 'in', [...o.sources]]]);
   const leads = await matchedLeads(db, rows);
   const leave = async (r: RadarRow, why: string): Promise<void> => {
-    await patch(db, r.id, { status: 'filtered', status_reason: why });
+    await patch(db, r.id, { status: 'filtered', status_reason: why, ...(why === 'not_builder' ? { is_builder: false } : {}) });
     out.left_out++;
   };
   const open: Array<{ r: RadarRow; domain: string; facts: Facts; score: number }> = [];
@@ -166,7 +184,13 @@ export async function pickOfWeek(db: Db, o: { sources: readonly RadarSourceKey[]
     const source = SOURCES[r.source as RadarSourceKey];
     if (source.window) {
       const state = source.window(r, now);
-      if (state === 'early' || !limits.countries.includes(r.country)) continue;
+      if (!limits.countries.includes(r.country)) {
+        const industry = (r.domain && answers.get(r.domain)?.industry) || null;
+        const is_builder = industry === null ? r.is_builder : builderSign(r, industry);
+        if (is_builder !== r.is_builder) await patch(db, r.id, { is_builder, ...(is_builder === false ? { status: 'filtered', status_reason: 'not_builder' } : {}) });
+        continue;
+      }
+      if (state === 'early') continue;
       if (state === 'late') {
         await leave(r, 'fair_late');
         continue;
@@ -230,7 +254,7 @@ export async function pickOfWeek(db: Db, o: { sources: readonly RadarSourceKey[]
   }
   const chosen = [...good, ...universities.sort(best).slice(0, Math.max(0, UNIVERSITIES_A_WEEK - doneUniversities))];
   for (const c of chosen.sort(best).slice(0, room)) {
-    await patch(db, c.r.id, { status: 'shortlisted', status_reason: null, score: c.score, shortlisted_at: now.toISOString(), reason: SOURCES[c.r.source as RadarSourceKey].reason(c.r) });
+    await patch(db, c.r.id, { status: 'shortlisted', status_reason: null, score: c.score, shortlisted_at: now.toISOString(), reason: SOURCES[c.r.source as RadarSourceKey].reason(c.r), ...(SOURCES[c.r.source as RadarSourceKey].keep ? { is_builder: true } : {}) });
     out.shortlisted++;
   }
   return out;

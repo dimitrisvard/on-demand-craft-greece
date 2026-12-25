@@ -1,6 +1,6 @@
-// POST /api/agent/radar-fairs (roadmap WP 10.3), staff session (gate AG-6): FairsBody -> FairsAnswer.
+// POST /api/agent/radar-fairs (roadmap WP 10.3), staff session (gate AG-9): FairsBody -> FairsAnswer.
 //   create   a trade fair; the same name and first day again answers with the fair that is there
-//   import   one part of its list of exhibitors, with counts
+//   import   one part of its list of exhibitors, with counts and the places of names that can be a person's
 // A fair is deleted by the page itself (staff may delete rows of radar_fairs; its companies go with it, data/hooks.ts).
 //
 // Rules
@@ -37,7 +37,7 @@ export async function handleRadarFairs(c: Context<OpsHono>, ports: Pick<Ports, '
   if (body.op === 'create') {
     const id = await createFair(ports.db, body, now);
     if (!id) return refuse(400, 'bad_request');
-    return answer(200, { v: 1, ok: true, fair_id: id, added: 0, duplicates: 0, persons: 0, unusable: 0, competitors: 0 } satisfies FairsAnswer);
+    return answer(200, { v: 1, ok: true, fair_id: id, added: 0, completed: 0, duplicates: 0, persons: [], unusable: 0, competitors: 0 } satisfies FairsAnswer);
   }
   const counts = await importExhibitors(ports.db, body, now);
   if (!counts) return refuse(404, 'not_found');

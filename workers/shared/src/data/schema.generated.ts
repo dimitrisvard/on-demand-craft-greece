@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0356_radar_grants_fairs+18492d1b18f1',
+  version: '0356_radar_grants_fairs+f2c38e2140ca',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2167,6 +2167,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'kind', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'company\'', json: 'company' } },
         { name: 'event_name', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'is_builder', kind: 'bool', pgType: 'boolean', nullable: true, default: null },
       ],
     },
     radar_fairs: {

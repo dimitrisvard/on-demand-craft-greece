@@ -19,9 +19,10 @@
 //   AG-3  file, signed link         k, exp and sig verified                                   rate file:<ip>
 //   AG-4  flag                      ADMIN session                                             rate u:<uid>:agent
 //   AG-5  status, flags, contacts, chat-questions  STAFF or ADMIN session                     rate u:<uid>:agent
-//   AG-6  start, radar-fairs        STAFF or ADMIN session ('test_*': ADMIN)                  rate u:<uid>:agent
+//   AG-6  start                     STAFF or ADMIN session ('test_*': ADMIN)                  rate u:<uid>:agent
 //   AG-7  file, staff preview       STAFF or ADMIN session, fixed key patterns                rate u:<uid>:agent
 //   AG-8  partner-cost              STAFF or ADMIN session ('sample', margin rules: ADMIN)    rate u:<uid>:agent
+//   AG-9  radar-fairs               STAFF or ADMIN session; body FairsBody                    rate u:<uid>:agent
 // Roadmap WP 7.2:
 //   MK-9  marketing google-auth status  ADMIN session                                        rate u:<uid>:marketing
 //   MK-4 hands the one-time cookie of the sign-in (GOOGLE_CONNECT_COOKIE) to ops as call.oauthBinding.
@@ -39,7 +40,7 @@ export type ActionId = 'EM-1' | 'EM-2' | 'EM-3' | 'EM-4' | 'S3-1' | 'S3-2' | 'S3
   | 'MK-1' | 'MK-2' | 'MK-3' | 'MK-4' | 'MK-5' | 'MK-6' | 'MK-7' | 'NT-1' | 'NT-2' | 'NT-3' | 'NT-4' | 'NT-5' | 'NT-6' | 'NT-7'
   | 'GS-1' | 'TD-1' | 'TD-2' | 'TS-1' | 'FS-1' | 'FS-2' | 'FS-3' | 'SC-1' | 'SC-2' | 'SC-3'
   // Phase 4: /api/agent/*
-  | 'AG-1' | 'AG-2' | 'AG-3' | 'AG-4' | 'AG-5' | 'AG-6' | 'AG-7' | 'AG-8'
+  | 'AG-1' | 'AG-2' | 'AG-3' | 'AG-4' | 'AG-5' | 'AG-6' | 'AG-7' | 'AG-8' | 'AG-9'
   // Phase 5: marketing send-campaign, CAD compat path
   | 'MK-8' | 'CD-1'
   // Roadmap WP 7.2
@@ -103,6 +104,7 @@ export const ACTION_RULES: Readonly<Record<ActionId, ActionRule>> = {
   'AG-6': { access: 'staff', userScope: 'agent' },
   'AG-7': { access: 'staff', userScope: 'agent' },
   'AG-8': { access: 'staff', userScope: 'agent' },
+  'AG-9': { access: 'staff', userScope: 'agent' },
   'MK-8': { access: 'staff', userScope: 'send-campaign' },
   'CD-1': { access: 'cad-token' },
   'MK-9': { access: 'admin', userScope: 'marketing' },
@@ -134,7 +136,7 @@ const NOTIFICATION_IDS: Readonly<Record<string, ActionId>> = {
 };
 const TENDER_READS = ['connectors', 'stats', 'export', 'id', 'list'];
 const FUNDED_READS = ['stats', 'feeds', 'export', 'id', 'list'];
-const AGENT_IDS: Readonly<Record<string, ActionId>> = { decision: 'AG-1', flag: 'AG-4', status: 'AG-5', flags: 'AG-5', contacts: 'AG-5', 'chat-questions': 'AG-5', start: 'AG-6', 'partner-cost': 'AG-8', 'radar-fairs': 'AG-6' };
+const AGENT_IDS: Readonly<Record<string, ActionId>> = { decision: 'AG-1', flag: 'AG-4', status: 'AG-5', flags: 'AG-5', contacts: 'AG-5', 'chat-questions': 'AG-5', start: 'AG-6', 'partner-cost': 'AG-8', 'radar-fairs': 'AG-9' };
 
 /** file: a request with a `sig` query parameter is a signed partner link (AG-3), any other a staff preview (AG-7). */
 function agentFileId(r: ResolvedApi): ActionId {
