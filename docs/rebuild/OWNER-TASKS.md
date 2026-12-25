@@ -106,6 +106,9 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   and that Google tags load in restricted mode before consent.
 - **Privacy policy, company look-up:** before you switch on C18, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
+- **Privacy policy, telephone assistant:** before you switch on C34, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
+  "approved" and I will add the text in all 14 languages.
+- **Privacy policy, calls from the browser:** before step 5 of C37, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -304,14 +307,100 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      then press **Mark as sent**. Begin with 2 or 3 a day.
 - **C28 Newsletter campaigns:** a campaign without a Gmail account now reaches only subscribers whose consent is recorded. Before the next
   campaign, check how your subscribers agreed; the others are skipped.
-- **C29 Radar for new companies:** works together with C27 and uses its countries.
+- **C29 Free drawing check:** Settings → Automation flags → **Free drawing check**. It is off, and the page answers "not found".
+  1. Let a lawyer read `docs/roadmap/drafts/privacy-drawing-check.md` and add the text to the privacy policy.
+  2. First measure how well it reads. Whoever operates the AI Gateway runs, in `workers/ops`, `npm run eval:drawings:live`
+     (`workers/ops/eval/README.md`). It must find at least 90 % of the planted gaps. It also prints the cost per check. Nobody has
+     measured either figure yet.
+  3. Check the three limits: 5 checks per visitor and day, 100 per day in all, 20 USD per month. They are cautious starting values,
+     not measured ones. Set them from the cost of step 2.
+  4. Switch it on, wait two minutes and open https://www.micronshub.eu/en/tools/drawing-check on a phone. Check a drawing of your own,
+     ask for the PDF by e-mail and send a quote request with it. The request must show the file.
+- **C30 Drafts for social media** (switched off; nothing is posted without your approval):
+  1. Dashboard, Approvals, Agent switches: switch on "Drafts for social media". "Articles a week" is 7 (one a day), the highest cost 5 USD a month.
+  2. The next day three cards arrive: a LinkedIn post, a video script for TikTok and YouTube, and a carousel text for Instagram. Compare
+     the first ones with the article: every statement must stand there. Unanswered cards close after three days.
+  3. Without a connection you copy the LinkedIn text yourself ("Open and paste"). To let the system post after your approval, the background
+     worker needs an access to the LinkedIn company page and, if you want, to the Facebook page; the Facebook card appears only then.
+  4. After the first approved post, open the page on LinkedIn and check text, hashtags and link. When a card says "It is not clear whether
+     this was sent", look at the page before you approve again.
+- **C31 Quality documents (decision D-9, belongs to B15):** nothing is offered until you decide.
+  1. Settings → Automation flags → **Quality documents with the parts**: tick only documents you really hand over, then switch it on.
+     "Declaration that the parts match the order" is your own statement; "Material supplier's certificate" is the paper of the
+     supplier of the material, passed on.
+  2. Prices: type one at each approval, or have a pricing rule added per document (`document_<name>`, EUR per order, process global).
+     Without a price the quote cannot go out.
+  3. Test: send a request to yourself with a tick, look at the approval window and the PDF, accept, and check the order.
+     "Ask partner for cost" shows the same documents; the partner reads which ones to supply.
+  4. Tell us which ones are confirmed, so that FACTS.md F-22 can say so.
+- **C32 Supplier directories:**
+  1. Settings → Automation flags → leads → **Supplier directories**: choose the countries whose buyers should find you, then switch it on.
+     On Mondays you get at most three cards. The cap is 1 USD a month.
+  2. A card brings the text, the address of the website and what the entry costs. Search the directory for Microns Hub first. Read the text,
+     tap **Approve**, open the directory, register and submit yourself. Company data the card lists under "Fill in yourself" is not
+     confirmed anywhere: enter only what is true. Then tap **Mark as submitted**, or **Decline**.
+  3. Read the price on the page again before you confirm, above all where the card says "Not stated".
+  4. When an entry is online: Dashboard → leads → **Supplier directories**, paste its address, **Mark as listed**. With the setting
+     **Look once a week** the system tells you in the weekly report when it is gone.
+- **C33 Article topics from real questions, and the fact check:** Settings → Automation flags → **Daily article**. Both switches are off; until then articles are written and published as today.
+  1. Switch on **Check facts before publishing** first. From then on a new article is a draft. A message tells you when it can be read.
+  2. Open the draft in the dashboard (Blog). The box **Fact check** marks each number, standard or claim without a source. Change the text and save, or tap **I have checked this**
+     when you know it is right. Then **Publish article**; the translations follow by themselves. After five unread drafts no new article is written.
+  3. After three drafts look at the marks: if nearly everything is marked, tell me; the sources then need more confirmed values (`docs/rebuild/FACTS.md`).
+  4. Then switch on **Propose topics from real questions**. On Mondays you get up to five titles as cards; **Approve topic** puts one into the list of article titles.
+     Once a month a card lists articles that could become one, with the redirects. It is a plan only.
+  5. The AI cost of both is limited to 10 USD a month; the field next to the switches changes it.
+- **C34 Telephone assistant:** Settings → Automation flags → **Telephone assistant**. It is off and cannot be reached yet. It never calls anybody.
+  1. Give `docs/roadmap/drafts/privacy-phone.md` to a lawyer: the opening sentence with the question for permission to record (Germany first),
+     the storage periods, the text for the privacy policy. The policy must be on the website before the first caller.
+  2. Let a native speaker read the Greek sentences and word lists: `workers/ops/src/phone/texts.ts`, `understand.ts`, `workers/ops/src/chat/greek.ts`.
+  3. Open an account at Twilio. Set a **spending limit**: prepaid credit without automatic top-up, and an alert. Under Voice, General settings, accept the
+     addendum for AI features; without it the assistant cannot speak. Switch outgoing calls to all countries off (Voice, Geographic permissions).
+  4. Buy a **Greek number** with Voice. Twilio asks for proof of address or company papers; this can take days.
+  5. Tell the next session that the number exists. It connects the web address `voice.micronshub.eu` (route and variable in
+     `workers/ops/wrangler.jsonc`, exception in `scripts/phase3/payloads/zone-routes.json`) and names the two access values to store in Cloudflare.
+  6. At the number, "A call comes in": Webhook, `https://voice.micronshub.eu/voice/incoming`, POST. Leave the fallback empty.
+  7. Cloudflare → R2 → the private bucket → Settings → Object lifecycle rules: delete `phone-recordings/` after 30 days and `phone-transcripts/` after 180.
+     A job deletes them anyway; this is the second line. Check at Twilio how long it keeps call logs.
+  8. In the dashboard enter the number and the id of the approved opening sentence (`opening_v1`), then switch it on.
+  9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
+     an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
+     Then read the calls in the RFQ inbox and see that a refused recording is not there.
+- **C35 Radar for new companies:** works together with C27 and uses its countries.
   1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
      (`docs/roadmap/drafts/outreach.md`).
   2. Dashboard → Settings → Agent switches: switch on **Radar for new companies**. It runs on Mondays.
      **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
   3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
      were left out wrongly or should not be there.
-- **C30 Research projects and trade fairs in the radar:** after C29.
+- **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
+- **C36 Case studies** (switched off):
+  1. Read `docs/roadmap/drafts/case-study-consent.md`, have a lawyer check it, fill the open points and send the approved text back. It is then stored under an id.
+  2. Settings → Automation flags → content → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
+  3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
+  4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
+  5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
+- **C37 Call button:** Settings → Automation flags → **Call button**. Shows "Call us now" in the header and on the contact page.
+  1. Number only (possible at once): enter the number with + and country code and choose who answers it. Visitors read "A person from our team answers" before
+     they call, so choose `person` only for a telephone that somebody answers. The number in the header is replaced; the contact page also keeps the one it has now.
+     For the number of the telephone assistant finish C34 first.
+  2. Calls from the browser (after C34 works): give `docs/roadmap/drafts/privacy-call-button.md` to the lawyer; the privacy policy must be on the website first.
+  3. At Twilio → Voice → TwiML Apps: create one, Voice request URL `https://voice.micronshub.eu/voice/incoming`, POST. Leave the rest empty.
+  4. At Twilio → API keys: create a standard key for this only. Tell the next session; it names the three values to store in Cloudflare.
+  5. In the switch add `browser` under "Also offer a call from". It refuses while something is missing and says what.
+  6. Test on a computer and on a telephone (Chrome, Safari, Firefox): allow the microphone once and block it once, speak German from a German page, hang up on both
+     sides, change the page during a call. Then see in the RFQ inbox that the call says "Browser call from the website".
+- **C38 Bend data for CAD programs** (switched off; the page answers "not found" until your own values are in):
+  1. Open `data/bend-rules-template.csv` in Excel and replace the example rows with your own test bends at 90°, one row per material, thickness and
+     inside radius: tool, V opening, inside radius, K-factor **or** bend deduction (the other one is calculated), shortest outside leg.
+     Where a thickness has several radii, write "yes" under `standard` for the usual one. Use only values you measured.
+     First format the columns `material` and `tool` as **text** and save as an Excel file (.xlsx): as a number, 1.4310 becomes 1.431.
+  2. Send the table (Excel or CSV). One command checks it, `npm run bend-data -- <table>`, and names every value that cannot be right.
+  3. Before it goes live, open one file per program: in SolidWorks as a gauge table (try .xlsx, else save it as .xls), in Inventor by pasting
+     the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
+     the files in these programs yet.
+  4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
+- **C41 Research projects and trade fairs in the radar:** after C35.
   1. If your privacy note is online already, add the sentences about research projects and exhibitor lists (`docs/roadmap/drafts/outreach.md`).
   2. Dashboard → Settings → Agent switches → **Radar for new companies**: in the setting `sources` add `"grants"` and `"fairs"`, each when you want it.
   3. MECSPE: open **Radar**, "Add a fair", "Fill in MECSPE", check the dates, save. Then "Import exhibitors" and paste the list you got from the
@@ -321,7 +410,6 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      visits, unless a lawyer clears it. Exhibitors from France, Finland, Sweden and the United Kingdom can be proposed between 6 January and
      3 February 2027, when you chose these countries in C27.
   5. For your visits: "Show its list", then "Builders of machines or equipment". Look through the whole list once and tell us which companies are marked as competitor wrongly.
-- **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
 
 ## D. After each deploy (5 minutes)
 

@@ -19,9 +19,11 @@
 //     partner's cost is rounded up (priceFromCost). Totals: quoteSums(). The minimum order value counts once per quote, on
 //     the chosen lines, before shipping; shipping is the approved amount whatever is chosen.
 //   - Delivery date of an order with a choice: the slowest chosen line, in working days (Monday to Friday) from the
-//     acceptance; standard delivery takes the working days printed on every offer.
+//     acceptance; standard delivery takes the working days printed on every offer. A quality document (quality-docs.ts)
+//     comes with the parts and counts no days.
 
 import type { LinePartnerCost, PartnerPrice } from './partner-cost';
+import type { QualityDoc } from './quality-docs';
 
 export const QUOTE_OPTIONS_FLAG = 'quote.options' as const;
 
@@ -90,6 +92,8 @@ export interface OptionLine {
   qty?: number;
   unit_price?: number | null;
   options?: LineOptions;
+  /** A quality document (quality-docs.ts): one option, which takes no time of its own. */
+  document?: QualityDoc;
 }
 
 export interface OptionPricing {
@@ -116,6 +120,8 @@ export interface OfferLine {
   /** The requested quantity: with standard delivery it is the choice nobody has to make. */
   qty: number;
   options: OfferOption[];
+  /** Set on the line of a quality document. */
+  document?: QualityDoc;
 }
 
 function isQty(q: unknown): q is number {
@@ -153,7 +159,7 @@ export function lineOffer(line: OptionLine): OfferLine {
   const option = (qty: number, speed: QuoteSpeed, unit_price: number, days: number): OfferOption => ({ qty, speed, unit_price, line_total: roundMoney(unit_price * qty), days });
   // A line whose own price is open offers nothing yet.
   const quantities = (typeof line.unit_price === 'number' ? lineQuantities(line) : []).filter((q): q is { qty: number; unit_price: number } => isQty(q.qty) && typeof q.unit_price === 'number');
-  const options = quantities.map((q) => option(q.qty, 'standard', q.unit_price, STANDARD_WORKING_DAYS));
+  const options = quantities.map((q) => option(q.qty, 'standard', q.unit_price, line.document ? 0 : STANDARD_WORKING_DAYS));
   const express = line.options?.offered ? line.options.express : null;
   if (express?.offered && isLeadDays(express.days)) {
     for (const q of quantities) {
@@ -161,7 +167,7 @@ export function lineOffer(line: OptionLine): OfferLine {
       if (price !== null) options.push(option(q.qty, 'express', price, express.days));
     }
   }
-  return { line_no: line.line_no, part_id: line.part_id ?? null, qty: line.qty ?? 0, options };
+  return { line_no: line.line_no, part_id: line.part_id ?? null, qty: line.qty ?? 0, options, ...(line.document ? { document: line.document } : {}) };
 }
 
 /** True when a customer has something to choose on this quote. */

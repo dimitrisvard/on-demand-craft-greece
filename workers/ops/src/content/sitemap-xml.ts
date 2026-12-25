@@ -25,6 +25,9 @@
 
 import { SLUGS as ROUTE_SLUGS, localizedPath } from '../../../../middleware/slugs';
 import { SERVICE_SUB_IDS, SERVICE_SUB_PAGES_LASTMOD, serviceSubLanguages } from '../../../../middleware/data/serviceSubs';
+import { bendDataPath } from '../../../../middleware/bend-data/slugs';
+import { bendData } from '../../../../middleware/bend-data/source';
+import { DRAWING_CHECK_LASTMOD, drawingCheckPath } from '../../../../middleware/drawing-check/slugs';
 import { TOOL_PAGES_LASTMOD, toolPath, toolsIndexPath, type ToolId } from '../../../../middleware/tools/slugs';
 import type { Lang } from '../../../../middleware/types';
 
@@ -149,16 +152,22 @@ ${hreflang}
 /** Number of service sub-page <url> entries. */
 export const SERVICE_SUB_URL_COUNT = serviceSubLanguages().includes('en') ? SERVICE_SUB_IDS.length * serviceSubLanguages().length : 0;
 
+/** A page under /{lang}/tools that is live now (./live-tools.ts). */
+export type LivePage = ToolId | 'drawing-check' | 'bend-data';
+
 /**
  * Calculators (roadmap WP 7.6): /{lang}/tools and one page per live tool, in all languages with hreflang and x-default
  * (English), lastmod TOOL_PAGES_LASTMOD (they have no row). No live tool = no entry, so the sitemap is unchanged while
- * site.calculators is off. Counted with the material pages.
+ * site.calculators is off. The free drawing check (roadmap WP 10.1) has one page under the same folder and a flag of its
+ * own, and so do the bend data (WP 10.5; lastmod = date of the values). Counted with the material pages.
  */
-export function toolEntries(siteUrl: string, live: readonly ToolId[]): string[] {
-  if (live.length === 0) return [];
-  const pages: Array<{ path: (lang: Lang) => string; priority: string }> = [
-    { path: toolsIndexPath, priority: '0.7' },
-    ...live.map((id) => ({ path: (lang: Lang) => toolPath(lang, id), priority: '0.7' })),
+export function toolEntries(siteUrl: string, live: readonly LivePage[]): string[] {
+  const tools = live.filter((id): id is ToolId => id !== 'drawing-check' && id !== 'bend-data');
+  const bend = live.includes('bend-data') ? bendData() : null;
+  const pages: Array<{ path: (lang: Lang) => string; priority: string; lastmod: string }> = [
+    ...(tools.length > 0 ? [toolsIndexPath, ...tools.map((id) => (lang: Lang) => toolPath(lang, id))] : []).map((path) => ({ path, priority: '0.7', lastmod: TOOL_PAGES_LASTMOD })),
+    ...(live.includes('drawing-check') ? [{ path: drawingCheckPath, priority: '0.7', lastmod: DRAWING_CHECK_LASTMOD }] : []),
+    ...(bend ? [{ path: bendDataPath, priority: '0.7', lastmod: bend.date }] : []),
   ];
   return pages.flatMap((page) => {
     const urlFor = (lang: string) => escapeXml(encodeSitemapUrl(`${siteUrl}${page.path(lang as Lang)}`));
@@ -168,7 +177,7 @@ export function toolEntries(siteUrl: string, live: readonly ToolId[]): string[] 
     ].join('\n');
     return SITEMAP_LANGUAGES.map((lang) => `  <url>
     <loc>${urlFor(lang)}</loc>
-    <lastmod>${TOOL_PAGES_LASTMOD}</lastmod>
+    <lastmod>${page.lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${page.priority}</priority>
 ${hreflang}
@@ -442,7 +451,7 @@ ${hreflang}
  */
 export function buildSitemapXml(
   articles: readonly SitemapArticle[],
-  o: { siteUrl: string; today: string; pageDates?: PageDates; materialPages?: boolean; tools?: readonly ToolId[] },
+  o: { siteUrl: string; today: string; pageDates?: PageDates; materialPages?: boolean; tools?: readonly LivePage[] },
 ): SitemapBuild {
   const { siteUrl, today } = o;
   const pageDates = o.pageDates ?? {};
@@ -514,7 +523,7 @@ export function countUrlElements(xml: string): number {
 
 /** Every page address of the sitemap for these articles and live calculators, each once, in sitemap order (static pages first). Read from the
  *  built XML, so a page kind that is added to the sitemap is in this list as well. */
-export function sitemapUrls(articles: readonly SitemapArticle[], siteUrl: string, tools: readonly ToolId[] = []): string[] {
+export function sitemapUrls(articles: readonly SitemapArticle[], siteUrl: string, tools: readonly LivePage[] = []): string[] {
   const { xml } = buildSitemapXml(articles, { siteUrl, today: '1970-01-01', tools });
   return [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&(?:lt|gt|quot|apos|#39|amp);/g, (e) => UNESCAPED[e])))];
 }

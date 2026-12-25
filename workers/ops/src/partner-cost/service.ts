@@ -30,6 +30,7 @@ import {
   type PartnerCostState,
   type PartnerRequestView,
 } from '../../../shared/src/business/partner-cost';
+import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { claimReminder, dueReminders, getPartnerCost, insertPartnerCost, partnerCostsOf, patchPartnerCost, REQUESTS_MAX, type PartnerCostRow } from '../db/repos/partner-costs';
@@ -52,6 +53,12 @@ export async function linkEnabled(env: OpsEnv, tenantId?: string): Promise<boole
   return (await readFlag(env, PARTNER_COST_FLAG, tenantId)).enabled;
 }
 
+/** The quality documents a partner may be asked for: those the owner confirmed, none while the flag is off. */
+async function suppliedDocs(env: OpsEnv, tenantId: string): Promise<QualityDoc[]> {
+  const flag = await readFlag(env, QUALITY_DOCS_FLAG, tenantId);
+  return flag.enabled ? confirmedDocs(flag.value) : [];
+}
+
 const publicFile = ({ id, label, path, kind }: StoredOffer): OfferFile => ({ id, label, path, kind });
 
 /** Everything the dialog shows, or null when the request does not exist. */
@@ -59,7 +66,7 @@ export async function loadState(env: OpsEnv, ports: Ports, rfqId: string): Promi
   const rfq = await readOfferRfq(ports, rfqId);
   if (!rfq) return null;
   const now = ports.clock.now();
-  const [offer, partners, rows, enabled] = await Promise.all([readOffer(ports, rfq), activePartners(ports.db), partnerCostsOf(ports.db, rfqId), linkEnabled(env, rfq.tenant_id)]);
+  const [docs, offer, partners, rows, enabled] = await Promise.all([suppliedDocs(env, rfq.tenant_id), readOffer(ports, rfq), activePartners(ports.db), partnerCostsOf(ports.db, rfqId), linkEnabled(env, rfq.tenant_id)]);
   const withAddress = await Promise.all(partners.map(async (p) => ({ id: p.id, name: p.company_name, language: countryLanguage(p.country), has_address: (await partnerAddress(ports.db, p.id)) !== null })));
   const nameOf = async (id: string | null) => (id === null ? null : (partners.find((p) => p.id === id)?.company_name ?? (await getPartner(ports.db, id))?.company_name ?? null));
   const requests: PartnerRequestView[] = [];
@@ -88,13 +95,14 @@ export async function loadState(env: OpsEnv, ports: Ports, rfqId: string): Promi
     suggested_partner_id: suggestPartner(partners, { order_partner_id: null, processes: offer.lines.map((l) => l.process) })?.partner.id ?? null,
     lines: offer.lines.map(({ part_id: _part, files, ...l }) => ({ ...l, files: files.map(publicFile) })),
     files: offer.files.map(publicFile),
+    ...(docs.length ? { documents: { available: docs, requested: requestedDocs(rfq.quality_docs, docs) } } : {}),
     requests,
     mails: Object.fromEntries(PARTNER_LANGUAGES.map((l) => [l, mailTexts(l, { number: rfq.rfq_number, link: '[link]', date: dayText(l, expires) })])),
   };
 }
 
 /** The checked content of a request, or what is wrong with it. */
-async function contentOf(ports: Ports, body: PartnerAskBody): Promise<{ tenant_id: string; content: PartnerContent } | { error: 'not_found' | 'bad_request' } | { needs: string[] }> {
+async function contentOf(env: OpsEnv, ports: Ports, body: PartnerAskBody): Promise<{ tenant_id: string; content: PartnerContent } | { error: 'not_found' | 'bad_request' } | { needs: string[] }> {
   const rfq = await readOfferRfq(ports, body.rfq_id);
   if (!rfq) return { error: 'not_found' };
   const offer = await readOffer(ports, rfq);
@@ -114,10 +122,12 @@ async function contentOf(ports: Ports, body: PartnerAskBody): Promise<{ tenant_i
   }
   const shared = body.files.map((id) => offer.files.find((f) => f.id === id));
   if (shared.some((f) => !f)) return { error: 'bad_request' };
+  const documents = body.documents?.length ? requestedDocs(body.documents, await suppliedDocs(env, rfq.tenant_id)) : [];
+  if (documents.length !== (body.documents?.length ?? 0)) return { error: 'bad_request' };
   const files = partnerFiles(shared as StoredOffer[], 'all-parts');
   if ((files.length > 0 || lines.some((l) => l.files.length > 0)) && !body.files_checked) needs.push('Look at the files and confirm that they do not show the customer.');
   if (needs.length) return { needs: [...new Set(needs)] };
-  return { tenant_id: rfq.tenant_id, content: { v: 1, reference: rfq.rfq_number, lines, files } };
+  return { tenant_id: rfq.tenant_id, content: { v: 1, reference: rfq.rfq_number, lines, files, ...(documents.length ? { documents } : {}) } };
 }
 
 /** False once staff set the partner inactive or deleted him. */
@@ -146,7 +156,7 @@ export async function ask(env: OpsEnv, ports: Ports, body: PartnerAskBody, uid: 
   if (row && row.rfq_id !== body.rfq_id) return { ok: false, error: 'bad_request' };
   if (!(await linkEnabled(env, row?.tenant_id))) return { ok: false, error: 'flag_off' };
   if (!row) {
-    const checked = await contentOf(ports, body);
+    const checked = await contentOf(env, ports, body);
     if ('error' in checked) return { ok: false, error: checked.error };
     if ('needs' in checked) return { ok: false, error: 'needs_first', needs: checked.needs };
     const partner = await getPartner(ports.db, body.partner_id);

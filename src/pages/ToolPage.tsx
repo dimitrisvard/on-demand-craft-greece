@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SEOMeta from '@/components/SEOMeta';
@@ -11,6 +11,8 @@ import { useToolDef } from '@/lib/toolDefs';
 import { useTools, useToolsText } from '@/lib/tools';
 import { quoteHint, quoteQuery, valuesFrom } from '@/lib/toolValues';
 import type { ToolRate } from '../../middleware/tools/rates';
+import { isBendDataSlug } from '../../middleware/bend-data/slugs';
+import { isDrawingCheckSlug } from '../../middleware/drawing-check/slugs';
 import { localizedPath } from '../../middleware/slugs';
 import { toolBySlug, toolsIndexPath } from '../../middleware/tools/slugs';
 import { activeInputs, choiceLabel, fieldLabel, formatNumber, invalidInputs, printRange, runTool, toolCharts, toolView, type ToolView } from '../../middleware/tools/view';
@@ -21,6 +23,11 @@ import NotFound from './NotFound';
 const SITE_BASE_URL = 'https://www.micronshub.eu';
 const NOTE_LIST = 'mh-card m-0 px-6 py-2 list-none divide-y divide-mh-rule max-w-[80ch]';
 
+// Loaded only on their own address (roadmap WP 10.1 and 10.5).
+const DrawingCheckPage = lazy(() => import('./DrawingCheckPage'));
+const BendDataPage = lazy(() => import('./BendDataPage'));
+const LOADING = <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+
 /**
  * Calculator page (/{lang}/tools/<slug>, roadmap WP 7.6). Texts, example, formula, source and tables come from the
  * view model the Worker prints (middleware/tools/view.ts); here the inputs are live and the quote button carries the
@@ -28,15 +35,20 @@ const NOTE_LIST = 'mh-card m-0 px-6 py-2 list-none divide-y divide-mh-rule max-w
  * when that could not be asked: ToolsUnavailable.
  */
 const ToolPage: React.FC = () => {
-  const { t } = useTranslation();
   const { slug = '', lang: param = 'en' } = useParams<{ slug: string; lang: string }>();
   const lang = param as Lang;
+  if (isBendDataSlug(lang, slug)) return <Suspense fallback={LOADING}><BendDataPage lang={lang} /></Suspense>;
+  return isDrawingCheckSlug(lang, slug) ? <Suspense fallback={LOADING}><DrawingCheckPage lang={lang} /></Suspense> : <Tool lang={lang} slug={slug} />;
+};
+
+const Tool: React.FC<{ lang: Lang; slug: string }> = ({ lang, slug }) => {
+  const { t } = useTranslation();
   const text = useToolsText(lang);
   const tools = useTools();
   const id = toolBySlug(lang, slug);
   const live = id !== null && tools.live.includes(id);
   const def = useToolDef(live ? id : null);
-  if (!text || !tools.ready || (live && !def)) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!text || !tools.ready || (live && !def)) return LOADING;
   const view = def && toolView(def, lang, text, tools.live, tools.rates, { home: t('home', 'Home'), materials: t('mh_nav_materials', 'Materials') });
   if (!view) return id && tools.failed ? <ToolsUnavailable title={withBrand(text.tools[id].title)} h1={text.tools[id].h1} /> : <NotFound />;
   return <Calculator key={`${lang}-${view.id}`} view={view} rates={tools.rates} />;

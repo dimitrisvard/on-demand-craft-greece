@@ -115,6 +115,8 @@ export type AgentEventV1 =
   | { v: 1; type: 'rfq-suggest'; rfq_id: string; tenant_id: string }
   /** Draft a reply for a Reddit lead (src/reddit-replies/). */
   | { v: 1; type: 'reddit-reply'; lead_id: string; tenant_id: string }
+  /** Draft a case study a customer agreed to (src/case-studies/draft.ts). */
+  | { v: 1; type: 'case-study'; study_id: string; tenant_id: string }
   /** notice: the rule of the card (src/notify/rules.ts) when its kind does not say it. */
   | { v: 1; type: 'card'; card: CardV1; run_id: string; notice?: NotifyType }
   | DecisionMessageV1
@@ -198,6 +200,16 @@ export interface QuestionsMessageV1 {
   /** Day of the job (YYYY-MM-DD). */
   for_date: string;
   parent_run_id: string;
+}
+
+/** Queue "translations": compare a draft with its sources (src/article-review/check.ts). */
+export interface FactCheckMessageV1 {
+  v: 1;
+  kind: 'fact_check';
+  article_id: string;
+  /** One check: a redelivery continues it, a new request is a new run. */
+  request_id: string;
+  parent_run_id: string | null;
 }
 
 /** Queue "outbound-mail": one campaign mail or follow-up to one subscriber. */

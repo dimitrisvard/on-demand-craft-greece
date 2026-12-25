@@ -21,8 +21,10 @@ import { DIGEST_TARGET_LANGS, divRound, fixed, toMicro, type DigestMetrics } fro
 import type { StuckReport } from './stuck';
 
 /** The sections made of figures. */
-const FIGURE_SECTIONS = ['pipeline', 'quotes', 'orders', 'agents', 'costs', 'content', 'collectors', 'marketing', 'mail_forms', 'site', 'stuck'] as const;
+const FIGURE_SECTIONS = ['pipeline', 'quotes', 'orders', 'agents', 'costs', 'content', 'collectors', 'marketing', 'mail_forms', 'site', 'directories', 'stuck'] as const;
 export const DIGEST_SECTIONS = ['needs_you', 'summary', ...FIGURE_SECTIONS] as const;
+/** The sections of one report: supplier directories (WP 6.3) only once there is an entry. */
+export const sectionsOf = <T extends string>(all: readonly T[], a: DigestAdditions): T[] => all.filter((x) => x !== 'directories' || Boolean(a.directories));
 export type DigestSection = (typeof DIGEST_SECTIONS)[number];
 
 export interface FigureRow {
@@ -103,6 +105,12 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
   for (const [check, n] of Object.entries(a.site.person)) add('site', `needs a look: ${siteCheck(check).label}`, n);
   if (a.site.waiting > 0) add('site', 'waits for the nightly repair', a.site.waiting);
   add('site', 'fixed in the week', a.site.fixed);
+  if (a.directories) {
+    add('directories', 'proposed in the week', a.directories.proposed);
+    add('directories', 'submitted in the week', a.directories.submitted);
+    add('directories', 'listed (now)', a.directories.listed);
+    add('directories', 'listed, but gone or without our address (now)', a.directories.lost);
+  }
   return rows;
 }
 
@@ -182,6 +190,7 @@ const SECTION_TITLES: Record<DigestSection, string> = {
   marketing: 'Marketing',
   mail_forms: 'Mail and forms',
   site: 'Site check',
+  directories: 'Supplier directories',
   stuck: 'Stuck items',
 };
 
@@ -220,7 +229,8 @@ export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; ad
   const text: string[] = [subject, `Week ${m.window.report_week}: ${period}`];
   if (needs.length > 0) text.push('', SECTION_TITLES.needs_you, ...needs.map((n, k) => `${k + 1}. ${n.text}: ${n.href}`));
   text.push('', SECTION_TITLES.summary, ...summary.map((l) => `- ${l}`));
-  for (const section of FIGURE_SECTIONS) {
+  const sections = sectionsOf(FIGURE_SECTIONS, i.additions);
+  for (const section of sections) {
     text.push('', SECTION_TITLES[section]);
     for (const r of rows.filter((x) => x.section === section)) text.push(`  ${r.figure}: ${r.value}`);
     if (section === 'stuck') {
@@ -241,7 +251,7 @@ export function renderDigest(i: { metrics: DigestMetrics; stuck: StuckReport; ad
     h.push(`<h3>${SECTION_TITLES.needs_you}</h3><ol>${needs.map((n) => `<li><a href="${escapeHtml(n.href)}">${escapeHtml(n.text)}</a></li>`).join('')}</ol>`);
   }
   h.push(`<h3>${SECTION_TITLES.summary}</h3><ul>${summary.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`);
-  for (const section of FIGURE_SECTIONS) {
+  for (const section of sections) {
     h.push(`<h3>${escapeHtml(SECTION_TITLES[section])}</h3>`);
     const sectionRows = rows.filter((x) => x.section === section);
     h.push('<table cellpadding="4" cellspacing="0" style="border-collapse:collapse">');

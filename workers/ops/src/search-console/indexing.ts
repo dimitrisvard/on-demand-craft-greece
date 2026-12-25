@@ -12,11 +12,10 @@
 //   not indexed   Google's last answer was something else; the reason is Google's own wording
 //   not checked   never shown and never asked
 
-import type { ToolId } from '../../../../middleware/tools/slugs';
 import type { SearchSummary } from '../../../shared/src/business/search-report';
 import type { Db, Filter } from '../db/postgrest';
 import { selectAll } from '../content/paged';
-import { SITEMAP_ARTICLE_COLUMNS, sitemapUrls, sortLikeLive, type SitemapArticle } from '../content/sitemap-xml';
+import { SITEMAP_ARTICLE_COLUMNS, sitemapUrls, sortLikeLive, type LivePage, type SitemapArticle } from '../content/sitemap-xml';
 import { ownPath, refusal, type SearchPort } from './figures';
 
 export const INSPECT_CHUNK = 50;
@@ -44,13 +43,13 @@ async function checkedPages(db: Db): Promise<Map<string, Checked>> {
   }
 }
 
-async function sitePages(db: Db, siteOrigin: string, tools: readonly ToolId[]): Promise<string[]> {
+async function sitePages(db: Db, siteOrigin: string, tools: readonly LivePage[]): Promise<string[]> {
   const articles = await selectAll<SitemapArticle & { id: string }>(db, 'articles', { columns: SITEMAP_ARTICLE_COLUMNS, filters: [['status', 'eq', 'published']] });
   return sitemapUrls(sortLikeLive(articles), siteOrigin.replace(/\/+$/, ''), tools);
 }
 
 /** The addresses to ask Google about now: not shown in the period; never asked, then the oldest answers. */
-export async function inspectionPlan(db: Db, shown: ReadonlySet<string>, siteOrigin: string, tools: readonly ToolId[], limit: number): Promise<string[]> {
+export async function inspectionPlan(db: Db, shown: ReadonlySet<string>, siteOrigin: string, tools: readonly LivePage[], limit: number): Promise<string[]> {
   if (limit <= 0) return [];
   const checked = await checkedPages(db);
   const at = (url: string) => checked.get(url)?.inspected_at ?? '';
@@ -86,7 +85,7 @@ export async function inspectPages(db: Db, gsc: SearchPort, urls: readonly strin
   return { checked, stopped };
 }
 
-export async function indexSummary(db: Db, shown: ReadonlySet<string>, siteOrigin: string, tools: readonly ToolId[], checkedNow: number): Promise<SearchSummary['index']> {
+export async function indexSummary(db: Db, shown: ReadonlySet<string>, siteOrigin: string, tools: readonly LivePage[], checkedNow: number): Promise<SearchSummary['index']> {
   const checked = await checkedPages(db);
   const reasons = new Map<string, number>();
   const out: Checked[] = [];

@@ -11,10 +11,14 @@ import { countries } from '../countries';
 import { guessCountry } from '../visitorCountry';
 import { Field, controlClass, describedBy, FieldError } from '../fields';
 import { SPEED_VALUES, speedLabel, speedHint, fieldId, type Translate } from '../quoteOptions';
+import { qualityDocLabel } from '@/lib/qualityDocLabels';
+import { requestedDocs, type QualityDoc } from '../../../../workers/shared/src/business/quality-docs';
 
 interface Props extends StepComponentProps {
   skipContact?: boolean;
   emailOnly?: boolean;
+  /** The quality documents that can be asked for (quote.quality_docs); none = no question. */
+  offeredDocs?: readonly QualityDoc[];
 }
 
 /** Country names in the visitor's language; the stored value stays the English name the admin pages expect. */
@@ -34,7 +38,7 @@ const toDateInput = (iso: string) => (iso ? iso.slice(0, 10) : '');
 const fromDateInput = (v: string) => (v ? new Date(`${v}T00:00:00Z`).toISOString() : '');
 const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
 
-const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false, emailOnly = false }) => {
+const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false, emailOnly = false, offeredDocs = [] }) => {
   const { values, errors, touched, handleChange, handleBlur, setFieldValue } = formikProps;
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
@@ -197,6 +201,37 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
           </Field>
         </div>
       </fieldset>
+
+      {offeredDocs.length > 0 && (
+        <fieldset className={fieldset} aria-describedby="q-docs-hint">
+          <legend className={legend}>{t('mh_qdoc_title', 'Quality documents')}</legend>
+          <p id="q-docs-hint" className="m-0 mb-3 text-[14px] text-mh-muted">{t('mh_qdoc_hint', 'Tick what you need. Each document gets its own price on the quote.')}</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            {offeredDocs.map((kind) => {
+              const checked = requestedDocs(values.qualityDocs, offeredDocs).includes(kind);
+              return (
+                <label
+                  key={kind}
+                  className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-[10px] px-4 py-3 transition-colors duration-150 ${checked ? 'border-2 border-mh-teal bg-[#F0F9FF]' : 'border border-mh-rule-strong bg-white hover:border-mh-teal'}`}
+                >
+                  <input
+                    type="checkbox"
+                    name="qualityDocs"
+                    value={kind}
+                    checked={checked}
+                    onChange={(e) => {
+                      const others = requestedDocs(values.qualityDocs, offeredDocs).filter((k) => k !== kind);
+                      setFieldValue('qualityDocs', e.target.checked ? [...others, kind] : others);
+                    }}
+                    className="h-5 w-5 shrink-0 accent-[#0369A1]"
+                  />
+                  <span className="min-w-0 text-[16px] text-mh-graphite [overflow-wrap:anywhere]">{qualityDocLabel(tr, kind)}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
 
       <fieldset className={fieldset}>
         <legend className={legend}>{t('mh_q_more_title', 'Anything else we should know?')}</legend>

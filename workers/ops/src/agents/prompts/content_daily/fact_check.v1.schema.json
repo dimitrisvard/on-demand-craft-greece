@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "n": { "type": "integer" },
+          "statements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": { "type": "string" },
+                "kind": { "type": "string", "enum": ["number", "standard", "claim"] },
+                "source": { "type": "string" },
+                "quote": { "type": "string" }
+              },
+              "required": ["text", "kind", "source", "quote"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["n", "statements"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["paragraphs"],
+  "additionalProperties": false
+}

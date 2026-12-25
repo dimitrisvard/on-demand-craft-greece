@@ -15,6 +15,9 @@ import { agentCostsSince } from './agent-costs';
 import { agentRunBegin, agentRunClaimApproval } from './agent-runs';
 import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJobFailed } from './article-queue';
 import { chatCleanup, chatTurnBegin } from './chat';
+import { phoneCallBegin, phoneCleanup, phoneLinkClaim } from './phone';
+import { phoneWebClaim, phoneWebGrant } from './phone-web';
+import { drawingCheckBegin, drawingCheckCleanup, drawingCheckMailBegin } from './drawing-check';
 import { createEmailRfq } from './email-rfq';
 import {
   featureFlagsKvKey,
@@ -92,6 +95,14 @@ const ALL: readonly RpcSpec[] = [
   // Roadmap WP 3.2: the website assistant (service only)
   chatTurnBegin,
   chatCleanup,
+  phoneCallBegin,
+  phoneCleanup,
+  phoneLinkClaim,
+  phoneWebClaim,
+  phoneWebGrant,
+  drawingCheckBegin,
+  drawingCheckMailBegin,
+  drawingCheckCleanup,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

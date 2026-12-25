@@ -76,6 +76,7 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['tenders', '0 6 * * *', 'agent.growth.tenders', 'scrape'],
       ['xometry', '0 6,8,10,12,14,16,18 * * *', 'agent.growth.xometry', 'scrape'],
       ['techpilot', '40 5 * * *', 'agent.techpilot', 'inline'],
+      ['directories', '50 5 * * 1', 'agent.directories', 'inline'],
       ['content-daily', '0 7 * * *', 'agent.content_daily', 'workflow'],
       ['sitemap', '0 9 * * *', 'agent.content_daily', 'workflow'],
       ['content-links', '20 3 * * *', 'agent.content_daily', 'workflow'],
@@ -87,8 +88,11 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['outreach', '20 5 * * 1-5', 'agent.outreach', 'workflow'],
       ['lead-radar', '50 4 * * 1', 'agent.lead_radar', 'workflow'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
+      ['article-topics', '10 6 * * 1', 'agent.content_daily', 'inline'],
+      ['article-merge', '20 5 3 * *', 'agent.content_daily', 'inline'],
       ['daily-digest', '30 16 * * *', 'agent.daily_digest', 'inline'],
       ['translation-check', '10 5 * * 2', 'agent.translation_check', 'inline'],
+      ['social-drafts', '20 10 * * *', 'agent.social_drafts', 'inline'],
       ['marketing-followups', '5 * * * *', 'MARKETING_FOLLOWUPS_ENABLED', 'inline'],
       ['marketing-warmup', '5 0 * * *', 'MARKETING_WARMUP_ENABLED', 'inline'],
     ];
@@ -134,9 +138,16 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
     }
   });
 
+  it('the two article jobs of roadmap WP 7.1 run only when value.topics is exactly true', () => {
+    for (const job of ['article-topics', 'article-merge'] as const) {
+      const g = byJob.get(job)!.gate as { when: (f: AgentFlag) => boolean };
+      expect([{}, { topics: false }, { topics: 'true' }, { fact_check: true }, { topics: true }].map((v) => g.when(flag(v)))).toEqual([false, false, false, false, true]);
+    }
+  });
+
   it('every other flag-gated entry has no extra condition', () => {
     for (const entry of SCHEDULE) {
-      if (entry.job === 'content-daily' || entry.job === 'sitemap' || entry.job.startsWith('reddit-') || !('flag' in entry.gate)) continue;
+      if (entry.job === 'content-daily' || entry.job === 'sitemap' || entry.job.startsWith('reddit-') || entry.job.startsWith('article-') || !('flag' in entry.gate)) continue;
       expect(entry.gate.when, entry.job).toBeUndefined();
     }
   });
@@ -153,7 +164,7 @@ describe('prompt registry', () => {
     });
   });
 
-  it('registers no content prompt (they live in src/content/prompts/ with their own lock)', () => {
-    expect(Object.keys(PROMPTS).filter((id) => id.startsWith('content_daily.'))).toEqual([]);
+  it('registers no prompt that writes or translates articles (they live in src/content/prompts/ with their own lock)', () => {
+    expect(Object.keys(PROMPTS).filter((id) => id.startsWith('content_daily.'))).toEqual(['content_daily.topics@v1', 'content_daily.fact_check@v1']);
   });
 });

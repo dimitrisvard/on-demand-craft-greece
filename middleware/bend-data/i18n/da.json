@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Bukkedata til SolidWorks, Inventor og FreeCAD",
+    "description": "K-faktor, bukkefradrag og korteste ben fra vores egne prøvebuk. Gratis filer til SolidWorks, Inventor og FreeCAD og en tabel som PDF.",
+    "nav": "Bukkedata",
+    "h1": "Bukkedata til dit CAD-program",
+    "lead": "Indlæs vores værksteds bukkeværdier i dit CAD-program, så din udfoldning passer til vores værktøj. Gratis og uden konto.",
+    "version": "Version {version}, {date}",
+    "filesTitle": "Filer til download",
+    "allMaterials": "Alle materialer",
+    "chart": "Tabel til udskrift (PDF)",
+    "csv": "Tabel (CSV)",
+    "json": "Datafil (JSON)",
+    "tableTitle": "Alle værdier",
+    "howTitle": "Sådan bruger du filerne",
+    "solidworks": "Gem filen til dit materiale. Slå tykkelsestabellen til, når du opretter basisflangen eller redigerer pladefunktionen, og vælg filen. Den gælder for buk fra 15° til 150°. Hvis din version kun tager .xls, åbner du filen i Excel og gemmer den som Excel 97-2003-projektmappe. Opbygningen følger hjælpen til SolidWorks; sammenlign din første udfoldede længde med tabellen på denne side.",
+    "inventor": "Åbn CSV-filen i Excel. Opret i typografieditoren en udfoldningsregel med metoden \"bukketabel\" og enheden mm, og tilføj en tykkelse. Kopiér vinkelkolonnen sammen med rækken med radier i Excel, og indsæt dem der. Værdierne går op til 90°. Vi tilbyder en CSV-fil, fordi hjælpen til Inventor ikke beskriver sit eget tekstformat fuldt ud.",
+    "freecad": "Læg filen i mappen til materialedefinitioner, som er valgt i indstillingerne for arbejdsbænken SheetMetal (0.8.25 eller nyere). Vælg den, når du udfolder, med K-faktorstandard ANSI. Den indeholder én K-faktor pr. tykkelse, den for standardradius.",
+    "notesTitle": "Godt at vide",
+    "calculator": "Kontrollér en udfoldet længde med beregneren",
+    "ctaTitle": "Skal emnet fremstilles?",
+    "ctaText": "Send din tegning eller 3D-model. Du får et tilbud på dit emne direkte fra producenten."
+  },
+  "columns": {
+    "material": "Materiale",
+    "thickness": "Pladetykkelse (mm)",
+    "tool": "Værktøj",
+    "die": "V-åbning, V (mm)",
+    "radius": "Indvendig bukkeradius (mm)",
+    "k": "K-faktor",
+    "deduction": "Bukkefradrag, 90° (mm)",
+    "flange": "Korteste ben, udvendigt (mm)"
+  },
+  "notes": [
+    "Værdierne kommer fra vores egne prøvebuk på 90°. En anden maskine, et andet værktøj eller en anden plade giver andre værdier.",
+    "K-faktoren fortæller, hvor dybt neutrallinjen ligger i pladen, som andel af tykkelsen fra indersiden. For den udfoldede længde lægger du begge udvendige ben sammen og trækker bukkefradraget fra.",
+    "For andre vinkler regner filerne med K-faktoren fra 90°-bukket. Vinklen er den, pladen bukkes, så en plan plade er 0°.",
+    "Bukkefradrag og K-faktor giver samme udfoldede længde inden for 0,03 mm. Forskellen skyldes afrunding.",
+    "Det korteste ben er et udvendigt mål og gælder for et 90°-buk med værktøjet i samme række.",
+    "* markerer standardradius for en tykkelse. FreeCAD-filen bruger den.",
+    "CSV-filerne har komma mellem kolonnerne og decimalpunktum. Hvis Excel lægger alt i én kolonne, åbner du filen med \"Data, Fra tekst/CSV\"."
+  ]
+}

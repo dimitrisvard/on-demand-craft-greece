@@ -24,11 +24,16 @@
 //                           English slug that another article already has (checked before the model call and again by
 //                           the insert's unique key): 502 {error: SLUG_CONFLICT_MESSAGE}, run failed 'slug_conflict',
 //                           nothing published or logged, the title left unprocessed
+//                           With value.topics or value.fact_check of agent.content_daily (roadmap WP 7.1) the article
+//                           is stored as a draft with a row in article_reviews (status 'draft'); five waiting drafts
+//                           -> 409 {code: "drafts_waiting"}
 //   generate-sitemap        GET [?type=complete] -> sitemap-complete.xml (content/sitemap-xml.ts) written to R2
 //                           STORAGE_FILES key sitemaps/sitemap-complete.xml, every article URL upserted into
 //                           gsc_monitored_urls -> {success, stats: {type, urls, languages, articles,
 //                           monitoredUrlsSynced}, storage: {uploaded: [{filename, success, publicUrl}], publicUrls},
 //                           sitemap: <the XML>} (the XML also when the upload failed, as live)
+//   A draft with an open review is not published by save-article nor translated: 409 {code: "review_open"}; it is
+//   published through article-review only.
 //   translate-article       {article_id, target_languages: [l, …]} -> those languages synchronously ->
 //                           {success, details: {<l>: {success, error?, …}}, gemini_overloaded, …} (502 when none
 //                           succeeded; error 'GEMINI_OVERLOADED' when every model was overloaded); {article_id} alone
@@ -62,7 +67,6 @@ import {
   generateSlug,
   GENERATE_GATEWAY_TIMEOUT_MS,
   GENERATE_MAX_TOKENS,
-  GENERATE_PROMPT_ID,
   GENERATE_TIMEOUT_MS,
   parseMasterArticle,
   finishMasterContent,
@@ -75,6 +79,9 @@ import { blogSegment, LANGUAGE_NAMES, TARGET_LANGS } from '../../content/languag
 import { selectAll } from '../../content/paged';
 import { listKey, purgeSeoKeys, translationsKey } from '../../content/seo-purge';
 import { liveTools } from '../../content/live-tools';
+import { draftsWaiting, storedEngineSettings } from '../../content/engine';
+import { openReview, requestCheck, reviewOpen } from '../../article-review/check';
+import { STUDY_WITHDRAWN_MESSAGE, studyWithdrawn } from '../../case-studies/articles';
 import { buildSitemapXml, monitoredUrlRows, pageDatesFromRows, SITEMAP_ARTICLE_COLUMNS, SITEMAP_LANGUAGES, SITEMAP_PAGE_COLUMNS, sortLikeLive, type SitemapArticle, type SitemapPageRow } from '../../content/sitemap-xml';
 import { TRANSLATE_META_PROMPT_ID, TRANSLATE_PROMPT_ID, TRANSLATE_TABLE_PROMPT_ID, translateToLanguage, TranslationRejectedError } from '../../content/translate';
 import { DbError, type Db } from '../../db/postgrest';
@@ -176,6 +183,9 @@ async function fixAll(db: Db): Promise<{ updated: number; links: number }> {
 
 // ----- save-article -----
 
+/** Answer to anything that would publish an article a person has not released yet (roadmap WP 7.1). */
+const REVIEW_OPEN_MESSAGE = 'This draft still waits for your release. Read the marked places in the box "Fact check" and publish it there.';
+
 /** Columns the editor may set through save-article (anything else in fields is ignored). */
 export const EDITOR_COLUMNS = ['title', 'slug', 'content', 'excerpt', 'language', 'status', 'meta_title', 'meta_description', 'featured_image', 'featured_image_alt', 'translation_id', 'author_id'] as const;
 
@@ -242,13 +252,14 @@ async function publishEnglish(
   db: Db,
   newId: () => string,
   a: { title: string; slug: string; content: string; excerpt: string; meta_title: string; meta_description: string },
+  status: 'published' | 'draft',
 ): Promise<{ article_id: string; translation_id: string; slug: string } | null> {
   const translationId = newId();
   let rows: Array<{ id: string; translation_id: string | null; slug: string }>;
   try {
     rows = await db.insert<{ id: string; translation_id: string | null; slug: string }>(
       'articles',
-      { ...a, language: 'en', status: 'published', translation_id: translationId },
+      { ...a, language: 'en', status, translation_id: translationId },
       { returning: 'id,translation_id,slug' },
     );
   } catch (e) {
@@ -273,9 +284,10 @@ interface MasterRow {
   translation_id: string | null;
   featured_image: string | null;
   featured_image_alt: string | null;
+  status: string;
 }
 
-const MASTER_COLUMNS = 'id,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt';
+const MASTER_COLUMNS = 'id,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt,status';
 
 export interface LanguageDetail {
   success: boolean;
@@ -345,8 +357,12 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     }
     if (Object.keys(patch).length === 0) return jsonResponse(400, { error: 'Nothing to save' });
     const db = dbOf(fc);
-    const [row] = await db.select<StoredArticle>('articles', { columns: 'id,language,slug,status,content,updated_at', filters: [['id', 'eq', id.toLowerCase()]] });
+    const [row] = await db.select<StoredArticle & { translation_id: string | null }>('articles', { columns: 'id,language,slug,status,content,updated_at,translation_id', filters: [['id', 'eq', id.toLowerCase()]] });
     if (!row) return jsonResponse(404, { error: 'Article not found' });
+    if (patch.status === 'published' && row.status !== 'published') patch.published_at = fc.now().toISOString();
+    const underReview = row.status !== 'published' && (await reviewOpen(db, row.id));
+    if (underReview && patch.status === 'published') return jsonResponse(409, { error: REVIEW_OPEN_MESSAGE, code: 'review_open' });
+    if (patch.status === 'published' && row.status !== 'published' && (await studyWithdrawn(db, row.translation_id))) return jsonResponse(409, { error: STUDY_WITHDRAWN_MESSAGE, code: 'case_study_withdrawn' });
     const saved = await saveArticleFields(db, row, patch, { changeSet: `editor-${fc.now().toISOString()}`, relinkChangeSet: manualChangeSet, tablesEdited: tables_edited === true });
     if (!saved.ok) {
       if (saved.code === 'tables_removed') {
@@ -363,6 +379,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
       return jsonResponse(409, { error: 'Another article in this language already has this slug', code: 'slug_conflict' });
     }
     log('save-article', { lang: saved.language, converted: saved.converted, unresolved: saved.unresolved, relinked: saved.relinked, tables_edited: tables_edited === true });
+    // Changed paragraphs of a draft are compared again; without the check they wait for a person.
+    if (underReview && (await storedEngineSettings(fc.env, db)).fact_check) await requestCheck(fc.env, db, row.id, null);
     return jsonResponse(200, { success: true, content: saved.content, links_converted: saved.converted, links_unresolved: saved.unresolved, relinked: saved.relinked });
   };
 
@@ -377,6 +395,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     const date = fc.now().toISOString().slice(0, 10);
     const scheduledSilo = todaysSilo(date);
     if (await contentCapReached(fc, db, p5Of(env))) return jsonResponse(409, { error: CAP_REACHED_MESSAGE, code: 'monthly_cap' });
+    const engine = await storedEngineSettings(env, db);
+    if (engine.review && (await draftsWaiting(db))) return jsonResponse(409, { error: 'Five generated drafts are waiting to be read. Publish or delete one of them first.', code: 'drafts_waiting' });
 
     // 1. the title
     let title: TitleRow | null = null;
@@ -439,7 +459,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     try {
       if (await englishSlugTaken(db, slug)) return await fail(SLUG_CONFLICT, SLUG_CONFLICT_MESSAGE);
       const flag = snapshotFlag(await readFlag(env, CONTENT_FLAG));
-      const prep = await prepareGeneration(db, chosen.title, chosen.silo_category ?? null);
+      const prep = await prepareGeneration(db, chosen.title, chosen.silo_category ?? null, { grounded: engine.fact_check });
       const prompt = prep.prompt;
       const result = await p5Of(env).textLlm.anthropic({
         model: flag.model,
@@ -447,7 +467,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         userText: prompt,
         timeoutMs: GENERATE_TIMEOUT_MS,
         gatewayTimeoutMs: GENERATE_GATEWAY_TIMEOUT_MS,
-        meta: { agent: 'content_daily', run_id: run.run_id, tenant_id: tenant, step: 'generate-en', prompt: GENERATE_PROMPT_ID },
+        meta: { agent: 'content_daily', run_id: run.run_id, tenant_id: tenant, step: 'generate-en', prompt: prep.prompt_id },
       });
       if (result.usage) acc = addUsage(acc, result.usage, 'generate-en');
       if (!result.ok) return await fail(`llm_${result.code}`, `Article generation failed (llm_${result.code})`);
@@ -474,8 +494,13 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         excerpt: generated.excerpt,
         meta_title: generated.metaTitle,
         meta_description: generated.metaDescription,
-      });
+      }, engine.review ? 'draft' : 'published');
       if (!published) return await fail(SLUG_CONFLICT, SLUG_CONFLICT_MESSAGE);
+      if (engine.review) {
+        // Without its row the draft could be published unchecked, so a hiccup of the database is tried again.
+        const state = engine.fact_check ? 'waiting' : 'off';
+        await openReview(db, published.article_id, state).catch(() => openReview(db, published.article_id, state));
+      }
       await db.insert('article_generation_logs', {
         summary_data: {
           title: chosen.title,
@@ -483,19 +508,20 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
           scheduled_silo: scheduledSilo,
           matched_scheduled_silo: chosen.silo_category === scheduledSilo,
           master_article_id: published.article_id,
-          status: 'published',
+          status: engine.review ? 'draft' : 'published',
           translations_pending: true,
           silo_neighbors_used: generated.neighbours,
         },
       });
       await db.update('article_titles', { processed: true, processed_at: fc.now().toISOString() }, { filters: [['id', 'eq', chosen.id]] });
       if (queueId) await db.rpc('mark_queue_job_completed', { queue_job_id: queueId, article_id: published.article_id });
-      await purgeSeoKeys(env.SEO_CACHE, [listKey('en')]);
+      if (engine.fact_check) await requestCheck(env, db, published.article_id, run.run_id);
+      else if (!engine.review) await purgeSeoKeys(env.SEO_CACHE, [listKey('en')]);
       await closeQuietly(db, run.run_id, { status: 'succeeded', output: { article_id: published.article_id, slug: published.slug, words: generated.words } }, acc);
-      log('generate-daily-article', { outcome: 'published', words: generated.words, queue_job: queueId !== null });
+      log('generate-daily-article', { outcome: engine.review ? 'draft' : 'published', words: generated.words, queue_job: queueId !== null });
       return jsonResponse(200, {
         success: true,
-        message: 'English article generated and published.',
+        message: engine.review ? 'English article written as a draft. It goes online when you publish it.' : 'English article generated and published.',
         scheduled_silo: scheduledSilo,
         matched_scheduled_silo: chosen.silo_category === scheduledSilo,
         title: chosen.title,
@@ -503,7 +529,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         article_id: published.article_id,
         master_article_id: published.article_id,
         slug: published.slug,
-        status: 'published',
+        status: engine.review ? 'draft' : 'published',
         translation_id: published.translation_id,
         silo_neighbors_used: generated.neighbours,
         model: generated.model,
@@ -593,6 +619,8 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     const master = masters[0];
     if (!master) return jsonResponse(404, { error: 'English article not found' });
     if (!master.translation_id) return jsonResponse(400, { error: 'English article has no translation group' });
+    if (await reviewOpen(db, master.id)) return jsonResponse(409, { error: REVIEW_OPEN_MESSAGE, code: 'review_open' });
+    if (await studyWithdrawn(db, master.translation_id)) return jsonResponse(409, { error: STUDY_WITHDRAWN_MESSAGE, code: 'case_study_withdrawn' });
     const group = master.translation_id;
 
     const present = await db.select<{ id: string; language: string; slug: string }>('articles', { columns: 'id,language,slug', filters: [['translation_id', 'eq', group]] });
@@ -761,7 +789,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         }
       }
       try {
-        await db.update('articles', { status: 'published' }, { filters: [['id', 'eq', master.id]] });
+        await db.update('articles', { status: 'published', ...(master.status === 'published' ? {} : { published_at: fc.now().toISOString() }) }, { filters: [['id', 'eq', master.id]] });
       } catch (e) {
         if (!(e instanceof DbError) || e.status >= 500) throw e;
       }

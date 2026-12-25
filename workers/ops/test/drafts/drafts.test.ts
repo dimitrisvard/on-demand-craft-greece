@@ -67,10 +67,10 @@ function sender(answers: Array<SendResult | Error> = [{ ok: true, ref: 'p-1' }],
 }
 
 describe('sender registry', () => {
-  it('no hand-over-only channel can have a sender; only quote follow-ups, questions about a request the mails about an order and article changes are carried out by the system', () => {
+  it('no hand-over-only channel can have a sender; only quote follow-ups, questions about a request the mails about an order, article changes, case studies and article topics are carried out by the system', () => {
     const s = { idempotent: true, send: async () => ({ ok: true as const }) };
     const only = (Object.keys(DRAFT_CHANNELS) as DraftChannel[]).filter((c) => DRAFT_CHANNELS[c].hand_over_only);
-    expect(only).toEqual(expect.arrayContaining(['reddit_reply', 'techpilot_offer', 'directory_listing', 'outreach_email']));
+    expect(only).toEqual(expect.arrayContaining(['reddit_reply', 'techpilot_offer', 'directory_listing', 'outreach_email', 'article_merge']));
     for (const channel of [...only, 'unknown']) {
       expect(() => senderRegistry({ [channel]: s } as SenderMap)).toThrow('no sender allowed');
       expect(senderFor(channel, new Map([[channel, s]]))).toBeNull();
@@ -78,7 +78,7 @@ describe('sender registry', () => {
     // @ts-expect-error the type refuses it as well
     const refused: SenderMap = { reddit_reply: s };
     expect(refused).toBeDefined();
-    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
+    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'article_topic', 'case_study', 'case_study_request', 'facebook_post', 'linkedin_post', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
     expect(SEND_ATTEMPTS).toBe(MAX_ATTEMPTS);
   });
 });
@@ -104,11 +104,29 @@ describe('createDraft', () => {
     await expect(createDraft(env, ports, REDDIT)).rejects.toThrow('down');
     ports.db.update = request as never;
     ports.telegram.failNext();
+    // The time to answer starts with the card.
+    ports.clock.set(ports.clock.now().getTime() + DRAFT_TTL_MS - 60_000);
     const d = await createDraft(env, ports, REDDIT);
     expect(d.created).toBe(false);
+    expect(Date.parse(String(row('drafts', d.draft_id).expires_at))).toBe(ports.clock.now().getTime() + DRAFT_TTL_MS);
     expect(row('agent_runs', d.run_id).status).toBe('waiting_human');
     expect(output(d.run_id)).toMatchObject({ draft_id: d.draft_id, draft_mode: 'hand_over', telegram_message_id: null });
   });
+
+  it.each([['pending', {}], ['approved', { channel: 'outreach_email', target_url: 'https://mail.google.com/mail/#drafts/m1', handed_over: true }]] as const)(
+    'the shorter life of a producer (meta.ttl_days) also starts with the card, not with the row (%s)', async (status, over) => {
+      const SHORT: NewDraft = { ...REDDIT, ...over, meta: { ttl_days: 3 } };
+      const update = ports.db.update.bind(ports.db);
+      ports.db.update = (async () => { throw new Error('down'); }) as never;
+      await expect(createDraft(env, ports, SHORT)).rejects.toThrow('down');
+      ports.db.update = update as never;
+      clock.advance(2 * 86_400_000);
+      const d = await createDraft(env, ports, SHORT);
+      expect([d.created, row('drafts', d.draft_id).status, ports.telegram.cards.length]).toEqual([false, status, 1]);
+      expect(Date.parse(String(row('drafts', d.draft_id).expires_at))).toBe(clock.now().getTime() + 3 * 86_400_000);
+      expect(await expireDrafts(ports, new Date(clock.now().getTime() + 3 * 86_400_000 - 1000))).toBe(0);
+      expect(await expireDrafts(ports, new Date(clock.now().getTime() + 3 * 86_400_000 + 1000))).toBe(1);
+    });
 
   it('refuses an empty or too long text, a link that is no web address and an unknown channel', async () => {
     for (const bad of [{ body: ' ' }, { body: 'x'.repeat(10_001) }, { target_url: 'javascript:alert(1)' }, { channel: 'fax' as never }, { dedupe_key: '' }]) {
@@ -160,6 +178,17 @@ describe('hand-over', () => {
     const draft = await getDraft(ports.db, d.draft_id);
     expect(await reopenDraft(env, ports, draft!, { subject: null, body: 'another text', meta: {}, by: 'x', note: 'n' })).toBe(false);
     expect(row('drafts', d.draft_id)).toMatchObject({ status: 'expired', version: 1 });
+  });
+
+  it.each([[false, 'hand_over'], [true, 'send']])('a reopened draft offers to send only when the account of its channel is connected (%s)', async (connected, mode) => {
+    const s = sender();
+    const senders = senderRegistry({ review_request: { ...s.map.review_request, ready: () => connected } });
+    const d = await createDraft(env, ports, MAIL, { senders });
+    clock.advance(DRAFT_TTL_MS + 1000);
+    expect(await expireDrafts(ports, clock.now())).toBe(1);
+    const draft = await getDraft(ports.db, d.draft_id);
+    expect(await reopenDraft(env, ports, draft!, { subject: 'Your order', body: 'Dear customer', meta: {}, by: 'x', note: 'n' }, { senders })).toBe(true);
+    expect(output(String(row('drafts', d.draft_id).agent_run_id)).draft_mode).toBe(mode);
   });
 
   it('dashboard: the same, once; the Telegram token of the first card is dead', async () => {

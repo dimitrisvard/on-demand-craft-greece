@@ -23,7 +23,21 @@ import BlogPost from '@/pages/BlogPost';
 
 let mounted: Mounted | null = null;
 let calls: RecordedCall[];
+/** LINES_WAIT_MS of BlogPost.tsx: the article waits at most this long for the texts of its lines. Here the limit never
+ *  runs out: reading the text files for the first time can take longer on a busy machine, and then the article is right to
+ *  come without its line. `limits` counts how often the page waited. */
+const LINES_WAIT_MS = 2000;
+let limits = 0;
+// The first test reads those files.
+vi.setConfig({ testTimeout: 60_000 });
 beforeEach(() => {
+  limits = 0;
+  const real = globalThis.setTimeout;
+  vi.stubGlobal('setTimeout', (fn: () => void, ms?: number, ...rest: unknown[]) => {
+    if (ms !== LINES_WAIT_MS) return real(fn, ms, ...(rest as []));
+    limits++;
+    return 0;
+  });
   row.translation_id = ARTICLE;
   vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'site-test');
   // The observer never fires: the reader is far above the box.
@@ -45,7 +59,8 @@ async function open(head: string): Promise<{ page: HTMLElement; first: string }>
   mounted = await render(createElement(HelmetProvider, null, createElement(MemoryRouter, { initialEntries: ['/en/blog/bending'], future: { v7_startTransition: true, v7_relativeSplatPath: true } },
     createElement(Routes, null, createElement(Route, { path: '/:lang/blog/:slug', element: createElement(BlogPost) })))));
   const page = mounted.container;
-  for (let i = 0; i < 500 && !page.querySelector('.article-cta'); i++) await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
+  while (mounted && !page.querySelector('.article-cta')) await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
+  while (mounted && row.translation_id === ARTICLE && !page.querySelector('.article-cta')!.textContent!.includes('Related services')) await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
   await act(async () => { await flush(10); });
   seen.disconnect();
   return { page, first };
@@ -58,6 +73,7 @@ describe('below an article', () => {
     const { page, first } = await open(TOOLS + CHAT);
     const link = page.querySelector(`.article-cta a[href="${toolPath('en', TOOL)}"]`)!;
     const box = page.querySelector('.article-chat')!;
+    expect(limits).toBe(1);
     expect(first).toContain(toolPath('en', TOOL));
     expect(page.querySelector('.prose')!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(link.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -76,7 +92,10 @@ describe('below an article', () => {
     line.querySelector(`a[href="${toolPath('en', TOOL)}"]`)!.parentElement!.remove();
     expect(line.innerHTML).toBe(off);
     mounted!.unmount();
-    const chat = (await open(CHAT)).page;
+    const { page: chat, first } = await open(CHAT);
+    // the line with the related services is above the box as well
+    expect(first).toContain('Related services');
+    expect(chat.querySelector('.article-cta')!.outerHTML).toBe(first);
     chat.querySelector('.article-chat')!.remove();
     expect(chat.innerHTML).toBe(off);
   });

@@ -3,7 +3,9 @@
 //   flag    POST  ADMIN                 FlagEditBody -> FlagEditResult (feature_flags row, then KV write-through)
 //   flags   GET   STAFF or ADMIN        FlagStates: what each editable flag still needs, and this month's AI cost
 //   contacts GET  STAFF or ADMIN        ChatContacts: visitors of the website assistant who asked to be contacted
+//   calls   GET   STAFF or ADMIN        PhoneCalls: calls of the phone assistant, for the RFQ inbox
 //   chat-questions GET  STAFF or ADMIN  ChatQuestions: what visitors asked it, without addresses (topic input)
+//   directories GET  STAFF or ADMIN     DirectoryListings: our entries in supplier directories (roadmap WP 6.3)
 //   start   POST  STAFF or ADMIN        StartBody -> StartResult ('test_card', 'test_draft' ADMIN only)
 //   file    GET   STAFF or ADMIN        staff preview of an R2 object under the fixed key patterns
 // The principal comes from the OpsCall the site built (c.var.call), never from a request header. The site gate
@@ -13,7 +15,7 @@
 // the object stream with Cache-Control: private, no-store). Request bodies above 65,536 bytes answer 413.
 //
 // status   actions the caller may use: ['decision', 'start', 'file'], plus 'flag' for ADMIN; no database call.
-//          'flags', 'contacts', 'chat-questions', 'partner-cost' and 'radar-fairs' are not listed: a page loaded before them refuses an
+//          'flags', 'contacts', 'calls', 'chat-questions', 'directories', 'partner-cost' and 'radar-fairs' are not listed: a page loaded before them refuses an
 //          action it does not know.
 // flag     the key is an editable entry of the flag list (workers/shared/src/flags/registry.ts), else 403; the row must
 //          exist (404); 'mode' only where the row's value has a mode (400); 'auto' refused for agent.quote and
@@ -30,6 +32,7 @@
 //          (agents with paid AI calls) = spend of the UTC month, the cap in force (null: none) and the number of runs
 //          without a known price. A key without a row reports as well (its switch answers 404).
 // contacts the only place where the address of a chat contact can be read; works with agent.chat off as well.
+// calls    the same for a caller's number, name and address; works with agent.voice off as well.
 // start    quote       agent.quote on (else 409 flag_off); the RFQ exists (404); no active quote_workflows row of
 //                      the RFQ (409 active_quote_exists); version n = highest quote_version + 1 (1 when none);
 //                      QUOTE.create('quote-<rfq_id>-v<n>'). Version n has no quote yet, so a final run of it stopped
@@ -57,6 +60,8 @@
 //          test_card   ADMIN; one 'eval' run (trigger dashboard, key 'test-card:<uuid>') waiting on a 'test' card
 //                      with the single verb 'dismiss' (approval.request sends it to Telegram); instance_id = run id.
 //          marketplace_request  the request (rfqs row) of a marketplace card, made once; instance_id is its id
+//          directory_listing  staff say what became of an entry in a directory (submitted, declined, listed with its address);
+//                      while its card is open the card decides (409 stale); an address we may not open is 400
 //          test_draft  ADMIN; one draft of the hand-over channel 'test' (src/drafts/), to try approve, edit and
 //                      hand-over on Telegram and the dashboard; it is sent nowhere
 // file     key in parameter k: exactly one, no encoded slash or backslash, no '..' or backslash, and one of the
@@ -89,7 +94,9 @@ import { request as requestApproval } from '../agents/approval';
 import { testCard } from '../agents/cards/test';
 import { ConfigMissingError, need } from '../agents/config';
 import { listContacts } from '../chat/contact';
+import { listCalls } from '../phone/list';
 import { listQuestions } from '../chat/questions';
+import { listListings, markListing } from '../directories/store';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, quoteInstanceId, rfqIntakeInstanceId } from '../agents/ids';
 import { flagSpend, monthKey, monthSpend } from '../agents/monthly-cap';
@@ -108,7 +115,7 @@ export const AGENT_ADMIN_BODY_MAX_BYTES = 65_536;
 
 /** Staff previews: quote PDFs, traveller PDFs, CAD outputs, stored raw e-mails and their attachments. */
 export const STAFF_FILE_KEY_RE =
-  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|nda\/[0-9a-f-]{36}\.pdf|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
+  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|nda\/[0-9a-f-]{36}\.pdf|phone-(?:recordings\/[0-9a-f-]{36}\.mp3|transcripts\/[0-9a-f-]{36}\.txt)|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
 
 /** inbound_emails statuses from which an intake may be started again. */
 export const RERUNNABLE_INBOUND: readonly InboundStatus[] = ['received', 'needs_review', 'failed'];
@@ -225,7 +232,9 @@ export interface AgentAdminHandlers {
   handleFlag(c: Context<OpsHono>): Promise<Response>;
   handleFlags(c: Context<OpsHono>): Promise<Response>;
   handleContacts(c: Context<OpsHono>): Promise<Response>;
+  handleCalls(c: Context<OpsHono>): Promise<Response>;
   handleChatQuestions(c: Context<OpsHono>): Promise<Response>;
+  handleDirectories(c: Context<OpsHono>): Promise<Response>;
   handleStart(c: Context<OpsHono>): Promise<Response>;
   handleStaffFile(c: Context<OpsHono>): Promise<Response>;
 }
@@ -338,9 +347,20 @@ export function createAgentAdminHandlers(
     return ok(await listContacts(portsFor(c.env).db));
   }
 
+  async function handleCalls(c: Context<OpsHono>): Promise<Response> {
+    if (!staffPrincipal(c.var.call.principal)) return fail(403, 'forbidden');
+    return ok(await listCalls(portsFor(c.env).db));
+  }
+
   async function handleChatQuestions(c: Context<OpsHono>): Promise<Response> {
     if (!staffPrincipal(c.var.call.principal)) return fail(403, 'forbidden');
     return ok(await listQuestions(portsFor(c.env).db));
+  }
+
+  async function handleDirectories(c: Context<OpsHono>): Promise<Response> {
+    if (!staffPrincipal(c.var.call.principal)) return fail(403, 'forbidden');
+    const ports = portsFor(c.env);
+    return ok(await listListings(ports.db, ports.clock.now()));
   }
 
   async function startQuote(c: Context<OpsHono>, ports: Ports, uid: string, rfqId: string): Promise<Response> {
@@ -531,6 +551,13 @@ export function createAgentAdminHandlers(
           return await startTestCard(c, ports);
         case 'test_draft':
           return await startTestDraft(c, ports);
+        case 'directory_listing': {
+          const done = await markListing(ports.db, c.env.SITE_ORIGIN, body, ports.clock.now());
+          log('agent start', { kind: 'directory_listing', outcome: done });
+          if (done === 'not_found') return fail(404, 'not_found');
+          if (done !== 'marked') return done === 'open_card' ? fail(409, 'stale') : fail(400, 'bad_request');
+          return ok({ v: 1, ok: true, instance_id: body.listing_id, created: false } satisfies StartResult);
+        }
         case 'marketplace_request': {
           const made = await requestOfDraft(ports, body.draft_id);
           if (!made) return fail(404, 'not_found');
@@ -568,7 +595,7 @@ export function createAgentAdminHandlers(
     });
   }
 
-  return { handleStatus, handleFlag, handleFlags, handleContacts, handleChatQuestions, handleStart, handleStaffFile };
+  return { handleStatus, handleFlag, handleFlags, handleContacts, handleCalls, handleChatQuestions, handleDirectories, handleStart, handleStaffFile };
 }
 
 const handlers = createAgentAdminHandlers();
@@ -577,6 +604,8 @@ export const handleStatus: (c: Context<OpsHono>) => Promise<Response> = handlers
 export const handleFlag: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlag;
 export const handleFlags: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlags;
 export const handleContacts: (c: Context<OpsHono>) => Promise<Response> = handlers.handleContacts;
+export const handleCalls: (c: Context<OpsHono>) => Promise<Response> = handlers.handleCalls;
 export const handleChatQuestions: (c: Context<OpsHono>) => Promise<Response> = handlers.handleChatQuestions;
+export const handleDirectories: (c: Context<OpsHono>) => Promise<Response> = handlers.handleDirectories;
 export const handleStart: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStart;
 export const handleStaffFile: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStaffFile;

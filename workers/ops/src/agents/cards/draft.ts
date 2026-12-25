@@ -51,7 +51,7 @@ export function draftCard(i: DraftCardInput): CardV1 {
     lines,
     flags: [],
     allowed_verbs: handedOver ? ['posted', 'reject'] : ['approve', 'edit', 'reject'],
-    verb_labels: handedOver ? { ...(words.done === VERB_LABELS.posted ? {} : { posted: words.done }), reject: words.not_done } : { approve: i.mode === 'send' ? send : 'Approve' },
+    verb_labels: handedOver ? { ...(words.done === VERB_LABELS.posted ? {} : { posted: words.done }), reject: words.not_done } : { approve: i.mode === 'send' ? send : 'Approve', ...(info?.by_hand ? { reject: info.by_hand.not } : {}) },
     open_url: cardOpenUrl(i.site_origin, i.run_id),
     ...(url ? { link: { label: info?.open ?? (handedOver ? words.open : 'Open target'), url } } : {}),
     text: { ...(d.subject ? { subject: d.subject } : {}), ...(about.length ? { about } : {}), body: d.body, copy: handedOver },

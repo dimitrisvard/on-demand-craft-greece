@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Données de pliage : SolidWorks, Inventor, FreeCAD",
+    "description": "Facteur K, perte au pli et aile minimale issus de nos propres plis d'essai. Fichiers gratuits pour SolidWorks, Inventor et FreeCAD, et un tableau PDF.",
+    "nav": "Données de pliage",
+    "h1": "Données de pliage pour votre logiciel de CAO",
+    "lead": "Chargez les valeurs de pliage de notre atelier dans votre logiciel de CAO : votre développé correspond ainsi à nos outils. Gratuit et sans compte.",
+    "version": "Version {version}, {date}",
+    "filesTitle": "Téléchargements",
+    "allMaterials": "Toutes les matières",
+    "chart": "Tableau à imprimer (PDF)",
+    "csv": "Tableau (CSV)",
+    "json": "Fichier de données (JSON)",
+    "tableTitle": "Toutes les valeurs",
+    "howTitle": "Comment utiliser les fichiers",
+    "solidworks": "Enregistrez le fichier de votre matière. Activez la table de jauges en créant la tôle de base ou en modifiant la fonction de tôlerie, puis choisissez le fichier. Il couvre les plis de 15° à 150°. Si votre version n'accepte que .xls, ouvrez le fichier dans Excel et enregistrez-le comme classeur Excel 97-2003. La structure suit l'aide de SolidWorks ; comparez votre première longueur développée avec le tableau de cette page.",
+    "inventor": "Ouvrez le fichier CSV dans Excel. Dans l'éditeur de styles, créez une règle de dépliage avec la méthode « table de pliage » et l'unité mm, puis ajoutez une épaisseur. Copiez dans Excel la colonne des angles avec la ligne des rayons et collez-les à cet endroit. Les valeurs vont jusqu'à 90°. Nous proposons un fichier CSV, car l'aide d'Inventor ne décrit pas entièrement son propre format texte.",
+    "freecad": "Placez le fichier dans le dossier des feuilles de définition de matière indiqué dans les préférences de l'atelier SheetMetal (0.8.25 ou plus récent). Choisissez-le au moment de déplier, avec le facteur K au standard ANSI. Il contient un facteur K par épaisseur, celui du rayon standard.",
+    "notesTitle": "Bon à savoir",
+    "calculator": "Vérifier une longueur développée avec le calculateur",
+    "ctaTitle": "Vous voulez faire fabriquer la pièce ?",
+    "ctaText": "Envoyez-nous votre plan ou votre modèle 3D. Vous recevez un devis pour votre pièce, directement du fabricant."
+  },
+  "columns": {
+    "material": "Matière",
+    "thickness": "Épaisseur de la tôle (mm)",
+    "tool": "Outil",
+    "die": "Ouverture du vé, V (mm)",
+    "radius": "Rayon intérieur (mm)",
+    "k": "Facteur K",
+    "deduction": "Perte au pli, 90° (mm)",
+    "flange": "Aile la plus courte, extérieur (mm)"
+  },
+  "notes": [
+    "Les valeurs viennent de nos propres plis d'essai à 90°. Une autre machine, un autre outil ou une autre tôle donne d'autres valeurs.",
+    "Le facteur K indique la profondeur de la fibre neutre dans la tôle, en part de l'épaisseur depuis l'intérieur. Pour la longueur développée, additionnez les deux ailes extérieures et retirez la perte au pli.",
+    "Pour les autres angles, les fichiers calculent avec le facteur K du pli à 90°. L'angle est celui dont la tôle est pliée : une tôle plate est à 0°.",
+    "La perte au pli et le facteur K donnent la même longueur développée à 0,03 mm près. L'écart vient de l'arrondi.",
+    "L'aile la plus courte est une cote extérieure, valable pour un pli à 90° avec l'outil de la même ligne.",
+    "* indique le rayon standard d'une épaisseur. Le fichier FreeCAD l'utilise.",
+    "Les fichiers CSV ont une virgule entre les colonnes et un point décimal. Si Excel met tout dans une colonne, ouvrez le fichier avec « Données, À partir d'un fichier texte/CSV »."
+  ]
+}

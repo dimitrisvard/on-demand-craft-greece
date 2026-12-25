@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Bockningsdata för SolidWorks, Inventor och FreeCAD",
+    "description": "K-faktor, bockningsavdrag och kortaste ben från våra egna provbockar. Gratis filer för SolidWorks, Inventor och FreeCAD och en tabell som PDF.",
+    "nav": "Bockningsdata",
+    "h1": "Bockningsdata för ditt CAD-program",
+    "lead": "Läs in vår verkstads bockningsvärden i ditt CAD-program, så passar din utbredning våra verktyg. Gratis och utan konto.",
+    "version": "Version {version}, {date}",
+    "filesTitle": "Filer att ladda ner",
+    "allMaterials": "Alla material",
+    "chart": "Tabell att skriva ut (PDF)",
+    "csv": "Tabell (CSV)",
+    "json": "Datafil (JSON)",
+    "tableTitle": "Alla värden",
+    "howTitle": "Så använder du filerna",
+    "solidworks": "Spara filen för ditt material. Slå på tjocklekstabellen när du skapar basflänsen eller redigerar plåtfunktionen och välj filen. Den gäller bockar från 15° till 150°. Om din version bara tar .xls öppnar du filen i Excel och sparar den som Excel 97-2003-arbetsbok. Upplägget följer SolidWorks hjälp; jämför din första utbredda längd med tabellen på den här sidan.",
+    "inventor": "Öppna CSV-filen i Excel. Skapa i stilredigeraren en utbredningsregel med metoden \"bockningstabell\" och enheten mm och lägg till en tjocklek. Kopiera vinkelkolumnen tillsammans med raden med radier i Excel och klistra in dem där. Värdena går upp till 90°. Vi erbjuder en CSV-fil eftersom Inventors hjälp inte beskriver sitt eget textformat fullt ut.",
+    "freecad": "Lägg filen i mappen för materialdefinitioner som är vald i inställningarna för arbetsbänken SheetMetal (0.8.25 eller nyare). Välj den när du breder ut, med K-faktorstandard ANSI. Den innehåller en K-faktor per tjocklek, den för standardradien.",
+    "notesTitle": "Bra att veta",
+    "calculator": "Kontrollera en utbredd längd med kalkylatorn",
+    "ctaTitle": "Ska detaljen tillverkas?",
+    "ctaText": "Skicka din ritning eller 3D-modell. Du får en offert på din detalj direkt från tillverkaren."
+  },
+  "columns": {
+    "material": "Material",
+    "thickness": "Plåttjocklek (mm)",
+    "tool": "Verktyg",
+    "die": "V-öppning, V (mm)",
+    "radius": "Inre bockningsradie (mm)",
+    "k": "K-faktor",
+    "deduction": "Bockningsavdrag, 90° (mm)",
+    "flange": "Kortaste ben, utvändigt (mm)"
+  },
+  "notes": [
+    "Värdena kommer från våra egna provbockar på 90°. En annan maskin, ett annat verktyg eller en annan plåt ger andra värden.",
+    "K-faktorn anger hur djupt neutrallinjen ligger i plåten, som andel av tjockleken från insidan. För den utbredda längden lägger du ihop båda yttre benen och drar av bockningsavdraget.",
+    "För andra vinklar räknar filerna med K-faktorn från 90°-bocken. Vinkeln är den som plåten bockas, så plan plåt är 0°.",
+    "Bockningsavdrag och K-faktor ger samma utbredda längd inom 0,03 mm. Skillnaden beror på avrundning.",
+    "Det kortaste benet är ett yttermått och gäller en 90°-bock med verktyget på samma rad.",
+    "* markerar standardradien för en tjocklek. FreeCAD-filen använder den.",
+    "CSV-filerna har komma mellan kolumnerna och decimalpunkt. Om Excel lägger allt i en kolumn öppnar du filen med \"Data, Från text/CSV\"."
+  ]
+}

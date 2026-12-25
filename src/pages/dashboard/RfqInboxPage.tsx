@@ -10,6 +10,7 @@
 //     specified (src/utils/agentApi.ts).
 //   - "Handle this mail as" gives a mail another route (roadmap WP 1.5) while nothing was created from it; an admin may
 //     keep the choice for every later mail of the sender. The server checks all of it again.
+//   - The calls of the phone assistant are a list of their own above the mails (components/rfq/PhoneCallList.tsx).
 //   - ?email=<id> (the "Open" button of an intake card) opens that message; &file=<n> also shows attachment n beside what
 //     the agent read ("Open drawing", roadmap WP 2.2).
 import { useState } from 'react';
@@ -33,6 +34,7 @@ import { useApiUnauthorized } from '@/utils/apiAuth';
 import { INTAKE_ROUTE_KEYS, INTAKE_ROUTES, isIntakeRoute, REROUTABLE_STATUSES, type IntakeRoute } from '../../../workers/shared/src/business/intake-routes';
 import { platformReading } from '../../../workers/shared/src/business/marketplaces';
 import { MailFitBlock } from '@/components/rfq/FitBlock';
+import PhoneCallList from '@/components/rfq/PhoneCallList';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { DrawingPreview, isReading, LOW_CONFIDENCE, previewType, ReadingTable } from './agent/ReadingTable';
 import { MarketplaceReading } from './agent/MarketplaceReading';
@@ -347,6 +349,9 @@ function InboxContent() {
       </div>
 
       {apiUnauthorized ? <SignInAgain /> : <ApiStateNotice probe={probe.data} loading={probe.isLoading} />}
+
+      {/* Calls of the phone assistant; nothing without one */}
+      <PhoneCallList />
 
       {notInstalled ? (
         <NotInstalled />

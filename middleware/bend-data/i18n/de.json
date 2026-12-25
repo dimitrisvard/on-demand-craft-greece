@@ -1,0 +1,43 @@
+{
+  "ui": {
+    "title": "Biegedaten für SolidWorks, Inventor und FreeCAD",
+    "description": "K-Faktor, Biegeverkürzung und kürzester Schenkel aus eigenen Probebiegungen. Kostenlose Dateien für SolidWorks, Inventor und FreeCAD und eine PDF-Tabelle.",
+    "nav": "Biegedaten",
+    "h1": "Biegedaten für Ihr CAD-Programm",
+    "lead": "Laden Sie die Biegewerte unserer Werkstatt in Ihr CAD-Programm, damit Ihre Abwicklung zu unseren Werkzeugen passt. Kostenlos und ohne Konto.",
+    "version": "Version {version}, {date}",
+    "filesTitle": "Downloads",
+    "allMaterials": "Alle Werkstoffe",
+    "chart": "Tabelle zum Ausdrucken (PDF)",
+    "csv": "Tabelle (CSV)",
+    "json": "Datendatei (JSON)",
+    "tableTitle": "Alle Werte",
+    "howTitle": "So verwenden Sie die Dateien",
+    "solidworks": "Speichern Sie die Datei Ihres Werkstoffs. Schalten Sie beim Anlegen des Basisblechs oder beim Bearbeiten des Blech-Features die Blechdickentabelle ein und wählen Sie die Datei. Sie gilt für Biegungen von 15° bis 150°. Nimmt Ihre Version nur .xls an, öffnen Sie die Datei in Excel und speichern Sie sie als Excel-97-2003-Arbeitsmappe. Der Aufbau folgt der SolidWorks-Hilfe; vergleichen Sie Ihre erste gestreckte Länge mit der Tabelle auf dieser Seite.",
+    "inventor": "Öffnen Sie die CSV-Datei in Excel. Legen Sie im Stil-Editor eine Abwicklungsregel mit der Methode „Biegetabelle“ und der Einheit mm an und fügen Sie eine Blechdicke hinzu. Kopieren Sie in Excel die Winkelspalte zusammen mit der Zeile der Radien und fügen Sie sie dort ein. Die Werte reichen bis 90°. Wir bieten eine CSV-Datei an, weil die Inventor-Hilfe ihr eigenes Textformat nicht vollständig beschreibt.",
+    "freecad": "Legen Sie die Datei in den Ordner für Materialdefinitionen, der in den Einstellungen des Arbeitsbereichs SheetMetal (ab 0.8.25) angegeben ist. Wählen Sie sie beim Abwickeln aus, mit dem K-Faktor-Standard ANSI. Sie enthält einen K-Faktor je Blechdicke, den für den Standardradius.",
+    "notesTitle": "Gut zu wissen",
+    "calculator": "Gestreckte Länge mit dem Rechner prüfen",
+    "ctaTitle": "Soll das Teil gefertigt werden?",
+    "ctaText": "Senden Sie uns Ihre Zeichnung oder Ihr 3D-Modell. Sie erhalten ein Angebot für Ihr Teil direkt vom Hersteller."
+  },
+  "columns": {
+    "material": "Werkstoff",
+    "thickness": "Blechdicke (mm)",
+    "tool": "Werkzeug",
+    "die": "Gesenkweite, V (mm)",
+    "radius": "Innenradius (mm)",
+    "k": "K-Faktor",
+    "deduction": "Biegeverkürzung, 90° (mm)",
+    "flange": "Kürzester Schenkel, außen (mm)"
+  },
+  "notes": [
+    "Die Werte stammen aus unseren eigenen Probebiegungen mit 90°. Eine andere Maschine, ein anderes Werkzeug oder ein anderes Blech ergibt andere Werte.",
+    "Der K-Faktor gibt an, wie tief die neutrale Faser im Blech liegt, als Anteil der Blechdicke von innen. Für die gestreckte Länge zählen Sie beide Außenschenkel zusammen und ziehen die Biegeverkürzung ab.",
+    "Für andere Winkel rechnen die Dateien mit dem K-Faktor der 90°-Biegung. Der Winkel ist der, um den das Blech gebogen wird. Ein ebenes Blech hat 0°.",
+    "Biegeverkürzung und K-Faktor ergeben dieselbe gestreckte Länge, auf 0,03 mm genau. Der Unterschied kommt vom Runden.",
+    "Der kürzeste Schenkel ist ein Außenmaß und gilt für eine 90°-Biegung mit dem Werkzeug derselben Zeile.",
+    "* kennzeichnet den Standardradius einer Blechdicke. Die FreeCAD-Datei verwendet ihn.",
+    "Die CSV-Dateien haben ein Komma zwischen den Spalten und einen Dezimalpunkt. Zeigt Excel alles in einer Spalte, öffnen Sie die Datei über „Daten, Aus Text/CSV“."
+  ]
+}

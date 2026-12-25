@@ -36,8 +36,15 @@ export const COMPANY_NAV = [
 export const MATERIALS_NAV = { href: '/en/materials', path: '/materials', key: 'mh_nav_materials', label: 'Materials' } as const;
 
 /** Calculators (roadmap WP 7.6): shown after Education while at least one is live (React: src/lib/tools.ts toolsInMenu;
- *  Worker HTML: withToolsLink in renderers/tools.ts). Not in siteNavGroups, which is the menu without them. */
+ *  Worker HTML: toolMenuLinks in renderers/tools.ts). Not in siteNavGroups, which is the menu without them. */
 export const TOOLS_NAV = { path: '/tools', key: 'mh_nav_tools', label: 'Calculators' } as const;
+
+/** Free drawing check (roadmap WP 10.1): after the calculators while its flag is on. Its path is in the language of the
+ *  page: middleware/drawing-check/slugs.ts. */
+export const DRAWING_CHECK_NAV = { key: 'mh_nav_drawing_check', label: 'Drawing check' } as const;
+
+/** Bend data for CAD programs (roadmap WP 10.5): after the drawing check while it is live; path: middleware/bend-data/slugs.ts. */
+export const BEND_DATA_NAV = { key: 'mh_nav_bend_data', label: 'Bend data' } as const;
 
 export interface NavLink {
   label: string;

@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "group": { "type": "string" },
+          "inputs": { "type": "array", "items": { "type": "integer" } }
+        },
+        "required": ["title", "group", "inputs"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["topics"],
+  "additionalProperties": false
+}

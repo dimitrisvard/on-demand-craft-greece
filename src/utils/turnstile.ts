@@ -1,4 +1,5 @@
-// Cloudflare Turnstile for the public forms that post to /api/emails and for the website assistant (/api/chat).
+// Cloudflare Turnstile for the public forms that post to /api/emails, for the website assistant (/api/chat) and for the
+// call button (src/lib/browserCall.ts).
 //
 // Rules:
 // - The site key comes from the build variable read in turnstileSiteKey(); no key
@@ -18,7 +19,7 @@ export const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile
 export const TURNSTILE_HEADER = 'X-Turnstile-Token';
 export const TOKEN_WAIT_MS = 30_000;
 
-export type TurnstileAction = 'contact' | 'quote' | 'chat';
+export type TurnstileAction = 'contact' | 'quote' | 'chat' | 'call' | 'drawing_check';
 
 export interface TurnstileRenderOptions {
   sitekey: string;

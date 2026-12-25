@@ -39,7 +39,8 @@ export const FLAG_GROUPS = {
 export type FlagGroup = keyof typeof FLAG_GROUPS;
 
 export type FlagNeed = FlagNeedKind & {
-  /** Only when the list `field` of the flag's value names `includes` (for example one tool of several). */
+  /** Only when the list `field` of the flag's value names `includes` (for example one tool of several), or the choice
+   *  `field` is `includes`. */
   when?: { field: string; includes: string };
 };
 
@@ -59,6 +60,10 @@ type FlagNeedKind =
   | { kind: 'value_row'; field: string; table: string; column: string; where?: Readonly<Record<string, string | boolean>>; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
+
+/** Id of the opening sentence of the telephone assistant (workers/ops/src/phone/texts.ts `opening`): a person approves
+ *  this wording by entering the id. A changed sentence needs a new id. */
+export const VOICE_OPENING = 'opening_v1';
 
 export interface FlagSetting {
   field: string;
@@ -95,6 +100,9 @@ export interface FlagSpec {
 export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 
 /** What every agent that calls a model needs. */
+/** Countries of the site languages (roadmap decision D-8 chooses among them). */
+const DIRECTORY_COUNTRIES = ['AT', 'BE', 'CH', 'CZ', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'HU', 'IE', 'IT', 'LU', 'NL', 'NO', 'PL', 'PT', 'SE'] as const;
+
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
 /** The sources of business/radar.ts (RADAR_SOURCE_KEYS; a test compares them: this file has no imports). */
@@ -107,6 +115,9 @@ const CALCULATORS = [
   'tightening-torque', 'thermal-expansion', 'bar-tube-weight', 'pipe-threads',
   'surface-area', 'din-iso-fasteners', 'price-break',
 ] as const;
+
+/** QUALITY_DOCS of business/quality-docs.ts (a test compares them: this file has no imports). */
+const QUALITY_DOCUMENTS = ['dimensional_report', 'material_certificate', 'certificate_of_conformance', 'first_article_inspection'] as const;
 
 /** '00:00' to '23:00'. */
 const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
@@ -206,6 +217,28 @@ export const FLAG_REGISTRY = {
       { field: 'reorder_after_months', label: 'Remind of an order after this many months', type: 'number', min: 1, max: 36, help: 'The reminder is only prepared for now; it is sent once the reorder page exists.' },
     ],
   },
+  'agent.case_studies': {
+    group: 'content',
+    label: 'Case studies',
+    summary: 'Some days after a delivery it asks you whether to ask the customer for a case study; with his written yes and his photos it drafts the article, which you publish or not.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the answer links (AGENT_APPROVAL_SECRET).' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'value', field: 'days', first: 'Enter after how many days the customer may be asked.' },
+      { kind: 'value', field: 'text_id', first: 'Approve the consent text for case studies and enter its id.' },
+      // The same form as CASE_STUDY_TEXT_ID_RE (business/case-studies.ts).
+      { kind: 'value_format', field: 'text_id', pattern: /^[a-z0-9][a-z0-9_-]{0,55}$/, first: 'The id may have only small letters, digits, _ and - (for example case_study_v1). Ask for the text to be stored under such an id.' },
+      { kind: 'value_row', field: 'text_id', table: 'case_study_texts', column: 'text_id', where: { language: 'en' }, first: 'The approved consent text with this id is not stored yet.' },
+    ],
+    settings: [
+      { field: 'days', label: 'Ask this many days after the delivery', type: 'number', min: 2, max: 180, help: 'The request for a rating always goes first; the two never go out on the same day.' },
+      { field: 'text_id', label: 'Id of the approved consent text', type: 'text', help: 'You get the id when your approved text has been stored, for example case_study_v1. A new wording gets a new id; earlier answers keep their text.' },
+    ],
+    cost: { agents: ['case_studies'], default_cap_cents: 500 },
+  },
   'agent.growth.reddit': {
     group: 'leads',
     label: 'Watch Reddit',
@@ -255,6 +288,24 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
       { kind: 'table', table: 'intake_routes', where: { route: 'techpilot', enabled: true }, first: 'Add an intake route "Techpilot" for the sender of its notification mails.' },
     ],
+  },
+  'agent.directories': {
+    group: 'leads',
+    label: 'Supplier directories',
+    summary: 'Sends you a few cards a week with a supplier directory and a ready text for our entry; you register and submit it yourself.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
+      { kind: 'value', field: 'countries', first: 'Choose at least one country.' },
+    ],
+    settings: [
+      { field: 'countries', label: 'Countries whose buyers should find us', type: 'list', options: DIRECTORY_COUNTRIES, help: 'International directories are proposed once, as soon as any country is chosen.' },
+      { field: 'per_week', label: 'Cards a week at most', type: 'number', min: 0, max: 5, help: 'Without an entry: 3.' },
+      { field: 'paid', label: 'Propose directories that cost money as well', type: 'boolean', help: 'The card says so. Without it only free entries come, and those whose pages name no price.' },
+      { field: 'check_links', label: 'Look once a week whether our listed entries are still there', type: 'boolean', help: 'Only pages whose address you entered, one request each.' },
+    ],
+    cost: { agents: ['directories'], default_cap_cents: 100 },
   },
   'agent.enrichment': {
     group: 'leads',
@@ -307,8 +358,23 @@ export const FLAG_REGISTRY = {
     summary: 'Publishes one new English article a day, translates it into the other languages and keeps links and sitemap up to date.',
     edit: true,
     needs: [AI_ACCESS],
+    // Roadmap WP 7.1. Both are off without an entry; what they spend has its own limit, because the flag itself has none.
+    settings: [
+      { field: 'topics', label: 'Propose topics from real questions', type: 'boolean', help: 'Once a week: up to five article titles from Google searches, questions in the website chat and questions in requests, each as an approval; once a month: pairs of articles that could become one. While this is on, new articles are drafts until you publish them.' },
+      { field: 'fact_check', label: 'Check facts before publishing', type: 'boolean', help: 'A second AI step compares every number, standard and claim of a new article with the confirmed facts and the named sources. New articles are drafts; what has no source is marked and must be changed or confirmed before you can publish.' },
+      { field: 'engine_cost_cents_per_month', label: 'Highest AI cost a month for topics and fact check (US cents)', type: 'number', min: 0, max: 100_000, help: 'Without an entry: 1000. When it is reached no topics are proposed, and new articles stay drafts until you have read them yourself.' },
+    ],
     // Runs in production already: no cap unless an admin enters one.
-    cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
+    cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links', 'content_daily.topics', 'content_daily.fact_check'], default_cap_cents: null },
+  },
+  'agent.social_drafts': {
+    group: 'content',
+    label: 'Drafts for social media',
+    summary: 'Turns one published article a day into drafted posts for LinkedIn, Facebook, Instagram, TikTok and YouTube; nothing is posted before you approve it.',
+    edit: true,
+    needs: [AI_ACCESS],
+    settings: [{ field: 'per_week', label: 'Articles a week', type: 'number', min: 1, max: 7, help: 'Empty: 7, one a day. Each article gives a LinkedIn post, a video script and a carousel text.' }],
+    cost: { agents: ['social_drafts'], default_cap_cents: 500 },
   },
   // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
   'agent.site_repair': {
@@ -359,6 +425,58 @@ export const FLAG_REGISTRY = {
     needs: [AI_ACCESS, { kind: 'env', names: ['TRANSLATIONS'], first: 'Connect the translation queue to the background worker.' }],
     settings: [{ field: 'per_day', label: 'English articles a day', type: 'number', min: 1, max: 100, help: 'The newest articles come first; each is done once.' }],
     cost: { agents: ['chat_questions'], default_cap_cents: 200 },
+  },
+  'agent.voice': {
+    group: 'website',
+    label: 'Telephone assistant',
+    summary: 'Answers incoming calls, notes quote requests, sends the upload link by e-mail and never names a price or a date or calls anybody.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'table', table: 'site_index_pages', first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'env', names: ['VOICE_HOSTNAME'], first: 'Connect the web address of the telephone service.' },
+      { kind: 'env', names: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'], first: 'Store the access of the telephone account.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'value', field: 'number', first: 'Enter the telephone number of the assistant.' },
+      { kind: 'value', field: 'opening_text', first: 'Have the opening sentence checked by a lawyer and enter its id.' },
+      { kind: 'value_format', field: 'opening_text', pattern: new RegExp(`^${VOICE_OPENING}$`), first: `The id of the opening sentence in use is ${VOICE_OPENING}.` },
+    ],
+    settings: [
+      { field: 'number', label: 'Telephone number (with +30)', type: 'text', help: 'Calls to another number are refused.' },
+      { field: 'opening_text', label: 'Id of the approved opening sentence', type: 'text', help: `The sentence that asks for permission to record. Enter ${VOICE_OPENING} after a lawyer has approved it (docs/roadmap/drafts/privacy-phone.md). A new wording gets a new id.` },
+      { field: 'max_call_minutes', label: 'Longest call (minutes)', type: 'number', min: 1, max: 30, help: 'Without an entry: 10. The assistant then says goodbye.' },
+      { field: 'max_calls_per_hour', label: 'Calls per hour at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 12. Further callers hear a sentence and you get a message.' },
+      { field: 'max_calls_per_number_per_day', label: 'Calls per number and day at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 5. Further calls hear the busy signal.' },
+      { field: 'max_cost_cents_per_day', label: 'Highest AI cost per day (US cents)', type: 'number', min: 0, max: 10_000, help: 'Without telephone charges; set a limit for those in the telephone account. When it is reached, the assistant only takes quote requests until the next day (UTC).' },
+      { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
+    ],
+    cost: { agents: ['phone'], default_cap_cents: 3000 },
+  },
+  // What the fields mean: workers/shared/src/business/call-button.ts.
+  'site.call_button': {
+    group: 'website',
+    label: 'Call button',
+    summary: 'Shows "Call us now" with your number in the header and on the contact page and says who answers; if you want, also a call from the browser.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'number', first: 'Enter the telephone number visitors should call.' },
+      { kind: 'value_format', field: 'number', pattern: /^\+[1-9](?:[\s()/.-]*\d){6,14}$/, first: 'Enter the number with + and the country code, for example +30 and then the number.' },
+      { kind: 'value_format', field: 'number', pattern: /^(?!.*\(\s*0\s*\))/, first: 'Enter the number as it is dialled from abroad, without "(0)".' },
+      { kind: 'value', field: 'answered_by', first: 'Choose who answers the number: a person or the AI assistant.' },
+      { kind: 'table', table: 'feature_flags', where: { key: 'agent.voice', enabled: true }, when: { field: 'answered_by', includes: 'assistant' }, first: 'Switch the telephone assistant on first, or choose "person".' },
+      { kind: 'table', table: 'feature_flags', where: { key: 'agent.voice', enabled: true }, when: { field: 'ways', includes: 'browser' }, first: 'Calls from the browser are answered by the telephone assistant: switch it on first, or take "browser" out.' },
+      { kind: 'env', names: ['TWILIO_API_KEY_SID', 'TWILIO_API_KEY_SECRET', 'TWILIO_APP_SID'], when: { field: 'ways', includes: 'browser' }, first: 'Store the access for calls from the browser, or take "browser" out.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', when: { field: 'ways', includes: 'browser' }, first: 'Set up the check against robots for the website (Turnstile), or take "browser" out.' },
+    ],
+    settings: [
+      { field: 'number', label: 'Telephone number (with + and country code)', type: 'text', help: 'Shown to visitors exactly as you type it. While the button is on, it takes the place of the number in the header.' },
+      { field: 'answered_by', label: 'Who answers this number', type: 'choice', options: ['person', 'assistant'], help: 'Visitors read this before they call. The number of the telephone assistant always says "AI assistant". Nothing is shown while an assistant that should answer is off.' },
+      { field: 'ways', label: 'Also offer a call from', type: 'list', options: ['browser'], help: 'browser: visitors talk to the telephone assistant with the microphone of their computer or phone, after they agreed to it.' },
+      { field: 'max_calls_per_visitor_per_day', label: 'Browser calls per visitor and day at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 5.' },
+      { field: 'max_browser_calls_per_day', label: 'Browser calls per day at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 30. They also take at most half of the calls per hour of the telephone assistant.' },
+    ],
   },
   'agent.gsc_weekly': {
     group: 'content',
@@ -457,6 +575,30 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'table', table: 'public_estimate_rules', where: { unit: 'kg', is_active: true }, usable: 'price_rate', first: 'Enter your rates for the price range: at least one process with one material.' }],
   },
+  'site.drawing_check': {
+    group: 'website',
+    label: 'Free drawing check',
+    summary: 'Shows a page where visitors drop a part drawing and see at once what is missing on it and what may raise the price; from there they can ask for a quote.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the result as a PDF.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' },
+    ],
+    settings: [
+      { field: 'max_checks_per_ip_day', label: 'Checks per visitor and day', type: 'number', min: 0, max: 100, help: 'Counted per internet connection; a company often shares one. Without an entry: 5.' },
+      { field: 'max_checks_per_day', label: 'Checks per day, all visitors', type: 'number', min: 0, max: 10_000, help: 'After that the page offers the normal quote form until midnight UTC. Without an entry: 100.' },
+    ],
+    cost: { agents: ['drawing_check'], default_cap_cents: 2000 },
+  },
+  'site.bend_data': {
+    group: 'website',
+    label: 'Bend data for CAD programs',
+    summary: 'Shows a page with your own bending values and free downloads for SolidWorks, Inventor and FreeCAD, as a table and as a printable chart.',
+    edit: true,
+    needs: [{ kind: 'data_file', file: 'data/bend-rules.json', first: 'Send the bending values of your own test bends as a table; the file still holds examples.' }],
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',
@@ -475,6 +617,23 @@ export const FLAG_REGISTRY = {
       { field: 'confidential_line', label: 'Show the confidentiality sentence', type: 'boolean', help: 'A public promise under the upload box and on the success page. Switch it on only after you confirmed it (FACTS.md F-20).' },
     ],
     public_values: ['confidential_line'],
+  },
+  'quote.quality_docs': {
+    group: 'quotes',
+    label: 'Quality documents with the parts',
+    summary: 'Customers can tick the quality documents they need; each one becomes a priced line on the quote, and a partner sees which ones to supply.',
+    edit: true,
+    needs: [{ kind: 'value', field: 'documents', first: 'Tick the documents you can really supply (decision D-9).' }],
+    settings: [
+      {
+        field: 'documents',
+        label: 'Documents you can supply',
+        type: 'list',
+        options: QUALITY_DOCUMENTS,
+        help: 'Tick only what you really hand over with an order. Prices: a pricing rule document_<name> in EUR per order, or typed when you approve the quote.',
+      },
+    ],
+    public_values: ['documents'],
   },
   'mcp.remote': {
     group: 'reports',
@@ -546,7 +705,7 @@ export function isFieldSet(v: unknown): boolean {
 export function needApplies(need: FlagNeed, value: Readonly<Record<string, unknown>>): boolean {
   if (!need.when) return true;
   const list = value[need.when.field];
-  return Array.isArray(list) && list.includes(need.when.includes);
+  return list === need.when.includes || (Array.isArray(list) && list.includes(need.when.includes));
 }
 
 const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;

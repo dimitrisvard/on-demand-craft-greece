@@ -5,10 +5,12 @@
 //   - PDFDocument.load with ignoreEncryption; an encrypted file is reported as 'encrypted' (its content streams
 //     cannot be read), a file that does not load or has no page as 'unreadable'. Either way the card lists the file
 //     as unreadable and nothing of it goes to the model.
+//   - A page tree that leads to one of its nodes twice is 'unreadable': pdf-lib would follow every way through it, and a
+//     file of 2 KB can have more ways than fit in the memory.
 //   - The trimmed copy carries no metadata of the original (title, author, producer) and has fixed dates, so the
 //     same input gives the same bytes (and the same LLM fixture hash).
 
-import { PDFDocument } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, type PDFObject } from 'pdf-lib';
 
 export const TRIM_MAX_PAGES = 5;
 const FIXED_DATE = new Date(Date.UTC(2000, 0, 1));
@@ -16,6 +18,21 @@ const FIXED_DATE = new Date(Date.UTC(2000, 0, 1));
 export type TrimResult =
   | { ok: true; bytes: Uint8Array; pages: number; total_pages: number; truncated: boolean }
   | { ok: false; reason: 'encrypted' | 'unreadable' };
+
+/** Every node of the page tree has one parent. */
+function isPageTree(doc: PDFDocument): boolean {
+  const seen = new Set<PDFObject>();
+  const open: Array<PDFObject | undefined> = [doc.catalog.get(PDFName.of('Pages'))];
+  while (open.length > 0) {
+    const node = doc.context.lookup(open.pop());
+    const kids = node instanceof PDFDict ? node.lookup(PDFName.of('Kids')) : undefined;
+    if (!node || !(kids instanceof PDFArray)) continue;
+    if (seen.has(node)) return false;
+    seen.add(node);
+    for (const kid of kids.asArray()) open.push(kid);
+  }
+  return true;
+}
 
 export async function trimPdf(input: ArrayBuffer | Uint8Array, maxPages = TRIM_MAX_PAGES): Promise<TrimResult> {
   let source: PDFDocument;
@@ -26,6 +43,7 @@ export async function trimPdf(input: ArrayBuffer | Uint8Array, maxPages = TRIM_M
   }
   if (source.isEncrypted) return { ok: false, reason: 'encrypted' };
   try {
+    if (!isPageTree(source)) return { ok: false, reason: 'unreadable' };
     const total = source.getPageCount();
     if (total === 0) return { ok: false, reason: 'unreadable' };
     const keep = Math.min(Math.max(1, Math.floor(maxPages)), total);

@@ -11,7 +11,7 @@ import { StatusPill } from '@/components/customer-portal/StatusPill';
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import { fetchQuoteOffers } from '@/components/customer-portal/portalApi';
 import {
-  STATUS_TONE, formatDay, formatMoney, hasPrice, partsOf, portalStatusOf, quoteTotals, requestName, statusLabel, type PortalRfq, type QuoteOffer,
+  STATUS_TONE, formatDay, formatMoney, hasPrice, sentParts, portalStatusOf, quoteTotals, requestName, statusLabel, type PortalRfq, type QuoteOffer,
 } from '@/components/customer-portal/portalQuote';
 
 const CustomerDashboard = () => {
@@ -69,7 +69,7 @@ const CustomerDashboard = () => {
                   <div className="min-w-0">
                     <Link to={`/customer/quotes/${r.id}`} className="font-mono text-[14.5px] font-semibold text-mh-teal no-underline hover:underline underline-offset-4 [overflow-wrap:anywhere]">{requestName(r)}</Link>
                     <p className="m-0 mh-small mh-muted">
-                      {t('mh_portal_parts_count', { count: partsOf(r).length, defaultValue_one: '{{count}} part', defaultValue_other: '{{count}} parts' })}
+                      {t('mh_portal_parts_count', { count: sentParts(r).length, defaultValue_one: '{{count}} part', defaultValue_other: '{{count}} parts' })}
                       {r.created_at ? `, ${t('mh_portal_sent_on_lower', 'sent {{date}}', { date: formatDay(r.created_at, lang) })}` : ''}
                     </p>
                   </div>

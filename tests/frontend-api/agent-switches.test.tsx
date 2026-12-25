@@ -50,8 +50,9 @@ describe('AgentSwitches', () => {
     await click(card(c, 'agent.quote').querySelector('[role=switch]'));
     expect(editFlag).toHaveBeenLastCalledWith({ v: 1, key: 'agent.quote', expected_rev: 7, enabled: true });
     await click(button(daily, 'Change cap'));
-    await act(async () => typeInto(daily.querySelector('input')!, '12,50'));
-    await click(button(daily, 'Save'));
+    // The form of the flag's own cap stands below its settings (topics and fact check have a limit of their own).
+    await act(async () => typeInto([...daily.querySelectorAll('input')].at(-1)!, '12,50'));
+    await click(Array.from(daily.querySelectorAll('button')).filter((b) => b.textContent === 'Save').at(-1));
     expect(editFlag).toHaveBeenLastCalledWith({ v: 1, key: 'agent.content_daily', expected_rev: 7, enabled: true, settings: { max_cost_cents_per_month: 1250 } });
   });
 

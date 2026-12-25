@@ -102,7 +102,7 @@ describe('gates (G5-5: a closed gate writes nothing)', () => {
     const result = await tick(w, t(6, 0));
     expect(result.fired.map((f) => `${f.job}:${f.outcome}`).sort()).toEqual(
       // gsc-weekly and outreach: the slots of 05:30 and 05:20, still in their catch-up window
-      ['hn', 'reddit-t1', 'reddit-t2', 'reddit-t3', 'techpilot', 'tenders', 'xometry', 'gsc-weekly', 'outreach', 'ops-digest'].filter((j) => j !== 'ops-digest').map((j) => `${j}:flag_off`).sort(),
+      ['hn', 'reddit-t1', 'reddit-t2', 'reddit-t3', 'techpilot', 'directories', 'tenders', 'xometry', 'gsc-weekly', 'outreach', 'ops-digest'].filter((j) => j !== 'ops-digest').map((j) => `${j}:flag_off`).sort(),
     );
     expect(w.ports.db.calls).toEqual([]);
     expect(w.scrapes.sent).toEqual([]);

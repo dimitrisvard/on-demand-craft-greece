@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { QUALITY_DOC_NAMES, qualityDocsOf } from '../../../workers/shared/src/business/quality-docs';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -96,6 +97,14 @@ const SubmittedDetailsCard: React.FC<Props> = ({ rfq, customer, onCustomerUpdate
           </div>
         )}
         <dl className="divide-y divide-mh-rule">
+          {qualityDocsOf(rfq.quality_docs).length > 0 && (
+            <div className="py-2 grid grid-cols-3 gap-2 text-sm">
+              <dt className="text-[12px] font-bold uppercase tracking-[0.05em] text-mh-muted">Quality documents</dt>
+              <dd className="col-span-2 font-semibold text-mh-graphite [overflow-wrap:anywhere]">
+                {qualityDocsOf(rfq.quality_docs).map((k) => <span key={k} className="block">{QUALITY_DOC_NAMES[k]}</span>)}
+              </dd>
+            </div>
+          )}
           {FIELDS.map((f) => {
             const value = norm(rfq[f.rfq]);
             const differs = differences.some((d) => d.rfq === f.rfq);

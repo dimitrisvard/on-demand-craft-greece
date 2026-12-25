@@ -8,6 +8,8 @@
 //   costs   per flag with paid AI calls: spent since the first of the month (UTC, now) and the cap; the same numbers as
 //           on "Agent switches"
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
+//   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
+//           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -41,8 +43,11 @@ import { wasQuoted } from '../business/row-events';
 import { flagKeyFor } from '../cron/dispatcher';
 import { POLLER_AGENT } from '../cron/gmail-poller';
 import { FORM_ERRORS_TABLE, QUOTE_FORM } from '../data-plane/form-errors';
+import { draftsWaiting, engineSettings } from '../content/engine';
+import { CONTENT_FLAG } from '../content/flag';
 import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
+import { settleListings } from '../directories/store';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
 import { ownRequests } from '../marketplace/store';
@@ -81,6 +86,8 @@ export interface DigestAdditions {
   forms: Record<string, Record<string, number>>;
   costs: CostLine[];
   site: SiteFindingsSummary;
+  /** Missing in a result stored before WP 6.3. */
+  directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
   needs_you: NeedItem[];
 }
 
@@ -124,6 +131,18 @@ export async function collectCosts(db: Db, values: ReadonlyMap<string, Readonly<
   return paid.map(({ key, label, agents }) => ({ key, label, ...flagSpend(spend, agents), cap_cents: monthlyCapCents(key, values.get(key), registry) }));
 }
 
+export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Promise<DigestAdditions['directories']> {
+  // Decisions on the cards first: with the job switched off nothing else may have brought them into the rows.
+  const rows = await settleListings(db, now);
+  if (rows.length === 0) return null;
+  const inWeek = (at: string | null) => at !== null && Date.parse(at) >= Date.parse(w.start) && Date.parse(at) < Date.parse(w.end);
+  const listed = rows.filter((r) => r.status === 'listed');
+  return {
+    proposed: rows.filter((r) => inWeek(r.created_at)).length, submitted: rows.filter((r) => inWeek(r.submitted_at)).length,
+    listed: listed.length, lost: listed.filter((r) => r.link_state === 'gone' || r.link_state === 'no_link').length,
+  };
+}
+
 // ----- needs you -----
 
 async function oldestApproval(db: Db): Promise<NeedItem | null> {
@@ -160,7 +179,7 @@ interface FlagState {
 const isBlocked = (r: Row): boolean => /\bconfig_missing\b/.test(String(r.error));
 
 /** Jobs whose switch has another name than the job. */
-const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit' };
+const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit', drawing_check: 'site.drawing_check', phone: 'agent.voice' };
 
 /** The switch of a job: as the dispatcher knows it, else 'agent.<job>' of the flag list (rfq_suggest, site_index). */
 function switchOf(agent: string): string | null {
@@ -272,6 +291,8 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (radar) return { rule: 'blocked', text: radar, path: '/dashboard/settings' };
   const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
   if (outreach) return { rule: 'blocked', text: outreach, path: '/dashboard/settings' };
+  const content = flags.values.get(CONTENT_FLAG);
+  if (flags.on.has(CONTENT_FLAG) && content && engineSettings({ enabled: true, value: content }).review && (await draftsWaiting(db))) return { rule: 'blocked', text: 'Read the article drafts: five are waiting, and no new article is written until one is published or deleted', path: '/dashboard/blog' };
   return null;
 }
 
@@ -285,6 +306,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     forms: await collectForms(db, w),
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
+    directories: await collectDirectories(db, w, now),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

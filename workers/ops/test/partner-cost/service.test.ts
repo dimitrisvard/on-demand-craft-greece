@@ -138,6 +138,35 @@ describe('asking', () => {
   });
 });
 
+describe('quality documents (roadmap WP 4.5)', () => {
+  const docs = (enabled: boolean, documents = ['dimensional_report', 'material_certificate']) => kv.setJson('quote.quality_docs', { enabled, value: { documents }, rev: 1 });
+
+  it('switched off: neither the dialog nor the page knows them, and a body that names one is refused', async () => {
+    sqlite.exec(`UPDATE rfqs SET quality_docs = '["dimensional_report"]'`);
+    const s = await state();
+    expect(s).not.toHaveProperty('documents');
+    expect(await ask(env, ports, bodyFrom(s, { documents: ['dimensional_report'] }), null)).toMatchObject({ ok: false, error: 'bad_request' });
+    expect(await ask(env, ports, bodyFrom(s), null)).toMatchObject({ ok: true });
+    expect(await (await page('?lang=en')).text()).not.toContain('Dimensional report');
+    expect(JSON.stringify(sqlite.rows('SELECT content FROM partner_cost_requests'))).not.toContain('documents');
+  });
+
+  it('the partner reads which documents to supply, in his language, and neither customer nor price', async () => {
+    docs(true);
+    sqlite.exec(`UPDATE rfqs SET quality_docs = '["dimensional_report","first_article_inspection"]'`);
+    const s = await state();
+    expect(isPartnerCostState(s)).toBe(true);
+    expect(s.documents).toEqual({ available: ['dimensional_report', 'material_certificate'], requested: ['dimensional_report'] });
+    expect(await ask(env, ports, bodyFrom(s, { documents: ['first_article_inspection'] }), null)).toMatchObject({ ok: false, error: 'bad_request' });
+    expect(await ask(env, ports, bodyFrom(s, { documents: ['dimensional_report'] }), null)).toMatchObject({ ok: true });
+    const html = await (await page('?lang=en')).text();
+    expect(html).toContain('Dimensional report with photos');
+    expect(html).not.toContain('Material document');
+    expect(html).not.toMatch(/Muster|Ada|customer\.test|under 4|EUR 4/);
+    expect(await (await page()).text()).toContain('<html lang="el">');
+  });
+});
+
 describe('the page', () => {
   beforeEach(async () => void (await ask(env, ports, bodyFrom(await state()), null)));
 

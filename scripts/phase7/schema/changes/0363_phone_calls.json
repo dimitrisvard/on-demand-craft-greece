@@ -1,0 +1,201 @@
+{
+  "description": "Roadmap WP 5.1: phone_calls (telephone assistant; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "phone_calls",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 5.1",
+        "notes": [
+          "One incoming telephone call. call_sid: id of the call at the telephone service, once. number_key: keyed hash of the caller's number, for the limits; caller: the number itself, so that staff can call back. state: ringing, talking, done or missed; reason: how it ended (workers/ops/src/phone/). recording_consent: yes, no or unclear; recording_sid and recording_object only after a clear yes. name, company, part, quantity, email: as the caller said them, email only after the caller confirmed it. link_claimed_at: the one mail of a call. The recording is deleted after 30 days, the row and the transcript after 180 (decision D-6)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "call_sid",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "number_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "caller",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "state",
+            "type": "text",
+            "nullable": false,
+            "default": "'ringing'::text"
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "recording_consent",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "recording_sid",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "recording_object",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "transcript_object",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "company",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "part",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "quantity",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "link_state",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "link_claimed_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "questions",
+            "type": "integer",
+            "nullable": false,
+            "default": "0"
+          },
+          {
+            "name": "summary",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "duration_seconds",
+            "type": "integer",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "connected_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "ended_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "phone_calls_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "phone_calls_call_sid_key",
+            "columns": [
+              "call_sid"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "phone_calls",
+      "index": {
+        "name": "idx_phone_calls_created",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "phone_calls",
+      "index": {
+        "name": "idx_phone_calls_number",
+        "unique": false,
+        "keys": [
+          "number_key",
+          "created_at"
+        ]
+      }
+    }
+  ]
+}
