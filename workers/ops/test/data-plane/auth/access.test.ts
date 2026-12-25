@@ -389,6 +389,24 @@ describe('createAccessLink for other pages', () => {
   });
 });
 
+describe('a link asked for on the way to an order (roadmap WP 8.1)', () => {
+  const landing = async (order: unknown): Promise<string> => {
+    mails = [];
+    vi.setSystemTime(Date.now() + DAY + 1000);
+    expect((await call('POST', '/auth/v1/access/request', JSON.stringify({ email: LEAD, language: 'de', order }), json)).status).toBe(200);
+    return ((await open(secretOf(linkIn(customerMails()[0])))).headers.get('location') as string).split('#')[0];
+  };
+  it('lands on the order when it belongs to the address and the customer area is on, else on the list', async () => {
+    const list = `${BASE}/customer/projects`;
+    sqlite.db.prepare("INSERT INTO orders (id, title, customer_id, status) VALUES (?, 'x', ?, 'new'), (?, 'y', ?, 'new')").run(uid(801), uid(901), uid(802), uid(902));
+    expect(await landing(uid(801))).toBe(list);
+    flag('portal.customer_area', true);
+    expect(await landing(uid(801))).toBe(`${BASE}/customer/orders/${uid(801)}`);
+    expect(await landing(uid(802))).toBe(list);
+    for (const bad of ['https://evil.test', '../dashboard', 5, null]) expect(await landing(bad)).toBe(list);
+  });
+});
+
 describe('the news box', () => {
   const consents = (): unknown[] => sqlite.rows('SELECT email, purpose, granted, source, text_version, ip_country FROM consents');
   it('a tick is stored with the text version, only while the box is shown', async () => {

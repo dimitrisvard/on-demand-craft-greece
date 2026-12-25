@@ -336,6 +336,9 @@
     "0364_voice_flag.sql": "Roadmap WP 5.1: data only. The flag agent.voice, switched off and with its caps, with the next flag revision.",
     "0368_lead_radar_flag.sql": "Roadmap WP 10.2: data only. The flag agent.lead_radar, switched off, with the next flag revision.",
     "0371_call_button_flag.sql": "Roadmap WP 5.2: data only. The flag site.call_button, switched off and without a number, with the next flag revision.",
-    "0372_bend_data_flag.sql": "Roadmap WP 10.5: data only. The flag site.bend_data, switched off, with the next flag revision."
+    "0372_bend_data_flag.sql": "Roadmap WP 10.5: data only. The flag site.bend_data, switched off, with the next flag revision.",
+    "0374_customer_area_flag.sql": "Roadmap WP 8.1: data only. The flag portal.customer_area, switched off, with the next flag revision.",
+    "0376_po_terms_flag.sql": "Roadmap WP 8.2: data only. The flag portal.po_terms, switched off and without a payment term, with the next flag revision.",
+    "0377_vat_check_flag.sql": "Roadmap WP 8.2: data only. The flag portal.vat_check, switched off, with the next flag revision."
   }
 }

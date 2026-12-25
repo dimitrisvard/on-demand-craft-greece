@@ -195,7 +195,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
      only happy customers.
   6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
-  The reorder reminder is not sent yet; its page comes with a later package.
+  The reorder reminder is sent only after the customer area is switched on (C39).
 - **C14 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
   (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
   on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
@@ -400,6 +400,27 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
      the files in these programs yet.
   4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
+- **C39 Customer area:** Settings → Automation flags → **Order status, parts and reorder**. It is off, and customers see the portal as before.
+  1. Switch it on, wait two minutes and sign in with a customer account of your own: Orders, one order, Parts.
+  2. No production photo is visible at first. Open an order in the dashboard and press **Show in portal** on the approved photos the customer may see.
+  3. Press **Reorder** on a test order. A new request must arrive with "please quote fast", with the files and without prices. Delete it afterwards; its copied files are removed a few minutes later.
+  4. Reorder reminders that were prepared earlier are now sent or come as cards. Check their waiting time first (C13, step 2).
+  5. Customers without an account can open the page only when sign-in by e-mail link is on too.
+  6. The list of parts fills slowly: old files are read ten at a time. Files that are only in the old storage do not appear.
+- **C40 VAT check and payment against a purchase order** (two switches, both off):
+  1. Ask your accountant: how is an invoice against a customer's purchase order issued (does its number have to stand on it), when is
+     the VAT 0 % (reverse charge), and what do you do when a VAT number is not valid? Important: quotes and orders already show 0 % for a
+     company in another EU country that gives a number. The new check does not change that; it only tells you about a wrong number.
+  2. Let a lawyer read `docs/roadmap/drafts/privacy-vat-check.md` and add the text to the privacy policy.
+  3. Settings → Automation flags → **Check of EU VAT numbers**: switch it on. Your own VAT number is optional; with it every check gets a
+     consultation number as proof.
+  4. When a number is wrong you get a message and the Monday report names it. When the register does not answer, the order says so at
+     once, the Monday report names it, and a message comes after about four days. Open the order, look, press **I have looked at it**.
+  5. **Payment against a purchase order**: enter the days until payment. We propose no number. Then switch it on.
+  6. Nobody can use it yet. Open a request of a customer who has paid an order before and tick **This customer may pay by invoice
+     against a purchase order**. The system does not know who has paid; that is your decision.
+     A customer without any order cannot be ticked.
+  7. Test with an account of your own that already has an order: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
 
 ## D. After each deploy (5 minutes)
 

@@ -43,9 +43,11 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | 25 Dec, ops `ee77322b` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
-| 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | |
+| 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
+| 42 | WP 8.1 Customer area | done, needs owner test | |
+| 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
-| 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | |
+| 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -159,12 +161,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   step, dxf or null, from the bytes. **A photo without position, device and time = `cleanPicture(bytes)`** (same file): pieces
   to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
 - **An upload the Worker checks (WP 10.1, 10.6, 10.7) = `storeChecked(bucket, { key, bytes, accept, overwrite? })`**
-  (`workers/site/src/api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
+  (`workers/shared/src/storage/checked-upload.ts`, in microns-site through `api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
   file; 415 `content_not_accepted`, 413, 409. The caller decides who, how much and where, and reads the bytes with `takeMemory()`
-  and `readBody()` (`api/picture-memory.ts`: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
+  and `readBody()` (`picture-memory.ts` next to it: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
   `pictureUrl()`, answered at `/api/picture/<token>` (cleaned again, nosniff, sandbox; HEIC and others as a download). Any other
   signed token in an address: `signClaim(label, ...)` / `verifyClaim()` in `api/signed-claim.ts`, one label per use;
   add its path to `pathForLog()` there, so that no log line holds the token.
+- **Is this VAT number real = `readVatNumber(given, country)`** (form only, `workers/shared/src/business/vat-number.ts`), then
+  `checkForCustomer(env, db, given, country, now)` (`workers/ops/src/vat/index.ts`: register, stored answers). The result of an order is
+  in `order_vat_checks`; `flaggedOrders(db)` lists those a person must look at. No answer is ever a reason to stop a customer.
+- **May this customer pay against a purchase order = `offeredDays(ctx, customerId)`** (`workers/shared/src/data/rpc/purchase-terms.ts`), the
+  payment days or null (also null for a first order). "Paid" is recorded nowhere in this system: `customer_po_terms` holds the decision of staff. What was agreed: `order_po_terms`.
 - In React: `preparedForUpload(files)` and `uniqueNames()` (`src/lib/pictures.ts`; the converter loads only with a photo),
   `uploadRfqFile()`, and `<PictureThumb file fallback>` (`src/components/rfq/`) for a stored picture.
 - An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
@@ -261,8 +268,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Mails about an order** (`workers/ops/src/orders/`, limits and labels in `workers/shared/src/business/order-mails.ts`): one row
   per order and kind in `order_mails`, for ever; that row is what "once" means. What comes after production is
   `orders.shipping_status` (`shipped`, `delivered`, written by `setShipping()` only). Production photos: `order_photos`, use only
-  rows with `approved_at`. **WP 8.1:** make `reorderLink()` in `orders/index.ts` return the address of the reorder page; the
-  reminders with status `prepared` are then sent by the next runs of the dispatcher.
+  rows with `approved_at`. `reorderLink()` (`customer-area/link.ts`) gives the address of the
+  order page, or null while `portal.customer_area` is off; prepared reminders are then sent by the next runs of the dispatcher.
 - A setting of type `url` in `FLAG_REGISTRY` accepts https addresses only (`isHttpsUrl`).
 - A photo from a browser: `cleanJpeg()` (`workers/ops/src/orders/photo.ts`) removes place, time and comments and refuses
   what is not a JPEG.
@@ -424,6 +431,18 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - An Excel file without a library: `sheetFile()` (`middleware/bend-data/xlsx.ts`). A text for a spreadsheet cell, safe against formulas: `cellText()`, same file.
 - Column widths of a PDF table from its words: `chartWidths()` (`workers/ops/src/bend-data/pdf.ts`).
 
+- **Parts library** (WP 8.1; WP 10.8 builds on it): `loadParts(engine, driver, ownContext(auth))` in `workers/ops/src/customer-area/parts.ts`
+  returns `{ parts, pending, unavailable }`: one entry per SHA-256 of a CAD file with `file`, `other_files` (same part; two of one name = different content), `last_price` (only from an
+  order or a sent quote) and `uses` (newest first). The merge is the pure `partsLibrary()` in `shared/src/business/customer-area.ts`. A file's hash is
+  `rfq_files.sha256`, else `rfq_file_hashes.sha256` (`state` `ok`). The browser never gets a hash.
+- **Rows as the customer:** `ownContext(auth)` cuts a login down to the customer class (also staff and partners), `ownRows()` reads
+  requests, files, orders and items with it under the row policies. Tables without a customer policy: only by ids found that way, named fields only.
+- **Files to another request:** `copyReorderFiles()` (`customer-area/files.ts`) copies the object and gives it a new row; the ids follow from the source, so a
+  repeat copies nothing. The copies of a deleted reorder go with `removeCopies()`. Never point a second request at the same path: the download check goes by the request in the path.
+- **A photo for the customer:** `order_photos.customer_released_at` (actions `release_photo`, `withdraw_photo` of `order-updates`). `approved_at` means "may go
+  with a mail" and is not enough for the portal.
+- **Pages of the area:** `<AreaPage>` (`components/customer-portal/AreaPage.tsx`) does the flag, the sign-in with the way back and the frame.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -463,6 +482,80 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 8.1 and WP 8.2 landed after WP 5.2 and WP 10.5
+
+What holds only together:
+
+- **The order page of the customer** shows his own purchase order: number, term and file of the order accepted with it, also after `portal.po_terms` is off
+  again. Read as the customer; a second customer, partners and visitors get 404 or nothing. The result of the VAT check is in no answer of the area.
+- **Reorder** copies parts and files. It takes no quality document (4.5), surcharge, purchase order, payment term or VAT result; the old file does not fit the
+  new request. The same when the request is gone and only the items of the order are left: there such lines are known by their names (`realItems()`).
+- **One mail a day that asks for something:** the reorder reminder (4.4) really goes out since 8.1. It waits a day after a request for a rating, a question
+  about a case study (7.4) or about a lost quote (2.3), and none of them follows it within a day (`mailedRecently()`, `case-studies/eligible.ts`).
+- **Checked upload:** one copy in `workers/shared/src/storage/`, used by 2.6, 7.4, 8.2 and 10.1.
+- **Monday report:** an order whose VAT number needs a look comes before the setup steps of radar, outreach and content.
+- **Owner steps** are C39 (8.1) and C40 (8.2). **Migrations** follow those of WP 5.2: 0373 to 0377. **Deploy:** pending; ops first, then site.
+- **Checked:** `workers/ops/test/customer-area/with-purchase.test.ts` runs both with every switch on, and off. A wish for quality documents is not carried
+  into a reorder; the customer ticks it again.
+
+### WP 8.2 Purchase order and VAT check
+
+- **Flags, both off:** `portal.po_terms` (value `payment_days`, no default: it cannot be switched on without) and, separate, `portal.vat_check`
+  (optional `own_vat_number`, for a consultation number). They work alone. Off: no request from the portal, same page, same call.
+- **VAT check:** form per member state first; GB, CH, NO and other countries outside the register are marked "outside", whatever the billing country, XI is checked. Then
+  the REST service of the Commission (5 s), an answer kept 24 h (valid) or 1 h (not valid). The customer hears only "please check it" for a
+  wrong number and goes on with the next click. Outage, timeout, limit, blocked member state: he sees nothing.
+- **On the order:** the `order_created` event writes one row, the 10-minute dispatcher asks, again after 10 min to 24 h, for about four days; then
+  "did not answer". From the first silence on the card says "Look at the VAT number before the invoice" and the order stands under "Needs you" of the
+  Monday report, as a wrong number does, until an answer comes or somebody pressed "I have looked at it". The owner gets a message for a wrong
+  number and after the four days, not for every short outage. "Check again" without an answer changes nothing and says so. This covers acceptance on the portal and orders staff create.
+- **No price, VAT rate or status changes.** Today's rule (`vatTreatment`: 0 % with a number of another member state) does not look at the result.
+- **Purchase order:** for customers whom staff allowed on the request page. **"Paid" is recorded nowhere**, so it cannot be read; the card shows
+  the number of orders and a person decides. The server refuses a customer without an order that is not cancelled, so a first order
+  is always paid as usual. `quote_accept` checks flag, customer, orders, term, number and file again and writes the
+  terms in the batch of the order. A repeat with the same terms gives the same order, with others a refusal.
+- **Number:** 40 characters, letters, digits, spaces and `. / _ # -`. **File:** PDF or picture by content, 10 MB, five per request, private; staff and that
+  customer only, always a download; deleted after 7 days when no order uses it. Partners see none of it.
+- **Where it shows:** card on request and order, order confirmation (14 languages), order PDF of the dashboard. There is no invoice generator
+  here: whoever writes the invoice takes number and term from the order. The two staff pages ask the function with the flags off as well. "Create Order" by staff has no field for a PO number.
+- **Kept:** result, date and consultation number with the order; name and address of the register 30 days, for staff only.
+- **Migrations:** three (five new tables, two flags). **Deploy:** pending; ops first (migrations, function, acceptance), then site.
+- **Checked:** the real service with the public number of one large company, the documented test service and the status page (28 areas,
+  no GB); every error code with a stand-in; chromium at 390 and 1280 px with a stubbed backend: [portal](screenshots/wp-8-2-portal-390.png),
+  [staff](screenshots/wp-8-2-staff-390.png) (taken before the last line of the staff card became "Orders of this customer").
+- **Not checked:** the table of forms on the Commission's page (it needs a browser; the forms are the known ones), the service from a
+  deployed Worker, a real order mail, translations by native speakers. The Commission publishes no numeric limits.
+- **Known:** in Hungarian the quote page is 4 px too wide at 390 px, with the flags off as well.
+- **Tests changed on purpose:** lists and counts of flags, tables, functions, RPCs and flag revisions.
+- **Owner:** `OWNER-TASKS.md` C40; privacy text in `drafts/privacy-vat-check.md`.
+
+### WP 8.1 Customer area
+
+- **Pages** (flag on): `/customer/orders/<id>` with the steps, dates, "e-mail sent to you on", carrier, released photos, parts and "Reorder";
+  `/customer/parts` with one entry per exact file, files, last price and where it was used; "Orders" lists the orders themselves. 14 languages.
+- **Own rows only:** the function `customer-area` reads as the customer under the row policies, also for staff and partners. A foreign order, photo or
+  part answers like one that does not exist. Answers carry named fields: no partner, cost, margin, note, unsent quote or hash.
+- **Steps** come from the status events and the state of the order. A mail counts only when it was sent. An old order without events shows the step without a date.
+- **Photos:** none is visible by itself. Staff press "Show in portal" on the order page, for a photo that is already approved.
+- **Last price:** from the customer's order or a sent quote, with day and quantity and "not an offer". When staff mark a request as sent, its prices are kept in
+  `quote_sent_prices` (also while the flag is off), so a later change, a refusal or "Mark as Received" does not touch them. A quote sent by hand before this
+  deploy has no such row: its price shows only while the request is not changed again. A price for a choice of several quantities or one that
+  fits no single file is not shown.
+- **Old files:** no backfill. Only files of customers with an account are read, 10 a tick by the job `part_hashes`, and 10 more when a customer opens
+  his library; the page says that files are still being added. Files over 100 MB or only in the old store are written down as not available and never tried again.
+- **Reorder:** a new request through `create_public_rfq`, from the parts of the order without any price (`partsWithoutPrices()`), files copied. One per order
+  within 14 days while it is open, also on a double click; at most 10 a day per account, deleted ones included. The messages go out before the files are copied;
+  the dispatcher sends or copies what was cut off. When the request is deleted, its file copies are removed within minutes. Staff see "Reorder of PO-..., please quote fast" in the mail and on Telegram,
+  a badge in the list and a card on the request, with the number of files that could not be copied.
+- **Reminder of WP 4.4** links to the order page. Flag off, or no account and sign-in by link off: it stays `prepared` as before. A card that waits
+  while the flag is switched off is not sent. A sign-in link asked for from an order page leads back to it.
+- **Checked:** tests for a second customer, a partner, staff, an anonymous visitor, guessed ids and paths, double click, flag off, file copies and hashes (D1 in
+  SQLite, storage in memory). Chromium with a stubbed server: the three pages in 14 languages at 390 px and in English at 1280 px, no sideways scrolling;
+  Reorder by keyboard, two presses, one request.
+- **Not checked:** real files in R2, a real mail, the pages against a running Worker, the translations by native speakers.
+- **Flag:** `portal.customer_area`, off. **Owner steps:** C39. **Migrations:** two, the tables `rfq_file_hashes`, `reorders` and `quote_sent_prices` with the column
+  `order_photos.customer_released_at`, and the flag row. Additive. **Deploy:** pending; ops first, then site.
+
 ### WP 5.2 and WP 10.5 landed after WP 10.2 and WP 7.4
 
 What holds only together:
@@ -473,7 +566,7 @@ What holds only together:
   a company is left out of outreach; without a number there is nothing else to compare.
 - **Deploy:** `data/` in `cf-deploy-main.yml` only decides that ops is deployed; migrations still depend on `workers/ops/migrations/` alone, and ops runs once before the site.
 - **Owner steps** are C37 (5.2) and C38 (10.5); the telephone assistant is C34. The line for the number in the structured data is F-23 in FACTS.md.
-  **Migrations** follow those of WP 10.2. **Deploy:** pending; ops first, then site.
+  **Migrations** follow those of WP 10.2. **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site.
 
 ### WP 10.5 Bend data for CAD programs
 
@@ -501,7 +594,7 @@ What holds only together:
   endpoints: en, de, hu, fi, pl at 390 px, fr at 320, en at 1280, no sideways scrolling, off = 404 page (`screenshots/wp-10-5-bend-data-390.png`).
 - **Not checked:** the 13 translations by native speakers; a real edge cache for the PDF.
 - **Tests changed on purpose:** counts of flags and revisions; the page flags are read with one more name in the same KV read.
-- **Flag:** `site.bend_data` off. **Migration:** one (flag row). **Deploy:** pending; ops first, then site. A change of `data/` now deploys ops too. **Owner:** C38.
+- **Flag:** `site.bend_data` off. **Migration:** one (flag row). **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site. A change of `data/` now deploys ops too. **Owner:** C38.
 
 ### WP 5.2 Call button on the site
 
@@ -513,7 +606,7 @@ What holds only together:
 - **Limits:** 5 tokens per visitor and day, 30 a day, at most half of the calls of an hour (telephones keep the rest), one call at a time (one that never connected blocks for a minute), none when the monthly cap of the assistant is reached.
 - **Webhook of WP 5.1:** takes `client:` callers without a number; ignores what the browser writes into `To`; page language from a fixed list (de and it, all others start in English). Staff read "Browser call from the website".
 - **Headers:** `microphone=()` becomes `microphone=(self)` only on pages that offer the browser call. The Content-Security-Policy has only `frame-ancestors`: no change.
-- **Flag:** `site.call_button`, off, no number. Off: pages byte for byte as before (test), `POST /api/call` answers as an unknown address. **Migrations:** two (table `phone_web_grants` and column `phone_calls.source`; the flag, data only). **Deploy:** pending; ops first, then site.
+- **Flag:** `site.call_button`, off, no number. Off: pages byte for byte as before (test), `POST /api/call` answers as an unknown address. **Migrations:** two (table `phone_web_grants` and column `phone_calls.source`; the flag, data only). **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site.
 - **SDK:** `@twilio/voice-sdk` 2.19.2, Apache-2.0, served by us (`public/licenses/twilio-voice-sdk.txt`) as a chunk of its own, 52 KB gzip, loaded by the click. Entry 205 of 250 KB. Read on 24 and 25 December:
   [SDK](https://www.twilio.com/docs/voice/sdks/javascript), [device](https://www.twilio.com/docs/voice/sdks/javascript/twiliodevice), [access tokens](https://www.twilio.com/docs/iam/access-tokens).
 - **Structured data:** unchanged; FACTS.md allows no new number (F-23 pending).
@@ -1392,7 +1485,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   the panel ("Customer wants no more requests") when a customer answers the request that way.
 - **Order numbers:** a partner can no longer write `orders.po_number` and `from_rfq_number` over REST (403), also with the flag off;
   no page did that.
-- **Reorder reminder:** recorded as `prepared`, not sent, until WP 8.1 builds its page.
+- **Reorder reminder:** recorded as `prepared`, not sent, until the page of WP 8.1 is switched on.
 - **Outside documents read:** Resend send API (Idempotency-Key 24 h and 256 characters, attachments 40 MB). Google and Trustpilot
   rules on choosing whom to ask were checked in search results only, not on their policy pages.
 - **Checked:** the status steps through the real REST write, queue consumer, drafts, sender and data plane on the migrated

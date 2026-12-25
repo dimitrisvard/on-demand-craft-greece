@@ -325,6 +325,10 @@ export const SCENARIOS: readonly Scenario[] = [
     for (const id of [NDA_1, NDA_2]) put(t, 'nda_acceptances', ndaRow(id));
     for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
   }, () => ({ rfq_id: NDA_RFQ_1, acceptance_id: NDA_1 }), () => ({ rfq_id: NDA_RFQ_2, acceptance_id: NDA_1 }), { acceptance_id: NDA_2 }),
+  // Requests made with "Reorder" in the customer area (roadmap WP 8.1): staff read, nobody writes.
+  withParents('reorders', (t) => {
+    for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
+  }, () => ({ id: newId(), rfq_id: NDA_RFQ_1, request_id: NDA_RFQ_1, user_id: newId(), created_at: '2026-12-01T00:00:00Z' }), () => ({ id: newId(), rfq_id: NDA_RFQ_2, request_id: NDA_RFQ_2, user_id: newId(), created_at: '2026-12-01T00:00:00Z' }), { order_number: 'touched' }),
   // Texts waiting for approval (roadmap WP 1.2).
   single('drafts', () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'Seeded', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }),
     () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'New', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }), { title: 'touched' }),

@@ -1,7 +1,7 @@
 // Company, VAT number and addresses, asked when a customer accepts a quote while quote.no_account is on (roadmap
 // WP 2.1): the quote form no longer asks for them. The server decides (quote_accept refuses without them); this form
 // only collects them and says what is missing. Values the customer gave before are filled in.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONTACT } from '@/design/facts';
 import { countries } from '@/components/quote-form/countries';
@@ -12,6 +12,8 @@ interface Props {
   initial: AcceptDetails;
   busy: boolean;
   onSubmit: (details: AcceptDetails) => void;
+  /** What stands above the button (roadmap WP 8.2). */
+  children?: ReactNode;
 }
 
 /** Country names in the reader's language; the stored value is the English name, as in the quote form. */
@@ -25,7 +27,7 @@ function countryOptions(lang: string) {
   return countries.map((c) => ({ value: c.name, label: names?.of(c.code) ?? c.name })).sort((a, b) => a.label.localeCompare(b.label, lang));
 }
 
-export function AcceptDetailsForm({ initial, busy, onSubmit }: Props) {
+export function AcceptDetailsForm({ initial, busy, onSubmit, children }: Props) {
   const { t, i18n } = useTranslation();
   const [company, setCompany] = useState(initial.company_name);
   const [vat, setVat] = useState(initial.vat_id);
@@ -84,6 +86,7 @@ export function AcceptDetailsForm({ initial, busy, onSubmit }: Props) {
       </label>
       {!same && address('delivery', t('mh_portal_details_delivery', 'Delivery address'), delivery, setDelivery)}
       {error && <p role="alert" className="m-0 mt-4 text-[14px] font-semibold text-mh-problem">{t('mh_portal_err_details', 'Please fill in the company, the VAT number and every line of the addresses.')}</p>}
+      {children}
       <button type="submit" className="mh-btn mh-btn-action w-full mt-4" disabled={busy}>{t('mh_portal_accept', 'Accept quote and order')}</button>
     </form>
   );

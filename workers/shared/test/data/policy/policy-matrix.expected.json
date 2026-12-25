@@ -202,6 +202,16 @@
       "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
       "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
     },
+    "reorders": {
+      "anon":         { "S": [], "I": [], "U": [], "D": [] },
+      "customer":     { "S": [], "I": [], "U": [], "D": [] },
+      "partner":      { "S": [], "I": [], "U": [], "D": [] },
+      "staff":        { "S": "all", "I": [], "U": [], "D": [] },
+      "admin":        { "S": "all", "I": [], "U": [], "D": [] },
+      "super_admin":  { "S": "all", "I": [], "U": [], "D": [] },
+      "tenant_admin": { "S": [], "I": [], "U": [], "D": [] },
+      "service":      { "S": "all", "I": "all", "U": "all", "D": "all" }
+    },
     "quote_outcomes": {
       "anon":         { "S": [], "I": [], "U": [], "D": [] },
       "customer":     { "S": [], "I": [], "U": [], "D": [] },
@@ -664,10 +674,10 @@
     }
   },
   "server_tables": [
-    "article_generation_queue", "article_questions", "article_retranslate_requests", "article_reviews", "article_revisions", "business_events", "case_studies", "case_study_photos", "case_study_texts", "chat_limits", "chat_messages", "chat_sessions", "company_lookups", "company_profiles", "consents", "customer_access_links", "customer_contacts", "directory_listings", "drawing_check_mails", "drawing_checks", "form_errors", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
+    "article_generation_queue", "article_questions", "article_retranslate_requests", "article_reviews", "article_revisions", "business_events", "case_studies", "case_study_photos", "case_study_texts", "chat_limits", "chat_messages", "chat_sessions", "company_lookups", "company_profiles", "consents", "customer_access_links", "customer_contacts", "customer_po_terms", "directory_listings", "drawing_check_mails", "drawing_checks", "form_errors", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
     "gsc_index_log", "gsc_indexing_log", "gsc_query_stats", "intake_routes", "inventory_settings", "lead_activity", "lead_notifications", "lead_scores", "logs", "low_stock_alerts", "nda_texts",
-    "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "notice_log", "oauth_state_uses", "order_mails", "order_photos", "order_reviews", "outreach_prospects", "outreach_suppressions", "partner_cost_requests", "phone_calls", "phone_web_grants", "public_estimate_rules", "rfq_part_files", "rfq_parts", "scan_logs", "site_findings", "site_index_pages", "social_stories", "stock_items",
-    "stock_transactions", "techpilot_rfqs", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",
+    "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "notice_log", "oauth_state_uses", "order_mails", "order_photos", "order_po_terms", "order_reviews", "order_vat_checks", "outreach_prospects", "outreach_suppressions", "partner_cost_requests", "phone_calls", "phone_web_grants", "po_files", "public_estimate_rules", "quote_sent_prices", "rfq_file_hashes", "rfq_part_files", "rfq_parts", "scan_logs", "site_findings", "site_index_pages", "social_stories", "stock_items",
+    "stock_transactions", "techpilot_rfqs", "tender_connectors", "tender_scan_logs", "tenders", "vat_checks", "xometry_offers",
     "auth_one_time_tokens", "auth_refresh_tokens", "auth_sessions", "auth_users",
     "_p7_state", "_policy_guard", "_sequences"
   ]

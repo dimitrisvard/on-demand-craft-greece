@@ -1,7 +1,8 @@
 // Customer portal frame (rebuild Phase 5, mockups PortalProjects / PortalQuote): one navigation bar with the logo,
 // the portal sections, "New quote" and the account, then the page on the desk ground and a slim footer. The public
 // site header is not drawn above it (App.tsx ConditionalNavbar). "Finance" shows only when an invoice exists for the
-// customer: there is no invoice store yet, so it stays hidden (the /customer/finance URL still answers).
+// customer: there is no invoice store yet, so it stays hidden (the /customer/finance URL still answers). "Parts" (roadmap WP 8.1)
+// shows while portal.customer_area is on.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,7 @@ import { CONTACT } from '@/design/facts';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { isLanguageGuessed, LANGUAGES } from '@/i18n';
 import { supabase } from '@/integrations/supabase/client';
+import { useSiteFlag } from '@/lib/siteFlags';
 import { getMyCustomerIds } from '@/utils/myCustomer';
 import { requestLanguage } from './portalQuote';
 
@@ -24,6 +26,8 @@ interface CustomerPortalLayoutProps {
   /** Kept for older callers; the pages draw their own heading and breadcrumbs. */
   breadcrumbs?: { label: string; href?: string }[];
   title?: string;
+  /** Where somebody who is not signed in goes. */
+  signInPath?: string;
 }
 
 interface PortalNavItem { to: string; key: string; label: string; match: (path: string, search: string) => boolean }
@@ -39,8 +43,9 @@ const NAV: readonly PortalNavItem[] = [
     label: 'Projects',
     match: (p, s) => (p === '/customer/projects' && !s.includes('tab=orders')) || p.startsWith('/customer/quotes/'),
   },
-  { to: '/customer/projects?tab=orders', key: 'mh_portal_nav_orders', label: 'Orders', match: (p, s) => p === '/customer/projects' && s.includes('tab=orders') },
+  { to: '/customer/projects?tab=orders', key: 'mh_portal_nav_orders', label: 'Orders', match: (p, s) => (p === '/customer/projects' && s.includes('tab=orders')) || p.startsWith('/customer/orders/') },
 ];
+const PARTS: PortalNavItem = { to: '/customer/parts', key: 'mh_area_nav_parts', label: 'Parts', match: (p) => p === '/customer/parts' };
 const FINANCE: PortalNavItem = { to: '/customer/finance', key: 'mh_portal_nav_finance', label: 'Finance', match: (p) => p === '/customer/finance' };
 
 function initialsOf(name: string): string {
@@ -96,7 +101,8 @@ function PortalHeader() {
   const { tenant } = useTenant();
   const { getLocalizedPath } = useLanguage();
   const location = useLocation();
-  const items = PORTAL_HAS_INVOICES ? [...NAV, FINANCE] : NAV;
+  const area = useSiteFlag('portal.customer_area').on;
+  const items = [...NAV, ...(area ? [PARTS] : []), ...(PORTAL_HAS_INVOICES ? [FINANCE] : [])];
   const link = (item: PortalNavItem, extra = '') => {
     const active = item.match(location.pathname, location.search);
     return (
@@ -213,7 +219,7 @@ function useRequestLanguageFallback(userId: string | undefined) {
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-const CustomerPortalLayout = ({ children }: CustomerPortalLayoutProps) => {
+const CustomerPortalLayout = ({ children, signInPath = '/login' }: CustomerPortalLayoutProps) => {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   useRequestLanguageFallback(user?.id);
@@ -225,7 +231,7 @@ const CustomerPortalLayout = ({ children }: CustomerPortalLayoutProps) => {
       </div>
     );
   }
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to={signInPath} replace />;
 
   return (
     <div className="mh min-h-screen flex flex-col bg-mh-desk text-[15px]">

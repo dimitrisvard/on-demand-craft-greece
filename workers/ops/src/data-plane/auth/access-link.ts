@@ -55,7 +55,7 @@ export interface AccessLinkDeps {
 export interface AccessLinkInput {
   email: string;
   purpose: AccessPurposeKey;
-  /** The record the link is about; a 'portal' link of {type: 'rfq'} opens that request. */
+  /** The record the link is about; a 'portal' link of {type: 'rfq'} opens that request, of {type: 'order'} that order. */
   subject?: { type: string; id: string };
   /** Language of the page (unknown or missing = English). */
   language?: string | null;
@@ -105,7 +105,8 @@ export async function createAccessLink(deps: AccessLinkDeps, input: AccessLinkIn
       for (let i = 0; i < PRIVILEGED_PARAMS; i++) statement.params.push(email);
     }
     if (limit) {
-      const recent = 'SELECT count(*) FROM customer_access_links WHERE email = ? AND purpose = ? AND subject_type IS NULL AND created_at > ?';
+      // Requested links name nothing or the order the visitor wanted to open; links of our own mails name a request.
+      const recent = 'SELECT count(*) FROM customer_access_links WHERE email = ? AND purpose = ? AND (subject_type IS NULL OR subject_type = \'order\') AND created_at > ?';
       statement.sql += ` AND (${recent}) = 0 AND (${recent}) < ?`;
       statement.params.push(
         email, input.purpose, canonicalNow(new Date(nowDate.getTime() - limit.gapSeconds * 1000)),

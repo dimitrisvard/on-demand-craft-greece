@@ -28,6 +28,7 @@
 //                 the newest Search Console report (WP 7.2) says that Google wants to be connected;
 //                 the newest run of the daily shortlist (WP 6.2) was refused by the mailbox or by a missing entry;
 //                 the radar (WP 10.2) has no country to look in, or nobody to ask for the headcount of its companies
+//                 an order whose VAT number is wrong or could not be checked, and nobody has looked at it (WP 8.2)
 //               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
@@ -54,6 +55,7 @@ import { ownRequests } from '../marketplace/store';
 import { ORDER_FLAG } from '../orders/facts';
 import { STATUS_AGENT } from '../orders/status-card';
 import { siteFindings, type SiteFindingsSummary } from '../site-findings/repair';
+import { flaggedOrders, VAT_FLAG } from '../vat/index';
 import { XOMETRY_AGENT, XOMETRY_FLAG } from '../xometry/tick';
 import { readAll, type DigestWindow } from './collect';
 import { WAITS_BY_NATURE } from './stuck';
@@ -287,6 +289,9 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
+  // Roadmap WP 8.2: the order went on, but its invoice needs a person who looks at the number.
+  const vat = flags.on.has(VAT_FLAG) ? await flaggedOrders(db) : [];
+  if (vat.length > 0) return { rule: 'blocked', text: `Look at the VAT number of ${vat.length === 1 ? 'an order' : `${vat.length} orders`} before the invoice: it is wrong or could not be checked`, path: `/dashboard/orders/${vat[0].order_id}` };
   const radar = flags.on.has('agent.lead_radar') ? await radarLacks(db) : null;
   if (radar) return { rule: 'blocked', text: radar, path: '/dashboard/settings' };
   const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
