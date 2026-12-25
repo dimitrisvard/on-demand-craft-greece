@@ -526,6 +526,8 @@ What visitors can see without a switch; newest last.
   "tender found" messages can follow: at most 3 a scan as before and **new: 10 a day (UTC) over all countries**, counted by the messages
   (`tenders.alerted_at`). No model reads them.
 - WP 9.4: `/quote/shared` answers the English 404 page for every method while `portal.quote_share` is off, also if `seo.strict_404` were off.
+- Header on a phone (found with WP 9.1, PLAN WP 11 point 4): the logo becomes a little narrower where the word on the quote button is long. Before, the
+  button covered the end of the logo at 390 px: 23 px in Italian, 1 to 2 px in German and French. From 640 px nothing changes; below 390 px more languages get the narrower logo.
 
 ## Entries
 
