@@ -344,6 +344,14 @@ export const createPublicRfq: RpcSpec = {
         params: [w.id, nowText(rc.now), payload.nda_acceptance],
       });
     }
+    // Sent through the quote tool for AI assistants (roadmap WP 9.2): its claim gets the request in the same batch, so
+    // the request never exists without the link. Only microns-ops itself may name a claim.
+    if (p.kind === 'service' && typeof payload.assistant_request === 'string') {
+      w.statements.push({
+        sql: 'UPDATE "assistant_requests" SET "rfq_id" = ? WHERE "id" = ? AND "rfq_id" IS NULL',
+        params: [w.id, payload.assistant_request],
+      });
+    }
     // Sent from the result page of the free drawing check (roadmap WP 10.1); an unknown or expired token links nothing.
     const check = typeof payload.drawing_check === 'string' && CHECK_TOKEN_RE.test(payload.drawing_check) ? payload.drawing_check : null;
     if (check !== null) {

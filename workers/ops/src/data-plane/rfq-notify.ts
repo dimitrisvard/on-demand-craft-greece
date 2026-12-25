@@ -10,7 +10,7 @@
 //
 // A request from the quote tool for AI assistants (hint `assistant`, roadmap WP 9.2) sends nothing to the contact address:
 // a stranger typed it, so a confirmation would let anybody make us write to anybody. The admin mail says so, and Telegram
-// has only the first requests of a day.
+// has only the first requests of a day and those whose admin mail failed.
 //
 // The business event rfq_received and the attribution row are not written here: the RPC that wrote the request reports
 // both (shared/src/data/rpc/public-rfq.ts reportNewRfq), for the form, e-mail and every later channel alike.
@@ -359,7 +359,7 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
     `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,
   ].filter(Boolean).join('\n');
-  if (!hints.assistant || hints.assistant.telegram) result.telegram = await sendTelegram(deps, r.id, tg);
+  if (!hints.assistant || hints.assistant.telegram || result.admin === 'failed') result.telegram = await sendTelegram(deps, r.id, tg);
   log('rfq notify', { rfq_id: rfqId, admin: result.admin, customer: result.customer, telegram: result.telegram });
   return result;
 }

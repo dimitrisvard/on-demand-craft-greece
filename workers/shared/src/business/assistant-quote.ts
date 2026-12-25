@@ -144,6 +144,14 @@ export function assistantNote(q: Omit<AssistantQuote, 'email'>): string {
   return [ASSISTANT_MARK, `Quantity: ${q.quantity}\nMaterial: ${q.material ?? 'not given'}`, q.description, ...(q.file_url ? [`${LINK_WARNING}\n${q.file_url}`] : [])].join('\n\n');
 }
 
+/**
+ * SQL condition: the request `r` (alias of an rfqs row) came through the quote tool. Both marks are written by the server
+ * only: the claim, linked in the batch that stores the request and kept 30 days, and the source, stored after it.
+ */
+export const fromAssistantSql = (r: string): string =>
+  `(${r}."id" IN (SELECT "rfq_id" FROM "assistant_requests" WHERE "rfq_id" IS NOT NULL) `
+  + `OR EXISTS (SELECT 1 FROM "lead_attribution" la WHERE la."subject_type" = 'rfq' AND la."subject_id" = ${r}."id" AND la."channel" = '${ASSISTANT_CHANNEL}'))`;
+
 export const isAssistantNote = (text: unknown): text is string => typeof text === 'string' && text.startsWith(ASSISTANT_MARK);
 
 /** What two requests must share to count as the same one. */

@@ -7,10 +7,12 @@
 //                    header from every data-plane request, whatever its path, so a visitor cannot set it.
 //   per address      quote.no_account or quote.turnstile_enforce on: at most 5 requests a minute and
 //                    MAX_REQUESTS_PER_ADDRESS in 24 hours for one contact address, else 429. The limit counts requests
-//                    of every kind of address alike.
+//                    of every kind of address alike, but none of the quote tool for AI assistants: anybody can name
+//                    any address there, and must not be able to shut its owner out of the form.
 
 import { errorResponse, pgError } from '../../../shared/src/data/errors';
 import { TURNSTILE_RESULT_HEADER } from '../../../shared/src/data/constants';
+import { fromAssistantSql } from '../../../shared/src/business/assistant-quote';
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { readFlag } from '../agents/flags';
 import { allowAuth } from './auth/rate-limit';
@@ -44,7 +46,7 @@ export async function refuseAnonymousRfq(copy: Request, env: DataPlaneEnv, drive
   const tooMany = (): Response => errorResponse(pgError(429, 'PGRST429', 'Too many requests'));
   if (!(await allowAuth(env.AUTH_RATE_LIMIT_EMAIL, 'AUTH_RATE_LIMIT_EMAIL', `rfqmail:${email}`))) return tooMany();
   const recent = await driver.all({
-    sql: 'SELECT count(*) AS n FROM rfqs WHERE created_at > ? AND lower(trim(contact_email)) = ?',
+    sql: `SELECT count(*) AS n FROM rfqs r WHERE r.created_at > ? AND lower(trim(r.contact_email)) = ? AND NOT ${fromAssistantSql('r')}`,
     params: [canonicalNow(new Date(now.getTime() - 86_400_000)), email],
   });
   return Number(recent.rows[0]?.n ?? 0) >= MAX_REQUESTS_PER_ADDRESS ? tooMany() : null;

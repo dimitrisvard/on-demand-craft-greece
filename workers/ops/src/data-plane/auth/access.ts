@@ -27,10 +27,12 @@
 //   - /access/request answers the same for every address (200), after the same work; the look-up and the mail follow
 //     the answer. Limits: per IP and per address (429 for every address alike), and per address 60 s between two mails
 //     and 5 a day (silent). A mail goes only to an address with an account, a customers row or a request.
+//     What only the quote tool for AI assistants left does not count until we answered it (knownAddressSql).
 //   - Log lines carry the step and the error class only.
 
 import { SESSION_LIFETIME_SEC } from '../../../../shared/src/data/constants';
 import type { SqlStatement } from '../../../../shared/src/data/types';
+import { fromAssistantSql } from '../../../../shared/src/business/assistant-quote';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { customerLanguage } from '../../../../shared/src/mail/customer-messages.js';
 import { readFlag } from '../../agents/flags';
@@ -200,6 +202,19 @@ export async function openAccessLink(request: Request, url: URL, bodyText: strin
   return authRedirect(`${new URL(path, base).href}#${fragment}`);
 }
 
+/**
+ * SQL condition: we know the address (bound three times, lower-case). A stranger can name any address to the quote tool
+ * for AI assistants, so its requests count only once we have quoted them, and the customers row such a request made
+ * (same instant, no account) never counts by itself.
+ */
+function knownAddressSql(): string {
+  const answered = "(r.status IN ('sent', 'received', 'approved') OR EXISTS (SELECT 1 FROM quote_workflows q WHERE q.rfq_id = r.id AND q.sent_at IS NOT NULL))";
+  const madeByTool = `(c.user_id IS NULL AND EXISTS (SELECT 1 FROM rfqs r WHERE r.customer_id = c.id AND r.created_at = c.created_at AND ${fromAssistantSql('r')}))`;
+  return '(EXISTS (SELECT 1 FROM auth_users WHERE lower(email) = ? AND deleted_at IS NULL) '
+    + `OR EXISTS (SELECT 1 FROM customers c WHERE c.email IS NOT NULL AND lower(c.email) = ? AND NOT ${madeByTool}) `
+    + `OR EXISTS (SELECT 1 FROM rfqs r WHERE lower(trim(r.contact_email)) = ? AND (${answered} OR NOT ${fromAssistantSql('r')})))`;
+}
+
 /** Creates and mails a requested link; every outcome is silent. */
 async function mailPortalLink(email: string, language: string, c: AuthCall): Promise<void> {
   await afterAnswer();
@@ -207,8 +222,7 @@ async function mailPortalLink(email: string, language: string, c: AuthCall): Pro
     const from = mailFrom(c.env);
     if (!from) return;
     const known = await c.driver.all({
-      sql: 'SELECT 1 AS ok WHERE EXISTS (SELECT 1 FROM auth_users WHERE lower(email) = ? AND deleted_at IS NULL) '
-        + 'OR EXISTS (SELECT 1 FROM customers WHERE email IS NOT NULL AND lower(email) = ?) OR EXISTS (SELECT 1 FROM rfqs WHERE lower(trim(contact_email)) = ?)',
+      sql: `SELECT 1 AS ok WHERE ${knownAddressSql()}`,
       params: [email, email, email],
     });
     if (known.rows.length === 0) return;

@@ -414,7 +414,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `workers/site/src/api/assistant-mcp.ts`; limits and storing in `workers/ops/src/assistant-quote/`. It shares nothing with the staff MCP (`workers/ops/src/mcp/`).
   Another machine-readable fact = a line in `middleware/capabilities.ts`, only if `docs/rebuild/FACTS.md` confirms it. `/llms.txt` = `buildLlmsTxt()`.
 - **A request whose address nobody proved:** hint `assistant` of `notifyNewRfq()` (no mail to the contact, no portal link, Telegram on demand); every job that
-  reacts to `rfq_received` must leave out the channel `ai_assistant` (`businessEvent()`). `isAssistantNote(description)` recognises the text of such a request.
+  reacts to `rfq_received` must leave out the channel `ai_assistant` (`businessEvent()`). In SQL: `fromAssistantSql(alias)`. `isAssistantNote(description)` recognises the text of such a request.
 
 ## Unflagged public changes
 
@@ -463,12 +463,13 @@ What visitors can see without a switch; newest last.
 - **Protocol:** revision 2026-07-28 (no session), and the handshake of 2025-11-25 and 2025-06-18. POST only, one message, no batch, 16 KB, a foreign Origin is refused, errors without detail.
 - **A person decides:** stored with `create_public_rfq`, channel `ai_assistant`, status draft. No look-up, lead score, question, suggestion, topic or price runs by itself.
   **No mail to the address:** a stranger typed it, so a confirmation would let anybody make us write to anybody; the assistant is told to give the user the number.
+  Until we have quoted, such a request does not make the address known to "send me a new link", and it never counts towards the quote form's limit per address.
 - **Never set:** news consent, terms, order. The link (https only) is not opened by any code; staff see it as plain text below a warning in "Submitted with this request".
   Later, when staff start a quote, the text goes to the model in the notes data block, beginning with the mark.
 - **Limits:** 20 a day (setting), one network half of it, because AI services send for many people from few addresses; bursts 300 messages and 30 calls a minute per
-  network. No limit per address: its refusal would show that the address was used. The same request within 7 days gets the same number. A hidden field is
+  network. No limit per address: its refusal would show that the address was used. The same request within 7 days gets the same number (linked in the batch that stores it). A hidden field is
   no trap here (a model reads the schema): unknown fields, placeholder and throw-away addresses, markup and filler text are refused instead.
-- **Notices:** a mail for each request, Telegram for the first three a day, one message a day per reached limit. The request list shows "AI assistant" as source; the weekly report needs no line (no agent run of its own).
+- **Notices:** a mail for each request, Telegram for the first three a day and for any whose mail failed, one message a day per reached limit. The request list shows "AI assistant" as source; the weekly report needs no line (no agent run of its own).
 - **Flag:** `site.ai_quote_tool`, off, `max_per_day` 20. **Migrations:** two, table `assistant_requests` (hashes only, 30 days) and the flag row. **Deploy:** pending; ops first, then site.
 - **Drafts:** `drafts/marketplace/ai-quote-tool-manifest.json`, `ai-quote-tool-publisher-declaration.md`, `drafts/privacy-ai-quote-tool.md`. Nothing submitted. **Owner:** C37.
 - **Read on 25 Dec 2026:** modelcontextprotocol.io/specification/2026-07-28: basic/transports/streamable-http, basic/versioning, server/discover, server/tools.

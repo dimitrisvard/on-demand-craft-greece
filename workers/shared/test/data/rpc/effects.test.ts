@@ -35,6 +35,18 @@ describe('new requests', () => {
     }
   });
 
+  it('only the server links a request to a call of the quote tool for AI assistants, once (roadmap WP 9.2)', async () => {
+    const { w } = world();
+    const id = '50000000-0000-4000-8000-000000000001';
+    await w.insert('assistant_requests', [{ id, day: '2026-01-01', ip_key: 'k', content_key: 'c', created_at: w.now.toISOString() }]);
+    const send = async (ctx?: ReturnType<World['ctx']>) => ((await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, assistant_request: id } }, ctx)) as Array<{ id: string }>)[0].id;
+    await send(w.ctx(ANON));
+    expect(w.rows('assistant_requests')[0].rfq_id).toBeNull();
+    const first = await send();
+    await send();
+    expect(w.rows('assistant_requests')[0].rfq_id).toBe(first);
+  });
+
   it('a refused request reports nothing; a failing or throwing host never fails the call', async () => {
     const { w, seen } = world();
     await attempt(() => w.rpc('create_public_rfq', { p_payload: {} }, w.ctx(ANON), 'rest'));

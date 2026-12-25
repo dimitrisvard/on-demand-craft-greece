@@ -10,6 +10,8 @@ import { ASSISTANT_MARK, ASSISTANT_MCP_PATH, LINK_WARNING, QUOTE_TOOL_DEFINITION
 import type { OpsCall } from '../../../shared/src/http/rpc';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
 import { dayMax } from '../../src/assistant-quote/index';
+import { handleDataPlane } from '../../src/data-plane/app';
+import { MAX_REQUESTS_PER_ADDRESS, refuseAnonymousRfq } from '../../src/data-plane/public-rfq-gate';
 import { dbFromEnv } from '../../src/db/factory';
 import type { OpsEnv } from '../../src/env';
 import { ALL_TOOL_DEFS } from '../../src/mcp/server';
@@ -199,6 +201,100 @@ describe('a request', () => {
   });
 });
 
+describe('a stored request, when the database fails right after it', () => {
+  /** Lets the next statement whose text has `part` fail once. */
+  const failOnce = (part: string) => {
+    const real = sqlite.d1.prepare.bind(sqlite.d1);
+    let left = 1;
+    vi.spyOn(sqlite.d1, 'prepare').mockImplementation((sql: string) => {
+      if (left > 0 && sql.includes(part)) {
+        left = 0;
+        throw new Error('D1_ERROR');
+      }
+      return real(sql);
+    });
+    return () => left === 0;
+  };
+
+  it('is reported with its number and announced, also when the count fails', async () => {
+    const failed = failOnce('SELECT count(*) AS "n" FROM "assistant_requests"');
+    const first = await ask();
+    expect(failed()).toBe(true);
+    expect(first.error).toBe(false);
+    expect([ports.mailer.sent.length, telegram.length]).toEqual([1, 1]);
+    expect(await ask()).toEqual(first);
+    expect([rows('SELECT count(*) AS n FROM rfqs'), ports.mailer.sent.length]).toEqual([[{ n: 1 }], 1]);
+  });
+
+  it('is found through its claim when the answer of the batch is lost', async () => {
+    const rpc = ports.db.rpc.bind(ports.db);
+    vi.spyOn(ports.db, 'rpc').mockImplementationOnce(async (...a: Parameters<typeof rpc>) => {
+      await rpc(...a);
+      throw new Error('connection lost');
+    });
+    const first = await ask();
+    expect(first.error).toBe(false);
+    now += 121_000;
+    vi.setSystemTime(now);
+    expect(await ask()).toEqual(first);
+    expect(rows('SELECT count(*) AS n FROM rfqs')).toEqual([{ n: 1 }]);
+    expect(ports.mailer.sent).toHaveLength(1);
+  });
+});
+
+describe('the address somebody typed', () => {
+  const requestLink = async (email: string) => {
+    const later: Array<Promise<unknown>> = [];
+    const sent: string[] = [];
+    vi.stubGlobal('fetch', async (_url: unknown, init?: RequestInit) => {
+      const body = init?.body ? (JSON.parse(String(init.body)) as { to?: string[] }) : {};
+      if (body.to) sent.push(...body.to);
+      return Response.json({ id: 'm1' });
+    });
+    const plane = { ...env, AUTH_JWT_SECRET: ['assistant', 'test', 'x'.repeat(24)].join('-'), AUTH_MAIL_FROM: 'Microns Hub <info@micronshub.eu>' };
+    const r = await handleDataPlane(new Request(`${HOST}/auth/v1/access/request`, { method: 'POST', headers: { apikey: 'anon', 'content-type': 'application/json' }, body: JSON.stringify({ email, language: 'en' }) }), plane as never, { waitUntil: (p: Promise<unknown>) => void later.push(p), passThroughOnException() {}, props: {} } as never);
+    expect(r.status).toBe(200);
+    while (later.length) await later.shift();
+    vi.unstubAllGlobals();
+    return sent;
+  };
+  beforeEach(() => kv.setJson('quote.no_account', { enabled: true, value: {}, rev: 1 }));
+
+  it('gets no portal link on demand until we have quoted, whichever mark of the source is left', async () => {
+    await ask();
+    expect(await requestLink(ASK.email)).toEqual([]);
+    sqlite.exec('DELETE FROM lead_attribution');
+    expect(await requestLink(ASK.email)).toEqual([]);
+    await ask({ quantity: 26 });
+    sqlite.exec('DELETE FROM assistant_requests');
+    sqlite.exec("DELETE FROM rfqs WHERE id NOT IN (SELECT subject_id FROM lead_attribution)");
+    expect(await requestLink(ASK.email)).toEqual([]);
+    sqlite.exec("UPDATE rfqs SET status = 'rejected'");
+    expect(await requestLink(ASK.email)).toEqual([]);
+    sqlite.exec("UPDATE rfqs SET status = 'sent'");
+    expect(await requestLink(ASK.email)).toEqual([ASK.email]);
+  });
+
+  it('that we knew before, or that also used the form, gets its link as always', async () => {
+    sqlite.exec(`INSERT INTO customers (id, email, company_name, status) VALUES ('5c000000-0000-4000-8000-000000000001', '${ASK.email}', 'Werk', 'active')`);
+    await ask();
+    expect(await requestLink(ASK.email)).toEqual([ASK.email]);
+    await ask({ email: 'ben@anders-beispiel.de' });
+    sqlite.exec("INSERT INTO rfqs (id, company_name, contact_email) VALUES ('5e000000-0000-4000-8000-000000000001', 'x', 'ben@anders-beispiel.de')");
+    expect(await requestLink('ben@anders-beispiel.de')).toEqual(['ben@anders-beispiel.de']);
+  });
+
+  it('is never shut out of the quote form by requests of the tool', async () => {
+    flag(true, { max_per_day: 2 * MAX_REQUESTS_PER_ADDRESS });
+    for (let i = 0; i < MAX_REQUESTS_PER_ADDRESS; i++) await ask({ quantity: 100 + i });
+    expect(rows('SELECT count(*) AS n FROM rfqs')).toEqual([{ n: MAX_REQUESTS_PER_ADDRESS }]);
+    const gate = () => refuseAnonymousRfq(new Request('https://x/', { method: 'POST', body: JSON.stringify({ p_payload: { contact_email: ASK.email } }) }), env as never, sqlite.driver, new Date(now));
+    expect(await gate()).toBeNull();
+    for (let i = 0; i < MAX_REQUESTS_PER_ADDRESS; i++) sqlite.exec(`INSERT INTO rfqs (id, company_name, contact_email, created_at) VALUES ('5d000000-0000-4000-8000-${String(i).padStart(12, '0')}', 'x', '${ASK.email}', '2027-01-12T09:00:00+00:00')`);
+    expect((await gate())?.status).toBe(429);
+  });
+});
+
 describe('limits', () => {
   const many = async (n: number, from = 0) => { for (let i = 0; i < n; i++) await ask({ quantity: 100 + from + i }); };
 
@@ -226,6 +322,16 @@ describe('limits', () => {
     expect(telegram).toHaveLength(3);
     expect(telegram.map((t) => /come by e-mail only/.test(t))).toEqual([false, false, true]);
     expect(ports.mailer.sent).toHaveLength(7);
+  });
+
+  it('Telegram also has a later one whose mail failed', async () => {
+    await many(3);
+    vi.spyOn(ports.mailer, 'send').mockResolvedValueOnce({ ok: false, status: 500 } as never);
+    expect((await ask({ quantity: 200 })).error).toBe(false);
+    expect(telegram).toHaveLength(4);
+    expect(telegram[3]).toContain('Admin e-mail could not be sent.');
+    await ask({ quantity: 201 });
+    expect(telegram).toHaveLength(4);
   });
 
   it('the number of the flag; an odd one is the standard', () => {
