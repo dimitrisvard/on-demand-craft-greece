@@ -97,6 +97,8 @@ export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 /** What every agent that calls a model needs. */
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
+/** The sources of business/radar.ts (RADAR_SOURCE_KEYS; a test compares them: this file has no imports). */
+const RADAR_SOURCES = ['ted_awards'] as const;
 /** The calculators of middleware/tools/slugs.ts (CALCULATOR_IDS; a test compares them: this file has no imports). */
 const CALCULATORS = [
   'bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart',
@@ -288,6 +290,16 @@ export const FLAG_REGISTRY = {
       { field: 'max_lookups_per_day', label: 'Company look-ups a day at most', type: 'number', min: 0, max: 20, help: 'Without an entry: 10. They also count on the limits of "Look up companies and score leads".' },
     ],
     cost: { agents: ['outreach'], default_cap_cents: 500 },
+  },
+  'agent.lead_radar': {
+    group: 'leads',
+    label: 'Radar for new companies',
+    summary: 'Looks every Monday in public sources for companies with a reason to need parts now, such as a contract they won, and puts the best five on the list of "Drafts to new companies"; it writes to nobody.',
+    edit: true,
+    needs: [{ kind: 'value', field: 'sources', first: 'Choose at least one source.' }],
+    settings: [
+      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found.' },
+    ],
   },
   'agent.content_daily': {
     group: 'content',

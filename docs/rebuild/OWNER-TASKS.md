@@ -304,6 +304,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      then press **Mark as sent**. Begin with 2 or 3 a day.
 - **C28 Newsletter campaigns:** a campaign without a Gmail account now reaches only subscribers whose consent is recorded. Before the next
   campaign, check how your subscribers agreed; the others are skipped.
+- **C29 Radar for new companies:** works together with C27 and uses its countries.
+  1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
+     (`docs/roadmap/drafts/outreach.md`).
+  2. Dashboard → Settings → Agent switches: switch on **Radar for new companies**. It runs on Mondays.
+  3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
+     were left out wrongly or should not be there.
+- **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
 
 ## D. After each deploy (5 minutes)
 

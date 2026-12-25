@@ -75,6 +75,8 @@ export type AgentKey =
   | 'gsc_weekly'
   /** The daily shortlist of new companies (src/workflows/outreach.ts). */
   | 'outreach'
+  /** The weekly radar of companies with a reason to write to them now (src/workflows/lead-radar.ts; no LLM call). */
+  | 'lead_radar'
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */

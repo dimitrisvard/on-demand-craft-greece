@@ -159,6 +159,14 @@ describe('retention', () => {
     expect(w.rows('outreach_suppressions')).toHaveLength(1);
   });
 
+  it('the purge deletes companies of the radar after 180 days (roadmap WP 10.2)', async () => {
+    const { w } = world();
+    const row = (name: string, days: number) => ({ source: 'ted_awards', source_ref: name, company_name: name, company_key: name, country: 'SE', status: 'drafted', created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('radar_companies', [row('old', 181), row('new', 179)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('radar_companies').map((r) => r.company_name)).toEqual(['new']);
+  });
+
   it('the purge deletes search figures after 6 months and used sign-ins after one (roadmap WP 7.2)', async () => {
     const { w } = world();
     const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();

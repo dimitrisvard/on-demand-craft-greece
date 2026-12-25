@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0351_outreach+696d96500b20',
+  version: '0353_radar_companies+535912f0a059',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2133,6 +2133,40 @@ export const SCHEMA: SchemaMeta = {
         { name: 'choice', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
       ],
     },
+    radar_companies: {
+      name: 'radar_companies', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['source', 'source_ref', 'company_key']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'source_ref', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'source_url', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'company_name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'company_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'website', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'domain', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'what', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'title', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'place', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'event_on', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'published_on', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'value_amount', kind: 'real', pgType: 'numeric', nullable: true, default: null },
+        { name: 'value_currency', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'size', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'company_lead_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'score', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'new\'', json: 'new' } },
+        { name: 'status_reason', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'reason', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'shortlisted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     rfq_files: {
       name: 'rfq_files', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -3138,6 +3172,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'quote_workflows_version_key', columns: ['rfq_id', 'quote_version'], primary: false, where: null, expression: false },
     { name: 'quote_workflows_instance_key', columns: ['workflow_instance_id'], primary: false, where: null, expression: false },
     { name: 'quote_workflows_one_active_idx', columns: ['rfq_id'], primary: false, where: '"status" NOT IN (\'won\', \'lost\', \'expired\', \'rejected\', \'failed\', \'cancelled\')', expression: false },
+  ],
+  radar_companies: [
+    { name: 'radar_companies_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'radar_companies_source_source_ref_company_key_key', columns: ['source', 'source_ref', 'company_key'], primary: false, where: null, expression: false },
   ],
   rfq_files: [
     { name: 'rfq_files_pkey', columns: ['id'], primary: true, where: null, expression: false },

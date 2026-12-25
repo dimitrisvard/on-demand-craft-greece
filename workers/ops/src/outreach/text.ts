@@ -9,6 +9,7 @@
 //     passage; a quote that is not there word for word is refused, whatever the model says.
 //   - The passage says nothing about us: our name, "we", figures outside the quote, addresses and markup are refused, and
 //     the claim filter of the website runs over it, the quote included.
+//   - `why` is the sentence of the radar (roadmap WP 10.2): a fixed sentence around cleaned fields; the model never sees it.
 //   - The page is written by strangers. It reaches the model only as JSON inside <company_page>, where '<' is escaped.
 
 import { hasUnconfirmedClaim, splitSentences } from '../../../../middleware/labels/claimFilter';
@@ -76,8 +77,8 @@ const source = (l: CustomerLanguage, domain: string, s: Sender): string => custo
 
 export const firstSubject = (language: string, company: string): string => customerText(language, 'outreach', 'subject', { company });
 
-export function firstBody(l: CustomerLanguage, c: { domain: string; opening: string }, s: Sender): string {
-  return [customerText(l, 'outreach', 'hello'), c.opening, customerText(l, 'outreach', 'who', { name: s.name }), source(l, c.domain, s), sign(l, s)].join('\n\n');
+export function firstBody(l: CustomerLanguage, c: { domain: string; opening: string; why?: string | null }, s: Sender): string {
+  return [customerText(l, 'outreach', 'hello'), c.opening, ...(c.why ? [c.why] : []), customerText(l, 'outreach', 'who', { name: s.name }), source(l, c.domain, s), sign(l, s)].join('\n\n');
 }
 
 export function followUpMail(language: string, c: { company: string; domain: string }, s: Sender): { subject: string; body: string } {

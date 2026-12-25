@@ -32,6 +32,7 @@ export type JobId =
   | 'ops-digest'
   | 'gsc-weekly'
   | 'outreach'
+  | 'lead-radar'
   | 'daily-digest'
   | 'site-repair'
   | 'translation-check'
@@ -87,6 +88,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'gsc-weekly', cron: '30 5 * * 1', gate: { flag: 'agent.gsc_weekly' }, action: 'workflow' },
   // Roadmap WP 6.2: drafts to new companies, before the working day begins in Greece.
   { job: 'outreach', cron: '20 5 * * 1-5', gate: { flag: 'agent.outreach' }, action: 'workflow' },
+  // Roadmap WP 10.2: before the Monday run of outreach, which takes the picked companies first.
+  { job: 'lead-radar', cron: '50 4 * * 1', gate: { flag: 'agent.lead_radar' }, action: 'workflow' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },

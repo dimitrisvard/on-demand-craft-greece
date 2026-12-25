@@ -203,6 +203,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'I am {name} from Microns Hub. We are a direct manufacturer: we make parts from sheet metal and by CNC machining ourselves in Heraklion, Greece. If you need such parts, send me a drawing and we will prepare a quote.',
       source: 'We found this address on your website {site}. If you do not want to hear from us, reply with “no” and we will not write again. How we handle data: {link}',
       follow_up: 'I wrote to you recently about sheet metal and CNC parts for {company}. If this is of interest, a short reply or a drawing is enough. If not, you do not need to do anything: this is my last message.',
+      won_contract: 'According to TED, the EU tender portal, {company} has won a contract: “{what}” ({where}).',
     },
     nda_accepted: {
       subject: 'Your accepted non-disclosure agreement',
@@ -387,6 +388,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Jmenuji se {name} a píšu z firmy Microns Hub. Jsme přímý výrobce: plechové díly i díly obráběné na CNC vyrábíme sami v Heraklionu v Řecku. Pokud takové díly potřebujete, pošlete mi výkres a připravíme nabídku.',
       source: 'Tuto adresu jsme našli na vašem webu {site}. Pokud od nás nechcete dostávat zprávy, odpovězte „ne“ a už vám nenapíšeme. Jak zacházíme s údaji: {link}',
       follow_up: 'nedávno jste ode mě dostali zprávu ohledně plechových a CNC dílů pro {company}. Pokud vás to zajímá, stačí krátká odpověď nebo výkres. Pokud ne, nemusíte nic dělat: toto je moje poslední zpráva.',
+      won_contract: 'Podle portálu TED, kde EU zveřejňuje veřejné zakázky, získala firma {company} zakázku: „{what}“ ({where}).',
     },
     nda_accepted: {
       subject: 'Vaše přijatá dohoda o mlčenlivosti',
@@ -571,6 +573,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Jeg hedder {name} og skriver fra Microns Hub. Vi er en direkte producent: vi fremstiller selv pladedele og CNC-bearbejdede dele i Heraklion, Grækenland. Hvis I har brug for den slags dele, så send mig en tegning, og vi udarbejder et tilbud.',
       source: 'Vi fandt denne adresse på jeres hjemmeside {site}. Hvis I ikke ønsker at høre fra os, så svar “nej”, og vi skriver ikke igen. Sådan behandler vi data: {link}',
       follow_up: 'Jeg skrev for nylig til jer om pladedele og CNC-dele til {company}. Hvis det har interesse, er et kort svar eller en tegning nok. Hvis ikke, behøver I ikke gøre noget: dette er min sidste besked.',
+      won_contract: 'Ifølge TED, EU’s udbudsportal, har {company} vundet en kontrakt: “{what}” ({where}).',
     },
     nda_accepted: {
       subject: 'Din accepterede fortrolighedsaftale',
@@ -755,6 +758,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Mein Name ist {name}, ich schreibe Ihnen von Microns Hub. Wir sind ein direkter Hersteller: Wir fertigen Blechteile und CNC-Teile selbst in Heraklion, Griechenland. Wenn Sie solche Teile brauchen, schicken Sie mir eine Zeichnung, und wir erstellen Ihnen ein Angebot.',
       source: 'Diese Adresse haben wir auf Ihrer Website {site} gefunden. Wenn Sie nichts von uns hören möchten, antworten Sie mit „Nein“, und wir schreiben Ihnen nicht mehr. So gehen wir mit Daten um: {link}',
       follow_up: 'vor Kurzem habe ich Ihnen wegen Blech- und CNC-Teilen für {company} geschrieben. Wenn das für Sie interessant ist, genügt eine kurze Antwort oder eine Zeichnung. Wenn nicht, brauchen Sie nichts zu tun: Das ist meine letzte Nachricht.',
+      won_contract: 'Laut TED, dem EU-Portal für öffentliche Ausschreibungen, hat {company} einen Auftrag gewonnen: „{what}“ ({where}).',
     },
     nda_accepted: {
       subject: 'Ihre angenommene Geheimhaltungsvereinbarung',
@@ -939,6 +943,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Soy {name}, de Microns Hub. Somos fabricantes directos: hacemos nosotros mismos piezas de chapa y piezas mecanizadas por CNC en Heraclión, Grecia. Si necesita piezas de este tipo, envíeme un plano y le prepararemos un presupuesto.',
       source: 'Hemos encontrado esta dirección en su sitio web {site}. Si no desea recibir mensajes nuestros, responda «no» y no volveremos a escribirle. Cómo tratamos los datos: {link}',
       follow_up: 'Hace poco le escribí sobre piezas de chapa y piezas CNC para {company}. Si le interesa, basta con una respuesta breve o un plano. Si no, no tiene que hacer nada: este es mi último mensaje.',
+      won_contract: 'Según TED, el portal de contratación pública de la UE, {company} ha ganado un contrato: «{what}» ({where}).',
     },
     nda_accepted: {
       subject: 'Su acuerdo de confidencialidad aceptado',
@@ -1123,6 +1128,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Olen {name} Microns Hubista. Olemme suora valmistaja: valmistamme ohutlevyosat ja CNC-koneistetut osat itse Heraklionissa Kreikassa. Jos tarvitsette tällaisia osia, lähettäkää minulle piirustus, niin laadimme tarjouksen.',
       source: 'Löysimme tämän osoitteen verkkosivustoltanne {site}. Jos ette halua viestejä meiltä, vastatkaa ”ei”, niin emme kirjoita uudelleen. Näin käsittelemme tietoja: {link}',
       follow_up: 'kirjoitin teille äskettäin ohutlevy- ja CNC-osista yritykselle {company}. Jos asia kiinnostaa, lyhyt vastaus tai piirustus riittää. Jos ei, teidän ei tarvitse tehdä mitään: tämä on viimeinen viestini.',
+      won_contract: 'EU:n hankintaportaalin TEDin mukaan {company} on voittanut hankintasopimuksen: ”{what}” ({where}).',
     },
     nda_accepted: {
       subject: 'Hyväksymäsi salassapitosopimus',
@@ -1307,6 +1313,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Je suis {name}, de Microns Hub. Nous sommes un fabricant direct : nous réalisons nous-mêmes des pièces de tôlerie et des pièces usinées CNC à Héraklion, en Grèce. Si vous avez besoin de telles pièces, envoyez-moi un plan et nous établirons un devis.',
       source: 'Nous avons trouvé cette adresse sur votre site {site}. Si vous ne souhaitez plus recevoir de messages de notre part, répondez « non » et nous ne vous écrirons plus. Notre traitement des données : {link}',
       follow_up: 'Je vous ai écrit récemment au sujet de pièces de tôlerie et de pièces CNC pour {company}. Si cela vous intéresse, une courte réponse ou un plan suffit. Sinon, vous n’avez rien à faire : ceci est mon dernier message.',
+      won_contract: 'Selon TED, le portail des marchés publics de l’UE, {company} a remporté un marché : « {what} » ({where}).',
     },
     nda_accepted: {
       subject: 'Votre accord de confidentialité accepté',
@@ -1491,6 +1498,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: '{name} vagyok a Microns Hubtól. Közvetlen gyártó vagyunk: a lemezalkatrészeket és a CNC-megmunkált alkatrészeket magunk készítjük a görögországi Iráklióban. Ha ilyen alkatrészekre van szükségük, küldjenek egy rajzot, és elkészítjük az ajánlatot.',
       source: 'Ezt a címet az Önök {site} weboldalán találtuk. Ha nem szeretnének levelet kapni tőlünk, válaszoljanak annyit, hogy „nem”, és nem írunk többet. Így kezeljük az adatokat: {link}',
       follow_up: 'Nemrég írtam Önöknek lemez- és CNC-alkatrészekről ({company}). Ha érdekli Önöket, elég egy rövid válasz vagy egy rajz. Ha nem, nincs teendőjük: ez az utolsó üzenetem.',
+      won_contract: 'A TED, az EU közbeszerzési portálja szerint a(z) {company} szerződést nyert el: „{what}” ({where}).',
     },
     nda_accepted: {
       subject: 'Az Ön által elfogadott titoktartási megállapodás',
@@ -1675,6 +1683,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Sono {name} di Microns Hub. Siamo un produttore diretto: realizziamo noi stessi parti in lamiera e parti lavorate CNC a Heraklion, in Grecia. Se vi servono parti di questo tipo, inviatemi un disegno e prepareremo un preventivo.',
       source: 'Abbiamo trovato questo indirizzo sul vostro sito {site}. Se non desiderate ricevere nostri messaggi, rispondete «no» e non vi scriveremo più. Come trattiamo i dati: {link}',
       follow_up: 'di recente vi ho scritto a proposito di parti in lamiera e parti CNC per {company}. Se vi interessa, basta una breve risposta o un disegno. In caso contrario non dovete fare nulla: questo è il mio ultimo messaggio.',
+      won_contract: 'Secondo TED, il portale degli appalti pubblici dell’UE, {company} si è aggiudicata un appalto: «{what}» ({where}).',
     },
     nda_accepted: {
       subject: 'Il Suo accordo di riservatezza accettato',
@@ -1859,6 +1868,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Jeg heter {name} og skriver fra Microns Hub. Vi er en direkte produsent: vi lager platedeler og CNC-maskinerte deler selv i Heraklion i Hellas. Hvis dere trenger slike deler, send meg en tegning, så lager vi et tilbud.',
       source: 'Vi fant denne adressen på nettstedet deres {site}. Hvis dere ikke ønsker å høre fra oss, svar «nei», så skriver vi ikke igjen. Slik behandler vi data: {link}',
       follow_up: 'Jeg skrev nylig til dere om platedeler og CNC-deler til {company}. Hvis det er interessant, holder det med et kort svar eller en tegning. Hvis ikke, trenger dere ikke å gjøre noe: dette er min siste melding.',
+      won_contract: 'Ifølge TED, EUs anbudsportal, har {company} vunnet en kontrakt: «{what}» ({where}).',
     },
     nda_accepted: {
       subject: 'Din godtatte taushetsavtale',
@@ -2043,6 +2053,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Ik ben {name} van Microns Hub. Wij zijn een directe fabrikant: we maken plaatwerk en CNC-onderdelen zelf in Heraklion, Griekenland. Hebt u zulke onderdelen nodig, stuur me dan een tekening en wij maken een offerte.',
       source: 'We hebben dit adres op uw website {site} gevonden. Wilt u niets meer van ons horen, antwoord dan met “nee” en wij schrijven u niet meer. Zo gaan wij met gegevens om: {link}',
       follow_up: 'Onlangs schreef ik u over plaatwerk en CNC-onderdelen voor {company}. Hebt u interesse, dan is een kort antwoord of een tekening genoeg. Zo niet, dan hoeft u niets te doen: dit is mijn laatste bericht.',
+      won_contract: 'Volgens TED, het aanbestedingsportaal van de EU, heeft {company} een opdracht gewonnen: “{what}” ({where}).',
     },
     nda_accepted: {
       subject: 'Uw geaccepteerde geheimhoudingsovereenkomst',
@@ -2227,6 +2238,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Nazywam się {name} i piszę z firmy Microns Hub. Jesteśmy bezpośrednim producentem: sami wykonujemy części z blachy i części obrabiane CNC w Heraklionie w Grecji. Jeśli potrzebują Państwo takich części, proszę przesłać rysunek, a przygotujemy ofertę.',
       source: 'Ten adres znaleźliśmy na Państwa stronie {site}. Jeśli nie chcą Państwo otrzymywać od nas wiadomości, wystarczy odpowiedzieć „nie”, a nie napiszemy ponownie. Jak przetwarzamy dane: {link}',
       follow_up: 'Niedawno otrzymali Państwo ode mnie wiadomość w sprawie części z blachy i części CNC dla {company}. Jeśli to Państwa interesuje, wystarczy krótka odpowiedź lub rysunek. Jeśli nie, nie trzeba nic robić: to ostatnia wiadomość ode mnie.',
+      won_contract: 'Według portalu TED, na którym UE publikuje zamówienia publiczne, firma {company} zdobyła zamówienie: „{what}” ({where}).',
     },
     nda_accepted: {
       subject: 'Zaakceptowana umowa o zachowaniu poufności',
@@ -2411,6 +2423,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Sou {name}, da Microns Hub. Somos um fabricante direto: fazemos nós próprios peças em chapa e peças maquinadas por CNC em Heraclião, na Grécia. Se precisar de peças deste tipo, envie-me um desenho e preparamos um orçamento.',
       source: 'Encontrámos este endereço no vosso site {site}. Se não quiser receber mensagens nossas, responda «não» e não voltaremos a escrever. Como tratamos os dados: {link}',
       follow_up: 'Escrevi-lhe recentemente sobre peças em chapa e peças CNC para {company}. Se tiver interesse, basta uma resposta curta ou um desenho. Se não, não precisa de fazer nada: esta é a minha última mensagem.',
+      won_contract: 'Segundo o TED, o portal de contratos públicos da UE, a empresa {company} ganhou um contrato: «{what}» ({where}).',
     },
     nda_accepted: {
       subject: 'O seu acordo de confidencialidade aceite',
@@ -2595,6 +2608,7 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       who: 'Jag heter {name} och skriver från Microns Hub. Vi är en direkt tillverkare: vi gör plåtdetaljer och CNC-bearbetade detaljer själva i Heraklion, Grekland. Om ni behöver sådana detaljer, skicka mig en ritning så tar vi fram en offert.',
       source: 'Vi hittade den här adressen på er webbplats {site}. Om ni inte vill höra från oss, svara ”nej” så skriver vi inte igen. Så hanterar vi uppgifter: {link}',
       follow_up: 'Jag skrev nyligen till er om plåtdetaljer och CNC-detaljer till {company}. Om det är intressant räcker det med ett kort svar eller en ritning. Om inte behöver ni inte göra något: det här är mitt sista meddelande.',
+      won_contract: 'Enligt TED, EU:s upphandlingsportal, har {company} vunnit ett kontrakt: ”{what}” ({where}).',
     },
     nda_accepted: {
       subject: 'Ditt godkända sekretessavtal',

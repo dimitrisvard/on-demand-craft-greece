@@ -9,6 +9,7 @@ please have both parts checked by somebody who knows the law of the countries yo
 | | |
 |---|---|
 | Who is chosen | companies of your own lead list in the countries you enter: industry with physical parts, 10 to 1,000 employees |
+| Also chosen (WP 10.2, own switch) | companies that won a public contract, from the EU tender portal TED: at most five a week. Only the company name, country, website, what was won, where and when; no persons. Deleted after 180 days |
 | What is read | the company's own website (home page, one contact page), only where its robots.txt allows it |
 | What is stored | company name, domain, country, the general address found there (such as info@), the sentence quoted from the page, the text of the mail, the dates |
 | Never used | an address with a person's name, personal profiles, bought lists |
@@ -58,7 +59,8 @@ information is given with the first message (Art. 14 (3) b).
 
 > **If we wrote to your company first.** Sometimes we write to a company that could need sheet-metal or CNC-machined
 > parts. In that case we have the following data from your company's own public website: the company name, the general e-mail
-> address given there and what the company makes. We may add industry, number of employees and country from a company
+> address given there and what the company makes. If your company won a public contract, we may also have its name, country, website and the
+> subject, place and date of the contract from TED, the public tender portal of the EU. We may add industry, number of employees and country from a company
 > directory or from our provider Apollo.io in the USA, to which we send only the domain of the company. We do not look for
 > addresses of individual persons.
 >

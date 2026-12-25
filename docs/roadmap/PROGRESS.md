@@ -33,6 +33,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | |
+| 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
@@ -342,6 +343,16 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   true })` in `drafts/index.ts`; it starts at "Open in Gmail". Button words of a channel: `hand_over` in `DRAFT_CHANNELS`.
 - **Text of a stranger's page:** `readPage(html, url)` (`outreach/page.ts`) gives main text, language and general address;
   `research()` fetches with robots, address rules and size limit. `openingProblem()` checks that a quote stands on the page.
+- **Radar: another source** (WP 10.3 grants and fairs, WP 10.8 design offices). A source is one key with an entry in three places: words of the
+  page in `RADAR_SOURCES` (`workers/shared/src/business/radar.ts`), `{ find, reason, sentence }` in `SOURCES`
+  (`workers/ops/src/radar/sources.ts`), and the key in the constant `RADAR_SOURCES` of `flags/registry.ts` (`value.sources`; a test compares them).
+  `find(fetch, { countries, from })` gives cleaned `Find` rows, never a person, an address or a company number; `sentence` gives the mail
+  sentence from `customer-messages.js` or null. Import, filters, look-ups, five a week over all sources (`pickOfWeek`), hand-over to the
+  shortlist and page are shared (`radar/store.ts`). A new reason to leave a company out: a code in `REASONS` (`business/radar.ts`). A source
+  that is no CPV list fills `what` in the languages it has; English is the fallback. Company names, towns, dates: `radar/clean.ts`;
+  person, trader, branch, own domain: `radar/rules.ts`.
+- **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
+  parallel and which do not).
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
 ## Unflagged public changes
@@ -370,8 +381,37 @@ What visitors can see without a switch; newest last.
   whose newest row in `consents` says yes to marketing e-mail. The others are skipped (`no_consent` in the figures of the campaign).
   Subscribers without such a row, for example imported lists, got these mails before. Campaigns through a Gmail account and every
   other mail are unchanged.
+- WP 10.2 (staff only, no visitor sees it): **the Tender Monitor gets tenders from TED again.** The search was refused (HTTP 400) and its two fallbacks
+  deliver nothing today, so for most countries nothing came from TED. Now every daily scan of a country with fewer than five tenders of its
+  own portal, and the EU-wide scan, stores up to 50 open calls of the last 14 days. More tenders on the page and more
+  "tender found" messages can follow: at most 3 a scan as before and **new: 10 in 24 hours over all countries**. No model reads them.
 
 ## Entries
+
+### WP 10.2 Contract-winner radar
+
+- **Changed:** Workflow `lead-radar`, Mondays 04:50 UTC. Reads award notices of TED (goods; machinery, vehicles, medical and laboratory devices), keeps the
+  winners in the countries of "Drafts to new companies" and puts the best five a week on the shortlist of WP 6.2. Page **Radar**
+  (`/dashboard/radar`, staff, shown with the growth tools) with filters by source and country, reasons and the source credit.
+- **It writes to nobody:** no mailbox, model or mail port in its code (`test/radar/run.test.ts`, `test/outreach/no-send.test.ts`). `outreach` takes the
+  picked companies first, with its own suppression, country and size functions and its one daily limit. Reason on the card and one
+  sentence in the mail (14 languages) come from code: name of the goods from the EU's official list, town, date. The title written by the buyer
+  is cleaned, shown on the page only, and never reaches the model or a mail.
+- **Winners only:** `winner-name`; other facts only where the lists run in parallel. Names that can be a person's are dropped before anything is
+  stored; no address or company number is stored. Left out by rule, with the reason on the page: services, traders, sales
+  branches, large with unknown headcount, no website that goes with the name. Such word lists make mistakes in both directions.
+- **Repaired:** `lib/connectors/ted.js` (request, fields, dates, values in other currencies no longer taken for euro); news feed kept as fallback, but
+  TED answers it with an empty bot check from here. Bounds, and one notice = one row between country and EU scan: see Unflagged public changes.
+- **Flags:** `agent.lead_radar`, off, `value.sources` = `["ted_awards"]`; no AI cost. "Needs you" of the weekly report says when it has no country.
+- **Migrations:** two, table `radar_companies` (deleted after 180 days) and the flag row. Additive. **Deploy:** pending; microns-ops first, then the site.
+- **Checked:** TED service live on 25 Dec 2026, read only (field list, 162 award notices, repaired monitor search for eight countries); recorded
+  notices of French, Finnish, Swedish, German and Belgian buyers as fixtures, without personal data; type checks; tests of data, flags, jobs, outreach,
+  dashboard. Page in a browser at 390 and 1280 px with made-up rows: `wp-10-2-radar-390.png`.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs, menu entries.
+- **Not passed here:** the end-to-end test of `scripts/phase7/test/import-plan.test.mjs` ran into its limit of 300 s on the busy build machine (the other
+  14 pass). All migrations went through local wrangler on their own.
+- **Not checked:** a real weekly run, the sentence by native speakers, TED's legal notice itself (reuse with credit is taken from a search summary).
+- **Owner:** C29 in `docs/rebuild/OWNER-TASKS.md`; one row and one sentence more in `docs/roadmap/drafts/outreach.md`.
 
 ### WP 6.2 landed after WP 10.4
 

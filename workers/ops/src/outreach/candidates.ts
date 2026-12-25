@@ -11,6 +11,8 @@
 //     limits. A size nobody knows does not count against a company; an industry nobody knows does.
 //   - Like customers who ordered: an industry that a customer with an order has comes first, then the points of the lead
 //     score for size and industry.
+//   - Companies the radar picked (radar/store.ts) come first; their size and industry were checked there. An industry nobody
+//     knows does not count against them: what they won is the sign.
 //   - The data provider can only look up a known domain, so it adds facts, not companies. Look-ups are capped twice: here a
 //     run, and by the daily and monthly caps of agent.enrichment. Once it cannot answer (off, no key, refused, a cap)
 //     nothing more is asked, the run says so, and the stored facts decide.
@@ -54,7 +56,10 @@ export function fit(f: Facts, l: Limits): 'fits' | 'industry_unknown' | 'industr
 }
 
 export interface Candidate {
-  lead_id: string;
+  /** null: a company of the radar that is not in the lead list. */
+  lead_id: string | null;
+  /** Set for a company the radar picked (radar_companies, roadmap WP 10.2): it was looked up there and comes first. */
+  radar_id?: string;
   domain: string;
   country: string;
   facts: Facts;
@@ -85,11 +90,11 @@ const rate = (f: Facts, like: readonly string[]) => ({
   score: scoreFacts({ ...NO_FACTS, employees: f.employees, industry: f.industry }).score ?? 0,
   like_customer: f.industry !== null && like.some((i) => (f.industry as string).toLowerCase().includes(i)),
 });
-const best = (a: Candidate, b: Candidate): number => Number(b.like_customer) - Number(a.like_customer) || b.score - a.score || (a.domain < b.domain ? -1 : 1);
+const best = (a: Candidate, b: Candidate): number => Number(b.radar_id !== undefined) - Number(a.radar_id !== undefined) || Number(b.like_customer) - Number(a.like_customer) || b.score - a.score || (a.domain < b.domain ? -1 : 1);
 
 /** What the provider knows replaces the stored facts: its industry has one name in one language. */
 const merge = (stored: Facts, p: { industry: string | null; employees: number | null }): Facts => ({ industry: p.industry ?? stored.industry, employees: p.employees ?? stored.employees });
-const elsewhere = (country: string | null | undefined, l: Limits): boolean => Boolean(country) && !l.countries.includes(countryKey(country as string));
+export const elsewhere = (country: string | null | undefined, l: Limits): boolean => Boolean(country) && !l.countries.includes(countryKey(country as string));
 
 export interface Stored {
   list: Candidate[];
@@ -132,7 +137,7 @@ export async function storedCandidates(db: Db, l: Limits, now: Date): Promise<St
 }
 
 /** States after which the next question would get the same answer. */
-const STOPPED: readonly LookupState[] = ['off', 'no_key', 'paused', 'capped', 'refused', 'no_credit', 'rate_limited', 'unavailable'];
+export const PROVIDER_STOPPED: readonly LookupState[] = ['off', 'no_key', 'paused', 'capped', 'refused', 'no_credit', 'rate_limited', 'unavailable'];
 
 export interface Checked {
   list: Candidate[];
@@ -151,7 +156,7 @@ export async function checkCandidates({ list, like }: Pick<Stored, 'list' | 'lik
     let next = c;
     if (!c.asked && (c.facts.industry === null || c.facts.employees === null) && !stopped && lookups < o.max_lookups) {
       const r = await o.lookup(c.domain);
-      if (STOPPED.includes(r.state)) {
+      if (PROVIDER_STOPPED.includes(r.state)) {
         stopped = true;
         provider = r.state;
       } else {
@@ -164,7 +169,7 @@ export async function checkCandidates({ list, like }: Pick<Stored, 'list' | 'lik
         }
       }
     }
-    if (fit(next.facts, l) === 'fits') out.push(next);
+    if (next.radar_id !== undefined || fit(next.facts, l) === 'fits') out.push(next);
   }
   return { list: out.sort(best), lookups, provider };
 }

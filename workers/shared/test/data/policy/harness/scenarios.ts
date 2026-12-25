@@ -365,6 +365,8 @@ export const SCENARIOS: readonly Scenario[] = [
   // Search Console.
   // Weekly Search Console report (roadmap WP 7.2).
   single('gsc_weekly_reports', () => ({ id: newId(), iso_week: newId(), state: 'ok' }), () => ({ id: newId(), iso_week: newId(), state: 'ok' }), { state: 'touched' }),
+  // Companies of the radar (roadmap WP 10.2).
+  single('radar_companies', () => ({ id: newId(), source: 'ted_awards', source_ref: newId(), company_name: 'A', company_key: 'a', country: 'SE' }), () => ({ id: newId(), source: 'ted_awards', source_ref: newId(), company_name: 'B', company_key: 'b', country: 'SE' }), { status: 'filtered' }),
   single('gsc_inspection_cache', () => ({ url: 'https://example.test/a' }), () => ({ url: 'https://example.test/b' }), { coverage_state: 'touched' }),
   labelled('gsc_latest_submissions', (t) => {
     put(t, 'gsc_indexing_log', { id: 1, url: 'https://example.test/a', action: 'URL_UPDATED', status: 'success', submitted_at: LONG_AGO });

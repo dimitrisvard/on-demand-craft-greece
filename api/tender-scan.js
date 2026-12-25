@@ -134,6 +134,7 @@ export default async function handler(req, res) {
     }
 
     await adoptAlertRows(rawTenders);
+    if (code === 'EU') rawTenders = await withoutCountryRows(rawTenders);
 
     // Score and upsert tenders
     let newCount = 0;
@@ -252,10 +253,13 @@ export default async function handler(req, res) {
 }
 
 // ─── Rows of the TED e-mail alert ───────────────────
+const EU_PORTALS = ['TED (e-mail alert)', 'TED (Tenders Electronic Daily)'];
+
 /**
- * A notice added from an alert mail is stored as (EU, ted-<publication number>), because the mail names no country.
- * When the scan finds the same notice, that row takes the scan's key, so that the upsert fills it instead of adding a
- * second row. Status, notes and discovered_at stay. If the scan already has a row of its own, nothing changes.
+ * A notice added from an alert mail is stored as (EU, ted-<publication number>), because the mail names no country; one
+ * of the EU-wide scan as well. When the scan of a country finds the same notice, that row takes the scan's key, so that
+ * the upsert fills it instead of adding a second row. Status, notes and discovered_at stay. If the scan already has a
+ * row of its own, nothing changes.
  */
 export async function adoptAlertRows(rawTenders) {
   const byReference = new Map();
@@ -268,10 +272,11 @@ export async function adoptAlertRows(rawTenders) {
     .from('tenders')
     .select('id, tender_reference')
     .eq('country_code', 'EU')
-    .eq('portal_name', 'TED (e-mail alert)')
+    .in('portal_name', EU_PORTALS)
     .in('tender_reference', [...byReference.keys()]);
   for (const row of rows || []) {
     const raw = byReference.get(row.tender_reference);
+    if (raw.countryCode === 'EU' && raw.tenderReference === row.tender_reference) continue;
     const { error } = await supabase
       .from('tenders')
       .update({ country_code: raw.countryCode, tender_reference: raw.tenderReference })
@@ -281,7 +286,22 @@ export async function adoptAlertRows(rawTenders) {
   }
 }
 
+/** The EU-wide scan leaves out what the scan of a country has stored already: one notice, one row, one message. */
+export async function withoutCountryRows(rawTenders) {
+  if (rawTenders.length === 0) return rawTenders;
+  const { data: rows } = await supabase
+    .from('tenders')
+    .select('tender_reference')
+    .neq('country_code', 'EU')
+    .in('tender_reference', rawTenders.map((t) => t.tenderReference));
+  const known = new Set((rows || []).map((r) => r.tender_reference));
+  return rawTenders.filter((t) => !known.has(t.tenderReference));
+}
+
 // ─── Telegram high-score alerts ─────────────────────
+/** Messages in 24 hours at most, over all countries: only the first ones of a day get one, the rest is on the page. */
+export const ALERTS_PER_DAY = 10;
+
 async function sendHighScoreAlerts(countryCode) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -301,7 +321,19 @@ async function sendHighScoreAlerts(countryCode) {
 
     if (!highTenders || highTenders.length === 0) return;
 
-    for (const t of highTenders) {
+    const { data: firstOfDay, error: limitError } = await supabase
+      .from('tenders')
+      .select('id')
+      .gte('relevance_score', 70)
+      .gte('discovered_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+      .order('discovered_at', { ascending: true })
+      .order('id', { ascending: true })
+      .limit(ALERTS_PER_DAY);
+    // Not readable: no message rather than a flood; the tenders are on the page.
+    if (limitError) return;
+    const allowed = new Set((firstOfDay || []).map((t) => t.id));
+
+    for (const t of highTenders.filter((h) => allowed.has(h.id))) {
       const flagMap = {
         NL: '🇳🇱', IE: '🇮🇪', FR: '🇫🇷', DE: '🇩🇪', IT: '🇮🇹',
         ES: '🇪🇸', PL: '🇵🇱', BE: '🇧🇪', SE: '🇸🇪', AT: '🇦🇹',

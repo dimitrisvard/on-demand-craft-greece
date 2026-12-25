@@ -10,7 +10,7 @@
 //   - Run keys and instance ids (PHASE5_SPEC §5.2, §5.5): 'growth.reddit:t<N>:<slot>', 'growth.hn:<slot>',
 //     'growth.tenders:<date>' (children ':<CC>' are opened by the consumer), 'growth.xometry:<slot>',
 //     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>',
-//     'gsc-weekly-<YYYY>-W<ww>', 'outreach-<date>', 'marketing.followups:<slot>', 'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
+//     'gsc-weekly-<YYYY>-W<ww>', 'outreach-<date>', 'lead-radar-<YYYY>-W<ww>', 'marketing.followups:<slot>', 'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
 //     'translation_check:<date>', 'techpilot:<date>',
 //     'chat_questions:<date>'. Every run the dispatcher opens has trigger 'cron'.
 //   - Tenders: one PostgREST read of the active connectors; due = last_scan_at null or older than 6 h before the
@@ -250,6 +250,11 @@ async function fireWorkflow(t: TickContext, job: JobId, slot: string): Promise<S
       need(env, 'GSC_WEEKLY');
       const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
       return createInstance(env.GSC_WEEKLY, `gsc-weekly-${week}`, { iso_week: week, trigger: 'cron' });
+    }
+    case 'lead-radar': {
+      need(env, 'LEAD_RADAR');
+      const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
+      return createInstance(env.LEAD_RADAR, `lead-radar-${week}`, { iso_week: week, trigger: 'cron' });
     }
     case 'outreach':
       need(env, 'OUTREACH');

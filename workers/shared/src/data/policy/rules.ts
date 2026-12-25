@@ -290,6 +290,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // Roadmap WP 6.2: companies that got a first mail and domains nobody writes to again (server only).
   outreach_prospects: SERVER,
   outreach_suppressions: SERVER,
+  // Roadmap WP 10.2: companies of the radar, read by the page Radar.
+  radar_companies: STAFF_READ,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },
