@@ -25,7 +25,7 @@ afterEach(() => vi.restoreAllMocks());
 
 it('has an address of its own in every language, beside the calculators', () => {
   const all = LANGUAGES.map(drawingCheckPath);
-  expect(new Set([...all, ...LANGUAGES.flatMap((l) => TOOL_IDS.map((id) => toolPath(l, id)))]).size).toBe(14 + 70);
+  expect(new Set([...all, ...LANGUAGES.flatMap((l) => TOOL_IDS.map((id) => toolPath(l, id)))]).size).toBe(14 + 14 * TOOL_IDS.length);
   for (const lang of LANGUAGES) {
     expect(parseRoute(drawingCheckPath(lang))).toMatchObject({ lang, type: 'drawing-check' });
     expect(translateDrawingCheckPath(drawingCheckPath('de'), lang)).toBe(drawingCheckPath(lang));

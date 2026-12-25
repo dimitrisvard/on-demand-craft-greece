@@ -204,7 +204,7 @@ export async function reopenDraft(env: OpsEnv, ports: Ports, draft: DraftRow, ne
   const runId = unfinished ?? (await openRun(ports.db, { agent: 'drafts', trigger: 'workflow', idempotency_key: `draft:${draft.id}:v${patch.version}`, subject_type: 'draft', subject_id: draft.id, tenant_id: o.tenant_id })).run_id;
   Object.assign(patch, { status: 'pending', finished_at: null, agent_run_id: runId });
   if (!(await patchDraft(ports.db, draft.id, patch, [draft.status], [['version', 'eq', draft.version]]))) return false;
-  await showCard(env, ports, runId, { ...draft, ...patch }, senderFor(draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over', { note: next.note });
+  await showCard(env, ports, runId, { ...draft, ...patch }, readySenderFor(env, draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over', { note: next.note });
   log('draft', { draft_id: draft.id, channel: draft.channel, outcome: 'reopened' });
   return true;
 }
