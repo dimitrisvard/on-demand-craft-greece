@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0344_techpilot_rfqs+ebdd1cad5741',
+  version: '0346_article_questions+72cb73b169f5',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -155,6 +155,21 @@ export const SCHEMA: SchemaMeta = {
         { name: 'position', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '1', json: 1 } },
         { name: 'supports_sentence', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'added_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    article_questions: {
+      name: 'article_questions', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['article_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'article_questions_article_id_fkey', columns: ['article_id'], refTable: 'articles', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'article_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'questions', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     article_retranslate_requests: {
@@ -2756,6 +2771,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   article_outbound_links: [
     { name: 'article_outbound_links_pkey', columns: ['translation_id', 'pool_id'], primary: true, where: null, expression: false },
+  ],
+  article_questions: [
+    { name: 'article_questions_pkey', columns: ['article_id'], primary: true, where: null, expression: false },
   ],
   article_retranslate_requests: [
     { name: 'article_retranslate_requests_pkey', columns: ['translation_id', 'language', 'change_set'], primary: true, where: null, expression: false },

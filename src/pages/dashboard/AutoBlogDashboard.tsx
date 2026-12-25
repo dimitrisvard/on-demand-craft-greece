@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import ChatQuestionList from "@/components/leads/ChatQuestionList";
 import {
   Dialog,
   DialogContent,
@@ -536,6 +537,8 @@ const AutoBlogDashboard = () => {
           </TabsList>
 
           <TabsContent value="titles" className="space-y-4">
+            {/* Topic input: questions from the website assistant; nothing without one */}
+            <ChatQuestionList />
             <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="border-b border-mh-rule px-4 py-3.5 sm:px-5">
                 <CardTitle className="text-[15px] font-bold tracking-normal text-mh-graphite">Add New Title</CardTitle>

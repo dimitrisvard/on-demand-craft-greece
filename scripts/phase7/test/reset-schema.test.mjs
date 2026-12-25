@@ -71,7 +71,7 @@ test('on a loaded database: every table dropped and re-created empty, the migrat
   assert.deepEqual(db.prepare('SELECT "name" FROM "d1_migrations" ORDER BY "id"').all().map((r) => r.name), migrationFiles);
   assert.equal(db.prepare('SELECT "value" FROM "_cf_KV"').get().value, 'v', 'system tables untouched');
   const flags = db.prepare('SELECT "key", "enabled" FROM "feature_flags"').all();
-  assert.equal(flags.length, 30);
+  assert.equal(flags.length, 31);
   assert.ok(flags.filter((f) => PER_JOB_FLAGS.includes(f.key)).every((f) => f.enabled === 0));
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
   // The reloaded schema takes the import again.

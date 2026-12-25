@@ -19,6 +19,7 @@ import {
   isAgentApiErrorBody,
   isAgentStatus,
   isChatContacts,
+  isChatQuestions,
   isDecisionBodyDashboard,
   isDecisionResult,
   isFlagEditBody,
@@ -31,6 +32,7 @@ import {
   type AgentRunRow,
   type AgentStatus,
   type ChatContacts,
+  type ChatQuestions,
   type DecisionBodyDashboard,
   type DecisionResult,
   type DraftCardRow,
@@ -97,6 +99,8 @@ export interface AgentApiClient {
   flagStates(): Promise<FlagStates>;
   /** Visitors of the website assistant who asked to be contacted. */
   chatContacts(): Promise<ChatContacts>;
+  /** What visitors asked the website assistant: topic input for articles. */
+  chatQuestions(): Promise<ChatQuestions>;
   start(body: StartBody): Promise<StartResult>;
   /** What can be asked from a production partner for a request, and what was asked and answered. */
   partnerCosts(rfqId: string): Promise<PartnerCostState>;
@@ -136,7 +140,7 @@ export function agentFileUrl(key: string): string {
   return `${AGENT_API_BASE}/file?k=${encodeURIComponent(key).replace(/%2F/g, '/')}`;
 }
 
-async function getJson<T>(action: 'flags' | 'contacts', accept: (x: unknown) => x is T): Promise<T> {
+async function getJson<T>(action: 'flags' | 'contacts' | 'chat-questions', accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
@@ -186,6 +190,9 @@ function createClient(status: AgentStatus): AgentApiClient {
     },
     async chatContacts() {
       return getJson('contacts', isChatContacts);
+    },
+    async chatQuestions() {
+      return getJson('chat-questions', isChatQuestions);
     },
     async start(body) {
       if (!isStartBody(body)) throw new AgentApiRequestError('invalid_body', 0);

@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "ok": true,
+  "questions": [
+    {
+      "text": "How thin can walls be?",
+      "language": "en",
+      "page": "/en/blog/walls",
+      "count": 3,
+      "last_at": "2026-12-24T10:00:00+00:00",
+      "outcome": "answered",
+      "suggested": true
+    },
+    {
+      "text": "Wie dick?",
+      "language": "de",
+      "page": null,
+      "count": 1,
+      "last_at": "2026-12-23T10:00:00+00:00",
+      "outcome": null,
+      "suggested": false
+    }
+  ],
+  "more": false
+}

@@ -2,6 +2,9 @@
 // live Gemini model chain, IndexNow and the 'translations-done' event of content-daily. Replaces the
 // translate-article calls of auto-translate-articles (live version 81 of the translation itself).
 //
+// A message with kind 'questions' (suggested questions of an article, roadmap WP 3.3) goes to
+// src/content/chat-questions.ts; the rest of this header is about translations.
+//
 // Per message
 //   1. run    content_daily.translate, key content_daily.translate:<translation_id>:<lang>:<for_date>,
 //             parent_run_id; an existing final run -> ack; an existing running run at the first delivery that
@@ -33,6 +36,7 @@ import { getRun } from '../db/repos/agent-runs';
 import { BACKFILL_HOLD_DAYS, SLUG_CONFLICT } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, snapshotFlag, tenantOf } from '../content/flag';
 import { callGemini, geminiFailureUsage, isGeminiOverloaded, isProviderRefusal, PROVIDER_REFUSAL_ALERT_MS } from '../content/gemini-chain';
+import { handleQuestions, isQuestionsMessage } from '../content/chat-questions';
 import { submitIndexNow, translationUrls, type IndexNowResult } from '../content/indexnow';
 import { isTargetLang, LANGUAGE_NAMES, TARGET_LANGS } from '../content/languages';
 import { retranslateRunKey, translateRunKey } from '../content/report';
@@ -43,7 +47,7 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import { notifyText } from '../notify/index';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
-import type { TranslationMessageV1 } from './messages';
+import type { QuestionsMessageV1, TranslationMessageV1 } from './messages';
 
 /** max_retries of the consumer (wrangler.jsonc): deliveries 1..6. */
 export const TRANSLATION_MAX_RETRIES = 5;
@@ -86,7 +90,7 @@ function log(event: string, fields: Record<string, string | number | boolean | u
 }
 
 export async function translationsConsumer(
-  batch: MessageBatch<TranslationMessageV1>,
+  batch: MessageBatch<TranslationMessageV1 | QuestionsMessageV1>,
   env: OpsEnv,
   ctx: ExecutionContext,
   deps?: TranslationsDeps,
@@ -95,6 +99,12 @@ export async function translationsConsumer(
   let ports = deps?.ports;
   let p5 = deps?.p5;
   for (const msg of batch.messages) {
+    if (isQuestionsMessage(msg.body)) {
+      ports ??= makePorts(env);
+      p5 ??= makeP5Ports(env);
+      await handleQuestions(msg as Message<QuestionsMessageV1>, env, ports, p5, deps ?? {});
+      continue;
+    }
     if (!isTranslationMessage(msg.body)) {
       log('translation message invalid', { id: msg.id });
       msg.ack();
@@ -102,7 +112,7 @@ export async function translationsConsumer(
     }
     ports ??= makePorts(env);
     p5 ??= makeP5Ports(env);
-    await handleTranslation(msg, env, ports, p5, deps ?? {});
+    await handleTranslation(msg as Message<TranslationMessageV1>, env, ports, p5, deps ?? {});
   }
 }
 

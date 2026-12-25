@@ -1,4 +1,4 @@
-// Switches of the public pages in React (roadmap WP 1.3): the state of quote.*, site.* and portal.* flags from
+// Switches of the public pages in React (roadmap WP 1.3): the state of quote.*, site.* and portal.* flags (and agent.chat) from
 // GET /api/site-flags (microns-site, workers/site/src/site-flags.ts).
 //
 //   const calculators = useSiteFlag('site.calculators');
@@ -79,12 +79,12 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** State of one flag (rules in the header). */
-export function useSiteFlag(key: SiteFlagKey): SiteFlag {
+/** State of one flag (rules in the header). ask false: nothing is asked yet. */
+export function useSiteFlag(key: SiteFlagKey, ask = true): SiteFlag {
   const state = useSyncExternalStore(subscribe, () => store, () => START);
   useEffect(() => {
-    void loadSiteFlags();
-  }, []);
+    if (ask) void loadSiteFlags();
+  }, [ask]);
   const on = Object.prototype.hasOwnProperty.call(state.flags, key);
   return { ready: state.ready, on, value: on ? state.flags[key] : EMPTY };
 }
