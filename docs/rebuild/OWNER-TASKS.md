@@ -284,6 +284,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Settings → Automation flags → leads → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
      Each morning you get at most three cards; you open Techpilot, paste the text and submit yourself.
   5. For a price: tap **Ask partners for cost** on the card in the dashboard. It needs your margin (C15); your limits (C16) make the order better.
+- **C26 More calculators, materials table and price range** (all switched off):
+  1. Add about five calculators a month in C17, not all at once. Read each page in the languages you know before you add it.
+     Before you add **Screw holes** or **Minimum bend radius**, compare a few values with your own tables: some come from one source only.
+  2. Settings → Automation flags → **Materials table**: switch it on when you have read the page. If you want a price band per material, send
+     the lowest and highest price in EUR per kg and the date it holds from. Without it the page shows no price.
+  3. **Price range** stays off until it has rates. Send for each process and material a lowest and a highest price in EUR per kg of raw
+     material and the setup cost per order, the same for each surface finish, and a minimum order value if there is one. Visitors can see
+     these rates, so send round figures, not your internal ones. The page says that the range is not an offer.
+     For 42CrMo4 visitors enter the weight of the raw piece, because its density is not confirmed; a rate for it works like the others.
 
 ## D. After each deploy (5 minutes)
 

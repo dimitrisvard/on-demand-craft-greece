@@ -54,7 +54,7 @@ type FlagNeedKind =
   | { kind: 'value_format'; field: string; pattern: RegExp; first: string }
   /** A table with at least one row, or one row that matches `where`. `usable`: the row must also pass this check
    *  (ROW_CHECKS in workers/ops/src/flags/needs.ts). */
-  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate'; first: string }
+  | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate' | 'price_rate'; first: string }
   /** A row whose `column` is the text in `field` of the flag's value, and that also matches `where`. */
   | { kind: 'value_row'; field: string; table: string; column: string; where?: Readonly<Record<string, string | boolean>>; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
@@ -97,8 +97,14 @@ export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 /** What every agent that calls a model needs. */
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
-/** The calculators of middleware/tools/slugs.ts (TOOL_IDS; a test compares them: this file has no imports). */
-const CALCULATORS = ['bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart'] as const;
+/** The calculators of middleware/tools/slugs.ts (CALCULATOR_IDS; a test compares them: this file has no imports). */
+const CALCULATORS = [
+  'bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart',
+  'general-tolerances', 'press-brake-force', 'minimum-bend-radius', 'gauge-inch-converter',
+  'surface-roughness', 'cutting-speed', 'hardness-conversion', 'screw-holes',
+  'tightening-torque', 'thermal-expansion', 'bar-tube-weight', 'pipe-threads',
+  'surface-area', 'din-iso-fasteners', 'price-break',
+] as const;
 
 /** '00:00' to '23:00'. */
 const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
@@ -399,8 +405,21 @@ export const FLAG_REGISTRY = {
         first: 'Enter the rates for the laser cutting estimate, or leave that calculator out.',
       },
     ],
-    settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
+    settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre. Add about five calculators a month.' }],
     public_values: ['live'],
+  },
+  'site.materials': {
+    group: 'website',
+    label: 'Materials table',
+    summary: 'Shows a page with common materials, their names in EN, DIN, AISI and JIS, density and typical use; your own price bands appear with their date.',
+    edit: true,
+  },
+  'site.price_range': {
+    group: 'website',
+    label: 'Price range',
+    summary: 'Shows visitors a rough price range for a part from your own rates, marked as not an offer, with a button to the exact quote.',
+    edit: true,
+    needs: [{ kind: 'table', table: 'public_estimate_rules', where: { unit: 'kg', is_active: true }, usable: 'price_rate', first: 'Enter your rates for the price range: at least one process with one material.' }],
   },
   'quote.nda': {
     group: 'quotes',

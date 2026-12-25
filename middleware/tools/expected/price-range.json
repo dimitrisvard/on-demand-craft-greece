@@ -1,0 +1,23 @@
+{
+  "tool": "price-range",
+  "about": "Made-up rates: the real ones stand in public_estimate_rules only.",
+  "sources": [
+    {"name": "Microns Hub"}
+  ],
+  "rates": [
+    {"kind": "price", "process": "cnc-milling", "finish": null, "material": "6082", "low_eur_per_kg": 10, "high_eur_per_kg": 20, "setup_low_eur": 100, "setup_high_eur": 200, "minimum_order_eur": null},
+    {"kind": "price", "process": "cnc-milling", "finish": null, "material": "c45", "low_eur_per_kg": 5, "high_eur_per_kg": 8, "setup_low_eur": 0, "setup_high_eur": 0, "minimum_order_eur": 500},
+    {"kind": "price", "process": null, "finish": "anodizing", "material": "*", "low_eur_per_kg": 2, "high_eur_per_kg": 3, "setup_low_eur": 50, "setup_high_eur": 60, "minimum_order_eur": null},
+    {"kind": "price", "process": null, "finish": "anodizing", "material": "6082", "low_eur_per_kg": 1, "high_eur_per_kg": 2, "setup_low_eur": 40, "setup_high_eur": 50, "minimum_order_eur": 80}
+  ],
+  "cases": [
+    {"input": {"process": "cnc-milling", "material": "6082", "finish": null, "mass_per_piece_kg": 0.5, "quantity_pcs": 10}, "expected": {"cost_low_eur": 150, "cost_high_eur": 300, "unit_low_eur": 15, "unit_high_eur": 30, "mass_total_kg": 5}, "tolerance": 1e-09, "source": "by hand: 100 + 5 x 10, 200 + 5 x 20"},
+    {"input": {"process": "cnc-milling", "material": "6082", "finish": "anodizing", "mass_per_piece_kg": 0.5, "quantity_pcs": 10}, "expected": {"cost_low_eur": 195, "cost_high_eur": 360}, "tolerance": 1e-09, "source": "by hand: 140 + 5 x 11, 250 + 5 x 22 (the rate of the material comes before *)"},
+    {"input": {"process": "cnc-milling", "material": "c45", "finish": null, "mass_per_piece_kg": 1, "quantity_pcs": 10}, "expected": {"cost_low_eur": 500, "cost_high_eur": 500}, "tolerance": 1e-09, "source": "the minimum order counts"},
+    {"input": {"process": "cnc-milling", "material": "c45", "finish": null, "mass_per_piece_kg": 1, "quantity_pcs": 80}, "expected": {"cost_low_eur": 500, "cost_high_eur": 640}, "tolerance": 1e-09, "source": "by hand: 400 is below the minimum order"},
+    {"input": {"process": "turning", "material": "6082", "finish": null, "mass_per_piece_kg": 1, "quantity_pcs": 1}, "expected": null, "source": "no rate for the process"},
+    {"input": {"process": "cnc-milling", "material": "6082", "finish": "galvanizing", "mass_per_piece_kg": 1, "quantity_pcs": 1}, "expected": null, "source": "no rate for the finish"},
+    {"input": {"process": "cnc-milling", "material": "6082", "finish": null, "mass_per_piece_kg": 0, "quantity_pcs": 1}, "expected": null, "source": "no weight"},
+    {"input": {"process": "cnc-milling", "material": "6082", "finish": null, "mass_per_piece_kg": 1, "quantity_pcs": 0.5}, "expected": null, "source": "half a part"}
+  ]
+}

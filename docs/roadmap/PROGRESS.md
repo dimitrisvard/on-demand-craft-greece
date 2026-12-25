@@ -24,16 +24,17 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | 25 Dec, ops `0cceb16c` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | 25 Dec, ops `3204bbab` |
-| 18 | WP 3.3 Chat box on the pages | done, switched off; needs owner test | |
+| 18 | WP 3.3 Chat box on the pages | done, switched off; needs owner test | 25 Dec, ops `34e86a98` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
-| 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
+| 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
+| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -239,6 +240,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   not live, dashboard choice and quote hand-over follow. A tool that prints money also goes into `NEEDS_RATES`.
   Which rate rows count is decided in `rates.ts`, also for the dashboard check.
   Live tools: `readTools(env)` on the site, `liveTools(env, db)` in ops, `useTools()` in React.
+  Since WP 10.4 the definition of a tool is a file of its own, `defs/<id>.ts` (a browser loads only the open one through
+  `src/lib/toolDefs.ts`; `registry.ts` is for the Worker). New there: inputs with `when`, options that depend on other values,
+  `family`, word outputs, `quote.fields`. A tool with its own flag = `OWN_FLAGS` in `slugs.ts`. `materialList.ts` = materials with names and density.
+- Prices from `public_estimate_rules` (`middleware/tools/rates.ts` names the columns per `tool`): `toolRateOfRow` accepts or drops a row.
+- The calculator of an article: `middleware/tools/articles.ts` (translation id to tool), one line below the article while the tool is live.
 - A need of a flag may depend on a setting: `when: { field, includes }` in `needs`.
 - Checks on public pages: `checkPage(html, lang)` in `workers/ops/src/content/translation-check.ts` (pure). The run
   (`translation-check-run.ts`) stores addresses through `pageFindings(db, origin)` (`site-findings/record.ts`). Another writer of
@@ -349,6 +355,46 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 10.4 landed after WP 6.1 and WP 3.3
+
+What holds only together:
+
+- **Below an article:** the text, the block with the calculator line, then the box of the assistant (it stood above that block before).
+  With one of them on, the article waits for the texts of the calculator line and of the related services (at most 2 seconds), so no line
+  arrives later and moves the box. Both off: nothing waits and the page is the one without them (`tests/frontend-api/article-additions.test.tsx`).
+- **Assistant:** with `pages` = `all` its button stands on the new pages as well. Its search index holds no calculator, materials table or price
+  range page, so no answer links one, live or not; it reads no rates and still names no price.
+- **Search Console report:** the index figures count the materials table and the price range only while they are live, like the sitemap.
+- **Weekly report:** "Needs you" names the price range when it is on and its rates are missing.
+- **Rates:** there is no dashboard page for `public_estimate_rules`; the owner sends them (C17, C26).
+- **Owner steps:** more calculators, materials table and price range are C26. **Migrations** follow those of WP 3.3.
+- **Deploy:** pending; ops first, then site.
+
+### WP 10.4 Fifteen more calculators, materials table, price range
+
+Changed: 15 calculators, the materials table (19 materials) and `tools/price-range`, each a page in 14 languages in the registry of WP 7.6.
+A page loads the code of its own tool only. The quote form also gets tolerance class, roughness and finish. Amounts never travel, not even in the address.
+An article shows one line to the calculator of its topic (34 articles mapped) in the existing block, only while that tool is live.
+**Sources:** every tool page and `middleware/tools/expected/*.json` name them. Tables: ISO 2768, 273, 228, 7, 898, 4014 and 1302 from the public Indian
+Standards with the same content (IS); gauge from 15 U.S.C. 206 and two published tables; hardness from a steel maker's table of ISO 18265; DIN/ISO: 36 pairs, each in at
+least two of three published lists. ISO 2768-2 was withdrawn in 2021; its page says so.
+**Copyright:** formulas and single facts; the hardness table only as some points with straight lines between them.
+**Only one source** (look at these before you name the tool in `value.live`): `screw-holes` (counterbore depth; countersink above M10),
+`minimum-bend-radius` (steel: two sheets of one publisher; 5754; hole distance is a rule of thumb), densities of CuZn37, 1.4305, 5754 and 5083,
+the density of CuZn39Pb3 is that of our material page.
+**Left out, sources missing or not agreeing:** galvanised gauge, bend radius of S275 and stainless, expansion of plastics, density of 42CrMo4 (7.7 or 7.9; its
+price range therefore asks for the weight, not the size).
+A torque table of a supplier shows 4.6 Nm for M4 10.9, the formula gives 4.4; every other row agrees within 1.5 %.
+**Rates** (`public_estimate_rules`, unit `kg`, material = id of `materialList.ts`): `price-range:<process>`, `price-range:finish:<finish>`
+(material `*` = all) with `setup_low_eur`/`setup_high_eur`, and `material-price` with `valid_on`; thickness columns 0 and 1. A test proves that
+only this table is read and only named columns leave; `pricing_rules` is never asked.
+**Flags:** `site.calculators` (now 20 tools), new `site.materials` and `site.price_range`, all off. **Migrations:** three (three columns; two flags).
+**Deploy:** pending; microns-ops first (columns, flags, sitemap), then the site.
+**Tests changed on purpose:** number of addresses (308), flags and flag revisions, the flags a page reads (`seo-soft404`), rates now carry `tool` and `unit`.
+**Checked:** expected values (a test asks for a case with its source for every cell of the bend radius, gauge and ISO 2768 tables), limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
+and 1280 px (en), no sideways scrolling (`screenshots/wp-10-4-price-range-materials-390.png`).
+**Not checked:** translations by a native speaker; the article line in a browser; real rates. **Owner:** C17 and C26. The switch-on guide (WP 11 M) should propose five new tools a month.
+
 ### WP 6.1 and WP 3.3 landed after WP 6.5 and WP 2.4
 
 What holds only together:
@@ -364,7 +410,7 @@ What holds only together:
   the button (quote form) or inside the page (services), so only the quote card and the assistant share the corner.
 - **`GET /api/site-flags`** names `agent.chat` only while it is on, with `pages` and `contact_text`; flags marked `internal` stay out.
 - **Owner steps:** Techpilot is C25; the chat box is C19, steps 6 to 8. **Migrations** follow those of WP 2.4.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `34e86a98`, site `32e627ca-1d53-42a4-90b7-6dfc99304744`; ops first, then site.
 
 ### WP 6.1 Techpilot daily shortlist
 
@@ -388,7 +434,7 @@ What holds only together:
 - **Checked:** parser with hostile samples; intake Workflow; scheduler, cards, partner cost, decision and the numbers of requests over the
   migrated database (Telegram is a fake); frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed backend: no
   sideways scrolling (`screenshots/wp-6-1-card-390.png`, `wp-6-1-inbox-390.png`, invented data).
-- **Flags:** `agent.techpilot`, off, no AI cost. **Migrations:** two, the table and the flag row. **Deploy:** pending; ops first (table, start action).
+- **Flags:** `agent.techpilot`, off, no AI cost. **Migrations:** two, the table and the flag row. **Deploy:** 25 Dec, ops `34e86a98`, site `32e627ca-1d53-42a4-90b7-6dfc99304744`; ops first (table, start action).
 - **Tests changed on purpose:** counts of tables, flags, revisions and jobs; the routed Techpilot mail now ends with `switched_off`, not `no_parser`.
 - **Owner:** OWNER-TASKS C25. **Not checked:** a real Techpilot mail, its links and sender; the offer form of Techpilot (which fields it has).
 
@@ -410,7 +456,7 @@ What holds only together:
 - **Not checked:** a live answer and live questions of the model, the real Turnstile widget, a real screen reader, the texts in 13 languages by a native speaker.
 - **Tests changed on purpose:** lists of tables, flags, jobs, prompts and endpoints; `GET /api/chat` is now an address; contact tests choose the text first;
   a page now reads one more flag from KV.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `34e86a98`, site `32e627ca-1d53-42a4-90b7-6dfc99304744`; ops first, then site.
 - **Owner:** `OWNER-TASKS.md` C19, steps 6 to 8.
 
 ### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6

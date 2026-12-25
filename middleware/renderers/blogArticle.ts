@@ -25,6 +25,8 @@ interface RenderArticleInput {
   authorName?: string | null;
   /** The article's translation id: the service sub-pages that list it as related get a link in the CTA block. */
   translationId?: string | null;
+  /** The one live calculator of the topic (middleware/tools/articles.ts), a line in the CTA block (roadmap WP 10.4). */
+  tool?: { label: string; name: string; href: string } | null;
 }
 
 /**
@@ -37,7 +39,7 @@ interface RenderArticleInput {
 export function renderArticleFromRow(input: RenderArticleInput): string {
   const {
     lang, title, content, featuredImage, featuredImageAlt,
-    createdAt, updatedAt, blogIndexPath, category = null, related = [], authorName = null, translationId = null,
+    createdAt, updatedAt, blogIndexPath, category = null, related = [], authorName = null, translationId = null, tool = null,
   } = input;
 
   const homeLabel = t(lang, 'home', 'Home');
@@ -101,10 +103,12 @@ ${sources.map((x) => `        <li>${x.publisher ? `${escapeHtml(x.publisher)}, `
     : [];
   const subLine = subLinks.length > 0 ? `      <p class="article-services">${escapeHtml(extras.relatedServices)}: ${subLinks.join(', ')}</p>
 ` : '';
+  const toolLine = tool ? `      <p class="article-services">${escapeHtml(tool.label)}: <a href="${tool.href}">${escapeHtml(tool.name)}</a></p>
+` : '';
   const ctaHtml = `    <aside class="article-cta">
       <h2>${escapeHtml(cta.heading)}</h2>
       <p>${escapeHtml(cta.text)}</p>
-${subLine}      <p><a href="${localizedPath(lang, 'quote')}">${escapeHtml(cta.button)}</a></p>
+${subLine}${toolLine}      <p><a href="${localizedPath(lang, 'quote')}">${escapeHtml(cta.button)}</a></p>
     </aside>
 `;
   const topicLine = category && categoryName
