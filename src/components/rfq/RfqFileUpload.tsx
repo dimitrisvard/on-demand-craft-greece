@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Upload, X, CheckCircle, Loader2 } from 'lucide-react';
 import { useToast } from '../../hooks/use-toast';
 import { Button } from '../../components/ui/button';
-import { preparedForUpload, SKETCH_EXTENSIONS } from '../../lib/pictures';
+import { preparedForUpload, SKETCH_EXTENSIONS, uniqueNames } from '../../lib/pictures';
 import { useSiteFlag } from '../../lib/siteFlags';
-import { uploadRfqFile } from '../../utils/rfqFileStorage';
+import { getRfqFiles, uploadRfqFile } from '../../utils/rfqFileStorage';
 
 interface RfqFileUploadProps {
   rfqId: string;
@@ -34,8 +34,11 @@ const RfqFileUpload: React.FC<RfqFileUploadProps> = ({
     if (e.target.files && e.target.files.length > 0) {
       let newFiles = Array.from(e.target.files);
       if (sketches) {
-        const prepared = await preparedForUpload(newFiles);
-        newFiles = prepared.files;
+        // Busy from here on: a second choice would not know the names of this one yet.
+        setIsUploading(true);
+        const [prepared, stored] = await Promise.all([preparedForUpload(newFiles), getRfqFiles(rfqId, partId)]).finally(() => setIsUploading(false));
+        // An upload by staff replaces a stored file of the same name.
+        newFiles = uniqueNames(prepared.files, stored.map((f) => f.file_name));
         if (prepared.refused.length) {
           toast({ title: 'Not a photo', description: `${prepared.refused.join(', ')}: this file cannot be read as a photo.`, variant: 'destructive' });
         }

@@ -3,6 +3,7 @@
 // All AWS operations run server-side via /api/s3 so that AWS credentials are
 // never bundled into the browser. The public function signatures are unchanged,
 // so existing callers continue to work without modification.
+import { isPicture } from '../lib/pictures';
 import { callS3 } from './s3Api';
 
 const SCOPE = 'rfq' as const;
@@ -40,8 +41,10 @@ function putWithProgress(url: string, file: File, contentType: string, onProgres
   });
 }
 
-function presignFailure(err: unknown): UploadError {
+function presignFailure(err: unknown, file: File): UploadError {
   const text = err instanceof Error ? err.message : String(err);
+  // Pictures have a lower limit of their own (quote.sketch_upload): as JPG the photo is made smaller before it is sent.
+  if (/file_too_large/.test(text) && isPicture(file.name) && file.size <= 200 * 1024 * 1024) return new UploadError('content', 'This photo is too large. Please send it as JPG.');
   if (/file_too_large/.test(text)) return new UploadError('too_large', 'The file is larger than 200 MB.');
   if (/file_type_not_allowed/.test(text)) return new UploadError('type', 'This file type is not accepted.');
   if (/ 40[13] /.test(text) || /forbidden/.test(text)) return new UploadError('not_allowed', 'The upload was not allowed.');
@@ -65,7 +68,7 @@ export const uploadRfqFile = async (file: File, prefix: string | undefined, onPr
       size: file.size,
     });
   } catch (err) {
-    throw presignFailure(err);
+    throw presignFailure(err, file);
   }
   try {
     await putWithProgress(presigned.uploadUrl, file, contentType, onProgress);

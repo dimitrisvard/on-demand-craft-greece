@@ -27,9 +27,9 @@
 //
 // Sketches and photos (roadmap WP 2.6), only while the flag quote.sketch_upload is on; read only for a name with one of
 // PICTURE_EXTENSIONS, off after any failure:
-//   - presign-upload also allows WebP and HEIC, at most MAX_PICTURE_BYTES, and answers for every picture (staff too)
+//   - presign-upload also allows WebP and HEIC, at most MAX_CHECKED_BYTES, and answers for every picture (staff too)
 //     with the Worker's own address, which checks the content and removes position and device data (./direct-upload.ts).
-//   - presign-download of a picture in R2 answers with a link to the Worker (/api/picture/, ./checked-upload.ts).
+//   - presign-download of a picture in R2 answers with a link to the Worker (/api/picture/, ./checked-upload.ts), up to the same size.
 
 import { weakEtag } from '../../../shared/src/compat/etag';
 import type { Principal } from '../../../shared/src/http/rpc';
@@ -46,7 +46,7 @@ import {
   signedDelete,
   type S3Target,
 } from '../../../shared/src/storage/s3-presign';
-import { extensionOf, isPictureName, MAX_PICTURE_BYTES, PICTURE_EXTENSIONS } from '../../../shared/src/storage/pictures';
+import { extensionOf, isPictureName, PICTURE_EXTENSIONS } from '../../../shared/src/storage/pictures';
 import type { FileConstraints } from '../auth/constraints';
 import type { Env } from '../env';
 import { readSiteFlags } from '../site-flags';
@@ -54,6 +54,7 @@ import { articlesStore, handleArticlesR2 } from './articles-store';
 import type { ResolvedApi } from './resolve';
 import { pictureUrl } from './checked-upload';
 import { DIRECT_UPLOAD_PREFIX, signUploadClaim, type UploadClaim } from './direct-upload';
+import { MAX_CHECKED_BYTES } from './picture-memory';
 
 export interface FilesEnv {
   PRIVATE_FILES: R2Bucket;
@@ -247,7 +248,7 @@ async function presignUpload(s: Stores, scope: Scope, body: any, c: FileConstrai
     }
     if (c.maxSizeBytes !== undefined) {
       if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0) return apiError(400, 'size_required');
-      if (size > (picture ? Math.min(MAX_PICTURE_BYTES, c.maxSizeBytes) : c.maxSizeBytes)) return apiError(400, 'file_too_large');
+      if (size > (picture ? Math.min(MAX_CHECKED_BYTES, c.maxSizeBytes) : c.maxSizeBytes)) return apiError(400, 'file_too_large');
       contentLength = size;
     }
     if (c.noOverwrite && (await exists(s, scope, key))) return apiError(409, 'exists');
@@ -290,7 +291,7 @@ async function presignDownload(s: Stores, scope: Scope, body: any, c: FileConstr
   const ttl = Math.min(Number(expiresIn) || DOWNLOAD_EXPIRES_SEC, c.maxExpiresIn);
   const head = scope === 'rfq' ? await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + k) : null;
   const inR2 = head !== null;
-  if (inR2 && head.size <= MAX_PICTURE_BYTES && (await asPicture(s.env, scope, k))) {
+  if (inR2 && head.size <= MAX_CHECKED_BYTES && (await asPicture(s.env, scope, k))) {
     return handlerJson(200, { url: await pictureUrl(s.env.R2_SECRET_ACCESS_KEY.trim(), origin, k, Math.floor(Date.now() / 1000) + Math.max(1, Math.floor(ttl))) });
   }
   const url = inR2 ? await presignGet(s.r2, R2_RFQ_PREFIX + k, ttl) : await presignGet(s.legacy, k, ttl);

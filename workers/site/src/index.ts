@@ -24,7 +24,7 @@
 // Every response passes through finalise() (src/preview.ts) exactly once, here, except a 101 (the Realtime stub's
 // WebSocket upgrade), which is returned as it is. installSiteData(env) is the first statement of fetch() (Phase 7:
 // the in-process data interceptor, a no-op outside workerd).
-// Errors (every one is logged with LOG_PREFIX, the step and the path):
+// Errors (every one is logged with LOG_PREFIX, the step and the path, a signed token in it left out):
 //   - step 2 on a public sitemap URL (/sitemap*.xml): 500. On Vercel these are Function rewrites, and a crashing
 //     Function answers 5xx (FUNCTION_INVOCATION_FAILED), never the SPA shell with 200 (SEO_PARITY.md section 10.3
 //     treats a non-XML /sitemap*.xml answer as a rollback trigger);
@@ -39,6 +39,7 @@
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
+import { pathForLog } from './api/signed-claim';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
@@ -58,7 +59,7 @@ import { hasStaticFile, serveStatic } from './static';
 type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'og-card' | 'seo' | 'static';
 
 function logStepError(step: Step, request: Request, url: URL, err: unknown): void {
-  console.error(`${LOG_PREFIX} router step ${step} failed: ${request.method} ${url.pathname}`, err);
+  console.error(`${LOG_PREFIX} router step ${step} failed: ${request.method} ${pathForLog(url.pathname)}`, err);
 }
 
 function internalError(): Response {

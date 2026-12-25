@@ -12,7 +12,9 @@
 //   - The pixels are not touched and nothing is decoded: no loss, little work. What can be read in the picture stays.
 //   - HEIC addresses its data by file offset. Nothing is moved there: hidden data is overwritten in place.
 //   - A file whose structure cannot be followed is refused. It is never stored "as it is".
-//   - Runs in memory: the caller limits the size (MAX_PICTURE_BYTES) and hands its buffer over (HEIC changes it).
+//   - Runs in memory: the caller limits the size (MAX_PICTURE_BYTES) and hands its buffer over (WebP and HEIC change it).
+//   - A small file cannot cost much: neighbouring parts are kept as one piece, and parts, pieces and HEIC entries are
+//     counted (MAX_PARTS, MAX_PIECES, MAX_HEIC_ENTRIES). More than any camera or program writes is refused.
 
 export type PictureKind = 'jpeg' | 'png' | 'webp' | 'heic';
 export type ContentKind = PictureKind | 'pdf' | 'step' | 'dxf';
@@ -21,6 +23,13 @@ export type ContentKind = PictureKind | 'pdf' | 'step' | 'dxf';
 export const MAX_PICTURE_BYTES = 50 * 1024 * 1024;
 /** Largest number of pixels (the largest phone photos have 200 million); more would only harm who opens it. */
 export const MAX_PICTURE_PIXELS = 250_000_000;
+
+/** Segments or chunks one file may have (a 50 MB PNG in chunks of 1 KB has 50,000). */
+export const MAX_PARTS = 100_000;
+/** Pieces the cleaned file may consist of; an untouched run of parts is one piece. */
+export const MAX_PIECES = 4096;
+/** HEIC: boxes on one level, and places of item data (a 200 megapixel photo has about 800 tiles). */
+export const MAX_HEIC_ENTRIES = 4096;
 
 export const PICTURE_TYPES: Readonly<Record<PictureKind, string>> = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic' };
 /** Names that go through the picture check. */
@@ -43,6 +52,19 @@ function isHeic(b: Uint8Array): boolean {
   return false;
 }
 
+/** DXF as text: comments (group 999), then the first section. Line by line: a pattern over all of it can be made to run for ever. */
+function isTextDxf(head: string): boolean {
+  const lines = head.split(/\r?\n/).map((l) => l.trim());
+  let i = 0;
+  const skipBlank = () => {
+    while (lines[i] === '') i++;
+  };
+  for (skipBlank(); lines[i] === '999'; skipBlank()) i += 2;
+  if (lines[i++] !== '0') return false;
+  skipBlank();
+  return lines[i] === 'SECTION' && i + 1 < lines.length;
+}
+
 /** What a file is, from its first bytes (rules in the header). */
 export function kindOfContent(b: Uint8Array): ContentKind | null {
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
@@ -52,11 +74,41 @@ export function kindOfContent(b: Uint8Array): ContentKind | null {
   if (ascii(b, 0, 5) === '%PDF-') return 'pdf';
   const head = ascii(b, 0, 4096).replace(/^\xEF\xBB\xBF/, '');
   if (/^\s*ISO-10303-21\s*;/.test(head)) return 'step';
-  if (head.startsWith('AutoCAD Binary DXF') || /^(?:\s*999\s*\r?\n[^\r\n]*\r?\n)*\s*0\s*\r?\n\s*SECTION\s*\r?\n/.test(head)) return 'dxf';
+  if (head.startsWith('AutoCAD Binary DXF') || isTextDxf(head)) return 'dxf';
   return null;
 }
 
 class Unreadable extends Error {}
+
+/** The parts of `b` that stay, and new bytes between them, in order (limits in the header). */
+class Pieces {
+  readonly chunks: Uint8Array[] = [];
+  private from = 0;
+  private to = -1;
+  private parts = 0;
+
+  constructor(private readonly b: Uint8Array) {}
+
+  /** Call once for every part of the file, kept or not. */
+  count(): void {
+    if (++this.parts > MAX_PARTS) throw new Unreadable();
+  }
+
+  keep(from: number, to: number): void {
+    if (from === this.to) this.chunks[this.chunks.length - 1] = this.b.subarray(this.from, to);
+    else {
+      this.add(this.b.subarray(from, to));
+      this.from = from;
+    }
+    this.to = to;
+  }
+
+  add(bytes: Uint8Array): void {
+    if (this.chunks.length >= MAX_PIECES) throw new Unreadable();
+    this.chunks.push(bytes);
+    this.to = -1;
+  }
+}
 
 /** Orientation 2 to 8 of a TIFF block (Exif), or 1 for none and anything odd. */
 function orientationOf(tiff: Uint8Array): number {
@@ -97,7 +149,7 @@ const JPEG_KEEP = (m: number): boolean => isFrame(m) || m === 0xc4 || m === 0xcc
 
 function cleanJpeg(b: Uint8Array): Picture {
   const v = view(b);
-  const kept: Uint8Array[] = [];
+  const kept = new Pieces(b);
   let orientation = 1;
   let width = 0;
   let height = 0;
@@ -106,6 +158,7 @@ function cleanJpeg(b: Uint8Array): Picture {
   for (;;) {
     // To the next marker; 0xff may be repeated as filling.
     if (at >= b.length) break;
+    kept.count();
     if (b[at] !== 0xff) throw new Unreadable();
     while (b[at] === 0xff) at++;
     const marker = b[at++];
@@ -128,9 +181,9 @@ function cleanJpeg(b: Uint8Array): Picture {
       if (orientation === 1) orientation = orientationOf(body.subarray(6));
     } else if (marker === 0xe0 && ascii(body, 0, 5) === 'JFIF\0' && body.length >= 12) {
       // Without the preview that may follow.
-      kept.push(new Uint8Array([0xff, 0xe0, 0, 16, ...body.subarray(0, 12), 0, 0]));
+      kept.add(new Uint8Array([0xff, 0xe0, 0, 16, ...body.subarray(0, 12), 0, 0]));
     } else if (JPEG_KEEP(marker) || (marker === 0xe2 && ascii(body, 0, 12) === 'ICC_PROFILE\0') || (marker === 0xee && ascii(body, 0, 5) === 'Adobe')) {
-      kept.push(new Uint8Array([0xff, marker]), b.subarray(at, end));
+      kept.keep(at - 2, end);
     }
     at = end;
     if (marker !== 0xda) continue;
@@ -146,39 +199,66 @@ function cleanJpeg(b: Uint8Array): Picture {
       at = m === 0 || (m >= 0xd0 && m <= 0xd7) ? next + 2 : m === 0xff ? next + 1 : next;
       if (at === next) break;
     }
-    kept.push(b.subarray(end, at));
+    kept.keep(end, at);
   }
   if (scans === 0 || width === 0) throw new Unreadable();
   const exif = orientation === 1 ? [] : [new Uint8Array([0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0]), tiffWith(orientation)];
-  return { width, height, turned: orientation !== 1, chunks: [new Uint8Array([0xff, 0xd8]), ...exif, ...kept, new Uint8Array([0xff, 0xd9])] };
+  return { width, height, turned: orientation !== 1, chunks: [new Uint8Array([0xff, 0xd8]), ...exif, ...kept.chunks, new Uint8Array([0xff, 0xd9])] };
 }
 
 const PNG_KEEP = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'sBIT', 'bKGD', 'pHYs', 'acTL', 'fcTL', 'fdAT']);
 
+/** CRC-32 as a PNG chunk has it. */
+function crc32(bytes: Uint8Array): number {
+  let c = 0xffffffff;
+  for (const x of bytes) {
+    c ^= x;
+    for (let i = 0; i < 8; i++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+  }
+  return ~c >>> 0;
+}
+
+/** The eXIf chunk of a PNG that says the orientation and nothing else. */
+function pngOrientation(orientation: number): Uint8Array {
+  const tiff = tiffWith(orientation);
+  const out = new Uint8Array(12 + tiff.length);
+  out.set([0, 0, 0, tiff.length, 0x65, 0x58, 0x49, 0x66]);
+  out.set(tiff, 8);
+  view(out).setUint32(8 + tiff.length, crc32(out.subarray(4, 8 + tiff.length)));
+  return out;
+}
+
+/** End of the signature and the chunk IHDR (always 13 bytes long). */
+const PNG_HEAD = 33;
+
 function cleanPng(b: Uint8Array): Picture {
   const v = view(b);
-  if (b.length < 45 || ascii(b, 12, 4) !== 'IHDR') throw new Unreadable();
-  const chunks = [b.subarray(0, 8)];
+  if (b.length < 45 || v.getUint32(8) !== 13 || ascii(b, 12, 4) !== 'IHDR') throw new Unreadable();
+  const kept = new Pieces(b);
+  let orientation = 1;
   let data = false;
-  for (let at = 8; ; ) {
+  for (let at = PNG_HEAD; ; ) {
+    kept.count();
     if (at + 12 > b.length) throw new Unreadable();
     const end = at + 12 + v.getUint32(at);
     if (end > b.length) throw new Unreadable();
     const type = ascii(b, at + 4, 4);
     if (type === 'IDAT') data = true;
-    if (PNG_KEEP.has(type)) chunks.push(b.subarray(at, end));
+    if (type === 'eXIf' && orientation === 1) orientation = orientationOf(b.subarray(at + 8, end - 4));
+    if (PNG_KEEP.has(type)) kept.keep(at, end);
     if (type === 'IEND') break;
     at = end;
   }
   if (!data) throw new Unreadable();
-  return { width: v.getUint32(16), height: v.getUint32(20), turned: false, chunks };
+  const exif = orientation === 1 ? [] : [pngOrientation(orientation)];
+  return { width: v.getUint32(16), height: v.getUint32(20), turned: orientation !== 1, chunks: [b.subarray(0, PNG_HEAD), ...exif, ...kept.chunks] };
 }
 
 const WEBP_KEEP = new Set(['VP8X', 'ICCP', 'ANIM', 'ANMF', 'ALPH', 'VP8 ', 'VP8L']);
 
 function cleanWebp(b: Uint8Array): Picture {
   const v = view(b);
-  const kept: Uint8Array[] = [];
+  const kept = new Pieces(b);
   let header: Uint8Array | null = null;
   let orientation = 1;
   let width = 0;
@@ -186,6 +266,7 @@ function cleanWebp(b: Uint8Array): Picture {
   let data = false;
   const riffEnd = Math.min(b.length, 8 + v.getUint32(4, true));
   for (let at = 12; at + 8 <= riffEnd; ) {
+    kept.count();
     const type = ascii(b, at, 4);
     const size = v.getUint32(at + 4, true);
     const body = b.subarray(at + 8, at + 8 + size);
@@ -195,7 +276,7 @@ function cleanWebp(b: Uint8Array): Picture {
       header = b.slice(at, at + 8 + size);
       width = 1 + (body[4] | (body[5] << 8) | (body[6] << 16));
       height = 1 + (body[7] | (body[8] << 8) | (body[9] << 16));
-      kept.push(header);
+      kept.add(header);
     } else if (type === 'EXIF') {
       orientation = orientationOf(ascii(body, 0, 6) === 'Exif\0\0' ? body.subarray(6) : body);
     } else if (WEBP_KEEP.has(type)) {
@@ -208,8 +289,10 @@ function cleanWebp(b: Uint8Array): Picture {
         height = 1 + ((bits >>> 14) & 0x3fff);
       }
       if (type !== 'ICCP' && type !== 'ANIM' && type !== 'ALPH') data = true;
-      kept.push(b.subarray(at, at + 8 + size));
-      if (size % 2) kept.push(new Uint8Array(1));
+      // The filling byte behind an odd length says nothing: always 0, also where the file ends without it.
+      if (size % 2 && next <= b.length) b[next - 1] = 0;
+      kept.keep(at, Math.min(next, b.length));
+      if (next > b.length) kept.add(new Uint8Array(1));
     }
     at = next;
   }
@@ -219,12 +302,12 @@ function cleanWebp(b: Uint8Array): Picture {
     if (orientation !== 1) {
       header[8] |= 0x08;
       const tiff = tiffWith(orientation);
-      kept.push(new Uint8Array([0x45, 0x58, 0x49, 0x46, tiff.length, 0, 0, 0]), tiff);
+      kept.add(new Uint8Array([0x45, 0x58, 0x49, 0x46, tiff.length, 0, 0, 0, ...tiff]));
     }
   }
   const riff = b.slice(0, 12);
-  view(riff).setUint32(4, 4 + kept.reduce((n, c) => n + c.length, 0), true);
-  return { width, height, turned: orientation !== 1, chunks: [riff, ...kept] };
+  view(riff).setUint32(4, 4 + kept.chunks.reduce((n, c) => n + c.length, 0), true);
+  return { width, height, turned: orientation !== 1, chunks: [riff, ...kept.chunks] };
 }
 
 // ----- HEIC (ISO base media file: boxes in boxes) -----
@@ -247,7 +330,7 @@ function boxes(b: Uint8Array, from: number, to: number): Box[] {
       size = v.getUint32(at + 8) * 2 ** 32 + v.getUint32(at + 12);
       body = at + 16;
     } else if (size === 0) size = to - at;
-    if (size < body - at || at + size > to) throw new Unreadable();
+    if (size < body - at || at + size > to || out.length >= MAX_HEIC_ENTRIES) throw new Unreadable();
     out.push({ type: ascii(b, at + 4, 4), start: at, body, end: at + size });
     at += size;
   }
@@ -300,6 +383,8 @@ function itemPlaces(b: Uint8Array, iloc: Box): Array<{ id: number; inMeta: boole
     if (method > 1 || short() !== 0) throw new Unreadable(); // data of another item, or in another file
     const base = uint(width(4));
     const extents = short();
+    // An extent may take no byte in the file at all, so the size of the file does not limit their number.
+    if (out.length + extents > MAX_HEIC_ENTRIES) throw new Unreadable();
     for (let e = 0; e < extents; e++) {
       if (version > 0) uint(width(0));
       const offset = base + uint(width(12));
@@ -387,14 +472,18 @@ export function cleanPicture(bytes: Uint8Array): CleanPicture {
   }
 }
 
-/** A body that sends the pieces without joining them. */
-export function pictureBody(chunks: readonly Uint8Array[]): ReadableStream<Uint8Array> {
+/** A body that sends the pieces without joining them; `done` runs when all are sent or nobody reads on. */
+export function pictureBody(chunks: readonly Uint8Array[], done?: () => void): ReadableStream<Uint8Array> {
   let i = 0;
   return new ReadableStream<Uint8Array>({
     pull(controller) {
       if (i < chunks.length) controller.enqueue(chunks[i++]);
-      else controller.close();
+      else {
+        controller.close();
+        done?.();
+      }
     },
+    cancel: () => done?.(),
   });
 }
 

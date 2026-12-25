@@ -114,9 +114,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
 - **An upload the Worker checks (WP 10.1, 10.6, 10.7) = `storeChecked(bucket, { key, bytes, accept, overwrite? })`**
   (`workers/site/src/api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
-  file; 415 `content_not_accepted`, 413, 409. The caller decides who, how much and where. Link to a stored picture:
+  file; 415 `content_not_accepted`, 413, 409. The caller decides who, how much and where, and reads the bytes with `takeMemory()`
+  and `readBody()` (`api/picture-memory.ts`: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
   `pictureUrl()`, answered at `/api/picture/<token>` (cleaned again, nosniff, sandbox; HEIC and others as a download). Any other
-  signed token in an address: `signClaim(label, ...)` / `verifyClaim()` in `api/signed-claim.ts`, one label per use.
+  signed token in an address: `signClaim(label, ...)` / `verifyClaim()` in `api/signed-claim.ts`, one label per use;
+  add its path to `pathForLog()` there, so that no log line holds the token.
 - In React: `preparedForUpload(files)` and `uniqueNames()` (`src/lib/pictures.ts`; the converter loads only with a photo),
   `uploadRfqFile()`, and `<PictureThumb file fallback>` (`src/components/rfq/`) for a stored picture.
 - An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
@@ -175,7 +177,10 @@ What visitors can see without a switch; newest last.
   sketch are enough to start." WebP and HEIC are accepted besides JPG and PNG. Photos show as pictures in the form, dashboard and portal,
   never in the 3D viewer.
 - **Check on the server:** with the flag on every picture goes through our Worker, which decides by the bytes. SVG, HTML and
-  anything else that is not JPEG, PNG, WebP or HEIC is refused, whatever its name. Limit 50 MB, as the form says.
+  anything else that is not JPEG, PNG, WebP or HEIC is refused, whatever its name. The form takes 50 MB as before and
+  makes photos above 7 MB smaller; the Worker reads at most 20 MB (a larger HEIC that the browser cannot show is refused: "send it as JPG").
+- **Protection of the Worker:** pictures share 40 MB of memory per isolate, more wait 8 s and then get 503; crafted files with
+  millions of empty parts are refused; no log line holds the token of an upload or a picture.
 - **Position, device, time:** removed **before the file is stored**, so no reader, copy or backup ever has them. Colour profile and
   orientation stay; pixels are untouched. Pictures are cleaned again when shown (older and e-mailed photos), also on the partner cost page.
 - **HEIC:** Safari 17 and later converts it to JPEG before the upload. No other browser can read it: there it is stored as HEIC, offered as a
@@ -187,7 +192,7 @@ What visitors can see without a switch; newest last.
   data API stubbed. Flag off: same accept lists in browser and server, same HTML from the renderers.
 - **Not checked:** a real iPhone or Android phone, Safari (no WebKit here) and so the HEIC conversion, real photos of phones, a real
   model answer. The portal and request pages were only type-checked; their thumbnail component is tested.
-- **Limits:** TIFF, GIF and ZIP files keep their hidden data, as today. Pictures still only in the old AWS store or above 50 MB are
+- **Limits:** TIFF, GIF and ZIP files keep their hidden data, as today. Pictures still only in the old AWS store or above 20 MB are
   served as before.
 - **Flag:** `quote.sketch_upload` off. **Migration:** 0323 (flag row). **Deploy:** pending; either order (without the row the flag is off).
 - **Tests changed on purpose:** counts of flags and revisions.

@@ -1,12 +1,15 @@
 // Sketches and photos at the site Worker (roadmap WP 2.6, quote.sketch_upload): what may be uploaded, the check of the
 // content, the link that shows a picture, and the texts in the Worker's HTML. Secrets are built at run time.
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sample } from '../../shared/test/helpers/pictures';
 import { handleFiles, type FilesEnv } from '../src/api/files';
 import type { ResolvedApi } from '../src/api/resolve';
 import { handlePicture, PICTURE_KINDS, pictureUrl, storeChecked } from '../src/api/checked-upload';
 import { handleDirectUpload, signUploadClaim } from '../src/api/direct-upload';
+import { MAX_CHECKED_BYTES, MEMORY_BUDGET, readBody, takeMemory } from '../src/api/picture-memory';
+import { pathForLog } from '../src/api/signed-claim';
+import worker from '../src/index';
 import { UPLOAD_EXTENSIONS, type FileConstraints } from '../src/auth/constraints';
 import { renderSimplePage } from '../../../middleware/renderers/simplePage';
 import { renderServiceDetail } from '../../../middleware/renderers/serviceDetail';
@@ -89,7 +92,8 @@ describe('what may be uploaded', () => {
       expect(r.body.uploadUrl).toMatch(/^\/api\/upload\//);
       expect(r.body.fallbackUrl).toBe(r.body.uploadUrl);
     }
-    expect((await upload('a.jpg', true, { size: 52_428_801 })).body).toEqual({ error: 'file_too_large' });
+    expect((await upload('a.jpg', true, { size: MAX_CHECKED_BYTES + 1 })).body).toEqual({ error: 'file_too_large' });
+    expect((await upload('a.jpg', true, { size: MAX_CHECKED_BYTES })).status).toBe(200);
     flagReads = 0;
     for (const name of ['a.svg', 'a.html', 'a.gif']) expect((await upload(name, true)).status).toBe(400);
     expect(new URL((await upload('a.step', true)).body.uploadUrl).host).toContain('r2.cloudflarestorage.com');
@@ -169,6 +173,97 @@ describe('the link that shows a picture', () => {
     expect(await handlePicture(new Request(`${ORIGIN}/api/picture/${token}`), env(true))).toBeNull();
     expect(await handlePicture(new Request(`${ORIGIN}/api/picture/x.y`), env(true))).toBeNull();
     expect((await show('RFQ-1/gone.jpg'))?.status).toBe(404);
+  });
+});
+
+describe('memory and failures', () => {
+  // Views above were not read to their end: their places have run out here.
+  beforeEach(async () => {
+    vi.useFakeTimers({ now: Date.now() + 1_000_000 });
+    (await takeMemory(0, 0))?.();
+    vi.useRealTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  const claim = (o: object = {}) => signUploadClaim(SECRET, { k: 'RFQ-1/a.jpg', t: 'image/jpeg', l: null, e: 9_999_999_999, p: 1, ...o });
+  const request = (token: string, body: BodyInit, length: number) =>
+    new Request(`${ORIGIN}/api/upload/${token}`, { method: 'PUT', body, headers: { 'content-type': 'image/jpeg', 'content-length': String(length) }, duplex: 'half' } as RequestInit);
+
+  it('one budget for all pictures; a place comes back when it is released, or by itself', async () => {
+    const first = await takeMemory(MEMORY_BUDGET - 10, 0);
+    expect(first).not.toBeNull();
+    expect(await takeMemory(11, 0)).toBeNull();
+    (await takeMemory(10, 0))?.();
+    const waiting = takeMemory(20, 1000);
+    first?.();
+    expect(await waiting).not.toBeNull();
+    vi.useFakeTimers({ now: Date.now() + 200_000 });
+    const all = await takeMemory(MEMORY_BUDGET, 0);
+    expect(all).not.toBeNull();
+    all?.();
+  });
+
+  it('no room: 503 for an upload and a view, and the body is not read', async () => {
+    bucket.objects.set('rfq/RFQ-1/b.jpg', { bytes: sample('jpeg') });
+    const url = await pictureUrl(SECRET, ORIGIN, 'RFQ-1/b.jpg', 9_999_999_999);
+    const all = await takeMemory(MEMORY_BUDGET, 0);
+    // The clock stays real: only the pauses are skipped.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const upload = handleDirectUpload(request(await claim(), sample('jpeg'), sample('jpeg').length), env(true));
+    const view = handlePicture(new Request(url), env(true));
+    let answers: Array<Response | null> | undefined;
+    void Promise.all([upload, view]).then((x) => (answers = x));
+    while (!answers) await vi.advanceTimersByTimeAsync(500);
+    expect(answers.map((x) => x?.status)).toEqual([503, 503]);
+    vi.useRealTimers();
+    all?.();
+    const ok = (await handlePicture(new Request(url), env(true))) as Response;
+    expect(ok.status).toBe(200);
+    await ok.arrayBuffer();
+    // Everything is given back, also after a view that nobody reads to its end.
+    await ((await handlePicture(new Request(url), env(true))) as Response).body?.cancel();
+    const again = await takeMemory(MEMORY_BUDGET, 0);
+    expect(again).not.toBeNull();
+    again?.();
+  });
+
+  it('an address used again is refused before the body is read', async () => {
+    bucket.objects.set('rfq/RFQ-1/a.jpg', { bytes: sample('jpeg') });
+    const req = request(await claim(), sample('jpeg'), sample('jpeg').length);
+    expect((await handleDirectUpload(req, env(true))).status).toBe(409);
+    expect(req.bodyUsed).toBe(false);
+  });
+
+  it('readBody: exactly the size, in time', async () => {
+    const body = (...parts: number[][]) => new ReadableStream<Uint8Array>({ start: (c) => (parts.forEach((p) => c.enqueue(new Uint8Array(p))), c.close()) });
+    expect(await readBody(body([1, 2], [3]), 3)).toEqual(new Uint8Array([1, 2, 3]));
+    expect(await readBody(body([1, 2]), 3)).toBeNull();
+    expect(await readBody(body([1, 2], [3, 4]), 3)).toBeNull();
+    expect(await readBody(new ReadableStream(), 3, 20)).toBeNull();
+  });
+
+  it('a store or a client that fails gets an answer, and no log line holds the token', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const broken = { ...env(true), PRIVATE_FILES: { get: async () => Promise.reject(new Error('down')), head: async () => Promise.reject(new Error('down')) } } as never;
+    const url = await pictureUrl(SECRET, ORIGIN, 'RFQ-1/a.jpg', 9_999_999_999);
+    expect((await handlePicture(new Request(url), broken))?.status).toBe(503);
+    const cut = new ReadableStream({ pull: (c) => c.error(new Error('client disconnected')) });
+    expect((await handleDirectUpload(request(await claim(), cut, 100), env(true))).status).toBe(400);
+    // What still fails goes through the router's error line.
+    const token = await claim();
+    const res = await worker.fetch(request(token, sample('jpeg'), 10) as never, broken, { waitUntil: () => undefined } as never);
+    expect(res.status).toBe(500);
+    const lines = JSON.stringify(error.mock.calls);
+    expect(lines).toContain('PUT /api/upload/<token>');
+    expect(lines).not.toContain(token.slice(0, 20));
+    expect(pathForLog('/api/picture/abc.def')).toBe('/api/picture/<token>');
+    expect(pathForLog('/api/track')).toBe('/api/track');
+  });
+
+  it('a token that cannot be decoded is refused', async () => {
+    expect((await handleDirectUpload(request('%E0%A4%A', 'x', 1), env(true))).status).toBe(403);
   });
 });
 

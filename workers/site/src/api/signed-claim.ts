@@ -1,6 +1,7 @@
 // Signed, short-lived tokens in an address of this Worker: <base64url JSON claim>.<base64url HMAC-SHA256>. Used by the
 // upload fallback (./direct-upload.ts) and the links to uploaded pictures (./checked-upload.ts). A claim is readable, not
-// secret; nobody can change it or make one.
+// secret; nobody can change it or make one. Whoever has the address has the right, so no log line holds a token: write a
+// path with pathForLog().
 
 const enc = new TextEncoder();
 
@@ -29,6 +30,9 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
+
+/** A path for a log line, without the token of an upload or a picture. */
+export const pathForLog = (pathname: string): string => pathname.replace(/^(\/+api\/+(?:upload|picture)\/).+$/is, '$1<token>');
 
 /** `<payload>.<mac>` of a claim; `label` keeps the tokens of one use out of every other. */
 export async function signClaim(label: string, secret: string, claim: object): Promise<string> {

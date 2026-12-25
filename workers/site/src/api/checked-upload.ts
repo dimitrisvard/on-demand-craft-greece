@@ -1,11 +1,13 @@
 // Files the Worker reads before it stores or shows them (roadmap WP 2.6, flag quote.sketch_upload).
 //
 //   storeChecked(bucket, { key, bytes, accept, overwrite? })   decides the kind from the bytes, removes the hidden data of
-//        a photo and writes the object with the content type of that kind. The one way in for uploads of a new page or
+//        a photo and writes the object with the content type of that kind. The caller reads the bytes with ./picture-memory.ts
+//        (takeMemory, readBody), as ./direct-upload.ts does. The one way in for uploads of a new page or
 //        endpoint that takes sketches, photos, drawings or CAD files (WP 10.1, 10.6, 10.7); the caller has checked who may
 //        upload, how much and where.
 //   pictureUrl(secret, origin, key, expires)                    a link to one stored picture, GET /api/picture/<token>
-//   handlePicture(request, env)                                 answers it; null for a wrong or expired token
+//   handlePicture(request, env)                                 answers it; null for a wrong or expired token; 503 when
+//        the store does not answer or too many pictures are open
 //
 // Rules
 //   - Position, device and time leave a photo BEFORE it is stored, so nobody and no copy or backup ever has them.
@@ -13,9 +15,10 @@
 //     staff, lose their hidden data on this way as well.
 //   - The link answers with a type fixed by the bytes, nosniff and a sandbox policy. HEIC, which most browsers do not
 //     show, and everything that is not a picture is an attachment.
-//   - Nothing here logs a key, a token or a name.
+//   - Nothing here logs a key, a token or a name; the router leaves the token out of its own error line.
 
-import { cleanPicture, kindOfContent, MAX_PICTURE_BYTES, pictureBody, PICTURE_TYPES, type ContentKind, type PictureKind } from '../../../shared/src/storage/pictures';
+import { cleanPicture, kindOfContent, pictureBody, PICTURE_TYPES, type ContentKind, type PictureKind } from '../../../shared/src/storage/pictures';
+import { MAX_CHECKED_BYTES, readBody, takeMemory } from './picture-memory';
 import { signClaim, verifyClaim } from './signed-claim';
 
 export const PICTURE_PATH = '/api/picture/';
@@ -96,16 +99,22 @@ export async function handlePicture(
   if ((request.method !== 'GET' && request.method !== 'HEAD') || !env.PRIVATE_FILES || !env.R2_SECRET_ACCESS_KEY) return null;
   const claim = await verifyClaim<PictureClaim>(LABEL, env.R2_SECRET_ACCESS_KEY.trim(), new URL(request.url).pathname.slice(PICTURE_PATH.length), nowSec);
   if (!claim || typeof claim.k !== 'string') return null;
-  const gone = () => new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-  const object = await env.PRIVATE_FILES.get(`rfq/${claim.k}`);
-  if (!object) return gone();
-  if (object.size > MAX_PICTURE_BYTES) {
-    await object.body.cancel();
-    return gone();
+  const none = (status: 404 | 503) => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
+  const object = await env.PRIVATE_FILES.get(`rfq/${claim.k}`).catch(() => undefined);
+  if (!object) return none(object === null ? 404 : 503);
+  const release = object.size > MAX_CHECKED_BYTES ? null : await takeMemory(object.size);
+  if (!release) {
+    await object.body.cancel().catch(() => undefined);
+    return none(object.size > MAX_CHECKED_BYTES ? 404 : 503);
   }
-  const bytes = new Uint8Array(await object.arrayBuffer());
+  const bytes = await readBody(object.body, object.size);
+  if (!bytes) {
+    release();
+    return none(503);
+  }
   const picture = cleanPicture(bytes);
   const headers = pictureHeaders(picture.ok ? picture.kind : null, claim.k.slice(claim.k.lastIndexOf('/') + 1));
   const size = picture.ok ? picture.size : bytes.length;
-  return new Response(request.method === 'HEAD' ? null : pictureBody(picture.ok ? picture.chunks : [bytes]), { headers: { ...headers, 'Content-Length': String(size) } });
+  if (request.method === 'HEAD') release();
+  return new Response(request.method === 'HEAD' ? null : pictureBody(picture.ok ? picture.chunks : [bytes], release), { headers: { ...headers, 'Content-Length': String(size) } });
 }

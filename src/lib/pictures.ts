@@ -19,15 +19,18 @@ export async function preparedForUpload(files: File[]): Promise<{ files: File[];
   return module ? module.preparePictures(files, isPicture) : { files, refused: [] };
 }
 
+/** The name a file is stored under, as far as two names meet there: api/files.ts sanitizeName(), so "ä.jpg" is "ö.jpg". */
+const storedAs = (name: string): string => name.replace(/[^a-zA-Z0-9.-]/g, '_').toLowerCase();
+
 /** Phones call every new photo image.jpg: a second file of the same name in one folder gets a number. */
 export function uniqueNames(files: File[], taken: readonly string[]): File[] {
-  const used = new Set(taken.map((n) => n.toLowerCase()));
+  const used = new Set(taken.map(storedAs));
   return files.map((f) => {
     const dot = f.name.lastIndexOf('.');
     const [base, ext] = dot > 0 ? [f.name.slice(0, dot), f.name.slice(dot)] : [f.name, ''];
     let name = f.name;
-    for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base}-${n}${ext}`;
-    used.add(name.toLowerCase());
+    for (let n = 2; used.has(storedAs(name)); n++) name = `${base}-${n}${ext}`;
+    used.add(storedAs(name));
     return name === f.name ? f : new File([f], name, { type: f.type });
   });
 }

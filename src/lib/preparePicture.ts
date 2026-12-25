@@ -9,12 +9,15 @@
 //     HEIC: accepted, stored and offered as a download. A decoder would be more than a megabyte and is under the LGPL.
 //   - A photo lying on its side is turned, and one that is too large for the reading of drawings is made smaller, as JPEG.
 //     When the browser cannot do it, the photo stays as it is.
+//   - One that is still larger than the server reads (MAX_SENT_BYTES) is refused: a huge HEIC this browser cannot show.
 //   - The name gets the ending of what the file really is.
 import { cleanPicture, type PictureKind } from '../../workers/shared/src/storage/pictures';
 
 /** Limits of the reading (workers/ops/src/rfq-suggest/read.ts): 8,000 pixels a side, 9.5 MB as base64. */
 export const MAX_SIDE = 8000;
 export const MAX_READ_BYTES = 7_000_000;
+/** The server's limit for a picture (workers/site/src/api/picture-memory.ts, MAX_CHECKED_BYTES). */
+export const MAX_SENT_BYTES = 20 * 1024 * 1024;
 /** Safari on iPhones draws at most 16.7 million pixels. */
 export const MAX_DRAWN_PIXELS = 16_000_000;
 
@@ -64,6 +67,7 @@ export async function preparePicture(file: File): Promise<File | null> {
   const clean = new Blob(picture.chunks as BlobPart[], { type: picture.type });
   const large = Math.max(picture.width, picture.height) > MAX_SIDE || clean.size > MAX_READ_BYTES;
   const drawn = picture.kind === 'heic' || picture.turned || large ? await redraw(clean) : null;
+  if ((drawn ?? clean).size > MAX_SENT_BYTES) return null;
   const kind = drawn ? 'jpeg' : picture.kind;
   return new File([drawn ?? clean], pictureName(file.name, kind), { type: drawn ? 'image/jpeg' : picture.type });
 }

@@ -10,8 +10,10 @@ import { resetSiteFlags } from '@/lib/siteFlags';
 import { isPicture, preparedForUpload, uniqueNames } from '@/lib/pictures';
 import { drawnSize, MAX_DRAWN_PIXELS, MAX_SIDE, pictureName, preparePicture } from '@/lib/preparePicture';
 import StepPartDetails, { ACCEPTED_EXTENSIONS } from '@/components/quote-form/steps/StepPartDetails';
+import RfqFileUpload from '@/components/rfq/RfqFileUpload';
 import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { uploadRfqFile, UploadError } from '@/utils/awsS3Storage';
+import { supabaseMock } from './mocks/supabase-client';
 import { sample } from '../../workers/shared/test/helpers/pictures';
 
 let mounted: Mounted | null = null;
@@ -22,6 +24,7 @@ beforeEach(() => {
 afterEach(async () => {
   await mounted?.unmount();
   mounted = null;
+  supabaseMock.reset();
   vi.unstubAllGlobals();
 });
 
@@ -71,6 +74,32 @@ describe('the quote form', () => {
     expect(c.textContent).toContain('we cannot read this file as a photo');
   });
 
+  it('flag on: two photos ready at the same time are both added, to the list and to one part', async () => {
+    flags(true);
+    const c = await form();
+    const input = c.querySelector('input[type="file"]') as HTMLInputElement;
+    const add = (target: HTMLInputElement, name: string) => {
+      Object.defineProperty(target, 'files', { value: [file(name, sample('png'))], configurable: true });
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    await act(async () => {
+      add(input, 'one.png');
+      add(input, 'two.png');
+    });
+    await settle();
+    expect(c.querySelectorAll('article').length).toBe(2);
+    expect(c.textContent).toContain('one.png');
+    expect(c.textContent).toContain('two.png');
+    const part = c.querySelector('article input[type="file"]') as HTMLInputElement;
+    await act(async () => {
+      add(part, 'image.png');
+      add(part, 'image.png');
+    });
+    await settle();
+    expect(c.textContent).toContain('image.png');
+    expect(c.textContent).toContain('image-2.png');
+  });
+
   it('flag on: a CAD file keeps the 3D preview', async () => {
     flags(true);
     const c = await form();
@@ -98,12 +127,32 @@ describe('preparing a photo', () => {
     expect(big.width * big.height).toBeLessThanOrEqual(MAX_DRAWN_PIXELS);
     expect([pictureName('a.heic', 'jpeg'), pictureName('a.JPEG', 'jpeg'), pictureName('.heic', 'jpeg')]).toEqual(['a.jpg', 'a.JPEG', 'photo.jpg']);
     expect(uniqueNames([file('image.jpg'), file('image.jpg')], ['Image.jpg']).map((f) => f.name)).toEqual(['image-2.jpg', 'image-3.jpg']);
+    // Both are stored as "_.jpg".
+    expect(uniqueNames([file('\u00e4.jpg'), file('\u00f6.jpg')], []).map((f) => f.name)).toEqual(['\u00e4.jpg', '\u00f6-2.jpg']);
     expect(['a.JPG', 'a.heic'].every(isPicture) && !isPicture('a.svg') && !isPicture('a.tif')).toBe(true);
   });
 
   it('a refusal by the server says why', async () => {
     stubFetch((call) => (call.url.startsWith('/api/upload/') ? jsonResponse(415, { error: 'content_not_accepted' }) : jsonResponse(200, { uploadUrl: '/api/upload/t', fallbackUrl: '/api/upload/t', key: 'k' })));
     await expect(uploadRfqFile(file('a.jpg'), 'p')).rejects.toMatchObject({ reason: 'content' } satisfies Partial<UploadError>);
+  });
+});
+
+describe('the upload box for staff', () => {
+  it('flag on: a photo never takes the name of a stored one', async () => {
+    supabaseMock.tableRows = [{ file_name: 'image.png' }];
+    const { calls } = flags(true, (url) => {
+      if (url.startsWith('/api/upload/')) return jsonResponse(200, {});
+      return jsonResponse(200, { uploadUrl: '/api/upload/t', fallbackUrl: '/api/upload/t', key: 'k' });
+    });
+    mounted = await render(createElement(RfqFileUpload, { rfqId: 'r1' }));
+    await flush();
+    await choose(mounted.container, [file('image.png', sample('png')), file('image.png', sample('png'))]);
+    await settle();
+    const sent = JSON.stringify(calls);
+    expect(sent).toContain('image-2.png');
+    expect(sent).toContain('image-3.png');
+    expect(sent).not.toContain('image.png');
   });
 });
 

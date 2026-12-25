@@ -14,11 +14,11 @@
 //
 // A sketch or photo (roadmap WP 2.6, quote.sketch_upload on) comes here at once and not to R2's own address, because
 // the Worker has to read it: its claim has p: 1, the bytes decide what it is, its hidden data is removed, and only then
-// it is stored (./checked-upload.ts). 415 content_not_accepted for everything that is not a picture. o: 1 lets staff
+// it is stored (./checked-upload.ts). At most MAX_CHECKED_BYTES, and only while there is room (./picture-memory.ts), else 503. 415 content_not_accepted for everything that is not a picture. o: 1 lets staff
 // replace a file, as their presigned URLs do.
 
-import { MAX_PICTURE_BYTES } from '../../../shared/src/storage/pictures';
 import { PICTURE_KINDS, storeChecked } from './checked-upload';
+import { MAX_CHECKED_BYTES, readBody, takeMemory } from './picture-memory';
 import { signClaim, verifyClaim } from './signed-claim';
 
 export const DIRECT_UPLOAD_PREFIX = '/api/upload/';
@@ -63,7 +63,8 @@ function json(status: number, body: unknown): Response {
 export async function handleDirectUpload(request: Request, env: DirectUploadEnv, nowSec = Math.floor(Date.now() / 1000)): Promise<Response> {
   if (request.method !== 'PUT') return json(405, { error: 'method_not_allowed' });
   if (!env.PRIVATE_FILES || !env.R2_SECRET_ACCESS_KEY) return json(500, { error: 'not_configured' });
-  const token = decodeURIComponent(new URL(request.url).pathname.slice(DIRECT_UPLOAD_PREFIX.length));
+  // A token has no character that is ever escaped.
+  const token = new URL(request.url).pathname.slice(DIRECT_UPLOAD_PREFIX.length);
   const claim = await verifyUploadClaim(env.R2_SECRET_ACCESS_KEY.trim(), token, nowSec);
   if (!claim) return json(403, { error: 'invalid_token' });
 
@@ -72,15 +73,23 @@ export async function handleDirectUpload(request: Request, env: DirectUploadEnv,
   const declared = Number(request.headers.get('content-length'));
   if (!Number.isSafeInteger(declared) || declared < 0) return json(411, { error: 'length_required' });
   if (claim.l !== null && declared !== claim.l) return json(400, { error: 'content_length_mismatch' });
-  if (declared > (claim.p ? MAX_PICTURE_BYTES : DIRECT_UPLOAD_MAX_BYTES)) return json(413, { error: 'payload_too_large' });
+  if (declared > (claim.p ? MAX_CHECKED_BYTES : DIRECT_UPLOAD_MAX_BYTES)) return json(413, { error: 'payload_too_large' });
   if (!request.body) return json(400, { error: 'empty_body' });
 
   const key = `rfq/${claim.k}`;
   if (claim.p) {
-    const bytes = new Uint8Array(await request.arrayBuffer());
-    if (bytes.length !== declared) return json(400, { error: 'content_length_mismatch' });
-    const stored = await storeChecked(env.PRIVATE_FILES, { key, bytes, accept: PICTURE_KINDS, overwrite: claim.o === 1 });
-    return stored.ok ? json(200, { key: claim.k, type: stored.type, size: stored.size }) : json(stored.status, { error: stored.error });
+    // Asked before the body is read: the same address used again costs nothing.
+    if (claim.o !== 1 && (await env.PRIVATE_FILES.head(key)) !== null) return json(409, { error: 'exists' });
+    const release = await takeMemory(declared);
+    if (!release) return json(503, { error: 'busy' });
+    try {
+      const bytes = await readBody(request.body, declared);
+      if (!bytes) return json(400, { error: 'content_length_mismatch' });
+      const stored = await storeChecked(env.PRIVATE_FILES, { key, bytes, accept: PICTURE_KINDS, overwrite: claim.o === 1 });
+      return stored.ok ? json(200, { key: claim.k, type: stored.type, size: stored.size }) : json(stored.status, { error: stored.error });
+    } finally {
+      release();
+    }
   }
   // workerd: FixedLengthStream gives R2 the length and fails the write when the body is shorter or longer. Node (unit
   // tests) has no FixedLengthStream; the body is passed as it is there.

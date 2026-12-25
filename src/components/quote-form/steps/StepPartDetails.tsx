@@ -51,9 +51,11 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
   const sketchText = sketchCopy((k, d) => t(k, d));
   /** Photos that are being prepared; the form stays usable. */
   const [preparing, setPreparing] = useState(0);
-  // The parts as they are when a photo is ready, not as they were when it was chosen.
+  // The parts as they are when a photo is ready, not as they were when it was chosen. setParts writes here at once: two
+  // photos can be ready before the next render, and the second must find the first.
   const latestParts = useRef(values.parts);
-  latestParts.current = values.parts;
+  const renderedParts = useRef(values.parts);
+  if (renderedParts.current !== values.parts) renderedParts.current = latestParts.current = values.parts;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(values.parts.slice(-1).map((p) => p.uid ?? '')));
 
   const enabledProcesses = tenant?.capabilities
@@ -63,7 +65,10 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
 
   const partName = (i: number) => `${t('quote_form_part', 'Part')} ${i + 1}`;
   const renumber = (parts: PartDetails[]) => parts.map((p, i) => (p.userModifiedName ? p : { ...p, name: partName(i) }));
-  const setParts = (parts: PartDetails[]) => setFieldValue('parts', renumber(parts));
+  const setParts = (parts: PartDetails[]) => {
+    latestParts.current = renumber(parts);
+    return setFieldValue('parts', latestParts.current);
+  };
 
   /** Splits a file selection into accepted files and visible rejections (type or size). */
   const screen = (list: File[]): File[] => {
@@ -118,19 +123,19 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
   });
 
   const removeFile = (index: number, fileIndex: number) => {
-    const part = values.parts[index];
-    setParts(values.parts.map((p, i) => (i === index ? { ...part, files: part.files.filter((_, j) => j !== fileIndex) } : p)));
+    const part = latestParts.current[index];
+    setParts(latestParts.current.map((p, i) => (i === index ? { ...part, files: part.files.filter((_, j) => j !== fileIndex) } : p)));
   };
 
   const removePart = (index: number) => {
-    setParts(values.parts.filter((_, i) => i !== index));
+    setParts(latestParts.current.filter((_, i) => i !== index));
     // Focus moves to the drop zone button so keyboard users do not lose their place.
     setTimeout(() => document.getElementById('q-browse')?.focus(), 0);
   };
 
   const duplicatePart = (index: number) => {
-    const copy = { ...values.parts[index], uid: newUid(), userModifiedName: false };
-    const parts = [...values.parts];
+    const copy = { ...latestParts.current[index], uid: newUid(), userModifiedName: false };
+    const parts = [...latestParts.current];
     parts.splice(index + 1, 0, copy);
     setParts(parts);
     setExpanded(new Set([copy.uid as string]));
@@ -138,7 +143,7 @@ const StepPartDetails: React.FC<StepComponentProps> = ({ formikProps }) => {
 
   const addEmptyPart = () => {
     const part = emptyPart('', { uid: newUid() });
-    setParts([...values.parts, part]);
+    setParts([...latestParts.current, part]);
     setExpanded(new Set([part.uid as string]));
   };
 
