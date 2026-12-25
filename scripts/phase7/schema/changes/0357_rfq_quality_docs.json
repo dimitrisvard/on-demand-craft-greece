@@ -1,0 +1,10 @@
+{
+  "description": "Roadmap WP 4.5: rfqs.quality_docs, the quality documents a customer asked for on the quote form (a list of kinds).",
+  "operations": [
+    {
+      "op": "add_column",
+      "table": "rfqs",
+      "column": { "name": "quality_docs", "type": "jsonb", "nullable": true, "default": null }
+    }
+  ]
+}

@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { StepComponentProps, PartDetails } from '../types';
 import { FieldError } from '../fields';
+import { qualityDocLabel } from '@/lib/qualityDocLabels';
+import { requestedDocs, type QualityDoc } from '../../../../workers/shared/src/business/quality-docs';
 import { countries } from '../countries';
 import {
   processLabel, materialLabel, gradeLabel, finishLabel, toleranceLabel, roughnessLabel, documentationLabel,
@@ -16,6 +18,8 @@ interface Props extends StepComponentProps {
   skipContact?: boolean;
   /** quote.no_account with marketing_box: the separate, unticked box for news by e-mail. */
   marketingBox?: boolean;
+  /** The quality documents that can be asked for. */
+  offeredDocs?: readonly QualityDoc[];
   goToStep: (step: 'parts' | 'contact') => void;
 }
 
@@ -58,7 +62,7 @@ export function partRows(t: Translate, part: PartDetails): Array<[string, string
   return rows;
 }
 
-const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, marketingBox = false, goToStep }) => {
+const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, marketingBox = false, offeredDocs = [], goToStep }) => {
   const { values, errors, touched, setFieldValue } = formikProps;
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
@@ -142,6 +146,9 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, m
           <Row label={t('mh_q_speed', 'Speed')} value={speedLabel(tr, values.delivery.speed)} />
           {values.delivery.maxDeliveryDate && <Row label={t('mh_q_needed_by', 'Parts needed by')} value={fmtDate(values.delivery.maxDeliveryDate)} />}
           {values.delivery.latestOfferDate && <Row label={t('mh_q_quote_by', 'Quote needed by')} value={fmtDate(values.delivery.latestOfferDate)} />}
+          {requestedDocs(values.qualityDocs, offeredDocs).length > 0 && (
+            <Row label={t('mh_qdoc_title', 'Quality documents')} value={<span className="flex flex-col">{requestedDocs(values.qualityDocs, offeredDocs).map((k) => <span key={k}>{qualityDocLabel(tr, k)}</span>)}</span>} />
+          )}
           {values.generalNotes && <Row label={t('mh_q_general_notes', 'Notes for the whole request')} value={<span className="whitespace-pre-line">{values.generalNotes}</span>} />}
           {values.internalRequestNumber && <Row label={t('mh_q_reference', 'Your reference or PO number')} value={values.internalRequestNumber} />}
         </dl>

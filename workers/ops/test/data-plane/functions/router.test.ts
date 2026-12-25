@@ -22,6 +22,7 @@ beforeAll(() => {
 afterAll(() => vi.restoreAllMocks());
 
 const ROUTED = [
+  'article-review',
   'create-partner-auth-user',
   'extract-flat-pattern',
   'fix-article-links',
@@ -33,6 +34,7 @@ const ROUTED = [
   'order-review',
   'order-updates',
   'customer-area',
+  'case-study',
   'post-to-social-media',
   'reddit-collector',
   'save-article',
@@ -71,6 +73,7 @@ const NOT_FOUND_TEXT = '{"code":"NOT_FOUND","message":"Requested function was no
 const WP8A: Array<{ name: string; path: string; init: RequestInit & { json?: unknown }; unauthenticated: unknown; forbidden: unknown }> = [
   { name: 'fix-article-links', path: 'fix-article-links', init: { method: 'POST', json: { fix_all: true } }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
   { name: 'save-article', path: 'save-article', init: { method: 'POST', json: { id: '00000000-0000-4000-8000-000000000001', fields: { title: 'x' } } }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
+  { name: 'article-review', path: 'article-review', init: { method: 'POST', json: { op: 'list' } }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
   { name: 'generate-daily-article', path: 'generate-daily-article', init: { method: 'POST', json: {} }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
   { name: 'generate-sitemap', path: 'generate-sitemap?type=complete', init: { method: 'GET' }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
   { name: 'translate-article', path: 'translate-article', init: { method: 'POST', json: { article_id: '00000000-0000-4000-8000-000000000001', target_languages: ['de'] } }, unauthenticated: { error: 'Authentication required' }, forbidden: { error: 'Staff access required' } },
@@ -86,7 +89,7 @@ function fc(who: Caller, engine = new FakeEngine()) {
 }
 
 describe('registry', () => {
-  it('routes exactly the 17 names of §4.11 plus save-article, order-review, order-updates and customer-area and drops the other 17', () => {
+  it('routes exactly the 17 names of §4.11 plus save-article, article-review, order-review, order-updates, case-study and customer-area and drops the other 17', () => {
     expect(Object.keys(FUNCTIONS).sort()).toEqual([...ROUTED].sort());
     expect([...DROPPED_FUNCTIONS].sort()).toEqual([...DROPPED].sort());
     for (const name of DROPPED_FUNCTIONS) expect(Object.hasOwn(FUNCTIONS, name)).toBe(false);

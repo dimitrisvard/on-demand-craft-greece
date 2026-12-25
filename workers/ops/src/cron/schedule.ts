@@ -23,15 +23,19 @@ export type JobId =
   | 'tenders'
   | 'xometry'
   | 'techpilot'
+  | 'directories'
   | 'content-daily'
   | 'sitemap'
   | 'content-links'
   | 'site-index'
   | 'chat-questions'
   | 'retranslate'
+  | 'article-topics'
+  | 'article-merge'
   | 'ops-digest'
   | 'gsc-weekly'
   | 'outreach'
+  | 'lead-radar'
   | 'daily-digest'
   | 'site-repair'
   | 'translation-check'
@@ -60,6 +64,9 @@ export function redditCollectorOn(f: Pick<AgentFlag, 'value'>): boolean {
   return f.value.collector !== false;
 }
 
+/** The topic proposals of agent.content_daily (roadmap WP 7.1): only when switched on. */
+export const topicsOn = (f: Pick<AgentFlag, 'value'>): boolean => f.value.topics === true;
+
 export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'reddit-t1', cron: '*/15 * * * *', gate: { flag: 'agent.growth.reddit', when: redditCollectorOn }, action: 'scrape' },
   { job: 'reddit-t2', cron: '*/30 * * * *', gate: { flag: 'agent.growth.reddit', when: redditCollectorOn }, action: 'scrape' },
@@ -70,6 +77,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   // Roadmap WP 6.1: the best three open requests of the marketplaces (src/marketplace/shortlist.ts), in the morning in
   // Athens and after the Monday start of gsc-weekly.
   { job: 'techpilot', cron: '40 5 * * *', gate: { flag: 'agent.techpilot' }, action: 'inline' },
+  // Roadmap WP 6.3: the next supplier directories to enter ourselves in (src/directories/), before the weekly report.
+  { job: 'directories', cron: '50 5 * * 1', gate: { flag: 'agent.directories' }, action: 'inline' },
   { job: 'content-daily', cron: '0 7 * * *', gate: { flag: 'agent.content_daily', when: (f) => !sitemapOnly(f) }, action: 'workflow' },
   { job: 'sitemap', cron: '0 9 * * *', gate: { flag: 'agent.content_daily', when: sitemapOnly }, action: 'workflow' },
   // SEO work order 2026-12-15: the link pass over stored articles. Hourly slot, one instance per day
@@ -88,7 +97,12 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'gsc-weekly', cron: '30 5 * * 1', gate: { flag: 'agent.gsc_weekly' }, action: 'workflow' },
   // Roadmap WP 6.2: drafts to new companies, before the working day begins in Greece.
   { job: 'outreach', cron: '20 5 * * 1-5', gate: { flag: 'agent.outreach' }, action: 'workflow' },
+  // Roadmap WP 10.2: before the Monday run of outreach, which takes the picked companies first.
+  { job: 'lead-radar', cron: '50 4 * * 1', gate: { flag: 'agent.lead_radar' }, action: 'workflow' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
+  // Roadmap WP 7.1: topic proposals after the Search Console report and before the digest; the merge list once a month.
+  { job: 'article-topics', cron: '10 6 * * 1', gate: { flag: 'agent.content_daily', when: topicsOn }, action: 'inline' },
+  { job: 'article-merge', cron: '20 5 3 * *', gate: { flag: 'agent.content_daily', when: topicsOn }, action: 'inline' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },
   // Roadmap WP 7.6: a sample of the public pages per language (src/content/translation-check-run.ts), Tuesdays.

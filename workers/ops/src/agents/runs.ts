@@ -19,7 +19,7 @@
 //   - idempotency keys start with '<agent>:' or a fixed prefix (rfq_intake: the message_id_sha256; quote:
 //     '<rfq_id>:v<n>'; post-order: the order id; cad: the cad_jobs id; stock notices:
 //     'post_order.stock:<material_id>:<minute>'; rfq_intake.ack and rfq_suggest: the RFQ id;
-//     growth.reddit_reply: the lead id).
+//     growth.reddit_reply: the lead id; case_studies: the study id and the number of its draft).
 //   - The daily cap counts the runs of one agent key, so work that must not use up an agent's cap runs under a key
 //     of its own (MaterialStock's daily stock notices are 'post_order.stock', not 'post_order').
 // Phase 5 extends AgentKey in this file and changes nothing else here.
@@ -61,9 +61,17 @@ export type AgentKey =
   | 'content_daily.sitemap'
   | 'content_daily.links'
   | 'content_daily.retranslate_queue'
+  /** Weekly topic proposals (src/topics/propose.ts). */
+  | 'content_daily.topics'
+  /** Monthly list of article pairs that could be one (src/topics/merge.ts; no LLM call). */
+  | 'content_daily.merge'
+  /** The fact check of a draft (src/article-review/check.ts). */
+  | 'content_daily.fact_check'
   | 'growth.reddit'
   /** Reply drafts for Reddit leads (src/reddit-replies/). */
   | 'growth.reddit_reply'
+  /** Drafts of case studies (src/case-studies/). */
+  | 'case_studies'
   | 'growth.hn'
   | 'growth.tenders'
   | 'growth.xometry'
@@ -75,6 +83,8 @@ export type AgentKey =
   | 'gsc_weekly'
   /** The daily shortlist of new companies (src/workflows/outreach.ts). */
   | 'outreach'
+  /** The weekly radar of companies with a reason to write to them now (src/workflows/lead-radar.ts; no LLM call). */
+  | 'lead_radar'
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */
@@ -84,12 +94,16 @@ export type AgentKey =
   | 'site_index'
   /** One answer of the website assistant (src/chat/); the row is made by rpc chat_turn_begin. */
   | 'chat'
+  /** One answer of the telephone assistant (src/phone/); the row is made by rpc chat_turn_begin. */
+  | 'phone'
   /** One free drawing check (src/drawing-check/); the row is made by rpc drawing_check_begin. */
   | 'drawing_check'
   /** Questions about what is missing in a request (src/missing-info/). */
   | 'missing_info'
   /** The morning list of marketplace requests (src/marketplace/). */
   | 'techpilot'
+  /** Entries in supplier directories: the weekly job and one run per written text (src/directories/). */
+  | 'directories'
   /** Suggested questions under articles (src/content/chat-questions.ts). */
   | 'chat_questions'
   /** Drafts of social posts from articles (src/social-drafts/). */

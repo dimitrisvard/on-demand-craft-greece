@@ -12,9 +12,9 @@
 const EMAIL = /[\p{L}\p{N}._%+'-]+\s?(?:@|\(at\)|\[at\])\s?[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
 /** Digits with at most three separators between two of them, on one line. */
 const DIGITS = /(?<![\p{L}\d]|\d[.,])(?:\+[^\S\n]?)?\(?\d(?:[^\S\n]|[().\/\-\u2010-\u2015]){0,3}(?:\d(?:[^\S\n]|[().\/\-\u2010-\u2015]){0,3})*\d/gu;
-const PHONE_WORD = /(?<!\p{L})(?:tel|telefon\p{L}*|teléfono|telefono|telefone|téléphone|telephone|puhelin\p{L}*|phone|mobil\p{L}*|móvil|cell\p{L}*|cellulare|handy\p{L}*|gsm|whatsapp|fax|call|ruf\p{L}*|anruf\p{L}*|appel\p{L}*|llám\p{L}*|llam\p{L}*|chiam\p{L}*|bel|zadzwo\p{L}*|dzwo\p{L}*|ligu\p{L}*|soita\p{L}*|hív\p{L}*|zavol\p{L}*|volej\p{L}*)[^\p{L}\d]{1,4}(?:\p{L}+[^\p{L}\d]{1,3}){0,3}$/iu;
+const PHONE_WORD = /(?<!\p{L})(?:tel|telefon\p{L}*|teléfono|telefono|telefone|téléphone|telephone|puhelin\p{L}*|phone|mobil\p{L}*|móvil|cell\p{L}*|cellulare|handy\p{L}*|gsm|whatsapp|fax|call|ruf\p{L}*|anruf\p{L}*|appel\p{L}*|llám\p{L}*|llam\p{L}*|chiam\p{L}*|bel|zadzwo\p{L}*|dzwo\p{L}*|ligu\p{L}*|soita\p{L}*|hív\p{L}*|zavol\p{L}*|volej\p{L}*|τηλ\p{L}*|κιν[ηή]τ\p{L}*|καλ[εέ]σ\p{L}*|π[αά]ρ(?:ε|τε))[^\p{L}\d]{1,4}(?:\p{L}+[^\p{L}\d]{1,3}){0,3}$/iu;
 /** What follows a quantity. Not "in", "a", "w" or "v": they are words ("601 234 567 in the evening"). */
-const UNIT = /^[^\S\n]?(?:[x×*%°€$£]|(?:mm|cm|dm|m|km|µm|μm|um|nm|kg|g|mg|n|kn|pa|kpa|mpa|gpa|bar|hrc|hb|hv|hz|khz|rpm|kw|°c|eur|euros?|usd|pcs|pieces?|parts?|units?|stück|stk|st|teile\p{L}*|pièces?|piezas?|pezzi|pz|stuks|szt|sztuk|części|peças?|delar|kpl|db|darab|ks|kusů)(?!\p{L}))/iu;
+const UNIT = /^[^\S\n]?(?:[x×*%°€$£]|(?:mm|cm|dm|m|km|µm|μm|um|nm|kg|g|mg|n|kn|pa|kpa|mpa|gpa|bar|hrc|hb|hv|hz|khz|rpm|kw|°c|eur|euros?|usd|pcs|pieces?|parts?|units?|stück|stk|st|teile\p{L}*|pièces?|piezas?|pezzi|pz|stuks|szt|sztuk|części|peças?|delar|kpl|db|darab|ks|kusů|χιλ\p{L}*|τεμ\p{L}*|κομμ[αά]τ\p{L}*|τμχ|ευρώ)(?!\p{L}))/iu;
 
 function isPhone(raw: string, before: string, after: string): boolean {
   const s = raw.trim();

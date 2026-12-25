@@ -23,6 +23,7 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import MediaLibraryModal from "@/components/dashboard/MediaLibraryModal";
 import SocialPostDialog from "@/components/dashboard/SocialPostDialog";
+import FactCheckPanel from "@/components/blog/FactCheckPanel";
 
 // Available languages matching the rest of the app
 const LANGUAGES = [
@@ -51,6 +52,8 @@ const BlogEditor = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Counts the saves of this page, so that the fact check shows the saved text. */
+  const [savedCount, setSavedCount] = useState(0);
   const [generatingTranslations, setGeneratingTranslations] = useState(false);
   const [fixingLinks, setFixingLinks] = useState(false);
   const [postingToSocial, setPostingToSocial] = useState(false);
@@ -714,6 +717,8 @@ const BlogEditor = () => {
           if (isSourceView) setFormData(prev => ({ ...prev, content: saved.content }));
         }
 
+        setSavedCount(n => n + 1);
+
         // If this is an English article, sync featured image to all translations
         if (formData.language === 'en' && formData.translation_id) {
           const { error: translationUpdateError } = await supabase
@@ -1044,6 +1049,16 @@ const BlogEditor = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Main Editor Column */}
           <div className="lg:col-span-2 space-y-4">
+            {id && formData.status !== 'published' && (
+              <FactCheckPanel
+                articleId={id}
+                savedCount={savedCount}
+                onPublished={(a) => {
+                  toast({ title: "Published", description: a.translations > 0 ? `The article is online. ${a.translations} translations follow in the next minutes.` : "The article is online. The next daily run adds the translations." });
+                  navigate('/dashboard/blog');
+                }}
+              />
+            )}
             <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardContent className="p-5 space-y-4">
                 <div className="space-y-2">

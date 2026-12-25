@@ -20,7 +20,7 @@ import {
 
 const EN = CUSTOMER_MESSAGES.en;
 const GROUPS = Object.keys(EN) as CustomerGroup[];
-const VARS = { name: 'Anna Novak', number: 'RFQ-14122026-7', qty: 25, files: 'bracket.step, plate.dxf', count: 3, phone: '+30 697 007 7401', link: 'https://x.test/a', carrier: 'DHL', tracking: 'JD-01', stars: 4, version: 'nda_v1.en', date: '2026-12-24 10:00 UTC', company: 'Kovar', site: 'kovar.test' };
+const VARS = { name: 'Anna Novak', number: 'RFQ-14122026-7', qty: 25, files: 'bracket.step, plate.dxf', count: 3, phone: '+30 697 007 7401', link: 'https://x.test/a', carrier: 'DHL', tracking: 'JD-01', stars: 4, version: 'nda_v1.en', date: '2026-12-24 10:00 UTC', company: 'Kovar', site: 'kovar.test', what: 'Nemocnice', where: 'Lyon, 2027' };
 
 /** Every text of a group, rendered and joined (one "e-mail" of that group). */
 function renderGroup(lang: string, group: CustomerGroup): string {
@@ -64,7 +64,7 @@ describe('customer e-mail catalogue', () => {
       // Brand, units and the filled values are not language; strip them before looking for English words.
       const words = text
         .replace(/Microns Hub\w*/g, ' ')
-        .replace(new RegExp([VARS.name, VARS.number, VARS.files, VARS.phone, VARS.link, VARS.carrier, VARS.tracking, VARS.company, VARS.site].map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), ' ')
+        .replace(new RegExp([VARS.name, VARS.number, VARS.files, VARS.phone, VARS.link, VARS.carrier, VARS.tracking, VARS.company, VARS.site, VARS.what, VARS.where].map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), ' ')
         .toLowerCase()
         .split(/[^\p{L}]+/u)
         .filter(Boolean);

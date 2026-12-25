@@ -2,6 +2,8 @@
 
 import { isHttpsUrl } from '../../../shared/src/flags/registry';
 import type { OrderMailKind } from '../../../shared/src/business/order-mails';
+import { docOfName } from '../../../shared/src/business/quality-docs';
+import { quotePdfText } from '../../../shared/src/mail/quote-pdf-messages';
 import { requestLanguage, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 import type { AgentFlag } from '../agents/flags';
 import { companyName } from '../business/company';
@@ -71,17 +73,20 @@ export async function orderFacts(db: Db, id: string): Promise<OrderFacts | null>
   const name = fromRfq
     ? [str(rfq?.contact_first_name), str(rfq?.contact_last_name)].filter(Boolean).join(' ')
     : [str(customer?.first_name), str(customer?.last_name)].filter(Boolean).join(' ') || (str(customer?.contact_name) ?? '');
+  const language = requestLanguage({ language: source?.language, partsDetails: rfq?.parts_details, country: rfq?.country ?? customer?.country });
+  // A quality document is stored with an English name; the customer reads it in his language, as on the offer.
+  const nameOf = (stored: string): string => { const doc = docOfName(stored); return doc ? quotePdfText(language, `doc_${doc}`) : stored; };
   const stored = await orderItems(db, id);
   const items = stored.length > 0
-    ? stored.map((i) => ({ name: i.product_name, quantity: Number.isFinite(Number(i.quantity)) ? Number(i.quantity) : null }))
-    : partsOf(rfq?.parts_details).map((p) => ({ name: p.name, quantity: p.quantity }));
+    ? stored.map((i) => ({ name: nameOf(i.product_name), quantity: Number.isFinite(Number(i.quantity)) ? Number(i.quantity) : null }))
+    : partsOf(rfq?.parts_details).map((p) => ({ name: nameOf(p.name), quantity: p.quantity }));
   return {
     id,
     number: numberOf(order.po_number) ?? numberOf(order.from_rfq_number) ?? `PO-${id.slice(0, 8).toUpperCase()}`,
     company: companyName(rfq?.company_name) ?? companyName(customer?.company_name) ?? '',
     email: fromRfq ?? emailOf(customer?.email),
     name,
-    language: requestLanguage({ language: source?.language, partsDetails: rfq?.parts_details, country: rfq?.country ?? customer?.country }),
+    language,
     has_account: Boolean(str(customer?.user_id)),
     quoted: rfq !== null && (await offered(db, rfq)),
     rfq_id: rfqId,

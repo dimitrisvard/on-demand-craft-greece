@@ -52,6 +52,8 @@ function app(ports: AgentTestPorts, principal: Principal, action: string) {
         return c.req.method === 'POST' ? admin.handleFlag(c) : createAgentHandler(() => ports)(c);
       case 'start':
         return c.req.method === 'POST' ? admin.handleStart(c) : createAgentHandler(() => ports)(c);
+      case 'directories':
+        return admin.handleDirectories(c);
       case 'file':
         return c.req.method === 'GET' && !new URL(c.req.url).searchParams.has('sig') ? admin.handleStaffFile(c) : createAgentHandler(() => ports)(c);
       default:
@@ -735,6 +737,40 @@ describe('start marketplace_request', () => {
     expect(s.ports.db.rows('rfqs')).toHaveLength(1);
   });
 });
+
+describe('directories and start directory_listing', () => {
+  const row = (n: number, o: Record<string, unknown> = {}) => ({
+    id: `0e000000-0000-4000-8000-00000000000${n}`, tenant_id: '00000000-0000-0000-0000-000000000001', directory: n === 1 ? 'engnet' : `gone-${n}`, country: 'International', language: 'en',
+    url: 'https://directory.example.com/register', site_url: 'https://www.micronshub.eu/en', status: 'proposed', listing_text: 'draft', draft_id: null, submitted_at: null, listing_url: null, link_state: null,
+    link_checked_at: null, created_at: `2026-10-0${n}T08:00:00Z`, updated_at: '2026-10-05T08:00:00Z', ...o,
+  });
+  const URL_ = 'https://x/api/agent/';
+
+  it('staff see the list with the decision of the card; nobody else does', async () => {
+    const s = setup();
+    s.ports.db.seed('drafts', [{ id: DRAFTS[0], channel: 'directory_listing', source: 'directories', dedupe_key: 'engnet', status: 'posted_by_owner', title: 'x', body: 'as approved', finished_at: '2026-10-04T08:00:00Z' }]);
+    s.ports.db.seed('directory_listings', [row(1, { draft_id: DRAFTS[0] }), row(2, { status: 'declined' })]);
+    const res = await app(s.ports, STAFF as typeof ADMIN, 'directories').request(`${URL_}directories`, get, s.env);
+    expect(res.status).toBe(200);
+    const { listings } = (await res.json()) as { listings: Array<Record<string, unknown>> };
+    expect(listings.map((l) => [l.name, l.status])).toEqual([['gone-2', 'declined'], ['EngNet', 'submitted']]);
+    expect(listings[1]).toMatchObject({ text: 'as approved', submitted_at: '2026-10-04T08:00:00Z' });
+    const customer = { kind: 'user', userId: 'u', role: 'customer', tenantId: null } as unknown as typeof ADMIN;
+    expect((await app(s.ports, customer, 'directories').request(`${URL_}directories`, get, s.env)).status).toBe(403);
+  });
+
+  it('listed needs an address on a public host that is not ours; an open card decides first', async () => {
+    const s = setup();
+    s.ports.db.seed('directory_listings', [row(1), row(2, { status: 'submitted', submitted_at: '2026-10-02T08:00:00Z' })]);
+    const start = async (n: number, status: string, listing_url?: string) =>
+      (await app(s.ports, STAFF as typeof ADMIN, 'start').request(`${URL_}start`, post({ v: 1, kind: 'directory_listing', listing_id: row(n).id, status, ...(listing_url ? { listing_url } : {}) }), s.env)).status;
+    expect(await start(1, 'submitted')).toBe(409);
+    expect(await start(3, 'declined')).toBe(404);
+    for (const bad of ['http://directory.example.com/x', 'https://127.0.0.1/x', 'https://localhost/x', 'https://www.micronshub.eu/en', 'javascript:alert(1)', 'https://a:b@directory.example.com/']) expect(await start(2, 'listed', bad), bad).toBe(400);
+    expect(await start(2, 'listed', 'https://directory.example.com/microns-hub#top')).toBe(200);
+    expect(s.ports.db.rows('directory_listings', ['id', 'eq', row(2).id])[0]).toMatchObject({ status: 'listed', listing_url: 'https://directory.example.com/microns-hub', submitted_at: '2026-10-02T08:00:00Z' });
+  });
+});
 const DRAFTS = ['0d000000-0000-4000-8000-000000000001', '0d000000-0000-4000-8000-000000000002'];
 
 // ----- staff file previews -----
@@ -789,7 +825,7 @@ describe('staff file previews', () => {
 
   it("'..' anywhere in a key -> null and 403; every vector otherwise fits STAFF_FILE_KEY_RE", async () => {
     expect(STAFF_FILE_KEY_RE.source).toBe(
-      '^(quotes\\/[0-9a-f-]{36}\\/v\\d+\\/quote\\.pdf|orders\\/[0-9a-f-]{36}\\/traveler\\.pdf|nda\\/[0-9a-f-]{36}\\.pdf|cad\\/[0-9a-f-]{36}\\/output\\/[a-z_.]+|email\\/[0-9a-f]{64}\\/(raw\\.eml|att\\/[0-9]+-[A-Za-z0-9._-]{1,100}))$',
+      '^(quotes\\/[0-9a-f-]{36}\\/v\\d+\\/quote\\.pdf|orders\\/[0-9a-f-]{36}\\/traveler\\.pdf|nda\\/[0-9a-f-]{36}\\.pdf|phone-(?:recordings\\/[0-9a-f-]{36}\\.mp3|transcripts\\/[0-9a-f-]{36}\\.txt)|cad\\/[0-9a-f-]{36}\\/output\\/[a-z_.]+|email\\/[0-9a-f]{64}\\/(raw\\.eml|att\\/[0-9]+-[A-Za-z0-9._-]{1,100}))$',
     );
     const s = setup();
     for (const key of DOT_KEYS) {

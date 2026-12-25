@@ -19,6 +19,7 @@ import { CARD, CARD_HEAD, CARD_TITLE, INPUT, MONO, pill, type PillTone } from '@
 import { agentQueries } from '@/lib/agentDb';
 import { AgentApiRequestError, describeAgentError, useAgentApi, type AgentApiClient } from '@/utils/agentApi';
 import { getSignedUrl } from '@/utils/awsS3Storage';
+import { QUALITY_DOC_NAMES } from '../../../workers/shared/src/business/quality-docs';
 import {
   areQuantities,
   LIMITS,
@@ -121,6 +122,7 @@ function AskForm({ api, rfqId, state, onSent }: { api: AgentApiClient; rfqId: st
   const [checked, setChecked] = useState(false);
   const [forms, setForms] = useState<Record<number, LineForm>>(() => Object.fromEntries(state.lines.map((l) => [l.line_no, formOf(l)])));
   const [shared, setShared] = useState(() => new Set(state.files.map((f) => f.id)));
+  const [documents, setDocuments] = useState(() => new Set<string>(state.documents?.requested ?? []));
   const [problems, setProblems] = useState<string[]>([]);
   const attempt = useRef({ form: '', id: '' });
 
@@ -167,6 +169,7 @@ function AskForm({ api, rfqId, state, onSent }: { api: AgentApiClient; rfqId: st
         return { line_no: l.line_no, ...texts, quantities: quantitiesOf(quantities) as number[], files: l.files.map((f) => f.id).filter((id) => files.has(id)) };
       }),
       files: state.files.map((f) => f.id).filter((id) => shared.has(id)),
+      ...(state.documents && documents.size > 0 ? { documents: state.documents.available.filter((k) => documents.has(k)) } : {}),
     };
     const form = JSON.stringify(body);
     if (attempt.current.form !== form) attempt.current = { form, id: crypto.randomUUID() };
@@ -254,6 +257,21 @@ function AskForm({ api, rfqId, state, onSent }: { api: AgentApiClient; rfqId: st
           <h3 className="m-0 text-[15px] font-bold text-mh-graphite">Files without a line</h3>
           <FileChoice api={api} files={state.files} chosen={shared} onToggle={(id) => setShared((s) => toggled(s, id))} />
         </section>
+      )}
+
+      {state.documents && (
+        <fieldset className="m-0 min-w-0 rounded-[10px] border border-mh-rule p-3 sm:p-4" data-testid="partner-documents">
+          <legend className="float-left m-0 w-full p-0 text-[15px] font-bold text-mh-graphite">Quality documents to supply with the parts</legend>
+          <p className="clear-both m-0 text-sm text-mh-muted">
+            {state.documents.requested.length > 0 ? 'Ticked: what the customer asked for.' : 'The customer asked for none.'} The partner sees the ticked names and is asked to note what a document costs.
+          </p>
+          {state.documents.available.map((k) => (
+            <label key={k} className="flex min-h-[44px] items-center gap-3 text-sm text-mh-slate">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={documents.has(k)} onChange={() => setDocuments((s) => toggled(s, k))} />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{QUALITY_DOC_NAMES[k]}</span>
+            </label>
+          ))}
+        </fieldset>
       )}
 
       <div className="space-y-1">

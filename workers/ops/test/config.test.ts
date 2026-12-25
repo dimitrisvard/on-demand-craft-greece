@@ -129,6 +129,7 @@ const PHASE5_WORKFLOWS = [
   { name: 'ops-digest', binding: 'OPS_DIGEST', class_name: 'OpsDigestWorkflow' },
   { name: 'gsc-weekly', binding: 'GSC_WEEKLY', class_name: 'GscWeeklyWorkflow' },
   { name: 'outreach', binding: 'OUTREACH', class_name: 'OutreachWorkflow' },
+  { name: 'lead-radar', binding: 'LEAD_RADAR', class_name: 'LeadRadarWorkflow' },
 ];
 const PHASE5_DURABLE_OBJECTS = [
   { name: 'SENDER_LIMITER', class_name: 'SenderLimiter' },
@@ -372,6 +373,13 @@ describe('Phase 5 additions (consolidated compute)', () => {
     expect(config.migrations).toContainEqual(PHASE5_MIGRATION);
     const tags = config.migrations.map((m: { tag: string }) => m.tag);
     expect(new Set(tags).size).toBe(tags.length);
+  });
+
+  it('the telephone (roadmap WP 5.1): its object under a migration of its own; no host until the owner has a number', () => {
+    expect(config.durable_objects.bindings).toContainEqual({ name: 'PHONE_CALL', class_name: 'PhoneCall' });
+    expect(config.migrations.at(-1)).toEqual({ tag: 'v3', new_sqlite_classes: ['PhoneCall'] });
+    expect(config.vars.VOICE_HOSTNAME).toBeUndefined();
+    expect(JSON.stringify(config.routes)).not.toContain('voice');
   });
 
   it('containers: the CAD Container by registry tag, standard-1, three instances; CAD_SLOTS equals max_instances', () => {

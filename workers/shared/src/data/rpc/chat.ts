@@ -1,6 +1,9 @@
 // chat_turn_begin and chat_cleanup (roadmap WP 3.2; service only): the counters and caps of the public website
 // assistant, and the deletion of its conversations.
 //
+// The telephone (WP 5.1) uses the same function with p_channel 'phone': its runs belong to agent 'phone', so it has a cap
+// of its own, and p_ip_key holds the key of the caller's number.
+//
 // chat_turn_begin checks every limit and claims the turn in ONE batch (one transaction), so two requests that arrive
 // together cannot both pass a limit that has room for one:
 //   1. the run row of the turn is inserted only when every condition holds; its cost_cents is the reservation
@@ -25,6 +28,9 @@ const BUSY_MS = 2 * 60_000;
 
 export const CHAT_REFUSALS = ['session_expired', 'busy', 'session_limit', 'ip_limit', 'day_cap', 'month_cap'] as const;
 export type ChatRefusal = (typeof CHAT_REFUSALS)[number];
+
+/** Channel -> agent_runs.agent. */
+const CHANNELS = { chat: 'chat', phone: 'phone' } as const;
 
 const LIMITS = ['session_messages', 'ip_messages', 'ip_sessions', 'day_cents', 'month_cents', 'session_minutes'] as const;
 type Limits = Record<(typeof LIMITS)[number], number>;
@@ -52,6 +58,8 @@ export const chatTurnBegin: RpcSpec = {
     p_limits: { kind: 'json_object', required: true },
     p_reserve_cents: { kind: 'real', required: true },
     p_tenant_id: { kind: 'uuid', required: false },
+    /** 'chat' (without one) or 'phone'. */
+    p_channel: { kind: 'text', required: false },
   },
   result: 'json',
   callers: [],
@@ -61,6 +69,9 @@ export const chatTurnBegin: RpcSpec = {
     const reserve = Number(args.p_reserve_cents);
     if (!/^[0-9a-f]{64}$/.test(token) || ip === '' || ip.length > 128) throw new RpcError('22023', 'chat_turn_begin: invalid argument');
     if (!Number.isFinite(reserve) || reserve <= 0) throw new RpcError('22023', 'chat_turn_begin: a reservation is needed');
+    const channel = textArg(args.p_channel) ?? 'chat';
+    if (!Object.prototype.hasOwnProperty.call(CHANNELS, channel)) throw new RpcError('22023', 'chat_turn_begin: unknown channel');
+    const agent = CHANNELS[channel as keyof typeof CHANNELS];
     const l = limitsArg(args.p_limits);
     const fresh = args.p_new === true;
     const tenant = args.p_tenant_id === undefined ? DEFAULT_TENANT_ID : uuidArg(args.p_tenant_id);
@@ -74,8 +85,8 @@ export const chatTurnBegin: RpcSpec = {
     const oldest = nowText(new Date(rc.now.getTime() - l.session_minutes * 60_000));
 
     const spent = (since: string): SqlStatement => ({
-      sql: '(SELECT coalesce(sum("cost_cents"), 0) FROM "agent_runs" WHERE "agent" = \'chat\' AND "tenant_id" = ? AND "started_at" >= ?)',
-      params: [tenant, since],
+      sql: '(SELECT coalesce(sum("cost_cents"), 0) FROM "agent_runs" WHERE "agent" = ? AND "tenant_id" = ? AND "started_at" >= ?)',
+      params: [agent, tenant, since],
     });
     const count = (column: 'messages' | 'sessions'): SqlStatement => ({
       sql: `(SELECT coalesce(sum("${column}"), 0) FROM "chat_limits" WHERE "day" = ? AND "ip_key" = ?)`,
@@ -109,14 +120,14 @@ export const chatTurnBegin: RpcSpec = {
       { sql: `SELECT ${conditions.map(([, c], i) => `(${c.sql}) AS "c${i}"`).join(', ')}`, params: conditions.flatMap(([, c]) => c.params) },
       {
         sql: 'INSERT INTO "agent_runs" ("id", "tenant_id", "agent", "trigger", "idempotency_key", "cost_cents", "created_at", "updated_at", "started_at") '
-          + `SELECT ?, ?, 'chat', 'manual', ?, ?, ?, ?, ? WHERE ${conditions.map(([, c]) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
-        params: [runId, tenant, `chat:${runId}`, reserve, now, now, now, ...conditions.flatMap(([, c]) => c.params)],
+          + `SELECT ?, ?, ?, 'manual', ?, ?, ?, ?, ? WHERE ${conditions.map(([, c]) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
+        params: [runId, tenant, agent, `${agent}:${runId}`, reserve, now, now, now, ...conditions.flatMap(([, c]) => c.params)],
       },
       fresh
         ? {
-            sql: 'INSERT INTO "chat_sessions" ("id", "token_sha256", "language", "page_path", "messages", "busy_until", "last_message_at", "created_at") '
-              + `SELECT ?, ?, ?, ?, 1, ?, ?, ? WHERE ${claimed}`,
-            params: [rc.uuid(), token, language, page, busy, now, now, runId],
+            sql: 'INSERT INTO "chat_sessions" ("id", "token_sha256", "channel", "language", "page_path", "messages", "busy_until", "last_message_at", "created_at") '
+              + `SELECT ?, ?, ?, ?, ?, 1, ?, ?, ? WHERE ${claimed}`,
+            params: [rc.uuid(), token, channel, language, page, busy, now, now, runId],
           }
         : {
             sql: `UPDATE "chat_sessions" SET "messages" = "messages" + 1, "busy_until" = ?, "last_message_at" = ? WHERE "token_sha256" = ? AND ${claimed}`,
@@ -155,7 +166,7 @@ export const chatCleanup: RpcSpec = {
       { sql: 'DELETE FROM "chat_limits" WHERE "day" < ?', params: [before(DAY_MS).slice(0, 10)] },
       {
         sql: 'UPDATE "agent_runs" SET "status" = \'failed\', "error" = \'interrupted\', "finished_at" = ?, "updated_at" = ? '
-          + 'WHERE "agent" = \'chat\' AND "status" = \'running\' AND "started_at" < ?',
+          + 'WHERE "agent" IN (\'chat\', \'phone\') AND "status" = \'running\' AND "started_at" < ?',
         params: [now, now, before(STALE_RUN_MS)],
       },
     ]);

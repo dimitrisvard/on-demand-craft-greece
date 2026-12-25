@@ -17,7 +17,8 @@ import {
 } from '../../../shared/src/business/partner-cost';
 import { cadOutputsOf, partnerKeysOf } from '../db/repos/orders';
 import type { Ports } from '../ports/index';
-import { buildLines, isSurchargePart, type FileRow, type PartRow } from '../pricing/lines';
+import { qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
+import { buildLines, isAddedPart, type FileRow, type PartRow } from '../pricing/lines';
 
 export interface OfferRfq {
   id: string;
@@ -25,6 +26,8 @@ export interface OfferRfq {
   rfq_number: string;
   names: string[];
   parts: PartRow[];
+  /** Quality documents the customer asked for. */
+  quality_docs: QualityDoc[];
 }
 
 /** An offered file and its key in the storage. */
@@ -34,8 +37,8 @@ export type StoredLine = Omit<OfferLine, 'files'> & { part_id: string | null; fi
 const HEADS_AT_ONCE = 6;
 
 export async function readOfferRfq(ports: Ports, id: string): Promise<OfferRfq | null> {
-  const rows = await ports.db.select<{ id: string; tenant_id: string | null; rfq_number: string | null; company_name: string | null; contact_first_name: string | null; contact_last_name: string | null; parts_details: PartRow[] | null }>('rfqs', {
-    columns: 'id,tenant_id,rfq_number,company_name,contact_first_name,contact_last_name,parts_details',
+  const rows = await ports.db.select<{ id: string; tenant_id: string | null; rfq_number: string | null; company_name: string | null; contact_first_name: string | null; contact_last_name: string | null; parts_details: PartRow[] | null; quality_docs: unknown }>('rfqs', {
+    columns: 'id,tenant_id,rfq_number,company_name,contact_first_name,contact_last_name,parts_details,quality_docs',
     filters: [['id', 'eq', id]],
     limit: 1,
   });
@@ -47,6 +50,7 @@ export async function readOfferRfq(ports: Ports, id: string): Promise<OfferRfq |
     rfq_number: r.rfq_number ?? 'RFQ',
     names: customerNames({ company: r.company_name, first_name: r.contact_first_name, last_name: r.contact_last_name }),
     parts: Array.isArray(r.parts_details) ? r.parts_details : [],
+    quality_docs: qualityDocsOf(r.quality_docs),
   };
 }
 
@@ -91,7 +95,7 @@ export async function readOffer(ports: Ports, rfq: OfferRfq): Promise<{ lines: S
     return all.filter((o) => ids.has(o.id));
   };
 
-  const parts = rfq.parts.filter((p) => !isSurchargePart(p));
+  const parts = rfq.parts.filter((p) => !isAddedPart(p));
   const clean = (t: string | null | undefined) => withoutCustomerData((t ?? '').replace(/\s+/g, ' ').trim().slice(0, LIMITS.text), rfq.names);
   const partIds = new Set(parts.map((p) => String(p.id ?? '')));
   const filesOf = (partId: string | null) => rows.filter((f) => (f.part_id && partIds.has(f.part_id) ? f.part_id === partId : !f.part_id && parts.length === 1));

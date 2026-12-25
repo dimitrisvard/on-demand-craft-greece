@@ -19,6 +19,7 @@
 
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
+import { QUALITY_DOC_NAMES, qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { QUOTE_MARKETING_VERSION } from '../../../shared/src/business/consent';
 import { readFlag } from '../agents/flags';
 import { recordConsent } from '../business/records';
@@ -80,6 +81,8 @@ export interface RfqForMail {
   parts: Array<{ name: string; quantity: number | null; process: string | null; material: string | null; files: string[] }>;
   /** Text version of the non-disclosure agreement accepted in the same visit (roadmap WP 2.5). */
   nda_version?: string | null;
+  /** Quality documents asked for on the form (roadmap WP 4.5). */
+  quality_docs?: QualityDoc[];
 }
 
 export interface NotifyResult {
@@ -128,11 +131,22 @@ export function partsOf(raw: unknown): RfqForMail['parts'] {
   });
 }
 
+/** The stored list of quality documents. */
+function docsOf(raw: unknown): QualityDoc[] {
+  try {
+    return qualityDocsOf(typeof raw === 'string' ? JSON.parse(raw) : raw);
+  } catch {
+    return [];
+  }
+}
+
+const docNames = (r: RfqForMail): string => (r.quality_docs ?? []).map((k) => QUALITY_DOC_NAMES[k]).join(', ');
+
 export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail | null> {
   const r = await driver.all({
     sql: 'SELECT "id", "rfq_number", "company_name", "contact_first_name", "contact_last_name", "contact_email", "contact_phone", '
       + '"country", "delivery_speed", "description", "parts_details", '
-      + '(SELECT a."text_version" FROM "nda_requests" n JOIN "nda_acceptances" a ON a."id" = n."acceptance_id" WHERE n."rfq_id" = "rfqs"."id") AS "nda_version" FROM "rfqs" WHERE "id" = ?',
+      + '(SELECT a."text_version" FROM "nda_requests" n JOIN "nda_acceptances" a ON a."id" = n."acceptance_id" WHERE n."rfq_id" = "rfqs"."id") AS "nda_version", "quality_docs" FROM "rfqs" WHERE "id" = ?',
     params: [id],
   });
   const row = r.rows[0];
@@ -150,6 +164,7 @@ export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail
     description: str(row.description),
     parts: partsOf(row.parts_details),
     nda_version: str(row.nda_version),
+    quality_docs: docsOf(row.quality_docs),
   };
 }
 
@@ -192,6 +207,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     `Lead time: ${r.delivery_speed ? SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed : 'not chosen'}`,
     `Language: ${hints.language ?? 'unknown'}`,
     ...(r.nda_version ? [`Non-disclosure agreement accepted before the upload: ${r.nda_version}`] : []),
+    ...(r.quality_docs?.length ? [`Quality documents asked for: ${docNames(r)}`] : []),
     '',
     'Parts:',
     ...partLines(r, hints),
@@ -334,6 +350,7 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     `${r.company_name}${r.country ? ` (${r.country})` : ''}`,
     `${r.parts.length} part(s), ${fileCount} file(s)`,
     r.delivery_speed ? `Lead time: ${SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed}` : null,
+    r.quality_docs?.length ? `Quality documents: ${docNames(r)}` : null,
     result.admin === 'failed' ? 'Admin e-mail could not be sent.' : null,
     result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
     `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,

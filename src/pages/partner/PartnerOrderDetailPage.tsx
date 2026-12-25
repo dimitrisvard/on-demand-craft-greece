@@ -13,6 +13,8 @@ import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote
 import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
 import OrderUpdatesPanel from '@/components/shared/OrderUpdatesPanel';
+import { qualityDocLabel } from '@/lib/qualityDocLabels';
+import { docOfPart } from '../../../workers/shared/src/business/quality-docs';
 import type { Order, RFQ, RfqItem } from '@/types/customer';
 
 const ThreeDViewerModal = lazy(() => import('@/components/ThreeDViewerModal'));
@@ -149,7 +151,10 @@ export default function PartnerOrderDetailPage() {
   }
 
   const poNumber = `PO-${order.id.slice(0, 8).toUpperCase()}`;
-  const parts: (RfqItem & { original_values?: Record<string, string> })[] = rfq?.parts_details ?? [];
+  const listed: (RfqItem & { original_values?: Record<string, string> })[] = rfq?.parts_details ?? [];
+  const parts = listed.filter((p) => docOfPart(p) === null);
+  // Quality documents that were ordered: to hand over with the parts, not to make.
+  const documents = listed.map(docOfPart).filter((k) => k !== null);
   const totalPieces = parts.reduce((sum, p) => sum + (p.quantity || 0), 0);
 
   const getFilesForPart = (partId: string) => files.filter((f) => f.part_id === partId);
@@ -296,6 +301,15 @@ export default function PartnerOrderDetailPage() {
             {t('mh_pp_download_zip', 'Download all part files (ZIP)')}
           </Button>
         </div>
+
+        {documents.length > 0 && (
+          <div className="rounded-[10px] border border-mh-rule bg-white px-4 py-3.5" data-testid="partner-documents">
+            <h3 className="m-0 text-[15px] font-bold text-mh-graphite">{t('mh_qdoc_title', 'Quality documents')}</h3>
+            <ul className="m-0 mt-2 list-disc space-y-1 pl-5 text-[15px] text-mh-slate">
+              {documents.map((k) => <li key={k}>{qualityDocLabel(t, k)}</li>)}
+            </ul>
+          </div>
+        )}
 
         {parts.length === 0 && (
           <p className="text-sm text-muted-foreground">

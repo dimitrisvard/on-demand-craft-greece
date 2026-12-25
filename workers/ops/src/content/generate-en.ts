@@ -28,6 +28,7 @@ import type { Db } from '../db/postgrest';
 import {
   BRAND_NAME,
   generatePromptValuesV2,
+  generatePromptValuesV3,
   rankByOverlap,
   type ArticleCandidate,
   type GeneratePromptInputV2,
@@ -39,10 +40,15 @@ import { fitMetaTitle, metaDescriptionOk } from './meta-rules';
 import { selectAll } from './paged';
 import { renderTemplate } from './template';
 import generateTemplate from './prompts/generate_en.v2.md';
+import groundedTemplate from './prompts/generate_en.v3.md';
+import { sourcesFor, sourceText } from '../article-review/sources';
+import { studyGroups } from '../case-studies/articles';
 
 export { BRAND_NAME, formatSiloArticlesForPrompt, QUOTE_TEXTS, SERVICE_PAGES, type SiloNeighbor } from './generate-prompt';
 
 export const GENERATE_PROMPT_ID = 'content_daily.generate_en@v2';
+/** With value.fact_check: numbers and standards only from the sources the check compares with. */
+export const GROUNDED_PROMPT_ID = 'content_daily.generate_en@v3';
 /** Articles and sources offered to the model. */
 export const ARTICLE_CANDIDATES = 8;
 export const SOURCE_CANDIDATES = 6;
@@ -120,21 +126,23 @@ export function renderGeneratePrompt(i: GeneratePromptInputV2): string {
 
 export interface GenerationPrep {
   prompt: string;
+  prompt_id: string;
   links: LinkData;
   articles: number;
   sources: number;
 }
 
-/** The prompt and the link context of one generation. */
-export async function prepareGeneration(db: Db, title: string, siloCategory: string | null): Promise<GenerationPrep> {
+/** The prompt and the link context of one generation. No case study is offered as a link: its title goes to a model. */
+export async function prepareGeneration(db: Db, title: string, siloCategory: string | null, o: { grounded?: boolean } = {}): Promise<GenerationPrep> {
   const links = await loadLinkData(db);
   const english = await selectAll<{ id: string; translation_id: string | null; title: string; created_at: string | null }>(db, 'articles', {
     columns: 'id,translation_id,title,created_at',
     filters: [['language', 'eq', 'en'], ['status', 'eq', 'published']],
   });
+  const studies = await studyGroups(db);
   english.sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
   const candidates: ArticleCandidate[] = english
-    .filter((a): a is typeof a & { translation_id: string } => !!a.translation_id && a.title.trim().toLowerCase() !== title.trim().toLowerCase())
+    .filter((a): a is typeof a & { translation_id: string } => !!a.translation_id && !studies.has(a.translation_id) && a.title.trim().toLowerCase() !== title.trim().toLowerCase())
     .map((a) => ({ translationId: a.translation_id, title: a.title }));
   const articles = rankByOverlap(title, candidates, (a) => a.title, ARTICLE_CANDIDATES);
   const pool = await selectAll<{ id: string; title: string; publisher: string; supports: string | null; status: string }>(db, 'outbound_link_pool', {
@@ -142,7 +150,12 @@ export async function prepareGeneration(db: Db, title: string, siloCategory: str
   });
   const linkable: SourceCandidate[] = pool.filter((p) => p.status === 'active' || p.status === 'blocked_check');
   const sources = rankByOverlap(title, linkable, (p) => `${p.title} ${p.supports ?? ''}`, SOURCE_CANDIDATES);
-  return { prompt: renderGeneratePrompt({ title, siloCategory, articles, sources }), links, articles: articles.length, sources: sources.length };
+  const input = { title, siloCategory, articles, sources };
+  const counts = { links, articles: articles.length, sources: sources.length };
+  if (!o.grounded) return { prompt: renderGeneratePrompt(input), prompt_id: GENERATE_PROMPT_ID, ...counts };
+  // The pool entries are in the prompt's own source list already.
+  const proven = (await sourcesFor(db, title)).filter((s) => !s.id.startsWith('src:') && !s.id.startsWith('F-'));
+  return { prompt: renderTemplate(groundedTemplate, generatePromptValuesV3({ ...input, provenValues: proven.length > 0 ? sourceText(proven) : '(none for this subject)' })), prompt_id: GROUNDED_PROMPT_ID, ...counts };
 }
 
 /**

@@ -1,5 +1,5 @@
 // The knowledge part of the assistants (roadmap WP 3.2): a question in, checked sentences out. The website chat
-// (turn.ts) and later the phone (WP 5.1) use the same function.
+// (turn.ts) and the phone (src/phone/, WP 5.1) use the same function.
 //
 //   answerQuestion(deps, q)   async generator: yields { text, fixed? } pieces in the order they are shown or spoken and
 //                             returns { outcome, text, sources, usage, ... }
@@ -17,9 +17,9 @@
 //   - A failure of the search or the model does not throw: outcome 'failed', costKnown false.
 
 import { localizedPath } from '../../../../middleware/slugs';
-import type { Lang } from '../../../../middleware/types';
 import { loadTextPrompt, registerPromptSource } from '../agents/prompts/registry';
 import answerPrompt from '../agents/prompts/chat/answer.v1.md';
+import phonePrompt from '../agents/prompts/chat/phone.v1.md';
 import { addUsage, EMPTY_USAGE, type UsageAcc } from '../agents/runs';
 import type { Db } from '../db/postgrest';
 import type { EmbedPort, LlmMeta } from '../ports/index';
@@ -28,10 +28,11 @@ import type { SiteHit, SiteVectors } from '../site-index/vectors';
 import type { ChatModel } from './model';
 import { checkSentence, citationsOf, cleanSentence, normalise, SentenceStream, topicsOf, withoutCitations, type DropReason, type Topic } from './output-filter';
 import { assertPromptSize, clip, pagesOf, userTurn, type HistoryMessage } from './prompt';
-import { CHAT_PROMPT, QUESTION_MAX_BYTES, TOP_K } from './settings';
-import { fixedText, type FixedText } from './texts';
+import { CHAT_PROMPT, PHONE_PROMPT, QUESTION_MAX_BYTES, TOP_K } from './settings';
+import { fixedText, siteLang, type AssistantLang, type FixedText } from './texts';
 
 registerPromptSource(CHAT_PROMPT, answerPrompt, null);
+registerPromptSource(PHONE_PROMPT, phonePrompt, null);
 
 export interface AnswerDeps {
   db: Db;
@@ -43,7 +44,8 @@ export interface AnswerDeps {
 export interface Question {
   /** Personal data already taken out (redact.ts). */
   question: string;
-  lang: Lang;
+  /** 'el' only for the phone: the website has no Greek pages, so the search falls back to the English ones. */
+  lang: AssistantLang;
   /** Path of the page the visitor is on; must start with '/'. */
   page?: string;
   /** Earlier messages, oldest first. */
@@ -51,7 +53,7 @@ export interface Question {
   /** First answer of the conversation: it starts with the AI disclosure. */
   first: boolean;
   minScore: number;
-  /** 'phone': no [n] marks and no closing line about an upload. */
+  /** 'phone': the prompt for spoken answers, no [n] marks and no closing line about an upload. */
   style?: 'page' | 'phone';
   meta: Omit<LlmMeta, 'step'>;
 }
@@ -93,6 +95,7 @@ export async function* answerQuestion(d: AnswerDeps, q: Question): AsyncGenerato
   const dropped: Partial<Record<DropReason, number>> = {};
   const cited = new Set<number>();
   const topics = topicsOf(q.question);
+  const promptId = q.style === 'phone' ? PHONE_PROMPT : CHAT_PROMPT;
   const piece = (text: string, fixed?: FixedText): AnswerPiece => {
     shown.push(text);
     return fixed ? { text, fixed } : { text };
@@ -117,11 +120,11 @@ export async function* answerQuestion(d: AnswerDeps, q: Question): AsyncGenerato
     if (hits.length > 0) {
       const context = pagesOf(hits);
       pages = context.pages;
-      const prompt = await loadTextPrompt(CHAT_PROMPT);
+      const prompt = await loadTextPrompt(promptId);
       const user = userTurn({ block: context.block, history: q.history ?? [], question: q.question, lang: q.lang });
       assertPromptSize(prompt.system, user);
       costKnown = false;
-      const stream = d.model({ prompt: CHAT_PROMPT, system: prompt.system, user, maxTokens: prompt.entry.max_tokens, effort: prompt.entry.effort ?? 'low', meta: { ...q.meta, step: 'answer' } });
+      const stream = d.model({ prompt: promptId, system: prompt.system, user, maxTokens: prompt.entry.max_tokens, effort: prompt.entry.effort ?? 'low', meta: { ...q.meta, step: 'answer' } });
       const sentences = new SentenceStream();
       let previous = '';
       let refused = false;
@@ -131,7 +134,7 @@ export async function* answerQuestion(d: AnswerDeps, q: Question): AsyncGenerato
           refused = true;
           return null;
         }
-        const reason = checkSentence(raw, { pages, previous });
+        const reason = checkSentence(raw, { pages, previous, greek: q.lang === 'el' });
         previous = raw;
         if (reason) {
           dropped[reason] = (dropped[reason] ?? 0) + 1;
@@ -185,6 +188,6 @@ export async function* answerQuestion(d: AnswerDeps, q: Question): AsyncGenerato
   const link = (p: { n: number; title: string; url: string }): Source => ({ n: p.n, title: p.title, url: p.url });
   let sources = pages.filter((p) => cited.has(p.n)).map(link);
   // Nothing was answered from a page: the way to the pages themselves.
-  if (sources.length === 0) sources = [{ n: 1, title: 'Microns Hub', url: localizedPath(q.lang, 'services-index') }];
+  if (sources.length === 0) sources = [{ n: 1, title: 'Microns Hub', url: localizedPath(siteLang(q.lang), 'services-index') }];
   return { outcome, text: shown.join(' '), sources, dropped, usage, costKnown };
 }

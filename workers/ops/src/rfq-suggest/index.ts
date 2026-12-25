@@ -22,6 +22,7 @@
 //   - agent_runs keeps the output for 90 days (retention job). Log lines carry ids and outcomes only.
 
 import { UUID_RE } from '../../../shared/src/agent-api';
+import { isAddedPart } from '../../../shared/src/business/quality-docs';
 import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
 import { monthlyCapReached } from '../agents/monthly-cap';
 import { selectPrompt } from '../agents/prompts/registry';
@@ -97,8 +98,9 @@ function records(raw: unknown): Raw[] {
   return Array.isArray(v) ? v.map((p) => (p && typeof p === 'object' ? (p as Raw) : {})) : [];
 }
 
-/** True for a part of the quote form; a part typed in by staff has no original_values (attribution.ts channelOfRequest). */
-const fromForm = (p: Raw): boolean => Boolean(p.original_values) && typeof p.original_values === 'object';
+/** True for a part of the quote form; a part typed in by staff has no original_values (attribution.ts channelOfRequest), and
+ *  what a quote added (a quality document, the minimum order surcharge) is no part the visitor described. */
+const fromForm = (p: Raw): boolean => Boolean(p.original_values) && typeof p.original_values === 'object' && !isAddedPart(p);
 const values = (p: Raw): Raw => (fromForm(p) ? (p.original_values as Raw) : {});
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
 const unsure = (v: unknown): boolean => ['', 'not-sure'].includes(str(v).toLowerCase());
@@ -121,9 +123,9 @@ export function openFields(partsDetails: unknown): StoredSuggestion['open'] {
   });
 }
 
-/** Pure: the parts as the visitor entered them. */
+/** Pure: the parts as the visitor entered them; a line the quote added comes after them and is left out. */
 export function enteredParts(partsDetails: unknown): EnteredPart[] {
-  return records(partsDetails).map((p, i) => {
+  return records(partsDetails).filter((p) => !isAddedPart(p)).map((p, i) => {
     const ov = values(p);
     const label = (key: string): string => (unsure(ov[key]) ? '' : str(ov[`${key}Label`]) || str(ov[key]));
     return {

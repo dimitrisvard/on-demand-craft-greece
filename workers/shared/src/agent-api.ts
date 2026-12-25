@@ -18,7 +18,8 @@
 // Fixtures (workers/shared/test/fixtures/agent-api/): '<TypeName>.<case>.json' holds one value its guard accepts,
 // '<TypeName>.reject-<case>.json' one value its guard refuses. TypeName is one of the keys of AGENT_API_GUARDS.
 
-import { isLineOptionsEdit, type LineOptionsEdit } from './business/quote-options';
+import { isDocumentEdits, type DocumentEdit } from './business/quality-docs';
+import { isLineOptionsEdit, PRICE_MAX, type LineOptionsEdit } from './business/quote-options';
 import { isIntakeRoute, type IntakeRoute } from './business/intake-routes';
 
 export const AGENT_API_VERSION = 1 as const;
@@ -28,9 +29,9 @@ export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' |
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
 /** Path segment after /api/agent/. */
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file' | 'partner-cost';
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'calls' | 'chat-questions' | 'directories' | 'start' | 'file' | 'partner-cost';
 
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file', 'partner-cost'];
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'calls', 'chat-questions', 'directories', 'start', 'file', 'partner-cost'];
 
 /** Verb -> Telegram code per card kind. A verb without a code is dashboard-only. */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -99,6 +100,8 @@ export interface QuoteEdits {
   drafts?: { subject?: string; body_text?: string };
   /** Choices of single lines (roadmap WP 2.4): quantities, typed prices, express. */
   options?: LineOptionsEdit[];
+  /** The quality documents of the quote, all of them (roadmap WP 4.5): one that is missing here comes off it. */
+  documents?: DocumentEdit[];
   /** pricing.revision of the quote the editor showed. */
   revision?: number;
 }
@@ -211,6 +214,37 @@ export interface ChatContacts {
   more: boolean;
 }
 
+/** A call of the phone assistant (GET /api/agent/calls; staff). */
+export interface PhoneCallItem {
+  id: string;
+  at: string;
+  /** missed: nobody was served, or not fully. */
+  state: 'open' | 'done' | 'missed';
+  language: string;
+  /** null: hidden. */
+  caller: string | null;
+  name: string | null;
+  company: string | null;
+  part: string | null;
+  quantity: string | null;
+  email: string | null;
+  link: 'sent' | 'not_sent' | null;
+  seconds: number | null;
+  summary: string | null;
+  /** Stored files, for GET /api/agent/file. */
+  recording: string | null;
+  notes: string | null;
+}
+
+export interface PhoneCalls {
+  v: 1;
+  ok: true;
+  /** Newest first. */
+  calls: PhoneCallItem[];
+  /** There are older ones that are not in the list. */
+  more: boolean;
+}
+
 /** What visitors asked the website assistant (GET /api/agent/chat-questions; staff). Same words = one entry. */
 export interface ChatQuestion {
   /** Without e-mail addresses and telephone numbers. */
@@ -235,6 +269,40 @@ export interface ChatQuestions {
   more: boolean;
 }
 
+/** What became of a directory of the curated list (roadmap WP 6.3). expired: its card closed without an answer. */
+export type DirectoryStatus = 'proposed' | 'submitted' | 'declined' | 'listed' | 'expired';
+export const DIRECTORY_STATUSES: readonly DirectoryStatus[] = ['proposed', 'submitted', 'declined', 'listed', 'expired'];
+
+/** The last look at a listed entry. not_readable: refused, no answer or a failure; not_allowed: robots.txt. */
+export type LinkState = 'linked' | 'named' | 'no_link' | 'gone' | 'not_readable' | 'not_allowed';
+
+export interface DirectoryListing {
+  id: string;
+  name: string;
+  country: string;
+  language: string;
+  status: DirectoryStatus;
+  /** Registration page of the directory. */
+  url: string;
+  /** Address of our website for the entry. */
+  site_url: string;
+  text: string;
+  submitted_at: string | null;
+  /** Our entry, as staff typed it in. */
+  listing_url: string | null;
+  /** A LinkState, or null before the first look. */
+  link_state: string | null;
+  link_checked_at: string | null;
+  created_at: string;
+}
+
+/** GET /api/agent/directories (staff); newest first. */
+export interface DirectoryListings {
+  v: 1;
+  ok: true;
+  listings: DirectoryListing[];
+}
+
 export type StartBody =
   | { v: 1; kind: 'quote'; rfq_id: string }
   /** route: staff choose where the mail goes; remember (ADMIN): the same for every later mail of this sender. */
@@ -242,7 +310,9 @@ export type StartBody =
   | { v: 1; kind: 'test_card' }
   | { v: 1; kind: 'test_draft' }
   /** Makes a request of a marketplace card, so that partners can be asked for their cost. instance_id = its id. */
-  | { v: 1; kind: 'marketplace_request'; draft_id: string };
+  | { v: 1; kind: 'marketplace_request'; draft_id: string }
+  /** What became of an entry in a directory, said by staff. listing_url only with 'listed'. instance_id = the listing. */
+  | { v: 1; kind: 'directory_listing'; listing_id: string; status: 'submitted' | 'declined' | 'listed'; listing_url?: string };
 
 export interface StartResult {
   v: 1;
@@ -356,8 +426,9 @@ function isNote(x: unknown): x is string {
 }
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'revision'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'documents', 'revision'])) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'options') && !(Array.isArray(x.options) && x.options.every(isLineOptionsEdit))) return false;
+  if (Object.prototype.hasOwnProperty.call(x, 'documents') && !isDocumentEdits(x.documents, PRICE_MAX)) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'overrides')) {
     const overrides = x.overrides;
     if (!Array.isArray(overrides)) return false;
@@ -479,6 +550,18 @@ export function isChatContacts(x: unknown): x is ChatContacts {
   return x.v === 1 && x.ok === true && Array.isArray(x.contacts) && x.contacts.every(isChatContact) && typeof x.more === 'boolean';
 }
 
+function isPhoneCallItem(x: unknown): x is PhoneCallItem {
+  if (!isObj(x) || !hasOnlyKeys(x, ['id', 'at', 'state', 'language', 'caller', 'name', 'company', 'part', 'quantity', 'email', 'link', 'seconds', 'summary', 'recording', 'notes'])) return false;
+  const texts = [x.caller, x.name, x.company, x.part, x.quantity, x.email, x.summary, x.recording, x.notes];
+  return isStr(x.id) && UUID_RE.test(x.id) && isStr(x.at) && (x.state === 'open' || x.state === 'done' || x.state === 'missed') && isStr(x.language) && texts.every((t) => t === null || isStr(t))
+    && (x.link === null || x.link === 'sent' || x.link === 'not_sent') && (x.seconds === null || (isSafeInt(x.seconds) && x.seconds >= 0));
+}
+
+export function isPhoneCalls(x: unknown): x is PhoneCalls {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'calls', 'more'])) return false;
+  return x.v === 1 && x.ok === true && Array.isArray(x.calls) && x.calls.every(isPhoneCallItem) && typeof x.more === 'boolean';
+}
+
 function isChatQuestion(x: unknown): x is ChatQuestion {
   if (!isObj(x) || !hasOnlyKeys(x, ['text', 'language', 'page', 'count', 'last_at', 'outcome', 'suggested'])) return false;
   return isStr(x.text) && isStr(x.language) && (x.page === null || isStr(x.page)) && typeof x.count === 'number' && Number.isInteger(x.count) && x.count > 0 && isStr(x.last_at) && (x.outcome === null || isStr(x.outcome)) && typeof x.suggested === 'boolean';
@@ -487,6 +570,20 @@ function isChatQuestion(x: unknown): x is ChatQuestion {
 export function isChatQuestions(x: unknown): x is ChatQuestions {
   if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'questions', 'more'])) return false;
   return x.v === 1 && x.ok === true && Array.isArray(x.questions) && x.questions.every(isChatQuestion) && typeof x.more === 'boolean';
+}
+
+const isStrOrNull = (x: unknown): x is string | null => x === null || isStr(x);
+
+function isDirectoryListing(x: unknown): x is DirectoryListing {
+  if (!isObj(x) || !hasOnlyKeys(x, ['id', 'name', 'country', 'language', 'status', 'url', 'site_url', 'text', 'submitted_at', 'listing_url', 'link_state', 'link_checked_at', 'created_at'])) return false;
+  return (
+    isStr(x.id) && UUID_RE.test(x.id) && [x.name, x.country, x.language, x.url, x.site_url, x.text, x.created_at].every(isStr) &&
+    (DIRECTORY_STATUSES as readonly unknown[]).includes(x.status) && [x.submitted_at, x.listing_url, x.link_state, x.link_checked_at].every(isStrOrNull)
+  );
+}
+
+export function isDirectoryListings(x: unknown): x is DirectoryListings {
+  return isObj(x) && hasOnlyKeys(x, ['v', 'ok', 'listings']) && x.v === 1 && x.ok === true && Array.isArray(x.listings) && x.listings.every(isDirectoryListing);
 }
 
 export function isStartBody(x: unknown): x is StartBody {
@@ -504,6 +601,11 @@ export function isStartBody(x: unknown): x is StartBody {
       );
     case 'marketplace_request':
       return hasOnlyKeys(x, ['v', 'kind', 'draft_id']) && isStr(x.draft_id) && UUID_RE.test(x.draft_id);
+    case 'directory_listing':
+      return (
+        hasOnlyKeys(x, ['v', 'kind', 'listing_id', 'status'], ['listing_url']) && isStr(x.listing_id) && UUID_RE.test(x.listing_id) &&
+        (x.status === 'listed' ? isStr(x.listing_url) && x.listing_url.length <= 500 : (x.status === 'submitted' || x.status === 'declined') && x.listing_url === undefined)
+      );
     case 'test_card':
     case 'test_draft':
       return hasOnlyKeys(x, ['v', 'kind']);
@@ -534,7 +636,9 @@ export const AGENT_API_GUARDS = {
   FlagEditResult: isFlagEditResult,
   FlagStates: isFlagStates,
   ChatContacts: isChatContacts,
+  PhoneCalls: isPhoneCalls,
   ChatQuestions: isChatQuestions,
+  DirectoryListings: isDirectoryListings,
   StartBody: isStartBody,
   StartResult: isStartResult,
   AgentApiErrorBody: isAgentApiErrorBody,

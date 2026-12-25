@@ -60,7 +60,9 @@ export class FakeDurableObjectState {
     setAlarm(scheduledTime: number | Date): Promise<void>;
     getAlarm(): Promise<number | null>;
     deleteAlarm(): Promise<void>;
+    deleteAll(): Promise<void>;
   };
+  private readonly sockets: WebSocket[] = [];
   /** The object built on this state (set by fakeNamespace); runAlarm() calls its alarm(). */
   owner?: { alarm?: () => Promise<void> };
   readonly db: DatabaseSync;
@@ -111,7 +113,18 @@ export class FakeDurableObjectState {
       deleteAlarm: async () => {
         this.alarmAt = null;
       },
+      deleteAll: async () => {
+        kv.clear();
+      },
     };
+  }
+
+  /** WebSocket hibernation: the object's sockets, whatever happens to the instance. */
+  acceptWebSocket(ws: WebSocket): void {
+    this.sockets.push(ws);
+  }
+  getWebSockets(): WebSocket[] {
+    return [...this.sockets];
   }
 
   blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T> {

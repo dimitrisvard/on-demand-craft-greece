@@ -44,6 +44,8 @@ export const NOTICE_TYPES = [
   'order_update',
   /** A rating of three or fewer, and what the customer wrote with it. */
   'low_rating',
+  /** A customer agreed to a case study, declined it or took his consent back. */
+  'case_study_answer',
   'stock_notice',
   /** A daily run limit or the monthly AI cost cap. */
   'ai_limit',
@@ -99,7 +101,8 @@ export const NOTIFY_RULES = {
   review_received: { route: 'digest', label: 'Ratings from customers', path: P.orders },
   mail_bounced: { route: 'digest', label: 'Mails that bounced', path: P.mail },
   mail_complained: { route: 'digest', label: 'Mails marked as spam', path: P.mail },
-  call_missed: { route: 'instant', label: 'Missed calls', path: P.leads },
+  call_received: { route: 'instant', label: 'Calls answered by the phone assistant', path: P.inbox },
+  call_missed: { route: 'instant', label: 'Missed calls', path: P.inbox },
   chat_lead: { route: 'digest', label: 'Contacts from the chat', path: P.leads },
   // notices
   approval_waiting: { route: 'instant', label: 'New approvals', path: P.approvals },
@@ -116,6 +119,7 @@ export const NOTIFY_RULES = {
   forward_confirmation: { route: 'instant', label: 'Forwarding confirmations', path: P.inbox },
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },
   low_rating: { route: 'instant', breaks_quiet: true, label: 'Low ratings', path: P.orders },
+  case_study_answer: { route: 'digest', label: 'Answers about case studies', path: P.orders },
   stock_notice: { route: 'digest', label: 'Stock notices', path: P.stock },
   ai_limit: { route: 'digest', label: 'AI limits reached', path: P.approvals },
   settings_check: { route: 'digest', label: 'Switches out of step', path: P.approvals },

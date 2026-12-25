@@ -120,6 +120,20 @@ describe('stop on reply', () => {
     expect(mails(quiet.h)).toEqual(['send', 'fu1']);
   });
 
+  it('one question a day: after a request for a case study or a rating it is a draft, and its approval waits for the next day', async () => {
+    const h = harness();
+    const { step } = await quote({ h, beforeDo: (name) => {
+      if (name === 'closing-check') h.ports.db.seed('case_studies', [{ id: 'c5000000-0000-4000-8000-000000000001', email: CONTACT_EMAIL.toLowerCase(), status: 'asked', asked_at: new Date(h.ports.clock.now().getTime() - DAY / 2).toISOString() }]);
+    } });
+    expect(mails(h)).toEqual(['send', 'fu1', 'fu2', 'fu3']);
+    const [draft] = drafts(h);
+    expect(draft).toMatchObject({ dedupe_key: followUpDraftKey(QWID, 4), status: 'pending' });
+    const send = () => quoteFollowUpSender.send({ env: h.env, ports: h.ports, draft: draft as never, idempotency_key: 'k' });
+    expect(await send()).toEqual({ ok: false, code: 'other_question_today', retryable: false });
+    step.now += DAY;
+    expect(await send()).toMatchObject({ ok: true });
+  });
+
   it('a question ends the follow-ups; at the expiry the closing question is a draft for the owner', async () => {
     const { h, result, at } = await quote({ replies: { 'wait-reply-s2-r0': { answer: { outcome: 'question', confidence: 0.9, summary: 'Asks.' } } } });
     expect(result.outcome).toBe('expired');

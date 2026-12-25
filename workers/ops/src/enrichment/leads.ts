@@ -3,12 +3,12 @@
 //   scoreLead(env, ports, lead)      THE function for every kind of lead: looks the company up, scores, stores the row in
 //                                    lead_scores, and sends the notice 'hot_lead' (src/notify/rules.ts) once per lead
 //   LEAD_LOADERS                     business event -> the facts of its lead. rfq_received covers the form and e-mail,
-//                                    chat_lead a visitor of the website assistant who asked to be contacted
+//                                    chat_lead a visitor of the website assistant who asked to be contacted,
+//                                    call_received a caller who gave an e-mail address
 //   queueLeadScore(env, m)           consumer of business events: an event with a loader becomes a 'score-lead' message
 //   scoreLeadConsumer()              the queue "scrapes" (slow outside calls); a failed look-up is tried again there
 //
-// Calls (WP 5.x): add one entry to LEAD_LOADERS for the event they already emit. Code
-// that is itself a queue consumer or a Workflow step may call scoreLead() directly. Give null for a fact nobody asked
+// A new channel: add one entry to LEAD_LOADERS for the event it already emits. Code that is itself a queue consumer or a Workflow step may call scoreLead() directly. Give null for a fact nobody asked
 // about; false and 0 count against the lead.
 //
 // Rules
@@ -24,6 +24,7 @@
 
 import { companyDomain, domainKind } from '../../../shared/src/business/company-domain';
 import type { BusinessEventType } from '../../../shared/src/business/events';
+import { docOfPart } from '../../../shared/src/business/quality-docs';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
@@ -131,7 +132,7 @@ const named = (v: unknown): boolean => filled(v) && !/^\s*not[- ]sure\b/i.test(v
  * with confidence 0.
  */
 export function factsOfParts(raw: unknown): Pick<LeadFacts, 'files' | 'quantity' | 'specified'> {
-  const parts = Array.isArray(raw) ? raw.filter(isObject) : [];
+  const parts = Array.isArray(raw) ? raw.filter(isObject).filter((p) => docOfPart(p) === null) : [];
   if (parts.length === 0) return { files: null, quantity: null, specified: null };
   let files: boolean | null = null;
   let quantity: number | null = null;
@@ -166,18 +167,29 @@ async function loadRfq(db: Db, id: string): Promise<LeadInput | null> {
   };
 }
 
+async function hasOrders(db: Db, email: string): Promise<boolean> {
+  const [customer] = await db.select('customers', { columns: 'id', filters: [['email', 'ilike', email]], limit: 1 });
+  return customer !== undefined && (await db.select('orders', { columns: 'id', filters: [['customer_id', 'eq', String(customer.id)]], limit: 1 })).length > 0;
+}
+
 /** A contact from the chat: only the address is known. What the visitor wrote stays in the conversation. */
 async function loadChat(db: Db, id: string): Promise<LeadInput | null> {
   const [session] = await db.select('chat_sessions', { columns: 'id,contact_email', filters: [['id', 'eq', id]], limit: 1 });
   const email = session?.contact_email;
   if (typeof email !== 'string' || email === '') return null;
-  const [customer] = await db.select('customers', { columns: 'id', filters: [['email', 'ilike', email]], limit: 1 });
-  const orders = customer ? await db.select('orders', { columns: 'id', filters: [['customer_id', 'eq', String(customer.id)]], limit: 1 }) : [];
-  return { subject: { type: 'chat', id }, email, facts: { returning: orders.length > 0 }, title: 'contact from the chat', path: '/dashboard/leads' };
+  return { subject: { type: 'chat', id }, email, facts: { returning: await hasOrders(db, email) }, title: 'contact from the chat', path: '/dashboard/leads' };
+}
+
+/** A caller who gave and confirmed an e-mail address (roadmap WP 5.1). Without one there is nothing to look up. */
+async function loadCall(db: Db, id: string): Promise<LeadInput | null> {
+  const [call] = await db.select('phone_calls', { columns: 'id,email,caller', filters: [['id', 'eq', id]], limit: 1 });
+  const email = call?.email;
+  if (typeof email !== 'string' || email === '') return null;
+  return { subject: { type: 'call', id }, email, facts: { phone: filled(call?.caller), returning: await hasOrders(db, email) }, title: 'caller of the phone assistant', path: '/dashboard/rfq-inbox' };
 }
 
 export type LeadLoader = (db: Db, subjectId: string) => Promise<LeadInput | null>;
-export const LEAD_LOADERS: Readonly<Partial<Record<BusinessEventType, LeadLoader>>> = Object.freeze({ rfq_received: loadRfq, chat_lead: loadChat });
+export const LEAD_LOADERS: Readonly<Partial<Record<BusinessEventType, LeadLoader>>> = Object.freeze({ rfq_received: loadRfq, chat_lead: loadChat, call_received: loadCall });
 
 const loaderOf = (event: unknown): LeadLoader | undefined =>
   (typeof event === 'string' && Object.prototype.hasOwnProperty.call(LEAD_LOADERS, event) ? LEAD_LOADERS[event as BusinessEventType] : undefined);

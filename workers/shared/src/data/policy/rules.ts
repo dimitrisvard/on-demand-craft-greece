@@ -257,6 +257,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
   partner_cost_requests: SERVER,
   techpilot_rfqs: SERVER,
+  // Roadmap WP 6.3: read and changed through /api/agent only.
+  directory_listings: SERVER,
   // Roadmap WP 3.1: what the search index of the website holds (server only).
   site_index_pages: SERVER,
   // Roadmap WP 2.1: sign-in links for customers without a password (server only; token hashes).
@@ -283,6 +285,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   chat_sessions: SERVER,
   chat_messages: SERVER,
   chat_limits: SERVER,
+  // Roadmap WP 5.1: calls to the telephone assistant (server only; staff read them through /api/agent/calls).
+  phone_calls: SERVER,
   // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
   gsc_query_stats: SERVER,
   gsc_weekly_reports: STAFF_READ,
@@ -291,6 +295,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   nda_texts: SERVER,
   nda_acceptances: STAFF_READ,
   nda_requests: STAFF_READ,
+  // Roadmap WP 7.4: case studies (staff see one through /functions/v1/case-study).
+  case_study_texts: SERVER,
+  case_studies: SERVER,
+  case_study_photos: SERVER,
   // Roadmap WP 3.3: suggested questions per article (visitors get them through GET /api/chat).
   article_questions: SERVER,
   // Roadmap WP 6.2: companies that got a first mail and domains nobody writes to again (server only).
@@ -299,6 +307,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // Roadmap WP 10.1: free drawing checks and the mails with their results, one day long (server only).
   drawing_checks: SERVER,
   drawing_check_mails: SERVER,
+  // Roadmap WP 7.1: drafts under review (staff read and confirm them through /functions/v1/article-review).
+  article_reviews: SERVER,
+  // Roadmap WP 10.2: companies of the radar, read by the page Radar.
+  radar_companies: STAFF_READ,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

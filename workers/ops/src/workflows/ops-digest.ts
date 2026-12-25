@@ -38,7 +38,7 @@ import { addUsage, closeRun, EMPTY_USAGE, isFinal, openRun, type UsageAcc } from
 import { DbError } from '../db/postgrest';
 import { collectAdditions } from '../digest/additions';
 import { collectMetrics, isFirstMondayOfMonth, reportWindow, type DigestMetrics, type DigestWindow } from '../digest/collect';
-import { DIGEST_SECTIONS, narrativeInput, narrativeLines, renderDigest, telegramLine, type NarrativeResult } from '../digest/render';
+import { DIGEST_SECTIONS, narrativeInput, narrativeLines, renderDigest, sectionsOf, telegramLine, type NarrativeResult } from '../digest/render';
 import { collectStuck, type StuckReport } from '../digest/stuck';
 import { LOG_PREFIX, type OpsDigestParams, type OpsEnv } from '../env';
 import { notifyText } from '../notify/index';
@@ -209,7 +209,7 @@ export async function runOpsDigest(p: OpsDigestParams, instanceId: string, d: Op
 
     const base = {
       report_week: win.report_week,
-      sections: [...DIGEST_SECTIONS],
+      sections: sectionsOf(DIGEST_SECTIONS, additions),
       narrative: narrative.ok ? 'ok' : narrative.code ?? 'unavailable',
       rfqs: metrics.pipeline.rfqs,
       quotes_sent: metrics.quotes.sent,

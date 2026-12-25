@@ -106,6 +106,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   and that Google tags load in restricted mode before consent.
 - **Privacy policy, company look-up:** before you switch on C18, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
+- **Privacy policy, telephone assistant:** before you switch on C34, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
+  "approved" and I will add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -192,7 +194,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
      only happy customers.
   6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
-  The reorder reminder is sent only after the customer area is switched on (C31).
+  The reorder reminder is sent only after the customer area is switched on (C39).
 - **C14 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
   (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
   on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
@@ -321,7 +323,63 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      worker needs an access to the LinkedIn company page and, if you want, to the Facebook page; the Facebook card appears only then.
   4. After the first approved post, open the page on LinkedIn and check text, hashtags and link. When a card says "It is not clear whether
      this was sent", look at the page before you approve again.
-- **C31 Customer area:** Settings → Automation flags → **Order status, parts and reorder**. It is off, and customers see the portal as before.
+- **C31 Quality documents (decision D-9, belongs to B15):** nothing is offered until you decide.
+  1. Settings → Automation flags → **Quality documents with the parts**: tick only documents you really hand over, then switch it on.
+     "Declaration that the parts match the order" is your own statement; "Material supplier's certificate" is the paper of the
+     supplier of the material, passed on.
+  2. Prices: type one at each approval, or have a pricing rule added per document (`document_<name>`, EUR per order, process global).
+     Without a price the quote cannot go out.
+  3. Test: send a request to yourself with a tick, look at the approval window and the PDF, accept, and check the order.
+     "Ask partner for cost" shows the same documents; the partner reads which ones to supply.
+  4. Tell us which ones are confirmed, so that FACTS.md F-22 can say so.
+- **C32 Supplier directories:**
+  1. Settings → Automation flags → leads → **Supplier directories**: choose the countries whose buyers should find you, then switch it on.
+     On Mondays you get at most three cards. The cap is 1 USD a month.
+  2. A card brings the text, the address of the website and what the entry costs. Search the directory for Microns Hub first. Read the text,
+     tap **Approve**, open the directory, register and submit yourself. Company data the card lists under "Fill in yourself" is not
+     confirmed anywhere: enter only what is true. Then tap **Mark as submitted**, or **Decline**.
+  3. Read the price on the page again before you confirm, above all where the card says "Not stated".
+  4. When an entry is online: Dashboard → leads → **Supplier directories**, paste its address, **Mark as listed**. With the setting
+     **Look once a week** the system tells you in the weekly report when it is gone.
+- **C33 Article topics from real questions, and the fact check:** Settings → Automation flags → **Daily article**. Both switches are off; until then articles are written and published as today.
+  1. Switch on **Check facts before publishing** first. From then on a new article is a draft. A message tells you when it can be read.
+  2. Open the draft in the dashboard (Blog). The box **Fact check** marks each number, standard or claim without a source. Change the text and save, or tap **I have checked this**
+     when you know it is right. Then **Publish article**; the translations follow by themselves. After five unread drafts no new article is written.
+  3. After three drafts look at the marks: if nearly everything is marked, tell me; the sources then need more confirmed values (`docs/rebuild/FACTS.md`).
+  4. Then switch on **Propose topics from real questions**. On Mondays you get up to five titles as cards; **Approve topic** puts one into the list of article titles.
+     Once a month a card lists articles that could become one, with the redirects. It is a plan only.
+  5. The AI cost of both is limited to 10 USD a month; the field next to the switches changes it.
+- **C34 Telephone assistant:** Settings → Automation flags → **Telephone assistant**. It is off and cannot be reached yet. It never calls anybody.
+  1. Give `docs/roadmap/drafts/privacy-phone.md` to a lawyer: the opening sentence with the question for permission to record (Germany first),
+     the storage periods, the text for the privacy policy. The policy must be on the website before the first caller.
+  2. Let a native speaker read the Greek sentences and word lists: `workers/ops/src/phone/texts.ts`, `understand.ts`, `workers/ops/src/chat/greek.ts`.
+  3. Open an account at Twilio. Set a **spending limit**: prepaid credit without automatic top-up, and an alert. Under Voice, General settings, accept the
+     addendum for AI features; without it the assistant cannot speak. Switch outgoing calls to all countries off (Voice, Geographic permissions).
+  4. Buy a **Greek number** with Voice. Twilio asks for proof of address or company papers; this can take days.
+  5. Tell the next session that the number exists. It connects the web address `voice.micronshub.eu` (route and variable in
+     `workers/ops/wrangler.jsonc`, exception in `scripts/phase3/payloads/zone-routes.json`) and names the two access values to store in Cloudflare.
+  6. At the number, "A call comes in": Webhook, `https://voice.micronshub.eu/voice/incoming`, POST. Leave the fallback empty.
+  7. Cloudflare → R2 → the private bucket → Settings → Object lifecycle rules: delete `phone-recordings/` after 30 days and `phone-transcripts/` after 180.
+     A job deletes them anyway; this is the second line. Check at Twilio how long it keeps call logs.
+  8. In the dashboard enter the number and the id of the approved opening sentence (`opening_v1`), then switch it on.
+  9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
+     an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
+     Then read the calls in the RFQ inbox and see that a refused recording is not there.
+- **C35 Radar for new companies:** works together with C27 and uses its countries.
+  1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
+     (`docs/roadmap/drafts/outreach.md`).
+  2. Dashboard → Settings → Agent switches: switch on **Radar for new companies**. It runs on Mondays.
+     **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
+  3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
+     were left out wrongly or should not be there.
+- **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
+- **C36 Case studies** (switched off):
+  1. Read `docs/roadmap/drafts/case-study-consent.md`, have a lawyer check it, fill the open points and send the approved text back. It is then stored under an id.
+  2. Settings → Automation flags → content → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
+  3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
+  4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
+  5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
+- **C39 Customer area:** Settings → Automation flags → **Order status, parts and reorder**. It is off, and customers see the portal as before.
   1. Switch it on, wait two minutes and sign in with a customer account of your own: Orders, one order, Parts.
   2. No production photo is visible at first. Open an order in the dashboard and press **Show in portal** on the approved photos the customer may see.
   3. Press **Reorder** on a test order. A new request must arrive with "please quote fast", with the files and without prices. Delete it afterwards; its copied files are removed a few minutes later.
