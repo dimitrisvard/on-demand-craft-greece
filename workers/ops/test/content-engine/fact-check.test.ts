@@ -10,6 +10,9 @@ import { confirmedFacts, namedMaterials, sourcesFor, type Source } from '../../s
 import { openReview } from '../../src/article-review/check';
 import type { FactCheckMessageV1 } from '../../src/queues/messages';
 import { okText } from '../../src/ports/p5-stub/index';
+import type { DraftRow } from '../../src/drafts/store';
+import { articleEditSender } from '../../src/search-console/article-edit';
+import { candidates } from '../../src/social-drafts/pick';
 import { runContentDaily } from '../../src/workflows/content-daily';
 import { FakeStep } from '../helpers/fake-step';
 import { articleHtml, modelJson } from '../p5/content/fixtures';
@@ -162,6 +165,27 @@ describe('from the check to the release, on the real schema', () => {
     expect(w.review(A).released_by).toMatch(/^33333333/);
     expect(w.queue.sent.length - sent).toBe(13);
     expect((await statuses()).review).toBeNull();
+  });
+
+  it('a blocked draft never becomes a social story or an article edit; released, it is the newest article', async () => {
+    const older = uuid('e', 5);
+    await w.db.insert('articles', { id: older, title: 'Steel brackets', slug: 'steel-brackets', content: 'x', language: 'en', status: 'published', translation_id: uuid('7', 5), created_at: '2099-01-01T00:00:00Z', published_at: '2020-01-01T00:00:00Z' });
+    const ids = async () => (await candidates(w.db)).map((c) => c.id);
+    // Neither the editor nor a write to the table gets it online or gives it a date.
+    await w.fn('save-article', { id: A, fields: { status: 'published' } });
+    await w.db.update('articles', { status: 'published', published_at: '2098-01-01T00:00:00Z' }, { filters: [['id', 'eq', A]] });
+    expect(w.rows(`SELECT status, published_at FROM articles WHERE id = '${A}'`)).toEqual([{ status: 'draft', published_at: null }]);
+    expect(await ids()).toEqual([older]);
+    const edit = { id: uuid('b', 1), body: 'Aluminium 6061 for Housings', meta: { kind: 'title', article_id: A, before: 'Aluminium 6061 | Microns Hub' } } as unknown as DraftRow;
+    expect(await articleEditSender.send({ env: w.env, ports: w.ports, draft: edit, idempotency_key: 'k' })).toMatchObject({ ok: false, code: 'article_changed' });
+    w.model(honest);
+    await w.deliver(w.checkMessage(A));
+    const open = (await statuses()).review.segments.flatMap((s: any) => s.points.map((p: any) => p.id));
+    await w.fn('article-review', { op: 'confirm', article_id: A, ids: open });
+    expect((await w.fn('article-review', { op: 'publish', article_id: A })).status).toBe(200);
+    expect(Date.parse(w.rows(`SELECT published_at FROM articles WHERE id = '${A}'`)[0].published_at)).toBe(w.clock.now().getTime());
+    expect(await ids()).toEqual([A, older]);
+    expect(await articleEditSender.send({ env: w.env, ports: w.ports, draft: edit, idempotency_key: 'k' })).toMatchObject({ ok: true });
   });
 
   it('a changed paragraph loses its result: confirmed words do not cover new ones', async () => {

@@ -13,9 +13,12 @@
 //   - Numbers stay when they can be technical ("M6", "1.4301", "0.5 mm"); a longer number is masked.
 //   - Greek has no published articles: a fixed list of function words and technical stems stands in, and a word with a
 //     capital inside the sentence is masked.
+//     The lists of chat/greek.ts are something else: they name what an answer must NOT hold; a word found there is not
+//     thereby harmless. topicsOf() reads them, so a Greek question about a price is dropped here as in every language.
 //   - Questions about our price, delivery or certificates are no topic: the website answers them elsewhere.
 
 import { redact } from '../chat/redact';
+import { plainGreek } from '../chat/greek';
 import { topicsOf } from '../chat/output-filter';
 import { customerDataIn } from '../../../shared/src/business/partner-cost';
 import { oneLine } from '../article-review/segments';
@@ -52,6 +55,9 @@ const UNITS = new Set(['mm', 'cm', 'µm', 'μm', 'um', 'nm', 'kg', 'mpa', 'gpa',
 const GREEK = new Set('ο η το οι τα του της των τον την στο στη στην στον στα στους στις ενα μια ενας ειναι και με για απο σε που ποιο ποια ποιος ποιες ποσο ποσα πως τι πρεπει μπορει μπορω μπορειτε γινεται γινουν κανω κανετε εχει εχω εχετε η δεν να θα αν οταν μεχρι πριν μετα μεταξυ καλυτερο καλυτερη διαφορα χρειαζεται χρησιμοποιω πιο πολυ λιγο χωρις ως κατα οπη οπες οπων'.split(' ').map(plain));
 const GREEK_STEMS = ['κοπ', 'κοβ', 'λειζερ', 'λαμαριν', 'ελασμα', 'χαλυβ', 'ανοξειδωτ', 'αλουμιν', 'χαλκ', 'μπρουντζ', 'ορειχαλκ', 'τιταν', 'πλαστικ', 'καμψ', 'στραντζ', 'λυγισ', 'ακτιν', 'παχ', 'ανοχ', 'σπειρωμ', 'τρυπ', 'διατρησ', 'φρεζ', 'τορν', 'κατεργασ', 'μηχανουργ', 'συγκολλ', 'κολλησ', 'βαφ', 'ανοδιωσ', 'γαλβαν', 'επιφανει', 'τραχυτητ', 'σκληρ', 'αντοχ', 'διαβρωσ', 'υλικ', 'μεταλλ', 'σχεδι', 'αρχει', 'μορφ', 'πρωτοτυπ', 'χυτευσ', 'εκτυπωσ', 'εξαρτημ', 'κομματ', 'ελαχιστ', 'μεγιστ', 'μεγεθ', 'διαμετρ', 'μηκ', 'πλατ', 'βαθ', 'γωνι', 'ακμ', 'βιδ', 'παξιμαδ', 'θερμ', 'πιεσ', 'βαρ', 'μετρ', 'χιλιοστ'];
 
+/** "Πόσο πάχος" asks for a thickness, not for a price (GREEK_HOW_MUCH in chat/greek.ts). */
+const GREEK_MEASURE = new RegExp(`(?<!\\p{L})ποσ(?:ο|α|ες|ων|η|οι)\\s+(?=(?:${GREEK_STEMS.join('|')}))`, 'giu');
+
 function greekKnown(w: string): boolean {
   return GREEK.has(w) || GREEK_STEMS.some((s) => w.startsWith(s) && w.length <= s.length + 7);
 }
@@ -80,7 +86,7 @@ export function cleanInput(raw: string, o: { vocabulary: ReadonlySet<string>; na
   const text = oneLine(raw).slice(0, 1000);
   if (!text || [BRAND, INTRODUCES, LEGAL, LEGAL_CAPITALS, PLACE, POSTCODE].some((re) => re.test(text))) return null;
   if (/\[(?:e-mail|phone)\]/.test(redact(text).text) || customerDataIn(text, o.names ?? []) !== null) return null;
-  const about = topicsOf(text);
+  const about = topicsOf(plainGreek(text).replace(GREEK_MEASURE, ' '));
   if (about.has('price') || about.has('certificate')) return null;
   let words = 0;
   let masked = 0;

@@ -14,6 +14,7 @@
 //   - Works with the switches off as well, so that a draft can always be finished.
 //   - This is the only way a draft with an open review becomes 'published' (hook of table articles); the release is
 //     written with the user's id, and taken back when the article cannot be saved.
+//   - published_at is the moment of the release: the drafts for social media count a new article from it.
 //   - After publishing the 13 translations are queued as the daily run does, when agent.content_daily translates;
 //     otherwise the next daily run finds the article.
 //   - Logs hold ids and counts, never text.
@@ -87,7 +88,7 @@ async function publish(db: Db, fc: FnContext, article: ReviewedArticle, row: Rev
   let saved: Awaited<ReturnType<typeof saveArticleFields>>;
   const undo = (): Promise<unknown> => db.update(TABLE, { released_at: null, released_by: null, updated_at: new Date().toISOString() }, { filters: [['article_id', 'eq', article.id]] });
   try {
-    saved = await saveArticleFields(db, article, { status: 'published' }, { changeSet: `release-${release.released_at}`, unchangedSince: true });
+    saved = await saveArticleFields(db, article, { status: 'published', published_at: release.released_at }, { changeSet: `release-${release.released_at}`, unchangedSince: true });
   } catch (e) {
     const now = await loadArticle(db, article.id).catch(() => null);
     // The links of other articles are made again every night; only an article that is not online is held back again.

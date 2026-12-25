@@ -12,6 +12,7 @@ import { MemorySiteVectors } from '../../src/site-index/vectors';
 import { DRAFT_BODY_MAX } from '../../../shared/src/business/drafts';
 import { runSchedule } from '../../src/cron/run-schedule';
 import type { DraftRow } from '../../src/drafts/store';
+import { askedQuestions, factsOf, newCall } from '../../src/phone/conversation';
 import { uuid } from '../p5/content/helpers';
 import { GROUP, world, type World } from './helpers';
 
@@ -42,6 +43,10 @@ describe('what a stranger typed', () => {
   it('Greek: technical words stay, names go, the sign for a question is ";"', () => {
     expect(clean('Τι πάχος λαμαρίνας κόβει το λέιζερ σε ανοξείδωτο χάλυβα;')).toBe('Τι πάχος λαμαρίνας κόβει το λέιζερ σε ανοξείδωτο χάλυβα;');
     expect(clean('Τι πάχος λαμαρίνας έχει ο Κοπανάς;')).toBe('Τι πάχος λαμαρίνας έχει ο […];');
+    // "πόσο πάχος" asks for a thickness; "πόσο" alone for a price.
+    expect(clean('Πόσο πάχος λαμαρίνας κόβει το λέιζερ;')).toBe('Πόσο πάχος λαμαρίνας κόβει το λέιζερ;');
+    expect(clean('Πόσο κοστίζει η κοπή λαμαρίνας;')).toBeNull();
+    expect(clean('Πόσο πάει η κοπή λαμαρίνας;')).toBeNull();
     expect(clean('Με λένε Γιώργο, τι πάχος λαμαρίνας έχει;')).toBeNull();
     expect(clean('Ποιο υλικό για την οδός Ερμού;')).toBeNull();
     expect(questionsIn('Θέλω τιμή. Τι πάχος έχει η λαμαρίνα; Ευχαριστώ')).toEqual(['Τι πάχος έχει η λαμαρίνα;']);
@@ -123,6 +128,28 @@ describe('the weekly job on the real schema', () => {
     expect(JSON.stringify(w.rows('SELECT output, error FROM agent_runs'))).not.toMatch(/Titania|orbatec|grain|springs|λαμαρ/i);
     expect(w.rows('SELECT * FROM article_titles')).toEqual([]);
     expect(w.rows("SELECT cost_cents, status FROM agent_runs WHERE idempotency_key = 'content_daily.topics:2026-W52:model'")).toEqual([{ cost_cents: 1, status: 'succeeded' }]);
+  });
+
+  it('questions of callers: the questions only, none that names the caller, says who speaks or holds a dictated number', async () => {
+    w.model(() => ({ topics: [] }));
+    const call = (n: number, language: string, questions: string[], details = {}, more = {}) => w.db.insert('phone_calls', {
+      id: uuid('4', n), call_sid: `CA${n}`, number_key: `k${n}`, caller: '+49301234567', language, summary: factsOf({ ...newCall('en'), questions, details }).summary, ...details, ...more,
+    });
+    await call(1, 'en', ['which walls of an aluminium housing bend during milling', 'which grain direction is right for Jo Quastor'], { name: 'Jo Quastor', company: 'Titanium Bracket Works', part: 'titanium housing for the walls' });
+    await call(2, 'en', ['which titanium springs back at Titanium Bracket', 'this is Steel which titanium springs back', 'which bracket springs back six nine seven one', 'which titanium springs back, the fourth question'], { company: 'Titanium Bracket' });
+    await call(3, 'el', ['πόσο πάχος λαμαρίνας κόβει το λέιζερ'], {}, { email: 'dev@example.com' });
+    await call(4, 'en', ['which stainless bracket springs back'], {}, { created_at: '2020-01-01T00:00:00Z' });
+    const out = await go();
+    const inputs = JSON.parse(w.calls[0].user.slice('<questions>'.length, -'</questions>'.length)).inputs as Array<{ source: string; text: string }>;
+    expect(inputs.filter((i) => i.source === 'call').map((i) => i.text).sort()).toEqual(['which walls of […] aluminium housing bend during milling', 'πόσο πάχος λαμαρίνας κόβει το λέιζερ']);
+    expect(w.calls[0].user).not.toMatch(/Quastor|Works|Jo |example\.com|49301|six nine|springs back at|fourth|housing for the/);
+    expect(out).toMatchObject({ inputs: { call: 2 } });
+  });
+
+  it('the questions of a summary end where the details of the caller begin', () => {
+    expect(askedQuestions('Asked (1): "how "thin" can it be" Wants a quote. Name: "Max".')).toEqual(['how']);
+    expect(askedQuestions('Asked no question. Wants a quote. Name: "Max".')).toEqual([]);
+    expect(askedQuestions('')).toEqual([]);
   });
 
   it('an approval puts the title into article_titles once; edited, switched off or taken titles are checked', async () => {

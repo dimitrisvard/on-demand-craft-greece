@@ -12,7 +12,7 @@
 //   - With agent.site_index on the search index is asked as well; without it, or when it does not answer, the rule on
 //     titles and slugs stands alone.
 //   - The inputs go to the model as JSON in a data block. The card shows the wording of searches only; what a person wrote
-//     (chat, request, post) is counted there and kept, cleaned, in drafts.meta: a card is copied into agent_runs.output.
+//     (chat, request, post, call) is counted there and kept, cleaned, in drafts.meta: a card is copied into agent_runs.output.
 //   - The model run is a run of its own under the job's, so its cost counts against the monthly limit.
 
 import promptText from '../agents/prompts/content_daily/topics.v1.md';
@@ -47,7 +47,7 @@ export function userText(inputs: readonly TopicInput[], existing: readonly strin
   return `<questions>\n${JSON.stringify(data, null, 1).replace(/</g, '\\u003c')}\n</questions>`;
 }
 
-const SOURCE_WORDS: Readonly<Record<TopicInput['source'], string>> = { search: 'Google search', chat: 'Website chat', request: 'Request', lead: 'Public post' };
+const SOURCE_WORDS: Readonly<Record<TopicInput['source'], string>> = { search: 'Google search', chat: 'Website chat', request: 'Request', lead: 'Public post', call: 'Phone call' };
 const inputLine = (i: TopicInput): string => {
   if (i.source !== 'search') return i.count === 1 ? 'asked once' : `asked ${i.count} times`;
   return `${i.text} (shown ${i.count} times${i.position === undefined ? '' : `, position ${Math.round(i.position)}`})`;

@@ -4,6 +4,7 @@
 //   newCall(lang)            state before the first word
 //   next(state, input)       -> { state, effects }
 //   factsOf(state)           what the row, the notes and the messages say about a finished call
+//   askedQuestions(summary)  the questions out of the summary factsOf() wrote (topics of articles, WP 7.1)
 //
 // Steps: consent -> talk -> (name -> company -> part -> quantity -> email -> confirm) -> talk ... -> over
 //
@@ -328,4 +329,10 @@ export function factsOf(s: CallState): CallFacts {
     summary: [...parts.filter(Boolean).join(' ')].slice(0, 2_000).join(''),
     transcript: [`Language: ${PHONE_LANG_NAMES[s.lang]}`, `Recording: ${s.consent ?? 'no answer'}`, '', ...s.lines.map((l) => `${l.who === 'caller' ? 'Caller' : 'Assistant'}: ${l.text}`)].join('\n'),
   };
+}
+
+/** The first n quoted parts, n as the summary itself says: what follows them are details of the caller. */
+export function askedQuestions(summary: string): string[] {
+  const n = Number(/^Asked \((\d+)\): "/.exec(summary)?.[1] ?? 0);
+  return [...summary.matchAll(/"([^"]*)"/g)].slice(0, n).map((m) => m[1].trim()).filter(Boolean);
 }
