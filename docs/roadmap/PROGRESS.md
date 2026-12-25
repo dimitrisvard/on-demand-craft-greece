@@ -217,7 +217,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   call does is `conversation.ts` alone (pure, no I/O). A call is a row of `phone_calls`; staff read it with `GET /api/agent/calls`
   (`phone/list.ts`, `phoneCalls()` in `src/utils/agentApi.ts`). Attribution subject `call`, channel `phone`; events `call_received` and `call_missed`.
   - **Call button (WP 5.2):** what the flag means is `callOffer()` in `workers/shared/src/business/call-button.ts`, used by both Workers. The site
-    puts `<meta name="mh-call">` into the page (`workers/site/src/api/call.ts`), React reads it (`src/lib/callOffer.ts`): no request, no shift.
+    puts `<meta name="mh-call">` into the page (`workers/site/src/call-offer.ts`), React reads it (`src/lib/callOffer.ts`): no request, no shift.
     A browser call is a `client:` caller: token `phone/web-call.ts`, one-time permission `phone_web_grants` (rpc `phone_web_grant`, `phone_web_claim`), `phone_calls.source` = `web`.
     To show the button on another page: `<CallOptions offer={callOfferOfPage()}>`. A page that needs the microphone gets it through `withMicrophone()`.
   - The opening sentence has an id (`VOICE_OPENING` in the flag registry). Other words = another id, and the draft for the lawyer with them; a test compares both.
