@@ -35,6 +35,10 @@ export const COMPANY_NAV = [
 // hreflang="en" and a visually hidden "(in English)" note. `href` is the English page.
 export const MATERIALS_NAV = { href: '/en/materials', path: '/materials', key: 'mh_nav_materials', label: 'Materials' } as const;
 
+/** Calculators (roadmap WP 7.6): shown after Education while at least one is live (React: src/lib/tools.ts toolsInMenu;
+ *  Worker HTML: withToolsLink in renderers/tools.ts). Not in siteNavGroups, which is the menu without them. */
+export const TOOLS_NAV = { path: '/tools', key: 'mh_nav_tools', label: 'Calculators' } as const;
+
 export interface NavLink {
   label: string;
   href: string;

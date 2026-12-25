@@ -29,9 +29,9 @@ export type PromptId = `${string}.${string}@v${number}`;
 export interface PromptEntry {
   /** Prompt text file, relative to src/agents/prompts/. */
   file: string;
-  /** JSON Schema file of the structured output, relative to src/agents/prompts/. */
-  schema: string;
-  route: 'extract' | 'classify';
+  /** JSON Schema file of the structured output, relative to src/agents/prompts/; null = the answer is text (chat). */
+  schema: string | null;
+  route: 'extract' | 'classify' | 'chat';
   max_tokens: number;
   /** output_config.effort; null for classify (Haiku) prompts. */
   effort: 'low' | 'medium' | 'high' | null;
@@ -55,14 +55,23 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'missing_info.questions@v1': { file: 'missing_info/questions.v1.md', schema: 'missing_info/questions.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   // Phase 5: the weekly ops digest narrative (input = the metrics JSON only).
   'ops_digest.narrative@v1': { file: 'ops_digest/narrative.v1.md', schema: 'ops_digest/narrative.v1.schema.json', route: 'extract', max_tokens: 800, effort: 'low' },
+  // Roadmap WP 3.2: one answer of the website assistant (streamed text, no structured output, no tool).
+  'chat.answer@v1': { file: 'chat/answer.v1.md', schema: null, route: 'chat', max_tokens: 1200, effort: 'low' },
 });
 
 export interface LoadedPrompt {
   id: PromptId;
-  entry: PromptEntry;
+  entry: PromptEntry & { route: 'extract' | 'classify' };
   /** System prompt text (front matter removed). */
   system: string;
   schema: Record<string, unknown>;
+}
+
+/** A prompt that answers in plain text (route 'chat'). */
+export interface LoadedTextPrompt {
+  id: PromptId;
+  entry: PromptEntry;
+  system: string;
 }
 
 /** Keywords a structured-output schema must not use (numeric and length constraints, N-7). */
@@ -145,10 +154,10 @@ export function schemaRuleProblems(schema: unknown, path = '$'): string[] {
   return problems;
 }
 
-const sources = new Map<PromptId, { text: string; schema: Record<string, unknown> }>();
+const sources = new Map<PromptId, { text: string; schema: Record<string, unknown> | null }>();
 
 /** Registers the bundled files of a prompt (called once at module load by the module that runs the prompt). */
-export function registerPromptSource(id: PromptId, text: string, schema: Record<string, unknown>): void {
+export function registerPromptSource(id: PromptId, text: string, schema: Record<string, unknown> | null): void {
   if (!PROMPTS[id]) throw new Error(`registerPromptSource: ${id} is not in PROMPTS`);
   sources.set(id, { text, schema });
 }
@@ -158,14 +167,27 @@ export function registeredPrompts(): PromptId[] {
   return [...sources.keys()];
 }
 
-/** Text and schema of a registered prompt (bundled as Text and JSON modules). */
-export async function loadPrompt(id: PromptId): Promise<LoadedPrompt> {
+function load(id: PromptId): { entry: PromptEntry; system: string; schema: Record<string, unknown> | null } {
   const entry = PROMPTS[id];
   if (!entry) throw new Error(`unknown prompt ${id}`);
   const source = sources.get(id);
   if (!source) throw new Error(`prompt ${id} is not registered (registerPromptSource)`);
   const { meta, body } = parseFrontMatter(source.text);
-  const problems = [...frontMatterProblems(id, meta), ...schemaRuleProblems(source.schema)];
+  const problems = [...frontMatterProblems(id, meta), ...(source.schema === null ? [] : schemaRuleProblems(source.schema))];
   if (problems.length) throw new Error(`prompt ${id} is inconsistent: ${problems.join('; ')}`);
-  return { id, entry, system: body, schema: source.schema };
+  return { entry, system: body, schema: source.schema };
+}
+
+/** Text and schema of a registered prompt (bundled as Text and JSON modules). */
+export async function loadPrompt(id: PromptId): Promise<LoadedPrompt> {
+  const { entry, system, schema } = load(id);
+  if (schema === null || entry.schema === null || entry.route === 'chat') throw new Error(`prompt ${id} has no schema (loadTextPrompt)`);
+  return { id, entry: { ...entry, route: entry.route }, system, schema };
+}
+
+/** As loadPrompt, for a prompt without a schema. */
+export async function loadTextPrompt(id: PromptId): Promise<LoadedTextPrompt> {
+  const { entry, system, schema } = load(id);
+  if (schema !== null || entry.schema !== null) throw new Error(`prompt ${id} has a schema (loadPrompt)`);
+  return { id, entry, system };
 }

@@ -34,6 +34,8 @@
 //                 that status), RfqThread.cadJobFinal(job, 'dead_letter'), the job's 'cad' run closed 'failed'.
 //                 Each CAD job is handled on its own: a failing RfqThread call is logged by job id and the next job
 //                 still runs (the quote's own await-cad timeout covers a thread that missed the final state)
+//   chat_cleanup  rpc chat_cleanup: conversations of the website assistant after the retention period, old address
+//                 counters, turns a stopped Worker left open. Not gated: it runs with agent.chat off, too
 //   poller        cron/gmail-poller.ts (its own run row, agent quote.reply_poller), last, so every other job of the
 //                 tick has finished before it reads mail
 // Rules
@@ -96,6 +98,7 @@ export interface DispatcherReport {
   suggestions_queued: number;
   partner_reminders: number;
   cad_dead_lettered: number;
+  chats_deleted: number;
   errors: string[];
 }
 
@@ -103,7 +106,7 @@ export interface DispatcherReport {
 export function flagKeyFor(agent: string): AgentFlagKey | null {
   if (agent === 'quote.reply_poller') return 'agent.quote';
   const key = `agent.${agent}`;
-  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest', 'agent.site_repair', 'agent.missing_info'];
+  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest', 'agent.site_repair', 'agent.translation_check', 'agent.missing_info'];
   return (known as readonly string[]).includes(key) ? (key as AgentFlagKey) : null;
 }
 
@@ -356,7 +359,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, partner_reminders: 0, cad_dead_lettered: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, partner_reminders: 0, cad_dead_lettered: 0, chats_deleted: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -370,6 +373,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['failed_runs', async () => { report.failed_runs_named = await announceFailedRuns(env, ports, now); }],
     ['partner_reminders', async () => { report.partner_reminders = await sendReminders(env, ports, now); }],
     ['suggest', async () => { report.suggestions_queued = await queueSuggestions(env, ports, now); }],
+    ['chat_cleanup', async () => { report.chats_deleted = Number((await ports.db.rpc<{ sessions_deleted?: number }>('chat_cleanup', { p_now: now.toISOString() }))?.sessions_deleted ?? 0); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {
       const p = await gmailPollerTick(env, controller, { ports });

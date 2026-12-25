@@ -16,6 +16,7 @@
 //     the sitemap, however many findings it answers.
 //   - A finding is repaired again only after an audit has seen it again, at most MAX_ATTEMPTS times, and only while the
 //     audit still reports it (SEEN_WITHIN_MS). After that it waits for a person (the digest lists it).
+//   - Findings of the weekly translation check (PAGE_CHECKS) are left alone: they are not counted here, only in the digest.
 //   - This job never says that something is fixed. Only the audit does.
 //   - A repair that throws counts as an attempt and the others go on. Log lines carry the check and an error name.
 
@@ -32,7 +33,7 @@ import { readAll } from '../digest/collect';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import type { ParsedRoute } from '../../../../middleware/types';
-import { pageOf, repairFor, siteCheck, type Repair } from './checks';
+import { isPageCheck, pageOf, repairFor, siteCheck, type Repair } from './checks';
 
 export const REPAIR_AGENT = 'site_repair' as const;
 export const REPAIR_FLAG = 'agent.site_repair' as const;
@@ -55,7 +56,7 @@ export interface FindingRow extends Row {
 
 const COLUMNS = 'id,check_name,url,first_seen_at,last_seen_at,repaired_at,repair_attempts';
 
-/** Every finding the last audits still saw. */
+/** Every finding the last audits and translation checks still saw. */
 export function openFindings(db: Db): Promise<FindingRow[]> {
   return readAll<FindingRow>(db, FINDINGS_TABLE, COLUMNS, [['fixed_at', 'is', null]]);
 }
@@ -153,7 +154,7 @@ export async function runSiteRepair(env: OpsEnv, date: string, ports: Pick<Ports
   const now = ports.clock.now();
   const flag = await readFlag(env, REPAIR_FLAG);
   const content = snapshotFlag(await readFlag(env, CONTENT_FLAG));
-  const open = await openFindings(db);
+  const open = (await openFindings(db)).filter((f) => !isPageCheck(f.check_name));
   const counts: RepairCounts = { open: open.length, repaired: 0, links: 0, purge: 0, translate: 0, sitemap: 0, paused: 0, failed: 0, left: 0 };
   let budget = perNight(flag.value);
   let linkData: LinkData | undefined;
@@ -244,7 +245,7 @@ export interface SiteFindingsSummary {
   person: Record<string, number>;
   /** Findings the nightly repair will take care of. */
   waiting: number;
-  /** Findings the audit no longer sees, since the last digest. */
+  /** Findings the audit or the translation check no longer sees, since the last digest. */
   fixed: number;
 }
 

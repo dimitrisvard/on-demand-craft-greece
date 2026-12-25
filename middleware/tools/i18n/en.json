@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Calculators",
+    "indexTitle": "Calculators for metal parts",
+    "indexDescription": "Free calculators for bend allowance, sheet weight, ISO 286 fits and metric threads. Every page shows its formula and where the values come from.",
+    "indexH1": "Calculators for parts and drawings",
+    "indexLead": "Small tools for the numbers you look up while you draw a part. Each page prints its formula and its source.",
+    "indexList": "All calculators",
+    "inputs": "Your values",
+    "result": "Result",
+    "formula": "Formula",
+    "source": "Source",
+    "notes": "Good to know",
+    "other": "More calculators",
+    "all": "All calculators",
+    "invalid": "Please check the marked values. They are missing or outside the range of this calculator.",
+    "range": "{from} to {to}",
+    "quote": "Request a quote with these values",
+    "quoteHint": "The values you entered are added to the quote form.",
+    "from": "From the calculator",
+    "ctaTitle": "Need the part made?",
+    "ctaText": "Send us your drawing or 3D model. You get a quote for your part from the direct manufacturer.",
+    "contact": "Talk to an engineer",
+    "notOffer": "This is an estimate, not an offer."
+  },
+  "families": {
+    "steel": "Steel",
+    "stainless-steel": "Stainless steel",
+    "aluminum": "Aluminium",
+    "titanium": "Titanium",
+    "copper": "Copper",
+    "brass": "Brass",
+    "plastic": "Plastic"
+  },
+  "words": {
+    "clearance": "Clearance fit",
+    "transition": "Transition fit",
+    "interference": "Interference fit"
+  },
+  "labels": {
+    "thickness_mm": "Sheet thickness",
+    "inside_radius_mm": "Inside bend radius",
+    "bend_angle_deg": "Bend angle",
+    "k_factor": "K-factor",
+    "leg_a_mm": "Leg a, outside",
+    "leg_b_mm": "Leg b, outside",
+    "material": "Material",
+    "length_mm": "Length",
+    "width_mm": "Width",
+    "quantity_pcs": "Number of parts",
+    "nominal_mm": "Nominal size",
+    "hole_class": "Hole tolerance",
+    "shaft_class": "Shaft tolerance",
+    "thread": "Thread",
+    "flat_length_mm": "Flat length",
+    "bend_allowance_mm": "Bend allowance (BA)",
+    "bend_deduction_mm": "Bend deduction (BD)",
+    "outside_setback_mm": "Outside setback (OSSB)",
+    "mass_per_piece_kg": "Weight per part",
+    "mass_total_kg": "Total weight",
+    "mass_per_area_kg_m2": "Weight per area",
+    "density_g_cm3": "Density",
+    "cost_range_eur": "Rough cost range",
+    "area_total_m2": "Total sheet area",
+    "fit": "Type of fit",
+    "clearance_um": "Clearance",
+    "hole_size_mm": "Hole size",
+    "hole_deviation_um": "Hole deviations",
+    "shaft_size_mm": "Shaft size",
+    "shaft_deviation_um": "Shaft deviations",
+    "tapping_drill_mm": "Tapping drill",
+    "pitch_mm": "Pitch (P)",
+    "pitch_diameter_mm": "Pitch diameter (d₂)",
+    "minor_diameter_mm": "Minor diameter (d₁)",
+    "root_diameter_mm": "Root diameter (d₃)",
+    "stress_area_mm2": "Stress area (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Bend allowance",
+      "title": "Bend allowance and flat length calculator",
+      "description": "Calculate bend allowance, bend deduction and flat length of a bent sheet metal part from thickness, inside radius, angle and K-factor.",
+      "h1": "Bend allowance calculator",
+      "lead": "Get the flat length of a sheet metal part with one bend, together with bend allowance and bend deduction.",
+      "formula": "The bend allowance is the length of the neutral line through the bend. K says how deep that line lies in the sheet, as a share of the thickness.",
+      "notes": [
+        "Measure each leg from its edge to the outer corner. The angle is the one the sheet is bent through, so flat sheet is 0°.",
+        "The K-factor depends on material, tooling and bending method. 0.33 is only an example. Use the value of the shop that bends the part, or measure a test bend."
+      ],
+      "charts": [
+        "Bend allowance and deduction with radius equal to thickness"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Sheet weight",
+      "title": "Sheet metal weight calculator",
+      "description": "Calculate the weight of steel, stainless steel, aluminium and copper sheet from length, width and thickness, with a table in kg per square metre.",
+      "h1": "Sheet metal weight calculator",
+      "lead": "Weight of a flat sheet or blank from its size, thickness and material.",
+      "formula": "Weight is length times width times thickness times density. One square metre that is 1 mm thick has a volume of one litre.",
+      "notes": [
+        "The densities are the ones on our material pages. Holes and cut-outs are not subtracted.",
+        "Rolled sheet may differ from its nominal thickness within the tolerance of its standard, so a scale can show a slightly different weight."
+      ],
+      "charts": [
+        "Weight in kg per square metre"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Laser cutting cost",
+      "title": "Laser cutting cost estimate",
+      "description": "Rough cost range for laser-cut sheet metal parts from size, thickness, material and quantity. An estimate, not an offer.",
+      "h1": "Laser cutting cost estimate",
+      "lead": "See a rough cost range for flat laser-cut parts before you send a drawing.",
+      "formula": "The estimate is area times a factor. The area is the rectangle around the part times the number of parts. The factor f has a low and a high value per square metre for the material and thickness.",
+      "notes": [
+        "This is a rough range and not an offer. Contour length, holes, nesting, finish and delivery are not in it.",
+        "The price that counts is the one in our quote for your drawing."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Fits and tolerances",
+      "title": "ISO 286 fits and tolerance chart",
+      "description": "Hole and shaft limits after ISO 286 up to 500 mm: size limits, deviations, clearance or interference, and charts for common tolerance classes.",
+      "h1": "ISO 286 fits and tolerances",
+      "lead": "Enter a nominal size and two tolerance classes. You get both size limits and the type of fit.",
+      "formula": "ISO 286 derives its tolerances from i, where D is the geometric mean of the size step. The other letters follow from formulas like the ones above.",
+      "notes": [
+        "The values shown are the tabulated values of ISO 286. Where the table and the rounded formula differ, the standard gives priority to the table.",
+        "A negative clearance is an interference."
+      ],
+      "charts": [
+        "Common hole tolerances, deviations in µm",
+        "Common shaft tolerances, deviations in µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metric threads",
+      "title": "Metric thread chart with tapping drills",
+      "description": "Metric ISO threads from M1.6 to M39 with pitch, pitch diameter, minor diameter, stress area and tapping drill, for coarse and fine pitch.",
+      "h1": "Metric thread chart",
+      "lead": "Dimensions of metric ISO threads from M1.6 to M39, coarse and fine, with the drill for the core hole.",
+      "formula": "All diameters follow from the nominal size d and the pitch P. The last line is the tapping drill.",
+      "notes": [
+        "The tapping drill is the common rule for cut threads: nominal size minus pitch. Choose the nearest drill in your set. Formed threads need a larger hole.",
+        "The table shows basic dimensions without tolerances."
+      ],
+      "charts": [
+        "Coarse threads",
+        "Fine threads"
+      ]
+    }
+  }
+}

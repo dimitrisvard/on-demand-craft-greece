@@ -72,8 +72,11 @@ export type AgentKey =
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */
   | 'site_repair'
+  | 'translation_check'
   /** The search index of the website (src/site-index/; embeddings only). */
   | 'site_index'
+  /** One answer of the website assistant (src/chat/); the row is made by rpc chat_turn_begin. */
+  | 'chat'
   /** Questions about what is missing in a request (src/missing-info/). */
   | 'missing_info'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */

@@ -104,6 +104,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   said "intermediation service that does not produce parts"). Please read them in English.
 - **Cookie policy** (new page `/{lang}/cookie-policy`): read it, including Google's cookie lifetimes (2 years and 90 days)
   and that Google tags load in restricted mode before consent.
+- **Privacy policy, company look-up:** before you switch on C18, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
+  stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -206,6 +208,25 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   (largest part, quantities, tightest tolerance, countries); an empty field means "not checked". Then switch it on: when a new
   request lacks something, a draft with the questions waits for your approval. Nothing goes out without it. Try it first with a request
   of your own that has no drawing, and check that the answer arrives in the same mail thread.
+- **C17 Calculators:** Settings → Automation flags → **Calculators**: choose the calculators visitors may use and switch it on.
+  Read the pages in the languages you know first. They enter the sitemap with its next daily build.
+  - The laser cutting estimate stays off until it has rates. Send them for each material and thickness range as a lowest
+    and a highest price in EUR per square metre of sheet, and a minimum order value if there is one. Visitors can see these rates.
+  - **Translation check** on the same page reads some pages of each language every Tuesday. The daily digest
+    counts what looks wrong under "needs a look"; the texts are in the run. It repairs nothing.
+- **C18 Look up companies and score leads:** first approve the privacy text (B-legal). Then check that the access key of the
+  company data service works (Actions → "Ops diagnostics (read only)", line `apollo`) and switch on Settings → Automation flags →
+  **Look up companies and score leads**. At most 20 look-ups a day and 200 a month; both can be changed on the card. Test: send a
+  request from a company address with a file and 100 pieces; within some minutes a message "Hot lead" lists the points. Off =
+  no look-up and no score.
+- **C19 Website assistant** (switched off; do this after C9 and before the chat box goes live):
+  1. Give `docs/roadmap/drafts/privacy-chat.md` to a lawyer: the text for the privacy policy, 180 days of storage, the sentence beside
+     the e-mail field. The new text must be on the website before the assistant is switched on.
+  2. Cloudflare → Turnstile: the widget of the website must be active; the assistant does not start a conversation without this check.
+  3. Decide the highest cost (now 2 USD a day, 20 USD a month) in the dashboard, Approvals, Agent switches, "Website assistant".
+  4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
+  5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
+     questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
 
 ## D. After each deploy (5 minutes)
 

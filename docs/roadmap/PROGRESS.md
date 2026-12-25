@@ -18,12 +18,15 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 9 | WP 1.7 Monday brief additions | done | 24 Dec, ops `a96ec8af` |
 | 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
-| 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | |
+| 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
+| 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
-| 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | |
-| 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | |
+| 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
+| 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
+| 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
+| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -73,7 +76,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   the file in `scripts/phase7/schema/data-migrations.json`. Not `insert_rows` in a schema change: the policy tests load
   those files without a tenant. The tests that count flags and revisions name themselves. Key type, server refusal, dashboard card, cap and page state follow from the entry; tests in
   `workers/shared/test/flags/registry.test.ts` name what is missing. A key without an entry is refused, whatever its prefix.
-- Kinds of `needs`: `env` (secret, var or binding; `any: true`; `worker: 'site'` for a name that only microns-site has),
+- Kinds of `needs`: `env` (secret, var or binding; `any: true`; `setting` = a stored `app_settings` value will do instead; `worker: 'site'` for a name that only microns-site has),
   `value` (field of the flag; declare it in `settings` too), `table` (one row, optional `where`), `data_file` (add the
   import to `FLAG_DATA_FILES` in `workers/ops/src/flags/data-files.ts`; not ready while marked `"status": "example"`).
 - Monthly AI cost cap (`workers/ops/src/agents/monthly-cap.ts`): a flag with paid AI calls has `cost: { agents,
@@ -135,6 +138,29 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   (`test/site-index/site-index.test.ts`). Vectorize filters only on `lang`, `page` and `kind`.
 - The text a visitor reads on a service, content, material or sub-page, claim filters applied: `readPages()` in
   `site-index/pages.ts`. Its renderers are loaded by a dynamic `import()`: keep it so, they hold all 14 languages.
+- **Website assistant, API for the widget (WP 3.3):** `POST /api/chat`, same origin, JSON, from `fetch` (no CORS, no `EventSource`).
+  - Question: `{ message (at most 800 characters), lang, page (path of the address bar), session? }`. Without `session` (first message)
+    the header `X-Turnstile-Token` is required, Turnstile action `chat`. Answer: `text/event-stream`, events in this order:
+    `start {session, turns_left}`, `text {text}` (once per sentence, already checked; join with a space; show as plain text),
+    `sources {sources: [{n, title, url}]}` (at least one; `[n]` in the text points to it), `closing {text, url}` (upload link; always
+    show it), `contact {}` (only when an e-mail address was typed: offer the contact field), `done {outcome}`. Keep `session` in memory.
+  - Contact: `{ session, contact: { email, consent: true, text: '<version of the text shown>' } }` gives `{ok: true}`, once per
+    conversation; stores the address, event `chat_lead`, attribution `chat` (subject `lead`, id = `chat_sessions.id`). 503 = not recorded
+    completely: send the same request again, it is safe; 409 `exists` then means that it is recorded. Texts: `docs/roadmap/drafts/privacy-chat.md`.
+  - Staff read the contacts with `GET /api/agent/contacts` (`listContacts()` in `chat/contact.ts`, `chatContacts()` in `src/utils/agentApi.ts`);
+    `/dashboard/leads` shows them (`src/components/leads/ChatContactList.tsx`), nothing while there are none.
+  - Refusal: JSON `{error, text?, url?}`; show `text` with the link `url` when present. 400 `invalid_request`; 403 `forbidden`,
+    `turnstile_failed`, `verification_required`, `page_not_covered` (hide the box); 409 `session_expired` (start again without
+    `session`), `busy`, `exists`; 413; 429 `rate_limited`, `session_limit`, `ip_limit`; 503 `unavailable`, `turnstile_unavailable`. 404 = switched off.
+  - Whether to show the box: `agent.*` flags are not in `GET /api/site-flags`; WP 3.3 needs its own page flag or a public field.
+  - Questions for the dashboard: `chat_messages` (role `user`, `outcome` on the assistant row), server only: read them in an ops route.
+- **Its knowledge part, for the phone (WP 5.1):** `answerQuestion(deps, { question, lang, page?, history, first, minScore, style, meta })` in
+  `workers/ops/src/chat/answer.ts`: an async generator of checked sentences; the return value has `outcome`, `sources`, `usage`, `costKnown`.
+  `style: 'phone'` leaves out `[n]` and the closing line. The caller reserves and records the cost, checks its flag and takes personal
+  data out first (`redact.ts`). It gives the model no tool; collecting name or e-mail is fixed code of the caller.
+  **Greek is missing:** `Lang` and `texts.ts` have the 14 website languages, and `output-filter.ts` drops every Greek sentence. WP 5.1 adds
+  the Greek words to every list of the filter and of `number-words.ts`, tests them like the others in `test/chat/output-filter.test.ts`, and only then allows the script.
+- New words for the filter: the lists in `chat/output-filter.ts`, numbers written as words in `chat/number-words.ts` (`numberWordsOf()`); a wrong answer seen live becomes a line in `test/chat/evaluation.json`.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 - **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
   gives every answered line (`costs: [{ quantity, unit_cost }]` in EUR without VAT, `lead_time_days`, `note`, `cannot_make`);
@@ -165,14 +191,25 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A setting of type `url` in `FLAG_REGISTRY` accepts https addresses only (`isHttpsUrl`).
 - A photo from a browser: `cleanJpeg()` (`workers/ops/src/orders/photo.ts`) removes place, time and comments and refuses
   what is not a JPEG.
-
+- Calculators (`middleware/tools/`, used by Worker and React): a new tool = its id and 14 slugs in `slugs.ts`, a pure
+  function in `compute/` (unit in every field name), its expected values with the source in `expected/*.json`, one entry
+  in `registry.ts` (inputs, outputs, formula, source, charts) and its texts in `i18n/<lang>.json`. Page, sitemap, 404 while
+  not live, dashboard choice and quote hand-over follow. A tool that prints money also goes into `NEEDS_RATES`.
+  Which rate rows count is decided in `rates.ts`, also for the dashboard check.
+  Live tools: `readTools(env)` on the site, `liveTools(env, db)` in ops, `useTools()` in React.
+- A need of a flag may depend on a setting: `when: { field, includes }` in `needs`.
+- Checks on public pages: `checkPage(html, lang)` in `workers/ops/src/content/translation-check.ts` (pure). The run
+  (`translation-check-run.ts`) stores addresses through `pageFindings(db, origin)` (`site-findings/record.ts`). Another writer of
+  `site_findings` = its own list of names next to `PAGE_CHECKS` (`checks.ts`); a writer closes only its own checks, and only
+  what it looked at.
+- microns-ops may request pages of our own site: `global_fetch_strictly_public` in its `wrangler.jsonc`.
 - **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
   recorded in `baseline.json`. Look at the job summary, fix the cause; never raise a limit or remove a key to get green.
   Try it before a push: `node scripts/seo-audit/audit.ts --fast --strict scripts/seo-audit/baseline.json --out <dir>`
   (about 80 s, reads production). Another check = one entry in `audit.ts` and one in `SITE_CHECKS`
   (`workers/ops/src/site-findings/checks.ts`: name for messages, automatic repair or null); a test compares the lists.
-- What the nightly audit found: table `site_findings` (open while `fixed_at` is null; only the audit sets it). Drop a
-  page from the site's cache after a repair: `pageCacheKeys(route, slugs)` with `purgeSeoKeys()` (`content/seo-purge.ts`).
+- What the nightly audit found: table `site_findings` (open while `fixed_at` is null; only the audit
+  sets it, and the weekly translation check for its own checks). Drop a page from the site's cache after a repair: `pageCacheKeys(route, slugs)` with `purgeSeoKeys()` (`content/seo-purge.ts`).
 - GitHub Actions has no Telegram token. A message from a workflow = a Workflow of microns-ops started with `wrangler
   workflows trigger` (pattern: job `alert` in `seo-audit.yml`, `workflows/site-alert.ts`); it takes codes, never text.
 
@@ -185,6 +222,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
+- **Score a lead** (`workers/ops/src/enrichment/leads.ts`): `scoreLead(env, ports, { subject, email, facts, title, path })` looks
+  the company up, stores the score in `lead_scores` and sends `hot_lead` once. It never throws and is safe to repeat; call it
+  only from a queue consumer or a Workflow step. Requests and contacts from the chat are connected. **Calls (WP 5.x):** add one entry to `LEAD_LOADERS` for their
+  business event; the event then goes to the queue `scrapes` by itself. A fact nobody asked about is null, not false.
+- Not the fit score (`fitScore()`, does the request suit us?): always write "lead score" where a person reads this one.
+- Weights and the limit for "hot": one table in `enrichment/score.ts`; `scoreFacts(facts)` is pure and lists what gave how much.
+- **Company behind a domain** (WP 6.2, 10.2, 10.8): `lookupCompany(env, { db }, { domain, purpose: 'prospecting' })` in
+  `enrichment/companies.ts`: flag, skipped domains, cache of 90 days, caps and pause are inside. `again: true` = try later.
+  Leads and prospecting share the caps. Never call the provider past it.
+- Which domain is a company: `companyDomain(email)` and `domainKind(domain)` in `workers/shared/src/business/company-domain.ts`
+  (free mail, disposable, ours, marketplaces). A new provider goes into that list only.
 
 - **Does a request fit?** `fitScore(facts, limits)` in `workers/shared/src/business/fit-score.ts`: pure, fixed rules, no model. Gives
   `score` (0 to 100, average of the checked rules, null when none), `checked` and `rules` (result, share, reason of each rule). A rule
@@ -216,8 +264,109 @@ What visitors can see without a switch; newest last.
   the app with status 200 for up to 30 s. The page of a real address is unchanged.
 - WP 4.1: one example page for production partners with invented data, under a signed address that only an admin sees in the
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
+- WP 7.6: a new address `GET /api/tools` answers the list of live calculators (empty today). The site asks it only on a calculator page.
+  `robots.txt` allows crawlers to read it.
 
 ## Entries
+
+### WP 7.6, WP 6.4 and WP 3.2 landed after WP 2.3, WP 4.2 and WP 4.3
+
+What holds only together:
+
+- **Two scores, two names.** The fit score (4.3, "Fit" on the intake card and the page of a request) says whether we can make the parts; the
+  lead score (6.4) says how promising the customer is. The message "Hot lead" now says "Lead score", before only "Score". Neither uses the
+  other, and the intake card shows only the fit. So a hot lead can have a low fit: read both.
+- **A new request** goes to the lead score first and then to the questions about what is missing. A contact from the chat gets a lead score
+  and no questions.
+- **Quantity a mail does not name:** the intake now always marks it (4.3), so the lead score leaves it out instead of counting one piece.
+- **Weekly report:** the cost lines of the assistant and of the questions both stand in it.
+- **Migrations** of these three packages follow those of WP 2.3 and 4.3. **Deploy:** pending; ops first, then site.
+
+### WP 3.2 Chat backend
+
+- **Changed:** `POST /api/chat` (site: origin, burst limit, Turnstile; ops: limits, search, model, filter, storage). Contracts for WP 3.3
+  and WP 5.1 are in the Map. Off, it answers as any unknown address, and nothing else on the site changes.
+- **Model:** `claude-haiku-5-5` (new gateway route `chat`, 0.10/0.50 USD per million tokens): short answers from given text, the cheapest
+  current model, and the rules do not depend on it because code checks every sentence. Not compared with others on live answers.
+- **Rules in code** (`chat/output-filter.ts`, 14 languages, on top of the claim filter): a sentence reaches the visitor only when it is complete and
+  names no price, discount, delivery, date (day, week, month, holiday, season, time of day), certificate, address or link; it must cite a page
+  that was found; numbers, also in words, must stand on those pages; a sentence about Microns Hub, "the company" or "the manufacturer" must
+  cite a page that names the process. It is strict: some harmless sentences are lost, for example "ask the manufacturer of the resin". It is a
+  list of words, so a new wording can still pass, and it cannot see whether the cited page really says the sentence: read the first live answers. Fixed sentences (AI disclosure, "our
+  engineer will confirm", no price, no certificate, upload link) come from `chat/texts.ts`, not from the model.
+- **Injection:** visitor text, history and pages are data blocks they cannot close; the model has no tool. A contact is stored by fixed code after a yes.
+- **Limits:** 800 characters, 20 messages per conversation, 60 messages and 15 conversations per address and day, 5 requests a minute, 2 USD a day,
+  20 USD a month. Checked and reserved in one transaction (`chat_turn_begin`) with the most a turn can cost (0.39 cents); a missing or
+  broken cap counts as the default; an unreadable counter refuses. The owner gets one message per cap.
+- **Data:** `chat_sessions`, `chat_messages`, `chat_limits`; deleted after 180 days (D-6), counters after 1 to 2 days, by `chat_cleanup` in the
+  10-minute dispatcher, with the flag off too. E-mail addresses and telephone numbers that `redact.ts` recognises (national forms too) are taken out of
+  questions before anything else; that is never complete, and the privacy draft says so.
+- **Contacts** of visitors are on `/dashboard/leads` for staff (address, page, questions), also with the flag off. A contact that is not fully
+  recorded answers 503, and the same request completes it.
+- **Checked:** 40 questions (en, de, it, pl) with mocked answers, bad ones included: 0 prices, 0 delivery promises, 0 certificates, a source in
+  every answer (this shows the wordings of the file only, not every wording a model can find); filter in 14 languages; injection in page, message and history; caps with 8 requests at once; visitor who leaves; failing model.
+- **Not checked:** a live model answer, real search scores (`min_score` 0.5 is a guess, the index is empty), the wording of the 13 translations by a
+  native speaker, a stream through the deployed Workers.
+- **Flags:** `agent.chat` (new, off; `pages`, `max_cost_cents_per_day`, `min_score`). **Migrations:** two, `chat` (tables) and `chat_flag`. **Deploy:** pending; ops first, then site
+- **Tests changed on purpose:** lists of tables, flags, revisions, RPCs, endpoints, prompts and routes; the policy probe knows date keys.
+- **Owner:** `OWNER-TASKS.md` C19. Privacy draft: `docs/roadmap/drafts/privacy-chat.md`.
+
+### WP 6.4 Enrichment and scoring
+
+- **Changed:** with `agent.enrichment` on, a new request (form or e-mail) is scored after it was stored and announced. The event
+  `rfq_received` puts its id on the queue `scrapes`; there the company is looked up by e-mail domain and the score written
+  to `lead_scores` with its reasons. A hot one sends one `hot_lead` message with the points. Off: no message, row or request.
+- **Contacts from the chat** (WP 3.2) are scored the same way, from the event `chat_lead`: the address is all that is known, so only a customer who
+  ordered before, at a company that fits, becomes hot. The score goes with the conversation (`chat_cleanup`).
+- **Look-up:** only the registrable domain leaves (no name, address, text or id). Not looked up: free mail, throw-away mailboxes, marketplaces, ours,
+  shared mail hosts, partners (`production_partners`). Stored: name, website, industry, employees, country, 90 days; "nothing found" too. The score row keeps
+  points only, no domain and no provider value. Key: Settings, Integrations first, then the secret; look-up, provider check and flag need agree.
+- **Caps:** 20 a day, 200 a month (flag fields; technical limits, not business numbers). Failed requests count; parallel jobs cannot go over.
+- **Failures:** the score is stored and announced without the company first. No answer, 5xx or 429: again after 5 minutes or the
+  time the provider names, 4 attempts; a failed notice after 5 minutes whatever the provider asks. Refused key or no credit: no request for an hour, no second attempt.
+- **Score:** share of the points that the known facts could give, so an unknown company neither lowers nor raises it. Hot from
+  70 with at least 40 points known. The weights are a starting point, not measured.
+- **Differs from the plan text:** a side table by domain instead of columns on `customers`. The older staff button "Apollo" in e-mail marketing is
+  unchanged and not under this flag. The score is not shown on the dashboard yet; it is in the message and in the table.
+- **Also changed:** the "same domain" suggestion of the RFQ intake uses the new domain list (it knew 15 free-mail domains).
+- **Checked:** mocked provider over the real engine and migrated schema: what leaves, off, off while waiting, each kind of domain, cache
+  end, caps, parallel calls, 401, 402, 403, 422, 429, 5xx, no connection, broken database, delivered twice, deleted request, retention.
+  Apollo's pages for organization enrichment, status codes and rate limits read on 24 December.
+- **Assumptions:** used-up credits answer 402 or a 4xx naming credits, an unknown domain answers 200 without a company (not documented).
+- **Flags:** `agent.enrichment`, off. **Migrations:** two (three tables; the flag). **Deploy:** pending; ops only
+- **Tests changed on purpose:** lists of tables, flags and flag revisions; the test of a deleted request also covers its score.
+- **Not checked:** a real look-up, the real queue, a real Telegram message.
+- **Owner:** `OWNER-TASKS.md` C18 and B-legal; privacy draft `drafts/company-lookup.md`.
+
+### WP 7.6 Calculators and translation checker
+
+Changed: five calculators (bend allowance, sheet weight, laser-cutting cost estimate, ISO 286 fits, metric threads) as an
+index and one page each in 14 languages (`/<lang>/tools/...`), rendered by the Worker and React from one view model, with
+formula and source printed. The button "quote with these values" opens the quote form with one part filled in; an
+estimated price is never carried over. New `GET /api/tools` names the live tools and the rates. Table
+`public_estimate_rules`, empty: without a rate the cost estimate is not live and the dashboard refuses to put it live.
+Weekly job `translation-check` (Tuesday 05:10 UTC): 12 pages per language, another part of the sitemap each week.
+Its findings go to `site_findings` as check names and addresses; the daily digest counts them under "needs a look", the nightly
+repair leaves them alone. The texts found stay in the output of the run (first 18). A finding is marked fixed only when the
+run read that page again and, for a link, got an answer; so up to 60 pages with open findings are read again each week.
+A broken link of a menu is stored for the home page only. A check with more than 200 findings closes nothing that week.
+Checked: values against the files in `middleware/tools/expected/` (each names its source); Worker pages in 14 languages;
+flag, rates, sitemap and stored findings (also next to audit and repair) on the migrated test database; React page,
+hand-over and menu. Local Worker with local D1 and KV in a browser at 390 and 1280 px, German: all pages, prefilled form, menu, change to French
+(`screenshots/wp-7-6-calculator-390.png`). The page checks ran read-only over about 200 live pages in all languages.
+Flags: `site.calculators` (`value.live` = the tools that answer) and `agent.translation_check`, both off.
+Migrations: three: table `public_estimate_rules`, the two flags.
+Deploy: pending. microns-ops first (table, flags, sitemap), then the site.
+Tests changed on purpose: counts of tables, flags and flag revisions, schedule lists, compatibility flags of
+microns-ops, and `seo-soft404` (a rendered page now also reads the flag `site.calculators`).
+Not checked: the weekly job against the live site from the deployed Worker; translations by a native speaker.
+After review: a prefilled part gets a name (without it the form could not go on); titanium and POM go to the form with the
+process "not sure", because its sheet processes do not list them; a calculator page reads the live tools and rates from its
+own HTML (`mh-tools`, `mh-tool-rates`), `robots.txt` allows `/api/tools`, and a failed request shows "try again" instead of
+the 404 page; only a rate the page can use puts the estimate live (site, sitemap, dashboard), the example takes its thickness
+from the rates, a thickness without a rate is marked; small results show grams, cents and more digits instead of zero.
+Rates: `material` must be one of `LASER_MATERIALS` in `middleware/tools/rates.ts` (`aluminum`, not `aluminium`).
+Owner: C17 in `OWNER-TASKS.md`.
 
 ### WP 2.3, WP 4.2 and WP 4.3 landed after WP 2.2 and WP 4.4
 
@@ -258,7 +407,7 @@ What holds only together:
   are fakes); rules and facts; the lists against the quote form; frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed
   backend: no sideways scrolling (`screenshots/wp-4-3-fit-390.png`, made-up data). Resend's guide for replies read on 24 December 2026.
 - **Flags:** `agent.missing_info`, off, cap 2 USD a month. The score needs no switch; only staff see it. **Migrations:** 0328 (flag).
-  **Deploy:** pending; ops first (the seed row).
+  **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the seed row).
 - **Tests changed on purpose:** counts of flags and revisions; the first registered draft sender; the length of the card; the weekly report's
   oracle test names the cost row of the new flag (the vector file is untouched).
 - **Not checked:** a real model answer, a real mail and its threading in a mail program; the 13 translations were not read by native speakers.
@@ -279,7 +428,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   checks. The complete suite runs at landing.
 - **Open point:** an offer is valid from the day its draft was made. Each new price gives the card up to 14 more days, so a quote can
   be approved after its own end of validity. It then goes out with the old date and gets no follow-up.
-- **Deploy:** pending, with the two packages.
+- **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`.
 
 ### WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason
 
@@ -306,7 +455,8 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   `check.sh` green before the review; after its fixes all but one test, the simulated week of `run-schedule.test.ts`, which timed out
   on the busy machine and passed alone.
 - **Flags:** `agent.quote` (not switched), new field `follow_up_confirm` (off). `value.prompts` `{"cover_email": "v1"}` goes back to two
-  follow-ups. **Migrations:** 0326 (table `quote_outcomes`), 0327 (the days). **Deploy:** pending; ops first (the site passes the links on)
+  follow-ups. **Migrations:** 0326 (table `quote_outcomes`), 0327 (the days).
+  **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`; ops first (the site passes the links on)
 - **Tests changed on purpose:** number of follow-ups, a question now stops them, last wait and expiry, prompt versions and the
   model fixture, "no sender registered", lists of tables and policies.
 - **Not checked:** the texts of the real model, real mail, `test/t2/*` (prompt versions updated, not run), translations by native speakers.
@@ -333,7 +483,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   portal reads, the portal's offer call, the partner page and mails, the model input and the search index. The built bundle
   has no rule and no value; the form loads them after sign-in.
 - **Flags:** none new. Costs come only with `quote.partner_cost_link` (off). **Migrations:** none.
-- **Deploy:** pending. microns-ops first; with an older ops the form says that the margin could not be loaded.
+- **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`. microns-ops first; with an older ops the form says that the margin could not be loaded.
 - **Checked:** tests of the rules, calculator, rule rows and draft over the migrated database, the Workflow (late cost before
   and after the card, reminder, old Telegram card, old editor, crash and restart, rule changed on a later day, step results), card, gate, form, editor; type checks; build.
   Browser at 390 and 1280 px with made-up server answers (`screenshots/wp-4-2-*`).
@@ -411,6 +561,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
 - **Not checked:** a real e-mail; `test/t2-jobs/p5-digest.jobs.ts` and `scripts.test.mjs` (need their own setup; the files they read did not change, except that
   waiting drafts are left out).
 - **Owner:** `OWNER-TASKS.md` C12.
+
 ### WP 2.2 Switch on e-mail to RFQ
 
 - **Acknowledgement** (`value.ack` of `agent.rfq_intake`, false): after a person confirmed the request in mode `assist`, one mail

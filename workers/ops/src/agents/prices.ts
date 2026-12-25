@@ -28,6 +28,9 @@ export const LLM_PRICES: Readonly<Record<string, ModelPrice>> = Object.freeze({
   'claude-haiku-4-5': { input: 1.0, output: 5.0, cache_read: 0.1, cache_write: 1.25 },
   // Dated id of the same model, as a response may name it.
   'claude-haiku-4-5-20251001': { input: 1.0, output: 5.0, cache_read: 0.1, cache_write: 1.25 },
+  // The website assistant. Source: claude-api skill, model table cached 2026-12-10 (read 2026-12-24). This is the price of
+  // prompts up to 100,000 tokens; the assistant's prompt is limited far below that (src/chat/prompt.ts).
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, cache_read: 0.01, cache_write: 0.125 },
   // Server-side refusal fallback target of extract calls (same list price as Sonnet 5.5); Phase 5 also uses it as the
   // content-daily article model (value.model default).
   'claude-sonnet-5': { input: 2.0, output: 10.0, cache_read: 0.2, cache_write: 2.5 },

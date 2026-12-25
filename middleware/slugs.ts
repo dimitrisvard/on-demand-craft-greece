@@ -1,4 +1,5 @@
 import { isMaterialLanguage, isMaterialSlug, materialsLangFor, MATERIALS_SEGMENT } from './data/materialSlugs';
+import { isToolId, toolBySlug, toolPath, toolsIndexPath, TOOLS_SEGMENT } from './tools/slugs';
 import { isServiceSubId, SERVICE_SUB_PARENT, subBySlug, subSlug, type ServiceSubId } from './data/serviceSubs';
 import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug, BLOG_CATEGORIES, BlogCategory } from './types';
 
@@ -115,6 +116,13 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
       return { lang, type: 'material-detail', materialSlug: segs[1], pathAfterLang: `${first}/${segs[1]}` };
     }
     return null;
+  }
+  // Calculators (roadmap WP 7.6): an address in the page's language is a tool page; whether it is live is decided by
+  // the caller (flag site.calculators). Any other slug under /tools is not a document.
+  if (first === TOOLS_SEGMENT) {
+    if (segs.length === 1) return { lang, type: 'tools-index', pathAfterLang: first };
+    const toolId = segs.length === 2 ? toolBySlug(lang, segs[1]) : null;
+    return toolId ? { lang, type: 'tool-detail', toolId, pathAfterLang: `${first}/${segs[1]}` } : null;
   }
   const firstType = rev.pageType[first];
 
@@ -237,6 +245,8 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     // Same segment and slugs in every language; a language without material pages gets the English ones.
     case 'materials-index': return `/${materialsLangFor(lang)}/${MATERIALS_SEGMENT}`;
     case 'material-detail': return `/${materialsLangFor(lang)}/${MATERIALS_SEGMENT}/${extra || ''}`;
+    case 'tools-index': return toolsIndexPath(lang);
+    case 'tool-detail': return extra && isToolId(extra) ? toolPath(lang, extra) : toolsIndexPath(lang);
     default: return `/${lang}`;
   }
 }

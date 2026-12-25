@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Kalkulatory",
+    "indexTitle": "Kalkulatory dla części metalowych",
+    "indexDescription": "Bezpłatne kalkulatory: rozwinięcie blachy, waga blachy, pasowania ISO 286 i gwinty metryczne. Każda strona podaje wzór i źródło wartości.",
+    "indexH1": "Kalkulatory do części i rysunków",
+    "indexLead": "Proste narzędzia do liczb, których szuka się podczas rysowania części. Każda strona pokazuje wzór i źródło.",
+    "indexList": "Wszystkie kalkulatory",
+    "inputs": "Twoje wartości",
+    "result": "Wynik",
+    "formula": "Wzór",
+    "source": "Źródło",
+    "notes": "Warto wiedzieć",
+    "other": "Inne kalkulatory",
+    "all": "Wszystkie kalkulatory",
+    "invalid": "Sprawdź zaznaczone wartości. Brakuje ich lub są poza zakresem tego kalkulatora.",
+    "range": "od {from} do {to}",
+    "quote": "Poproś o wycenę z tymi wartościami",
+    "quoteHint": "Wpisane wartości trafią do formularza wyceny.",
+    "from": "Z kalkulatora",
+    "ctaTitle": "Potrzebujesz tej części?",
+    "ctaText": "Prześlij rysunek lub model 3D. Otrzymasz wycenę swojej części bezpośrednio od producenta.",
+    "contact": "Porozmawiaj z inżynierem",
+    "notOffer": "To szacunek, a nie oferta."
+  },
+  "families": {
+    "steel": "Stal",
+    "stainless-steel": "Stal nierdzewna",
+    "aluminum": "Aluminium",
+    "titanium": "Tytan",
+    "copper": "Miedź",
+    "brass": "Mosiądz",
+    "plastic": "Tworzywo"
+  },
+  "words": {
+    "clearance": "Pasowanie luźne",
+    "transition": "Pasowanie mieszane",
+    "interference": "Pasowanie ciasne"
+  },
+  "labels": {
+    "thickness_mm": "Grubość blachy",
+    "inside_radius_mm": "Promień wewnętrzny",
+    "bend_angle_deg": "Kąt gięcia",
+    "k_factor": "Współczynnik K",
+    "leg_a_mm": "Ramię a, zewnętrzne",
+    "leg_b_mm": "Ramię b, zewnętrzne",
+    "material": "Materiał",
+    "length_mm": "Długość",
+    "width_mm": "Szerokość",
+    "quantity_pcs": "Liczba części",
+    "nominal_mm": "Wymiar nominalny",
+    "hole_class": "Tolerancja otworu",
+    "shaft_class": "Tolerancja wałka",
+    "thread": "Gwint",
+    "flat_length_mm": "Długość rozwinięcia",
+    "bend_allowance_mm": "Naddatek na gięcie (BA)",
+    "bend_deduction_mm": "Odliczenie gięcia (BD)",
+    "outside_setback_mm": "Cofnięcie zewnętrzne (OSSB)",
+    "mass_per_piece_kg": "Waga jednej części",
+    "mass_total_kg": "Waga całkowita",
+    "mass_per_area_kg_m2": "Waga na powierzchnię",
+    "density_g_cm3": "Gęstość",
+    "cost_range_eur": "Orientacyjny zakres kosztu",
+    "area_total_m2": "Łączna powierzchnia blachy",
+    "fit": "Rodzaj pasowania",
+    "clearance_um": "Luz",
+    "hole_size_mm": "Wymiar otworu",
+    "hole_deviation_um": "Odchyłki otworu",
+    "shaft_size_mm": "Wymiar wałka",
+    "shaft_deviation_um": "Odchyłki wałka",
+    "tapping_drill_mm": "Wiertło pod gwint",
+    "pitch_mm": "Skok (P)",
+    "pitch_diameter_mm": "Średnica podziałowa (d₂)",
+    "minor_diameter_mm": "Średnica wewnętrzna (d₁)",
+    "root_diameter_mm": "Średnica rdzenia (d₃)",
+    "stress_area_mm2": "Przekrój czynny (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Rozwinięcie blachy",
+      "title": "Kalkulator rozwinięcia blachy",
+      "description": "Oblicz długość rozwinięcia, naddatek i odliczenie gięcia części z blachy na podstawie grubości, promienia, kąta i współczynnika K.",
+      "h1": "Kalkulator rozwinięcia blachy",
+      "lead": "Oblicz długość rozwinięcia części z blachy z jednym gięciem oraz odliczenie gięcia.",
+      "formula": "BA to długość warstwy obojętnej w łuku gięcia. K mówi, jak głęboko leży ta warstwa, jako część grubości blachy.",
+      "notes": [
+        "Mierz każde ramię od krawędzi do zewnętrznego naroża. Kąt to ten, o który gięta jest blacha, więc płaska blacha ma 0°.",
+        "Współczynnik K zależy od materiału, narzędzi i metody gięcia. 0,33 to tylko przykład. Użyj wartości zakładu, który gnie część, albo zmierz próbne gięcie."
+      ],
+      "charts": [
+        "Naddatek i odliczenie przy promieniu równym grubości"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Waga blachy",
+      "title": "Kalkulator wagi blachy",
+      "description": "Oblicz wagę blachy stalowej, nierdzewnej, aluminiowej i miedzianej z długości, szerokości i grubości, z tabelą w kg na metr kwadratowy.",
+      "h1": "Kalkulator wagi blachy",
+      "lead": "Waga arkusza lub wykroju na podstawie wymiarów, grubości i materiału.",
+      "formula": "Waga to długość razy szerokość razy grubość razy gęstość. Metr kwadratowy o grubości 1 mm ma objętość jednego litra.",
+      "notes": [
+        "Gęstości pochodzą z naszych stron o materiałach. Otwory i wycięcia nie są odejmowane.",
+        "Rzeczywista grubość blachy walcowanej może się różnić od nominalnej w granicach tolerancji normy, więc waga może pokazać nieco inny wynik."
+      ],
+      "charts": [
+        "Waga w kg na metr kwadratowy"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Koszt cięcia laserem",
+      "title": "Szacunkowy koszt cięcia laserowego",
+      "description": "Orientacyjny zakres kosztu części z blachy ciętych laserem według wymiarów, grubości, materiału i liczby sztuk. Szacunek, nie oferta.",
+      "h1": "Szacunkowy koszt cięcia laserowego",
+      "lead": "Zobacz orientacyjny zakres kosztu płaskich części ciętych laserem, zanim wyślesz rysunek.",
+      "formula": "Szacunek to powierzchnia razy współczynnik. Powierzchnia to prostokąt opisany na części razy liczba sztuk. Współczynnik f ma dolną i górną wartość na metr kwadratowy dla materiału i grubości.",
+      "notes": [
+        "To orientacyjny zakres, a nie oferta. Nie obejmuje długości konturu, otworów, rozkroju, wykończenia ani dostawy.",
+        "Liczy się cena w naszej wycenie do Twojego rysunku."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Pasowania i tolerancje",
+      "title": "Pasowania ISO 286 i tabela tolerancji",
+      "description": "Wymiary graniczne otworu i wałka według ISO 286 do 500 mm: odchyłki, luz lub wcisk oraz tabele typowych klas tolerancji.",
+      "h1": "Pasowania i tolerancje ISO 286",
+      "lead": "Podaj wymiar nominalny i dwie klasy tolerancji. Otrzymasz wymiary graniczne i rodzaj pasowania.",
+      "formula": "ISO 286 wyprowadza tolerancje z i, gdzie D to średnia geometryczna przedziału wymiarów. Pozostałe litery wynikają z wzorów takich jak powyższe.",
+      "notes": [
+        "Pokazane wartości pochodzą z tabel ISO 286. Gdy tabela i zaokrąglony wzór się różnią, według normy obowiązuje tabela.",
+        "Ujemny luz oznacza wcisk."
+      ],
+      "charts": [
+        "Typowe tolerancje otworów, odchyłki w µm",
+        "Typowe tolerancje wałków, odchyłki w µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Gwinty metryczne",
+      "title": "Tabela gwintów metrycznych i wierteł",
+      "description": "Gwinty metryczne ISO od M1,6 do M39: skok, średnica podziałowa, średnica wewnętrzna, przekrój czynny i wiertło pod gwint, zwykłe i drobne.",
+      "h1": "Tabela gwintów metrycznych",
+      "lead": "Wymiary gwintów metrycznych ISO od M1,6 do M39, zwykłych i drobnozwojnych, z wiertłem pod gwint.",
+      "formula": "Wszystkie średnice wynikają ze średnicy nominalnej d i skoku P. Ostatni wiersz to wiertło pod gwint.",
+      "notes": [
+        "Wiertło dobrano według zwykłej zasady dla gwintów nacinanych: średnica nominalna minus skok. Wybierz najbliższe wiertło. Gwinty wygniatane wymagają większego otworu.",
+        "Tabela podaje wymiary podstawowe bez tolerancji."
+      ],
+      "charts": [
+        "Gwinty zwykłe",
+        "Gwinty drobnozwojne"
+      ]
+    }
+  }
+}

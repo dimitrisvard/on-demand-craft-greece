@@ -43,6 +43,7 @@ Every route is `app.all(<function path>)`, so `OPTIONS` and every method reach t
 | `/api/scrape-website`, `/api/scrape-company-profile` | as named | — |
 | `/api/scan-directory` | `api/scan-directory.js` | — |
 | `/api/cad/flat-pattern` (Phase 5) | `src/routes/cad-compat.ts` | The site answers `/api/cad/<token>/flat-pattern` (gate CD-1) and sends this function URL, so the token never reaches ops; the route validates the body, takes an interactive `CadRouter` lease and returns the container's answer unchanged within 110 s |
+| `/api/chat` (roadmap WP 3.2) | `src/routes/chat.ts` | Public website assistant, flag `agent.chat`. The site checks origin, burst limit and Turnstile (`workers/site/src/api/chat.ts`) and sends the result in `call.chat`; answers an event stream. Flag off or no `call.chat`: 404 |
 
 ## Queue `scrapes`
 

@@ -9,6 +9,8 @@
 //     One statement is one --command, at most STATEMENT_BYTES long (limits: 100 KB per statement in D1, 128 KB per argument
 //     in Linux). They run in order and stop at the first failure: fixed_at comes after every insert.
 //   - Only check names and addresses are written, never a title, a link text or a page body.
+//   - The weekly translation check of microns-ops writes findings of its own checks into the same table
+//     (workers/ops/src/site-findings/record.ts). The two lists share no name, so neither closes a finding of the other.
 //   - Every value is untrusted: check names must match CHECK_RE, addresses pass address() and are written as quoted
 //     SQL text. A row that does not pass is left out, and then nothing of its check is marked as fixed.
 //   - A finding seen again keeps first_seen_at. One that comes back after it was fixed starts anew.

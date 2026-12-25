@@ -192,6 +192,19 @@ describe('the checks', () => {
     expect(['ok', 'ex', 'ex2', 'empty', 'list', 'none', 'toString'].map((f) => isDataFileReady(f, files))).toEqual([true, false, false, false, true, false, false]);
   });
 
+  it('a value stored in the settings will do instead of a secret, an empty one will not', async () => {
+    const s = setup();
+    const need = { kind: 'env', names: ['A'], setting: 'apollo_api_key', first: 'Store the key.' } as const;
+    const missing = (env: object, db = s.db) => missingNeeds({ needs: [need] }, {}, { env, db });
+    expect(await missing({})).toEqual(['Store the key.']);
+    await s.db.insert('app_settings', { key: 'apollo_api_key', value: ' ', is_secret: true });
+    expect(await missing({})).toEqual(['Store the key.']);
+    expect(await missing({ A: 'x' })).toEqual([]);
+    await s.db.update('app_settings', { value: 'k' }, { filters: [['key', 'eq', 'apollo_api_key']] });
+    expect(await missing({})).toEqual([]);
+    expect(await missing({}, { ...s.db, select: async () => { throw new Error('down'); } } as unknown as typeof s.db)).toEqual(['Store the key.']);
+  });
+
   it('any of several names; a table that cannot be read counts as missing', async () => {
     const s = setup();
     const any = { kind: 'env', names: ['A', 'B'], any: true, first: 'Set A or B.' } as const;

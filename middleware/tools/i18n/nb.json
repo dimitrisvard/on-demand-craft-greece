@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Kalkulatorer",
+    "indexTitle": "Kalkulatorer for metalldeler",
+    "indexDescription": "Gratis kalkulatorer for utbrettet lengde, platevekt, pasninger etter ISO 286 og metriske gjenger. Hver side viser formel og kilde.",
+    "indexH1": "Kalkulatorer for deler og tegninger",
+    "indexLead": "Små verktøy for tallene du slår opp mens du tegner en del. Hver side viser formelen og kilden.",
+    "indexList": "Alle kalkulatorer",
+    "inputs": "Dine verdier",
+    "result": "Resultat",
+    "formula": "Formel",
+    "source": "Kilde",
+    "notes": "Greit å vite",
+    "other": "Flere kalkulatorer",
+    "all": "Alle kalkulatorer",
+    "invalid": "Kontroller de markerte verdiene. De mangler eller ligger utenfor området til kalkulatoren.",
+    "range": "{from} til {to}",
+    "quote": "Be om tilbud med disse verdiene",
+    "quoteHint": "Verdiene du har skrevet inn, blir med til tilbudsskjemaet.",
+    "from": "Fra kalkulatoren",
+    "ctaTitle": "Skal delen produseres?",
+    "ctaText": "Send oss tegningen eller 3D-modellen. Du får et tilbud på delen direkte fra produsenten.",
+    "contact": "Snakk med en ingeniør",
+    "notOffer": "Dette er et anslag, ikke et tilbud."
+  },
+  "families": {
+    "steel": "Stål",
+    "stainless-steel": "Rustfritt stål",
+    "aluminum": "Aluminium",
+    "titanium": "Titan",
+    "copper": "Kobber",
+    "brass": "Messing",
+    "plastic": "Plast"
+  },
+  "words": {
+    "clearance": "Klaringspasning",
+    "transition": "Mellompasning",
+    "interference": "Presspasning"
+  },
+  "labels": {
+    "thickness_mm": "Platetykkelse",
+    "inside_radius_mm": "Innvendig bøyeradius",
+    "bend_angle_deg": "Bøyevinkel",
+    "k_factor": "K-faktor",
+    "leg_a_mm": "Ben a, utvendig",
+    "leg_b_mm": "Ben b, utvendig",
+    "material": "Materiale",
+    "length_mm": "Lengde",
+    "width_mm": "Bredde",
+    "quantity_pcs": "Antall deler",
+    "nominal_mm": "Nominelt mål",
+    "hole_class": "Toleranse for hullet",
+    "shaft_class": "Toleranse for akselen",
+    "thread": "Gjenge",
+    "flat_length_mm": "Utbrettet lengde",
+    "bend_allowance_mm": "Lengde på nøytrallinjen (BA)",
+    "bend_deduction_mm": "Bøyefradrag (BD)",
+    "outside_setback_mm": "Utvendig avstand til hjørne (OSSB)",
+    "mass_per_piece_kg": "Vekt per del",
+    "mass_total_kg": "Samlet vekt",
+    "mass_per_area_kg_m2": "Vekt per areal",
+    "density_g_cm3": "Tetthet",
+    "cost_range_eur": "Omtrentlig kostnadsintervall",
+    "area_total_m2": "Samlet plateareal",
+    "fit": "Type pasning",
+    "clearance_um": "Klaring",
+    "hole_size_mm": "Mål på hullet",
+    "hole_deviation_um": "Avvik for hullet",
+    "shaft_size_mm": "Mål på akselen",
+    "shaft_deviation_um": "Avvik for akselen",
+    "tapping_drill_mm": "Bor for gjenging",
+    "pitch_mm": "Stigning (P)",
+    "pitch_diameter_mm": "Flankediameter (d₂)",
+    "minor_diameter_mm": "Kjernediameter (d₁)",
+    "root_diameter_mm": "Kjernediameter bolt (d₃)",
+    "stress_area_mm2": "Spenningsareal (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Utbrettet lengde",
+      "title": "Beregn utbrettet lengde for bøyd plate",
+      "description": "Beregn utbrettet lengde og bøyefradrag for en bøyd platedel fra platetykkelse, innvendig radius, vinkel og K-faktor.",
+      "h1": "Beregn utbrettet lengde for plate",
+      "lead": "Få utbrettet lengde for en platedel med én bøy, sammen med bøyefradraget.",
+      "formula": "BA er lengden på nøytrallinjen gjennom bøyen. K sier hvor dypt linjen ligger i platen, som andel av tykkelsen.",
+      "notes": [
+        "Mål hvert ben fra kanten til det utvendige hjørnet. Vinkelen er den platen bøyes, så en plan plate er 0°.",
+        "K-faktoren avhenger av materiale, verktøy og bøyemetode. 0,33 er bare et eksempel. Bruk verdien til verkstedet som bøyer delen, eller mål en prøvebøy."
+      ],
+      "charts": [
+        "Nøytrallinje og fradrag når radius er lik tykkelsen"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Platevekt",
+      "title": "Beregn platevekt",
+      "description": "Beregn vekten av plate i stål, rustfritt stål, aluminium og kobber fra lengde, bredde og tykkelse, med tabell i kg per kvadratmeter.",
+      "h1": "Beregn platevekt",
+      "lead": "Vekten av en plan plate eller et emne fra mål, tykkelse og materiale.",
+      "formula": "Vekten er lengde ganger bredde ganger tykkelse ganger tetthet. En kvadratmeter som er 1 mm tykk, har et volum på én liter.",
+      "notes": [
+        "Tetthetene er de som står på materialsidene våre. Hull og utskjæringer trekkes ikke fra.",
+        "Valset plate kan avvike fra nominell tykkelse innenfor toleransen i standarden, så en vekt kan vise noe annet."
+      ],
+      "charts": [
+        "Vekt i kg per kvadratmeter"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Kostnad for laserskjæring",
+      "title": "Prisanslag for laserskjæring",
+      "description": "Omtrentlig kostnadsintervall for laserskårne platedeler fra mål, tykkelse, materiale og antall. Et anslag, ikke et tilbud.",
+      "h1": "Prisanslag for laserskjæring",
+      "lead": "Se et omtrentlig kostnadsintervall for plane laserskårne deler før du sender en tegning.",
+      "formula": "Anslaget er areal ganger en faktor. Arealet er rektangelet rundt delen ganger antallet. Faktoren f har en lav og en høy verdi per kvadratmeter for materiale og tykkelse.",
+      "notes": [
+        "Dette er et omtrentlig intervall og ikke et tilbud. Konturlengde, hull, nesting, overflate og levering er ikke med.",
+        "Prisen som gjelder, står i tilbudet vårt på tegningen din."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Pasninger og toleranser",
+      "title": "ISO 286 pasninger og toleransetabell",
+      "description": "Grensemål for hull og aksel etter ISO 286 opp til 500 mm: avvik, klaring eller press og tabeller for vanlige toleranseklasser.",
+      "h1": "Pasninger og toleranser etter ISO 286",
+      "lead": "Skriv inn et nominelt mål og to toleranseklasser. Du får grensemålene og typen pasning.",
+      "formula": "ISO 286 utleder toleransene fra i, der D er det geometriske gjennomsnittet av målområdet. De andre bokstavene følger formler som dem ovenfor.",
+      "notes": [
+        "Verdiene som vises, er tabellverdiene i ISO 286. Der tabellen og den avrundede formelen er ulike, gjelder tabellen ifølge standarden.",
+        "En negativ klaring er et press."
+      ],
+      "charts": [
+        "Vanlige hulltoleranser, avvik i µm",
+        "Vanlige akseltoleranser, avvik i µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metriske gjenger",
+      "title": "Tabell for metriske gjenger med bor",
+      "description": "Metriske ISO-gjenger fra M1,6 til M39 med stigning, flankediameter, kjernediameter, spenningsareal og bor for gjenging, grove og fine.",
+      "h1": "Tabell for metriske gjenger",
+      "lead": "Mål på metriske ISO-gjenger fra M1,6 til M39, grove og fine, med bor for gjengehullet.",
+      "formula": "Alle diametre følger av den nominelle diameteren d og stigningen P. Den siste linjen er boret for gjenging.",
+      "notes": [
+        "Boret følger den vanlige regelen for skårne gjenger: nominell diameter minus stigning. Velg nærmeste bor. Formede gjenger trenger et større hull.",
+        "Tabellen viser grunnmål uten toleranser."
+      ],
+      "charts": [
+        "Grovgjenger",
+        "Fingjenger"
+      ]
+    }
+  }
+}

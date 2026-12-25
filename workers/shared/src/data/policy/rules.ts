@@ -266,6 +266,16 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   order_mails: SERVER,
   order_photos: SERVER,
   order_reviews: SERVER,
+  // Roadmap WP 7.6: rates of the public cost estimates (server only; the site hands out the ones that are active).
+  public_estimate_rules: SERVER,
+  // Roadmap WP 6.4: company look-ups by domain, their count and the lead scores (server only).
+  company_profiles: SERVER,
+  company_lookups: SERVER,
+  lead_scores: SERVER,
+  // Roadmap WP 3.2: conversations with the website assistant and its counters (server only).
+  chat_sessions: SERVER,
+  chat_messages: SERVER,
+  chat_limits: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },
