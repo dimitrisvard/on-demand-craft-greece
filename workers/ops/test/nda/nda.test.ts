@@ -26,6 +26,7 @@ import { agentBindings, agentPorts, FakeKV, type AgentTestPorts } from '../helpe
 import { opsEnv } from '../helpers/ops';
 import { pdfText } from '../helpers/pdf-text';
 import { FakeLimiter } from '../data-plane/auth/harness';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const T0 = Date.parse('2026-12-24T10:00:00.000Z');
 const HOUR = 3_600_000;
@@ -191,7 +192,7 @@ describe('failed acceptances in the weekly report', () => {
     limiter.counts.clear();
     expect((await send(body({ id: id(2) }))).status).toBe(404);
     expect(counted()).toEqual([['nda', 'rate_limited', 1], ['nda', 'refused', 1], ['nda', 'server', 1]]);
-    expect(JSON.stringify(sqlite.rows('SELECT * FROM form_errors'))).not.toMatch(/ada|customer/i);
+    expect(withoutIds(JSON.stringify(sqlite.rows('SELECT * FROM form_errors')))).not.toMatch(/ada|customer/i);
   });
 
   it('a thrown error counts as ours and is still thrown', async () => {

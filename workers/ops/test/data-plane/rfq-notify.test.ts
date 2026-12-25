@@ -5,6 +5,7 @@ import type { SqlDriver } from '../../../shared/src/data/types';
 import type { MailerPort, OutboundMail } from '../../src/ports/index';
 import { CUSTOMER_LANGUAGES, customerText } from '../../../shared/src/mail/customer-messages.js';
 import { adminMail, customerMail, escapeHtml, hintsOfRequest, notifyNewRfq, partsOf, rfqIdOfAnswer } from '../../src/data-plane/rfq-notify';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
 
@@ -82,7 +83,7 @@ describe('rfq-notify', () => {
     const named = await run('{"amount":777.5,"basis":"piece"}');
     expect(named.admin).toContain('Target price named by the customer (not our price): EUR 777.50 per piece, without VAT');
     expect(named.telegram).toContain('EUR 777.50 per piece');
-    expect(named.customer).not.toMatch(/777|target/i);
+    expect(withoutIds(named.customer)).not.toMatch(/777|target/i);
     expect(Object.values(await run(null)).join()).not.toMatch(/target price/i);
   });
 

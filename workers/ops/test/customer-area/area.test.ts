@@ -16,6 +16,7 @@ import { resendMailer } from '../../src/mail-out/resend';
 import type { FakeKV, FakeR2Bucket } from '../helpers/agent-env';
 import { RecordingLogger } from '../helpers/recorders';
 import { call, CUSTOMER, DAY, flagOn, JPEG, ORDER, RFQ, UID, world, type Who, type World } from '../orders/helpers';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const FN = '/functions/v1/customer-area';
 const id = (n: number) => `40000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -337,7 +338,7 @@ describe('Reorder', () => {
     expect(w.sqlite.rows('SELECT rfq_id FROM rfq_target_prices')).toEqual([{ rfq_id: RFQ }]);
     const office = mails.find((m) => m.text.includes('please quote fast'));
     expect(office?.text).toContain('Non-disclosure agreement accepted');
-    expect(JSON.stringify(mails)).not.toMatch(/777|target price/i);
+    expect(withoutIds(JSON.stringify(mails))).not.toMatch(/777|target price/i);
     const state = await call(w, 'POST', '/rest/v1/rpc/quote_share_state', { p_rfq_id: made }, 'customer');
     expect(await state.json()).toMatchObject([{ available: false, reason: 'nda' }]);
   });

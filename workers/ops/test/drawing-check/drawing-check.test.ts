@@ -33,6 +33,7 @@ import { FakeLimiter } from '../data-plane/auth/harness';
 import { agentBindings, agentPorts, FakeKV, FakeR2Bucket } from '../helpers/agent-env';
 import { opsCall, opsEnv } from '../helpers/ops';
 import { pdfText } from '../helpers/pdf-text';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const DAY = 86_400_000;
 let sqlite: SqliteD1;
@@ -135,8 +136,8 @@ describe('a check', () => {
     expect(JSON.stringify(row)).not.toContain(r.token);
     expect(rows('SELECT agent, status, round(cost_cents, 2) AS cost FROM agent_runs')).toEqual([{ agent: 'drawing_check', status: 'succeeded', cost: 1.1 }]);
     // nothing of the drawing in the run or in a log line
-    expect(JSON.stringify(rows('SELECT output FROM agent_runs'))).not.toContain('6082');
-    expect(lines.join('\n')).not.toMatch(/6082|ip-1/);
+    expect(withoutIds(JSON.stringify(rows('SELECT output FROM agent_runs')))).not.toContain('6082');
+    expect(withoutIds(lines.join('\n'))).not.toMatch(/6082|ip-1/);
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ prompt: CHECK_PROMPT, route: 'extract' });
   });
