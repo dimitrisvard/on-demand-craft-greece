@@ -93,7 +93,7 @@ describe.skipIf(!U.site || !U.stub)('quote in workerd (Q-5)', () => {
 
     // the two model calls went to the stub through the gateway shape (no provider key from the Worker)
     const llm = (await llmRequests(U)).slice(llmBefore).filter((r) => r.prompt.startsWith('quote.'));
-    expect(llm.map((r) => r.prompt)).toEqual(['quote.price_notes@v1', 'quote.cover_email@v2']);
+    expect(llm.map((r) => r.prompt)).toEqual(['quote.price_notes@v1', 'quote.cover_email@v3']);
     for (const r of llm) expect(r).toMatchObject({ model: 'claude-sonnet-5-5', x_api_key: false, cf_aig_authorization: true });
 
     // the dashboard's decision: claim, then the event

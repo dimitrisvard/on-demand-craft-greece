@@ -14,12 +14,14 @@ interface DraftChannelInfo {
   hand_over_only: boolean;
   /** The approve button when the system acts on the approval (default 'Approve and send'). */
   approve?: string;
+  /** The button that leads to the target (default 'Open target', after the approval 'Open and paste'). */
+  open?: string;
   /** The card after the system has acted (default 'Sent'). */
   done?: string;
 }
 
 export const DRAFT_CHANNELS = {
-  reddit_reply: { label: 'Reddit reply', hand_over_only: true },
+  reddit_reply: { label: 'Reddit reply', hand_over_only: true, open: 'Open thread' },
   techpilot_offer: { label: 'Techpilot offer', hand_over_only: true },
   directory_listing: { label: 'Directory listing', hand_over_only: true },
   outreach_email: { label: 'Outreach e-mail', hand_over_only: true },

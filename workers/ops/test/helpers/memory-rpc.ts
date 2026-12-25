@@ -395,7 +395,7 @@ const QUOTE_WORKFLOWS: TableSpec = {
     tenant_id: DEFAULT_TENANT_ID, created_at: iso(now), updated_at: iso(now), quote_version: 1, status: 'started', current_step: null,
     process: null, pricing: null, total_amount: null, currency: 'EUR', quote_pdf_r2_key: null, pdf_sha256: null, drafts: null,
     outbound_message_ids: [], resend_email_ids: [], approved_by: null, approved_via: null, approved_at: null, sent_at: null,
-    follow_ups_sent: 0, outcome_reason: null, last_event_at: null, error: null,
+    follow_ups_sent: 0, outcome_reason: null, last_event_at: null, error: null, offer_date: null, choice: null,
   }),
   notNull: ['id', 'tenant_id', 'created_at', 'updated_at', 'rfq_id', 'quote_version', 'workflow_instance_id', 'status', 'currency',
     'outbound_message_ids', 'resend_email_ids', 'follow_ups_sent'],

@@ -30,6 +30,7 @@ export interface CustomerCatalogue {
   nda_accepted: { subject: string; intro: string; attached: string; next: string; not_you: string };
   nda_pdf: { version: string; party1: string; party2: string; unverified: string; accepted: string; how: string; reference: string };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
+  quote_options: { choose: string };
   quote_reason: {
     price: string; delivery_time: string; went_elsewhere: string; project_stopped: string; title: string; answer: string;
     button: string; thanks_title: string; thanks: string; already: string; invalid_title: string; invalid: string; retry: string;

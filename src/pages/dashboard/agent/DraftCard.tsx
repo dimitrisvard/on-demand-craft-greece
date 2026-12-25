@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { CARD, pill } from '@/components/dashboard/orders/opsStyles';
 import { VERB_LABELS, type AgentRunRow, type DraftCardRow } from '@/types/agent';
 import { dashboardDecision, describeAgentError, draftEdits, type AgentApiClient } from '@/utils/agentApi';
-import { DRAFT_SUBJECT_MAX, draftChannelLabel, draftTextProblem, safeTargetUrl } from '../../../../workers/shared/src/business/drafts';
+import { DRAFT_SUBJECT_MAX, draftChannelInfo, draftChannelLabel, draftTextProblem, isDraftChannel, safeTargetUrl } from '../../../../workers/shared/src/business/drafts';
 
 const TOUCH = 'h-11 px-4';
 
@@ -77,6 +77,7 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
   });
   const disabled = !api || decide.isPending || !run.approval_token_sha256;
 
+  const openLabel = ((isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).open) || 'Open').toLowerCase();
   const verbButton = (verb: string) => (
     <Button
       key={verb}
@@ -143,7 +144,7 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
             <Button asChild className={`${TOUCH} w-full`}>
               <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void copy(body)} data-testid="copy-open">
                 <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-                Copy text and open
+                {`Copy text and ${openLabel}`}
               </a>
             </Button>
           ) : (

@@ -20,8 +20,8 @@ const KEYS = Object.keys(EN) as QuotePdfKey[];
 const placeholders = (s: string): string => (s.match(/\{[a-z_]+\}/g) ?? []).sort().join(',');
 
 /** Keys whose value may equal the English one in that language (Incoterms is a standard; the signature line only
- *  holds the role placeholder and the company name). */
-const SAME_EVERYWHERE: QuotePdfKey[] = ['incoterms', 'signature_title'];
+ *  holds the role placeholder and the company name; 'Standard' and 'Express' are the word in several languages). */
+const SAME_EVERYWHERE: QuotePdfKey[] = ['incoterms', 'signature_title', 'speed_standard', 'speed_express'];
 const SAME_AS_ENGLISH: Record<string, QuotePdfKey[]> = { fr: ['date', 'col_description'], pl: ['vat_zero', 'vat_gr_title'] };
 
 describe('offer PDF catalogue', () => {

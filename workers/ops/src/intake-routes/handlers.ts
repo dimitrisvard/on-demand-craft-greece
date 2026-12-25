@@ -2,21 +2,26 @@
 // 'directory_enquiry' go on as a quote request and 'ignore' ends the run, so those three have none.
 //
 // A later package registers its parser by replacing the null of its route below:
-//   reddit_alert -> WP 6.5, techpilot -> WP 6.1. Until then the mail is stored with its route and the run stops.
+//   techpilot -> WP 6.1. Until then the mail is stored with its route and the run stops.
 //
 // Rules
 //   - parse() is pure and reads the mail only. null = the mail does not look as expected: a person checks it.
 //   - parsed is stored in inbound_emails.parsed (staff see it in the inbox). It holds no code, link or token that works
 //     without a sign-in.
 //   - A sender can be forged, so parse() alone never leads to a row, a mail or a deletion. Rows are written by apply()
-//     only, and the Workflow calls it only after a person confirmed, or in mode 'auto' for a sender whose DMARC result
-//     passed. apply() may run twice for the same mail.
+//     only, and the Workflow calls it only after a person confirmed, or for a sender whose DMARC result passed in mode
+//     'auto' or when the handler is `informs` (its rows only fill a list for staff). apply() may run twice for the same mail.
+//   - A handler with a switch of its own (enabled()) is left out while that switch is off: the mail is stored with its
+//     route, as without a parser.
+//   - unread > 0: parts of the mail were not understood. It ends 'needs_review' although the rest was stored.
 //   - message goes to the owner as it is and is never stored or logged. Use it only for text of known shape.
 
 import type { IntakeRoute } from '../../../shared/src/business/intake-routes';
 import type { Db } from '../db/postgrest';
+import type { OpsEnv } from '../env';
 import type { NoticeType } from '../notify/rules';
 import { forwardVerification } from './forward-verification';
+import { redditAlert } from './reddit-alert';
 import { tenderAlert } from './tender-alert';
 
 export interface RouteMail {
@@ -34,11 +39,17 @@ export interface RouteReading {
   count: number;
   /** Plural noun for the card, e.g. 'tender notices'. Needed with apply(). */
   what?: string;
+  /** Entries of the mail that could not be read. */
+  unread?: number;
   message?: { type: NoticeType; text: string };
 }
 
 export interface RouteHandler {
   parse(mail: RouteMail): RouteReading | null;
+  /** The handler's own switch, read when the mail is handled. */
+  enabled?(env: OpsEnv, tenantId: string): Promise<boolean>;
+  /** apply() only fills a list for staff: an authenticated sender needs no confirmation in mode 'assist'. */
+  informs?: true;
   apply?(db: Db, parsed: Record<string, unknown>): Promise<{ created: number; known: number }>;
 }
 
@@ -48,6 +59,6 @@ export type RouteHandlers = Readonly<Record<HandledRoute, RouteHandler | null>>;
 export const ROUTE_HANDLERS: RouteHandlers = {
   forward_verification: forwardVerification,
   tender_alert: tenderAlert,
-  reddit_alert: null,
+  reddit_alert: redditAlert,
   techpilot: null,
 };
