@@ -361,7 +361,8 @@
       "formula": "N er det nominelle målet og t avviket for måleområdet. Et mål på enden av et område hører til det lavere området.",
       "notes": [
         "En toleranse ved selve målet går alltid foran. Vinkelverdien gjelder en vinkel der den korteste siden har det nominelle målet.",
-        "ISO 2768-2 ble trukket tilbake i 2021 og erstattet av ISO 22081. Mange tegninger viser fortsatt til den, så verdiene står her opp til 3000 mm."
+        "ISO 2768-2 ble trukket tilbake i 2021 og erstattet av ISO 22081. Mange tegninger viser fortsatt til den, så verdiene står her opp til 3000 mm.",
+        "ISO 2768-1:1989 er trukket tilbake og erstattet av ISO 2768:2026. Verdiene på siden er fra utgaven fra 1989."
       ],
       "charts": [
         "Tillatte avvik for lengder"

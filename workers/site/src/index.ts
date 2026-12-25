@@ -25,6 +25,7 @@
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
 //                                                  wrong token, which goes on as before
 //   3e add-in page (src/addin-page.ts)             /{lang}/addin-handover, only while site.addin_handover is on
+//   3f shared quote (src/quote-share.ts)           /quote/shared, rendered by ops over OPS; 404 while its flag is off
 //   4 SEO handler (src/seo/handler.ts)             /{lang} and /{lang}/*; null where middleware.ts returns undefined
 //   5 directory index (src/static.ts)              only when DIRECTORY_INDEX_EMULATION is "true"
 //   5b unknown language-less path (seo.strict_404 on): 404 with the English not-found page, unless a file exists
@@ -70,6 +71,7 @@ import { LOG_PREFIX } from './env';
 import { handleNda, NDA_PATH } from './nda';
 import { handlePartnerCostPage } from './partner-cost';
 import { finalise } from './preview';
+import { handleQuoteShare, QUOTE_SHARE_PATH } from './quote-share';
 import { matchRedirect } from './redirects';
 import { handleSeo } from './seo/handler';
 import { handleCard, isCardPath } from './og/route';
@@ -212,6 +214,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     // 3e. The address the Fusion add-in opens (src/addin-page.ts); with the flag off an unknown address.
     const addinPage = await handleAddinPage(request, url, env);
     if (addinPage) return addinPage;
+
+    // 3f. A quote shared with a colleague (roadmap WP 9.4).
+    if (url.pathname === QUOTE_SHARE_PATH) return await handleQuoteShare(request, url, env);
 
     // 4. SEO handler; null for every non-language path and wherever middleware.ts returns undefined. A throw
     //    answers 500 (outer catch), never the prerendered file.

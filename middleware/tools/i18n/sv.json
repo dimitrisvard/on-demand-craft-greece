@@ -361,7 +361,8 @@
       "formula": "N är basmåttet och t avmåttet för dess måttområde. Ett mått i slutet av ett område hör till det lägre området.",
       "notes": [
         "En tolerans vid själva måttet går alltid före. Vinkelvärdet gäller en vinkel vars kortare sida har basmåttet.",
-        "ISO 2768-2 drogs tillbaka 2021 och ersattes av ISO 22081. Många ritningar anger den ännu, därför finns värdena kvar här upp till 3000 mm."
+        "ISO 2768-2 drogs tillbaka 2021 och ersattes av ISO 22081. Många ritningar anger den ännu, därför finns värdena kvar här upp till 3000 mm.",
+        "ISO 2768-1:1989 har dragits tillbaka och ersatts av ISO 2768:2026. Värdena på sidan är de i utgåvan från 1989."
       ],
       "charts": [
         "Tillåtna avmått för längder"

@@ -9,6 +9,8 @@
 //   - At most REORDERS_PER_DAY a day and account. The row in reorders stays when the request is deleted (the customer may
 //     delete his drafts), so deleting gives no new attempt.
 //   - That row marks the request for a fast quote and says whether staff were told and which files are still to be copied.
+//   - The non-disclosure agreement of the earlier request goes with its files: the new request names the same acceptance, so
+//     staff see it, nobody asks for a case study (WP 7.4) and the quote cannot be shared by a link (WP 9.4).
 //   - The source and the event rfq_received are reported as for every other request.
 //
 // part_files_unhashed: stored files without a hash that the parts library needs, newest request first
@@ -64,6 +66,12 @@ export const createReorderRfq: RpcSpec = {
         + 'SELECT ?, r."id", r."id", ?, ?, ?, ?, ?, ?, 0, ? FROM "rfqs" r WHERE r."id" = ?',
       params: [id, order, textArg(args.p_order_number), from, uid, textArg(payload.language), from === null ? 'done' : 'pending', nowText(rc.now), w.id],
     });
+    if (from !== null) {
+      w.statements.push({
+        sql: 'INSERT INTO "nda_requests" ("rfq_id", "acceptance_id", "created_at") SELECT r."id", n."acceptance_id", ? FROM "rfqs" r JOIN "nda_requests" n ON n."rfq_id" = ? WHERE r."id" = ?',
+        params: [nowText(rc.now), from, w.id],
+      });
+    }
     const row = (await runBatch(rc.driver, w.statements))[w.rfqIndex].rows[0];
     if (row) {
       reportNewRfq(rc, String(row.id), payload, 'web_form');

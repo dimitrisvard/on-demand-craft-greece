@@ -47,13 +47,15 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
 | 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | |
 | 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
+| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
-| 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | |
 | 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
+| 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | |
 | 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
+| 51 | WP 11 Closing checks | partial: part A done (claims, private repository, leftovers); points 1, 2, 4 and 5 come when all packages are in | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -326,6 +328,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **"Needs you"** (`additions.ts`): one item per rule, three rules, fixed order. A new blocked step = another fact in
   `blockedStep()`, one that the system can read itself. A job whose switch is not called `agent.<job>` gets a line in `SWITCH_OF`;
   cards that wait for something in the real world go into `WAITS_BY_NATURE` (`digest/stuck.ts`).
+- Failed calls of a form with a route of its own: `noteFormStatus(env, waitUntil, form, status)` in the same file (used by `/api/nda`); the Monday report prints every `form` it finds.
 - Failed calls of a public form: table `form_errors`, written by `noteFormResult()` (`workers/ops/src/data-plane/form-errors.ts`;
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
@@ -364,7 +367,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `MISSING_CODES` or `PRICE_CODES`, a rule with its source, one sentence in 14 languages and a drawing that plants it in `workers/ops/eval/drawing-check/drawings.ts`.
 - Read files with another prompt: `readFiles(ports, {files, prompt, meta})` in `workers/ops/src/rfq-suggest/read.ts` (`readDrawings` uses it).
   How much text a PDF would cost: `pdfTextBytes()` in `ops/src/drawing-check/pdf-text-size.ts`. Before a PDF of an unknown visitor is opened:
-  `safeToOpen(bytes)` in `ops/src/pdf/guard.ts` (packed bombs); the mail intake and the drawing suggestion do not use it yet.
+  `safeToOpen(bytes)` in `ops/src/pdf/guard.ts` (packed bombs). The mail intake and `readFiles()` do it themselves; a test file is `pdfBomb()` in `workers/ops/test/helpers/pdf-bomb.ts`.
 - Tool pages with a flag of their own beside the calculators: `toolMenuLinks()` (`middleware/renderers/tools.ts`), `toolLinks(lang)` (`src/lib/tools.ts`),
   `liveTools()` (ops, sitemap). A file taken from a page to the quote form: `src/components/quote-form/drawingVisit.ts`.
 - SHA-256 as hex in every Worker: `sha256Hex()` in `workers/shared/src/sha256.ts`.
@@ -475,6 +478,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   true for a replacement part whose failure can hurt somebody ("yes" or "not sure") and for a copied one without an answer. It throws when it cannot read. Every new path that suggests, asks,
   prices or quotes by itself must call it first. Marks and answers of such a request: `workers/shared/src/business/replacement-part.ts`.
 
+- **Shared quote** (WP 9.4, for 10.8; `portal.quote_share`): rules in the header of `workers/shared/src/business/quote-share.ts`. RPCs `quote_share_state`,
+  `quote_share_create`, `quote_share_revoke` (`rpc/quote-share.ts`) answer only the signed-in customer of the request; one link per request (`quote_shares`,
+  hash only, own table and prefix). `quote_share_open(p_token_sha256)` is for the server. `sharedQuote(rfq, parts, validUntil, offer)` is the one list of
+  fields that may leave: a new field = that function, `SharedQuote`, and the lists in `rpc/quote-share.test.ts`. `quoteHtml(quote, lang)` in
+  `workers/ops/src/quote-share/page.ts` lays it out. A design office that wants its own margin or logo needs its own answer and its own table, not more fields here.
+- **Is the customer in a text?** `customerDataIn()`, `customerNames()` moved to `workers/shared/src/business/customer-data.ts` (RPCs may load it); `partner-cost.ts` still exports them.
+- **Token behind '#':** a page whose address holds a secret can be an empty document whose script sends the part after '#' in a POST body (`quote-share/page.ts`,
+  site door `workers/site/src/quote-share.ts`): no request log, referrer or link preview gets it.
+- **Target price** (WP 9.4, `quote.target_price`): table `rfq_target_prices`, staff read, written by `create_public_rfq` only. `targetPriceText()`,
+  `parseAmount(typed, lang)` in `workers/shared/src/business/target-price.ts`. `rpc/target-price.test.ts` lists the files that may name it: no pricing, draft or partner file.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -511,6 +525,7 @@ What visitors can see without a switch; newest last.
   own portal, and the EU-wide scan, stores up to 50 open calls of the last 14 days. More tenders on the page and more
   "tender found" messages can follow: at most 3 a scan as before and **new: 10 a day (UTC) over all countries**, counted by the messages
   (`tenders.alerted_at`). No model reads them.
+- WP 9.4: `/quote/shared` answers the English 404 page for every method while `portal.quote_share` is off, also if `seo.strict_404` were off.
 
 ## Entries
 
@@ -529,7 +544,7 @@ What visitors can see without a switch; newest last.
 - **Retention:** excerpts are cleared after 90 days, rows deleted after 13 months (`agent_retention_purge`). Runs and logs hold counts and codes only.
 - **Checked:** tests of the matching, the job on the migrated schema with a scripted model, cap, failures, the report line and its SQL spot check. **Not checked:** a real answer, and so
   its real cost; the estimate is well below the cap. The gateway must not cache answers, or a second try counts the same answer twice; the code switches no cache on.
-- **Flag:** `agent.ai_visibility`, off. Owner step: C44. **Deploy:** pending; ops only
+- **Flag:** `agent.ai_visibility`, off. Owner step: C48. **Deploy:** pending; ops only
 
 ### WP 9.1 WhatsApp link
 
@@ -547,10 +562,79 @@ What visitors can see without a switch; newest last.
 - **Checked:** tests of the number rules, the switch, the Worker (pages byte for byte as before while off), the components. In Chromium, on a trial merge with
   WP 5.2: 14 languages, with and without the call button, 375, 390, 768 and 1024 px: same height of the bar as without the link, no sideways scrolling, no request to Meta.
   The number was an invented one and the page came from a small local server, not from the Worker.
-- **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C43. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
+- **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C47. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
 - **Not checked:** a real click into WhatsApp. The help page about `wa.me` links could only be read through a search engine; it asks for digits only, without plus or zeros.
 - **Landing:** `whatsappNumber()` repeats the rules of `phoneNumber()` of WP 5.2 and may call it once both are on main.
 - **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** pending
+### WP 9.4 and WP 11 part A landed after WP 9.2 and WP 10.6
+
+What holds only together:
+
+- **Agreement and reorder (2.5, 8.1, 9.4):** a reorder copies the files of a request with a non-disclosure agreement, but did not name the agreement. Now `create_reorder_rfq` takes the
+  acceptance of the earlier request along: staff see it on the request and in the mail, nobody is asked for a case study about it, and its quote cannot be shared by a link.
+- **Shared link:** an order made with a purchase order (8.2) is one sentence without prices or order data, as every accepted quote; quality documents (4.5) and choices (2.4) are lines of the
+  page; a replacement part (10.7) is "Part 1" until staff name it, its machine and note never appear.
+- **Target price** comes only from the quote form: a replacement part, a reorder and a request of an AI assistant (9.2) have none. Tests: `rpc/public-rfq-callers.test.ts`, `customer-area/area.test.ts`.
+- **The form with everything on:** the test now has the files of the Fusion add-in (10.6) too: three parts, one request; with all of it off nothing is shown or sent.
+- **Is the customer in a text?** One rule (`business/customer-data.ts`, `web-address.ts`) for partner texts, shared quotes, article topics (7.1) and case studies (7.4).
+- **PDF guard:** every PDF of a stranger passes `safeToOpen()` before it is opened: mail intake, files of a request, drawing check. The pages of 9.2, 10.6 and 10.7 open none.
+- **Test of long texts (9.4)** measures computing time instead of the clock, so a busy machine cannot fail it.
+- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** pending; ops first, then site.
+
+### WP 11 part A Closing checks: claims, private repository, leftovers
+
+Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
+
+- **Claims:** every text this run added was read in English and German (pages, mails, chat, phone, PDFs, partner pages, prompts); the other twelve languages went
+  through the claim filter and a word search. No certificate, customer, photo, delivery time, capacity, partner network or marketplace claim was found.
+- **Corrected:** the ISO 2768 calculator (behind `site.calculators`) did not say that ISO 2768-1:1989 is withdrawn, which the rest of the site says. It now has the same sentence
+  in 14 languages and names the edition of its values. A test holds the two together.
+- **For the owner** (C46): the drawing check proposes the note "ISO 2768-m", a designation of the withdrawn edition; `drafts/nda.md` section 3 says "production partners", which FACTS F-17
+  does not cover; case studies can name the real time from order to delivery when the customer agrees. The cover-mail prompt (`quote/cover_email`) calls us "contract manufacturer", F-17
+  says "direct manufacturer": wording for the next version of the prompt, `agent.quote` is off.
+- **Private repository:** [PRIVATE-REPO.md](PRIVATE-REPO.md) with the patch for GitHub Free beside it. Prepared, not switched. **Differs from the plan:** route (b) is this
+  patch file, not a branch, because nothing was pushed and a waiting branch falls behind `main`; the page gives the reason and the four commands that make the branch. Without its
+  environment the push job of `cad-image.yml` would have run from any branch, so the patch adds a first step that allows only `main`, and the test asks for it.
+- **Leftovers done:** `get_rfq` (MCP) counts parts only and names the quality documents. A packed bomb in a mail or at a request is not opened: the request goes on, the card counts it as
+  unreadable. Failed acceptances of `/api/nda` are counted in ops (409 "text changed" is not a failure); what microns-site refuses itself, the limit per IP and the security check, is not:
+  the site Worker writes nothing to D1 and that should stay so. The end-to-end test of `import-plan.test.mjs` may take 900 s.
+- **Analytics before consent:** the comment in `CookieConsentBanner.tsx` is right about the code, so it stays. `index.html` allows analytics until the visitor declines; ads only after he accepts.
+  The cookie policy describes it differently. Which of the two changes is a decision (C46).
+- **Proposal, not changed: unknown `/api/*` paths.** No path needs the forward to the old hosting any more. The old project had 12 functions (`api/*.js`): `emails`, `funded-startups`, `gsc`, `marketing`
+  (also `/api/track`), `notifications`, `s3`, `scan-directory`, `scrape-company-profile`, `scrape-website`, `tender-scan`, `tenders` (also `/api/connector-status`) are all served here, and
+  no entry of `ENDPOINT_TARGETS` is `forward`; `sitemap` has its own step. What still arrives there: typing errors, scanners, a new path whose flag is off (`/api/chat`, `/api/drawing-check`, `/api/nda`,
+  `/api/call`, `/api/visitor-country`), and `/api/sitemap` after an error in its own step. Change: step 1 of `workers/site/src/api/router.ts` answers 404 `{"error":"not_found"}`, and 503 with
+  `Retry-After` for `/api/sitemap`; the flag `api.forward_to_vercel` and `API_FORWARD_ORIGIN` go in the same step (F36-11 of `PHASE36_SPEC.md` planned that). Tests that pin today's
+  behaviour: `router-api.test.ts` step 1, `resolve.test.ts`, `forward-flag.test.ts`. After it, going back to the old hosting is no longer one switch.
+- **Checked:** type check of all Workers; 562 tests of the touched ops folders, 328 of the site, the calculator tests of the frontend. The end-to-end import test, alone: passed in 472 s, so the old limit
+  of 300 s was too short here. The patch: applies, valid YAML, `actionlint` clean, changed test green.
+- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** pending; ops first, then site (either order works).
+
+### WP 9.4 Share a quote, target price
+
+- **Changed, two flags, both off:** `portal.quote_share` and `quote.target_price`; the plan names none.
+- **Share link:** a block on the portal quote page makes a read-only link and says first that it shows parts, quantities and all prices to everyone who has it.
+  The link of WP 2.1 opens the same portal page, so there is no second place. The page `/quote/shared` is a small document without the site's app: no analytics,
+  consent, session or lead source. Number, parts, material, quantities, prices without VAT, choices, documents, shipping, validity; nothing to press.
+- **Decisions, link:** one per request, a new one ends the old one; shown once, only the hash is stored; ends with the last valid day (a quote sent by hand
+  has none stored: 14 days). Accepted: one sentence, no prices. Declined, withdrawn, a new version sent, or other quantities, prices or shipping: "changed or no longer
+  open", no prices (both 410). Everything else, also flag off: 404. NDA requests: no link, the portal says why; an agreement added later ends a link.
+  VAT is left out because it shows where the customer is; file names never appear, such a part is "Part 2".
+- **Decisions, names:** part names and materials are free text. A text with an address, a phone number or the customer's name in it is left out; this is a help, not a proof.
+  Every material, finish and tolerance of the form's own lists passes. Texts and names are cut before they are searched, so a very long one cannot make an open link slow.
+- **Target price:** optional field in step 2 of the form, EUR without VAT, per piece or for the whole request (several parts: only the whole). The line below shows how the
+  amount was read. Own table instead of a guarded column: customers and partners cannot read or write it, and nothing that reads `rfqs` meets it. Staff see it in the
+  new-request mail and Telegram message and on the request page. An invalid value is dropped by the server, never the request. Not shown at the quote approval.
+- **Weekly report:** no line; there is no job, model call or cost. Links are deleted 30 days after their end by the nightly clean-up.
+- **Checked:** every text column of request and quote and unknown keys in their JSON filled with a mark: none reaches the page; states, expiry, foreign users,
+  wrong tokens; log lines without the token; both flags off: form steps, payload and portal page as before; amounts in 14 number formats. Chromium at 390 and 1280 px,
+  nothing new scrolls sideways: [page](screenshots/wp-9-4-shared-390.png), [portal](screenshots/wp-9-4-portal-390.png), [form](screenshots/wp-9-4-form-390.png),
+  [staff](screenshots/wp-9-4-staff-390.png). The portal and form had a stubbed backend; the shared page was the real document with a sample quote.
+- **Migrations:** two, the tables and the flags. **Deploy:** pending; ops first, then site.
+- **Not checked:** the link through the deployed Workers, real mail, translations by native speakers. The wrangler case of `import-plan.test.mjs` takes 464 s in
+  this environment; WP 11 part A gave it 900 s. In Hungarian the portal quote page is 4 px too wide at 390 px, with the flag off as well.
+- **Tests changed on purpose:** lists and counts of tables, flags and flag revisions, policy matrix, the all-switches test of the form.
+- **Owner:** `OWNER-TASKS.md` C45.
 
 ### WP 9.2 and WP 10.6 landed after WP 10.3 and WP 10.7
 

@@ -111,7 +111,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - **Privacy policy, calls from the browser:** before step 5 of C37, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
 - **Privacy policy, photos of replacement parts:** before you switch on C42, read `docs/roadmap/drafts/replacement-part-texts.md`. Send me
   "approved" and I will add the text in all 14 languages.
-- **Privacy policy, WhatsApp:** before you switch on C43, read `docs/roadmap/drafts/privacy-whatsapp.md` with a lawyer. Send me "approved" and I will
+- **Privacy policy, WhatsApp:** before you switch on C47, read `docs/roadmap/drafts/privacy-whatsapp.md` with a lawyer. Send me "approved" and I will
   add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
@@ -458,7 +458,21 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Take the pictures listed in `docs/roadmap/drafts/marketplace/listing.md`, open a publisher account yourself, read the publisher agreement and submit
      the package. Switch the flag on before you submit: Autodesk tests the add-in.
   5. The button for the bend rules comes only after C38, with a new version of the package.
-- **C43 WhatsApp link** (switched off): shows "Chat on WhatsApp" in the header and on the contact page.
+- **C45 Shared quotes and target price:** two switches under Settings → Automation flags, both off, independent of each other.
+  1. **Share a quote with a colleague:** switch it on, open one of your own test quotes in the customer portal, make a link and open it in a private window. You see
+     parts, quantities and prices, and no button. Then switch the link off: the page must say that it does not work.
+  2. Part names are shown as they stand on the quote. Do not write a customer's name or a note into them.
+  3. Requests with a non-disclosure agreement have no link. Tell us if you want one there.
+  4. **Target price on the quote form:** switch it on, send a request with a target price, and look at the new-request mail and the request page. It is what
+     the customer hopes to pay; no price is calculated from it and partners do not see it.
+- **C46 Closing checks, decisions** (nothing is switched by these):
+  1. Private repository: read [PRIVATE-REPO.md](../roadmap/PRIVATE-REPO.md) and choose GitHub Pro (proposal) or GitHub Free with the prepared patch. Do the steps there after the last package.
+  2. Statistics before the visitor chooses: the website and the cookie policy describe this differently. Decide with your lawyer which one is changed: statistics only
+     after "Accept" (you will see fewer visitors in the figures), or a new text of the policy.
+  3. The free drawing check proposes the note "ISO 2768-m". The standard has a new edition, ISO 2768:2026. Look up how the note is written there and tell us, before you switch the check on.
+  4. Before a lawyer approves the non-disclosure agreement: section 3 of `docs/roadmap/drafts/nda.md` says "production partners". Decide whether customers should read that.
+  5. Case studies: the text can say how many days an order really took, when the customer agrees. Tell us if you do not want days in public.
+- **C47 WhatsApp link** (switched off): shows "Chat on WhatsApp" in the header and on the contact page.
   1. Install the free **WhatsApp Business** app on a telephone with the business number. A number that is already used in the normal WhatsApp app moves over; read
      what the app says about old chats first.
   2. In the app, Business tools (the names can differ a little): write a **greeting message** (for example: thank you, we answer on working days, please send drawings through the
@@ -466,7 +480,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Read the privacy text (see "Privacy policy, WhatsApp").
   4. Settings → Automation flags → **WhatsApp link**: enter the number with its country code, for example starting with +30, then switch it on. Without a valid number it stays off.
   5. Click the link on your telephone and on a computer: a chat with your number must open with the first line already written.
-- **C44 Do AI assistants name us?** (switched off): once a week an AI model gets 12 buyer questions, and the weekly report shows how often it names us.
+- **C48 Do AI assistants name us?** (switched off): once a week an AI model gets 12 buyer questions, and the weekly report shows how often it names us.
   1. Read the questions in `workers/ops/src/ai-visibility/questions.json`. Tell me which ones your customers would ask differently. Our name must not be in them.
   2. Settings → Automation flags → content → **Do AI assistants name us?**: switch it on. It may spend 1 USD a month; about 24 AI calls a week should stay below that.
   3. It runs on Mondays before the weekly report; the line is under "Content". It shows what the model has learned about us, **not** what ChatGPT or Google answer today,

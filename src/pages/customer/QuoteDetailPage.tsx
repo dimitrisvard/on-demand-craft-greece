@@ -20,6 +20,7 @@ import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import '@/components/customer-portal/portal.css';
 import { AcceptDetailsForm } from '@/components/customer-portal/AcceptDetailsForm';
 import { usePurchaseStep } from '@/components/customer-portal/PurchaseStep';
+import { ShareQuote } from '@/components/customer-portal/ShareQuote';
 import { ChoicePicker } from '@/components/customer-portal/ChoicePicker';
 import { knownDetails, type AcceptDetails } from '@/components/customer-portal/acceptDetails';
 import { useSiteFlag } from '@/lib/siteFlags';
@@ -383,6 +384,8 @@ export default function QuoteDetailPage() {
               </p>
             )}
           </section>
+
+          {status === 'quote_ready' && <ShareQuote rfqId={rfq.id} />}
 
           {!editable && (status === 'quote_ready' || status === 'reviewing') && (
             <section className="rounded-[10px] bg-white border border-mh-rule p-5 md:p-6" aria-labelledby="mh-portal-change">

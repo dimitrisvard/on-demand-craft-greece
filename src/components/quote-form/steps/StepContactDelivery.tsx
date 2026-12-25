@@ -7,6 +7,7 @@ import React, { useEffect } from 'react';
 import { getIn } from 'formik';
 import { useTranslation } from 'react-i18next';
 import type { StepComponentProps } from '../types';
+import { TargetPrice } from '../TargetPrice';
 import { countries } from '../countries';
 import { guessCountry } from '../visitorCountry';
 import { Field, controlClass, describedBy, FieldError } from '../fields';
@@ -19,6 +20,8 @@ interface Props extends StepComponentProps {
   emailOnly?: boolean;
   /** The quality documents that can be asked for (quote.quality_docs); none = no question. */
   offeredDocs?: readonly QualityDoc[];
+  /** quote.target_price: ask which price the visitor hopes for. */
+  askTarget?: boolean;
 }
 
 /** Country names in the visitor's language; the stored value stays the English name the admin pages expect. */
@@ -38,7 +41,7 @@ const toDateInput = (iso: string) => (iso ? iso.slice(0, 10) : '');
 const fromDateInput = (v: string) => (v ? new Date(`${v}T00:00:00Z`).toISOString() : '');
 const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
 
-const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false, emailOnly = false, offeredDocs = [] }) => {
+const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false, emailOnly = false, offeredDocs = [], askTarget = false }) => {
   const { values, errors, touched, handleChange, handleBlur, setFieldValue } = formikProps;
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
@@ -232,6 +235,8 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
           </div>
         </fieldset>
       )}
+
+      {askTarget && <TargetPrice formikProps={formikProps} fieldset={fieldset} legend={legend} />}
 
       <fieldset className={fieldset}>
         <legend className={legend}>{t('mh_q_more_title', 'Anything else we should know?')}</legend>
