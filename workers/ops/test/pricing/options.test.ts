@@ -62,9 +62,36 @@ describe('a new draft', () => {
     expect(offers(p)).toEqual([[10, 'standard', 10, 21], [25, 'standard', 8, 21], [100, 'standard', 6, 21]]);
   });
 
-  it('nothing to propose is no choice: no price, no second quantity, a shared part', () => {
+  it('a line nothing prices: the quantities are suggested without a price, and nothing is on offer', () => {
+    const suggested = (p: PricingV1) => p.lines[0].options?.breaks.map((b) => [b.qty, b.unit_price, b.partner_cost?.unit_cost ?? null]);
+    const p = quote({ lines: [bare()] });
+    expect(suggested(p)).toEqual([[20, null, null], [50, null, null]]);
+    expect(offers(p)).toEqual([]);
+    // Without a margin rule the partner's quantities and costs are what a person prices by.
+    const costs = [cost([[10, 7], [50, 5.6], [100, 4.2]])];
+    const costed = quote({ lines: [bare()], partner_costs: costs });
+    expect(suggested(costed)).toEqual([[50, null, 5.6], [100, null, 4.2]]);
+    expect(attachPartnerCosts(p, costs, sheet).lines[0].options?.breaks).toEqual(costed.lines[0].options?.breaks);
+    expect(attachPartnerCosts(costed, costs, sheet)).toBe(costed);
+    // The line's own price alone completes the quote; a suggestion is on offer once it has a price.
+    const own = reprice(costed, { overrides: [{ line_no: 1, unit_price: 12 }] });
+    expect(own).toMatchObject({ complete: true, total_net: 155 });
+    expect(optionProblem(own.lines[0])).toBeNull();
+    expect(hasChoices(own)).toBe(false);
+    const priced = reprice(costed, { overrides: [{ line_no: 1, unit_price: 12 }], options: [edit({ breaks: [{ qty: 50, unit_price: 9 }] })] });
+    expect(offers(priced)).toEqual([[10, 'standard', 12, 21], [50, 'standard', 9, 21]]);
+    expect(priced.lines[0].options?.breaks[0].partner_cost?.unit_cost).toBe(5.6);
+  });
+
+  it('a price for larger quantities only is not on offer before the line has its own', () => {
+    const p = quote({ lines: [bare()], rules: [...sheet, { ...margin, qty_min: 50 }, ...express], partner_costs: [cost([[10, 7], [50, 5.6], [100, 4.2]])] });
+    expect(p.lines[0].options?.breaks.map((b) => [b.qty, b.unit_price])).toEqual([[50, 8], [100, 6]]);
+    expect(offers(p)).toEqual([]);
+    expect(offers(reprice(p, { overrides: [{ line_no: 1, unit_price: 7.5 }] })).slice(0, 2)).toEqual([[10, 'standard', 7.5, 21], [100, 'standard', 6, 21]]);
+  });
+
+  it('nothing to propose is no choice: no price, a shared part', () => {
     const p = quote({ lines: [bare(), line({ line_no: 2, part_id: 'same' }), line({ line_no: 3, part_id: 'same' })] });
-    expect(p.lines[0].options?.breaks).toEqual([]);
     expect(p.lines[1]).not.toHaveProperty('options');
     expect(hasChoices(p)).toBe(false);
   });
@@ -132,6 +159,15 @@ describe('express rules', () => {
     expect(ruleProblem(rule('global', 'express_factor', 0.8, 'factor'))).not.toBeNull();
     expect(ruleProblem(rule('global', 'express_lead_days', 21, 'days'))).not.toBeNull();
     expect(ruleProblem(rule('global', 'express_lead_days', 2.5, 'days'))).not.toBeNull();
+  });
+
+  it('a quantity range is reported and never applied: the factor counts for every quantity of the line', () => {
+    const banded = [rule('global', 'express_factor', 1.5, 'factor', { qty_max: 49 }), rule('global', 'express_factor', 1.2, 'factor', { qty_min: 50 }), rule('global', 'express_lead_days', 5, 'days', { qty_min: 1 })];
+    const p = quote({ rules: [...sheet, ...banded] });
+    expect(offers(p).filter((o) => o[1] === 'express')).toEqual([]);
+    expect(p.rule_warnings).toHaveLength(3);
+    expect(p.rule_warnings[0]).toContain('cannot have a quantity range');
+    expect(offers(quote({ rules: [...sheet, ...banded, ...express] })).slice(3)).toEqual([[10, 'express', 14.64, 8], [20, 'express', 8.39, 8], [50, 'express', 4.64, 8]]);
   });
 });
 

@@ -155,7 +155,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Test it with yourself as the partner: enter a cost, then compare cost, margin and price on the approval card.
 - **C10 Quotes with choices:** Settings → Automation flags → **Quotes with choices**. It counts for quotes that are drafted afterwards.
   1. Send a request to yourself and wait for the approval card. The window shows further quantities per line. The proposed
-     numbers of pieces are only suggestions: change them, or take the line out.
+     numbers of pieces are only suggestions: change them, or take the line out. One without a price is not offered.
   2. Express: type a price and the working days you can really keep. Without both, no express delivery is offered.
   3. Approve, look at the table in the PDF, then choose another quantity in the customer portal and accept. Compare
      quantity, price and delivery date of the order.

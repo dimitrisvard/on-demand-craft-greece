@@ -4,7 +4,7 @@
 import { createElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { choiceOf, choiceNet } from '@/components/quotes/OrderChoice';
+import { choiceOf, choiceNet, createOrder, offerWithChoices, orderFromList } from '@/components/quotes/OrderChoice';
 import { pickedLines, portalErrorText, quoteTotals, withPicks, type PortalRfq, type QuoteOffer } from '@/components/customer-portal/portalQuote';
 import QuoteDetailPage from '@/pages/customer/QuoteDetailPage';
 import { choiceDraft, choiceEdit } from '@/pages/dashboard/agent/QuoteChoices';
@@ -13,14 +13,14 @@ import type { AgentRunRow, QuotePricingLine } from '@/types/agent';
 import { validateQuoteEdits, type AgentApiClient } from '@/utils/agentApi';
 import { act, flush, render, typeInto, type Mounted } from './helpers';
 
-const db = vi.hoisted(() => ({ row: null as unknown, rfq: null as unknown, offer: null as unknown, calls: [] as Array<[string, Record<string, unknown>]>, answer: null as unknown }));
+const db = vi.hoisted(() => ({ row: null as unknown, rfq: null as unknown, offer: null as unknown, offerError: false, calls: [] as Array<[string, Record<string, unknown>]>, answer: null as unknown }));
 vi.mock('@/lib/agentDb', () => ({ agentQueries: { listFlags: async () => [], getQuoteWorkflow: async () => db.row }, agentRetry: false, isNotInstalled: () => false }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => ({ select: () => ({ eq: () => (table === 'rfqs' ? { single: async () => ({ data: db.rfq, error: null }) } : Promise.resolve({ data: [], error: null })) }) }),
     rpc: async (fn: string, args: Record<string, unknown>) => {
       db.calls.push([fn, args]);
-      return fn === 'my_quote_offer' ? { data: db.offer ? [db.offer] : [], error: null } : (db.answer ?? { data: [{ order_id: 'o1', po_number: 'PO-1', created: true }], error: null });
+      return fn === 'my_quote_offer' ? db.offerError ? { data: null, error: { message: 'timeout' } } : { data: db.offer ? [db.offer] : [], error: null } : (db.answer ?? { data: [{ order_id: 'o1', po_number: 'PO-1', created: true }], error: null });
     },
   },
 }));
@@ -32,6 +32,7 @@ afterEach(async () => {
   mounted = null;
   db.calls = [];
   db.answer = null;
+  db.offerError = false;
 });
 async function show(node: React.ReactElement, at = '/') {
   mounted = await render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(QueryClientProvider, { client: new QueryClient() }, node)));
@@ -104,6 +105,19 @@ describe('the grid of the approval editor', () => {
     });
   });
 
+  it('a suggested quantity without a price stops nothing and is not sent; with a price it is on offer', async () => {
+    const open10 = { ...line, options: { ...line.options!, calculator: [], breaks: [50, 100].map((qty) => ({ qty, unit_price: null, typed: false, calculator: null, partner_cost: { unit_cost: qty / 10 } as never })), express: { ...line.options!.express, offered: false } } };
+    const decide = await open({ ...pricing, lines: [open10] });
+    expect(field('Line 1, quantity 2').value).toBe('50');
+    expect(document.body.querySelector('[data-testid=choice-row-1-1]')!.textContent).toContain('cost EUR 5.00');
+    expect(document.body.querySelector('[data-testid=choice-row-1-1]')!.textContent).toContain('Not on offer without a price');
+    expect(problem()).toBeNull();
+    await type('Line 1, standard price of quantity 3', '9');
+    expect(problem()).toBeNull();
+    await click(button('Approve and send'));
+    expect(decide.mock.calls[0][0]).toMatchObject({ edits: { options: [{ line_no: 1, breaks: [{ qty: 100, unit_price: 9 }] }] } });
+  });
+
   it('a line can opt out', async () => {
     const decide = await open();
     await click(document.body.querySelector<HTMLInputElement>('[data-testid=choices-1] input[type=checkbox]')!);
@@ -165,6 +179,33 @@ describe('picks', () => {
     ['This quote is already accepted with another choice.', 'This quote is already accepted with another choice. You find the order under Orders.'],
     ['This quote has expired.', 'This quote has expired. Ask us for an updated quote.'],
   ])('%s', (server, shown) => expect(portalErrorText(new Error(server), t)).toBe(shown));
+});
+
+describe('an order made by staff', () => {
+  const { options: _o, ...plain } = offer;
+  const written = () => db.calls.filter(([fn]) => fn === 'order_create_from_rfq');
+  it('from the request list: a quote with choices is asked for, any other one is ordered on the server', async () => {
+    db.offer = offer;
+    expect(await orderFromList(rfq.id)).toBe('choose');
+    expect(written()).toEqual([]);
+    for (const o of [plain, null]) {
+      db.offer = o;
+      expect(await orderFromList(rfq.id)).toEqual({ orderId: 'o1', poNumber: 'PO-1', created: true });
+    }
+    expect(written().map(([, args]) => args)).toEqual([{ p_rfq_id: rfq.id }, { p_rfq_id: rfq.id }]);
+  });
+  it('an offer that could not be read is not a quote without choices', async () => {
+    db.offerError = true;
+    await expect(offerWithChoices(rfq.id)).rejects.toThrow('timeout');
+    await expect(orderFromList(rfq.id)).rejects.toThrow('no order was created');
+    expect(written()).toEqual([]);
+  });
+  it('an order that is already there, and a refusal', async () => {
+    db.answer = { data: [{ order_id: 'o1', po_number: 'PO-1', created: false }], error: null };
+    expect((await createOrder(rfq.id, null)).created).toBe(false);
+    db.answer = { data: null, error: { message: 'A declined request cannot become an order.' } };
+    await expect(createOrder(rfq.id, null)).rejects.toThrow('declined');
+  });
 });
 
 describe('the portal quote page', () => {

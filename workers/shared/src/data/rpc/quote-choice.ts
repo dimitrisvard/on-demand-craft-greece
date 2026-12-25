@@ -78,10 +78,11 @@ export function publicChoice(c: StoredChoice): Record<string, unknown> {
   return { lines: c.lines, subtotal: c.subtotal, min_order_surcharge: c.min_order_surcharge, shipping: c.shipping, total_net: c.total_net, delivery_date: c.delivery_date };
 }
 
-/** The p_choice argument, null when it was not given. */
+/** The p_choice argument, null when it was not given. Anything that was given and is not a choice is refused: it must never
+ *  become an order for the requested quantities. */
 export function choiceArg(v: unknown): QuoteChoice | null {
+  if (v === undefined || v === null) return null;
   const x = json(v);
-  if (x === null) return null;
   if (!isQuoteChoice(x)) raise('This choice is not valid.');
   return x;
 }
@@ -89,9 +90,13 @@ export function choiceArg(v: unknown): QuoteChoice | null {
 export const OTHER_CHOICE = 'This quote is already accepted with another choice.';
 export const OFFER_CHANGED = 'This quote has changed. Please reload the page.';
 
-/** Refuses a choice that is not the one the request was ordered with. */
+/** Refuses a choice that is not the one the request was ordered with. An order without a stored choice (not written by
+ *  writeOrderFromRfq) stands for the requested quantities with standard delivery. */
 export function sameChoiceOrRaise(offer: SentOffer | null, choice: QuoteChoice | null): void {
-  if (choice && !(offer?.choice && isSameChoice(offer.choice.lines, choice.lines))) raise(OTHER_CHOICE);
+  if (!choice) return;
+  const ordered = offer?.choice?.lines ?? (offer?.options ? requestedLines(offer.options.lines) : null);
+  if (!ordered) raise(OFFER_CHANGED);
+  if (!isSameChoice(ordered, choice.lines)) raise(OTHER_CHOICE);
 }
 
 /** The stored form of what is ordered, at the approved prices; null for a quote without options. */

@@ -14,13 +14,18 @@ function isOffer(v: unknown): v is QuoteOffer {
   return typeof o.valid_until === 'string' && typeof o.offer_date === 'string';
 }
 
-/** The e-mailed offer of a request, or null (none, or the function is not available on this backend). */
+/** The e-mailed offer of a request, or null when there is none. Throws when it could not be read. */
+export async function readQuoteOffer(rfqId: string): Promise<QuoteOffer | null> {
+  const { data, error } = await client.rpc('my_quote_offer', { p_rfq_id: rfqId });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return isOffer(row) ? { ...row, pdf_emailed: row.pdf_emailed === true } : null;
+}
+
+/** The same for a page that only shows the offer: null also when it could not be read. */
 export async function fetchQuoteOffer(rfqId: string): Promise<QuoteOffer | null> {
   try {
-    const { data, error } = await client.rpc('my_quote_offer', { p_rfq_id: rfqId });
-    if (error) return null;
-    const row = Array.isArray(data) ? data[0] : data;
-    return isOffer(row) ? { ...row, pdf_emailed: row.pdf_emailed === true } : null;
+    return await readQuoteOffer(rfqId);
   } catch {
     return null;
   }

@@ -5,12 +5,13 @@
 //   - The form holds text; choiceEdit() turns it into the edit of the decision, only for a line that was changed.
 //   - What is shown and refused comes from the functions microns-ops uses (shared/src/business/quote-options.ts), applied to
 //     the line as it will be. An empty price keeps the proposed one, which stands in the field as a hint.
+//   - A suggested quantity without a price is not on offer: it is sent only when somebody types a price for it.
 //   - Cost and margin stand here for staff only; nothing of them is on the PDF, in the mail or in the portal.
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { QuotePricingLine } from '@/types/agent';
 import { marginOf, percentText } from '../../../../workers/shared/src/business/partner-cost';
-import { cheaperOnly, editedOptions, expressPrice, lineQuantities, MAX_BREAKS, optionProblem, QTY_MAX, STANDARD_WORKING_DAYS, type LineOptionsEdit } from '../../../../workers/shared/src/business/quote-options';
+import { cheaperOnly, editedOptions, expressPrice, isSuggestion, lineQuantities, MAX_BREAKS, optionProblem, QTY_MAX, STANDARD_WORKING_DAYS, type LineOptionsEdit } from '../../../../workers/shared/src/business/quote-options';
 
 export interface ChoiceDraft {
   offered: boolean;
@@ -31,6 +32,9 @@ export function choiceDraft(line: QuotePricingLine): ChoiceDraft | null {
     express: { offered: o.express.offered, days: o.express.days === null ? '' : String(o.express.days), own: typed(line.qty) },
   };
 }
+
+/** A suggested quantity nobody gave a price. */
+const untouched = (line: QuotePricingLine, b: ChoiceDraft['breaks'][number]) => b.price.trim() === '' && b.express.trim() === '' && isSuggestion(line.options!, wholeNumber(b.qty, QTY_MAX));
 
 const wholeNumber = (t: string, max: number) => (/^\d+$/.test(t.trim()) && Number(t) > 0 && Number(t) <= max ? Number(t) : null);
 
@@ -54,6 +58,7 @@ export function choiceEdit(line: QuotePricingLine, draft: ChoiceDraft | undefine
   for (const b of draft.breaks) {
     const qty = wholeNumber(b.qty, QTY_MAX);
     if (qty === null) return refuse('enter a whole number of pieces');
+    if (untouched(line, b)) continue;
     const price = b.price.trim() === '' ? null : parsePrice(b.price);
     if (b.price.trim() !== '' && (price === null || price <= 0)) return refuse(`enter a price for ${qty} pieces like 12.50`);
     breaks.push({ qty, unit_price: price });
@@ -133,7 +138,8 @@ export function QuoteChoices({ lines, after, drafts, onChange, money }: QuoteCho
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mh-muted sm:pt-5">
                 {price !== null && qty !== null && <span className="font-mono">{money(price * qty)}{draft.express.offered && fast !== null ? ` / ${money(fast * qty)}` : ''}</span>}
-                {cost && price !== null && <span>cost {money(cost.unit_cost)}, margin {percentText(marginOf(price, cost.unit_cost) ?? 0)}</span>}
+                {cost && <span>cost {money(cost.unit_cost)}{price !== null && `, margin ${percentText(marginOf(price, cost.unit_cost) ?? 0)}`}</span>}
+                {!own && untouched(line, draft.breaks[i]) && <span>Suggested. Not on offer without a price.</span>}
                 {!own && <Button type="button" size="sm" variant="outline" onClick={() => set({ breaks: draft.breaks.filter((_, k) => k !== i) })} aria-label={`Line ${line.line_no}, remove ${pieces}`}>Remove</Button>}
               </div>
             </div>

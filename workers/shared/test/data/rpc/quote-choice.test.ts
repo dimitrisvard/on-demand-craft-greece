@@ -141,6 +141,9 @@ describe('quote_accept with a choice', () => {
     ['a price', pick(20, 'standard', { lines: [{ line_no: 1, qty: 20, speed: 'standard', unit_price: 1 }, { line_no: 2, qty: 2, speed: 'standard' }] }), 'This choice is not valid.'],
     ['a total', pick(20, 'standard', { total_net: 1 }), 'This choice is not valid.'],
     ['an unknown speed', pick(20, 'overnight'), 'This choice is not valid.'],
+    ['text that is no JSON', 'not json', 'This choice is not valid.'],
+    ['an empty text', '', 'This choice is not valid.'],
+    ['the text null', 'null', 'This choice is not valid.'],
     ['a quantity that is not on offer', pick(21, 'standard'), 'This choice is not part of the quote.'],
     ['a missing line', { quote_version: 1, lines: [{ line_no: 1, qty: 20, speed: 'standard' }] }, 'This choice is not part of the quote.'],
     ['a line twice', { quote_version: 1, lines: [{ line_no: 1, qty: 20, speed: 'standard' }, { line_no: 1, qty: 10, speed: 'standard' }] }, 'This choice is not part of the quote.'],
@@ -160,6 +163,23 @@ describe('quote_accept with a choice', () => {
     expect(await accept(w, pick(50, 'standard'))).toEqual({ error: { code: 'P0001', message: 'This quote is already accepted with another choice.' } });
     expect(w.rows('orders')).toHaveLength(1);
     expect(w.rows('order_items')[0].quantity).toBe(20);
+  });
+
+  it('a choice sent as JSON text is the same choice', async () => {
+    const w = await world();
+    expect(await accept(w, JSON.stringify(pick(20, 'standard')))).toMatchObject({ result: [{ created: true }] });
+    expect(w.rows('order_items')[0].quantity).toBe(20);
+  });
+
+  it('an order without a stored choice stands for the quote as requested', async () => {
+    const w = await world();
+    await w.insert('orders', [{ id: 'f2000000-0000-4000-8000-000000000001', customer_id: CUST, rfq_id: RFQ, from_rfq_number: 'RFQ-06122026-5', title: 'PO-1', po_number: 'PO-1', status: 'new', currency: 'EUR', total_amount: 200 }]);
+    for (const status of ['sent', 'approved']) {
+      w.exec(`UPDATE rfqs SET status = '${status}'`);
+      expect(await accept(w, pick(10, 'standard'))).toMatchObject({ result: [{ po_number: 'PO-1', created: false }] });
+      expect(await accept(w, pick(20, 'standard'))).toEqual({ error: { code: 'P0001', message: 'This quote is already accepted with another choice.' } });
+    }
+    expect(w.rows('orders')).toHaveLength(1);
   });
 
   it('two tabs at the same moment: one order, one choice', async () => {

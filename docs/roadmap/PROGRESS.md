@@ -119,6 +119,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A draft that is already with the owner changes only through `attachPartnerCosts(draft, costs, rules)`; when prices change,
   `pricing.revision` rises. An approval counts only for the revision the person saw (step `apply-edits`), else a new card
   asks again. New code that changes prices of an open draft must raise it too.
+- **An order made by staff in the browser:** `createOrder()` in `src/components/quotes/OrderChoice.tsx`, never an insert.
 - **Choices of a quote** (WP 2.4): every rule is in `workers/shared/src/business/quote-options.ts` (header = specification).
   `lineOffer()` is the only way options leave the staff area, `pricedChoice()` looks a choice up in the approved pricing,
   `quoteSums()` and `roundMoney()` make every total. `STANDARD_WORKING_DAYS` and `OFFER_VALID_DAYS` live there too.
@@ -158,14 +159,21 @@ What visitors can see without a switch; newest last.
 
 - **Changed (behind `quote.options`, off):** the agent proposes up to two further quantities per line, from the partner's cost, else
   from the calculator (2 and 5 times the requested one), and express delivery. The approval window shows the grid: change
-  quantities, type prices, set express days, or take a line out. Dearer prices for more pieces stop the approval.
+  quantities, type prices, set express days, or take a line out. Dearer prices for more pieces stop the approval. Where
+  nothing gives a price, the quantities (with the partner's cost) are suggested without one; they count once a price is typed.
 - **Express** appears only with a price (typed, or the rule `express_factor`) and working days (typed, or the rule
   `express_lead_days`). Neither rule exists, so nothing is proposed until a person types both.
+  Both rules hold for a line with all its quantities: a row with a quantity range is never applied and is named in the warnings.
 - **Customer:** options table per line on the PDF, one more sentence in the mail (14 languages), and a choice per part in the
   portal. The browser sends quantity and speed. `quote_accept` takes prices from the approved quote; anything else is refused.
 - **Order:** quantities, prices, minimum order value (once, on the chosen total) and delivery date follow the choice; an express line says so
   in its text. One atomic batch: of two tabs with two choices one wins, the other gets a message. Acceptance by e-mail stays
   with a person: "Create Order" on the request asks for the choice; the button on the reply card orders as requested.
+- **Request list (no flag, staff only):** "Convert to Order" and "Approve & Create Order" now use `order_create_from_rfq` like the
+  request page: one order per request, total with shipping and VAT, delivery date from the request, request approved. With
+  choices they open the "Create Order" window. If the quote cannot be read, no order is made. A partner is told the order's own date.
+- **Found, not changed:** the partner list in "Create Order" is never loaded, so it stays empty (also before this package).
+  Partners are assigned on the order page. Before it is repaired: decide whether the partner's mail may name the customer's total.
 - **Unchanged:** quotes without choices, and all quotes from before. The PDF without choices is byte for byte the same.
 - **Open point (a), closed:** the validity counts from the day of the card (`offer_date`); a card of a later day, a reminder included, has a new PDF.
   An approval or a send on the last valid day or later sends nothing and brings a card "New date". Follow-ups count from the sent

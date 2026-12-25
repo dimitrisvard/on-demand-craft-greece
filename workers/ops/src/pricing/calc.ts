@@ -23,7 +23,8 @@
 //
 // Choices (flag quote.options, roadmap WP 2.4; shared/src/business/quote-options.ts): a line proposes up to two larger
 //   quantities, each priced like the line itself (partner's cost with the margin rule, else the calculator) and only when
-//   a piece gets cheaper: the quantities a partner was asked for, else SUGGESTED_MULTIPLES. Express comes from the rules
+//   a piece gets cheaper: the quantities a partner was asked for, else SUGGESTED_MULTIPLES. When neither gives a price, the
+//   same quantities are suggested without one (with the partner's cost, if known) for a person to price. Express comes from the rules
 //   express_factor and express_lead_days. The line's own price and the totals stay those of the requested quantity.
 //
 // Rules
@@ -338,12 +339,15 @@ function breakFor(line: CostedLine, qty: number, calculator: number | null, cost
   return { qty, unit_price: partner.partner_price?.unit_price ?? calculator, typed: false, calculator, ...partner };
 }
 
+/** The further quantities of a line nobody edited (see the header). */
 function proposedBreaks(line: PricingLineV1, calculator: LineOptions['calculator'], costs: readonly PartnerLineCost[], rules: readonly PricingRuleRow[]): LineBreak[] {
   const asked = costs.filter((c) => (c.part_id !== null && line.part_id !== null ? c.part_id === line.part_id : c.line_no === line.line_no)).flatMap((c) => c.costs.map((x) => x.quantity));
-  const priced = (quantities: number[]) =>
-    cheaperOnly(line.unit_price, [...new Set(quantities)].filter((q) => q > line.qty && q <= QTY_MAX).sort((a, b) => a - b).map((q) => breakFor(line, q, calculator.find((c) => c.qty === q)?.unit_price ?? null, costs, rules))).slice(0, MAX_BREAKS);
-  const partner = priced(asked);
-  return partner.length ? partner : priced(calculator.map((c) => c.qty));
+  const at = (quantities: number[]) =>
+    [...new Set(quantities)].filter((q) => q > line.qty && q <= QTY_MAX).sort((a, b) => a - b).map((q) => breakFor(line, q, calculator.find((c) => c.qty === q)?.unit_price ?? null, costs, rules));
+  const sources = [at(asked), at(SUGGESTED_MULTIPLES.map((n) => line.qty * n))];
+  const priced = sources.map((s) => cheaperOnly(line.unit_price, s.filter((b) => b.unit_price !== null)));
+  const open = sources.map((s) => s.filter((b) => b.unit_price === null));
+  return ([...priced, ...open].find((s) => s.length > 0) ?? []).slice(0, MAX_BREAKS);
 }
 
 /** The choices of a new draft. */
@@ -466,7 +470,7 @@ export function attachPartnerCosts(draft: PricingV1, costs: readonly PartnerLine
     const breaks = o.edited ? o.breaks.map((b) => { const fresh = breakFor(line, b.qty, b.calculator, costs, rules); return b.typed ? { ...fresh, unit_price: b.unit_price, typed: true } : fresh; }) : proposedBreaks(own, o.calculator, costs, rules);
     if (JSON.stringify(breaks) !== JSON.stringify(o.breaks)) {
       changed = true;
-      priced = true;
+      if ([...breaks, ...o.breaks].some((b) => b.unit_price !== null)) priced = true;
     }
     return { ...next, options: { ...o, breaks } };
   });

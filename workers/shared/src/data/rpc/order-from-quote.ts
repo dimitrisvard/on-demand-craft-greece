@@ -212,6 +212,6 @@ export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFal
     const after = await existingOrder();
     if (chosen && !after) raise(OFFER_CHANGED);
     // The other call won: its choice stands.
-    if (after && o.choice) sameChoiceOrRaise(await loadOffer(rc, rfqId, null, null), o.choice);
+    if (after && o.choice) sameChoiceOrRaise(await loadOffer(rc, rfqId, rfqRow?.parts_details, rfqRow?.shipping_cost), o.choice);
     return after ? [{ order_id: after.id, po_number: after.po_number ?? null, created: false }] : [];
 }

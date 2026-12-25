@@ -5,8 +5,10 @@
 //                quantity). A pricing with v 1, or without a line that has choices, is a quote as it always was.
 //   requested    the line itself: its quantity and unit price, standard delivery. It is always on offer and it is what the
 //                offer's total, rfqs.parts_details and an acceptance without a choice stand for.
-//   breaks       at most two further quantities with a price each (partner's cost, calculator or typed)
-//   express      a second price per quantity: typed, or the standard price times the rule express_factor. On offer only
+//   breaks       at most two further quantities with a price each (partner's cost, calculator or typed). Where nothing
+//                prices them they are suggestions for staff without a price (isSuggestion): not on offer, no obstacle
+//   express      a second price per quantity: typed, or the standard price times the rule express_factor (one factor and one
+//                lead time per line, for every quantity). On offer only
 //                with a lead time in working days that a person typed or the rule express_lead_days gave.
 //   choice       quote_workflows.choice, written with the order: what was chosen, at the stored prices
 // Rules
@@ -141,10 +143,16 @@ export function lineQuantities(line: OptionLine): Array<{ qty: number; unit_pric
   return [own, ...(line.options?.offered ? line.options.breaks : []).map(({ qty, unit_price }) => ({ qty, unit_price }))].sort((a, b) => a.qty - b.qty);
 }
 
+/** A quantity that was proposed without a price and that nobody has touched. */
+export function isSuggestion(o: LineOptions, qty: number | null): boolean {
+  return !o.edited && o.breaks.some((b) => b.qty === qty && b.unit_price === null);
+}
+
 /** What a customer may choose for a line: standard prices first, then express, each from the smallest quantity up. */
 export function lineOffer(line: OptionLine): OfferLine {
   const option = (qty: number, speed: QuoteSpeed, unit_price: number, days: number): OfferOption => ({ qty, speed, unit_price, line_total: roundMoney(unit_price * qty), days });
-  const quantities = lineQuantities(line).filter((q): q is { qty: number; unit_price: number } => isQty(q.qty) && typeof q.unit_price === 'number');
+  // A line whose own price is open offers nothing yet.
+  const quantities = (typeof line.unit_price === 'number' ? lineQuantities(line) : []).filter((q): q is { qty: number; unit_price: number } => isQty(q.qty) && typeof q.unit_price === 'number');
   const options = quantities.map((q) => option(q.qty, 'standard', q.unit_price, STANDARD_WORKING_DAYS));
   const express = line.options?.offered ? line.options.express : null;
   if (express?.offered && isLeadDays(express.days)) {
@@ -161,11 +169,13 @@ export function hasChoices(pricing: OptionPricing | null | undefined): boolean {
   return pricing?.v === 2 && (pricing.lines ?? []).some((l) => lineOffer(l).options.length > 1);
 }
 
-/** Only quantities at which a piece costs less than at every smaller one are worth proposing. */
+/** Only quantities at which a piece costs less than at every smaller one are worth proposing. One without a price stays: it
+ *  is a suggestion. unitPrice null: the line's own price is still open. */
 export function cheaperOnly<B extends { unit_price: number | null }>(unitPrice: number | null, breaks: readonly B[]): B[] {
   let last = unitPrice;
   return breaks.filter((b) => {
-    if (last === null || b.unit_price === null || b.unit_price >= last) return false;
+    if (b.unit_price === null) return true;
+    if (last !== null && b.unit_price >= last) return false;
     last = b.unit_price;
     return true;
   });
@@ -182,10 +192,10 @@ export function optionProblem(line: OptionLine): string | null {
   if (!o?.offered) return null;
   const quantities = lineQuantities(line);
   if (o.breaks.length > MAX_BREAKS || quantities.some((q) => !isQty(q.qty)) || new Set(quantities.map((q) => q.qty)).size !== quantities.length) return 'the quantities must be different whole numbers';
-  const open = o.breaks.find((b) => !isPrice(b.unit_price));
+  const open = o.breaks.find((b) => !isPrice(b.unit_price) && !isSuggestion(o, b.qty));
   if (open) return `enter a price for ${open.qty} pieces`;
   const rising = (list: Array<{ qty: number; unit_price: number | null }>) => list.find((q, i) => i > 0 && q.unit_price !== null && list[i - 1].unit_price !== null && (q.unit_price as number) > (list[i - 1].unit_price as number));
-  const dearer = rising(quantities);
+  const dearer = rising(quantities.filter((q) => q.unit_price !== null));
   if (dearer) return `the price for ${dearer.qty} pieces is above the price for fewer`;
   if (!o.express.offered) return null;
   if (o.express.typed.some((t) => !isPrice(t.unit_price))) return 'the express prices must be above 0';
@@ -275,7 +285,7 @@ export function requestedLines(offer: readonly OfferLine[]): QuoteChoice['lines'
   return offer.map((o) => ({ line_no: o.line_no, qty: o.qty, speed: 'standard' }));
 }
 
-export function isSameChoice(stored: readonly ChosenLine[], lines: QuoteChoice['lines']): boolean {
+export function isSameChoice(stored: QuoteChoice['lines'], lines: QuoteChoice['lines']): boolean {
   return stored.length === lines.length && stored.every((s) => lines.some((l) => l.line_no === s.line_no && l.qty === s.qty && l.speed === s.speed));
 }
 

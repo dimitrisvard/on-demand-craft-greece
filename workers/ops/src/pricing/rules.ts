@@ -15,8 +15,9 @@
 //   - Two margins: margin_pct is added to the calculator's own cost (price = cost * (1 + margin)); margin_on_partner_cost
 //     is a share of the price (price = cost / (1 - margin), roadmap WP 4.2), process 'global' only, 0 to below 100 percent.
 //   - express_factor (roadmap WP 2.4): what express delivery costs, as a factor of the standard price (1.25) or a surcharge
-//     in percent (25 pct); never below 1. express_lead_days: its working days, fewer than the standard time. Without rows
-//     there is no express price and no express time.
+//     in percent (25 pct); never below 1. express_lead_days: its working days, fewer than the standard time. Both hold for
+//     a line with all its quantities, also those a person adds later, so a row with a quantity band is never applied.
+//     Without rows there is no express price and no express time.
 //   - rules_version = first 12 hex of the SHA-256 of the canonical JSON of the active rules (sorted by id) + '.v' +
 //     the highest version among them ('none' without rules).
 
@@ -120,6 +121,7 @@ export function ruleProblem(rule: PricingRuleRow): string | null {
     if (rule.process !== 'global') return `${rule.rule_key}: process must be global`;
     if (!isMargin(ruleValue(rule))) return `${rule.rule_key}: the margin must be below 100 percent`;
   }
+  if ((rule.rule_key === 'express_factor' || rule.rule_key === 'express_lead_days') && (numberOf(rule.qty_min) !== null || numberOf(rule.qty_max) !== null)) return `${rule.rule_key}: counts for every quantity of a line, so it cannot have a quantity range`;
   if (rule.rule_key === 'express_factor' && ruleValue(rule) < 1) return `${rule.rule_key}: express must not cost less than standard`;
   if (rule.rule_key === 'express_lead_days' && !isLeadDays(value)) return `${rule.rule_key}: must be a whole number of working days below ${STANDARD_WORKING_DAYS}`;
   return null;
