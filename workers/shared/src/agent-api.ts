@@ -18,7 +18,8 @@
 // Fixtures (workers/shared/test/fixtures/agent-api/): '<TypeName>.<case>.json' holds one value its guard accepts,
 // '<TypeName>.reject-<case>.json' one value its guard refuses. TypeName is one of the keys of AGENT_API_GUARDS.
 
-import { isLineOptionsEdit, type LineOptionsEdit } from './business/quote-options';
+import { isDocumentEdits, type DocumentEdit } from './business/quality-docs';
+import { isLineOptionsEdit, PRICE_MAX, type LineOptionsEdit } from './business/quote-options';
 import { isIntakeRoute, type IntakeRoute } from './business/intake-routes';
 
 export const AGENT_API_VERSION = 1 as const;
@@ -99,6 +100,8 @@ export interface QuoteEdits {
   drafts?: { subject?: string; body_text?: string };
   /** Choices of single lines (roadmap WP 2.4): quantities, typed prices, express. */
   options?: LineOptionsEdit[];
+  /** The quality documents of the quote, all of them (roadmap WP 4.5): one that is missing here comes off it. */
+  documents?: DocumentEdit[];
   /** pricing.revision of the quote the editor showed. */
   revision?: number;
 }
@@ -330,8 +333,9 @@ function isNote(x: unknown): x is string {
 }
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'revision'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'documents', 'revision'])) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'options') && !(Array.isArray(x.options) && x.options.every(isLineOptionsEdit))) return false;
+  if (Object.prototype.hasOwnProperty.call(x, 'documents') && !isDocumentEdits(x.documents, PRICE_MAX)) return false;
   if (Object.prototype.hasOwnProperty.call(x, 'overrides')) {
     const overrides = x.overrides;
     if (!Array.isArray(overrides)) return false;

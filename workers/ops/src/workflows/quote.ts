@@ -109,6 +109,7 @@ import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '.
 import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, type OpenRun, type UsageAcc } from '../agents/runs';
 import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
+import { confirmedDocs, docOfPart, QUALITY_DOCS_FLAG, qualityDocsOf } from '../../../shared/src/business/quality-docs';
 import { hasChoices, QUOTE_OPTIONS_FLAG, validUntilDay, type StoredChoice } from '../../../shared/src/business/quote-options';
 import { isLostReason, type LostReason } from '../../../shared/src/business/quote-outcomes';
 import { companyName } from '../business/company';
@@ -369,11 +370,13 @@ interface RfqRow {
   parts_details: PartRow[] | null;
   inbound_email_id: string | null;
   tenant_id: string;
+  /** What the customer asked for on the quote form (roadmap WP 4.5). */
+  quality_docs?: unknown;
 }
 
 async function readRfq(db: Db, rfqId: string): Promise<RfqRow> {
   const rows = await db.select<RfqRow & Record<string, unknown>>('rfqs', {
-    columns: 'id,rfq_number,company_name,country,customer_id,created_at,description,parts_details,inbound_email_id,tenant_id',
+    columns: 'id,rfq_number,company_name,country,customer_id,created_at,description,parts_details,inbound_email_id,tenant_id,quality_docs',
     filters: [['id', 'eq', rfqId]],
     limit: 1,
   });
@@ -431,7 +434,7 @@ export function hasBlockDelimiter(text: string): boolean {
 
 /** User content of quote.price_notes@v1. */
 export function notesContent(lines: readonly LineInput[], pricing: PricingV1, notesText: string, similar: readonly SimilarLine[]): LlmContent[] {
-  const table = pricing.lines.map((l, i) => {
+  const table = pricing.lines.filter((l) => !l.document).map((l, i) => {
     const g = lines[i]?.geometry ?? null;
     return {
       line_no: l.line_no,
@@ -801,7 +804,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         process: row.process,
         description: rfq.description,
         inbound_email_id: rfq.inbound_email_id,
-        parts: Array.isArray(rfq.parts_details) ? rfq.parts_details : [],
+        // The documents of an earlier version are its own lines; this version starts from what was asked for.
+        parts: (Array.isArray(rfq.parts_details) ? rfq.parts_details : []).filter((x) => docOfPart(x) === null),
         files: files.map((f) => ({ id: f.id, file_name: f.file_name, part_id: f.part_id, r2_key: f.r2_key, sha256: f.sha256, content_type: f.content_type, file_type: f.file_type ?? null, file_size: f.file_size ?? null })),
       };
     });
@@ -918,7 +922,9 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     const draft = await run<PricingV1>('price', DB, async () => {
       const [rules, catalog, costs] = await Promise.all([loadActiveRules(db, tenant, ports.clock.now()), loadCatalog(db, tenant), partnerCostsFor(env, db, rfqId, tenant)]);
       const options = (await readFlag(env, QUOTE_OPTIONS_FLAG, tenant)).enabled;
-      const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country, partner_costs: costs ?? [], options });
+      const docs = await readFlag(env, QUALITY_DOCS_FLAG, tenant);
+      const documents = docs.enabled ? { confirmed: confirmedDocs(docs.value), requested: qualityDocsOf((await readRfq(db, rfqId)).quality_docs) } : undefined;
+      const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country, partner_costs: costs ?? [], options, documents });
       pricing.similar = sim.similar;
       await patchQuoteWorkflow(db, snap.qwid, { pricing, total_amount: pricing.total_net, status: 'pricing', current_step: 'price' }, LIVE_STATUSES);
       return withoutPartnerNotes(pricing);
@@ -949,7 +955,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           company: companyName(contact.company),
           first_name: contact.first_name,
           last_name: contact.last_name,
-          parts: draft.lines.length,
+          parts: lines.length,
           ...(COVER_WITH_DATES.includes(prompts.cover) ? { dates: { offer_date: offerDate, valid_until: validUntilDay(offerDate) } } : {}),
         });
       },
@@ -1119,7 +1125,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         const revision = stored.revision ?? 0;
         const unseen = revision !== (decision.revision ?? (decision.channel === 'dashboard' ? 0 : (pricing.revision ?? 0)));
         const outdated = ranOut();
-        const edited = decision.overrides?.length || decision.shipping !== undefined || decision.options?.length ? reprice(stored, { overrides: decision.overrides, shipping: decision.shipping, options: decision.options }) : stored;
+        const edited = decision.overrides?.length || decision.shipping !== undefined || decision.options?.length || decision.documents ? reprice(stored, { overrides: decision.overrides, shipping: decision.shipping, options: decision.options, documents: decision.documents }) : stored;
         let rendered: { pdf_sha256: string; pages: number } | null = null;
         if (edited !== stored || revision !== (pricing.revision ?? 0)) rendered = await renderStore(edited, offerDate);
         if (decision.drafts && (decision.drafts.subject !== undefined || decision.drafts.body_text !== undefined)) {
@@ -1252,7 +1258,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     /** Upserts one vector per priced line with the outcome; returns the embedding usage. */
     const indexLines = async (outcome: QuoteVectorMeta['outcome'], ctx: RunCtx, stepName: string) => {
       const choice = outcome === 'won' ? await chosen() : null;
-      const priced = pricing.lines.filter((l) => l.unit_price !== null).map((l) => {
+      const priced = pricing.lines.filter((l) => l.unit_price !== null && !l.document).map((l) => {
         const c = choice?.lines.find((x) => x.line_no === l.line_no);
         return c ? { ...l, qty: c.qty, unit_price: c.unit_price, line_total: c.line_total } : l;
       });

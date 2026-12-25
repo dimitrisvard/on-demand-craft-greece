@@ -2277,5 +2277,12 @@
   "mh_q_photo_no_preview": "Selain ei pysty näyttämään tätä kuvaa. Se on liitteenä ja lähetetään mukana.",
   "mh_q_photo_busy": "Kuvaa valmistellaan",
   "mh_q_photo_refused": "{{name}}: tiedostoa ei voi lukea valokuvana. Lähetä se JPG- tai PNG-muodossa.",
-  "mh_pc_preview_photo": "Esikatselu"
+  "mh_pc_preview_photo": "Esikatselu",
+  "mh_qdoc_title": "Laatuasiakirjat",
+  "mh_qdoc_hint": "Valitse tarvitsemasi asiakirjat. Jokaisella on tarjouksessa oma hinta.",
+  "mh_qdoc_dimensional_report": "Mittausraportti ja valokuvat",
+  "mh_qdoc_material_certificate": "Materiaalitoimittajan asiakirja materiaalista",
+  "mh_qdoc_certificate_of_conformance": "Vakuutus siitä, että osat vastaavat tilausta",
+  "mh_qdoc_first_article_inspection": "Ensimmäisen osan tarkastusraportti",
+  "mh_qdoc_scope": "Koko tilaukselle"
 }

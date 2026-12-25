@@ -12,7 +12,7 @@ import { StatusPill } from '@/components/customer-portal/StatusPill';
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import { fetchQuoteOffers } from '@/components/customer-portal/portalApi';
 import {
-  STATUS_TONE, formatDay, formatMoney, hasPrice, partsOf, partsWithoutPrices, portalStatusOf, quoteTotals, requestName, statusLabel,
+  STATUS_TONE, formatDay, formatMoney, hasPrice, partsOf, partsWithoutPrices, portalStatusOf, sentParts, quoteTotals, requestName, statusLabel,
   totalPieces, type PortalRfq, type PortalStatus, type QuoteOffer,
   portalErrorText,
 } from '@/components/customer-portal/portalQuote';
@@ -176,7 +176,7 @@ export default function MyProjectsPage() {
         ) : (
           <ul className="list-none m-0 p-0 space-y-4">
             {visible.slice(0, shown).map(({ row: r, status }) => {
-              const parts = partsOf(r);
+              const parts = sentParts(r);
               const totals = quoteTotals(r);
               const name = requestName(r);
               const stepAt = STEPS.indexOf(status);

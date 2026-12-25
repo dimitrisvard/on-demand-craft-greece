@@ -96,6 +96,9 @@ const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GA
 /** The calculators of middleware/tools/slugs.ts (TOOL_IDS; a test compares them: this file has no imports). */
 const CALCULATORS = ['bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart'] as const;
 
+/** QUALITY_DOCS of business/quality-docs.ts (a test compares them: this file has no imports). */
+const QUALITY_DOCUMENTS = ['dimensional_report', 'material_certificate', 'certificate_of_conformance', 'first_article_inspection'] as const;
+
 /** '00:00' to '23:00'. */
 const FULL_HOURS: readonly string[] = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
 
@@ -394,6 +397,23 @@ export const FLAG_REGISTRY = {
       { field: 'confidential_line', label: 'Show the confidentiality sentence', type: 'boolean', help: 'A public promise under the upload box and on the success page. Switch it on only after you confirmed it (FACTS.md F-20).' },
     ],
     public_values: ['confidential_line'],
+  },
+  'quote.quality_docs': {
+    group: 'quotes',
+    label: 'Quality documents with the parts',
+    summary: 'Customers can tick the quality documents they need; each one becomes a priced line on the quote, and a partner sees which ones to supply.',
+    edit: true,
+    needs: [{ kind: 'value', field: 'documents', first: 'Tick the documents you can really supply (decision D-9).' }],
+    settings: [
+      {
+        field: 'documents',
+        label: 'Documents you can supply',
+        type: 'list',
+        options: QUALITY_DOCUMENTS,
+        help: 'Tick only what you really hand over with an order. Prices: a pricing rule document_<name> in EUR per order, or typed when you approve the quote.',
+      },
+    ],
+    public_values: ['documents'],
   },
   'mcp.remote': {
     group: 'reports',

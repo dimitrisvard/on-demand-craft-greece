@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { RFQ, RfqItem } from "@/types/customer";
+import { docOfPart } from '../../workers/shared/src/business/quality-docs';
 import { Database } from '@/integrations/supabase/types';
 import { getSignedUrl } from '@/utils/awsS3Storage';
 import { calculateWeight, formatWeight } from '@/utils/materialDensity';
@@ -551,8 +552,9 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
   // ── Helpers ────────────────────────────────────────────────
   const getPartsQtySummary = (rfq: RFQ): string | null => {
     if (!rfq.parts_details || rfq.parts_details.length === 0) return null;
-    const partsCount = rfq.parts_details.length;
-    const totalQty = rfq.parts_details.reduce((sum, item) => sum + (item.quantity || 0), 0);
+    const sent = rfq.parts_details.filter((p) => docOfPart(p) === null);
+    const partsCount = sent.length;
+    const totalQty = sent.reduce((sum, item) => sum + (item.quantity || 0), 0);
     return `${partsCount} / ${totalQty}`;
   };
 

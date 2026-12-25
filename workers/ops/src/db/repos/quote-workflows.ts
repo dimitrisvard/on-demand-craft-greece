@@ -17,7 +17,8 @@
 import type { Db } from '../postgrest';
 import type { StoredChoice } from '../../../../shared/src/business/quote-options';
 import type { PricingV1 } from '../../pricing/types';
-import { SURCHARGE_SOURCE, type PartRow } from '../../pricing/lines';
+import { documentPart } from '../../../../shared/src/business/quality-docs';
+import { isAddedPart, SURCHARGE_SOURCE, type PartRow } from '../../pricing/lines';
 import { round2 } from '../../pricing/calc';
 
 /** = quote_workflows_status_check */
@@ -173,18 +174,22 @@ export async function recordOutbound(db: Db, id: string, add: { message_ids: Rea
 /**
  * parts_details with the approved prices: each priced line sets unit_price and total_price of its part (by id);
  * a minimum-order surcharge becomes one extra part marked original_values.source = 'quote_surcharge' (replaced, not
- * added again, on a later write), so order items created from the RFQ carry the same total as the quote.
+ * added again, on a later write), and so does each quality document (quality-docs.ts), so order items created from the RFQ carry the same total as the quote.
  */
 export function pricedParts(parts: readonly PartRow[], pricing: PricingV1, surchargeId: string, at: Date): PartRow[] {
   const byPart = new Map(pricing.lines.filter((l) => l.part_id).map((l) => [l.part_id as string, l]));
   const now = at.toISOString();
   const out: PartRow[] = parts
-    .filter((p) => (p.original_values ?? {})['source'] !== SURCHARGE_SOURCE)
+    .filter((p) => !isAddedPart(p))
     .map((p) => {
       const line = p.id ? byPart.get(String(p.id)) : undefined;
       if (!line || line.unit_price === null || line.line_total === null) return { ...p };
       return { ...p, unit_price: line.unit_price, total_price: line.line_total };
     });
+  for (const l of pricing.lines) {
+    if (!l.document || l.unit_price === null || l.line_total === null) continue;
+    out.push({ rfq_id: parts[0]?.['rfq_id'] ?? '', created_at: now, updated_at: now, ...documentPart(l.document, l.unit_price, l.line_total) });
+  }
   if (pricing.min_order_surcharge !== null && pricing.min_order_surcharge > 0) {
     out.push({
       id: surchargeId,

@@ -2276,5 +2276,12 @@
   "mh_q_photo_no_preview": "Prohlížeč tuto fotografii neumí zobrazit. Je přiložena a odešle se.",
   "mh_q_photo_busy": "Připravujeme vaši fotografii",
   "mh_q_photo_refused": "{{name}}: tento soubor nelze přečíst jako fotografii. Pošlete ho jako JPG nebo PNG.",
-  "mh_pc_preview_photo": "Náhled"
+  "mh_pc_preview_photo": "Náhled",
+  "mh_qdoc_title": "Dokumenty kvality",
+  "mh_qdoc_hint": "Zaškrtněte, co potřebujete. Každý dokument má v nabídce vlastní cenu.",
+  "mh_qdoc_dimensional_report": "Měřicí protokol s fotografiemi",
+  "mh_qdoc_material_certificate": "Dokument k materiálu od dodavatele materiálu",
+  "mh_qdoc_certificate_of_conformance": "Prohlášení, že díly odpovídají objednávce",
+  "mh_qdoc_first_article_inspection": "Protokol o kontrole prvního kusu",
+  "mh_qdoc_scope": "Pro celou objednávku"
 }

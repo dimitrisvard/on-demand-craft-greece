@@ -20,12 +20,13 @@
 // Source (roadmap WP 1.1): reportNewRfq() reports the attribution (payload.attribution, checked and cut in
 // business/attribution.ts) and the event rfq_received once the RFQ is written; the host stores both afterwards.
 
-import { MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
+import { DEFAULT_TENANT_ID, MAX_PUBLIC_RFQ_PARTS, MAX_PUBLIC_RFQ_PAYLOAD_BYTES } from '../constants';
 import { hookedInsert, type HookContext } from '../hooks';
 import type { RpcContext, RpcSpec } from './registry';
 import { UUID_RE } from '../../business/nda';
 import { rfqAttribution, type LeadChannel } from '../../business/attribution';
 import { eventKey } from '../../business/events';
+import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs, type QualityDoc } from '../../business/quality-docs';
 import type { SqlStatement, SqlValue } from '../types';
 import {
   boolText,
@@ -158,7 +159,7 @@ export function buildRfqWrite(
   payloadIn: unknown,
   mode: CustomerMode,
   rc: RpcContext,
-  extra: { source?: string; inboundEmailId?: string; guard?: SqlStatement } = {},
+  extra: { source?: string; inboundEmailId?: string; qualityDocs?: readonly QualityDoc[]; guard?: SqlStatement } = {},
 ): RfqWrite {
   const schema = rc.engine.schema;
   const payload = isObject(payloadIn) ? payloadIn : {};
@@ -258,6 +259,7 @@ export function buildRfqWrite(
   ];
   if (extra.source !== undefined) fixed.push(['source', enc('source', extra.source)]);
   if (extra.inboundEmailId !== undefined) fixed.push(['inbound_email_id', extra.inboundEmailId]);
+  if (extra.qualityDocs?.length) fixed.push(['quality_docs', enc('quality_docs', extra.qualityDocs)]);
   const cols = [...fixed.map(([c]) => c), 'title', 'parts_details', 'rfq_number', 'customer_id'];
   // Parts: json_set keeps each key's position; the array is rebuilt in payload order.
   const partsSql = `(SELECT coalesce(json_group_array(json(x.part)), '[]') FROM (SELECT json_set(p."value", '$.product_name', `
@@ -298,6 +300,23 @@ export function reportNewRfq(rc: RpcContext, rfqId: string, payload: unknown, fa
   }
 }
 
+/** The quality documents the visitor ticked, as far as the owner confirmed them (flag quote.quality_docs, roadmap WP 4.5);
+ *  anything else in payload.quality_docs is ignored: a request is never refused because of it. */
+async function askedDocs(rc: RpcContext, payload: Record<string, unknown>): Promise<QualityDoc[]> {
+  if (!Array.isArray(payload.quality_docs) || payload.quality_docs.length === 0) return [];
+  const row = (await runOne(rc.driver, { sql: 'SELECT "enabled", "value" FROM "feature_flags" WHERE "key" = ? AND "tenant_id" = ?', params: [QUALITY_DOCS_FLAG, DEFAULT_TENANT_ID] })).rows[0];
+  if (Number(row?.enabled ?? 0) !== 1) return [];
+  let value: unknown = row?.value;
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  return requestedDocs(payload.quality_docs, confirmedDocs(value));
+}
+
 /**
  * create_public_rfq(p_payload jsonb) → rows [{id, rfq_number}], for a signed-in caller also customer_id. A visitor who is
  * not signed in gets the same answer for every address: customer_id would tell whether we know the address and whether
@@ -314,7 +333,7 @@ export const createPublicRfq: RpcSpec = {
     const mode: CustomerMode = p.kind === 'user'
       ? { kind: 'user', uid: p.uid, accountEmail: await accountEmail(rc, p.uid) }
       : { kind: 'anon' };
-    const w = buildRfqWrite(payload, mode, rc);
+    const w = buildRfqWrite(payload, mode, rc, { qualityDocs: await askedDocs(rc, payload) });
     // The non-disclosure agreement accepted in the same visit (roadmap WP 2.5); an unknown id links nothing.
     if (typeof payload.nda_acceptance === 'string' && UUID_RE.test(payload.nda_acceptance)) {
       w.statements.push({

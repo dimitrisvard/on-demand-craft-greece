@@ -7,6 +7,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { blockJson } from '../../src/workflows/post-order';
+import { documentPart } from '../../../shared/src/business/quality-docs';
 import { FakeStep } from '../helpers/fake-step';
 import {
   addressesIn,
@@ -35,6 +36,20 @@ import {
 const holds = (h: Harness) => h.ports.db.rows('stock_reservations');
 
 describe('post-order: hand-off', () => {
+  it('quality documents on the order (roadmap WP 4.5): named on the card and to the partner, never made', async () => {
+    const h = harness();
+    const doc = documentPart('material_certificate', 12.5, 12.5);
+    (h.ports.db.tables.rfqs[0].parts_details as unknown[]).push(doc);
+    h.ports.db.tables.order_items.push({ ...h.ports.db.tables.order_items[0], id: 'c1000000-0000-4000-8000-000000000009', product_name: doc.product_name, quantity: 1, unit_price: 12.5, total_price: 12.5, created_at: '2026-10-05T08:00:09.000Z' });
+    await runCase(h, { decisions: { 'handoff-approved': ['send_partner'] } });
+    const lines = Object.fromEntries(h.ports.telegram.cards[0].card.lines.map((l) => [l.label, l.value]));
+    expect(lines).toMatchObject({ Items: '3 (1 without quote line)', Documents: "Material supplier's certificate" });
+    const mail = h.ports.mailer.sent[0].text;
+    expect(mail).toContain('Quality documents to supply with the parts:\n- Material document from the material supplier');
+    expect(mail).not.toMatch(/12[.,]5|Example Fabrication/);
+    expect(runOf(h).output).toMatchObject({ items: 3, unmatched: 1 });
+  });
+
   it('portal order: traveller, stock hold, hand-off card, send_partner -> one partner mail with signed links, partner set, run succeeded', async () => {
     const h = harness();
     const { result } = await runCase(h, { decisions: { 'handoff-approved': ['send_partner'] } });
@@ -67,6 +82,8 @@ describe('post-order: hand-off', () => {
     expect(mail.text).toContain('1. Bracket · qty 10 · S235JR 2 mm · finish powder_coating');
     expect(mail.text).not.toContain('Example Fabrication');
     expect(mail.text).not.toContain('Minimum order surcharge');
+    expect(mail.text).not.toContain('documents');
+    expect(lines).not.toHaveProperty('Documents');
     expect(h.ports.db.rows('orders')[0].partner_id).toBe(PARTNER_CNC);
 
     const run = runOf(h);

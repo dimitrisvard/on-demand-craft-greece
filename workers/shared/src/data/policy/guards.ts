@@ -29,6 +29,8 @@
 //   unit_price, total_price, unitPrice, totalPrice or price other than absent, null, '' or 0. Exempt: staff,
 //   tenant_admin. Prices and the status of a request come from staff and the RPCs only (rebuild Phase 5, portal
 //   Edit Specs); quote_accept reads the price from parts_details.
+// - rfqs.quality_docs (roadmap WP 4.5): insert absent or null; update unchanged. Exempt: staff, tenant_admin. The quality
+//   documents of a request come from create_public_rfq, which keeps only those the owner confirmed.
 //
 // Values: an insert guard sees the value as sent (undefined = column absent). An update guard sees the value as sent
 // and the stored value (or UNKNOWN_CURRENT when the caller asks whether a value is allowed whatever is stored); the
@@ -174,6 +176,7 @@ export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = O
     guard('shipping_cost', STAFF_OR_TENANT_ADMIN, absentNullOrZero, 'unchanged'),
     guard('source', NONE, sourceOnInsert, 'unchanged'),
     guard('inbound_email_id', NONE, absentOrNull, 'unchanged'),
+    guard('quality_docs', STAFF_OR_TENANT_ADMIN, absentOrNull, 'unchanged'),
   ]),
   rfq_files: Object.freeze([
     guard('source', NONE, sourceOnInsert, 'unchanged'),

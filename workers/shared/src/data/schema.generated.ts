@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0342_quote_choice+d94ba9d56bf2',
+  version: '0344_rfq_quality_docs+3410cf61799f',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2211,6 +2211,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
         { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'web\'', json: 'web' } },
         { name: 'inbound_email_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'quality_docs', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
       ],
     },
     saved_searches: {

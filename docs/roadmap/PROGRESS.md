@@ -28,6 +28,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
+| 23 | WP 4.5 Quality documents as quote options | done, switched off; waits for the owner (D-9, C25) | |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
@@ -199,6 +200,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   RPCs read a sent offer through `loadOffer()` (`data/rpc/quote-choice.ts`). What was ordered: `quote_workflows.choice`, null = as requested.
 - **Date of an offer:** `quote_workflows.offer_date` (`offerDay(row)`, `validUntilDay(day)`), the day of the card that was approved.
   Never count a validity from `created_at`. The cover prompt from v3 on gets no date.
+- **Quality documents** (WP 4.5): `workers/shared/src/business/quality-docs.ts` (header = specification). On a quote a document is a line
+  with `document`, on a request and an order a part with `original_values.source = 'quality_document'`. Whoever counts, copies or
+  makes parts leaves them out: `isAddedPart()` / `docOfPart()`. What was asked for: `rfqs.quality_docs`, written by
+  `create_public_rfq` only. A new kind = one entry in `QUALITY_DOCS`, its words in the texts of form, PDF and partner page, one line in
+  the flag's list; `quality-doc-texts.test.ts` holds the words against the claim filter.
 - UI of choices: `ChoicePicker.tsx` (portal), `QuoteChoices.tsx` (approval), `components/quotes/OrderChoice.tsx` (Create Order).
 - Partner notes are free text and stay on the row: a Workflow step returns a pricing only through `withoutPartnerNotes()`
   (`workers/ops/src/partner-cost/quote.ts`) and writes one only from the stored pricing.
@@ -323,6 +329,32 @@ What visitors can see without a switch; newest last.
   their date. The page has a choice only for a quote that was approved with one.
 
 ## Entries
+
+### WP 4.5 Quality documents as quote options
+
+- **Changed (behind `quote.quality_docs`, off):** four documents are known to the code: dimensional report with photos, the material
+  supplier's document, a declaration that the parts match the order, first-part inspection report. The flag's value lists those the owner
+  confirmed (`documents`, empty); the switch refuses while the list is empty.
+- **Form and request:** a box per confirmed document. The server keeps confirmed names only and ignores the rest, so a request is
+  never lost over it. Staff read it on the request, in the new-request mail and in Telegram. It does not count in the fit score or
+  the missing information: a document says nothing about whether we can make the part.
+- **Quote:** one line per document, quantity 1, for the whole order. The price comes from a pricing rule `document_<name>` (EUR per order,
+  process global) or is typed at the approval; without either the quote stays open. Staff can take a document off or add one there.
+  Minimum order value, rounding and choices are those of WP 2.4; a document is a fixed line in them and never sets the working days.
+- **After it:** lines on the PDF, portal and order in the customer's language. Not a part for the traveller, stock or part counts.
+- **Partner:** "Ask partner for cost" has the documents as boxes; the page (15 languages) lists what to supply. The production order to the
+  partner, its card and the partner portal name them too. No customer and no price in either.
+- **Wording:** no customer or partner text says certificate, names a standard or a document type, or reads as one of ours (F-19, F-22).
+- **Migrations:** two, the column `rfqs.quality_docs` and the flag. **Deploy:** pending; ops first (it reads the new column).
+- **Checked:** flag off gives the same form steps, draft, card, mail text and PDF text, field by field; old drafts ignore the new edit;
+  prices, one minimum, approval edits, order total, refusals, texts in all languages. Sample PDF looked at. Chromium at 390 and
+  1280 px with a stubbed backend: [form](screenshots/wp-4-5-form-390.png), [approval](screenshots/wp-4-5-editor-390.png), portal, Create Order.
+- **Tests changed on purpose:** lists and counts of flags, flag revisions, guarded columns, later columns of `rfqs`; the flag count in
+  `import-plan.test.mjs` was already behind by one. "Document" is the same word in French and Dutch (list in the PDF text test).
+- **Not checked:** partner page and partner portal in a browser, real mail, real model, translations by native speakers.
+- **Left as it is:** the select "Documentation with the parts" per part, a wish for the engineer without a price; it is there with the
+  flag off as well. The owner decides with B15 whether it goes. A customer who does not want a quoted document asks for a change.
+- **Owner:** `OWNER-TASKS.md` C25, decision D-9.
 
 ### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6
 

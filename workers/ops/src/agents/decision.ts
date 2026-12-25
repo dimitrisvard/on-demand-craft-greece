@@ -98,6 +98,7 @@ export interface DecisionEventPayload {
   shipping?: number;
   drafts?: QuoteEdits['drafts'];
   options?: QuoteEdits['options'];
+  documents?: QuoteEdits['documents'];
   /** pricing.revision the dashboard showed; absent on Telegram and MCP, where the card's prices were seen. */
   revision?: number;
 }
@@ -178,7 +179,7 @@ export function editsProblem(edits: QuoteEdits, lineCount: number | null): strin
 
 /** Edits of a draft card: a changed subject or text only. */
 export function draftEditsProblem(edits: QuoteEdits): string | null {
-  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined || edits.options !== undefined || edits.revision !== undefined) return 'shape';
+  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined || edits.options !== undefined || edits.documents !== undefined || edits.revision !== undefined) return 'shape';
   return draftTextProblem({ subject: edits.drafts.subject, body: edits.drafts.body_text });
 }
 
@@ -277,6 +278,7 @@ async function act(env: OpsEnv, ports: Ports, run: WaitingRun, kind: CardKind, v
     if (i.edits.shipping !== undefined) payload.shipping = i.edits.shipping;
     if (i.edits.drafts) payload.drafts = i.edits.drafts;
     if (i.edits.options) payload.options = i.edits.options;
+    if (i.edits.documents) payload.documents = i.edits.documents;
     if (i.edits.revision !== undefined) payload.revision = i.edits.revision;
   }
 

@@ -9,6 +9,7 @@
 //     order's partner and issues a new card.
 //   - "Open" goes to the approvals page of the run.
 
+import { QUALITY_DOC_NAMES, type QualityDoc } from '../../../../shared/src/business/quality-docs';
 import { cardOpenUrl, type CardFlag, type CardV1 } from './index';
 
 export interface HandoffCardInput {
@@ -20,6 +21,8 @@ export interface HandoffCardInput {
   partner: { company_name: string; country: string | null; matched_by: 'order' | 'specialisation' | 'only_partner' } | null;
   items: number;
   unmatched_items: number;
+  /** Quality documents on the order. */
+  documents?: readonly QualityDoc[];
   stock: { held: number; shortfall: number; not_stocked: number };
   /** Stock items whose holds exceed the remaining stock. */
   over_held: number;
@@ -52,6 +55,7 @@ export function handoffCard(i: HandoffCardInput): CardV1 {
     { label: 'Items', value: `${i.items}${i.unmatched_items ? ` (${i.unmatched_items} without quote line)` : ''}` },
     { label: 'Stock', value: `${i.stock.held} held, ${i.stock.shortfall} short, ${i.stock.not_stocked} not stocked` },
   ];
+  if (i.documents?.length) lines.push({ label: 'Documents', value: i.documents.map((k) => QUALITY_DOC_NAMES[k]).join(', ') });
   if (i.over_held > 0) lines.push({ label: 'Stock check', value: `${i.over_held} stock item(s) held above their remaining stock` });
   if (i.due_date) lines.push({ label: 'Due', value: i.due_date.slice(0, 10) });
   lines.push({ label: 'Traveller', value: `${i.traveller_pages} page(s)` });

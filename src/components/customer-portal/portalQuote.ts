@@ -24,6 +24,7 @@
 // shown as the request would look after the acceptance (withPicks), so parts, totals and VAT have one calculation, with the
 // sums and the rounding of workers/shared/src/business/quote-options.ts. Only quantities and speeds are sent back.
 
+import { docOfPart, type QualityDoc } from '../../../workers/shared/src/business/quality-docs';
 import { partsWithChoice, pricedChoice, quoteSums, requestedLines, roundMoney, surchargePartOf, type ChosenLine, type OfferLine, type QuoteChoice, type QuoteSpeed } from '../../../workers/shared/src/business/quote-options';
 
 export type PortalStatus = 'received' | 'reviewing' | 'quote_ready' | 'accepted' | 'declined' | 'expired';
@@ -123,6 +124,16 @@ export function partsOf(rfq: Pick<PortalRfq, 'parts_details'>): PortalPart[] {
   return Array.isArray(v) ? (v.filter((p) => p !== null && typeof p === 'object') as PortalPart[]) : [];
 }
 
+/** The parts of a request without the quality documents of its quote. */
+export function sentParts(rfq: Pick<PortalRfq, 'parts_details'>): PortalPart[] {
+  return partsOf(rfq).filter((p) => partDocument(p) === null);
+}
+
+/** The quality document a part stands for, or null. */
+export function partDocument(p: PortalPart): QualityDoc | null {
+  return docOfPart(p as PortalPart & Record<string, unknown>);
+}
+
 export function amountOf(v: unknown): number {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : 0;
   return Number.isFinite(n) ? n : 0;
@@ -138,7 +149,7 @@ export function hasPrice(rfq: Pick<PortalRfq, 'parts_details'>): boolean {
 }
 
 export function totalPieces(rfq: Pick<PortalRfq, 'parts_details'>): number {
-  return partsOf(rfq).reduce((sum, p) => sum + amountOf(p.quantity), 0);
+  return sentParts(rfq).reduce((sum, p) => sum + amountOf(p.quantity), 0);
 }
 
 /** True when the offer's last valid day is before today (dates compared as YYYY-MM-DD in UTC). */
@@ -173,9 +184,9 @@ export function canEditParts(rfq: Pick<PortalRfq, 'status' | 'parts_details'>): 
   return (rfq.status === 'draft' || rfq.status === 'received') && !hasPrice(rfq);
 }
 
-/** A copy of the parts without any price key, for a new request made from an old one. */
+/** A copy of the parts without any price key and without the documents of the quote, for a new request made from an old one. */
 export function partsWithoutPrices(parts: PortalPart[]): PortalPart[] {
-  return parts.map((p) => {
+  return parts.filter((p) => partDocument(p) === null).map((p) => {
     const { unit_price: _u, total_price: _t, ...rest } = p as PortalPart & Record<string, unknown>;
     const copy: Record<string, unknown> = { ...rest };
     delete copy.unitPrice;
