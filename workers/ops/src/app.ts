@@ -20,6 +20,7 @@ import { formatLogLine, logLine } from '../../shared/src/http/log';
 import { describeError } from '../../shared/src/compat/vercel-node';
 import { LOG_PREFIX, type OpsHono } from './env';
 import { register as registerQuoteReason } from './outcomes/page';
+import { register as registerAddinHandover } from './routes/addin-handover';
 import { register as registerAgent } from './routes/agent';
 import { register as registerBendData } from './routes/bend-data';
 import { register as registerCadCompat } from './routes/cad-compat';
@@ -88,6 +89,7 @@ registerCadCompat(app);
 registerChat(app);
 registerDrawingCheck(app);
 registerBendData(app);
+registerAddinHandover(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));
 

@@ -295,6 +295,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // Roadmap WP 10.1: free drawing checks and the mails with their results, one day long (server only).
   drawing_checks: SERVER,
   drawing_check_mails: SERVER,
+  // Roadmap WP 10.6: files from the Fusion add-in on their way to the quote form, one day long (server only).
+  addin_handovers: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

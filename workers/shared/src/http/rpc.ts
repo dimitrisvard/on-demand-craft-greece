@@ -15,7 +15,9 @@ export type EndpointId =
   // /api/drawing-check (roadmap WP 10.1), sent by workers/site/src/api/drawing-check.ts, never by the API router.
   | 'drawing-check'
   // /api/bend-data (roadmap WP 10.5): the PDF chart, asked for by workers/site/src/bend-data.ts, never by the API router.
-  | 'bend-data';
+  | 'bend-data'
+  // /api/addin-handover (roadmap WP 10.6), sent by workers/site/src/api/addin-handover.ts, never by the API router.
+  | 'addin-handover';
 
 /** Set by ops on the authorize answer, read by the site gate at the callback. */
 export const GOOGLE_CONNECT_COOKIE = '__Host-mh-google-connect';
@@ -60,6 +62,8 @@ export interface OpsCall {
   /** drawing-check only. ipKey as for chat; the site has passed the Turnstile check before it calls. country: two-letter
    *  country of the visitor (request.cf.country), for a consent. */
   drawingCheck?: { ipKey: string; country: string | null };
+  /** addin-handover only. ipKey as for chat. */
+  addinHandover?: { ipKey: string };
 }
 
 export interface OpsApiRpc {

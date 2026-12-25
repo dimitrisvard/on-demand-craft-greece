@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0355_social_stories+5aa00ae6f1af',
+  version: '0358_addin_handovers+b07f9410e0b4',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -55,6 +55,26 @@ export const SCHEMA: SchemaMeta = {
       columns: [
         { name: 'name', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'value', kind: 'bigint', pgType: 'bigint', nullable: false, default: null },
+      ],
+    },
+    addin_handovers: {
+      name: 'addin_handovers', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['token_sha256']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'token_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'visit_sha256', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'day', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'ip_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'files', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'uploading\'', json: 'uploading' } },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'delete_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     agent_runs: {
@@ -2855,6 +2875,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   _policy_guard: [],
   _sequences: [
     { name: '_sequences_pkey', columns: ['name'], primary: true, where: null, expression: false },
+  ],
+  addin_handovers: [
+    { name: 'addin_handovers_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'addin_handovers_token_sha256_key', columns: ['token_sha256'], primary: false, where: null, expression: false },
   ],
   agent_runs: [
     { name: 'agent_runs_pkey', columns: ['id'], primary: true, where: null, expression: false },

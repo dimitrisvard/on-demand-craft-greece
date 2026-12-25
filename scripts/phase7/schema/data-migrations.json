@@ -329,6 +329,7 @@
     "0352_outreach_flag.sql": "Roadmap WP 6.2: data only. The flag agent.outreach, switched off, with the next flag revision.",
     "0354_drawing_check_flag.sql": "Roadmap WP 10.1: data only. The flag site.drawing_check, switched off and with a monthly cap, with the next flag revision.",
     "0356_social_drafts_flag.sql": "Roadmap WP 7.3: data only. The flag agent.social_drafts, switched off, with the next flag revision.",
-    "0357_bend_data_flag.sql": "Roadmap WP 10.5: data only. The flag site.bend_data, switched off, with the next flag revision."
+    "0357_bend_data_flag.sql": "Roadmap WP 10.5: data only. The flag site.bend_data, switched off, with the next flag revision.",
+    "0359_addin_handover_flag.sql": "Roadmap WP 10.6: data only. The flag site.addin_handover, switched off, with the next flag revision."
   }
 }

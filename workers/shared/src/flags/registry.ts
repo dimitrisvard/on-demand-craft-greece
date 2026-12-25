@@ -478,6 +478,20 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'data_file', file: 'data/bend-rules.json', first: 'Send the bending values of your own test bends as a table; the file still holds examples.' }],
   },
+  'site.addin_handover': {
+    group: 'website',
+    label: 'Files from the Fusion add-in',
+    summary: 'The Microns Hub add-in for Autodesk Fusion can send a part to the website; the quote form opens with the file attached.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile); its key also protects the counting of uploads.' },
+    ],
+    settings: [
+      { field: 'max_uploads_per_ip_day', label: 'Uploads per internet connection and day', type: 'number', min: 0, max: 200, help: 'A company often shares one connection. Without an entry: 20.' },
+      { field: 'max_uploads_per_day', label: 'Uploads per day, all users', type: 'number', min: 0, max: 2_000, help: 'After that the add-in offers the normal quote form until midnight UTC. Without an entry: 200.' },
+    ],
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',

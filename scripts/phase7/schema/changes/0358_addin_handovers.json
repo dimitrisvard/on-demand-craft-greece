@@ -1,0 +1,128 @@
+{
+  "description": "Roadmap WP 10.6: addin_handovers, the short-lived rows of files sent from the Fusion add-in to the quote form (server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "addin_handovers",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.6",
+        "notes": [
+          "One set of files a CAD add-in sent for a quote request (src/addin-handover in microns-ops). token_sha256: hash of the token only the add-in and the browser it opens hold; the id is never given out. visit_sha256: hash of the key of the one browser tab that may fetch the files, null until it asks. ip_key: keyed hash of the network address and the day. files: [{name, kind, size, object}], object = name in the private bucket; null once the files are deleted. status: uploading, ready, failed. expires_at: end of the token (one hour). delete_at: end of files and row (one day). rfq_id: the quote request that was sent with the files. The dispatcher deletes the files after delete_at, or earlier when rfq_id is set, because the request has its own copy."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "token_sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "visit_sha256",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "day",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "ip_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "files",
+            "type": "jsonb",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'uploading'::text"
+          },
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "delete_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "addin_handovers_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "addin_handovers_token_sha256_key",
+            "columns": [
+              "token_sha256"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": [
+          {
+            "name": "addin_handovers_status_check",
+            "sqlite": "\"status\" IN ('uploading', 'ready', 'failed')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "addin_handovers",
+      "index": {
+        "name": "idx_addin_handovers_day",
+        "unique": false,
+        "keys": [
+          "day",
+          "ip_key"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "addin_handovers",
+      "index": {
+        "name": "idx_addin_handovers_delete_at",
+        "unique": false,
+        "keys": [
+          "delete_at"
+        ]
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import type { RpcEffect } from '../../business/events';
 import { agentCostsSince } from './agent-costs';
 import { agentRunBegin, agentRunClaimApproval } from './agent-runs';
 import { enqueueNextArticle, getNextQueueJob, markQueueJobCompleted, markQueueJobFailed } from './article-queue';
+import { addinHandoverBegin, addinHandoverCleanup, addinHandoverOpen } from './addin-handover';
 import { chatCleanup, chatTurnBegin } from './chat';
 import { drawingCheckBegin, drawingCheckCleanup, drawingCheckMailBegin } from './drawing-check';
 import { createEmailRfq } from './email-rfq';
@@ -96,6 +97,10 @@ const ALL: readonly RpcSpec[] = [
   drawingCheckBegin,
   drawingCheckMailBegin,
   drawingCheckCleanup,
+  // Roadmap WP 10.6: files from the Fusion add-in (service only)
+  addinHandoverBegin,
+  addinHandoverOpen,
+  addinHandoverCleanup,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

@@ -331,6 +331,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
      the files in these programs yet.
   4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
+- **C32 Fusion add-in "Get a quote from Microns Hub"** (switched off; nothing is published):
+  1. After the deploy: Settings → Automation flags → **Files from the Fusion add-in**. Without it the add-in says that sending is not available.
+  2. Work through the ten steps of `docs/roadmap/FUSION-TEST.md` on Windows and, if you can, on a Mac. Send back what differs.
+  3. Give the draft of the privacy text (`docs/roadmap/drafts/marketplace/privacy.md`) to your lawyer. Autodesk asks for a privacy policy that covers the
+     add-in, linked in the listing and in the add-in. It must be on the website before you submit.
+  4. Take the pictures listed in `docs/roadmap/drafts/marketplace/listing.md`, open a publisher account yourself, read the publisher agreement and submit
+     the package. Switch the flag on before you submit: Autodesk tests the add-in.
+  5. The button for the bend rules comes only after C31, with a new version of the package.
 
 ## D. After each deploy (5 minutes)
 
