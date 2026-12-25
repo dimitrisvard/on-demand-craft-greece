@@ -90,6 +90,8 @@ export type AgentKey =
   | 'techpilot'
   /** Suggested questions under articles (src/content/chat-questions.ts). */
   | 'chat_questions'
+  /** Drafts of social posts from articles (src/social-drafts/). */
+  | 'social_drafts'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */
   | 'drafts'
   /** The buttons "Mark as shipped" and "Mark as delivered" (src/orders/status-card.ts). */

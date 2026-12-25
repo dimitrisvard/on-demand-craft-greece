@@ -73,7 +73,7 @@ describe('oracle version 2', () => {
     const isLater = (r: { section: string; figure: string }) => r.section === 'costs' && !known.has(r.figure);
     const later = additionRows(a).filter(isLater);
     expect(additionRows(a).filter((r) => !isLater(r))).toEqual(VECTORS_V2.expected_figures);
-    for (const figure of ['Website assistant', 'Ask for missing information']) expect(later.map((r) => r.figure)).toContain(`${figure}: this month so far (now)`);
+    for (const figure of ['Website assistant', 'Ask for missing information', 'Drafts for social media']) expect(later.map((r) => r.figure)).toContain(`${figure}: this month so far (now)`);
     for (const r of later) expect(r.value, r.figure).toMatch(/^0\.00 USD (of \d+\.\d\d USD|\(no cap\))$/);
     expect(a.needs_you).toEqual(VECTORS_V2.expected_needs_you);
   });
@@ -237,7 +237,7 @@ describe('needs you: a blocked step', () => {
     expect((await needs())[0].path).toContain(rid(3));
   });
 
-  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check']])('the job %s counts only while %s is on', async (agent, key) => {
+  it.each([['rfq_suggest', 'agent.rfq_suggest'], ['site_index', 'agent.site_index'], ['order_status', 'agent.order_updates'], ['rfq_intake.ack', 'agent.rfq_intake'], ['missing_info', 'agent.missing_info'], ['drawing_check', 'site.drawing_check'], ['social_drafts', 'agent.social_drafts']])('the job %s counts only while %s is on', async (agent, key) => {
     await db.insert('agent_runs', [failed(1, { agent })]);
     expect(await needs()).toEqual([]);
     switchOn(key);

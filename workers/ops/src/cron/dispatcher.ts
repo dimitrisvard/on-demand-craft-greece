@@ -22,7 +22,7 @@
 //                 parked_reason cleared, only while still waiting) and their Telegram card loses its buttons
 //   draft_repair  cards of deleted drafts are closed; a claimed draft card that has not moved for an hour comes back
 //                 (src/drafts/)
-//   drafts        drafted texts nobody answered for 7 days -> 'expired' (src/drafts/), without a reminder
+//   drafts        drafted texts nobody answered in time (7 days, or what the producer set) -> 'expired' (src/drafts/), without a reminder
 //   order_mails   mails about orders whose event got lost, requests for a rating and reorder reminders that are due
 //                 (src/orders/); skipped while agent.order_updates is off
 //   notices       what the quiet hours held, once they are over (src/notify/digest.ts)
@@ -117,7 +117,7 @@ export interface DispatcherReport {
 export function flagKeyFor(agent: string): AgentFlagKey | null {
   if (agent === 'quote.reply_poller') return 'agent.quote';
   const key = `agent.${agent}`;
-  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest', 'agent.site_repair', 'agent.translation_check', 'agent.missing_info', 'agent.techpilot'];
+  const known: readonly FlagKey[] = ['agent.rfq_intake', 'agent.quote', 'agent.post_order', 'agent.growth.reddit', 'agent.growth.hn', 'agent.growth.tenders', 'agent.growth.scrapers', 'agent.growth.xometry', 'agent.content_daily', 'agent.ops_digest', 'agent.daily_digest', 'agent.site_repair', 'agent.translation_check', 'agent.missing_info', 'agent.techpilot', 'agent.social_drafts'];
   return (known as readonly string[]).includes(key) ? (key as AgentFlagKey) : null;
 }
 

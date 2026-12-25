@@ -268,6 +268,15 @@ export const FLAG_REGISTRY = {
     // Runs in production already: no cap unless an admin enters one.
     cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
   },
+  'agent.social_drafts': {
+    group: 'content',
+    label: 'Drafts for social media',
+    summary: 'Turns one published article a day into drafted posts for LinkedIn, Facebook, Instagram, TikTok and YouTube; nothing is posted before you approve it.',
+    edit: true,
+    needs: [AI_ACCESS],
+    settings: [{ field: 'per_week', label: 'Articles a week', type: 'number', min: 1, max: 7, help: 'Empty: 7, one a day. Each article gives a LinkedIn post, a video script and a carousel text.' }],
+    cost: { agents: ['social_drafts'], default_cap_cents: 500 },
+  },
   // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
   'agent.site_repair': {
     group: 'content',

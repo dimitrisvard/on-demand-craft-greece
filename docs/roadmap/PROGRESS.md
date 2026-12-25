@@ -34,6 +34,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
+| 34 | WP 7.3 Article-to-social drafts | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -76,6 +77,12 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
   approved draft = one entry in `DRAFT_SENDERS` (`workers/ops/src/drafts/senders.ts`); without it the channel is
   hand-over. `hand_over_only` channels cannot get a sender (type, registry and lookup refuse it).
+- A sender may have `ready(env)`: while its account is not connected, the channel is hand-over ("Open and paste"). `meta.ttl_days` (1 to 7)
+  closes a producer's drafts earlier than after 7 days. Example of both: `workers/ops/src/social-drafts/`.
+- An inline job of the schedule that calls a model returns `InlineResult` (`workers/ops/src/cron/inline-result.ts`) with its status and usage;
+  plain counts close the run without a cost.
+- Checks of an AI text against its source (numbers, number words, codes, number with unit): `factsOf()` and `textProblem()` in
+  `workers/ops/src/social-drafts/text.ts`. English only.
 - The facts of a waiting draft changed: `reviseDraft(env, ports, draft, { subject, body, meta, by, note })` in the same file writes a new
   version on a new card. Example: `refreshShippedCard()` in `workers/ops/src/orders/index.ts`.
 - **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
@@ -356,6 +363,8 @@ What visitors can see without a switch; newest last.
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 - WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
   their date. The page has a choice only for a quote that was approved with one.
+- WP 7.3: a public read of all columns of a published article also answers `published_at` (empty, or when a stored draft was published).
+  No page shows it.
 
 ## Entries
 
@@ -386,6 +395,32 @@ What visitors can see without a switch; newest last.
 - **Flag:** `site.drawing_check` off. **Migrations:** two (tables, flag row). **Deploy:** pending; ops first, then site.
 - **Tests changed on purpose:** counts of tables, flags and RPCs; the page flags are read with one more name in the same KV read.
 - **Owner:** `OWNER-TASKS.md` C29; privacy text `drafts/privacy-drawing-check.md`.
+
+### WP 7.3 Article-to-social drafts
+
+- **What posts by itself today: nothing.** The function `post-to-social-media` (`social.ts`) runs only when staff press "Post to social media" on an
+  article. It is unchanged, and so is its test. There are no tables for accounts or posts, only the "posted" columns of `articles`.
+- **Changed:** with `agent.social_drafts` on, a job at 10:20 UTC takes one published English article, makes one model call (at most two) and puts up
+  a LinkedIn post, a video script (TikTok, YouTube Shorts) and a carousel text (Instagram) as cards; a Facebook post too when Facebook is connected.
+  No Reddit draft, no image, no video.
+- **Order:** the newest article never used comes first, then the one used longest ago in a format it had not yet; five formats in turn, each
+  article once per format (`social_stories`); nothing left = no call and no card. A stored draft counts from its publication: new column
+  `articles.published_at`, set by `save-article` and `translate-article` when a draft becomes published, else empty (then the creation date counts).
+- **Checks in code:** claim filter, no certificate, price, customer, photo, "we", link or markup; every number, number word and code (M6) stands
+  in the article, with the same unit. They compare words, not meaning, so each card asks the reader to check the statements. A piece refused twice gets no card.
+- **Failed model call:** an article the model declines or cannot answer in the asked form is not tried again in that format; after any other failure
+  (no answer, limit, access) it comes up again the next day.
+- **Posting:** only after the approval of that text, one attempt. No answer, a 5xx or an odd answer brings the card back as "not clear whether
+  this was sent"; a clear refusal as "Not sent (code)". Without a connected account the LinkedIn card is "Open and paste" with a link to LinkedIn.
+- **Links** carry `utm_source` (platform), `utm_medium=social`, `utm_campaign=social_<format>`, which the lead source stores.
+- **Cards close** after 3 days without an answer. **Cost cap:** 5 USD a month; the weekly report shows the cost line and failed runs.
+- **Differs from the plan text:** the senders are in `social-drafts/send.ts`, not in `social.ts`: that function cannot tell "refused" from "no answer" and asks
+  for a LinkedIn version from January 2024. By LinkedIn's documentation (versions live about a year) the staff button probably no longer works for LinkedIn; not tried.
+- **Checked:** end-to-end tests with a mocked model and mocked platforms. **Not checked:** a live model answer (how often the checks refuse a
+  usable text), a real post, the platform documentation beyond reading it (LinkedIn 202611, Facebook Graph v27.0).
+- **Tests changed on purpose:** lists of tables, flags, revisions, jobs and senders.
+- **Flags:** `agent.social_drafts` (new, off; `per_week` 7). **Migrations:** two, `social_stories` (with `articles.published_at`) and `social_drafts_flag`. **Deploy:** pending; ops
+  only, the site is unchanged. **Owner:** `OWNER-TASKS.md` C30.
 
 ### WP 6.1 and WP 3.3 landed after WP 6.5 and WP 2.4
 

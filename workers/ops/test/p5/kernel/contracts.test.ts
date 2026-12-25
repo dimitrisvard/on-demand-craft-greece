@@ -87,6 +87,7 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
       ['daily-digest', '30 16 * * *', 'agent.daily_digest', 'inline'],
       ['translation-check', '10 5 * * 2', 'agent.translation_check', 'inline'],
+      ['social-drafts', '20 10 * * *', 'agent.social_drafts', 'inline'],
       ['marketing-followups', '5 * * * *', 'MARKETING_FOLLOWUPS_ENABLED', 'inline'],
       ['marketing-warmup', '5 0 * * *', 'MARKETING_WARMUP_ENABLED', 'inline'],
     ];

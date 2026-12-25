@@ -250,6 +250,7 @@ export type Database = {
           meta_title: string | null
           posted_to_facebook: boolean | null
           posted_to_linkedin: boolean | null
+          published_at: string | null
           slug: string
           social_posted_at: string | null
           status: string
@@ -272,6 +273,7 @@ export type Database = {
           meta_title?: string | null
           posted_to_facebook?: boolean | null
           posted_to_linkedin?: boolean | null
+          published_at?: string | null
           slug: string
           social_posted_at?: string | null
           status?: string
@@ -294,6 +296,7 @@ export type Database = {
           meta_title?: string | null
           posted_to_facebook?: boolean | null
           posted_to_linkedin?: boolean | null
+          published_at?: string | null
           slug?: string
           social_posted_at?: string | null
           status?: string

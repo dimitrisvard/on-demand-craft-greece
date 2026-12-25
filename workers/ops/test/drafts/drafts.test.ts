@@ -77,7 +77,7 @@ describe('sender registry', () => {
     // @ts-expect-error the type refuses it as well
     const refused: SenderMap = { reddit_reply: s };
     expect(refused).toBeDefined();
-    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
+    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'facebook_post', 'linkedin_post', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
     expect(SEND_ATTEMPTS).toBe(MAX_ATTEMPTS);
   });
 });
