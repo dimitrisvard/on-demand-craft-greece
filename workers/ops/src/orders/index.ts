@@ -25,7 +25,8 @@
 //   - Without approval (confirm = false) a confirmation still waits as a card when no quote was accepted: the public
 //     form can create an order, and a machine must not agree to one.
 //   - The request for a rating goes before the question about a case study (roadmap WP 7.4). Should that question have
-//     gone out first, the rating waits a day, so nobody gets both on the same day.
+//     gone out first, the rating waits a day, so nobody gets both on the same day. The reorder reminder waits a day after
+//     any of them, and they after it (case-studies/eligible.ts, mailedRecently).
 //   - Rating and reminder are not sent to somebody who withdrew the consent to such mail (consents, marketing_email).
 //   - reorderLink() (customer-area/link.ts, roadmap WP 8.1) answers null while the customer area is off or the customer
 //     cannot sign in: the reminder is recorded as 'prepared' and nothing is drafted or sent. When it answers an address,
@@ -35,7 +36,7 @@
 import type { OrderMailKind } from '../../../shared/src/business/order-mails';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
-import { askedRecently, quoteQuestionRecently } from '../case-studies/eligible';
+import { mailedRecently } from '../case-studies/eligible';
 import { DEFAULT_TENANT_ID, readFlag, type AgentFlag } from '../agents/flags';
 import { maskEmail } from '../agents/cards/index';
 import { reorderLink } from '../customer-area/link';
@@ -120,9 +121,10 @@ export async function takeUp(env: OpsEnv, ports: Ports, settings: OrderSettings,
   if (before && !over && before.status !== 'new' && before.status !== 'prepared') return 'already';
   const order = await orderFacts(db, orderId);
   if (!order || !stillTrue(kind, order)) return 'not_now';
-  if (kind === 'review_request' && ((await askedRecently(db, order.email, ports.clock.now())) || (await quoteQuestionRecently(db, order.email, ports.clock.now())))) return 'not_now';
+  if (kind === 'review_request' && (await mailedRecently(db, kind, order.email, ports.clock.now()))) return 'not_now';
   const reorder_url = kind === 'reorder_reminder' ? await (deps.reorderLink ?? reorderLink)(env, orderId, order) : null;
   if (before?.status === 'prepared' && !reorder_url) return 'already';
+  if (kind === 'reorder_reminder' && reorder_url && (await mailedRecently(db, kind, order.email, ports.clock.now()))) return 'not_now';
   const row = before ?? (await claimOrderMail(db, orderId, kind, ports.clock.now()));
   if (!before && row.status !== 'new') return 'already';
   if (!order.email) return skip(db, row, 'no_recipient');

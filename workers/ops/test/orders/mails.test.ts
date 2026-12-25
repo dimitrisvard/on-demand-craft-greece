@@ -4,12 +4,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CUSTOMER_LANGUAGES } from '../../../shared/src/mail/customer-messages.js';
 import { decide } from '../../src/agents/decision';
 import { emitEvent } from '../../src/business/events';
+import { questionRecently } from '../../src/case-studies/eligible';
 import { recordConsent } from '../../src/business/records';
 import { collectStuck } from '../../src/digest/stuck';
 import { orderFacts, type OrderFacts } from '../../src/orders/facts';
-import { handleOrderEvent, sweepOrders } from '../../src/orders/index';
+import { handleOrderEvent, sweepOrders, takeUp } from '../../src/orders/index';
 import { cleanJpeg } from '../../src/orders/photo';
 import { orderOfToken, reviewToken } from '../../src/orders/review-link';
+import { sendOrderMail } from '../../src/orders/sender';
 import { setShipping } from '../../src/orders/shipping';
 import { EXPIRES_MS } from '../../src/orders/status-card';
 import { mailHtml, orderMailText } from '../../src/orders/text';
@@ -474,6 +476,29 @@ describe('sweep', () => {
     await approve();
     await drain(w);
     expect(w.ports.mailer.sent).toHaveLength(before);
+  });
+
+  it('one mail a day that asks for something: the reminder gives way to the questions of WP 7.4 and 2.3, and a rating waits for the reminder', async () => {
+    flagOn(w, { confirm: false, review_after_days: null });
+    await delivered();
+    w.clock.advance(187 * DAY);
+    const deps = { reorderLink: () => 'https://www.micronshub.eu/again' };
+    const remind = () => takeUp(w.env, w.ports, settings({ confirm: false }), ORDER, 'reorder_reminder', true, deps);
+    const send = (kind: 'review_request' | 'reorder_reminder') => sendOrderMail(w.env, w.ports, { order_id: ORDER, kind, subject: 's', body: 'b', idempotency_key: `k-${kind}` });
+    await w.db.insert('case_studies', { order_id: ORDER, email: 'buyer@example.test', language: 'en', status: 'asked', asked_at: w.clock.now().toISOString() });
+    expect(await remind()).toBe('not_now');
+    expect(await send('reorder_reminder')).toMatchObject({ ok: false, code: 'other_question_today' });
+    w.sqlite.exec('DELETE FROM case_studies');
+    await w.db.insert('quote_workflows', { rfq_id: RFQ, quote_version: 1, workflow_instance_id: `quote-${RFQ}-v1`, status: 'lost', last_event_at: w.clock.now().toISOString() });
+    expect(await remind()).toBe('not_now');
+    w.clock.advance(1.1 * DAY);
+    w.sqlite.exec("DELETE FROM order_mails WHERE kind = 'reorder_reminder'");
+    expect(await remind()).toBe('sent');
+    expect(await send('review_request')).toMatchObject({ ok: false, code: 'reorder_reminder_today' });
+    expect(await questionRecently(w.db, 'buyer@example.test', w.clock.now())).toBe(true);
+    w.clock.advance(1.1 * DAY);
+    expect(await questionRecently(w.db, 'buyer@example.test', w.clock.now())).toBe(false);
+    expect(await send('review_request')).toMatchObject({ ok: true });
   });
 });
 

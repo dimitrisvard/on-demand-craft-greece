@@ -16,7 +16,8 @@
 //   - Files of the same name with other content are other files (a new revision of a drawing): each is listed.
 
 import type { OrderMailKind } from './order-mails';
-import { offerDay, SURCHARGE_SOURCE } from './quote-options';
+import { carriesAddedMark, docOfName } from './quality-docs';
+import { offerDay, surchargePartOf } from './quote-options';
 import { partsTotal, quotedByStatus } from './quoted';
 
 export const CUSTOMER_AREA_FLAG = 'portal.customer_area' as const;
@@ -155,14 +156,16 @@ function json(v: unknown): unknown {
 
 type Part = Record<string, unknown>;
 
-/** Marks of lines the quote added: the minimum order surcharge and the documents of roadmap WP 4.5 (quote.quality_docs). */
-const ADDED_SOURCES: readonly unknown[] = [SURCHARGE_SOURCE, 'quality_document'];
-
-/** The parts of a request without the lines we added ourselves. */
+/** The parts of a request without the lines we added ourselves: the minimum order surcharge and quality documents (WP 4.5). */
 export function realParts(partsDetails: unknown): Part[] {
   const v = json(partsDetails);
-  return Array.isArray(v) ? v.filter(isObject).filter((p) => !(isObject(p.original_values) && ADDED_SOURCES.includes(p.original_values.source))) : [];
+  return Array.isArray(v) ? v.filter(isObject).filter((p) => !carriesAddedMark(p)) : [];
 }
+
+const SURCHARGE_NAME = surchargePartOf(0).product_name;
+
+/** The same for the items of an order without a request: an item keeps nothing but the name of such a line. */
+export const realItems = <T extends { product_name: string | null }>(items: readonly T[]): T[] => items.filter((i) => i.product_name !== SURCHARGE_NAME && docOfName(i.product_name) === null);
 
 /** What quote_sent_prices keeps of a request when staff mark it as sent: the lines that have a price. */
 export function sentPrices(partsDetails: unknown): SentPrice[] {
@@ -332,6 +335,8 @@ export interface AreaOrderDetail extends AreaOrder {
   /** Released by staff for the customer. */
   photos: Array<{ id: string; created_at: string }>;
   parts: Array<{ name: string; detail: string | null; quantity: number | null }>;
+  /** The customer's own purchase order he accepted this order with (roadmap WP 8.2); null: the usual payment. */
+  purchase: { po_number: string; payment_days: number; file: { id: string; name: string } | null } | null;
   can_reorder: boolean;
   /** A request made from this order that we have not answered yet. */
   open_reorder: { rfq_id: string; rfq_number: string | null } | null;

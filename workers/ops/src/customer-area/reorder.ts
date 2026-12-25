@@ -5,11 +5,12 @@
 //     no price, no line we added ourselves. Quantities are the ordered ones where an order item names the part without
 //     doubt. An order without a request (entered by staff) gives its items, without files.
 //   - Contact and address are copied from the earlier request. Dates, delivery speed, notes and the customer's own request
-//     number are not: they belonged to the earlier job.
+//     number are not: they belonged to the earlier job. Nor are the purchase order, its payment term, the result of the VAT
+//     check (roadmap WP 8.2) and the quality documents (WP 4.5): the customer names them again for the new job.
 //   - It is a request: no order, no price and no promise. Staff see that it is a reorder and quote it fast.
 
 import { partsWithoutPrices, type PortalPart } from '../../../../src/components/customer-portal/portalQuote';
-import { orderedQuantity, realParts, type LibraryItem } from '../../../shared/src/business/customer-area';
+import { orderedQuantity, realItems, realParts, type LibraryItem } from '../../../shared/src/business/customer-area';
 import { partKey, reorderPartId } from './files';
 
 export interface ReorderSource {
@@ -35,7 +36,7 @@ export async function reorderPayload(reorderId: string, s: ReorderSource, now: D
         const [clean] = partsWithoutPrices([p as PortalPart]);
         return clean ? stamp(partKey(p, i), { ...clean, quantity: orderedQuantity(p, old, s.items) ?? p.quantity ?? 1 }) : null;
       }))
-    : await Promise.all(s.items.map((i, n) => stamp(n, { description: [text(i.product_name), text(i.description)].filter(Boolean).join('\n'), quantity: i.quantity ?? 1 })));
+    : await Promise.all(realItems(s.items).map((i, n) => stamp(n, { description: [text(i.product_name), text(i.description)].filter(Boolean).join('\n'), quantity: i.quantity ?? 1 })));
   const kept = parts.filter((p) => p !== null);
   if (kept.length === 0) return null;
   const c = s.customer ?? {};

@@ -33,7 +33,7 @@ const detail: AreaOrderDetail = {
     { step: 'shipped', done: false, at: null, mailed_at: null },
     { step: 'delivered', done: false, at: null, mailed_at: null },
   ],
-  carrier: null, tracking_number: null, photos: [], parts: [{ name: 'bracket.step', detail: 'CNC', quantity: 8 }], can_reorder: true, open_reorder: null,
+  carrier: null, tracking_number: null, photos: [], parts: [{ name: 'bracket.step', detail: 'CNC', quantity: 8 }], purchase: null, can_reorder: true, open_reorder: null,
 };
 const library: PartsAnswer = {
   pending: 1, unavailable: 0,
@@ -99,6 +99,16 @@ describe('the page of an order', () => {
     expect(c.textContent).toContain('bracket.step');
     expect(c.textContent).not.toContain('Photos from production');
     expect(c.querySelector('nav a[href="/customer/parts"]')).not.toBeNull();
+  });
+  it('his purchase order stands there only when he accepted with one; its file opens through the function that checks him', async () => {
+    expect((await show(`/customer/orders/${ORDER}`)).textContent).not.toContain('purchase order');
+    await mounted?.unmount();
+    answers[`GET ${FN}/order?id=${ORDER}`] = () => jsonResponse(200, { ...detail, purchase: { po_number: '4500/A-7', payment_days: 30, file: { id: 'p1', name: 'po.pdf' } } });
+    const c = await show(`/customer/orders/${ORDER}`);
+    expect(c.textContent).toContain('Your purchase order number: 4500/A-7');
+    expect(c.textContent).toContain('Payable within 30 days of the invoice.');
+    await act(async () => { button('Purchase order as a file: po.pdf').click(); await flush(20); });
+    expect(calls.at(-1)?.url).toBe('/functions/v1/purchase-terms/file?file=p1');
   });
   it('an order that is not there, and a failure that can be tried again', async () => {
     answers = {};

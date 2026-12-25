@@ -1,5 +1,5 @@
 // One order of the customer (/customer/orders/:id; roadmap WP 8.1, flag portal.customer_area): its steps, the photos staff
-// released, its parts and "Reorder". A reorder is a new quote request: the page says that it is no order and names no price.
+// released, its parts, his purchase order when he accepted with one (WP 8.2) and "Reorder". A reorder is a new quote request: the page says that it is no order and names no price.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { AreaError, fetchOrder, fetchPhoto, reorder } from '@/components/custome
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import { StatusPill } from '@/components/customer-portal/StatusPill';
 import { formatDay } from '@/components/customer-portal/portalQuote';
+import { openPurchaseFile } from '@/lib/purchaseTerms';
 import type { AreaOrderDetail, OrderStep } from '../../../workers/shared/src/business/customer-area';
 
 const CARD = 'rounded-[10px] bg-white border border-mh-rule p-5 md:p-6';
@@ -96,6 +97,9 @@ export default function OrderPage() {
     }
   };
 
+  const onFile = (file: { id: string; name: string }) => openPurchaseFile(file.id, file.name)
+    .catch(() => toast({ title: t('mh_area_file_failed', 'This file could not be opened. It may no longer be stored.'), variant: 'destructive' }));
+
   return (
     <div>
       <Breadcrumbs label={t('mh_portal_breadcrumb', 'Breadcrumb')} items={[{ label: t('mh_portal_nav_orders', 'Orders'), to: ORDERS }, { label: order.number }]} />
@@ -159,6 +163,15 @@ export default function OrderPage() {
                 ))}
               </ul>
               {order.rfq_id && <Link to={`/customer/quotes/${order.rfq_id}`} className="mh-link inline-flex items-center min-h-[44px]">{t('mh_portal_view_request', 'View request')}<span className="sr-only"> {order.rfq_number}</span></Link>}
+            </section>
+          )}
+
+          {order.purchase && (
+            <section className={CARD} aria-labelledby="mh-area-po">
+              <h2 id="mh-area-po" className={H2}>{t('mh_portal_po_title', 'Pay by invoice against our purchase order')}</h2>
+              <p className="m-0 mt-3 [overflow-wrap:anywhere]">{t('mh_portal_po_number', 'Your purchase order number')}: <span className="font-mono font-semibold">{order.purchase.po_number}</span></p>
+              <p className="m-0 mh-small mh-muted">{t('mh_portal_po_note', 'Payable within {{days}} days of the invoice.', { days: order.purchase.payment_days })}</p>
+              {order.purchase.file && <button type="button" className="mh-link inline-flex items-center min-h-[44px] text-left [overflow-wrap:anywhere]" onClick={() => void onFile(order.purchase!.file!)}>{t('mh_portal_po_file', 'Purchase order as a file')}: {order.purchase.file.name}</button>}
             </section>
           )}
         </div>

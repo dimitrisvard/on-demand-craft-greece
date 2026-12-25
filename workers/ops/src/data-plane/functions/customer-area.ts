@@ -11,13 +11,15 @@
 //   - Own rows only: everything starts from rows read as the customer, under the row policies (customer-area/parts.ts).
 //     Somebody else's order answers like one that does not exist, and so does a photo that is not released.
 //   - Named fields only. Never in an answer: a partner, a cost, a note, a mail that waits or failed, an unsent quote, a
-//     file hash, a photo staff did not release.
+//     file hash, a photo staff did not release, a result of the VAT check (roadmap WP 8.2).
+//   - The customer's own purchase order (number, term, file) stands on the page of the order accepted with it, also while
+//     portal.po_terms is off. Its file comes from /functions/v1/purchase-terms/file, which checks the owner again.
 //   - "Reorder" makes one quote request per order at a time (rpc create_reorder_rfq), never an order, and says no price.
 //     Staff are told and files are copied after the answer, in that order; the dispatcher does what is left over.
 //   - A file is downloaded through /api/s3 with its path, which checks the owner again and gives a link that expires.
 //   - Log lines: action, outcome and ids.
 
-import { CUSTOMER_AREA_FLAG, orderedQuantity, orderTimeline, reachedSteps, realParts, type AreaOrder, type AreaOrderDetail, type LibraryItem, type PartsAnswer, type ReorderAnswer, type SentMail, type StatusEvent } from '../../../../shared/src/business/customer-area';
+import { CUSTOMER_AREA_FLAG, orderedQuantity, orderTimeline, reachedSteps, realItems, realParts, type AreaOrder, type AreaOrderDetail, type LibraryItem, type PartsAnswer, type ReorderAnswer, type SentMail, type StatusEvent } from '../../../../shared/src/business/customer-area';
 import { describeError } from '../../../../shared/src/compat/vercel-node';
 import { REORDER_OPEN_MS } from '../../../../shared/src/data/rpc/customer-area';
 import type { AuthContext } from '../../../../shared/src/data/types';
@@ -80,16 +82,25 @@ async function openReorder(fc: FnContext, db: Db, own: AuthContext, order: Order
   return rfq ? { rfq_id: rfq.id, rfq_number: rfq.rfq_number } : null;
 }
 
+async function purchaseOf(db: Db, order: Order): Promise<AreaOrderDetail['purchase']> {
+  const [terms] = await db.select<{ po_number: string; payment_days: number; file_id: string | null }>('order_po_terms', { columns: 'po_number,payment_days,file_id', filters: [['order_id', 'eq', order.id]], limit: 1 });
+  if (!terms) return null;
+  const [file] = terms.file_id ? await db.select<{ id: string; file_name: string }>('po_files', { columns: 'id,file_name', filters: [['id', 'eq', terms.file_id]], limit: 1 }) : [];
+  return { po_number: terms.po_number, payment_days: Number(terms.payment_days), file: file ? { id: file.id, name: file.file_name } : null };
+}
+
 async function detail(fc: FnContext, own: AuthContext, order: Order): Promise<AreaOrderDetail> {
   const db = callDb(fc);
-  const [events, mails, photos, rfq, items, open] = await Promise.all([
+  const [events, mails, photos, rfq, allItems, open, purchase] = await Promise.all([
     db.select<StatusEvent & Record<string, unknown>>('business_events', { columns: 'payload,created_at', filters: [['subject_type', 'eq', 'order'], ['subject_id', 'eq', order.id], ['type', 'eq', 'order_status_changed']], order: [{ column: 'created_at', ascending: false }], limit: 100 }),
     db.select<SentMail & Record<string, unknown>>('order_mails', { columns: 'kind,sent_at', filters: [['order_id', 'eq', order.id], ['status', 'eq', 'sent']], limit: 20 }),
     db.select<{ id: string; created_at: string }>('order_photos', { columns: 'id,created_at', filters: [['order_id', 'eq', order.id], ...RELEASED], order: [{ column: 'created_at', ascending: true }], limit: 20 }),
     ownRequest(fc, own, order, 'id,parts_details'),
     ownItems(fc, own, order),
     openReorder(fc, db, own, order),
+    purchaseOf(db, order),
   ]);
+  const items = realItems(allItems);
   const shipped = reachedSteps(order) >= 3;
   const parts = rfq ? realParts(rfq.parts_details) : [];
   return {
@@ -101,6 +112,7 @@ async function detail(fc: FnContext, own: AuthContext, order: Order): Promise<Ar
     parts: parts.length > 0
       ? parts.map((p) => partLine(p, orderedQuantity(p, parts, items) ?? (Number(p.quantity) || null)))
       : items.map((i) => ({ name: text(i.product_name) ?? '', detail: null, quantity: i.quantity })),
+    purchase,
     can_reorder: order.status !== 'cancelled' && (parts.length > 0 || items.length > 0),
     open_reorder: open,
   };

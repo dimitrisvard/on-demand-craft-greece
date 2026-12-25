@@ -8,7 +8,8 @@
 //   - A card about the shipping keeps the carrier and number its text was made from. When the order says something else
 //     by now, nothing is sent; the sweep then writes the text again (index.ts, refreshShippedCard).
 //   - No request for a rating and no reminder to somebody who withdrew his consent, also while the card waited.
-//   - No request for a rating within a day of a question about a case study (roadmap WP 7.4) or about a lost quote (WP 2.3).
+//   - No request for a rating within a day of a question about a case study (roadmap WP 7.4) or about a lost quote (WP 2.3), nor of a
+//     reorder reminder; the reminder keeps the same distance.
 //   - Flag off: nothing leaves, also when a card from before is approved.
 //   - A reorder reminder does not leave while its page is off or closed to the customer (customer-area/link.ts).
 //   - The photo is attached when staff agreed to one. A text that names a photo does not go out without it.
@@ -17,7 +18,7 @@ import { ORDER_MAIL_KINDS, PHOTO_MAX_BYTES, type OrderMailKind } from '../../../
 import { customerText } from '../../../shared/src/mail/customer-messages.js';
 import { UUID_RE } from '../../../shared/src/agent-api';
 import { readFlag } from '../agents/flags';
-import { askedRecently, quoteQuestionRecently } from '../case-studies/eligible';
+import { mailedRecently } from '../case-studies/eligible';
 import { reorderLink } from '../customer-area/link';
 import { NOTIFY_FROM, DEFAULT_NOTIFY_TO } from '../data-plane/rfq-notify';
 import type { DraftSender, SendResult } from '../drafts/senders';
@@ -66,8 +67,8 @@ export async function sendOrderMail(env: OpsEnv, ports: Ports, m: OrderMailToSen
   if (m.kind === 'order_shipped' && m.way !== undefined && m.way !== wayOf(order)) return no('details_changed');
   if (isAsk(m.kind) && (await withdrawn(db, order.email))) return no('no_consent');
 
-  if (m.kind === 'review_request' && (await askedRecently(db, order.email, ports.clock.now()))) return no('case_study_asked_today');
-  if (m.kind === 'review_request' && (await quoteQuestionRecently(db, order.email, ports.clock.now()))) return no('quote_question_today');
+  const today = m.kind === 'review_request' || m.kind === 'reorder_reminder' ? await mailedRecently(db, m.kind, order.email, ports.clock.now()) : null;
+  if (today) return no(today);
 
   let attachments: OutboundMail['attachments'];
   if (m.kind === 'order_in_production') {
