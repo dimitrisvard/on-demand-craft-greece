@@ -1,0 +1,15 @@
+{
+  "description": "Roadmap WP 2.4: quote_workflows.offer_date (the date printed on the offer) and quote_workflows.choice (what was chosen from the approved options).",
+  "operations": [
+    {
+      "op": "add_column",
+      "table": "quote_workflows",
+      "column": { "name": "offer_date", "type": "date", "nullable": true, "default": null }
+    },
+    {
+      "op": "add_column",
+      "table": "quote_workflows",
+      "column": { "name": "choice", "type": "jsonb", "nullable": true, "default": null }
+    }
+  ]
+}

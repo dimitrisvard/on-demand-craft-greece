@@ -135,5 +135,6 @@ export function useToolsText(lang: string): ToolsText | null {
     loadToolsText(lang).then((loaded) => { if (live) setText(loaded); }, () => { /* the next visit asks again */ });
     return () => { live = false; };
   }, [lang]);
-  return text;
+  // A file that is already there counts in the first render, so a line made of it does not arrive later.
+  return texts.get(lang) ?? (lang ? text : null);
 }

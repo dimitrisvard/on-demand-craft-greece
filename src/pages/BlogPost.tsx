@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
 import { getSlugT } from "@/i18n";
+import ChatArticleSlot from '@/components/chat/ChatArticleSlot';
 import SEOMeta from "@/components/SEOMeta";
 import NotFound from "@/pages/NotFound";
 import { articleDocumentTitle } from "../../middleware/titles";
@@ -16,7 +17,7 @@ import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
 import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
 import { ARTICLE_AUTHOR, authorCopy } from "../../middleware/author";
 import { useServiceSubsText } from "@/lib/serviceSubsText";
-import { toolsOnPage, useToolsText } from "@/lib/tools";
+import { loadToolsText, toolsOnPage, useToolsText } from "@/lib/tools";
 import { articleTool } from "../../middleware/tools/articles";
 import { toolPath } from "../../middleware/tools/slugs";
 import { serverContentFor } from "@/lib/serverContent";
@@ -39,6 +40,9 @@ interface Article {
   author_name?: string | null;
   translation_id?: string;
 }
+
+/** Longest wait of an article for the text of its calculator line. */
+const TOOL_TEXT_WAIT_MS = 2000;
 
 const BlogPost = () => {
   const { lang, slug } = useParams();
@@ -100,6 +104,7 @@ const BlogPost = () => {
   };
 
   const fetchArticle = async () => {
+    const asked = window.location.pathname;
     try {
       setLoading(true);
       setMissing(false);
@@ -130,6 +135,12 @@ const BlogPost = () => {
         setArticle(null);
         setMissing(true);
         return;
+      }
+      // The text of the calculator line first, so the line is there when the article appears and nothing below it moves.
+      if (articleTool(currentArticle.translation_id, toolsOnPage())) {
+        await Promise.race([loadToolsText(blogLang(currentLang)).catch(() => null), new Promise((done) => setTimeout(done, TOOL_TEXT_WAIT_MS))]);
+        // Another article was opened in the meantime.
+        if (window.location.pathname !== asked) return;
       }
       setArticle(currentArticle);
       // Head tags (hreflang, canonical, JSON-LD) come from the Worker only (rebuild Phase 2 item 2).
@@ -329,6 +340,8 @@ const BlogPost = () => {
                 {cta.button}<ArrowRight aria-hidden="true" className="h-4 w-4 ml-2" />
               </Link>
             </aside>
+
+            <ChatArticleSlot key={article.id} />
 
             {related.length > 0 && (
               <section className="mt-14 rounded-[10px] border border-mh-rule bg-mh-paper p-5 sm:p-8">

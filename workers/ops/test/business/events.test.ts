@@ -148,6 +148,9 @@ describe('acceptance of WP 1.1', () => {
     await seedRfq({ parts_details: [] }); // an offer whose prices are only in its PDF: the quote_sent event tells it
     for (const status of ['sent', 'received']) await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status }, auth);
     await call('POST', '/rest/v1/rpc/order_create_from_rfq', { p_rfq_id: RFQ }, auth);
+    // The request list writes its orders this way too (roadmap WP 2.4): pressed twice, still one order, one mail trigger, one win.
+    await call('POST', '/rest/v1/rpc/order_create_from_rfq', { p_rfq_id: RFQ }, auth);
+    await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status: 'approved' }, auth);
     expect(events().map((e) => e.type)).toEqual(['quote_sent', 'order_created', 'quote_won']);
 
     const second = RFQ.replace(/1$/, '2');

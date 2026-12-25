@@ -256,6 +256,7 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   }),
   // Roadmap WP 4.1: costs asked from production partners (server only; staff read them through /api/agent/partner-cost).
   partner_cost_requests: SERVER,
+  techpilot_rfqs: SERVER,
   // Roadmap WP 3.1: what the search index of the website holds (server only).
   site_index_pages: SERVER,
   // Roadmap WP 2.1: sign-in links for customers without a password (server only; token hashes).
@@ -276,6 +277,16 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   chat_sessions: SERVER,
   chat_messages: SERVER,
   chat_limits: SERVER,
+  // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
+  gsc_query_stats: SERVER,
+  gsc_weekly_reports: STAFF_READ,
+  oauth_state_uses: SERVER,
+  // Roadmap WP 2.5: non-disclosure agreements (staff see an acceptance on the request page; the server does the rest).
+  nda_texts: SERVER,
+  nda_acceptances: STAFF_READ,
+  nda_requests: STAFF_READ,
+  // Roadmap WP 3.3: suggested questions per article (visitors get them through GET /api/chat).
+  article_questions: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

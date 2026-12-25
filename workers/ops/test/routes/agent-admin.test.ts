@@ -721,6 +721,22 @@ describe('start test_draft', () => {
   });
 });
 
+describe('start marketplace_request', () => {
+  it('staff: only the draft of a marketplace card has a request to make', async () => {
+    const s = setup();
+    const start = (draft_id: string) => app(s.ports, STAFF as typeof ADMIN, 'start').request('https://x/api/agent/start', post({ v: 1, kind: 'marketplace_request', draft_id }), s.env);
+    const row = { id: RFQ, tenant_id: '00000000-0000-0000-0000-000000000001', marketplace: 'techpilot', request_number: 'TP-1000001', title: 'Example', facts: {}, rfq_id: null, inbound_email_id: null, deadline: null, url: null, shown_at: null, created_at: '2026-10-05T08:00:00Z' };
+    s.ports.db.seed('techpilot_rfqs', [row]);
+    s.ports.db.seed('drafts', [{ id: DRAFTS[0], channel: 'test', subject_type: null, subject_id: null }, { id: DRAFTS[1], channel: 'techpilot_offer', subject_type: 'techpilot_rfq', subject_id: RFQ }].map((d) => ({ ...d, source: 'x', dedupe_key: d.id, status: 'pending', title: 'x', body: 'x' })));
+    expect((await start(DRAFTS[0])).status).toBe(404);
+    const result = await body(await start(DRAFTS[1]));
+    expect(result).toEqual({ v: 1, ok: true, instance_id: RFQ, created: true });
+    expect(await body(await start(DRAFTS[1]))).toMatchObject({ instance_id: RFQ, created: false });
+    expect(s.ports.db.rows('rfqs')).toHaveLength(1);
+  });
+});
+const DRAFTS = ['0d000000-0000-4000-8000-000000000001', '0d000000-0000-4000-8000-000000000002'];
+
 // ----- staff file previews -----
 
 const QUOTE_KEY = `quotes/${RFQ}/v2/quote.pdf`;
@@ -773,7 +789,7 @@ describe('staff file previews', () => {
 
   it("'..' anywhere in a key -> null and 403; every vector otherwise fits STAFF_FILE_KEY_RE", async () => {
     expect(STAFF_FILE_KEY_RE.source).toBe(
-      '^(quotes\\/[0-9a-f-]{36}\\/v\\d+\\/quote\\.pdf|orders\\/[0-9a-f-]{36}\\/traveler\\.pdf|cad\\/[0-9a-f-]{36}\\/output\\/[a-z_.]+|email\\/[0-9a-f]{64}\\/(raw\\.eml|att\\/[0-9]+-[A-Za-z0-9._-]{1,100}))$',
+      '^(quotes\\/[0-9a-f-]{36}\\/v\\d+\\/quote\\.pdf|orders\\/[0-9a-f-]{36}\\/traveler\\.pdf|nda\\/[0-9a-f-]{36}\\.pdf|cad\\/[0-9a-f-]{36}\\/output\\/[a-z_.]+|email\\/[0-9a-f]{64}\\/(raw\\.eml|att\\/[0-9]+-[A-Za-z0-9._-]{1,100}))$',
     );
     const s = setup();
     for (const key of DOT_KEYS) {

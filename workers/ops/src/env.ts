@@ -7,7 +7,7 @@ import type { CadRouter } from './do/cad-router';
 import type { MaterialStock } from './do/material-stock';
 import type { RfqThread } from './do/rfq-thread';
 import type { SenderLimiter } from './do/sender-limiter';
-import type { AgentEventV1, CadJobMessageV1, OutboundMailV1, ScrapeMessage, TranslationMessageV1 } from './queues/messages';
+import type { AgentEventV1, CadJobMessageV1, OutboundMailV1, QuestionsMessageV1, ScrapeMessage, TranslationMessageV1 } from './queues/messages';
 import type { PostOrderParams } from './workflows/post-order';
 import type { QuoteParams } from './workflows/quote';
 import type { RfqIntakeParams } from './workflows/rfq-intake';
@@ -79,13 +79,14 @@ export interface OpsEnv {
   // A job whose configuration is missing closes its run 'failed' with error 'config_missing' and the names (never
   // the values); an unrelated deploy never depends on these.
   // bindings
-  TRANSLATIONS?: Queue<TranslationMessageV1>;            // queue producer "translations"
+  TRANSLATIONS?: Queue<TranslationMessageV1 | QuestionsMessageV1>; // queue producer "translations"
   OUTBOUND_MAIL?: Queue<OutboundMailV1>;                 // queue producer "outbound-mail"
   CONTENT_DAILY?: Workflow<ContentDailyParams>;          // workflow "content-daily"
   SITEMAP?: Workflow<SitemapParams>;                     // workflow "sitemap"
   CONTENT_LINKS?: Workflow<ContentLinksParams>;          // workflow "content-links" (SEO work order 2026-12-15)
   OPS_DIGEST?: Workflow<OpsDigestParams>;                // workflow "ops-digest"
   SITE_INDEXER?: Workflow<SiteIndexParams>;              // workflow "site-index" (roadmap WP 3.1)
+  GSC_WEEKLY?: Workflow<GscWeeklyParams>;                // workflow "gsc-weekly" (roadmap WP 7.2)
   PROVIDER_CHECK?: Workflow<unknown>;                    // workflow "provider-check" (roadmap WP 0, started by hand)
   SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
@@ -149,6 +150,13 @@ export interface ContentLinksParams {
 /** Parameters of the Workflow "ops-digest" (instance ops-digest-<YYYY>-W<ww>). */
 export interface OpsDigestParams {
   /** YYYY-Www */
+  iso_week: string;
+  trigger: 'cron' | 'manual';
+}
+
+/** Parameters of the Workflow "gsc-weekly" (instance gsc-weekly-<YYYY>-W<ww>). */
+export interface GscWeeklyParams {
+  /** YYYY-Www of the Monday it runs on */
   iso_week: string;
   trigger: 'cron' | 'manual';
 }

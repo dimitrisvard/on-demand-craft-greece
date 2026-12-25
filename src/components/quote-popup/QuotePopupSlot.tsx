@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import {
   DESKTOP_QUERY, LAST_SHOWN_KEY, isArticlePath, isPopupRoute, scrolledPastHalf, shownRecently,
 } from './quotePopupRules';
+import { showQuoteCard, usePageCorner } from '@/lib/pageCorner';
 
 // Loaded only when the card is about to appear, so mobile visitors and excluded routes never
 // download it.
@@ -26,20 +27,22 @@ function isDesktop(): boolean {
 /**
  * Decides whether the quote card may appear: desktop (>= 1024 px) only, at most once per seven
  * days, never on the quote flow, legal pages or dashboard and portal routes, and on an article
- * only after the reader scrolled past half of it.
+ * only after the reader scrolled past half of it. Not on a page where the visitor uses the website
+ * assistant (roadmap WP 3.3).
  */
 export default function QuotePopupSlot() {
   const { pathname } = useLocation();
   const [show, setShow] = useState(false);
+  const chatHere = usePageCorner().chatPath === pathname;
 
   useEffect(() => {
     // Leaving for an excluded route (for example the quote page) ends this showing for good:
     // the seven-day timestamp was written when the card appeared.
     if (show) {
-      if (!isPopupRoute(pathname)) setShow(false);
+      if (!isPopupRoute(pathname) || chatHere) setShow(false);
       return;
     }
-    if (!isPopupRoute(pathname) || !isDesktop()) return;
+    if (chatHere || !isPopupRoute(pathname) || !isDesktop()) return;
     if (shownRecently(readLastShown(), Date.now())) return;
 
     // The cookie choice is checked when the card would appear, not here: on a first visit the
@@ -61,9 +64,12 @@ export default function QuotePopupSlot() {
     };
     t = window.setTimeout(tryShow, DELAY_MS);
     return () => window.clearTimeout(t);
-  }, [pathname, show]);
+  }, [pathname, show, chatHere]);
 
-  if (!show || !isPopupRoute(pathname)) return null;
+  const visible = show && !chatHere && isPopupRoute(pathname);
+  useEffect(() => showQuoteCard(visible), [visible]);
+
+  if (!visible) return null;
 
   return (
     <Suspense fallback={null}>

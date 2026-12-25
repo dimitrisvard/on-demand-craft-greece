@@ -395,6 +395,16 @@ describe('steps 5-6: sentinels ungated, everything else through the gate', () =>
     expect(opsHandle).not.toHaveBeenCalled();
   });
 
+  it('the cookie that ties a Google sign-in to its browser passes from ops to the browser unchanged', async () => {
+    const cookie = '__Host-mh-google-connect=abc; Path=/; Max-Age=600; HttpOnly; Secure; SameSite=Lax';
+    for (const step of ['authorize', 'callback']) {
+      const env = makeEnv();
+      opsHandle.mockResolvedValueOnce(new Response('{}', { headers: { 'Set-Cookie': cookie } }));
+      const res = await routeApi(api('GET', `/api/marketing?action=google-auth&step=${step}`), env, ctx.asContext());
+      expect(res.headers.getSetCookie()).toEqual([cookie]);
+    }
+  });
+
   it('deny and respond answer for the handler; nothing is dispatched', async () => {
     vi.mocked(applyGate).mockImplementationOnce(async () => ({ kind: 'deny', actionId: 'TD-1', response: Response.json({ error: 'forbidden' }, { status: 403 }) }));
     const denied = await routeApi(api('GET', '/api/tenders'), makeEnv(), ctx.asContext());

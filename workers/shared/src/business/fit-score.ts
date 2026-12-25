@@ -119,7 +119,7 @@ export function fitScore(facts: RequestFacts, limits: FitLimits = NO_LIMITS): Fi
       yes: `not tighter than ±${tol} mm`, no: `tighter than ±${tol} mm`, open: tol === null ? noLimit : 'no tolerance given as a number',
     }),
     countryRule(facts.country, countries),
-    byPart('drawing', parts, (p) => p.drawing, { yes: 'file attached', no: 'no drawing or CAD file', open: 'no parts' }),
+    byPart('drawing', parts, (p) => p.drawing, { yes: 'file attached', no: 'no drawing or CAD file', open: parts.length ? 'the source does not say' : 'no parts' }),
   ];
   const shares = rules.map((r) => r.share).filter((s): s is number => s !== null);
   return { score: shares.length ? Math.round((shares.reduce((a, b) => a + b, 0) / shares.length) * 100) : null, checked: shares.length, rules };

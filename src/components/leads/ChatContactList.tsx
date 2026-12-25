@@ -4,10 +4,12 @@
 // Rules
 //   - No contact, or no Worker API: nothing is shown, so the page looks as before while the assistant is off.
 //   - A list that cannot be read is said to be missing: an unread contact must not look like no contact.
+//   - The page path was sent by a stranger's browser: it is a link only when it stays on this site.
 //   - The rows are deleted with the conversation after 180 days; the page keeps no copy.
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { safePath } from "@/lib/safePath";
 import { useAgentApi } from "@/utils/agentApi";
 
 export default function ChatContactList() {
@@ -46,8 +48,8 @@ export default function ChatContactList() {
                 <span className="font-mono text-xs text-mh-muted">
                   {new Date(c.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · {c.language.toUpperCase()}
                 </span>
-                {c.page?.startsWith("/") && !c.page.startsWith("//") && (
-                  <a href={c.page} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center break-all text-xs text-mh-slate hover:underline">
+                {safePath(c.page) && (
+                  <a href={safePath(c.page)!} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center break-all text-xs text-mh-slate hover:underline">
                     {c.page}
                   </a>
                 )}

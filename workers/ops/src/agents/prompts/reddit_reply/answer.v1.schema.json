@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "can_answer": {
+      "type": "boolean"
+    },
+    "language": {
+      "type": "string"
+    },
+    "reply": {
+      "type": "string"
+    },
+    "injection_suspected": {
+      "type": "boolean"
+    }
+  },
+  "required": ["can_answer", "language", "reply", "injection_suspected"],
+  "additionalProperties": false
+}

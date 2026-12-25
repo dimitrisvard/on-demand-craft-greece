@@ -1,5 +1,5 @@
 // Types of the deterministic quote calculator: owner-entered pricing rules, catalogue materials, the line inputs
-// built from the RFQ and its CAD results, and PricingV1 (stored in quote_workflows.pricing).
+// built from the RFQ and its CAD results, and PricingV1 / PricingV2 (stored in quote_workflows.pricing).
 //
 // Rules
 //   - Every rate, margin, minimum and shipping amount comes from public.pricing_rules rows the owner enters; this
@@ -7,6 +7,7 @@
 //   - Amounts are EUR, rounded to cents only at the unit price and the line total; intermediates keep full precision.
 
 import type { LinePartnerCost, PartnerPrice } from '../../../shared/src/business/partner-cost';
+import type { LineOptions } from '../../../shared/src/business/quote-options';
 import type { CadResultV1 } from '../cad/types';
 
 /** public.pricing_rules (agent-layer migration). */
@@ -115,10 +116,14 @@ export interface PricingLineV1 {
   partner_cost?: LinePartnerCost;
   /** The price of partner_cost by the rule margin_on_partner_cost (roadmap WP 4.2): staff only, like the cost. */
   partner_price?: PartnerPrice;
+  /** Further quantities and express delivery of this line (PricingV2, roadmap WP 2.4); the fields above stay those of the
+   *  requested quantity with standard delivery. Staff only: a customer gets lineOffer(). */
+  options?: LineOptions;
 }
 
 export interface PricingV1 {
-  v: 1;
+  /** 2 when the draft was made with choices (flag quote.options): then every line that can have some carries options. */
+  v: 1 | 2;
   currency: 'EUR';
   rules_version: string;
   lines: PricingLineV1[];
@@ -147,6 +152,8 @@ export interface PricingV1 {
    *  only for the prices of the revision the person saw. */
   revision?: number;
 }
+
+export type PricingV2 = PricingV1 & { v: 2 };
 
 export interface SimilarHit {
   quote_workflow_id: string;

@@ -317,7 +317,14 @@
     "0331_translation_check_flag.sql": "Roadmap WP 7.6: data only. The flag agent.translation_check, switched off, with the next flag revision.",
     "0333_enrichment_flag.sql": "Roadmap WP 6.4: data only. The flag agent.enrichment, switched off, with the next flag revision.",
     "0335_chat_flag.sql": "Roadmap WP 3.2: data only. The flag agent.chat, switched off, with the next flag revision.",
-    "0337_site_materials_flag.sql": "Roadmap WP 10.4: data only. The flag site.materials, switched off, with the next flag revision.",
-    "0338_site_price_range_flag.sql": "Roadmap WP 10.4: data only. The flag site.price_range, switched off, with the next flag revision."
+    "0337_gsc_weekly_flag.sql": "Roadmap WP 7.2: data only. The flag agent.gsc_weekly, switched off, with the next flag revision.",
+    "0339_nda_flag.sql": "Roadmap WP 2.5: data only. The flag quote.nda, switched off and without a text, with the next flag revision.",
+    "0340_sketch_upload_flag.sql": "Roadmap WP 2.6: data only. The flag quote.sketch_upload, switched off, with the next flag revision.",
+    "0341_reddit_alert_mail.sql": "Roadmap WP 6.5: data only. value.alert_mail = false and value.collector = true on the flag agent.growth.reddit where they are missing (enabled is not changed).",
+    "0343_quote_options_flag.sql": "Roadmap WP 2.4: data only. The flag quote.options, switched off, with the next flag revision.",
+    "0345_techpilot_flag.sql": "Roadmap WP 6.1: data only. The flag agent.techpilot, switched off, with the next flag revision.",
+    "0347_chat_questions_flag.sql": "Roadmap WP 3.3: data only. The flag agent.chat_questions, switched off, with the next flag revision.",
+    "0349_site_materials_flag.sql": "Roadmap WP 10.4: data only. The flag site.materials, switched off, with the next flag revision.",
+    "0350_site_price_range_flag.sql": "Roadmap WP 10.4: data only. The flag site.price_range, switched off, with the next flag revision."
   }
 }

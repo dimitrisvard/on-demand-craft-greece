@@ -9,9 +9,10 @@
 //     ('enqueued'); the marketing jobs run inline under their run ('created').
 //   - Run keys and instance ids (PHASE5_SPEC §5.2, §5.5): 'growth.reddit:t<N>:<slot>', 'growth.hn:<slot>',
 //     'growth.tenders:<date>' (children ':<CC>' are opened by the consumer), 'growth.xometry:<slot>',
-//     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>', 'marketing.followups:<slot>',
-//     'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
-//     'translation_check:<date>'. Every run the dispatcher opens has trigger 'cron'.
+//     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>',
+//     'gsc-weekly-<YYYY>-W<ww>', 'marketing.followups:<slot>', 'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
+//     'translation_check:<date>', 'techpilot:<date>',
+//     'chat_questions:<date>'. Every run the dispatcher opens has trigger 'cron'.
 //   - Tenders: one PostgREST read of the active connectors; due = last_scan_at null or older than 6 h before the
 //     tick, then filtered by flag value.countries when it is a non-empty list; one 'tender-scheduled' message per
 //     due connector with the parent run id; the parent closes 'succeeded' with {due (by the 6 h rule), enqueued,
@@ -34,7 +35,9 @@ import { closeRun, EMPTY_USAGE, isAlreadyExists, openRun, type AgentKey } from '
 import { DbError } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { enqueueDueFollowups } from '../marketing/followups';
+import { runShortlist, SHORTLIST_AGENT } from '../marketplace/shortlist';
 import { runWarmup } from '../marketing/warmup';
+import { enqueueQuestions, QUESTIONS_AGENT } from '../content/chat-questions';
 import { enqueueRetranslations } from '../content/retranslate';
 import { runTranslationCheck, TRANSLATION_CHECK_AGENT } from '../content/translation-check-run';
 import { DIGEST_AGENT, DigestNotDelivered, runDailyDigest } from '../notify/digest';
@@ -243,6 +246,11 @@ async function fireWorkflow(t: TickContext, job: JobId, slot: string): Promise<S
       const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
       return createInstance(env.OPS_DIGEST, `ops-digest-${week}`, { iso_week: week, trigger: 'cron' });
     }
+    case 'gsc-weekly': {
+      need(env, 'GSC_WEEKLY');
+      const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
+      return createInstance(env.GSC_WEEKLY, `gsc-weekly-${week}`, { iso_week: week, trigger: 'cron' });
+    }
     default:
       throw new ScheduleError('no_workflow');
   }
@@ -263,6 +271,10 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
             ? { agent: REPAIR_AGENT, key: `${REPAIR_AGENT}:${date}`, run: () => runSiteRepair(t.env, date, ports) }
             : job === 'translation-check'
               ? { agent: TRANSLATION_CHECK_AGENT, key: `${TRANSLATION_CHECK_AGENT}:${date}`, run: () => runTranslationCheck(t.env, { at: new Date(t.scheduledTime), findings: pageFindings(ports.db, t.env.SITE_ORIGIN) }) }
+              : job === 'techpilot'
+                ? { agent: SHORTLIST_AGENT, key: `${SHORTLIST_AGENT}:${date}`, run: (run_id: string) => runShortlist(t.env, ports, run_id) }
+                : job === 'chat-questions'
+                  ? { agent: QUESTIONS_AGENT, key: `${QUESTIONS_AGENT}:${date}`, run: (run_id: string) => enqueueQuestions(t.env, date, { run_id, ports }) }
               : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });

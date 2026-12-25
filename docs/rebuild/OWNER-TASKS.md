@@ -227,7 +227,64 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
   5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
      questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
-- **C20 More calculators, materials table and price range** (all switched off):
+  6. The box appears on articles and pages as soon as "Website assistant" is on. Start with "Pages with the assistant" = articles, look at one article on your phone,
+     ask a question, then widen it. Switching off removes it again; a page from the cache may show an empty frame for a moment.
+  7. Suggested questions under articles: switch on "Suggested questions under articles" (at most 2 USD a month). The first ones come the next morning.
+  8. Contact field: it stays hidden until you have approved the English sentence in the privacy draft and chosen it under "Approved consent text for the e-mail step". Until the
+     other languages have an approved text, only English pages show it. What visitors asked is on the Auto-Blog page, tab Titles.
+- **C20 Weekly Google search report:** Settings → Integrations → **Connect Google**, once, on www.micronshub.eu.
+  1. Sign in with the Google account that owns the website in Search Console and tick every permission. The window closes and
+     the card lists what is allowed. If Google shows a message about the redirect address
+     instead, add the address from that message to the OAuth client in the Google Cloud console and press the button again.
+  2. Switch on Settings → Automation flags → **Weekly Google search report**. It runs on Monday mornings; the figures are in the
+     SEO Console, tab **Weekly report**.
+  3. Proposed titles and paragraphs come as cards. Read them like any text on the website: approving changes the article at once.
+- **C21 Non-disclosure agreement before the upload:** Settings → Automation flags → **Non-disclosure agreement before the upload**. It is
+  off and cannot be switched on before your text is stored.
+  1. Read `docs/roadmap/drafts/nda.md`, let a lawyer check it, answer the questions there and send the final English text. We then
+     store it and translate it. The privacy policy needs the addition of section 3 there.
+  2. Enter the id you get (for example `nda_v1`) as **Id of the approved text** and switch it on.
+  3. On the quote page open **Request an NDA first** and accept it with a private e-mail address. One PDF must arrive there and one at
+     info@micronshub.eu. Then send a request in the same visit: the request page in the dashboard shows the agreement.
+  4. Tick **Show the confidentiality sentence** only if you confirm it (F-20 in `docs/rebuild/FACTS.md`).
+  5. Deletion of old files: tell us a number of days (F-21). Then set a lifecycle rule for the folder of request files (`rfq/`) in the
+     private file storage (Cloudflare → R2 → bucket → Settings → Object lifecycle rules). Do not include `nda/`: those
+     PDFs are your proof. Only after that may a page name the period.
+- **C22 Sketches and photos:** Settings → Automation flags → **Sketches and photos in quote requests**. It is off.
+  1. Switch it on and wait two minutes. On an iPhone and on an Android phone, open the quote page, take a photo of a sketch and send
+     a request. The photo must show in the form and as a small picture in the request in the dashboard.
+  2. With **Read drawings of web requests** on as well (C11, steps 1 and 5), choose "Not sure" as material: after about 10 minutes
+     the request shows what the AI read from the photo.
+- **C23 Reddit leads from alert mails, with a drafted reply:** nothing here writes to Reddit; you paste every reply yourself.
+  1. Set up **F5Bot** (f5bot.com, free) with your own business mailbox as its address, and confirm it there. Good keywords
+     are phrases of people who look for something ("machine shop recommendation", "sheet metal prototype", "CNC quote").
+     Another service works too when it mails the title and the link of each post.
+  2. Forward its mails with the Gmail filter of C6 to `rfq@rfq.micronshub.eu`. For another service than F5Bot, open its
+     first mail in the RFQ inbox and give its sender the way "Reddit alert".
+  3. C11 must be on, with **Sort platform mails and alerts**.
+  4. Settings → Automation flags → **Watch Reddit**: tick **Use keyword alert mails and draft replies**. Clear **Search the
+     Reddit archive** if you only want your alert mails. Then switch it on. The cap is 5 USD a month.
+  5. Look at the first alert mails in the RFQ inbox: the format of these mails could not be checked before. One marked
+     "needs review" was not (or not fully) understood; tell the next session.
+  6. A card brings the draft. Open the thread, read all of it and the rules of the subreddit, change the text so that it is yours,
+     paste it, then tap **Mark as posted**. If you mention the company, say openly that it is yours.
+- **C24 Quotes with choices:** Settings → Automation flags → **Quotes with choices**. It counts for quotes that are drafted afterwards.
+  1. Send a request to yourself and wait for the approval card. The window shows further quantities per line. The proposed
+     numbers of pieces are only suggestions: change them, or take the line out. One without a price is not offered.
+  2. Express: type a price and the working days you can really keep. Without both, no express delivery is offered.
+  3. Approve, look at the table in the PDF, then choose another quantity in the customer portal and accept. Compare
+     quantity, price and delivery date of the order.
+  4. A customer accepts by e-mail? Read which quantity he names, then use **Create Order** on the request and pick it there.
+     The button on the Telegram card orders what was requested.
+- **C25 Techpilot shortlist:**
+  1. Before you pay for a membership: ask Techpilot for a written answer on the business model (we offer parts that partners make).
+  2. Collect two or three of its notification mails, remove names and addresses, and put them into the private file store under
+     `eval/techpilot/`. The reader was built on an assumed layout and must be adjusted to the real one.
+  3. Forward the notification mails to the request inbox, and check under Settings that the intake rule for the sender exists.
+  4. Settings → Automation flags → leads → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
+     Each morning you get at most three cards; you open Techpilot, paste the text and submit yourself.
+  5. For a price: tap **Ask partners for cost** on the card in the dashboard. It needs your margin (C15); your limits (C16) make the order better.
+- **C26 More calculators, materials table and price range** (all switched off):
   1. Add about five calculators a month in C17, not all at once. Read each page in the languages you know before you add it.
      Before you add **Screw holes** or **Minimum bend radius**, compare a few values with your own tables: some come from one source only.
   2. Settings → Automation flags → **Materials table**: switch it on when you have read the page. If you want a price band per material, send
@@ -267,7 +324,7 @@ Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's
 - **Phase 5:** funnel events table and attribution fields on requests (language, landing page, UTM), a signed link to
   add files later without an account.
 - **Phase 6:** request and order state machines on the server with an activity log; the "Needs your action" work queue;
-  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings.
+  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings (built: C20).
 - **Phase 7:** content engine v2 (structured output, validators, briefs, review screen) and the repair scripts for the
   existing 199 articles and 2,252 translations (broken links, cut titles, boilerplate, missing images and authors).
 - **Phase 8:** country pages, comparison pages, industry child pages, case studies, reviews.

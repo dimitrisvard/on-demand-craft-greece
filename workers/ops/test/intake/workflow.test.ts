@@ -365,7 +365,7 @@ describe('parks', () => {
     };
     const { result } = await runCase(h, mail, { step, verb: 'confirm_sheet_metal' });
     expect(result.outcome).toBe('rfq_created');
-    expect(step.trace()).toEqual(expect.arrayContaining(['flag-start:ok', 'resume-flag-start:ok', 'resumed-flag-start:ok', 'flag-start-2:ok']));
+    expect(step.trace()).toEqual(expect.arrayContaining(['flag-start:ok', 'resume-flag-start:ok', 'resumed-flag-start:ok', 'flag-start-on2:ok']));
     expect(runOf(h)).toMatchObject({ status: 'succeeded', parked_reason: null });
   });
 
@@ -446,6 +446,30 @@ describe('parks', () => {
     expect(rows(h, 'cad_jobs')).toHaveLength(0);
     expect(rows(h, 'rfqs')).toHaveLength(1);
     expect(runOf(h)).toMatchObject({ status: 'cancelled', error: 'flag_off' });
+  });
+
+  it('parked twice at one step, with the flag off after the first: every step keeps its own name', async () => {
+    const h = harness({ quoteFlag: true });
+    const failing = { 'rfq_intake.triage@v1': { ok: false, code: 'budget', retryable: false, message: '429' } } as const;
+    const llm = new ByPromptLlm(valuesOf('de-sheet-metal-step.eml'), failing);
+    h.ports.llm = llm as unknown as FakeLlm;
+    const mail = await seedMail(h, 'de-sheet-metal-step.eml');
+    const step = new FakeStep();
+    const flag = (enabled: boolean, rev: number) => h.kv.setJson('agent.rfq_intake', { enabled, value: { mode: 'assist' }, rev });
+    let waits = 0;
+    step.onWait = (type) => {
+      if (type !== 'agent-resumed') return;
+      waits++;
+      if (waits === 1) flag(false, 8); // budget park of triage, resumed with the flag off
+      if (waits === 2) flag(true, 9); // flag park, resumed with the flag on: triage-2 runs into the budget again
+      if (waits === 3) llm.fail = {};
+      step.sendEvent('agent-resumed', {});
+    };
+    const { result } = await runCase(h, mail, { step, verb: 'confirm_sheet_metal' });
+    expect(result.outcome).toBe('rfq_created');
+    expect(waits).toBe(3);
+    expect(step.trace()).toEqual(expect.arrayContaining(['flag-resumed-triage:ok', 'flag-resumed-triage-on2:ok', 'flag-resumed-triage-2:ok', 'triage-3:ok']));
+    expect(step.calls.filter((c) => c.kind === 'do' && c.occurrence > 1).map((c) => c.name)).toEqual([]);
   });
 
   it('a run resumed from a budget park goes on when the flag is still on (flag-resumed-<step> then the retry)', async () => {

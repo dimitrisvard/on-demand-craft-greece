@@ -305,6 +305,18 @@ describe('needs you: a blocked step', () => {
     expect((await needs()).map((x) => x.text)).toEqual(['Connect the Gmail account again: customer replies in it are not read until then']);
   });
 
+  it('Google search: without a connection, then while the newest report was refused; not while the switch is off', async () => {
+    const refused = { iso_week: '2026-W41', state: 'reconnect_needed', summary: {} };
+    await db.insert('gsc_weekly_reports', refused);
+    expect(await needs()).toEqual([]);
+    switchOn('agent.gsc_weekly');
+    expect((await needs()).map((x) => x.text)).toEqual(['"Weekly Google search report" is switched on, but something is missing. Press "Connect Google" in Settings, Integrations.']);
+    await db.insert('gsc_config', { id: 1, client_id: 'c', client_secret: 'made-up', refresh_token: 'made-up', service_account: {} });
+    expect(await needs()).toEqual([{ rule: 'blocked', text: expect.stringContaining('Press "Connect Google"'), path: '/dashboard/settings' }]);
+    await db.insert('gsc_weekly_reports', { ...refused, iso_week: '2026-W42', state: 'rate_limited' });
+    expect(await needs()).toEqual([]);
+  });
+
   it('three rules, three items, always in the same order', async () => {
     await seed();
     switchOn('agent.growth.tenders');

@@ -139,6 +139,7 @@ async function scanSubreddit(env: OpsEnv, db: Db, p5: P5Ports, subreddit: string
       inserted = await db.insert('leads', redditLeadRow(post, m), { onConflict: ['source_url'], ignoreDuplicates: true, returning: 'id' });
     } catch (e) {
       if (!(e instanceof DbError) || e.status >= 500) throw e;
+      if (e.code === '23505') continue; // stored from an alert mail, under the same post id
       out.errors++;
       continue;
     }

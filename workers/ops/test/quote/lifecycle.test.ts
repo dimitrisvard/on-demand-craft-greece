@@ -174,7 +174,7 @@ describe('agent.quote re-read before side effects', () => {
     expect(result.outcome).toBe('cancelled');
     expect(step.trace()).toEqual(expect.arrayContaining(['park-price-notes:ok', 'park-flag-price-notes-r2:ok']));
     expect(h.llm.users.filter((u) => u.prompt === 'quote.price_notes@v1')).toHaveLength(1);
-    expect(h.llm.users.filter((u) => u.prompt === 'quote.cover_email@v2')).toHaveLength(0);
+    expect(h.llm.users.filter((u) => u.prompt === 'quote.cover_email@v3')).toHaveLength(0);
   });
 
   it('switched off between write-rfq and the send: nothing is sent', async () => {

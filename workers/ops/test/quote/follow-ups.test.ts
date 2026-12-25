@@ -125,7 +125,7 @@ describe('stop on reply', () => {
     expect(result.outcome).toBe('expired');
     expect(quoteRow(h)).toMatchObject({ outcome_reason: 'no_decision' });
     expect(mails(h)).toEqual(['send', 'fu1']);
-    expect(at('closing-draft')).toBe(14);
+    expect(at('closing-draft')).toBe(15); // the end of the last valid day
     expect(drafts(h)).toHaveLength(1);
     expect(drafts(h)[0]).toMatchObject({ channel: 'quote_follow_up', dedupe_key: followUpDraftKey(QWID, 4), subject: COVER_ANSWER.closing.subject, status: 'pending' });
   });

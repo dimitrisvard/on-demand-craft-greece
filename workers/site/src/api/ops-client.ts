@@ -9,7 +9,8 @@
 //            every cf-access-* header (service-token credentials, Access assertions and identity headers alike)
 //            and every x-microns-* header
 //   body     the buffered (possibly gate-rewritten) bytes; none for GET/HEAD
-// The verified principal, the function URL and the action travel only in `call` (OpsCall), never in headers.
+// The verified principal, the function URL and the action travel only in `call` (OpsCall), never in headers;
+// so does the one-time value of a Google sign-in (oauthBinding), the only cookie value that ops ever gets.
 // An RPC rejection answers 500 text/plain, except for `nest`, which answers 504 {"code":"TIMEOUT"} because a
 // rejection there means the nesting run exceeded the ops CPU limit.
 
@@ -44,7 +45,7 @@ export async function callOps(
   env: Env & { OPS: Fetcher & OpsApiRpc },
   request: Request,
   r: ResolvedApi,
-  o: { functionUrl: string; body: Uint8Array | null; principal: Principal; requestId: string; openerOrigin?: string },
+  o: { functionUrl: string; body: Uint8Array | null; principal: Principal; requestId: string; openerOrigin?: string; oauthBinding?: string },
 ): Promise<Response> {
   const method = request.method;
   const hasBody = method !== 'GET' && method !== 'HEAD' && o.body !== null;
@@ -63,6 +64,7 @@ export async function callOps(
     principal: o.principal,
   };
   if (o.openerOrigin !== undefined) call.openerOrigin = o.openerOrigin;
+  if (o.oauthBinding !== undefined) call.oauthBinding = o.oauthBinding;
   if (r.endpoint === 'agent' && (r.action === 'flag' || r.action === 'flags')) call.siteNames = siteNames(env);
   try {
     return await env.OPS.handle(inner, call);

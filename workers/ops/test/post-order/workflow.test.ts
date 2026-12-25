@@ -319,7 +319,7 @@ describe('post-order: modes, flags and failures', () => {
     });
     expect(result.outcome).toBe('held');
     expect(draftsWhileParked).toBe(0);
-    expect(step.trace()).toEqual(expect.arrayContaining(['flag-reorder:ok', 'park-flag-reorder:ok', 'resumed-flag-reorder:ok', 'flag-reorder-2:ok', 'reorder-draft:ok']));
+    expect(step.trace()).toEqual(expect.arrayContaining(['flag-reorder:ok', 'park-flag-reorder:ok', 'resumed-flag-reorder:ok', 'flag-reorder-on2:ok', 'reorder-draft:ok']));
     expect(runOf(h)).toMatchObject({ status: 'succeeded', output: { reorder: 'dismissed' } });
   });
 
@@ -340,7 +340,7 @@ describe('post-order: modes, flags and failures', () => {
       before: { 'handoff-approved:send_partner': (x) => x.kv.setJson('agent.post_order', { enabled: false }) },
     });
     expect(whileParked).toEqual({ mails: 0, partner: null });
-    expect(step.trace()).toEqual(expect.arrayContaining(['flag-handoff:ok', 'park-flag-handoff:ok', 'resumed-flag-handoff:ok', 'flag-handoff-2:ok', 'handoff:ok']));
+    expect(step.trace()).toEqual(expect.arrayContaining(['flag-handoff:ok', 'park-flag-handoff:ok', 'resumed-flag-handoff:ok', 'flag-handoff-on2:ok', 'handoff:ok']));
     expect(result.outcome).toBe('handed_off');
     expect(h.ports.mailer.sent).toHaveLength(1);
     expect(h.ports.db.rows('orders')[0].partner_id).toBe(PARTNER_CNC);

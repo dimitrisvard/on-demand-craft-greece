@@ -512,6 +512,15 @@ export function countUrlElements(xml: string): number {
   return (xml.match(/<url>/g) || []).length;
 }
 
+/** Every page address of the sitemap for these articles and live calculators, each once, in sitemap order (static pages first). Read from the
+ *  built XML, so a page kind that is added to the sitemap is in this list as well. */
+export function sitemapUrls(articles: readonly SitemapArticle[], siteUrl: string, tools: readonly ToolId[] = []): string[] {
+  const { xml } = buildSitemapXml(articles, { siteUrl, today: '1970-01-01', tools });
+  return [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&(?:lt|gt|quot|apos|#39|amp);/g, (e) => UNESCAPED[e])))];
+}
+
+const UNESCAPED: Readonly<Record<string, string>> = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&amp;': '&' };
+
 export type MonitoredUrlRow = {
   url: string;
   label: string;
