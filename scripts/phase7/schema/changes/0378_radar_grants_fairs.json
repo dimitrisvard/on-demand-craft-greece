@@ -1,0 +1,33 @@
+{
+  "description": "Roadmap WP 10.3: trade fairs whose exhibitor lists the owner imports into the radar (radar_fairs), and three facts of a radar company: what kind of organisation it is, the name of the project or fair, and whether an exhibitor builds machines or equipment (null: not known).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "radar_fairs",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.3",
+        "notes": [
+          "Trade fairs entered by the owner on the page Radar. Their exhibitors are rows of radar_companies (source fairs, source_ref = id). Read and deleted by staff, written by microns-ops (workers/ops/src/radar/fairs.ts). Deleting a fair deletes its companies; agent_retention_purge does it 30 days after the last day."
+        ],
+        "columns": [
+          { "name": "id", "type": "uuid", "nullable": false, "default": "gen_random_uuid()" },
+          { "name": "name", "type": "text", "nullable": false, "default": null },
+          { "name": "place", "type": "text", "nullable": false, "default": null },
+          { "name": "country", "type": "text", "nullable": false, "default": null },
+          { "name": "starts_on", "type": "date", "nullable": false, "default": null },
+          { "name": "ends_on", "type": "date", "nullable": false, "default": null },
+          { "name": "created_at", "type": "timestamp with time zone", "nullable": false, "default": "now()" },
+          { "name": "updated_at", "type": "timestamp with time zone", "nullable": false, "default": "now()" }
+        ],
+        "primary_key": { "name": "radar_fairs_pkey", "columns": ["id"] },
+        "unique_constraints": [{ "name": "radar_fairs_name_starts_on_key", "columns": ["name", "starts_on"] }],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    { "op": "add_column", "table": "radar_companies", "column": { "name": "kind", "type": "text", "nullable": false, "default": "'company'::text" } },
+    { "op": "add_column", "table": "radar_companies", "column": { "name": "event_name", "type": "text", "nullable": true, "default": null } },
+    { "op": "add_column", "table": "radar_companies", "column": { "name": "is_builder", "type": "boolean", "nullable": true, "default": null } }
+  ]
+}

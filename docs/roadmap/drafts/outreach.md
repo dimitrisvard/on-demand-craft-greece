@@ -10,6 +10,8 @@ please have both parts checked by somebody who knows the law of the countries yo
 |---|---|
 | Who is chosen | companies of your own lead list in the countries you enter: industry with physical parts, 10 to 1,000 employees |
 | Also chosen (WP 10.2, own switch) | companies that won a public contract, from the EU tender portal TED: at most five a week. Only the company name, country, website, what was won, where and when; no persons. Deleted after 180 days |
+| Also chosen (WP 10.3, own switch) | small companies and universities in new EU research projects that build something, from CORDIS, the EU portal for research projects. Only name, country, town, website, short name and date of the project and the published EU contribution; no persons. At most two universities a week, and their mail only says which project it is about. Deleted after 180 days |
+| Also chosen (WP 10.3, own switch) | exhibitors of a trade fair that you enter, from a list you import: name, country, website, category; a name that can be a person's (no legal form, no website that goes with it) is stored only when you confirm that it is a company; contact persons, telephone numbers and streets are cut off. A company can carry the name of its owner. Drafts only eight to four weeks before the fair. The fair and its list are deleted 30 days after its last day. **The organiser's terms decide whether you may use its list: check them.** Companies from Italy get no draft |
 | What is read | the company's own website (home page, one contact page), only where its robots.txt allows it |
 | What is stored | company name, domain, country, the general address found there (such as info@), the sentence quoted from the page, the text of the mail, the dates |
 | Never used | an address with a person's name, personal profiles, bought lists |
@@ -60,7 +62,10 @@ information is given with the first message (Art. 14 (3) b).
 > **If we wrote to your company first.** Sometimes we write to a company that could need sheet-metal or CNC-machined
 > parts. In that case we have the following data from your company's own public website: the company name, the general e-mail
 > address given there and what the company makes. If your company won a public contract, we may also have its name, country, website and the
-> subject, place and date of the contract from TED, the public tender portal of the EU. We may add industry, number of employees and country from a company
+> subject, place and date of the contract from TED, the public tender portal of the EU. If it takes part in an EU research project, we may
+> have its name, country, website, the short name and date of the project and the EU contribution from CORDIS, the EU portal for research projects. If it
+> exhibits at a trade fair, we may have its name, country, website and category from the list of exhibitors; we delete that list 30 days after the
+> fair. We may add industry, number of employees and country from a company
 > directory or from our provider Apollo.io in the USA, to which we send only the domain of the company. We do not look for
 > addresses of individual persons.
 >

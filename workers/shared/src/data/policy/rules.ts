@@ -297,6 +297,7 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   nda_texts: SERVER,
   nda_acceptances: STAFF_READ,
   nda_requests: STAFF_READ,
+  replacement_requests: STAFF_READ,
   // Roadmap WP 7.4: case studies (staff see one through /functions/v1/case-study).
   case_study_texts: SERVER,
   case_studies: SERVER,
@@ -313,6 +314,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   article_reviews: SERVER,
   // Roadmap WP 10.2: companies of the radar, read by the page Radar.
   radar_companies: STAFF_READ,
+  // Roadmap WP 10.3: fairs whose exhibitors were imported. Written by microns-ops after its checks; staff may delete one.
+  radar_fairs: browser({ select: { staff: true }, delete: { staff: true } }),
   // Roadmap WP 8.2: check of VAT numbers and payment against a purchase order (server only; the function purchase-terms).
   vat_checks: SERVER,
   order_vat_checks: SERVER,

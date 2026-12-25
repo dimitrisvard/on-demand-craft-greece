@@ -26,6 +26,7 @@ import type { RFQ, RfqItem } from '@/types/customer';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { CONTACT } from '@/design/facts';
+import { keepSource } from '../../../workers/shared/src/business/replacement-part';
 import { canEditParts, partsWithoutPrices, portalErrorText, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
 import {
   finishLabel, gradeLabel, materialLabel, processLabel, speedHint, speedLabel, toleranceLabel, type Translate,
@@ -294,7 +295,7 @@ export default function PartConfigurationPage() {
           notes && `Notes: ${notes}`,
         ].filter(Boolean).join('\n'),
         /* i18n-ignore-end */
-        original_values: {
+        original_values: keepSource(updatedParts[idx], {
           process,
           processLabel: manufacturingProcessOptions.find(p => p.value === process)?.label || process,
           material: materialCategory,
@@ -312,7 +313,7 @@ export default function PartConfigurationPage() {
           partMarking: partMarking.join(', '),
           notes,
           deliverySpeed,
-        },
+        }),
       };
 
       const { error } = await supabase

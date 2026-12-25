@@ -27,6 +27,9 @@ export const NOTICE_TYPES = [
   'run_failed',
   /** A connection or service refuses to work until somebody repairs it. */
   'service_problem',
+  /** A request of the page "Part no longer available?" (roadmap WP 10.7), sent instead of rfq_received. A public form
+   *  must not wake anybody: in the quiet hours it is held like every request, but named by its own label. */
+  'urgent_request',
   /** A lead with a high score. */
   'hot_lead',
   'lead_found',
@@ -108,6 +111,7 @@ export const NOTIFY_RULES = {
   approval_waiting: { route: 'instant', label: 'New approvals', path: P.approvals },
   run_failed: { route: 'instant', breaks_quiet: true, label: 'Failure messages', path: P.approvals },
   service_problem: { route: 'instant', breaks_quiet: true, label: 'Service problems', path: P.approvals },
+  urgent_request: { route: 'instant', label: 'Urgent requests for replacement parts', path: P.requests },
   hot_lead: { route: 'instant', label: 'Leads with a high score', path: P.leads },
   lead_found: { route: 'digest', label: 'Other new leads', path: P.leads },
   tender_found: { route: 'digest', label: 'Tenders that fit', path: P.tenders },

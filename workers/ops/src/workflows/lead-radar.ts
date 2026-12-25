@@ -1,8 +1,9 @@
 // LeadRadarWorkflow ('lead-radar', instance lead-radar-<iso week>, binding LEAD_RADAR): companies with a public reason to
-// write to them now (roadmap WP 10.2). Started by the schedule on Monday, before the shortlist of outreach.
+// write to them now (roadmap WP 10.2 and 10.3). Started by the schedule on Monday, before the shortlist of outreach.
 //
 //   open-run        agent_runs lead_radar, key lead_radar:<iso week>; a final run exits
 //   settings        agent.lead_radar off -> 'skipped' (flag_off); sources, and the countries and sizes of agent.outreach
+//   read-<source>   only a source that reads a large file: its first part (radar/cordis.ts)
 //   find-<source>   the source, and its companies into radar_companies
 //   pick            look-ups of company data (capped), the best five of the week
 //   close-run
@@ -14,6 +15,8 @@
 //   - A run looks back to the last one that worked (at least 8 days, at most 28; 28 when a source failed in it), so a week without a run
 //     loses nothing.
 //   - Step results and agent_runs.output hold codes and counts; no name of a company.
+//   - A source that comes as a whole file is read again only when the file or the countries changed: the run stores which one it
+//     read (`file`), and the next one passes it on.
 //   - Mode shadow: the sources are read and counted, nothing is stored.
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from 'cloudflare:workers';
@@ -64,7 +67,7 @@ export class LeadRadarWorkflow extends WorkflowEntrypoint<OpsEnv, LeadRadarParam
 
 function errorCode(e: unknown): string {
   if (e instanceof DbError) return `db_error ${e.status}${e.code ? ` ${e.code}` : ''}`;
-  if (e instanceof Error && /^ted_[a-z0-9_]{1,30}$/.test(e.message)) return e.message;
+  if (e instanceof Error && /^(?:ted|cordis)_[a-z0-9_]{1,30}$/.test(e.message)) return e.message;
   return e instanceof Error && /^[A-Za-z][A-Za-z0-9_]{0,59}$/.test(e.name) && e.name !== 'Error' ? e.name : 'error';
 }
 
@@ -89,12 +92,13 @@ export async function runLeadRadar(p: LeadRadarParams, instanceId: string, d: Le
     const s = await run('settings', DB, async () => {
       const flag = await readFlag(env, RADAR_FLAG, tenant);
       const { countries, employees_min, employees_max } = outreachSettings(await readFlag(env, OUTREACH_FLAG, tenant));
-      const [last] = await db.select<{ started_at: string; output: { sources?: Record<string, { error?: string }> } | null }>('agent_runs', { columns: 'started_at,output', filters: [['agent', 'eq', RADAR_AGENT], ['status', 'eq', 'succeeded']], order: [{ column: 'started_at', ascending: false }], limit: 1 });
+      const [last] = await db.select<{ started_at: string; output: { sources?: Record<string, { error?: string; file?: string }> } | null }>('agent_runs', { columns: 'started_at,output', filters: [['agent', 'eq', RADAR_AGENT], ['status', 'eq', 'succeeded']], order: [{ column: 'started_at', ascending: false }], limit: 1 });
       const now = clock.now().getTime();
       const gap = Object.values(last?.output?.sources ?? {}).some((x) => x.error);
       const back = gap ? BACK_MAX : last ? Math.ceil((now - Date.parse(last.started_at)) / DAY_MS) + 1 : BACK_MIN;
       return {
         enabled: flag.enabled, shadow: flag.mode === 'shadow', sources: radarSources(flag), limits: { countries, employees_min, employees_max },
+        seen: Object.fromEntries(Object.entries(last?.output?.sources ?? {}).flatMap(([k, x]) => (typeof x.file === 'string' ? [[k, x.file]] : []))) as Record<string, string>,
         from: new Date(now - Math.min(Math.max(back, BACK_MIN), BACK_MAX) * DAY_MS).toISOString().slice(0, 10),
       };
     });
@@ -111,10 +115,13 @@ export async function runLeadRadar(p: LeadRadarParams, instanceId: string, d: Le
     const failed: string[] = [];
     for (const key of s.sources) {
       try {
+        const { prepare, find } = SOURCES[key];
+        const input = () => ({ countries: s.limits.countries, from: s.from, now: clock.now(), seen: s.seen[key] ?? null });
+        const prepared = prepare ? await run(`read-${key}`, WORK, () => prepare(fetchImpl, input())) : undefined;
         found[key] = await run(`find-${key}`, WORK, async () => {
-          const b = await SOURCES[key].find(fetchImpl, { countries: s.limits.countries, from: s.from });
-          const stored = s.shadow ? { added: 0, filtered: 0 } : await importFinds(db, key, b.finds, clock.now());
-          return { entries: b.entries, without_company: b.without_company, persons: b.persons, companies: b.finds.length, more: b.more, ...stored };
+          const b = await find(fetchImpl, { ...input(), prepared });
+          const { added, filtered } = s.shadow ? { added: 0, filtered: 0 } : await importFinds(db, key, b.finds, clock.now());
+          return { entries: b.entries, without_company: b.without_company, persons: b.persons, companies: b.finds.length, more: b.more, added, filtered, ...(b.unchanged ? { unchanged: true } : {}), ...(b.file && !s.shadow ? { file: b.file } : {}) };
         });
       } catch (e) {
         failed.push(`${key}: ${errorCode(e)}`);

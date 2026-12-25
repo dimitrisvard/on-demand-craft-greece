@@ -6,6 +6,7 @@
 import { BEND_DATA_FLAG } from '../../../../middleware/bend-data/slugs';
 import { bendData } from '../../../../middleware/bend-data/source';
 import { DRAWING_CHECK_FLAG } from '../../../../middleware/drawing-check/slugs';
+import { REPLACEMENT_FLAG } from '../../../shared/src/business/replacement-part';
 import { hasRatesFor, toolRateOfRow, type ToolRate } from '../../../../middleware/tools/rates';
 import { effectiveLive, NEEDS_RATES, TOOL_FLAGS, wantedTools, type ToolId } from '../../../../middleware/tools/slugs';
 import { readFlag } from '../agents/flags';
@@ -13,12 +14,13 @@ import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
 import type { LivePage } from './sitemap-xml';
 
-/** The calculators, then the free drawing check (roadmap WP 10.1), and the bend data (WP 10.5), which have flags of their own;
- *  the bend data also need the workshop's own values in their source file. */
+/** The calculators, then the free drawing check (roadmap WP 10.1), the bend data (WP 10.5) and "Part no longer available?" (WP 10.7), each
+ *  with a flag of its own; the bend data also need the workshop's own values in their source file. */
 export async function liveTools(env: OpsEnv, db: Db): Promise<LivePage[]> {
   const check: LivePage[] = (await readFlag(env, DRAWING_CHECK_FLAG)).enabled ? ['drawing-check'] : [];
   const bend: LivePage[] = bendData() && (await readFlag(env, BEND_DATA_FLAG)).enabled ? ['bend-data'] : [];
-  return [...(await liveCalculators(env, db)), ...check, ...bend];
+  const parts: LivePage[] = (await readFlag(env, REPLACEMENT_FLAG)).enabled ? ['replacement-parts'] : [];
+  return [...(await liveCalculators(env, db)), ...check, ...bend, ...parts];
 }
 
 async function liveCalculators(env: OpsEnv, db: Db): Promise<ToolId[]> {

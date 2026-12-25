@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0375_purchase_terms+db3207cbbacc',
+  version: '0379_replacement_requests+a187e88e0fd0',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2466,6 +2466,26 @@ export const SCHEMA: SchemaMeta = {
         { name: 'shortlisted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'kind', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'company\'', json: 'company' } },
+        { name: 'event_name', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'is_builder', kind: 'bool', pgType: 'boolean', nullable: true, default: null },
+      ],
+    },
+    radar_fairs: {
+      name: 'radar_fairs', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['name', 'starts_on']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'place', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'starts_on', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'ends_on', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     reorders: {
@@ -2490,6 +2510,23 @@ export const SCHEMA: SchemaMeta = {
         { name: 'notified_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'files_state', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
         { name: 'files_missing', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+      ],
+    },
+    replacement_requests: {
+      name: 'replacement_requests', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'replacement_requests_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'safety', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'urgency', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'can_post', kind: 'bool', pgType: 'boolean', nullable: true, default: null },
+        { name: 'rights_version', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
@@ -3599,9 +3636,16 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'radar_companies_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'radar_companies_source_source_ref_company_key_key', columns: ['source', 'source_ref', 'company_key'], primary: false, where: null, expression: false },
   ],
+  radar_fairs: [
+    { name: 'radar_fairs_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'radar_fairs_name_starts_on_key', columns: ['name', 'starts_on'], primary: false, where: null, expression: false },
+  ],
   reorders: [
     { name: 'reorders_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'reorders_rfq_id_key', columns: ['rfq_id'], primary: false, where: null, expression: false },
+  ],
+  replacement_requests: [
+    { name: 'replacement_requests_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
   ],
   rfq_file_hashes: [
     { name: 'rfq_file_hashes_pkey', columns: ['file_id'], primary: true, where: null, expression: false },
