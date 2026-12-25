@@ -80,7 +80,7 @@ test('a lagging or missing revision counter: each changed row still gets a revis
   ]) {
     const db = await sqliteWithMigrations();
     const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
-    assert.equal(top, 45, label);
+    assert.equal(top, 47, label);
     damage(db);
     const io = collectIo();
     assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), 0, `${label}: ${io.text()}`);

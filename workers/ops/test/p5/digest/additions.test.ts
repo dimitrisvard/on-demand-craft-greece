@@ -54,6 +54,10 @@ const run = (n: number, o: Row): Row => {
 /** Switches flags on and fills in what they need from this Worker, so that only the runs can block. */
 const switchOn = (...keys: string[]): void => {
   if (keys.includes('agent.quote')) sqlite.exec("INSERT INTO pricing_rules (process, rule_key, value, unit, is_active) VALUES ('cnc', 'test_rule', 1, 'eur', 1)");
+  if (keys.includes('agent.voice')) {
+    sqlite.exec("INSERT INTO site_index_pages (id, kind, language) VALUES ('p', 'article', 'en')");
+    sqlite.exec(`UPDATE feature_flags SET value = '${JSON.stringify({ number: '+302100000000', opening_text: 'opening_v1' })}' WHERE key = 'agent.voice'`);
+  }
   for (const key of keys) {
     sqlite.exec(`UPDATE feature_flags SET enabled = 1 WHERE key = '${key}'`);
     for (const n of FLAG_REGISTRY[key].needs ?? []) if (n.kind === 'env') for (const name of n.names) (env as unknown as Record<string, unknown>)[name] ||= 'set';
