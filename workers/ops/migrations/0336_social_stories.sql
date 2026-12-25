@@ -15,3 +15,5 @@ CREATE TABLE "social_stories" (
   CONSTRAINT "social_stories_article_format_key" UNIQUE ("article_id", "format"),
   CONSTRAINT "social_stories_status_check" CHECK ("status" IN ('drafted', 'refused', 'unusable'))
 );
+
+ALTER TABLE "articles" ADD COLUMN "published_at" TEXT;

@@ -282,9 +282,10 @@ interface MasterRow {
   translation_id: string | null;
   featured_image: string | null;
   featured_image_alt: string | null;
+  status: string;
 }
 
-const MASTER_COLUMNS = 'id,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt';
+const MASTER_COLUMNS = 'id,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt,status';
 
 export interface LanguageDetail {
   success: boolean;
@@ -380,6 +381,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         await db.insert('article_revisions', { article_id: row.id, language: row.language, field: 'content', old_value: row.content ?? '', change_set: `editor-${fc.now().toISOString()}` }, { onConflict: ['article_id', 'field', 'change_set'], ignoreDuplicates: true });
       }
     }
+    if (patch.status === 'published' && row.status !== 'published') patch.published_at = fc.now().toISOString();
     try {
       await db.update('articles', patch, { filters: [['id', 'eq', row.id]] });
     } catch (e) {
@@ -794,7 +796,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         }
       }
       try {
-        await db.update('articles', { status: 'published' }, { filters: [['id', 'eq', master.id]] });
+        await db.update('articles', { status: 'published', ...(master.status === 'published' ? {} : { published_at: fc.now().toISOString() }) }, { filters: [['id', 'eq', master.id]] });
       } catch (e) {
         if (!(e instanceof DbError) || e.status >= 500) throw e;
       }

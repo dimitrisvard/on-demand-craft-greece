@@ -10,7 +10,9 @@
 //   - One article a day at most, once per format for ever: the row in social_stories is written before the first card, so
 //     an interrupted job loses a card rather than asking twice.
 //   - A piece that fails the checks twice gets no card. An article that gives no usable piece is not tried again in this
-//     format. After a failed model call nothing is written: the article comes up again on the next day.
+//     format; nor is one the model declines or cannot answer in the asked form (SPENT), or it would come first again every
+//     day. After any other failed call (no answer, limit, access) without a usable piece nothing is written: the article
+//     comes up again on the next day.
 //   - The cards close after TTL_DAYS without an answer, so at most a few days of them wait at a time.
 //   - Runs, results and logs hold ids, codes and counts, never a text.
 
@@ -24,7 +26,7 @@ import { addUsage, EMPTY_USAGE, MONTHLY_CAP, type UsageAcc } from '../agents/run
 import { InlineResult } from '../cron/inline-result';
 import { createDraft, type NewDraft } from '../drafts/index';
 import type { OpsEnv } from '../env';
-import type { JsonSchemaObject, Ports } from '../ports/index';
+import type { JsonSchemaObject, LlmFailure, Ports } from '../ports/index';
 import { candidates, isDue, perWeek, type Candidate } from './pick';
 import { facebookConnected, SOCIAL_DRAFTS_FLAG } from './send';
 import { ARTICLE_MIN, carouselBody, checkedStory, factsOf, PIECES, postBody, sourceOf, storyInput, videoBody, type Facts, type Source, type Story } from './text';
@@ -38,6 +40,8 @@ export const TTL_DAYS = 3;
 const LOOK_MAX = 5;
 /** The numbers graphic needs at least this many different numbers. */
 const NUMBERS_MIN = 4;
+/** Failures that belong to the article; the others (also 429 and 4xx, which are not retryable either) hit every article. */
+const SPENT: ReadonlySet<LlmFailure['code']> = new Set<LlmFailure['code']>(['refusal', 'max_tokens', 'schema']);
 
 interface Chosen {
   article: Candidate;
@@ -80,15 +84,15 @@ export function cardsOf(o: { article: Pick<Candidate, 'id' | 'slug' | 'title'>; 
     subject_id: article.id,
     meta: { article_id: article.id, slug: article.slug, format, ttl_days: TTL_DAYS },
   });
-  const post = (channel: 'linkedin_post' | 'facebook_post', platform: 'linkedin' | 'facebook', target: string, before: boolean | undefined): NewDraft | null => {
+  const post = (channel: 'linkedin_post' | 'facebook_post', platform: 'linkedin' | 'facebook', target: string, target_url: string, before: boolean | undefined): NewDraft | null => {
     if (!story.linkedin) return null;
     const url = link(platform);
     const b = base('', [{ label: 'Link preview', value: article.title }, ...(before ? [{ label: 'Note', value: 'This article was posted there before' }] : [])]);
-    return { ...b, channel, target, body: postBody(story.linkedin, url), meta: { ...b.meta, link: url, preview: article.title } };
+    return { ...b, channel, target, target_url, body: postBody(story.linkedin, url), meta: { ...b.meta, link: url, preview: article.title } };
   };
   const cards: Array<NewDraft | null> = [
-    post('linkedin_post', 'linkedin', 'LinkedIn company page', o.posted?.linkedin),
-    o.facebook ? post('facebook_post', 'facebook', 'Facebook page', o.posted?.facebook) : null,
+    post('linkedin_post', 'linkedin', 'LinkedIn company page', 'https://www.linkedin.com/', o.posted?.linkedin),
+    o.facebook ? post('facebook_post', 'facebook', 'Facebook page', 'https://www.facebook.com/', o.posted?.facebook) : null,
     story.video && {
       ...base(':video', []), channel: 'social_script', target: 'TikTok and YouTube Shorts, video script', target_url: 'https://www.tiktok.com/upload',
       body: videoBody(story.video, format, { tiktok: link('tiktok'), youtube: link('youtube') }),
@@ -130,9 +134,10 @@ export async function runSocialDrafts(env: OpsEnv, ports: Ports, o: { date: stri
       });
       if (r.usage) usage = addUsage(usage, r.usage, 'story');
       if (!r.ok) {
-        // What the first answer gave is used; without it the day has no draft and the article comes up again.
-        if (attempt === 1) return end('failed', about, `llm_${r.code}`);
-        break;
+        // What the first answer gave is used; without it the day has no draft.
+        if (PIECES.some((piece) => story[piece])) break;
+        if (SPENT.has(r.code)) await remember(ports, o.run_id, article.id, format, 'refused');
+        return end('failed', about, `llm_${r.code}`);
       }
       const checked = checkedStory(r.value, facts);
       const still: typeof problems = {};

@@ -67,7 +67,10 @@ const LINK = /@|:\/\/|www\.|(?<![\p{L}\d])[a-z0-9-]{2,63}\.(?:com|net|org|info|i
 
 const UNIT = '(?:mm²|mm2|cm²|cm2|m²|m2|mm|cm|µm|μm|um|nm|km|m|inches|inch|ft|kg|mg|g|kN|N|MPa|GPa|bar|psi|°C|°F|°|degrees|%|percent|rpm|kW|W|V|A|HRC|HV|HB)';
 const NUM = '\\d+(?:[.,]\\d+)*';
-const MEASURE = new RegExp(`(?<![\\p{L}\\d.,])(${NUM}(?:\\s*${UNIT}?\\s*(?:-|–|—|to|and|or|x|×|/|±|,)\\s*${NUM})*)[\\s-]*(${UNIT})(?![\\p{L}\\d²])`, 'gu');
+// Runs on whole articles, so every text has one way to match: single spaces only (measuresOf), and a comma separates two
+// numbers only before a space or after a unit; between two digits it belongs to the number. Otherwise a long list of
+// numbers takes exponential time.
+const MEASURE = new RegExp(`(?<![\\p{L}\\d.,])(${NUM}(?: ?(?:${UNIT} ?)?(?:-|–|—|to|and|or|x|×|/|±|,(?= )|(?<!\\d),) ?${NUM})*)[ -]*(${UNIT})(?![\\p{L}\\d²])`, 'gu');
 const canonicalUnit = (u: string): string => ({ 'μm': 'µm', um: 'µm', inches: 'inch', percent: '%', degrees: '°', mm2: 'mm²', cm2: 'cm²', m2: 'm²' })[u] ?? u;
 
 /** 'number unit' of every measure of a text; in "1 to 3 mm" both numbers have the unit. */
@@ -77,28 +80,31 @@ function measuresOf(text: string): Set<string> {
   return out;
 }
 
-/** Numbers that stand alone (a cell of a table, the end of a line): their unit is in a heading. */
+/** Whole numbers that stand alone (a cell of a table, the end of a line): their unit is in a heading. */
 function bareNumbersOf(text: string): Set<string> {
-  return new Set([...text.matchAll(new RegExp(`(?<![\\p{L}\\d.,])(${NUM})(?=[ \\t]*(?:$|[\\n;:)(|\\d]))`, 'gmu'))].flatMap((m) => [...numbersOf(m[1])]));
+  return new Set([...text.matchAll(new RegExp(`(?<![\\p{L}\\d.,])(${NUM})(?![.,]?\\d)(?=[ \\t]*(?:$|[\\n;:)(|\\d]))`, 'gmu'))].flatMap((m) => [...numbersOf(m[1])]));
 }
 
 const MEASURE_WORD = new RegExp(`^${NUM}${UNIT}$`, 'iu');
 /** M6, H7, Ra3.2, 316L, the parts of Ti-6Al-4V: letters and digits in one word, but not "1.5mm". */
-const codesOf = (text: string): string[] => (text.match(/[\p{L}\d.,]*(?:\p{L}\d|\d\p{L})[\p{L}\d.,]*/gu) ?? [])
-  .map((c) => c.toLowerCase().replace(/^[.,]+|[.,]+$/g, ''))
-  .filter((c) => !MEASURE_WORD.test(c));
+const codesOf = (text: string): string[] => (text.match(/[\p{L}\d]+(?:[.,]\d[\p{L}\d]*)*/gu) ?? [])
+  .filter((c) => /\p{L}\d|\d\p{L}/u.test(c) && !MEASURE_WORD.test(c))
+  .map((c) => c.toLowerCase());
+/** The codes a text may repeat: its own, and the part before a further letter (M6 of M6x20, S235 of S235JR). */
+const knownCodesOf = (text: string): Set<string> => new Set(codesOf(text).flatMap((c) => [c, ...(c.match(/^\p{L}+\d+(?:[.,]\d+)*(?=\p{L})/u) ?? [])]));
 
 export interface Facts {
   numbers: Set<string>;
   words: Set<string>;
   measures: Set<string>;
   bare: Set<string>;
+  codes: Set<string>;
   text: string;
 }
 
 export function factsOf(source: Source): Facts {
   const raw = `${source.title}\n${source.text}`.normalize('NFKC');
-  return { numbers: numbersOf(raw), words: numberWordsOf(normalise(raw)), measures: measuresOf(raw), bare: bareNumbersOf(raw), text: raw.toLowerCase().replace(/\s+/g, ' ') };
+  return { numbers: numbersOf(raw), words: numberWordsOf(normalise(raw)), measures: measuresOf(raw), bare: bareNumbersOf(raw), codes: knownCodesOf(raw), text: raw.toLowerCase().replace(/\s+/g, ' ') };
 }
 
 function sentenceProblem(s: string, f: Facts): string | null {
@@ -114,7 +120,7 @@ function sentenceProblem(s: string, f: Facts): string | null {
   if (inWords.some((n) => !f.numbers.has(n) && !f.words.has(n))) return 'number';
   const amount = AMOUNT.exec(s);
   if (amount && !f.text.includes(amount[0].toLowerCase())) return 'number';
-  if (codesOf(s).some((c) => !f.text.includes(c))) return 'number';
+  if (codesOf(s).some((c) => !f.codes.has(c))) return 'number';
   for (const m of measuresOf(s)) if (!f.measures.has(m) && !f.bare.has(m.split(' ')[0])) return 'number_unit';
   return null;
 }

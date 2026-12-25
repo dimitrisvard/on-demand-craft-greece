@@ -273,6 +273,8 @@ What visitors can see without a switch; newest last.
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 - WP 7.6: a new address `GET /api/tools` answers the list of live calculators (empty today). The site asks it only on a calculator page.
   `robots.txt` allows crawlers to read it.
+- WP 7.3: a public read of all columns of a published article also answers `published_at` (empty, or when a stored draft was published).
+  No page shows it.
 
 ## Entries
 
@@ -284,11 +286,14 @@ What visitors can see without a switch; newest last.
   a LinkedIn post, a video script (TikTok, YouTube Shorts) and a carousel text (Instagram) as cards; a Facebook post too when Facebook is connected.
   No Reddit draft, no image, no video.
 - **Order:** the newest article never used comes first, then the one used longest ago in a format it had not yet; five formats in turn, each
-  article once per format (`social_stories`); nothing left = no call and no card.
+  article once per format (`social_stories`); nothing left = no call and no card. A stored draft counts from its publication: new column
+  `articles.published_at`, set by `save-article` and `translate-article` when a draft becomes published, else empty (then the creation date counts).
 - **Checks in code:** claim filter, no certificate, price, customer, photo, "we", link or markup; every number, number word and code (M6) stands
   in the article, with the same unit. They compare words, not meaning, so each card asks the reader to check the statements. A piece refused twice gets no card.
+- **Failed model call:** an article the model declines or cannot answer in the asked form is not tried again in that format; after any other failure
+  (no answer, limit, access) it comes up again the next day.
 - **Posting:** only after the approval of that text, one attempt. No answer, a 5xx or an odd answer brings the card back as "not clear whether
-  this was sent"; a clear refusal as "Not sent (code)". Without a connected account the LinkedIn card is "Open and paste".
+  this was sent"; a clear refusal as "Not sent (code)". Without a connected account the LinkedIn card is "Open and paste" with a link to LinkedIn.
 - **Links** carry `utm_source` (platform), `utm_medium=social`, `utm_campaign=social_<format>`, which the lead source stores.
 - **Cards close** after 3 days without an answer. **Cost cap:** 5 USD a month; the weekly report shows the cost line and failed runs.
 - **Differs from the plan text:** the senders are in `social-drafts/send.ts`, not in `social.ts`: that function cannot tell "refused" from "no answer" and asks
@@ -296,7 +301,7 @@ What visitors can see without a switch; newest last.
 - **Checked:** end-to-end tests with a mocked model and mocked platforms. **Not checked:** a live model answer (how often the checks refuse a
   usable text), a real post, the platform documentation beyond reading it (LinkedIn 202611, Facebook Graph v27.0).
 - **Tests changed on purpose:** lists of tables, flags, revisions, jobs and senders.
-- **Flags:** `agent.social_drafts` (new, off; `per_week` 7). **Migrations:** two, `social_stories` and `social_drafts_flag`. **Deploy:** pending; ops
+- **Flags:** `agent.social_drafts` (new, off; `per_week` 7). **Migrations:** two, `social_stories` (with `articles.published_at`) and `social_drafts_flag`. **Deploy:** pending; ops
   only, the site is unchanged. **Owner:** `OWNER-TASKS.md` C20.
 
 ### WP 7.6, WP 6.4 and WP 3.2 landed after WP 2.3, WP 4.2 and WP 4.3

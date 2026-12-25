@@ -1,5 +1,5 @@
 {
-  "description": "Roadmap WP 7.3: social_stories (which article was used for social drafts in which format; server only).",
+  "description": "Roadmap WP 7.3: social_stories (which article was used for social drafts in which format; server only) and articles.published_at (when a stored draft was published; null = published when it was created).",
   "operations": [
     {
       "op": "create_table",
@@ -8,7 +8,7 @@
         "origin": "internal",
         "source": "docs/roadmap/PLAN.md WP 7.3",
         "notes": [
-          "One row = one article used once in one format (workers/ops/src/social-drafts/). format has no CHECK: the known values are FORMATS in formats.ts. status: drafted (at least one card), refused (no text passed the checks) or unusable (the article has no text to work with). An article is never used twice in a format, whatever became of the cards."
+          "One row = one article used once in one format (workers/ops/src/social-drafts/). format has no CHECK: the known values are FORMATS in formats.ts. status: drafted (at least one card), refused (no text passed the checks, or the model gave none) or unusable (the article has no text to work with). An article is never used twice in a format, whatever became of the cards."
         ],
         "columns": [
           {
@@ -70,6 +70,16 @@
             "sqlite": "\"status\" IN ('drafted', 'refused', 'unusable')"
           }
         ]
+      }
+    },
+    {
+      "op": "add_column",
+      "table": "articles",
+      "column": {
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "nullable": true,
+        "default": null
       }
     }
   ]

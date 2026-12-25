@@ -3,8 +3,9 @@
 // Rules
 //   - The source is the published English articles, nothing else. social_stories holds what was used: an article is used
 //     once per format, for ever.
-//   - The newest article that was never used comes first, so a new article is drafted the day it appears and older ones
-//     fill the days without one. When every article was used, the one used longest ago comes in a format it had not yet.
+//   - The newest article that was never used comes first, so a new article is drafted soon after it appears and older ones
+//     fill the days without one. New counts from published_at, which is set when a stored draft is published
+//     (data-plane/functions/content.ts); without it the article was published when it was created. When every article was used, the one used longest ago comes in a format it had not yet.
 //   - The formats take turns: the one after the format of the last story. Only an article that already had this format, or
 //     has no numbers for the numbers graphic, moves to the next one.
 //   - Nothing left = no candidate, so no model call and no card.
@@ -40,10 +41,11 @@ export function rotation(last: string | null): Format[] {
   return [...FORMAT_LIST.slice(from), ...FORMAT_LIST.slice(0, from)];
 }
 
-export interface ArticleRow { id: string; slug: string; title: string; created_at: string | null }
+export interface ArticleRow { id: string; slug: string; title: string; created_at: string | null; published_at?: string | null }
 export interface StoryRow { id: string; article_id: string; format: string; created_at: string }
 
 const time = (iso: string | null): number => Date.parse(iso ?? '') || 0;
+const appeared = (a: ArticleRow): number => time(a.published_at ?? a.created_at);
 
 export function rank(articles: readonly ArticleRow[], stories: readonly StoryRow[]): Candidate[] {
   const used = new Map<string, { formats: Set<string>; last: number }>();
@@ -60,12 +62,12 @@ export function rank(articles: readonly ArticleRow[], stories: readonly StoryRow
     .filter((a) => usableSlug(a.slug) && a.title.trim() !== '' && !hasUnconfirmedClaim(a.title))
     .map((a) => ({ a, last: used.get(a.id)?.last ?? 0, formats: turn.filter((f) => !used.get(a.id)?.formats.has(f)) }))
     .filter((c) => c.formats.length > 0)
-    .sort((x, y) => x.last - y.last || time(y.a.created_at) - time(x.a.created_at) || x.a.id.localeCompare(y.a.id))
+    .sort((x, y) => x.last - y.last || appeared(y.a) - appeared(x.a) || x.a.id.localeCompare(y.a.id))
     .map(({ a, formats }) => ({ id: a.id, slug: a.slug, title: a.title.trim(), formats }));
 }
 
 export async function candidates(db: Db): Promise<Candidate[]> {
-  const articles = await selectAll<ArticleRow & Record<string, unknown>>(db, 'articles', { columns: 'id,slug,title,created_at', filters: [['status', 'eq', 'published'], ['language', 'eq', 'en']] });
+  const articles = await selectAll<ArticleRow & Record<string, unknown>>(db, 'articles', { columns: 'id,slug,title,created_at,published_at', filters: [['status', 'eq', 'published'], ['language', 'eq', 'en']] });
   const stories = await selectAll<StoryRow & Record<string, unknown>>(db, 'social_stories', { columns: 'id,article_id,format,created_at' });
   return rank(articles, stories);
 }

@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0336_social_stories+3aac4688c47d',
+  version: '0336_social_stories+9926a5912a64',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -236,6 +236,7 @@ export const SCHEMA: SchemaMeta = {
         { name: 'facebook_post_id', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'linkedin_post_id', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'social_posted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'published_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
       ],
     },
     auth_one_time_tokens: {

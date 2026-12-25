@@ -61,6 +61,8 @@ let flags: FakeKV;
 let logger: RecordingLogger;
 let stop: () => void;
 let llm: { calls: LlmCall[]; answers: unknown[] };
+/** An answer of the port that is no text: a code of LlmFailure. */
+class Failure { constructor(readonly code: string, readonly retryable: boolean) {} }
 let network: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
@@ -75,6 +77,7 @@ beforeEach(() => {
     llm.calls.push(c);
     const answer = llm.answers.length > 1 ? llm.answers.shift() : llm.answers[0];
     if (answer instanceof Error) throw answer;
+    if (answer instanceof Failure) return { ok: false, code: answer.code, retryable: answer.retryable, usage: USAGE, message: 'x' };
     return answer === undefined ? { ok: false, code: 'provider_5xx', retryable: true, message: 'x' } : { ok: true, value: answer, usage: USAGE, model: 'm', stop: 'end_turn' };
   } } as unknown as LlmPort as never;
   llm.answers = [good()];
@@ -161,6 +164,7 @@ describe('what is drafted', () => {
     await approve('linkedin_post');
     expect(queue.sent).toEqual([]);
     expect(drafts('linkedin_post')[0].status).toBe('approved');
+    expect(drafts().map((d) => d.target_url)).toEqual(['https://www.linkedin.com/', 'https://www.instagram.com/', 'https://www.tiktok.com/upload']);
     expect(network).not.toHaveBeenCalled();
   });
 
@@ -203,6 +207,47 @@ describe('what is drafted', () => {
     expect(stories()).toEqual([]);
     llm.answers = [good()];
     await day(1);
+    expect(stories()).toEqual([[1, 'design_tip', 'drafted']]);
+  });
+
+  it.each(['refusal', 'max_tokens', 'schema'])('%s: the article is not tried again in this format, the next one follows', async (code) => {
+    llm.answers = [new Failure(code, false), good()];
+    await article(1);
+    await article(2);
+    await day();
+    expect(run()).toMatchObject({ status: 'failed', error: `llm_${code}`, cost_cents: 2 });
+    expect(drafts()).toEqual([]);
+    await day(1);
+    expect(stories()).toEqual([[2, 'design_tip', 'refused'], [1, 'cheat_sheet', 'drafted']]);
+  });
+
+  it.each([['budget', false], ['provider_4xx', false], ['timeout', true]])('%s says nothing about the article: it stays the next one', async (code, retryable) => {
+    llm.answers = [new Failure(code, retryable), good()];
+    await article(1);
+    await article(2);
+    await day();
+    expect([run().status, stories()]).toEqual(['failed', []]);
+    await day(1);
+    expect(stories()).toEqual([[2, 'design_tip', 'drafted']]);
+  });
+
+  it('the second call fails: nothing usable before = the article comes again; a usable piece before = its card', async () => {
+    const part = { ...good(), video: null, carousel: null };
+    llm.answers = [{}, new Failure('provider_5xx', true), part, new Failure('provider_5xx', true)];
+    await article(1);
+    await day();
+    expect(run()).toMatchObject({ status: 'failed', error: 'llm_provider_5xx', llm_calls: 2 });
+    expect([drafts(), stories()]).toEqual([[], []]);
+    await day(1);
+    expect(drafts().map((d) => d.channel)).toEqual(['linkedin_post']);
+    expect(stories()).toEqual([[1, 'design_tip', 'drafted']]);
+  });
+
+  it('a stored draft counts as new on the day it is published', async () => {
+    await article(1, { published_at: new Date(START).toISOString() });
+    await article(2);
+    await article(3);
+    await day();
     expect(stories()).toEqual([[1, 'design_tip', 'drafted']]);
   });
 
@@ -395,6 +440,23 @@ describe('checks of a text', () => {
     ['Our partner network bends it.', 'claim'], ['Look at example.com today.', 'link'], ['Ask @someone.', 'link'], ['A **bold** word.', 'markup'], ['A tip \u{1F600}', 'markup'], ['Это сталь.', 'script'], ['Ke\u200bep it.', 'markup'],
   ])('%s -> %s', (text, code) => {
     expect(textProblem(text, facts)).toBe(code);
+  });
+
+  const other = factsOf(sourceOf('Threads', '<p>Use 5 screws. The coating is 50 µm thick on 120 holes at 90 °C. Taps M10,M12 and M16x40, steel S355 and S420ML, 10 mm,12 mm or 14 to 16 mm, sizes 1, 2, 4 mm.</p>'));
+  it.each([
+    ['The coating is 5 µm thick.', 'number_unit'], ['The coating is 50 µm thick.', null],
+    ['Use M1 threads.', 'number'], ['Use M12 threads.', null], ['Use M16 threads.', null], ['Use M16x40 screws.', null], ['Use M16x4 screws.', 'number'], ['Steel S35 bends.', 'number'], ['Steel S420 bends.', null],
+    ['Take 10 mm.', null], ['Take 14 mm.', null], ['Take 2 mm.', null], ['Take 1, 2 or 4 mm.', null],
+  ])('part of a number or of a code is not the number or the code: %s -> %s', (text, code) => {
+    expect(textProblem(text, other)).toBe(code);
+  });
+
+  it.each<[string, string]>([[',', ' in stock'], [', ', ' in stock'], [' / ', ' in stock'], [' x ', ' in stock'], [' mm, ', ' in stock'], ['-', ' '], ['', ' '], ['a', ' ']])('a long list joined by "%s" is read in a short time', (sep, end) => {
+    const text = Array.from({ length: 6000 }, (_, i) => `${(i % 90) + 1}`).join(sep);
+    const start = performance.now();
+    const f = factsOf(sourceOf('T', `<p>${text}${end}</p>`));
+    textProblem(text.slice(0, 1500), f);
+    expect(performance.now() - start).toBeLessThan(5000);
   });
 
   it('a script that is too long for twenty seconds is refused', () => {
