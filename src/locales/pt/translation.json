@@ -2257,5 +2257,12 @@
   "mh_nda_failed": "A sua aceitação não foi guardada. Tente novamente mais tarde ou escreva para info@micronshub.eu.",
   "mh_nda_done": "Acordo aceite (versão {{version}}). Enviamos uma cópia em PDF para {{email}}. O pedido que enviar agora ficará associado ao acordo.",
   "mh_nda_success": "Este pedido está associado ao acordo de confidencialidade que aceitou (versão {{version}}).",
-  "mh_nda_confidential": "Tratamos os seus ficheiros de forma confidencial."
+  "mh_nda_confidential": "Tratamos os seus ficheiros de forma confidencial.",
+  "mh_q_sketch_title": "Não tem ficheiro CAD? Envie um esboço ou uma fotografia",
+  "mh_q_sketch_text": "Para começar, bastam as medidas escritas no esboço.",
+  "mh_q_drop_first_photo": "Largue aqui os seus modelos 3D, desenhos, esboços ou fotografias",
+  "mh_q_photo_no_preview": "O seu navegador não consegue mostrar esta fotografia. Está anexada e será enviada.",
+  "mh_q_photo_busy": "A preparar a sua fotografia",
+  "mh_q_photo_refused": "{{name}}: não conseguimos ler este ficheiro como fotografia. Envie-o em JPG ou PNG.",
+  "mh_pc_preview_photo": "Pré-visualização"
 }

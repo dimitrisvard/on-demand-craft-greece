@@ -326,6 +326,12 @@ export const FLAG_REGISTRY = {
     settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],
     public_values: ['marketing_box'],
   },
+  'quote.sketch_upload': {
+    group: 'quotes',
+    label: 'Sketches and photos in quote requests',
+    summary: 'The quote form and the service pages invite customers to send a sketch or a photo; photos are checked, cleaned of position data and shown as pictures.',
+    edit: true,
+  },
   'quote.turnstile_enforce': {
     group: 'quotes',
     label: 'Security check for quote requests',
@@ -357,6 +363,7 @@ export const FLAG_REGISTRY = {
     ],
     settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
     public_values: ['live'],
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',

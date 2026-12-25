@@ -3,6 +3,7 @@
 // and "Accept quote" only for a priced quote that has not expired (portalQuote.canAccept). Accepting and declining
 // run on the server (quote_accept, quote_decline). While quote.no_account is on, accepting asks for company, VAT number
 // and addresses first (AcceptDetailsForm). Parts can be changed only before anything is priced.
+import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -200,7 +201,7 @@ export default function QuoteDetailPage() {
     const label = part.product_name || t('mh_portal_part_n', 'Part {{n}}', { n: index + 1 });
     return (
       <div className="flex gap-3">
-        <span className="w-10 h-10 shrink-0 rounded-[10px] bg-mh-tint text-mh-teal flex items-center justify-center" aria-hidden="true"><Box className="w-5 h-5" /></span>
+        <span className="w-10 h-10 shrink-0 rounded-[10px] bg-mh-tint text-mh-teal flex items-center justify-center" aria-hidden="true"><PictureThumb file={has3D ? undefined : firstPicture(partFiles)} className="h-10 w-10 rounded-[10px] object-cover" fallback={<Box className="w-5 h-5" />} /></span>
         <div className="min-w-0">
           <p className="m-0 font-mono text-[14px] font-semibold [overflow-wrap:anywhere]">{label}</p>
           {(specs.process || specs.thickness) && (

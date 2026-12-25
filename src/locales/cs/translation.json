@@ -2257,5 +2257,12 @@
   "mh_nda_failed": "Vaše přijetí se neuložilo. Zkuste to prosím později nebo napište na info@micronshub.eu.",
   "mh_nda_done": "Dohoda přijata (verze {{version}}). Kopii v PDF posíláme na {{email}}. Poptávka, kterou nyní odešlete, s ní bude propojena.",
   "mh_nda_success": "Tato poptávka je propojena s dohodou o mlčenlivosti, kterou jste přijali (verze {{version}}).",
-  "mh_nda_confidential": "S vašimi soubory zacházíme důvěrně."
+  "mh_nda_confidential": "S vašimi soubory zacházíme důvěrně.",
+  "mh_q_sketch_title": "Nemáte CAD soubor? Pošlete náčrt nebo fotografii",
+  "mh_q_sketch_text": "Pro začátek stačí rozměry zapsané v náčrtu.",
+  "mh_q_drop_first_photo": "Sem přetáhněte 3D modely, výkresy, náčrty nebo fotografie",
+  "mh_q_photo_no_preview": "Prohlížeč tuto fotografii neumí zobrazit. Je přiložena a odešle se.",
+  "mh_q_photo_busy": "Připravujeme vaši fotografii",
+  "mh_q_photo_refused": "{{name}}: tento soubor nelze přečíst jako fotografii. Pošlete ho jako JPG nebo PNG.",
+  "mh_pc_preview_photo": "Náhled"
 }

@@ -1,3 +1,4 @@
+import { sketchCopy } from '../labels/quoteLabels';
 import { Lang, ServiceId, SITE_BASE } from '../types';
 import { t } from '../i18n';
 import { localizedPath } from '../slugs';
@@ -67,7 +68,7 @@ ${inner}
  * Body of the service page, from the shared view model (middleware/labels/servicePageLabels.ts) that the
  * React page also uses: same H1, same ordered H2s, same section contents (work order 2.3).
  */
-function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null, blog: BlogData | null): { bodyHtml: string; crumbs: { label: string; href: string }[]; view: ServiceDetailView } {
+function renderView(lang: Lang, serviceId: ServiceId, row: ServicePageRow | null, blog: BlogData | null, sketches = false): { bodyHtml: string; crumbs: { label: string; href: string }[]; view: ServiceDetailView } {
   const labels = labelsFor(lang);
   const tr = (k: string, d: string) => t(lang, k, d);
   const view = serviceDetailView(serviceId, row, labels, tr);
@@ -164,6 +165,10 @@ ${links.relatedTopics.length ? `${linkList(links.relatedTopics)}\n` : ''}    <p>
     ? `\n    <figure>${imgTag(heroPhoto, heroAlt ? t(lang, heroAlt[0], heroAlt[1]) : '', { eager: true, sizes: '(min-width: 1024px) 600px, 100vw' })}</figure>`
     : '';
 
+  // "No CAD file?" in the closing band, as in the React page, while quote.sketch_upload is on.
+  const sketch = sketchCopy((k, d) => t(lang, k, d));
+  const sketchHtml = sketches ? `\n    <p><strong>${escapeHtml(sketch.title)}</strong> ${escapeHtml(sketch.text)}</p>` : '';
+
   const bodyHtml = `
 ${renderBreadcrumbs(lang, crumbs)}
   <header>
@@ -174,7 +179,7 @@ ${renderBreadcrumbs(lang, crumbs)}
 ${blocks.join('\n')}
   <section>
     <h2>${escapeHtml(view.cta.title)}</h2>
-    <p>${escapeHtml(view.cta.text)}</p>
+    <p>${escapeHtml(view.cta.text)}</p>${sketchHtml}
     <p><a href="${quoteHref}">${escapeHtml(view.cta.quote)}</a> <a href="${contactHref}">${escapeHtml(view.cta.engineer)}</a></p>
   </section>
 ${renderFooterLinks(lang)}
@@ -187,8 +192,8 @@ function heroImageUrl(serviceId: ServiceId): string | undefined {
   return photo ? `${SITE_BASE}${photo.src}` : undefined;
 }
 
-function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow, blog: BlogData | null): { bodyHtml: string; jsonLd: string[] } {
-  const { bodyHtml, crumbs, view } = renderView(lang, serviceId, row, blog);
+function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow, blog: BlogData | null, sketches: boolean): { bodyHtml: string; jsonLd: string[] } {
+  const { bodyHtml, crumbs, view } = renderView(lang, serviceId, row, blog, sketches);
   const canonicalUrl = `${SITE_BASE}${localizedPath(lang, 'service-detail', serviceId)}`;
   const jsonLd: string[] = [
     // Service JSON-LD description after the rule 8 filter (same text as the meta description).
@@ -200,8 +205,8 @@ function renderFromRow(lang: Lang, serviceId: ServiceId, row: ServicePageRow, bl
   return { bodyHtml, jsonLd };
 }
 
-function renderFromI18nFallback(lang: Lang, serviceId: ServiceId, blog: BlogData | null): { bodyHtml: string; jsonLd: string[] } {
-  const { bodyHtml, crumbs } = renderView(lang, serviceId, null, blog);
+function renderFromI18nFallback(lang: Lang, serviceId: ServiceId, blog: BlogData | null, sketches: boolean): { bodyHtml: string; jsonLd: string[] } {
+  const { bodyHtml, crumbs } = renderView(lang, serviceId, null, blog, sketches);
   const jsonLd = [
     serviceSchema(lang, serviceId),
     breadcrumbSchema(lang, crumbs.map((c) => ({ name: c.label, path: c.href }))),
@@ -214,7 +219,9 @@ export function renderServiceDetail(
   serviceId: ServiceId,
   row: ServicePageRow | null,
   blog: BlogData | null = null,
+  /** quote.sketch_upload is on. */
+  sketches = false,
 ): { bodyHtml: string; jsonLd: string[] } {
-  if (row) return renderFromRow(lang, serviceId, row, blog);
-  return renderFromI18nFallback(lang, serviceId, blog);
+  if (row) return renderFromRow(lang, serviceId, row, blog, sketches);
+  return renderFromI18nFallback(lang, serviceId, blog, sketches);
 }

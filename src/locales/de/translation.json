@@ -2265,5 +2265,12 @@
   "mh_nda_failed": "Ihre Annahme wurde nicht gespeichert. Bitte versuchen Sie es später erneut oder schreiben Sie an info@micronshub.eu.",
   "mh_nda_done": "Vereinbarung angenommen (Version {{version}}). Wir senden eine PDF-Kopie an {{email}}. Die Anfrage, die Sie jetzt senden, wird damit verknüpft.",
   "mh_nda_success": "Diese Anfrage ist mit der von Ihnen angenommenen Geheimhaltungsvereinbarung (Version {{version}}) verknüpft.",
-  "mh_nda_confidential": "Wir behandeln Ihre Dateien vertraulich."
+  "mh_nda_confidential": "Wir behandeln Ihre Dateien vertraulich.",
+  "mh_q_sketch_title": "Keine CAD-Datei? Senden Sie eine Skizze oder ein Foto",
+  "mh_q_sketch_text": "Maße auf der Skizze genügen für den Anfang.",
+  "mh_q_drop_first_photo": "3D-Modelle, Zeichnungen, Skizzen oder Fotos hier ablegen",
+  "mh_q_photo_no_preview": "Ihr Browser kann dieses Foto nicht anzeigen. Es ist angehängt und wird mitgesendet.",
+  "mh_q_photo_busy": "Ihr Foto wird vorbereitet",
+  "mh_q_photo_refused": "{{name}}: Diese Datei lässt sich nicht als Foto lesen. Bitte senden Sie sie als JPG oder PNG.",
+  "mh_pc_preview_photo": "Vorschau"
 }

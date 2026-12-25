@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { getRfqFiles, deleteRfqFile, downloadAndSaveRfqFile } from '@/utils/rfqFileStorage';
 import { getSignedUrl } from '@/utils/awsS3Storage';
+import PictureThumb from '@/components/rfq/PictureThumb';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ThreeDViewerModal from '@/components/ThreeDViewerModal';
 
@@ -188,7 +189,7 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
             <li key={file.id} className="flex min-h-[44px] items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-mh-paper">
               <div className="flex min-w-0 items-center space-x-3">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-mh-tint">
-                  {getFileIcon(file.file_type)}
+                  <PictureThumb file={file} className="h-10 w-10 rounded-lg object-cover" fallback={getFileIcon(file.file_type)} />
                 </div>
                 <div className="min-w-0">
                   <p className="font-mono text-[13px] font-medium text-mh-graphite [overflow-wrap:anywhere]">{file.file_name}</p>

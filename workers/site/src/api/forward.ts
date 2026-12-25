@@ -36,6 +36,7 @@ import { getFlagValue } from '../flags';
 import { isPreviewHost } from '../preview';
 import { AGENT_PATH_PREFIX, CAD_PATH_PREFIX, canonicalApiPath, isCadPath } from './resolve';
 import { routeApi } from './router';
+import { pathForLog } from './signed-claim';
 
 const UPSTREAM_TIMEOUT_MS = 30_000;
 
@@ -126,7 +127,7 @@ export async function forwardToVercel(request: Request, env: Env, body?: Uint8Ar
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
   } catch (err) {
-    console.error(`${LOG_PREFIX} api forward failed: ${request.method} ${url.pathname}`, err);
+    console.error(`${LOG_PREFIX} api forward failed: ${request.method} ${pathForLog(url.pathname)}`, err);
     return upstreamError();
   }
 }

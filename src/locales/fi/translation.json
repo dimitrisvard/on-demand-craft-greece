@@ -2258,5 +2258,12 @@
   "mh_nda_failed": "Hyväksyntääsi ei tallennettu. Yritä myöhemmin uudelleen tai kirjoita osoitteeseen info@micronshub.eu.",
   "mh_nda_done": "Sopimus hyväksytty (versio {{version}}). Lähetämme PDF-kopion osoitteeseen {{email}}. Nyt lähettämäsi pyyntö liitetään siihen.",
   "mh_nda_success": "Tämä pyyntö on liitetty hyväksymääsi salassapitosopimukseen (versio {{version}}).",
-  "mh_nda_confidential": "Käsittelemme tiedostojasi luottamuksellisesti."
+  "mh_nda_confidential": "Käsittelemme tiedostojasi luottamuksellisesti.",
+  "mh_q_sketch_title": "Ei CAD-tiedostoa? Lähetä luonnos tai valokuva",
+  "mh_q_sketch_text": "Luonnokseen merkityt mitat riittävät alkuun.",
+  "mh_q_drop_first_photo": "Pudota 3D-mallit, piirustukset, luonnokset tai valokuvat tähän",
+  "mh_q_photo_no_preview": "Selain ei pysty näyttämään tätä kuvaa. Se on liitteenä ja lähetetään mukana.",
+  "mh_q_photo_busy": "Kuvaa valmistellaan",
+  "mh_q_photo_refused": "{{name}}: tiedostoa ei voi lukea valokuvana. Lähetä se JPG- tai PNG-muodossa.",
+  "mh_pc_preview_photo": "Esikatselu"
 }

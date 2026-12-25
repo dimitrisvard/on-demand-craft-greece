@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadRfqFile } from '@/utils/awsS3Storage';
+import { uploadRfqFile, type UploadError } from '@/utils/awsS3Storage';
 import StepPartDetails from './steps/StepPartDetails';
 import StepContactDelivery from './steps/StepContactDelivery';
 import StepReviewSubmit from './steps/StepReviewSubmit';
@@ -285,7 +285,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
       return true;
     } catch (err) {
       const message = err instanceof Error && err.name === 'UploadError'
-        ? err.message
+        ? ((err as UploadError).reason === 'content' ? t('mh_q_photo_refused', '{{name}}: we cannot read this file as a photo. Please send it as JPG or PNG.', { name: item.file.name }) : err.message)
         : t('quote_upload_failed_generic', 'The file could not be stored.');
       updateUpload(item.id, { status: 'failed', error: message });
       return false;

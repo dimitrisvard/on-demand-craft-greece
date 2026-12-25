@@ -2258,5 +2258,12 @@
   "mh_nda_failed": "Az elfogadást nem sikerült menteni. Próbálja újra később, vagy írjon az info@micronshub.eu címre.",
   "mh_nda_done": "Megállapodás elfogadva (verzió: {{version}}). PDF-másolatot küldünk ide: {{email}}. A most elküldött ajánlatkérést ehhez kapcsoljuk.",
   "mh_nda_success": "Ez az ajánlatkérés az Ön által elfogadott titoktartási megállapodáshoz kapcsolódik (verzió: {{version}}).",
-  "mh_nda_confidential": "Fájljait bizalmasan kezeljük."
+  "mh_nda_confidential": "Fájljait bizalmasan kezeljük.",
+  "mh_q_sketch_title": "Nincs CAD-fájlja? Küldjön vázlatot vagy fényképet",
+  "mh_q_sketch_text": "A vázlatra írt méretek elegendők a kezdéshez.",
+  "mh_q_drop_first_photo": "Ide húzza a 3D modelleket, rajzokat, vázlatokat vagy fényképeket",
+  "mh_q_photo_no_preview": "A böngésző nem tudja megjeleníteni ezt a fényképet. Csatoltuk, és elküldjük a kéréssel együtt.",
+  "mh_q_photo_busy": "A fénykép előkészítése folyamatban",
+  "mh_q_photo_refused": "{{name}}: ez a fájl nem olvasható fényképként. Küldje el JPG vagy PNG formátumban.",
+  "mh_pc_preview_photo": "Előnézet"
 }

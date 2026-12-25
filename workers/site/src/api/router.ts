@@ -251,6 +251,7 @@ export function createRouteApi(table: TargetTable): (request: Request, env: Env,
             constraints,
             env: env as Env & FilesEnv,
             ctx,
+            origin: new URL(request.url).origin,
           }));
         case 'ops':
           return done(await callOps(env as Env & { OPS: Fetcher & OpsApiRpc }, request, r, {

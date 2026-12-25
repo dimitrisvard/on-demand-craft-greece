@@ -2258,5 +2258,12 @@
   "mh_nda_failed": "Godkjenningen din ble ikke lagret. Prøv igjen senere, eller skriv til info@micronshub.eu.",
   "mh_nda_done": "Avtalen er godtatt (versjon {{version}}). Vi sender en PDF-kopi til {{email}}. Forespørselen du sender nå, blir knyttet til avtalen.",
   "mh_nda_success": "Denne forespørselen er knyttet til taushetsavtalen du godtok (versjon {{version}}).",
-  "mh_nda_confidential": "Vi behandler filene dine konfidensielt."
+  "mh_nda_confidential": "Vi behandler filene dine konfidensielt.",
+  "mh_q_sketch_title": "Ingen CAD-fil? Send en skisse eller et bilde",
+  "mh_q_sketch_text": "Mål skrevet på skissen er nok til å komme i gang.",
+  "mh_q_drop_first_photo": "Slipp 3D-modeller, tegninger, skisser eller bilder her",
+  "mh_q_photo_no_preview": "Nettleseren kan ikke vise dette bildet. Det er lagt ved og blir sendt med.",
+  "mh_q_photo_busy": "Bildet klargjøres",
+  "mh_q_photo_refused": "{{name}}: filen kan ikke leses som et bilde. Send den som JPG eller PNG.",
+  "mh_pc_preview_photo": "Forhåndsvisning"
 }

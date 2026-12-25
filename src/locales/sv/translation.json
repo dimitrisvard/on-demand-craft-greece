@@ -2257,5 +2257,12 @@
   "mh_nda_failed": "Ditt godkännande sparades inte. Försök igen senare eller skriv till info@micronshub.eu.",
   "mh_nda_done": "Avtalet är godkänt (version {{version}}). Vi skickar en PDF-kopia till {{email}}. Förfrågan som du skickar nu kopplas till avtalet.",
   "mh_nda_success": "Den här förfrågan är kopplad till sekretessavtalet som du godkände (version {{version}}).",
-  "mh_nda_confidential": "Vi behandlar dina filer konfidentiellt."
+  "mh_nda_confidential": "Vi behandlar dina filer konfidentiellt.",
+  "mh_q_sketch_title": "Ingen CAD-fil? Skicka en skiss eller ett foto",
+  "mh_q_sketch_text": "Mått på skissen räcker för att komma igång.",
+  "mh_q_drop_first_photo": "Släpp dina 3D-modeller, ritningar, skisser eller foton här",
+  "mh_q_photo_no_preview": "Din webbläsare kan inte visa fotot. Det är bifogat och skickas med.",
+  "mh_q_photo_busy": "Fotot förbereds",
+  "mh_q_photo_refused": "{{name}}: filen går inte att läsa som foto. Skicka den som JPG eller PNG.",
+  "mh_pc_preview_photo": "Förhandsvisning"
 }

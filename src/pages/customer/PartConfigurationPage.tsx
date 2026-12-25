@@ -12,6 +12,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft, Plus, Minus, Upload, Rocket, Box, Save, Loader2, FileText, Download, Trash2 } from 'lucide-react';
+import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
+import { preparedForUpload, SKETCH_EXTENSIONS, uniqueNames } from '@/lib/pictures';
+import { useSiteFlag } from '@/lib/siteFlags';
 import { uploadRfqFile, deleteRfqFile } from '@/utils/rfqFileStorage';
 import {
   materialOptions,
@@ -192,6 +195,9 @@ export default function PartConfigurationPage() {
 
   // Find the primary 3D file for this part
   const threeDFile = findBest3DFile(partFiles);
+  // Sketches and photos (roadmap WP 2.6).
+  const sketches = useSiteFlag('quote.sketch_upload').on;
+  const photo = threeDFile ? undefined : firstPicture(partFiles);
   const threeDFileUrl = threeDFile ? signedUrls[threeDFile.id] : null;
 
   // File upload handlers
@@ -216,9 +222,21 @@ export default function PartConfigurationPage() {
     e.target.value = '';
   };
 
-  const uploadFiles = async (files: File[]) => {
+  const uploadFiles = async (chosen: File[]) => {
     if (!quoteId) return;
     setUploading(true);
+    let files = chosen;
+    if (sketches) {
+      const prepared = await preparedForUpload(chosen);
+      files = uniqueNames(prepared.files, partFiles.map((f) => f.file_name));
+      for (const name of prepared.refused) {
+        toast({ title: t('mh_pc_upload_failed', 'The upload failed'), description: t('mh_q_photo_refused', '{{name}}: we cannot read this file as a photo. Please send it as JPG or PNG.', { name }), variant: 'destructive' });
+      }
+      if (!files.length) {
+        setUploading(false);
+        return;
+      }
+    }
     const partId = (part as { part_id?: string } | undefined)?.part_id || undefined;
     let successCount = 0;
     for (const file of files) {
@@ -688,7 +706,7 @@ export default function PartConfigurationPage() {
             {/* 3D Preview */}
             <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="pb-3">
-                <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{t('mh_pc_preview', '3D preview')}</CardTitle>
+                <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{sketches && photo ? t('mh_pc_preview_photo', 'Preview') : t('mh_pc_preview', '3D preview')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {threeDFile && threeDFileUrl ? (
@@ -707,12 +725,18 @@ export default function PartConfigurationPage() {
                     </Suspense>
                   </div>
                 ) : (
-                  <>
-                    <div className="bg-muted rounded-lg flex items-center justify-center h-48">
-                      <Box className="h-12 w-12 text-muted-foreground/40" />
-                    </div>
-                    <p className="text-xs text-center text-muted-foreground">{t('mh_pc_no_3d', 'No 3D file for this part')}</p>
-                  </>
+                  <PictureThumb
+                    file={photo}
+                    className="max-h-64 w-full rounded-lg bg-muted object-contain"
+                    fallback={
+                      <>
+                        <div className="bg-muted rounded-lg flex items-center justify-center h-48">
+                          <Box className="h-12 w-12 text-muted-foreground/40" />
+                        </div>
+                        <p className="text-xs text-center text-muted-foreground">{t('mh_pc_no_3d', 'No 3D file for this part')}</p>
+                      </>
+                    }
+                  />
                 )}
                 <Button
                   variant="outline"
@@ -764,7 +788,7 @@ export default function PartConfigurationPage() {
                     id="part-file-input"
                     type="file"
                     multiple
-                    accept=".stl,.step,.stp,.obj,.dxf,.dwg,.pdf,.png,.jpg,.jpeg,.tiff,.iges,.igs"
+                    accept={`.stl,.step,.stp,.obj,.dxf,.dwg,.pdf,.png,.jpg,.jpeg,.tiff,.iges,.igs${sketches ? SKETCH_EXTENSIONS.map((x) => `,.${x}`).join('') : ''}`}
                     className="hidden"
                     onChange={handleFileSelect}
                   />

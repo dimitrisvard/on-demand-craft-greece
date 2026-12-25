@@ -1674,5 +1674,12 @@
   "mh_nda_failed": "Your acceptance was not saved. Please try again later, or write to info@micronshub.eu.",
   "mh_nda_done": "Agreement accepted (version {{version}}). We are sending a PDF copy to {{email}}. The request you send now will be linked to it.",
   "mh_nda_success": "This request is linked to the non-disclosure agreement you accepted (version {{version}}).",
-  "mh_nda_confidential": "We treat your files as confidential."
+  "mh_nda_confidential": "We treat your files as confidential.",
+  "mh_q_sketch_title": "No CAD file? Send a sketch or a photo",
+  "mh_q_sketch_text": "Dimensions written on the sketch are enough to start.",
+  "mh_q_drop_first_photo": "Drop your 3D models, drawings, sketches or photos here",
+  "mh_q_photo_no_preview": "Your browser cannot show this photo. It is attached and will be sent.",
+  "mh_q_photo_busy": "Preparing your photo",
+  "mh_q_photo_refused": "{{name}}: we cannot read this file as a photo. Please send it as JPG or PNG.",
+  "mh_pc_preview_photo": "Preview"
 }
