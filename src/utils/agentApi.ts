@@ -261,7 +261,7 @@ export async function probeAgentApi(): Promise<AgentApiProbe> {
 export function dashboardDecision(run: Pick<AgentRunRow, 'id' | 'approval_token_sha256'>, verb: string, extra: { edits?: QuoteEdits; note?: string } = {}): DecisionBodyDashboard {
   const body: DecisionBodyDashboard = { v: 1, run_id: run.id, token_sha256: run.approval_token_sha256 ?? '', verb };
   const edits = extra.edits;
-  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.options?.length || edits.revision !== undefined)) body.edits = edits;
+  if (edits && (edits.overrides?.length || edits.shipping !== undefined || edits.drafts || edits.options?.length || edits.documents || edits.revision !== undefined)) body.edits = edits;
   if (extra.note && extra.note.trim() !== '') body.note = extra.note.trim();
   return body;
 }

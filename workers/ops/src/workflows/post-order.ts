@@ -37,6 +37,7 @@
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig, type WorkflowTimeoutDuration } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
+import { docOfPart, QUALITY_DOC_PART_NAMES, qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { isWaitTimeout, request, waitWithReminder } from '../agents/approval';
 import { handoffCard, handoffNotice, type HandoffCardInput } from '../agents/cards/handoff';
@@ -58,7 +59,7 @@ import { plainMail } from '../mail-out/templates';
 import { renderTravellerPdf } from '../pdf/traveller-pdf';
 import { notifyVia } from '../notify/index';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports } from '../ports/index';
-import { buildLines, filesByPart, isSurchargePart, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
+import { buildLines, filesByPart, isAddedPart, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
 import { recogniseMaterial } from '../pricing/materials';
 import { signedFileUrl } from '../routes/agent';
 import { DB, LLM_EXTRACT, NOTIFY, PDF, SEND } from './steps';
@@ -138,6 +139,8 @@ export interface OrderSnap {
   order: { id: string; po_number: string; rfq_id: string | null; rfq_number: string | null; company: string | null; country: string | null; due_date: string | null; created_at: string; partner_id: string | null; tenant_id: string };
   items: ItemSnap[];
   unmatched: number;
+  /** Quality documents on the order (roadmap WP 4.5): the partner supplies them, nothing is made for them. */
+  documents?: QualityDoc[];
   partner: { id: string; company_name: string; country: string | null; matched_by: PartnerMatch } | null;
   language: string;
 }
@@ -353,8 +356,8 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
       const items = await orderItems(db, orderId);
       const { parts, files, jobs, rfq } = await rfqParts(db, order.rfq_id);
       // Quote lines are rebuilt from the RFQ parts as the quote built them (pricing/lines.ts); line j belongs to
-      // the j-th part that is not a minimum-order surcharge.
-      const real = parts.map((pt, i) => ({ pt, i })).filter(({ pt }) => !isSurchargePart(pt));
+      // the j-th part that the customer sent (not a minimum-order surcharge, not a quality document).
+      const real = parts.map((pt, i) => ({ pt, i })).filter(({ pt }) => !isAddedPart(pt));
       const lines = buildLines({ parts: real.map((r) => r.pt), files, jobs });
       const byPart = filesByPart(real.map((r) => r.pt), files);
       const outputs = order.rfq_id ? await cadOutputsOf(db, order.rfq_id) : [];
@@ -363,8 +366,8 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
       for (const it of items) {
         const hit = parts.findIndex((pt, i) => !taken.has(i) && typeof pt.product_name === 'string' && norm(pt.product_name) === norm(it.product_name));
         if (hit >= 0) taken.add(hit);
-        // a minimum-order surcharge is not a manufactured part
-        if (hit >= 0 && isSurchargePart(parts[hit])) continue;
+        // a minimum-order surcharge or a quality document is not a manufactured part
+        if (hit >= 0 && isAddedPart(parts[hit])) continue;
         const j = hit >= 0 ? real.findIndex((r) => r.i === hit) : -1;
         const line = j >= 0 ? lines[j] : undefined;
         const partFiles = j >= 0 ? byPart.get(String(real[j].pt.id ?? '')) ?? [] : [];
@@ -389,6 +392,7 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
           partner_keys: [...new Set(keys)],
         });
       }
+      const documents = qualityDocsOf(parts.map(docOfPart));
       const partners = await activePartners(db);
       const processes = snapItems.map((i) => i.process ?? 'other');
       const suggestion = suggestPartner(partners, { order_partner_id: order.partner_id, processes });
@@ -408,6 +412,7 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
         },
         items: snapItems,
         unmatched: snapItems.filter((i) => i.part_index === null).length,
+        ...(documents.length ? { documents } : {}),
         partner,
         language: partnerLanguage(partner?.country),
       };
@@ -478,6 +483,7 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
       country: snap.order.country,
       items: snap.items.length,
       unmatched_items: snap.unmatched,
+      ...(snap.documents ? { documents: snap.documents } : {}),
       stock: {
         held: stock.items.filter((s) => s.status === 'held' || s.status === 'already_held').length,
         shortfall: stock.items.filter((s) => s.status === 'shortfall').length,
@@ -593,6 +599,7 @@ export async function runPostOrder(p: PostOrderParams, instanceId: string, d: Po
           '',
           'Parts:',
           ...partLines,
+          ...(snap.documents ? ['', 'Quality documents to supply with the parts:', ...snap.documents.map((k) => `- ${QUALITY_DOC_PART_NAMES[k]}`)] : []),
           '',
           `Due date: ${snap.order.due_date ? snap.order.due_date.slice(0, 10) : 'to be agreed'}`,
           '',

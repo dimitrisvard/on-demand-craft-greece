@@ -140,6 +140,8 @@
     { "name": "site-index", "binding": "SITE_INDEXER", "class_name": "SiteIndexWorkflow" },
     // Roadmap WP 7.2
     { "name": "gsc-weekly", "binding": "GSC_WEEKLY", "class_name": "GscWeeklyWorkflow" },
+    // Roadmap WP 6.2: makes drafts in the owner's mailbox; nothing on this channel sends.
+    { "name": "outreach", "binding": "OUTREACH", "class_name": "OutreachWorkflow" },
     // Roadmap WP 0: started by hand from ops-diagnostics.yml, never by the schedule.
     { "name": "provider-check", "binding": "PROVIDER_CHECK", "class_name": "ProviderCheckWorkflow" },
     // Roadmap WP 1.6: started by seo-audit.yml when the check after a deploy fails, never by the schedule.

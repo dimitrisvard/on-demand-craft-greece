@@ -436,6 +436,9 @@ const CampaignWizard = () => {
                                     />
                                 </div>
                             )}
+                            <p className="text-xs text-mh-muted">
+                                Without a Gmail account the campaign goes out through Resend, and then only to subscribers who agreed to marketing e-mails. The others are skipped.
+                            </p>
                         </div>
                     </div>
                 )}

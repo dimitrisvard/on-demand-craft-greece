@@ -32,9 +32,11 @@ export type JobId =
   | 'retranslate'
   | 'ops-digest'
   | 'gsc-weekly'
+  | 'outreach'
   | 'daily-digest'
   | 'site-repair'
   | 'translation-check'
+  | 'social-drafts'
   | 'marketing-followups'
   | 'marketing-warmup';
 
@@ -87,11 +89,15 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'retranslate', cron: '7,22,37,52 * * * *', gate: { flag: 'agent.content_daily' }, action: 'inline' },
   // Roadmap WP 7.2: the Search Console report, an hour before the digest.
   { job: 'gsc-weekly', cron: '30 5 * * 1', gate: { flag: 'agent.gsc_weekly' }, action: 'workflow' },
+  // Roadmap WP 6.2: drafts to new companies, before the working day begins in Greece.
+  { job: 'outreach', cron: '20 5 * * 1-5', gate: { flag: 'agent.outreach' }, action: 'workflow' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },
   // Roadmap WP 7.6: a sample of the public pages per language (src/content/translation-check-run.ts), Tuesdays.
   { job: 'translation-check', cron: '10 5 * * 2', gate: { flag: 'agent.translation_check' }, action: 'inline' },
+  // Roadmap WP 7.3: drafted posts from one published article (src/social-drafts/), after the articles of the morning.
+  { job: 'social-drafts', cron: '20 10 * * *', gate: { flag: 'agent.social_drafts' }, action: 'inline' },
   { job: 'marketing-followups', cron: '5 * * * *', gate: { varName: 'MARKETING_FOLLOWUPS_ENABLED' }, action: 'inline' },
   { job: 'marketing-warmup', cron: '5 0 * * *', gate: { varName: 'MARKETING_WARMUP_ENABLED' }, action: 'inline' },
 ] satisfies ScheduleEntry[]);

@@ -156,7 +156,7 @@ export function listingDraft(d: Directory, row: Pick<ListingRow, 'id' | 'listing
       { label: 'Rules', value: d.rules_note },
       { label: 'Fill in yourself', value: FILL_IN },
       { label: 'Read on', value: `${d.checked.date}${d.register_page_read ? '' : '; the registration page itself did not open for our reader'}` },
-      ...(o.english ? [{ label: 'In English', value: o.english }] : []),
+      ...(o.english ? [{ label: 'In English', value: o.english, of_text: true as const }] : []),
     ],
     meta: { listing_id: row.id },
     subject_type: 'directory_listing',

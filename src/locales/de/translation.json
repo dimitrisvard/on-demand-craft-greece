@@ -1347,6 +1347,7 @@
   "mh_nav_blog": "Blog",
   "mh_nav_education": "Wissen",
   "mh_nav_tools": "Rechner",
+  "mh_nav_drawing_check": "Zeichnungscheck",
   "mh_nav_about": "Über uns",
   "mh_nav_our_work": "Referenzen",
   "mh_nav_contact": "Kontakt",
@@ -2284,5 +2285,12 @@
   "mh_q_photo_no_preview": "Ihr Browser kann dieses Foto nicht anzeigen. Es ist angehängt und wird mitgesendet.",
   "mh_q_photo_busy": "Ihr Foto wird vorbereitet",
   "mh_q_photo_refused": "{{name}}: Diese Datei lässt sich nicht als Foto lesen. Bitte senden Sie sie als JPG oder PNG.",
-  "mh_pc_preview_photo": "Vorschau"
+  "mh_pc_preview_photo": "Vorschau",
+  "mh_qdoc_title": "Qualitätsdokumente",
+  "mh_qdoc_hint": "Wählen Sie aus, was Sie brauchen. Jedes Dokument erhält im Angebot einen eigenen Preis.",
+  "mh_qdoc_dimensional_report": "Messbericht mit Fotos",
+  "mh_qdoc_material_certificate": "Materialnachweis des Materiallieferanten",
+  "mh_qdoc_certificate_of_conformance": "Erklärung, dass die Teile der Bestellung entsprechen",
+  "mh_qdoc_first_article_inspection": "Prüfbericht zum ersten Teil",
+  "mh_qdoc_scope": "Für die gesamte Bestellung"
 }

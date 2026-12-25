@@ -113,6 +113,9 @@ describe('the weekly job', () => {
     expect(detail(d, 'Fill in yourself')).toMatch(/VAT.*founding year.*employees/);
     expect(detail(d, 'Cost')).toMatch(/^Free basic entry\./);
     expect(detail(d, 'In English')).toBe('The same in English.');
+    // Words of the text: on the card, never in agent_runs.
+    expect(JSON.stringify(ports.telegram.cards)).toContain('The same in English.');
+    expect(JSON.stringify(sqlite.rows('SELECT output FROM agent_runs'))).not.toContain('The same in English.');
     const card = ports.telegram.cards.find((c) => c.card.title.includes('Industritorget'))!.card;
     expect(card).toMatchObject({ allowed_verbs: ['approve', 'edit', 'reject'], link: { label: 'Open the directory', url: d.target_url } });
     expect(await byId('industritorget')).toMatchObject({ status: 'proposed', country: 'SE', draft_id: d.id, submitted_at: null });

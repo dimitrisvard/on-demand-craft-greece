@@ -47,7 +47,8 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
-import { renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
+import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
+import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
   fetchArticleMeta,
@@ -478,10 +479,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       }
 
       case 'tools-index':
-      case 'tool-detail': {
+      case 'tool-detail':
+      case 'drawing-check': {
         // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
+        // The free drawing check (roadmap WP 10.1) follows the same rules with its flag site.drawing_check.
         // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
-        const rendered = renderToolRoute(route, tools);
+        const rendered = route.type === 'drawing-check' ? (tools.drawingCheck ? renderDrawingCheck(route.lang) : null) : renderToolRoute(route, tools);
         if (!rendered) {
           const missing = notFoundResponse(shell, route.lang);
           if (!tools.failed) return missing;
@@ -597,6 +600,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           category: articleCategory,
           related,
           translationId: article.translation_id,
+          tool: articleToolLink(route.lang, article.translation_id, tools.live),
         });
         seoSource = 'db';
         break;
@@ -613,7 +617,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (out) out.card = card;
     meta = { ...meta, image: ownImage ?? cardUrl(SITE_BASE, canonicalPath), imageAlt: card.heading };
 
-    if (tools.live.length > 0 && bodyHtml) bodyHtml = withToolsLink(bodyHtml, route.lang, educationPath(route.lang));
+    const toolLinks = toolMenuLinks(route.lang, tools);
+    if (toolLinks.length > 0 && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, educationPath(route.lang), toolLinks);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
       ...(assistant.on('agent.chat') ? { chatPages: chatPagesOf(assistant.value('agent.chat').pages) } : {}),

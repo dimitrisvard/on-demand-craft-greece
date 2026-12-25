@@ -1,6 +1,7 @@
 // Rows of the table drafts (roadmap WP 1.2). Every change of a stored draft is conditional on its status (and, for the
 // text, its version), so two writers never both win.
 
+import type { DraftDetail } from '../agents/cards/draft';
 import { OPEN_DRAFT_STATUSES, type DraftStatus } from '../../../shared/src/business/drafts';
 import type { Db, Filter } from '../db/postgrest';
 
@@ -29,7 +30,7 @@ export interface DraftRow {
   language: string | null;
   target: string | null;
   target_url: string | null;
-  details: Array<{ label: string; value: string }>;
+  details: DraftDetail[];
   meta: Record<string, unknown>;
   subject_type: string | null;
   subject_id: string | null;

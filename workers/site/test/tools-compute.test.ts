@@ -10,6 +10,43 @@ import {
   fit, FINE_STEPS_MM, GRADES, HOLE_GRADES, holeLimits_um, IT_UM, itFormula_um, MAIN_STEPS_MM, parseClass, SHAFT_GRADES, SHAFT_UM, shaftFormula_um, shaftLimits_um,
   stepMean_mm, type FitInput, type Grade, type HoleLetter, type ShaftLetter,
 } from '../../../middleware/tools/compute/iso286';
+import {
+  ANGLE_MIN, ANGLE_STEPS_MM, EDGE_MM, EDGE_STEPS_MM, FLAT_MM, FLAT_STEPS_MM, generalTolerance, LINEAR_MM, LINEAR_STEPS_MM, RUNOUT_MM, SQUARE_MM, SQUARE_STEPS_MM, SYMMETRY_MM,
+  type GeneralToleranceInput,
+} from '../../../middleware/tools/compute/iso2768';
+import { pressBrake, type PressBrakeInput } from '../../../middleware/tools/compute/pressBrake';
+import { ALUMINIUM, BEND_GRADES, bendRange_mm, minimumBendRadius, STEEL_MM, STEEL_STEPS_MM, type BendRadiusInput } from '../../../middleware/tools/compute/bendRadius';
+import { convertMm, GAUGE_MAX, GAUGE_MIN, GAUGE_SYSTEMS, gaugeInch, nearestFraction, type GaugeSystem } from '../../../middleware/tools/compute/gauge';
+import { N_GRADES, raOfRz, roughness } from '../../../middleware/tools/compute/roughness';
+import { cutting, type CuttingInput } from '../../../middleware/tools/compute/cutting';
+import { convertHardness, hardnessRange, type HardnessScale } from '../../../middleware/tools/compute/hardness';
+import { SCREW_SIZES, screwHole, type ScrewHoleInput } from '../../../middleware/tools/compute/screwHoles';
+import { STRENGTH_CLASSES, tighteningTorque, TORQUE_SIZES, type TorqueInput } from '../../../middleware/tools/compute/torque';
+import { EXPANSION, thermalExpansion, type ExpansionInput } from '../../../middleware/tools/compute/thermal';
+import { profileWeight, sectionArea_mm2, surfaceArea, type ProfileWeightInput, type SurfaceInput } from '../../../middleware/tools/compute/profiles';
+import { PIPE_SIZES, pipeThread, type PipeThreadInput } from '../../../middleware/tools/compute/pipeThread';
+import { dinToIso, FASTENERS } from '../../../middleware/tools/compute/dinIso';
+import { priceBreak, type PriceBreakInput } from '../../../middleware/tools/compute/priceBreak';
+import { priceRange, type PriceRangeInput } from '../../../middleware/tools/compute/priceRange';
+import materialsTable from '../../../middleware/tools/defs/materials-table';
+import type { PriceRate } from '../../../middleware/tools/rates';
+import generalFile from '../../../middleware/tools/expected/general-tolerances.json';
+import brakeFile from '../../../middleware/tools/expected/press-brake-force.json';
+import radiusFile from '../../../middleware/tools/expected/minimum-bend-radius.json';
+import gaugeFile from '../../../middleware/tools/expected/gauge-inch-converter.json';
+import roughnessFile from '../../../middleware/tools/expected/surface-roughness.json';
+import cuttingFile from '../../../middleware/tools/expected/cutting-speed.json';
+import hardnessFile from '../../../middleware/tools/expected/hardness-conversion.json';
+import holesFile from '../../../middleware/tools/expected/screw-holes.json';
+import torqueFile from '../../../middleware/tools/expected/tightening-torque.json';
+import thermalFile from '../../../middleware/tools/expected/thermal-expansion.json';
+import profileFile from '../../../middleware/tools/expected/bar-tube-weight.json';
+import pipeFile from '../../../middleware/tools/expected/pipe-threads.json';
+import surfaceFile from '../../../middleware/tools/expected/surface-area.json';
+import dinFile from '../../../middleware/tools/expected/din-iso-fasteners.json';
+import breakFile from '../../../middleware/tools/expected/price-break.json';
+import materialsFile from '../../../middleware/tools/expected/materials-table.json';
+import rangeFile from '../../../middleware/tools/expected/price-range.json';
 import bend from '../../../middleware/tools/expected/bend-allowance.json';
 import weight from '../../../middleware/tools/expected/sheet-weight.json';
 import laser from '../../../middleware/tools/expected/laser-cutting-cost.json';
@@ -63,6 +100,89 @@ describe('expected values', () => {
   it('fits and tolerances', () => {
     expect(fits.cases.length).toBeGreaterThan(370);
     check(fits as unknown as File, (c) => (c.fn === 'fit' ? fit(c.input as unknown as FitInput) : limits(c.fn!, c.input)));
+  });
+
+  const as = <T,>(c: Case): T => c.input as unknown as T;
+  const RUNS: Array<[unknown, (c: Case) => object | null]> = [
+    [generalFile, (c) => generalTolerance(as<GeneralToleranceInput>(c))],
+    [brakeFile, (c) => pressBrake(as<PressBrakeInput>(c))],
+    [radiusFile, (c) => minimumBendRadius(as<BendRadiusInput>(c))],
+    [gaugeFile, (c) => {
+      if ('length_mm' in c.input) return convertMm(as<{ length_mm: number }>(c).length_mm);
+      const inch = gaugeInch(as<{ gauge_system: GaugeSystem }>(c).gauge_system, as<{ gauge: number }>(c).gauge);
+      return inch === null ? null : { inch };
+    }],
+    [roughnessFile, (c) => ('rz_um' in c.input ? raOfRz(as<{ rz_um: number }>(c).rz_um) : roughness(as<{ ra_um: number }>(c).ra_um))],
+    [cuttingFile, (c) => cutting(as<CuttingInput>(c))],
+    [hardnessFile, (c) => convertHardness(as<{ scale: HardnessScale }>(c).scale, as<{ value: number }>(c).value)],
+    [holesFile, (c) => screwHole(as<ScrewHoleInput>(c))],
+    [torqueFile, (c) => tighteningTorque(as<TorqueInput>(c))],
+    [thermalFile, (c) => ('material' in c.input ? { alpha_um_m_k: EXPANSION[as<{ material: string }>(c).material] } : thermalExpansion(as<ExpansionInput>(c)))],
+    [profileFile, (c) => profileWeight(as<ProfileWeightInput>(c))],
+    [pipeFile, (c) => pipeThread(as<PipeThreadInput>(c))],
+    [surfaceFile, (c) => surfaceArea(as<SurfaceInput>(c))],
+    [dinFile, (c) => dinToIso(as<{ din: string }>(c))],
+    [breakFile, (c) => priceBreak(as<PriceBreakInput>(c))],
+    [materialsFile, (c) => materialsTable.compute(as<{ material: string }>(c), [])],
+    [rangeFile, (c) => priceRange(as<PriceRangeInput>(c), rangeFile.rates as PriceRate[])],
+  ];
+  it.each(RUNS.map(([file, run]) => [(file as File).tool, file as File, run] as const))('%s', (_, file, run) => check(file, run));
+
+  it('a material without a density or a counterpart in another system shows nothing instead of a guess', () => {
+    for (const c of materialsFile.cases as unknown as Case[]) {
+      if (!c.expected) continue;
+      const got = materialsTable.compute(c.input as { material: string }, [])!;
+      for (const field of ['number', 'aisi', 'jis', 'density_g_cm3']) expect(field in got, `${c.input.material} ${field}`).toBe(field in c.expected);
+    }
+  });
+});
+
+describe('every printed table value has a case with its source', () => {
+  // Without a case for each cell a typing error in a table would go live unnoticed.
+  type Row = Array<number | null>;
+  const cell = (file: unknown, input: Record<string, unknown>, size: string, above: number, to: number, field: string, value: number | null): boolean =>
+    (file as File).cases.some((c) => Object.entries(input).every(([k, v]) => c.input[k] === v) && (c.input[size] as number) > above && (c.input[size] as number) <= to
+      && (value === null ? c.expected === null : c.expected !== null && c.expected[field] === value));
+
+  it('bend radii: 64 of steel, 19 steps of aluminium', () => {
+    const open: string[] = [];
+    let count = 0;
+    for (const [grade, rows] of Object.entries(STEEL_MM)) for (const [direction, radii] of Object.entries(rows)) radii.forEach((r, k) => {
+      count += 1;
+      if (!cell(radiusFile, { grade, direction }, 'thickness_mm', STEEL_STEPS_MM[k - 1] ?? 1, STEEL_STEPS_MM[k], 'min_radius_mm', r)) open.push(`${grade} ${direction} ${STEEL_STEPS_MM[k]}`);
+    });
+    for (const [grade, { above_mm, steps }] of Object.entries(ALUMINIUM)) steps.forEach(([to], k) => {
+      count += 1;
+      const above = steps[k - 1]?.[0] ?? above_mm;
+      if (!(radiusFile as unknown as File).cases.some((c) => c.expected && c.input.grade === grade && (c.input.thickness_mm as number) > above && (c.input.thickness_mm as number) <= to)) open.push(`${grade} ${to}`);
+    });
+    expect(open).toEqual([]);
+    expect(count).toBe(83);
+  });
+
+  it('gauges: 28 numbers in three systems', () => {
+    for (const gauge_system of GAUGE_SYSTEMS) for (let gauge = GAUGE_MIN; gauge <= GAUGE_MAX; gauge += 1) {
+      expect((gaugeFile as unknown as File).cases.some((c) => c.expected && c.input.gauge_system === gauge_system && c.input.gauge === gauge), `${gauge_system} ${gauge}`).toBe(true);
+    }
+  });
+
+  it('ISO 2768', () => {
+    const open: string[] = [];
+    const table = (key: string, field: string, steps: readonly number[], rows: Readonly<Record<string, Readonly<Row>>>) => {
+      for (const [cls, row] of Object.entries(rows)) row.forEach((value, k) => {
+        // Class v has no length tolerance up to 3 mm, so the page gives no answer there and never prints this edge value.
+        const want = field === 'edge_tolerance_mm' && cls === 'v' && k === 0 ? null : value;
+        if (!cell(generalFile, { [key]: cls }, 'nominal_mm', steps[k - 1] ?? 0.5, steps[k], field, want)) open.push(`${field} ${cls} ${steps[k]}`);
+      });
+    };
+    table('linear_class', 'linear_tolerance_mm', LINEAR_STEPS_MM, LINEAR_MM);
+    table('linear_class', 'edge_tolerance_mm', EDGE_STEPS_MM, EDGE_MM);
+    table('linear_class', 'angle_tolerance_min', ANGLE_STEPS_MM, ANGLE_MIN);
+    table('geometric_class', 'flatness_mm', FLAT_STEPS_MM, FLAT_MM);
+    table('geometric_class', 'perpendicularity_mm', SQUARE_STEPS_MM, SQUARE_MM);
+    table('geometric_class', 'symmetry_mm', SQUARE_STEPS_MM, SYMMETRY_MM);
+    table('geometric_class', 'runout_mm', [3000], Object.fromEntries(Object.entries(RUNOUT_MM).map(([cls, value]) => [cls, [value]])));
+    expect(open).toEqual([]);
   });
 });
 
@@ -126,5 +246,65 @@ describe('inputs out of range', () => {
     expect(sheetWeight({ length_mm: 10, width_mm: 10, thickness_mm: 1, density_g_cm3: 7.85, quantity_pcs: 1.5 })).toBeNull();
     expect(thread({ nominal_diameter_mm: 10, pitch_mm: 0.9 })).toBeNull();
     expect(THREADS.every((t) => t.pitches_mm.every((p, i, all) => i === 0 || p < all[i - 1]))).toBe(true);
+  });
+});
+
+describe('tables of the later calculators', () => {
+  it('ISO 2768 answers at every step end and just above it', () => {
+    const at = (nominal_mm: number) => generalTolerance({ nominal_mm, linear_class: 'c', geometric_class: 'L' })?.linear_tolerance_mm;
+    expect([0.5, 3, 3.001, 6, 6.001, 30, 30.001, 120, 120.001, 400, 400.001, 1000, 1000.001, 2000, 2000.001, 4000, 4000.001].map(at))
+      .toEqual([0.2, 0.2, 0.3, 0.3, 0.5, 0.5, 0.8, 0.8, 1.2, 1.2, 2, 2, 3, 3, 4, 4, undefined]);
+  });
+
+  it('a bend radius never gets smaller with the thickness, and the ends of every table are kept', () => {
+    for (const grade of BEND_GRADES) {
+      const r = bendRange_mm(grade)!;
+      expect(minimumBendRadius({ grade, thickness_mm: r.above })).toBeNull();
+      expect(minimumBendRadius({ grade, thickness_mm: r.to })).not.toBeNull();
+      let last = 0;
+      for (let t = r.above + 0.1; t <= r.to; t += 0.1) {
+        const got = minimumBendRadius({ grade, thickness_mm: Math.round(t * 10) / 10 })!.min_radius_mm;
+        expect(got, `${grade} ${t}`).toBeGreaterThanOrEqual(last - 1e-9);
+        last = got;
+      }
+    }
+  });
+
+  it('units there and back: inch, fraction, hardness, roughness', () => {
+    for (const mm of [0.5, 1, 12.7, 19.05, 1000]) expect(convertMm(mm)!.inch * 25.4).toBeCloseTo(mm, 9);
+    expect([0.3, 0.5, 0.999, 1.015625, 0.001].map((x) => nearestFraction(x).text)).toEqual(['19/64', '1/2', '1', '1 1/64', '0']);
+    for (const scale of ['hb', 'hrb', 'hrc', 'rm'] as const) {
+      const { low, high } = hardnessRange(scale);
+      for (let k = 0; k <= 20; k += 1) {
+        const value = low + ((high - low) * k) / 20;
+        expect(convertHardness('hv', convertHardness(scale, value)!.hv)![scale]).toBeCloseTo(value, 6);
+      }
+    }
+    for (const g of N_GRADES) {
+      const r = roughness(g.ra_um)!;
+      expect(raOfRz(r.rz_low_um).high_um).toBeCloseTo(g.ra_um, 9);
+      expect(raOfRz(r.rz_high_um).low_um).toBeCloseTo(g.ra_um, 9);
+    }
+  });
+
+  it('screws: every size has a rising clearance hole, and the torque rises with class, friction and size', () => {
+    for (const x of SCREW_SIZES) expect(x.d_mm < x.holes_mm[0] && x.holes_mm[0] < x.holes_mm[1] && x.holes_mm[1] < x.holes_mm[2] && x.holes_mm[2] < x.counterbore_mm[0], `M${x.d_mm}`).toBe(true);
+    let last = 0;
+    for (const d of TORQUE_SIZES) {
+      const m = STRENGTH_CLASSES.map((c) => tighteningTorque({ nominal_diameter_mm: d, strength_class: c, friction: 0.12 })!.torque_nm);
+      expect(m[0] > last && m[1] > m[0] && m[2] > m[1], `M${d}`).toBe(true);
+      expect(tighteningTorque({ nominal_diameter_mm: d, strength_class: '8.8', friction: 0.2 })!.torque_nm).toBeGreaterThan(m[0]);
+      last = m[0];
+    }
+  });
+
+  it('a tube with the thickest wall weighs almost what the bar weighs', () => {
+    expect(sectionArea_mm2({ shape: 'round_tube', size_a_mm: 20, wall_mm: 9.9999 })).toBeCloseTo(sectionArea_mm2({ shape: 'round_bar', size_a_mm: 20 })!, 4);
+    expect(sectionArea_mm2({ shape: 'rect_tube', size_a_mm: 40, size_b_mm: 20, wall_mm: 9.9999 })).toBeCloseTo(800, 2);
+  });
+
+  it('no size or number stands twice', () => {
+    expect(new Set(PIPE_SIZES.map((x) => x.size)).size).toBe(PIPE_SIZES.length);
+    expect(new Set(FASTENERS.map((x) => x.din)).size).toBe(FASTENERS.length);
   });
 });

@@ -273,9 +273,10 @@ interface MasterRow {
   translation_id: string | null;
   featured_image: string | null;
   featured_image_alt: string | null;
+  status: string;
 }
 
-const MASTER_COLUMNS = 'id,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt';
+const MASTER_COLUMNS = 'id,title,slug,content,excerpt,meta_title,meta_description,translation_id,featured_image,featured_image_alt,status';
 
 export interface LanguageDetail {
   success: boolean;
@@ -347,6 +348,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
     const db = dbOf(fc);
     const [row] = await db.select<StoredArticle>('articles', { columns: 'id,language,slug,status,content,updated_at', filters: [['id', 'eq', id.toLowerCase()]] });
     if (!row) return jsonResponse(404, { error: 'Article not found' });
+    if (patch.status === 'published' && row.status !== 'published') patch.published_at = fc.now().toISOString();
     const saved = await saveArticleFields(db, row, patch, { changeSet: `editor-${fc.now().toISOString()}`, relinkChangeSet: manualChangeSet, tablesEdited: tables_edited === true });
     if (!saved.ok) {
       if (saved.code === 'tables_removed') {
@@ -761,7 +763,7 @@ export function createContentFunctions(deps: ContentFnDeps = {}): {
         }
       }
       try {
-        await db.update('articles', { status: 'published' }, { filters: [['id', 'eq', master.id]] });
+        await db.update('articles', { status: 'published', ...(master.status === 'published' ? {} : { published_at: fc.now().toISOString() }) }, { filters: [['id', 'eq', master.id]] });
       } catch (e) {
         if (!(e instanceof DbError) || e.status >= 500) throw e;
       }

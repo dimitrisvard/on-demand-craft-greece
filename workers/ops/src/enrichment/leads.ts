@@ -24,6 +24,7 @@
 
 import { companyDomain, domainKind } from '../../../shared/src/business/company-domain';
 import type { BusinessEventType } from '../../../shared/src/business/events';
+import { docOfPart } from '../../../shared/src/business/quality-docs';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
@@ -131,7 +132,7 @@ const named = (v: unknown): boolean => filled(v) && !/^\s*not[- ]sure\b/i.test(v
  * with confidence 0.
  */
 export function factsOfParts(raw: unknown): Pick<LeadFacts, 'files' | 'quantity' | 'specified'> {
-  const parts = Array.isArray(raw) ? raw.filter(isObject) : [];
+  const parts = Array.isArray(raw) ? raw.filter(isObject).filter((p) => docOfPart(p) === null) : [];
   if (parts.length === 0) return { files: null, quantity: null, specified: null };
   let files: boolean | null = null;
   let quantity: number | null = null;

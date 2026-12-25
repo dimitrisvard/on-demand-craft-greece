@@ -1338,6 +1338,7 @@
   "mh_nav_blog": "Blog",
   "mh_nav_education": "Formação",
   "mh_nav_tools": "Calculadoras",
+  "mh_nav_drawing_check": "Verificação de desenhos",
   "mh_nav_about": "Sobre nós",
   "mh_nav_our_work": "Trabalhos",
   "mh_nav_contact": "Contacto",
@@ -2276,5 +2277,12 @@
   "mh_q_photo_no_preview": "O seu navegador não consegue mostrar esta fotografia. Está anexada e será enviada.",
   "mh_q_photo_busy": "A preparar a sua fotografia",
   "mh_q_photo_refused": "{{name}}: não conseguimos ler este ficheiro como fotografia. Envie-o em JPG ou PNG.",
-  "mh_pc_preview_photo": "Pré-visualização"
+  "mh_pc_preview_photo": "Pré-visualização",
+  "mh_qdoc_title": "Documentos de qualidade",
+  "mh_qdoc_hint": "Assinale o que precisa. Cada documento tem o seu próprio preço no orçamento.",
+  "mh_qdoc_dimensional_report": "Relatório dimensional com fotografias",
+  "mh_qdoc_material_certificate": "Documento do material emitido pelo fornecedor do material",
+  "mh_qdoc_certificate_of_conformance": "Declaração de que as peças correspondem à encomenda",
+  "mh_qdoc_first_article_inspection": "Relatório de inspeção da primeira peça",
+  "mh_qdoc_scope": "Para toda a encomenda"
 }

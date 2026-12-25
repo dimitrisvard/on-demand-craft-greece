@@ -2,10 +2,15 @@ import { DEFAULT_IMAGE, SITE_BASE, type Lang, type ParsedRoute } from '../types'
 import { t } from '../i18n';
 import { breadcrumbSchema, itemListSchema } from '../schema';
 import { localizedPath } from '../slugs';
-import type { AreaRate } from '../tools/compute/laserCost';
+import { drawingCheckText } from '../drawing-check/i18n';
+import { drawingCheckPath } from '../drawing-check/slugs';
+import { drawingCheckLink } from '../drawing-check/view';
 import { toolsText } from '../tools/i18n';
-import { toolsIndexPath, type ToolId } from '../tools/slugs';
-import { printInput, runTool, toolsIndexView, toolView, fieldLabel, type ChartView, type SiteWords, type ToolLink } from '../tools/view';
+import { articleTool } from '../tools/articles';
+import type { ToolRate } from '../tools/rates';
+import { TOOLS } from '../tools/registry';
+import { toolPath, toolsIndexPath, type ToolId } from '../tools/slugs';
+import { activeInputs, printInput, runTool, toolsIndexView, toolView, fieldLabel, type ChartView, type SiteWords, type ToolLink } from '../tools/view';
 import { escapeHtml, renderBreadcrumbs, renderFooterLinks } from './common';
 import { materialHreflang, type MaterialRender } from './materials';
 
@@ -16,7 +21,9 @@ import { materialHreflang, type MaterialRender } from './materials';
  */
 export interface LiveTools {
   live: readonly ToolId[];
-  rates: readonly AreaRate[];
+  rates: readonly ToolRate[];
+  /** The free drawing check (roadmap WP 10.1) is live: it is listed with the calculators. */
+  drawingCheck?: boolean;
 }
 
 const e = escapeHtml;
@@ -65,7 +72,7 @@ ${renderBreadcrumbs(lang, view.crumbs)}
     <h1>${e(view.h1)}</h1>
     <p>${e(view.lead)}</p>
   </header>
-${section('calculators', ui.indexList, toolList(view.tools))}
+${section('calculators', ui.indexList, toolList([...view.tools, ...(tools.drawingCheck ? [drawingCheckLink(lang, drawingCheckText(lang))] : [])]))}
 ${ctaBlock(lang, ui.ctaTitle, ui.ctaText, ui.contact)}
 ${renderFooterLinks(lang)}
 `,
@@ -77,14 +84,14 @@ ${renderFooterLinks(lang)}
 }
 
 export function renderToolDetail(id: ToolId, lang: Lang, tools: LiveTools): MaterialRender | null {
-  const view = toolView(id, lang, toolsText(lang), tools.live, tools.rates, siteWords(lang));
+  const view = toolView(TOOLS[id], lang, toolsText(lang), tools.live, tools.rates, siteWords(lang));
   if (!view) return null;
   const { text, def } = view;
   const ui = text.ui;
-  const result = runTool(id, view.values, tools.rates, text, lang) ?? [];
+  const result = runTool(def, view.values, tools.rates, text, lang) ?? [];
   const blocks = [
-    section('values', ui.inputs, definitions(def.inputs.map((i) => [fieldLabel(text, i.id), printInput(def, i.id, view.values, text, lang)]))),
-    section('result', ui.result, `${definitions(result.map((r) => [r.label, r.value]))}${id === 'laser-cutting-cost' ? `
+    section('values', ui.inputs, definitions(activeInputs(def, view.values).map((i) => [fieldLabel(text, i.id), printInput(def, i.id, view.values, text, lang)]))),
+    section('result', ui.result, `${definitions(result.map((r) => [r.label, r.value]))}${def.notOffer ? `
     <p>${e(ui.notOffer)}</p>` : ''}
     <p><a href="${localizedPath(lang, 'quote')}">${e(ui.quote)}</a></p>`),
     section('formula', ui.formula, `    <ul>
@@ -126,12 +133,26 @@ export function renderToolRoute(route: ParsedRoute, tools: LiveTools): MaterialR
   return null;
 }
 
-/** The menu link "Calculators" after the Education link of the page's link list; the body unchanged when that link
- *  is not in it. Only called while a tool is live. */
-export function withToolsLink(bodyHtml: string, lang: Lang, educationHref: string): string {
+/** The link below an article to the calculator of its topic; null while that calculator is not live. */
+export function articleToolLink(lang: Lang, translationId: string | null | undefined, live: readonly ToolId[]): { label: string; name: string; href: string } | null {
+  const id = articleTool(translationId, live);
+  if (!id) return null;
+  const text = toolsText(lang);
+  return { label: text.ui.article, name: text.tools[id].name, href: toolPath(lang, id) };
+}
+
+/** Menu links of the tools that are live: the calculators, then the free drawing check. */
+export const toolMenuLinks = (lang: Lang, tools: LiveTools): Array<{ href: string; label: string }> => [
+  ...(tools.live.length > 0 ? [{ href: toolsIndexPath(lang), label: toolsText(lang).ui.nav }] : []),
+  ...(tools.drawingCheck ? [{ href: drawingCheckPath(lang), label: drawingCheckText(lang).ui.nav }] : []),
+];
+
+/** The links after the Education link of the page's link list; the body unchanged when that link is not in it. Only
+ *  called while a tool is live. */
+export function withMenuLinks(bodyHtml: string, educationHref: string, links: ReadonlyArray<{ href: string; label: string }>): string {
   const at = bodyHtml.lastIndexOf(`        <li><a href="${educationHref}"`);
   const end = at < 0 ? -1 : bodyHtml.indexOf('</li>\n', at);
   if (end < 0) return bodyHtml;
   const cut = end + '</li>\n'.length;
-  return `${bodyHtml.slice(0, cut)}        <li><a href="${toolsIndexPath(lang)}">${e(toolsText(lang).ui.nav)}</a></li>\n${bodyHtml.slice(cut)}`;
+  return `${bodyHtml.slice(0, cut)}${links.map((x) => `        <li><a href="${x.href}">${e(x.label)}</a></li>\n`).join('')}${bodyHtml.slice(cut)}`;
 }

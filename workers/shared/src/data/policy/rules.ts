@@ -271,6 +271,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   order_reviews: SERVER,
   // Roadmap WP 7.6: rates of the public cost estimates (server only; the site hands out the ones that are active).
   public_estimate_rules: SERVER,
+  // Roadmap WP 7.3: which article was used for social drafts in which format (server only).
+  social_stories: SERVER,
   // Roadmap WP 6.4: company look-ups by domain, their count and the lead scores (server only).
   company_profiles: SERVER,
   company_lookups: SERVER,
@@ -289,6 +291,12 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   nda_requests: STAFF_READ,
   // Roadmap WP 3.3: suggested questions per article (visitors get them through GET /api/chat).
   article_questions: SERVER,
+  // Roadmap WP 6.2: companies that got a first mail and domains nobody writes to again (server only).
+  outreach_prospects: SERVER,
+  outreach_suppressions: SERVER,
+  // Roadmap WP 10.1: free drawing checks and the mails with their results, one day long (server only).
+  drawing_checks: SERVER,
+  drawing_check_mails: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

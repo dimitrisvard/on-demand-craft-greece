@@ -18,7 +18,7 @@ export const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile
 export const TURNSTILE_HEADER = 'X-Turnstile-Token';
 export const TOKEN_WAIT_MS = 30_000;
 
-export type TurnstileAction = 'contact' | 'quote' | 'chat';
+export type TurnstileAction = 'contact' | 'quote' | 'chat' | 'drawing_check';
 
 export interface TurnstileRenderOptions {
   sitekey: string;
