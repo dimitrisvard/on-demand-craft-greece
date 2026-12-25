@@ -91,6 +91,11 @@ describe('look-up', () => {
     expect(calls).toHaveLength(0);
   });
 
+  it('an applicant of the supplier enquiry form is no partner', async () => {
+    await db.insert('production_partners', { company_name: 'P', contact_name: 'C', email: 'office@partner.example', active: false, status: 'applicant' });
+    expect((await look('partner.example')).state).toBe('found');
+  });
+
   it.each([['found', () => json(ORG)], ['not_found', () => json({ organization: null })]])('%s is kept for 90 days, then asked again', async (state, a) => {
     answer = a;
     await look();

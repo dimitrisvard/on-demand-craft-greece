@@ -23,6 +23,8 @@
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
 import { readSiteFlags } from '../site-flags';
+import { readWhatsapp, whatsappHead } from '../whatsapp';
+import { withWhatsappBlock } from '../../../../middleware/renderers/whatsappBlock';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
@@ -51,6 +53,9 @@ import { bendData } from '../../../../middleware/bend-data/source';
 import { renderBendData } from '../../../../middleware/renderers/bendData';
 import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
 import { renderReplacementParts } from '../../../../middleware/renderers/replacementParts';
+import { renderSupplierForm } from '../../../../middleware/renderers/supplierForm';
+import { supplierFormText } from '../../../../middleware/supplier-form/i18n';
+import { supplierFormPath } from '../../../../middleware/supplier-form/slugs';
 import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
@@ -70,6 +75,7 @@ import { isClientRoute } from './clientRoutes';
 import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
+import { supplierFormHead, supplierFormOn } from '../supplier-form';
 import { callHead, readCallOffer, withMicrophone } from '../call-offer';
 import { withCallBlock } from '../../../../middleware/renderers/callBlock';
 import { readTools, toolsHead } from '../tools';
@@ -239,9 +245,12 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
     // The website assistant (roadmap WP 3.3) likewise: a tag in the head while its switch is on, else nothing.
     // And what the call button offers (roadmap WP 5.2): null while site.call_button is off.
-    const [shell, tools, assistant, call] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readCallOffer(env, url)]);
+    // And the number of the WhatsApp link (roadmap WP 9.1): null while site.whatsapp_link is off.
+    const [shell, tools, assistant, call, whatsapp] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readCallOffer(env, url), readWhatsapp(env, url)]);
     if (!shell) return null;
     const originalHtml = shell.html;
+    // The footer link and the page of the supplier enquiry form (roadmap WP 9.5), only while its switch is on.
+    const suppliers = supplierFormOn(tools.supplierForm, env, url);
 
     let meta: PageMeta;
     let canonicalPath: string;
@@ -513,6 +522,25 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         break;
       }
 
+      case 'supplier-form': {
+        // Supplier enquiry form (roadmap WP 9.5): never indexed. Off = 404, after a failed read 503, as above.
+        if (!suppliers) {
+          const missing = notFoundResponse(shell, route.lang);
+          if (!tools.failed) return missing;
+          missing.headers.set('Retry-After', '120');
+          missing.headers.set('Cache-Control', 'no-store');
+          return new Response(missing.body, { status: 503, headers: missing.headers });
+        }
+        const rendered = renderSupplierForm(route.lang);
+        meta = rendered.meta;
+        canonicalPath = rendered.canonicalPath;
+        hreflangTags = rendered.hreflangTags;
+        bodyHtml = rendered.bodyHtml;
+        jsonLdBlocks = rendered.jsonLd;
+        robots = rendered.robots;
+        break;
+      }
+
       case 'service-sub': {
         // Service sub-pages: static, from middleware/data/serviceSubs.ts and the language files (no Supabase lookup).
         const rendered = renderServiceSubRoute(route);
@@ -632,14 +660,16 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
     const toolLinks = toolMenuLinks(route.lang, tools);
     if (toolLinks.length > 0 && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, educationPath(route.lang), toolLinks);
+    if (suppliers && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, localizedPath(route.lang, 'contact'), [{ href: supplierFormPath(route.lang), label: supplierFormText(route.lang).ui.nav }]);
     if (call && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withCallBlock(bodyHtml, route.lang, call);
+    if (whatsapp && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withWhatsappBlock(bodyHtml, route.lang, whatsapp);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
       ...(assistant.on('agent.chat') ? { chatPages: chatPagesOf(assistant.value('agent.chat').pages) } : {}),
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).
-    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + callHead(call);
+    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + callHead(call) + whatsappHead(whatsapp) + (suppliers ? supplierFormHead : '');
     const rules = route.type === 'bend-data' && tools.bendData ? `  <meta name="mh-bend-rules" content="${escapeHtml(JSON.stringify(bendData()))}" />\n` : '';
     if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}${rules}  </head>`);
 

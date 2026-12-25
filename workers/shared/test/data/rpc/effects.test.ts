@@ -201,6 +201,14 @@ describe('retention', () => {
     expect(w.rows('assistant_requests').map((r) => r.content_key)).toEqual(['new']);
   });
 
+  it('the purge clears the excerpts of model answers after 90 days and deletes the rows after 13 months (roadmap WP 9.3)', async () => {
+    const { w } = world();
+    const row = (question_id: string, days: number) => ({ iso_week: '2026-W01', question_id, language: 'en', try_no: 1, tries: 1, model: 'm', named: false, excerpt: 'text', created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('ai_visibility_answers', [row('gone', 400), row('old', 91), row('new', 89)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('ai_visibility_answers').map((r) => [r.question_id, r.excerpt])).toEqual([['old', null], ['new', 'text']]);
+  });
+
   it('the purge deletes search figures after 6 months and used sign-ins after one (roadmap WP 7.2)', async () => {
     const { w } = world();
     const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();

@@ -47,10 +47,13 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
 | 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | 25 Dec, ops `66eba98c` |
 | 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
-| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | |
+| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | 25 Dec, ops `bc58eab9` |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
+| 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
 | 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | 25 Dec, ops `66eba98c` |
+| 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | |
+| 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
 | 51 | WP 11 Closing checks | partial: part A done (claims, private repository, leftovers); points 1, 2, 4 and 5 come when all packages are in | |
@@ -432,6 +435,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   addresses and control signs taken out, parts that fit the site's limit of 64 KB.
 - **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
   parallel and which do not).
+- **Is a company named in a text?** (WP 9.3) `namesUs()` in `workers/ops/src/ai-visibility/match.ts` knows our name and address as whole words; `cleanName()` makes a company name
+  from model output fit to be stored. A new buyer question: one entry in `questions.json` there, with a new id.
+- **Link to a chat of another service** (WP 9.1): `whatsappHref(number, text)` and `whatsappNumber()` in `workers/shared/src/business/whatsapp.ts`. A page reads the number from
+  a `<meta>` in the head that only the Worker writes (`workers/site/src/whatsapp.ts`, `src/lib/whatsapp.ts`): no request, and no shift while the page loads. Without the tag, on a page the Worker did
+  not render (no `#seo-content`), `useWhatsappNumber()` asks `/api/site-flags`: copy this for anything that must also appear after an in-app change from sign-in or a portal.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 - **Quote tool for AI assistants (WP 9.2):** values, texts and the tool definition in `workers/shared/src/business/assistant-quote.ts`; protocol in
   `workers/site/src/api/assistant-mcp.ts`; limits and storing in `workers/ops/src/assistant-quote/`. It shares nothing with the staff MCP (`workers/ops/src/mcp/`).
@@ -482,6 +490,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Target price** (WP 9.4, `quote.target_price`): table `rfq_target_prices`, staff read, written by `create_public_rfq` only. `targetPriceText()`,
   `parseAmount(typed, lang)` in `workers/shared/src/business/target-price.ts`. `rpc/target-price.test.ts` lists the files that may name it: no pricing, draft or partner file.
 
+- **Partners and applicants (WP 9.5):** `production_partners` also holds companies that only sent the supplier form: `status` = `applicant`, and a database check
+  keeps them inactive. **Every new reader of the table must ask for `status` = `partner`.** Readers today: `db/repos/partners.ts` (hand-off, cost links),
+  `partner-auth.ts`, `auth/{signup,link,access-link}.ts`, `enrichment/companies.ts`, `mcp/tools/orders.ts`, the needs of `quote.partner_cost_link`, partner ids and
+  rules in `data/policy/{context,rules}.ts` (every browser read, and no order may name an applicant). Two differ on purpose: `outreach/suppression.ts` leaves an applicant
+  out as a contact, and the file gate of the site (`auth/db.ts`) asks for active partners. Test: `workers/ops/test/supplier-enquiries/`.
+- Text for a name that may land in a spreadsheet: `cleanName()`; a web address from a stranger: `cleanWebsite()` (`business/supplier-enquiry.ts`).
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -519,8 +534,84 @@ What visitors can see without a switch; newest last.
   "tender found" messages can follow: at most 3 a scan as before and **new: 10 a day (UTC) over all countries**, counted by the messages
   (`tenders.alerted_at`). No model reads them.
 - WP 9.4: `/quote/shared` answers the English 404 page for every method while `portal.quote_share` is off, also if `seo.strict_404` were off.
+- Header on a phone (found with WP 9.1, PLAN WP 11 point 4): the logo becomes a little narrower where the word on the quote button is long. Before, the
+  button covered the end of the logo at 390 px: 23 px in Italian, 1 to 2 px in German and French. In Spanish and Dutch the logo is about 4 px narrower too. From 640 px nothing changes; below 390 px more languages get the narrower logo.
+- WP 9.5 (staff only): Suppliers has a button "Enquiries from the website"; the list is empty while the form is off.
 
 ## Entries
+
+### WP 9.1, WP 9.3 and WP 9.5 landed after WP 9.4 and WP 11 part A
+
+What holds only together:
+
+- **On a phone with every switch on** (PLAN WP 11 point 4; Chromium at 390 and 1280 px, 14 languages, built site with a stubbed server): call button, WhatsApp sign,
+  sign-in, logo, quote button and menu stand side by side; the panel of the call button, the menu and the chat window lie over the page and can be closed. The quote card is
+  for wide screens only and takes turns with the chat button. Two things were found and corrected: the quote button lay on the logo (see "Unflagged public changes"), and at the
+  end of a page the chat button lay on the language menu of the footer. The footer has more room there now, only while that button is on the page.
+- **One rule for numbers:** `phoneNumber()` in `workers/shared/src/business/phone-number.ts`; call button, telephone assistant and WhatsApp link use it.
+- **Applicants (9.5)** against the readers that came since: customer area (8.1), purchase terms (8.2), radar (10.3), quote tool (9.2) and shared quotes (9.4) do not read
+  `production_partners`; all others ask for `status` = `partner`.
+- **Weekly report:** the SQL spot check had six SELECTs in one UNION after the merge, and D1 refuses that. It is grouped again, ran on a local D1, and a test counts them now.
+- **Contact page:** call button, then e-mail, telephone and address, then WhatsApp; the supplier link stands in the footer only.
+- **Test of long mail texts** in `send-user-email.test.ts` compares computing times instead of the clock.
+- **Owner steps** are C47 (9.1), C48 (9.3) and C49 (9.5). **Migrations** follow those of WP 9.4: 0387 to 0391. **Deploy:** pending; ops first, then site.
+
+### WP 9.5 Supplier enquiry form
+
+- **Page** in 14 languages (`/en/supplier-enquiry`, own slug each), `noindex`, in no sitemap or menu, linked from the footer only. It says "direct manufacturer"
+  as every page does and never "partner" (D-2); no promise of orders, no conditions. Only on our own host, not on a tenant's domain.
+- **Flag** `site.supplier_form`, off: page 404 in every language, other pages the same byte for byte, `POST /api/supplier-enquiry` as an unknown address. After a failed
+  read of the flag the page answers 503. Limits in its value: 3 a day per visitor, 50 a day in total.
+- **Endpoint:** origin, burst limit, Turnstile, 16 KB, honeypot, fields. An e-mail address we know (partner or applicant) changes nothing
+  and gets the answer of a new one. A known domain or website keeps nobody out, because nobody has checked it: staff see "Possible duplicate" with the names
+  (`business/supplier-same.ts`; social networks and website builders name no company). **No confirmation mail:** the address is not proven, and we must not write to strangers. At most one message a day to the owner, without
+  content, sent after the answer. No file upload.
+- **An applicant is no partner:** see "Partners and applicants" in the Map; each path has a test.
+- **Review** under Suppliers → Enquiries from the website, staff only: accept, reject, delete, and "Make partner" as a second step with the fields and password of "Add
+  New Partner" and a tick that somebody was in touch. Certificates show as "claimed, not checked". No button sends a mail.
+- **Retention:** 12 months after the decision or, undecided, after arrival; a job every 10 minutes, also with the form off. Privacy text: `drafts/privacy-supplier-form.md`.
+- **Weekly report:** three counts once there is an enquiry. No model, MCP tool or export reads the enquiries.
+- **Migrations:** the table change and the flag of WP 9.5. **Owner:** C49. **Deploy:** pending; ops first, then site.
+- **Checked:** unit and data tests of ops, shared, site and React; Chromium at 390 and 1280 px in 14 languages without overflow (server and data were stand-ins; Turnstile did not
+  run). Screenshots `wp-9-5-*`. **Not checked:** a real enquiry through Turnstile and both Workers; the translations by native speakers.
+
+### WP 9.3 AI-visibility tracker
+
+- **Changed:** inline job `ai-visibility`, Mondays 04:25 UTC: 12 neutral buyer questions (en, de, fr, it; `ai-visibility/questions.json`), each asked twice, through the AI
+  Gateway with the model of the route `extract`. Each answer is one row in `ai_visibility_answers`: week, question, try, model, named or not, our place in the list,
+  cleaned names of other companies, an excerpt of at most 300 characters; telephone numbers and mail addresses are removed from both.
+- **One line in the Monday brief** (section Content): "3 of 24 (13 %), best place 2, asked <date>, model <name>". When answers are missing (cap, time, refusals) it says "incomplete: 24 answers planned", because the
+  mix of questions is another one then. It is absent while the switch is off or without an answer of the last 8 days.
+- **What it measures:** what the model has learned about us, not what ChatGPT or Google show today. Answers vary, so the line is a share, not a proof.
+- **No web search:** the search tool of the provider costs 10 USD per 1,000 searches plus tokens (its documentation, read 25 Dec) and does not work together with the
+  structured answers of our gateway client. Nothing depends on Gemini.
+- **Exact name only:** "Microns Hub", "MicronsHub", `micronshub.eu`; not "micron", "5 microns", "Micron Hub" or `micronshub.com`. A test makes sure that neither a question nor the prompt names us.
+- **Limits:** 1 to 5 tries, at most 60 calls a week, 8 minutes, 1 USD a month (WP 1.3; the cost of the running job counts too). A refused access or a spent budget ends the run.
+- **Retention:** excerpts are cleared after 90 days, rows deleted after 13 months (`agent_retention_purge`). Runs and logs hold counts and codes only.
+- **Checked:** tests of the matching, the job on the migrated schema with a scripted model, cap, failures, the report line and its SQL spot check. **Not checked:** a real answer, and so
+  its real cost; the estimate is well below the cap. The gateway must not cache answers, or a second try counts the same answer twice; the code switches no cache on.
+- **Flag:** `agent.ai_visibility`, off. Owner step: C48. **Deploy:** pending; ops only
+
+### WP 9.1 WhatsApp link
+
+- **Changed:** "Chat on WhatsApp" in the dark bar of the header and at the end of "Direct contact" on the contact page, in 14 languages: a plain
+  `https://wa.me/<number>?text=<first line>` in a new tab, `rel="noopener noreferrer"`. No widget, no script; nothing goes to Meta before the click.
+  Next to it: WhatsApp is run by Meta. The first line is one fixed sentence per language, without a page address or data of the visitor.
+- **The number** is only in the value of the switch. It must be an international number with its country code (the rules of the call button, WP 5.2);
+  the switch refuses without one, and a wrong stored one shows nothing.
+- **Where:** public pages under `/{lang}/`, except sign-in. Not on staff, portal, partner, signed or quote-link pages. `BlogPost.tsx` is untouched.
+- **The bar never gets a second row:** a sign without the word on phones; no link in the bar under 375 px, from 640 to 1023 px, and under 1024 px for signed-in
+  visitors, because there is no room next to the call button. The contact page always shows it.
+- **Visits that begin on sign-in, a portal or an unknown address:** those pages carry no number, so the first public page opened from there without a reload asks
+  `/api/site-flags` once (the number is a public value of the switch). This one small request also happens while the switch is off. Never on a tenant's domain.
+- **The click is not counted:** the consent texts name nothing of that kind, so the source of a lead (WP 1.1) does not know WhatsApp.
+- **Checked:** tests of the number rules, the switch, the Worker (pages byte for byte as before while off), the components. In Chromium, on a trial merge with
+  WP 5.2: 14 languages, with and without the call button, 375, 390, 768 and 1024 px: same height of the bar as without the link, no sideways scrolling, no request to Meta.
+  The number was an invented one and the page came from a small local server, not from the Worker.
+- **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C47. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
+- **Not checked:** a real click into WhatsApp. The help page about `wa.me` links could only be read through a search engine; it asks for digits only, without plus or zeros.
+- **Numbers:** `whatsappNumber()` calls `phoneNumber()` of WP 5.2 (`business/phone-number.ts`): one rule for all numbers.
+- **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** pending
 
 ### WP 9.4 and WP 11 part A landed after WP 9.2 and WP 10.6
 
@@ -535,7 +626,7 @@ What holds only together:
 - **Is the customer in a text?** One rule (`business/customer-data.ts`, `web-address.ts`) for partner texts, shared quotes, article topics (7.1) and case studies (7.4).
 - **PDF guard:** every PDF of a stranger passes `safeToOpen()` before it is opened: mail intake, files of a request, drawing check. The pages of 9.2, 10.6 and 10.7 open none.
 - **Test of long texts (9.4)** measures computing time instead of the clock, so a busy machine cannot fail it.
-- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site.
 
 ### WP 11 part A Closing checks: claims, private repository, leftovers
 
@@ -564,7 +655,7 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
   behaviour: `router-api.test.ts` step 1, `resolve.test.ts`, `forward-flag.test.ts`. After it, going back to the old hosting is no longer one switch.
 - **Checked:** type check of all Workers; 562 tests of the touched ops folders, 328 of the site, the calculator tests of the frontend. The end-to-end import test, alone: passed in 472 s, so the old limit
   of 300 s was too short here. The patch: applies, valid YAML, `actionlint` clean, changed test green.
-- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** pending; ops first, then site (either order works).
+- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site (either order works).
 
 ### WP 9.4 Share a quote, target price
 
@@ -586,7 +677,7 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
   wrong tokens; log lines without the token; both flags off: form steps, payload and portal page as before; amounts in 14 number formats. Chromium at 390 and 1280 px,
   nothing new scrolls sideways: [page](screenshots/wp-9-4-shared-390.png), [portal](screenshots/wp-9-4-portal-390.png), [form](screenshots/wp-9-4-form-390.png),
   [staff](screenshots/wp-9-4-staff-390.png). The portal and form had a stubbed backend; the shared page was the real document with a sample quote.
-- **Migrations:** two, the tables and the flags. **Deploy:** pending; ops first, then site.
+- **Migrations:** two, the tables and the flags. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site.
 - **Not checked:** the link through the deployed Workers, real mail, translations by native speakers. The wrangler case of `import-plan.test.mjs` takes 464 s in
   this environment; WP 11 part A gave it 900 s. In Hungarian the portal quote page is 4 px too wide at 390 px, with the flag off as well.
 - **Tests changed on purpose:** lists and counts of tables, flags and flag revisions, policy matrix, the all-switches test of the form.

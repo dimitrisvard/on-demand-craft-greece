@@ -40,6 +40,7 @@ export type JobId =
   | 'site-repair'
   | 'translation-check'
   | 'social-drafts'
+  | 'ai-visibility'
   | 'marketing-followups'
   | 'marketing-warmup';
 
@@ -109,6 +110,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'translation-check', cron: '10 5 * * 2', gate: { flag: 'agent.translation_check' }, action: 'inline' },
   // Roadmap WP 7.3: drafted posts from one published article (src/social-drafts/), after the articles of the morning.
   { job: 'social-drafts', cron: '20 10 * * *', gate: { flag: 'agent.social_drafts' }, action: 'inline' },
+  // Roadmap WP 9.3: buyer questions to a model (src/ai-visibility/), done before the digest reads the answers.
+  { job: 'ai-visibility', cron: '25 4 * * 1', gate: { flag: 'agent.ai_visibility' }, action: 'inline' },
   { job: 'marketing-followups', cron: '5 * * * *', gate: { varName: 'MARKETING_FOLLOWUPS_ENABLED' }, action: 'inline' },
   { job: 'marketing-warmup', cron: '5 0 * * *', gate: { varName: 'MARKETING_WARMUP_ENABLED' }, action: 'inline' },
 ] satisfies ScheduleEntry[]);

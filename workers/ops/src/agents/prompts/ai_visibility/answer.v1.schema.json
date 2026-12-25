@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "answer",
+    "companies"
+  ],
+  "properties": {
+    "answer": {
+      "type": "string"
+    },
+    "companies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

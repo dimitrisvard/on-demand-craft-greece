@@ -72,7 +72,7 @@ export interface AccessLinkLimit { gapSeconds: number; perDay: number }
  */
 export const PRIVILEGED_PARAMS = 2;
 export function privilegedAddressSql(email = '?'): string {
-  return `(EXISTS (SELECT 1 FROM production_partners pp WHERE lower(trim(pp.email)) = ${email}) `
+  return `(EXISTS (SELECT 1 FROM production_partners pp WHERE pp.status = 'partner' AND lower(trim(pp.email)) = ${email}) `
     + `OR EXISTS (SELECT 1 FROM auth_users pu WHERE lower(pu.email) = ${email} AND (pu.deleted_at IS NOT NULL `
     + "OR EXISTS (SELECT 1 FROM user_roles pr WHERE pr.user_id = pu.id AND pr.role <> 'customer') "
     + "OR EXISTS (SELECT 1 FROM user_tenant_roles pt WHERE pt.user_id = pu.id AND pt.role <> 'customer'))))";

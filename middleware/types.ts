@@ -39,6 +39,8 @@ export type PageType =
   | 'bend-data'
   // "Part no longer available?" (roadmap WP 10.7): /{lang}/<slug>, live with its flag (middleware/replacement-parts/slugs.ts).
   | 'replacement-parts'
+  // Supplier enquiry form (roadmap WP 9.5): /{lang}/<slug>, live with its own flag (middleware/supplier-form/slugs.ts).
+  | 'supplier-form'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [

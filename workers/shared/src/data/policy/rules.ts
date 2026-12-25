@@ -131,6 +131,11 @@ const CUSTOMER_ROW_INSERT: SqlPred = and(
   (r, ctx, b) => `lower(${r}.email) = lower(${b.value(ctx.email)})`,
 );
 
+/** The production_partners row is a partner, not an applicant. */
+const IS_PARTNER: SqlPred = sqlTrue((r) => `${r}.status = 'partner'`);
+/** The order is not given to an applicant of the supplier enquiry form (roadmap WP 9.5). */
+const NOT_TO_APPLICANT: SqlPred = sqlTrue((r) => `(${r}.partner_id IS NULL OR ${r}.partner_id NOT IN (SELECT pol_ap.id FROM production_partners pol_ap WHERE pol_ap.status <> 'partner'))`);
+
 /** A customer may order for its own customer rows, or without a customer for one of its own RFQs. */
 const CUSTOMER_ORDER_INSERT: SqlPred = or(
   CUST('customer_id'),
@@ -289,6 +294,9 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   phone_calls: SERVER,
   // Roadmap WP 5.2: permissions to call the assistant from the browser (server only).
   phone_web_grants: SERVER,
+  // Roadmap WP 9.5: supplier enquiries (server only; the function supplier-enquiries shows them to staff).
+  supplier_applications: SERVER,
+  supplier_attempts: SERVER,
   // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
   gsc_query_stats: SERVER,
   gsc_weekly_reports: STAFF_READ,
@@ -330,6 +338,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // nobody writes it from a browser, and customers and partners do not see that there is one.
   quote_shares: SERVER,
   rfq_target_prices: STAFF_READ,
+  // Roadmap WP 9.3: what a model answered to our buyer questions (server only).
+  ai_visibility_answers: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },
@@ -402,11 +412,13 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
 
   // Partners and production.
   partner_ratings: STAFF_ALL,
+  // Applicants of the supplier enquiry form (roadmap WP 9.5) are not visible here: no list, order form or mail of a browser
+  // can name one. Staff read them through the function supplier-enquiries.
   production_partners: browser({
-    select: { partner: PART('id'), staff: true, tenant_admin: TADM('tenant_id') },
-    insert: { staff: true, tenant_admin: TADM('tenant_id') },
-    update: { staff: { using: true }, tenant_admin: { using: TADM('tenant_id') } },
-    delete: { staff: true, tenant_admin: TADM('tenant_id') },
+    select: { partner: PART('id'), staff: IS_PARTNER, tenant_admin: and(TADM('tenant_id'), IS_PARTNER) },
+    insert: { staff: IS_PARTNER, tenant_admin: and(TADM('tenant_id'), IS_PARTNER) },
+    update: { staff: { using: IS_PARTNER, check: IS_PARTNER }, tenant_admin: { using: and(TADM('tenant_id'), IS_PARTNER), check: and(TADM('tenant_id'), IS_PARTNER) } },
+    delete: { staff: IS_PARTNER, tenant_admin: and(TADM('tenant_id'), IS_PARTNER) },
   }),
   products: STAFF_AND_TENANT_ADMIN,
   quote_files: STAFF_ALL,
@@ -458,11 +470,11 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   }),
   orders: browser({
     select: { customer: CUST('customer_id'), partner: PORD('id'), staff: true, tenant_admin: TADM('tenant_id') },
-    insert: { anon: ANONORD, customer: CUSTOMER_ORDER_INSERT, staff: true, tenant_admin: TADM('tenant_id') },
+    insert: { anon: and(ANONORD, NOT_TO_APPLICANT), customer: and(CUSTOMER_ORDER_INSERT, NOT_TO_APPLICANT), staff: NOT_TO_APPLICANT, tenant_admin: and(TADM('tenant_id'), NOT_TO_APPLICANT) },
     update: {
       partner: { using: PORD('id'), check: PART('partner_id') },
-      staff: { using: true },
-      tenant_admin: { using: TADM('tenant_id') },
+      staff: { using: true, check: NOT_TO_APPLICANT },
+      tenant_admin: { using: TADM('tenant_id'), check: and(TADM('tenant_id'), NOT_TO_APPLICANT) },
     },
     delete: { staff: true, tenant_admin: TADM('tenant_id') },
   }),

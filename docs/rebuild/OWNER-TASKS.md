@@ -111,6 +111,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - **Privacy policy, calls from the browser:** before step 5 of C37, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
 - **Privacy policy, photos of replacement parts:** before you switch on C42, read `docs/roadmap/drafts/replacement-part-texts.md`. Send me
   "approved" and I will add the text in all 14 languages.
+- **Privacy policy, WhatsApp:** before you switch on C47, read `docs/roadmap/drafts/privacy-whatsapp.md` with a lawyer. Send me "approved" and I will
+  add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -470,6 +472,30 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. The free drawing check proposes the note "ISO 2768-m". The standard has a new edition, ISO 2768:2026. Look up how the note is written there and tell us, before you switch the check on.
   4. Before a lawyer approves the non-disclosure agreement: section 3 of `docs/roadmap/drafts/nda.md` says "production partners". Decide whether customers should read that.
   5. Case studies: the text can say how many days an order really took, when the customer agrees. Tell us if you do not want days in public.
+- **C47 WhatsApp link** (switched off): shows "Chat on WhatsApp" in the header and on the contact page.
+  1. Install the free **WhatsApp Business** app on a telephone with the business number. A number that is already used in the normal WhatsApp app moves over; read
+     what the app says about old chats first.
+  2. In the app, Business tools (the names can differ a little): write a **greeting message** (for example: thank you, we answer on working days, please send drawings through the
+     quote form) and an **away message** with your hours. Fill in the business profile: name, address, website, hours. Say nothing there that the website does not say.
+  3. Read the privacy text (see "Privacy policy, WhatsApp").
+  4. Settings → Automation flags → **WhatsApp link**: enter the number with its country code, for example starting with +30, then switch it on. Without a valid number it stays off.
+  5. Click the link on your telephone and on a computer: a chat with your number must open with the first line already written.
+- **C48 Do AI assistants name us?** (switched off): once a week an AI model gets 12 buyer questions, and the weekly report shows how often it names us.
+  1. Read the questions in `workers/ops/src/ai-visibility/questions.json`. Tell me which ones your customers would ask differently. Our name must not be in them.
+  2. Settings → Automation flags → content → **Do AI assistants name us?**: switch it on. It may spend 1 USD a month; about 24 AI calls a week should stay below that.
+  3. It runs on Mondays before the weekly report; the line is under "Content". It shows what the model has learned about us, **not** what ChatGPT or Google answer today,
+     and it can stay at 0 for months. Look at it over many weeks, not from one week to the next.
+     "Incomplete" in the line means that not every question was answered that week; do not compare that share with other weeks.
+- **C49 Supplier enquiry form** (switched off; page and address answer "not found" until then):
+  1. Read `docs/roadmap/drafts/privacy-supplier-form.md` with your lawyer. Say whether 12 months are right, and put the text into the privacy policy.
+  2. Settings → Automation flags → **Supplier enquiry form** on. The page is linked at the bottom of every page and is not in Google.
+     The limits are 3 enquiries a day per visitor and 50 a day in total; a filled limit closes the form until the next day.
+  3. Send one enquiry from the page. No mail comes back; the page says that a person answers. The first enquiry of a day is announced to you, the weekly
+     report counts them all.
+  4. Suppliers → **Enquiries from the website**: read it, accept or reject it. The system never writes to the company: write from your own mailbox. Nobody
+     has checked the e-mail address or the certificates. "Possible duplicate" means that a partner or another enquiry has the same domain: find out which one is real.
+  5. An accepted company is still no partner. After you have been in touch, **Make partner** asks for the details and a password. Only then can it get orders
+     and cost requests. Delete your test enquiry afterwards.
 
 ## D. After each deploy (5 minutes)
 

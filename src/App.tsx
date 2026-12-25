@@ -30,6 +30,7 @@ const Login = lazy(() => import('./pages/Login'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const CustomersPage = lazy(() => import('./pages/dashboard/CustomersPage'));
 const PartnerManagement = lazy(() => import('./pages/PartnerManagement'));
+const SupplierEnquiriesPage = lazy(() => import('./pages/dashboard/SupplierEnquiriesPage'));
 const OrderDetailsPage = lazy(() => import('./pages/OrderDetailsPage'));
 const QuoteRequestForm = lazy(() => import('./pages/QuoteRequestForm'));
 const Index = lazy(() => import('./pages/Index'));
@@ -319,6 +320,7 @@ function AppContent() {
                   <Route path="/dashboard/orders/:id" element={<OrderDetailsPage />} />
                   <Route path="/dashboard/customers" element={<CustomersPage />} />
                   <Route path="/dashboard/suppliers" element={<PartnerManagement />} />
+                  <Route path="/dashboard/suppliers/enquiries" element={<SupplierEnquiriesPage />} />
                   <Route path="/dashboard/analytics" element={<AnalyticsPage />} />
                   <Route path="/dashboard/blog" element={<BlogList />} />
                   <Route path="/dashboard/blog/new" element={<BlogEditor />} />
