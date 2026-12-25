@@ -564,8 +564,9 @@ What visitors can see without a switch; newest last.
   The number was an invented one and the page came from a small local server, not from the Worker.
 - **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C47. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
 - **Not checked:** a real click into WhatsApp. The help page about `wa.me` links could only be read through a search engine; it asks for digits only, without plus or zeros.
-- **Landing:** `whatsappNumber()` repeats the rules of `phoneNumber()` of WP 5.2 and may call it once both are on main.
+- **Numbers:** `whatsappNumber()` calls `phoneNumber()` of WP 5.2 (`business/phone-number.ts`): one rule for all numbers.
 - **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** pending
+
 ### WP 9.4 and WP 11 part A landed after WP 9.2 and WP 10.6
 
 What holds only together:

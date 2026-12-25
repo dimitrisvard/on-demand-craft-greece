@@ -3,7 +3,7 @@
 //
 //   callOffer(button, voice)   what a visitor is offered, or null: nothing is shown
 //   callLimits(value)          limits of the calls from a browser; a missing value is the default, never "no limit"
-//   phoneNumber(v)             a number as "+302100000000", or null
+//   phoneNumber(v)             a number as "+302100000000", or null (phone-number.ts: one rule for all numbers)
 //   pageLanguage(v)            the language of the page a browser call came from, or null when it is not one of ours
 //
 // Rules
@@ -13,6 +13,9 @@
 //   - A call from the browser is always answered by the assistant, so it needs the flag agent.voice.
 
 import { VOICE_OPENING } from '../flags/registry';
+import { phoneNumber } from './phone-number';
+
+export { phoneNumber };
 
 export const CALL_FLAG = 'site.call_button' as const;
 export const CALL_PATH = '/api/call';
@@ -31,14 +34,6 @@ export interface CallOffer {
   answers: 'person' | 'assistant';
   /** A call from the browser is offered as well; the assistant answers it. */
   browser: boolean;
-}
-
-/** Spaces and brackets of a number typed by a person are ignored. "(0)" is no number: most countries leave that zero out
- *  when called from abroad, Italy dials it, so the person has to say which. "+266696687" is "anonymous" on a keypad: networks send
- *  it for a hidden number. */
-export function phoneNumber(v: unknown): string | null {
-  const n = typeof v === 'string' && !/\(\s*0\s*\)/.test(v) ? v.replace(/[\s()/.-]/g, '') : '';
-  return /^\+[1-9]\d{6,14}$/.test(n) && n !== '+266696687' ? n : null;
 }
 
 /** The assistant answers calls (the same conditions as in microns-ops, src/phone/handler.ts). */
