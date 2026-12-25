@@ -125,6 +125,7 @@ describe('actionIdOf for endpoint agent', () => {
     expect(id('chat-questions')).toBe('AG-5');
     expect(id('start')).toBe('AG-6');
     expect(id('partner-cost')).toBe('AG-8');
+    expect(id('radar-fairs')).toBe('AG-6');
     expect(id('file', '/api/agent/file?k=a&exp=1&sig=x')).toBe('AG-3');
     expect(id('file', '/api/agent/file?k=a&sig=')).toBe('AG-3');
     expect(id('file', '/api/agent/file?k=a')).toBe('AG-7');

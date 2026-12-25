@@ -98,7 +98,7 @@ export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
 /** The sources of business/radar.ts (RADAR_SOURCE_KEYS; a test compares them: this file has no imports). */
-const RADAR_SOURCES = ['ted_awards'] as const;
+const RADAR_SOURCES = ['ted_awards', 'grants', 'fairs'] as const;
 /** The calculators of middleware/tools/slugs.ts (CALCULATOR_IDS; a test compares them: this file has no imports). */
 const CALCULATORS = [
   'bend-allowance', 'sheet-weight', 'laser-cutting-cost', 'fits-tolerances', 'thread-chart',
@@ -298,7 +298,7 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'value', field: 'sources', first: 'Choose at least one source.' }],
     settings: [
-      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found. Only companies whose headcount is known are picked, so "Look up companies and score leads" must be on as well.' },
+      { field: 'sources', label: 'Sources', type: 'list', options: RADAR_SOURCES, help: 'ted_awards: winners of public contracts in the EU tender portal TED. grants: small companies and universities in new EU research projects that build something. fairs: exhibitors of the fairs you entered on the page Radar, proposed eight to four weeks before. Countries and company sizes are those of "Drafts to new companies"; without a country there nothing is found. Only companies whose headcount is known are picked (universities need none), so "Look up companies and score leads" must be on as well.' },
     ],
   },
   'agent.content_daily': {

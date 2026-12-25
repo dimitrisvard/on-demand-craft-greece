@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0355_tender_alerted_at+719363f94d4c',
+  version: '0356_radar_grants_fairs+18492d1b18f1',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2165,6 +2165,25 @@ export const SCHEMA: SchemaMeta = {
         { name: 'shortlisted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'kind', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'company\'', json: 'company' } },
+        { name: 'event_name', kind: 'text', pgType: 'text', nullable: true, default: null },
+      ],
+    },
+    radar_fairs: {
+      name: 'radar_fairs', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['name', 'starts_on']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'place', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'starts_on', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'ends_on', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     rfq_files: {
@@ -3177,6 +3196,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   radar_companies: [
     { name: 'radar_companies_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'radar_companies_source_source_ref_company_key_key', columns: ['source', 'source_ref', 'company_key'], primary: false, where: null, expression: false },
+  ],
+  radar_fairs: [
+    { name: 'radar_fairs_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'radar_fairs_name_starts_on_key', columns: ['name', 'starts_on'], primary: false, where: null, expression: false },
   ],
   rfq_files: [
     { name: 'rfq_files_pkey', columns: ['id'], primary: true, where: null, expression: false },

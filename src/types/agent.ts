@@ -20,8 +20,8 @@ export const AGENT_API_VERSION = 1 as const;
 export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'order_status' | 'draft' | 'failure' | 'test';
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file' | 'partner-cost';
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file', 'partner-cost'];
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file' | 'partner-cost' | 'radar-fairs';
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file', 'partner-cost', 'radar-fairs'];
 
 /** Verb -> Telegram code per card kind (null: dashboard only). */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {

@@ -1,4 +1,4 @@
-// What the page Radar and the job lead-radar call things (roadmap WP 10.2). Pure and without imports.
+// What the page Radar and the job lead-radar call things (roadmap WP 10.2 and 10.3). Pure and without imports.
 
 /** The sources of the radar: one entry here for the page, one in workers/ops/src/radar/sources.ts for the job. */
 export const RADAR_SOURCES = {
@@ -6,6 +6,16 @@ export const RADAR_SOURCES = {
     label: 'Public contracts won',
     link: 'Open the notice',
     credit: 'Source: TED (Tenders Electronic Daily), European Union. Shortened and selected by us.',
+  },
+  grants: {
+    label: 'EU research grants',
+    link: 'Open the project',
+    credit: 'Source: European Union, CORDIS, https://cordis.europa.eu, CC BY 4.0. Shortened and selected by us.',
+  },
+  fairs: {
+    label: 'Trade fairs',
+    link: 'Open the source',
+    credit: 'Exhibitors: from the lists you imported.',
   },
 } as const satisfies Record<string, { label: string; link: string; credit: string }>;
 
@@ -27,6 +37,9 @@ const REASONS: Readonly<Record<string, string>> = {
   not_goods: 'the contract is not for goods',
   trader: 'sells, rents or services goods of others',
   branch: 'sales branch of a group',
+  competitor: 'competitor, does our own trade for others',
+  not_builder: 'no sign that it builds machines or equipment',
+  fair_late: 'less than four weeks to the fair',
   size_open: 'waits, nobody knows its headcount yet',
   size_unknown: 'its headcount is not known',
   size: 'outside the size limits',

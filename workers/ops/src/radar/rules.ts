@@ -20,6 +20,7 @@ const BUSINESS = new RegExp(`(?<![\\p{L}\\d])(?:${[
   'm[eé]dical(?:e|es|s)?', 'm[eé]dicaux', 'machine(?:s|ry|rie)?', 'machining', 'm[eé]cani(?:que|ques|cs|cal|sation)', 'm[eé]tal(?:s|l|lerie|lurg\\p{L}*|liques?|work\\p{L}*)?', '[eé]quip(?:e?ments?)', 'solutions?', 'international',
   'europe', 'scandinavia', 'nordic', 'finland', 'sweden', 'sverige', 'uk', 'gb', 'services?', 'laborato\\p{L}+', 'instruments?', 'instrumentation', '[eé]lectr(?:i|on)\\p{L}+', 'elektr(?:i|on)\\p{L}+', 'elektro', 'scientific', 'products?', 'produits?', 'produkt\\p{L}*',
   'manufactur\\p{L}+', 'fabri(?:k|ks|ken|que|ques|cat\\p{L}+)', 'ateliers?', 'works', 'carrosserie\\p{L}*', 'v[eé]hic(?:ules?|les?)', 'trucks?', 'poids\\s+lourds', 'environnement', 'environmental', 'sciences?', 'diagnostics?', 'automation', 'robot(?:s|ics|ique|ik)',
+  'meccanic[ah]e?', 'officin[ae]', 'industrie', 'macchine', 'utensili', 'stampi', 'automazion[ei]', 'sistemi', 'tecnologie', 'impianti', 'lavorazioni', 'robotica', 'elettr(?:ic|on)\\p{L}+', 'tools?', 'laser',
   'et\\s+fils', '(?:and|&)\\s+sons?',
 ].join('|')})(?![\\p{L}\\d])|(?<=\\S\\s)france\\s*$`, 'iu');
 

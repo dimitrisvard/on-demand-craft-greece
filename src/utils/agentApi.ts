@@ -57,6 +57,7 @@ import {
   type PartnerCostDone,
   type PartnerCostState,
 } from '../../workers/shared/src/business/partner-cost';
+import { isFairsAnswer, isFairsBody, type ExhibitorEntry, type FairInput, type FairsAnswer, type FairsBody } from '../../workers/shared/src/business/fairs';
 
 export const AGENT_API_BASE = '/api/agent';
 
@@ -113,6 +114,10 @@ export interface AgentApiClient {
   saveMarginRules(rules: MarginRules): Promise<MarginRulesState>;
   /** Address of the partner page with invented data (ADMIN). */
   partnerSampleUrl(): Promise<string>;
+  /** A trade fair of the radar; the same name and first day again is the same fair. Answers with its id. */
+  saveFair(fair: FairInput): Promise<string>;
+  /** One part of a list of exhibitors (batches() in business/fairs.ts). */
+  importExhibitors(fairId: string, country: string, entries: ExhibitorEntry[]): Promise<FairsAnswer>;
   /** Saves a stored file (attachment, raw e-mail, PDF) as a download. */
   downloadFile(key: string, filename: string): Promise<void>;
   /** A stored PDF as an object URL for an in-page preview (revoke it when done). */
@@ -144,7 +149,7 @@ async function getJson<T>(action: 'flags' | 'contacts' | 'chat-questions', accep
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
-async function postJson<T>(action: 'decision' | 'flag' | 'start' | 'partner-cost', body: unknown, accept: (x: unknown) => x is T): Promise<T> {
+async function postJson<T>(action: 'decision' | 'flag' | 'start' | 'partner-cost' | 'radar-fairs', body: unknown, accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, accept);
 }
 
@@ -171,6 +176,11 @@ async function requestJson<T>(action: string, init: RequestInit, accept: (x: unk
 async function partnerCost<T>(body: PartnerCostBody, accept: (x: unknown) => x is T): Promise<T> {
   if (!isPartnerCostBody(body)) throw new AgentApiRequestError('invalid_body', 0);
   return postJson('partner-cost', body, accept);
+}
+
+async function radarFairs(body: FairsBody): Promise<FairsAnswer> {
+  if (!isFairsBody(body)) throw new AgentApiRequestError('invalid_body', 0);
+  return postJson('radar-fairs', body, isFairsAnswer);
 }
 
 function createClient(status: AgentStatus): AgentApiClient {
@@ -204,6 +214,8 @@ function createClient(status: AgentStatus): AgentApiClient {
     marginRules: () => partnerCost({ v: 1, op: 'margin' }, isMarginRulesState),
     saveMarginRules: (rules) => partnerCost({ v: 1, op: 'save_margin', ...rules }, isMarginRulesState),
     partnerSampleUrl: async () => (await partnerCost({ v: 1, op: 'sample' }, isPartnerSampleResult)).url,
+    saveFair: async ({ name, place, country, starts_on, ends_on }) => (await radarFairs({ v: 1, op: 'create', name, place, country, starts_on, ends_on })).fair_id,
+    importExhibitors: (fairId, country, entries) => radarFairs({ v: 1, op: 'import', fair_id: fairId, country, entries }),
     async downloadFile(key, filename) {
       await downloadWithAuth(agentFileUrl(key), filename);
     },

@@ -43,7 +43,7 @@ export interface CustomerCatalogue {
   order_review: { subject: string; intro: string; rate: string; public: string; once: string };
   order_review_page: { title: string; lead: string; stars: string; button: string; choose: string; thanks: string; public: string; low: string; comment: string; comment_button: string; comment_thanks: string; invalid: string };
   order_reorder: { subject: string; intro: string; action: string; changes: string };
-  outreach: { hello: string; subject: string; who: string; source: string; follow_up: string; /** Reason of the radar (WP 10.2). */ won_contract: string };
+  outreach: { hello: string; subject: string; who: string; source: string; follow_up: string; /** Reason of the radar (WP 10.2). */ won_contract: string; /** Reasons of the radar (WP 10.3). */ eu_project: string; exhibits: string };
 }
 
 export type CustomerGroup = keyof CustomerCatalogue;

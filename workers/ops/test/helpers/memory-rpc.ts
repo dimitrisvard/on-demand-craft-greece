@@ -1422,7 +1422,9 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   for (const i of indexWhere(tables, 'notice_log', (r) => before(r.created_at, addMs(at, -90 * DAY_MS))).reverse()) deleteRow(tables, 'notice_log', i, now);
   for (const i of indexWhere(tables, 'gsc_query_stats', (r) => before(r.created_at, addMonths(at, -6))).reverse()) deleteRow(tables, 'gsc_query_stats', i, now);
   for (const i of indexWhere(tables, 'oauth_state_uses', (r) => before(r.used_at, addMonths(at, -1))).reverse()) deleteRow(tables, 'oauth_state_uses', i, now);
-  for (const i of indexWhere(tables, 'radar_companies', (r) => before(r.created_at, addMs(at, -180 * DAY_MS))).reverse()) deleteRow(tables, 'radar_companies', i, now);
+  for (const i of indexWhere(tables, 'radar_fairs', (r) => String(r.ends_on) < addMs(at, -30 * DAY_MS).toISOString().slice(0, 10)).reverse()) deleteRow(tables, 'radar_fairs', i, now);
+  const fairs = new Set((tables.radar_fairs ?? []).map((r) => r.id));
+  for (const i of indexWhere(tables, 'radar_companies', (r) => (r.source === 'fairs' ? !fairs.has(r.source_ref) : before(r.created_at, addMs(at, -180 * DAY_MS)))).reverse()) deleteRow(tables, 'radar_companies', i, now);
   const goneProspect = (r: MemoryRow): boolean => before(r.created_at, addMonths(at, -13)) || (r.status !== 'replied' && before(r.created_at, addMs(at, -90 * DAY_MS)));
   for (const i of indexWhere(tables, 'outreach_prospects', goneProspect).reverse()) deleteRow(tables, 'outreach_prospects', i, now);
   const prospects = new Set((tables.outreach_prospects ?? []).map((r) => r.id));

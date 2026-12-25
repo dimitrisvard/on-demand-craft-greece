@@ -34,6 +34,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | |
 | 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
+| 31 | WP 10.3 Grants and trade fairs in the radar | done, needs owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
@@ -350,7 +351,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   sentence from `customer-messages.js` or null. Import, filters, look-ups, five a week over all sources (`pickOfWeek`), hand-over to the
   shortlist and page are shared (`radar/store.ts`). A new reason to leave a company out: a code in `REASONS` (`business/radar.ts`). A source
   that is no CPV list fills `what` in the languages it has; English is the fallback. Company names, towns, dates: `radar/clean.ts`;
-  person, trader, branch, own domain: `radar/rules.ts`.
+  person, trader, branch, own domain: `radar/rules.ts`. Optional in a source (WP 10.3): `prepare` (a first step whose small result `find` gets back, for
+  a source that is read in two passes), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then) and
+  `keep(row, industry)`. `file` and `unchanged` skip a file that was read before. `kind: 'university'` has no headcount check, at most two a week
+  and no model in the mail; `event_name` is the project or fair.
+- **One file out of a large ZIP on another server:** `openZip()` and `readCsv()` (`workers/ops/src/radar/zip-csv.ts`): byte ranges, unpacked and read row by row, with limits
+  for bytes, rows and one row. **A list the owner pastes:** `parseExhibitors()` and `batches()` (`workers/shared/src/business/fairs.ts`): text or CSV, formula signs,
+  addresses and control signs taken out, parts that fit the site's limit of 64 KB.
 - **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
   parallel and which do not).
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
@@ -388,6 +395,30 @@ What visitors can see without a switch; newest last.
   (`tenders.alerted_at`). No model reads them.
 
 ## Entries
+
+### WP 10.3 Grants and trade fairs in the radar
+
+- **Changed:** two more sources of the job `lead-radar`, in the same table, page, five a week and daily limit. Nothing new writes to anybody.
+- **Grants:** [CORDIS projects of Horizon Europe](https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027), produced monthly. Chosen: the CSV archive (38.6 MB; JSON is
+  148.5 MB, the query services need a login). Two steps, each a byte range of one file, read as a stream; an unchanged file is not read again. Kept:
+  projects signed in the last 120 days whose text has fixed words for hardware, and their small companies and universities.
+- **Licence:** [legal notice](https://cordis.europa.eu/about/legal): EU content CC BY 4.0 with credit; texts of the projects are not free. So title and
+  objective are read and dropped; stored are acronym, date, organisation and our own word ("robot"). Credit line on the page and in the code.
+- **Universities:** no headcount check, two a week, and the mail says one fixed sentence about the project (14 languages), without a model.
+- **Fairs:** the owner enters a fair on the page Radar and pastes or uploads the exhibitors (text or CSV, 1 MB, 3,000 lines). Only name, country,
+  website and category leave the browser. Counts are shown; possible persons are not stored; competitors are marked and never proposed. Builders are
+  proposed 56 to 28 days before the first day. The website of a fair is never read. MECSPE (3 to 5 March 2027, dates on https://mecspe.com/en/) only fills the form.
+- **Italy** asks for consent (WP 6.2): the page says that its exhibitors get no draft and that the list is for the owner's visits.
+- **Flags:** `agent.lead_radar`, `value.sources.grants` and `.fairs`, both off. Entering a fair and a list works without them.
+- **Migration:** one, additive: table `radar_fairs`, columns `kind` and `event_name` of `radar_companies`. A fair and its list go 30 days after its last
+  day or when it is deleted; other radar rows after 180 days as before. **Deploy:** pending; microns-ops first, then the site.
+- **Checked:** the grants source once against the real file (25 Dec 2026, read only): 24,628 projects, 41 kept, 36 organisations, half of them universities; about 3 s of
+  computing and 26 MB. Tests with twelve recorded rows (texts replaced, no persons) up to `radar_companies` and the draft; 200 pasted names; hostile values.
+  Page in a browser at 390 and 1280 px with stubbed answers, picture `wp-10-3-fairs-390.png`.
+- **Small companies in CORDIS mostly have no website there** (102 of 119 rows on that day): they are listed as "no website found" and get no draft.
+- **Tests changed on purpose:** lists and counts of tables, hooks and gates; the unknown source of `radar/run.test.ts`; company names of the radar are level-3 headings.
+- **Not checked:** a run in a deployed Worker, a real exhibitor list, the new sentences by native speakers. Word lists make mistakes in both directions.
+- **Owner:** C30 in `docs/rebuild/OWNER-TASKS.md`; rows and sentences in `docs/roadmap/drafts/outreach.md`.
 
 ### WP 10.2 Contract-winner radar
 

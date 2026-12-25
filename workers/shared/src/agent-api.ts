@@ -28,9 +28,9 @@ export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' |
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
 /** Path segment after /api/agent/. */
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file' | 'partner-cost';
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file' | 'partner-cost' | 'radar-fairs';
 
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file', 'partner-cost'];
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file', 'partner-cost', 'radar-fairs'];
 
 /** Verb -> Telegram code per card kind. A verb without a code is dashboard-only. */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {

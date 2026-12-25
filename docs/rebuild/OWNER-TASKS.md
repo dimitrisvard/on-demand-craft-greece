@@ -311,6 +311,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
   3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
      were left out wrongly or should not be there.
+- **C30 Research projects and trade fairs in the radar:** after C29.
+  1. If your privacy note is online already, add the sentences about research projects and exhibitor lists (`docs/roadmap/drafts/outreach.md`).
+  2. Dashboard → Settings → Agent switches → **Radar for new companies**: in the setting `sources` add `"grants"` and `"fairs"`, each when you want it.
+  3. MECSPE: open **Radar**, "Add a fair", "Fill in MECSPE", check the dates, save. Then "Import exhibitors" and paste the list you got from the
+     organiser. This works without the switches.
+  4. **Italy gets no drafts:** Italian law asks for consent before an advertising e-mail, also from companies. For MECSPE the list is for your own
+     visits, unless a lawyer clears it. Exhibitors from France, Finland, Sweden and the United Kingdom can be proposed between 6 January and
+     3 February 2027, when you chose these countries in C27.
+  5. Look through "Show its list" once and tell us which companies are marked as competitor wrongly.
 - **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
 
 ## D. After each deploy (5 minutes)

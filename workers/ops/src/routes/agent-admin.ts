@@ -13,7 +13,7 @@
 // the object stream with Cache-Control: private, no-store). Request bodies above 65,536 bytes answer 413.
 //
 // status   actions the caller may use: ['decision', 'start', 'file'], plus 'flag' for ADMIN; no database call.
-//          'flags', 'contacts', 'chat-questions' and 'partner-cost' are not listed: a page loaded before them refuses an
+//          'flags', 'contacts', 'chat-questions', 'partner-cost' and 'radar-fairs' are not listed: a page loaded before them refuses an
 //          action it does not know.
 // flag     the key is an editable entry of the flag list (workers/shared/src/flags/registry.ts), else 403; the row must
 //          exist (404); 'mode' only where the row's value has a mode (400); 'auto' refused for agent.quote and

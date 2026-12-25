@@ -292,6 +292,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   outreach_suppressions: SERVER,
   // Roadmap WP 10.2: companies of the radar, read by the page Radar.
   radar_companies: STAFF_READ,
+  // Roadmap WP 10.3: fairs whose exhibitors were imported. Written by microns-ops after its checks; staff may delete one.
+  radar_fairs: browser({ select: { staff: true }, delete: { staff: true } }),
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

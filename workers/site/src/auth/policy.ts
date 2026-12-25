@@ -19,7 +19,7 @@
 //   AG-3  file, signed link         k, exp and sig verified                                   rate file:<ip>
 //   AG-4  flag                      ADMIN session                                             rate u:<uid>:agent
 //   AG-5  status, flags, contacts, chat-questions  STAFF or ADMIN session                     rate u:<uid>:agent
-//   AG-6  start                     STAFF or ADMIN session ('test_*': ADMIN)                  rate u:<uid>:agent
+//   AG-6  start, radar-fairs        STAFF or ADMIN session ('test_*': ADMIN)                  rate u:<uid>:agent
 //   AG-7  file, staff preview       STAFF or ADMIN session, fixed key patterns                rate u:<uid>:agent
 //   AG-8  partner-cost              STAFF or ADMIN session ('sample', margin rules: ADMIN)    rate u:<uid>:agent
 // Roadmap WP 7.2:
@@ -134,7 +134,7 @@ const NOTIFICATION_IDS: Readonly<Record<string, ActionId>> = {
 };
 const TENDER_READS = ['connectors', 'stats', 'export', 'id', 'list'];
 const FUNDED_READS = ['stats', 'feeds', 'export', 'id', 'list'];
-const AGENT_IDS: Readonly<Record<string, ActionId>> = { decision: 'AG-1', flag: 'AG-4', status: 'AG-5', flags: 'AG-5', contacts: 'AG-5', 'chat-questions': 'AG-5', start: 'AG-6', 'partner-cost': 'AG-8' };
+const AGENT_IDS: Readonly<Record<string, ActionId>> = { decision: 'AG-1', flag: 'AG-4', status: 'AG-5', flags: 'AG-5', contacts: 'AG-5', 'chat-questions': 'AG-5', start: 'AG-6', 'partner-cost': 'AG-8', 'radar-fairs': 'AG-6' };
 
 /** file: a request with a `sig` query parameter is a signed partner link (AG-3), any other a staff preview (AG-7). */
 function agentFileId(r: ResolvedApi): ActionId {
