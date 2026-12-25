@@ -16,7 +16,8 @@
 //     sentence takes is estimated from its length, and the caller's time counts from its end.
 //   - The first message must be 'setup' with the ids of this call; anything else closes the connection.
 //   - The recording: recording_consent = 'yes' is written before it is started, 'no' before it is deleted; no other
-//     code starts one (recording.ts).
+//     code starts one (recording.ts). When one of the two steps of a deletion fails, the other is done all the same, the
+//     caller gets the answer, and `unwanted` keeps what is left to do until it is done (WITHDRAWAL_TRIES).
 //   - When the call is over the row and the notes are written, then the object forgets everything. While that fails it is
 //     tried again; after FINISH_TRIES, src/phone/upkeep.ts closes the row.
 //   - Never logged: a number, a word of the call, an address. Log lines carry the id of the row.
@@ -48,6 +49,9 @@ export const SETTLE_MS = 4_000;
 const GOODBYE_MS = 30_000;
 const FINISH_RETRY_MS = 30_000;
 const FINISH_TRIES = 5;
+/** A recording nobody may keep is not given up with the row: once in RETRY_LATER_MS, for about two days. */
+const WITHDRAWAL_TRIES = 300;
+const RETRY_LATER_MS = 600_000;
 const MESSAGE_MAX_CHARS = 16_000;
 
 /** Estimated, a little too long: a caller who is cut off is worse than a second of silence. */
@@ -79,6 +83,8 @@ interface Stored {
   /** The connection is gone, or the last sentence has been spoken. */
   closed: boolean;
   recording_sid: string | null;
+  /** The recording may not be kept (taken back, or never confirmed to the caller). noted: the row says so. */
+  unwanted: { noted: boolean } | null;
   tries: number;
 }
 
@@ -122,7 +128,7 @@ export class PhoneCall extends DurableObject<OpsEnv> {
     const settings = voiceSettings((await readFlag(this.env, VOICE_FLAG)).value);
     const now = this.now();
     this.call = {
-      row, settings, host: url.hostname, state: newCall(isPhoneLang(row.language) ? row.language : 'en'), ready: false, closed: false, recording_sid: null, tries: 0,
+      row, settings, host: url.hostname, state: newCall(isPhoneLang(row.language) ? row.language : 'en'), ready: false, closed: false, recording_sid: null, unwanted: null, tries: 0,
       clock: { connected: now, spoken: now, limit: now + settings.call_minutes * 60_000 },
     };
     const pair = new WebSocketPair();
@@ -183,6 +189,7 @@ export class PhoneCall extends DurableObject<OpsEnv> {
         if (result) inputs.push(result);
       }
     }
+    if (c.unwanted) await this.noteUnwanted(c);
     await this.save(this.quiet(c, this.now()));
   }
 
@@ -197,7 +204,7 @@ export class PhoneCall extends DurableObject<OpsEnv> {
       case 'record':
         return { type: 'recording', ok: await this.startRecording(c) };
       case 'delete_recording':
-        await this.deleteRecording(c);
+        await this.dropRecording(c);
         return null;
       case 'ask':
         return this.ask(c, e);
@@ -240,23 +247,36 @@ export class PhoneCall extends DurableObject<OpsEnv> {
       await db.update('phone_calls', { recording_sid: sid }, row);
       return true;
     } catch {
-      // Whatever was started is unknown to the row: its report deletes it (recording.ts keepRecording).
       console.error(formatLogLine(LOG_PREFIX, 'phone recording not started', { call_id: c.row.id }));
+      // The caller hears that nothing is recorded. One that was started without an answer to us is deleted by its report
+      // (recording.ts keepRecording).
+      await this.dropRecording(c);
       return false;
     }
   }
 
-  private async deleteRecording(c: Stored): Promise<void> {
-    const { db } = this.d.ports;
-    await db.update('phone_calls', { recording_consent: 'no' }, { filters: [['id', 'eq', c.row.id]] });
+  /** The row says that nothing may be kept, and names what is still at the telephone service: upkeep.ts deletes that. */
+  private async noteUnwanted(c: Stored): Promise<void> {
+    if (!c.unwanted || c.unwanted.noted) return;
+    try {
+      await this.d.ports.db.update('phone_calls', { recording_consent: 'no', ...(c.recording_sid ? { recording_sid: c.recording_sid } : {}) }, { filters: [['id', 'eq', c.row.id]] });
+      c.unwanted.noted = true;
+    } catch {
+      console.error(formatLogLine(LOG_PREFIX, 'phone recording: refusal not written', { call_id: c.row.id }));
+    }
+  }
+
+  /** Never throws. May run again: what is done is not repeated. */
+  private async dropRecording(c: Stored): Promise<void> {
+    c.unwanted ??= { noted: false };
+    await this.noteUnwanted(c);
     const account = voiceAccount(this.env);
     if (!account || !c.recording_sid) return;
     try {
       await recordingApi(account, this.d.fetch).remove(c.row.call_sid, c.recording_sid);
       c.recording_sid = null;
-      await db.update('phone_calls', { recording_sid: null }, { filters: [['id', 'eq', c.row.id]] });
+      await this.d.ports.db.update('phone_calls', { recording_sid: null }, { filters: [['id', 'eq', c.row.id]] });
     } catch {
-      // The row keeps its id with the answer 'no': upkeep.ts deletes it.
       console.error(formatLogLine(LOG_PREFIX, 'phone recording not deleted', { call_id: c.row.id }));
     }
   }
@@ -332,6 +352,7 @@ export class PhoneCall extends DurableObject<OpsEnv> {
       const c = await this.load();
       if (!c || c.closed) return;
       c.closed = true;
+      if (c.unwanted) await this.dropRecording(c);
       await this.save(this.now() + SETTLE_MS);
     });
   }
@@ -351,12 +372,18 @@ export class PhoneCall extends DurableObject<OpsEnv> {
   }
 
   private async finish(c: Stored): Promise<void> {
+    if (c.unwanted) await this.dropRecording(c);
     try {
       await finishCall({ env: this.env, ports: this.d.ports }, c.row, c.state, (this.now() - c.clock.connected) / 1000);
     } catch {
       c.tries++;
       console.error(formatLogLine(LOG_PREFIX, 'phone call not written', { call_id: c.row.id, tries: c.tries }));
       if (c.tries < FINISH_TRIES) return this.save(this.now() + FINISH_RETRY_MS);
+    }
+    // While the row does not say 'no', the audio would be kept.
+    if (c.unwanted && !c.unwanted.noted && c.tries < WITHDRAWAL_TRIES) {
+      c.tries++;
+      return this.save(this.now() + RETRY_LATER_MS);
     }
     this.call = null;
     await this.ctx.storage.deleteAlarm();

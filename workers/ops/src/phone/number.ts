@@ -13,7 +13,7 @@
 // `browserToken(env, identity, now)` that signs Twilio's access token (a JWT, HS256, with a voice grant for incoming
 // "false" and the id of the TwiML application) for a few minutes. The TwiML application's voice URL is the address of
 // VOICE_PATHS.incoming, so a browser call arrives in handler.ts like any other, with From = "client:<identity>":
-// phoneNumber() then gives null (no number limit), so the button needs its own limit before a token is handed out
+// phoneNumber() then gives null (no limit per number, for calls and for the link mail), so the button needs its own limit before a token is handed out
 // (Turnstile and an address counter as in workers/site/src/api/chat.ts). Nothing else here depends on the caller being a
 // telephone.
 

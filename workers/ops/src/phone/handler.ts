@@ -15,7 +15,8 @@
 //   - Replay: phone_call_begin answers a call id for a minute and only until it is connected; a call takes one
 //     connection (connected_at); the other two change a row once.
 //   - Limits: more calls of one number than allowed hear the busy signal; more calls in an hour than allowed, and any
-//     failure here, hear a fixed sentence in their language, and the alert "Missed call" goes out.
+//     failure here, hear a fixed sentence in their language, and the alert "Missed call" goes out. A call over the limit
+//     of the hour is a missed call in the inbox; the alert is sent for the first of an hour only.
 //   - Nothing of the form is logged. The number is stored in phone_calls only.
 //   - Only answers to incoming calls: there is no code that calls anybody.
 
@@ -27,7 +28,7 @@ import type { Row } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import type { EndReason } from './conversation';
-import { announce, missCall } from './finish';
+import { announce, missCall, noteRefused } from './finish';
 import {
   isPhoneLang, languageOfNumber, numberKey, phoneNumber, relayToken, sameText, VOICE_FLAG, VOICE_PATHS, voiceAccount, voiceSettings, type PhoneLang, type VoiceAccount, type VoiceSettings,
 } from './number';
@@ -90,11 +91,12 @@ async function incoming(request: Request, env: OpsEnv, ctx: Pick<ExecutionContex
   const sid = form.get('CallSid') as string;
   const caller = phoneNumber(form.get('From'));
   const lang = languageOfNumber(caller);
-  const refuse = (reason: EndReason, key: string): Response => {
-    ctx.waitUntil(announce({ env, ports: d.ports }, { type: 'call_missed', caller, language: lang, reason, key }));
+  const refuse = (work: Promise<void>): Response => {
+    ctx.waitUntil(work);
     return xml(sayAndHangUp(lang, PHONE_TEXTS[lang].failure));
   };
-  let begun: { ok?: unknown; reason?: CallRefusal; call_id?: string; language?: string } | null;
+  const missed = (reason: EndReason, key: string): Promise<void> => announce({ env, ports: d.ports }, { type: 'call_missed', caller, language: lang, reason, key });
+  let begun: { ok?: unknown; reason?: CallRefusal; call_id?: string; language?: string; first?: boolean } | null;
   try {
     begun = await d.ports.db.rpc('phone_call_begin', {
       p_call_sid: sid, p_number_key: await numberKey(account, caller), p_caller: caller, p_language: lang, p_limits: { calls_per_hour: settings.calls_per_hour, calls_per_number: settings.calls_per_number },
@@ -102,13 +104,17 @@ async function incoming(request: Request, env: OpsEnv, ctx: Pick<ExecutionContex
     if (begun?.ok !== true && !begun?.reason) throw new Error('phone_call_begin: unexpected answer');
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'phone call not begun', {}));
-    return refuse('not_available', `call:${sid}`);
+    return refuse(missed('not_available', `call:${sid}`));
   }
   if (begun?.ok !== true) {
     if (begun?.reason === 'repeated') return xml(hangUp());
     if (begun?.reason === 'number_limit') return xml(rejectCall());
-    // One message an hour: many calls at once must not become as many messages.
-    return refuse('hour_limit', `call-hour-limit:${d.ports.clock.now().toISOString().slice(0, 13)}`);
+    // Too many to be written down: the sentence says that the team sees the call, so it is not said.
+    if (!begun?.call_id) return xml(rejectCall());
+    // One message an hour, by the rows: many calls at once must not become as many messages. notify() looks at keys only
+    // while the digest is on.
+    const id = begun.call_id;
+    return refuse(noteRefused({ env, ports: d.ports }, id, 'hour_limit').then(() => (begun?.first ? missed('hour_limit', `call:${id}`) : undefined)));
   }
   const { host } = new URL(request.url);
   const id = begun.call_id as string;
@@ -153,7 +159,7 @@ function recorded(form: URLSearchParams, env: OpsEnv, ctx: Pick<ExecutionContext
   }
   if (isRecordingSid(sid) && form.get('RecordingStatus') === 'completed') {
     ctx.waitUntil(keepRecording({ env, db: d.ports.db, ...(d.fetch ? { fetch: d.fetch } : {}) }, call, sid).catch(() => {
-      // Tried again by upkeep.ts.
+      // The row has its id, or has it now (recording.ts): tried again by upkeep.ts.
       console.error(formatLogLine(LOG_PREFIX, 'phone recording not fetched', {}));
     }));
   }

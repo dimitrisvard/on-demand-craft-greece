@@ -336,12 +336,13 @@ What visitors can see without a switch; newest last.
 
 - **Changed:** an AI assistant answers calls in English, German, Italian and Greek: asks for permission to record, answers questions with the
   website assistant's code and filter, takes a quote request, mails the upload link, writes the notes. No account, number or call exists yet.
-- **Recording:** started only by a clear yes. No, unclear twice, silence, or a yes taken back: no audio object. Notes are always taken; the first sentence says so.
+- **Recording:** started only by a clear yes. No, unclear twice, silence, or a yes taken back: no audio object, also when a
+  write or the telephone service fails in between (both steps are tried again; the 10-minute job deletes what is left). Notes are always taken; the first sentence says so.
 - **Language:** starts with the country of the number (+30 and +357 Greek, +49, +43 and +41 German, +39 Italian, others and hidden ones English); changes
   when the caller names a language, presses its key (1 English, said after the Greek opening) or speaks another one as far as the recognition can tell.
-- **Mail:** only after the address was spelled back and confirmed; one per call, limits per address, number and day; nothing the caller said is in it.
+- **Mail:** only after the address was spelled back and confirmed; one per call, limits per address, number (not for hidden ones, they share a key) and day; nothing the caller said is in it.
 - **Limits:** signature on every request and on the WebSocket, one connection per call, 5 calls per number and day, 12 an hour, 10 minutes, 8
-  questions, 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
+  questions. A call over the hour's limit is a missed call in the inbox (at most 60 an hour) and counts for its number; one Telegram message per hour, digest on or off. 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
 - **After the call:** RFQ inbox, block "Phone calls"; lead `phone`; Telegram with a shortened number only. Recording 30 days, notes and row 180 (D-6), deleted by the 10-minute job.
 - **Flag:** `agent.voice`, off; also refuses to go on without the id of the approved opening sentence. While off, both addresses answer 404 and no object is made.
 - **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** pending; ops first, then site.
@@ -352,6 +353,8 @@ What visitors can see without a switch; newest last.
   [limits](https://developers.cloudflare.com/durable-objects/platform/limits/), [alarms](https://developers.cloudflare.com/durable-objects/api/alarms/) (one per object).
 - **Not confirmed by them:** a Greek voice and Greek recognition in ConversationRelay; changing between automatic recognition and Greek in a call; whether the
   handshake signs `wss://` or `https://` (both accepted); whether `end` cuts speech off (we wait an estimated time); a callback when the caller hangs up early (the job closes such calls).
+- **To the model:** the whole sentence of a question. Written and spoken e-mail addresses and telephone numbers in it are replaced where recognised; a name or
+  company said inside a question is sent (the draft for the lawyer says so).
 - **Checked:** simulated calls in the four languages on the migrated schema with a stand-in for the object; refused, unclear and withdrawn recording; silence; failures; forged and
   repeated requests; search for outbound call code. Block "Phone calls" at 390 px in Chromium with a stubbed backend.
 - **Tests changed on purpose:** lists of tables, flags and server functions, flag revisions; `call_missed` is announced by the call itself, no longer by the digest consumer.

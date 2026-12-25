@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { VOICE_OPENING } from '../../../shared/src/flags/registry';
 import { PHONE_LANGS } from '../../src/phone/number';
 import { ANSWER_TEXTS, MAIL_TEXTS, PHONE_TEXTS } from '../../src/phone/texts';
-import { emailFromSpeech, heardLanguage, intentOf, isSkip, languageWish, spelled, yesNo } from '../../src/phone/understand';
+import { emailFromPieces, emailFromSpeech, heardLanguage, intentOf, isRefusal, isSkip, languageWish, maskSpokenEmail, spelled, yesNo } from '../../src/phone/understand';
 
 describe('yes and no', () => {
   it.each(['Yes', 'yes please', 'Yes, you may record.', 'Certainly', 'Ja', 'Ja, bitte.', 'Ja, Sie dürfen aufzeichnen.', 'Sì', 'Sì, va bene', 'Certo', 'Ναι', 'ναι, παρακαλώ', 'Βεβαίως', 'ΝΑΙ'])('a clear yes: %s', (t) => {
@@ -22,18 +22,28 @@ describe('yes and no', () => {
   });
 });
 
+describe('a refusal is a no and nothing else', () => {
+  it.each(['No', 'No thanks', 'No, thank you.', 'nope', 'Nein', 'Nein, danke.', 'No, grazie', 'Niente, grazie', 'Όχι', 'όχι, ευχαριστώ', 'ΟΧΙ'])('%s', (t) => { expect(isRefusal(t)).toBe(true); });
+  it.each(['Which aluminium does not corrode in sea water?', 'No, I have another question about titanium.', 'That is not clear', 'Das ist nicht klar', 'Welches Material ist nicht magnetisch?', 'Quale materiale non arrugginisce?', 'Ποιο υλικό δεν σκουριάζει;', 'Not more than fifty pieces', 'No?', 'thanks', ''])('not: "%s"', (t) => {
+    expect(isRefusal(t)).toBe(false);
+  });
+});
+
 describe('wishes', () => {
   it.each([
     ['I would like a quote', 'quote'], ['Ein Angebot bitte', 'quote'], ['Vorrei un preventivo', 'quote'], ['Θέλω προσφορά', 'quote'], ['Θέλω μία ΠΡΟΣΦΟΡΑ', 'quote'],
+    ["No, that's all, thanks", 'goodbye'], ['Nein, das ist alles', 'goodbye'], ['No, non ho altre domande', 'goodbye'], ['Όχι, δεν έχω άλλη ερώτηση', 'goodbye'], ['Is there nothing else that floats?', null],
     ['Goodbye', 'goodbye'], ['Auf Wiederhören', 'goodbye'], ['Arrivederci', 'goodbye'], ['Αντίο σας', 'goodbye'],
     ['Can I speak to a person', 'person'], ['Einen Menschen bitte', 'person'], ['Vorrei parlare con una persona', 'person'], ['Θέλω να μιλήσω με άνθρωπο', 'person'],
     ['Stop the recording', 'stop_recording'], ['Bitte nicht aufzeichnen', 'stop_recording'], ['Fermi la registrazione', 'stop_recording'], ['Σταματήστε την ηχογράφηση', 'stop_recording'],
     ['Which steel is easy to weld?', null], ['Welcher Stahl lässt sich gut schweißen?', null],
   ])('%s', (text, intent) => { expect(intentOf(text)).toBe(intent); });
   it('a detail left out', () => {
-    for (const t of ['skip', 'No company', 'weiter', 'privato', 'επόμενο', 'No']) expect(isSkip(t), t).toBe(true);
-    for (const t of ['Nova Works', 'Weiterbau', '20']) expect(isSkip(t), t).toBe(false);
+    for (const t of ['skip', 'No company', 'weiter', 'privato', 'επόμενο', 'No', 'Nein danke', 'keine Firma']) expect(isSkip(t), t).toBe(true);
+    for (const t of ['Nova Works', 'Weiterbau', '20', 'Not more than fifty pieces', 'nicht mehr als 50 Stück', 'A bracket, not too heavy, in aluminium', 'non più di cento', 'όχι πάνω από πενήντα']) expect(isSkip(t), t).toBe(false);
   });
+  it.each(['Do you use German steel?', 'Do you ship to Italian customers?', 'Is it English oak?', "I don't speak English", 'Ist das deutscher Stahl?', 'Usate acciaio tedesco?'])('no wish for a language: %s', (t) => { expect(languageWish(t)).toBeNull(); });
+  it.each([['Can we speak in German please', 'de'], ['Do you speak Italian?', 'it'], ['Können wir Englisch sprechen?', 'en'], ['Possiamo parlare in italiano, per favore', 'it'], ['Μπορούμε να μιλήσουμε ελληνικά;', 'el'], ['Greek', 'el']])('%s', (t, lang) => { expect(languageWish(t)).toBe(lang); });
   it('a language by its name, or by what is spoken', () => {
     expect([languageWish('English please'), languageWish('auf Deutsch bitte'), languageWish('ελληνικά'), languageWish('Do you have German steel in stock for my part today'), languageWish('English or German')]).toEqual(['en', 'de', 'el', null, null]);
     expect(heardLanguage('Ich habe eine Frage', 'de', 'en')).toBe('de');
@@ -55,11 +65,45 @@ describe('an e-mail address in speech', () => {
     ['an ät beispiel Punkt de', 'an@beispiel.de'],
     ['a come Ancona, l chiocciola esempio punto it', 'al@esempio.it'],
     ['n i k o s παπάκι example τελεία gr', 'nikos@example.gr'],
+    ["It's john at example dot com", 'john@example.com'],
+    ["It's J-O-H-N at example dot com.", 'john@example.com'],
+    ['It’s john at example dot com', 'john@example.com'],
+    ["that's anna at example dot com", 'anna@example.com'],
+    ["john at example dot com that's it", 'john@example.com'],
+    ["john at example dot com, and that's all, thanks", 'john@example.com'],
+    ["My email's john at example dot com", 'john@example.com'],
+    ['Please send it to john at example dot com', 'john@example.com'],
+    ['My e-mail address is john at example dot com', 'john@example.com'],
+    ['Meine E-Mail-Adresse ist info at acme punkt de', 'info@acme.de'],
+    ['Meine Email Adresse ist mail at acme punkt de', 'mail@acme.de'],
+    ["L'indirizzo è anna chiocciola esempio punto it", 'anna@esempio.it'],
+    ['hello dot world at example dot com', 'hello.world@example.com'],
     ['info κάτω παύλα τρία παπάκι example τελεία gr', 'info_3@example.gr'],
   ])('%s', (text, email) => { expect(emailFromSpeech(text)).toBe(email); });
   it.each(['', 'I do not have one', 'john at example', 'at example dot com', 'νίκος παπάκι example τελεία gr', 'john@@example.com', 'a..b@example.com', '<script>@example.com', `${'a'.repeat(80)} at example dot com`])('not an address: "%s"', (text) => {
     expect(emailFromSpeech(text)).toBeNull();
   });
+  it.each([
+    [['j o h n dot'], 's m i t h at example dot com', 'john.smith@example.com'],
+    [['j o h n'], 's m i t h at example dot com', 'johnsmith@example.com'],
+    [['my email is j o h n', 'dot'], 's m i t h at example dot com', 'john.smith@example.com'],
+    [['It is john'], 'at example dot com', 'john@example.com'],
+    // Not a piece of an address, or the caller starts again.
+    [['let me see one moment'], 'john at example dot com', 'john@example.com'],
+    [['hm'], 'john at example dot com', 'john@example.com'],
+    [['j o n'], 'My address is john at example dot com', 'john@example.com'],
+    [['john at example'], 'jane at example dot com', 'jane@example.com'],
+    [['the big blue company'], 'at example dot com', 'bigbluecompany@example.com'],
+  ])('in pieces: %s + "%s"', (pieces, text, email) => { expect(emailFromPieces(pieces.join('\n'), text)).toBe(email); });
+  it.each([
+    ['This is Jane, my email is jane at example dot com, which steel is best?', 'This is Jane, my email is [e-mail], which steel is best?'],
+    ['Write to j a n e dot m at my dash firm dot co dot uk please', 'Write to [e-mail] please'],
+    ['jane at example.com is mine', '[e-mail] is mine'],
+    ['Schreiben Sie an m wie Martha, a wie Anton, x ät beispiel Punkt d e, danke', 'Schreiben Sie an [e-mail], danke'],
+    ['scriva a gianna chiocciola esempio punto it grazie', 'scriva a [e-mail] grazie'],
+    ['γράψτε στο nikos παπάκι example τελεία gr παρακαλώ', 'γράψτε στο [e-mail] παρακαλώ'],
+  ])('is masked in a question: %s', (text, masked) => { expect(maskSpokenEmail(text)).toBe(masked); });
+  it.each(['Can you hold a tolerance at one point five millimetres?', 'What happens at this point in the process?', 'Is steel good at a temperature of two hundred? Dot peening too?', 'I looked at it. Which steel is best?', 'Welcher Stahl hat einen Schmelzpunkt über tausend Grad?'])('a question without one stays: %s', (t) => { expect(maskSpokenEmail(t)).toBe(t); });
   it('is read back character by character', () => {
     expect(spelled('a_b-1@x.eu', 'en')).toBe('A, underscore, B, dash, 1, at, X, dot, E, U');
     expect(spelled('a@x.gr', 'el')).toBe('A, παπάκι, X, τελεία, G, R');

@@ -5,8 +5,11 @@
 //   phone_call_begin   one row per call id. The telephone service repeats a request that got no answer: the same id is
 //                      answered again only while nobody has connected and for REPEAT_MS; later it is 'repeated', so an
 //                      old signed request cannot start a second conversation.
+//                      A call over the limit of the hour gets a row too (missed, reason hour_limit, `first` for the first of
+//                      a clock hour): staff see it, and it counts for its number but not for the hour. After
+//                      REFUSED_PER_HOUR of them there is no row and no call_id in the answer.
 //   phone_link_claim   the one mail of a call. The address was dictated by a caller, so it can be a stranger's: per
-//                      address, per number and in total only so many a day.
+//                      address, per number and in total only so many a day. Hidden numbers share one key, so they have no limit per number.
 //   phone_cleanup      deletes calls after CALL_RETENTION_DAYS with their lead score, but only those whose files are gone:
 //                      the caller (workers/ops/src/phone/upkeep.ts) deletes the files first and empties the columns.
 
@@ -18,6 +21,8 @@ import { DAY_MS, isObject, nowText, RpcError, runBatch, textArg, timestampArg, u
 export const CALL_RETENTION_DAYS = 180;
 
 const REPEAT_MS = 60_000;
+/** More refused calls in an hour are not written down: hidden numbers have no limit of their own. */
+export const REFUSED_PER_HOUR = 60;
 
 export const CALL_REFUSALS = ['repeated', 'number_limit', 'hour_limit'] as const;
 export type CallRefusal = (typeof CALL_REFUSALS)[number];
@@ -68,22 +73,35 @@ export const phoneCallBegin: RpcSpec = {
     const now = nowText(rc.now);
     const ago = (ms: number): string => nowText(new Date(rc.now.getTime() - ms));
     const byNumber = count('"number_key" = ? AND "created_at" > ?', number, ago(DAY_MS));
-    const byHour = count('"created_at" > ?', ago(3_600_000));
+    const byHour = count('"created_at" > ? AND "reason" IS NOT \'hour_limit\'', ago(3_600_000));
+    const refusedSince = (since: string): SqlStatement => count('"created_at" >= ? AND "reason" = \'hour_limit\'', since);
+    const lately = refusedSince(ago(3_600_000));
+    const thisHour = refusedSince(nowText(new Date(Math.floor(rc.now.getTime() / 3_600_000) * 3_600_000)));
     const conditions: Array<[CallRefusal, SqlStatement]> = [
       ['repeated', { sql: 'NOT EXISTS (SELECT 1 FROM "phone_calls" WHERE "call_sid" = ?)', params: [sid] }],
       ...(caller === null ? [] : ([['number_limit', { sql: `${byNumber.sql} < ?`, params: [...byNumber.params, l.calls_per_number] }]] as Array<[CallRefusal, SqlStatement]>)),
       ['hour_limit', { sql: `${byHour.sql} < ?`, params: [...byHour.params, l.calls_per_hour] }],
     ];
-    const [known, checks, ins] = await runBatch(rc.driver, [
-      { sql: 'SELECT "id", "language" FROM "phone_calls" WHERE "call_sid" = ? AND "connected_at" IS NULL AND "state" = \'ringing\' AND "created_at" > ?', params: [sid, ago(REPEAT_MS)] },
+    // The same call, but only the limit of the hour does not hold. After the first insert the call is known, so never both.
+    const others = conditions.filter(([reason]) => reason !== 'hour_limit').map(([, c]) => c);
+    const [known, checks, before, ins, missed] = await runBatch(rc.driver, [
+      { sql: 'SELECT "id", "language", "reason" FROM "phone_calls" WHERE "call_sid" = ? AND "connected_at" IS NULL AND ("state" = \'ringing\' OR "reason" = \'hour_limit\') AND "created_at" > ?', params: [sid, ago(REPEAT_MS)] },
       selectAll(conditions),
+      { sql: `SELECT ${thisHour.sql} AS "n"`, params: thisHour.params },
       {
         sql: 'INSERT INTO "phone_calls" ("id", "call_sid", "number_key", "caller", "language", "created_at") '
           + `SELECT ?, ?, ?, ?, ?, ? WHERE ${conditions.map(([, c]) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
         params: [rc.uuid(), sid, number, caller, textArg(args.p_language) ?? 'en', now, ...conditions.flatMap(([, c]) => c.params)],
       },
+      {
+        sql: 'INSERT INTO "phone_calls" ("id", "call_sid", "number_key", "caller", "language", "state", "reason", "created_at", "ended_at") '
+          + `SELECT ?, ?, ?, ?, ?, 'missed', 'hour_limit', ?, ? WHERE ${[...others, { sql: `${lately.sql} < ?`, params: [...lately.params, REFUSED_PER_HOUR] }].map((c) => `(${c.sql})`).join(' AND ')} RETURNING "id"`,
+        params: [rc.uuid(), sid, number, caller, textArg(args.p_language) ?? 'en', now, now, ...others.flatMap((c) => c.params), ...lately.params, REFUSED_PER_HOUR],
+      },
     ]);
     if (ins.rows.length > 0) return { ok: true, call_id: ins.rows[0].id };
+    if (missed.rows.length > 0) return { ok: false, reason: 'hour_limit', call_id: missed.rows[0].id, first: Number(before.rows[0]?.n) === 0 };
+    if (known.rows[0]?.reason === 'hour_limit') return { ok: false, reason: 'hour_limit', call_id: known.rows[0].id, first: false };
     if (known.rows.length > 0) return { ok: true, call_id: known.rows[0].id, language: known.rows[0].language };
     return { ok: false, reason: refused(conditions, checks.rows[0]) };
   },
@@ -112,7 +130,7 @@ export const phoneLinkClaim: RpcSpec = {
     const conditions: Array<[LinkRefusal, SqlStatement]> = [
       ['claimed', { sql: 'EXISTS (SELECT 1 FROM "phone_calls" WHERE "id" = ? AND "link_claimed_at" IS NULL)', params: [id] }],
       ['address_limit', { sql: `${address.sql} < ?`, params: [...address.params, l.per_address] }],
-      ['number_limit', { sql: `${number.sql} < ?`, params: [...number.params, l.per_number] }],
+      ['number_limit', { sql: `EXISTS (SELECT 1 FROM "phone_calls" WHERE "id" = ? AND "caller" IS NULL) OR ${number.sql} < ?`, params: [id, ...number.params, l.per_number] }],
       ['day_limit', { sql: `${all.sql} < ?`, params: [...all.params, l.per_day] }],
     ];
     const [checks, upd] = await runBatch(rc.driver, [

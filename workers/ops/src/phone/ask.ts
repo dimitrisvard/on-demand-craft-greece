@@ -62,9 +62,13 @@ export async function askQuestion(d: AskDeps, q: PhoneQuestion, say: (text: stri
   };
   const tenant = d.env.AGENT_TENANT_ID || DEFAULT_TENANT_ID;
   try {
-    const begun = await beginTurn(d.ports.db, {
-      tokenSha256: await sha256(`phone:${q.call_id}`), fresh: q.first, lang: q.lang, page: null, ipKey: `phone:${q.number_key ?? q.call_id}`, channel: 'phone',
+    const tokenSha256 = await sha256(`phone:${q.call_id}`);
+    const begin = (fresh: boolean) => beginTurn(d.ports.db, {
+      tokenSha256, fresh, lang: q.lang, page: null, ipKey: `phone:${q.number_key ?? q.call_id}`, channel: 'phone',
     }, q.settings, tenant);
+    let begun = await begin(q.first);
+    // The first question failed before its session was written, or after that: the other case is tried once.
+    if ('refused' in begun && begun.refused === 'session_expired') begun = await begin(!q.first);
     if ('refused' in begun) {
       if (isCapRefusal(begun.refused)) await capNotice(d.env, d.ports, VOICE_FLAG, begun.refused, q.settings);
       return unavailable(true);

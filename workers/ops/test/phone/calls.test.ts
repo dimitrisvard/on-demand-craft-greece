@@ -170,6 +170,62 @@ describe('permission to record', () => {
   });
 });
 
+describe('a recording that may not be kept, while something fails', () => {
+  /** The next `times` updates of a call that write `column` fail. */
+  const failUpdates = (column: string, times: number) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const update = w.ports.db.update.bind(w.ports.db);
+    w.ports.db.update = (async (table: string, set: Record<string, unknown>, o: never) => {
+      if (table === 'phone_calls' && column in set && times-- > 0) throw new Error('d1');
+      return update(table, set, o);
+    }) as never;
+  };
+
+  it('taken back, and the row cannot be written: the caller hears it, the recording is deleted', async () => {
+    open();
+    const call = await w.dial(NUMBERS.en);
+    await call.say('Yes');
+    failUpdates('recording_consent', 1);
+    expect(await call.say('Stop recording')).toBe(T.en.recording_deleted);
+    expect(w.api.recordings.size).toBe(0);
+    expect(call.row()).toMatchObject({ recording_consent: 'no' }); // tried again at once
+    await call.hangUp();
+    expect(call.row()).toMatchObject({ recording_consent: 'no', recording_sid: null, recording_object: null });
+    expect(recordings()).toEqual([]);
+  });
+
+  it('taken back, and neither the row nor the telephone service answers until the audio was stored: it is deleted', async () => {
+    open();
+    const call = await w.dial(NUMBERS.en);
+    await call.say('Yes');
+    const sid = [...w.api.recordings][0];
+    failUpdates('recording_consent', 4);
+    w.api.fail = `Recordings/${sid}.json`;
+    await call.say('Stop recording');
+    await call.object().webSocketClose(call.ws as unknown as WebSocket, 1000);
+    // The report comes before the call is written: the row still says yes.
+    await w.post('/voice/recording', { AccountSid: 'AC00000000000000000000000000000001', CallSid: call.sid, RecordingSid: sid, RecordingStatus: 'completed' });
+    expect(recordings()).toHaveLength(1);
+    w.api.fail = null;
+    await call.over();
+    expect(recordings()).toEqual([]);
+    expect(w.api.recordings.size).toBe(0);
+    expect(call.row()).toMatchObject({ recording_consent: 'no', recording_sid: null, recording_object: null });
+  });
+
+  it('started, but its id cannot be written: deleted at once, as the caller is told', async () => {
+    open();
+    const call = await w.dial(NUMBERS.en);
+    call.spoken();
+    failUpdates('recording_sid', 1);
+    expect(await call.say('Yes')).toBe(`${T.en.recording_failed} ${T.en.help}`);
+    expect(w.api.recordings.size).toBe(0);
+    await call.hangUp();
+    expect(recordings()).toEqual([]);
+    expect(call.row()).toMatchObject({ recording_consent: 'no', recording_sid: null });
+  });
+});
+
 describe('the end of every call', () => {
   it('a silent call ends politely within a minute', async () => {
     open();
@@ -240,6 +296,19 @@ describe('failures', () => {
     expect(w.ports.telegram.texts[0].text).toContain('Missed call: the assistant could not answer.');
   });
 
+  it('the first question fails at the database: the second is answered', async () => {
+    open(['Aluminium 6082 is a common choice for thin walls [1].']);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await w.addPage('p', 'en', 'Aluminium 6082 is a common choice for thin walls.');
+    const call = await w.dial(NUMBERS.en);
+    await call.say('No');
+    const rpc = w.ports.db.rpc.bind(w.ports.db);
+    w.ports.db.rpc = (async () => { throw new Error('d1'); }) as never;
+    expect(await call.say('Which aluminium is good for thin walls?')).toContain(ANSWER_TEXTS.en.unavailable as string);
+    w.ports.db.rpc = rpc as never;
+    expect(await call.say('Which aluminium is good for thin walls?')).toContain('Aluminium 6082 is a common choice');
+  });
+
   it('the cost cap is reached: the same sentence, no model call, one notice; a quote request still works', async () => {
     open(['x'], { ...FLAG, value: { ...FLAG.value, max_cost_cents_per_day: 0 } });
     const call = await w.dial(NUMBERS.en);
@@ -301,6 +370,35 @@ describe('the language of a call', () => {
   });
 });
 
+describe('a negation is no goodbye', () => {
+  it.each<[PhoneLang, string]>([
+    ['en', 'Which aluminium does not corrode in sea water?'], ['en', 'I do not know which material to use for my part.'], ['en', 'No, I have another question about titanium.'],
+    ['de', 'Welches Material ist nicht magnetisch?'], ['it', 'Quale materiale non arrugginisce?'], ['el', 'Ποιο υλικό δεν σκουριάζει;'],
+  ])('%s: %s', async (lang, question) => {
+    open();
+    const call = await w.dial(NUMBERS[lang]);
+    await call.say({ en: 'No', de: 'Nein', it: 'No', el: 'Όχι' }[lang], lang);
+    expect(await call.say(question, lang)).toBe(`${T[lang].moment} ${ANSWER_TEXTS[lang].no_answer} ${T[lang].more}`);
+    await call.hangUp();
+    expect(call.row()).toMatchObject({ state: 'done', questions: 1 });
+  });
+
+  it('a detail with one is kept', async () => {
+    open();
+    const call = await w.dial(NUMBERS.en);
+    for (const x of ['No', 'quote', 'Jane', 'No', 'A bracket, not too heavy, in aluminium', 'Not more than fifty pieces']) await call.say(x);
+    await call.hangUp();
+    expect(call.row()).toMatchObject({ company: null, part: 'A bracket, not too heavy, in aluminium', quantity: 'Not more than fifty pieces' });
+  });
+
+  it('a language in a question changes nothing', async () => {
+    open();
+    const call = await w.dial(NUMBERS.en);
+    await call.say('No');
+    expect(await call.say('Do you use German steel?')).toContain(T.en.more);
+  });
+});
+
 describe('the address', () => {
   const toAddress = async (from = NUMBERS.en) => {
     const call = await w.dial(from);
@@ -321,6 +419,19 @@ describe('the address', () => {
     expect(w.ports.mailer.sent).toEqual([]);
     await call.say('Yes');
     expect(w.ports.mailer.sent.map((m) => m.to)).toEqual([['john@example.com']]);
+  });
+
+  it('a pause inside the name before the at sign', async () => {
+    open();
+    const call = await toAddress();
+    expect(await call.say('j o h n dot')).toBe('');
+    expect(await call.say('s m i t h at example dot com')).toContain('J, O, H, N, dot, S, M, I, T, H, at');
+  });
+
+  it('a caller without an address: the website is named at once', async () => {
+    open();
+    const call = await toAddress();
+    expect(await call.say('I do not have an e-mail')).toBe(`${T.en.email_give_up} ${T.en.more}`);
   });
 
   it('not understood three times: the website is named, nothing is stored', async () => {
@@ -388,6 +499,20 @@ describe('questions', () => {
     const heard = await call.say('What does a part cost?');
     expect(heard).not.toMatch(/20|euro|5 days|9001/);
     expect(heard).toContain('I cannot give prices, discounts or delivery dates.');
+  });
+
+  it('an address in a question reaches neither the model nor the notes', async () => {
+    open(['NO_ANSWER']);
+    await w.addPage('p', 'en', 'Aluminium 6082 is a common choice for thin walls.');
+    const call = await w.dial(NUMBERS.en);
+    await call.say('No');
+    await call.say('My email is jane at example dot com, which aluminium is good for thin walls?');
+    await call.hangUp();
+    expect(w.model.calls).toHaveLength(1);
+    for (const text of [JSON.stringify(w.model.calls), String(w.bucket.text(`phone-transcripts/${call.id}.txt`)), String(call.row().summary)]) {
+      expect(text).toContain('My email is [e-mail], which aluminium');
+      expect(text).not.toContain('jane');
+    }
   });
 
   it('an instruction in the speech changes nothing: it is data in its block', async () => {

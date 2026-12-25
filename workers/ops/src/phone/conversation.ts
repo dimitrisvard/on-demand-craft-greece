@@ -13,6 +13,8 @@
 //   - The answers to the fixed questions are kept as text. No model reads them and nothing is done with them, except
 //     the e-mail address: it gets one mail after the caller has heard it letter by letter and said yes.
 //   - The only thing a model sees is a question of the step 'talk' (effect 'ask'). What it answers changes no state.
+//     It gets the caller's whole sentence: addresses and telephone numbers that a program recognises are replaced, but a
+//     name or a company said inside a question is sent. The answers to the fixed questions are not.
 //   - Language: the call starts in the language of the country of the number (number.ts). In the steps consent and talk
 //     it changes when the caller names a language, presses its key, or speaks another of the four languages as far as
 //     the speech recognition can tell. In the other steps it stays: a foreign name is no change of language.
@@ -23,7 +25,7 @@ import { cleanMessage, redact } from '../chat/redact';
 import type { PhoneLang } from './number';
 import { PHONE_LANG_NAMES } from './number';
 import { OTHER_LANGUAGE, PHONE_TEXTS, type PhoneText } from './texts';
-import { emailFromSpeech, heardLanguage, intentOf, isSkip, LANG_KEYS, languageWish, spelled, yesNo } from './understand';
+import { emailFromPieces, emailFromSpeech, heardLanguage, intentOf, isRefusal, isSkip, LANG_KEYS, languageWish, maskSpokenEmail, spelled, yesNo } from './understand';
 
 export type Step = 'consent' | 'talk' | 'name' | 'company' | 'part' | 'quantity' | 'email' | 'confirm' | 'over';
 type Detail = 'name' | 'company' | 'part' | 'quantity';
@@ -44,7 +46,7 @@ export interface CallState {
   details: Partial<Record<Detail, string>>;
   /** Dictated, not confirmed. */
   heard_email: string | null;
-  /** Pieces of an address that is still being dictated. */
+  /** Pieces of an address that is still being dictated, one per line. */
   spelling: string;
   email_tries: number;
   email: string | null;
@@ -96,6 +98,9 @@ export const newCall = (lang: PhoneLang): CallState => ({
 
 /** One line of text without control characters; code points, so no character is cut in half. */
 const oneLine = (text: string, max: number): string => [...cleanMessage(text).replace(/\s+/g, ' ')].slice(0, max).join('').trim();
+
+/** What the notes, the row and the model may see of a sentence. */
+const shown = (text: string, max: number): string => maskSpokenEmail(redact(oneLine(text, max)).text);
 
 export function next(before: CallState, input: Input): { state: CallState; effects: Effect[] } {
   const s: CallState = structuredClone(before);
@@ -182,13 +187,13 @@ export function next(before: CallState, input: Input): { state: CallState; effec
 
   const heardTalk = (text: string): void => {
     const intent = intentOf(text);
-    if (intent === 'goodbye' || yesNo(text) === 'no') return end('goodbye', 'goodbye');
+    if (intent === 'goodbye' || isRefusal(text)) return end('goodbye', 'goodbye');
     if (intent === 'person') return say('person');
     if (intent === 'quote') return startQuote();
     if (yesNo(text) === 'yes') return say('help');
     if (s.questions.length >= MAX_QUESTIONS) return say('question_limit');
-    const question = redact(oneLine(text, QUESTION_CHARS)).text;
-    // Questions and answers only: the model never sees the caller's name, company or address.
+    const question = shown(text, QUESTION_CHARS);
+    // Questions and answers only, never the details of a quote request.
     const history = s.questions.flatMap((q, i): HistoryMessage[] => [{ role: 'user', content: q }, ...(s.answers[i] ? [{ role: 'assistant' as const, content: s.answers[i] }] : [])]).slice(-8);
     s.questions.push(question);
     say('moment');
@@ -198,7 +203,7 @@ export function next(before: CallState, input: Input): { state: CallState; effec
   const heard = (text: string, tag: unknown): void => {
     s.silences = 0;
     // What is dictated as an address is not noted: the confirmed address is on the row.
-    note('caller', s.step === 'email' || s.step === 'confirm' ? (yesNo(text, { right: true }) ? oneLine(text, 60) : EMAIL_MARK) : redact(oneLine(text, QUESTION_CHARS)).text);
+    note('caller', s.step === 'email' || s.step === 'confirm' ? (yesNo(text, { right: true }) ? oneLine(text, 60) : EMAIL_MARK) : shown(text, QUESTION_CHARS));
     if (s.step === 'consent' || s.step === 'talk') {
       const wish = languageWish(text);
       const lang = wish ?? heardLanguage(text, tag, s.lang);
@@ -216,18 +221,18 @@ export function next(before: CallState, input: Input): { state: CallState; effec
     if (isDetail(s.step)) {
       const skip = isSkip(text);
       if (!skip && intent === 'goodbye') return end('goodbye', 'goodbye');
-      s.details[s.step] = skip ? '' : redact(oneLine(text, DETAIL_CHARS)).text;
+      s.details[s.step] = skip ? '' : shown(text, DETAIL_CHARS);
       s.step = NEXT[s.step];
       return say(`ask_${s.step as Exclude<Detail, 'name'> | 'email'}`);
     }
     if (s.step === 'email') {
       // Spelling has pauses: the pieces are put together, and nothing is said until the address is whole or silence.
       // An address comes first: "no" may be the beginning of one.
-      const email = emailFromSpeech(text) ?? emailFromSpeech(`${s.spelling} ${text}`);
+      const email = emailFromPieces(s.spelling, text);
       if (email) return readBack(email);
       if (intent === 'goodbye') return end('goodbye', 'goodbye');
-      if (s.spelling === '' && isSkip(text)) return giveUpEmail();
-      s.spelling = `${s.spelling} ${text}`.trim().slice(-400);
+      if (s.spelling === '' && (isSkip(text) || yesNo(text) === 'no')) return giveUpEmail();
+      s.spelling = `${s.spelling}\n${oneLine(text, 400)}`.trim().slice(-400);
       return;
     }
     if (s.step === 'confirm') {
@@ -277,6 +282,8 @@ export function next(before: CallState, input: Input): { state: CallState; effec
       case 'longest_time': end('longest_time', 'goodbye_length'); break;
       case 'recording':
         s.recording = input.ok;
+        // The caller hears that nothing is recorded, so from now on nothing may be kept.
+        if (!input.ok) s.consent = 'no';
         say(input.ok ? 'consent_yes' : 'recording_failed', 'help');
         break;
       case 'answered':

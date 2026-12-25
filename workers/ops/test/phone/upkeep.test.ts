@@ -54,7 +54,68 @@ describe('retention', () => {
   });
 });
 
+describe('files whose row could not be written', () => {
+  it('the notes of a call that was given up: named on the row, deleted after 180 days', async () => {
+    w = phoneWorld();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const call = await w.dial(NUMBERS.en);
+    for (const x of ['No', 'quote', 'Jane Miller']) await call.say(x);
+    const update = w.ports.db.update.bind(w.ports.db);
+    w.ports.db.update = (async (table: string, set: Record<string, unknown>, o: never) => {
+      if ('summary' in set) throw new Error('d1');
+      return update(table, set, o);
+    }) as never;
+    await call.hangUp();
+    expect(await call.state.storage.get('call')).toBeUndefined();
+    expect((await upkeep(new Date(w.clock.now().getTime() + 50 * 60_000))).lost).toBe(1);
+    expect(call.row()).toMatchObject({ reason: 'lost', transcript_object: `phone-transcripts/${call.id}.txt` });
+    await upkeep(later(201));
+    expect(w.objects()).toEqual([]);
+    expect(w.rows('SELECT id FROM phone_calls')).toEqual([]);
+  });
+
+  it('an audio object of a call without a yes is deleted at the next run', async () => {
+    w = phoneWorld();
+    const { id } = await recordedCall();
+    await w.ports.db.update('phone_calls', { recording_consent: 'no' }, { filters: [['id', 'eq', id]] });
+    expect(await upkeep(later(0))).toMatchObject({ files_deleted: 1 });
+    expect(w.objects()).toEqual([`phone-transcripts/${id}.txt`]);
+  });
+
+  it('an audio object that was never named on the row goes with the original after three days', async () => {
+    w = phoneWorld();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const update = w.ports.db.update.bind(w.ports.db);
+    w.ports.db.update = (async (table: string, set: Record<string, unknown>, o: never) => {
+      if (set.recording_object) throw new Error('d1');
+      return update(table, set, o);
+    }) as never;
+    const call = await recordedCall();
+    expect(w.objects()).toContain(`phone-recordings/${call.id}.mp3`);
+    await upkeep(later(4));
+    expect(w.objects()).toEqual([`phone-transcripts/${call.id}.txt`]);
+    expect(w.api.recordings.size).toBe(0);
+  });
+});
+
 describe('recordings', () => {
+  it('one the row does not know, which cannot be deleted at once: deleted later, never stored', async () => {
+    w = phoneWorld();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const call = await w.dial(NUMBERS.en);
+    await call.say('No');
+    const sid = 'RE0000000000000000000000000000beef';
+    w.api.recordings.add(sid);
+    w.api.fail = `Recordings/${sid}`;
+    await call.hangUp();
+    expect(call.row()).toMatchObject({ recording_sid: sid, recording_consent: 'no' });
+    w.api.fail = null;
+    await upkeep(new Date(w.clock.now().getTime() + 10 * 60_000));
+    expect(w.api.recordings.size).toBe(0);
+    expect(call.row().recording_sid).toBeNull();
+    expect(w.objects()).toEqual([`phone-transcripts/${call.id}.txt`]);
+  });
+
   it('not fetched at the first try: fetched later, stored once, deleted at the telephone service', async () => {
     w = phoneWorld();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);

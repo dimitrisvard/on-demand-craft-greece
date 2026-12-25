@@ -2,6 +2,7 @@
 // of chat_turn_begin.
 
 import { describe, expect, it } from 'vitest';
+import { REFUSED_PER_HOUR } from '../../../src/data/rpc/phone';
 import { ANON, attempt, makeWorld, user, type World } from './harness';
 
 const DAY = 86_400_000;
@@ -32,12 +33,33 @@ describe('phone_call_begin', () => {
     expect([(await begin(w, 1)).ok, (await begin(w, 2)).ok]).toEqual([true, true]);
     expect(await begin(w, 3)).toEqual({ ok: false, reason: 'number_limit' });
     for (const n of [4, 5, 6]) expect((await begin(w, n, { p_number_key: key(0), p_caller: null })).ok).toBe(true);
-    expect(await begin(w, 7, { p_number_key: key(2) })).toEqual({ ok: false, reason: 'hour_limit' });
+    const over = await begin(w, 7, { p_number_key: key(2) });
+    expect(over).toEqual({ ok: false, reason: 'hour_limit', call_id: over.call_id, first: true });
     w.tick(3_600_001);
     expect((await begin(w, 8, { p_number_key: key(2) })).ok).toBe(true);
     expect(await begin(w, 9)).toEqual({ ok: false, reason: 'number_limit' });
     w.tick(DAY);
     expect((await begin(w, 10)).ok).toBe(true);
+  });
+
+  it('a call over the limit of the hour is a missed one: it counts for its number, not for the hour', async () => {
+    const w = makeWorld();
+    const one = { p_limits: { calls_per_hour: 1, calls_per_number: 2 } };
+    await begin(w, 1, { ...one, p_number_key: key(5) });
+    const a = await begin(w, 2, one);
+    expect(await begin(w, 2, one)).toEqual({ ok: false, reason: 'hour_limit', call_id: a.call_id, first: false });
+    expect(await begin(w, 3, one)).toMatchObject({ reason: 'hour_limit', first: false });
+    expect(await begin(w, 4, one)).toEqual({ ok: false, reason: 'number_limit' });
+    expect(w.rows('phone_calls', "state = 'missed' AND reason = 'hour_limit' AND ended_at IS NOT NULL")).toHaveLength(2);
+    w.exec("UPDATE phone_calls SET created_at = '2020-01-01T00:00:00.000Z' WHERE reason IS NULL");
+    expect((await begin(w, 5, { ...one, p_number_key: key(6) })).ok).toBe(true);
+  });
+
+  it('hidden numbers over the limit: written down so many times only', async () => {
+    const w = makeWorld();
+    const none = { p_number_key: key(0), p_caller: null, p_limits: { calls_per_hour: 0, calls_per_number: 2 } };
+    for (let n = 1; n <= REFUSED_PER_HOUR; n++) expect((await begin(w, n, none)).call_id).toBeTruthy();
+    expect(await begin(w, 999, none)).toEqual({ ok: false, reason: 'hour_limit' });
   });
 
   it('calls that arrive together get through only while there is room', async () => {
@@ -72,6 +94,14 @@ describe('phone_link_claim', () => {
     expect(w.rows('phone_calls', 'email IS NOT NULL')).toHaveLength(3);
     w.tick(DAY + 1);
     expect(await claim(w, ids[4], 'a@example.com')).toEqual({ ok: true });
+  });
+
+  it('hidden numbers have no limit per number: they share one key', async () => {
+    const w = makeWorld();
+    for (let i = 1; i <= 4; i++) {
+      const { call_id } = await begin(w, i, { p_number_key: key(0), p_caller: null });
+      expect(await claim(w, call_id, `a${i}@example.com`)).toEqual(i <= 3 ? { ok: true } : { ok: false, reason: 'day_limit' });
+    }
   });
 
   it('an unknown call, a missing limit, an address that is not in lower case', async () => {

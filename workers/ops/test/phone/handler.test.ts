@@ -154,6 +154,21 @@ describe('the answer to a call', () => {
     expect(w.ports.telegram.texts.map((t) => t.text)).toEqual([expect.stringContaining('Missed call: too many calls in this hour.\nFrom +49…22, German.')]);
   });
 
+  it.each([false, true])('over the limit of the hour (digest %s): a row for each, one message an hour, the busy signal for a number that goes on', async (digest) => {
+    w = phoneWorld(undefined, { ...FLAG, value: { ...FLAG.value, max_calls_per_hour: 1, max_calls_per_number_per_day: 3 } });
+    w.setFlag('agent.daily_digest', { enabled: digest, value: {} });
+    await w.ring('anonymous');
+    const first = await w.ring(NUMBERS.de);
+    expect((await w.ring(NUMBERS.de, { sid: first.sid })).xml).toContain('<Say'); // a repeated webhook
+    for (let i = 0; i < 2; i++) expect((await w.ring(NUMBERS.de)).xml).toContain('<Say');
+    expect((await w.ring(NUMBERS.de)).xml).toContain('<Reject reason="busy"/>');
+    for (let i = 0; i < 4; i++) expect((await w.ring('anonymous')).xml).toContain('<Say');
+    expect(w.ports.telegram.texts).toHaveLength(1);
+    expect(w.rows("SELECT id FROM phone_calls WHERE state = 'missed' AND reason = 'hour_limit' AND ended_at IS NOT NULL")).toHaveLength(7);
+    expect(w.rows("SELECT id FROM business_events WHERE type = 'call_missed'")).toHaveLength(7);
+    expect(w.created).toEqual([]);
+  });
+
   it('the database fails: the fixed sentence and the alert', async () => {
     w = phoneWorld();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);

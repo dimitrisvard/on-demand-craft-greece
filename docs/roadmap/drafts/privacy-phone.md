@@ -39,6 +39,7 @@ up. Is the sentence enough to say that it is an AI? The same questions for Greec
 | Speech of the caller | turned into text by the telephone service during the call; we get only the text | not kept by us; what the telephone service keeps must be checked in its terms |
 | Recording, after a clear yes | the telephone service until the call is over, then our private storage | 30 days; at the telephone service deleted after it was copied |
 | Notes: everything that was understood and answered, with e-mail addresses and telephone numbers in questions replaced where a program recognises them | private storage | 180 days |
+| Calls that were refused because too many came in one hour: number, language, time | table `phone_calls` | 180 days |
 | Number of the caller, language, start and length, answer to the question for permission, name, company, part, quantity, e-mail address if given, summary | table `phone_calls`; staff read it in the RFQ inbox | 180 days |
 | Counters against misuse | with a keyed hash of the number | with the call |
 | Telegram message to the owner | shortened number (first three and last two characters), language, minutes; no name, address or word of the call | in Telegram |
@@ -48,7 +49,8 @@ A caller who wants a quote gets one e-mail with a link, to the address he spelle
 
 Services that receive data: Twilio (telephone line, speech to text and back, with the speech services Twilio uses for
 it, for example Google and Deepgram), Cloudflare (hosting, storage), Anthropic (writes the answer to a question from the question, the earlier questions
-of the call and published page texts; it does not get name, company or address), Resend (the e-mail), Telegram (the message above). Storage periods, places and contracts of each must be checked.
+of the call and published page texts. It does not get the number, nor the answers to the questions for name, company, part, quantity and address. It does get
+whatever a caller says inside a question, so also a name or a company; e-mail addresses and telephone numbers there are replaced where a program recognises them), Resend (the e-mail), Telegram (the message above). Storage periods, places and contracts of each must be checked.
 
 The assistant takes no decision about the caller, names no price and no date, and never calls anybody.
 
@@ -58,6 +60,7 @@ The assistant takes no decision about the caller, names no price and no date, an
 > turns your words into text and takes written notes of the call, which we keep for 180 days together with your number and
 > the details you give, to answer you and to prepare a quote. We record the call only if you say yes at the start; you can take that back during the call or
 > later. Recordings are deleted after 30 days. If you give an e-mail address and confirm it, we send one message with a link for your drawing to it.
+> A question you ask is passed on word for word to write the answer, so please leave personal details out of it.
 > For this we use service providers for the telephone line and speech recognition (Twilio), for hosting (Cloudflare), for writing
 > answers (Anthropic) and for e-mail (Resend). If you do not want this, please write to us instead of calling.
 

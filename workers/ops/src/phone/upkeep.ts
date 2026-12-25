@@ -3,6 +3,7 @@
 //
 //   lost          a call that never reached the assistant (the caller hung up first), or whose object stopped: closed as
 //                 missed, with the alert
+//   refused       an audio object of a call without a yes (it was taken back while the row could not be written): deleted
 //   recordings    a finished recording that was not fetched, or not deleted at the telephone service: tried again for
 //                 FETCH_DAYS, then only deleted there
 //   retention     decision D-6: the recording after RECORDING_DAYS, the notes and the row after CALL_DAYS. The files go
@@ -17,7 +18,7 @@ import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import { missCall } from './finish';
 import { voiceAccount } from './number';
-import { CALL_DAYS, keepRecording, RECORDING_DAYS, recordingApi } from './recording';
+import { CALL_DAYS, dropAudio, keepRecording, RECORDING_DAYS, recordingApi } from './recording';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -52,6 +53,13 @@ export async function phoneUpkeep(env: OpsEnv, ports: Pick<Ports, 'db' | 'clock'
     for (const row of rows) await attempt('lost', row.id, async () => { if (await missCall({ env, ports }, row.id, reason, [state])) r.lost++; });
   }
 
+  const refused = await db.select<OldCall>('phone_calls', { columns: FILES, filters: [['recording_object', 'gte', 'phone-'], ['recording_consent', 'in', ['no', 'unclear']]], limit: BATCH });
+  for (const row of refused) await attempt('refused recording', row.id, async () => {
+    if (!env.PRIVATE_FILES) throw new Error('private files not configured');
+    await dropAudio({ env, db }, row.id);
+    r.files_deleted++;
+  });
+
   const account = voiceAccount(env);
   if (account) {
     // recording_sid is emptied when nothing is left at the telephone service.
@@ -62,6 +70,8 @@ export async function phoneUpkeep(env: OpsEnv, ports: Pick<Ports, 'db' | 'clock'
     });
     const late = await db.select<OldCall>('phone_calls', { columns: FILES, filters: [['recording_sid', 'gte', 'RE'], ['created_at', 'lt', before(FETCH_DAYS * DAY)]], limit: BATCH });
     for (const row of late) await attempt('late recording', row.id, async () => {
+      // A copy that was written but never named on the row.
+      if (row.recording_object === null) await dropAudio({ env, db }, row.id);
       await recordingApi(account, fetchImpl).remove(row.call_sid, row.recording_sid as string);
       await db.update('phone_calls', { recording_sid: null }, { filters: [['id', 'eq', row.id]] });
     });

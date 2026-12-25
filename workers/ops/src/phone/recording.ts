@@ -10,6 +10,9 @@
 //     recording_consent = 'yes' and names this recording. For anything else the recording is deleted at the telephone
 //     service and nothing is stored.
 //   - A caller who takes the yes back: recording_consent becomes 'no' first, then the recording is stopped and deleted.
+//     A step that fails does not stop the other, and both are tried again (src/do/phone-call.ts).
+//   - A row whose recording_consent is not 'yes' has no audio object: keepRecording(), finishCall() and upkeep.ts delete it.
+//   - A recording the row does not know and that cannot be deleted at once gets on the row, for upkeep.ts.
 //   - Deleted after RECORDING_DAYS (upkeep.ts).
 //   - Errors carry a status, never an address with the id of the account.
 
@@ -89,6 +92,12 @@ export interface RecordingDeps {
   fetch?: typeof fetch;
 }
 
+/** The copy in the private bucket, also one whose row was not written. */
+export async function dropAudio(d: RecordingDeps, callId: string): Promise<void> {
+  await d.env.PRIVATE_FILES?.delete(recordingObject(callId));
+  await d.db.update('phone_calls', { recording_object: null }, { filters: [['id', 'eq', callId], ['recording_object', 'gte', RECORDING_PREFIX]] });
+}
+
 export type KeepResult = 'stored' | 'deleted' | 'known';
 
 /** A finished recording: into the private bucket, or away when it may not exist. Throws when it must be tried again. */
@@ -101,15 +110,29 @@ export async function keepRecording(d: RecordingDeps, callSid: string, recording
   }))[0];
   const row = await read();
   const away = async (): Promise<void> => {
-    await api.remove(callSid, recordingSid);
+    try {
+      await api.remove(callSid, recordingSid);
+    } catch (e) {
+      // Never to be kept, so 'no': otherwise upkeep.ts would fetch it.
+      if (row && row.recording_sid === null) await d.db.update('phone_calls', { recording_sid: recordingSid, recording_consent: 'no' }, { filters: [['id', 'eq', row.id], ['recording_sid', 'is', null], ['recording_object', 'is', null]] });
+      throw e;
+    }
     if (row?.recording_sid === recordingSid) await d.db.update('phone_calls', { recording_sid: null }, { filters: [['id', 'eq', row.id]] });
   };
+  if (row && row.recording_consent !== 'yes') {
+    try {
+      await dropAudio(d, row.id);
+    } finally {
+      await away();
+    }
+    return 'deleted';
+  }
   if (row?.recording_object) {
     // Stored by an earlier attempt, which may have failed to delete the original.
     if (row.recording_sid === recordingSid) await away();
     return 'known';
   }
-  if (!row || row.recording_consent !== 'yes' || row.recording_sid !== recordingSid) {
+  if (!row || row.recording_sid !== recordingSid) {
     await away();
     return 'deleted';
   }
@@ -122,7 +145,9 @@ export async function keepRecording(d: RecordingDeps, callSid: string, recording
     return 'deleted';
   }
   await d.env.PRIVATE_FILES.put(file, audio, { httpMetadata: { contentType: 'audio/mpeg' } });
-  await d.db.update('phone_calls', { recording_object: file }, { filters: [['id', 'eq', row.id]] });
+  const kept = await d.db.update('phone_calls', { recording_object: file }, { filters: [['id', 'eq', row.id], ['recording_consent', 'eq', 'yes']], returning: 'id' });
+  if (kept.length === 0) await dropAudio(d, row.id);
   await away();
+  if (kept.length === 0) return 'deleted';
   return 'stored';
 }
