@@ -7,6 +7,10 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CONTACT } from '../facts';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
 import { toolLinks } from '@/lib/tools';
+import { usePageCorner } from '@/lib/pageCorner';
+import { supplierFormOnPage, useSupplierFormText } from '@/lib/supplierForm';
+import { supplierFormPath } from '../../../middleware/supplier-form/slugs';
+import type { Lang } from '../../../middleware/types';
 import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
 import { legalCopy } from '../../../middleware/labels/legalLabels';
 
@@ -18,6 +22,10 @@ export function SiteFooter() {
   const { getLocalizedPath, currentLanguage } = useLanguage();
   const legal = legalCopy(currentLanguage);
   const { tenant, isTenantSubdomain, isCustomDomain } = useTenant();
+  // Supplier enquiry form (roadmap WP 9.5): this link is the only way to it, while its switch is on.
+  const supplierText = useSupplierFormText(supplierFormOnPage() ? currentLanguage : null);
+  // Room below the last line for the button of the website assistant, only while it is on the page.
+  const { chatButton } = usePageCorner();
   const year = new Date().getFullYear();
   const email = tenant?.contactEmail || CONTACT.email;
   const phone = tenant?.contactPhone || CONTACT.phoneDisplay;
@@ -49,7 +57,7 @@ export function SiteFooter() {
 
   return (
     <footer className="mh bg-white border-t border-mh-rule">
-      <div className="mh-wrap pt-14 pb-8">
+      <div className={`mh-wrap pt-14 ${chatButton ? 'pb-24' : 'pb-8'}`}>
         <div className="grid gap-x-8 gap-y-10 grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1 text-[14.5px] leading-[23px] text-mh-muted">
             <img src={tenant?.logoUrl || LOGO} alt={tenant?.name || 'Microns Hub'} width={180} height={42} className="h-[40px] w-auto mb-4" loading="lazy" />
@@ -60,7 +68,7 @@ export function SiteFooter() {
           </div>
           {col(t('mh_nav_capabilities', 'Capabilities'), [...SERVICES_NAV.map((s) => ({ path: `/services/${s.slug}`, label: t(s.key, s.label) })), { path: '/services', label: t('mh_nav_all_capabilities', 'Compare all capabilities') }])}
           {col(t('mh_nav_resources', 'Resources'), [materialsLink, ...[...RESOURCES_NAV, ...toolLinks(currentLanguage)].map((r) => ({ path: r.path as string, label: t(r.key, r.label) as string })), { path: '/industries', label: t('mh_nav_industries', 'Industries') }])}
-          {col(t('mh_nav_company', 'Company'), COMPANY_NAV.map((r) => ({ path: r.path, label: t(r.key, r.label) })))}
+          {col(t('mh_nav_company', 'Company'), [...COMPANY_NAV.map((r) => ({ path: r.path as string, label: t(r.key, r.label) as string })), ...(supplierText ? [{ path: 'supplier-form', href: supplierFormPath(currentLanguage as Lang), label: supplierText.ui.nav }] : [])])}
           {col(t('mh_footer_legal', 'Legal'), [
             { path: '/legal-notice', label: t('mh_footer_legal_notice', 'Legal notice') },
             { path: '/privacy-policy', label: t('mh_footer_privacy', 'Privacy policy') },

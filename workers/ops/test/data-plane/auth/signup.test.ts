@@ -81,6 +81,16 @@ describe('sign-up', () => {
     expect(h.mailer.sent).toHaveLength(0);
   });
 
+  it('S1: an address typed into the supplier enquiry form (WP 9.5) signs up like any other', async () => {
+    const h = harness();
+    h.driver.exec("INSERT INTO production_partners (id, company_name, contact_name, email, active, status) VALUES (?, 'A', 'P', 'new.person@example.test', 0, 'applicant'), (?, 'B', 'P', 'earlier@example.test', 0, 'applicant')", crypto.randomUUID(), crypto.randomUUID());
+    seedCustomer(h, 'earlier@example.test');
+    await signUp(h, 'new.person@example.test');
+    await signUp(h, 'earlier@example.test');
+    expect(customers(h).filter((r) => r.email === 'new.person@example.test' && r.user_id !== null)).toHaveLength(1);
+    expect(h.driver.rows('SELECT token_type FROM auth_one_time_tokens')).toEqual([{ token_type: 'link' }]);
+  });
+
   it('S1 (b): an unlinked customer row is not linked at sign-up; the link mail links it and opens the set-password page', async () => {
     const h = harness();
     const customerId = seedCustomer(h, 'Earlier@Example.test');

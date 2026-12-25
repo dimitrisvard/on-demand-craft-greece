@@ -43,6 +43,12 @@ describe('renderDigest', () => {
       expect(r.html).toContain(`<h3>${t}</h3>`);
     }
     expect(sectionsOf(DIGEST_SECTIONS, ADDED)).toHaveLength(titles.length);
+    // Supplier enquiries (WP 9.5): counts, once there is an enquiry.
+    expect(r.text).not.toContain('supplier enquiries');
+    const enquiries = renderDigest({ metrics: m, stuck: s, additions: { ...ADDED, suppliers: { received: 2, waiting: 1, accepted: 3 } }, narrative: { ok: false, lines: [] }, siteOrigin: SITE }).text;
+    expect(enquiries).toContain('supplier enquiries in the week: 2');
+    expect(enquiries).toContain('supplier enquiries without a decision (now): 1');
+    expect(enquiries).toContain('supplier enquiries accepted, not yet a partner (now): 3');
     // Supplier directories (WP 6.3): a section of its own once there is an entry.
     expect(r.text).not.toContain('Supplier directories');
     const more = { ...ADDED, directories: { proposed: 3, submitted: 1, listed: 0, lost: 0 } };

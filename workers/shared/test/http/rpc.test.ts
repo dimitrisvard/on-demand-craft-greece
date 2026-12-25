@@ -12,6 +12,7 @@ describe('OPS RPC contract', () => {
       | 'chat'
       | 'call'
       | 'drawing-check'
+      | 'supplier-enquiry'
       | 'bend-data'
       | 'addin-handover'
       | 'assistant-quote'

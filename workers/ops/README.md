@@ -224,6 +224,7 @@ its switch-over step, so merging and deploying change nothing on their own.
 | `outreach` | `20 5 * * 1-5` | `agent.outreach` | `OutreachWorkflow` `outreach-<date>`; makes drafts in the owner's Gmail, sends nothing | `outreach:<date>` |
 | `directories` | `50 5 * * 1` | `agent.directories` | inline (`src/directories/index.ts`): hand-over cards for supplier directories | `directories:<date>`; one text `directories:<directory>:<date>` |
 | `lead-radar` | `50 4 * * 1` | `agent.lead_radar` | `LeadRadarWorkflow` `lead-radar-<YYYY>-W<ww>`; lists companies in `radar_companies`, writes to nobody | `lead_radar:<YYYY>-W<ww>` |
+| `ai-visibility` | `25 4 * * 1` | `agent.ai_visibility` | inline (`src/ai-visibility/index.ts`): buyer questions to a model, answers in `ai_visibility_answers`, one line in the weekly report | `ai_visibility:<YYYY>-W<ww>` |
 | `ops-digest` | `30 6 * * 1` | `agent.ops_digest` | `OpsDigestWorkflow` `ops-digest-<YYYY>-W<ww>` | `ops_digest:<YYYY>-W<ww>` |
 | `marketing-followups`, `marketing-warmup` | `5 * * * *`, `5 0 * * *` | vars `MARKETING_FOLLOWUPS_ENABLED`, `MARKETING_WARMUP_ENABLED` = `"true"` | inline | `marketing.followups:<slot>`, `marketing.warmup:<date>` |
 | campaign send | dashboard click | route answers by `OUTBOUND_MAIL_PAUSED` (503) and `OUTBOUND_MAIL_STOPPED` (423) | one `outbound-mail` message per recipient | `marketing.send:<campaign_id>` (re-queue `:r<n>`) |

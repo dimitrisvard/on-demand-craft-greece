@@ -413,6 +413,8 @@ export default function PartnerManagement() {
             <span className={ICON_TILE}><Factory className="h-5 w-5" aria-hidden="true" /></span>
             <h1 className={PAGE_H1}>Production Partners</h1>
           </div>
+        <div className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" className="min-h-[40px]" onClick={() => navigate('/dashboard/suppliers/enquiries')}>Enquiries from the website</Button>
         <Button className="min-h-[40px] bg-mh-action text-white hover:bg-[#075985]" onClick={() => {
           setFormData({
             company_name: "",
@@ -428,6 +430,7 @@ export default function PartnerManagement() {
           <Plus className="mr-2 h-4 w-4" />
           Add New Partner
         </Button>
+        </div>
       </div>
 
       <Card className={`${CARD} shadow-none`}>

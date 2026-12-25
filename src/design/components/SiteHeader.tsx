@@ -6,6 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { WhatsappLink } from '@/components/WhatsappLink';
 import { MhButton } from './Button';
 import { CONTACT } from '../facts';
 import { HeaderCall } from '@/components/call/HeaderCall';
@@ -101,6 +102,8 @@ export function SiteHeader() {
             {/* Only while the call button is on (roadmap WP 5.2); it has the height of the link it replaces. */}
             {callOffer ? <HeaderCall offer={callOffer} /> : <a href={phone.href} className="inline-flex items-center gap-1.5 text-[#E2E8F0] no-underline min-h-[44px] hover:text-white hover:underline underline-offset-4"><Phone className="w-[15px] h-[15px]" aria-hidden="true" /><span className="mh-mono">{phone.display}</span></a>}
             <a href={`mailto:${email}`} className="hidden sm:inline-flex items-center gap-1.5 text-[#E2E8F0] no-underline min-h-[44px] hover:text-white hover:underline underline-offset-4"><Mail className="w-[15px] h-[15px]" aria-hidden="true" />{email}</a>
+            {/* Nothing while its switch is off (roadmap WP 9.1). */}
+            <WhatsappLink place="header" signedIn={Boolean(user)} />
           </div>
           <div className="flex items-center gap-x-5">
             <div className="hidden sm:block"><LanguageSwitcher tone="dark" /></div>
@@ -122,16 +125,17 @@ export function SiteHeader() {
       <header ref={navRef} className="mh-site-header mh sticky top-0 z-50 border-b border-mh-rule">
         {/* Blurred white ground on its own layer: a backdrop-filter on the header itself would trap the fixed drawer. */}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-white/95 backdrop-blur-md backdrop-saturate-150" />
-        <div className="mh-wrap flex items-center justify-between gap-6 min-h-[72px]">
-          <div className="flex items-center gap-4 xl:gap-8">
-            <Link to={getLocalizedPath('/')} className="shrink-0" aria-label={tenant?.name || 'Microns Hub'}>
+        <div className="mh-wrap flex items-center justify-between gap-2 sm:gap-6 min-h-[72px]">
+          <div className="flex items-center gap-4 xl:gap-8 max-sm:min-w-0">
+            {/* On a phone the logo gives way to a long word on the quote button (Italian) instead of lying under it. */}
+            <Link to={getLocalizedPath('/')} className="max-sm:min-w-0 sm:shrink-0" aria-label={tenant?.name || 'Microns Hub'}>
               {tenant?.logoUrl ? (
-                <img src={tenant.logoUrl} alt="" width={197} height={46} className="h-[34px] sm:h-[40px] w-auto" />
+                <img src={tenant.logoUrl} alt="" width={197} height={46} className="h-[34px] sm:h-[40px] w-auto max-sm:max-w-full max-sm:object-contain max-sm:object-left" />
               ) : (
                 <picture>
                   <source type="image/webp" srcSet={LOGO_WEBP} />
                   {/* @ts-expect-error fetchpriority is valid HTML */}
-                  <img src={LOGO} alt="" width={197} height={46} className="h-[34px] sm:h-[40px] w-auto" fetchpriority="high" />
+                  <img src={LOGO} alt="" width={197} height={46} className="h-[34px] sm:h-[40px] w-auto max-sm:max-w-full max-sm:object-contain max-sm:object-left" fetchpriority="high" />
                 </picture>
               )}
             </Link>
@@ -170,7 +174,7 @@ export function SiteHeader() {
               </div>
             </nav>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <MhButton to={getLocalizedPath("/quote")} size="sm">{t('mh_get_quote', 'Get a quote')}</MhButton>
             <button type="button" className="lg:hidden inline-flex items-center justify-center w-11 h-11 bg-white text-mh-graphite border border-mh-rule-strong rounded-[8px] cursor-pointer transition-colors duration-200 hover:border-mh-graphite" aria-expanded={drawer} aria-controls="mh-drawer" aria-label={drawer ? t('mh_nav_close', 'Close menu') : t('mh_nav_menu', 'Menu')} onClick={() => setDrawer(!drawer)}>
               {drawer ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}

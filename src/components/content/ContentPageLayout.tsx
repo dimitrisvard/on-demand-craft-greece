@@ -8,6 +8,7 @@ import { ChevronRight } from 'lucide-react';
 import { CallOptions } from '@/components/call/CallOptions';
 import { callOfferOfPage } from '@/lib/callOffer';
 import ContentHero from './ContentHero';
+import { WhatsappLink } from '@/components/WhatsappLink';
 import { IconTile } from './HeroGrid';
 import { industryIcon } from './industryIcons';
 import ContentSkeleton from './ContentSkeleton';
@@ -121,6 +122,7 @@ function ContactBlocks({ sections, messageSlot }: { sections: ViewSection[]; mes
         : <div className="mb-5"><h2 id={`h-${s.id}`} className="mh-h3">{s.title}</h2></div>}
       {s.kind === 'direct' && callOffer && <CallOptions offer={callOffer} className="mb-6 pb-6 border-b border-mh-rule" />}
       <SectionBody section={s} messageSlot={messageSlot} />
+      {s.kind === 'direct' && <WhatsappLink place="contact" />}
     </section>
   );
   return (

@@ -40,6 +40,7 @@ import { quoteShareCreate, quoteShareOpen, quoteShareRevoke, quoteShareState } f
 import { agentRetentionPurge } from './retention';
 import { agentStaffForEmail } from './staff-for-email';
 import { stockCommit, stockHold, stockRelease } from './stock-holds';
+import { supplierApply, supplierCleanup, supplierMakePartner } from './supplier-enquiry';
 import { getStockSummary, selectStockForSession } from './stock-summary';
 
 export type RpcResultKind = 'rows' | 'scalar' | 'scalars' | 'json' | 'void';
@@ -120,6 +121,10 @@ const ALL: readonly RpcSpec[] = [
   createReorderRfq,
   partFilesUnhashed,
   purchaseCleanup,
+  // Roadmap WP 9.5: the supplier enquiry form (service only)
+  supplierApply,
+  supplierMakePartner,
+  supplierCleanup,
   agentStaffForEmail,
   featureFlagsKvKey,
   featureFlagsKvValue,

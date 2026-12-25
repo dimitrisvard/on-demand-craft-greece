@@ -12,6 +12,10 @@
 //           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
 //   replacement  requests of the page "Part no longer available?" (WP 10.7) of the reported week, and those that need a
 //           drawing and a person's check. Left out in a week without one.
+//   ai_visibility  answers of the newest measurement of WP 9.3, at most VISIBILITY_DAYS old (now): how many, how many name us,
+//           the best place, day and models, and how many answers the run had planned (from its output). Only while its switch is on; null without an answer, so the line is left out.
+//   suppliers  supplier enquiries (WP 9.5): received in the reported week; without a decision, and accepted but not yet a
+//           partner (now). Counts only, empty without a row.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -42,6 +46,7 @@ import { needsPerson } from '../../../shared/src/business/replacement-part';
 import { outreachStateText } from '../../../shared/src/business/outreach';
 import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
+import { AI_VISIBILITY_FLAG, ANSWERS_TABLE } from '../ai-visibility/index';
 import { flagSpend, monthSpend } from '../agents/monthly-cap';
 import { wasQuoted } from '../business/row-events';
 import { flagKeyFor } from '../cron/dispatcher';
@@ -67,6 +72,7 @@ const DAY_MS = 86_400_000;
 export const REQUEST_LOOKBACK_DAYS = 60;
 export const BLOCKED_LOOKBACK_DAYS = 7;
 export const NEEDS_YOU_MAX = 3;
+export const VISIBILITY_DAYS = 8;
 
 export interface CostLine {
   key: string;
@@ -95,6 +101,10 @@ export interface DigestAdditions {
   directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
   /** Missing in a result stored before WP 10.7. */
   replacement?: { received: number; person: number } | null;
+  /** Missing in a result stored before WP 9.3. */
+  ai_visibility?: { answers: number; /** null = the run left no figures: it did not end. */ planned: number | null; named: number; best_position: number | null; asked_on: string; models: string[] } | null;
+  /** Supplier enquiries of the website (WP 9.5); null while there is none. Missing in a result stored before. */
+  suppliers?: { received: number; waiting: number; accepted: number } | null;
   needs_you: NeedItem[];
 }
 
@@ -154,6 +164,29 @@ export async function collectReplacement(db: Db, w: DigestWindow): Promise<Diges
   // One row per request, keyed by it (readAll() needs an id).
   const rows = await db.select<Row>('replacement_requests', { columns: 'rfq_id,safety', filters: [['created_at', 'gte', w.start], ['created_at', 'lt', w.end]], limit: 1000 });
   return rows.length === 0 ? null : { received: rows.length, person: rows.filter((r) => needsPerson(r.safety)).length };
+}
+
+export async function collectAiVisibility(db: Db, now: Date): Promise<DigestAdditions['ai_visibility']> {
+  const since = new Date(now.getTime() - VISIBILITY_DAYS * DAY_MS).toISOString();
+  const rows = await readAll<Row>(db, ANSWERS_TABLE, 'id,iso_week,model,named,position,agent_run_id,created_at', [['created_at', 'gte', since]]);
+  const newest = rows.map((r) => String(r.iso_week)).sort().at(-1);
+  const answers = rows.filter((r) => r.iso_week === newest).sort(byTime('created_at'));
+  if (answers.length === 0) return null;
+  const runs = [...new Set(answers.flatMap((r) => (typeof r.agent_run_id === 'string' ? [r.agent_run_id] : [])))];
+  const outputs = runs.length > 0 ? await readAll<Row>(db, 'agent_runs', 'id,output', [['id', 'in', runs]]) : [];
+  const planned = outputs.flatMap((r) => { const n = (r.output as { planned?: unknown } | null)?.planned; return typeof n === 'number' ? [n] : []; });
+  const places = answers.flatMap((r) => (typeof r.position === 'number' ? [r.position] : []));
+  return {
+    answers: answers.length, planned: planned.length > 0 ? Math.max(...planned) : null, named: answers.filter((r) => r.named === true).length, best_position: places.length > 0 ? Math.min(...places) : null,
+    asked_on: new Date(String(answers[0].created_at)).toISOString().slice(0, 10), models: [...new Set(answers.map((r) => String(r.model)))].sort(),
+  };
+}
+
+export async function collectSuppliers(db: Db, w: DigestWindow): Promise<DigestAdditions['suppliers']> {
+  const rows = await readAll<Row>(db, 'supplier_applications', 'id,state,created_at', []);
+  if (rows.length === 0) return null;
+  const of = (state: string) => rows.filter((r) => r.state === state).length;
+  return { received: rows.filter((r) => Date.parse(String(r.created_at)) >= Date.parse(w.start) && Date.parse(String(r.created_at)) < Date.parse(w.end)).length, waiting: of('new'), accepted: of('accepted') };
 }
 
 // ----- needs you -----
@@ -324,6 +357,8 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
     directories: await collectDirectories(db, w, now),
     replacement: await collectReplacement(db, w),
+    ai_visibility: flags.on.has(AI_VISIBILITY_FLAG) ? await collectAiVisibility(db, now) : null,
+    suppliers: await collectSuppliers(db, w),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

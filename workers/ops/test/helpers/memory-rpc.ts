@@ -872,7 +872,7 @@ function nextRev(tables: MemoryTableSet): number {
 /** A row with the column defaults of its table filled in (a generated id included); no trigger, no check. */
 export function withDefaults(table: string, row: MemoryRow, now: Date): MemoryRow {
   const spec = TABLE_SPECS[table];
-  const base: MemoryRow = spec ? spec.defaults(now) : {};
+  const base: MemoryRow = spec ? spec.defaults(now) : table === 'production_partners' ? { status: 'partner' } : {};
   const out: MemoryRow = { ...base };
   if ((spec ? spec.id : true) && row.id === undefined) out.id = crypto.randomUUID();
   for (const [k, v] of Object.entries(row)) if (v !== undefined) out[k] = v;
@@ -1448,6 +1448,8 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   const fairs = new Set((tables.radar_fairs ?? []).map((r) => r.id));
   for (const i of indexWhere(tables, 'assistant_requests', (r) => before(r.created_at, addMs(at, -30 * DAY_MS))).reverse()) deleteRow(tables, 'assistant_requests', i, now);
   for (const i of indexWhere(tables, 'radar_companies', (r) => (r.source === 'fairs' ? !fairs.has(r.source_ref) : before(r.created_at, addMs(at, -180 * DAY_MS)))).reverse()) deleteRow(tables, 'radar_companies', i, now);
+  for (const i of indexWhere(tables, 'ai_visibility_answers', (r) => nn(r.excerpt) && before(r.created_at, addMs(at, -90 * DAY_MS)))) updateRow(tables, 'ai_visibility_answers', i, { excerpt: null }, now);
+  for (const i of indexWhere(tables, 'ai_visibility_answers', (r) => before(r.created_at, addMonths(at, -13))).reverse()) deleteRow(tables, 'ai_visibility_answers', i, now);
   const goneProspect = (r: MemoryRow): boolean => before(r.created_at, addMonths(at, -13)) || (r.status !== 'replied' && before(r.created_at, addMs(at, -90 * DAY_MS)));
   for (const i of indexWhere(tables, 'outreach_prospects', goneProspect).reverse()) deleteRow(tables, 'outreach_prospects', i, now);
   const prospects = new Set((tables.outreach_prospects ?? []).map((r) => r.id));

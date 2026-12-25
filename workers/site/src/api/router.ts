@@ -86,8 +86,9 @@ export const ENDPOINT_TARGETS: TargetTable = {
   // Served before the router (src/api/chat.ts, call.ts); resolve() never answers these endpoints.
   chat: 'ops',
   call: 'ops',
-  // The same for src/api/drawing-check.ts, src/bend-data.ts and src/api/addin-handover.ts.
+  // The same for src/api/drawing-check.ts, src/api/supplier-enquiry.ts, src/bend-data.ts and src/api/addin-handover.ts.
   'drawing-check': 'ops',
+  'supplier-enquiry': 'ops',
   'bend-data': 'ops',
   'addin-handover': 'ops',
   // The same for src/api/assistant-mcp.ts.

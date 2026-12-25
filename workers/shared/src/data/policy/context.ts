@@ -57,7 +57,7 @@ export function contextStatements(uid: string, email: string | null): SqlStateme
     { sql: 'SELECT id FROM customers WHERE user_id = ? ORDER BY created_at, id', params: [uid] },
     {
       sql:
-        'SELECT id FROM production_partners WHERE ? IS NOT NULL AND lower(email) = lower(?) AND EXISTS ' +
+        "SELECT id FROM production_partners WHERE status = 'partner' AND ? IS NOT NULL AND lower(email) = lower(?) AND EXISTS " +
         "(SELECT 1 FROM user_roles WHERE user_id = ? AND role IN ('partner_seller', 'supplier')) ORDER BY created_at, id",
       params: partnerParams,
     },

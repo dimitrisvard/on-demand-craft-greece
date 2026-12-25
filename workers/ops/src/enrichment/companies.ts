@@ -69,7 +69,7 @@ export function cap(v: unknown, fallback: number): number {
 }
 
 async function isPartner(db: Db, domain: string): Promise<boolean> {
-  const rows = await readAll<{ id: string; email: string | null }>(db, 'production_partners', 'id,email', []);
+  const rows = await readAll<{ id: string; email: string | null }>(db, 'production_partners', 'id,email', [['status', 'eq', 'partner']]);
   return rows.some((r) => companyDomain(r.email) === domain);
 }
 
