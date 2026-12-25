@@ -19,6 +19,7 @@ import {
   isAgentApiErrorBody,
   isAgentStatus,
   isChatContacts,
+  isPhoneCalls,
   isChatQuestions,
   isDecisionBodyDashboard,
   isDecisionResult,
@@ -32,6 +33,7 @@ import {
   type AgentRunRow,
   type AgentStatus,
   type ChatContacts,
+  type PhoneCalls,
   type ChatQuestions,
   type DecisionBodyDashboard,
   type DecisionResult,
@@ -62,7 +64,7 @@ export const AGENT_API_BASE = '/api/agent';
 
 /** Keys the staff preview may read (quote and traveller PDFs, CAD outputs, stored e-mails and attachments). */
 export const STAFF_FILE_KEY_RE =
-  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|nda\/[0-9a-f-]{36}\.pdf|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
+  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|nda\/[0-9a-f-]{36}\.pdf|phone-(?:recordings\/[0-9a-f-]{36}\.mp3|transcripts\/[0-9a-f-]{36}\.txt)|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
 
 /** Limits of approval edits (the same rules decide() applies in microns-ops). */
 export const EDIT_LIMITS = Object.freeze({ priceMax: 10_000_000, noteMax: NOTE_MAX, subjectMax: 200, bodyMax: 10_000 });
@@ -99,6 +101,8 @@ export interface AgentApiClient {
   flagStates(): Promise<FlagStates>;
   /** Visitors of the website assistant who asked to be contacted. */
   chatContacts(): Promise<ChatContacts>;
+  /** Calls of the phone assistant. */
+  phoneCalls(): Promise<PhoneCalls>;
   /** What visitors asked the website assistant: topic input for articles. */
   chatQuestions(): Promise<ChatQuestions>;
   start(body: StartBody): Promise<StartResult>;
@@ -140,7 +144,7 @@ export function agentFileUrl(key: string): string {
   return `${AGENT_API_BASE}/file?k=${encodeURIComponent(key).replace(/%2F/g, '/')}`;
 }
 
-async function getJson<T>(action: 'flags' | 'contacts' | 'chat-questions', accept: (x: unknown) => x is T): Promise<T> {
+async function getJson<T>(action: 'flags' | 'contacts' | 'calls' | 'chat-questions', accept: (x: unknown) => x is T): Promise<T> {
   return requestJson(action, { headers: { Accept: 'application/json' } }, accept);
 }
 
@@ -190,6 +194,9 @@ function createClient(status: AgentStatus): AgentApiClient {
     },
     async chatContacts() {
       return getJson('contacts', isChatContacts);
+    },
+    async phoneCalls() {
+      return getJson('calls', isPhoneCalls);
     },
     async chatQuestions() {
       return getJson('chat-questions', isChatQuestions);

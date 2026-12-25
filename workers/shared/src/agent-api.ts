@@ -28,9 +28,9 @@ export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' |
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
 /** Path segment after /api/agent/. */
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file' | 'partner-cost';
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'calls' | 'chat-questions' | 'start' | 'file' | 'partner-cost';
 
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file', 'partner-cost'];
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'calls', 'chat-questions', 'start', 'file', 'partner-cost'];
 
 /** Verb -> Telegram code per card kind. A verb without a code is dashboard-only. */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -207,6 +207,37 @@ export interface ChatContacts {
   ok: true;
   /** Newest first. */
   contacts: ChatContact[];
+  /** There are older ones that are not in the list. */
+  more: boolean;
+}
+
+/** A call of the phone assistant (GET /api/agent/calls; staff). */
+export interface PhoneCallItem {
+  id: string;
+  at: string;
+  /** missed: nobody was served, or not fully. */
+  state: 'open' | 'done' | 'missed';
+  language: string;
+  /** null: hidden. */
+  caller: string | null;
+  name: string | null;
+  company: string | null;
+  part: string | null;
+  quantity: string | null;
+  email: string | null;
+  link: 'sent' | 'not_sent' | null;
+  seconds: number | null;
+  summary: string | null;
+  /** Stored files, for GET /api/agent/file. */
+  recording: string | null;
+  notes: string | null;
+}
+
+export interface PhoneCalls {
+  v: 1;
+  ok: true;
+  /** Newest first. */
+  calls: PhoneCallItem[];
   /** There are older ones that are not in the list. */
   more: boolean;
 }
@@ -479,6 +510,18 @@ export function isChatContacts(x: unknown): x is ChatContacts {
   return x.v === 1 && x.ok === true && Array.isArray(x.contacts) && x.contacts.every(isChatContact) && typeof x.more === 'boolean';
 }
 
+function isPhoneCallItem(x: unknown): x is PhoneCallItem {
+  if (!isObj(x) || !hasOnlyKeys(x, ['id', 'at', 'state', 'language', 'caller', 'name', 'company', 'part', 'quantity', 'email', 'link', 'seconds', 'summary', 'recording', 'notes'])) return false;
+  const texts = [x.caller, x.name, x.company, x.part, x.quantity, x.email, x.summary, x.recording, x.notes];
+  return isStr(x.id) && UUID_RE.test(x.id) && isStr(x.at) && (x.state === 'open' || x.state === 'done' || x.state === 'missed') && isStr(x.language) && texts.every((t) => t === null || isStr(t))
+    && (x.link === null || x.link === 'sent' || x.link === 'not_sent') && (x.seconds === null || (isSafeInt(x.seconds) && x.seconds >= 0));
+}
+
+export function isPhoneCalls(x: unknown): x is PhoneCalls {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'calls', 'more'])) return false;
+  return x.v === 1 && x.ok === true && Array.isArray(x.calls) && x.calls.every(isPhoneCallItem) && typeof x.more === 'boolean';
+}
+
 function isChatQuestion(x: unknown): x is ChatQuestion {
   if (!isObj(x) || !hasOnlyKeys(x, ['text', 'language', 'page', 'count', 'last_at', 'outcome', 'suggested'])) return false;
   return isStr(x.text) && isStr(x.language) && (x.page === null || isStr(x.page)) && typeof x.count === 'number' && Number.isInteger(x.count) && x.count > 0 && isStr(x.last_at) && (x.outcome === null || isStr(x.outcome)) && typeof x.suggested === 'boolean';
@@ -534,6 +577,7 @@ export const AGENT_API_GUARDS = {
   FlagEditResult: isFlagEditResult,
   FlagStates: isFlagStates,
   ChatContacts: isChatContacts,
+  PhoneCalls: isPhoneCalls,
   ChatQuestions: isChatQuestions,
   StartBody: isStartBody,
   StartResult: isStartResult,

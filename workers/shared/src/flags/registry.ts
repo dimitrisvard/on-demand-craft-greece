@@ -60,6 +60,10 @@ type FlagNeedKind =
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
 
+/** Id of the opening sentence of the telephone assistant (workers/ops/src/phone/texts.ts `opening`): a person approves
+ *  this wording by entering the id. A changed sentence needs a new id. */
+export const VOICE_OPENING = 'opening_v1';
+
 export interface FlagSetting {
   field: string;
   label: string;
@@ -362,6 +366,34 @@ export const FLAG_REGISTRY = {
     needs: [AI_ACCESS, { kind: 'env', names: ['TRANSLATIONS'], first: 'Connect the translation queue to the background worker.' }],
     settings: [{ field: 'per_day', label: 'English articles a day', type: 'number', min: 1, max: 100, help: 'The newest articles come first; each is done once.' }],
     cost: { agents: ['chat_questions'], default_cap_cents: 200 },
+  },
+  'agent.voice': {
+    group: 'website',
+    label: 'Telephone assistant',
+    summary: 'Answers incoming calls, notes quote requests, sends the upload link by e-mail and never names a price or a date or calls anybody.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['SITE_INDEX'], first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'table', table: 'site_index_pages', first: 'Fill the search index of the website first (switch "Search index of the website").' },
+      { kind: 'env', names: ['VOICE_HOSTNAME'], first: 'Connect the web address of the telephone service.' },
+      { kind: 'env', names: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'], first: 'Store the access of the telephone account.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'value', field: 'number', first: 'Enter the telephone number of the assistant.' },
+      { kind: 'value', field: 'opening_text', first: 'Have the opening sentence checked by a lawyer and enter its id.' },
+      { kind: 'value_format', field: 'opening_text', pattern: new RegExp(`^${VOICE_OPENING}$`), first: `The id of the opening sentence in use is ${VOICE_OPENING}.` },
+    ],
+    settings: [
+      { field: 'number', label: 'Telephone number (with +30)', type: 'text', help: 'Calls to another number are refused.' },
+      { field: 'opening_text', label: 'Id of the approved opening sentence', type: 'text', help: `The sentence that asks for permission to record. Enter ${VOICE_OPENING} after a lawyer has approved it (docs/roadmap/drafts/privacy-phone.md). A new wording gets a new id.` },
+      { field: 'max_call_minutes', label: 'Longest call (minutes)', type: 'number', min: 1, max: 30, help: 'Without an entry: 10. The assistant then says goodbye.' },
+      { field: 'max_calls_per_hour', label: 'Calls per hour at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 12. Further callers hear a sentence and you get a message.' },
+      { field: 'max_calls_per_number_per_day', label: 'Calls per number and day at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 5. Further calls hear the busy signal.' },
+      { field: 'max_cost_cents_per_day', label: 'Highest AI cost per day (US cents)', type: 'number', min: 0, max: 10_000, help: 'Without telephone charges; set a limit for those in the telephone account. When it is reached, the assistant only takes quote requests until the next day (UTC).' },
+      { field: 'min_score', label: 'How well a page must fit a question (0 to 1)', type: 'number', min: 0, max: 1, help: 'Higher = fewer answers, but closer to the page.' },
+    ],
+    cost: { agents: ['phone'], default_cap_cents: 3000 },
   },
   'agent.gsc_weekly': {
     group: 'content',

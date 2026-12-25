@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "ok": true,
+  "calls": [
+    {
+      "id": "0b9f0c1e-8a53-4c0a-9d57-3a0f4a1c2b3d",
+      "at": "2026-12-25T10:00:00+00:00",
+      "state": "done",
+      "language": "el",
+      "caller": "+302105550011",
+      "name": "Jane Miller",
+      "company": "Example Works",
+      "part": "Bracket",
+      "quantity": "200",
+      "email": "jane@example.test",
+      "link": "sent",
+      "seconds": 130,
+      "summary": "Asked (1): \"Which aluminium?\" Wants a quote.",
+      "recording": "phone-recordings/0b9f0c1e-8a53-4c0a-9d57-3a0f4a1c2b3d.mp3",
+      "notes": "phone-transcripts/0b9f0c1e-8a53-4c0a-9d57-3a0f4a1c2b3d.txt"
+    },
+    {
+      "id": "0b9f0c1e-8a53-4c0a-9d57-3a0f4a1c2b3d",
+      "at": "2026-12-25T10:00:00+00:00",
+      "state": "missed",
+      "language": "el",
+      "caller": null,
+      "name": null,
+      "company": null,
+      "part": null,
+      "quantity": null,
+      "email": null,
+      "link": null,
+      "seconds": null,
+      "summary": null,
+      "recording": null,
+      "notes": null
+    }
+  ],
+  "more": false
+}

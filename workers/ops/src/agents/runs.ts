@@ -90,6 +90,8 @@ export type AgentKey =
   | 'site_index'
   /** One answer of the website assistant (src/chat/); the row is made by rpc chat_turn_begin. */
   | 'chat'
+  /** One answer of the telephone assistant (src/phone/); the row is made by rpc chat_turn_begin. */
+  | 'phone'
   /** One free drawing check (src/drawing-check/); the row is made by rpc drawing_check_begin. */
   | 'drawing_check'
   /** Questions about what is missing in a request (src/missing-info/). */

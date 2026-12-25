@@ -198,17 +198,17 @@ describe('queue messages', () => {
 
   const event = (type: string, event_id = 'e1000000-0000-4000-8000-000000000001') => ({ v: 1, type: 'business-event', event: type, event_id, subject_type: 'rfq', subject_id: ID }) as unknown as BusinessEventMessageV1;
 
-  it('business events: silent while the flag is off; won orders and missed calls once each when on', async () => {
+  it('business events: silent while the flag is off; won orders once when on (calls: src/phone/announce.ts)', async () => {
     for (const type of BUSINESS_EVENT_TYPES) expect(await announceEvent(env, ports, event(type)), type).toBe('noted');
     expect(ports.telegram.texts).toEqual([]);
     digestOn();
     const results: Record<string, string> = {};
     for (const type of BUSINESS_EVENT_TYPES) results[type] = await announceEvent(env, ports, event(type, crypto.randomUUID()));
-    expect(Object.entries(results).filter(([, r]) => r !== 'noted')).toEqual([['quote_won', 'sent'], ['call_missed', 'sent']]);
+    expect(Object.entries(results).filter(([, r]) => r !== 'noted')).toEqual([['quote_won', 'sent']]);
     expect(ports.telegram.texts[0].text).toContain(`/dashboard/requests/${ID}`);
     expect(await announceEvent(env, ports, event('quote_won'))).toBe('sent');
     expect((await deliver(event('quote_won') as AgentEventV1)).acked).toBe(1);
-    expect(ports.telegram.texts).toHaveLength(3);
+    expect(ports.telegram.texts).toHaveLength(2);
     expect(await announceEvent(env, ports, event('quote_won', 'no-id'))).toBe('bad_input');
   });
 
@@ -226,9 +226,9 @@ describe('queue messages', () => {
   it('the last attempt is acked and recorded; the same event delivered later is sent and takes over the row', async () => {
     digestOn();
     ports.telegram.failNext(1);
-    expect((await deliver(event('call_missed') as AgentEventV1, MAX_ATTEMPTS)).acked).toBe(1);
+    expect((await deliver(event('quote_won') as AgentEventV1, MAX_ATTEMPTS)).acked).toBe(1);
     expect(log()).toMatchObject([{ outcome: 'failed', error: 'http_502' }]);
-    expect((await deliver(event('call_missed') as AgentEventV1)).acked).toBe(1);
+    expect((await deliver(event('quote_won') as AgentEventV1)).acked).toBe(1);
     expect(ports.telegram.texts).toHaveLength(1);
     expect(log()).toMatchObject([{ outcome: 'sent', error: null }]);
   });

@@ -1,4 +1,5 @@
-// The fixed sentences of the website assistant in the 14 languages of the website (roadmap WP 3.2). Code adds them, not
+// The fixed sentences of the assistants in the 14 languages of the website (roadmap WP 3.2) and in Greek, which only the
+// phone speaks (WP 5.1). THE GREEK SENTENCES ARE TO BE CHECKED BY A NATIVE SPEAKER. Code adds them, not
 // the model, so they are there in every answer that needs them. They never pass the output filter: they hold no
 // number, no promise and no claim, and a test keeps it that way.
 //
@@ -16,7 +17,12 @@ import type { Lang } from '../../../../middleware/types';
 
 export type FixedText = 'disclosure' | 'engineer' | 'no_price' | 'no_certificate' | 'no_answer' | 'closing' | 'limit' | 'unavailable';
 
-export const FIXED_TEXTS: Readonly<Record<Lang, Readonly<Record<FixedText, string>>>> = {
+/** A language an assistant answers in: those of the website, and Greek on the phone. */
+export type AssistantLang = Lang | 'el';
+/** The language of the pages for it; the website has no Greek ones. */
+export const siteLang = (lang: AssistantLang): Lang => (lang === 'el' ? 'en' : lang);
+
+export const FIXED_TEXTS: Readonly<Record<AssistantLang, Readonly<Record<FixedText, string>>>> = {
   en: {
     disclosure: 'I am the AI assistant of Microns Hub. I answer from the pages of this website and I can make mistakes.',
     engineer: 'Our engineer will confirm tolerances and feasibility after looking at your drawing.',
@@ -157,9 +163,19 @@ export const FIXED_TEXTS: Readonly<Record<Lang, Readonly<Record<FixedText, strin
     limit: 'Dosáhli jste limitu asistenta. Stále nám můžete poslat výkres nebo zprávu.',
     unavailable: 'Asistent teď není k dispozici. Stále nám můžete poslat výkres nebo zprávu.',
   },
+  el: {
+    disclosure: 'Είμαι ο βοηθός τεχνητής νοημοσύνης της Microns Hub. Απαντώ με βάση τις σελίδες του ιστότοπου και μπορεί να κάνω λάθη.',
+    engineer: 'Ο μηχανικός μας θα επιβεβαιώσει τις ανοχές και τη δυνατότητα κατασκευής αφού δει το σχέδιό σας.',
+    no_price: 'Δεν μπορώ να δώσω τιμές, εκπτώσεις ή ημερομηνίες παράδοσης. Θα τις βρείτε στην προσφορά για το σχέδιό σας.',
+    no_certificate: 'Δεν μπορώ να πω κάτι για πιστοποιητικά. Παρακαλώ ρωτήστε την ομάδα μας.',
+    no_answer: 'Δεν βρήκα στον ιστότοπο κάποια σελίδα που να απαντά σε αυτό. Μπορώ να βοηθήσω μόνο με ερωτήσεις για την κατασκευή εξαρτημάτων και για αυτόν τον ιστότοπο.',
+    closing: 'Ανεβάστε το σχέδιό σας για να ζητήσετε προσφορά.',
+    limit: 'Φτάσατε στο όριο του βοηθού. Μπορείτε ακόμη να μας στείλετε το σχέδιό σας ή ένα μήνυμα.',
+    unavailable: 'Ο βοηθός δεν είναι διαθέσιμος αυτή τη στιγμή. Μπορείτε ακόμη να μας στείλετε το σχέδιό σας ή ένα μήνυμα.',
+  },
 };
 
-export const fixedText = (lang: Lang, key: FixedText): string => FIXED_TEXTS[lang][key];
+export const fixedText = (lang: AssistantLang, key: FixedText): string => FIXED_TEXTS[lang][key];
 
 /** Path of the page where a visitor uploads a drawing. */
 export const quotePath = (lang: Lang): string => localizedPath(lang, 'quote');

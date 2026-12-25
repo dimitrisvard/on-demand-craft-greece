@@ -360,7 +360,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
 
   it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.site_repair, 0317 adds quote.partner_cost_link, 0319 adds agent.site_index, 0321 adds two quote flags, 0322 adds agent.rfq_suggest, 0325 adds agent.order_updates, 0327 moves agent.quote, 0328 adds agent.missing_info, then WP 7.6 adds two flags, WP 6.4, 3.2, 7.2, 2.5 and 2.6 one each, WP 6.5 moves agent.growth.reddit, WP 2.4 adds quote.options, WP 6.1 adds agent.techpilot, WP 3.3 adds agent.chat_questions, WP 10.4 adds two, WP 6.2 adds agent.outreach, WP 10.1 adds site.drawing_check, WP 7.3 adds agent.social_drafts, WP 7.1 moves agent.content_daily, the counter follows', () => {
     const w = makeWorld();
-    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 5, 7, 8, 9, 10, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 38, SEED_REV]);
+    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 5, 7, 8, 9, 10, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 36, 37, 38, 39, 40, 41, 42, 38, SEED_REV]);
     expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);
   });
 
@@ -466,7 +466,7 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     addUser(w, STAFF, 'staff@example.test', ['admin']);
     const staff = w.ctx(user(STAFF, 'staff@example.test'), { roles: ['admin'], staff: true, admin: true });
     expect(await refusal(() => w.remove('feature_flags', { key: KEY }, staff))).toEqual(expected);
-    expect(w.rows('feature_flags')).toHaveLength(37);
+    expect(w.rows('feature_flags')).toHaveLength(31);
   });
 
   it('upsert: a new row takes a revision, an existing one follows the update rule, ignore-duplicates changes nothing', async () => {

@@ -287,9 +287,9 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
                     ? { agent: SOCIAL_DRAFTS_AGENT, key: `${SOCIAL_DRAFTS_AGENT}:${date}`, run: (run_id: string) => runSocialDrafts(t.env, ports, { date, run_id }) }
                     : job === 'article-topics'
                       ? { agent: TOPICS_AGENT, key: `${TOPICS_AGENT}:${isoWeekKey(new Date(`${date}T00:00:00Z`))}`, run: (run_id: string) => runTopicProposals(t.env, ports, { run_id, week: isoWeekKey(new Date(`${date}T00:00:00Z`)) }) }
-                        : job === 'article-merge'
-                          ? { agent: MERGE_AGENT, key: `${MERGE_AGENT}:${date.slice(0, 7)}`, run: (run_id: string) => runMergeList(t.env, ports, { run_id, month: date.slice(0, 7) }) }
-                          : null;
+                      : job === 'article-merge'
+                        ? { agent: MERGE_AGENT, key: `${MERGE_AGENT}:${date.slice(0, 7)}`, run: (run_id: string) => runMergeList(t.env, ports, { run_id, month: date.slice(0, 7) }) }
+                        : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });
   if (!run.created) return 'exists';
