@@ -2,7 +2,7 @@
 // a web request whose material, quantity or tolerance the customer left open.
 //
 // Rules
-//   - Read from agent_runs (staff only under the table's policy). Nothing is shown while there is no suggestion, also
+//   - Read from rfq_file_readings (staff only under the table's policy). Nothing is shown while there is no suggestion, also
 //     when the read fails: the page is the same as before.
 //   - Shown beside the customer's own words; it never fills or changes a field of the request.
 //   - Every value comes from an uploaded file: rendered as text only.

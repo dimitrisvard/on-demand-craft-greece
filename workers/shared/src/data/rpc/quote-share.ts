@@ -33,7 +33,8 @@ async function flagOn(rc: RpcContext): Promise<boolean> {
   return Number(row?.enabled ?? 0) === 1;
 }
 
-const RFQ_SQL = 'SELECT r."id", r."status", r."customer_id", r."rfq_number", r."currency", r."shipping_cost", r."company_name", r."contact_first_name", '
+/** The columns currentQuote() and sharedQuote() read. */
+export const RFQ_SQL = 'SELECT r."id", r."status", r."customer_id", r."rfq_number", r."currency", r."shipping_cost", r."company_name", r."contact_first_name", '
   + 'r."contact_last_name", r."parts_details", EXISTS (SELECT 1 FROM "nda_requests" n WHERE n."rfq_id" = r."id") AS "nda" FROM "rfqs" r';
 
 async function ownRfq(rc: RpcContext, id: string | null): Promise<Record<string, SqlValue>> {
@@ -44,7 +45,7 @@ async function ownRfq(rc: RpcContext, id: string | null): Promise<Record<string,
   return row;
 }
 
-interface Current {
+export interface Current {
   reason: 'nda' | 'not_open' | null;
   parts: Array<Record<string, unknown>>;
   validUntil: string | null;
@@ -52,8 +53,8 @@ interface Current {
   mark: string;
 }
 
-/** The quote as it stands now, and why it cannot be shared (null: it can). */
-async function currentQuote(rc: RpcContext, rfq: Record<string, SqlValue>): Promise<Current> {
+/** Also for the PDF a design office passes on (design-office.ts). The quote as it stands now, and why it cannot be shared (null: it can). */
+export async function currentQuote(rc: RpcContext, rfq: Record<string, SqlValue>): Promise<Current> {
   let list: unknown = rfq.parts_details;
   if (typeof list === 'string') {
     try {

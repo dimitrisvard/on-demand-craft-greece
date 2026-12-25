@@ -15,6 +15,7 @@ import { agentEventsConsumer } from '../../src/queues/agent-events';
 import { isScoreLeadMessage, type ScoreLeadMessage } from '../../src/queues/messages';
 import { agentBindings, agentPorts, FakeKV, FakeQueue, type AgentTestPorts } from '../helpers/agent-env';
 import { opsEnv, testContext } from '../helpers/ops';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const RFQ = 'e6400000-0000-4000-8000-000000000001';
 const CUSTOMER = 'e6400000-0000-4000-8000-0000000000c1';
@@ -60,7 +61,7 @@ beforeEach(async () => {
   flag(true);
 });
 afterEach(() => {
-  expect(logs.join('\n')).not.toMatch(/ada|example\.com|Example Machines/i);
+  expect(withoutIds(logs.join('\n'))).not.toMatch(/ada|example\.com|Example Machines/i);
   sqlite.close();
   vi.restoreAllMocks();
 });

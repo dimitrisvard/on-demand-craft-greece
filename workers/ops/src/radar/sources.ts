@@ -1,4 +1,4 @@
-// The sources of the radar (roadmap WP 10.2 and 10.3). One entry here, one with the same key in
+// The sources of the radar (roadmap WP 10.2, 10.3 and 10.8). One entry here, one with the same key in
 // shared/src/business/radar.ts (words of the page), and the key in the setting `sources` of agent.lead_radar.
 //
 // What a source gives
@@ -7,8 +7,12 @@
 //   sentence the same for the mail: a sentence of the catalogue in 14 languages (group outreach) with its variables, or null.
 //            Only words from official lists or cleaned names go in; free text of a notice never does.
 // and only where it needs them
-//   prepare  a first part of the reading, in a Workflow step of its own; its result (JSON) comes to find as `prepared`
+//   prepare  a first part of the reading, in a Workflow step of its own. What it returns (JSON) is kept in our own table until
+//            find gets it as `prepared` (staging.ts): the step result holds counts and no name
+//   paid     prepare costs money: when its result cannot be kept, it is not repeated in the same run
 //   window   when a company may be proposed; without it: from the first day, for 30 days
+//   lasting  the company itself is the reason and no occasion: it is not too old after 30 days, and one that stood on the
+//            shortlist for 30 days without a draft goes back among the found ones
 //   keep     whether a company with these facts belongs to the source, asked before it is picked
 // Everything else (filters, look-ups, five a week, shortlist, limits) is the same for every source.
 
@@ -17,6 +21,8 @@ import type { CustomerLanguage } from '../../../shared/src/mail/customer-message
 import type { Size } from './rules';
 import type { RadarRow } from './store';
 import { findGrants, prepareGrants } from './cordis';
+import { foundDesignOffices, officeReason, searchDesignOffices } from './design-offices';
+import type { SearchCompanies } from '../enrichment/search';
 import { fairWindow, isBuilder } from './fair-rules';
 import { findAwards } from './ted-awards';
 import { awardReason, awardSentence, fairReason, fairSentence, grantReason, grantSentence } from './text';
@@ -48,6 +54,8 @@ export interface Find {
   event_name?: string | null;
   /** Fairs: builds machines or equipment; null when nobody knows. */
   is_builder?: boolean | null;
+  /** The source has judged the name itself: the common rule for traders and branches is not asked. */
+  name_checked?: boolean;
 }
 
 export interface SourceInput {
@@ -58,6 +66,12 @@ export interface SourceInput {
   /** `file` of the last run that worked. */
   seen: string | null;
   prepared?: unknown;
+  /** Company sizes of agent.outreach. */
+  employees?: { min: number; max: number };
+  /** The search of the company data service, with its switch, caps and pause (design_offices). */
+  search?: SearchCompanies;
+  /** Companies of this source in these countries that wait to be picked. */
+  waiting?: () => Promise<number>;
 }
 
 export interface FoundBatch {
@@ -73,12 +87,16 @@ export interface FoundBatch {
   file?: string;
   /** That file was read before: nothing to do. */
   unchanged?: boolean;
+  /** Why the source did not ask (no_key, off, capped, enough_waiting, …). The run says so; it is no failure. */
+  state?: string;
 }
 
 export interface RadarSource {
   prepare?(fetchImpl: typeof fetch, o: SourceInput): Promise<unknown>;
   find(fetchImpl: typeof fetch, o: SourceInput): Promise<FoundBatch>;
   window?(row: Pick<RadarRow, 'event_on'>, now: Date): 'early' | 'open' | 'late';
+  paid?: true;
+  lasting?: true;
   keep?(row: Pick<RadarRow, 'company_name' | 'title'>, industry: string | null): boolean;
   reason(row: RadarRow): string;
   sentence(row: RadarRow, language: CustomerLanguage): string | null;
@@ -89,4 +107,6 @@ export const SOURCES: Readonly<Record<RadarSourceKey, RadarSource>> = {
   grants: { prepare: prepareGrants, find: findGrants, reason: grantReason, sentence: grantSentence },
   // Nothing is fetched: the owner imports the list of exhibitors on the page (fairs.ts).
   fairs: { find: async () => ({ finds: [], entries: 0, without_company: 0, persons: 0, more: false }), reason: fairReason, sentence: fairSentence, window: fairWindow, keep: isBuilder },
+  // No sentence for the mail: an industry of a data service is no occasion, and the office need not hear where it stands.
+  design_offices: { prepare: searchDesignOffices, paid: true, find: foundDesignOffices, lasting: true, reason: officeReason, sentence: () => null },
 };

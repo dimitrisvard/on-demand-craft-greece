@@ -19,7 +19,7 @@ export const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile
 export const TURNSTILE_HEADER = 'X-Turnstile-Token';
 export const TOKEN_WAIT_MS = 30_000;
 
-export type TurnstileAction = 'contact' | 'quote' | 'chat' | 'call' | 'drawing_check' | 'supplier_enquiry';
+export type TurnstileAction = 'contact' | 'quote' | 'chat' | 'call' | 'drawing_check' | 'supplier_enquiry' | 'design_office';
 
 export interface TurnstileRenderOptions {
   sitekey: string;

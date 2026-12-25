@@ -18,6 +18,8 @@ export type EndpointId =
   | 'drawing-check'
   // /api/bend-data (roadmap WP 10.5): the PDF chart, asked for by workers/site/src/bend-data.ts, never by the API router.
   | 'bend-data'
+  // /api/design-office (roadmap WP 10.8), sent by workers/site/src/api/design-office.ts, never by the API router.
+  | 'design-office'
   // /api/addin-handover (roadmap WP 10.6), sent by workers/site/src/api/addin-handover.ts, never by the API router.
   | 'addin-handover'
   // The public MCP endpoint (roadmap WP 9.2), sent by workers/site/src/api/assistant-mcp.ts, never by the API router.
@@ -62,7 +64,7 @@ export interface OpsCall {
   /** agent flag and flags only: which of the names that the flag list looks for on microns-site (FlagNeed worker
    *  'site') are set there. Names only, never values. */
   siteNames?: string[];
-  /** chat, call and supplier-enquiry only. ipKey: keyed hash of the visitor's network address and the day, never the address itself. verified:
+  /** chat, call, design-office and supplier-enquiry only. ipKey: keyed hash of the visitor's network address and the day, never the address itself. verified:
    *  the Turnstile check of this request passed. */
   chat?: { ipKey: string; verified: boolean };
   /** drawing-check only. ipKey as for chat; the site has passed the Turnstile check before it calls. country: two-letter

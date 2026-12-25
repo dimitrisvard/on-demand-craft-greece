@@ -720,6 +720,15 @@ const REPLACEMENT_REQUESTS: TableSpec = {
   unique: [plainKey('replacement_requests_pkey', ['rfq_id'])],
 };
 
+// Roadmap WP 11: what a model read in the files of a web request.
+const RFQ_FILE_READINGS: TableSpec = {
+  id: false,
+  defaults: () => ({}),
+  notNull: ['rfq_id', 'reading', 'created_at'],
+  checks: [],
+  unique: [plainKey('rfq_file_readings_pkey', ['rfq_id'])],
+};
+
 // Roadmap WP 6.1: requests of a marketplace.
 const TECHPILOT_RFQS: TableSpec = {
   id: true,
@@ -773,6 +782,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   techpilot_rfqs: TECHPILOT_RFQS,
   directory_listings: DIRECTORY_LISTINGS,
   replacement_requests: REPLACEMENT_REQUESTS,
+  rfq_file_readings: RFQ_FILE_READINGS,
   tenders: TENDERS,
   site_index_pages: SITE_INDEX_PAGES,
 };
@@ -815,6 +825,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   techpilot_rfqs: [['id'], ['marketplace', 'request_number']],
   directory_listings: [['id'], ['directory']],
   replacement_requests: [['rfq_id']],
+  rfq_file_readings: [['rfq_id']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 
@@ -835,6 +846,7 @@ const FK_ACTIONS: Readonly<Record<string, ReadonlyArray<{ table: string; column:
     { table: 'quote_workflows', column: 'rfq_id', action: 'cascade' },
     { table: 'cad_jobs', column: 'rfq_id', action: 'cascade' },
     { table: 'quote_outcomes', column: 'rfq_id', action: 'cascade' },
+    { table: 'rfq_file_readings', column: 'rfq_id', action: 'cascade' },
     { table: 'inbound_emails', column: 'rfq_id', action: 'set_null' },
     { table: 'orders', column: 'rfq_id', action: 'set_null' },
   ],

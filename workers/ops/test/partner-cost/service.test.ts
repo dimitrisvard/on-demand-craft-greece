@@ -22,6 +22,7 @@ import { AGENT_ROUTE, createAgentHandler } from '../../src/routes/agent';
 import { partnerPage } from '../../src/routes/partner-cost';
 import { agentBindings, agentPorts, FakeKV, type AgentTestPorts } from '../helpers/agent-env';
 import { opsCall, opsEnv, STAFF } from '../helpers/ops';
+import { withoutIds } from '../../../shared/test/helpers/without-ids';
 
 const id = (n: number) => `d1000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const [RFQ, PARTNER, SECOND, FILE, SHARED, ASK, WF, P1, P2] = [1, 2, 3, 4, 5, 6, 7, 11, 12].map(id);
@@ -346,7 +347,7 @@ describe('the price of an open draft (roadmap WP 4.2)', () => {
     const html = (await (await page('?lang=en')).text()).replace(/<style>[\s\S]*?<\/style>/, '');
     expect(html).toContain('value="3.50"');
     expect(html).not.toMatch(/margin|\b(500|600|635)\b/i);
-    expect(JSON.stringify(test.mailer.sent)).not.toMatch(/margin|600/i);
+    expect(withoutIds(JSON.stringify(test.mailer.sent))).not.toMatch(/margin|600/i);
   });
 });
 

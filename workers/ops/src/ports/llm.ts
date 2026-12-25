@@ -13,6 +13,7 @@
 //     configuration name is thrown as ConfigMissingError.
 //   - Usage of every call that returned one is summed into the result (also on a failure), priced with
 //     src/agents/prices.ts (the answering model's row, else the route model's row).
+//   - LlmCall.beforeSend runs after the client is ready and right before each request; an error before it cost nothing.
 //   - Nothing of the request or response body is logged.
 
 import Anthropic from '@anthropic-ai/sdk';
@@ -209,6 +210,7 @@ export class AnthropicLlm implements LlmPort {
       messages: [{ role: 'user' as const, content: toAnthropicContent(c.user) }],
       output_config,
     };
+    await c.beforeSend?.();
     const data = (
       route.betas.length > 0
         ? await client.beta.messages.parse({ ...params, betas: [...route.betas], ...(route.fallbacks ? { fallbacks: route.fallbacks } : {}) } as never)

@@ -1,4 +1,4 @@
-// Apollo's company look-up by domain (roadmap WP 6.4). Only src/enrichment/companies.ts calls it: that file holds the flag,
+// Apollo's company look-up by domain (roadmap WP 6.4). Only src/enrichment/companies.ts calls it (search.ts uses answerState): that file holds the flag,
 // the cache and the caps.
 //
 //   GET https://api.apollo.io/api/v1/organizations/enrich?domain=<domain>, header x-api-key
@@ -73,6 +73,24 @@ function retryAfter(v: string | null): number | null {
   return v !== null && /^\d{1,7}$/.test(v.trim()) ? Number(v) : null;
 }
 
+export type RefusedAnswer = Exclude<ProviderAnswer, { state: 'found' | 'not_found' }>;
+
+/** What an answer other than 200 means; also for the search (search.ts). */
+export async function answerState(res: Response): Promise<RefusedAnswer> {
+  if (res.status === 429) {
+    const after = retryAfter(res.headers.get('retry-after'));
+    await res.body?.cancel().catch(() => undefined);
+    return { state: 'rate_limited', retry_after_s: after };
+  }
+  if (res.status >= 500) {
+    await res.body?.cancel().catch(() => undefined);
+    return { state: 'error', passing: true };
+  }
+  const text = (await res.text()).slice(0, 4_000);
+  if (res.status === 402 || /credit/i.test(text)) return { state: 'no_credit' };
+  return res.status === 401 || res.status === 403 ? { state: 'refused' } : { state: 'error', passing: false };
+}
+
 export async function apolloCompany(key: string, domain: string, fetchImpl: typeof fetch = (i, init) => fetch(i, init)): Promise<ProviderAnswer> {
   try {
     const res = await fetchImpl(`${APOLLO_ENRICH_URL}?domain=${encodeURIComponent(domain)}`, {
@@ -86,18 +104,7 @@ export async function apolloCompany(key: string, domain: string, fetchImpl: type
       const company = companyFields(body);
       return company ? { state: 'found', company } : { state: 'not_found' };
     }
-    if (res.status === 429) {
-      const after = retryAfter(res.headers.get('retry-after'));
-      await res.body?.cancel().catch(() => undefined);
-      return { state: 'rate_limited', retry_after_s: after };
-    }
-    if (res.status >= 500) {
-      await res.body?.cancel().catch(() => undefined);
-      return { state: 'error', passing: true };
-    }
-    const text = (await res.text()).slice(0, 4_000);
-    if (res.status === 402 || /credit/i.test(text)) return { state: 'no_credit' };
-    return res.status === 401 || res.status === 403 ? { state: 'refused' } : { state: 'error', passing: false };
+    return await answerState(res);
   } catch {
     return { state: 'error', passing: true };
   }

@@ -1,4 +1,4 @@
-// What the page Radar and the job lead-radar call things (roadmap WP 10.2 and 10.3). Pure and without imports.
+// What the page Radar and the job lead-radar call things (roadmap WP 10.2, 10.3 and 10.8). Pure and without imports.
 
 /** The sources of the radar: one entry here for the page, one in workers/ops/src/radar/sources.ts for the job. */
 export const RADAR_SOURCES = {
@@ -16,6 +16,11 @@ export const RADAR_SOURCES = {
     label: 'Trade fairs',
     link: 'Open the source',
     credit: 'Exhibitors: from the lists you imported.',
+  },
+  design_offices: {
+    label: 'Design offices',
+    link: 'Open the source',
+    credit: 'Design offices: from the company data service (Apollo).',
   },
 } as const satisfies Record<string, { label: string; link: string; credit: string }>;
 

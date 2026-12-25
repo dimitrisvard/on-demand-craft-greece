@@ -9,15 +9,16 @@
 //     404 page (noindex) only for the latter. After a failure what the page itself said stays valid, without a tool whose
 //     rates are missing.
 //   - Menus never ask: the Worker puts <meta name="mh-tools"> into the page while a tool is live (toolsInMenu),
-//     and mh-drawing-check, mh-bend-data and mh-replacement-parts while those pages are (toolLinks).
+//     and mh-drawing-check, mh-bend-data, mh-replacement-parts and mh-design-offices while those pages are (toolLinks).
 //   - Entered values travel in the address of the quote page (?calc=<id>&<field>=<value>): numbers and list ids only,
 //     checked again with the tool's definition before they reach the form. A definition (tables, formulas) is loaded by its
 //     page and the hand-over only (src/lib/toolDefs.ts), never by the header.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { BEND_DATA_SLUGS } from '../../middleware/bend-data/slugs';
 import { DRAWING_CHECK_SLUGS } from '../../middleware/drawing-check/slugs';
+import { DESIGN_OFFICES_SLUGS } from '../../middleware/design-offices/slugs';
 import { REPLACEMENT_SLUGS } from '../../middleware/replacement-parts/slugs';
-import { BEND_DATA_NAV, DRAWING_CHECK_NAV, REPLACEMENT_NAV, TOOLS_NAV } from '../../middleware/nav';
+import { BEND_DATA_NAV, DESIGN_OFFICES_NAV, DRAWING_CHECK_NAV, REPLACEMENT_NAV, TOOLS_NAV } from '../../middleware/nav';
 import type { ToolRate } from '../../middleware/tools/rates';
 import { isToolId, NEEDS_RATES, USES_RATES, type ToolId } from '../../middleware/tools/slugs';
 import type { ToolsText } from '../../middleware/tools/types';
@@ -123,6 +124,7 @@ export function toolLinks(lang: string): Array<{ path: string; key: string; labe
     ...(metaOf('mh-drawing-check') !== '' && lang in DRAWING_CHECK_SLUGS ? [{ path: `/tools/${DRAWING_CHECK_SLUGS[lang as Lang]}`, ...DRAWING_CHECK_NAV }] : []),
     ...(metaOf('mh-bend-data') !== '' && lang in BEND_DATA_SLUGS ? [{ path: `/tools/${BEND_DATA_SLUGS[lang as Lang]}`, ...BEND_DATA_NAV }] : []),
     ...(metaOf('mh-replacement-parts') !== '' && lang in REPLACEMENT_SLUGS ? [{ path: `/${REPLACEMENT_SLUGS[lang as Lang]}`, ...REPLACEMENT_NAV }] : []),
+    ...(metaOf('mh-design-offices') !== '' && lang in DESIGN_OFFICES_SLUGS ? [{ path: `/${DESIGN_OFFICES_SLUGS[lang as Lang]}`, ...DESIGN_OFFICES_NAV }] : []),
   ];
 }
 

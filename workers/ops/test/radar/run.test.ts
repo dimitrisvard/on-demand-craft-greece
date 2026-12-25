@@ -174,7 +174,7 @@ describe('the weekly run', () => {
   it.each([
     ['switched off', { enabled: false }, 'flag_off'],
     ['no source chosen', { value: {} }, 'no_sources'],
-    ['a source nobody knows', { value: { sources: ['design_offices'] } }, 'no_sources'],
+    ['a source nobody knows', { value: { sources: ['no_such_source'] } }, 'no_sources'],
   ])('%s: no request, nothing stored', async (_, flag, outcome) => {
     setRadar(flag);
     notices = [award(1)];
@@ -262,6 +262,19 @@ describe('into the shortlist of WP 6.2', () => {
     expect(rows()[0]).toMatchObject({ status: 'drafted' });
     expect(h.output()).toMatchObject({ radar: 1 });
     expect(JSON.stringify(h.rows('SELECT output FROM agent_runs'))).not.toMatch(/ospital beds|TED|won a contract/);
+  });
+
+  it('no name and no domain of a picked company in a step result (PLAN rule 12)', async () => {
+    notices = [award(1)];
+    site(1);
+    await h.addLead(2);
+    await go();
+    later();
+    const step = new FakeStep();
+    await h.go(undefined, step);
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@fabrik1.example', 'info@maker2.example']);
+    expect(step.cache.get('check#1')).toMatchObject({ list: [{ radar_id: rows()[0].id }, {}] });
+    expect(JSON.stringify([[...step.cache], h.output()])).not.toMatch(/fabrik|maker|example|ospital|Jo Writer|@|https?:/i);
   });
 
   it('one daily limit for all sources together', async () => {

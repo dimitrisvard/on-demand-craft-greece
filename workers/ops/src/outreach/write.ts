@@ -7,6 +7,8 @@
 // Rules
 //   - The row in outreach_prospects comes before the draft (limit.ts). A repeated step finds its own row and carries on;
 //     it looks for the draft in the mailbox first, so that no second one is made.
+//   - The company comes as ids (candidates.ts, refsOf) and is read here. The row this run has made for it is found by the same
+//     ids first, so a repeated step stays with the company it began with even when its website was changed meanwhile.
 //   - A company that cannot be used gets a row 'skipped' with the reason: it is not read again every morning.
 //   - A university (radar, roadmap WP 10.3) gets no words of a model: its page speaks about everything it does, and a sentence
 //     on it would be about the wrong thing. The mail says in which project it takes part, and who we are.
@@ -25,7 +27,7 @@ import { createDraft } from '../drafts/index';
 import type { OpsEnv } from '../env';
 import type { LlmMeta, LlmUsage, Ports } from '../ports/index';
 import type { ScraperDeps } from '../scrapers/context';
-import { CANDIDATE_SOURCE, type Candidate } from './candidates';
+import { CANDIDATE_SOURCE, type CandidateRef } from './candidates';
 import { radarOutcome, radarRow, radarSentence, RADAR_TABLE } from '../radar/store';
 import { reserveFirstDraft, suppressDomain } from './limit';
 import { gmailDraftUrl, MailboxError, type MailboxState, type OutreachMailbox } from './mailbox';
@@ -103,34 +105,38 @@ async function finishFirst(d: WriteDeps, p: Prospect, english: string, why: stri
   });
 }
 
-export async function draftFirstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<FirstResult> {
+export async function draftFirstMail(d: WriteDeps, c: CandidateRef, meta: LlmMeta): Promise<FirstResult> {
   const r = await firstMail(d, c, meta);
   if (c.radar_id) await radarOutcome(d.ports.db, c.radar_id, r.outcome);
   return r;
 }
 
-async function firstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<FirstResult> {
+async function firstMail(d: WriteDeps, c: CandidateRef, meta: LlmMeta): Promise<FirstResult> {
   const { ports } = d;
   const db = ports.db;
   const usage: LlmUsage[] = [];
   const done = (outcome: FirstOutcome, problem?: string): FirstResult => ({ outcome, usage, ...(problem ? { problem } : {}) });
+  let domain: string | null = null;
   try {
     const radar = c.radar_id ? await radarRow(db, c.radar_id) : null;
     if (c.radar_id && !radar) return done('gone');
-    const mine = await byDomain(db, c.domain);
+    const [lead] = radar
+      ? [{ company_name: radar.company_name, website_url: radar.website } as Row]
+      : await db.select<Row>('company_leads', { columns: 'id,company_name,website_url,email,outreach_status', filters: [['id', 'eq', String(c.lead_id)]], limit: 1 });
+    const [own] = await db.select<Prospect>('outreach_prospects', { filters: [['run_id', 'eq', d.run_id], ['source_id', 'eq', String(radar ? radar.id : c.lead_id)]], limit: 1 });
+    domain = own?.domain ?? (radar ? radar.domain : lead ? leadDomain(lead) : null);
+    if (!domain) return done('gone');
+    const mine = own ?? (await byDomain(db, domain));
     if (mine) {
-      if (mine.run_id !== d.run_id || !['reserved', 'drafted'].includes(mine.status)) return done('known');
+      if (!own || !['reserved', 'drafted'].includes(mine.status)) return done('known');
       await finishFirst(d, mine, '', radar?.reason ?? null);
       return done('drafted');
     }
-    const [lead] = radar
-      ? [{ company_name: radar.company_name, website_url: radar.website } as Row]
-      : await db.select<Row>('company_leads', { columns: 'id,company_name,website_url,outreach_status', filters: [['id', 'eq', String(c.lead_id)]], limit: 1 });
     if (!lead) return done('gone');
     const now = ports.clock.now();
     const id = crypto.randomUUID();
     const name = cleanName(lead.company_name);
-    const base = { id, domain: c.domain, source: radar ? RADAR_TABLE : CANDIDATE_SOURCE, source_id: radar ? radar.id : c.lead_id, company_name: name ?? c.domain, country: c.country, language: 'en', score: c.score, run_id: d.run_id };
+    const base = { id, domain, source: radar ? RADAR_TABLE : CANDIDATE_SOURCE, source_id: radar ? radar.id : c.lead_id, company_name: name ?? domain, country: c.country, language: 'en', score: c.score, run_id: d.run_id };
     const skip = async (outcome: FirstOutcome, problem?: string): Promise<FirstResult> => {
       try {
         await db.insert('outreach_prospects', { ...base, status: 'skipped', closed_reason: outcome, closed_at: now.toISOString(), created_at: now.toISOString() });
@@ -142,11 +148,11 @@ async function firstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<Fir
     if (!name) return await skip('no_name');
     // The company of the lead list that the radar matched: it can be closed there under another domain.
     const [matched] = radar?.company_lead_id ? await db.select<Row>('company_leads', { columns: 'id,website_url,email', filters: [['id', 'eq', radar.company_lead_id]], limit: 1 }) : [];
-    const who = { domain: c.domain, other_domain: matched ? leadDomain(matched) : null, company_name: name };
+    const who = { domain, other_domain: matched ? leadDomain(matched) : null, company_name: name };
     const before = blocks(await loadSuppression(db), who);
     if (before) return done(before);
 
-    const site = await research(d.env, d.scraper, { domain: c.domain, website: typeof lead.website_url === 'string' ? lead.website_url : null });
+    const site = await research(d.env, d.scraper, { domain, website: typeof lead.website_url === 'string' ? lead.website_url : null });
     if (!site.ok) return await skip(site.problem);
     const language = mailLanguage(site.language, c.country);
     const sentence = radar ? radarSentence(radar, language) : null;
@@ -159,19 +165,19 @@ async function firstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<Fir
     // Again with the address, right before the draft: reading and wording took time.
     const late = blocks(await loadSuppression(db), { ...who, email: site.email });
     if (late) return done(late);
-    const body = firstBody(language, { domain: c.domain, opening: words.opening, why: university ? null : sentence }, d.sender);
+    const body = firstBody(language, { domain, opening: words.opening, why: university ? null : sentence }, d.sender);
     const row = { ...base, language, contact_email: site.email, contact_url: site.contact_url.slice(0, 1000), page_url: site.page_url.slice(0, 1000), quote: words.quote, body, sender_account_id: d.mailbox.account_id };
     const place = await reserveFirstDraft(db, row, { max: d.max_per_day, now });
     if (place !== 'reserved') return done(place);
-    const stored = await byDomain(db, c.domain);
+    const stored = await byDomain(db, domain);
     if (!stored) throw new Error('prospect not stored');
     // The row is new, so there cannot be a draft of ours yet.
     await finishFirst(d, { ...stored, status: 'new' }, words.english, radar?.reason ?? null);
     return done('drafted');
   } catch (e) {
     if (!(e instanceof MailboxError)) throw e;
-    if (e.state === 'draft_refused') {
-      const p = await byDomain(db, c.domain);
+    if (e.state === 'draft_refused' && domain) {
+      const p = await byDomain(db, domain);
       if (p?.run_id === d.run_id) await patch(db, p.id, { status: 'closed', closed_reason: 'draft_refused', closed_at: ports.clock.now().toISOString() });
     }
     return done(e.state);

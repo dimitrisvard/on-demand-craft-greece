@@ -8,6 +8,8 @@
 //   costs   per flag with paid AI calls: spent since the first of the month (UTC, now) and the cap; the same numbers as
 //           on "Agent switches"
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
+//   design_offices  (WP 10.8) applications of the reported week; without a decision, approved, and approved but not signed in yet
+//           (now). Counts only, null without a row.
 //   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
 //           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
 //   replacement  requests of the page "Part no longer available?" (WP 10.7) of the reported week, and those that need a
@@ -97,6 +99,8 @@ export interface DigestAdditions {
   forms: Record<string, Record<string, number>>;
   costs: CostLine[];
   site: SiteFindingsSummary;
+  /** Design offices (WP 10.8); null while there is none. Missing in a result stored before. */
+  design_offices?: { received: number; waiting: number; approved: number; not_connected: number } | null;
   /** Missing in a result stored before WP 6.3. */
   directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
   /** Missing in a result stored before WP 10.7. */
@@ -146,6 +150,16 @@ export async function collectCosts(db: Db, values: ReadonlyMap<string, Readonly<
   const paid = Object.entries(registry).flatMap(([key, spec]) => (spec.cost ? [{ key, label: spec.label, agents: spec.cost.agents }] : []));
   const spend = await monthSpend(db, [...new Set(paid.flatMap((p) => p.agents))], now, tenant);
   return paid.map(({ key, label, agents }) => ({ key, label, ...flagSpend(spend, agents), cap_cents: monthlyCapCents(key, values.get(key), registry) }));
+}
+
+export async function collectDesignOffices(db: Db, w: DigestWindow): Promise<DigestAdditions['design_offices']> {
+  const rows = await readAll<Row>(db, 'design_offices', 'id,status,user_id,created_at', []);
+  if (rows.length === 0) return null;
+  const at = (r: Row) => Date.parse(String(r.created_at));
+  return {
+    received: rows.filter((r) => at(r) >= Date.parse(w.start) && at(r) < Date.parse(w.end)).length, waiting: rows.filter((r) => r.status === 'applied').length,
+    approved: rows.filter((r) => r.status === 'approved').length, not_connected: rows.filter((r) => r.status === 'approved' && !r.user_id).length,
+  };
 }
 
 export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Promise<DigestAdditions['directories']> {
@@ -301,8 +315,11 @@ async function radarLacks(db: Db): Promise<string | null> {
   const [run] = await db.select<Row>('agent_runs', {
     columns: 'output', filters: [['agent', 'eq', 'lead_radar'], ['status', 'in', ['succeeded', 'skipped']]], order: [{ column: 'started_at', ascending: false }], limit: 1,
   });
-  const o = (run?.output ?? {}) as { state?: unknown; size_open?: unknown; provider?: unknown };
+  const o = (run?.output ?? {}) as { state?: unknown; size_open?: unknown; provider?: unknown; sources?: unknown };
   if (o.state === 'no_countries') return 'Enter a country in the switch "Drafts to new companies": the radar for new companies finds nothing until then';
+  const offices = (o.sources as Record<string, { state?: unknown }> | undefined)?.design_offices?.state;
+  if (offices === 'off') return 'Switch on "Look up companies and score leads": the radar cannot search for design offices without it';
+  if (offices === 'no_key') return 'Store the access key of the company data service in Settings, Integrations: the radar cannot search for design offices without it';
   if (Number(o.size_open) > 0 && o.provider === 'off') return 'Switch on "Look up companies and score leads": the radar for new companies picks nobody whose headcount is not known';
   if (Number(o.size_open) > 0 && o.provider === 'no_key') return 'Store the access key of the company data service in Settings, Integrations: the radar for new companies picks nobody whose headcount is not known';
   return null;
@@ -355,6 +372,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     forms: await collectForms(db, w),
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
+    design_offices: await collectDesignOffices(db, w),
     directories: await collectDirectories(db, w, now),
     replacement: await collectReplacement(db, w),
     ai_visibility: flags.on.has(AI_VISIBILITY_FLAG) ? await collectAiVisibility(db, now) : null,

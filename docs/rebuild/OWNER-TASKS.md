@@ -86,6 +86,8 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
   "approved" and I will add the text in all 14 languages.
 - **Privacy policy, WhatsApp:** before you switch on C47, read `docs/roadmap/drafts/privacy-whatsapp.md` with a lawyer. Send me "approved" and I will
   add the text in all 14 languages.
+- **Privacy policy, design offices:** before you switch on C50, read `docs/roadmap/drafts/privacy-design-offices.md` with a lawyer. Send me
+  "approved" and I will add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -469,6 +471,17 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
      has checked the e-mail address or the certificates. "Possible duplicate" means that a partner or another enquiry has the same domain: find out which one is real.
   5. An accepted company is still no partner. After you have been in touch, **Make partner** asks for the details and a password. Only then can it get orders
      and cost requests. Delete your test enquiry afterwards.
+- **C50 Design offices:** Settings → Automation flags → **Design offices**. It is off, and the page answers "not found".
+  1. Get the privacy text approved (see above). Read the page texts; I can show them to you in any language.
+  2. Switch it on, wait two minutes, open https://www.micronshub.eu/en/design-offices and apply with an address of your own that is not a staff account.
+  3. Dashboard → Customers → **Design offices**: open the application and approve it. No mail goes out: write to the office yourself. What you agree with
+     it goes into the note; only staff see it, and nothing is calculated from it.
+  4. The office signs in once **with the sign-in link sent to the address of its application**; a password alone is not enough. Then "Clients" appears in its
+     customer account. Create two projects and download a quote with "PDF to pass on".
+  5. The link to a quote also needs the switch **Share a quote** of C45.
+  6. **Finding offices** (optional, after C18 and C27): Agent switches → **Radar for new companies**, add `"design_offices"` to `sources`. It asks the
+     company data service, at most three searches a week, counted in the limits of "Look up companies and score leads".
+     It does not search while enough offices are waiting, and after it has read the whole list it rests for 90 days. Another country or size starts it at once.
 
 ## D. After each deploy (5 minutes)
 

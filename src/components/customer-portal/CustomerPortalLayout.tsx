@@ -2,7 +2,7 @@
 // the portal sections, "New quote" and the account, then the page on the desk ground and a slim footer. The public
 // site header is not drawn above it (App.tsx ConditionalNavbar). "Finance" shows only when an invoice exists for the
 // customer: there is no invoice store yet, so it stays hidden (the /customer/finance URL still answers). "Parts" (roadmap WP 8.1)
-// shows while portal.customer_area is on.
+// shows while portal.customer_area is on, "Clients" (WP 10.8) only to an approved design office.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import { isLanguageGuessed, LANGUAGES } from '@/i18n';
 import { supabase } from '@/integrations/supabase/client';
 import { useSiteFlag } from '@/lib/siteFlags';
 import { getMyCustomerIds } from '@/utils/myCustomer';
+import { useIsOffice } from './officeApi';
 import { requestLanguage } from './portalQuote';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
@@ -46,6 +47,7 @@ const NAV: readonly PortalNavItem[] = [
   { to: '/customer/projects?tab=orders', key: 'mh_portal_nav_orders', label: 'Orders', match: (p, s) => (p === '/customer/projects' && s.includes('tab=orders')) || p.startsWith('/customer/orders/') },
 ];
 const PARTS: PortalNavItem = { to: '/customer/parts', key: 'mh_area_nav_parts', label: 'Parts', match: (p) => p === '/customer/parts' };
+const CLIENTS: PortalNavItem = { to: '/customer/clients', key: 'mh_office_nav', label: 'Clients', match: (p) => p === '/customer/clients' };
 const FINANCE: PortalNavItem = { to: '/customer/finance', key: 'mh_portal_nav_finance', label: 'Finance', match: (p) => p === '/customer/finance' };
 
 function initialsOf(name: string): string {
@@ -102,7 +104,10 @@ function PortalHeader() {
   const { getLocalizedPath } = useLanguage();
   const location = useLocation();
   const area = useSiteFlag('portal.customer_area').on;
-  const items = [...NAV, ...(area ? [PARTS] : []), ...(PORTAL_HAS_INVOICES ? [FINANCE] : [])];
+  const office = useIsOffice();
+  const items = [...NAV, ...(area ? [PARTS] : []), ...(office ? [CLIENTS] : []), ...(PORTAL_HAS_INVOICES ? [FINANCE] : [])];
+  // Five links leave no room for "New quote" beside them on a tablet: then the second row stays up to 1280px.
+  const long = items.length > 4;
   const link = (item: PortalNavItem, extra = '') => {
     const active = item.match(location.pathname, location.search);
     return (
@@ -131,7 +136,7 @@ function PortalHeader() {
               </picture>
             )}
           </Link>
-          <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className="hidden md:flex items-center gap-1">
+          <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className={`hidden ${long ? 'xl:flex' : 'md:flex'} items-center gap-1`}>
             {items.map((i) => link(i))}
           </nav>
         </div>
@@ -145,8 +150,8 @@ function PortalHeader() {
           <AccountMenu />
         </div>
       </div>
-      {/* Below 768px the same links sit in a second row of the one bar. */}
-      <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className="md:hidden border-t border-mh-rule overflow-x-auto">
+      {/* Below 768px (1280px with five links) the same links sit in a second row of the one bar. */}
+      <nav aria-label={t('mh_portal_nav_label', 'Customer portal')} className={`${long ? 'xl:hidden' : 'md:hidden'} border-t border-mh-rule overflow-x-auto`}>
         <div className="mh-wrap flex items-center gap-1 py-1.5">{items.map((i) => link(i))}</div>
       </nav>
     </header>

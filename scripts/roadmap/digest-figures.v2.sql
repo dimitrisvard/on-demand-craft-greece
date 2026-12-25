@@ -26,11 +26,20 @@ SELECT 'mail_forms', "form" || ' form: ' || CASE "reason" WHEN 'refused' THEN 'r
     WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
   FROM errors
 UNION ALL
+SELECT * FROM (
+SELECT 'mail_forms' AS section, f.figure, CAST(f.n AS TEXT) AS value FROM (
+  SELECT 'design offices: applications in the week' AS figure, (SELECT count(*) FROM "design_offices", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
+  UNION ALL SELECT 'design offices: without a decision (now)', (SELECT count(*) FROM "design_offices" WHERE "status" = 'applied')
+  UNION ALL SELECT 'design offices: approved (now)', (SELECT count(*) FROM "design_offices" WHERE "status" = 'approved')
+  UNION ALL SELECT 'design offices: approved, not signed in yet (now)', (SELECT count(*) FROM "design_offices" WHERE "status" = 'approved' AND "user_id" IS NULL)
+) AS f WHERE EXISTS (SELECT 1 FROM "design_offices")
+UNION ALL
 SELECT 'mail_forms', f.figure, CAST(f.n AS TEXT) FROM (
   SELECT 'supplier enquiries in the week' AS figure, (SELECT count(*) FROM "supplier_applications", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
   UNION ALL SELECT 'supplier enquiries without a decision (now)', (SELECT count(*) FROM "supplier_applications" WHERE "state" = 'new')
   UNION ALL SELECT 'supplier enquiries accepted, not yet a partner (now)', (SELECT count(*) FROM "supplier_applications" WHERE "state" = 'accepted')
 ) AS f WHERE EXISTS (SELECT 1 FROM "supplier_applications")
+)
 )
 UNION ALL
 SELECT * FROM (

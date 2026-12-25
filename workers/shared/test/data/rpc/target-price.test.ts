@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseAmount, targetPriceOf, targetPriceText, typedTarget } from '../../../src/business/target-price';
 import { ANON, attempt, makeWorld, user, type World } from './harness';
+import { withoutIds } from '../../helpers/without-ids';
 
 type Row = Record<string, unknown>;
 const switchOn = (w: World, on = 1) => w.exec(`UPDATE "feature_flags" SET "enabled" = ${on} WHERE "key" = 'quote.target_price'`);
@@ -26,7 +27,7 @@ describe('create_public_rfq', () => {
     switchOn(w);
     const { r, stored } = await submit(w, { amount: 777.1234, basis: 'piece' });
     expect(stored).toEqual([[777.1234, 'piece']]);
-    expect(JSON.stringify([r, w.rows('rfqs'), w.rows('business_events')])).not.toContain('777');
+    expect(withoutIds(JSON.stringify([r, w.rows('rfqs'), w.rows('business_events')]))).not.toContain('777');
     w.exec('DELETE FROM "rfqs"');
     expect(w.rows('rfq_target_prices')).toEqual([]);
   });

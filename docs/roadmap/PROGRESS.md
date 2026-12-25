@@ -47,13 +47,14 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
 | 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | 25 Dec, ops `66eba98c` |
 | 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
-| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | |
+| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | 25 Dec, ops `bc58eab9` |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
-| 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
+| 44 | WP 10.8 Design offices | done, switched off; needs owner test (C50) and the privacy text | |
+| 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | 25 Dec, ops `6ebe75be` |
 | 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | 25 Dec, ops `66eba98c` |
-| 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | |
-| 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | |
+| 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | 25 Dec, ops `6ebe75be` |
+| 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | 25 Dec, ops `6ebe75be` |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
 | 51 | WP 11 Closing checks | partial: parts A and B done; the design-office portal was not driven with everything on. When WP 10.8 lands: the steps at the end of the entry of part B, then `done` | |
@@ -167,7 +168,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
   model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
   No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. Uploaded sketches and photos (WP 2.6) get their suggestion
-  from the same job, when the request has an open field.
+  from the same job, when the request has an open field. Its result is in `rfq_file_readings` (staff read, 90 days, gone with the
+  request): what a model says about a customer's file goes there or into a table like it, never into `agent_runs.output`.
 - **What is this file, really = `kindOfContent(bytes)`** (`workers/shared/src/storage/pictures.ts`): jpeg, png, webp, heic, pdf,
   step, dxf or null, from the bytes. **A photo without position, device and time = `cleanPicture(bytes)`** (same file): pieces
   to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
@@ -429,9 +431,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   shortlist and page are shared (`radar/store.ts`). A new reason to leave a company out: a code in `REASONS` (`business/radar.ts`). A source
   that is no CPV list fills `what` in the languages it has; English is the fallback. Company names, towns, dates: `radar/clean.ts`;
   person, trader, branch, own domain: `radar/rules.ts`. Optional in a source (WP 10.3): `prepare` (a first step whose small result `find` gets back, for
-  a source that is read in two passes), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then) and
-  `keep(row, industry)`. `file` and `unchanged` skip a file that was read before. `kind: 'university'` has no headcount check, at most two a week
+  a source that is read in two passes; it waits in `radar_staging`, the step result shows counts only: `radar/staging.ts`), `paid` (it is not repeated when it cannot be kept), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then),
+  `lasting` (no occasion, so no 30-day rule; without a draft back to `new`) and `keep(row, industry)`. A search that costs money belongs in `prepare`. `file` and `unchanged` skip a file that was read before. `kind: 'university'` has no headcount check, at most two a week
   and no model in the mail; `event_name` is the project or fair.
+- **Companies in a workflow without their names in a step result:** `refsOf()` for the result, `readCandidates()` (`outreach/candidates.ts`) and `radarDomains()` (`radar/store.ts`) in the step that needs them.
 - **One file out of a large ZIP on another server:** `openZip()` and `readCsv()` (`workers/ops/src/radar/zip-csv.ts`): byte ranges, unpacked and read row by row, with limits
   for bytes, rows and one row. **A list the owner pastes:** `parseExhibitors()` and `batches()` (`workers/shared/src/business/fairs.ts`): text or CSV, formula signs,
   addresses and control signs taken out, parts that fit the site's limit of 64 KB.
@@ -498,6 +501,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   rules in `data/policy/{context,rules}.ts` (every browser read, and no order may name an applicant). Two differ on purpose: `outreach/suppression.ts` leaves an applicant
   out as a contact, and the file gate of the site (`auth/db.ts`) asks for active partners. Test: `workers/ops/test/supplier-enquiries/`.
 - Text for a name that may land in a spreadsheet: `cleanName()`; a web address from a stranger: `cleanWebsite()` (`business/supplier-enquiry.ts`).
+- **Design offices** (WP 10.8, `portal.design_office`): rules at the top of `workers/shared/src/business/design-office.ts`; RPCs `design_office_apply`, `_connect`, `_quote`,
+  `_cleanup`. An account is an approved office only through `design_office_connect` (a session of kind `otp` proves the address). A project
+  (`design_office_requests`) only groups requests; rights always follow the customer of the request. In the portal: `useIsOffice()` (`officeApi.ts`), `<AreaPage flag="...">`.
+- **A quote PDF for a third person:** `forwardInput(sharedQuote, language)` and `renderForwardPdf()` (`workers/ops/src/pdf/quote-pdf.ts`). Its input is `SharedQuote` only.
+  A new field there fails `workers/ops/test/design-office/office.test.ts` until somebody decides whether it may leave.
+- **Search for companies by industry:** `searchCompanies()` (`workers/ops/src/enrichment/search.ts`): one page is one credit in `company_lookups`, with the caps and the pause of
+  the look-ups; `state` says why nothing came. Name and website only.
 
 ## Unflagged public changes
 
@@ -572,6 +582,68 @@ What visitors can see without a switch; newest last.
 - **Flags, migrations:** none. **Deploy:** pending; ops and site in either order. **On landing of WP 10.8:** `git grep "WP 10.8:" docs/roadmap/SWITCH-ON.md docs/rebuild/OWNER-TASKS.md` and compare block 9.6 with its flag and C50.
   Then drive the design-office portal with every switch on (en, de, it; 390 px and desktop; signed out and in), run `phone-corner.mjs` with `portal.design_office` on, write both results here and set row 51 to `done`.
 
+### WP 11 follow-up: no company or person in a step result, no drawing in a run
+
+- **Changed:** the workflow `outreach` keeps ids, codes and counts in its step results; before, two of them had company domains and trades and one the owner's name and mail address.
+  Every step reads the companies again by id and the sender from the switch. Who is written to, order, limits, look-ups and drafts are the same. No flag, no migration.
+- **A lost result** is not paid or drafted twice: a look-up is answered from `company_profiles`, and a draft step first finds the row its run made, also when the website of the company was changed meanwhile.
+- **A run begun by the version before** goes on: its results have the same fields and more, which nobody reads (test with such results).
+- **Also corrected:** the masked sender (with its domain) stood in `route-read`, `follow-up-decide`, `dedupe-customer` and `decide` of `rfq-intake` and in `reply-check-<n>` of `quote`; it is read when a card or its reminder is made. The cards are the same.
+- **Looked at:** all other workflows and queue jobs that this roadmap run added or changed; the rest hold ids, codes, counts and our own pages, or need a decision of their own:
+  approval cards are kept in `agent_runs.output` because the dashboard reads them there (list below), and older steps still hold names:
+  company or partner in `extract` and `decide` (`rfq-intake`), `load` (`quote`), `load` and `reload-partner` (`post-order`); names of files or parts in `parse-and-store` and `insert-files` (`rfq-intake`)
+  and in `lines`, `price`, `draft-pdf`, `request-approval` and `apply-edits` (`quote`).
+- **The reading of a drawing** (`rfq_suggest`, off) moved from `agent_runs.output` to the new table `rfq_file_readings`: staff read, nobody else, only the server writes.
+  One row per request, a new reading replaces it; deleted with the request and after 90 days. A customer with requests cannot be deleted before them. The run keeps counts.
+  No existing place fitted: `drawing_checks` belongs to a visitor's link and lives one day, `rfqs` is read by its customer and its partner. The request page reads the new
+  table. Readings in old runs are not shown and not copied (the job was never switched on by us); their output is cleared after 90 days as before.
+- **Not paid twice:** the run is marked right before the request to the model leaves (`LlmCall.beforeSend`; an error before that is simply tried again). A retry finds the stored reading and closes the run, or closes it `answer_lost`; only a failure
+  without a known cost (outage, rate limit) is tried again. New: a call that ran into the time limit is not repeated, because it may have been billed (its cost is unknown and not booked).
+- **Model text about a customer's mail or file still in `agent_runs.output`:** approval cards only (`output.card`): the intake card (values read from a mail or its drawing)
+  and the cards of topic drafts (cleaned questions of visitors). The cards of quotes, replies, follow-ups and case studies hold company, masked sender, codes and counts.
+- **Migration:** one table (`rfq_file_readings`). No flag.
+- **Checked:** type checks; tests of outreach, radar, intake, quote, post-order and kernel; the reading through consumer and data plane on the migrated schema (every table,
+  the log and the outgoing messages searched for invented notes; five kinds of reader; deletion; failed writes); one search over all step results and the run for names, domains and addresses. **Not checked:** the deployed Workers.
+- **Deploy:** pending; ops first, then the site.
+
+### WP 10.8 landed after WP 9.1, WP 9.3 and WP 9.5
+
+What holds only together:
+
+- **No name in a step result** (PLAN rule 12): what a paid search or a large file gave the radar waits in `radar_staging` until the import, is emptied after it and deleted after two days
+  if a run stopped. The step result has counts, codes and the next page. Also for the project names of `grants` (10.3), whose results are as before. Tests search every step result of a run.
+- **Two public forms side by side** (9.5, 10.8): own path, Turnstile action, limits and counters each, no slug in common in 14 languages; one rule for "our own site" (`workers/site/src/own-site.ts`). Neither page
+  shows the quote popup or the chat button. The supplier link is in the footer only, "For design offices" in the menu and footer.
+- **Portal bar** with "Parts" (8.1) and "Clients" (10.8): "Clients" lay under "New quote" on a tablet. With five links they now stay in the second row up to 1280 px; with four nothing changes.
+- **On a phone with every switch on** (Chromium, 390 and 1280 px, 14 languages, built site with a stubbed server): nothing in the header or footer lies on something else, the chat button covers no link, nothing scrolls sideways.
+- **PDF to pass on:** has the sheet thickness and the shortened long texts of the shared quote (9.4); a reorder of a request with a non-disclosure agreement has none, because the agreement goes along.
+- **Owner steps** are C50. **Migrations** follow those of WP 9.5: 0392 and 0393. **Deploy:** pending; ops first, then site.
+
+### WP 10.8 Design offices
+
+- **Changed, flag `portal.design_office` off:** page `/{lang}/design-offices` (own slug in 14 languages) with a short application form; staff review under
+  Customers → Design offices; for an approved office "Clients" in the portal: projects per client with its own reference, "PDF to pass on", and the link of WP 9.4 when that is on.
+- **Decisions, page:** title "For design offices", the word partner is not used. An address that is there already gets the same answer and changes nothing; no mail goes out. One notice
+  a day for new applications, in the daily digest.
+- **Decisions, status:** only staff change it. Approval gives nothing until the account with the address of the application signs in with a mailed link: sign-up
+  confirms addresses without a mail, so a password proves nothing. Losing the status hides the functions, projects stay 12 months.
+- **Decisions, projects:** they group requests of the office's own account and give no right to anything. Client name and reference, nothing else.
+- **Decisions, PDF:** through the offer PDF, but from the fields of the shared quote only: no customer, file name, note, cost, margin, target price or VAT result. Not for
+  requests with a non-disclosure agreement, and only while the quote is open. No shipping on the quote: no shipping row, as on the shared page.
+- **No commission, discount or price difference** exists (D-17). `terms_note` is for staff; a test lists every file that names it.
+- **Radar source `design_offices`** (off, in `value.sources`): industry filter of the company data service, countries of `agent.outreach`, at most three pages a run,
+  each a credit under the caps of `agent.enrichment`. No search while 15 offices still wait; after a full round it rests 90 days. Offices never get too old. The paid search is its own step, so a failed import does not pay twice. What it found waits in the table
+  `radar_staging` and is emptied after the import; no result of a step names an office (PLAN rule 12), and the project names of the source `grants` (10.3) go the same way. Without a key, with the look-up off or in trial mode it asks nothing and says so in the run; the Monday report names the first two.
+- **Weekly report:** applications of the week, without a decision, approved, approved but not signed in.
+- **Checked:** the acceptance of the plan as one test; guessed ids by a customer, a partner, another office and a visitor; PDF text in 14 languages with a mark in every column;
+  page and endpoint off in 14 languages, other pages equal byte for byte. Chromium at 390 and 1280 px, nothing scrolls sideways: [page](screenshots/wp-10-8-page-390.png),
+  [clients](screenshots/wp-10-8-clients-390.png), [review](screenshots/wp-10-8-review-390.png). The browser had a stubbed backend.
+- **Migrations:** two, the tables and the flag. **Deploy:** pending; ops first, then site.
+- **Not checked:** the real answer of the company data service to the industry filter (no call was made; field names from its documentation), Turnstile with its real key, the deployed
+  Workers, translations by native speakers.
+- **Tests changed on purpose:** lists and counts of tables, flags, flag revisions, RPCs and endpoints, policy matrix, switches read for a page; the "source nobody knows" of `radar/run.test.ts` has another name now.
+- **Owner:** `OWNER-TASKS.md` C50.
+
 ### WP 9.1, WP 9.3 and WP 9.5 landed after WP 9.4 and WP 11 part A
 
 What holds only together:
@@ -586,7 +658,7 @@ What holds only together:
 - **Weekly report:** the SQL spot check had six SELECTs in one UNION after the merge, and D1 refuses that. It is grouped again, ran on a local D1, and a test counts them now.
 - **Contact page:** call button, then e-mail, telephone and address, then WhatsApp; the supplier link stands in the footer only.
 - **Test of long mail texts** in `send-user-email.test.ts` compares computing times instead of the clock.
-- **Owner steps** are C47 (9.1), C48 (9.3) and C49 (9.5). **Migrations** follow those of WP 9.4: 0387 to 0391. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C47 (9.1), C48 (9.3) and C49 (9.5). **Migrations** follow those of WP 9.4: 0387 to 0391. **Deploy:** 25 Dec, ops `6ebe75be`, site `a86d581b-9999-44c2-9081-5cb6483caeae`; ops first, then site.
 
 ### WP 9.5 Supplier enquiry form
 
@@ -603,7 +675,7 @@ What holds only together:
   New Partner" and a tick that somebody was in touch. Certificates show as "claimed, not checked". No button sends a mail.
 - **Retention:** 12 months after the decision or, undecided, after arrival; a job every 10 minutes, also with the form off. Privacy text: `drafts/privacy-supplier-form.md`.
 - **Weekly report:** three counts once there is an enquiry. No model, MCP tool or export reads the enquiries.
-- **Migrations:** the table change and the flag of WP 9.5. **Owner:** C49. **Deploy:** pending; ops first, then site.
+- **Migrations:** the table change and the flag of WP 9.5. **Owner:** C49. **Deploy:** 25 Dec, ops `6ebe75be`, site `a86d581b-9999-44c2-9081-5cb6483caeae`; ops first, then site.
 - **Checked:** unit and data tests of ops, shared, site and React; Chromium at 390 and 1280 px in 14 languages without overflow (server and data were stand-ins; Turnstile did not
   run). Screenshots `wp-9-5-*`. **Not checked:** a real enquiry through Turnstile and both Workers; the translations by native speakers.
 
@@ -622,7 +694,7 @@ What holds only together:
 - **Retention:** excerpts are cleared after 90 days, rows deleted after 13 months (`agent_retention_purge`). Runs and logs hold counts and codes only.
 - **Checked:** tests of the matching, the job on the migrated schema with a scripted model, cap, failures, the report line and its SQL spot check. **Not checked:** a real answer, and so
   its real cost; the estimate is well below the cap. The gateway must not cache answers, or a second try counts the same answer twice; the code switches no cache on.
-- **Flag:** `agent.ai_visibility`, off. Owner step: C48. **Deploy:** pending; ops only
+- **Flag:** `agent.ai_visibility`, off. Owner step: C48. **Deploy:** 25 Dec, ops `6ebe75be`; ops only
 
 ### WP 9.1 WhatsApp link
 
@@ -643,7 +715,7 @@ What holds only together:
 - **Flag:** `site.whatsapp_link`, off, without a number. Owner steps: C47. Draft for the privacy policy: `docs/roadmap/drafts/privacy-whatsapp.md`.
 - **Not checked:** a real click into WhatsApp. The help page about `wa.me` links could only be read through a search engine; it asks for digits only, without plus or zeros.
 - **Numbers:** `whatsappNumber()` calls `phoneNumber()` of WP 5.2 (`business/phone-number.ts`): one rule for all numbers.
-- **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** pending
+- **Screenshots:** `docs/roadmap/screenshots/wp-9-1-whatsapp-390.png`, `wp-9-1-contact-390.png`. **Deploy:** 25 Dec, ops `6ebe75be`, site `a86d581b-9999-44c2-9081-5cb6483caeae`
 
 ### WP 9.4 and WP 11 part A landed after WP 9.2 and WP 10.6
 
@@ -658,7 +730,7 @@ What holds only together:
 - **Is the customer in a text?** One rule (`business/customer-data.ts`, `web-address.ts`) for partner texts, shared quotes, article topics (7.1) and case studies (7.4).
 - **PDF guard:** every PDF of a stranger passes `safeToOpen()` before it is opened: mail intake, files of a request, drawing check. The pages of 9.2, 10.6 and 10.7 open none.
 - **Test of long texts (9.4)** measures computing time instead of the clock, so a busy machine cannot fail it.
-- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site.
 
 ### WP 11 part A Closing checks: claims, private repository, leftovers
 
@@ -687,7 +759,7 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
   behaviour: `router-api.test.ts` step 1, `resolve.test.ts`, `forward-flag.test.ts`. After it, going back to the old hosting is no longer one switch.
 - **Checked:** type check of all Workers; 562 tests of the touched ops folders, 328 of the site, the calculator tests of the frontend. The end-to-end import test, alone: passed in 472 s, so the old limit
   of 300 s was too short here. The patch: applies, valid YAML, `actionlint` clean, changed test green.
-- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** pending; ops first, then site (either order works).
+- **Not checked:** translations by native speakers; no workflow was started with the patch. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site (either order works).
 
 ### WP 9.4 Share a quote, target price
 
@@ -709,7 +781,7 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
   wrong tokens; log lines without the token; both flags off: form steps, payload and portal page as before; amounts in 14 number formats. Chromium at 390 and 1280 px,
   nothing new scrolls sideways: [page](screenshots/wp-9-4-shared-390.png), [portal](screenshots/wp-9-4-portal-390.png), [form](screenshots/wp-9-4-form-390.png),
   [staff](screenshots/wp-9-4-staff-390.png). The portal and form had a stubbed backend; the shared page was the real document with a sample quote.
-- **Migrations:** two, the tables and the flags. **Deploy:** pending; ops first, then site.
+- **Migrations:** two, the tables and the flags. **Deploy:** 25 Dec, ops `bc58eab9`, site `b0240221-45d2-413b-964e-31961200f9b7`; ops first, then site.
 - **Not checked:** the link through the deployed Workers, real mail, translations by native speakers. The wrangler case of `import-plan.test.mjs` takes 464 s in
   this environment; WP 11 part A gave it 900 s. In Hungarian the portal quote page is 4 px too wide at 390 px, with the flag off as well.
 - **Tests changed on purpose:** lists and counts of tables, flags and flag revisions, policy matrix, the all-switches test of the form.
@@ -1918,7 +1990,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   value. Preview only for PDF, PNG and JPEG, with a type set by us. Cards may have 22 lines (were 12).
 - **Suggestion for web requests** (`agent.rfq_suggest`, new, off): material or grade empty or "Not sure", quantity missing, or
   tolerance "as on the drawing", plus a drawing or photo: the files are read once and the request page shows "Suggested from the
-  files". Stored in the run (`agent_runs`, 90 days); the request is never changed. 40 a day, $10 a month. Only parts of the quote
+  files". Stored in the run (`agent_runs`, 90 days; since WP 11 in `rfq_file_readings`); the request is never changed. 40 a day, $10 a month. Only parts of the quote
   form count (`original_values`), not parts typed in by staff. One request per 10-minute tick, and last in its queue batch,
   because `agent-events` also carries the owner's decisions. A run stopped by the switch or the cap is taken up again within 48 h.
 - **Checked:** the recorded samples from mail to card (plain, PDF drawing, photo, Techpilot, spam; all invented, model answers
