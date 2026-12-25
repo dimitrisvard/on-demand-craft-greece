@@ -3,14 +3,18 @@
 //
 // addin_handover_begin
 //   - Claims one upload while the network address (ip_day) and all addresses together (day) have room. An upload that
-//     could not be stored (status failed) does not use up the day, but counts for its address.
+//     was not stored (status failed, or not finished after UPLOAD_MS because the sender went away) does not use up the day,
+//     but counts for its address: its row stays until delete_at like every other one.
 // addin_handover_open
 //   - Gives the names of the stored files to the tab whose key is p_visit_sha256. The first tab that asks is the only
 //     one: the same UPDATE checks and writes it. It may ask again until expires_at or until its request is sent. An
 //     unknown, expired, used or foreign token gets the same answer: null.
 // addin_handover_cleanup (cleanHandovers() of workers/ops/src/addin-handover/, 10-minute dispatcher)
-//   - Names the rows whose files are due: after delete_at, or when a quote request has its own copy. The caller deletes
-//     the files and passes the ids that are done in p_done. A row goes only after its files, so nothing is forgotten.
+//   - Names the rows whose files are due: after delete_at, when the upload failed, or when the quote request has its own
+//     copy of EVERY file (rfq_files, same name and size). The form creates the request first and uploads afterwards, so a
+//     request alone proves nothing: after a lost connection the file here is the only one and stays for its day.
+//   - The caller deletes the files and passes the ids that are done in p_done. A row goes only after its files, so nothing
+//     is forgotten, and not before delete_at, so the limits keep counting it.
 
 import { HANDOVER_TOKEN_MS } from '../../business/addin-handover';
 import type { SqlStatement } from '../types';
@@ -25,6 +29,13 @@ export type HandoverRefusal = (typeof HANDOVER_REFUSALS)[number];
 
 const HASH = /^[0-9a-f]{64}$/;
 const ROWS_PER_CALL = 100;
+/** Longer than the site Worker lets one upload take (HOLD_MS in workers/site/src/api/picture-memory.ts). */
+const UPLOAD_MS = 5 * 60_000;
+
+/** True for a row whose request holds each of its files. */
+const COPIED = '("rfq_id" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM json_each("addin_handovers"."files") AS f WHERE NOT EXISTS ('
+  + 'SELECT 1 FROM "rfq_files" AS r WHERE r."rfq_id" = "addin_handovers"."rfq_id" '
+  + "AND r.\"file_name\" = json_extract(f.\"value\", '$.name') AND r.\"file_size\" = json_extract(f.\"value\", '$.size'))))";
 
 /** Every limit is required: a missing one is an error, never "no limit". */
 function limit(v: unknown, key: 'ip_day' | 'day'): number {
@@ -53,7 +64,7 @@ export const addinHandoverBegin: RpcSpec = {
     const later = (ms: number): string => nowText(new Date(rc.now.getTime() + ms));
     const conditions: Array<[HandoverRefusal, SqlStatement]> = [
       ['ip_limit', { sql: '(SELECT count(*) FROM "addin_handovers" WHERE "day" = ? AND "ip_key" = ?) < ?', params: [day, ip, limit(args.p_limits, 'ip_day')] }],
-      ['day_limit', { sql: '(SELECT count(*) FROM "addin_handovers" WHERE "day" = ? AND "status" <> \'failed\') < ?', params: [day, limit(args.p_limits, 'day')] }],
+      ['day_limit', { sql: '(SELECT count(*) FROM "addin_handovers" WHERE "day" = ? AND ("status" = \'ready\' OR ("status" = \'uploading\' AND "created_at" > ?))) < ?', params: [day, later(-UPLOAD_MS), limit(args.p_limits, 'day')] }],
     ];
     const [checks, ins] = await runBatch(rc.driver, [
       { sql: `SELECT ${conditions.map(([, c], i) => `(${c.sql}) AS "c${i}"`).join(', ')}`, params: conditions.flatMap(([, c]) => c.params) },
@@ -100,7 +111,7 @@ export const addinHandoverCleanup: RpcSpec = {
     const [, deleted, due] = await runBatch(rc.driver, [
       { sql: 'UPDATE "addin_handovers" SET "files" = NULL WHERE "id" IN (SELECT "value" FROM json_each(?))', params: [JSON.stringify(done)] },
       { sql: 'DELETE FROM "addin_handovers" WHERE "delete_at" <= ? AND "files" IS NULL', params: [now] },
-      { sql: `SELECT "id", "files" FROM "addin_handovers" WHERE "files" IS NOT NULL AND ("delete_at" <= ? OR "rfq_id" IS NOT NULL) ORDER BY "delete_at" LIMIT ${ROWS_PER_CALL}`, params: [now] },
+      { sql: `SELECT "id", "files" FROM "addin_handovers" WHERE "files" IS NOT NULL AND ("delete_at" <= ? OR "status" = 'failed' OR ${COPIED}) ORDER BY "delete_at" LIMIT ${ROWS_PER_CALL}`, params: [now] },
     ]);
     return {
       due: due.rows.map((r) => ({ id: r.id, objects: (JSON.parse(String(r.files)) as Array<{ object: string }>).map((f) => f.object) })),

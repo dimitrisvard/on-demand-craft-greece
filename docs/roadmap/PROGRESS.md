@@ -421,9 +421,12 @@ What visitors can see without a switch; newest last.
 - **Token:** after `#`, then in the history state of the tab, gone after sending. Only its hash is stored. Seen in Chromium: in no request address or header, cookie,
   storage or source record. The source of the request is `fusion_addin`.
 - **Misuse without Turnstile:** 20 uploads a day per network address, 200 in all (values of the flag; one notice to the owner when the total is reached), a short-term
-  limit, 20 MB, STEP and DXF by name and content, nothing is ever shown publicly, one reader, deleted after one day. What remains: somebody can use up the daily total.
-- **Upload with the request** goes through the normal path, so the rules of the form apply unchanged. The handover copy is deleted at the next run.
-- **Bend rules:** the package holds them only when `data/bend-rules.json` is `workshop`; now it is an example, so the button does not exist. mm to cm is tested.
+  limit, 20 MB, STEP and DXF by name and content, nothing is ever shown publicly, one reader, deleted after one day. An upload is claimed before its body is read, so one that
+  stalls or fails counts for its address all day. Its uploads hold at most half of the memory for pictures (`takeMemory(..., true)`) and end after 15 s without data. What remains:
+  somebody can use up the daily total, or keep other add-ins (not the photos of the forms) waiting for some minutes a day per address.
+- **Upload with the request** goes through the normal path, so the rules of the form apply unchanged. The handover copy is deleted
+  at the next run once `rfq_files` has every file (name and size), otherwise after the day: the form uploads only after the request exists.
+- **Bend rules:** the package holds them only when `data/bend-rules.json` is `workshop`; now it is an example, so the button does not exist. mm to cm is tested. All rules of one click or none.
 - **Package:** `python3 apps/fusion-addin/build.py` (same bytes every time, not committed). **Python tests:** `scripts/roadmap/fusion-addin.test.mjs` in `npm run test:node`, the check before a push (no GitHub workflow runs it).
 - **Autodesk pages read on 25 Dec 2026:** [publisher guidelines](https://aps.autodesk.com/marketplace/publisher-center/fusion-publisher-guidelines), [getting started](https://aps.autodesk.com/app-store/app-store-getting-started)
   (privacy policy in listing and app), [PackageContents.xml](https://help.autodesk.com/cloudhelp/2021/ENU/AutoCAD-Customization/files/GUID-BC76355D-682B-46ED-B9B7-66C95EEF2BD0.htm) (AutoCAD's), and in the

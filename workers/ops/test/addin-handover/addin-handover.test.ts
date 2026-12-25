@@ -26,6 +26,7 @@ import { opsCall, opsEnv } from '../helpers/ops';
 // The site's own code, loaded at run time: the type check of this Worker does not cover the older files it imports.
 type SiteHandler<A extends unknown[]> = (...a: A) => Promise<Response>;
 const { handleAddinPage } = (await import('../../../site/src/addin-page' as string)) as { handleAddinPage: (request: Request, url: URL, env: SiteEnv) => Promise<Response | null> };
+const { takeMemory } = (await import('../../../site/src/api/picture-memory' as string)) as { takeMemory: (bytes: number, waitMs: number) => Promise<(() => void) | null> };
 const { handleAddinHandover } = (await import('../../../site/src/api/addin-handover' as string)) as { handleAddinHandover: SiteHandler<[request: Request, env: SiteEnv]> };
 
 const DAY = 86_400_000;
@@ -122,13 +123,14 @@ describe('upload', () => {
     expect(JSON.stringify(calls)).not.toContain('203.0.113.9');
   });
 
-  it('refuses a file whose content or name is of another kind, before anything is stored', async () => {
+  it('refuses a file whose content or name is of another kind; nothing is stored, and only content counts for the address', async () => {
     const step = (bytes: Uint8Array): Sent[] => [{ name: 'a.step', bytes }];
     for (const files of [step(new TextEncoder().encode('MZ program')), step(DXF), step(new TextEncoder().encode('%PDF-1.7')), [{ name: 'a.step', bytes: STEP }, { name: 'a.dxf', bytes: STEP }]]) {
       expect(await code(await upload(files))).toEqual([415, 'content_not_accepted']);
     }
     for (const files of [[{ name: 'a.exe', bytes: STEP }], [{ name: 'a.dxf', bytes: DXF }], [{ name: 'a.pdf', bytes: STEP }]]) expect(await code(await upload(files))).toEqual([400, 'invalid_request']);
-    expect(calls).toEqual([]);
+    expect(calls.map((c) => c.action)).toEqual(Array(4).fill(['begin', 'stored']).flat());
+    expect(rows('SELECT DISTINCT status FROM addin_handovers')).toEqual([{ status: 'failed' }]);
     expect(bucket.objects.size).toBe(0);
   });
 
@@ -158,7 +160,24 @@ describe('upload', () => {
     expect(handoverLimits({ max_uploads_per_ip_day: null, max_uploads_per_day: 'x' })).toEqual({ ip_day: DEFAULT_IP_DAY, day: DEFAULT_DAY });
   });
 
-  it('gives the claim back when the store fails, and the token of it does not exist for anybody', async () => {
+  it('uploads that stall are claimed first and never take the room of the photos', async () => {
+    const stalled = () => {
+      let end: () => void = () => undefined;
+      const body = new ReadableStream<Uint8Array>({ start: (c) => { c.enqueue(new Uint8Array(1)); end = () => c.close(); } });
+      const headers = { [ADDIN_HEADER]: '1', [FILES_HEADER]: encodeFiles([{ name: 'a.step', size: HANDOVER_MAX_BYTES }]), 'Content-Length': String(HANDOVER_MAX_BYTES), 'CF-Connecting-IP': '203.0.113.9' };
+      return { answer: handleAddinHandover(new Request(BASE, { method: 'POST', headers, body, duplex: 'half' } as RequestInit), site), end: () => end() };
+    };
+    const two = [stalled(), stalled()];
+    await vi.waitFor(() => expect(calls.map((c) => c.action)).toEqual(['begin', 'begin']));
+    const photo = await takeMemory(HANDOVER_MAX_BYTES, 0);
+    expect(photo).not.toBeNull();
+    photo?.();
+    two.forEach((s) => s.end());
+    for (const s of two) expect(await code(await s.answer)).toEqual([400, 'invalid_request']);
+    expect(rows('SELECT status FROM addin_handovers')).toEqual([{ status: 'failed' }, { status: 'failed' }]);
+  });
+
+  it('gives the place of the day back when the store fails, not the one of the address, and the token of it does not exist for anybody', async () => {
     const put = bucket.put.bind(bucket);
     let n = 0;
     bucket.put = (async (...a: Parameters<typeof put>) => { if (n++ === 1) throw new Error('r2'); return put(...a); }) as typeof bucket.put;
@@ -166,7 +185,9 @@ describe('upload', () => {
     expect(rows('SELECT status FROM addin_handovers')).toEqual([{ status: 'failed' }]);
     await cleanHandovers(db, bucket as never, new Date(now));
     expect(bucket.objects.size).toBe(0);
-    expect(rows('SELECT id FROM addin_handovers')).toEqual([]);
+    expect(rows('SELECT files FROM addin_handovers')).toEqual([{ files: null }]);
+    time(DAY);
+    expect(await cleanHandovers(db, bucket as never, new Date(now))).toBe(1);
   });
 });
 
@@ -267,6 +288,10 @@ describe('the quote request', () => {
     expect(source(id).channel).toBe('fusion_addin');
     expect(JSON.stringify([source(id), rows(`SELECT * FROM rfqs WHERE id = '${id}'`), rows('SELECT * FROM business_events'), rows('SELECT * FROM addin_handovers')])).not.toContain(token);
     expect(await code(await open(token))).toEqual([410, 'expired']);
+    // The request exists, its files are still on their way: the copies are the only ones.
+    await cleanHandovers(db, bucket as never, new Date(now));
+    expect(bucket.objects.size).toBe(2);
+    for (const f of BRACKET) await db.insert('rfq_files', { rfq_id: id, file_name: f.name, file_path: `x/${f.name}`, file_type: '', file_size: f.bytes.length });
     expect(await cleanHandovers(db, bucket as never, new Date(now))).toBe(0);
     expect(bucket.objects.size).toBe(0);
     time(DAY);

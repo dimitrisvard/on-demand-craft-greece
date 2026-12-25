@@ -9,10 +9,10 @@ and how it is deleted; how to withdraw consent or ask for deletion.
 
 | Data | Where | Kept |
 |---|---|---|
-| STEP file of the selected component, DXF file of its flat pattern | sent after the confirming click; private file storage, folder `addin-handover/` | one day, then deleted by a job that runs every 10 minutes, also with the function off. After a quote request this copy is deleted at the next run; the request has its own copy, kept like every request file |
-| Names of the files (made from the name of the component) and sizes, time | table `addin_handovers` | with the files |
+| STEP file of the selected component, DXF file of its flat pattern | sent after the confirming click; private file storage, folder `addin-handover/` | one day, then deleted by a job that runs every 10 minutes, also with the function off. After a quote request this copy is deleted at the next run once the request has its own copy of every file (kept like every request file), otherwise after the day. Files of a failed upload are deleted at the next run |
+| Names of the files (made from the name of the component) and sizes, time | table `addin_handovers` | one day |
 | Key of the upload | in the browser tab only; the server stores only its hash | one hour valid, deleted with the files |
-| Network address | a keyed hash, for the daily limits; the address itself is not stored by us | with the upload |
+| Network address | a keyed hash, for the daily limits; the address itself is not stored by us | one day |
 | Files for the export on the user's computer | temporary folder of the system | deleted before the question is shown |
 
 The add-in sends no Fusion account, no identifier of the computer and no usage statistics. Before the upload it asks the website once, without data of the design,

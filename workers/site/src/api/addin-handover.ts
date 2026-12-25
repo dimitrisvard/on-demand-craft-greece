@@ -10,9 +10,13 @@
 //   1. POST with the header of the add-in and without Origin or Sec-Fetch-Site: no web page can use it (a browser always
 //      sends them, and would have to ask first for the header). This is no proof of the add-in, a script can do the same.
 //   2. burst limit per network address (binding API_RATE_LIMIT_MAIL)
-//   3. size, declared and real; one STEP file and at most one DXF file; the bytes must be of the kind the name says
-//   4. in microns-ops: uploads per address and day, uploads of all addresses per day (the owner gets a notice)
-//   5. nothing can be found or read again without the token; the files are private and gone after a day; the answer holds
+//   3. declared size; one STEP file and at most one DXF file by name
+//   4. in microns-ops: uploads per address and day, uploads of all addresses per day (the owner gets a notice). The upload
+//      is claimed BEFORE its body is read, so one that stalls or sends something else counts for its address as well.
+//   5. memory: all uploads of this address share one half of the budget (./picture-memory.ts), and one that sends nothing
+//      for IDLE_MS ends. A caller that trickles its bytes can keep other add-ins waiting, never the photos of the forms.
+//   6. real size; the bytes must be of the kind the name says
+//   7. nothing can be found or read again without the token; the files are private and gone after a day; the answer holds
 //      a token only, so the address is of no use to spread files
 //   Every file is checked before the first one is stored. No AI and no other paid service is called.
 // Open: same origin only. The token comes in the body, never in an address. An unknown, used or expired token gets one
@@ -40,9 +44,11 @@ import { readBodyCapped } from './body';
 import { ipKeyOf, networkOf } from './chat';
 import { storeChecked } from './checked-upload';
 import { forwardToVercel } from './forward';
-import { readBody, takeMemory } from './picture-memory';
+import { readBody, READ_MS, takeMemory, WAIT_MS } from './picture-memory';
 
 const OPEN_BODY_MAX = 500;
+const IDLE_MS = 15_000;
+const DISCARD_MS = 60_000;
 const NO_STORE = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 
 export const isAddinHandoverPath = (path: string): boolean => path === ADDIN_HANDOVER_PATH || path === ADDIN_OPEN_PATH;
@@ -72,6 +78,9 @@ function joined(bodies: ReadonlyArray<ReadableStream<Uint8Array>>): ReadableStre
     },
   });
 }
+
+/** Reads a refused upload without keeping it: a client that is cut off while it sends never sees the reason. */
+const discard = (body: ReadableStream<Uint8Array>): Promise<void> => body.pipeTo(new WritableStream(), { signal: AbortSignal.timeout(DISCARD_MS) }).catch(() => undefined);
 
 export async function handleAddinHandover(request: Request, env: Env): Promise<Response> {
   const requestId = crypto.randomUUID();
@@ -139,28 +148,45 @@ export async function handleAddinHandover(request: Request, env: Env): Promise<R
     if (Number.isInteger(size) && size > HANDOVER_MAX_BYTES) return refuse(413, 'payload_too_large');
     const files = decodeFiles(request.headers.get(FILES_HEADER));
     if (!files || !request.body || files.reduce((n, f) => n + f.size, 0) !== size) return refuse(400, 'invalid_request');
-    const release = await takeMemory(size);
-    if (!release) return refuse(503, 'unavailable');
-    try {
-      const bytes = await readBody(request.body, size);
-      if (!bytes) return refuse(400, 'invalid_request');
-      let at = 0;
-      const parts = files.map((f) => bytes.subarray(at, (at += f.size)));
-      if (!parts.every((p, i) => kindOfContent(p) === files[i].kind)) return refuse(415, 'content_not_accepted');
-      const begun = await ops('begin', { files });
-      if (begun.status !== 200) return await pass(begun);
-      const { token, objects } = (await begun.json()) as { token: string; objects: string[] };
-      let stored = true;
-      for (const [i, part] of parts.entries()) stored &&= (await storeChecked(bucket, { key: objects[i], bytes: part, accept: [files[i].kind] }).catch(() => null))?.ok === true;
-      const done = await ops('stored', { token, stored });
-      if (!stored || done.status !== 200) {
-        problem('not_stored');
+    const { body } = request;
+    const begun = await ops('begin', { files });
+    if (begun.status !== 200) {
+      await discard(body);
+      return await pass(begun);
+    }
+    const { token, objects } = (await begun.json()) as { token: string; objects: string[] };
+    /** Null when every file is stored, otherwise the refusal. */
+    const store = async (): Promise<Response | null> => {
+      const release = await takeMemory(size, WAIT_MS, true);
+      if (!release) {
+        await discard(body);
         return refuse(503, 'unavailable');
       }
-      return withoutCors(jsonResponse(200, { token, expires_in: HANDOVER_TOKEN_MS / 1000 } satisfies HandoverAnswer, NO_STORE));
-    } finally {
-      release();
+      try {
+        const bytes = await readBody(body, size, READ_MS, IDLE_MS);
+        if (!bytes) return refuse(400, 'invalid_request');
+        let at = 0;
+        const parts = files.map((f) => bytes.subarray(at, (at += f.size)));
+        if (!parts.every((p, i) => kindOfContent(p) === files[i].kind)) return refuse(415, 'content_not_accepted');
+        for (const [i, part] of parts.entries()) {
+          const stored = await storeChecked(bucket, { key: objects[i], bytes: part, accept: [files[i].kind] }).catch(() => null);
+          if (stored?.ok === true) continue;
+          problem('not_stored');
+          return refuse(503, 'unavailable');
+        }
+        return null;
+      } finally {
+        release();
+      }
+    };
+    const refused = await store();
+    const done = await ops('stored', { token, stored: refused === null });
+    if (refused) return refused;
+    if (done.status !== 200) {
+      problem('not_confirmed');
+      return refuse(503, 'unavailable');
     }
+    return withoutCors(jsonResponse(200, { token, expires_in: HANDOVER_TOKEN_MS / 1000 } satisfies HandoverAnswer, NO_STORE));
   } catch (error) {
     console.error(formatLogLine(LOG_PREFIX, 'add-in handover failed', { error: error instanceof Error ? error.name : 'unknown', requestId }));
     return refuse(503, 'unavailable');

@@ -8,7 +8,7 @@
         "origin": "internal",
         "source": "docs/roadmap/PLAN.md WP 10.6",
         "notes": [
-          "One set of files a CAD add-in sent for a quote request (src/addin-handover in microns-ops). token_sha256: hash of the token only the add-in and the browser it opens hold; the id is never given out. visit_sha256: hash of the key of the one browser tab that may fetch the files, null until it asks. ip_key: keyed hash of the network address and the day. files: [{name, kind, size, object}], object = name in the private bucket; null once the files are deleted. status: uploading, ready, failed. expires_at: end of the token (one hour). delete_at: end of files and row (one day). rfq_id: the quote request that was sent with the files. The dispatcher deletes the files after delete_at, or earlier when rfq_id is set, because the request has its own copy."
+          "One set of files a CAD add-in sent for a quote request (src/addin-handover in microns-ops). token_sha256: hash of the token only the add-in and the browser it opens hold; the id is never given out. visit_sha256: hash of the key of the one browser tab that may fetch the files, null until it asks. ip_key: keyed hash of the network address and the day. files: [{name, kind, size, object}], object = name in the private bucket; null once the files are deleted. status: uploading, ready, failed. expires_at: end of the token (one hour). delete_at: end of files and row (one day). rfq_id: the quote request that was sent with the files. The dispatcher deletes the files after delete_at, or earlier when the upload failed or the request rfq_id has its own copy of every file; the row stays until delete_at."
         ],
         "columns": [
           {

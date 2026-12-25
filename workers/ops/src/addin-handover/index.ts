@@ -3,9 +3,9 @@
 // this module owns limits, token and deletion.
 //
 //   beginHandover(...)   claims one upload (rpc addin_handover_begin) and names the places for the files
-//   storedHandover(...)  the files are stored: the token works from now on; or they are not: the claim is given back
+//   storedHandover(...)  the files are stored: the token works from now on; or they are not: the place of the day is given back
 //   openHandover(...)    token and key of the tab: the files, for the first tab that asks (rpc addin_handover_open)
-//   cleanHandovers(...)  deletes files after one day, or once a request has its own copy (10-minute dispatcher)
+//   cleanHandovers(...)  deletes files after one day, or once a request has its own copy of all of them (10-minute dispatcher)
 //
 // Rules
 //   - Token (32 random bytes) and key are never stored, only their hashes. Object names are random, have nothing to do with
@@ -50,8 +50,8 @@ export async function beginHandover(
 }
 
 /** False when there is no such upload waiting. */
-export async function storedHandover(db: Db, token: string, stored: boolean, now: Date): Promise<boolean> {
-  const rows = await db.update('addin_handovers', stored ? { status: 'ready' } : { status: 'failed', delete_at: now.toISOString() }, {
+export async function storedHandover(db: Db, token: string, stored: boolean): Promise<boolean> {
+  const rows = await db.update('addin_handovers', { status: stored ? 'ready' : 'failed' }, {
     filters: [['token_sha256', 'eq', await sha256Hex(token)], ['status', 'eq', 'uploading']],
     returning: 'id',
   });

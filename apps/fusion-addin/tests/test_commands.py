@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -186,6 +187,25 @@ class Quote(InFusion):
             self.finish()
         self.assertEqual((self.opened, self.ui.busy[-1]), ([], None))
 
+    def test_an_upload_from_before_the_stop_does_not_end_the_new_one(self):
+        old, new = threading.Event(), threading.Event()
+        for wait, token in ((old, 'O' * 43), (new, 'N' * 43)):
+            with mock.patch.object(handover, 'send', lambda files, wait=wait, token=token: wait.wait(5) and token):
+                self.choose(self.bracket(), OK)
+                self.app.pump()
+            if wait is old:
+                addin.stop(None)
+                addin.run(None)
+        old.set()
+        while not self.app.queue:
+            time.sleep(0.01)
+        self.app.pump()
+        self.assertEqual(self.opened, [])
+        new.set()
+        self.finish()
+        self.assertEqual([url for url, _ in self.opened], ['https://www.micronshub.eu/en/addin-handover#' + 'N' * 43])
+        self.assertEqual(len(self.ui.messages), 2)
+
     def test_a_second_part_waits_for_the_first(self):
         first = threading.Event()
         with mock.patch.object(handover, 'send', lambda files: first.wait(5) and TOKEN):
@@ -258,13 +278,16 @@ class Bend(InFusion):
         class Fixed:
             value = property(lambda self: 0.7, lambda self, v: None)
 
-        def broken(rule, name):
-            made = copy(rule, name)
-            made.bendRadius = Fixed()
-            return made
-        self.rules.addByCopy = broken
-        self.assertEqual(self.go(), 'The rules could not be added.')
-        self.assertEqual(self.state(), before)
+        # The first rule of two fails, then the second: the one that was complete goes as well.
+        for bad in ('1 mm', '2 mm'):
+            def broken(rule, name):
+                made = copy(rule, name)
+                if bad in name:
+                    made.bendRadius = Fixed()
+                return made
+            self.rules.addByCopy = broken
+            self.assertEqual(self.go(), 'The rules could not be added.')
+            self.assertEqual(self.state(), before)
 
     def test_needs_a_rule_in_millimetres(self):
         self.rules.list = self.rules.list[:1]

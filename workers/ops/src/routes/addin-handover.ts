@@ -1,5 +1,5 @@
 // /api/addin-handover in microns-ops (roadmap WP 10.6), reached only from microns-site (workers/site/src/api/addin-handover.ts),
-// which checks burst limit, size, name and kind of the files first and stores them. Rules: src/addin-handover/index.ts.
+// which checks burst limit, declared size and names first, then claims (begin), reads, checks and stores the files (stored). Rules: src/addin-handover/index.ts.
 //
 //   action begin   {files: [{name, kind, size}]}   200 {token, objects} | 429 ip_limit | 503 day_limit
 //   action stored  {token, stored}                 200 {ok} | 410 expired
@@ -60,7 +60,7 @@ export async function handleAddinHandover(request: Request, env: OpsEnv, call: O
     }
     if (!isToken(body.token)) return refuse(400, 'invalid_request');
     if (call.action === 'stored') {
-      return (await storedHandover(ports.db, body.token, body.stored === true, ports.clock.now())) ? jsonResponse(200, { ok: true }, NO_STORE) : refuse(410, 'expired');
+      return (await storedHandover(ports.db, body.token, body.stored === true)) ? jsonResponse(200, { ok: true }, NO_STORE) : refuse(410, 'expired');
     }
     if (call.action === 'open') {
       if (!isToken(body.key)) return refuse(400, 'invalid_request');

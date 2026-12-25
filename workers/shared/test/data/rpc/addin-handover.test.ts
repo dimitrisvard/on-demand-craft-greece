@@ -25,6 +25,11 @@ describe('addin_handover_begin', () => {
     w.db.rows("UPDATE addin_handovers SET status = 'failed' WHERE ip_key = 'a' RETURNING id");
     expect(await begin(w, 6, { p_ip_key: 'a' })).toEqual({ ok: false, reason: 'ip_limit' });
     expect(await begin(w, 7)).toEqual({ ok: true });
+    // One whose sender went away counts for the day only as long as it could still be running.
+    expect(await begin(w, 8)).toEqual({ ok: true });
+    expect(await begin(w, 9)).toEqual({ ok: false, reason: 'day_limit' });
+    w.tick(5 * 60_000);
+    expect(await begin(w, 9)).toEqual({ ok: true });
     const many = makeWorld();
     const all = (await Promise.all(Array.from({ length: 8 }, (_, i) => begin(many, i)))) as Array<{ ok: boolean }>;
     expect(all.filter((r) => r.ok)).toHaveLength(3);
@@ -93,14 +98,23 @@ describe('addin_handover_cleanup', () => {
   type Clean = { due: Array<{ id: string; objects: string[] }>; deleted: number };
   const clean = async (w: World, p_done?: string[]) => (await w.rpc('addin_handover_cleanup', p_done ? { p_done } : {})) as Clean;
 
-  it('names files after a day, or at once with a request, and drops the row only when they are gone', async () => {
+  it('names files after a day, or once the request has its own copies, and drops the row only when they are gone', async () => {
     const w = makeWorld();
-    await begin(w, 1);
+    const two = [...FILES, { name: 'a.dxf', kind: 'dxf', size: 4, object: 'addin-handover/x/2.dxf' }];
+    await begin(w, 1, { p_files: two });
     ready(w);
     expect(await clean(w)).toEqual({ due: [], deleted: 0 });
-    w.db.rows("UPDATE addin_handovers SET rfq_id = 'r' RETURNING id");
+    const [rfq] = (await w.rpc('create_public_rfq', { p_payload: { contact_email: 'ada@customer.test', parts: [{ quantity: 1 }] } }, w.ctx(ANON))) as Array<{ id: string }>;
+    w.db.rows(`UPDATE addin_handovers SET rfq_id = '${rfq.id}' RETURNING id`);
+    const copy = (name: string, size: number) => w.db.rows(`INSERT INTO rfq_files (rfq_id, file_name, file_path, file_type, file_size) VALUES ('${rfq.id}', '${name}', 'x/${name}', '', ${size}) RETURNING id`);
+    expect(await clean(w), 'the upload into the request has not happened').toEqual({ due: [], deleted: 0 });
+    copy('a.step', 3);
+    copy('photo.jpg', 9);
+    copy('a.dxf', 5);
+    expect(await clean(w), 'only one of the two, and other files').toEqual({ due: [], deleted: 0 });
+    copy('a.dxf', 4);
     const { due } = await clean(w);
-    expect(due.map((d) => d.objects)).toEqual([[FILES[0].object]]);
+    expect(due.map((d) => d.objects)).toEqual([two.map((f) => f.object)]);
     expect(await clean(w, [due[0].id])).toEqual({ due: [], deleted: 0 });
     w.tick(HANDOVER_RETENTION_MS);
     expect(await clean(w)).toEqual({ due: [], deleted: 1 });
@@ -111,5 +125,26 @@ describe('addin_handover_cleanup', () => {
     expect([late.due.length, late.deleted]).toEqual([1, 0]);
     expect((await clean(w)).due, 'named again until they are gone').toEqual(late.due);
     expect(await clean(w, [late.due[0].id])).toEqual({ due: [], deleted: 1 });
+  });
+
+  it('deletes a request\'s files after a day also when they never arrived there', async () => {
+    const w = makeWorld();
+    await begin(w, 1);
+    ready(w);
+    w.db.rows("UPDATE addin_handovers SET rfq_id = 'r' RETURNING id");
+    w.tick(HANDOVER_RETENTION_MS);
+    expect((await clean(w)).due).toHaveLength(1);
+  });
+
+  it('deletes the files of a failed upload at once; its row counts for the address until the day is over', async () => {
+    const w = makeWorld();
+    for (const n of [1, 2]) await begin(w, n, { p_ip_key: 'a' });
+    w.db.rows("UPDATE addin_handovers SET status = 'failed' RETURNING id");
+    const { due } = await clean(w);
+    expect(due).toHaveLength(2);
+    expect(await clean(w, due.map((d) => d.id))).toEqual({ due: [], deleted: 0 });
+    expect(await begin(w, 3, { p_ip_key: 'a' })).toEqual({ ok: false, reason: 'ip_limit' });
+    w.tick(HANDOVER_RETENTION_MS);
+    expect((await clean(w)).deleted).toBe(2);
   });
 });

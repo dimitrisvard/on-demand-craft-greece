@@ -8,7 +8,8 @@
 
 Rules
   - Fusion's functions are called in the main thread only: the second thread knows bytes and names, and reports back with a
-    custom event that carries nothing.
+    custom event that carries only the random id of its job. An event of another job is ignored: after stop and run an old
+    upload may still end while a new one is on its way.
   - Step 2 runs after the command has ended (first custom event), so no command of Fusion is open while the user reads.
   - Fusion exports a whole component as STEP, never a single body. The question says so.
   - The files leave the disk before the question is shown; after that they are in memory only.
@@ -19,6 +20,7 @@ import os
 import shutil
 import tempfile
 import threading
+import uuid
 import webbrowser
 
 import adsk.core
@@ -39,6 +41,7 @@ class _Job:
     """One part on its way."""
 
     def __init__(self, component, picked_body, lang):
+        self.id = uuid.uuid4().hex
         self.component = component
         self.picked_body = picked_body
         self.lang = lang
@@ -95,7 +98,7 @@ def open_dialog(app, command, lang):
             return
         component, picked_body = component_of(select.selection(0).entity)
         _job = _Job(component, picked_body, handover.LANGUAGES[choice.selectedItem.index])
-        app.fireCustomEvent(EXPORT_EVENT, '')
+        app.fireCustomEvent(EXPORT_EVENT, _job.id)
 
     command.execute.add(_Handler.make(adsk.core.CommandEventHandler, execute))
 
@@ -104,10 +107,15 @@ def _connect_events(app):
     global _events_ready
     if _events_ready:
         return
-    for name, function in ((EXPORT_EVENT, lambda args: _export_and_ask(app)), (DONE_EVENT, lambda args: _done(app))):
+    for name, function in ((EXPORT_EVENT, lambda args: _export_and_ask(app, _job_of(args))), (DONE_EVENT, lambda args: _done(app, _job_of(args)))):
         app.unregisterCustomEvent(name)
         app.registerCustomEvent(name).add(_Handler.make(adsk.core.CustomEventHandler, function))
     _events_ready = True
+
+
+def _job_of(args):
+    """The job on its way when the event belongs to it, else None."""
+    return _job if _job is not None and args.additionalInfo == _job.id else None
 
 
 def close(app):
@@ -159,8 +167,7 @@ def question(job):
     return '\n'.join(lines)
 
 
-def _export_and_ask(app):
-    job = _job
+def _export_and_ask(app, job):
     if job is None:
         return
     ui = app.userInterface
@@ -188,11 +195,10 @@ def _upload(app, job):
     except Exception:
         job.error = 'err_offline'
     job.files = []
-    app.fireCustomEvent(DONE_EVENT, '')
+    app.fireCustomEvent(DONE_EVENT, job.id)
 
 
-def _done(app):
-    job = _job
+def _done(app, job):
     if job is None:
         return
     _busy(app.userInterface, None)

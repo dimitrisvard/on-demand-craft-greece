@@ -41,7 +41,7 @@
 //                 counters, turns a stopped Worker left open. Not gated: it runs with agent.chat off, too
 //   drawing_checks  files, results and mail rows of the free drawing check after one day (src/drawing-check/). Not
 //                 gated: it runs with site.drawing_check off, too
-//   addin_handovers  files of the Fusion add-in after one day, or once a request has its own copy (src/addin-handover/).
+//   addin_handovers  files of the Fusion add-in after one day, or once a request has its own copies (src/addin-handover/).
 //                 Not gated either
 //   poller        cron/gmail-poller.ts (its own run row, agent quote.reply_poller), last, so every other job of the
 //                 tick has finished before it reads mail

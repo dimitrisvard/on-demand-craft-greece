@@ -4,7 +4,8 @@ Rules
   - Only adds. A name that exists is left as it is and counted; no rule of the user is changed or deleted.
   - Fusion makes a rule only as a copy of another one (SheetMetalRules.addByCopy), and its unit cannot be changed later:
     the source is a library rule in millimetres. Gaps and reliefs stay as in that rule; the dialog says so.
-  - Each value is read back. A copy that does not hold our values is deleted again, and only that copy.
+  - Each value is read back. When one rule does not hold our values, all rules added by this click are deleted again, and
+    only those: "could not be added" then means that the library is as it was.
   - Nothing is sent and no website is asked.
 """
 
@@ -29,17 +30,18 @@ def source_rule(library):
 
 
 def add_rules(library, planned):
-    """(added, already there). Raises when a value could not be set; the rules added before stay, they are complete."""
+    """(added, already there). Raises when a rule could not be made; then none is added."""
     source = source_rule(library)
     if source is None:
         raise LookupError('no rule in millimetres')
-    added = kept = 0
-    for want in planned:
-        if library.itemByName(want['name']):
-            kept += 1
-            continue
-        rule = library.addByCopy(source, want['name'])
-        try:
+    made, kept = [], 0
+    try:
+        for want in planned:
+            if library.itemByName(want['name']):
+                kept += 1
+                continue
+            rule = library.addByCopy(source, want['name'])
+            made.append(rule)
             # The thickness first: gaps and reliefs of many rules are formulas of it.
             rule.thickness.value = want['thickness']
             rule.bendRadius.value = want['radius']
@@ -47,11 +49,14 @@ def add_rules(library, planned):
             for got, expected in ((rule.thickness.value, want['thickness']), (rule.bendRadius.value, want['radius']), (rule.kFactor, want['k_factor'])):
                 if abs(got - expected) > 1e-6:
                     raise ValueError('value not taken')
-        except Exception:
-            rule.deleteMe()
-            raise
-        added += 1
-    return added, kept
+    except Exception:
+        for rule in made:
+            try:
+                rule.deleteMe()
+            except Exception:  # the others go all the same
+                pass
+        raise
+    return len(made), kept
 
 
 def open_dialog(app, command, lang, path):
