@@ -101,7 +101,8 @@ export const NOTIFY_RULES = {
   review_received: { route: 'digest', label: 'Ratings from customers', path: P.orders },
   mail_bounced: { route: 'digest', label: 'Mails that bounced', path: P.mail },
   mail_complained: { route: 'digest', label: 'Mails marked as spam', path: P.mail },
-  call_missed: { route: 'instant', label: 'Missed calls', path: P.leads },
+  call_received: { route: 'instant', label: 'Calls answered by the phone assistant', path: P.inbox },
+  call_missed: { route: 'instant', label: 'Missed calls', path: P.inbox },
   chat_lead: { route: 'digest', label: 'Contacts from the chat', path: P.leads },
   // notices
   approval_waiting: { route: 'instant', label: 'New approvals', path: P.approvals },

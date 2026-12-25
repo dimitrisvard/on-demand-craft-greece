@@ -43,6 +43,8 @@ import { wasQuoted } from '../business/row-events';
 import { flagKeyFor } from '../cron/dispatcher';
 import { POLLER_AGENT } from '../cron/gmail-poller';
 import { FORM_ERRORS_TABLE, QUOTE_FORM } from '../data-plane/form-errors';
+import { draftsWaiting, engineSettings } from '../content/engine';
+import { CONTENT_FLAG } from '../content/flag';
 import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
 import { settleListings } from '../directories/store';
@@ -177,7 +179,7 @@ interface FlagState {
 const isBlocked = (r: Row): boolean => /\bconfig_missing\b/.test(String(r.error));
 
 /** Jobs whose switch has another name than the job. */
-const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit', drawing_check: 'site.drawing_check' };
+const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit', drawing_check: 'site.drawing_check', phone: 'agent.voice' };
 
 /** The switch of a job: as the dispatcher knows it, else 'agent.<job>' of the flag list (rfq_suggest, site_index). */
 function switchOf(agent: string): string | null {
@@ -289,6 +291,8 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (radar) return { rule: 'blocked', text: radar, path: '/dashboard/settings' };
   const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
   if (outreach) return { rule: 'blocked', text: outreach, path: '/dashboard/settings' };
+  const content = flags.values.get(CONTENT_FLAG);
+  if (flags.on.has(CONTENT_FLAG) && content && engineSettings({ enabled: true, value: content }).review && (await draftsWaiting(db))) return { rule: 'blocked', text: 'Read the article drafts: five are waiting, and no new article is written until one is published or deleted', path: '/dashboard/blog' };
   return null;
 }
 

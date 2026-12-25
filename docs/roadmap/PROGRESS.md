@@ -37,11 +37,13 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | |
 | 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
+| 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
-| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
+| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -207,8 +209,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `workers/ops/src/chat/answer.ts`: an async generator of checked sentences; the return value has `outcome`, `sources`, `usage`, `costKnown`.
   `style: 'phone'` leaves out `[n]` and the closing line. The caller reserves and records the cost, checks its flag and takes personal
   data out first (`redact.ts`). It gives the model no tool; collecting name or e-mail is fixed code of the caller.
-  **Greek is missing:** `Lang` and `texts.ts` have the 14 website languages, and `output-filter.ts` drops every Greek sentence. WP 5.1 adds
-  the Greek words to every list of the filter and of `number-words.ts`, tests them like the others in `test/chat/output-filter.test.ts`, and only then allows the script.
+  The filter, the redaction and the fixed sentences know Greek too (`chat/greek.ts`, to be read by a native speaker); the website chat still answers in its 14 languages.
+  Turn, caps and settlement are shared: `settleTurn()` in `chat/turn.ts` (`channel`), `capNotice()` and `isCapRefusal()` in `chat/caps.ts`.
+- **Telephone (WP 5.1, `workers/ops/src/phone/`, object `src/do/phone-call.ts`):** each file says in its header what it does. What a
+  call does is `conversation.ts` alone (pure, no I/O). A call is a row of `phone_calls`; staff read it with `GET /api/agent/calls`
+  (`phone/list.ts`, `phoneCalls()` in `src/utils/agentApi.ts`). Attribution subject `call`, channel `phone`; events `call_received` and `call_missed`.
+  - **WP 5.2 (call button) starts here:** header of `phone/number.ts`, "PLACE FOR WP 5.2": where the token for the browser goes, what it
+    signs, which limit the button needs itself. The call then arrives in `handler.ts` like one from a telephone.
+  - The opening sentence has an id (`VOICE_OPENING` in the flag registry). Other words = another id, and the draft for the lawyer with them; a test compares both.
+  - `recording.ts` is the only file that calls the telephone API; `test/phone/no-outbound.test.ts` fails when a call could be started from anywhere.
 - New words for the filter: the lists in `chat/output-filter.ts`, numbers written as words in `chat/number-words.ts` (`numberWordsOf()`); a wrong answer seen live becomes a line in `test/chat/evaluation.json`.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 - **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
@@ -362,6 +371,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A hand-over channel may name its closing buttons: `by_hand` in `DRAFT_CHANNELS`. A web address among the details of a card gets a copy button.
 - A section of the weekly report that only appears with data: `sectionsOf()` in `digest/render.ts`. D1 takes at most five SELECTs in one UNION.
 - `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
+- **A draft that must not go online by itself** (`article_reviews`, one row per article): `openReview(db, article_id, state)` in
+  `workers/ops/src/article-review/check.ts`. While `released_at` is empty no path makes the article `published`: the hook of table `articles`
+  (`workers/shared/src/data/hooks.ts`) keeps its status. Only `/functions/v1/article-review` (op `publish`) releases it, with the person's id.
+- **What an article may state:** `sourcesFor(db, title, text)` in `article-review/sources.ts`: rows of `docs/rebuild/FACTS.md` with the status exactly
+  `**confirmed**` (the file is part of the ops bundle: a new fact counts after a deploy), values of the material pages, `outbound_link_pool`, names of standards.
+  No figure of a quote or a customer is a source, not even as a range. The model names proofs, `readAnswer()` (`evaluate.ts`) decides.
+- **Text of strangers as input for a model:** `cleanInput(text, { vocabulary, names })` in `workers/ops/src/topics/clean.ts` keeps only words that our own
+  published articles use and masks the rest. Questions of callers (WP 5.1) are source `call` in `topics/inputs.ts`.
+- **Is there an article about it already?** `duplicateOf(title, existingTitles)` (`topics/duplicates.ts`, `topics/existing.ts`): articles, queued and proposed titles, calculators.
 
 - **Case studies (WP 7.4):** `workers/ops/src/case-studies/`. `askedRecently(db, email, now)` (`eligible.ts`) tells whether an address was asked
   within a day: every other mail that asks a customer for something should check it. An approved text = rows in `case_study_texts` through a data
@@ -370,7 +388,6 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   switch is off: a `consents` row with `granted: false`, every study of this address, the article in all languages back to draft, photo files
   deleted, caches and sitemap renewed. The next run of the dispatcher repairs an interrupted one and a translation that arrives later. The customer has the
   same button on his answer page. Browsers may keep a photo for up to one hour.
-
 - **First mail to a company that does not know us** (WP 6.2; WP 10.2 must use the same): `reserveFirstDraft(db, row, { max, now })` in
   `workers/ops/src/outreach/limit.ts` is the one daily limit for all sources (10, in code) and the claim of the company. Before it
   `loadSuppression(db)` and `blocks(s, company)` (`outreach/suppression.ts`), read again right before the draft. Countries:
@@ -458,7 +475,105 @@ What visitors can see without a switch; newest last.
 - **Not passed here:** the end-to-end test of `scripts/phase7/test/import-plan.test.mjs` ran into its limit of 300 s on the busy build machine (the other
   14 pass). All migrations went through local wrangler on their own.
 - **Not checked:** a real weekly run, the sentence by native speakers, TED's legal notice itself (reuse with credit is taken from a search summary).
-- **Owner:** C29 in `docs/rebuild/OWNER-TASKS.md`; one row and one sentence more in `docs/roadmap/drafts/outreach.md`.
+- **Owner:** C35 in `docs/rebuild/OWNER-TASKS.md`; one row and one sentence more in `docs/roadmap/drafts/outreach.md`.
+
+### WP 7.4 Case studies
+
+- **Who:** `value.days` after the delivery (looked at for 45 days), once per order, at most 5 open cards. Never: cancelled, NDA with the request, three stars or fewer,
+  a mail that came back or was reported, objection or unsubscribed, asked before without a yes. A mail of the customer nobody has dealt with: the question waits.
+  There is no table of complaints or returns, so the card names mails since the delivery and staff can press "Do not ask this customer".
+- **Rating first:** the request for a rating (WP 7.5) always goes first; the question waits until it is sent for a day, skipped or refused. Both
+  sides check again at the moment of sending, by address, so two orders of one customer do not collide either.
+- **Card 1** sends the mail in the customer's language (existing draft and sender path). Its link opens an answer page: no login, `noindex`, signed for this one study, 90 days for the yes,
+  no end for taking it back; opening writes nothing. Ticks: name, logo, photos, quantity, time to delivery; none = anonymous.
+- **Consent:** purpose `case_study`, version with language, scope in `source` (`case_study_page:name.photos`). A mail in free text changes nothing: a person
+  records it on the order page (`case_study_staff:...`). The system places no logo, it only stores the permission.
+- **Photos:** two at most, 8 MB each, checked and without metadata, private until the study is published.
+- **Draft:** the model sees fixed words for material, process and (if allowed) quantity, in `<order_facts>`; never the name or the time. Code writes the list of
+  facts. Names, prices, other numbers, quotations, links and unconfirmed claims are refused, also in your edit. No photos: "Draft without photos" on the order page.
+- **Card 2** publishes `/en/blog/case-study-...` and queues the 13 translations; consent, NDA and order are read again before.
+- **Taking back:** all studies of the address are marked in one write, then taken offline one by one. The dispatcher repeats what was interrupted (one of several
+  studies, an erased order, a cache that was not emptied) and removes photos and translations that arrive within 14 days afterwards.
+- **Flag:** `agent.case_studies` off, no value, cap 5 USD a month; it refuses without days and a stored English text. The weekly report lists its cost and open cards like the others.
+- **Migrations:** two (three tables; the flag row). **Deploy:** pending; microns-ops first, then the site.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, functions, hooks and senders; policy matrix.
+- **Checked:** the whole way over the real schema with a stubbed model and mailer; in Chromium at 390 px the answer pages in 13 languages (Norwegian not) with the draft text and a posted form
+  against a local stand-in server, and the order block with stubbed answers (`screenshots/wp-7-4-answer-page-390.png`, `wp-7-4-order-panel-390.png`).
+- **Not checked:** a real mail, a real model text, a published study in a browser, translations by native speakers. **Owner:** C36.
+
+### WP 7.1 and WP 5.1 landed after WP 6.3
+
+What holds only together:
+
+- **Callers as a source of topics:** source `call` of the Monday job reads the questions in the notes of the last 90 days, never the caller's answers to the fixed
+  questions. A question with the caller's name, company or address in it, or with spoken numbers, is dropped; the rest is masked like every other text. The draft for the lawyer says so.
+- **Blocked drafts and social stories (7.3):** `published_at` is written when a draft is released, not while it waits. So a blocked draft is never a story and never
+  gets an `article_edit` card (7.2); once released it is the newest article. One test walks the whole way (`workers/ops/test/content-engine/fact-check.test.ts`).
+- **Greek twice, on purpose:** `chat/greek.ts` finds the subject of a question and what the assistant refuses; `topics/clean.ts` decides which words may be shown to a model.
+- **Callers are contacts:** `outreach/suppression.ts` (6.2) leaves out the address and the company of anybody who called.
+- **Messages:** the call is announced at once, with `agent.daily_digest` on or off. A failed run of agent `phone` is named once a day.
+- **Weekly report:** a stopped phone or topic run counts only while its switch is on.
+- **Times (UTC):** topics Mondays 06:10, between directories (05:50) and the weekly report (06:30); the merge list on the 3rd at 05:20 shares its minute with
+  outreach on weekdays, which is a workflow of its own.
+- **Deploy with the switch off:** migration tag `v3` belongs to `PhoneCall` alone; no new secret, host or route is needed. Two lines in `wrangler.jsonc` follow with the number.
+- **Owner steps** are C33 (7.1) and C34 (5.1). **Migrations** follow those of WP 6.3. **Deploy:** pending; ops first, then site.
+
+### WP 7.1 Content engine: topics from real questions, fact check
+
+- **What runs by itself today, unchanged with both values off:** 07:00 UTC the daily article (written and published at once, then translated), 03:20 links,
+  09:00 sitemap, every 15 minutes translations again; the button "Generate article now" publishes at once. None of it was started, moved or stopped.
+- **Switch:** `agent.content_daily`, values `topics` and `fact_check`, both seeded off, and `engine_cost_cents_per_month` (US cents for both, 1000).
+  An entered limit of the flag itself stops them as well. With either on, a new article is a **draft** and is translated only after a person published it.
+  Five unread drafts: no new article is written; the weekly report names it.
+- **Topics** (Mondays 06:10 UTC): searches at positions 8 to 30, chat questions without an answer, sentences with a question mark in requests (90 days) and leads
+  (60 days). Words our own articles do not use are masked before anything is counted or sent; texts with contact data, a legal form, a place or the customer's
+  name are dropped; files and what was read from them are never touched. Greek questions pass a fixed technical word list. At most five titles a week, each
+  a card; an approval puts the title into `article_titles`. A subject is proposed once, also when it was rejected.
+- **Duplicates:** by rule on titles and slugs of articles, queued and proposed titles and calculators; with `agent.site_index` on also by the index (score from 0.8, unverified).
+- **Fact check:** a second model step (Anthropic, from the queue `translations`) names each checkable statement with its source and the quoted line. Code accepts it only
+  when statement, quote, number, unit, grade and standard match. Every number and standard that code finds itself and nobody proved is marked too, also Ra0.8, IT6,
+  M8, 5D or the year 2024; names such as S355, PA12, T6 are not. A certificate claim is never proven, whoever it is about. The check always has the sources the writer got.
+  A paragraph without a usable result is an open place. Failure, cost limit, switched off: the draft stays blocked and says why, and the owner gets a message about a new draft.
+  Only the newest check of an article writes (`article_reviews.request_id`); the switch is read from the database, not from its KV copy.
+- **Editor:** box "Fact check" above a waiting draft: marks at their place, confirm one by one, check again, publish. A changed paragraph is compared again.
+  "I have read the rest" covers only paragraphs no check looked at. The marks never enter the article.
+- **With `fact_check` on** the writer gets a new prompt version: numbers only from the material values handed over; the released prompts are untouched.
+- **Merge list** (3rd of each month, 05:20 UTC, no AI): up to five pairs of weak articles with the redirects per language, as a card to hand over; pairs that do not fit on it come next month. Nothing is redirected.
+- **Differs from the plan:** unproven numbers are marked and block instead of being removed; figures from quotes are never used, so the rule of five quotes has no case yet.
+- **Migrations:** two, the table `article_reviews` and the three values. **Deploy:** pending; ops first (table, function, jobs), then site.
+- **Checked:** the real schema with scripted model answers: privacy of the inputs incl. Greek, duplicates, approval, every failure of the check, all ways to publish, the daily run
+  and the button with the values off and on; frontend tests; browser at 390 and 1280 px with a stubbed backend.
+- **Tests changed on purpose:** counts of tables, revisions, jobs, prompts, functions and draft channels. Two counts of flag rows were left over from joining WP 6.1 and WP 3.3.
+- **Owner:** OWNER-TASKS C33. **Not checked:** a real model answer (quality, number of marks, cost of a check), the score limit of the index, a real week of inputs.
+
+### WP 5.1 Phone agent
+
+- **Changed:** an AI assistant answers calls in English, German, Italian and Greek: asks for permission to record, answers questions with the
+  website assistant's code and filter, takes a quote request, mails the upload link, writes the notes. No account, number or call exists yet.
+- **Recording:** started only by a clear yes. No, unclear twice, silence, or a yes taken back: no audio object, also when a
+  write or the telephone service fails in between (both steps are tried again; the 10-minute job deletes what is left). Notes are always taken; the first sentence says so.
+- **Language:** starts with the country of the number (+30 and +357 Greek, +49, +43 and +41 German, +39 Italian, others and hidden ones English); changes
+  when the caller names a language, presses its key (1 English, said after the Greek opening) or speaks another one as far as the recognition can tell.
+- **Mail:** only after the address was spelled back and confirmed; one per call, limits per address, number (not for hidden ones, they share a key) and day; nothing the caller said is in it.
+- **Limits:** signature on every request and on the WebSocket, one connection per call, 5 calls per number and day, 12 an hour, 10 minutes, 8
+  questions. A call over the hour's limit is a missed call in the inbox (at most 60 an hour) and counts for its number; one Telegram message per hour, digest on or off. 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
+- **After the call:** RFQ inbox, block "Phone calls"; lead `phone`; Telegram with a shortened number only. Recording 30 days, notes and row 180 (D-6), deleted by the 10-minute job.
+- **Flag:** `agent.voice`, off; also refuses to go on without the id of the approved opening sentence. While off, both addresses answer 404 and no object is made.
+- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** pending; ops first, then site.
+- **Relied on** (read 24 December): Twilio
+  [messages](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages), [ConversationRelay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay),
+  [voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration), [signature](https://www.twilio.com/docs/usage/webhooks/webhooks-security) (also on the handshake; no time in it, so replay is stopped by
+  the row), [recording](https://www.twilio.com/docs/voice/api/recording); Cloudflare [hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/),
+  [limits](https://developers.cloudflare.com/durable-objects/platform/limits/), [alarms](https://developers.cloudflare.com/durable-objects/api/alarms/) (one per object).
+- **Not confirmed by them:** a Greek voice and Greek recognition in ConversationRelay; changing between automatic recognition and Greek in a call; whether the
+  handshake signs `wss://` or `https://` (both accepted); whether `end` cuts speech off (we wait an estimated time); a callback when the caller hangs up early (the job closes such calls).
+- **To the model:** the whole sentence of a question. Written and spoken e-mail addresses and telephone numbers in it are replaced where recognised; a name or
+  company said inside a question is sent (the draft for the lawyer says so).
+- **Checked:** simulated calls in the four languages on the migrated schema with a stand-in for the object; refused, unclear and withdrawn recording; silence; failures; forged and
+  repeated requests; search for outbound call code. Block "Phone calls" at 390 px in Chromium with a stubbed backend.
+- **Tests changed on purpose:** lists of tables, flags and server functions, flag revisions; `call_missed` is announced by the call itself, no longer by the digest consumer.
+- **Not checked:** any real call, voice, recognition or model answer. The Greek texts and word lists were not read by a native speaker. The pages of the site index are not in Greek.
+- **Owner:** `OWNER-TASKS.md` C34.
 
 ### WP 6.3 landed after WP 4.5, 10.1, 7.3 and 6.2
 
@@ -660,30 +775,6 @@ What holds only together:
 - **Not checked:** a real draft in Gmail, the link to a draft (`#drafts/<id>`, not documented by Google), real websites, real model texts, the
   sentences by native speakers. Five of the eight consent countries were read only in summaries, which is why they are left out.
 - **Owner:** C27 and C28 in `docs/rebuild/OWNER-TASKS.md`; privacy note in `docs/roadmap/drafts/outreach.md`.
-
-### WP 7.4 Case studies
-
-- **Who:** `value.days` after the delivery (looked at for 45 days), once per order, at most 5 open cards. Never: cancelled, NDA with the request, three stars or fewer,
-  a mail that came back or was reported, objection or unsubscribed, asked before without a yes. A mail of the customer nobody has dealt with: the question waits.
-  There is no table of complaints or returns, so the card names mails since the delivery and staff can press "Do not ask this customer".
-- **Rating first:** the request for a rating (WP 7.5) always goes first; the question waits until it is sent for a day, skipped or refused. Both
-  sides check again at the moment of sending, by address, so two orders of one customer do not collide either.
-- **Card 1** sends the mail in the customer's language (existing draft and sender path). Its link opens an answer page: no login, `noindex`, signed for this one study, 90 days for the yes,
-  no end for taking it back; opening writes nothing. Ticks: name, logo, photos, quantity, time to delivery; none = anonymous.
-- **Consent:** purpose `case_study`, version with language, scope in `source` (`case_study_page:name.photos`). A mail in free text changes nothing: a person
-  records it on the order page (`case_study_staff:...`). The system places no logo, it only stores the permission.
-- **Photos:** two at most, 8 MB each, checked and without metadata, private until the study is published.
-- **Draft:** the model sees fixed words for material, process and (if allowed) quantity, in `<order_facts>`; never the name or the time. Code writes the list of
-  facts. Names, prices, other numbers, quotations, links and unconfirmed claims are refused, also in your edit. No photos: "Draft without photos" on the order page.
-- **Card 2** publishes `/en/blog/case-study-...` and queues the 13 translations; consent, NDA and order are read again before.
-- **Taking back:** all studies of the address are marked in one write, then taken offline one by one. The dispatcher repeats what was interrupted (one of several
-  studies, an erased order, a cache that was not emptied) and removes photos and translations that arrive within 14 days afterwards.
-- **Flag:** `agent.case_studies` off, no value, cap 5 USD a month; it refuses without days and a stored English text. The weekly report lists its cost and open cards like the others.
-- **Migrations:** two (three tables; the flag row). **Deploy:** pending; microns-ops first, then the site.
-- **Tests changed on purpose:** lists and counts of tables, flags, revisions, functions, hooks and senders; policy matrix.
-- **Checked:** the whole way over the real schema with a stubbed model and mailer; in Chromium at 390 px the answer pages in 13 languages (Norwegian not) with the draft text and a posted form
-  against a local stand-in server, and the order block with stubbed answers (`screenshots/wp-7-4-answer-page-390.png`, `wp-7-4-order-panel-390.png`).
-- **Not checked:** a real mail, a real model text, a published study in a browser, translations by native speakers. **Owner:** C27.
 
 ### WP 10.4 landed after WP 6.1 and WP 3.3
 

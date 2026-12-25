@@ -5,9 +5,10 @@ import type { OpsCall } from '../../shared/src/http/rpc';
 import type { CadContainer } from './cad-container/cad-container';
 import type { CadRouter } from './do/cad-router';
 import type { MaterialStock } from './do/material-stock';
+import type { PhoneCall } from './do/phone-call';
 import type { RfqThread } from './do/rfq-thread';
 import type { SenderLimiter } from './do/sender-limiter';
-import type { AgentEventV1, CadJobMessageV1, OutboundMailV1, QuestionsMessageV1, ScrapeMessage, TranslationMessageV1 } from './queues/messages';
+import type { AgentEventV1, CadJobMessageV1, FactCheckMessageV1, OutboundMailV1, QuestionsMessageV1, ScrapeMessage, TranslationMessageV1 } from './queues/messages';
 import type { PostOrderParams } from './workflows/post-order';
 import type { QuoteParams } from './workflows/quote';
 import type { RfqIntakeParams } from './workflows/rfq-intake';
@@ -79,7 +80,7 @@ export interface OpsEnv {
   // A job whose configuration is missing closes its run 'failed' with error 'config_missing' and the names (never
   // the values); an unrelated deploy never depends on these.
   // bindings
-  TRANSLATIONS?: Queue<TranslationMessageV1 | QuestionsMessageV1>; // queue producer "translations"
+  TRANSLATIONS?: Queue<TranslationMessageV1 | QuestionsMessageV1 | FactCheckMessageV1>; // queue producer "translations"
   OUTBOUND_MAIL?: Queue<OutboundMailV1>;                 // queue producer "outbound-mail"
   CONTENT_DAILY?: Workflow<ContentDailyParams>;          // workflow "content-daily"
   SITEMAP?: Workflow<SitemapParams>;                     // workflow "sitemap"
@@ -93,8 +94,10 @@ export interface OpsEnv {
   SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
   CAD_CONTAINER?: DurableObjectNamespace<CadContainer>;
+  PHONE_CALL?: DurableObjectNamespace<PhoneCall>;        // one object per telephone call (roadmap WP 5.1)
   SEO_CACHE?: KVNamespace;                               // same namespace as microns-site (SEO cache purge)
   // vars
+  VOICE_HOSTNAME?: string;                               // host of the telephone service (roadmap WP 5.1); set together with its route
   TRACKING_DOMAIN?: string;                              // "https://micronshub.eu"
   DIGEST_FROM?: string;                                  // "MicronsHub Ops <info@micronshub.eu>"
   MARKETING_FOLLOWUPS_ENABLED?: string;                  // "false" (anything but "true" = off)
@@ -117,6 +120,8 @@ export interface OpsEnv {
   INDEXNOW_KEY?: string;                                 // same value as the public /indexnow_key.txt
   XOMETRY_TOKEN?: string;
   XOMETRY_COOKIE?: string;
+  TWILIO_ACCOUNT_SID?: string;                           // telephone account (roadmap WP 5.1)
+  TWILIO_AUTH_TOKEN?: string;                            // signature of its requests and the recording API
 }
 
 /** Parameters of the Workflow "content-daily" (instance content-daily-<date>). */

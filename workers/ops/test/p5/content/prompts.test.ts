@@ -59,7 +59,7 @@ describe('frozen content prompts', () => {
   it('LOCK.json lists exactly the prompt files', () => {
     const files = readdirSync(PROMPTS).filter((f) => f.endsWith('.md')).sort();
     expect(Object.keys(lock).sort()).toEqual(files);
-    expect(files).toEqual(['chat_questions.v1.md', 'chat_questions_translate.v1.md', 'generate_en.v1.md', 'generate_en.v2.md', 'meta_repair.v1.md', 'translate.v1.md', 'translate.v2.md', 'translate_meta.v1.md', 'translate_table.v1.md']);
+    expect(files).toEqual(['chat_questions.v1.md', 'chat_questions_translate.v1.md', 'generate_en.v1.md', 'generate_en.v2.md', 'generate_en.v3.md', 'meta_repair.v1.md', 'translate.v1.md', 'translate.v2.md', 'translate_meta.v1.md', 'translate_table.v1.md']);
   });
 
   it('every file matches its lock (versions added after the live sources: SEO work order 2026-12-15)', () => {

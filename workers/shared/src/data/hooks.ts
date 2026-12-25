@@ -422,8 +422,27 @@ const rfqsHooks: TableHooks = {
   afterDelete: () => [{ ...RFQ_ATTRIBUTION_SWEEP }, { ...RFQ_DRAFT_SWEEP }, { ...RFQ_SCORE_SWEEP }],
 };
 
+// ===== articles (H-review) =====
+
+const articlesHooks: TableHooks = {
+  // Roadmap WP 7.1: an article with an open review (article_reviews, released_at null) does not become 'published',
+  // whoever asks, and gets no published_at; every other status and every other column is written as asked. "id" is the article's: article_reviews
+  // has no column of that name.
+  updateSet(patch, hc) {
+    const none: Record<string, SetExpr> = {};
+    if (!sets(patch, 'status')) return none;
+    const status = newValue(schemaOf(hc), 'articles', patch, 'status');
+    if (status.params[0] !== 'published') return none;
+    const held = q`"status" IS NOT 'published' AND EXISTS (SELECT 1 FROM "article_reviews" r WHERE r."article_id" = "id" AND r."released_at" IS NULL)`;
+    const kept = (col: string): SetExpr => q`CASE WHEN ${held} THEN ${ident(col)} ELSE ${newValue(schemaOf(hc), 'articles', patch, col)} END`;
+    // The date of a publication that did not happen is not written either.
+    return { status: kept('status'), ...(sets(patch, 'published_at') ? { published_at: kept('published_at') } : {}) };
+  },
+};
+
 /** Hooks by table (§4.8). H-upd is not listed here: it applies to every table of updatedAtTables(). */
 export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
+  articles: articlesHooks,
   // Append-only (roadmap WP 1.1): a withdrawal of a consent is a new row.
   consents: { deny: { delete: '42501', truncate: '42501' } },
   // Roadmap WP 2.5: what was accepted, and the wordings, can always be read again.

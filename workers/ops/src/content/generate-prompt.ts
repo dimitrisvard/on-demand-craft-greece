@@ -120,6 +120,12 @@ export function generatePromptValuesV2(i: GeneratePromptInputV2): Record<string,
   };
 }
 
+/** template expression -> value of generate_en.v3.md (roadmap WP 7.1): as v2, plus the values the fact check accepts. */
+export const generatePromptValuesV3 = (i: GeneratePromptInputV2 & { provenValues: string }): Record<string, string> => ({
+  ...generatePromptValuesV2(i),
+  provenValues: i.provenValues.replace(/</g, '‹'),
+});
+
 const STOP = new Set(['with', 'from', 'that', 'this', 'what', 'when', 'which', 'your', 'into', 'over', 'under', 'between', 'versus', 'guide', 'parts', 'part', 'design', 'designing', 'choosing', 'how', 'why', 'the', 'and', 'for']);
 
 /** Lower-case words of 3+ letters minus stop words (for the overlap score of candidates). */

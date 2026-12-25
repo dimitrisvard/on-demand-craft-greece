@@ -61,6 +61,12 @@ export type AgentKey =
   | 'content_daily.sitemap'
   | 'content_daily.links'
   | 'content_daily.retranslate_queue'
+  /** Weekly topic proposals (src/topics/propose.ts). */
+  | 'content_daily.topics'
+  /** Monthly list of article pairs that could be one (src/topics/merge.ts; no LLM call). */
+  | 'content_daily.merge'
+  /** The fact check of a draft (src/article-review/check.ts). */
+  | 'content_daily.fact_check'
   | 'growth.reddit'
   /** Reply drafts for Reddit leads (src/reddit-replies/). */
   | 'growth.reddit_reply'
@@ -88,6 +94,8 @@ export type AgentKey =
   | 'site_index'
   /** One answer of the website assistant (src/chat/); the row is made by rpc chat_turn_begin. */
   | 'chat'
+  /** One answer of the telephone assistant (src/phone/); the row is made by rpc chat_turn_begin. */
+  | 'phone'
   /** One free drawing check (src/drawing-check/); the row is made by rpc drawing_check_begin. */
   | 'drawing_check'
   /** Questions about what is missing in a request (src/missing-info/). */

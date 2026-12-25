@@ -108,6 +108,7 @@ const MEANWHILE: Partial<Record<string, string>> = {
   'agent.growth.reddit': ' New Reddit leads are listed as always, without a drafted reply.',
   'agent.case_studies': ' Case studies a customer has agreed to wait and are drafted by themselves as soon as the cap allows it.',
   'agent.chat': ' The website assistant tells visitors that it is not available.',
+  'agent.voice': ' The telephone assistant answers no questions; it still takes quote requests.',
   'site.drawing_check': ' The page tells visitors that the check is not available and offers the quote form.',
   'agent.social_drafts': ' Until then no new social posts are drafted; waiting drafts stay as they are.',
   'agent.rfq_intake': ' New request mails are marked "needs review" and are not read by the AI.',

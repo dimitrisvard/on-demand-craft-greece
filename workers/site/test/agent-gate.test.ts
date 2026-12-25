@@ -122,6 +122,7 @@ describe('actionIdOf for endpoint agent', () => {
     expect(id('status')).toBe('AG-5');
     expect(id('flags')).toBe('AG-5');
     expect(id('contacts')).toBe('AG-5');
+    expect(id('calls')).toBe('AG-5');
     expect(id('chat-questions')).toBe('AG-5');
     expect(id('directories')).toBe('AG-5');
     expect(id('start')).toBe('AG-6');

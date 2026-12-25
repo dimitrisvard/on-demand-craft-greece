@@ -289,9 +289,9 @@ function expectedDefault(col) {
 // Change 0007 (SEO work order, 15 Dec 2026) adds three internal tables: article_revisions, outbound_link_pool, article_outbound_links.
 const SEO_TABLES = ['article_outbound_links', 'article_revisions', 'outbound_link_pool'];
 // Change 0018 adds article_retranslate_requests, change 0308 (roadmap WP 1.1, 24 Dec 2026) three more.
-const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes', 'site_findings', 'partner_cost_requests', 'site_index_pages', 'customer_access_links', 'form_errors', 'order_mails', 'order_photos', 'order_reviews', 'quote_outcomes', 'public_estimate_rules', 'company_profiles', 'company_lookups', 'lead_scores', 'chat_sessions', 'chat_messages', 'chat_limits', 'gsc_query_stats', 'gsc_weekly_reports', 'oauth_state_uses', 'nda_texts', 'nda_acceptances', 'nda_requests', 'techpilot_rfqs', 'article_questions', 'case_study_texts', 'case_studies', 'case_study_photos', 'outreach_prospects', 'outreach_suppressions', 'drawing_checks', 'drawing_check_mails', 'social_stories', 'directory_listings', 'radar_companies'];
+const LATER_TABLES = [...SEO_TABLES, 'article_retranslate_requests', 'business_events', 'consents', 'lead_attribution', 'drafts', 'notice_log', 'intake_routes', 'site_findings', 'partner_cost_requests', 'site_index_pages', 'customer_access_links', 'form_errors', 'order_mails', 'order_photos', 'order_reviews', 'quote_outcomes', 'public_estimate_rules', 'company_profiles', 'company_lookups', 'lead_scores', 'chat_sessions', 'chat_messages', 'chat_limits', 'gsc_query_stats', 'gsc_weekly_reports', 'oauth_state_uses', 'nda_texts', 'nda_acceptances', 'nda_requests', 'techpilot_rfqs', 'article_questions', 'case_study_texts', 'case_studies', 'case_study_photos', 'outreach_prospects', 'outreach_suppressions', 'drawing_checks', 'drawing_check_mails', 'social_stories', 'directory_listings', 'article_reviews', 'phone_calls', 'radar_companies'];
 
-test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 46 internal tables and 1 view', () => {
+test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings, 4 auth tables, 49 internal tables and 1 view', () => {
   const by = (pred) => Object.values(SCHEMA.tables).filter(pred).map((t) => t.name).sort();
   assert.equal(Object.keys(STRUCTURE.tables).length, 72);
   assert.deepEqual(by((t) => t.kind === 'table' && t.origin === 'live'), Object.keys(STRUCTURE.tables).sort());
@@ -300,7 +300,7 @@ test('the schema holds 72 live tables, 7 agent-layer tables, impressum_settings,
   assert.deepEqual(by((t) => t.origin === 'auth'), [...AUTH_TABLES].sort());
   assert.deepEqual(by((t) => t.origin === 'internal'), [...INTERNAL_TABLES, ...LATER_TABLES].sort());
   assert.deepEqual(by((t) => t.kind === 'view'), ['gsc_latest_submissions']);
-  assert.equal(Object.keys(SCHEMA.tables).length, 131);
+  assert.equal(Object.keys(SCHEMA.tables).length, 134);
   assert.equal((SQL_0001.match(/^CREATE TABLE /gm) ?? []).length, 87);
   assert.equal((SQL_0001.match(/^CREATE VIEW /gm) ?? []).length, 1);
   const db = migrated();
@@ -1055,7 +1055,7 @@ test('the committed artefacts equal the generator output (generate.mjs --check) 
 test('schema.generated.ts loads in a plain Node process', () => {
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', "const s = await import('./workers/shared/src/data/schema.generated.ts'); console.log(Object.keys(s.SCHEMA.tables).length)"], { cwd: REPO, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout.trim(), '131');
+  assert.equal(r.stdout.trim(), '134');
 });
 
 test('types.ts is UTF-8 and lists the public tables, the view and the functions callable through /rest/v1/rpc', () => {
@@ -1331,7 +1331,7 @@ test('the migrations apply to a local D1 database and leave no foreign-key viola
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', "SELECT name FROM sqlite_master WHERE type = 'table'"], opts);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const names = json(r.stdout)[0].results.map((x) => x.name).filter((n) => Object.hasOwn(SCHEMA.tables, n));
-    assert.equal(names.length, 130); // 87 of 0001 plus LATER_TABLES
+    assert.equal(names.length, 133); // 87 of 0001 plus LATER_TABLES
     r = spawnSync(WRANGLER, ['d1', 'execute', 'microns-db', '--local', '--persist-to', join(dir, 'state'), '-c', config, '--json', '--command', 'SELECT count(*) AS n FROM feature_flags WHERE enabled = 1'], opts);
     assert.equal(json(r.stdout)[0].results[0].n, 7); // the seed's 6 plus seo.strict_404 (migration 0016)
   } finally {

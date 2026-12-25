@@ -67,12 +67,17 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'ops_digest.narrative@v1': { file: 'ops_digest/narrative.v1.md', schema: 'ops_digest/narrative.v1.schema.json', route: 'extract', max_tokens: 800, effort: 'low' },
   // Roadmap WP 3.2: one answer of the website assistant (streamed text, no structured output, no tool).
   'chat.answer@v1': { file: 'chat/answer.v1.md', schema: null, route: 'chat', max_tokens: 1200, effort: 'low' },
+  // Roadmap WP 5.1: the same for the telephone, short and speakable.
+  'chat.phone@v1': { file: 'chat/phone.v1.md', schema: null, route: 'chat', max_tokens: 500, effort: 'low' },
   // Roadmap WP 7.2: the wording of one proposed article change (input = <search_data>).
   'gsc_weekly.propose@v1': { file: 'gsc_weekly/propose.v1.md', schema: 'gsc_weekly/propose.v1.schema.json', route: 'extract', max_tokens: 1200, effort: 'low' },
   // Roadmap WP 6.2: the first sentences of a mail to a new company (input = <company_page>).
   'outreach.opening@v1': { file: 'outreach/opening.v1.md', schema: 'outreach/opening.v1.schema.json', route: 'extract', max_tokens: 1000, effort: 'low' },
   // Roadmap WP 10.1: what one drawing of the free drawing check shows (src/drawing-check/); the rules are in code.
   'drawing_check.read@v1': { file: 'drawing_check/read.v1.md', schema: 'drawing_check/read.v1.schema.json', route: 'extract', max_tokens: 3000, effort: 'low' },
+  // Roadmap WP 7.1: titles from real questions (input = <questions>); the check of a draft against its sources.
+  'content_daily.topics@v1': { file: 'content_daily/topics.v1.md', schema: 'content_daily/topics.v1.schema.json', route: 'extract', max_tokens: 1500, effort: 'low' },
+  'content_daily.fact_check@v1': { file: 'content_daily/fact_check.v1.md', schema: 'content_daily/fact_check.v1.schema.json', route: 'extract', max_tokens: 8000, effort: 'low' },
 });
 
 export interface LoadedPrompt {
