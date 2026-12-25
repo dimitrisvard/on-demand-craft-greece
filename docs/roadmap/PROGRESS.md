@@ -555,9 +555,11 @@ What visitors can see without a switch; newest last.
   Every step reads the companies again by id and the sender from the switch. Who is written to, order, limits, look-ups and drafts are the same. No flag, no migration.
 - **A lost result** is not paid or drafted twice: a look-up is answered from `company_profiles`, and a draft step first finds the row its run made, also when the website of the company was changed meanwhile.
 - **A run begun by the version before** goes on: its results have the same fields and more, which nobody reads (test with such results).
-- **Also corrected:** the intake of alert mails kept the masked sender (with its domain) in `route-read`; it is read when a card is made.
+- **Also corrected:** the masked sender (with its domain) stood in `route-read`, `follow-up-decide`, `dedupe-customer` and `decide` of `rfq-intake` and in `reply-check-<n>` of `quote`; it is read when a card or its reminder is made. The cards are the same.
 - **Looked at:** all other workflows and queue jobs that this roadmap run added or changed; the rest hold ids, codes, counts and our own pages, or need a decision of their own:
-  approval cards and the drawing reading of `rfq_suggest` are kept in `agent_runs.output` because the dashboard reads them there, and the first steps of the older workflows `rfq-intake`, `quote` and `post-order` have company names.
+  approval cards and the drawing reading of `rfq_suggest` are kept in `agent_runs.output` because the dashboard reads them there, and older steps still hold names:
+  company or partner in `extract` and `decide` (`rfq-intake`), `load` (`quote`), `load` and `reload-partner` (`post-order`); names of files or parts in `parse-and-store` and `insert-files` (`rfq-intake`)
+  and in `lines`, `price`, `draft-pdf`, `request-approval` and `apply-edits` (`quote`).
 - **Checked:** type checks; tests of outreach, radar, intake, quote, post-order and kernel; one search over all step results and the run for names, domains and addresses. **Not checked:** the deployed Workers.
 - **Deploy:** pending; ops only.
 

@@ -229,7 +229,7 @@ export interface ClassifyReplyV1 {
   no_further_contact?: boolean;
 }
 
-/** Thread and sender checks of a customer reply (booleans and the masked sender only; no address). */
+/** Thread and sender checks of a customer reply (booleans only: the sender is read when a card is made). */
 export interface ReplyChecks {
   /** In-Reply-To or References names one of this quote's outbound Message-IDs. */
   in_thread: boolean;
@@ -237,8 +237,6 @@ export interface ReplyChecks {
   sender_authenticated: boolean;
   /** From is the RFQ's contact address (case-insensitive). */
   sender_is_contact: boolean;
-  /** maskEmail() of From. */
-  sender_masked: string | null;
 }
 
 /** What happens with a classified reply: applied directly, a notice, nothing, or a person decides on a card. */
@@ -1421,7 +1419,6 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           in_thread: ids.some((id) => ours.has(id)),
           sender_authenticated: dmarcPass(row.auth_results, row.from_email),
           sender_is_contact: Boolean(from) && from === contact,
-          sender_masked: row.from_email ? maskEmail(row.from_email) : null,
         };
       });
       // A reply can arrive weeks after the quote's own cap check. Above the monthly cap it is not read by the model: it
@@ -1475,13 +1472,15 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         inContact = true;
       } else if (route === 'ignore') result = 'ignore';
       else {
-        const card = (reminder: boolean): CardV1 =>
-          quoteReplyCard({
+        // The masked sender names the domain: read by the step that makes the card, in no step result (rule 12).
+        const card = async (reminder: boolean): Promise<CardV1> => {
+          const row = (await db.select<{ from_email: string | null }>('inbound_emails', { columns: 'from_email', filters: [['id', 'eq', inboundId]], limit: 1 }))[0];
+          return quoteReplyCard({
             run_id: ctx.id,
             site_origin: env.SITE_ORIGIN,
             rfq_number: snap.rfq_number,
             version,
-            sender_masked: checks.sender_masked,
+            sender_masked: row?.from_email ? maskEmail(row.from_email) : null,
             outcome: cls.outcome,
             confidence: cls.confidence,
             checks,
@@ -1490,10 +1489,11 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
             reminder,
             choices: hasChoices(pricing),
           });
+        };
         await run(`request-reply-${n}`, NOTIFY, async () => {
           await checkpointRun(db, ctx.id, ctx.acc);
           await restoreWaiting();
-          await request(env, ports, { run_id: ctx.id, card: card(false) }, { output: { quote_workflow_id: snap.qwid, inbound_email_id: inboundId } });
+          await request(env, ports, { run_id: ctx.id, card: await card(false) }, { output: { quote_workflow_id: snap.qwid, inbound_email_id: inboundId } });
           return true;
         });
         const waited = await waitWithReminder<DecisionEventPayload>(

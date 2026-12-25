@@ -143,6 +143,7 @@ describe('every MIME fixture reaches its terminal status (assist mode, confirmat
     // Workflow state: ids, kinds and counts only; no address in any step result; small results.
     for (const [key, value] of step.cache) {
       expect(addressesIn(value), `step result ${key}`).toEqual([]);
+      expect(JSON.stringify(value ?? null), `masked sender in ${key}`).not.toContain('***@');
       expect(JSON.stringify(value ?? null).length, key).toBeLessThan(64 * 1024);
     }
     expect(addressesIn(result)).toEqual([]);
@@ -585,6 +586,9 @@ describe('modes and the human wait', () => {
     expect(hashes).toHaveLength(2);
     expect(hashes[0]).not.toBe(hashes[1]);
     expect(h.ports.telegram.cards.map((c) => c.card.title.startsWith('Reminder'))).toEqual([false, true]);
+    // The sender stands on both cards and in no step result (PLAN rule 12).
+    for (const c of h.ports.telegram.cards) expect(c.card.lines.find((l) => l.label === 'Sender')?.value).toMatch(/^.\*\*\*@\S+$/);
+    expect(JSON.stringify([...step.cache])).not.toContain('***@');
     expect(runOf(h)).toMatchObject({ status: 'cancelled', error: 'confirmation_timeout', approval_token_sha256: null });
     expect(inboundOf(h, mail.id)).toMatchObject({ status: 'needs_review' });
   });
@@ -762,8 +766,9 @@ describe('follow-up of a known RFQ (thread-check -> follow-up checks -> attach-t
 
   it('no answer on the follow-up card: reminder after 7 days, then mail needs_review and run cancelled, nothing attached', async () => {
     const { h, mail, match } = await followUp();
-    const { result } = await runCase(h, mail, { deps: { match } });
+    const { result, step } = await runCase(h, mail, { deps: { match } });
     expect(result.outcome).toBe('timed_out');
+    expect(JSON.stringify([...step.cache])).not.toMatch(/\*\*\*@|example\.com/);
     expect(h.ports.telegram.cards.map((c) => c.card.title)).toEqual(['Follow-up for RFQ-05102026-1? · a***@example.com', 'Reminder: Follow-up for RFQ-05102026-1? · a***@example.com']);
     expect(effects(h, mail.id)).toEqual({ ...NONE, status: 'needs_review' });
     expect(runOf(h)).toMatchObject({ status: 'cancelled', error: 'confirmation_timeout', approval_token_sha256: null });

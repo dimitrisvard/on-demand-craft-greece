@@ -362,6 +362,12 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     return row;
   };
 
+  /** The masked sender of a card, read by the step that makes the card: it names the domain, so it is in no step result (rule 12). */
+  const readSender = async (): Promise<{ sender_masked: string | null }> => {
+    const { from_email } = await readRow();
+    return { sender_masked: from_email ? maskEmail(from_email) : null };
+  };
+
   const emailForModel = async (): Promise<EmailForModel> => {
     const row = await readRow();
     return { subject: row.subject, from_name: row.from_name, from_email: row.from_email, text: await readBodyText() };
@@ -578,14 +584,12 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       const follow = await flagGate('attach');
       const check = await run('follow-up-decide', DB, async () => {
         const d4 = decideFollowUp({ mode: follow.mode, match_confidence: thread.confidence, min_confidence: follow.min_confidence, dmarc_pass: signals.dmarc_pass, forwarded: signals.forwarded === true, injection_suspected: triage.injection_suspected });
-        const row = await readRow();
         const rfq = await getRfq(db, thread.rfq_id);
-        const card: FollowUpCardInput = {
+        const card: Omit<FollowUpCardInput, 'sender_masked'> = {
           run_id,
           site_origin: env.SITE_ORIGIN,
           inbound_email_id: id,
           rfq_number: rfq?.rfq_number ?? null,
-          sender_masked: row.from_email ? maskEmail(row.from_email) : null,
           rule: thread.rule,
           file_kinds: fileKinds(records),
           files: records.filter((r) => RFQ_FILE_KINDS.has(r.kind) && !r.inline).length,
@@ -600,7 +604,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         await run('shadow-follow-up', DB, async () => {
           await updateInboundEmail(db, id, { kind, classification: { ...tag, triage: 'model', follow_up_rule: thread.rule, confidence: thread.confidence } });
           await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', follow_up: true, rule: thread.rule, rfq_id: thread.rfq_id, needs_card: check.needs_card, reasons: check.reasons } }, acc);
-          await sendNotice(env, ports, 'mail_notice', followUpShadowCard(check.card, check.needs_card), run_id);
+          await sendNotice(env, ports, 'mail_notice', followUpShadowCard({ ...check.card, ...(await readSender()) }, check.needs_card), run_id);
           return true;
         });
         log('shadow');
@@ -610,7 +614,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       if (check.needs_card) {
         await run('request-follow-up', DB, async () => {
           const { price_missing: _ignored, ...usage } = usageColumns(acc);
-          const { telegram_message_id } = await request(env, ports, { run_id, card: followUpCard(check.card) }, { patch: usage, output: { inbound_email_id: id, rule: thread.rule, candidates: [{ rfq_id: thread.rfq_id, quote_workflow_id: thread.quote_workflow_id ?? null }] } });
+          const { telegram_message_id } = await request(env, ports, { run_id, card: followUpCard({ ...check.card, ...(await readSender()) }) }, { patch: usage, output: { inbound_email_id: id, rule: thread.rule, candidates: [{ rfq_id: thread.rfq_id, quote_workflow_id: thread.quote_workflow_id ?? null }] } });
           return { telegram_message_id };
         });
         current = 'request-follow-up';
@@ -621,7 +625,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
             type: 'reply-confirmed',
             first: CONFIRM_FIRST,
             second: CONFIRM_SECOND,
-            card: () => followUpCard(check.card, { reminder: true }),
+            card: async () => followUpCard({ ...check.card, ...(await readSender()) }, { reminder: true }),
             onTimeout: async () => {
               await run('follow-up-timeout', DB, async () => {
                 await updateInboundEmail(db, id, { status: 'needs_review' });
@@ -714,7 +718,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       const c = await customerCandidates(db, tenant, contact, x?.vat_id?.value ?? null);
       await updateInboundEmail(db, id, { classification: { ...tag, process: proc.process, confidence: proc.confidence, signals: proc.signals, source: proc.source } });
       const fit = await fitLinesOfMail(env, tenant, row.parsed, records, proc.process);
-      return { customer_id: c.customer_id, suggestions: c.suggestions.length, sender_masked: row.from_email ? maskEmail(row.from_email) : null, fit };
+      return { customer_id: c.customer_id, suggestions: c.suggestions.length, fit };
     });
 
     // 8 decide
@@ -730,7 +734,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         customer_id: customer.customer_id,
         company: extract.company,
       });
-      const card: IntakeCardInput = {
+      const card: Omit<IntakeCardInput, 'sender_masked'> = {
         run_id,
         site_origin: env.SITE_ORIGIN,
         inbound_email_id: id,
@@ -739,7 +743,6 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         company: extract.company,
         country: extract.country,
         language: extract.language ?? triage.language,
-        sender_masked: customer.sender_masked,
         parts: partCount({ parts: extract.parts } as unknown as RfqExtractV1, records.filter((r) => CAD_KINDS.has(r.kind) && !r.inline).length),
         file_kinds: fileKinds(records),
         process: proc.process,
@@ -762,7 +765,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     if (decision.mode === 'shadow') {
       await run('shadow-notice', DB, async () => {
         await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', needs_card: decision.needs_card, reasons: decision.reasons, process: proc.process, confidence: extract.confidence, parts: decision.card.parts } }, acc);
-        await sendNotice(env, ports, 'mail_notice', shadowCard(decision.card, decision.needs_card), run_id);
+        await sendNotice(env, ports, 'mail_notice', shadowCard({ ...decision.card, ...(await readSender()) }, decision.needs_card), run_id);
         return true;
       });
       log('shadow');
@@ -775,7 +778,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
     if (decision.needs_card) {
       await run('request-confirmation', DB, async () => {
         const { price_missing: _ignored, ...usage } = usageColumns(acc);
-        const { telegram_message_id } = await request(env, ports, { run_id, card: intakeCard(decision.card) }, { patch: usage });
+        const { telegram_message_id } = await request(env, ports, { run_id, card: intakeCard({ ...decision.card, ...(await readSender()) }) }, { patch: usage });
         return { telegram_message_id };
       });
       current = 'request-confirmation';
@@ -786,7 +789,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
           type: 'intake-confirmed',
           first: CONFIRM_FIRST,
           second: CONFIRM_SECOND,
-          card: () => intakeCard(decision.card, { reminder: true }),
+          card: async () => intakeCard({ ...decision.card, ...(await readSender()) }, { reminder: true }),
           onTimeout: async () => {
             await run('confirmation-timeout', DB, async () => {
               await updateInboundEmail(db, id, { status: 'needs_review' });
@@ -1003,9 +1006,8 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
 
     // The latest flag decides, not the one of the start.
     const { mode } = await flagGate('route');
-    // The sender is read when a card is made: it is in no step result (rule 12).
     const cardInput = async () => ({
-      run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, route, sender_masked: maskEmail((await readRow()).from_email), count: reading.count, what: reading.what, dmarc_pass: dmarcPass,
+      run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, route, sender_masked: (await readSender()).sender_masked ?? '***', count: reading.count, what: reading.what, dmarc_pass: dmarcPass,
     });
     if (mode === 'shadow') {
       await run('route-shadow', DB, async () => {

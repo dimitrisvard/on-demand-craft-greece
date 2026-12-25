@@ -9,7 +9,7 @@ import type { LineInput, PricingV1 } from '../../src/pricing/types';
 import { AUTH_FAIL, DecidingStep, decideAndDeliver, harness, runCase, seedReply, waitingHash, type QuoteHarness, type ReplyOptions } from './harness';
 import { QWID, RFQ_ID, RFQ_NUMBER, TENANT } from './seed';
 
-const TRUSTED: ReplyChecks = { in_thread: true, sender_authenticated: true, sender_is_contact: true, sender_masked: 'e***@example.de' };
+const TRUSTED: ReplyChecks = { in_thread: true, sender_authenticated: true, sender_is_contact: true };
 
 const textOf = (c: ReturnType<typeof replyContent>): string => (c[0].type === 'text' ? c[0].text : '');
 const count = (text: string, needle: string): number => text.split(needle).length - 1;
@@ -71,7 +71,9 @@ describe('reply routing', () => {
     const [card] = replyCards(h);
     expect(card).toMatchObject({ allowed_verbs: ['won', 'lost', 'counter', 'ignore'], flags: ['dmarc_fail'] });
     expect(card.lines.find((l) => l.label === 'Checks')?.value).toBe('reply to our e-mail: no · sender authenticated: no · RFQ contact: no');
-    expect(card.lines.find((l) => l.label === 'Sender')?.value).toBe('s***@other.example');
+    // The sender stands on the card and on its reminder, and in no step result (PLAN rule 12).
+    expect(replyCards(h).map((c) => c.lines.find((l) => l.label === 'Sender')?.value)).toEqual(['s***@other.example', 's***@other.example']);
+    expect(JSON.stringify([...step.cache])).not.toMatch(/\*\*\*@|other\.example/);
     expect(step.trace()).toContain('remind-reply-confirmed:ok');
     expect(h.ports.mailer.sent.map((m) => m.idempotency_key)).toEqual([`quote/${QWID}/send`]);
   });
