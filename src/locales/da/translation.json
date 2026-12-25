@@ -2278,5 +2278,12 @@
   "mh_q_photo_no_preview": "Din browser kan ikke vise fotoet. Det er vedhæftet og bliver sendt med.",
   "mh_q_photo_busy": "Dit foto gøres klar",
   "mh_q_photo_refused": "{{name}}: filen kan ikke læses som foto. Send den som JPG eller PNG.",
-  "mh_pc_preview_photo": "Forhåndsvisning"
+  "mh_pc_preview_photo": "Forhåndsvisning",
+  "mh_qdoc_title": "Kvalitetsdokumenter",
+  "mh_qdoc_hint": "Sæt kryds ved det, du har brug for. Hvert dokument får sin egen pris i tilbuddet.",
+  "mh_qdoc_dimensional_report": "Målerapport med fotos",
+  "mh_qdoc_material_certificate": "Materialedokument fra materialeleverandøren",
+  "mh_qdoc_certificate_of_conformance": "Erklæring om, at emnerne svarer til ordren",
+  "mh_qdoc_first_article_inspection": "Kontrolrapport for det første emne",
+  "mh_qdoc_scope": "For hele ordren"
 }

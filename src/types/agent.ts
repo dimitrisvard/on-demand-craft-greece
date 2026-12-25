@@ -11,7 +11,8 @@
 //   - Nothing here carries a raw approval token: the dashboard decides with run_id + token_sha256 as read under
 //     staff RLS.
 
-import { isLineOptionsEdit, type LineOptions, type LineOptionsEdit } from '../../workers/shared/src/business/quote-options';
+import { isDocumentEdits, type DocumentEdit, type QualityDoc } from '../../workers/shared/src/business/quality-docs';
+import { isLineOptionsEdit, PRICE_MAX, type LineOptions, type LineOptionsEdit } from '../../workers/shared/src/business/quote-options';
 import type { LinePartnerCost, PartnerPrice } from '../../workers/shared/src/business/partner-cost';
 import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/business/intake-routes';
 
@@ -85,6 +86,8 @@ export interface QuoteEdits {
   drafts?: { subject?: string; body_text?: string };
   /** Choices of single lines (roadmap WP 2.4). */
   options?: LineOptionsEdit[];
+  /** The quality documents of the quote, all of them (roadmap WP 4.5): one that is missing here comes off it. */
+  documents?: DocumentEdit[];
   /** pricing.revision of the quote the editor showed. */
   revision?: number;
 }
@@ -332,8 +335,9 @@ function optional<T>(x: Obj, key: string, check: (v: unknown) => v is T): boolea
 const isNote = (x: unknown): x is string => isStr(x) && x.length <= NOTE_MAX;
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'revision'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'documents', 'revision'])) return false;
   if (has(x, 'options') && !(Array.isArray(x.options) && x.options.every(isLineOptionsEdit))) return false;
+  if (has(x, 'documents') && !isDocumentEdits(x.documents, PRICE_MAX)) return false;
   if (has(x, 'overrides')) {
     if (!Array.isArray(x.overrides)) return false;
     for (const o of x.overrides) {
@@ -694,6 +698,8 @@ export interface QuotePricingLine {
   partner_price?: PartnerPrice;
   /** Quantities and speeds the customer can choose from (roadmap WP 2.4). */
   options?: LineOptions;
+  /** This line is a quality document, not a part (roadmap WP 4.5). */
+  document?: QualityDoc;
 }
 
 /** A past quote line like one of this quote. */
@@ -722,6 +728,8 @@ export interface QuotePricing {
   revision?: number;
   /** The amounts the quote was calculated with; the minimum counts once per quote. */
   basis?: { min_order_value: number | null; shipping_flat: number | null };
+  /** What can be put on the quote and what the customer asked for; absent without the flag quote.quality_docs. */
+  documents?: { available: Array<{ kind: QualityDoc; unit_price: number | null; rule_id: string | null }>; requested: QualityDoc[] };
   notes?: { summary?: string; suggestions?: Array<{ line_no: number; reason?: string }> } | null;
 }
 

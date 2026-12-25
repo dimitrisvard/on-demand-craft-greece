@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
 import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
+import { docOfPart } from '../../../workers/shared/src/business/quality-docs';
 import { PROCESS_KIND_COLOR, processKind, processKindLabel, type ProcessKind, type Translate } from '@/components/partner-portal/partnerLabels';
 
 type OrderRow = {
@@ -117,7 +118,7 @@ export default function PartnerJobBoard() {
     if (!order.rfq_id || !rfqs[order.rfq_id]) return [];
     const rfq = rfqs[order.rfq_id];
     if (!rfq.parts_details) return [];
-    if (Array.isArray(rfq.parts_details)) return rfq.parts_details as PartDetail[];
+    if (Array.isArray(rfq.parts_details)) return (rfq.parts_details as Array<PartDetail & Record<string, unknown>>).filter((p) => docOfPart(p) === null);
     return [];
   };
 

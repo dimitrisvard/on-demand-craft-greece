@@ -3398,6 +3398,7 @@ export type Database = {
           max_delivery_date: string | null
           mobile: string | null
           parts_details: Json | null
+          quality_docs: Json | null
           rfq_number: string | null
           shipping_cost: number | null
           source: string
@@ -3436,6 +3437,7 @@ export type Database = {
           max_delivery_date?: string | null
           mobile?: string | null
           parts_details?: Json | null
+          quality_docs?: Json | null
           rfq_number?: string | null
           shipping_cost?: number | null
           source?: string
@@ -3474,6 +3476,7 @@ export type Database = {
           max_delivery_date?: string | null
           mobile?: string | null
           parts_details?: Json | null
+          quality_docs?: Json | null
           rfq_number?: string | null
           shipping_cost?: number | null
           source?: string

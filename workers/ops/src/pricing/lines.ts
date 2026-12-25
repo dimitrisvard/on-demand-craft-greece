@@ -3,7 +3,7 @@
 // their CAD 'analyse' jobs. Also the normalised line text embedded for similar-quote retrieval.
 //
 // Rules
-//   - Parts the agent added itself (original_values.source 'quote_surcharge') are not quote lines.
+//   - Parts the agent added itself (the minimum order surcharge, quality documents) are not quote lines.
 //   - Files: the part's rfq_files rows; when the RFQ has exactly one part, files without a part also belong to it.
 //   - Geometry: the first succeeded analyse job of the part's files whose result fits the process (a flat pattern for
 //     sheet metal, a bounding box and volume for CNC); otherwise the reason it is missing: 'cad_pending' (a job is not
@@ -15,6 +15,7 @@
 //   - Thickness: the CAD result's thickness, else the part's thickness value or its 'Thickness: <n> mm' line.
 //   - The embedded text carries technical fields only (no customer, company or file name).
 
+import { isAddedPart } from '../../../shared/src/business/quality-docs';
 import { SURCHARGE_SOURCE } from '../../../shared/src/business/quote-options';
 import { cadKindOf, isFinalCadStatus, type CadResultV1 } from '../cad/types';
 import { recogniseMaterial } from './materials';
@@ -54,7 +55,7 @@ export interface JobRow {
   error: string | null;
 }
 
-export { SURCHARGE_SOURCE };
+export { isAddedPart, SURCHARGE_SOURCE };
 
 const SHEET_PROCESSES = new Set(['sheet-metal', 'sheet_metal', 'sheet metal', 'laser-cutting', 'laser_cutting', 'plasma-cutting', 'bending', 'sheetmetal']);
 const CNC_PROCESSES = new Set(['cnc', 'cnc-machining', 'cnc_machining', 'cnc-milling', 'cnc_milling', 'milling', 'turning', 'cnc-turning']);
@@ -75,10 +76,6 @@ function numberFrom(v: unknown): number | null {
 function descriptionField(description: string, label: string): string | null {
   const re = new RegExp(`^\\s*${label}\\s*:\\s*(.+?)\\s*$`, 'im');
   return re.exec(description)?.[1] ?? null;
-}
-
-export function isSurchargePart(p: PartRow): boolean {
-  return (p.original_values ?? {})['source'] === SURCHARGE_SOURCE;
 }
 
 /** The process a part asks for, or null when it does not say (or says 'mixed'). */
@@ -148,7 +145,7 @@ export function analysableFiles(files: readonly FileRow[]): FileRow[] {
 
 /** The lines of a quote (see the rules above). */
 export function buildLines(o: { parts: readonly PartRow[]; files: readonly FileRow[]; jobs: readonly JobRow[]; quoteProcess?: QuoteProcess | null }): LineInput[] {
-  const parts = o.parts.filter((p) => !isSurchargePart(p));
+  const parts = o.parts.filter((p) => !isAddedPart(p));
   const byPart = filesByPart(parts, o.files);
   const analyse = o.jobs.filter((j) => j.job_type === 'analyse');
   return parts.map((p, i) => {

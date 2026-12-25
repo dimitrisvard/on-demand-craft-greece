@@ -14,6 +14,8 @@ import { opsEnv } from '../helpers/ops';
 import { agentEventsConsumer } from '../../src/queues/agent-events';
 import type { AgentEventV1 } from '../../src/queues/messages';
 import { batch, ctx, message } from '../replies/helpers';
+import { documentPart } from '../../../shared/src/business/quality-docs';
+import { surchargePartOf } from '../../../shared/src/business/quote-options';
 
 const TENANT = '00000000-0000-0000-0000-000000000001';
 const RFQ = '11111111-2222-4333-8444-555555555555';
@@ -75,6 +77,11 @@ describe('openFields and enteredParts', () => {
     expect(openFields(JSON.stringify([part({}), OPEN]))).toEqual([{ part: 2, fields: ['material'] }]);
     expect([openFields('nope'), openFields(null)]).toEqual([[], []]);
     expect(enteredParts([OPEN])[0]).toMatchObject({ n: 1, material: '', tolerance: 'ISO 2768-m', quantity: 10 });
+  });
+  it('what a quote added asks nothing: a complete request with a document and a surcharge has no open field', () => {
+    const quoted = [part({}), documentPart('dimensional_report', 40, 40), surchargePartOf(5)];
+    expect(openFields(quoted)).toEqual([]);
+    expect(enteredParts(quoted).map((p) => p.n)).toEqual([1]);
   });
 });
 

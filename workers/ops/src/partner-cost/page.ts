@@ -167,9 +167,13 @@ export function costPage(o: PageInput & {
     })
     .join('');
   const shared = o.content.files.length ? `<section class="box"><h2>${t('shared_files')}</h2>${filesHtml(o, o.content.files, file, partnerText(o.language, 'shared_files'))}</section>` : '';
+  // What to hand over with the parts, before the form: it is part of what the partner prices.
+  const documents = o.content.documents?.length
+    ? `<section class="box"><h2>${t('documents_title')}</h2><ul>${o.content.documents.map((k) => `<li>${t(`doc_${k}`)}</li>`).join('')}</ul><p class="meta">${t('documents_text')}</p></section>`
+    : '';
   const body = `${message}<h1>${t('title')}</h1><p>${t('intro')}</p>
 <p class="meta">${t('reference')}: <strong>${esc(o.content.reference)}</strong><br>${t('valid_until', { date: dayText(o.language, o.expires_at) })}</p>
-<form method="post" action="${esc(`${o.path}?lang=${o.language}`)}" novalidate>${shared}${lines}
+<form method="post" action="${esc(`${o.path}?lang=${o.language}`)}" novalidate>${documents}${shared}${lines}
 <button class="btn send" type="submit">${t(o.state === 'open' ? 'submit' : 'resubmit')}</button></form>`;
   return shell(o, partnerText(o.language, 'title'), body, true);
 }
