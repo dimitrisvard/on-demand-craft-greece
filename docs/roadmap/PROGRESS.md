@@ -34,11 +34,11 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
-| 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | |
+| 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
-| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
+| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -523,7 +523,7 @@ What holds only together:
   2.4, 4.3 and 4.4 are facts, not text.
 - **Times (UTC):** shortlist 05:20 on weekdays, search report 05:30 on Mondays, Techpilot list 05:40; no two of them start in the same minute.
 - **Owner steps** are C27 and C28. **Migrations** follow those of WP 10.4.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `db3562bd`, site `b941509d-4ab4-46fe-82a5-9d5aced7f515`; ops first, then site.
 
 ### WP 6.2 Daily prospecting shortlist
 
@@ -549,7 +549,7 @@ What holds only together:
 - **Campaigns:** the Resend path needs a consent, see Unflagged public changes. Used today by Email marketing in the dashboard (send button
   and the follow-up job, which is off).
 - **Flags:** `agent.outreach`, off, cap 500 cents a month; in the cost lines and "Needs you" of the weekly report.
-- **Migrations:** two, the tables `outreach_prospects` and `outreach_suppressions`, and the flag row. Additive. **Deploy:** pending; microns-ops first.
+- **Migrations:** two, the tables `outreach_prospects` and `outreach_suppressions`, and the flag row. Additive. **Deploy:** 25 Dec, ops `db3562bd`, site `b941509d-4ab4-46fe-82a5-9d5aced7f515`; microns-ops first.
 - **Checked:** tests with made-up websites, Gmail, data service and model; type checks; all migrations through local
   wrangler. Card in a browser at 390 and 1280 px with made-up answers; screenshot `wp-6-2-card-390.png`.
 - **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs; the Google sign-in asks for one permission more; campaign
@@ -570,7 +570,7 @@ What holds only together:
 - **Weekly report:** "Needs you" names the price range when it is on and its rates are missing.
 - **Rates:** there is no dashboard page for `public_estimate_rules`; the owner sends them (C17, C26).
 - **Owner steps:** more calculators, materials table and price range are C26. **Migrations** follow those of WP 3.3.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `b8ec0056`, site `db305521-7940-40ed-ac31-baea8ac571ad`; ops first, then site.
 
 ### WP 10.4 Fifteen more calculators, materials table, price range
 
@@ -591,7 +591,7 @@ A torque table of a supplier shows 4.6 Nm for M4 10.9, the formula gives 4.4; ev
 (material `*` = all) with `setup_low_eur`/`setup_high_eur`, and `material-price` with `valid_on`; thickness columns 0 and 1. A test proves that
 only this table is read and only named columns leave; `pricing_rules` is never asked.
 **Flags:** `site.calculators` (now 20 tools), new `site.materials` and `site.price_range`, all off. **Migrations:** three (three columns; two flags).
-**Deploy:** pending; microns-ops first (columns, flags, sitemap), then the site.
+**Deploy:** 25 Dec, ops `b8ec0056`, site `db305521-7940-40ed-ac31-baea8ac571ad`; microns-ops first (columns, flags, sitemap), then the site.
 **Tests changed on purpose:** number of addresses (308), flags and flag revisions, the flags a page reads (`seo-soft404`), rates now carry `tool` and `unit`.
 **Checked:** expected values (a test asks for a case with its source for every cell of the bend radius, gauge and ISO 2768 tables), limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
 and 1280 px (en), no sideways scrolling (`screenshots/wp-10-4-price-range-materials-390.png`).
