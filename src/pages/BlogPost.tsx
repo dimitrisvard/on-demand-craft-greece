@@ -16,6 +16,9 @@ import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
 import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
 import { ARTICLE_AUTHOR, authorCopy } from "../../middleware/author";
 import { useServiceSubsText } from "@/lib/serviceSubsText";
+import { toolsOnPage, useToolsText } from "@/lib/tools";
+import { articleTool } from "../../middleware/tools/articles";
+import { toolPath } from "../../middleware/tools/slugs";
 import { serverContentFor } from "@/lib/serverContent";
 
 interface Article {
@@ -55,6 +58,9 @@ const BlogPost = () => {
   // Service sub-pages that list this article as related (same as the Worker): their text file loads only then.
   const serviceSubIds = articleServiceSubs(article?.translation_id);
   const subText = useServiceSubsText(serviceSubIds.length > 0 ? listLang : '');
+  // The live calculator of the topic, when the page names it as live (same as the Worker).
+  const toolId = articleTool(article?.translation_id, toolsOnPage());
+  const toolText = useToolsText(toolId ? listLang : '');
   
   // Get translated blog slug for current language
   const getBlogSlug = (langCode: string) => {
@@ -312,6 +318,11 @@ const BlogPost = () => {
                   {serviceSubIds.filter((id) => subText[id]).map((id, i) => (
                     <React.Fragment key={id}>{i > 0 && ', '}<Link to={localizedPath(listLang, 'service-sub', id)} className="font-semibold text-white underline underline-offset-2 hover:text-mh-teal">{subText[id].name}</Link></React.Fragment>
                   ))}
+                </p>
+              )}
+              {toolId && toolText && (
+                <p className="article-services mt-0 mb-5 text-[16px] leading-[1.55] text-[#E2E8F0]">
+                  {toolText.ui.article}: <Link to={toolPath(listLang, toolId)} className="font-semibold text-white underline underline-offset-2 hover:text-mh-teal">{toolText.tools[toolId].name}</Link>
                 </p>
               )}
               <Link to={localizedPath(listLang, 'quote')} className="inline-flex items-center min-h-[44px] rounded-[8px] bg-mh-teal px-5 font-bold text-white no-underline transition-colors hover:bg-mh-teal-hover">
