@@ -7,6 +7,7 @@
 //   - Amounts are EUR, rounded to cents only at the unit price and the line total; intermediates keep full precision.
 
 import type { LinePartnerCost, PartnerPrice } from '../../../shared/src/business/partner-cost';
+import type { QualityDoc } from '../../../shared/src/business/quality-docs';
 import type { LineOptions } from '../../../shared/src/business/quote-options';
 import type { CadResultV1 } from '../cad/types';
 
@@ -119,6 +120,16 @@ export interface PricingLineV1 {
   /** Further quantities and express delivery of this line (PricingV2, roadmap WP 2.4); the fields above stay those of the
    *  requested quantity with standard delivery. Staff only: a customer gets lineOffer(). */
   options?: LineOptions;
+  /** This line is a quality document for the order, not a part (roadmap WP 4.5). */
+  document?: QualityDoc;
+}
+
+/** The quality documents of a draft, for the person who approves it. */
+export interface QuoteDocuments {
+  /** The kinds the owner had confirmed when the draft was made, each with the price of its rule, if there is one. */
+  available: Array<{ kind: QualityDoc; unit_price: number | null; rule_id: string | null }>;
+  /** What the customer asked for. */
+  requested: QualityDoc[];
 }
 
 export interface PricingV1 {
@@ -151,6 +162,8 @@ export interface PricingV1 {
   /** Counts how often a partner's cost changed the prices after the draft was made; absent = never. An approval counts
    *  only for the prices of the revision the person saw. */
   revision?: number;
+  /** Only with the flag quote.quality_docs: what staff can put on this quote. The documents on it are lines. */
+  documents?: QuoteDocuments;
 }
 
 export type PricingV2 = PricingV1 & { v: 2 };

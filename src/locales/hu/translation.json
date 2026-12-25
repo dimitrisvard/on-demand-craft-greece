@@ -1339,6 +1339,7 @@
   "mh_nav_blog": "Blog",
   "mh_nav_education": "Tudástár",
   "mh_nav_tools": "Kalkulátorok",
+  "mh_nav_drawing_check": "Rajzellenőrzés",
   "mh_nav_about": "Rólunk",
   "mh_nav_our_work": "Munkáink",
   "mh_nav_contact": "Kapcsolat",
@@ -2278,5 +2279,12 @@
   "mh_q_photo_no_preview": "A böngésző nem tudja megjeleníteni ezt a fényképet. Csatoltuk, és elküldjük a kéréssel együtt.",
   "mh_q_photo_busy": "A fénykép előkészítése folyamatban",
   "mh_q_photo_refused": "{{name}}: ez a fájl nem olvasható fényképként. Küldje el JPG vagy PNG formátumban.",
-  "mh_pc_preview_photo": "Előnézet"
+  "mh_pc_preview_photo": "Előnézet",
+  "mh_qdoc_title": "Minőségügyi dokumentumok",
+  "mh_qdoc_hint": "Jelölje be, amire szüksége van. Minden dokumentumnak külön ára van az ajánlatban.",
+  "mh_qdoc_dimensional_report": "Mérési jegyzőkönyv fényképekkel",
+  "mh_qdoc_material_certificate": "Az anyagbeszállító anyagdokumentuma",
+  "mh_qdoc_certificate_of_conformance": "Nyilatkozat arról, hogy az alkatrészek megfelelnek a megrendelésnek",
+  "mh_qdoc_first_article_inspection": "Az első darab ellenőrzési jegyzőkönyve",
+  "mh_qdoc_scope": "A teljes megrendeléshez"
 }

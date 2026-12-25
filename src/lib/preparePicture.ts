@@ -72,6 +72,12 @@ export async function preparePicture(file: File): Promise<File | null> {
   return new File([drawn ?? clean], pictureName(file.name, kind), { type: drawn ? 'image/jpeg' : picture.type });
 }
 
+/** The picture as a JPEG file, or null when this browser cannot show it. For forms that take JPG but not WebP. */
+export async function asJpeg(file: File): Promise<File | null> {
+  const drawn = await redraw(file);
+  return drawn && new File([drawn], pictureName(file.name, 'jpeg'), { type: 'image/jpeg' });
+}
+
 /** preparePicture for the pictures of a list, one after the other; `refused` = names of files that are none. */
 export async function preparePictures(files: readonly File[], isPicture: (name: string) => boolean): Promise<{ files: File[]; refused: string[] }> {
   const out: File[] = [];

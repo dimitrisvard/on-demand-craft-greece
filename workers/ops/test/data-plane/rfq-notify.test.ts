@@ -55,6 +55,21 @@ describe('rfq-notify', () => {
     expect(partsOf(null)).toEqual([]);
   });
 
+  it('names the quality documents that were asked for, to staff only (roadmap WP 4.5)', async () => {
+    const run = async (quality_docs: unknown) => {
+      const mailer = recordingMailer();
+      const calls: string[] = [];
+      const fetch = (async (_u: unknown, init?: RequestInit) => { calls.push(String(init?.body)); return new Response('{"ok":true}'); }) as typeof globalThis.fetch;
+      await notifyNewRfq({ driver: driverWith({ ...ROW, quality_docs }), mailer, fetch, env: { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' } } as never, ID);
+      const of = (kind: string) => JSON.stringify(mailer.sent.find((m) => m.idempotency_key.endsWith(kind)));
+      return { admin: of(':admin'), customer: of(':customer'), telegram: calls.join('') };
+    };
+    const asked = await run('["material_certificate"]');
+    expect(asked.admin).toMatch(/Quality documents asked for.*Material supplier/);
+    expect(asked.customer).not.toContain('Material supplier');
+    expect((await run(null)).admin).not.toContain('Quality documents');
+  });
+
   it('sends the admin alert, the customer confirmation and the Telegram message once each', async () => {
     const mailer = recordingMailer();
     const calls: string[] = [];

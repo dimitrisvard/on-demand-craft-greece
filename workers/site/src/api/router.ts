@@ -85,6 +85,8 @@ export const ENDPOINT_TARGETS: TargetTable = {
   'cad-compat': 'ops',
   // Served before the router (src/api/chat.ts); resolve() never answers this endpoint.
   chat: 'ops',
+  // The same for src/api/drawing-check.ts.
+  'drawing-check': 'ops',
 };
 
 /** Dispatch key: the concrete module behind a target. */

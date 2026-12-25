@@ -10,6 +10,7 @@
 //                                                the requested portal link (portal_link)
 //   - workers/ops/src/data-plane/auth/access-page.ts  the page behind a portal link (access_page)
 //   - workers/ops/src/nda/  copy of an accepted non-disclosure agreement (nda_accepted) and its PDF (nda_pdf)
+//   - workers/ops/src/drawing-check/              the mail with the result of a free drawing check (drawing_check)
 //   - workers/ops/src/outcomes/                  closing question of a quote: the four answers under the mail and the
 //                                                 page behind each answer link (quote_reason, roadmap WP 2.3)
 //   - workers/ops/src/mail-out/quote-send.ts     the sentence of a quote with choices (quote_options, roadmap WP 2.4)
@@ -205,6 +206,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       follow_up: 'I wrote to you recently about sheet metal and CNC parts for {company}. If this is of interest, a short reply or a drawing is enough. If not, you do not need to do anything: this is my last message.',
       won_contract: 'According to TED, the EU tender portal, {company} has won a contract: “{what}” ({where}).',
     },
+    drawing_check: {
+      subject: 'Result of your drawing check',
+      intro: 'You asked for the result of your free drawing check on our website. It is attached as a PDF.',
+      first_check: 'It is a first check by software, not an approval of the drawing.',
+      next: 'If you would like a quote, reply to this e-mail with your drawing or use the quote form on our website.',
+      not_you: 'If you did not ask for this, you can ignore this e-mail. The result is deleted after one day.',
+    },
     nda_accepted: {
       subject: 'Your accepted non-disclosure agreement',
       intro: 'On {date} someone entered this e-mail address on www.micronshub.eu and accepted our non-disclosure agreement.',
@@ -389,6 +397,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Tuto adresu jsme našli na vašem webu {site}. Pokud od nás nechcete dostávat zprávy, odpovězte „ne“ a už vám nenapíšeme. Jak zacházíme s údaji: {link}',
       follow_up: 'nedávno jste ode mě dostali zprávu ohledně plechových a CNC dílů pro {company}. Pokud vás to zajímá, stačí krátká odpověď nebo výkres. Pokud ne, nemusíte nic dělat: toto je moje poslední zpráva.',
       won_contract: 'Podle portálu TED, kde EU zveřejňuje veřejné zakázky, získala firma {company} zakázku: „{what}“ ({where}).',
+    },
+    drawing_check: {
+      subject: 'Výsledek kontroly výkresu',
+      intro: 'Na našem webu jste požádali o výsledek bezplatné kontroly výkresu. Najdete ho v příloze jako PDF.',
+      first_check: 'Je to první kontrola softwarem, ne schválení výkresu.',
+      next: 'Pokud chcete nabídku, odpovězte na tento e-mail a přiložte výkres, nebo použijte poptávkový formulář na našem webu.',
+      not_you: 'Pokud jste o to nežádali, e-mail můžete ignorovat. Výsledek po jednom dni smažeme.',
     },
     nda_accepted: {
       subject: 'Vaše přijatá dohoda o mlčenlivosti',
@@ -575,6 +590,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       follow_up: 'Jeg skrev for nylig til jer om pladedele og CNC-dele til {company}. Hvis det har interesse, er et kort svar eller en tegning nok. Hvis ikke, behøver I ikke gøre noget: dette er min sidste besked.',
       won_contract: 'Ifølge TED, EU’s udbudsportal, har {company} vundet en kontrakt: “{what}” ({where}).',
     },
+    drawing_check: {
+      subject: 'Resultat af dit tegningstjek',
+      intro: 'Du har bedt om resultatet af dit gratis tegningstjek på vores hjemmeside. Det er vedhæftet som PDF.',
+      first_check: 'Det er et første tjek udført af software, ikke en godkendelse af tegningen.',
+      next: 'Hvis du ønsker et tilbud, kan du svare på denne e-mail med din tegning eller bruge tilbudsformularen på vores hjemmeside.',
+      not_you: 'Hvis du ikke har bedt om dette, kan du se bort fra e-mailen. Resultatet slettes efter en dag.',
+    },
     nda_accepted: {
       subject: 'Din accepterede fortrolighedsaftale',
       intro: 'Den {date} blev denne e-mailadresse indtastet på www.micronshub.eu, og vores fortrolighedsaftale blev accepteret.',
@@ -759,6 +781,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Diese Adresse haben wir auf Ihrer Website {site} gefunden. Wenn Sie nichts von uns hören möchten, antworten Sie mit „Nein“, und wir schreiben Ihnen nicht mehr. So gehen wir mit Daten um: {link}',
       follow_up: 'vor Kurzem habe ich Ihnen wegen Blech- und CNC-Teilen für {company} geschrieben. Wenn das für Sie interessant ist, genügt eine kurze Antwort oder eine Zeichnung. Wenn nicht, brauchen Sie nichts zu tun: Das ist meine letzte Nachricht.',
       won_contract: 'Laut TED, dem EU-Portal für öffentliche Ausschreibungen, hat {company} einen Auftrag gewonnen: „{what}“ ({where}).',
+    },
+    drawing_check: {
+      subject: 'Ergebnis Ihres Zeichnungschecks',
+      intro: 'Sie haben auf unserer Website das Ergebnis Ihres kostenlosen Zeichnungschecks angefordert. Es ist als PDF angehängt.',
+      first_check: 'Es ist eine erste Prüfung durch Software, keine Freigabe der Zeichnung.',
+      next: 'Wenn Sie ein Angebot möchten, antworten Sie mit Ihrer Zeichnung auf diese E-Mail oder nutzen Sie das Anfrageformular auf unserer Website.',
+      not_you: 'Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren. Das Ergebnis wird nach einem Tag gelöscht.',
     },
     nda_accepted: {
       subject: 'Ihre angenommene Geheimhaltungsvereinbarung',
@@ -945,6 +974,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       follow_up: 'Hace poco le escribí sobre piezas de chapa y piezas CNC para {company}. Si le interesa, basta con una respuesta breve o un plano. Si no, no tiene que hacer nada: este es mi último mensaje.',
       won_contract: 'Según TED, el portal de contratación pública de la UE, {company} ha ganado un contrato: «{what}» ({where}).',
     },
+    drawing_check: {
+      subject: 'Resultado de la revisión de su plano',
+      intro: 'Ha pedido en nuestra web el resultado de la revisión gratuita de su plano. Lo adjuntamos en PDF.',
+      first_check: 'Es una primera revisión hecha por software, no una aprobación del plano.',
+      next: 'Si desea un presupuesto, responda a este correo con su plano o use el formulario de nuestra web.',
+      not_you: 'Si no lo ha pedido usted, puede ignorar este correo. El resultado se borra después de un día.',
+    },
     nda_accepted: {
       subject: 'Su acuerdo de confidencialidad aceptado',
       intro: 'El {date} alguien introdujo esta dirección de correo en www.micronshub.eu y aceptó nuestro acuerdo de confidencialidad.',
@@ -1129,6 +1165,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Löysimme tämän osoitteen verkkosivustoltanne {site}. Jos ette halua viestejä meiltä, vastatkaa ”ei”, niin emme kirjoita uudelleen. Näin käsittelemme tietoja: {link}',
       follow_up: 'kirjoitin teille äskettäin ohutlevy- ja CNC-osista yritykselle {company}. Jos asia kiinnostaa, lyhyt vastaus tai piirustus riittää. Jos ei, teidän ei tarvitse tehdä mitään: tämä on viimeinen viestini.',
       won_contract: 'EU:n hankintaportaalin TEDin mukaan {company} on voittanut hankintasopimuksen: ”{what}” ({where}).',
+    },
+    drawing_check: {
+      subject: 'Piirustustarkistuksesi tulos',
+      intro: 'Pyysit sivustollamme maksuttoman piirustustarkistuksen tulosta. Se on liitteenä PDF-tiedostona.',
+      first_check: 'Se on ohjelmiston tekemä alustava tarkistus, ei piirustuksen hyväksyntä.',
+      next: 'Jos haluat tarjouksen, vastaa tähän viestiin ja liitä piirustus mukaan tai käytä sivustomme tarjouslomaketta.',
+      not_you: 'Jos et pyytänyt tätä, voit jättää viestin huomiotta. Tulos poistetaan vuorokauden kuluttua.',
     },
     nda_accepted: {
       subject: 'Hyväksymäsi salassapitosopimus',
@@ -1315,6 +1358,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       follow_up: 'Je vous ai écrit récemment au sujet de pièces de tôlerie et de pièces CNC pour {company}. Si cela vous intéresse, une courte réponse ou un plan suffit. Sinon, vous n’avez rien à faire : ceci est mon dernier message.',
       won_contract: 'Selon TED, le portail des marchés publics de l’UE, {company} a remporté un marché : « {what} » ({where}).',
     },
+    drawing_check: {
+      subject: 'Résultat de la vérification de votre plan',
+      intro: 'Vous avez demandé sur notre site le résultat de la vérification gratuite de votre plan. Il est joint en PDF.',
+      first_check: 'C’est une première vérification par un logiciel, pas une validation du plan.',
+      next: 'Si vous souhaitez un devis, répondez à cet e-mail avec votre plan ou utilisez le formulaire de devis sur notre site.',
+      not_you: 'Si vous n’avez rien demandé, vous pouvez ignorer cet e-mail. Le résultat est supprimé après un jour.',
+    },
     nda_accepted: {
       subject: 'Votre accord de confidentialité accepté',
       intro: 'Le {date}, cette adresse e-mail a été saisie sur www.micronshub.eu et notre accord de confidentialité a été accepté.',
@@ -1499,6 +1549,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Ezt a címet az Önök {site} weboldalán találtuk. Ha nem szeretnének levelet kapni tőlünk, válaszoljanak annyit, hogy „nem”, és nem írunk többet. Így kezeljük az adatokat: {link}',
       follow_up: 'Nemrég írtam Önöknek lemez- és CNC-alkatrészekről ({company}). Ha érdekli Önöket, elég egy rövid válasz vagy egy rajz. Ha nem, nincs teendőjük: ez az utolsó üzenetem.',
       won_contract: 'A TED, az EU közbeszerzési portálja szerint a(z) {company} szerződést nyert el: „{what}” ({where}).',
+    },
+    drawing_check: {
+      subject: 'A rajzellenőrzés eredménye',
+      intro: 'Honlapunkon az ingyenes rajzellenőrzés eredményét kérte. PDF-ben csatoltuk.',
+      first_check: 'Ez egy szoftver által végzett első ellenőrzés, nem a rajz jóváhagyása.',
+      next: 'Ha ajánlatot szeretne, válaszoljon erre az e-mailre a rajzzal együtt, vagy használja a honlapunkon az ajánlatkérő űrlapot.',
+      not_you: 'Ha nem Ön kérte, hagyja figyelmen kívül ezt az e-mailt. Az eredményt egy nap után töröljük.',
     },
     nda_accepted: {
       subject: 'Az Ön által elfogadott titoktartási megállapodás',
@@ -1685,6 +1742,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       follow_up: 'di recente vi ho scritto a proposito di parti in lamiera e parti CNC per {company}. Se vi interessa, basta una breve risposta o un disegno. In caso contrario non dovete fare nulla: questo è il mio ultimo messaggio.',
       won_contract: 'Secondo TED, il portale degli appalti pubblici dell’UE, {company} si è aggiudicata un appalto: «{what}» ({where}).',
     },
+    drawing_check: {
+      subject: 'Risultato del controllo del disegno',
+      intro: 'Ha chiesto sul nostro sito il risultato del controllo gratuito del disegno. Lo trova allegato in PDF.',
+      first_check: 'È un primo controllo fatto da un software, non un’approvazione del disegno.',
+      next: 'Se desidera un preventivo, risponda a questa e-mail con il disegno o usi il modulo sul nostro sito.',
+      not_you: 'Se non lo ha chiesto Lei, può ignorare questa e-mail. Il risultato viene cancellato dopo un giorno.',
+    },
     nda_accepted: {
       subject: 'Il Suo accordo di riservatezza accettato',
       intro: 'Il {date} qualcuno ha inserito questo indirizzo e-mail su www.micronshub.eu e ha accettato il nostro accordo di riservatezza.',
@@ -1869,6 +1933,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Vi fant denne adressen på nettstedet deres {site}. Hvis dere ikke ønsker å høre fra oss, svar «nei», så skriver vi ikke igjen. Slik behandler vi data: {link}',
       follow_up: 'Jeg skrev nylig til dere om platedeler og CNC-deler til {company}. Hvis det er interessant, holder det med et kort svar eller en tegning. Hvis ikke, trenger dere ikke å gjøre noe: dette er min siste melding.',
       won_contract: 'Ifølge TED, EUs anbudsportal, har {company} vunnet en kontrakt: «{what}» ({where}).',
+    },
+    drawing_check: {
+      subject: 'Resultatet av tegningssjekken din',
+      intro: 'Du ba om resultatet av den gratis tegningssjekken på nettstedet vårt. Det er vedlagt som PDF.',
+      first_check: 'Det er en første sjekk utført av programvare, ikke en godkjenning av tegningen.',
+      next: 'Hvis du ønsker et tilbud, kan du svare på denne e-posten med tegningen din eller bruke tilbudsskjemaet på nettstedet vårt.',
+      not_you: 'Hvis du ikke har bedt om dette, kan du se bort fra e-posten. Resultatet slettes etter én dag.',
     },
     nda_accepted: {
       subject: 'Din godtatte taushetsavtale',
@@ -2055,6 +2126,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       follow_up: 'Onlangs schreef ik u over plaatwerk en CNC-onderdelen voor {company}. Hebt u interesse, dan is een kort antwoord of een tekening genoeg. Zo niet, dan hoeft u niets te doen: dit is mijn laatste bericht.',
       won_contract: 'Volgens TED, het aanbestedingsportaal van de EU, heeft {company} een opdracht gewonnen: “{what}” ({where}).',
     },
+    drawing_check: {
+      subject: 'Resultaat van uw tekeningcheck',
+      intro: 'U vroeg op onze website om het resultaat van uw gratis tekeningcheck. Het is als pdf bijgevoegd.',
+      first_check: 'Dit is een eerste controle door software, geen goedkeuring van de tekening.',
+      next: 'Wilt u een offerte, beantwoord deze e-mail dan met uw tekening of gebruik het offerteformulier op onze website.',
+      not_you: 'Hebt u hier niet om gevraagd, dan kunt u deze e-mail negeren. Het resultaat wordt na één dag verwijderd.',
+    },
     nda_accepted: {
       subject: 'Uw geaccepteerde geheimhoudingsovereenkomst',
       intro: 'Op {date} is dit e-mailadres ingevuld op www.micronshub.eu en is onze geheimhoudingsovereenkomst geaccepteerd.',
@@ -2239,6 +2317,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Ten adres znaleźliśmy na Państwa stronie {site}. Jeśli nie chcą Państwo otrzymywać od nas wiadomości, wystarczy odpowiedzieć „nie”, a nie napiszemy ponownie. Jak przetwarzamy dane: {link}',
       follow_up: 'Niedawno otrzymali Państwo ode mnie wiadomość w sprawie części z blachy i części CNC dla {company}. Jeśli to Państwa interesuje, wystarczy krótka odpowiedź lub rysunek. Jeśli nie, nie trzeba nic robić: to ostatnia wiadomość ode mnie.',
       won_contract: 'Według portalu TED, na którym UE publikuje zamówienia publiczne, firma {company} zdobyła zamówienie: „{what}” ({where}).',
+    },
+    drawing_check: {
+      subject: 'Wynik sprawdzenia rysunku',
+      intro: 'Na naszej stronie poproszono o wynik bezpłatnego sprawdzenia rysunku. Wynik jest w załączonym pliku PDF.',
+      first_check: 'To wstępne sprawdzenie przez program, a nie zatwierdzenie rysunku.',
+      next: 'Jeśli potrzebna jest wycena, prosimy odpowiedzieć na ten e-mail z rysunkiem lub skorzystać z formularza na naszej stronie.',
+      not_you: 'Jeśli to nie była Państwa prośba, można zignorować ten e-mail. Wynik usuwamy po jednym dniu.',
     },
     nda_accepted: {
       subject: 'Zaakceptowana umowa o zachowaniu poufności',
@@ -2425,6 +2510,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       follow_up: 'Escrevi-lhe recentemente sobre peças em chapa e peças CNC para {company}. Se tiver interesse, basta uma resposta curta ou um desenho. Se não, não precisa de fazer nada: esta é a minha última mensagem.',
       won_contract: 'Segundo o TED, o portal de contratos públicos da UE, a empresa {company} ganhou um contrato: «{what}» ({where}).',
     },
+    drawing_check: {
+      subject: 'Resultado da verificação do seu desenho',
+      intro: 'Pediu no nosso site o resultado da verificação gratuita do seu desenho. Segue em anexo em PDF.',
+      first_check: 'É uma primeira verificação feita por software, não uma aprovação do desenho.',
+      next: 'Se quiser um orçamento, responda a este e-mail com o seu desenho ou use o formulário no nosso site.',
+      not_you: 'Se não pediu isto, pode ignorar este e-mail. O resultado é apagado após um dia.',
+    },
     nda_accepted: {
       subject: 'O seu acordo de confidencialidade aceite',
       intro: 'Em {date}, alguém introduziu este endereço de e-mail em www.micronshub.eu e aceitou o nosso acordo de confidencialidade.',
@@ -2609,6 +2701,13 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       source: 'Vi hittade den här adressen på er webbplats {site}. Om ni inte vill höra från oss, svara ”nej” så skriver vi inte igen. Så hanterar vi uppgifter: {link}',
       follow_up: 'Jag skrev nyligen till er om plåtdetaljer och CNC-detaljer till {company}. Om det är intressant räcker det med ett kort svar eller en ritning. Om inte behöver ni inte göra något: det här är mitt sista meddelande.',
       won_contract: 'Enligt TED, EU:s upphandlingsportal, har {company} vunnit ett kontrakt: ”{what}” ({where}).',
+    },
+    drawing_check: {
+      subject: 'Resultat av din ritningskontroll',
+      intro: 'Du bad om resultatet av din kostnadsfria ritningskontroll på vår webbplats. Det är bifogat som PDF.',
+      first_check: 'Det är en första kontroll av ett program, inte ett godkännande av ritningen.',
+      next: 'Om du vill ha en offert kan du svara på det här mejlet med din ritning eller använda offertformuläret på vår webbplats.',
+      not_you: 'Om du inte har bett om det här kan du bortse från mejlet. Resultatet raderas efter en dag.',
     },
     nda_accepted: {
       subject: 'Ditt godkända sekretessavtal',

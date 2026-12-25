@@ -123,7 +123,8 @@ export function toolCharts(def: ToolDef, values: ToolValues, rates: readonly Too
   }));
 }
 
-export interface ToolLink { id: ToolId; name: string; lead: string; href: string }
+/** id: a calculator, or 'drawing-check' (roadmap WP 10.1) in the list of all tools. */
+export interface ToolLink { id: ToolId | 'drawing-check'; name: string; lead: string; href: string }
 
 export interface ToolPageBase {
   lang: Lang;

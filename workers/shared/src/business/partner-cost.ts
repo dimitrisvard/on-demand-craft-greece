@@ -19,6 +19,7 @@
 //   - The status column has no CHECK; 'expired' is not stored, it follows from expires_at.
 
 import { CUSTOMER_LANGUAGES } from '../mail/customer-messages.js';
+import { qualityDocsOf, type QualityDoc } from './quality-docs';
 import { PRICE_MAX } from './quote-options';
 import { DOMAIN } from './web-address';
 
@@ -81,6 +82,8 @@ export interface PartnerContent {
   lines: PartnerLine[];
   /** Files that belong to no line. */
   files: PartnerFile[];
+  /** Quality documents to supply with the parts (roadmap WP 4.5); absent without any. */
+  documents?: QualityDoc[];
 }
 
 export interface PartnerAnswer {
@@ -235,6 +238,8 @@ export interface PartnerAskBody {
   lines: Array<PartnerLineTexts & { files: string[] }>;
   /** Ids of the ticked files that belong to no line. */
   files: string[];
+  /** Quality documents the partner must supply; only with the flag quote.quality_docs. */
+  documents?: QualityDoc[];
 }
 
 export interface OfferFile {
@@ -277,6 +282,8 @@ export interface PartnerCostState {
   suggested_partner_id: string | null;
   lines: OfferLine[];
   files: OfferFile[];
+  /** The quality documents staff can ask for, and those the customer asked for; absent while quote.quality_docs is off. */
+  documents?: { available: QualityDoc[]; requested: QualityDoc[] };
   requests: PartnerRequestView[];
   /** Per language the texts of the mail and of its reminder; the link is filled in when the mail is sent. */
   mails: Record<string, { subject: string; text: string; reminder_subject: string; reminder_text: string }>;
@@ -348,7 +355,8 @@ export function isPartnerCostBody(x: unknown): x is PartnerCostBody {
       return keysAre(x, ['v', 'op', 'id']) && isId(x.id);
     case 'ask':
       return (
-        keysAre(x, ['v', 'op', 'id', 'rfq_id', 'partner_id', 'language', 'remind', 'files_checked', 'lines', 'files']) &&
+        keysAre(x, ['v', 'op', 'id', 'rfq_id', 'partner_id', 'language', 'remind', 'files_checked', 'lines', 'files', ...('documents' in x ? ['documents'] : [])]) &&
+        (!('documents' in x) || (Array.isArray(x.documents) && qualityDocsOf(x.documents).length === x.documents.length)) &&
         [x.id, x.rfq_id, x.partner_id].every(isId) &&
         PARTNER_LANGUAGES.includes(x.language as string) &&
         typeof x.remind === 'boolean' &&

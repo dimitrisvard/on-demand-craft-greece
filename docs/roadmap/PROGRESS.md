@@ -29,14 +29,17 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
+| 23 | WP 4.5 Quality documents as quote options | done, switched off; waits for the owner (D-9, C31) | |
+| 24 | WP 10.1 Free drawing check | built, reading quality not measured (C29) | 25 Dec, ops `7bfb4726` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
-| 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | |
+| 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
+| 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
-| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | |
+| 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -79,6 +82,12 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
   approved draft = one entry in `DRAFT_SENDERS` (`workers/ops/src/drafts/senders.ts`); without it the channel is
   hand-over. `hand_over_only` channels cannot get a sender (type, registry and lookup refuse it).
+- A sender may have `ready(env)`: while its account is not connected, the channel is hand-over ("Open and paste"). `meta.ttl_days` (1 to 7)
+  closes a producer's drafts earlier than after 7 days. Example of both: `workers/ops/src/social-drafts/`.
+- An inline job of the schedule that calls a model returns `InlineResult` (`workers/ops/src/cron/inline-result.ts`) with its status and usage;
+  plain counts close the run without a cost.
+- Checks of an AI text against its source (numbers, number words, codes, number with unit): `factsOf()` and `textProblem()` in
+  `workers/ops/src/social-drafts/text.ts`. English only.
 - The facts of a waiting draft changed: `reviseDraft(env, ports, draft, { subject, body, meta, by, note })` in the same file writes a new
   version on a new card. Example: `refreshShippedCard()` in `workers/ops/src/orders/index.ts`.
 - **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
@@ -219,6 +228,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   RPCs read a sent offer through `loadOffer()` (`data/rpc/quote-choice.ts`). What was ordered: `quote_workflows.choice`, null = as requested.
 - **Date of an offer:** `quote_workflows.offer_date` (`offerDay(row)`, `validUntilDay(day)`), the day of the card that was approved.
   Never count a validity from `created_at`. The cover prompt from v3 on gets no date.
+- **Quality documents** (WP 4.5): `workers/shared/src/business/quality-docs.ts` (header = specification). On a quote a document is a line
+  with `document`, on a request and an order a part with `original_values.source = 'quality_document'`. Whoever counts, copies or
+  makes parts leaves them out: `isAddedPart()` / `docOfPart()`. What was asked for: `rfqs.quality_docs`, written by
+  `create_public_rfq` only. A new kind = one entry in `QUALITY_DOCS`, its words in the texts of form, PDF and partner page, one line in
+  the flag's list; `quality-doc-texts.test.ts` holds the words against the claim filter.
 - UI of choices: `ChoicePicker.tsx` (portal), `QuoteChoices.tsx` (approval), `components/quotes/OrderChoice.tsx` (Create Order).
 - Partner notes are free text and stay on the row: a Workflow step returns a pricing only through `withoutPartnerNotes()`
   (`workers/ops/src/partner-cost/quote.ts`) and writes one only from the stored pricing.
@@ -317,6 +331,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `src/components/quote-form/ndaVisit.ts`; the request's agreement: table `nda_requests`.
 - A visitor's name that we print or mail: `cleanPartyText()` in `workers/shared/src/business/nda.ts` (one line, only signs the PDF font has, no links;
   a bare domain such as `example.com` is a link too: `hasWebAddress()` in `business/web-address.ts`).
+- **Free drawing check (WP 10.1):** prompt fields → `checkResult(reading)` in `workers/shared/src/business/drawing-check-rules.ts`: pure,
+  cleans every read text and gives codes only; the sentences are in `middleware/drawing-check/i18n/`. A new point = its code in
+  `MISSING_CODES` or `PRICE_CODES`, a rule with its source, one sentence in 14 languages and a drawing that plants it in `workers/ops/eval/drawing-check/drawings.ts`.
+- Read files with another prompt: `readFiles(ports, {files, prompt, meta})` in `workers/ops/src/rfq-suggest/read.ts` (`readDrawings` uses it).
+  How much text a PDF would cost: `pdfTextBytes()` in `ops/src/drawing-check/pdf-text-size.ts`. Before a PDF of an unknown visitor is opened:
+  `safeToOpen(bytes)` in `ops/src/pdf/guard.ts` (packed bombs); the mail intake and the drawing suggestion do not use it yet.
+- Tool pages with a flag of their own beside the calculators: `toolMenuLinks()` (`middleware/renderers/tools.ts`), `toolLinks(lang)` (`src/lib/tools.ts`),
+  `liveTools()` (ops, sitemap). A file taken from a page to the quote form: `src/components/quote-form/drawingVisit.ts`.
+- SHA-256 as hex in every Worker: `sha256Hex()` in `workers/shared/src/sha256.ts`.
 - A public route of microns-site that reads a body: `readBodyCapped(request, limit)` in `workers/site/src/api/body.ts`.
 - **A route parser** (`intake-routes/handlers.ts`) may have its own switch (`enabled()`), report `unread` entries (the mail then stays
   "needs review") and be `informs: true`: an authenticated sender then needs no card, for rows that only fill a list for staff.
@@ -377,10 +400,13 @@ What visitors can see without a switch; newest last.
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 - WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
   their date. The page has a choice only for a quote that was approved with one.
+- WP 4.5: a request copied in the portal no longer takes the line "Minimum order surcharge" of the old quote along.
 - WP 6.2: a campaign or its follow-up that goes out through Resend (no Gmail account chosen, or a Resend account) reaches only subscribers
   whose newest row in `consents` says yes to marketing e-mail. The others are skipped (`no_consent` in the figures of the campaign).
   Subscribers without such a row, for example imported lists, got these mails before. Campaigns through a Gmail account and every
   other mail are unchanged.
+- WP 7.3: a public read of all columns of a published article also answers `published_at` (empty, or when a stored draft was published).
+  No page shows it.
 - WP 10.2 (staff only, no visitor sees it): **the Tender Monitor gets tenders from TED again.** The search was refused (HTTP 400) and its two fallbacks
   deliver nothing today, so for most countries nothing came from TED. Now every daily scan of a country with fewer than five tenders of its
   own portal, and the EU-wide scan, stores up to 50 open calls of the last 14 days. More tenders on the page and more
@@ -418,6 +444,116 @@ What visitors can see without a switch; newest last.
 - **Not checked:** a real weekly run, the sentence by native speakers, TED's legal notice itself (reuse with credit is taken from a search summary).
 - **Owner:** C29 in `docs/rebuild/OWNER-TASKS.md`; one row and one sentence more in `docs/roadmap/drafts/outreach.md`.
 
+### WP 4.5 landed after WP 10.1 and WP 7.3
+
+What holds only together:
+
+- **Quote form:** the boxes for the documents stand in step 2 before the notes; the agreement, the photo note, the drawing of the free check and the
+  part of a calculator are in step 1. One request carries all of them; with every switch off none is shown or sent
+  (`tests/frontend-api/quote-all-switches.test.tsx`, and the three links in the database in `rpc/quality-docs.test.ts`).
+- **Reading drawings (2.2):** a document or the surcharge on a quoted request is no part with an open material. Without this a complete request would
+  have cost a model call after its quote.
+- **Prices:** a document price is a row of `pricing_rules` (staff only). The pages of 10.4 read `public_estimate_rules` only, and
+  `GET /api/site-flags` names the confirmed documents, never an amount.
+- **Techpilot requests (6.1):** made by staff, so without documents of a customer; the dialog "Ask partners for cost" can add one, its price is not on the card.
+- **Owner step** is C31. **Migrations** follow those of WP 7.3. **Deploy:** pending; ops first, then site.
+
+### WP 4.5 Quality documents as quote options
+
+- **Changed (behind `quote.quality_docs`, off):** four documents are known to the code: dimensional report with photos, the material
+  supplier's document, a declaration that the parts match the order, first-part inspection report. The flag's value lists those the owner
+  confirmed (`documents`, empty); the switch refuses while the list is empty.
+- **Form and request:** a box per confirmed document. The server keeps confirmed names only and ignores the rest, so a request is
+  never lost over it. A part sent with the mark of a quoted document or surcharge arrives as an ordinary part, flag off or on, and
+  the column guard refuses that mark from customers and partners: the mark would hide the part from pricing. Staff read the
+  documents on the request, in the new-request mail and in Telegram. They do not count in the fit score or the missing information: a document says nothing about whether we can make the part.
+- **Quote:** one line per document, quantity 1, for the whole order. The price comes from a pricing rule `document_<name>` (EUR per order,
+  process global) or is typed at the approval; without either the quote stays open. Staff can take a document off or add one there.
+  Minimum order value, rounding and choices are those of WP 2.4; a document is a fixed line in them and never sets the working days.
+- **After it:** lines on the PDF (also the one staff download on the request), portal and order in the customer's
+  language. Not a part for the traveller, stock or part counts.
+- **Partner:** "Ask partner for cost" has the documents as boxes; the page (15 languages) lists what to supply. The production order to the
+  partner, its card and the partner portal name them too. No customer and no price in either.
+- **Wording:** no customer or partner text says certificate, names a standard or a document type, or reads as one of ours (F-19, F-22).
+- **Migrations:** two, the column `rfqs.quality_docs` and the flag. **Deploy:** pending; ops first (it reads the new column).
+- **Checked:** flag off gives the same form steps, draft, card, mail text and PDF text, field by field; old drafts ignore the new edit;
+  prices, one minimum, approval edits, order total, refusals, texts in all languages. Sample PDF looked at. Chromium at 390 and
+  1280 px with a stubbed backend: [form](screenshots/wp-4-5-form-390.png), [approval](screenshots/wp-4-5-editor-390.png), portal, Create Order.
+- **Tests changed on purpose:** lists and counts of flags, flag revisions, guarded columns, later columns of `rfqs`; the flag count in
+  `import-plan.test.mjs` was already behind by one. "Document" is the same word in French and Dutch (list in the PDF text test).
+- **Not checked:** partner page and partner portal in a browser, real mail, real model, translations by native speakers.
+- **Left as it is:** the select "Documentation with the parts" per part, a wish for the engineer without a price; it is there with the
+  flag off as well. The owner decides with B15 whether it goes. A customer who does not want a quoted document asks for a change.
+- **Owner:** `OWNER-TASKS.md` C31, decision D-9.
+
+### WP 10.1 and WP 7.3 landed after WP 10.4 and WP 6.2
+
+What holds only together:
+
+- **Tool pages:** the drawing check stands next to the 20 calculators, the materials and the price range page of 7.6 and 10.4 in the menu, the overview,
+  the sitemap, the index figures of 7.2 and the page list of the assistant. All page flags are read in one KV read.
+- **Drafts:** a card has two buttons more only when the account of its channel is connected; this now also holds for a draft that 6.1 shows again
+  (`reopenDraft()`). The channel of 6.2 still cannot get a sender.
+- **News box of the drawing check:** it stores the consent under `marketing_email`, the only purpose the campaigns of 6.2 accept. An address left
+  only for the PDF is no consent and is deleted after one day, so 6.2 does not know it either.
+- **`articles.published_at`** is set in the one save path of 6.1 (`content/article-store.ts` is called with it); a stored draft counts from then.
+- **Times (UTC):** social drafts 10:20; no other daily job starts then. **Owner steps** are C29 and C30.
+- **Migrations** follow those of WP 6.2. **Deploy:** 25 Dec, ops `7bfb4726`, site `48c2c90d-065d-47ff-9076-5a2a8ad3d039`; ops first, then site.
+
+### WP 10.1 Free drawing check
+
+- **Page** `/en/tools/drawing-check` (own address in 14 languages): one PDF or photo in, two lists out, "Missing or unclear" and "What may
+  raise the price", one sentence each. Unsure = "please check". Then "Get a quote with this drawing" (form opens with the file and the surely read
+  values) and "E-mail me this as a PDF" (one per check and address, at most 3 addresses per check and 3 mails per address and day; unticked news box).
+- **The model only reads:** the schema has fields and confidences, no judgement. The rules are in code; read text is cut to known forms
+  (a grade, a thread, a scale), so a sentence, link or HTML on a drawing cannot reach the page, PDF or mail.
+- **Before a model call:** Turnstile (refuses without its secret), burst limit, kind and size by content, one running check per file, per visitor and
+  day, per day, monthly cap (counts a reservation at the start), at most 5 pages, no password, amount of text. At the cap the page offers the quote form.
+- **After the review:** a PDF is scanned with limits before it is opened (a file of 2 KB could unpack to gigabytes in the Worker that also signs
+  people in). Text counts as often as it is drawn. The reservation covers all three calls the reader may make (about 59 cents instead of 18), so
+  the cap closes a little earlier; a file built to deceive the text estimate can still cost more, and its real cost then counts. "M8x20" is M8, not M8x2.
+  One view is enough for a turned part (new field `rotational` in the prompt). TiAl6V4, Alloy 718, DIN 2768 and similar spellings are known; the new
+  metal names also count in the fit rules (`isMetalName`), not in pricing. "Start over" in the quote form keeps the drawing.
+- **Deletion:** file, result and mail address after one day by the 10-minute job, also with the flag off; after a quote request the copy goes at
+  the next run and the request has its own. A file that could not be deleted is tried again.
+- **Reading quality and cost per check: NOT MEASURED.** No model access here. The set has 31 own drawings, 5 of them complete ones in other usual spellings; with a
+  simulated reader (patterns over the text) all 44 planted gaps are found, which proves the path and the rules, not the 90 % of the plan. Run
+  `npm run eval:drawings:live` (`workers/ops/eval/README.md`) and enter both figures here before switching on.
+- **Checked:** tests for limits, deletion through the job, orders on a drawing, off = unknown address, 14 languages. In Chromium at 390 px with the
+  real page, both endpoints and SQLite: check, mail, quote request, deletion, cap, off (`screenshots/wp-10-1-*.png`); reader, Turnstile and mail were stubbed.
+- **Not checked:** a real model answer, workerd with real R2, a real phone, the 13 translations by native speakers.
+- **Sources read 25 Dec 2026:** page and picture limits of the AI service; the rule for small inside radii (Sandvik Coromant). Each rule names its source.
+- **Double opt-in:** the box stores a consent like the one of the quote form; the confirming mail comes with the newsletter (WP 5.3).
+- **Flag:** `site.drawing_check` off. **Migrations:** two (tables, flag row). **Deploy:** 25 Dec, ops `7bfb4726`, site `48c2c90d-065d-47ff-9076-5a2a8ad3d039`; ops first, then site.
+- **Tests changed on purpose:** counts of tables, flags and RPCs; the page flags are read with one more name in the same KV read.
+- **Owner:** `OWNER-TASKS.md` C29; privacy text `drafts/privacy-drawing-check.md`.
+
+### WP 7.3 Article-to-social drafts
+
+- **What posts by itself today: nothing.** The function `post-to-social-media` (`social.ts`) runs only when staff press "Post to social media" on an
+  article. It is unchanged, and so is its test. There are no tables for accounts or posts, only the "posted" columns of `articles`.
+- **Changed:** with `agent.social_drafts` on, a job at 10:20 UTC takes one published English article, makes one model call (at most two) and puts up
+  a LinkedIn post, a video script (TikTok, YouTube Shorts) and a carousel text (Instagram) as cards; a Facebook post too when Facebook is connected.
+  No Reddit draft, no image, no video.
+- **Order:** the newest article never used comes first, then the one used longest ago in a format it had not yet; five formats in turn, each
+  article once per format (`social_stories`); nothing left = no call and no card. A stored draft counts from its publication: new column
+  `articles.published_at`, set by `save-article` and `translate-article` when a draft becomes published, else empty (then the creation date counts).
+- **Checks in code:** claim filter, no certificate, price, customer, photo, "we", link or markup; every number, number word and code (M6) stands
+  in the article, with the same unit. They compare words, not meaning, so each card asks the reader to check the statements. A piece refused twice gets no card.
+- **Failed model call:** an article the model declines or cannot answer in the asked form is not tried again in that format; after any other failure
+  (no answer, limit, access) it comes up again the next day.
+- **Posting:** only after the approval of that text, one attempt. No answer, a 5xx or an odd answer brings the card back as "not clear whether
+  this was sent"; a clear refusal as "Not sent (code)". Without a connected account the LinkedIn card is "Open and paste" with a link to LinkedIn.
+- **Links** carry `utm_source` (platform), `utm_medium=social`, `utm_campaign=social_<format>`, which the lead source stores.
+- **Cards close** after 3 days without an answer. **Cost cap:** 5 USD a month; the weekly report shows the cost line and failed runs.
+- **Differs from the plan text:** the senders are in `social-drafts/send.ts`, not in `social.ts`: that function cannot tell "refused" from "no answer" and asks
+  for a LinkedIn version from January 2024. By LinkedIn's documentation (versions live about a year) the staff button probably no longer works for LinkedIn; not tried.
+- **Checked:** end-to-end tests with a mocked model and mocked platforms. **Not checked:** a live model answer (how often the checks refuse a
+  usable text), a real post, the platform documentation beyond reading it (LinkedIn 202611, Facebook Graph v27.0).
+- **Tests changed on purpose:** lists of tables, flags, revisions, jobs and senders.
+- **Flags:** `agent.social_drafts` (new, off; `per_week` 7). **Migrations:** two, `social_stories` (with `articles.published_at`) and `social_drafts_flag`. **Deploy:** 25 Dec, ops `7bfb4726`, site `48c2c90d-065d-47ff-9076-5a2a8ad3d039`; ops
+  only, the site is unchanged. **Owner:** `OWNER-TASKS.md` C30.
+
 ### WP 6.2 landed after WP 10.4
 
 What holds only together:
@@ -432,7 +568,7 @@ What holds only together:
   2.4, 4.3 and 4.4 are facts, not text.
 - **Times (UTC):** shortlist 05:20 on weekdays, search report 05:30 on Mondays, Techpilot list 05:40; no two of them start in the same minute.
 - **Owner steps** are C27 and C28. **Migrations** follow those of WP 10.4.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `db3562bd`, site `b941509d-4ab4-46fe-82a5-9d5aced7f515`; ops first, then site.
 
 ### WP 6.2 Daily prospecting shortlist
 
@@ -458,7 +594,7 @@ What holds only together:
 - **Campaigns:** the Resend path needs a consent, see Unflagged public changes. Used today by Email marketing in the dashboard (send button
   and the follow-up job, which is off).
 - **Flags:** `agent.outreach`, off, cap 500 cents a month; in the cost lines and "Needs you" of the weekly report.
-- **Migrations:** two, the tables `outreach_prospects` and `outreach_suppressions`, and the flag row. Additive. **Deploy:** pending; microns-ops first.
+- **Migrations:** two, the tables `outreach_prospects` and `outreach_suppressions`, and the flag row. Additive. **Deploy:** 25 Dec, ops `db3562bd`, site `b941509d-4ab4-46fe-82a5-9d5aced7f515`; microns-ops first.
 - **Checked:** tests with made-up websites, Gmail, data service and model; type checks; all migrations through local
   wrangler. Card in a browser at 390 and 1280 px with made-up answers; screenshot `wp-6-2-card-390.png`.
 - **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs; the Google sign-in asks for one permission more; campaign
@@ -471,15 +607,15 @@ What holds only together:
 What holds only together:
 
 - **Below an article:** the text, the block with the calculator line, then the box of the assistant (it stood above that block before).
-  The article waits for the text of its line (at most 2 seconds), so the line does not arrive later and move the box. Both off: the page is
-  the one without them (`tests/frontend-api/article-additions.test.tsx`).
+  With one of them on, the article waits for the texts of the calculator line and of the related services (at most 2 seconds), so no line
+  arrives later and moves the box. Both off: nothing waits and the page is the one without them (`tests/frontend-api/article-additions.test.tsx`).
 - **Assistant:** with `pages` = `all` its button stands on the new pages as well. Its search index holds no calculator, materials table or price
   range page, so no answer links one, live or not; it reads no rates and still names no price.
 - **Search Console report:** the index figures count the materials table and the price range only while they are live, like the sitemap.
 - **Weekly report:** "Needs you" names the price range when it is on and its rates are missing.
 - **Rates:** there is no dashboard page for `public_estimate_rules`; the owner sends them (C17, C26).
 - **Owner steps:** more calculators, materials table and price range are C26. **Migrations** follow those of WP 3.3.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `b8ec0056`, site `db305521-7940-40ed-ac31-baea8ac571ad`; ops first, then site.
 
 ### WP 10.4 Fifteen more calculators, materials table, price range
 
@@ -500,7 +636,7 @@ A torque table of a supplier shows 4.6 Nm for M4 10.9, the formula gives 4.4; ev
 (material `*` = all) with `setup_low_eur`/`setup_high_eur`, and `material-price` with `valid_on`; thickness columns 0 and 1. A test proves that
 only this table is read and only named columns leave; `pricing_rules` is never asked.
 **Flags:** `site.calculators` (now 20 tools), new `site.materials` and `site.price_range`, all off. **Migrations:** three (three columns; two flags).
-**Deploy:** pending; microns-ops first (columns, flags, sitemap), then the site.
+**Deploy:** 25 Dec, ops `b8ec0056`, site `db305521-7940-40ed-ac31-baea8ac571ad`; microns-ops first (columns, flags, sitemap), then the site.
 **Tests changed on purpose:** number of addresses (308), flags and flag revisions, the flags a page reads (`seo-soft404`), rates now carry `tool` and `unit`.
 **Checked:** expected values (a test asks for a case with its source for every cell of the bend radius, gauge and ISO 2768 tables), limits, 14 languages, hand-over of every choice to the form; a browser with the built site and test data: 22 pages at 390 px (de, hu, fi)
 and 1280 px (en), no sideways scrolling (`screenshots/wp-10-4-price-range-materials-390.png`).

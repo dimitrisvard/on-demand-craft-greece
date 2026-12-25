@@ -27,6 +27,7 @@ export interface CustomerCatalogue {
   access_page: {
     title: string; open: string; open_button: string; first_link: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
   };
+  drawing_check: { subject: string; intro: string; first_check: string; next: string; not_you: string };
   nda_accepted: { subject: string; intro: string; attached: string; next: string; not_you: string };
   nda_pdf: { version: string; party1: string; party2: string; unverified: string; accepted: string; how: string; reference: string };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };

@@ -1339,6 +1339,7 @@
   "mh_nav_blog": "Blogg",
   "mh_nav_education": "Kunnskap",
   "mh_nav_tools": "Kalkulatorer",
+  "mh_nav_drawing_check": "Tegningssjekk",
   "mh_nav_about": "Om oss",
   "mh_nav_our_work": "Vårt arbeid",
   "mh_nav_contact": "Kontakt",
@@ -2278,5 +2279,12 @@
   "mh_q_photo_no_preview": "Nettleseren kan ikke vise dette bildet. Det er lagt ved og blir sendt med.",
   "mh_q_photo_busy": "Bildet klargjøres",
   "mh_q_photo_refused": "{{name}}: filen kan ikke leses som et bilde. Send den som JPG eller PNG.",
-  "mh_pc_preview_photo": "Forhåndsvisning"
+  "mh_pc_preview_photo": "Forhåndsvisning",
+  "mh_qdoc_title": "Kvalitetsdokumenter",
+  "mh_qdoc_hint": "Kryss av for det du trenger. Hvert dokument får sin egen pris i tilbudet.",
+  "mh_qdoc_dimensional_report": "Målerapport med bilder",
+  "mh_qdoc_material_certificate": "Materialdokument fra materialleverandøren",
+  "mh_qdoc_certificate_of_conformance": "Erklæring om at delene stemmer med bestillingen",
+  "mh_qdoc_first_article_inspection": "Kontrollrapport for den første delen",
+  "mh_qdoc_scope": "For hele bestillingen"
 }

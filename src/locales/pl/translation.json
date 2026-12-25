@@ -1338,6 +1338,7 @@
   "mh_nav_blog": "Blog",
   "mh_nav_education": "Wiedza",
   "mh_nav_tools": "Kalkulatory",
+  "mh_nav_drawing_check": "Sprawdzenie rysunku",
   "mh_nav_about": "O nas",
   "mh_nav_our_work": "Realizacje",
   "mh_nav_contact": "Kontakt",
@@ -2277,5 +2278,12 @@
   "mh_q_photo_no_preview": "Przeglądarka nie może wyświetlić tego zdjęcia. Jest dołączone i zostanie wysłane.",
   "mh_q_photo_busy": "Przygotowujemy zdjęcie",
   "mh_q_photo_refused": "{{name}}: nie możemy odczytać tego pliku jako zdjęcia. Wyślij go jako JPG lub PNG.",
-  "mh_pc_preview_photo": "Podgląd"
+  "mh_pc_preview_photo": "Podgląd",
+  "mh_qdoc_title": "Dokumenty jakościowe",
+  "mh_qdoc_hint": "Zaznacz, czego potrzebujesz. Każdy dokument ma w ofercie osobną cenę.",
+  "mh_qdoc_dimensional_report": "Raport pomiarowy ze zdjęciami",
+  "mh_qdoc_material_certificate": "Dokument materiałowy od dostawcy materiału",
+  "mh_qdoc_certificate_of_conformance": "Oświadczenie, że części odpowiadają zamówieniu",
+  "mh_qdoc_first_article_inspection": "Raport z kontroli pierwszej sztuki",
+  "mh_qdoc_scope": "Dla całego zamówienia"
 }

@@ -12,6 +12,7 @@
 //     the string is assigned to innerHTML.
 
 import { format } from 'date-fns';
+import { docOfPart } from '../../workers/shared/src/business/quality-docs';
 import type { CustomerLanguage } from '../../workers/shared/src/mail/customer-messages.js';
 import {
   quotePdfConditions,
@@ -59,6 +60,14 @@ export function esc(value: unknown): string {
 /** Language of the offer: the customer e-mails' resolver (stored request language, country, English). */
 export function offerPdfLanguage(rfq: { parts_details?: unknown; country?: string | null } | null | undefined, customerCountry?: string | null): CustomerLanguage {
   return quotePdfRequestLanguage({ partsDetails: rfq?.parts_details, country: rfq?.country || customerCountry || undefined });
+}
+
+/** Name and description of a part in the offer. A quality document is stored in English for staff; the customer reads it in
+ *  `lang`, laid out as in the quote Workflow's PDF (pdfLines in workers/ops/src/pdf/quote-pdf.ts). */
+export function offerPdfItemText(lang: CustomerLanguage, item: { product_name?: string; description?: string | null; original_values?: unknown }): Pick<OfferPdfItem, 'product_name' | 'description'> {
+  const doc = docOfPart(item as Record<string, unknown>);
+  if (doc === null) return { product_name: item.product_name ?? '', description: item.description || '' };
+  return { product_name: quotePdfText(lang, 'doc_part'), description: `${quotePdfText(lang, `doc_${doc}`)}\n${quotePdfText(lang, 'doc_scope')}` };
 }
 
 /** Conditions, footer notes and terms link of the offer in `lang` (footer notes stored on the RFQ win). */

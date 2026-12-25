@@ -10,6 +10,8 @@
 //     (the first MAX_IMAGES). HEIC and everything else is skipped and counted: the model takes no HEIC.
 //   - A file larger than MAX_FILE_BYTES is not loaded. The provider takes images of at most 10 MB as base64 and
 //     8,000 pixels a side; a larger picture must be made smaller before it is uploaded.
+//   - readFiles() is the one model call for files with any prompt, schema and answer type (the free drawing check, WP 10.1,
+//     brings its own); readDrawings() is that call for the parts of a request.
 //   - cleanReading() cuts every value to short plain text and drops one that holds an address or a link.
 
 import { loadPrompt, registerPromptSource, type PromptId } from '../agents/prompts/registry';
@@ -94,9 +96,11 @@ function imageType(bytes: Uint8Array): 'image/png' | 'image/jpeg' | 'image/webp'
 }
 
 /** The user turn: the blocks, then each readable file behind its marker. `read` = numbers of the files that went in. */
-export async function drawingContent(parts: readonly EnteredPart[], files: readonly DrawingFile[]): Promise<{ user: LlmContent[]; read: number[] }> {
-  const text = requestBlock(parts, files);
-  const user: LlmContent[] = [{ type: 'text', text }];
+export const drawingContent = (parts: readonly EnteredPart[], files: readonly DrawingFile[]): Promise<{ user: LlmContent[]; read: number[] }> => fileContent(files, requestBlock(parts, files));
+
+/** `text` ('' = none), then each readable file behind its marker (rules in the header). */
+async function fileContent(files: readonly DrawingFile[], text: string): Promise<{ user: LlmContent[]; read: number[] }> {
+  const user: LlmContent[] = text === '' ? [] : [{ type: 'text', text }];
   const read: number[] = [];
   let budget = MAX_REQUEST_BYTES - text.length - 8192;
   let pdfs = 0;
@@ -163,19 +167,17 @@ export function cleanReading(x: DrawingReading, partCount: number, read: readonl
   };
 }
 
-export type ReadResult = { status: 'nothing_readable' } | { status: 'read'; reading: DrawingReading; read: number[]; result: LlmResult<DrawingReading> } | { status: 'failed'; failure: LlmFailure };
+export type ReadResult<T = DrawingReading> = { status: 'nothing_readable' } | { status: 'read'; reading: T; read: number[]; result: LlmResult<T> } | { status: 'failed'; failure: LlmFailure };
 
-/** One model call over the files (rules in the header). The caller has checked its flag and caps. */
-export async function readDrawings(
-  ports: Pick<Ports, 'llm'>,
-  i: { parts: readonly EnteredPart[]; files: readonly DrawingFile[]; prompt?: PromptId; meta: { agent: AgentKey; run_id: string; tenant_id: string; step: string } },
-): Promise<ReadResult> {
-  const { user, read } = await drawingContent(i.parts, i.files);
+export interface ReadMeta { agent: AgentKey; run_id: string; tenant_id: string; step: string }
+
+/** One model call over the files with the caller's prompt; `reading` is the answer as it came, within its schema. */
+export async function readFiles<T>(ports: Pick<Ports, 'llm'>, i: { text?: string; files: readonly DrawingFile[]; prompt: PromptId; meta: ReadMeta }): Promise<ReadResult<T>> {
+  const { user, read } = await fileContent(i.files, i.text ?? '');
   if (read.length === 0) return { status: 'nothing_readable' };
-  const prompt = i.prompt ?? 'rfq_suggest.extract@v1';
-  const loaded = await loadPrompt(prompt);
-  const r = await ports.llm.call<DrawingReading>({
-    prompt,
+  const loaded = await loadPrompt(i.prompt);
+  const r = await ports.llm.call<T>({
+    prompt: i.prompt,
     route: loaded.entry.route,
     system: loaded.system,
     user,
@@ -184,5 +186,14 @@ export async function readDrawings(
     meta: i.meta,
   });
   if (!r.ok) return { status: 'failed', failure: r };
-  return { status: 'read', reading: cleanReading(r.value, i.parts.length, read), read, result: r };
+  return { status: 'read', reading: r.value, read, result: r };
+}
+
+/** One model call over the files of a request (rules in the header). The caller has checked its flag and caps. */
+export async function readDrawings(
+  ports: Pick<Ports, 'llm'>,
+  i: { parts: readonly EnteredPart[]; files: readonly DrawingFile[]; prompt?: PromptId; meta: ReadMeta },
+): Promise<ReadResult> {
+  const r = await readFiles<DrawingReading>(ports, { text: requestBlock(i.parts, i.files), files: i.files, prompt: i.prompt ?? 'rfq_suggest.extract@v1', meta: i.meta });
+  return r.status === 'read' ? { ...r, reading: cleanReading(r.reading, i.parts.length, r.read) } : r;
 }

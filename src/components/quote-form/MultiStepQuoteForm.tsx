@@ -23,18 +23,22 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { firstVisit } from '@/lib/attribution';
 import { useSiteFlag } from '@/lib/siteFlags';
+import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs } from '../../../workers/shared/src/business/quality-docs';
 import { TURNSTILE_HEADER } from '@/utils/turnstile';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import NdaBox, { type NdaParty } from './NdaBox';
 import { acceptedNda } from './ndaVisit';
+import { checkedDrawing, checkTokenFor, dropCheckedDrawing, offerDrawingAgain } from './drawingVisit';
 import { QuoteSummary } from './QuoteSummary';
 import { buildSchemas, errorsFromYup, type StepKey } from './validation';
 import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
 
 // Values of a calculator in the address (roadmap WP 7.6); nothing is loaded without them.
 const CalculatorPrefill = lazy(() => import('./CalculatorPrefill'));
+// The drawing of the free drawing check (roadmap WP 10.1); only after its button was pressed in this visit.
+const DrawingPrefill = lazy(() => import('./DrawingPrefill'));
 
 const initialValues: FormValues = {
   // Contact (step 2)
@@ -115,6 +119,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const draftKey = skipCompanyStep ? DRAFT_KEY_PORTAL : DRAFT_KEY_PUBLIC;
   const [restored, setRestored] = useState<FormValues | null>(() => parseDraft(readStorage(draftKey), initialValues, Date.now()));
   const [fromCalculator] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('calc'));
+  const [fromDrawingCheck] = useState(() => !skipCompanyStep && checkedDrawing() !== null);
   const [formKey, setFormKey] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
   const [prefillValues, setPrefillValues] = useState<Partial<typeof initialValues> | null>(null);
@@ -128,6 +133,9 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const { getLocalizedPath, currentLanguage } = useLanguage();
   const noAccount = useSiteFlag('quote.no_account');
   const marketingBox = noAccount.on && !skipCompanyStep && noAccount.value.marketing_box === true;
+  // Quality documents: only the kinds the owner confirmed, none while the flag is off.
+  const docsFlag = useSiteFlag(QUALITY_DOCS_FLAG);
+  const offeredDocs = docsFlag.on ? confirmedDocs(docsFlag.value) : [];
   const checkVisitor = useSiteFlag('quote.turnstile_enforce').on && !user;
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
@@ -420,6 +428,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       // Create the RFQ via a SECURITY DEFINER RPC. Number generation, insertion
       // and parts_details assembly all happen server-side, so the public quote
       // form needs no direct access to the rfqs table under RLS.
+      // While the file of the drawing check is in the request: its copy there is deleted, this request has its own.
+      const checkToken = checkTokenFor(values.parts.flatMap((p) => p.files ?? []));
       const payload = {
         company_name: values.companyName.trim(),
         vat_id: values.vatId,
@@ -447,6 +457,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         parts: partsDetails,
         // Accepted in this visit; only possible while quote.nda is on.
         ...(acceptedNda() ? { nda_acceptance: acceptedNda()?.id } : {}),
+        ...(requestedDocs(values.qualityDocs, offeredDocs).length ? { quality_docs: requestedDocs(values.qualityDocs, offeredDocs) } : {}),
+        ...(checkToken ? { drawing_check: checkToken } : {}),
         ...(marketingBox && values.marketingOptIn === true ? { marketing_opt_in: true } : {}),
       };
       const send = async (token: string | null) => {
@@ -467,6 +479,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
       }
 
       const rfqRow = Array.isArray(rpcResult) ? rpcResult[0] : rpcResult;
+      if (rfqRow?.id) dropCheckedDrawing();
       if (!rfqRow?.id) {
         throw new Error('RFQ creation did not return an id');
       }
@@ -559,8 +572,9 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
     );
   }
 
-  const startOver = () => {
+  const startOver = (values: FormValues) => {
     clearDraft();
+    offerDrawingAgain(values.parts.flatMap((p) => p.files ?? []));
     setRestored(null);
     setCurrentStep(0);
     setFormKey((k) => k + 1);
@@ -576,8 +590,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
   const renderStep = (formikProps: FormikProps<FormValues>) => {
     switch (stepKey) {
       case 'parts': return <StepPartDetails formikProps={formikProps} underUpload={<NdaBox prefill={ndaPrefill(formikProps.values)} onAccepted={(p) => fillFromNda(formikProps, p)} />} />;
-      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} />;
-      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
+      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} offeredDocs={offeredDocs} />;
+      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} offeredDocs={offeredDocs} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
     }
   };
 
@@ -618,6 +632,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
             <Form noValidate>
               <DraftAutosave values={values} storageKey={draftKey} enabled={!isSubmitting} />
               {fromCalculator && <Suspense fallback={null}><CalculatorPrefill /></Suspense>}
+              {fromDrawingCheck && <Suspense fallback={null}><DrawingPrefill /></Suspense>}
 
               <nav aria-label={t('mh_quote_steps_label', 'Quote steps')} className="mb-6 rounded-[10px] border border-mh-rule bg-white px-4 py-3 sm:px-5">
                 <p className="m-0 mb-2 text-[14px] font-semibold text-mh-muted sm:hidden">
@@ -647,7 +662,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
               {restored && currentStep === 0 && (
                 <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#BAE6FD] border-l-4 border-l-mh-info bg-[#F0F9FF] px-4 py-3 text-[15px] text-mh-slate">
                   <span>{t('mh_q_draft_restored', 'We restored your unfinished request. Files are not saved in a draft: please add them again.')}</span>
-                  <button type="button" onClick={startOver} className="mh-link min-h-[44px] bg-transparent">
+                  <button type="button" onClick={() => startOver(values)} className="mh-link min-h-[44px] bg-transparent">
                     {t('mh_q_start_over', 'Start over')}
                   </button>
                 </div>

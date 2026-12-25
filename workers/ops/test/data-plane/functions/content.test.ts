@@ -174,6 +174,20 @@ describe('save-article', () => {
     expect(h.db.rows('articles').find((r) => r.id === ID)!.content).toContain(`href="/de/blog/stahl-neu" data-link="article:${G2}"`);
   });
 
+  it('publishing a stored draft notes when; a later save, or a save that publishes nothing, does not', async () => {
+    const id = uuid('a', 8);
+    h.db.seed('articles', [{ id, title: 'Draft', slug: 'draft', language: 'en', status: 'draft', content: '<p>x</p>' }]);
+    const at = () => h.db.rows('articles').find((r) => r.id === id)!.published_at ?? null;
+    await save({ id, fields: { title: 'Draft 2', status: 'draft', published_at: '2020-01-01T00:00:00Z' } });
+    expect(at()).toBeNull();
+    await save({ id, fields: { status: 'published' } });
+    const first = at();
+    expect(String(first)).toMatch(/^2026-/);
+    await h.db.update('articles', { published_at: '2026-01-01T00:00:00Z' }, { filters: [['id', 'eq', id]] });
+    await save({ id, fields: { title: 'Again', status: 'published' } });
+    expect(String(at())).toMatch(/^2026-01-01/);
+  });
+
   it('400 for a bad id, fields or a non-string value; 404 for an unknown article', async () => {
     expect((await save({ id: 'x', fields: {} })).status).toBe(400);
     expect((await save({ id: ID, fields: [] })).status).toBe(400);
@@ -498,7 +512,9 @@ describe('translate-article', () => {
     }
     expect(run).toMatchObject({ agent: 'content_daily.translate', status: 'succeeded', llm_calls: 3 });
     // the master is published, as the deployed function did when every language was asked for
-    expect(h.db.rows('articles').find((r) => r.id === MASTER)!.status).toBe('published');
+    const master = h.db.rows('articles').find((r) => r.id === MASTER)!;
+    expect(master.status).toBe('published');
+    expect(String(master.published_at)).toMatch(/^2026-12-06/);
   });
 
   it('validation: no article_id -> 400; unknown article -> 404; no supported language -> 400', async () => {

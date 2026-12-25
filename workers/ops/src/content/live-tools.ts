@@ -3,13 +3,21 @@
 // the tool named in value.live, or its own switch on; and for a price at least one usable active row of
 // public_estimate_rules (rates.ts). Whatever cannot be read counts as not live.
 
+import { DRAWING_CHECK_FLAG } from '../../../../middleware/drawing-check/slugs';
 import { hasRatesFor, toolRateOfRow, type ToolRate } from '../../../../middleware/tools/rates';
 import { effectiveLive, NEEDS_RATES, TOOL_FLAGS, wantedTools, type ToolId } from '../../../../middleware/tools/slugs';
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
 import type { OpsEnv } from '../env';
+import type { LivePage } from './sitemap-xml';
 
-export async function liveTools(env: OpsEnv, db: Db): Promise<ToolId[]> {
+/** The calculators, then the free drawing check (roadmap WP 10.1), which has a flag of its own. */
+export async function liveTools(env: OpsEnv, db: Db): Promise<LivePage[]> {
+  const check: LivePage[] = (await readFlag(env, DRAWING_CHECK_FLAG)).enabled ? ['drawing-check'] : [];
+  return [...(await liveCalculators(env, db)), ...check];
+}
+
+async function liveCalculators(env: OpsEnv, db: Db): Promise<ToolId[]> {
   const flags = new Map(await Promise.all(TOOL_FLAGS.map(async (key) => [key, await readFlag(env, key)] as const)));
   const wanted = wantedTools({ on: (key) => flags.get(key)!.enabled, value: (key) => flags.get(key)!.value });
   let rates: ToolRate[] = [];

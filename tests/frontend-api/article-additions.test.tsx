@@ -46,6 +46,7 @@ async function open(head: string): Promise<{ page: HTMLElement; first: string }>
     createElement(Routes, null, createElement(Route, { path: '/:lang/blog/:slug', element: createElement(BlogPost) })))));
   const page = mounted.container;
   for (let i = 0; i < 500 && !page.querySelector('.article-cta'); i++) await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
+  for (let i = 0; i < 500 && row.translation_id === ARTICLE && !page.querySelector('.article-cta')!.textContent!.includes('Related services'); i++) await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
   await act(async () => { await flush(10); });
   seen.disconnect();
   return { page, first };
@@ -76,7 +77,10 @@ describe('below an article', () => {
     line.querySelector(`a[href="${toolPath('en', TOOL)}"]`)!.parentElement!.remove();
     expect(line.innerHTML).toBe(off);
     mounted!.unmount();
-    const chat = (await open(CHAT)).page;
+    const { page: chat, first } = await open(CHAT);
+    // the line with the related services is above the box as well
+    expect(first).toContain('Related services');
+    expect(chat.querySelector('.article-cta')!.outerHTML).toBe(first);
     chat.querySelector('.article-chat')!.remove();
     expect(chat.innerHTML).toBe(off);
   });
