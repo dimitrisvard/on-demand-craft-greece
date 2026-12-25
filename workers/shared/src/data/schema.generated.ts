@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0316_quote_outcomes+6a5ac787b485',
+  version: '0318_quote_choice+4c686c858155',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -1728,6 +1728,8 @@ export const SCHEMA: SchemaMeta = {
         { name: 'outcome_reason', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'last_event_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'offer_date', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'choice', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
       ],
     },
     rfq_files: {

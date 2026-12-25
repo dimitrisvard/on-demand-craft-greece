@@ -119,6 +119,13 @@ export const FLAG_REGISTRY = {
       { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
     ],
   },
+  'quote.options': {
+    group: 'sales',
+    label: 'Quotes with choices',
+    summary: 'A quote also gives prices for larger quantities and, with an express rule or your own price, express delivery; the customer picks on the portal.',
+    edit: true,
+    internal: true,
+  },
   'agent.post_order': {
     group: 'sales',
     label: 'Prepare the work after an order',

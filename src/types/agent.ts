@@ -11,6 +11,7 @@
 //   - Nothing here carries a raw approval token: the dashboard decides with run_id + token_sha256 as read under
 //     staff RLS.
 
+import { isLineOptionsEdit, type LineOptions, type LineOptionsEdit } from '../../workers/shared/src/business/quote-options';
 import type { LinePartnerCost, PartnerPrice } from '../../workers/shared/src/business/partner-cost';
 import { isIntakeRoute, type IntakeRoute } from '../../workers/shared/src/business/intake-routes';
 
@@ -79,6 +80,8 @@ export interface QuoteEdits {
   overrides?: Array<{ line_no: number; unit_price: number; note?: string }>;
   shipping?: number;
   drafts?: { subject?: string; body_text?: string };
+  /** Choices of single lines (roadmap WP 2.4). */
+  options?: LineOptionsEdit[];
   /** pricing.revision of the quote the editor showed. */
   revision?: number;
 }
@@ -248,7 +251,8 @@ function optional<T>(x: Obj, key: string, check: (v: unknown) => v is T): boolea
 const isNote = (x: unknown): x is string => isStr(x) && x.length <= NOTE_MAX;
 
 export function isQuoteEdits(x: unknown): x is QuoteEdits {
-  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'revision'])) return false;
+  if (!isObj(x) || !hasOnlyKeys(x, [], ['overrides', 'shipping', 'drafts', 'options', 'revision'])) return false;
+  if (has(x, 'options') && !(Array.isArray(x.options) && x.options.every(isLineOptionsEdit))) return false;
   if (has(x, 'overrides')) {
     if (!Array.isArray(x.overrides)) return false;
     for (const o of x.overrides) {
@@ -529,6 +533,7 @@ export interface FeatureFlagRow {
 /** One line of quote_workflows.pricing.lines (the deterministic calculator's output). */
 export interface QuotePricingLine {
   line_no: number;
+  part_id?: string | null;
   product_name?: string;
   description?: string;
   process?: string;
@@ -543,6 +548,8 @@ export interface QuotePricingLine {
   partner_cost?: LinePartnerCost;
   /** The price the margin rule makes of it (roadmap WP 4.2). */
   partner_price?: PartnerPrice;
+  /** Quantities and speeds the customer can choose from (roadmap WP 2.4). */
+  options?: LineOptions;
 }
 
 /** A past quote line like one of this quote. */
@@ -557,6 +564,7 @@ export interface SimilarQuoteHit {
 }
 
 export interface QuotePricing {
+  v?: number;
   currency?: string;
   lines?: QuotePricingLine[];
   manual_lines?: number[];
@@ -582,6 +590,7 @@ export interface QuoteWorkflowRow {
   total_amount?: number | string | null;
   currency?: string;
   quote_pdf_r2_key?: string | null;
+  offer_date?: string | null;
   drafts?: {
     subject?: string;
     body_text?: string;

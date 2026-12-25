@@ -18,6 +18,7 @@ export interface CustomerCatalogue {
   };
   password_reset: { subject: string; intro: string; action: string; button: string; outro: string };
   account_link: { subject: string; intro: string; action: string; next: string; button: string; outro: string };
+  quote_options: { choose: string };
   quote_reason: {
     price: string; delivery_time: string; went_elsewhere: string; project_stopped: string; title: string; answer: string;
     button: string; thanks_title: string; thanks: string; already: string; invalid_title: string; invalid: string; retry: string;

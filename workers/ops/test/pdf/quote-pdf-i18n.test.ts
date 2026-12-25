@@ -107,6 +107,20 @@ describe('offer PDF in 14 languages', () => {
       expect([...new Set(left)], `${lang}: English words left`).toEqual([]);
     });
 
+    it('the choices of a quote (roadmap WP 2.4): title, column labels, speeds and notes in full', async () => {
+      const option = (qty: number, speed: 'standard' | 'express', unit_price: number, days: number) => ({ qty, speed, unit_price, line_total: qty * unit_price, days });
+      const options = { minimum: 700, lines: [{ pos: 1, product_name: 'Bracket B-101', options: [option(20, 'standard', 8.5, 21), option(1000, 'standard', 1234.5, 21), option(20, 'express', 11, 7)] }] };
+      const text = await pdfText((await renderQuotePdf(input(lang, { options }))).bytes);
+      expect(text).not.toContain('\ufffd');
+      expect(text, 'a label or value was cut to fit').not.toContain('…');
+      const lines = text.split('\n');
+      for (const key of ['options_title', 'speed_standard', 'speed_express'] as const) expect(lines).toContain(t(key));
+      const flat = text.replace(/\s+/g, ' ');
+      expect(flat).toContain(t('options_note'));
+      expect(flat).toContain(t('options_min', { amount: '700.00' }));
+      expect(text).toMatch(/1.?234.?500[.,]00/);
+    });
+
     it('is deterministic per language', async () => {
       const a = await renderQuotePdf(input(lang));
       const b = await renderQuotePdf(input(lang));

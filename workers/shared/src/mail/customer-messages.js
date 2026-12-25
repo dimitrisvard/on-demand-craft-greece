@@ -6,6 +6,7 @@
 //   - workers/ops/src/data-plane/auth/mail.ts    password reset (password_reset) and account link (account_link)
 //   - workers/ops/src/outcomes/                  closing question of a quote: the four answers under the mail and the
 //                                                 page behind each answer link (quote_reason, roadmap WP 2.3)
+//   - workers/ops/src/mail-out/quote-send.ts     the sentence of a quote with choices (quote_options, roadmap WP 2.4)
 //   - api/emails.js (run by the site Worker)      contact-form auto-reply (contact_reply), quote sent from the
 //                                                 dashboard with the offer PDF (quote_sent), legacy confirmation
 //
@@ -78,6 +79,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       button: 'Confirm my e-mail address',
       outro: 'If you did not register, you can ignore this e-mail; nothing is linked until the link is opened.',
     },
+    quote_options: {
+      choose: 'The attached quotation lists more than one quantity or delivery time for some parts. You can choose in your Microns Hub account or tell us your choice in your reply.',
+    },
     quote_reason: {
       price: 'The price',
       delivery_time: 'The delivery time',
@@ -145,6 +149,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Poté si zvolíte heslo k účtu. Všechna ostatní přihlášení k účtu skončí a heslo zadané při registraci přestane platit.',
       button: 'Potvrdit mou e-mailovou adresu',
       outro: 'Pokud jste se neregistrovali, můžete tento e-mail ignorovat; dokud odkaz neotevřete, nic se nepropojí.',
+    },
+    quote_options: {
+      choose: 'Přiložená nabídka uvádí u některých dílů více množství nebo dodacích lhůt. Vybrat si můžete ve svém účtu Microns Hub nebo nám svou volbu sdělte v odpovědi.',
     },
     quote_reason: {
       price: 'Cena',
@@ -214,6 +221,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       button: 'Bekræft min e-mailadresse',
       outro: 'Hvis du ikke har oprettet en konto, kan du se bort fra denne e-mail; intet bliver knyttet sammen, før linket åbnes.',
     },
+    quote_options: {
+      choose: 'Det vedhæftede tilbud viser flere antal eller leveringstider for nogle emner. Du kan vælge på din Microns Hub-konto eller give os besked om dit valg i dit svar.',
+    },
     quote_reason: {
       price: 'Prisen',
       delivery_time: 'Leveringstiden',
@@ -281,6 +291,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Anschließend legen Sie das Passwort des Kontos fest. Alle anderen Anmeldungen des Kontos werden beendet, und das bei der Registrierung angegebene Passwort gilt nicht mehr.',
       button: 'E-Mail-Adresse bestätigen',
       outro: 'Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren; es wird nichts verknüpft, solange der Link nicht geöffnet wird.',
+    },
+    quote_options: {
+      choose: 'Das beigefügte Angebot nennt für einige Teile mehrere Mengen oder Lieferzeiten. Sie können in Ihrem Microns-Hub-Konto wählen oder uns Ihre Wahl in Ihrer Antwort mitteilen.',
     },
     quote_reason: {
       price: 'Der Preis',
@@ -350,6 +363,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       button: 'Confirmar mi dirección de correo',
       outro: 'Si no se ha registrado, puede ignorar este correo; no se vinculará nada hasta que se abra el enlace.',
     },
+    quote_options: {
+      choose: 'La oferta adjunta incluye varias cantidades o plazos de entrega para algunas piezas. Puede elegir en su cuenta de Microns Hub o indicarnos su elección en su respuesta.',
+    },
     quote_reason: {
       price: 'El precio',
       delivery_time: 'El plazo de entrega',
@@ -417,6 +433,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Sen jälkeen valitset tilin salasanan. Kaikki tilin muut kirjautumiset päättyvät, eikä rekisteröinnissä annettu salasana enää toimi.',
       button: 'Vahvista sähköpostiosoitteeni',
       outro: 'Jos et rekisteröitynyt, voit jättää tämän viestin huomiotta; mitään ei yhdistetä ennen kuin linkki avataan.',
+    },
+    quote_options: {
+      choose: 'Liitteenä olevassa tarjouksessa on joillekin osille useita määriä tai toimitusaikoja. Voit valita Microns Hub -tililläsi tai kertoa valintasi vastauksessasi.',
     },
     quote_reason: {
       price: 'Hinta',
@@ -486,6 +505,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       button: 'Confirmer mon adresse e-mail',
       outro: "Si vous ne vous êtes pas inscrit, ignorez cet e-mail ; rien n'est associé tant que le lien n'est pas ouvert.",
     },
+    quote_options: {
+      choose: 'L\'offre ci-jointe propose plusieurs quantités ou délais de livraison pour certaines pièces. Vous pouvez choisir dans votre compte Microns Hub ou nous indiquer votre choix dans votre réponse.',
+    },
     quote_reason: {
       price: 'Le prix',
       delivery_time: 'Le délai de livraison',
@@ -553,6 +575,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Ezután megadja a fiók jelszavát. A fiók minden más bejelentkezése megszűnik, és a regisztrációkor megadott jelszó többé nem érvényes.',
       button: 'E-mail-címem megerősítése',
       outro: 'Ha nem Ön regisztrált, hagyja figyelmen kívül ezt az e-mailt; amíg a linket nem nyitják meg, semmi sem kapcsolódik össze.',
+    },
+    quote_options: {
+      choose: 'A mellékelt ajánlat egyes alkatrészekhez több mennyiséget vagy szállítási határidőt tartalmaz. Választhat a Microns Hub-fiókjában, vagy megírhatja választását a válaszában.',
     },
     quote_reason: {
       price: 'Az ár',
@@ -622,6 +647,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       button: 'Conferma il mio indirizzo e-mail',
       outro: 'Se non si è registrato, può ignorare questa e-mail; nulla viene collegato finché il link non viene aperto.',
     },
+    quote_options: {
+      choose: 'L\'offerta allegata indica più quantità o tempi di consegna per alcuni pezzi. Può scegliere nel Suo account Microns Hub o comunicarci la Sua scelta nella risposta.',
+    },
     quote_reason: {
       price: 'Il prezzo',
       delivery_time: 'I tempi di consegna',
@@ -689,6 +717,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Deretter velger du passordet til kontoen. Alle andre innlogginger på kontoen avsluttes, og passordet du oppga ved registreringen, virker ikke lenger.',
       button: 'Bekreft e-postadressen min',
       outro: 'Hvis du ikke har registrert deg, kan du se bort fra denne e-posten; ingenting kobles sammen før lenken åpnes.',
+    },
+    quote_options: {
+      choose: 'Det vedlagte tilbudet viser flere antall eller leveringstider for noen deler. Du kan velge på Microns Hub-kontoen din eller gi oss beskjed om valget i svaret ditt.',
     },
     quote_reason: {
       price: 'Prisen',
@@ -758,6 +789,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       button: 'Mijn e-mailadres bevestigen',
       outro: 'Hebt u zich niet geregistreerd? Dan kunt u deze e-mail negeren; er wordt niets gekoppeld zolang de link niet wordt geopend.',
     },
+    quote_options: {
+      choose: 'De bijgevoegde offerte vermeldt voor sommige onderdelen meerdere aantallen of levertijden. U kunt kiezen in uw Microns Hub-account of ons uw keuze laten weten in uw antwoord.',
+    },
     quote_reason: {
       price: 'De prijs',
       delivery_time: 'De levertijd',
@@ -825,6 +859,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Następnie ustawią Państwo hasło do konta. Wszystkie inne sesje konta zostaną zakończone, a hasło podane przy rejestracji przestanie działać.',
       button: 'Potwierdź mój adres e-mail',
       outro: 'Jeśli to nie Państwo się rejestrowali, można zignorować tę wiadomość; nic nie zostanie powiązane, dopóki link nie zostanie otwarty.',
+    },
+    quote_options: {
+      choose: 'Załączona oferta zawiera dla niektórych części kilka ilości lub terminów dostawy. Wyboru można dokonać na koncie Microns Hub albo podać go w odpowiedzi.',
     },
     quote_reason: {
       price: 'Cena',
@@ -894,6 +931,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       button: 'Confirmar o meu endereço de e-mail',
       outro: 'Se não se registou, pode ignorar este e-mail; nada é associado enquanto a ligação não for aberta.',
     },
+    quote_options: {
+      choose: 'A proposta em anexo indica várias quantidades ou prazos de entrega para algumas peças. Pode escolher na sua conta Microns Hub ou indicar-nos a sua escolha na resposta.',
+    },
     quote_reason: {
       price: 'O preço',
       delivery_time: 'O prazo de entrega',
@@ -961,6 +1001,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Därefter väljer du kontots lösenord. Alla andra inloggningar på kontot avslutas och lösenordet som angavs vid registreringen fungerar inte längre.',
       button: 'Bekräfta min e-postadress',
       outro: 'Om du inte har registrerat dig kan du bortse från det här e-postmeddelandet; ingenting kopplas ihop förrän länken öppnas.',
+    },
+    quote_options: {
+      choose: 'Den bifogade offerten anger flera antal eller leveranstider för vissa detaljer. Du kan välja i ditt Microns Hub-konto eller meddela oss ditt val i svaret.',
     },
     quote_reason: {
       price: 'Priset',

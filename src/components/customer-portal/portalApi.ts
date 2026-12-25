@@ -1,7 +1,8 @@
 // Server calls of the customer portal (rebuild Phase 5). Accepting and declining are decided on the server
 // (quote_accept, quote_decline); the offer's dates come from my_quote_offer. The browser never writes a request's
-// status or prices, nor inserts orders.
+// status or prices, nor inserts orders. A choice (roadmap WP 2.4) is quantities and speeds; the server knows their prices.
 import { supabase } from '@/integrations/supabase/client';
+import type { QuoteChoice } from '../../../workers/shared/src/business/quote-options';
 import type { QuoteOffer } from './portalQuote';
 
 type RpcClient = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> };
@@ -34,8 +35,8 @@ export async function fetchQuoteOffers(rfqIds: string[], limit = 20): Promise<Re
   return out;
 }
 
-export async function acceptQuote(rfqId: string): Promise<{ orderId: string | null; poNumber: string | null }> {
-  const { data, error } = await client.rpc('quote_accept', { p_rfq_id: rfqId });
+export async function acceptQuote(rfqId: string, choice?: QuoteChoice): Promise<{ orderId: string | null; poNumber: string | null }> {
+  const { data, error } = await client.rpc('quote_accept', { p_rfq_id: rfqId, ...(choice ? { p_choice: choice } : {}) });
   if (error) throw new Error(error.message);
   const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | undefined;
   return { orderId: typeof row?.order_id === 'string' ? row.order_id : null, poNumber: typeof row?.po_number === 'string' ? row.po_number : null };

@@ -19,6 +19,7 @@
 //   - The status column has no CHECK; 'expired' is not stored, it follows from expires_at.
 
 import { CUSTOMER_LANGUAGES } from '../mail/customer-messages.js';
+import { PRICE_MAX } from './quote-options';
 
 /** The site languages and Greek. */
 export const PARTNER_LANGUAGES: readonly string[] = [...CUSTOMER_LANGUAGES, 'el'];
@@ -146,8 +147,7 @@ export function lineCostOf(line: { line_no: number; part_id: string | null; qty:
 
 /** Key of the pricing_rules row with the margin (process 'global'). */
 export const MARGIN_RULE = 'margin_on_partner_cost' as const;
-/** Highest unit price or amount of a quote. */
-export const PRICE_MAX = 10_000_000;
+export { PRICE_MAX };
 
 /** What a line costs the customer because of the partner's cost (stored on the pricing line, staff only). */
 export interface PartnerPrice {

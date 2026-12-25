@@ -14,11 +14,15 @@
 //   - Percentages: a margin entered in 'pct' (or '%') is divided by 100; one entered as 'fraction' is used as it is.
 //   - Two margins: margin_pct is added to the calculator's own cost (price = cost * (1 + margin)); margin_on_partner_cost
 //     is a share of the price (price = cost / (1 - margin), roadmap WP 4.2), process 'global' only, 0 to below 100 percent.
+//   - express_factor (roadmap WP 2.4): what express delivery costs, as a factor of the standard price (1.25) or a surcharge
+//     in percent (25 pct); never below 1. express_lead_days: its working days, fewer than the standard time. Without rows
+//     there is no express price and no express time.
 //   - rules_version = first 12 hex of the SHA-256 of the canonical JSON of the active rules (sorted by id) + '.v' +
 //     the highest version among them ('none' without rules).
 
 import { canonicalJson, sha256hex } from '../agents/ids';
 import { isMargin, MARGIN_RULE } from '../../../shared/src/business/partner-cost';
+import { isLeadDays, STANDARD_WORKING_DAYS } from '../../../shared/src/business/quote-options';
 import { recogniseMaterial } from './materials';
 import type { PricingRuleRow } from './types';
 
@@ -38,6 +42,8 @@ export type RuleKey =
   | typeof MARGIN_RULE
   | 'min_order_value'
   | 'shipping_flat'
+  | 'express_factor'
+  | 'express_lead_days'
   | `finish_${string}_per_m2`;
 
 /** Units accepted per key (normalised by normaliseUnit). */
@@ -56,6 +62,8 @@ const UNITS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   [MARGIN_RULE]: ['pct', '%', 'percent', 'fraction'],
   min_order_value: ['eur'],
   shipping_flat: ['eur'],
+  express_factor: ['factor', 'x', 'ratio', 'pct', '%', 'percent'],
+  express_lead_days: ['days', 'day', 'd', 'workingdays'],
   finish: ['eur/m2', 'eur/sqm'],
 });
 
@@ -112,6 +120,8 @@ export function ruleProblem(rule: PricingRuleRow): string | null {
     if (rule.process !== 'global') return `${rule.rule_key}: process must be global`;
     if (!isMargin(ruleValue(rule))) return `${rule.rule_key}: the margin must be below 100 percent`;
   }
+  if (rule.rule_key === 'express_factor' && ruleValue(rule) < 1) return `${rule.rule_key}: express must not cost less than standard`;
+  if (rule.rule_key === 'express_lead_days' && !isLeadDays(value)) return `${rule.rule_key}: must be a whole number of working days below ${STANDARD_WORKING_DAYS}`;
   return null;
 }
 
@@ -203,6 +213,7 @@ function compareRank(a: number[], b: number[]): number {
 export function ruleValue(rule: PricingRuleRow): number {
   const value = numberOf(rule.value) ?? 0;
   const unit = normaliseUnit(rule.unit);
+  if (rule.rule_key === 'express_factor') return ['pct', '%', 'percent'].includes(unit) ? 1 + value / 100 : value;
   return (rule.rule_key === 'margin_pct' || rule.rule_key === MARGIN_RULE) && unit !== 'fraction' ? value / 100 : value;
 }
 

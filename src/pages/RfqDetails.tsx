@@ -1,4 +1,6 @@
 import React, { useState, useEffect, Suspense, useRef, lazy } from 'react';
+import { choiceNet, choiceOf, offerWithChoices, OrderChoice } from '@/components/quotes/OrderChoice';
+import type { Picks, PortalRfq, QuoteOffer } from '@/components/customer-portal/portalQuote';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
@@ -115,6 +117,19 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const [isDeleteItemDialogOpen, setIsDeleteItemDialogOpen] = useState(false);
   const [isDeleteRfqDialogOpen, setIsDeleteRfqDialogOpen] = useState(false);
   const [isCreateOrderDialogOpen, setIsCreateOrderDialogOpen] = useState(false);
+  const [choiceOffer, setChoiceOffer] = useState<QuoteOffer | null | undefined>(undefined); // undefined: not read yet
+  const [orderPicks, setOrderPicks] = useState<Picks>({});
+  const choiceRfqId = isCreateOrderDialogOpen ? id : undefined;
+  useEffect(() => {
+    if (!choiceRfqId) return;
+    let current = true;
+    setOrderPicks({});
+    setChoiceOffer(undefined);
+    void offerWithChoices(choiceRfqId).then((o) => current && setChoiceOffer(o));
+    return () => {
+      current = false;
+    };
+  }, [choiceRfqId]);
   const [isCustomerAssignDialogOpen, setIsCustomerAssignDialogOpen] = useState(false);
   const [isDeletionError, setIsDeletionError] = useState(false);
   const [deletionErrorMessage, setDeletionErrorMessage] = useState('');
@@ -506,8 +521,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
     
     try {
       // Decided on the server (order_create_from_rfq): one order per request, PO number, items, delivery date from the
-      // request's lead-time choice, request approved.
-      const { data: created, error: createError } = await (supabase as any).rpc('order_create_from_rfq', { p_rfq_id: rfq.id });
+      // request's lead-time choice, request approved. A choice is quantities and speeds; the server has the prices.
+      const choice = choiceOf(choiceOffer, orderPicks);
+      const { data: created, error: createError } = await (supabase as any).rpc('order_create_from_rfq', { p_rfq_id: rfq.id, ...(choice ? { p_choice: choice } : {}) });
       if (createError) throw createError;
       const row = Array.isArray(created) ? created[0] : created;
       if (!row?.order_id) throw new Error('The order could not be created.');
@@ -536,7 +552,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
             newOrderTitle,
             startDate,
             dueDate.toISOString(),
-            rfq.total_amount,
+            choiceNet(rfq as unknown as PortalRfq, choiceOffer, orderPicks) ?? rfq.total_amount,
             'EUR'
           );
         } catch (notificationError) {
@@ -2392,6 +2408,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               <div className="grid gap-2">
                 <label className="text-sm text-mh-muted">Order ID will be auto-generated (PO-DDMMYYYY-N)</label>
               </div>
+              {choiceOffer && rfq && <OrderChoice rfq={rfq as unknown as PortalRfq} offer={choiceOffer} picks={orderPicks} onPick={(n, p) => setOrderPicks((s) => ({ ...s, [n]: p }))} money={(n) => formatCurrency(n, rfq.currency)} />}
               
               <div className="grid gap-2">
                 <label htmlFor="production_partner">Production Partner (Optional)</label>
@@ -2424,7 +2441,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               </Button>
               <Button 
                 onClick={handleCreateOrder}
-                disabled={isCreatingOrder}
+                disabled={isCreatingOrder || choiceOffer === undefined}
               >
                 {isCreatingOrder ? (
                   <>
