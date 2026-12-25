@@ -4,8 +4,9 @@
 //
 // drawing_check_begin
 //   - The run row is inserted only when every limit holds; its cost_cents is the reservation p_reserve_cents, the most
-//     the check can cost. The caller writes the real cost when the run is over; a crashed check keeps its reservation, so
-//     the monthly cap can be reached too early but never too late. The row in drawing_checks follows only with that run.
+//     a check is planned to cost, repeats included. The caller writes the real cost when the run is over; a crashed check keeps
+//     its reservation, so the monthly cap is normally reached too early, not too late. The text of a file is estimated before
+//     the call: only a file built to deceive that estimate can cost more, and then its real cost closes the month. The row in drawing_checks follows only with that run.
 //   - ip_day counts every check of the address on that UTC day, also one that was refused because of its file; day counts
 //     only checks that could cost money. One check at a time per file (BUSY_MS, for one whose Worker stopped).
 //   - A refused check changes nothing and names one reason.

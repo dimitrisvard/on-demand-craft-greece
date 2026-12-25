@@ -286,7 +286,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   cleans every read text and gives codes only; the sentences are in `middleware/drawing-check/i18n/`. A new point = its code in
   `MISSING_CODES` or `PRICE_CODES`, a rule with its source, one sentence in 14 languages and a drawing that plants it in `workers/ops/eval/drawing-check/drawings.ts`.
 - Read files with another prompt: `readFiles(ports, {files, prompt, meta})` in `workers/ops/src/rfq-suggest/read.ts` (`readDrawings` uses it).
-  How much text a PDF would cost: `pdfTextBytes()` in `ops/src/drawing-check/pdf-text-size.ts`.
+  How much text a PDF would cost: `pdfTextBytes()` in `ops/src/drawing-check/pdf-text-size.ts`. Before a PDF of an unknown visitor is opened:
+  `safeToOpen(bytes)` in `ops/src/pdf/guard.ts` (packed bombs); the mail intake and the drawing suggestion do not use it yet.
 - Tool pages with a flag of their own beside the calculators: `toolMenuLinks()` (`middleware/renderers/tools.ts`), `toolLinks(lang)` (`src/lib/tools.ts`),
   `liveTools()` (ops, sitemap). A file taken from a page to the quote form: `src/components/quote-form/drawingVisit.ts`.
 - SHA-256 as hex in every Worker: `sha256Hex()` in `workers/shared/src/sha256.ts`.
@@ -324,10 +325,15 @@ What visitors can see without a switch; newest last.
   (a grade, a thread, a scale), so a sentence, link or HTML on a drawing cannot reach the page, PDF or mail.
 - **Before a model call:** Turnstile (refuses without its secret), burst limit, kind and size by content, one running check per file, per visitor and
   day, per day, monthly cap (counts a reservation at the start), at most 5 pages, no password, amount of text. At the cap the page offers the quote form.
+- **After the review:** a PDF is scanned with limits before it is opened (a file of 2 KB could unpack to gigabytes in the Worker that also signs
+  people in). Text counts as often as it is drawn. The reservation covers all three calls the reader may make (about 59 cents instead of 18), so
+  the cap closes a little earlier; a file built to deceive the text estimate can still cost more, and its real cost then counts. "M8x20" is M8, not M8x2.
+  One view is enough for a turned part (new field `rotational` in the prompt). TiAl6V4, Alloy 718, DIN 2768 and similar spellings are known; the new
+  metal names also count in the fit rules (`isMetalName`), not in pricing. "Start over" in the quote form keeps the drawing.
 - **Deletion:** file, result and mail address after one day by the 10-minute job, also with the flag off; after a quote request the copy goes at
   the next run and the request has its own. A file that could not be deleted is tried again.
-- **Reading quality and cost per check: NOT MEASURED.** No model access here. The set has 26 own drawings with planted gaps; with a
-  simulated reader (patterns over the text) all 44 gaps are found, which proves the path and the rules, not the 90 % of the plan. Run
+- **Reading quality and cost per check: NOT MEASURED.** No model access here. The set has 31 own drawings, 5 of them complete ones in other usual spellings; with a
+  simulated reader (patterns over the text) all 44 planted gaps are found, which proves the path and the rules, not the 90 % of the plan. Run
   `npm run eval:drawings:live` (`workers/ops/eval/README.md`) and enter both figures here before switching on.
 - **Checked:** tests for limits, deletion through the job, orders on a drawing, off = unknown address, 14 languages. In Chromium at 390 px with the
   real page, both endpoints and SQLite: check, mail, quote request, deletion, cap, off (`screenshots/wp-10-1-*.png`); reader, Turnstile and mail were stubbed.

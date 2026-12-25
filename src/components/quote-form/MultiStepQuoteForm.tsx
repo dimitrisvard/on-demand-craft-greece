@@ -29,7 +29,7 @@ import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } f
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import NdaBox, { type NdaParty } from './NdaBox';
 import { acceptedNda } from './ndaVisit';
-import { checkedDrawing, checkTokenFor, dropCheckedDrawing } from './drawingVisit';
+import { checkedDrawing, checkTokenFor, dropCheckedDrawing, offerDrawingAgain } from './drawingVisit';
 import { QuoteSummary } from './QuoteSummary';
 import { buildSchemas, errorsFromYup, type StepKey } from './validation';
 import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
@@ -567,8 +567,9 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
     );
   }
 
-  const startOver = () => {
+  const startOver = (values: FormValues) => {
     clearDraft();
+    offerDrawingAgain(values.parts.flatMap((p) => p.files ?? []));
     setRestored(null);
     setCurrentStep(0);
     setFormKey((k) => k + 1);
@@ -656,7 +657,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
               {restored && currentStep === 0 && (
                 <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#BAE6FD] border-l-4 border-l-mh-info bg-[#F0F9FF] px-4 py-3 text-[15px] text-mh-slate">
                   <span>{t('mh_q_draft_restored', 'We restored your unfinished request. Files are not saved in a draft: please add them again.')}</span>
-                  <button type="button" onClick={startOver} className="mh-link min-h-[44px] bg-transparent">
+                  <button type="button" onClick={() => startOver(values)} className="mh-link min-h-[44px] bg-transparent">
                     {t('mh_q_start_over', 'Start over')}
                   </button>
                 </div>

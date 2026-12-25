@@ -25,6 +25,8 @@ import type { OpsEnv } from '../env';
 import type { ClockPort, EventsPort, JsonSchemaObject, LlmCall, LlmContent, LlmFailure, LlmPort, LlmResult, LlmUsage } from './index';
 
 export const MAX_TOKENS_CAP = 8192;
+/** Provider calls of one call(): the first, one with more tokens, one after an answer outside the schema. */
+export const MAX_CALLS = 3;
 
 /** Canonical form of the user content: the key of LLM fixtures (T1 and the T2 stub compute the same hash). */
 export function llmContentKey(user: readonly LlmContent[]): string {
@@ -242,7 +244,7 @@ export class AnthropicLlm implements LlmPort {
     let usage: LlmUsage | undefined;
     let raisedMaxTokens = false;
     let reasked = false;
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    for (let attempt = 1; attempt <= MAX_CALLS; attempt++) {
       const started = this.now();
       let sent: { data: ParsedResponse; logId?: string };
       try {

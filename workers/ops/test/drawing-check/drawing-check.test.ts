@@ -2,7 +2,8 @@
 // for the model: what is refused before anything is paid, the result, text on a drawing that gives orders, the mail,
 // the deletion after one day, and the hand-over to a quote request.
 
-import { PDFDocument } from 'pdf-lib';
+import { deflateSync } from 'node:zlib';
+import { PDFDocument, PDFName, PDFRawStream, type PDFRef } from 'pdf-lib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { drawingCheckText } from '../../../../middleware/drawing-check/i18n';
 import { LANGUAGES } from '../../../../middleware/types';
@@ -18,12 +19,14 @@ import { dispatcherTick } from '../../src/cron/dispatcher';
 import { cleanChecks } from '../../src/drawing-check/index';
 import { pdfTextBytes } from '../../src/drawing-check/pdf-text-size';
 import { renderCheckPdf } from '../../src/drawing-check/pdf';
-import { CHECK_PROMPT, checkSettings, RESERVE_CENTS, TEXT_MAX_BYTES } from '../../src/drawing-check/settings';
+import { CHECK_PROMPT, checkSettings, RESERVE_CENTS, TEXT_MAX_BYTES, UNANSWERED_CENTS } from '../../src/drawing-check/settings';
 import { handleDataPlane } from '../../src/data-plane/app';
 import type { DataPlaneEnv } from '../../src/data-plane/env';
 import { dbFromEnv } from '../../src/db/factory';
 import type { Db } from '../../src/db/postgrest';
 import type { OpsEnv } from '../../src/env';
+import { safeToOpen } from '../../src/pdf/guard';
+import { trimPdf } from '../../src/pdf/trim';
 import type { LlmCall, OutboundMail, Ports } from '../../src/ports/index';
 import { handleDrawingCheck } from '../../src/routes/drawing-check';
 import { FakeLimiter } from '../data-plane/auth/harness';
@@ -224,6 +227,92 @@ describe('refused before the model is asked', () => {
   });
 });
 
+describe('a file built to do harm', () => {
+  const ascii = (s: string) => new TextEncoder().encode(s);
+  const join = (...parts: Uint8Array[]) => Uint8Array.from(Buffer.concat(parts));
+  const object = (n: number, dict: string, body: Uint8Array) => join(ascii(`${n} 0 obj\n<<${dict}/Length ${body.byteLength}>>\nstream\n`), body, ascii('\nendstream\nendobj\n'));
+  const PAGE = '1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 9 9]>>\nendobj\n';
+  const file = (more: Uint8Array, page = PAGE) => join(ascii(`%PDF-1.7\n${page}`), more, ascii('trailer\n<</Root 1 0 R>>\n'));
+  const once = deflateSync(new Uint8Array(40_000_000));
+
+  it('a small file that unpacks to a huge one is refused before it is opened', async () => {
+    const stream = '/Type/ObjStm/N 1/First 4';
+    const bombs = {
+      flate: file(object(9, `${stream}/Filter/FlateDecode`, once)),
+      'packed twice': file(object(9, `${stream}/Filter[/FlateDecode/FlateDecode]`, deflateSync(once))),
+      'written with an escape': file(object(9, `/Type/Obj#53tm/N 1/First 4/Filter/Flate#44ecode`, once)),
+      'type behind a reference': file(join(ascii('8 0 obj\n/ObjStm\nendobj\n'), object(9, '/Type 8 0 R/N 1/First 4/Filter/FlateDecode', once))),
+      'a table of a billion entries': file(object(9, '/Type/XRef/Size 1000000000/W[0 0 0]/Root 1 0 R', new Uint8Array(1))),
+      'many small objects': file(object(9, `${stream}/Filter/FlateDecode`, deflateSync(ascii('9 0 ' + '[]'.repeat(400_000))))),
+      'many small objects, plain': file(ascii(`9 0 obj\n[${'0 '.repeat(400_000)}]\nendobj\n`)),
+      'streams without an end': file(ascii('9 0 obj<<>>stream\nendobj\n'.repeat(3_000))),
+    };
+    for (const [what, bytes] of Object.entries(bombs)) expect(await safeToOpen(bytes), what).toBe(false);
+    expect((await check(bombs['packed twice'])).json).toEqual({ error: 'unreadable' });
+    expect(calls).toHaveLength(0);
+    expect(bucket.objects.size).toBe(0);
+  });
+
+  it('a page tree with endless ways through it is unreadable', async () => {
+    const levels = Array.from({ length: 40 }, (_, i) => `${i + 10} 0 obj\n<</Type/Pages/Count 1/Kids[${i + 11} 0 R ${i + 11} 0 R]>>\nendobj\n`).join('');
+    const bytes = file(ascii(`${levels}50 0 obj\n<</Type/Page/MediaBox[0 0 9 9]>>\nendobj\n`), '1 0 obj\n<</Type/Catalog/Pages 10 0 R>>\nendobj\n');
+    expect(await trimPdf(bytes)).toEqual({ ok: false, reason: 'unreadable' });
+  });
+
+  it('ordinary files pass, with and without object streams, also one with a password', async () => {
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < 3; i++) doc.addPage().drawText('part');
+    for (const useObjectStreams of [true, false]) expect(await safeToOpen(await doc.save({ useObjectStreams }))).toBe(true);
+    // Object streams of an encrypted file cannot be unpacked; the visitor must read "password", not "unreadable".
+    const locked = file(join(object(9, '/Type/ObjStm/N 1/First 4/Filter/FlateDecode', ascii('locked')), ascii('trailer\n<</Root 1 0 R/Encrypt<</Filter/Standard>>>>\n')));
+    expect((await check(locked)).json).toEqual({ error: 'encrypted' });
+  });
+
+  /** One page with these contents; `more` adds resources. */
+  async function page(contents: string | Uint8Array, more: (doc: PDFDocument, stream: (body: string | Uint8Array, dict?: Record<string, unknown>) => PDFRef) => Record<string, unknown> = () => ({})): Promise<Uint8Array> {
+    const doc = await PDFDocument.create();
+    const p = doc.addPage();
+    const stream = (body: string | Uint8Array, dict: Record<string, unknown> = {}) => doc.context.register(doc.context.flateStream(body as Uint8Array, dict as never));
+    p.node.set(PDFName.of('Contents'), stream(contents));
+    p.node.set(PDFName.of('Resources'), doc.context.obj(more(doc, stream) as never));
+    return doc.save();
+  }
+  const TEXT = `BT (${'x'.repeat(1000)}) Tj ET`;
+
+  it('a form counts every time it is drawn, whatever its dictionary says', async () => {
+    const forms = (extra: Record<string, unknown>) => (_: PDFDocument, stream: (b: string, d?: Record<string, unknown>) => PDFRef) => {
+      const inner = stream(TEXT, { Type: 'XObject', Subtype: 'Form', ...extra });
+      return { XObject: { Inner: inner, Outer: stream('/Inner Do '.repeat(10), { Subtype: 'Form', Resources: { XObject: { Inner: inner } } }) } };
+    };
+    for (const extra of [{}, { Length1: 5 }, { N: 3 }, { CMapName: 'x' }, { Subtype: 'Other' }]) {
+      expect(await pdfTextBytes(await page('/Inner Do /In#6eer Do', forms(extra)), 1e9), JSON.stringify(extra)).toBe(1000);
+      expect(await pdfTextBytes(await page('q /Outer Do Q '.repeat(5), forms(extra)), 1e9), JSON.stringify(extra)).toBe(50_000);
+    }
+    const r = await check(await page('/Outer Do '.repeat(5), forms({ Length1: 5 })));
+    expect(r.json).toEqual({ error: 'unreadable' });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('counts replacement texts and fonts that make several letters of one sign, and refuses what cannot be counted', async () => {
+    expect(await pdfTextBytes(await page('/Span <</ActualText (12345)>> BDC EMC /Span /P1 BDC EMC', (doc) => ({ Properties: { P1: doc.context.obj({ ActualText: '1' }) } })), 1e9)).toBe(5);
+    const cmap = `/CIDInit /ProcSet findresource begin begincmap 1 beginbfchar <01> <${'0041'.repeat(50)}> endbfchar endcmap`;
+    expect(await pdfTextBytes(await page(TEXT, (_, stream) => ({ Font: { F1: { Type: 'Font', ToUnicode: stream(cmap) } } })), 1e9)).toBe(50_000);
+    expect(await pdfTextBytes(await page('', (_, stream) => ({ Pattern: { P1: stream(TEXT, { PatternType: 1 }) } })), 1e9)).toBe(Infinity);
+    expect(await pdfTextBytes(await page('', (_, stream) => ({ Pattern: { P1: stream('0 0 m 5 5 l S', { PatternType: 1 }) } })), 1e9)).toBe(0);
+    const unknown = await page('/X Do', (doc) => ({ XObject: { X: doc.context.register(PDFRawStream.of(doc.context.obj({ Subtype: 'Form', Filter: 'Unknown' }), ascii(TEXT))) } }));
+    expect(await pdfTextBytes(unknown, 1e9)).toBe(Infinity);
+    const ownForm = await PDFDocument.load(await page('/X Do', (doc) => { const ref = doc.context.nextRef(); doc.context.assign(ref, doc.context.flateStream('/X Do', { Subtype: 'Form', Resources: { XObject: { X: ref } } })); return { XObject: { X: ref } }; }));
+    expect(await pdfTextBytes(await ownForm.save(), 1e9)).toBe(Infinity);
+  });
+
+  it('an inline picture is no text, and text after it counts', async () => {
+    const lines = '10 20 m 30 40 l S\n'.repeat(5000);
+    const picture = join(ascii('q BI /W 8 /H 8 /BPC 8 /CS /G ID '), Uint8Array.from({ length: 64 }, () => 0x28), ascii('\nEI Q\n'));
+    expect(await pdfTextBytes(await page(join(picture, ascii(lines))), 1e9)).toBe(0);
+    expect(await pdfTextBytes(await page(join(picture, ascii(lines + TEXT + ' % (a comment)\n'))), 1e9)).toBe(1000);
+  });
+});
+
 describe('limits', () => {
   it('one running check per file; the same file again afterwards', async () => {
     const a = await begin({ hash: hex(900) });
@@ -261,14 +350,18 @@ describe('limits', () => {
     expect(checkSettings({})).toEqual({ ip_day: 5, day: 100, month_cents: 2000 });
     expect(checkSettings({ max_checks_per_ip_day: null, max_checks_per_day: 'x', max_cost_cents_per_month: -1 })).toEqual({ ip_day: 5, day: 100, month_cents: 2000 });
     expect(RESERVE_CENTS).toBeGreaterThan(1);
-    expect(RESERVE_CENTS).toBeLessThan(50);
+    // Three calls, two of them with twice the output.
+    expect(RESERVE_CENTS).toBeGreaterThan(2 * UNANSWERED_CENTS);
+    expect(RESERVE_CENTS).toBeLessThan(100);
   });
 
-  it('no answer of the provider: the reservation stays as the cost, the file is gone', async () => {
-    answer = async () => ({ ok: false, code: 'timeout', retryable: true, message: 'x' });
+  it.each([['the first call', undefined, 0], ['a repeat', usage, 1.1]])('no answer of the provider to %s: what that call can cost is booked on top, the file is gone', async (_, known, cents) => {
+    answer = async () => ({ ok: false, code: 'timeout', retryable: true, message: 'x', ...(known ? { usage: known } : {}) });
     const r = await check(await drawing());
     expect([r.status, r.json]).toEqual([503, { error: 'unavailable' }]);
-    expect(rows('SELECT status, cost_cents FROM agent_runs')).toEqual([{ status: 'failed', cost_cents: RESERVE_CENTS }]);
+    const [row] = rows('SELECT status, cost_cents FROM agent_runs') as Array<{ status: string; cost_cents: number }>;
+    expect(row.status).toBe('failed');
+    expect(row.cost_cents).toBeCloseTo(UNANSWERED_CENTS + cents, 3);
     expect(bucket.objects.size).toBe(0);
   });
 });

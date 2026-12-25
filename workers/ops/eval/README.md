@@ -31,7 +31,7 @@ same set; the PR states the numbers only.
 
 ## Free drawing check (roadmap WP 10.1)
 
-`eval/drawing-check/drawings.ts` makes 26 own drawings with known gaps and price points; `score.ts` compares.
+`eval/drawing-check/drawings.ts` makes 31 own drawings with known gaps and price points; `score.ts` compares.
 
 | Command (in `workers/ops`) | Reader | Network | What it says |
 |---|---|---|---|

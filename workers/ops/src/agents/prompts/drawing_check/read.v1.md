@@ -26,6 +26,7 @@ Answer with one JSON object that follows the schema. Most fields are objects {va
 - quantity: the number of pieces to make as written; 0 when it is not there. A drawing number, an item number or "4x" beside a hole is not a quantity.
 - revision: the revision letter or number in the title block or the revision table ("B", "02").
 - views: how many views of the part are drawn, sections included, details and isometric pictures not.
+- rotational: true when the part is a turned part: its whole outside is round about one axis (a shaft, pin, bushing, ring or disc, usually with a centre line and Ø dimensions), so that one view with Ø dimensions shows all of it; false when it has a keyway, flats, cross holes or a hole pattern, and for every other part.
 - thickness_mm: the thickness of a sheet or plate part when it is written ("t=2").
 - holes: holes whose diameter and depth are both known, the deepest in proportion first, at most five. For a through hole use the thickness of the material there when it is dimensioned; leave out holes whose depth is not known.
 - inside_radii: radii of inside vertical corners of pockets and slots, the smallest first, at most five; pocket_depth_mm: the depth of that pocket, 0 when it is not known. Bend radii of sheet metal and outside radii do not belong here.

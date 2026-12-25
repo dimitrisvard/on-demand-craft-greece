@@ -13,7 +13,9 @@
 //   - The token is random (32 bytes), only its hash is stored. The object name is random as well and has nothing to do
 //     with the token. Nothing lists checks.
 //   - A file that cannot be read costs nothing: its reservation is released and the file is deleted at once.
-//   - No answer of the provider (timeout): the reservation stays as the cost, because the call may have been billed.
+//   - A PDF is opened only after safeToOpen() (../pdf/guard.ts): this route is public and shares its memory with sign-in and quotes.
+//   - No answer of the provider (timeout): the call may have been billed, so the most it can cost is booked, on top of what
+//     earlier calls of the same check cost.
 //   - agent_runs keeps counts only, never a value of the drawing. Log lines carry ids and codes only.
 
 import type { CheckError, CheckKind, CheckResult } from '../../../shared/src/business/drawing-check';
@@ -32,12 +34,13 @@ import { hasConsent, recordConsent } from '../business/records';
 import { DEFAULT_NOTIFY_TO, escapeHtml, NOTIFY_FROM, SITE_ORIGIN } from '../data-plane/rfq-notify';
 import type { Db, Row } from '../db/postgrest';
 import { LOG_PREFIX, type OpsEnv } from '../env';
+import { safeToOpen } from '../pdf/guard';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
 import type { OutboundMail, Ports } from '../ports/index';
 import { MAX_IMAGE_BASE64, readFiles } from '../rfq-suggest/read';
 import { renderCheckPdf } from './pdf';
 import { pdfTextBytes } from './pdf-text-size';
-import { CHECK_AGENT, CHECK_PROMPT, RESERVE_CENTS, TEXT_MAX_BYTES, type CheckSettings } from './settings';
+import { CHECK_AGENT, CHECK_PROMPT, RESERVE_CENTS, TEXT_MAX_BYTES, UNANSWERED_CENTS, type CheckSettings } from './settings';
 
 registerPromptSource(CHECK_PROMPT, readPrompt, readSchema as Record<string, unknown>);
 
@@ -114,6 +117,7 @@ export async function readCheck(env: OpsEnv, ports: CheckPorts, bucket: CheckBuc
   let bytes = new Uint8Array(await new Response(object.body).arrayBuffer());
   let pages = 1;
   if (row.kind === 'pdf') {
+    if (!(await safeToOpen(bytes))) return refuse('unreadable');
     const pdf = await trimPdf(bytes, CHECK_MAX_PAGES);
     if (!pdf.ok) return refuse(pdf.reason);
     if (pdf.total_pages > CHECK_MAX_PAGES) return refuse('too_many_pages');
@@ -137,8 +141,9 @@ export async function readCheck(env: OpsEnv, ports: CheckPorts, bucket: CheckBuc
   if (r.status === 'nothing_readable') return refuse('unreadable');
   if (r.status === 'failed') {
     const f = r.failure;
-    const maybeBilled = !f.usage && (f.code === 'timeout' || f.code === 'provider_5xx');
-    await finish(ports, bucket, row, { check: 'failed', error: f.code, usage: f.usage ? addUsage(EMPTY_USAGE, f.usage, 'read') : maybeBilled ? { ...EMPTY_USAGE, cost_usd: RESERVE_CENTS / 100 } : EMPTY_USAGE });
+    const known = f.usage ? addUsage(EMPTY_USAGE, f.usage, 'read') : EMPTY_USAGE;
+    const maybeBilled = f.code === 'timeout' || f.code === 'provider_5xx';
+    await finish(ports, bucket, row, { check: 'failed', error: f.code, usage: maybeBilled ? { ...known, cost_usd: known.cost_usd + UNANSWERED_CENTS / 100 } : known });
     return { ok: false, error: 'unavailable' };
   }
   const result = checkResult(r.reading);

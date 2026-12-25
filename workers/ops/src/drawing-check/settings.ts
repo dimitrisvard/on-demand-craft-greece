@@ -3,8 +3,9 @@
 //
 // Rules
 //   - The limits fail closed: a value that is missing, null or no number is the default below, never "no limit".
-//   - RESERVE_CENTS is the most one check is planned to cost; rpc drawing_check_begin counts it before the call and the real cost
-//     replaces it. A page is billed as one picture (at most PAGE_TOKENS visual tokens, platform.claude.com/docs/en/
+//   - RESERVE_CENTS is the most one check is planned to cost, with every repeat the reading service may make (src/ports/llm.ts);
+//     rpc drawing_check_begin counts it before the call and the real cost replaces it. UNANSWERED_CENTS is the most one
+//     single call can cost: booked for a call that got no answer. A page is billed as one picture (at most PAGE_TOKENS visual tokens, platform.claude.com/docs/en/
 //     build-with-claude/vision, read 2026-12-25) plus its text; the text is counted before the call (./pdf-text-size.ts).
 
 import { CHECK_MAX_PAGES } from '../../../shared/src/business/drawing-check';
@@ -12,6 +13,7 @@ import { CAP_FIELD, FLAG_REGISTRY } from '../../../shared/src/flags/registry';
 import { LLM_ROUTES } from '../agents/gateway';
 import { costCents, llmCostUsd } from '../agents/prices';
 import { PROMPTS, type PromptId } from '../agents/prompts/registry';
+import { MAX_CALLS, MAX_TOKENS_CAP } from '../ports/llm';
 
 export const CHECK_FLAG = 'site.drawing_check' as const;
 export const CHECK_AGENT = 'drawing_check' as const;
@@ -27,11 +29,18 @@ export const TEXT_MAX_BYTES = 40_000;
 /** The prompt, the schema and the frame of the message, rounded up. */
 const FRAME_TOKENS = 8_000;
 
-const usd = llmCostUsd(LLM_ROUTES.extract.model, {
-  input_tokens: CHECK_MAX_PAGES * PAGE_TOKENS + TEXT_MAX_BYTES, cache_creation_input_tokens: FRAME_TOKENS, cache_read_input_tokens: 0, output_tokens: PROMPTS[CHECK_PROMPT].max_tokens,
-});
+const FIRST_OUTPUT = PROMPTS[CHECK_PROMPT].max_tokens;
+/** A repeat may write twice as much. */
+const REPEAT_OUTPUT = Math.min(2 * FIRST_OUTPUT, MAX_TOKENS_CAP);
 /** NaN when a price is missing: every check is then refused by rpc drawing_check_begin. */
-export const RESERVE_CENTS = usd === null ? NaN : costCents(usd);
+const callCents = (output_tokens: number): number => {
+  const usd = llmCostUsd(LLM_ROUTES.extract.model, {
+    input_tokens: CHECK_MAX_PAGES * PAGE_TOKENS + TEXT_MAX_BYTES, cache_creation_input_tokens: FRAME_TOKENS, cache_read_input_tokens: 0, output_tokens,
+  });
+  return usd === null ? NaN : costCents(usd);
+};
+export const UNANSWERED_CENTS = callCents(REPEAT_OUTPUT);
+export const RESERVE_CENTS = callCents(FIRST_OUTPUT) + (MAX_CALLS - 1) * UNANSWERED_CENTS;
 
 export interface CheckSettings {
   ip_day: number;

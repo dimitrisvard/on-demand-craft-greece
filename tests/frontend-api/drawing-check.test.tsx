@@ -13,7 +13,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
 vi.mock('@/pages/NotFound', () => ({ default: () => createElement('p', { id: 'nf' }, 'not found') }));
 
 import DrawingPrefill from '@/components/quote-form/DrawingPrefill';
-import { checkedDrawing, checkTokenFor, dropCheckedDrawing } from '@/components/quote-form/drawingVisit';
+import { checkedDrawing, checkTokenFor, dropCheckedDrawing, offerDrawingAgain } from '@/components/quote-form/drawingVisit';
 import { gradeFromText, materialsForProcess } from '@/components/quote-form/quoteOptions';
 import type { FormValues } from '@/components/quote-form/types';
 import { resetSiteFlags } from '@/lib/siteFlags';
@@ -139,6 +139,17 @@ describe('the hand-over', () => {
     expect(parts[0].materialSubtype).toBeTruthy();
     expect([checkTokenFor([file]), checkTokenFor([drawing()]), checkedDrawing()]).toEqual([ANSWER.token, null, null]);
     await form.unmount();
+    // "Start over": the drawing goes into the empty form again, unless the visitor had taken it out.
+    offerDrawingAgain([drawing()]);
+    expect(checkedDrawing()).toBeNull();
+    offerDrawingAgain([file]);
+    parts = [];
+    const again = await render(createElement(Formik as never, { initialValues: { parts: [] }, onSubmit: () => undefined } as never, createElement('div', null, createElement(DrawingPrefill), createElement(Spy))));
+    await settle();
+    expect(parts).toHaveLength(1);
+    expect(parts[0]).toMatchObject({ files: [file], quantity: 12 });
+    expect(checkTokenFor([file])).toBe(ANSWER.token);
+    await again.unmount();
   });
 
   it('a listed grade is found by its whole designation only', () => {

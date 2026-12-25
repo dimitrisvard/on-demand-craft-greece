@@ -6,7 +6,8 @@
 // Rules
 //   - Text on a drawing is untrusted. No text is passed on as it was read: every value is rebuilt from the parts that
 //     have a known form (a material designation, "ISO 2768-m", "M6", "Ra 1.6", a scale, a number). What has no known form
-//     is dropped and becomes "please check". So a sentence on a drawing cannot appear on the page, in the PDF or a mail.
+//     is dropped and becomes "please check". So a sentence or an address on a drawing cannot appear on the page, in the PDF
+//     or a mail.
 //   - Confidence below SURE never says "missing" or "raises the price", only "please check" (state 'check').
 //   - A price rule names a general engineering fact with its source. No capability, tolerance or price of Microns Hub is
 //     in here, and none may be added. The numbers below decide only when a sentence with "may" is shown.
@@ -28,6 +29,7 @@ import type { CheckPrefill, CheckResult, MissingCode, Point, PointState, PriceCo
 import { COATINGS } from './drawing-check';
 import { isMetalName, recogniseMaterial } from './material-names';
 import { PLASTIC } from './request-facts';
+import { hasWebAddress } from './web-address';
 
 /** From this confidence on a reading counts. */
 export const SURE = 0.7;
@@ -60,6 +62,8 @@ export interface CheckReading {
   quantity: Read<number>;
   revision: Read<string>;
   views: Read<number>;
+  /** A turned part without keyway, flats or cross holes: one view shows all of it. */
+  rotational: Read<boolean>;
   thickness_mm: Read<number>;
   holes: Array<{ diameter_mm: number; depth_mm: number; confidence: number }>;
   inside_radii: Array<{ radius_mm: number; pocket_depth_mm: number; confidence: number }>;
@@ -76,40 +80,71 @@ const list = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]).filter((x) =
 /** Up to three decimals, no trailing zeros. */
 const plain = (n: number): string => String(Math.round(n * 1000) / 1000);
 
-const MATERIAL_WORDS = /^(en|aw|din|aisi|astm|ti|al|cu|ss|gr|grade|gf\d{2}|t\d{1,4})$/i;
-/** A designation: letters and digits with at least one digit, no long run of digits (a phone or article number). */
-const DESIGNATION = /^(?=.*\d)(?!.*\d{6})[A-Za-z0-9][A-Za-z0-9.,+/()-]{0,19}$/;
+const MATERIAL_WORDS = /^(en|aw|din|aisi|astm|sae|jis|sus|uns|alloy|ti|al|cu|ss|gr|grade|ph|gf\d{2}|t\d{1,4})$/i;
+/** A designation: letters and digits with at least one digit, no long run of digits (a phone or article number) and no word. */
+const DESIGNATION = /^(?=.*\d)(?!.*\d{6})(?!.*[A-Za-z]{4})[A-Za-z0-9][A-Za-z0-9.,+/()-]{0,19}$/;
+/** Rubbers and laminates; the plastics are in request-facts.ts. */
+const OTHER_MATERIAL = /\b(epdm|nbr|hnbr|fkm|viton|silicone|neoprene|fr-?4|g-?1[01]|hgw ?\d{4}|pertinax|tufnol|gfrp|cfrp|gfk|cfk)\b/i;
+const namesMaterial = (text: string): boolean => isMetalName(text) || PLASTIC.test(text) || OTHER_MATERIAL.test(text);
+
+/** A word that names a material and nothing else: no address, and each longer run of letters in it is a name of its own. */
+function isMaterialWord(word: string): boolean {
+  if (word.length > 24 || !/^[\p{L}\p{N}.,+/()-]+$/u.test(word) || !namesMaterial(word)) return false;
+  return word.split(/[^\p{L}\p{N}]+/u).every((piece) => !/^\p{L}{5,}$/u.test(piece) || namesMaterial(piece));
+}
+/** Also what no list of endings knows: letters after a dot ("name.anything"), four numbers with dots. */
+const isAddress = (word: string): boolean => hasWebAddress(word) || /\.\p{L}{2,}/u.test(word) || /\d+\.\d+\.\d+\.\d+/.test(word);
 
 /** The words of a material text that name a material, else ''. */
 export function materialOf(value: string): string {
-  if (!isMetalName(value) && !PLASTIC.test(value)) return '';
+  if (!namesMaterial(value)) return '';
   const kept: string[] = [];
   for (const raw of str(value).split(/[\s;|]+/)) {
     const word = raw.replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N})]+$/gu, '');
-    const names = word.length <= 24 && /^[\p{L}\p{N}.,+/()-]+$/u.test(word) && !/[./]\p{L}{2,}$/u.test(word) && (isMetalName(word) || PLASTIC.test(word));
-    if (names || MATERIAL_WORDS.test(word) || (DESIGNATION.test(word) && !/[./][A-Za-z]{2,}/.test(word))) kept.push(word);
+    if (!isAddress(raw) && (isMaterialWord(word) || MATERIAL_WORDS.test(word) || DESIGNATION.test(word))) kept.push(word);
     else if (kept.length > 0) break;
     if (kept.length === 5) break;
   }
   const text = kept.join(' ').slice(0, 40).trim();
-  return isMetalName(text) || PLASTIC.test(text) ? text : '';
+  return namesMaterial(text) && !hasWebAddress(text) ? text : '';
 }
 
 export function generalToleranceOf(value: string): string {
   const v = str(value);
-  const iso = /\b(?:DIN\s*)?(?:EN\s*)?(ISO)\s*(2768|13920|22081|8062|9013|20457)(?:-(\d))?\s*[-– ]?\s*([A-Za-z]{1,2}\d{0,2})?(?![A-Za-z])/i.exec(v);
-  if (iso) return `ISO ${iso[2]}${iso[3] ? `-${iso[3]}` : ''}${iso[4] ? `${iso[3] ? ' ' : '-'}${iso[4]}` : ''}`;
+  // "DIN 2768", "EN 22768" and a bare "2768-mK" are the usual ways to write ISO 2768.
+  const iso = /(?:\b(?:ISO|DIN|EN)[\s-]*2?|\b(?=2768\s*-?\s*[fmcv][HKL]?\b))(2768|13920|22081|8062|9013|20457)(?:\s*-?\s*(\d)(?!\d))?\s*[-– ]?\s*([A-Za-z]{1,2}\d{0,2})?(?![A-Za-z])/i.exec(v);
+  if (iso) return `ISO ${iso[1]}${iso[2] ? `-${iso[2]}` : ''}${iso[3] ? `${iso[2] ? ' ' : '-'}${iso[3]}` : ''}`;
   const din = /\bDIN\s*(7168|6930|1685|16742)(?:\s*[-– ]\s*([A-Za-z]{1,2}\d{0,2}))?(?![A-Za-z])/i.exec(v);
   if (din) return `DIN ${din[1]}${din[2] ? `-${din[2]}` : ''}`;
   if (/\bASME\s*Y\s*14\.5/i.test(v)) return 'ASME Y14.5';
-  const pm = /(?:±|\+\s*\/\s*-)\s*(\d{1,2}(?:[.,]\d{1,3})?)/.exec(v);
+  const pm = /(?:±|\+\s*\/?\s*-)\s*(\d{0,2}[.,]\d{1,4}|\d{1,2})(?![\d°]|[.,]\d|\s*°)/.exec(v);
   return pm ? `±${pm[1]}` : '';
 }
 
-const THREAD = /^(?:M\s?\d{1,3}(?:[.,]\d)?(?:\s?[x×]\s?\d(?:[.,]\d{1,2})?)?(?:\s?[x×]\s?\d{1,3})?(?:\s?-?\s?\d[GgHhEeFf](?:\d[GgHhEeFf])?)?|(?:G|R|Rc|Rp)\s?\d{0,2}(?:\s?\d?\/\d{1,2})?|Tr\s?\d{1,3}\s?[x×]\s?\d{1,2}|(?:\d{1,2}|#\d{1,2}|\d{1,2}\/\d{1,2})(?:"|\s)?-?\s?\d{1,2}\s?(?:UNC|UNF|UNEF|NPT|BSP))/i;
+/** Pitch of the coarse thread per diameter in mm (ISO 261). No thread of that diameter has a larger one. */
+const COARSE_PITCH: Readonly<Record<string, number>> = {
+  1: 0.25, 1.2: 0.25, 1.4: 0.3, 1.6: 0.35, 1.8: 0.35, 2: 0.4, 2.5: 0.45, 3: 0.5, 3.5: 0.6, 4: 0.7, 5: 0.8, 6: 1, 7: 1, 8: 1.25, 9: 1.25, 10: 1.5, 11: 1.5, 12: 1.75,
+  14: 2, 16: 2, 18: 2.5, 20: 2.5, 22: 2.5, 24: 3, 27: 3, 30: 3.5, 33: 3.5, 36: 4, 39: 4, 42: 4.5, 45: 4.5, 48: 5, 52: 5, 56: 5.5, 60: 5.5, 64: 6,
+};
+const PITCHES: readonly number[] = [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.75, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6];
+const METRIC = /^M\s?(\d{1,3}(?:[.,]\d)?)(?![\d.,])(?:\s?[x×*]\s?(\d+(?:[.,]\d+)?|[.,]\d+)(?![\d.,]))?(.*)$/i;
+const THREAD = /^(?:(?:G|R|Rc|Rp)\s?(?:\d{1,2}\s)?\d{1,2}(?:\/\d{1,2})?|Tr\s?\d{1,3}\s?[x×]\s?\d{1,2}|(?:\d[\s-])?(?:#?\d{1,2}|\d{1,2}\/\d{1,2})(?:"|\s)?-?\s?\d{1,2}\s?(?:UNC|UNF|UNEF|NPT|BSP)|(?:\d\s)?\d{1,2}(?:\/\d{1,2})?"?\s?-?(?:NPT|BSP))(?![\d.,/])/i;
+/** "4x M6", "2 x 1/4-20 UNC", "4-M6": how often a thread is there is no part of its name. */
+const COUNT = /^\(?\d{1,3}\s?(?:[x×*]\s?\)?\s?(?=[MGRT#\d])|-\s?(?=[MGT]))/i;
+const decimal = (s: string): number => Number(s.replace(',', '.'));
+
+/** The designation without count, length and depth: "4x M8x1x20 - 6H" is M8x1-6H, "M8x20" is M8. */
 export function threadOf(value: string): string {
-  const m = THREAD.exec(str(value));
-  return m && /\d/.test(m[0]) ? m[0].trim() : '';
+  const v = str(value).replace(COUNT, '');
+  const m = METRIC.exec(v);
+  if (!m) return THREAD.exec(v)?.[0].trim() ?? '';
+  const diameter = decimal(m[1]);
+  if (diameter < 1) return '';
+  const pitch = m[2] === undefined ? 0 : decimal(m[2]);
+  // Any other number after the x is the length.
+  const isPitch = PITCHES.includes(pitch) && pitch <= (COARSE_PITCH[diameter] ?? Math.min(6, diameter / 6));
+  const fit = /(?:^|[\s-])(\d[GHEF](?:\d[GHEF])?)(?![A-Z\d])/i.exec(m[3]);
+  return `M${m[1]}${isPitch ? `x${m[2]}` : ''}${fit ? `-${fit[1]}` : ''}`;
 }
 
 export function surfaceOf(value: string): string {
@@ -130,7 +165,7 @@ const revisionOf = (value: string): string => {
 };
 
 /** Titanium, nickel and cobalt alloys (ISO 513 group S), tungsten and steels sold hardened (group H). */
-const HARD_TO_CUT = /inconel|incoloy|hastelloy|monel|nimonic|waspaloy|stellite|tungsten|wolfram|hardox|toolox|\b(ti|titan\w*)\b|ti-?6al|\b3\.7\d{3}\b|\b2\.4[6-9]\d{2}\b/i;
+const HARD_TO_CUT = /inconel|\balloy ?(400|[678]\d{2})\b|\bni(cr|mo|cu)\d|\bcocr|\bta6v|ti-?al-?\d|incoloy|hastelloy|monel|nimonic|waspaloy|stellite|tungsten|wolfram|hardox|toolox|\b(ti|titan\w*)\b|ti-?6al|\b3\.7\d{3}\b|\b2\.4[6-9]\d{2}\b/i;
 
 const stateOf = (confidence: unknown): PointState => (clamp01(confidence) >= SURE ? 'sure' : 'check');
 /** Several findings of one rule: sure when one of them is. */
@@ -209,8 +244,13 @@ export function checkResult(x: CheckReading): CheckResult {
   if (thick) prefill.thickness_mm = Math.round(thickness * 1000) / 1000;
   const views = Math.round(num(x.views?.value, 60));
   if (views > 0) show('views', { text: String(views) }, stateOf(x.views.confidence));
-  // One view is enough for a flat part whose thickness is written.
-  if (views < 2 && !thick) missing.push({ code: 'views', state: stateOf(x.views?.confidence) });
+  // One view is enough for a flat part whose thickness is written, and for a turned part (diameter signs show the rest).
+  // Not sure whether it is turned: "please check".
+  const turned = x.rotational?.value === true && views === 1;
+  const turnedState = stateOf(x.rotational?.confidence);
+  if (views < 2 && !thick && !(turned && turnedState === 'sure')) {
+    missing.push({ code: 'views', state: turned || (views === 1 && turnedState === 'check') ? 'check' : stateOf(x.views?.confidence) });
+  }
 
   const deep = any(list<CheckReading['holes'][number]>(x.holes).filter((h) => num(h.diameter_mm, 1e4) > 0 && num(h.depth_mm, 1e5) >= DEEP_HOLE_RATIO * h.diameter_mm).map((h) => stateOf(h.confidence)));
   if (deep) price.push({ code: 'deep_hole', state: deep });

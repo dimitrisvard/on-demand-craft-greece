@@ -31,7 +31,7 @@ export async function simulatedReading(pdf: Uint8Array): Promise<CheckReading> {
     return lines.includes(name) && !['SCALE', 'QUANTITY', 'REVISION', 'ISO E', 'ISO A'].includes(next) ? next : '';
   };
   const views = lines.filter((l) => / VIEW$/.test(l));
-  const threads = lines.filter((l) => /^(M\d|THREAD\b|\d\/\d-\d+ UNC)/.test(l)).map((l) => ({
+  const threads = lines.filter((l) => /^((?:\d+x )?M\d|THREAD\b|\d\/\d-\d+ UNC)/.test(l)).map((l) => ({
     designation: l.startsWith('THREAD') ? '' : l.split(' x ')[0], depth_shown: /DEEP|THRU/.test(l), confidence: 0.9,
   }));
   const pm = Number(find(/±(\d+\.\d+)$/m));
@@ -52,6 +52,8 @@ export async function simulatedReading(pdf: Uint8Array): Promise<CheckReading> {
     quantity: seen(Number(/^(\d+) PCS$/.exec(cell('QUANTITY'))?.[1] ?? 0)),
     revision: seen(cell('REVISION')),
     views: seen(views.length),
+    // The first note of a shaft is its bare diameter; holes say THRU or DEEP.
+    rotational: seen(/^Ø[\d.]+(?: ±[\d.]+| [hH]\d)?$/m.test(all)),
     thickness_mm: seen(Number(find(/t = ([\d.]+) mm/))),
     holes,
     inside_radii: pocket ? [{ radius_mm: Number(pocket[2]), pocket_depth_mm: Number(pocket[1]), confidence: 0.9 }] : [],

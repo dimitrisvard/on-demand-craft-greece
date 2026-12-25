@@ -1,5 +1,5 @@
 // The drawing a visitor takes from the free drawing check to the quote form (roadmap WP 10.1): in memory only, so a page
-// load ends it. Set by src/pages/DrawingCheckPage.tsx, put into the form once by DrawingPrefill; the token goes with
+// load ends it. Set by src/pages/DrawingCheckPage.tsx, put into the form once by DrawingPrefill (again after "Start over"); the token goes with
 // the request while that file is still part of it.
 import type { CheckPrefill } from '../../../workers/shared/src/business/drawing-check';
 
@@ -28,6 +28,11 @@ export function takeCheckedDrawing(): CheckedDrawing | null {
   const d = checkedDrawing();
   added = true;
   return d;
+}
+
+/** The form starts again and loses its files: a drawing that was in it is added once more. One the visitor took out stays out. */
+export function offerDrawingAgain(files: readonly File[]): void {
+  if (visit && files.includes(visit.file)) added = false;
 }
 
 export const checkTokenFor = (files: readonly File[]): string | null => (visit?.check && files.includes(visit.file) ? visit.check.token : null);
