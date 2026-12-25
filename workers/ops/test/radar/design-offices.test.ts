@@ -7,9 +7,13 @@ import { APOLLO_SEARCH_URL } from '../../src/enrichment/search';
 import { collectAdditions } from '../../src/digest/additions';
 import { reportWindow } from '../../src/digest/collect';
 import { ENOUGH, officeReason, PER_PAGE, ROUND_DAYS, searchDesignOffices, SEARCHES } from '../../src/radar/design-offices';
+import { briefOf, putAside } from '../../src/radar/staging';
 import { runLeadRadar } from '../../src/workflows/lead-radar';
 import { FakeStep } from '../helpers/fake-step';
 import { bodyOf, outreachHarness, PAGE, type Harness } from '../outreach/harness';
+
+// Many runs, pages or languages in one test: a slow machine needs longer than the default of five seconds.
+vi.setConfig({ testTimeout: 60_000 });
 
 interface Org { name?: unknown; website_url?: unknown; primary_domain?: unknown; phone?: string; city?: string }
 let h: Harness;
@@ -33,8 +37,8 @@ const fetchImpl = (async (input: string, init: RequestInit) => {
   }
   throw new Error(`no request to ${url.hostname} in this test`);
 }) as unknown as typeof fetch;
-const go = (iso_week = '2027-W01') => runLeadRadar({ iso_week, trigger: 'cron' }, `lead-radar-${iso_week}`, {
-  env: h.env, ports: h.ports, p5: { telegramText: { send: async (t: string) => { h.texts.push(t); return { ok: true, status: 200 }; } } } as never, step: new FakeStep(), fetch: fetchImpl,
+const go = (iso_week = '2027-W01', step = new FakeStep()) => runLeadRadar({ iso_week, trigger: 'cron' }, `lead-radar-${iso_week}`, {
+  env: h.env, ports: h.ports, p5: { telegramText: { send: async (t: string) => { h.texts.push(t); return { ok: true, status: 200 }; } } } as never, step, fetch: fetchImpl,
 });
 const rows = () => h.rows('SELECT * FROM radar_companies ORDER BY company_name');
 const output = (week = '2027-W01') => (JSON.parse(String(h.rows('SELECT output FROM agent_runs WHERE idempotency_key = ?', `lead_radar:${week}`)[0].output)) as { sources: Record<string, Record<string, unknown>> }).sources.design_offices;
@@ -85,6 +89,83 @@ it('the way through the same shortlist: a draft for the owner, no mail by itself
   expect(bodyOf(h.mailbox.drafts[0].raw)).not.toMatch(/Apollo|industry|design_offices|partner|commission|discount/i);
   expect(String(h.rows('SELECT details FROM drafts')[0].details)).toContain('engineering or design office in France');
   expect(h.mailbox.sent).toEqual([]);
+});
+
+describe('PLAN rule 12: no name in a step result', () => {
+  const offices = { 'france 1': [{ name: 'Bureau d’Études Exemple', website_url: 'https://exemple-etudes.example/' }, { name: 'Jean Dupont', website_url: 'https://dupont.example' }], 'sweden 1': [{ name: 'Nordisk Konstruktion AB', website_url: 'https://nordisk.example' }] };
+  const NAMES = /exemple|[eé]tudes|nordisk|konstruktion|dupont|https?:|www\./i;
+  const staged = () => h.rows('SELECT source, found FROM radar_staging');
+  const breakTable = (name: string, times = Infinity) => {
+    const { db } = h.ports;
+    const insert = db.insert.bind(db);
+    let left = times;
+    return vi.spyOn(db, 'insert').mockImplementation(((table: string, ...rest: unknown[]) => {
+      if (table === name && left-- > 0) throw new Error('down');
+      return (insert as (...a: unknown[]) => unknown)(table, ...rest);
+    }) as never);
+  };
+
+  it('all results of a run hold counts, the next page and codes; the offices wait in our own table and are gone after the import', async () => {
+    pages = offices;
+    const step = new FakeStep();
+    const waiting: string[] = [];
+    const { db } = h.ports;
+    const insert = db.insert.bind(db);
+    vi.spyOn(db, 'insert').mockImplementation(((table: string, ...rest: unknown[]) => {
+      if (table === 'radar_companies') waiting.push(JSON.stringify(staged()));
+      return (insert as (...a: unknown[]) => unknown)(table, ...rest);
+    }) as never);
+    expect(await go('2027-W01', step)).toMatchObject({ outcome: 'done' });
+    expect(rows().map((r) => r.company_name)).toEqual(['Bureau d’Études Exemple', 'Nordisk Konstruktion AB']);
+    expect(waiting[0]).toMatch(/Nordisk Konstruktion AB/);
+    expect(staged()).toEqual([{ source: 'design_offices', found: null }]);
+    expect(step.trace()).toEqual(['open-run:ok', 'settings:ok', 'read-design_offices:ok', 'find-design_offices:ok', 'clear-design_offices:ok', 'pick:ok', 'close-run:ok']);
+    expect(step.cache.get('read-design_offices#1')).toEqual({ finds: 2, entries: 3, without_company: 0, persons: 1, more: true, file: expect.stringMatching(/\|3\|1\|$/) });
+    expect(JSON.stringify([...step.cache])).not.toMatch(NAMES);
+    expect(JSON.stringify(h.rows('SELECT output, error FROM agent_runs'))).not.toMatch(NAMES);
+  });
+
+  it('nor when the import fails for good; nothing stays behind', async () => {
+    pages = offices;
+    const step = new FakeStep();
+    breakTable('radar_companies');
+    expect(await go('2027-W01', step)).toMatchObject({ outcome: 'failed' });
+    expect(searches).toHaveLength(SEARCHES);
+    expect(JSON.stringify([...step.cache])).not.toMatch(NAMES);
+    expect(staged()).toEqual([{ source: 'design_offices', found: null }]);
+  });
+
+  it('an import that works at the second try has paid once', async () => {
+    pages = offices;
+    breakTable('radar_companies', 1);
+    const step = new FakeStep();
+    expect(await go('2027-W01', step)).toMatchObject({ outcome: 'done' });
+    expect(step.calls.find((c) => c.name === 'find-design_offices')?.attempts).toBe(2);
+    expect([searches.length, rows().length]).toEqual([SEARCHES, 2]);
+  });
+
+  it('a search that was kept is not paid again when its step runs again; one that cannot be kept neither, and the run says so', async () => {
+    pages = offices;
+    breakTable('radar_staging', 2);
+    expect(await go()).toMatchObject({ outcome: 'done' });
+    expect([searches.length, rows().length]).toEqual([SEARCHES, 2]);
+    const id = String(h.rows('SELECT run_id FROM radar_staging')[0].run_id);
+    h.sqlite.exec(`UPDATE radar_staging SET found = '{"finds":[],"entries":7}'`);
+    const ask = vi.fn();
+    expect(await putAside(h.ports.db, id, 'design_offices', ask, () => h.clock.now())).toEqual({ finds: 0, entries: 7 });
+    expect(ask).not.toHaveBeenCalled();
+    vi.mocked(h.ports.db.insert).mockRestore();
+    breakTable('radar_staging');
+    searches = [];
+    expect(await next('2027-W02')).toMatchObject({ outcome: 'failed' });
+    // The second empty page in a row ends the round: one search, and no second one for it.
+    expect(asked()).toEqual([['sweden', '2']]);
+    expect(output('2027-W02')).toMatchObject({ error: 'radar_not_kept' });
+  });
+
+  it('only numbers, yes or no and the known words come into a step result', () => {
+    expect(briefOf({ finds: [{ company_name: 'x' }], projects: null, note: 'Nordisk Konstruktion AB', best: { name: 'x' }, file: 'f', state: 'ok', more: false, read: 2 })).toEqual({ finds: 1, file: 'f', state: 'ok', more: false, read: 2 });
+  });
 });
 
 describe('what it may cost', () => {

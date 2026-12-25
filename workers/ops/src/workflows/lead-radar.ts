@@ -4,8 +4,9 @@
 //   open-run        agent_runs lead_radar, key lead_radar:<iso week>; a final run exits
 //   settings        agent.lead_radar off -> 'skipped' (flag_off); sources, and the countries and sizes of agent.outreach
 //   read-<source>   only a source with a first part of its own: a large file (radar/cordis.ts) or a paid search
-//                   (radar/design-offices.ts), which a failed import must not repeat
+//                   (radar/design-offices.ts), which a failed import must not repeat; what it found waits in radar_staging
 //   find-<source>   the source, and its companies into radar_companies
+//   clear-<source>  only with read-<source>: what waited is deleted, whether the import worked or not
 //   pick            look-ups of company data (capped), the best five of the week
 //   close-run
 //
@@ -15,14 +16,16 @@
 //   - One source that fails does not stop the others. All failed: the run fails and says so.
 //   - A run looks back to the last one that worked (at least 8 days, at most 28; 28 when a source failed in it), so a week without a run
 //     loses nothing.
-//   - agent_runs.output and the step results hold codes and counts; no name of a company. The one exception is the result of
-//     read-design_offices: names and websites of offices, no person.
+//   - agent_runs.output and the step results hold codes and counts; no name, website or address of anybody. What one step
+//     hands to the next goes through our own table (radar/staging.ts).
 //   - A source that comes as a whole file is read again only when the file or the countries changed: the run stores which one it
 //     read (`file`), and the next one passes it on. A source that failed, or was only tried (shadow), keeps the one before.
-//   - Mode shadow: the sources are read and counted, nothing is stored.
+//   - Mode shadow: the sources are read and counted, nothing is stored but, until the next step has counted it, what a read-
+//     step found.
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
+import type { RadarSourceKey } from '../../../shared/src/business/radar';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
 import { closeRun, EMPTY_USAGE, isFinal, openRun } from '../agents/runs';
@@ -35,6 +38,7 @@ import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import { RADAR_FLAG, radarSources } from '../radar/settings';
 import { SOURCES } from '../radar/sources';
+import { clearAside, NOT_KEPT, putAside, takeAside } from '../radar/staging';
 import { importFinds, pickOfWeek, waitingOf } from '../radar/store';
 import { OUTREACH_FLAG, outreachSettings } from './outreach';
 import { DB, NOTIFY } from './steps';
@@ -72,7 +76,7 @@ const fileOf = (file: string | undefined): { file?: string } => (file ? { file }
 
 function errorCode(e: unknown): string {
   if (e instanceof DbError) return `db_error ${e.status}${e.code ? ` ${e.code}` : ''}`;
-  if (e instanceof Error && /^(?:ted|cordis)_[a-z0-9_]{1,30}$/.test(e.message)) return e.message;
+  if (e instanceof Error && /^(?:(?:ted|cordis)_[a-z0-9_]{1,30}|radar_not_kept)$/.test(e.message)) return e.message;
   return e instanceof Error && /^[A-Za-z][A-Za-z0-9_]{0,59}$/.test(e.name) && e.name !== 'Error' ? e.name : 'error';
 }
 
@@ -118,15 +122,24 @@ export async function runLeadRadar(p: LeadRadarParams, instanceId: string, d: Le
     }
 
     const failed: string[] = [];
+    const waited = async (key: RadarSourceKey): Promise<unknown> => {
+      const prepared = await takeAside(db, runId, key);
+      if (prepared === null) throw new Error(NOT_KEPT);
+      return prepared;
+    };
     // The shadow mode pays for nothing: no search, as no look-up below.
     const search: SearchCompanies = async (q) => s.shadow ? { state: 'shadow', companies: [] } : searchCompanies(env, { db, fetch: d.fetch, now: () => clock.now() }, q);
     for (const key of s.sources) {
       try {
-        const { prepare, find } = SOURCES[key];
+        const { prepare, paid, find } = SOURCES[key];
         const input = () => ({ countries: s.limits.countries, from: s.from, now: clock.now(), seen: s.seen[key] ?? null, employees: { min: s.limits.employees_min, max: s.limits.employees_max }, search, waiting: () => waitingOf(db, key, s.limits.countries) });
-        const prepared = prepare ? await run(`read-${key}`, WORK, () => prepare(fetchImpl, input())) : undefined;
+        if (prepare) {
+          await run(`read-${key}`, WORK, () => putAside(db, runId, key, () => prepare(fetchImpl, input()), () => clock.now()).catch((e: unknown) => {
+            throw paid && e instanceof Error && e.message === NOT_KEPT ? new NonRetryableError(NOT_KEPT) : e;
+          }));
+        }
         found[key] = await run(`find-${key}`, WORK, async () => {
-          const b = await find(fetchImpl, { ...input(), prepared });
+          const b = await find(fetchImpl, { ...input(), ...(prepare ? { prepared: await waited(key) } : {}) });
           const { added, filtered } = s.shadow ? { added: 0, filtered: 0 } : await importFinds(db, key, b.finds, clock.now());
           return { entries: b.entries, without_company: b.without_company, persons: b.persons, companies: b.finds.length, more: b.more, added, filtered, ...(b.unchanged ? { unchanged: true } : {}), ...(b.state ? { state: b.state } : {}), ...fileOf(s.shadow ? s.seen[key] : b.file) };
         });
@@ -135,6 +148,8 @@ export async function runLeadRadar(p: LeadRadarParams, instanceId: string, d: Le
         // What was found is not stored: the next run looks from the same place again.
         found[key] = { error: errorCode(e), ...fileOf(s.seen[key]) };
       }
+      // Not worth a failed run: what stays behind is deleted after two days.
+      if (SOURCES[key].prepare) await run(`clear-${key}`, DB, () => clearAside(db, runId, key)).catch(() => undefined);
     }
     if (failed.length === s.sources.length) throw new Error('all_sources');
     const picked = s.shadow ? { shortlisted: 0, left_out: 0, lookups: 0, size_open: 0, provider: 'not_needed' as const } : await run('pick', WORK, () =>

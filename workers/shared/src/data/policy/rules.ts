@@ -344,6 +344,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   design_office_attempts: SERVER,
   design_office_projects: SERVER,
   design_office_requests: SERVER,
+  // What the radar found, between two steps of its run (server only).
+  radar_staging: SERVER,
   // Roadmap WP 9.3: what a model answered to our buyer questions (server only).
   ai_visibility_answers: SERVER,
   outbound_link_pool: browser({

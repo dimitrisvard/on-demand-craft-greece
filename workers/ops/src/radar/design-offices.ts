@@ -8,8 +8,8 @@
 //   - No search while ENOUGH offices of an earlier one still wait for their look-up: a run finds up to 75 and picks five.
 //   - When every page was read, the next round starts ROUND_DAYS later: the same list again would bring nobody new. Another
 //     country, size or industry starts at once.
-//   - The search is a step of its own (`prepare`), and its result holds the cleaned offices: when writing them fails, only the
-//     writing is repeated, not the paid search.
+//   - The search is a step of its own (`prepare`), and the cleaned offices wait in our own table (staging.ts): when importing
+//     them fails, only the import is repeated, not the paid search. The result of the step holds counts and the next page.
 //   - An office stays an office: it waits as long as it takes (`lasting` in sources.ts).
 //   - Without a key, or while the look-up is off, paused or used up: no company, and the run says why (`state`). That is no fault.
 //   - Name and website only. No person: a name that can be a person's is dropped and counted (rules.ts).

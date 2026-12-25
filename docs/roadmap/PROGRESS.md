@@ -428,7 +428,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   shortlist and page are shared (`radar/store.ts`). A new reason to leave a company out: a code in `REASONS` (`business/radar.ts`). A source
   that is no CPV list fills `what` in the languages it has; English is the fallback. Company names, towns, dates: `radar/clean.ts`;
   person, trader, branch, own domain: `radar/rules.ts`. Optional in a source (WP 10.3): `prepare` (a first step whose small result `find` gets back, for
-  a source that is read in two passes), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then),
+  a source that is read in two passes; it waits in `radar_staging`, the step result shows counts only: `radar/staging.ts`), `paid` (it is not repeated when it cannot be kept), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then),
   `lasting` (no occasion, so no 30-day rule; without a draft back to `new`) and `keep(row, industry)`. A search that costs money belongs in `prepare`. `file` and `unchanged` skip a file that was read before. `kind: 'university'` has no headcount check, at most two a week
   and no model in the mail; `event_name` is the project or fair.
 - **One file out of a large ZIP on another server:** `openZip()` and `readCsv()` (`workers/ops/src/radar/zip-csv.ts`): byte ranges, unpacked and read row by row, with limits
@@ -561,7 +561,8 @@ What visitors can see without a switch; newest last.
   requests with a non-disclosure agreement, and only while the quote is open. No shipping on the quote: no shipping row, as on the shared page.
 - **No commission, discount or price difference** exists (D-17). `terms_note` is for staff; a test lists every file that names it.
 - **Radar source `design_offices`** (off, in `value.sources`): industry filter of the company data service, countries of `agent.outreach`, at most three pages a run,
-  each a credit under the caps of `agent.enrichment`. No search while 15 offices still wait; after a full round it rests 90 days. Offices never get too old. The paid search is its own step, so a failed import does not pay twice. Without a key, with the look-up off or in trial mode it asks nothing and says so in the run; the Monday report names the first two.
+  each a credit under the caps of `agent.enrichment`. No search while 15 offices still wait; after a full round it rests 90 days. Offices never get too old. The paid search is its own step, so a failed import does not pay twice. What it found waits in the table
+  `radar_staging` and is emptied after the import; no result of a step names an office (PLAN rule 12), and the project names of the source `grants` (10.3) go the same way. Without a key, with the look-up off or in trial mode it asks nothing and says so in the run; the Monday report names the first two.
 - **Weekly report:** applications of the week, without a decision, approved, approved but not signed in.
 - **Checked:** the acceptance of the plan as one test; guessed ids by a customer, a partner, another office and a visitor; PDF text in 14 languages with a mark in every column;
   page and endpoint off in 14 languages, other pages equal byte for byte. Chromium at 390 and 1280 px, nothing scrolls sideways: [page](screenshots/wp-10-8-page-390.png),

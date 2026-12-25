@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0392_design_offices+3dfea14e0b97',
+  version: '0392_design_offices+1e1dac10dd79',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2635,6 +2635,21 @@ export const SCHEMA: SchemaMeta = {
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
+    radar_staging: {
+      name: 'radar_staging', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['run_id', 'source'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'radar_staging_run_id_fkey', columns: ['run_id'], refTable: 'agent_runs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'run_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'found', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     reorders: {
       name: 'reorders', kind: 'table', origin: 'internal', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -3869,6 +3884,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   radar_fairs: [
     { name: 'radar_fairs_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'radar_fairs_name_starts_on_key', columns: ['name', 'starts_on'], primary: false, where: null, expression: false },
+  ],
+  radar_staging: [
+    { name: 'radar_staging_pkey', columns: ['run_id', 'source'], primary: true, where: null, expression: false },
   ],
   reorders: [
     { name: 'reorders_pkey', columns: ['id'], primary: true, where: null, expression: false },

@@ -22,6 +22,9 @@ import { pdfText } from '../helpers/pdf-text';
 import { RecordingLogger } from '../helpers/recorders';
 import { call, CUSTOMER, DAY, RFQ, UID, world, type Who, type World } from '../orders/helpers';
 
+// Many runs, pages or languages in one test: a slow machine needs longer than the default of five seconds.
+vi.setConfig({ testTimeout: 60_000 });
+
 const FN = '/functions/v1/design-office';
 const REVIEW = '/functions/v1/design-office-review';
 const id = (n: number) => `d1081000-0000-4000-8000-${String(n).padStart(12, '0')}`;

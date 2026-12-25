@@ -7,7 +7,9 @@
 //   sentence the same for the mail: a sentence of the catalogue in 14 languages (group outreach) with its variables, or null.
 //            Only words from official lists or cleaned names go in; free text of a notice never does.
 // and only where it needs them
-//   prepare  a first part of the reading, in a Workflow step of its own; its result (JSON) comes to find as `prepared`
+//   prepare  a first part of the reading, in a Workflow step of its own. What it returns (JSON) is kept in our own table until
+//            find gets it as `prepared` (staging.ts): the step result holds counts and no name
+//   paid     prepare costs money: when its result cannot be kept, it is not repeated in the same run
 //   window   when a company may be proposed; without it: from the first day, for 30 days
 //   lasting  the company itself is the reason and no occasion: it is not too old after 30 days, and one that stood on the
 //            shortlist for 30 days without a draft goes back among the found ones
@@ -93,6 +95,7 @@ export interface RadarSource {
   prepare?(fetchImpl: typeof fetch, o: SourceInput): Promise<unknown>;
   find(fetchImpl: typeof fetch, o: SourceInput): Promise<FoundBatch>;
   window?(row: Pick<RadarRow, 'event_on'>, now: Date): 'early' | 'open' | 'late';
+  paid?: true;
   lasting?: true;
   keep?(row: Pick<RadarRow, 'company_name' | 'title'>, industry: string | null): boolean;
   reason(row: RadarRow): string;
@@ -105,5 +108,5 @@ export const SOURCES: Readonly<Record<RadarSourceKey, RadarSource>> = {
   // Nothing is fetched: the owner imports the list of exhibitors on the page (fairs.ts).
   fairs: { find: async () => ({ finds: [], entries: 0, without_company: 0, persons: 0, more: false }), reason: fairReason, sentence: fairSentence, window: fairWindow, keep: isBuilder },
   // No sentence for the mail: an industry of a data service is no occasion, and the office need not hear where it stands.
-  design_offices: { prepare: searchDesignOffices, find: foundDesignOffices, lasting: true, reason: officeReason, sentence: () => null },
+  design_offices: { prepare: searchDesignOffices, paid: true, find: foundDesignOffices, lasting: true, reason: officeReason, sentence: () => null },
 };

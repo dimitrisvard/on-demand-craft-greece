@@ -51,7 +51,8 @@
 //                 counters, turns a stopped Worker left open. Not gated: it runs with agent.chat off, too
 //   phone         calls nobody closed, recordings still to be fetched or deleted, and the retention of recordings, notes
 //                 and calls (src/phone/upkeep.ts). Not gated: it runs with agent.voice off, too
-//   design_offices  rpc design_office_cleanup (WP 10.8): applications and ended offices after 12 months, flag on or off
+//   design_offices  rpc design_office_cleanup (WP 10.8): applications and ended offices after 12 months, and what a
+//                 stopped run of the radar left in radar_staging after two days; flag on or off
 //   drawing_checks  files, results and mail rows of the free drawing check after one day (src/drawing-check/). Not
 //                 gated: it runs with site.drawing_check off, too
 //   addin_handovers  files of the Fusion add-in after one day, or once a request has its own copies (src/addin-handover/).

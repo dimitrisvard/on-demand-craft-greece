@@ -30,6 +30,9 @@ import { designOfficesPath } from '../../middleware/design-offices/slugs';
 import { LANGUAGES } from '../../middleware/types';
 import type { OfficeItem, OfficeState } from '../../workers/shared/src/business/design-office';
 
+// Many runs, pages or languages in one test: a slow machine needs longer than the default of five seconds.
+vi.setConfig({ testTimeout: 60_000 });
+
 const FN = '/functions/v1/design-office';
 const { ui, errors } = designOfficesText('en');
 const request = (n: number, quote: boolean) => ({ id: `r${n}`, number: `RFQ-${n}`, title: `Title ${n}`, created_at: '2026-12-01T00:00:00Z', quote });

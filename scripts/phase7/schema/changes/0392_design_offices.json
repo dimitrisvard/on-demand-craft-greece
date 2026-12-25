@@ -1,5 +1,5 @@
 {
-  "description": "Roadmap WP 10.8: design_offices, design_office_projects, design_office_requests, design_office_attempts (server only).",
+  "description": "Roadmap WP 10.8: design_offices, design_office_projects, design_office_requests, design_office_attempts and radar_staging (server only).",
   "operations": [
     {
       "op": "create_table",
@@ -323,6 +323,66 @@
             ],
             "ref_schema": "public",
             "ref_table": "design_office_projects",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "radar_staging",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.8",
+        "notes": [
+          "What a source of the radar found, between the step that asked and the step that imports: the results of Workflow steps hold no name (workers/ops/src/radar/staging.ts). found is emptied after the import; design_office_cleanup deletes the row after two days."
+        ],
+        "columns": [
+          {
+            "name": "run_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "found",
+            "type": "jsonb",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "radar_staging_pkey",
+          "columns": [
+            "run_id",
+            "source"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "radar_staging_run_id_fkey",
+            "columns": [
+              "run_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "agent_runs",
             "ref_columns": [
               "id"
             ],

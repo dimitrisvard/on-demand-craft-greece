@@ -152,4 +152,15 @@ describe('design_office_cleanup', () => {
     await at(w, new Date(w.now.getTime() + 3 * 86_400_000).toISOString());
     expect(w.rows('design_office_attempts')).toEqual([]);
   });
+
+  it('what a stopped run of the radar left behind goes after two days', async () => {
+    const w = makeWorld();
+    const run = id(70);
+    await w.insert('agent_runs', [{ id: run, agent: 'lead_radar', trigger: 'cron', idempotency_key: 'lead_radar:x' }]);
+    await w.insert('radar_staging', [{ run_id: run, source: 'design_offices', found: { finds: [] }, created_at: w.now.toISOString() }]);
+    await at(w, new Date(w.now.getTime() + 86_400_000).toISOString());
+    expect(w.rows('radar_staging')).toHaveLength(1);
+    await at(w, new Date(w.now.getTime() + 3 * 86_400_000).toISOString());
+    expect(w.rows('radar_staging')).toEqual([]);
+  });
 });

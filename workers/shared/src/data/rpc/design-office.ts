@@ -9,7 +9,8 @@
 //                          on; else why there is none. Not open, not priced and with a non-disclosure agreement as for the
 //                          shared link (quote-share.ts), whose flag does not matter here.
 //   design_office_cleanup  deletes applications nobody approved, approvals nobody used and offices whose status ended, each
-//                          after DESIGN_OFFICE_KEEP_MONTHS, with their projects; the counters of the limits after two days.
+//                          after DESIGN_OFFICE_KEEP_MONTHS, with their projects; the counters of the limits after two days,
+//                          and what a stopped run of the radar left in radar_staging after RADAR_STAGING_DAYS.
 //
 // Proof of an address: sign-up confirms every address without a mail, so email_confirmed_at says nothing. A session of kind
 // 'otp' does: it was started by a link in a mail, or by a password recovery that was finished (ops, auth/access.ts), and
@@ -27,6 +28,7 @@ import type { RpcSpec } from './registry';
 import { addMonths, DAY_MS, isObject, nowText, RpcError, runBatch, runOne, textArg, timestampArg, uuidArg } from './util';
 
 export const DESIGN_OFFICE_REFUSALS = ['visitor_limit', 'day_limit'] as const;
+const RADAR_STAGING_DAYS = 2;
 export type DesignOfficeRefusal = (typeof DESIGN_OFFICE_REFUSALS)[number];
 
 export const designOfficeApply: RpcSpec = {
@@ -129,6 +131,7 @@ export const designOfficeCleanup: RpcSpec = {
         params: [nowText(addMonths(at, -DESIGN_OFFICE_KEEP_MONTHS))],
       },
       { sql: 'DELETE FROM "design_office_attempts" WHERE "created_at" < ?', params: [nowText(new Date(at.getTime() - 2 * DAY_MS))] },
+      { sql: 'DELETE FROM "radar_staging" WHERE "created_at" < ?', params: [nowText(new Date(at.getTime() - RADAR_STAGING_DAYS * DAY_MS))] },
     ]);
     return { offices_deleted: offices.rows.length };
   },

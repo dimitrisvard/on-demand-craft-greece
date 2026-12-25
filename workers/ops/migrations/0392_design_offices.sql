@@ -56,6 +56,15 @@ CREATE TABLE "design_office_requests" (
   CONSTRAINT "design_office_requests_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "design_office_projects" ("id") ON DELETE CASCADE
 );
 
+CREATE TABLE "radar_staging" (
+  "run_id" TEXT NOT NULL,
+  "source" TEXT NOT NULL,
+  "found" TEXT CONSTRAINT "radar_staging_found_json" CHECK ("found" IS NULL OR (json_valid("found"))),
+  "created_at" TEXT NOT NULL DEFAULT (rtrim(rtrim(strftime('%Y-%m-%dT%H:%M:%f', 'now'), '0'), '.') || '+00:00'),
+  CONSTRAINT "radar_staging_pkey" PRIMARY KEY ("run_id", "source"),
+  CONSTRAINT "radar_staging_run_id_fkey" FOREIGN KEY ("run_id") REFERENCES "agent_runs" ("id") ON DELETE CASCADE
+);
+
 CREATE INDEX "idx_design_office_attempts_day" ON "design_office_attempts" ("day", "ip_key");
 
 CREATE INDEX "idx_design_office_projects_office_id" ON "design_office_projects" ("office_id");
