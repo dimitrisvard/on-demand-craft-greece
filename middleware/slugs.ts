@@ -3,6 +3,7 @@ import { isToolId, toolBySlug, toolPath, toolsIndexPath, TOOLS_SEGMENT } from '.
 import { isServiceSubId, SERVICE_SUB_PARENT, subBySlug, subSlug, type ServiceSubId } from './data/serviceSubs';
 import { bendDataPath, isBendDataSlug } from './bend-data/slugs';
 import { drawingCheckPath, isDrawingCheckSlug } from './drawing-check/slugs';
+import { isSupplierFormSlug, supplierFormPath } from './supplier-form/slugs';
 import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug, BLOG_CATEGORIES, BlogCategory } from './types';
 
 // Slugs we render from content_pages. 'home' is handled by the dedicated
@@ -130,6 +131,8 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
     const toolId = segs.length === 2 ? toolBySlug(lang, segs[1]) : null;
     return toolId ? { lang, type: 'tool-detail', toolId, pathAfterLang: `${first}/${segs[1]}` } : null;
   }
+  // Supplier enquiry form (roadmap WP 9.5, flag site.supplier_form); whether it is live is decided by the caller.
+  if (segs.length === 1 && isSupplierFormSlug(lang, first)) return { lang, type: 'supplier-form', pathAfterLang: first };
   const firstType = rev.pageType[first];
 
   // services index vs service detail
@@ -255,6 +258,7 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     case 'tool-detail': return extra && isToolId(extra) ? toolPath(lang, extra) : toolsIndexPath(lang);
     case 'drawing-check': return drawingCheckPath(lang);
     case 'bend-data': return bendDataPath(lang);
+    case 'supplier-form': return supplierFormPath(lang);
     default: return `/${lang}`;
   }
 }

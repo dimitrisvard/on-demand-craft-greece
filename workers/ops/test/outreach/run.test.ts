@@ -234,6 +234,7 @@ describe('whom nobody writes to', () => {
     ['a customer, by company name', () => put('customers', { id: lead(90), email: 'buyer@gmail.com', first_name: 'A', last_name: 'B', company_name: 'MAKER 1 Limited' })],
     ['a request', () => put('rfqs', { id: lead(91), rfq_number: 'RFQ-01012027-1', company_name: 'Else', contact_email: 'eng@sub.maker1.example', status: 'draft' })],
     ['a partner', () => put('production_partners', { id: lead(92), company_name: 'Else', contact_name: 'A', email: 'x@maker1.example' })],
+    ['a company of the supplier enquiry form', () => put('production_partners', { id: lead(92), company_name: 'Else', contact_name: 'A', email: 'x@maker1.example', active: false, status: 'applicant' })],
     ['somebody who accepted our non-disclosure agreement, by domain', () => accepted({ email: 'dev@maker1.example', company: 'Else' })],
     ['somebody who accepted our non-disclosure agreement, by company name', () => accepted({ email: 'dev@gmail.com', company: 'Maker 1 Ltd.' })],
     ['somebody who left an address in the chat', () => put('chat_sessions', { id: lead(96), token_sha256: 'a', language: 'en', contact_email: 'dev@maker1.example', contact_consent: 'chat_contact_v1.en', contact_at: '2027-01-01T00:00:00Z' })],

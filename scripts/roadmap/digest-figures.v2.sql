@@ -24,6 +24,12 @@ SELECT 'mail_forms', 'quote form: ' || CASE "reason" WHEN 'refused' THEN 'refuse
     WHEN 'rate_limited' THEN 'too many in a short time' WHEN 'security_check' THEN 'security check not passed'
     WHEN 'server' THEN 'our server failed' ELSE "reason" END, CAST(n AS TEXT)
   FROM errors WHERE "form" = 'quote'
+UNION ALL
+SELECT 'mail_forms', f.figure, CAST(f.n AS TEXT) FROM (
+  SELECT 'supplier enquiries in the week' AS figure, (SELECT count(*) FROM "supplier_applications", win WHERE "created_at" >= win.s AND "created_at" < win.e) AS n
+  UNION ALL SELECT 'supplier enquiries without a decision (now)', (SELECT count(*) FROM "supplier_applications" WHERE "state" = 'new')
+  UNION ALL SELECT 'supplier enquiries accepted, not yet a partner (now)', (SELECT count(*) FROM "supplier_applications" WHERE "state" = 'accepted')
+) AS f WHERE EXISTS (SELECT 1 FROM "supplier_applications")
 )
 UNION ALL
 SELECT 'site', 'open findings (now)', CAST(count(*) AS TEXT) FROM "site_findings" WHERE "fixed_at" IS NULL

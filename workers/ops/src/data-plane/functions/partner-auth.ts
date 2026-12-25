@@ -107,10 +107,10 @@ async function readBody(request: Request): Promise<Body> {
   return { ok: false, response: json(400, { error: PARTNER_AUTH_ERRORS.invalidJson }) };
 }
 
-/** The e-mail address of a production_partners row; null when there is no such row. */
+/** The e-mail address of a production_partners row; null when there is no such row, or an applicant (roadmap WP 9.5), who gets no login. */
 async function partnerEmail(fc: FnContext, partnerId: string): Promise<string | null> {
   if (!UUID_RE.test(partnerId)) return null;
-  const result = await fc.driver.all({ sql: 'SELECT email FROM production_partners WHERE id = ? LIMIT 1', params: [partnerId.toLowerCase()] });
+  const result = await fc.driver.all({ sql: "SELECT email FROM production_partners WHERE id = ? AND status = 'partner' LIMIT 1", params: [partnerId.toLowerCase()] });
   const email = result.rows[0]?.email;
   return typeof email === 'string' ? email : null;
 }

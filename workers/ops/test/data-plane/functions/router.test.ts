@@ -34,6 +34,7 @@ const ROUTED = [
   'order-review',
   'order-updates',
   'case-study',
+  'supplier-enquiries',
   'post-to-social-media',
   'reddit-collector',
   'save-article',
@@ -88,7 +89,7 @@ function fc(who: Caller, engine = new FakeEngine()) {
 }
 
 describe('registry', () => {
-  it('routes exactly the 17 names of §4.11 plus save-article, article-review, order-review, order-updates and case-study and drops the other 17', () => {
+  it('routes exactly the 17 names of §4.11 plus save-article, article-review, order-review, order-updates, case-study and supplier-enquiries and drops the other 17', () => {
     expect(Object.keys(FUNCTIONS).sort()).toEqual([...ROUTED].sort());
     expect([...DROPPED_FUNCTIONS].sort()).toEqual([...DROPPED].sort());
     for (const name of DROPPED_FUNCTIONS) expect(Object.hasOwn(FUNCTIONS, name)).toBe(false);

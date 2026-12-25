@@ -50,6 +50,9 @@ import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceS
 import { bendData } from '../../../../middleware/bend-data/source';
 import { renderBendData } from '../../../../middleware/renderers/bendData';
 import { renderDrawingCheck } from '../../../../middleware/renderers/drawingCheck';
+import { renderSupplierForm } from '../../../../middleware/renderers/supplierForm';
+import { supplierFormText } from '../../../../middleware/supplier-form/i18n';
+import { supplierFormPath } from '../../../../middleware/supplier-form/slugs';
 import { articleToolLink, renderToolRoute, toolMenuLinks, withMenuLinks } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
@@ -69,6 +72,7 @@ import { isClientRoute } from './clientRoutes';
 import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
+import { supplierFormHead, supplierFormOn } from '../supplier-form';
 import { callHead, readCallOffer, withMicrophone } from '../call-offer';
 import { withCallBlock } from '../../../../middleware/renderers/callBlock';
 import { readTools, toolsHead } from '../tools';
@@ -241,6 +245,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     const [shell, tools, assistant, call] = await Promise.all([fetchShell(env, url), readTools(env), readSiteFlags(env, ['agent.chat']), readCallOffer(env, url)]);
     if (!shell) return null;
     const originalHtml = shell.html;
+    // The footer link and the page of the supplier enquiry form (roadmap WP 9.5), only while its switch is on.
+    const suppliers = supplierFormOn(tools.supplierForm, env, url);
 
     let meta: PageMeta;
     let canonicalPath: string;
@@ -509,6 +515,25 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         break;
       }
 
+      case 'supplier-form': {
+        // Supplier enquiry form (roadmap WP 9.5): never indexed. Off = 404, after a failed read 503, as above.
+        if (!suppliers) {
+          const missing = notFoundResponse(shell, route.lang);
+          if (!tools.failed) return missing;
+          missing.headers.set('Retry-After', '120');
+          missing.headers.set('Cache-Control', 'no-store');
+          return new Response(missing.body, { status: 503, headers: missing.headers });
+        }
+        const rendered = renderSupplierForm(route.lang);
+        meta = rendered.meta;
+        canonicalPath = rendered.canonicalPath;
+        hreflangTags = rendered.hreflangTags;
+        bodyHtml = rendered.bodyHtml;
+        jsonLdBlocks = rendered.jsonLd;
+        robots = rendered.robots;
+        break;
+      }
+
       case 'service-sub': {
         // Service sub-pages: static, from middleware/data/serviceSubs.ts and the language files (no Supabase lookup).
         const rendered = renderServiceSubRoute(route);
@@ -628,6 +653,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
     const toolLinks = toolMenuLinks(route.lang, tools);
     if (toolLinks.length > 0 && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, educationPath(route.lang), toolLinks);
+    if (suppliers && bodyHtml) bodyHtml = withMenuLinks(bodyHtml, localizedPath(route.lang, 'contact'), [{ href: supplierFormPath(route.lang), label: supplierFormText(route.lang).ui.nav }]);
     if (call && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withCallBlock(bodyHtml, route.lang, call);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
@@ -635,7 +661,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).
-    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + callHead(call);
+    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + callHead(call) + (suppliers ? supplierFormHead : '');
     const rules = route.type === 'bend-data' && tools.bendData ? `  <meta name="mh-bend-rules" content="${escapeHtml(JSON.stringify(bendData()))}" />\n` : '';
     if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}${rules}  </head>`);
 

@@ -8,7 +8,7 @@
 //   - A tool is live when site.calculators is on and value.live names it, or its own switch is on (site.materials,
 //     site.price_range), and, for a tool that prints money, at least one usable active row of public_estimate_rules
 //     exists (middleware/tools/rates.ts). Switching it on without rates changes nothing.
-//   - The switches (with site.drawing_check and site.bend_data, whose pages stand beside the calculators) are one KV read; the database is asked only when a tool that uses rates is switched on. Rates
+//   - The switches (with site.drawing_check and site.bend_data, whose pages stand beside the calculators, and site.supplier_form) are one KV read; the database is asked only when a tool that uses rates is switched on. Rates
 //     are kept for a minute per isolate.
 //   - Fail closed: after a failed read nothing (flags) or no price (rates) is live; `failed` lets the page answer
 //     503 instead of 404, so a short outage does not take pages out of the search index.
@@ -19,6 +19,7 @@ import { escapeHtml } from '../../../middleware/inject';
 import { BEND_DATA_FLAG } from '../../../middleware/bend-data/slugs';
 import { bendData } from '../../../middleware/bend-data/source';
 import { DRAWING_CHECK_FLAG } from '../../../middleware/drawing-check/slugs';
+import { SUPPLIER_FORM_FLAG } from '../../../middleware/supplier-form/slugs';
 import { effectiveLive, TOOL_FLAGS, USES_RATES, wantedTools, type ToolId } from '../../../middleware/tools/slugs';
 import { ALL_RATE_COLUMNS, hasRatesFor, RATE_COLUMNS, toolRateOfRow, type ToolRate } from '../../../middleware/tools/rates';
 import { rowsOf } from '../../shared/src/auth/postgrest';
@@ -43,9 +44,11 @@ export interface SiteTools {
   drawingCheck: boolean;
   /** The bend data (roadmap WP 10.5) is live: flag site.bend_data on and the workshop's own values in the source file. */
   bendData: boolean;
+  /** The flag site.supplier_form (roadmap WP 9.5) is on; read with the same KV read. Shown only by supplierFormOn(). */
+  supplierForm: boolean;
 }
 
-const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false });
+const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false, supplierForm: false });
 
 let cached: { at: number; query: string; rates: readonly ToolRate[] } | null = null;
 
@@ -67,9 +70,9 @@ async function readRates(env: Env, wanted: readonly ToolId[]): Promise<readonly 
 
 /** Rules in the header. Never throws. */
 export async function readTools(env: Env): Promise<SiteTools> {
-  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG, BEND_DATA_FLAG]);
+  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG, BEND_DATA_FLAG, SUPPLIER_FORM_FLAG]);
   if (flags.failed) return { ...NONE, failed: true };
-  const beside = { drawingCheck: flags.on(DRAWING_CHECK_FLAG), bendData: flags.on(BEND_DATA_FLAG) && bendData() !== null };
+  const beside = { drawingCheck: flags.on(DRAWING_CHECK_FLAG), bendData: flags.on(BEND_DATA_FLAG) && bendData() !== null, supplierForm: flags.on(SUPPLIER_FORM_FLAG) };
   const wanted = wantedTools(flags);
   if (wanted.length === 0) return { ...NONE, ...beside };
   const priced = wanted.filter((id) => USES_RATES.has(id));

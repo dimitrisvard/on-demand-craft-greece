@@ -17,7 +17,9 @@ export type EndpointId =
   // /api/drawing-check (roadmap WP 10.1), sent by workers/site/src/api/drawing-check.ts, never by the API router.
   | 'drawing-check'
   // /api/bend-data (roadmap WP 10.5): the PDF chart, asked for by workers/site/src/bend-data.ts, never by the API router.
-  | 'bend-data';
+  | 'bend-data'
+  // /api/supplier-enquiry (roadmap WP 9.5), sent by workers/site/src/api/supplier-enquiry.ts, never by the API router.
+  | 'supplier-enquiry';
 
 /** Set by ops on the authorize answer, read by the site gate at the callback. */
 export const GOOGLE_CONNECT_COOKIE = '__Host-mh-google-connect';
@@ -56,7 +58,7 @@ export interface OpsCall {
   /** agent flag and flags only: which of the names that the flag list looks for on microns-site (FlagNeed worker
    *  'site') are set there. Names only, never values. */
   siteNames?: string[];
-  /** chat and call only. ipKey: keyed hash of the visitor's network address and the day, never the address itself. verified:
+  /** chat, call and supplier-enquiry only. ipKey: keyed hash of the visitor's network address and the day, never the address itself. verified:
    *  the Turnstile check of this request passed. */
   chat?: { ipKey: string; verified: boolean };
   /** drawing-check only. ipKey as for chat; the site has passed the Turnstile check before it calls. country: two-letter

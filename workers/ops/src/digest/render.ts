@@ -101,6 +101,11 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
     add('mail_forms', `${form} form: failed attempts`, Object.values(reasons).reduce((x, y) => x + y, 0));
     for (const [reason, n] of Object.entries(reasons)) add('mail_forms', `${form} form: ${REASON_LABELS[reason] ?? reason}`, n);
   }
+  if (a.suppliers) {
+    add('mail_forms', 'supplier enquiries in the week', a.suppliers.received);
+    add('mail_forms', 'supplier enquiries without a decision (now)', a.suppliers.waiting);
+    add('mail_forms', 'supplier enquiries accepted, not yet a partner (now)', a.suppliers.accepted);
+  }
   add('site', 'open findings (now)', Object.values(a.site.person).reduce((x, y) => x + y, a.site.waiting));
   for (const [check, n] of Object.entries(a.site.person)) add('site', `needs a look: ${siteCheck(check).label}`, n);
   if (a.site.waiting > 0) add('site', 'waits for the nightly repair', a.site.waiting);

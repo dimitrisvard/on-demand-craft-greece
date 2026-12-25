@@ -7,6 +7,9 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CONTACT } from '../facts';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
 import { toolLinks } from '@/lib/tools';
+import { supplierFormOnPage, useSupplierFormText } from '@/lib/supplierForm';
+import { supplierFormPath } from '../../../middleware/supplier-form/slugs';
+import type { Lang } from '../../../middleware/types';
 import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
 import { legalCopy } from '../../../middleware/labels/legalLabels';
 
@@ -18,6 +21,8 @@ export function SiteFooter() {
   const { getLocalizedPath, currentLanguage } = useLanguage();
   const legal = legalCopy(currentLanguage);
   const { tenant, isTenantSubdomain, isCustomDomain } = useTenant();
+  // Supplier enquiry form (roadmap WP 9.5): this link is the only way to it, while its switch is on.
+  const supplierText = useSupplierFormText(supplierFormOnPage() ? currentLanguage : null);
   const year = new Date().getFullYear();
   const email = tenant?.contactEmail || CONTACT.email;
   const phone = tenant?.contactPhone || CONTACT.phoneDisplay;
@@ -60,7 +65,7 @@ export function SiteFooter() {
           </div>
           {col(t('mh_nav_capabilities', 'Capabilities'), [...SERVICES_NAV.map((s) => ({ path: `/services/${s.slug}`, label: t(s.key, s.label) })), { path: '/services', label: t('mh_nav_all_capabilities', 'Compare all capabilities') }])}
           {col(t('mh_nav_resources', 'Resources'), [materialsLink, ...[...RESOURCES_NAV, ...toolLinks(currentLanguage)].map((r) => ({ path: r.path as string, label: t(r.key, r.label) as string })), { path: '/industries', label: t('mh_nav_industries', 'Industries') }])}
-          {col(t('mh_nav_company', 'Company'), COMPANY_NAV.map((r) => ({ path: r.path, label: t(r.key, r.label) })))}
+          {col(t('mh_nav_company', 'Company'), [...COMPANY_NAV.map((r) => ({ path: r.path as string, label: t(r.key, r.label) as string })), ...(supplierText ? [{ path: 'supplier-form', href: supplierFormPath(currentLanguage as Lang), label: supplierText.ui.nav }] : [])])}
           {col(t('mh_footer_legal', 'Legal'), [
             { path: '/legal-notice', label: t('mh_footer_legal_notice', 'Legal notice') },
             { path: '/privacy-policy', label: t('mh_footer_privacy', 'Privacy policy') },

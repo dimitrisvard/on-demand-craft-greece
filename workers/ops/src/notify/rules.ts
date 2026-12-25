@@ -46,6 +46,8 @@ export const NOTICE_TYPES = [
   'low_rating',
   /** A customer agreed to a case study, declined it or took his consent back. */
   'case_study_answer',
+  /** The first enquiry of a day from the supplier form of the website; later ones of that day are not announced. */
+  'supplier_enquiry',
   'stock_notice',
   /** A daily run limit or the monthly AI cost cap. */
   'ai_limit',
@@ -85,6 +87,7 @@ export const DIGEST_PATHS = {
   articles: '/dashboard/auto-blog',
   mail: '/dashboard/email-marketing',
   stock: '/dashboard/inventory',
+  suppliers: '/dashboard/suppliers/enquiries',
 } as const;
 const P = DIGEST_PATHS;
 
@@ -120,6 +123,7 @@ export const NOTIFY_RULES = {
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },
   low_rating: { route: 'instant', breaks_quiet: true, label: 'Low ratings', path: P.orders },
   case_study_answer: { route: 'digest', label: 'Answers about case studies', path: P.orders },
+  supplier_enquiry: { route: 'digest', label: 'Days with supplier enquiries', path: P.suppliers },
   stock_notice: { route: 'digest', label: 'Stock notices', path: P.stock },
   ai_limit: { route: 'digest', label: 'AI limits reached', path: P.approvals },
   settings_check: { route: 'digest', label: 'Switches out of step', path: P.approvals },

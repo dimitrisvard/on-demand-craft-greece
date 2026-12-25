@@ -861,7 +861,7 @@ function nextRev(tables: MemoryTableSet): number {
 /** A row with the column defaults of its table filled in (a generated id included); no trigger, no check. */
 export function withDefaults(table: string, row: MemoryRow, now: Date): MemoryRow {
   const spec = TABLE_SPECS[table];
-  const base: MemoryRow = spec ? spec.defaults(now) : {};
+  const base: MemoryRow = spec ? spec.defaults(now) : table === 'production_partners' ? { status: 'partner' } : {};
   const out: MemoryRow = { ...base };
   if ((spec ? spec.id : true) && row.id === undefined) out.id = crypto.randomUUID();
   for (const [k, v] of Object.entries(row)) if (v !== undefined) out[k] = v;

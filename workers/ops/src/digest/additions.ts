@@ -10,6 +10,8 @@
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
 //   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
 //           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
+//   suppliers  supplier enquiries (WP 9.5): received in the reported week; without a decision, and accepted but not yet a
+//           partner (now). Counts only, empty without a row.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -88,6 +90,8 @@ export interface DigestAdditions {
   site: SiteFindingsSummary;
   /** Missing in a result stored before WP 6.3. */
   directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
+  /** Supplier enquiries of the website (WP 9.5); null while there is none. Missing in a result stored before. */
+  suppliers?: { received: number; waiting: number; accepted: number } | null;
   needs_you: NeedItem[];
 }
 
@@ -141,6 +145,13 @@ export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Pr
     proposed: rows.filter((r) => inWeek(r.created_at)).length, submitted: rows.filter((r) => inWeek(r.submitted_at)).length,
     listed: listed.length, lost: listed.filter((r) => r.link_state === 'gone' || r.link_state === 'no_link').length,
   };
+}
+
+export async function collectSuppliers(db: Db, w: DigestWindow): Promise<DigestAdditions['suppliers']> {
+  const rows = await readAll<Row>(db, 'supplier_applications', 'id,state,created_at', []);
+  if (rows.length === 0) return null;
+  const of = (state: string) => rows.filter((r) => r.state === state).length;
+  return { received: rows.filter((r) => Date.parse(String(r.created_at)) >= Date.parse(w.start) && Date.parse(String(r.created_at)) < Date.parse(w.end)).length, waiting: of('new'), accepted: of('accepted') };
 }
 
 // ----- needs you -----
@@ -307,6 +318,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
     directories: await collectDirectories(db, w, now),
+    suppliers: await collectSuppliers(db, w),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

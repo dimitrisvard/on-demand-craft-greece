@@ -1,0 +1,247 @@
+{
+  "description": "Roadmap WP 9.5: production_partners.status (partner or applicant; an applicant is never active), supplier_applications and supplier_attempts (server only).",
+  "operations": [
+    {
+      "op": "add_column",
+      "table": "production_partners",
+      "column": {
+        "name": "status",
+        "type": "text",
+        "nullable": false,
+        "default": "'partner'::text"
+      },
+      "checks": [
+        {
+          "name": "production_partners_status_check",
+          "sqlite": "\"status\" = 'partner' OR (\"status\" = 'applicant' AND coalesce(\"active\", 1) = 0)"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "supplier_applications",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 9.5",
+        "notes": [
+          "What a company wrote in the supplier enquiry form of the website, one row per enquiry (rpc supplier_apply). The company, contact and address are the row of production_partners (partner_id), which has status 'applicant' until staff make it a partner (rpc supplier_make_partner).",
+          "state: new, accepted, rejected or partner. domain: company domain of the e-mail address or the website, null for a free mailbox. certificates_claimed: what the company says about itself, never checked and never shown outside the review screen. Every text is untrusted.",
+          "Deleted 12 months after the decision, or after it arrived when nobody decided (rpc supplier_cleanup)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "partner_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "state",
+            "type": "text",
+            "nullable": false,
+            "default": "'new'::text"
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "website",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "domain",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "processes",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "materials",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "machine_sizes",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "capacity",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "certificates_claimed",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "message",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "decided_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "decided_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "supplier_applications_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "supplier_applications_partner_key",
+            "columns": [
+              "partner_id"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "supplier_applications_partner_id_fkey",
+            "columns": [
+              "partner_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "production_partners",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": [
+          {
+            "name": "supplier_applications_state_check",
+            "sqlite": "\"state\" IN ('new', 'accepted', 'rejected', 'partner')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "supplier_attempts",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 9.5",
+        "notes": [
+          "One row per supplier enquiry that was sent, for the limits per visitor and per day; also for one that was already known, so that the answer says nothing about it. ip_key: keyed hash of the network address and the day. Deleted after two days (rpc supplier_cleanup)."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "ip_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "day",
+            "type": "date",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "supplier_attempts_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "supplier_applications",
+      "index": {
+        "name": "idx_supplier_applications_state",
+        "unique": false,
+        "keys": [
+          "state",
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "supplier_applications",
+      "index": {
+        "name": "idx_supplier_applications_domain",
+        "unique": false,
+        "keys": [
+          "domain"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "supplier_attempts",
+      "index": {
+        "name": "idx_supplier_attempts_day",
+        "unique": false,
+        "keys": [
+          "day",
+          "ip_key"
+        ]
+      }
+    }
+  ]
+}

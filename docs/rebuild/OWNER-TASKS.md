@@ -400,6 +400,16 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      the cells into an unfold rule, in FreeCAD through the SheetMetal workbench. Compare one flat length with the table. Nobody has opened
      the files in these programs yet.
   4. After the next deploy: Settings → Automation flags → **Bend data for CAD programs**. The values are public then.
+- **C39 Supplier enquiry form** (switched off; page and address answer "not found" until then):
+  1. Read `docs/roadmap/drafts/privacy-supplier-form.md` with your lawyer. Say whether 12 months are right, and put the text into the privacy policy.
+  2. Settings → Automation flags → **Supplier enquiry form** on. The page is linked at the bottom of every page and is not in Google.
+     The limits are 3 enquiries a day per visitor and 50 a day in total; a filled limit closes the form until the next day.
+  3. Send one enquiry from the page. No mail comes back; the page says that a person answers. The first enquiry of a day is announced to you, the weekly
+     report counts them all.
+  4. Suppliers → **Enquiries from the website**: read it, accept or reject it. The system never writes to the company: write from your own mailbox. Nobody
+     has checked the e-mail address or the certificates.
+  5. An accepted company is still no partner. After you have been in touch, **Make partner** asks for the details and a password. Only then can it get orders
+     and cost requests. Delete your test enquiry afterwards.
 
 ## D. After each deploy (5 minutes)
 

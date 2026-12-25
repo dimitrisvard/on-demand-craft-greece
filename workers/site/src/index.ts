@@ -16,6 +16,7 @@
 //      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
 //      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
+//      /api/supplier-enquiry (src/api/supplier-enquiry.ts)  supplier enquiry form, while site.supplier_form is on
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
@@ -46,6 +47,8 @@
 import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
 import { CALL_PATH } from '../../shared/src/business/call-button';
 import { handleCall } from './api/call';
+import { handleSupplierEnquiry } from './api/supplier-enquiry';
+import { SUPPLIER_PATH } from '../../shared/src/business/supplier-enquiry';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
 import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
 import { handleBendData } from './bend-data';
@@ -178,6 +181,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === CALL_PATH) {
       const token = await handleCall(request, url, env);
       if (token) return token;
+    }
+    // 3a9. Supplier enquiry form (src/api/supplier-enquiry.ts); the path continues below while the form is off.
+    if (url.pathname === SUPPLIER_PATH) {
+      const enquiry = await handleSupplierEnquiry(request, url, env);
+      if (enquiry) return enquiry;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 

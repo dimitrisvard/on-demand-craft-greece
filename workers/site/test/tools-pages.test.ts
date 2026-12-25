@@ -269,7 +269,7 @@ describe('the cost estimate opens with a result, whatever the rates cover', () =
   it('the page carries the rates, other pages do not', async () => {
     const o = { flags: flagKv([...TOOL_IDS]) };
     await tools(o.flags, rates([RATE])); // the isolate keeps the rates for the pages below
-    expect(toolsHead({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false }, true)).toBe('');
+    expect(toolsHead({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false, supplierForm: false }, true)).toBe('');
     const html = (await runWorker(toolPath('en', 'laser-cutting-cost'), o)).outcome!.body;
     const content = /<meta name="mh-tool-rates" content="([^"]*)"/.exec(html)![1].replace(/&quot;/g, '"');
     expect(JSON.parse(content)).toEqual([rate({})]);

@@ -58,7 +58,7 @@ export async function loadSuppression(db: Db): Promise<Suppression> {
   for (const r of await readAll<Row>(db, 'customers', 'id,email,company_name', [])) add('customer', r.email, r.company_name);
   for (const r of await readAll<Row>(db, 'customer_contacts', 'id,email', [])) add('customer', r.email);
   for (const r of await readAll<Row>(db, 'rfqs', 'id,contact_email,company_name', [])) add('request', r.contact_email, r.company_name);
-  for (const r of await readAll<Row>(db, 'production_partners', 'id,email,company_name', [])) add('partner', r.email, r.company_name);
+  for (const r of await readAll<Row>(db, 'production_partners', 'id,email,company_name,status', [])) add(r.status === 'applicant' ? 'contact' : 'partner', r.email, r.company_name);
   for (const r of await readAll<Row>(db, 'nda_acceptances', 'id,email,company', [])) add('contact', r.email, r.company);
   // The filter leaves out sessions without an address (null is not in it).
   for (const r of await readAll<Row>(db, 'chat_sessions', 'id,contact_email', [['contact_at', 'gte', '2000-01-01T00:00:00+00:00']])) add('contact', r.contact_email);

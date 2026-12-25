@@ -254,6 +254,12 @@ describe('needs you: a blocked step', () => {
     expect((await needs()).map((x) => x.text)).toEqual(['"Ask partners for cost" is switched on, but something is missing. Add a production partner with an e-mail address.']);
   });
 
+  it('"Ask partners for cost" on with an applicant only is named, too', async () => {
+    switchOn('quote.partner_cost_link');
+    sqlite.exec("UPDATE production_partners SET active = 0, status = 'applicant'");
+    expect((await needs()).map((x) => x.text)).toEqual([expect.stringContaining('Add a production partner')]);
+  });
+
   it('"Look up companies" without a key is named; a key stored in the settings is enough', async () => {
     switchOn('agent.enrichment');
     (env as unknown as Record<string, unknown>).APOLLO_API_KEY = '';

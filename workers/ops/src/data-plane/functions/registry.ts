@@ -23,6 +23,7 @@ import { orderUpdates } from './order-updates';
 import { createPartnerAuthUser, updatePartnerPassword } from './partner-auth';
 import { sendUserEmail } from './send-user-email';
 import { postToSocialMedia } from './social';
+import { supplierEnquiries } from './supplier-enquiries';
 import { telegramBot } from './telegram';
 import { xometryReview } from './xometry-review';
 
@@ -51,7 +52,7 @@ export type FnHandler = (request: Request, rest: string, fc: FnContext) => Promi
 
 /** The 17 routed names of §4.11, plus save-article (SEO work order 2026-12-15), article-review (roadmap WP 7.1) and
  * order-updates and order-review (roadmap WP 4.4 and 7.5; 404 like an unknown name while agent.order_updates is off, except that
- * order-updates tells signed-in staff and partners that it is off) and case-study (roadmap WP 7.4, staff only); the 17 dropped names answer 404. */
+ * order-updates tells signed-in staff and partners that it is off) and case-study (roadmap WP 7.4, staff only) and supplier-enquiries (roadmap WP 9.5, staff only); the 17 dropped names answer 404. */
 export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'article-review': articleReview,
   'case-study': caseStudy,
@@ -70,6 +71,7 @@ export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'save-article': saveArticle,
   'send-campaign': sendCampaign,
   'send-user-email': sendUserEmail,
+  'supplier-enquiries': supplierEnquiries,
   'telegram-leads-bot': telegramBot,
   'telegram-tenders-bot': telegramBot,
   'translate-article': translateArticle,

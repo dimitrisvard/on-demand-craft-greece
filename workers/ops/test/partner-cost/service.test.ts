@@ -119,6 +119,10 @@ describe('asking', () => {
     ['files nobody looked at', (b) => ({ ...b, files_checked: false }), { error: 'needs_first', needs: [expect.stringContaining('Look at the files')] }],
     ['a line that does not exist', (b) => ({ ...b, lines: [{ ...b.lines[0], line_no: 7 }] }), { error: 'bad_request' }],
     ['a file of another line', (b) => ({ ...b, lines: [{ ...b.lines[1], files: [FILE] }] }), { error: 'bad_request' }],
+    ['an applicant (WP 9.5)', (b) => {
+      sqlite.exec(`INSERT INTO production_partners (id, company_name, contact_name, email, active, status) VALUES ('${id(97)}', 'A', 'B', 'a@applicant.test', 0, 'applicant')`);
+      return { ...b, partner_id: id(97) };
+    }, { error: 'not_found' }],
     ['an unknown partner', (b) => ({ ...b, partner_id: id(98) }), { error: 'not_found' }],
   ])('refuses %s and sends nothing', async (_name, change, expected) => {
     expect(await ask(env, ports, change(bodyFrom(await state())), null)).toMatchObject(expected as object);
@@ -244,6 +248,7 @@ describe('the page', () => {
 
   it.each<[string, () => Promise<unknown>]>([
     ['inactive', () => db.update('production_partners', { active: false }, { filters: [['id', 'eq', PARTNER]] })],
+    ['only an applicant (WP 9.5)', async () => sqlite.exec(`UPDATE production_partners SET active = 0, status = 'applicant' WHERE id = '${PARTNER}'`)],
     ['deleted', async () => sqlite.exec(`DELETE FROM production_partners WHERE id = '${PARTNER}'`)],
   ])('closes and is not reminded when the partner is %s', async (_n, change) => {
     await change();

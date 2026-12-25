@@ -44,6 +44,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | |
+| 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C39) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | |
 
@@ -423,6 +424,12 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   Change the file only with `npm run bend-data -- <table>`; it sets version and date.
 - An Excel file without a library: `sheetFile()` (`middleware/bend-data/xlsx.ts`). A text for a spreadsheet cell, safe against formulas: `cellText()`, same file.
 - Column widths of a PDF table from its words: `chartWidths()` (`workers/ops/src/bend-data/pdf.ts`).
+- **Partners and applicants (WP 9.5):** `production_partners` also holds companies that only sent the supplier form: `status` = `applicant`, and a database check
+  keeps them inactive. **Every new reader of the table must ask for `status` = `partner`.** Readers today: `db/repos/partners.ts` (hand-off, cost links),
+  `partner-auth.ts`, `auth/{signup,link,access-link}.ts`, `enrichment/companies.ts`, `mcp/tools/orders.ts`, the needs of `quote.partner_cost_link`, partner ids and
+  rules in `data/policy/{context,rules}.ts` (every browser read, and no order may name an applicant). Two differ on purpose: `outreach/suppression.ts` leaves an applicant
+  out as a contact, and the file gate of the site (`auth/db.ts`) asks for active partners. Test: `workers/ops/test/supplier-enquiries/`.
+- Text for a name that may land in a spreadsheet: `cleanName()`; a web address from a stranger: `cleanWebsite()` (`business/supplier-enquiry.ts`).
 
 ## Unflagged public changes
 
@@ -461,7 +468,27 @@ What visitors can see without a switch; newest last.
   "tender found" messages can follow: at most 3 a scan as before and **new: 10 a day (UTC) over all countries**, counted by the messages
   (`tenders.alerted_at`). No model reads them.
 
+- WP 9.5 (staff only): Suppliers has a button "Enquiries from the website"; the list is empty while the form is off.
+
 ## Entries
+
+### WP 9.5 Supplier enquiry form
+
+- **Page** in 14 languages (`/en/supplier-enquiry`, own slug each), `noindex`, in no sitemap or menu, linked from the footer only. It says "direct manufacturer"
+  as every page does and never "partner" (D-2); no promise of orders, no conditions. Only on our own host, not on a tenant's domain.
+- **Flag** `site.supplier_form`, off: page 404 in every language, other pages the same byte for byte, `POST /api/supplier-enquiry` as an unknown address. After a failed
+  read of the flag the page answers 503. Limits in its value: 3 a day per visitor, 50 a day in total.
+- **Endpoint:** origin, burst limit, Turnstile, 16 KB, honeypot, fields. A company we know (address, or domain unless a free mailbox) changes nothing and gets
+  the answer of a new one. **No confirmation mail:** the address is not proven, and we must not write to strangers. At most one message a day to the owner, without
+  content, sent after the answer. No file upload.
+- **An applicant is no partner:** see "Partners and applicants" in the Map; each path has a test.
+- **Review** under Suppliers → Enquiries from the website, staff only: accept, reject, delete, and "Make partner" as a second step with the fields and password of "Add
+  New Partner" and a tick that somebody was in touch. Certificates show as "claimed, not checked". No button sends a mail.
+- **Retention:** 12 months after the decision or, undecided, after arrival; a job every 10 minutes, also with the form off. Privacy text: `drafts/privacy-supplier-form.md`.
+- **Weekly report:** three counts once there is an enquiry. No model, MCP tool or export reads the enquiries.
+- **Migrations:** the table change and the flag of WP 9.5. **Owner:** C39. **Deploy:** pending; ops first, then site.
+- **Checked:** unit and data tests of ops, shared, site and React; Chromium at 390 and 1280 px in 14 languages without overflow (server and data were stand-ins; Turnstile did not
+  run). Screenshots `wp-9-5-*`. **Not checked:** a real enquiry through Turnstile and both Workers; the translations by native speakers.
 
 ### WP 5.2 and WP 10.5 landed after WP 10.2 and WP 7.4
 

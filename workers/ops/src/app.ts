@@ -27,6 +27,7 @@ import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerCallButton } from './routes/call';
 import { register as registerChat } from './routes/chat';
 import { register as registerDrawingCheck } from './routes/drawing-check';
+import { register as registerSupplierEnquiry } from './routes/supplier-enquiry';
 import { register as registerFundedStartups } from './routes/funded-startups';
 import { register as registerGsc } from './routes/gsc';
 import { register as registerMarketing } from './routes/marketing';
@@ -91,6 +92,7 @@ registerCadCompat(app);
 registerChat(app);
 registerCallButton(app);
 registerDrawingCheck(app);
+registerSupplierEnquiry(app);
 registerBendData(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));

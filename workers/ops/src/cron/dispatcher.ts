@@ -41,6 +41,8 @@
 //                 that status), RfqThread.cadJobFinal(job, 'dead_letter'), the job's 'cad' run closed 'failed'.
 //                 Each CAD job is handled on its own: a failing RfqThread call is logged by job id and the next job
 //                 still runs (the quote's own await-cad timeout covers a thread that missed the final state)
+//   supplier_enquiries  rpc supplier_cleanup (WP 9.5): enquiries 12 months after the decision or, undecided, after they
+//                 arrived; runs whether the form is on or off
 //   chat_cleanup  rpc chat_cleanup: conversations of the website assistant after the retention period, old address
 //                 counters, turns a stopped Worker left open. Not gated: it runs with agent.chat off, too
 //   phone         calls nobody closed, recordings still to be fetched or deleted, and the retention of recordings, notes
@@ -120,6 +122,8 @@ export interface DispatcherReport {
   partner_reminders: number;
   nda_mails: number;
   cad_dead_lettered: number;
+  /** Supplier enquiries past their 12 months. */
+  supplier_enquiries_deleted: number;
   chats_deleted: number;
   calls_deleted: number;
   drawing_checks_deleted: number;
@@ -383,7 +387,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, supplier_enquiries_deleted: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -405,6 +409,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['chat_cleanup', async () => { report.chats_deleted = Number((await ports.db.rpc<{ sessions_deleted?: number }>('chat_cleanup', { p_now: now.toISOString() }))?.sessions_deleted ?? 0); }],
     ['phone', async () => { report.calls_deleted = (await phoneUpkeep(env, ports, now)).calls_deleted; }],
     ['drawing_checks', async () => { report.drawing_checks_deleted = await cleanChecks(ports.db, env.PRIVATE_FILES, now); }],
+    ['supplier_enquiries', async () => { report.supplier_enquiries_deleted = Number((await ports.db.rpc<{ enquiries_deleted?: number }>('supplier_cleanup', { p_now: now.toISOString() }))?.enquiries_deleted ?? 0); }],
     ['stuck_cad', () => stuckCad(env, ports, now, report)],
     ['poller', async () => {
       const p = await gmailPollerTick(env, controller, { ports });

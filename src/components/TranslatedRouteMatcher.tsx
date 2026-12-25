@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import NotFound from '../pages/NotFound';
 import { renamedServiceRedirectTarget } from '../../middleware/slugs';
+import { isSupplierFormSlug } from '../../middleware/supplier-form/slugs';
+import type { Lang } from '../../middleware/types';
 
 // Lazy load page components (code-splitting)
 const Services = lazy(() => import('../pages/Services'));
@@ -29,6 +31,8 @@ const ContactPageDB = lazy(() => import('../pages/content/ContactPage'));
 const EducationPageDB = lazy(() => import('../pages/content/EducationPage'));
 const LegalNoticePageDB = lazy(() => import('../pages/content/LegalNoticePage'));
 const PrivacyPolicyPageDB = lazy(() => import('../pages/content/PrivacyPolicyPage'));
+
+const SupplierFormPage = lazy(() => import('../pages/SupplierFormPage'));
 
 // Wrapper components that lock in the service slug at the route level.
 const SurfaceFinishesRoute = () => <ServicePage slug="surface-finishes" />;
@@ -175,6 +179,15 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
     return <Navigate to={renamedTarget + location.search + location.hash} replace />;
   }
   
+  // Supplier enquiry form (roadmap WP 9.5): its slugs come from a table of their own; the page is the 404 while it is off.
+  if (currentSlug && !currentSubSlug && isSupplierFormSlug(lang, currentSlug)) {
+    return (
+      <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+        <SupplierFormPage lang={lang as Lang} />
+      </Suspense>
+    );
+  }
+
   // Build the current path segment from params
   let pathSegment = '';
   if (currentSubSlug && currentSlug) {

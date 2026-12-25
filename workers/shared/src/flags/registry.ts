@@ -164,7 +164,7 @@ export const FLAG_REGISTRY = {
     internal: true,
     needs: [
       { kind: 'env', names: ['AGENT_APPROVAL_SECRET', 'RESEND_API_KEY', 'QUOTE_FROM'], first: 'Set up the sending of quote e-mails.' },
-      { kind: 'table', table: 'production_partners', where: { active: true }, first: 'Add a production partner with an e-mail address.' },
+      { kind: 'table', table: 'production_partners', where: { active: true, status: 'partner' }, first: 'Add a production partner with an e-mail address.' },
     ],
   },
   // Its settings are also the confirmed limits of the fit score (business/fit-score.ts), whether the switch is on or off.
@@ -598,6 +598,17 @@ export const FLAG_REGISTRY = {
     summary: 'Shows a page with your own bending values and free downloads for SolidWorks, Inventor and FreeCAD, as a table and as a printable chart.',
     edit: true,
     needs: [{ kind: 'data_file', file: 'data/bend-rules.json', first: 'Send the bending values of your own test bends as a table; the file still holds examples.' }],
+  },
+  'site.supplier_form': {
+    group: 'website',
+    label: 'Supplier enquiry form',
+    summary: 'Shows a page, linked at the bottom of the website only, where a company can introduce itself as a supplier; you read the enquiries under Suppliers and nobody becomes a partner by itself.',
+    edit: true,
+    needs: [{ kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' }],
+    settings: [
+      { field: 'max_per_visitor_per_day', label: 'Enquiries per visitor and day', type: 'number', min: 0, max: 100, help: 'Counted per internet connection; a company often shares one. Without an entry: 3.' },
+      { field: 'max_per_day', label: 'Enquiries per day, all visitors', type: 'number', min: 0, max: 1000, help: 'After that the form asks to try again the next day. Without an entry: 50.' },
+    ],
   },
   'quote.nda': {
     group: 'quotes',
