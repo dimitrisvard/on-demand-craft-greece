@@ -346,6 +346,8 @@ export function describeAgentError(error: unknown): AgentErrorMessage {
     }
     case 'active_quote_exists':
       return { title: 'A quote is already running for this RFQ', refetch: true, signIn: false };
+    case 'needs_person':
+      return { title: 'This part needs a drawing and a person\'s check: quote it by hand', refetch: false, signIn: false };
     case 'unauthorized':
       return { title: 'Your session has expired. Sign in again.', refetch: false, signIn: true };
     case 'forbidden':

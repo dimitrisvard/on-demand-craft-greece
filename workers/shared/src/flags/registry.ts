@@ -599,6 +599,12 @@ export const FLAG_REGISTRY = {
     edit: true,
     needs: [{ kind: 'data_file', file: 'data/bend-rules.json', first: 'Send the bending values of your own test bends as a table; the file still holds examples.' }],
   },
+  'site.replacement_parts': {
+    group: 'website',
+    label: 'Part no longer available?',
+    summary: 'Shows a page where maintenance staff send photos of a broken part that nobody sells any more; the request reaches you marked as urgent.',
+    edit: true,
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',

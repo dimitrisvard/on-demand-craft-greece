@@ -58,7 +58,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssign";
 import { CREATE_ORDER_PARAM, orderFromList } from "@/components/quotes/OrderChoice";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
-import { fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
+import ReplacementBadges from "@/components/rfq/ReplacementBadges";
+import { fetchReplacements, fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
 import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
 import { useTranslation } from "react-i18next";
 import { CARD, CARD_LINK, EMPTY, ICON_TILE, INPUT, INPUT_FULL, MONO, PAGE_H1, PAGE_HEAD, PAGE_LEAD, SEG, SEG_BTN, SEG_OFF, SEG_ON, SPINNER, TAG, pill } from "@/components/dashboard/orders/opsStyles";
@@ -174,6 +175,8 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
   /** rfq id -> channel (lead_attribution); a request without one falls back to its own data. */
   const [requestChannels, setRequestChannels] = useState<Record<string, string>>({});
+  /** rfq id -> safety answer of a replacement part (urgent). */
+  const [replacements, setReplacements] = useState<Record<string, string> | null>(null);
 
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -183,6 +186,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     fetchCustomers();
     fetchOrders();
     fetchRequestChannels().then(setRequestChannels);
+    fetchReplacements().then(setReplacements);
   }, []);
 
   useEffect(() => { setCurrentPage(1); }, [mainTab, pageSize, searchQuery, dateFrom, dateTo, statusFilter]);
@@ -657,6 +661,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                 <Badge className={statusConfig.className}>
                   {statusConfig.label}
                 </Badge>
+                <ReplacementBadges safety={replacements?.[rfq.id]} parts={rfq.parts_details} />
               </div>
               {/* Tags row */}
               {(processes.size > 0 || hasBending || hasLaserMarking) && (

@@ -10,9 +10,12 @@
 //   - One file may belong to several parts (an assembly drawing). The number of the mail's attachment says so; without
 //     it (the dashboard), a part shares the files of an earlier part that names the same attachment, because the stored
 //     row holds the first part only. A size is never taken from a file that is shared on that assumption.
+//   - A replacement part (roadmap WP 10.7) comes without a drawing because there is none: `drawing` is then null, and its
+//     material and quantity were asked for or left to us on the page, so they count as open.
 //   - A file that belongs to no part may belong to any of them, so it counts for each part without a file of its own.
 
 import { docOfPart } from './quality-docs';
+import { isReplacementPart } from './replacement-part';
 import { isMetalName, isVagueMaterial } from './material-names';
 
 /** Process codes of the quote form (src/components/quote-form/quoteOptions.ts; a test compares them). */
@@ -38,6 +41,8 @@ export interface PartFacts {
   /** The customer asked for advice ("not sure"): not known, but no question to ask again. */
   material_open: boolean;
   quantity: number | null;
+  /** The page asked for the quantity and the visitor left it open: no question to ask again. */
+  quantity_open?: true;
   thickness_mm: number | null;
   /** Outer dimensions in mm, any order. */
   size_mm: readonly number[] | null;
@@ -175,6 +180,7 @@ export function factsOfRequest(rfq: { country?: unknown; parts_details?: unknown
       const shared = files.filter((f) => shares(f, i));
       const material = materialOf([ov.material, ov.materialLabel, ov.materialSubtypeLabel ?? ov.materialSubtype]);
       const quantity = positive(p.quantity);
+      const old = isReplacementPart(p);
       const boxes = sizes.filter((s) => s.file_id !== null && own.some((f) => f.id === s.file_id)).map((s) => s.size_mm);
       const single = list.length === 1 && boxes.length === 0 ? sizes.map((s) => s.size_mm) : boxes;
       const box = single.length === 0 ? null : single.reduce((a, b) => (Math.max(...b) > Math.max(...a) ? b : a));
@@ -189,6 +195,7 @@ export function factsOfRequest(rfq: { country?: unknown; parts_details?: unknown
         size_mm: sizeOf(ov.dimensions) ?? sizeOf(p.dimensions) ?? box,
         tolerance_mm: toleranceMm(ov.tolerance),
         ...filesOf([...names[i], ...[...own, ...shared].map((f) => f.name)], loose),
+        ...(old ? { drawing: null, material_open: !material.material_named, ...(quantity === null ? { quantity_open: true as const } : {}) } : {}),
       };
     }),
   };

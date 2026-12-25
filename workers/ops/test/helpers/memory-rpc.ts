@@ -711,6 +711,15 @@ const DIRECTORY_LISTINGS: TableSpec = {
   unique: [pkey('directory_listings'), plainKey('directory_listings_directory_key', ['directory'])],
 };
 
+// Roadmap WP 10.7: the answers of the page "Part no longer available?".
+const REPLACEMENT_REQUESTS: TableSpec = {
+  id: false,
+  defaults: (now) => ({ urgency: null, can_post: null, created_at: iso(now) }),
+  notNull: ['rfq_id', 'safety', 'rights_version'],
+  checks: [],
+  unique: [plainKey('replacement_requests_pkey', ['rfq_id'])],
+};
+
 // Roadmap WP 6.1: requests of a marketplace.
 const TECHPILOT_RFQS: TableSpec = {
   id: true,
@@ -763,6 +772,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   quote_outcomes: QUOTE_OUTCOMES,
   techpilot_rfqs: TECHPILOT_RFQS,
   directory_listings: DIRECTORY_LISTINGS,
+  replacement_requests: REPLACEMENT_REQUESTS,
   tenders: TENDERS,
   site_index_pages: SITE_INDEX_PAGES,
 };
@@ -804,6 +814,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   quote_outcomes: [['id'], ['rfq_id', 'quote_version', 'source']],
   techpilot_rfqs: [['id'], ['marketplace', 'request_number']],
   directory_listings: [['id'], ['directory']],
+  replacement_requests: [['rfq_id']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 

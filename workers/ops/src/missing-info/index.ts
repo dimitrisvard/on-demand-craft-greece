@@ -13,6 +13,7 @@
 //     needs no quote; its customer gets the mails about the order), and not for an automatic sender.
 //   - Together with the acknowledgement of a mail (mail-out/rfq-ack.ts): that one goes out at once, says that questions may
 //     follow, and asks nothing. The questions are a second reply in the same thread, only after an approval.
+//   - Not for a replacement part that needs a person's check (business/replacement.ts): a person writes to that customer.
 //   - The model words the questions only. Off, capped, failed or refused by the checks: the fixed text is used.
 //   - Runs, results and logs hold ids, point codes and outcomes only.
 
@@ -29,6 +30,7 @@ import questionsSchema from '../agents/prompts/missing_info/questions.v1.schema.
 import { loadPrompt, registerPromptSource, selectPrompt } from '../agents/prompts/registry';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, isFinal, mergeUsage, openRun, usageFromRow, type UsageAcc } from '../agents/runs';
 import { companyName } from '../business/company';
+import { isPersonOnly } from '../business/replacement';
 import { wasQuoted } from '../business/row-events';
 import { getRun } from '../db/repos/agent-runs';
 import { getInboundEmail, type InboundEmailRow } from '../db/repos/inbound-emails';
@@ -44,7 +46,7 @@ import { checkedQuestions, mailBody, mailSubject, pointsForText, questionsInput,
 registerPromptSource('missing_info.questions@v1', questionsPrompt, questionsSchema as Record<string, unknown>);
 
 export type AskOutcome =
-  | 'bad_input' | 'flag_off' | 'request_gone' | 'already_quoted' | 'request_closed' | 'complete' | 'asked_before' | 'daily_cap' | 'drafted'
+  | 'bad_input' | 'flag_off' | 'request_gone' | 'needs_person' | 'already_quoted' | 'request_closed' | 'complete' | 'asked_before' | 'daily_cap' | 'drafted'
   | 'no_recipient' | 'automatic_address' | 'automatic_mail' | 'mail_gone';
 
 /** Files of a request: those of its mail (the copies may not be stored yet), else the uploaded ones. The numbers of the
@@ -112,6 +114,7 @@ export async function askForMissing(env: OpsEnv, ports: Ports, rfqId: string, o:
   const tenant = String(rfq.tenant_id ?? env.AGENT_TENANT_ID);
   const flag = await readFlag(env, MISSING_INFO_FLAG, tenant);
   if (!flag.enabled) return 'flag_off';
+  if (await isPersonOnly(db, rfqId)) return 'needs_person';
 
   const inbound = typeof rfq.inbound_email_id === 'string' ? await getInboundEmail(db, rfq.inbound_email_id) : null;
   const facts: RequestFacts = factsOfRequest(rfq, await filesOf(ports, rfq, inbound));

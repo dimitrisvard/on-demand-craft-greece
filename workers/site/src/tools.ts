@@ -8,8 +8,8 @@
 //   - A tool is live when site.calculators is on and value.live names it, or its own switch is on (site.materials,
 //     site.price_range), and, for a tool that prints money, at least one usable active row of public_estimate_rules
 //     exists (middleware/tools/rates.ts). Switching it on without rates changes nothing.
-//   - The switches (with site.drawing_check and site.bend_data, whose pages stand beside the calculators) are one KV read; the database is asked only when a tool that uses rates is switched on. Rates
-//     are kept for a minute per isolate.
+//   - The switches (with site.drawing_check, site.bend_data and site.replacement_parts, pages without rates) are one KV read; the
+//     database is asked only when a tool that uses rates is switched on. Rates are kept for a minute per isolate.
 //   - Fail closed: after a failed read nothing (flags) or no price (rates) is live; `failed` lets the page answer
 //     503 instead of 404, so a short outage does not take pages out of the search index.
 //   - The rates answer is public on purpose: the visitor's browser calculates the range. Only public_estimate_rules is
@@ -18,6 +18,7 @@
 import { escapeHtml } from '../../../middleware/inject';
 import { BEND_DATA_FLAG } from '../../../middleware/bend-data/slugs';
 import { bendData } from '../../../middleware/bend-data/source';
+import { REPLACEMENT_FLAG } from '../../shared/src/business/replacement-part';
 import { DRAWING_CHECK_FLAG } from '../../../middleware/drawing-check/slugs';
 import { effectiveLive, TOOL_FLAGS, USES_RATES, wantedTools, type ToolId } from '../../../middleware/tools/slugs';
 import { ALL_RATE_COLUMNS, hasRatesFor, RATE_COLUMNS, toolRateOfRow, type ToolRate } from '../../../middleware/tools/rates';
@@ -43,9 +44,11 @@ export interface SiteTools {
   drawingCheck: boolean;
   /** The bend data (roadmap WP 10.5) is live: flag site.bend_data on and the workshop's own values in the source file. */
   bendData: boolean;
+  /** The page "Part no longer available?" (roadmap WP 10.7, flag site.replacement_parts) likewise. */
+  replacementParts: boolean;
 }
 
-const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false });
+const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false, bendData: false, replacementParts: false });
 
 let cached: { at: number; query: string; rates: readonly ToolRate[] } | null = null;
 
@@ -67,9 +70,11 @@ async function readRates(env: Env, wanted: readonly ToolId[]): Promise<readonly 
 
 /** Rules in the header. Never throws. */
 export async function readTools(env: Env): Promise<SiteTools> {
-  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG, BEND_DATA_FLAG]);
+  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG, BEND_DATA_FLAG, REPLACEMENT_FLAG]);
   if (flags.failed) return { ...NONE, failed: true };
-  const beside = { drawingCheck: flags.on(DRAWING_CHECK_FLAG), bendData: flags.on(BEND_DATA_FLAG) && bendData() !== null };
+  const beside = {
+    drawingCheck: flags.on(DRAWING_CHECK_FLAG), bendData: flags.on(BEND_DATA_FLAG) && bendData() !== null, replacementParts: flags.on(REPLACEMENT_FLAG),
+  };
   const wanted = wantedTools(flags);
   if (wanted.length === 0) return { ...NONE, ...beside };
   const priced = wanted.filter((id) => USES_RATES.has(id));
@@ -78,10 +83,11 @@ export async function readTools(env: Env): Promise<SiteTools> {
 }
 
 /** Head tags for the React pages while a tool is live, else ''. mh-tools (every page): the live ids, also the sign for
- *  the menu link. mh-drawing-check, mh-bend-data: that page is live (menu link and page). mh-tool-rates (calculator pages,
+ *  the menu link. mh-drawing-check, mh-bend-data, mh-replacement-parts: that page is live (menu link and page). mh-tool-rates (calculator pages,
  *  only while a tool that uses rates is live): the rates. */
 export function toolsHead(tools: SiteTools, withRates: boolean): string {
-  const beside = `${tools.drawingCheck ? '  <meta name="mh-drawing-check" content="on" />\n' : ''}${tools.bendData ? '  <meta name="mh-bend-data" content="on" />\n' : ''}`;
+  const mark = (name: string, on: boolean): string => (on ? `  <meta name="${name}" content="on" />\n` : '');
+  const beside = mark('mh-drawing-check', tools.drawingCheck) + mark('mh-bend-data', tools.bendData) + mark('mh-replacement-parts', tools.replacementParts);
   if (tools.live.length === 0) return beside;
   const rates = withRates && tools.live.some((id) => USES_RATES.has(id)) ? `  <meta name="mh-tool-rates" content="${escapeHtml(JSON.stringify(tools.rates))}" />\n` : '';
   return `  <meta name="mh-tools" content="${tools.live.join(' ')}" />\n${rates}${beside}`;

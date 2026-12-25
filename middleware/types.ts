@@ -37,6 +37,8 @@ export type PageType =
   | 'drawing-check'
   // Bend data for CAD programs (roadmap WP 10.5): /{lang}/tools/<slug> (middleware/bend-data/slugs.ts).
   | 'bend-data'
+  // "Part no longer available?" (roadmap WP 10.7): /{lang}/<slug>, live with its flag (middleware/replacement-parts/slugs.ts).
+  | 'replacement-parts'
   | 'other';
 
 export const CONTENT_PAGE_SLUGS = [

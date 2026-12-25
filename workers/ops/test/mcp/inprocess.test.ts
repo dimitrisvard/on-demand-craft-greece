@@ -86,6 +86,7 @@ describe('X-5 scrape rules before in-process calls', () => {
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
       if (url.pathname.endsWith('/rfqs')) return Response.json([{ id: RFQ, tenant_id: '00000000-0000-0000-0000-000000000001' }]);
+      if (url.pathname.endsWith('/replacement_requests')) return Response.json([]);
       if (url.pathname.endsWith('/quote_workflows')) return Response.json([]);
       if (url.pathname.endsWith('/agent_runs')) return Response.json([]);
       return new Response('[]', { status: 404 });
