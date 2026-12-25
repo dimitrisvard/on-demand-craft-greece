@@ -59,6 +59,7 @@ import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssig
 import { CREATE_ORDER_PARAM, orderFromList } from "@/components/quotes/OrderChoice";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
 import ReplacementBadges from "@/components/rfq/ReplacementBadges";
+import { agentQueries } from "@/lib/agentDb";
 import { fetchReplacements, fetchRequestChannels, requestChannelLabel } from "@/components/dashboard/orders/requestChannels";
 import { DueThisWeekList } from "@/components/dashboard/orders/DueThisWeekList";
 import { useTranslation } from "react-i18next";
@@ -108,6 +109,7 @@ function formatCurrency(amount: number, currency: string = 'EUR'): string {
 export default function RfqManagement({ section = 'requests' }: { section?: 'requests' | 'orders' } = {}) {
   const { t } = useTranslation();
   const [rfqs, setRfqs] = useState<RFQ[]>([]);
+  const [reorders, setReorders] = useState<ReadonlySet<string>>(new Set());
   const [orders, setOrders] = useState<any[]>([]);
   const [rfqItems, setRfqItems] = useState<RfqItem[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -187,6 +189,8 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     fetchOrders();
     fetchRequestChannels().then(setRequestChannels);
     fetchReplacements().then(setReplacements);
+    // Made with "Reorder" in the customer portal (roadmap WP 8.1); the list works without it.
+    agentQueries.reorderRfqIds().then((ids) => setReorders(new Set(ids)), () => undefined);
   }, []);
 
   useEffect(() => { setCurrentPage(1); }, [mainTab, pageSize, searchQuery, dateFrom, dateTo, statusFilter]);
@@ -662,6 +666,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                   {statusConfig.label}
                 </Badge>
                 <ReplacementBadges safety={replacements?.[rfq.id]} parts={rfq.parts_details} />
+                {reorders.has(rfq.id) && <Badge className="bg-mh-tint text-mh-teal">Reorder: quote fast</Badge>}
               </div>
               {/* Tags row */}
               {(processes.size > 0 || hasBending || hasLaserMarking) && (

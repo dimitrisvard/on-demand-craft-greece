@@ -3,6 +3,7 @@
 // status or prices, nor inserts orders. A choice (roadmap WP 2.4) is quantities and speeds; the server knows their prices.
 import { supabase } from '@/integrations/supabase/client';
 import type { QuoteChoice } from '../../../workers/shared/src/business/quote-options';
+import type { PurchaseTerms } from '../../../workers/shared/src/business/purchase-terms';
 import type { AcceptDetails } from './acceptDetails';
 import type { QuoteOffer } from './portalQuote';
 
@@ -41,9 +42,10 @@ export async function fetchQuoteOffers(rfqIds: string[], limit = 20): Promise<Re
   return out;
 }
 
-/** details: only while quote.no_account is on (roadmap WP 2.1). choice: only for a quote with choices (roadmap WP 2.4). */
-export async function acceptQuote(rfqId: string, { details, choice }: { details?: AcceptDetails; choice?: QuoteChoice } = {}): Promise<{ orderId: string | null; poNumber: string | null }> {
-  const { data, error } = await client.rpc('quote_accept', { p_rfq_id: rfqId, ...(details ? { p_details: details } : {}), ...(choice ? { p_choice: choice } : {}) });
+/** details: only while quote.no_account is on (roadmap WP 2.1). choice: only for a quote with choices (roadmap WP 2.4). terms: only
+ *  with a purchase order (roadmap WP 8.2). */
+export async function acceptQuote(rfqId: string, { details, choice, terms }: { details?: AcceptDetails; choice?: QuoteChoice; terms?: PurchaseTerms } = {}): Promise<{ orderId: string | null; poNumber: string | null }> {
+  const { data, error } = await client.rpc('quote_accept', { p_rfq_id: rfqId, ...(details ? { p_details: details } : {}), ...(choice ? { p_choice: choice } : {}), ...(terms ? { p_terms: terms } : {}) });
   if (error) throw new Error(error.message);
   const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | undefined;
   return { orderId: typeof row?.order_id === 'string' ? row.order_id : null, poNumber: typeof row?.po_number === 'string' ? row.po_number : null };

@@ -12,11 +12,14 @@
 //   - Machine and note are free text of a visitor: control characters out, cut, shown as text; a model sees them only in
 //     the delimited block every reader of requests already uses.
 //   - The part carries original_values.source = REPLACEMENT_SOURCE; the ordinary form cannot set it (withoutSource()).
-//   - A copy of the request (customer portal) carries the mark but has no row of answers: the safety answer is unknown
-//     there, so it needs a person. An edit of the part in the portal keeps the mark (keepSource()).
+//   - A copy of the request (customer portal: a copy or a reorder) carries the mark but has no row of answers: the safety
+//     answer is unknown there, so it needs a person. An edit of the part in the portal keeps the mark (keepSource()). When
+//     only the items of an order are left, its text tells (isReplacementText()).
 
 export const REPLACEMENT_FLAG = 'site.replacement_parts';
 export const REPLACEMENT_SOURCE = 'replacement_part';
+/** First line of the part's text; an order item keeps it. */
+const PART_TITLE = 'Replacement part';
 /** Second folder of the storage path of the page's photos: '<request number>/replacement-part/<file>'. */
 export const REPLACEMENT_FOLDER = 'replacement-part';
 /** The confirmation the visitor ticks (middleware/replacement-parts/i18n, `rights`). A new wording gets a new id. */
@@ -89,7 +92,7 @@ export function replacementPart(r: Replacement, o: { id: string; language: strin
   const comments = [r.machine ? `Machine: ${r.machine}` : '', r.note].filter(Boolean).join('\n');
   return {
     id: o.id,
-    description: ['Replacement part', comments].filter(Boolean).join('\n'),
+    description: [PART_TITLE, comments].filter(Boolean).join('\n'),
     quantity: r.quantity,
     unit_price: 0,
     total_price: 0,
@@ -103,6 +106,9 @@ export function replacementPart(r: Replacement, o: { id: string; language: strin
 export const needsPerson = (safety: unknown): boolean => safety !== 'no';
 
 export const isReplacementPart = (part: unknown): boolean => isRec(part) && isRec(part.original_values) && part.original_values.source === REPLACEMENT_SOURCE;
+
+/** Does the text of an order item come from a part of this page? */
+export const isReplacementText = (text: unknown): boolean => typeof text === 'string' && text.trimStart().split(/\r?\n/)[0].trim() === PART_TITLE;
 
 /** Is a part of this page among a stored parts_details value? Text that cannot be read counts when it names the mark. */
 export function hasReplacementPart(parts: unknown): boolean {

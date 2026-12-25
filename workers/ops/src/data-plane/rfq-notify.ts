@@ -16,13 +16,14 @@
 //   - A failure never reaches the visitor: it is logged with the RFQ id and the provider status only (no address,
 //     no name, no body), and the admin Telegram message says when the customer confirmation could not be sent.
 //   - A request of the page "Part no longer available?" (roadmap WP 10.7) is urgent: its messages say so first, with the
-//     answer to the safety question, and Telegram counts it as urgent_request.
+//     answer to the safety question, and Telegram counts it as urgent_request. A reorder of such a part (WP 8.1) has no
+//     answer of its own: the same, with "Not answered".
 //   - The texts are built from the stored row; values are HTML-escaped in the HTML part.
 
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { QUALITY_DOC_NAMES, qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
-import { answerLines, needsPerson, PERSON_LABEL, RIGHTS_LINE, URGENT_LABEL } from '../../../shared/src/business/replacement-part';
+import { answerLines, hasReplacementPart, needsPerson, PERSON_LABEL, RIGHTS_LINE, URGENT_LABEL } from '../../../shared/src/business/replacement-part';
 import { QUOTE_MARKETING_VERSION } from '../../../shared/src/business/consent';
 import { readFlag } from '../agents/flags';
 import { recordConsent } from '../business/records';
@@ -66,6 +67,8 @@ export interface SubmitHints {
   /** The visitor ticked the news box. */
   marketing?: boolean;
   contactEmail?: string;
+  /** Made with "Reorder" in the customer area (roadmap WP 8.1): the number of the earlier order. */
+  reorder_of?: string;
 }
 
 export interface RfqForMail {
@@ -146,10 +149,11 @@ function docsOf(raw: unknown): QualityDoc[] {
 
 const docNames = (r: RfqForMail): string => (r.quality_docs ?? []).map((k) => QUALITY_DOC_NAMES[k]).join(', ');
 
-/** The stored answers with the free text of the one part; null for every other request. */
+/** The stored answers with the free text of the one part; a request with such a part but no answers says so ('' = not
+ *  answered); null for every other request. */
 function replacementOf(answers: unknown, parts: unknown): RfqForMail['replacement'] {
-  if (typeof answers !== 'string') return null;
-  const a = JSON.parse(answers) as { safety: string; urgency: string | null; can_post: number | null };
+  if (typeof answers !== 'string' && !hasReplacementPart(parts)) return null;
+  const a = (typeof answers === 'string' ? JSON.parse(answers) : { safety: '', urgency: null, can_post: null }) as { safety: string; urgency: string | null; can_post: number | null };
   let comments: string | null = null;
   try {
     comments = str((typeof parts === 'string' ? JSON.parse(parts) : parts)?.[0]?.original_values?.comments);
@@ -195,6 +199,9 @@ export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail
   };
 }
 
+/** Tells staff that a request is a reorder; '' for every other request. */
+const reorderLine = (hints: SubmitHints): string => (hints.reorder_of ? `Reorder of ${hints.reorder_of}: please quote fast.` : '');
+
 const SPEED_LABEL: Record<string, string> = { standard: 'Standard', express: 'Express', urgent: 'Urgent' };
 
 function contactName(r: RfqForMail): string {
@@ -221,6 +228,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
   const link = `${SITE_ORIGIN}/dashboard/rfq/${r.id}`;
   const lines = [
     `New quote request ${r.rfq_number}`,
+    ...(hints.reorder_of ? [reorderLine(hints)] : []),
     '',
     ...(r.replacement ? [...replacementLines(r), ''] : []),
     `Company: ${r.company_name}`,
@@ -248,7 +256,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     from: NOTIFY_FROM,
     to,
     reply_to: r.contact_email ?? undefined,
-    subject: `${r.replacement ? 'URGENT: replacement part' : 'New quote request'} ${r.rfq_number} - ${r.company_name}`,
+    subject: `${r.replacement ? 'URGENT: replacement part' : hints.reorder_of ? 'Reorder: new quote request' : 'New quote request'} ${r.rfq_number} - ${r.company_name}`,
     text,
     html,
     idempotency_key: `rfq-created:${r.id}:admin`,
@@ -371,6 +379,7 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
   const fileCount = r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
   const tg = [
     r.replacement ? `URGENT: replacement part, request ${r.rfq_number}` : `New quote request ${r.rfq_number}`,
+    hints.reorder_of ? reorderLine(hints) : null,
     ...replacementLines(r).slice(1),
     `${r.company_name}${r.country ? ` (${r.country})` : ''}`,
     `${r.parts.length} part(s), ${fileCount} file(s)`,

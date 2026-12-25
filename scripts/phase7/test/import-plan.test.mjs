@@ -161,7 +161,7 @@ test('0001 + 0002 + reset + import leave no foreign-key violation; the reload is
   assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
   await check();
   assert.equal(db.prepare('SELECT "name" FROM "tenants" WHERE "id" = ?').get(DEFAULT_TENANT).name, 'Microns Hub (exported)', 'the exported default tenant replaces the seeded row');
-  assert.equal(db.prepare('SELECT count(*) AS n FROM "feature_flags"').get().n, 44, 'flag rows are never emptied');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM "feature_flags"').get().n, 48, 'flag rows are never emptied');
   assert.equal(db.prepare("SELECT \"enabled\" FROM \"feature_flags\" WHERE \"key\" = 'agent.growth.hn'").get().enabled, 0, 'flag state survives the import');
   db.prepare("UPDATE \"feature_flags\" SET \"updated_by\" = ? WHERE \"key\" = 'agent.growth.hn'").run(USERS.linked);
   // Rows written in D1 between two copies disappear with the next full reload.

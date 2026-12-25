@@ -66,7 +66,7 @@ export type OrderUpdatesState =
       tracking_number: string | null;
       shipped_at: string | null;
       delivered_at: string | null;
-      photos: Array<{ id: string; created_at: string; approved: boolean; by: 'staff' | 'partner' }>;
+      photos: Array<{ id: string; created_at: string; approved: boolean; by: 'staff' | 'partner'; /** Staff only, while the customer area is on: the customer sees it in the portal. */ released?: boolean }>;
       /** Staff only. */
       mails?: Array<{ kind: OrderMailKind; status: OrderMailStatus; error: string | null; run_id: string | null; at: string }>;
       /** Staff only. */

@@ -1,7 +1,7 @@
 // quote_accept and order_create_from_rfq (docs/rebuild/PLAN.md Phase 1, item 5): accepting a quote and turning a
 // request into an order are decided here, never by browser-side inserts into orders and order_items.
 //
-// quote_accept(p_rfq_id, p_details, p_choice)   signed-in customer of the RFQ, or staff
+// quote_accept(p_rfq_id, p_details, p_choice, p_terms)   signed-in customer of the RFQ, or staff
 //   - the RFQ must be quoted (status 'sent') with a price above zero; an RFQ that is already accepted and has its
 //     order answers that order again (idempotent); anything else is refused with P0001 and a plain message
 //   - writes the order through writeOrderFromRfq (RFQ approved, order + items, PO number), delivery date from the
@@ -14,6 +14,9 @@
 //     The prices are the stored, approved ones (quote-choice.ts); a choice that is not on offer, that names a price, or
 //     that belongs to another version of the quote is refused. Without it the requested quantities are ordered with
 //     standard delivery. An accepted quote answers the same choice with its order again and refuses another one
+//   - p_terms (roadmap WP 8.2, flag portal.po_terms): {po_number, payment_days, file_id} for payment by invoice against a
+//     purchase order. Decided here (purchase-terms.ts) and stored in the batch of the order; without it, or with the flag
+//     off, the customer pays as usual. An accepted quote refuses another purchase order
 //   - the customer can accept a quote with choices to the end of its last valid day
 // order_create_from_rfq(p_rfq_id, p_allow_additional, p_choice)   staff only
 //   - any RFQ except a declined one; one order per RFQ unless p_allow_additional is true; the RFQ becomes approved
@@ -24,6 +27,7 @@ import type { RpcContext, RpcSpec } from './registry';
 import { partsTotal } from '../../business/quoted';
 import { offerDay, validUntilDay } from '../../business/quote-options';
 import { writeOrderFromRfq } from './order-from-quote';
+import { checkTerms, sameTermsOrRaise } from './purchase-terms';
 import { choiceArg, loadOffer, sameChoiceOrRaise, storedChoice } from './quote-choice';
 import { DEFAULT_TENANT_ID } from '../constants';
 import type { SqlStatement } from '../types';
@@ -85,7 +89,8 @@ export function acceptDetails(v: unknown): AcceptDetails | null {
   const vat = line(v.vat_id, 40);
   const billing = addressOf(v.billing);
   const delivery = v.delivery === undefined || v.delivery === null ? billing : addressOf(v.delivery);
-  // The number itself is checked against the EU register later (WP 8.2); here it must have at least four digits or letters.
+  // Whether the number exists is asked elsewhere and never refuses an order (WP 8.2, src/vat in microns-ops); here it must have
+  // at least four digits or letters.
   if (!company || !vat || vat.replace(/[^A-Za-z0-9]/g, '').length < 4 || !billing || !delivery) return null;
   return { company_name: company, vat_id: vat, billing, delivery };
 }
@@ -113,7 +118,7 @@ function detailStatements(d: AcceptDetails, rfqId: string, customerId: string, n
 
 export const quoteAccept: RpcSpec = {
   name: 'quote_accept',
-  args: { p_rfq_id: { kind: 'uuid', required: true }, p_details: { kind: 'json_object', required: false }, p_choice: { kind: 'json_object', required: false } },
+  args: { p_rfq_id: { kind: 'uuid', required: true }, p_details: { kind: 'json_object', required: false }, p_choice: { kind: 'json_object', required: false }, p_terms: { kind: 'json_object', required: false } },
   result: 'rows',
   callers: ['signed_in'],
   async run(args, rc) {
@@ -124,6 +129,7 @@ export const quoteAccept: RpcSpec = {
     if (rfq.status === 'approved') {
       const order = await existingOrder(rc, String(rfq.id));
       if (order) sameChoiceOrRaise(await offerOf(rc, rfq), choice);
+      if (order) await sameTermsOrRaise(rc, order.id, args.p_terms);
       if (order) return [{ order_id: order.id, po_number: order.po_number ?? null, created: false }];
     }
     if (rfq.status !== 'sent') raise('This request has no quote to accept yet.');
@@ -133,12 +139,16 @@ export const quoteAccept: RpcSpec = {
     if (!rc.ctx.staff && day && validUntilDay(day) < rc.now.toISOString().slice(0, 10)) raise('This quote has expired.');
     const by = rc.ctx.staff && !owns ? 'staff' : 'customer';
     storedChoice(offer, choice, by, rc.now); // refuses a choice that is not on offer, before the details are stored
+    const terms = await checkTerms(rc, { id: rfq.id, customer_id: rfq.customer_id }, args.p_terms);
     if (owns && !rc.ctx.staff && await detailsNeeded(rc)) {
       const details = acceptDetails(args.p_details);
       if (!details) raise(DETAILS_MISSING);
       await runBatch(rc.driver, detailStatements(details, String(rfq.id), String(rfq.customer_id), nowText(rc.now)));
     }
-    return writeOrderFromRfq(rc, String(rfq.id), rfq.tenant_id ?? null, { deliveryDays: deliveryDaysOf(rfq.delivery_speed), offer, choice, by });
+    const rows = await writeOrderFromRfq(rc, String(rfq.id), rfq.tenant_id ?? null, { deliveryDays: deliveryDaysOf(rfq.delivery_speed), offer, choice, by, terms });
+    // Two calls at once: the order of the other one stands, with its terms.
+    if (terms && rows[0]?.created === false) await sameTermsOrRaise(rc, rows[0].order_id as string, args.p_terms);
+    return rows;
   },
 };
 

@@ -320,6 +320,11 @@ export function portalErrorText(err: unknown, t: Translate): string {
   if (message.includes('no quote to accept')) return t('mh_portal_err_no_quote_accept', 'This request has no quote to accept yet.');
   if (message.includes('no quote to decline')) return t('mh_portal_err_no_quote_decline', 'This request has no quote to decline.');
   if (message.includes('are required to accept')) return t('mh_portal_err_details', 'Please fill in the company, the VAT number and every line of the addresses.');
+  if (message.includes('other payment terms')) return t('mh_portal_err_po_other', 'This quote is already accepted with other payment terms. You find the order under Orders.');
+  if (message.includes('payment term has changed')) return t('mh_portal_err_po_changed', 'The payment terms have changed. Please check them and accept again.');
+  if (message.includes('payment by purchase order')) return t('mh_portal_err_po_off', 'Payment against a purchase order is no longer available here. You can accept without it.');
+  if (message.includes('purchase order file')) return t('mh_portal_err_po_file', 'Your purchase order file is no longer there. Remove it and upload it again.');
+  if (message.includes('purchase order number')) return t('mh_portal_po_number_error', 'Enter the number of your purchase order: at most 40 characters, only letters, digits, spaces and . / _ # -');
   if (message.includes('another choice')) return t('mh_portal_err_other_choice', 'This quote is already accepted with another choice. You find the order under Orders.');
   if (message.includes('this choice')) return t('mh_portal_err_choice', 'This choice is not part of the quote. Please choose again.');
   if (message.includes('quote has changed')) return t('mh_portal_err_changed', 'The quote has changed. Please check it and choose again.');

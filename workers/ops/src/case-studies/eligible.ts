@@ -10,6 +10,9 @@
 // (quoteQuestionRecently), and within a day of one of them it does not go out by itself but waits as a card for the owner
 // (workflows/quote.ts, drafts/quote-follow-up.ts, questionRecently).
 //
+// The reorder reminder (WP 4.4, sent since WP 8.1) asks for something too. It gives way to all of them and to a reminder about
+// another order: it waits a day (orders/index.ts, mailedRecently), and none of them follows it within a day.
+//
 // never   the order is not asked about at all; the reason is stored
 //   order_missing, cancelled, no_recipient, nda (an accepted non-disclosure agreement belongs to the request), no_facts
 //   (material and process are both unknown), low_rating (three stars or fewer), mail_trouble (a mail about the order
@@ -47,11 +50,14 @@ export async function hasNda(db: Db, rfqId: string | null): Promise<boolean> {
   return rfqId !== null && (await db.select('nda_requests', { columns: 'rfq_id', filters: [['rfq_id', 'eq', rfqId]], limit: 1 })).length > 0;
 }
 
+/** The mails about an order that ask for something. */
+const ASKS = ['review_request', 'reorder_reminder'] as const;
+
 /** True when the request for a rating is settled, or this customer can no longer get one (rules in the header). */
 async function reviewSettled(env: OpsEnv, db: Db, order: OrderFacts, now: Date): Promise<boolean> {
   const row = await orderMail(db, order.id, 'review_request');
   if (row?.status === 'skipped' || row?.status === 'failed') return true;
-  if (row?.status === 'sent') return !(await sentReviewSince(db, [order.id], new Date(now.getTime() - DAY_MS)));
+  if (row?.status === 'sent') return !(await sentSince(db, [order.id], ['review_request'], new Date(now.getTime() - DAY_MS)));
   if (row?.status === 'waiting') {
     const draft = row.draft_id ? await getDraft(db, row.draft_id) : null;
     return !draft || draft.status === 'rejected' || draft.status === 'expired';
@@ -66,9 +72,9 @@ async function reviewSettled(env: OpsEnv, db: Db, order: OrderFacts, now: Date):
   return now.getTime() > from + days * DAY_MS + REVIEW_LATE_MS;
 }
 
-async function sentReviewSince(db: Db, orderIds: readonly string[], since: Date): Promise<boolean> {
+async function sentSince(db: Db, orderIds: readonly string[], kinds: readonly (typeof ASKS)[number][], since: Date): Promise<boolean> {
   if (orderIds.length === 0) return false;
-  return (await db.select('order_mails', { columns: 'id', filters: [['kind', 'eq', 'review_request'], ['status', 'eq', 'sent'], ['order_id', 'in', [...orderIds]], ['sent_at', 'gte', since.toISOString()]], limit: 1 })).length > 0;
+  return (await db.select('order_mails', { columns: 'id', filters: [['kind', 'in', [...kinds]], ['status', 'eq', 'sent'], ['order_id', 'in', [...orderIds]], ['sent_at', 'gte', since.toISOString()]], limit: 1 })).length > 0;
 }
 
 /** Other orders whose mails go to the same address: those of the same customer and those of his requests. */
@@ -90,11 +96,17 @@ export async function askedRecently(db: Db, email: string | null, now: Date): Pr
   return (await db.select('case_studies', { columns: 'id', filters: [['email', 'eq', address], ['asked_at', 'gte', new Date(now.getTime() - DAY_MS).toISOString()]], limit: 1 })).length > 0;
 }
 
-/** One of the two questions about an order went to this address within a day before `now`. */
+/** A reorder reminder went to this address within a day before `now`. */
+export async function remindedRecently(db: Db, email: string | null, now: Date): Promise<boolean> {
+  const address = consentEmail(email ?? '');
+  return address !== null && sentSince(db, await ordersOf(db, address), ['reorder_reminder'], new Date(now.getTime() - DAY_MS));
+}
+
+/** One of the questions about an order, or a reorder reminder, went to this address within a day before `now`. */
 export async function questionRecently(db: Db, email: string | null, now: Date): Promise<boolean> {
   const address = consentEmail(email ?? '');
   if (!address) return false;
-  return (await askedRecently(db, address, now)) || sentReviewSince(db, await ordersOf(db, address), new Date(now.getTime() - DAY_MS));
+  return (await askedRecently(db, address, now)) || sentSince(db, await ordersOf(db, address), ASKS, new Date(now.getTime() - DAY_MS));
 }
 
 /** A quote of this address was lost or expired within a day before `now`, so the question about the reason goes out about
@@ -109,6 +121,14 @@ export async function quoteQuestionRecently(db: Db, email: string | null, now: D
   const since = new Date(now.getTime() - DAY_MS).toISOString();
   if ((await db.select('quote_workflows', { columns: 'id', filters: [['rfq_id', 'in', rfqs], ['status', 'in', ['lost', 'expired']], ['last_event_at', 'gte', since]], limit: 1 })).length > 0) return true;
   return (await db.select('drafts', { columns: 'id', filters: [['channel', 'eq', 'quote_follow_up'], ['status', 'eq', 'sent'], ['subject_id', 'in', rfqs], ['finished_at', 'gte', since]], limit: 1 })).length > 0;
+}
+
+/** Whether a mail about an order that asks for something must wait, because another one went to this address within a day. */
+export async function mailedRecently(db: Db, kind: (typeof ASKS)[number], email: string | null, now: Date): Promise<'case_study_asked_today' | 'quote_question_today' | 'reorder_reminder_today' | 'other_question_today' | null> {
+  if (kind === 'reorder_reminder' && (await questionRecently(db, email, now))) return 'other_question_today';
+  if (kind === 'review_request' && (await askedRecently(db, email, now))) return 'case_study_asked_today';
+  if (kind === 'review_request' && (await remindedRecently(db, email, now))) return 'reorder_reminder_today';
+  return (await quoteQuestionRecently(db, email, now)) ? 'quote_question_today' : null;
 }
 
 async function mailTrouble(db: Db, orderId: string): Promise<boolean> {
@@ -139,7 +159,7 @@ export async function eligible(env: OpsEnv, db: Db, order: OrderFacts | null, no
   const before = (await db.select<CaseStudyRow>('case_studies', { filters: [['email', 'eq', address], ['status', 'in', ['proposed', 'asked', 'declined', 'withdrawn']]], limit: 50 })).filter((s) => s.id !== own?.id);
   if (before.some((s) => s.status !== 'proposed')) return never('asked_before');
 
-  if (!(await reviewSettled(env, db, order, now)) || (await sentReviewSince(db, await ordersOf(db, address), new Date(now.getTime() - DAY_MS)))) return wait('review_first');
+  if (!(await reviewSettled(env, db, order, now)) || (await sentSince(db, await ordersOf(db, address), ASKS, new Date(now.getTime() - DAY_MS)))) return wait('review_first');
   const mails = (await db.select<{ status: string; kind: string | null }>('inbound_emails', { columns: 'status,kind', filters: [['from_email', 'ilike', address], ['received_at', 'gte', order.delivered_at]], limit: 50 }))
     .filter((m) => !NO_MATTER.includes(m.kind ?? '') && m.status !== 'spam' && m.status !== 'duplicate');
   if (mails.some((m) => OPEN_MAIL.includes(m.status))) return wait('customer_mail');

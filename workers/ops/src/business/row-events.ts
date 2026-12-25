@@ -16,11 +16,14 @@
 //     event, because a missing line in the log is better than a false one (customer mails hang on these events).
 //   - The answer 2xx is no proof: a write that row rules filtered out answers 2xx as well. The row is read again and
 //     must hold the new value and have been updated since the request started.
+//   - With quote_sent the prices of the request are kept as they were sent (quote_sent_prices, roadmap WP 8.1), whatever
+//     becomes of the request later. Sent again, the row is replaced, also when the event is already there.
 //   - Each change of an order is one event, also a return to an earlier status. "Mail each status once" is the rule of
 //     the consumer that sends the mail.
 //   - emitRowEvents() runs after the answer (ctx.waitUntil) and never throws.
 
 import { eventKey, orderCreatedEvent, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
+import { sentPrices } from '../../../shared/src/business/customer-area';
 import { quotedByStatus } from '../../../shared/src/business/quoted';
 import type { Db } from '../db/postgrest';
 import { bounded, emitEvent, quoteWon, type EmitEnv } from './events';
@@ -96,8 +99,19 @@ export async function wasQuoted(db: Db, rfqId: string, row: Row): Promise<boolea
   return (await db.select('business_events', { columns: 'id', filters: [['subject_type', 'eq', 'rfq'], ['subject_id', 'eq', rfqId], ['type', 'eq', 'quote_sent']], limit: 1 })).length > 0;
 }
 
-async function rfqEvents(env: EmitEnv, db: Db, id: string, before: Row, status: string, version: number): Promise<void> {
+/** The event goes on without it: the library then shows no price rather than a wrong one. */
+async function keepSentPrices(db: Db, id: string, row: Row): Promise<void> {
+  try {
+    await db.insert('quote_sent_prices', { rfq_id: id, sent_at: row.updated_at, currency: row.currency ?? null, prices: sentPrices(row.parts_details) }, { onConflict: ['rfq_id'], ignoreDuplicates: false });
+  } catch (error) {
+    logWriteFailure('sent prices', 'rfq', error);
+  }
+}
+
+async function rfqEvents(env: EmitEnv, db: Db, id: string, before: Row, status: string, row: Row): Promise<void> {
   if (status === 'sent') {
+    const version = Number(row.version) || 1;
+    await keepSentPrices(db, id, row);
     await emitEvent(env, db, { type: 'quote_sent', subject_type: 'rfq', subject_id: id, payload: { version, via: 'staff' }, key: eventKey('quote_sent', id, 'staff', version) });
   } else if (status === 'approved') {
     await quoteWon(env, db, quoteWonEvent(id, { via: 'staff' }));
@@ -108,11 +122,11 @@ async function rfqEvents(env: EmitEnv, db: Db, id: string, before: Row, status: 
 
 async function statusEvents(env: EmitEnv, db: Db, p: Exclude<PreparedWrite, { kind: 'order_insert' }>, startedMs: number): Promise<void> {
   const rfq = p.kind === 'rfq_status';
-  const [row] = await db.select<Row>(rfq ? 'rfqs' : 'orders', { columns: rfq ? 'status,updated_at,version' : `${ORDER_FIELDS.join(',')},updated_at`, filters: [['id', 'eq', p.id]], limit: 1 });
+  const [row] = await db.select<Row>(rfq ? 'rfqs' : 'orders', { columns: rfq ? 'status,updated_at,version,currency,parts_details' : `${ORDER_FIELDS.join(',')},updated_at`, filters: [['id', 'eq', p.id]], limit: 1 });
   if (!row || !(Date.parse(String(row.updated_at)) >= startedMs)) return;
   for (const [field, value] of Object.entries(p.changes)) {
     if (row[field] !== value) continue;
-    if (rfq) await rfqEvents(env, db, p.id, p.before, value, Number(row.version) || 1);
+    if (rfq) await rfqEvents(env, db, p.id, p.before, value, row);
     else {
       await emitEvent(env, db, {
         type: 'order_status_changed', subject_type: 'order', subject_id: p.id, payload: { [field]: value, previous: p.before[field] },
