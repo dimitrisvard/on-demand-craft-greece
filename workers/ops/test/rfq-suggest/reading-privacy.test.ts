@@ -4,7 +4,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { LlmFailure, LlmPort, LlmResult } from '../../src/ports/index';
+import type { OpsEnv } from '../../src/env';
+import type { LlmCall, LlmFailure, LlmPort, LlmResult } from '../../src/ports/index';
+import { AnthropicLlm } from '../../src/ports/llm';
 import { agentEventsConsumer } from '../../src/queues/agent-events';
 import type { AgentEventV1 } from '../../src/queues/messages';
 import { queueSuggestions } from '../../src/rfq-suggest/index';
@@ -27,8 +29,9 @@ const usage = { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens:
 class Llm implements LlmPort {
   calls = 0;
   answer: DrawingReading | LlmFailure | Error = reading();
-  async call<T>(): Promise<LlmResult<T> | LlmFailure> {
+  async call<T>(c: LlmCall<T>): Promise<LlmResult<T> | LlmFailure> {
     this.calls++;
+    await c.beforeSend?.();
     if (this.answer instanceof Error) throw this.answer;
     if ('ok' in this.answer) return this.answer;
     return { ok: true, value: structuredClone(this.answer) as T, usage, model: 'm', stop: 'end_turn' } as LlmResult<T>;
@@ -203,9 +206,43 @@ describe('twice', () => {
     expect([llm.calls, (await run()).status]).toEqual([2, 'succeeded']);
   });
 
+  /** The real adapter; `getUrl` is the gateway's, `answer` what the provider sends. */
+  function realAdapter(getUrl: () => Promise<string>, answer: () => Response): { requests: number } {
+    const seen = { requests: 0 };
+    const env = { AI: { gateway: () => ({ getUrl }) }, AI_GATEWAY_ID: 'microns', AI_GATEWAY_TOKEN: 'gateway-test-value' } as unknown as OpsEnv;
+    w.ports.llm = new AnthropicLlm(env, { fetch: (async () => { seen.requests++; return answer(); }) as typeof fetch }) as never;
+    return seen;
+  }
+  const provider = (body: string) => () => new Response(body, { headers: { 'content-type': 'application/json' } });
+  const good = provider(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', content: [{ type: 'text', text: JSON.stringify(reading()) }], stop_reason: 'end_turn', usage: { input_tokens: 1000, output_tokens: 100 } }));
+
+  it('an error before the request leaves: no mark, and the next attempt asks', async () => {
+    let failures = 1;
+    const seen = realAdapter(async () => { if (failures-- > 0) throw new Error('binding error'); return 'https://gateway.test/anthropic'; }, good);
+    expect(await deliver()).toBe('retried');
+    expect([seen.requests, (await run()).status, (await run()).output]).toEqual([0, 'running', null]);
+    expect(await deliver(2)).toBe('acked');
+    expect([seen.requests, (await run()).status, (await readings()).length]).toEqual([1, 'succeeded', 1]);
+  });
+
+  it('the mark cannot be written: nothing is asked, and the next attempt asks', async () => {
+    const seen = realAdapter(async () => 'https://gateway.test/anthropic', good);
+    failing('update', 'agent_runs', 1, (row) => (row.output as { state?: string } | null)?.state === 'asked');
+    expect([await deliver(), seen.requests]).toEqual(['retried', 0]);
+    expect([await deliver(2), seen.requests, (await run()).status]).toEqual(['acked', 1, 'succeeded']);
+  });
+
+  it('an error after the request has left is not repeated', async () => {
+    const seen = realAdapter(async () => 'https://gateway.test/anthropic', provider('{ broken'));
+    expect(await deliver()).toBe('retried');
+    expect((await run()).output).toMatchObject({ state: 'asked' });
+    expect(await deliver(2)).toBe('acked');
+    expect([seen.requests, (await run()).status, (await run()).error]).toEqual([1, 'failed', 'answer_lost']);
+  });
+
   it('the request is deleted while its files are read: nothing is kept', async () => {
     const real = llm.call.bind(llm);
-    llm.call = async () => { w.sqlite.exec(`DELETE FROM orders WHERE id = '${ORDER}'`); w.sqlite.exec(`DELETE FROM rfqs WHERE id = '${RFQ}'`); return real(); };
+    llm.call = async (c) => { w.sqlite.exec(`DELETE FROM orders WHERE id = '${ORDER}'`); w.sqlite.exec(`DELETE FROM rfqs WHERE id = '${RFQ}'`); return real(c); };
     expect(await deliver()).toBe('retried');
     expect(await deliver(2)).toBe('acked');
     expect([await readings(), (await run()).status, (await run()).error]).toEqual([[], 'skipped', 'not_needed']);

@@ -565,7 +565,7 @@ What visitors can see without a switch; newest last.
   One row per request, a new reading replaces it; deleted with the request and after 90 days. A customer with requests cannot be deleted before them. The run keeps counts.
   No existing place fitted: `drawing_checks` belongs to a visitor's link and lives one day, `rfqs` is read by its customer and its partner. The request page reads the new
   table. Readings in old runs are not shown and not copied (the job was never switched on by us); their output is cleared after 90 days as before.
-- **Not paid twice:** the run is marked before the model is asked. A retry finds the stored reading and closes the run, or closes it `answer_lost`; only a failure
+- **Not paid twice:** the run is marked right before the request to the model leaves (`LlmCall.beforeSend`; an error before that is simply tried again). A retry finds the stored reading and closes the run, or closes it `answer_lost`; only a failure
   without a known cost (outage, rate limit) is tried again. New: a call that ran into the time limit is not repeated, because it may have been billed (its cost is unknown and not booked).
 - **Model text about a customer's mail or file still in `agent_runs.output`:** approval cards only (`output.card`): the intake card (values read from a mail or its drawing)
   and the cards of topic drafts (cleaned questions of visitors). The cards of quotes, replies, follow-ups and case studies hold company, masked sender, codes and counts.

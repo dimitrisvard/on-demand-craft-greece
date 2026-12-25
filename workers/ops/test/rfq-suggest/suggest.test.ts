@@ -38,6 +38,7 @@ class Llm implements LlmPort {
   fail: LlmFailure | null = null;
   async call<T>(c: LlmCall<T>): Promise<LlmResult<T> | LlmFailure> {
     this.calls.push(c as LlmCall<unknown>);
+    await c.beforeSend?.();
     if (this.fail) return this.fail;
     return { ok: true, value: structuredClone(answer) as T, usage: { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, cost_usd: 0.012, model: 'm' }, model: 'm', stop: 'end_turn' } as LlmResult<T>;
   }

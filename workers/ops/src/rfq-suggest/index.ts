@@ -11,8 +11,8 @@
 //     after 90 days; a new reading replaces the old one. The request, its parts and its files are never changed, and nobody
 //     gets a message.
 //   - agent_runs and log lines carry ids, counts and codes, never a word the model read (PLAN rule 12).
-//   - Nothing is paid twice: the run is marked ASKED before the call, and the mark goes only when the provider refused
-//     without a cost. A retry that finds the reading closes the run with it; one that finds the mark alone closes it
+//   - Nothing is paid twice: the run is marked ASKED right before the request leaves (LlmCall.beforeSend), and the mark goes only
+//     when the provider refused without a cost. An error before that leaves no mark, so the next attempt asks. A retry that finds the reading closes the run with it; one that finds the mark alone closes it
 //     'failed' (answer_lost). A call that ran into the time limit may have been billed, so it is not repeated.
 //   - While the monthly cap is reached no run is opened, so the request is read once the cap allows it, as long as it is
 //     younger than WINDOW_MS. A request above the daily cap stays without a suggestion.
@@ -317,13 +317,14 @@ export async function handleRfqSuggest(env: OpsEnv, ports: Ports, m: SuggestMess
   let acc = row ? usageFromRow(row) : { ...EMPTY_USAGE, by_step: {} };
 
   const files = await filesOf(ports, rfq, open);
-  // The mark is written right before the call: a file that cannot be loaded leaves none.
-  const llm: Ports['llm'] = {
-    call: async (c) => {
-      await checkpointRun(db, run.run_id, acc, { output: { state: ASKED } });
-      return ports.llm.call(c);
-    },
+  // Written right before the first request: a file that cannot be loaded or a gateway without an address leaves no mark.
+  let marked = false;
+  const beforeSend = async (): Promise<void> => {
+    if (marked) return;
+    await checkpointRun(db, run.run_id, acc, { output: { state: ASKED } });
+    marked = true;
   };
+  const llm: Ports['llm'] = { call: (c) => ports.llm.call({ ...c, beforeSend }) };
   const r = await readDrawings({ llm }, { parts: enteredParts(rfq.parts_details), files, prompt, meta: { agent: SUGGEST_AGENT, run_id: run.run_id, tenant_id: m.tenant_id, step: 'extract' } });
   if (r.status === 'nothing_readable') {
     await closeRun(db, run.run_id, { status: 'skipped', error: 'no_readable_file', output: { files_total: files.length } }, acc);
