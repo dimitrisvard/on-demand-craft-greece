@@ -29,7 +29,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
-| 23 | WP 4.5 Quality documents as quote options | done, switched off; waits for the owner (D-9, C31) | |
+| 23 | WP 4.5 Quality documents as quote options | done, switched off; waits for the owner (D-9, C31) | 25 Dec, ops `688dc3ba` |
 | 24 | WP 10.1 Free drawing check | built, reading quality not measured (C29) | 25 Dec, ops `7bfb4726` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
@@ -458,7 +458,7 @@ What holds only together:
 - **Prices:** a document price is a row of `pricing_rules` (staff only). The pages of 10.4 read `public_estimate_rules` only, and
   `GET /api/site-flags` names the confirmed documents, never an amount.
 - **Techpilot requests (6.1):** made by staff, so without documents of a customer; the dialog "Ask partners for cost" can add one, its price is not on the card.
-- **Owner step** is C31. **Migrations** follow those of WP 7.3. **Deploy:** pending; ops first, then site.
+- **Owner step** is C31. **Migrations** follow those of WP 7.3. **Deploy:** 25 Dec, ops `688dc3ba`, site `1f4e2a1e-4ec2-4fa2-bc16-b816494b0a2c`; ops first, then site.
 
 ### WP 4.5 Quality documents as quote options
 
@@ -477,7 +477,7 @@ What holds only together:
 - **Partner:** "Ask partner for cost" has the documents as boxes; the page (15 languages) lists what to supply. The production order to the
   partner, its card and the partner portal name them too. No customer and no price in either.
 - **Wording:** no customer or partner text says certificate, names a standard or a document type, or reads as one of ours (F-19, F-22).
-- **Migrations:** two, the column `rfqs.quality_docs` and the flag. **Deploy:** pending; ops first (it reads the new column).
+- **Migrations:** two, the column `rfqs.quality_docs` and the flag. **Deploy:** 25 Dec, ops `688dc3ba`, site `1f4e2a1e-4ec2-4fa2-bc16-b816494b0a2c`; ops first (it reads the new column).
 - **Checked:** flag off gives the same form steps, draft, card, mail text and PDF text, field by field; old drafts ignore the new edit;
   prices, one minimum, approval edits, order total, refusals, texts in all languages. Sample PDF looked at. Chromium at 390 and
   1280 px with a stubbed backend: [form](screenshots/wp-4-5-form-390.png), [approval](screenshots/wp-4-5-editor-390.png), portal, Create Order.
