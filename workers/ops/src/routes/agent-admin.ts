@@ -3,6 +3,7 @@
 //   flag    POST  ADMIN                 FlagEditBody -> FlagEditResult (feature_flags row, then KV write-through)
 //   flags   GET   STAFF or ADMIN        FlagStates: what each editable flag still needs, and this month's AI cost
 //   contacts GET  STAFF or ADMIN        ChatContacts: visitors of the website assistant who asked to be contacted
+//   chat-questions GET  STAFF or ADMIN  ChatQuestions: what visitors asked it, without addresses (topic input)
 //   start   POST  STAFF or ADMIN        StartBody -> StartResult ('test_card', 'test_draft' ADMIN only)
 //   file    GET   STAFF or ADMIN        staff preview of an R2 object under the fixed key patterns
 // The principal comes from the OpsCall the site built (c.var.call), never from a request header. The site gate
@@ -12,7 +13,7 @@
 // the object stream with Cache-Control: private, no-store). Request bodies above 65,536 bytes answer 413.
 //
 // status   actions the caller may use: ['decision', 'start', 'file'], plus 'flag' for ADMIN; no database call.
-//          'flags' and 'contacts' are not listed: a page loaded before them refuses an action it does not know.
+//          'flags', 'contacts' and 'chat-questions' are not listed: a page loaded before them refuses an action it does not know.
 // flag     the key is an editable entry of the flag list (workers/shared/src/flags/registry.ts), else 403; the row must
 //          exist (404); 'mode' only where the row's value has a mode (400); 'auto' refused for agent.quote and
 //          agent.post_order (403); 'writes' only for mcp.remote (400); 'settings' only the fields the list names for
@@ -86,6 +87,7 @@ import { request as requestApproval } from '../agents/approval';
 import { testCard } from '../agents/cards/test';
 import { ConfigMissingError, need } from '../agents/config';
 import { listContacts } from '../chat/contact';
+import { listQuestions } from '../chat/questions';
 import { readFlag } from '../agents/flags';
 import { isAlreadyExists, quoteInstanceId, rfqIntakeInstanceId } from '../agents/ids';
 import { flagSpend, monthKey, monthSpend } from '../agents/monthly-cap';
@@ -220,6 +222,7 @@ export interface AgentAdminHandlers {
   handleFlag(c: Context<OpsHono>): Promise<Response>;
   handleFlags(c: Context<OpsHono>): Promise<Response>;
   handleContacts(c: Context<OpsHono>): Promise<Response>;
+  handleChatQuestions(c: Context<OpsHono>): Promise<Response>;
   handleStart(c: Context<OpsHono>): Promise<Response>;
   handleStaffFile(c: Context<OpsHono>): Promise<Response>;
 }
@@ -330,6 +333,11 @@ export function createAgentAdminHandlers(
   async function handleContacts(c: Context<OpsHono>): Promise<Response> {
     if (!staffPrincipal(c.var.call.principal)) return fail(403, 'forbidden');
     return ok(await listContacts(portsFor(c.env).db));
+  }
+
+  async function handleChatQuestions(c: Context<OpsHono>): Promise<Response> {
+    if (!staffPrincipal(c.var.call.principal)) return fail(403, 'forbidden');
+    return ok(await listQuestions(portsFor(c.env).db));
   }
 
   async function startQuote(c: Context<OpsHono>, ports: Ports, uid: string, rfqId: string): Promise<Response> {
@@ -551,7 +559,7 @@ export function createAgentAdminHandlers(
     });
   }
 
-  return { handleStatus, handleFlag, handleFlags, handleContacts, handleStart, handleStaffFile };
+  return { handleStatus, handleFlag, handleFlags, handleContacts, handleChatQuestions, handleStart, handleStaffFile };
 }
 
 const handlers = createAgentAdminHandlers();
@@ -560,5 +568,6 @@ export const handleStatus: (c: Context<OpsHono>) => Promise<Response> = handlers
 export const handleFlag: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlag;
 export const handleFlags: (c: Context<OpsHono>) => Promise<Response> = handlers.handleFlags;
 export const handleContacts: (c: Context<OpsHono>) => Promise<Response> = handlers.handleContacts;
+export const handleChatQuestions: (c: Context<OpsHono>) => Promise<Response> = handlers.handleChatQuestions;
 export const handleStart: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStart;
 export const handleStaffFile: (c: Context<OpsHono>) => Promise<Response> = handlers.handleStaffFile;

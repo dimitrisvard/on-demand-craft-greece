@@ -253,6 +253,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   chat_sessions: SERVER,
   chat_messages: SERVER,
   chat_limits: SERVER,
+  // Roadmap WP 3.3: suggested questions per article (visitors get them through GET /api/chat).
+  article_questions: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

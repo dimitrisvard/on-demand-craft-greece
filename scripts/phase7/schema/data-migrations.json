@@ -307,6 +307,7 @@
     "0313_intake_routes_seed.sql": "Roadmap WP 1.5: data only. The known senders of table intake_routes and value.routes = true on the flag agent.rfq_intake (enabled is not changed).",
     "0315_site_repair_flag.sql": "Roadmap WP 1.6: data only. The flag agent.site_repair, switched off, with the next flag revision.",
     "0317_site_index_flag.sql": "Roadmap WP 3.1: data only. The flag agent.site_index, switched off, with the next flag revision.",
-    "0319_chat_flag.sql": "Roadmap WP 3.2: data only. The flag agent.chat, switched off, with the next flag revision."
+    "0319_chat_flag.sql": "Roadmap WP 3.2: data only. The flag agent.chat, switched off, with the next flag revision.",
+    "0321_chat_questions_flag.sql": "Roadmap WP 3.3: data only. The flag agent.chat_questions, switched off, with the next flag revision."
   }
 }

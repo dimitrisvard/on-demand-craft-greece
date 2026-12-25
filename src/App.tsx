@@ -10,6 +10,7 @@ import { SiteHeader, SiteFooter } from './design';
 import ScrollToTop from './components/ScrollToTop';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import QuotePopupSlot from './components/quote-popup/QuotePopupSlot';
+import ChatLauncherSlot from './components/chat/ChatLauncherSlot';
 import TranslatedRouteMatcher from './components/TranslatedRouteMatcher';
 import SEORedirects from './components/SEORedirects';
 import { hasCustomPage } from './pages/tenants/customPageRegistry';
@@ -348,6 +349,7 @@ function AppContent() {
             </Suspense>
           <CookieConsentBanner />
           <QuotePopupSlot />
+          <ChatLauncherSlot />
           <ConditionalFooter />
         </AuthProvider>
       </LanguageProvider>

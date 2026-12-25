@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
 import { getSlugT } from "@/i18n";
+import ChatArticleSlot from '@/components/chat/ChatArticleSlot';
 import SEOMeta from "@/components/SEOMeta";
 import NotFound from "@/pages/NotFound";
 import { articleDocumentTitle } from "../../middleware/titles";
@@ -302,6 +303,8 @@ const BlogPost = () => {
                 </ol>
               </section>
             )}
+
+            <ChatArticleSlot key={article.id} />
 
             <aside className="article-cta mt-12 rounded-[10px] bg-mh-graphite p-6 sm:p-8 text-white">
               <h2 className="m-0 text-[22px] sm:text-[26px] font-extrabold tracking-[-0.02em] leading-tight text-white">{cta.heading}</h2>

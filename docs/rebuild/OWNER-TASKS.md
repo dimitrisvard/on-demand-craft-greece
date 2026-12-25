@@ -159,6 +159,11 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
   5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
      questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
+  6. The box appears on articles and pages as soon as "Website assistant" is on. Start with "Pages with the assistant" = articles, look at one article on your phone,
+     ask a question, then widen it. Switching off removes it again; a page from the cache may show an empty frame for a moment.
+  7. Suggested questions under articles: switch on "Suggested questions under articles" (at most 2 USD a month). The first ones come the next morning.
+  8. Contact field: it stays hidden until you have approved the English sentence in the privacy draft and chosen it under "Approved consent text for the e-mail step". Until the
+     other languages have an approved text, only English pages show it. What visitors asked is on the Auto-Blog page, tab Titles.
 
 ## D. After each deploy (5 minutes)
 

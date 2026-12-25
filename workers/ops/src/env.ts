@@ -7,7 +7,7 @@ import type { CadRouter } from './do/cad-router';
 import type { MaterialStock } from './do/material-stock';
 import type { RfqThread } from './do/rfq-thread';
 import type { SenderLimiter } from './do/sender-limiter';
-import type { AgentEventV1, CadJobMessageV1, OutboundMailV1, ScrapeMessage, TranslationMessageV1 } from './queues/messages';
+import type { AgentEventV1, CadJobMessageV1, OutboundMailV1, QuestionsMessageV1, ScrapeMessage, TranslationMessageV1 } from './queues/messages';
 import type { PostOrderParams } from './workflows/post-order';
 import type { QuoteParams } from './workflows/quote';
 import type { RfqIntakeParams } from './workflows/rfq-intake';
@@ -79,7 +79,7 @@ export interface OpsEnv {
   // A job whose configuration is missing closes its run 'failed' with error 'config_missing' and the names (never
   // the values); an unrelated deploy never depends on these.
   // bindings
-  TRANSLATIONS?: Queue<TranslationMessageV1>;            // queue producer "translations"
+  TRANSLATIONS?: Queue<TranslationMessageV1 | QuestionsMessageV1>; // queue producer "translations"
   OUTBOUND_MAIL?: Queue<OutboundMailV1>;                 // queue producer "outbound-mail"
   CONTENT_DAILY?: Workflow<ContentDailyParams>;          // workflow "content-daily"
   SITEMAP?: Workflow<SitemapParams>;                     // workflow "sitemap"

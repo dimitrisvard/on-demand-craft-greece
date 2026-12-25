@@ -43,7 +43,7 @@ Every route is `app.all(<function path>)`, so `OPTIONS` and every method reach t
 | `/api/scrape-website`, `/api/scrape-company-profile` | as named | — |
 | `/api/scan-directory` | `api/scan-directory.js` | — |
 | `/api/cad/flat-pattern` (Phase 5) | `src/routes/cad-compat.ts` | The site answers `/api/cad/<token>/flat-pattern` (gate CD-1) and sends this function URL, so the token never reaches ops; the route validates the body, takes an interactive `CadRouter` lease and returns the container's answer unchanged within 110 s |
-| `/api/chat` (roadmap WP 3.2) | `src/routes/chat.ts` | Public website assistant, flag `agent.chat`. The site checks origin, burst limit and Turnstile (`workers/site/src/api/chat.ts`) and sends the result in `call.chat`; answers an event stream. Flag off or no `call.chat`: 404 |
+| `/api/chat` (roadmap WP 3.2) | `src/routes/chat.ts` | Public website assistant, flag `agent.chat`. The site checks origin, burst limit and Turnstile (`workers/site/src/api/chat.ts`) and sends the result in `call.chat`; answers an event stream. `GET ?page=`: the suggested questions of an article. Flag off, or a `POST` without `call.chat`: 404 |
 
 ## Queue `scrapes`
 
@@ -218,6 +218,7 @@ its switch-over step, so merging and deploying change nothing on their own.
 | `xometry` | `0 6,8,10,12,14,16,18 * * *` | `agent.growth.xometry` | one `xometry-scan` message per slot | `growth.xometry:<slot>` |
 | `content-daily` | `0 7 * * *` | `agent.content_daily` (steps not exactly `["sitemap"]`) | `ContentDailyWorkflow` `content-daily-<date>`; queue `translations` | `content_daily:<date>`; translations `content_daily.translate:<id>:<lang>:<date>` |
 | `sitemap` | `0 9 * * *` | `agent.content_daily` with steps exactly `["sitemap"]` (stage S4) | `SitemapWorkflow` `sitemap-<date>` (also started by content-daily) | `content_daily.sitemap:<date>` |
+| `chat-questions` | `40 8 * * *` | `agent.chat_questions` | queue `translations`, kind `questions` (`src/content/chat-questions.ts`) | `chat_questions:<date>`; one article `chat_questions:<article id>:<date>` |
 | `site-index` | `40 4 * * *` | `agent.site_index` | `SiteIndexWorkflow` `site-index-<date>` (also started by content-daily and after a deploy with migrations) | `site_index:<date>`, other starts `…:<refresh>` |
 | `ops-digest` | `30 6 * * 1` | `agent.ops_digest` | `OpsDigestWorkflow` `ops-digest-<YYYY>-W<ww>` | `ops_digest:<YYYY>-W<ww>` |
 | `marketing-followups`, `marketing-warmup` | `5 * * * *`, `5 0 * * *` | vars `MARKETING_FOLLOWUPS_ENABLED`, `MARKETING_WARMUP_ENABLED` = `"true"` | inline | `marketing.followups:<slot>`, `marketing.warmup:<date>` |

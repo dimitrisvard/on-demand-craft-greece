@@ -69,7 +69,9 @@ describe('the entries', () => {
       // An admin must be able to enter a value the flag needs.
       if (need.kind === 'value') expect((spec.settings ?? []).map((s) => s.field), key).toContain(need.field);
     }
-    if (spec.public_values) expect(key).toMatch(/^(quote|site|portal)\./);
+    if (spec.public_values && !spec.public_state) expect(key).toMatch(/^(quote|site|portal)\./);
+    if (spec.public_state) expect(key).toMatch(/^agent\./);
+    for (const field of spec.public_values ?? []) expect(field, key).not.toMatch(/cap|cost|cents|score|price|mail/);
     if (spec.group === 'infrastructure') expect(spec.edit).toBe(false);
   });
 
@@ -102,9 +104,11 @@ describe('which keys', () => {
     expect(flagSpec('constructor')).toBeNull();
   });
 
-  it('public keys: quote.*, site.* and portal.* only', () => {
+  it('public keys: quote.*, site.* and portal.*, and agents that say so', () => {
     expect(publicFlagKeys(TEST)).toEqual(['quote.test_box', 'site.locked']);
-    expect(publicFlagKeys().every((k) => /^(quote|site|portal)\./.test(k))).toBe(true);
+    expect(publicFlagKeys().filter((k) => !/^(quote|site|portal)\./.test(k))).toEqual(['agent.chat']);
+    expect(FLAG_REGISTRY['agent.chat'].public_values).toEqual(['pages', 'contact_text']);
+    expect(publicFlagKeys({ 'seo.wrong': { ...TEST['seo.wrong'], public_state: true } })).toEqual([]);
   });
 });
 

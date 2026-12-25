@@ -13,6 +13,7 @@ a lawyer yet). If the period changes, change `CHAT_RETENTION_DAYS` in `workers/s
 | Names and other details typed into a question | are not looked for; stay in the text | 180 days |
 | E-mail address given for contact, after the visitor's yes, with the version of the text and the time | `chat_sessions`; staff read it with the questions on the dashboard page of the leads | 180 days with the conversation |
 | That a contact was given: language and page, no address | `lead_attribution`, `business_events` | as every lead |
+| Questions, as a list without session or contact | read by staff on the Auto-Blog page to choose new article topics; addresses and numbers are looked for a second time | as the conversation |
 | Network address | a keyed hash that changes every day, for the limits (`chat_limits`); the address itself is not stored | 1 to 2 days |
 | Key of the conversation | in the visitor's browser; the server stores only its hash | with the conversation |
 | Cost, model and result of an answer, without text | `agent_runs` | as every AI run |
@@ -42,5 +43,8 @@ conversation; without it only the browser's key does).
 The browser sends the version of the text it showed as `contact.text`. Never reuse a version for a changed text.
 
 - `chat_contact_v1.en`: "Yes, Microns Hub may use this e-mail address to answer my question. I can withdraw this at any time."
+
+The contact step is hidden until the owner chooses this text in the dashboard (Agent switches, "Website assistant"), and in every language
+that has none. Texts in code: `workers/shared/src/business/chat-contact.ts`.
 
 The other 13 languages are translated when the owner has approved the English text.

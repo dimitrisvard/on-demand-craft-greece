@@ -3,7 +3,7 @@
 //
 //   decision  POST  dashboard (staff JWT) or relay (signed) -> decide() (src/agents/decision.ts)
 //   file      GET   signed partner link (k, exp, sig) here; staff preview -> handleStaffFile
-//   status, flag, flags, contacts, start -> src/routes/agent-admin.ts
+//   status, flag, flags, contacts, chat-questions, start -> src/routes/agent-admin.ts
 // Answers are JSON with Cache-Control: no-store (file: the object stream). Errors use {"error": <AgentApiError>}.
 //
 // Rules
@@ -27,7 +27,7 @@ import { formatLogLine } from '../../../shared/src/http/log';
 import { DECIDE_STATUS, decide, type DecideInput } from '../agents/decision';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { makePorts, type Ports } from '../ports/index';
-import { handleContacts, handleFlag, handleFlags, handleStaffFile, handleStart, handleStatus } from './agent-admin';
+import { handleChatQuestions, handleContacts, handleFlag, handleFlags, handleStaffFile, handleStart, handleStatus } from './agent-admin';
 
 /** Function path of every action: /api/agent/<action>. */
 export const AGENT_ROUTE = '/api/agent/*';
@@ -41,6 +41,7 @@ export const AGENT_METHODS: Readonly<Record<AgentAction, 'GET' | 'POST'>> = Obje
   flag: 'POST',
   flags: 'GET',
   contacts: 'GET',
+  'chat-questions': 'GET',
   start: 'POST',
   file: 'GET',
 });
@@ -226,6 +227,8 @@ export function createAgentHandler(portsFor: (env: OpsEnv) => Ports = (env) => m
         return handleFlags(c);
       case 'contacts':
         return handleContacts(c);
+      case 'chat-questions':
+        return handleChatQuestions(c);
       case 'start':
         return handleStart(c);
     }

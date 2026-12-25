@@ -144,7 +144,7 @@ describe('seo.strict_404 off (default): shadow mode', () => {
   it('reads the flag from KV FLAGS with the SEO_STRICT_404 var as fallback', async () => {
     const off = await runWorker('/en/zz-parity-404', { emptyForUnknown: true, flags: flagsWith(null) });
     expect(off.result).toBeNull();
-    expect(off.flags.gets).toEqual(['seo.strict_404']);
+    expect(off.flags.gets).toEqual(['agent.chat', 'seo.strict_404']);
   });
 
   it('no would_404 for client routes, documents, and non-language paths', async () => {

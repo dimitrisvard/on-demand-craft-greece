@@ -1,4 +1,5 @@
-// Switches of the public pages (roadmap WP 1.3): quote.*, site.* and portal.* flags of the flag list
+// Switches of the public pages (roadmap WP 1.3): quote.*, site.* and portal.* flags of the flag list, and the agents
+// whose box stands on public pages (public_state; agent.chat),
 // (workers/shared/src/flags/registry.ts) from the KV mirror FLAGS, for the page renderers of this Worker and, through
 // GET /api/site-flags, for the React pages (src/lib/siteFlags.ts).
 //
@@ -15,7 +16,7 @@
 //   - The endpoint names only flags that are ON, each with the fields its entry lists in public_values. Rows that are
 //     off, their values and every other field stay private: a flag that is off is not mentioned at all.
 //   - An answer after a failed read is empty and not cached.
-//   - seo.* and api.* flags are read by src/flags.ts, agent.* flags by microns-ops.
+//   - seo.* and api.* flags are read by src/flags.ts, the other agent.* flags by microns-ops.
 
 import { FLAG_REGISTRY, flagSpec, publicFlagKeys, type FlagRegistry, type SiteFlagKey } from '../../shared/src/flags/registry';
 import { jsonResponse } from '../../shared/src/http/json';

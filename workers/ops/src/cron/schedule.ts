@@ -26,6 +26,7 @@ export type JobId =
   | 'sitemap'
   | 'content-links'
   | 'site-index'
+  | 'chat-questions'
   | 'retranslate'
   | 'ops-digest'
   | 'daily-digest'
@@ -65,6 +66,9 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'site-repair', cron: '10 4 * * *', gate: { flag: 'agent.site_repair' }, action: 'inline' },
   // Roadmap WP 3.1: the nightly catch-up of the search index, after the link pass and the meta repair have changed rows.
   { job: 'site-index', cron: '40 4 * * *', gate: { flag: 'agent.site_index' }, action: 'workflow' },
+  // Roadmap WP 3.3: suggested questions for the website assistant (src/content/chat-questions.ts), after the daily article
+  // and its translations.
+  { job: 'chat-questions', cron: '40 8 * * *', gate: { flag: 'agent.chat_questions' }, action: 'inline' },
   // SEO work order 2026-12-15, Phase 8: article_retranslate_requests into the translations queue (src/content/retranslate.ts).
   { job: 'retranslate', cron: '7,22,37,52 * * * *', gate: { flag: 'agent.content_daily' }, action: 'inline' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },

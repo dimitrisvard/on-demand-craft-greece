@@ -3,13 +3,15 @@
 //
 // Rules
 //   - Needs a conversation with at least one message; one address per conversation.
-//   - `text` names the consent text the visitor saw (drafts: docs/roadmap/drafts/privacy-chat.md); without it and
+//   - `text` names the consent text the visitor saw. It must be a version of the text the owner has chosen
+//     (setting contact_text; workers/shared/src/business/chat-contact.ts). Without a choice, with another text or
 //     without consent === true nothing is stored.
 //   - The address is on the conversation row only (deleted with it after the retention period); the event and the
 //     attribution carry the id of the row. Staff read it on the lead page (listContacts, GET /api/agent/contacts).
 //   - 'stored' is answered only when attribution and event are recorded. When one of them is not ('failed'), the address
 //     stays on the row, and the next attempt writes what is missing: both writers are safe to repeat.
 
+import { isChosenContactText } from '../../../shared/src/business/chat-contact';
 import { consentEmail } from '../../../shared/src/business/consent';
 import { eventKey } from '../../../shared/src/business/events';
 import type { ChatContact, ChatContacts } from '../../../shared/src/agent-api';
@@ -22,12 +24,10 @@ import { SESSION_MAX_MESSAGES, SESSION_MINUTES } from './settings';
 
 export type ContactResult = 'stored' | 'exists' | 'invalid' | 'session_expired' | 'failed';
 
-const TEXT_VERSION = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
-
-export async function storeContact(env: OpsEnv, ports: Pick<Ports, 'db' | 'clock'>, tokenSha256: string, contact: unknown): Promise<ContactResult> {
+export async function storeContact(env: OpsEnv, ports: Pick<Ports, 'db' | 'clock'>, tokenSha256: string, contact: unknown, chosenText: string | null): Promise<ContactResult> {
   const c = (typeof contact === 'object' && contact !== null ? contact : {}) as Record<string, unknown>;
   const email = consentEmail(c.email);
-  if (!email || c.consent !== true || typeof c.text !== 'string' || !TEXT_VERSION.test(c.text)) return 'invalid';
+  if (!email || c.consent !== true || typeof c.text !== 'string' || !isChosenContactText(chosenText, c.text)) return 'invalid';
   const { db } = ports;
   const now = ports.clock.now();
   const session = (await db.select<Row & { id: string; language: string; page_path: string | null; contact_at: string | null }>('chat_sessions', {

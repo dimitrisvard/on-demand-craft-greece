@@ -27,9 +27,9 @@ export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' |
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'draft', 'failure', 'test'];
 
 /** Path segment after /api/agent/. */
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'start' | 'file';
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file';
 
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'start', 'file'];
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file'];
 
 /** Verb -> Telegram code per card kind. A verb without a code is dashboard-only. */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -199,6 +199,30 @@ export interface ChatContacts {
   ok: true;
   /** Newest first. */
   contacts: ChatContact[];
+  /** There are older ones that are not in the list. */
+  more: boolean;
+}
+
+/** What visitors asked the website assistant (GET /api/agent/chat-questions; staff). Same words = one entry. */
+export interface ChatQuestion {
+  /** Without e-mail addresses and telephone numbers. */
+  text: string;
+  language: string;
+  /** Page of the newest one. */
+  page: string | null;
+  count: number;
+  last_at: string;
+  /** How the newest answer came about; 'answered' = from the pages of the website. */
+  outcome: string | null;
+  /** One of the questions suggested under the article. */
+  suggested: boolean;
+}
+
+export interface ChatQuestions {
+  v: 1;
+  ok: true;
+  /** Newest first. */
+  questions: ChatQuestion[];
   /** There are older ones that are not in the list. */
   more: boolean;
 }
@@ -444,6 +468,16 @@ export function isChatContacts(x: unknown): x is ChatContacts {
   return x.v === 1 && x.ok === true && Array.isArray(x.contacts) && x.contacts.every(isChatContact) && typeof x.more === 'boolean';
 }
 
+function isChatQuestion(x: unknown): x is ChatQuestion {
+  if (!isObj(x) || !hasOnlyKeys(x, ['text', 'language', 'page', 'count', 'last_at', 'outcome', 'suggested'])) return false;
+  return isStr(x.text) && isStr(x.language) && (x.page === null || isStr(x.page)) && typeof x.count === 'number' && Number.isInteger(x.count) && x.count > 0 && isStr(x.last_at) && (x.outcome === null || isStr(x.outcome)) && typeof x.suggested === 'boolean';
+}
+
+export function isChatQuestions(x: unknown): x is ChatQuestions {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'questions', 'more'])) return false;
+  return x.v === 1 && x.ok === true && Array.isArray(x.questions) && x.questions.every(isChatQuestion) && typeof x.more === 'boolean';
+}
+
 export function isStartBody(x: unknown): x is StartBody {
   if (!isObj(x) || x.v !== 1) return false;
   switch (x.kind) {
@@ -487,6 +521,7 @@ export const AGENT_API_GUARDS = {
   FlagEditResult: isFlagEditResult,
   FlagStates: isFlagStates,
   ChatContacts: isChatContacts,
+  ChatQuestions: isChatQuestions,
   StartBody: isStartBody,
   StartResult: isStartResult,
   AgentApiErrorBody: isAgentApiErrorBody,

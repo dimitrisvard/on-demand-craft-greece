@@ -35,6 +35,8 @@ const world = async (scripts: Script[] = [ANSWER], flag?: unknown): Promise<Chat
   await w.addPage(PAGE);
   return w;
 };
+/** The owner has chosen the consent text. */
+const chosen = (): void => w.flag({ enabled: true, value: { pages: 'all', min_score: 0, contact_text: 'chat_contact_v1' } });
 const logged = (): string => logs.flatMap((l) => l.mock.calls).map((c) => c.map(String).join(' ')).join('\n');
 const session = (a: { events: Array<{ event: string; data: Record<string, unknown> }> }): string => String(a.events[0].data.session);
 const names = (a: { events: Array<{ event: string }> }): string[] => a.events.map((e) => e.event);
@@ -62,7 +64,7 @@ describe('off means unknown', () => {
     await world();
     expect((await w.ask(Q, { call: { chat: undefined } })).status).toBe(404);
     expect((await w.ask(Q, { call: { endpoint: 'agent' } })).status).toBe(404);
-    expect((await w.ask(Q, { method: 'GET' })).status).toBe(404);
+    expect((await w.ask(Q, { method: 'PUT' })).status).toBe(404);
     expect(w.model.calls).toHaveLength(0);
   });
 
@@ -224,7 +226,7 @@ describe('limits', () => {
 
   it('counts a cap that is missing or malformed as the default, never as none', () => {
     const normal = chatSettings({});
-    expect(normal).toEqual({ pages: 'all', day_cents: 200, month_cents: 2000, min_score: 0.5 });
+    expect(normal).toEqual({ pages: 'all', day_cents: 200, month_cents: 2000, min_score: 0.5, contact_text: null });
     for (const bad of [null, 'x', -1, Infinity, NaN]) expect(chatSettings({ max_cost_cents_per_day: bad, max_cost_cents_per_month: bad, min_score: bad })).toEqual(normal);
     expect(chatSettings({ max_cost_cents_per_day: 0 }).day_cents).toBe(0);
     expect(chatSettings({ pages: 'blog' }).pages).toBe('articles');
@@ -278,9 +280,10 @@ describe('personal data', () => {
 
   it('stores a contact only with the visitor yes, once, as lead without the address in event or log', async () => {
     await world();
+    chosen();
     const token = session(await w.ask(Q));
     const contact = { email: 'Jane@Example.test', consent: true, text: 'chat_contact_v1.en' };
-    for (const bad of [{ ...contact, consent: 'true' }, { ...contact, email: 'x' }, { ...contact, text: '' }, null]) expect((await w.ask({ session: token, contact: bad })).status).toBe(400);
+    for (const bad of [{ ...contact, consent: 'true' }, { ...contact, email: 'x' }, { ...contact, text: '' }, { ...contact, text: 'chat_contact_v1.de' }, { ...contact, text: 'chat_contact_v2.en' }, null]) expect((await w.ask({ session: token, contact: bad })).status).toBe(400);
     expect((await w.ask({ contact })).status).toBe(400);
     expect((await w.ask({ session: 'B'.repeat(43), contact })).json).toEqual({ error: 'session_expired' });
     expect(w.rows('SELECT contact_email FROM chat_sessions')).toEqual([{ contact_email: null }]);
@@ -294,6 +297,20 @@ describe('personal data', () => {
     expect(events).toHaveLength(1);
     expect(JSON.stringify(events) + logged()).not.toMatch(/jane/i);
     expect(w.model.calls).toHaveLength(1);
+  });
+});
+
+describe('the consent text', () => {
+  it('without a text the owner has chosen no address is stored', async () => {
+    await world();
+    const token = session(await w.ask(Q));
+    const contact = { email: 'jane@example.test', consent: true, text: 'chat_contact_v1.en' };
+    expect((await w.ask({ session: token, contact })).status).toBe(400);
+    w.flag({ enabled: true, value: { pages: 'all', contact_text: 'something else' } });
+    expect((await w.ask({ session: token, contact })).status).toBe(400);
+    expect(w.rows('SELECT contact_email FROM chat_sessions')).toEqual([{ contact_email: null }]);
+    chosen();
+    expect((await w.ask({ session: token, contact })).status).toBe(200);
   });
 });
 
@@ -315,6 +332,7 @@ describe('a contact that could not be recorded', () => {
 
   it.each(['lead_attribution', 'business_events'])('%s: 503, and the same request again completes the lead once', async (table) => {
     await world();
+    chosen();
     const token = session(await w.ask(Q));
     failOnce(table);
     const first = await w.ask({ session: token, contact });
@@ -344,11 +362,12 @@ describe('the contacts for staff', () => {
 
   it('lists address, language, page and questions of the visitors who said yes, with the flag off too', async () => {
     await world();
+    chosen();
     expect(await (await call({ class: 'STAFF', uid })).json()).toEqual({ v: 1, ok: true, contacts: [], more: false });
     const token = session(await w.ask(Q));
     await w.ask({ ...Q, message: 'And in steel?', session: token });
     await w.ask({ ...Q, message: 'I leave no address' }, { ip: 'ip-b' });
-    await w.ask({ session: token, contact: { email: 'jane@example.test', consent: true, text: 'v1' } });
+    await w.ask({ session: token, contact: { email: 'jane@example.test', consent: true, text: 'chat_contact_v1.en' } });
     w.flag({ enabled: false });
     const res = await call({ class: 'STAFF', uid });
     const body = (await res.json()) as ChatContacts;

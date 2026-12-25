@@ -170,6 +170,17 @@ export interface TranslationMessageV1 {
   parent_run_id: string;
 }
 
+/** Queue "translations", roadmap WP 3.3: the suggested questions of one article in its own language
+ *  (src/content/chat-questions.ts). English writes them; another language translates the English ones. */
+export interface QuestionsMessageV1 {
+  v: 1;
+  kind: 'questions';
+  article_id: string;
+  /** Day of the job (YYYY-MM-DD). */
+  for_date: string;
+  parent_run_id: string;
+}
+
 /** Queue "outbound-mail": one campaign mail or follow-up to one subscriber. */
 export interface OutboundMailV1 {
   v: 1;

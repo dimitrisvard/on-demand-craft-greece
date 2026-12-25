@@ -17,9 +17,12 @@
 //   - seo.strict_404 (SEO_PARITY.md §7), wired but off by default: see softNotFound below. The FLAGS read has a
 //     deadline (FLAG_READ_TIMEOUT_MS) after which the SEO_STRICT_404 fallback applies. A failed database lookup is
 //     never a 404; for a one-segment address that is no known page it is repeated once (retryContentPage).
+//   - agent.chat (roadmap WP 3.3): while the website assistant is on, the head says on which pages it stands
+//     (<meta name="mh-chat">), so the page knows it without a request. Off or unreadable: the bytes are unchanged.
 
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
+import { readSiteFlags } from '../site-flags';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
 import type { Lang, PageMeta, ParsedRoute, ContentPageSlug } from '../../../../middleware/types';
@@ -150,6 +153,11 @@ export interface SeoHandler {
   readonly caches: SeoCaches;
 }
 
+/** As workers/ops/src/chat/settings.ts reads it: an unknown value never means more pages. */
+function chatPagesOf(pages: unknown): 'all' | 'services' | 'articles' {
+  return pages === undefined || pages === 'all' ? 'all' : pages === 'services' ? 'services' : 'articles';
+}
+
 function logError(msg: string, fields: Record<string, unknown>): void {
   console.error(`${LOG_PREFIX} ${JSON.stringify({ msg, ...fields })}`);
 }
@@ -220,6 +228,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
     // Every request gets the full SSR body injected into a <article id="seo-content"> sibling of <div id="root">
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
+    const chat = readSiteFlags(env, ['agent.chat']);
     const shell = await fetchShell(env, url);
     if (!shell) return null;
     const originalHtml = shell.html;
@@ -580,8 +589,10 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (out) out.card = card;
     meta = { ...meta, image: ownImage ?? cardUrl(SITE_BASE, canonicalPath), imageAlt: card.heading };
 
+    const assistant = await chat;
     const modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
+      ...(assistant.on('agent.chat') ? { chatPages: chatPagesOf(assistant.value('agent.chat').pages) } : {}),
     });
 
     return new Response(modifiedHtml, {
