@@ -852,8 +852,9 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
     // Get first part's thumbnail info
     const partsDetails = order.parts_details || [];
-    const partsSummary = partsDetails.length > 0
-      ? `${partsDetails.length} part${partsDetails.length > 1 ? 's' : ''}`
+    const sentCount = partsDetails.filter((p: any) => docOfPart(p) === null).length;
+    const partsSummary = sentCount > 0
+      ? `${sentCount} part${sentCount > 1 ? 's' : ''}`
       : null;
 
     // Collect tags from parts

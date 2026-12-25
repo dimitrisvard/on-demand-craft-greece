@@ -11,11 +11,14 @@
 //     the line is open and the quote cannot go out. It is fixed: a customer who does not want it asks for a change.
 //   - On the request and the order it is a part marked original_values.source = 'quality_document'. Nothing is made for it,
 //     so whoever counts or copies parts leaves it out (isAddedPart).
+//   - Only the quote sets that mark (and the one of the minimum order surcharge): it hides a part from pricing and production.
+//     create_public_rfq and create_email_rfq take it off the parts they are sent (withoutAddedMark); the column guard of
+//     rfqs.parts_details refuses it from customers and partners (carriesAddedMark).
 //   - Wording for customers and partners: the material document is the material supplier's own. No text says "certificate",
 //     names a standard or a document type, or reads as a certification of Microns Hub (FACTS F-19); a test holds every
 //     text against the claim filter. The names below are for staff.
 
-import { isSurcharge } from './quote-options';
+import { isSurcharge, SURCHARGE_SOURCE } from './quote-options';
 
 export const QUALITY_DOCS_FLAG = 'quote.quality_docs' as const;
 
@@ -106,6 +109,19 @@ export function docOfPart(p: Part | null | undefined): QualityDoc | null {
 /** True for a part the quote added (a document, the minimum order surcharge): the customer never sent it. */
 export function isAddedPart(p: Part): boolean {
   return isSurcharge(p) || docOfPart(p) !== null;
+}
+
+/** True for a part that says the quote added it, whether or not the document it names is known. */
+export function carriesAddedMark(p: Part): boolean {
+  const source = (p.original_values as Part | null | undefined)?.['source'];
+  return source === QUALITY_DOC_SOURCE || source === SURCHARGE_SOURCE;
+}
+
+/** The part as an ordinary one: without the mark, everything else kept. */
+export function withoutAddedMark(p: Part): Part {
+  if (!carriesAddedMark(p)) return p;
+  const { source: _source, document: _document, ...values } = p.original_values as Part;
+  return { ...p, original_values: values };
 }
 
 /** The part of a document, in the fields the portal, the PDF and the order read. */

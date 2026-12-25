@@ -38,6 +38,36 @@ describe('create_public_rfq', () => {
   });
 });
 
+// The mark hides a part from pricing and production, so only the quote may set it, whatever the flag says.
+const MARKS: Row[] = [{ source: 'quality_document', document: 'certificate_of_conformance' }, { source: 'quality_document', document: 'unknown' }, { source: 'quote_surcharge' }];
+
+it('a part sent as a document or a surcharge arrives as an ordinary part, with the flag off and on', async () => {
+  const w = makeWorld();
+  for (const on of [0, 1]) {
+    switchOn(w, ['certificate_of_conformance'], on);
+    const sent = [...MARKS.map((m) => ({ quantity: 5, original_values: { ...m, process: 'Milling' } })), { quantity: 2, original_values: { source: 'other', document: 'x' } }, { quantity: 1, original_values: null }];
+    const [r] = (await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, parts: sent } }, w.ctx(ANON), 'rest')) as Row[];
+    const parts = w.rows('rfqs', '"id" = ?', r.id as string)[0].parts_details as Row[];
+    expect(parts.map(isAddedPart)).toEqual([false, false, false, false, false]);
+    expect(parts.map((x) => x.original_values)).toEqual([{ process: 'Milling' }, { process: 'Milling' }, { process: 'Milling' }, { source: 'other', document: 'x' }, null]);
+    expect(parts.map((x) => x.quantity)).toEqual([5, 5, 5, 2, 1]);
+  }
+});
+
+it('a customer cannot write such a part into a request; an ordinary part and an unchanged write-back pass', async () => {
+  const w = await quoted();
+  const stored = w.rows('rfqs')[0].parts_details as Row[];
+  for (const m of MARKS) {
+    const parts_details = [{ id: P1, quantity: 5, original_values: m }];
+    expect(await attempt(() => w.update('rfqs', { parts_details }, { id: RFQ }, customer(w)))).toMatchObject({ error: { code: '42501' } });
+    expect(await attempt(() => w.insert('rfqs', [{ company_name: 'Cust', customer_id: CUST, parts_details }], customer(w)))).toMatchObject({ error: { code: '42501' } });
+  }
+  expect(w.rows('rfqs')[0].parts_details).toEqual(stored);
+  await w.update('rfqs', { parts_details: stored }, { id: RFQ }, customer(w));
+  await w.update('rfqs', { parts_details: [{ id: P1, quantity: 5, original_values: { process: 'Milling' } }] }, { id: RFQ }, customer(w));
+  expect(w.rows('rfqs')[0].parts_details).toMatchObject([{ id: P1, quantity: 5 }]);
+});
+
 async function quoted(options = false): Promise<World> {
   const w = makeWorld();
   addUser(w, UID, 'cust@example.test', ['customer']);

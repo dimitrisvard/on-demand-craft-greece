@@ -24,7 +24,7 @@
 // shown as the request would look after the acceptance (withPicks), so parts, totals and VAT have one calculation, with the
 // sums and the rounding of workers/shared/src/business/quote-options.ts. Only quantities and speeds are sent back.
 
-import { docOfPart, type QualityDoc } from '../../../workers/shared/src/business/quality-docs';
+import { docOfPart, isAddedPart, type QualityDoc } from '../../../workers/shared/src/business/quality-docs';
 import { partsWithChoice, pricedChoice, quoteSums, requestedLines, roundMoney, surchargePartOf, type ChosenLine, type OfferLine, type QuoteChoice, type QuoteSpeed } from '../../../workers/shared/src/business/quote-options';
 
 export type PortalStatus = 'received' | 'reviewing' | 'quote_ready' | 'accepted' | 'declined' | 'expired';
@@ -184,9 +184,9 @@ export function canEditParts(rfq: Pick<PortalRfq, 'status' | 'parts_details'>): 
   return (rfq.status === 'draft' || rfq.status === 'received') && !hasPrice(rfq);
 }
 
-/** A copy of the parts without any price key and without the documents of the quote, for a new request made from an old one. */
+/** A copy of the parts without any price key and without what the quote added (documents, minimum order surcharge), for a new request made from an old one. */
 export function partsWithoutPrices(parts: PortalPart[]): PortalPart[] {
-  return parts.filter((p) => partDocument(p) === null).map((p) => {
+  return parts.filter((p) => !isAddedPart(p as PortalPart & Record<string, unknown>)).map((p) => {
     const { unit_price: _u, total_price: _t, ...rest } = p as PortalPart & Record<string, unknown>;
     const copy: Record<string, unknown> = { ...rest };
     delete copy.unitPrice;

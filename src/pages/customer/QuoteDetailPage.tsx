@@ -22,6 +22,7 @@ import { ChoicePicker } from '@/components/customer-portal/ChoicePicker';
 import { knownDetails, type AcceptDetails } from '@/components/customer-portal/acceptDetails';
 import { useSiteFlag } from '@/lib/siteFlags';
 import { qualityDocLabel } from '@/lib/qualityDocLabels';
+import { isAddedPart } from '../../../workers/shared/src/business/quality-docs';
 import { acceptQuote, declineQuote, fetchOwnCustomer, fetchQuoteOffer } from '@/components/customer-portal/portalApi';
 import {
   STATUS_TONE, canAccept, canEditParts, formatDay, formatMoney, isOfferExpired, partDocument, partsOf, portalStatusOf, quoteTotals, requestName,
@@ -153,7 +154,7 @@ export default function QuoteDetailPage() {
   const writeParts = async (next: PortalPart[], done: string) => {
     try {
       setBusy(true);
-      const { error } = await supabase.from('rfqs').update({ parts_details: next as never }).eq('id', rfq.id);
+      const { error } = await supabase.from('rfqs').update({ parts_details: next.filter((p) => !isAddedPart(p as PortalPart & Record<string, unknown>)) as never }).eq('id', rfq.id);
       if (error) throw error;
       toast({ title: done });
       await load();

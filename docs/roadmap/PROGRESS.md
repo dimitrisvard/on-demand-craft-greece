@@ -327,6 +327,7 @@ What visitors can see without a switch; newest last.
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 - WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
   their date. The page has a choice only for a quote that was approved with one.
+- WP 4.5: a request copied in the portal no longer takes the line "Minimum order surcharge" of the old quote along.
 
 ## Entries
 
@@ -336,12 +337,14 @@ What visitors can see without a switch; newest last.
   supplier's document, a declaration that the parts match the order, first-part inspection report. The flag's value lists those the owner
   confirmed (`documents`, empty); the switch refuses while the list is empty.
 - **Form and request:** a box per confirmed document. The server keeps confirmed names only and ignores the rest, so a request is
-  never lost over it. Staff read it on the request, in the new-request mail and in Telegram. It does not count in the fit score or
-  the missing information: a document says nothing about whether we can make the part.
+  never lost over it. A part sent with the mark of a quoted document or surcharge arrives as an ordinary part, flag off or on, and
+  the column guard refuses that mark from customers and partners: the mark would hide the part from pricing. Staff read the
+  documents on the request, in the new-request mail and in Telegram. They do not count in the fit score or the missing information: a document says nothing about whether we can make the part.
 - **Quote:** one line per document, quantity 1, for the whole order. The price comes from a pricing rule `document_<name>` (EUR per order,
   process global) or is typed at the approval; without either the quote stays open. Staff can take a document off or add one there.
   Minimum order value, rounding and choices are those of WP 2.4; a document is a fixed line in them and never sets the working days.
-- **After it:** lines on the PDF, portal and order in the customer's language. Not a part for the traveller, stock or part counts.
+- **After it:** lines on the PDF (also the one staff download on the request), portal and order in the customer's
+  language. Not a part for the traveller, stock or part counts.
 - **Partner:** "Ask partner for cost" has the documents as boxes; the page (15 languages) lists what to supply. The production order to the
   partner, its card and the partner portal name them too. No customer and no price in either.
 - **Wording:** no customer or partner text says certificate, names a standard or a document type, or reads as one of ours (F-19, F-22).

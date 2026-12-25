@@ -26,7 +26,8 @@
 //   update unchanged. rfqs.status: insert absent, null or 'draft'; update unchanged (a customer declines a quote
 //   through quote_decline and accepts it through quote_accept). rfqs.parts_details: insert without prices; update
 //   without prices, or unchanged (a write-back of the parts as read). "Without prices" means no part carries a
-//   unit_price, total_price, unitPrice, totalPrice or price other than absent, null, '' or 0. Exempt: staff,
+//   unit_price, total_price, unitPrice, totalPrice or price other than absent, null, '' or 0, and no part carries the
+//   mark of a part the quote added (a quality document or the minimum order surcharge, WP 4.5). Exempt: staff,
 //   tenant_admin. Prices and the status of a request come from staff and the RPCs only (rebuild Phase 5, portal
 //   Edit Specs); quote_accept reads the price from parts_details.
 // - rfqs.quality_docs (roadmap WP 4.5): insert absent or null; update unchanged. Exempt: staff, tenant_admin. The quality
@@ -56,6 +57,7 @@
 //   to no RFQ; this rule keeps such numbers from arising through the API (the numbering RPCs pick free numbers
 //   themselves; copied data is counted by the post-copy verification).
 
+import { carriesAddedMark } from '../../business/quality-docs';
 import type { AuthContext } from '../types';
 import { classesOf, type PolicyClass } from './classes';
 
@@ -107,7 +109,8 @@ function partsOf(v: unknown): unknown {
 
 /**
  * True when a parts_details value carries no price: null/absent, or an array whose parts (objects) have no price key
- * with a value other than absent, null, '' or 0. Anything that cannot be read as such counts as priced.
+ * with a value other than absent, null, '' or 0 and no mark of a part the quote added. Anything that cannot be read as
+ * such counts as priced.
  */
 export function partsWithoutPrices(v: unknown): boolean {
   if (v === undefined || v === null) return true;
@@ -116,7 +119,7 @@ export function partsWithoutPrices(v: unknown): boolean {
   return parts.every((p) => {
     if (p === null || typeof p !== 'object' || Array.isArray(p)) return false;
     const rec = p as Record<string, unknown>;
-    return PRICE_KEYS.every((k) => noPrice(rec[k]));
+    return !carriesAddedMark(rec) && PRICE_KEYS.every((k) => noPrice(rec[k]));
   });
 }
 
@@ -129,10 +132,10 @@ function canonicalJson(v: unknown): string {
   return JSON.stringify(v) ?? 'null';
 }
 
-/** Insert: no prices. */
+/** Insert: no prices, no added parts. */
 const partsInsert = (v: unknown): boolean => partsWithoutPrices(v);
 
-/** Update: no prices (whatever is stored), or the stored parts unchanged. */
+/** Update: no prices and no added parts (whatever is stored), or the stored parts unchanged. */
 const partsUpdate = (next: unknown, current: unknown): boolean => {
   if (partsWithoutPrices(next)) return true;
   if (current === UNKNOWN_CURRENT || current === undefined) return false;

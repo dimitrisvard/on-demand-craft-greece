@@ -76,7 +76,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { generateAndSendRFQPDF } from '@/utils/rfqPdfEmailService';
 // The offer PDF goes to the customer, so it is printed in the customer's language (rebuild step fix-pdf); the
 // dashboard screens around it stay English (owner, 14 Dec 2026).
-import { OFFER_PDF_DARK, offerPdfDefaults, offerPdfHtml, offerPdfLanguage } from '@/utils/offerPdfHtml';
+import { OFFER_PDF_DARK, offerPdfDefaults, offerPdfHtml, offerPdfItemText, offerPdfLanguage } from '@/utils/offerPdfHtml';
 import { type PartInfo } from '@/utils/technicalDrawingPdf';
 import { generateManufacturingPdfWithFallback, extractFlatPattern, type FlatPatternResponse } from '@/utils/serverManufacturingPdf';
 import { TechnicalDrawingViewer } from '@/components/sheetmetal/TechnicalDrawingViewer';
@@ -1063,9 +1063,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
           return f.file_name;
         });
         return {
-          product_name: item.product_name, // e.g. Part 1 RFQ-08052025-1-1
+          ...offerPdfItemText(lang, item), // product_name (e.g. Part 1 RFQ-08052025-1-1) and description
           files: filesForPartArr,
-          description: item.description || '',
           quantity: item.quantity || 0,
           unit_price: item.unit_price || 0,
           total_price: item.total_price || 0,

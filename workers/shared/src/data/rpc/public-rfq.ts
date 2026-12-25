@@ -26,7 +26,7 @@ import type { RpcContext, RpcSpec } from './registry';
 import { UUID_RE } from '../../business/nda';
 import { rfqAttribution, type LeadChannel } from '../../business/attribution';
 import { eventKey } from '../../business/events';
-import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs, type QualityDoc } from '../../business/quality-docs';
+import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs, withoutAddedMark, type QualityDoc } from '../../business/quality-docs';
 import type { SqlStatement, SqlValue } from '../types';
 import {
   boolText,
@@ -134,7 +134,8 @@ export function withCompanyFallback(payload: Record<string, unknown>): Record<st
   return fallback === null ? payload : { ...payload, company_name: fallback };
 }
 
-/** The parts of the payload as the live function stores them: each part without rfq_id/product_name, plus both. */
+/** The parts of the payload as the live function stores them: each part without rfq_id/product_name, plus both. A part never
+ *  arrives marked as one the quote added (business/quality-docs.ts): it would get no price. */
 function partsOf(payload: Record<string, unknown>, rfqId: string): unknown[] {
   // COALESCE(p_payload->'parts', '[]'): only a missing key falls back; a JSON null or scalar fails as in SQL.
   const parts = payload.parts === undefined ? [] : payload.parts;
@@ -143,7 +144,7 @@ function partsOf(payload: Record<string, unknown>, rfqId: string): unknown[] {
   }
   return parts.map((part) => {
     if (!isObject(part)) throw new RpcError('22023', 'cannot delete from scalar');
-    const rest: Record<string, unknown> = { ...part };
+    const rest: Record<string, unknown> = { ...withoutAddedMark(part) };
     delete rest.rfq_id;
     delete rest.product_name;
     // product_name is a placeholder here; the INSERT sets 'Part <i> <number>-<i>' at its position (json_set keeps it).

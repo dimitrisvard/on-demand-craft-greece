@@ -29,6 +29,7 @@ import { QuoteApprovalEditor } from '@/pages/dashboard/agent/QuoteApprovalEditor
 import type { AgentRunRow } from '@/types/agent';
 import { validateQuoteEdits, type AgentApiClient } from '@/utils/agentApi';
 import { documentPart, type QualityDoc } from '../../workers/shared/src/business/quality-docs';
+import { surchargePartOf } from '../../workers/shared/src/business/quote-options';
 import { isPartnerCostBody, type PartnerAskBody, type PartnerCostState } from '../../workers/shared/src/business/partner-cost';
 import { act, flush, jsonResponse, render, stubFetch, typeInto, type Mounted } from './helpers';
 
@@ -108,7 +109,7 @@ describe('the portal', () => {
   it('a document counts in the total and is no part, and a new request leaves it out', () => {
     expect(quoteTotals(rfq).net).toBe(275);
     expect([totalPieces(rfq), sentParts(rfq).length]).toEqual([10, 1]);
-    expect(partsWithoutPrices(rfq.parts_details as never).map((p) => p.product_name)).toEqual(['Bracket']);
+    expect(partsWithoutPrices([...(rfq.parts_details as never[]), surchargePartOf(60) as never]).map((p) => p.product_name)).toEqual(['Bracket']);
   });
 
   it('the quote page shows it by name with its price and nothing to open or edit', async () => {
