@@ -1,0 +1,430 @@
+{
+  "description": "Roadmap WP 10.8: design_offices, design_office_projects, design_office_requests, design_office_attempts and radar_staging (server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "design_offices",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.8",
+        "notes": [
+          "One row per engineering or design office that applied on the website. status is changed by staff only. user_id: the customer account that may use the office pages, set once by design_office_connect after that account has proven the address by a sign-in link. terms_note: what the owner agreed with the office, in his own words; staff only."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "company",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "contact",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "website",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "message",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'applied'::text"
+          },
+          {
+            "name": "terms_note",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "connected_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "decided_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "decided_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "design_offices_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "design_offices_email_key",
+            "columns": [
+              "email"
+            ]
+          },
+          {
+            "name": "design_offices_user_id_key",
+            "columns": [
+              "user_id"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "design_offices_user_id_fkey",
+            "columns": [
+              "user_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "auth_users",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "SET NULL"
+          }
+        ],
+        "checks": [
+          {
+            "name": "design_offices_status_check",
+            "sqlite": "\"status\" IN ('applied', 'approved', 'declined', 'ended')"
+          }
+        ]
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "design_office_attempts",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.8",
+        "notes": [
+          "Counts the applications of a day, for the limits. ip_key is a keyed hash of network address and day. Deleted after two days."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "ip_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "day",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "design_office_attempts_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "design_office_projects",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.8",
+        "notes": [
+          "A project of an office for one of its clients: names the office typed for itself. For the office and staff only."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "office_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "client_name",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "design_office_projects_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "design_office_projects_office_id_fkey",
+            "columns": [
+              "office_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "design_offices",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "design_office_requests",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.8",
+        "notes": [
+          "Which project a request of the office stands in. It groups only: the request stays with its customer. One project a request."
+        ],
+        "columns": [
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "project_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "design_office_requests_pkey",
+          "columns": [
+            "rfq_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "design_office_requests_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          },
+          {
+            "name": "design_office_requests_project_id_fkey",
+            "columns": [
+              "project_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "design_office_projects",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "radar_staging",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.8",
+        "notes": [
+          "What a source of the radar found, between the step that asked and the step that imports: the results of Workflow steps hold no name (workers/ops/src/radar/staging.ts). found is emptied after the import; design_office_cleanup deletes the row after two days."
+        ],
+        "columns": [
+          {
+            "name": "run_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "found",
+            "type": "jsonb",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "radar_staging_pkey",
+          "columns": [
+            "run_id",
+            "source"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "radar_staging_run_id_fkey",
+            "columns": [
+              "run_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "agent_runs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "design_office_attempts",
+      "index": {
+        "name": "idx_design_office_attempts_day",
+        "unique": false,
+        "keys": [
+          "day",
+          "ip_key"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "design_office_projects",
+      "index": {
+        "name": "idx_design_office_projects_office_id",
+        "unique": false,
+        "keys": [
+          "office_id"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "design_office_requests",
+      "index": {
+        "name": "idx_design_office_requests_project_id",
+        "unique": false,
+        "keys": [
+          "project_id"
+        ]
+      }
+    }
+  ]
+}

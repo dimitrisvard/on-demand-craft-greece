@@ -350,7 +350,7 @@ describe('the /rest/v1/rpc allow-list (§4.7.1)', () => {
   it('registers every live and agent-layer function the spec ports, and no dropped one', () => {
     expect(Object.keys(RPCS).sort()).toEqual([
       'addin_handover_begin', 'addin_handover_cleanup', 'addin_handover_open', 'agent_costs_since', 'agent_retention_purge', 'agent_run_begin', 'agent_run_claim_approval', 'agent_staff_for_email', 'chat_cleanup', 'chat_turn_begin', 'complete_nesting_session',
-      'create_email_rfq', 'create_order_from_quote', 'create_public_rfq', 'create_reorder_rfq', 'drawing_check_begin', 'drawing_check_cleanup', 'drawing_check_mail_begin', 'enqueue_next_article', 'feature_flags_kv_key',
+      'create_email_rfq', 'create_order_from_quote', 'create_public_rfq', 'create_reorder_rfq', 'design_office_apply', 'design_office_cleanup', 'design_office_connect', 'design_office_quote', 'drawing_check_begin', 'drawing_check_cleanup', 'drawing_check_mail_begin', 'enqueue_next_article', 'feature_flags_kv_key',
       'feature_flags_kv_value', 'feature_flags_mark_synced', 'feature_flags_seed_from_kv', 'feature_flags_sync_batch',
       'get_next_queue_job', 'get_stock_summary', 'mark_queue_job_completed', 'mark_queue_job_failed', 'my_quote_offer', 'my_rfq_ids',
       'next_po_number', 'order_create_from_rfq', 'part_files_unhashed', 'phone_call_begin', 'phone_cleanup', 'phone_link_claim', 'phone_web_claim', 'phone_web_grant', 'purchase_cleanup', 'quote_accept', 'quote_decline', 'quote_share_create', 'quote_share_open', 'quote_share_revoke', 'quote_share_state', 'select_stock_for_session', 'stock_commit', 'stock_hold', 'stock_release', 'supplier_apply', 'supplier_cleanup', 'supplier_make_partner',

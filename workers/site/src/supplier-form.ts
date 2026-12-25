@@ -8,15 +8,8 @@
 // (tests/middleware/smoke.mjs).
 
 import type { Env } from './env';
-import { isPreviewHost } from './preview';
+import { ownSite } from './own-site';
 
-export function supplierFormOn(flag: boolean, env: Pick<Env, 'SITE_ORIGIN' | 'PREVIEW_HOSTNAMES'>, url: URL): boolean {
-  if (!flag) return false;
-  try {
-    return url.hostname === new URL(env.SITE_ORIGIN).hostname || isPreviewHost(url.hostname, env as Env);
-  } catch {
-    return false;
-  }
-}
+export const supplierFormOn = (flag: boolean, env: Pick<Env, 'SITE_ORIGIN' | 'PREVIEW_HOSTNAMES'>, url: URL): boolean => flag && ownSite(env, url);
 
 export const supplierFormHead = '  <meta name="mh-supplier-form" content="on" />\n';

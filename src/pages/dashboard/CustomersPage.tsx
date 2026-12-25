@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useSearchParams } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -405,6 +405,7 @@ export default function CustomersPage() {
         <div className={PAGE_HEAD}>
           <div className="flex items-center gap-4">
             <h1 className={PAGE_H1}>Customers</h1>
+            <Link to="/dashboard/customers/design-offices" className="inline-flex min-h-[40px] items-center font-semibold text-mh-teal underline">Design offices</Link>
           </div>
         <Button 
           onClick={handleAddClick} 

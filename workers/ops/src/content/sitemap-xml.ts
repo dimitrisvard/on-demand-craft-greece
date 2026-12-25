@@ -28,6 +28,7 @@ import { SERVICE_SUB_IDS, SERVICE_SUB_PAGES_LASTMOD, serviceSubLanguages } from 
 import { bendDataPath } from '../../../../middleware/bend-data/slugs';
 import { bendData } from '../../../../middleware/bend-data/source';
 import { DRAWING_CHECK_LASTMOD, drawingCheckPath } from '../../../../middleware/drawing-check/slugs';
+import { DESIGN_OFFICES_LASTMOD, designOfficesPath } from '../../../../middleware/design-offices/slugs';
 import { REPLACEMENT_LASTMOD, replacementPath } from '../../../../middleware/replacement-parts/slugs';
 import { TOOL_PAGES_LASTMOD, toolPath, toolsIndexPath, type ToolId } from '../../../../middleware/tools/slugs';
 import type { Lang } from '../../../../middleware/types';
@@ -153,24 +154,25 @@ ${hreflang}
 /** Number of service sub-page <url> entries. */
 export const SERVICE_SUB_URL_COUNT = serviceSubLanguages().includes('en') ? SERVICE_SUB_IDS.length * serviceSubLanguages().length : 0;
 
-/** A page with a switch that is live now (./live-tools.ts): under /{lang}/tools, or /{lang}/<slug> for replacement parts. */
-export type LivePage = ToolId | 'drawing-check' | 'bend-data' | 'replacement-parts';
+/** A page with a switch that is live now (./live-tools.ts): under /{lang}/tools, or /{lang}/<slug> for replacement parts and design offices. */
+export type LivePage = ToolId | 'drawing-check' | 'bend-data' | 'replacement-parts' | 'design-offices';
 
 /**
  * Calculators (roadmap WP 7.6): /{lang}/tools and one page per live tool, in all languages with hreflang and x-default
  * (English), lastmod TOOL_PAGES_LASTMOD (they have no row). No live tool = no entry, so the sitemap is unchanged while
  * site.calculators is off. The free drawing check (roadmap WP 10.1) has one page under the same folder and a flag of its
- * own, and so do the bend data (WP 10.5; lastmod = date of the values) and "Part no longer available?" (WP 10.7). Counted with
+ * own, and so do the bend data (WP 10.5; lastmod = date of the values) and "Part no longer available?" (WP 10.7) and the page for design offices (WP 10.8). Counted with
  * the material pages.
  */
 export function toolEntries(siteUrl: string, live: readonly LivePage[]): string[] {
-  const tools = live.filter((id): id is ToolId => id !== 'drawing-check' && id !== 'bend-data' && id !== 'replacement-parts');
+  const tools = live.filter((id): id is ToolId => id !== 'drawing-check' && id !== 'bend-data' && id !== 'replacement-parts' && id !== 'design-offices');
   const bend = live.includes('bend-data') ? bendData() : null;
   const pages: Array<{ path: (lang: Lang) => string; priority: string; lastmod: string }> = [
     ...(tools.length > 0 ? [toolsIndexPath, ...tools.map((id) => (lang: Lang) => toolPath(lang, id))] : []).map((path) => ({ path, priority: '0.7', lastmod: TOOL_PAGES_LASTMOD })),
     ...(live.includes('drawing-check') ? [{ path: drawingCheckPath, priority: '0.7', lastmod: DRAWING_CHECK_LASTMOD }] : []),
     ...(bend ? [{ path: bendDataPath, priority: '0.7', lastmod: bend.date }] : []),
     ...(live.includes('replacement-parts') ? [{ path: replacementPath, priority: '0.7', lastmod: REPLACEMENT_LASTMOD }] : []),
+    ...(live.includes('design-offices') ? [{ path: designOfficesPath, priority: '0.6', lastmod: DESIGN_OFFICES_LASTMOD }] : []),
   ];
   return pages.flatMap((page) => {
     const urlFor = (lang: string) => escapeXml(encodeSitemapUrl(`${siteUrl}${page.path(lang as Lang)}`));

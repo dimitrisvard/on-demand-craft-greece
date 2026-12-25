@@ -46,8 +46,11 @@ export const DRAWING_CHECK_NAV = { key: 'mh_nav_drawing_check', label: 'Drawing 
 /** Bend data for CAD programs (roadmap WP 10.5): after the drawing check while it is live; path: middleware/bend-data/slugs.ts. */
 export const BEND_DATA_NAV = { key: 'mh_nav_bend_data', label: 'Bend data' } as const;
 
-/** "Part no longer available?" (roadmap WP 10.7): last of these while its flag is on; path in middleware/replacement-parts/slugs.ts. */
+/** "Part no longer available?" (roadmap WP 10.7): after the bend data while its flag is on; path in middleware/replacement-parts/slugs.ts. */
 export const REPLACEMENT_NAV = { key: 'mh_nav_replacement_parts', label: 'Replacement parts' } as const;
+
+/** For design offices (roadmap WP 10.8): last of these while its flag is on; path in middleware/design-offices/slugs.ts. */
+export const DESIGN_OFFICES_NAV = { key: 'mh_nav_design_offices', label: 'For design offices' } as const;
 
 export interface NavLink {
   label: string;

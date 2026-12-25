@@ -38,6 +38,8 @@ const ROUTED = [
   'supplier-enquiries',
   'post-to-social-media',
   'purchase-terms',
+  'design-office',
+  'design-office-review',
   'reddit-collector',
   'save-article',
   'send-campaign',
@@ -91,7 +93,7 @@ function fc(who: Caller, engine = new FakeEngine()) {
 }
 
 describe('registry', () => {
-  it('routes exactly the 17 names of §4.11 plus save-article, article-review, order-review, order-updates, case-study, customer-area, purchase-terms and supplier-enquiries and drops the other 17', () => {
+  it('routes exactly the 17 names of §4.11 plus save-article, article-review, order-review, order-updates, case-study, customer-area, purchase-terms, supplier-enquiries, design-office and design-office-review and drops the other 17', () => {
     expect(Object.keys(FUNCTIONS).sort()).toEqual([...ROUTED].sort());
     expect([...DROPPED_FUNCTIONS].sort()).toEqual([...DROPPED].sort());
     for (const name of DROPPED_FUNCTIONS) expect(Object.hasOwn(FUNCTIONS, name)).toBe(false);

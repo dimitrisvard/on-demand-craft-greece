@@ -13,6 +13,7 @@
 //      /api/case-study/* (src/api/case-study.ts)   answer page of a case study, from ops over OPS
 //      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
 //      /api/drawing-check (src/api/drawing-check.ts) free drawing check, while site.drawing_check is on
+//      /api/design-office (src/api/design-office.ts)  application form for design offices, while portal.design_office is on
 //      /api/addin-handover (src/api/addin-handover.ts) files of the Fusion add-in, while site.addin_handover is on
 //      /api/bend-data/<file> (src/bend-data.ts) downloads of the bend data page, 404 while it is not live
 //      /api/assistants/mcp (src/api/assistant-mcp.ts) public quote tool for AI assistants, with /capabilities.json and a
@@ -56,6 +57,8 @@ import { handleSupplierEnquiry } from './api/supplier-enquiry';
 import { SUPPLIER_PATH } from '../../shared/src/business/supplier-enquiry';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
 import { BEND_DATA_FILES_PATH } from '../../../middleware/bend-data/slugs';
+import { DESIGN_OFFICE_PATH } from '../../shared/src/business/design-office';
+import { handleDesignOffice } from './api/design-office';
 import { handleBendData } from './bend-data';
 import { handleAddinPage } from './addin-page';
 import { addinHandoverEnabled, handleAddinHandover, isAddinHandoverPath } from './api/addin-handover';
@@ -200,6 +203,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === SUPPLIER_PATH) {
       const enquiry = await handleSupplierEnquiry(request, url, env);
       if (enquiry) return enquiry;
+    }
+    // 3a10. Application of a design office (src/api/design-office.ts); the path continues below while the form is off.
+    if (url.pathname === DESIGN_OFFICE_PATH) {
+      const application = await handleDesignOffice(request, url, env);
+      if (application) return application;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 

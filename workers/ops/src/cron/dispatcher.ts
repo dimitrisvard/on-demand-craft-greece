@@ -51,6 +51,8 @@
 //                 counters, turns a stopped Worker left open. Not gated: it runs with agent.chat off, too
 //   phone         calls nobody closed, recordings still to be fetched or deleted, and the retention of recordings, notes
 //                 and calls (src/phone/upkeep.ts). Not gated: it runs with agent.voice off, too
+//   design_offices  rpc design_office_cleanup (WP 10.8): applications and ended offices after 12 months, and what a
+//                 stopped run of the radar left in radar_staging after two days; flag on or off
 //   drawing_checks  files, results and mail rows of the free drawing check after one day (src/drawing-check/). Not
 //                 gated: it runs with site.drawing_check off, too
 //   addin_handovers  files of the Fusion add-in after one day, or once a request has its own copies (src/addin-handover/).
@@ -146,6 +148,8 @@ export interface DispatcherReport {
   chats_deleted: number;
   calls_deleted: number;
   drawing_checks_deleted: number;
+  /** Applications and ended design offices past their 12 months. */
+  design_offices_deleted: number;
   addin_handovers_deleted: number;
   part_files_hashed: number;
   reorders_finished: number;
@@ -411,7 +415,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
   const ports = deps?.ports ?? makePorts(env);
   const now = ports.clock.now();
   const enabled = flagCache(env);
-  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, vat_checks: 0, purchase_files_deleted: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, supplier_enquiries_deleted: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, addin_handovers_deleted: 0, part_files_hashed: 0, reorders_finished: 0, reorders_announced: 0, reorder_copies_removed: 0, errors: [] };
+  const report: DispatcherReport = { poller: 'not_run', intake_started: 0, replies_requeued: 0, orders_sent: 0, resumed: 0, failures_closed: 0, drafts_repaired: 0, drafts_expired: 0, order_mails: 0, vat_checks: 0, purchase_files_deleted: 0, notices_released: 0, failed_runs_named: 0, suggestions_queued: 0, reddit_replies_queued: 0, case_studies_proposed: 0, case_studies_queued: 0, case_studies_offline: 0, partner_reminders: 0, nda_mails: 0, cad_dead_lettered: 0, supplier_enquiries_deleted: 0, chats_deleted: 0, calls_deleted: 0, drawing_checks_deleted: 0, design_offices_deleted: 0, addin_handovers_deleted: 0, part_files_hashed: 0, reorders_finished: 0, reorders_announced: 0, reorder_copies_removed: 0, errors: [] };
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['orphans', () => orphans(env, ports, now, enabled, report)],
     ['orders', () => orders(env, ports, now, enabled, report)],
@@ -435,6 +439,7 @@ export async function dispatcherTick(env: OpsEnv, controller: ScheduledControlle
     ['chat_cleanup', async () => { report.chats_deleted = Number((await ports.db.rpc<{ sessions_deleted?: number }>('chat_cleanup', { p_now: now.toISOString() }))?.sessions_deleted ?? 0); }],
     ['phone', async () => { report.calls_deleted = (await phoneUpkeep(env, ports, now)).calls_deleted; }],
     ['drawing_checks', async () => { report.drawing_checks_deleted = await cleanChecks(ports.db, env.PRIVATE_FILES, now); }],
+    ['design_offices', async () => { report.design_offices_deleted = Number((await ports.db.rpc<{ offices_deleted?: number }>('design_office_cleanup', { p_now: now.toISOString() }))?.offices_deleted ?? 0); }],
     ['addin_handovers', async () => { report.addin_handovers_deleted = await cleanHandovers(ports.db, env.PRIVATE_FILES, now); }],
     ['reorder_notices', async () => { const { DB } = env as { DB?: D1Database }; report.reorders_announced = await sendMissedNotices({ env, db: ports.db, driver: DB ? d1Driver(DB) : null, mailer: ports.mailer }, now); }],
     ['reorder_cleanup', async () => { report.reorder_copies_removed = await removeCopies(env, ports.db, now); }],

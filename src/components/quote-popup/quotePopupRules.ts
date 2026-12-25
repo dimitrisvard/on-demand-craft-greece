@@ -1,6 +1,8 @@
 // Where and when the quote popup may appear (rebuild Phase 2, item 5). Pure functions, so they
 // can be tested without a browser (tests/node/quotePopupRules.test.ts).
+import { DESIGN_OFFICES_SLUGS } from '../../../middleware/design-offices/slugs.ts';
 import { REPLACEMENT_SLUGS } from '../../../middleware/replacement-parts/slugs.ts';
+import { SUPPLIER_FORM_SLUGS } from '../../../middleware/supplier-form/slugs.ts';
 import { URL_SLUGS } from '../../i18n-url-slugs.ts';
 
 export const LAST_SHOWN_KEY = 'mh_quote_popup_last_shown';
@@ -20,8 +22,8 @@ const BLOCKED_SEGMENTS = new Set<string>([
   'dashboard', 'customer', 'customers', 'partner', 'partners', 'calendar', 'products',
   'rfq', 'rfq-details', 'rfq-management', 'orders', 'login', 'register', 'reset-password',
   ...Object.values(URL_SLUGS).flatMap((s) => [s.url_slug_quote, s.url_slug_impressum]),
-  // a form of its own (roadmap WP 10.7)
-  ...Object.values(REPLACEMENT_SLUGS),
+  // forms of their own (roadmap WP 9.5, 10.7 and 10.8)
+  ...Object.values(REPLACEMENT_SLUGS), ...Object.values(DESIGN_OFFICES_SLUGS), ...Object.values(SUPPLIER_FORM_SLUGS),
 ]);
 
 function segments(pathname: string): string[] {

@@ -17,8 +17,8 @@ let h: Harness;
 let cordis: CordisServer;
 const FAIR = { name: 'MECSPE', place: 'Bologna', country: 'IT', starts_on: '2027-03-03', ends_on: '2027-03-05' };
 const setRadar = (sources: string[], o: Record<string, unknown> = {}) => h.flags.setJson('agent.lead_radar', { enabled: true, mode: 'assist', rev: 1, value: { sources }, ...o });
-const go = (iso_week = '2027-W01') => runLeadRadar({ iso_week, trigger: 'cron' }, `lead-radar-${iso_week}`, {
-  env: h.env, ports: h.ports, p5: { telegramText: { send: async (t: string) => { h.texts.push(t); return { ok: true, status: 200 }; } } } as never, step: new FakeStep(), fetch: cordis.fetch,
+const go = (iso_week = '2027-W01', step = new FakeStep()) => runLeadRadar({ iso_week, trigger: 'cron' }, `lead-radar-${iso_week}`, {
+  env: h.env, ports: h.ports, p5: { telegramText: { send: async (t: string) => { h.texts.push(t); return { ok: true, status: 200 }; } } } as never, step, fetch: cordis.fetch,
 });
 const rows = () => h.rows('SELECT * FROM radar_companies ORDER BY company_name');
 const output = (week = '2027-W01') => JSON.parse(String(h.rows('SELECT output FROM agent_runs WHERE idempotency_key = ?', `lead_radar:${week}`)[0].output)) as { sources: Record<string, Record<string, unknown>> } & Record<string, unknown>;
@@ -86,6 +86,16 @@ describe('grants', () => {
     expect(output('2027-W03').sources.grants).toMatchObject({ companies: 5, added: 0 });
     expect(rows()).toHaveLength(5);
     expect(JSON.stringify(h.rows('SELECT output FROM agent_runs'))).not.toMatch(/ACTEON|MANCHESTER|HumAMI/);
+  });
+
+  it('no step result names a company, university or project; what waited for the import is gone', async () => {
+    const step = new FakeStep();
+    expect(await go('2027-W01', step)).toMatchObject({ outcome: 'done' });
+    expect(rows()).toHaveLength(5);
+    const all = JSON.stringify([...step.cache]);
+    for (const r of rows()) for (const v of [r.company_name, r.event_name, r.domain]) if (v) expect(all).not.toContain(String(v));
+    expect(step.cache.get('read-grants#1')).toEqual({ file: 'Fri, 04 Dec 2026 14:36:05 GMT FI,FR,GB,SE', modified: 'Fri, 04 Dec 2026 14:36:05 GMT', read: 6, more: false, projects: 3 });
+    expect(h.rows('SELECT source, found FROM radar_staging')).toEqual([{ source: 'grants', found: null }]);
   });
 
   it('a small company without a known headcount waits; a university is not looked up, and two a week are enough', async () => {

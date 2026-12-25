@@ -10,6 +10,7 @@ import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import NotFound from '../pages/NotFound';
+import { isDesignOfficesSlug } from '../../middleware/design-offices/slugs';
 import { isReplacementSlug } from '../../middleware/replacement-parts/slugs';
 import { renamedServiceRedirectTarget } from '../../middleware/slugs';
 import { isSupplierFormSlug } from '../../middleware/supplier-form/slugs';
@@ -24,6 +25,8 @@ const ContactSuccess = lazy(() => import('../pages/ContactSuccess'));
 const ServicePage = lazy(() => import('../pages/ServicePage'));
 // "Part no longer available?" (roadmap WP 10.7): its slug comes from its own table, not from the url_slug_* texts.
 const ReplacementPartsPage = lazy(() => import('../pages/ReplacementPartsPage'));
+// For design offices (roadmap WP 10.8): the same.
+const DesignOfficesPage = lazy(() => import('../pages/DesignOfficesPage'));
 // DB-backed content pages. Reused across all 14 languages because
 // content_pages is seeded in every language; useContentPage keys off
 // i18n.language so the same component renders the correct localized row.
@@ -184,6 +187,9 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
   
   if (currentSlug && !currentSubSlug && isReplacementSlug(lang, currentSlug)) {
     return <Suspense fallback={<main id="main" className="mh min-h-[60vh]" aria-busy="true" />}><ReplacementPartsPage lang={lang as Lang} /></Suspense>;
+  }
+  if (currentSlug && !currentSubSlug && isDesignOfficesSlug(lang, currentSlug)) {
+    return <Suspense fallback={<main id="main" className="mh min-h-[60vh]" aria-busy="true" />}><DesignOfficesPage lang={lang as Lang} /></Suspense>;
   }
 
   // Supplier enquiry form (roadmap WP 9.5): its slugs come from a table of their own; the page is the 404 while it is off.

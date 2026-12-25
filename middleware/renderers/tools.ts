@@ -8,6 +8,8 @@ import { bendDataLink } from '../bend-data/view';
 import { drawingCheckText } from '../drawing-check/i18n';
 import { drawingCheckPath } from '../drawing-check/slugs';
 import { drawingCheckLink } from '../drawing-check/view';
+import { designOfficesText } from '../design-offices/i18n';
+import { designOfficesPath } from '../design-offices/slugs';
 import { replacementText } from '../replacement-parts/i18n';
 import { replacementPath } from '../replacement-parts/slugs';
 import { toolsText } from '../tools/i18n';
@@ -33,6 +35,8 @@ export interface LiveTools {
   bendData?: boolean;
   /** The page "Part no longer available?" (roadmap WP 10.7) is live: only its menu link is made here. */
   replacementParts?: boolean;
+  /** The same for the page for design offices (roadmap WP 10.8). */
+  designOffices?: boolean;
 }
 
 const e = escapeHtml;
@@ -150,12 +154,13 @@ export function articleToolLink(lang: Lang, translationId: string | null | undef
   return { label: text.ui.article, name: text.tools[id].name, href: toolPath(lang, id) };
 }
 
-/** Menu links of the tools that are live: the calculators, the free drawing check, the bend data, replacement parts. */
+/** Menu links of the tools that are live: the calculators, the free drawing check, the bend data, replacement parts, design offices. */
 export const toolMenuLinks = (lang: Lang, tools: LiveTools): Array<{ href: string; label: string }> => [
   ...(tools.live.length > 0 ? [{ href: toolsIndexPath(lang), label: toolsText(lang).ui.nav }] : []),
   ...(tools.drawingCheck ? [{ href: drawingCheckPath(lang), label: drawingCheckText(lang).ui.nav }] : []),
   ...(tools.bendData ? [{ href: bendDataPath(lang), label: bendDataText(lang).ui.nav }] : []),
   ...(tools.replacementParts ? [{ href: replacementPath(lang), label: replacementText(lang).ui.nav }] : []),
+  ...(tools.designOffices ? [{ href: designOfficesPath(lang), label: designOfficesText(lang).ui.nav }] : []),
 ];
 
 /** The links after the Education link of the page's link list; the body unchanged when that link is not in it. Only

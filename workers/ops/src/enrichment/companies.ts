@@ -1,5 +1,5 @@
 // lookupCompany(): what we know about the company behind a domain (roadmap WP 6.4). The only way to the data provider for
-// jobs; WP 6.2 and WP 10.2 use it with their own `purpose`.
+// jobs besides searchCompanies() (search.ts), which shares its gates and counts; WP 6.2 and WP 10.2 use it with their own `purpose`.
 //
 //   lookupCompany(env, { db }, { domain, purpose })   { state, company, retry_after_s? }
 //
@@ -81,8 +81,16 @@ async function cached(db: Db, domain: string, now: Date): Promise<CompanyLookup 
   return { state: 'found', company: { name, website, industry, employees, country }, again: false };
 }
 
+/** No request for PAUSE_MS after a refusal or used-up credits. */
+export async function isPaused(db: Db, now: Date): Promise<boolean> {
+  const refused = await db.select('company_lookups', {
+    columns: 'id', filters: [['outcome', 'in', ['refused', 'no_credit']], ['created_at', 'gte', new Date(now.getTime() - PAUSE_MS).toISOString()]], limit: 1,
+  });
+  return refused.length > 0;
+}
+
 /** The id of the row that counts for this request, or null when a cap is reached. */
-async function reserve(db: Db, purpose: LookupPurpose, value: Readonly<Record<string, unknown>>, now: Date): Promise<string | null> {
+export async function reserve(db: Db, purpose: LookupPurpose, value: Readonly<Record<string, unknown>>, now: Date): Promise<string | null> {
   const day = now.toISOString().slice(0, 10);
   const limits = [
     [`${day}T00:00:00.000Z`, cap(value.max_per_day, DEFAULT_PER_DAY)],
@@ -131,10 +139,7 @@ async function look(env: OpsEnv, d: LookupDeps, q: { domain: string | null; purp
   if (known) return known;
   const key = await apolloKey(env, d.db);
   if (!key) return nothing('no_key');
-  const refused = await d.db.select('company_lookups', {
-    columns: 'id', filters: [['outcome', 'in', ['refused', 'no_credit']], ['created_at', 'gte', new Date(now.getTime() - PAUSE_MS).toISOString()]], limit: 1,
-  });
-  if (refused.length > 0) return nothing('paused');
+  if (await isPaused(d.db, now)) return nothing('paused');
   const id = await reserve(d.db, q.purpose, flag.value, now);
   if (!id) return nothing('capped');
   const a = await apolloCompany(key, domain, d.fetch);

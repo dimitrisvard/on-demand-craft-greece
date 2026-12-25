@@ -396,9 +396,10 @@ function resolveAction(endpoint: EndpointId, i: Input): Resolution {
     case 'drawing-check':
     case 'supplier-enquiry':
     case 'bend-data':
+    case 'design-office':
     case 'addin-handover':
     case 'assistant-quote':
-      // chat, call, drawing-check, supplier-enquiry, addin-handover and assistant-quote: src/api/chat.ts, drawing-check.ts, supplier-enquiry.ts, addin-handover.ts, assistant-mcp.ts, bend-data: src/bend-data.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
+      // chat, call, drawing-check, supplier-enquiry, design-office, addin-handover and assistant-quote: src/api/chat.ts, drawing-check.ts, supplier-enquiry.ts, design-office.ts, addin-handover.ts, assistant-mcp.ts, bend-data: src/bend-data.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
       return { action: '#unknown', rawAction: undefined };
   }
 }

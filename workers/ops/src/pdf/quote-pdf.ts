@@ -13,6 +13,10 @@
 //   - A quote with choices (roadmap WP 2.4) has a second table under the totals: every quantity and delivery speed on offer
 //     with its prices. The first table and the totals stay those of the requested quantities. The table is made of
 //     lineOffer(): no cost, margin or source of a price can get here.
+//   - renderForwardPdf(): the same quote for a design office to pass on (roadmap WP 10.8). Its input is SharedQuote, the one
+//     list of fields that may leave (shared/src/business/quote-share.ts), and nothing else: no customer, file name, note, cost,
+//     target price or VAT row can be printed, because none can be handed over. forwardInput() is that translation. Its
+//     shipping is null when the quote has none on it: then no row, as on the shared page, and never 'on request'.
 //   - Every text is drawn as plain text (no HTML); the customer's own contact data appears only in BILL TO.
 //   - Language (rebuild step fix-pdf, owner 14 Dec 2026): every static text comes from the offer PDF catalogue
 //     (workers/shared/src/mail/quote-pdf-messages.ts) in `language` (the customer e-mails' resolver: the language
@@ -22,9 +26,10 @@
 
 import { sha256hex } from '../agents/ids';
 import { hasChoices, lineOffer, OFFER_VALID_DAYS, offerMinimum, type OfferOption } from '../../../shared/src/business/quote-options';
+import type { SharedQuote } from '../../../shared/src/business/quote-share';
 import { round2 } from '../pricing/calc';
 import type { PricingV1 } from '../pricing/types';
-import type { CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
+import { customerLanguage, customerText, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 import {
   DELIVERY_WORKING_DAYS,
   quotePdfConditions,
@@ -243,8 +248,59 @@ export function widenForLabels(font: PDFFont, columns: TableColumn[], flexible: 
   return out;
 }
 
+/** What the PDF for passing on prints: the lines and sums of a shared quote. */
+export interface ForwardPdfInput {
+  offer_no: string;
+  /** Last valid day; null for a quote without a stored validity. */
+  valid_until: string | null;
+  /** Without files and note: the shared quote has none. */
+  lines: Array<Omit<QuotePdfLine, 'files' | 'note'>>;
+  options: QuotePdfOptions | null;
+  subtotal: number;
+  shipping: number | null;
+  total_net: number;
+  language: string | null;
+}
+
+/** null when the quote is not in EUR: the texts of the PDF say that every price is. */
+export function forwardInput(q: SharedQuote, language: string | null): ForwardPdfInput | null {
+  if (q.currency !== 'EUR') return null;
+  const t = (k: QuotePdfKey) => quotePdfText(language, k);
+  const name = (l: SharedQuote['lines'][number], i: number): string => l.name ?? customerText(customerLanguage(language), 'quote_share', 'part', { count: i + 1 });
+  return {
+    offer_no: q.number ?? '-',
+    valid_until: q.valid_until,
+    lines: q.lines.map((l, i) => {
+      const [product_name, description] = l.kind === 'part' ? [name(l, i), [...l.specs, ...(l.thickness ? [`${l.thickness} mm`] : [])].join('\n')]
+        : l.kind === 'surcharge' ? [t('surcharge_name'), t('surcharge_desc')] : [t('doc_part'), `${t(`doc_${l.kind}`)}\n${t('doc_scope')}`];
+      return { pos: i + 1, product_name, description, qty: l.quantity, unit_price: l.unit_price, total: l.total_price };
+    }),
+    options: q.lines.some((l) => l.options)
+      ? {
+        lines: q.lines.flatMap((l, i) => (l.options ? [{ pos: i + 1, product_name: name(l, i), options: l.options as OfferOption[] }] : [])),
+        minimum: q.min_order_value,
+      }
+      : null,
+    subtotal: q.subtotal,
+    shipping: q.shipping,
+    total_net: q.total_net,
+    language,
+  };
+}
+
+/** The quote for passing on; `date` is only the date of the file. */
+export function renderForwardPdf(i: ForwardPdfInput, date: Date): Promise<RenderedPdf> {
+  return render({
+    offer_no: i.offer_no, date, inquiry_date: date, buyer: { company: null, name: null, address_lines: [], country: null, phone: null, email: null },
+    lines: i.lines.map((l) => ({ ...l, files: [] })), options: i.options, subtotal: i.subtotal, shipping: i.shipping, total_net: i.total_net, vat_mode: 'intra_community_notice', language: i.language,
+  }, { valid_until: i.valid_until });
+}
+
 /** Renders the offer PDF. */
-export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
+export const renderQuotePdf = (i: QuotePdfInput): Promise<RenderedPdf> => render(i, null);
+
+/** `forward`: for renderForwardPdf(): without customer, dates of the request, files, VAT and the words to the customer. */
+async function render(i: QuotePdfInput, forward: { valid_until: string | null } | null): Promise<RenderedPdf> {
   const lang = quotePdfLanguage(i.language);
   const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
   const conditions = i.conditions ?? quotePdfConditions(lang);
@@ -257,7 +313,10 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
   at.page.drawText(fitText(c.fonts.bold, t('title'), 26, 100 * MM), { x: box.left, y: titleTop - 10 * MM, size: 26, font: c.fonts.bold, color: COLORS.dark });
   at.page.drawText(fitText(c.fonts.bold, t('subtitle'), 10, 95 * MM), { x: box.left, y: titleTop - 16 * MM, size: 10, font: c.fonts.bold, color: COLORS.teal });
   const validUntil = new Date(i.date.getTime() + VALIDITY_DAYS * DAY_MS);
-  at = drawKeyValueBox(c, at, [
+  at = drawKeyValueBox(c, at, forward ? [
+    { label: t('offer_no'), value: i.offer_no },
+    ...(forward.valid_until ? [{ label: t('valid_until'), value: forward.valid_until }] : []),
+  ] : [
     { label: t('offer_no'), value: i.offer_no },
     { label: t('date'), value: isoDate(i.date) },
     { label: t('inquiry_date'), value: isoDate(i.inquiry_date) },
@@ -276,13 +335,19 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
   if (i.buyer.phone?.trim()) billTo.push(t('tel', { phone: i.buyer.phone.trim() }));
   if (i.buyer.email?.trim()) billTo.push(i.buyer.email.trim());
   const half = (box.width / MM - 6) / 2;
-  const left = drawInfoBox(c, at, { title: t('bill_to'), lines: billTo, width_mm: half, size: 8.5 });
-  const right = drawInfoBox(c, at, { title: t('supplied_by'), lines: ['Microns Hub DV E.E.', ...sellerContact(lang)], x_mm: half + 6, width_mm: half, tinted: true, size: 8.5 });
-  at = left.cursor.y < right.cursor.y ? left.cursor : right.cursor;
+  const suppliedBy = { title: t('supplied_by'), lines: ['Microns Hub DV E.E.', ...sellerContact(lang)], tinted: true, size: 8.5 };
+  if (forward) at = drawInfoBox(c, at, { ...suppliedBy, width_mm: half }).cursor;
+  else {
+    const left = drawInfoBox(c, at, { title: t('bill_to'), lines: billTo, width_mm: half, size: 8.5 });
+    const right = drawInfoBox(c, at, { ...suppliedBy, x_mm: half + 6, width_mm: half });
+    at = left.cursor.y < right.cursor.y ? left.cursor : right.cursor;
+  }
 
   // Greeting
-  at = drawParagraph(c, at, name ? t('dear', { name }) : t('dear_anon'));
-  at = drawParagraph(c, at, t('intro', { date: isoDate(i.inquiry_date) }));
+  if (!forward) {
+    at = drawParagraph(c, at, name ? t('dear', { name }) : t('dear_anon'));
+    at = drawParagraph(c, at, t('intro', { date: isoDate(i.inquiry_date) }));
+  }
   at = gap(c, at, 1);
 
   // Lines
@@ -290,8 +355,8 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
     columns: widenForLabels(c.fonts.bold, [
       { label: '#', width_mm: 8 },
       { label: t('col_part'), width_mm: 28 },
-      { label: t('col_description'), width_mm: 56 },
-      { label: t('col_files'), width_mm: 32 },
+      { label: t('col_description'), width_mm: forward ? 88 : 56 },
+      ...(forward ? [] : [{ label: t('col_files'), width_mm: 32 }]),
       { label: t('col_qty'), width_mm: 12, align: 'right' },
       { label: t('col_unit_price'), width_mm: 22, align: 'right' },
       { label: t('col_total'), width_mm: 22, align: 'right' },
@@ -300,12 +365,12 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
       String(l.pos),
       l.product_name,
       descriptionText(l.description),
-      l.files.length ? l.files.join('\n') : '-',
+      ...(forward ? [] : [l.files.length ? l.files.join('\n') : '-']),
       String(l.qty),
       l.unit_price === null ? t('on_request') : money(l.unit_price),
       money(l.total),
     ]),
-    boldColumns: [1, 5, 6],
+    boldColumns: forward ? [1, 4, 5] : [1, 5, 6],
   });
   for (const l of i.lines.filter((x) => x.note)) at = drawParagraph(c, at, t('note', { pos: l.pos, note: l.note }), { size: 8.5, color: COLORS.greyText });
 
@@ -313,8 +378,8 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
   const vatRow = i.vat_mode === 'to_be_confirmed' ? { label: t('vat_greek'), value: t('vat_tbc') } : { label: t('vat_zero'), value: money(0) };
   at = drawKeyValueBox(c, at, [
     { label: t('subtotal'), value: money(i.subtotal) },
-    { label: t('shipping'), value: i.shipping === null ? t('on_request') : money(i.shipping) },
-    vatRow,
+    ...(forward && i.shipping === null ? [] : [{ label: t('shipping'), value: i.shipping === null ? t('on_request') : money(i.shipping) }]),
+    ...(forward ? [] : [vatRow]),
     { label: t('total_net'), value: money(i.total_net), highlight: true },
   ], { width_mm: 90, row_mm: 5.8 });
   at = drawParagraph(c, at, `${t('pricing_note_label')} ${t('pricing_note')}`, { size: 8.5, color: COLORS.greyText });
@@ -349,19 +414,20 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
       { label: t('delivery_time'), width_mm: 45 },
       { label: t('incoterms'), width_mm: 45 },
       { label: t('payment_terms'), width_mm: 45 },
-      { label: t('offer_validity'), width_mm: 45 },
+      // The day stands above: a number of days would count from the day of the first offer.
+      ...(forward ? [] : [{ label: t('offer_validity'), width_mm: 45 }]),
     ],
-    rows: [[conditions.delivery_time, conditions.shipping_terms, conditions.payment_terms, conditions.validity_days]],
+    rows: [[conditions.delivery_time, conditions.shipping_terms, conditions.payment_terms, ...(forward ? [] : [conditions.validity_days])]],
     boldColumns: [0, 1, 2, 3],
   });
 
   // VAT notice
-  at = drawInfoBox(c, at, i.vat_mode === 'to_be_confirmed'
+  if (!forward) at = drawInfoBox(c, at, i.vat_mode === 'to_be_confirmed'
     ? { title: t('vat_gr_title'), lines: [t('vat_gr_notice', { phone: CONTACT_PHONE })], tinted: true, size: 8.5 }
     : { title: t('vat_ic_title'), lines: [t('vat_ic_notice', { phone: CONTACT_PHONE })], tinted: true, size: 8.5 }).cursor;
 
   // Closing
-  at = drawParagraph(c, at, company || name ? t('closing', { company: buyerTitle }) : t('closing_anon'));
+  if (!forward) at = drawParagraph(c, at, company || name ? t('closing', { company: buyerTitle }) : t('closing_anon'));
   at = drawParagraph(c, at, t('regards'));
   at = drawParagraph(c, at, SELLER.signature, { bold: true });
   at = drawParagraph(c, at, t('signature_title', { role: t('role') }), { size: 8.5, color: COLORS.greyText });

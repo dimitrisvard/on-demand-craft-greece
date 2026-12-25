@@ -106,6 +106,12 @@ export function additionRows(a: DigestAdditions): FigureRow[] {
     add('mail_forms', `${form} form: failed attempts`, Object.values(reasons).reduce((x, y) => x + y, 0));
     for (const [reason, n] of Object.entries(reasons)) add('mail_forms', `${form} form: ${REASON_LABELS[reason] ?? reason}`, n);
   }
+  if (a.design_offices) {
+    add('mail_forms', 'design offices: applications in the week', a.design_offices.received);
+    add('mail_forms', 'design offices: without a decision (now)', a.design_offices.waiting);
+    add('mail_forms', 'design offices: approved (now)', a.design_offices.approved);
+    add('mail_forms', 'design offices: approved, not signed in yet (now)', a.design_offices.not_connected);
+  }
   if (a.suppliers) {
     add('mail_forms', 'supplier enquiries in the week', a.suppliers.received);
     add('mail_forms', 'supplier enquiries without a decision (now)', a.suppliers.waiting);
