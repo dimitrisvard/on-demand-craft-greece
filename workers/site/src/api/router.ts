@@ -87,6 +87,8 @@ export const ENDPOINT_TARGETS: TargetTable = {
   chat: 'ops',
   // The same for src/api/drawing-check.ts.
   'drawing-check': 'ops',
+  // The same for src/api/assistant-mcp.ts.
+  'assistant-quote': 'ops',
 };
 
 /** Dispatch key: the concrete module behind a target. */

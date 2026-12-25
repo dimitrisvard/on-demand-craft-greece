@@ -11,6 +11,7 @@ describe('OPS RPC contract', () => {
       | 'cad-compat'
       | 'chat'
       | 'drawing-check'
+      | 'assistant-quote'
     >();
   });
 
@@ -38,6 +39,7 @@ describe('OPS RPC contract', () => {
       siteNames?: string[];
       chat?: { ipKey: string; verified: boolean };
       drawingCheck?: { ipKey: string; country: string | null };
+      assistantQuote?: { ipKey: string };
     }>();
   });
 

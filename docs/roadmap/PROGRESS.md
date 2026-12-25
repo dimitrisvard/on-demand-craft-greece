@@ -43,6 +43,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C37) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -409,6 +410,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
   parallel and which do not).
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
+- **Quote tool for AI assistants (WP 9.2):** values, texts and the tool definition in `workers/shared/src/business/assistant-quote.ts`; protocol in
+  `workers/site/src/api/assistant-mcp.ts`; limits and storing in `workers/ops/src/assistant-quote/`. It shares nothing with the staff MCP (`workers/ops/src/mcp/`).
+  Another machine-readable fact = a line in `middleware/capabilities.ts`, only if `docs/rebuild/FACTS.md` confirms it. `/llms.txt` = `buildLlmsTxt()`.
+- **A request whose address nobody proved:** hint `assistant` of `notifyNewRfq()` (no mail to the contact, no portal link, Telegram on demand); every job that
+  reacts to `rfq_received` must leave out the channel `ai_assistant` (`businessEvent()`). `isAssistantNote(description)` recognises the text of such a request.
 
 ## Unflagged public changes
 
@@ -448,6 +454,26 @@ What visitors can see without a switch; newest last.
   (`tenders.alerted_at`). No model reads them.
 
 ## Entries
+
+### WP 9.2 Quote tool for AI assistants
+
+- **Changed:** with the flag on, `/api/assistants/mcp` is a public MCP endpoint with one tool, `request_quote`; `/capabilities.json` says what we make; `/llms.txt`
+  has one more section. With the flag off the first two are unknown addresses and `/llms.txt` is the file as before (tests compare status, headers and body).
+- **Apart from the staff MCP:** own route on microns-site, no shared code or sign-in. Tests list the tools and call every staff tool by name: refused before microns-ops is asked.
+- **Protocol:** revision 2026-07-28 (no session), and the handshake of 2025-11-25 and 2025-06-18. POST only, one message, no batch, 16 KB, a foreign Origin is refused, errors without detail.
+- **A person decides:** stored with `create_public_rfq`, channel `ai_assistant`, status draft. No look-up, lead score, question, suggestion, topic or price runs by itself.
+  **No mail to the address:** a stranger typed it, so a confirmation would let anybody make us write to anybody; the assistant is told to give the user the number.
+- **Never set:** news consent, terms, order. The link (https only) is not opened by any code; staff see it as plain text below a warning in "Submitted with this request".
+  Later, when staff start a quote, the text goes to the model in the notes data block, beginning with the mark.
+- **Limits:** 20 a day (setting), one network half of it, because AI services send for many people from few addresses; bursts 300 messages and 30 calls a minute per
+  network. No limit per address: its refusal would show that the address was used. The same request within 7 days gets the same number. A hidden field is
+  no trap here (a model reads the schema): unknown fields, placeholder and throw-away addresses, markup and filler text are refused instead.
+- **Notices:** a mail for each request, Telegram for the first three a day, one message a day per reached limit. The request list shows "AI assistant" as source; the weekly report needs no line (no agent run of its own).
+- **Flag:** `site.ai_quote_tool`, off, `max_per_day` 20. **Migrations:** two, table `assistant_requests` (hashes only, 30 days) and the flag row. **Deploy:** pending; ops first, then site.
+- **Drafts:** `drafts/marketplace/ai-quote-tool-manifest.json`, `ai-quote-tool-publisher-declaration.md`, `drafts/privacy-ai-quote-tool.md`. Nothing submitted. **Owner:** C37.
+- **Read on 25 Dec 2026:** modelcontextprotocol.io/specification/2026-07-28: basic/transports/streamable-http, basic/versioning, server/discover, server/tools.
+- **Checked:** both official client packages (already dependencies) against site, ops and the migrated database; all tests of microns-site; tests of the lists, data plane, mails, staff MCP; types.
+- **Tests changed on purpose:** counts and lists of tables, flags and revisions. **Not checked:** a real assistant, and whether each AI service asks its user first.
 
 ### WP 10.2 and WP 7.4 landed after WP 7.1 and WP 5.1
 

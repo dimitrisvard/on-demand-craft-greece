@@ -167,6 +167,14 @@ describe('retention', () => {
     expect(w.rows('radar_companies').map((r) => r.company_name)).toEqual(['new']);
   });
 
+  it('the purge deletes calls of the quote tool for AI assistants after 30 days, not their requests (roadmap WP 9.2)', async () => {
+    const { w } = world();
+    const row = (key: string, days: number) => ({ id: crypto.randomUUID(), day: '2026-01-01', ip_key: 'k', content_key: key, created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('assistant_requests', [row('old', 31), row('new', 29)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('assistant_requests').map((r) => r.content_key)).toEqual(['new']);
+  });
+
   it('the purge deletes search figures after 6 months and used sign-ins after one (roadmap WP 7.2)', async () => {
     const { w } = world();
     const at = (days: number) => new Date(w.now.getTime() - days * 86_400_000).toISOString();

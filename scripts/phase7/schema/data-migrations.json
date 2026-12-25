@@ -334,6 +334,7 @@
     "0360_directories_flag.sql": "Roadmap WP 6.3: data only. The flag agent.directories, switched off and without a country, with the next flag revision.",
     "0362_content_engine_values.sql": "Roadmap WP 7.1: data only. value.topics = false, value.fact_check = false and value.engine_cost_cents_per_month = 1000 on the flag agent.content_daily where they are missing (enabled is not changed).",
     "0364_voice_flag.sql": "Roadmap WP 5.1: data only. The flag agent.voice, switched off and with its caps, with the next flag revision.",
-    "0368_lead_radar_flag.sql": "Roadmap WP 10.2: data only. The flag agent.lead_radar, switched off, with the next flag revision."
+    "0368_lead_radar_flag.sql": "Roadmap WP 10.2: data only. The flag agent.lead_radar, switched off, with the next flag revision.",
+    "0371_ai_quote_tool_flag.sql": "Roadmap WP 9.2: data only. The flag site.ai_quote_tool, switched off, with the next flag revision."
   }
 }

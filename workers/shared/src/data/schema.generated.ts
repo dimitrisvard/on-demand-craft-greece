@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0369_tender_alerted_at+b880044e0fff',
+  version: '0370_assistant_requests+0ecb0241c1fd',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -274,6 +274,21 @@ export const SCHEMA: SchemaMeta = {
         { name: 'linkedin_post_id', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'social_posted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'published_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+      ],
+    },
+    assistant_requests: {
+      name: 'assistant_requests', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'day', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'ip_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'content_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     auth_one_time_tokens: {
@@ -3085,6 +3100,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   articles: [
     { name: 'articles_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'articles_slug_language_key', columns: ['slug', 'language'], primary: false, where: null, expression: false },
+  ],
+  assistant_requests: [
+    { name: 'assistant_requests_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   auth_one_time_tokens: [
     { name: 'auth_one_time_tokens_pkey', columns: ['id'], primary: true, where: null, expression: false },

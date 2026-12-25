@@ -379,6 +379,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
   4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
   5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
+- **C37 Quote tool for AI assistants** (switched off):
+  1. Give `docs/roadmap/drafts/privacy-ai-quote-tool.md` to a lawyer; its paragraph must be in the privacy policy before you go on.
+  2. Settings → Automation flags → website → **Quote tool for AI assistants**: check the number of requests a day, then switch it on. Wait two minutes.
+  3. In an AI assistant that accepts your own tools (often called "connector" or "MCP server") enter `https://www.micronshub.eu/api/assistants/mcp`, no
+     sign-in. Ask it for a quote for a test part with your own second address. It must show you the data and ask first. You get a mail and a message; the
+     address gets nothing. Delete the test request.
+  4. Read such requests with care: neither address nor text is proven. Do not open a link when anything looks odd. If only nonsense comes, switch it off.
+  5. If you want it in Autodesk's marketplace: ask them first, with the question in
+     `docs/roadmap/drafts/marketplace/ai-quote-tool-publisher-declaration.md`. Nothing was submitted.
 
 ## D. After each deploy (5 minutes)
 

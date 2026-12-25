@@ -24,6 +24,7 @@ import { register as registerQuoteReason } from './outcomes/page';
 import { register as registerAgent } from './routes/agent';
 import { register as registerCadCompat } from './routes/cad-compat';
 import { register as registerChat } from './routes/chat';
+import { register as registerAssistantQuote } from './routes/assistant-quote';
 import { register as registerDrawingCheck } from './routes/drawing-check';
 import { register as registerFundedStartups } from './routes/funded-startups';
 import { register as registerGsc } from './routes/gsc';
@@ -88,6 +89,7 @@ registerNda(app);
 registerCadCompat(app);
 registerChat(app);
 registerDrawingCheck(app);
+registerAssistantQuote(app);
 
 app.notFound(() => textResponse(404, 'Not Found'));
 

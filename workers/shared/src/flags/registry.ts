@@ -567,6 +567,18 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['drawing_check'], default_cap_cents: 2000 },
   },
+  'site.ai_quote_tool': {
+    group: 'website',
+    label: 'Quote tool for AI assistants',
+    summary: 'Lets AI assistants send you a quote request for their user, when the user agrees; every request waits for you, and the address gets no automatic mail.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile); its key also protects the counter per connection.' },
+    ],
+    settings: [
+      { field: 'max_per_day', label: 'Requests per day', type: 'number', min: 0, max: 200, help: 'All assistants together; one internet connection can use half of it, because one AI service often sends for many people. After that the assistant is told to use the quote form until midnight UTC. Without an entry: 20.' },
+    ],
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',

@@ -8,7 +8,8 @@
 // 6 months and used Google sign-ins older than one month are deleted. Roadmap WP 6.2: companies that did not answer a
 // first mail are deleted 90 days after it was drafted, those that did after 13 months, each with its drafts; the domain
 // stays in outreach_suppressions, so that nobody is written to twice. Roadmap WP 10.2: companies of the radar are
-// deleted 180 days after they were found. (None of these is counted: the answer keeps
+// deleted 180 days after they were found. Roadmap WP 9.2: calls of the quote tool for AI assistants are deleted after 30
+// days (the requests stay). (None of these is counted: the answer keeps
 // the shape its callers know.) One batch; the counts are the rows each statement
 // changed itself (the foreign-key actions of a delete are not counted, as ROW_COUNT does not count them).
 
@@ -60,6 +61,7 @@ export const agentRetentionPurge: RpcSpec = {
         sql: 'DELETE FROM "outreach_prospects" WHERE "created_at" < ? OR ("created_at" < ? AND "status" <> \'replied\')',
         params: [before(addMonths(at, -13)), before(new Date(at.getTime() - 90 * DAY_MS))],
       },
+      { sql: 'DELETE FROM "assistant_requests" WHERE "created_at" < ?', params: [before(new Date(at.getTime() - 30 * DAY_MS))] },
       { sql: 'DELETE FROM "radar_companies" WHERE "created_at" < ?', params: [before(new Date(at.getTime() - 180 * DAY_MS))] },
       { sql: 'DELETE FROM "drafts" WHERE "subject_type" = \'outreach_prospect\' AND "subject_id" NOT IN (SELECT "id" FROM "outreach_prospects")', params: [] },
     ]);

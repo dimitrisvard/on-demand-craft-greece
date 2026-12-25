@@ -8,6 +8,10 @@
 //             page language the form sent (p_payload.language; shared/src/mail/customer-messages.js, English
 //             fallback). The admin alert and Telegram stay in English.
 //
+// A request from the quote tool for AI assistants (hint `assistant`, roadmap WP 9.2) sends nothing to the contact address:
+// a stranger typed it, so a confirmation would let anybody make us write to anybody. The admin mail says so, and Telegram
+// has only the first requests of a day.
+//
 // The business event rfq_received and the attribution row are not written here: the RPC that wrote the request reports
 // both (shared/src/data/rpc/public-rfq.ts reportNewRfq), for the form, e-mail and every later channel alike.
 //
@@ -63,6 +67,8 @@ export interface SubmitHints {
   /** The visitor ticked the news box. */
   marketing?: boolean;
   contactEmail?: string;
+  /** Sent by the quote tool for AI assistants. telegram: announce this one there; last: the last one of the day that is. */
+  assistant?: { telegram: boolean; last: boolean };
 }
 
 export interface RfqForMail {
@@ -188,6 +194,8 @@ function partLines(r: RfqForMail, hints: SubmitHints, lang?: CustomerLanguage): 
   return lines;
 }
 
+const ASSISTANT_LINE = 'Sent through an AI assistant. The address is not proven and got no confirmation: read the request before you answer.';
+
 export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Parameters<MailerPort['send']>[0] {
   const link = `${SITE_ORIGIN}/dashboard/rfq/${r.id}`;
   const lines = [
@@ -200,6 +208,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     `Country: ${r.country ?? 'not given'}`,
     `Lead time: ${r.delivery_speed ? SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed : 'not chosen'}`,
     `Language: ${hints.language ?? 'unknown'}`,
+    ...(hints.assistant ? [ASSISTANT_LINE] : []),
     ...(r.nda_version ? [`Non-disclosure agreement accepted before the upload: ${r.nda_version}`] : []),
     ...(r.quality_docs?.length ? [`Quality documents asked for: ${docNames(r)}`] : []),
     '',
@@ -332,10 +341,10 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
 
   result.admin = await send('admin', adminMail(r, hints, to));
   // Null while quote.no_account is off, and for an address that must sign in with a password (auth/access-link.ts).
-  const link = hints.anonymous && r.contact_email
+  const link = hints.anonymous && !hints.assistant && r.contact_email
     ? await createAccessLink({ env: deps.env, driver: deps.driver }, { email: r.contact_email, purpose: 'portal', subject: { type: 'rfq', id: r.id }, language: hints.language })
     : null;
-  result.customer = await send('customer', customerMail(r, hints, link?.url));
+  result.customer = hints.assistant ? 'skipped' : await send('customer', customerMail(r, hints, link?.url));
 
   const fileCount = r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
   const tg = [
@@ -344,11 +353,13 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     `${r.parts.length} part(s), ${fileCount} file(s)`,
     r.delivery_speed ? `Lead time: ${SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed}` : null,
     r.quality_docs?.length ? `Quality documents: ${docNames(r)}` : null,
+    hints.assistant ? 'Sent through an AI assistant; the address is not proven and got no confirmation.' : null,
+    hints.assistant?.last ? 'Further requests of this kind today come by e-mail only.' : null,
     result.admin === 'failed' ? 'Admin e-mail could not be sent.' : null,
     result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
     `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,
   ].filter(Boolean).join('\n');
-  result.telegram = await sendTelegram(deps, r.id, tg);
+  if (!hints.assistant || hints.assistant.telegram) result.telegram = await sendTelegram(deps, r.id, tg);
   log('rfq notify', { rfq_id: rfqId, admin: result.admin, customer: result.customer, telegram: result.telegram });
   return result;
 }

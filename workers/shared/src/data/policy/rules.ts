@@ -307,6 +307,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   article_reviews: SERVER,
   // Roadmap WP 10.2: companies of the radar, read by the page Radar.
   radar_companies: STAFF_READ,
+  // Roadmap WP 9.2: calls of the quote tool for AI assistants.
+  assistant_requests: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },
