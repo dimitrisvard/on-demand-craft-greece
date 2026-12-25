@@ -1,4 +1,4 @@
-// The whole quote form with every switch that adds something to it (roadmap WP 2.1, 2.5, 2.6, 4.5, 7.6 and 10.1): together
+// The whole quote form with every switch that adds something to it (roadmap WP 2.1, 2.5, 2.6, 4.5, 7.6, 9.4 and 10.1): together
 // each thing stands in its place once and arrives in one request; with all of them off nothing of it is there or sent.
 import { createElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -19,7 +19,7 @@ import { serializeDraft } from '@/components/quote-form/quoteOptions';
 import type { FormValues } from '@/components/quote-form/types';
 import { resetSiteFlags } from '@/lib/siteFlags';
 
-const ON = { 'quote.no_account': { marketing_box: true }, 'quote.nda': { confidential_line: false }, 'quote.sketch_upload': {}, 'quote.quality_docs': { documents: ['dimensional_report', 'material_certificate'] } };
+const ON = { 'quote.no_account': { marketing_box: true }, 'quote.nda': { confidential_line: false }, 'quote.sketch_upload': {}, 'quote.target_price': {}, 'quote.quality_docs': { documents: ['dimensional_report', 'material_certificate'] } };
 const NDA_ID = 'e6000000-0000-4000-8000-000000000001';
 const TOKEN = 'T'.repeat(43);
 // jsdom has none; the form scrolls to a field with an error.
@@ -42,7 +42,7 @@ async function walk(on: boolean): Promise<string[]> {
   stubFetch((c) => (c.url === '/api/site-flags' ? jsonResponse(200, { v: 1, flags: on ? ON : {} }) : c.url === '/api/tools' ? jsonResponse(200, { v: 1, live: on ? ['sheet-weight'] : [], rates: [] }) : jsonResponse(404, {})));
   const draft = {
     companyName: 'Example', vatId: '', address: { street: '', city: '', zipCode: '', country: 'DE' }, contact: { firstName: 'Ada', lastName: 'Example', position: '', email: 'ada@example.test', phone: '1', mobile: '' },
-    delivery: { speed: 'standard', maxDeliveryDate: '', latestOfferDate: '' }, parts: [], generalNotes: 'x', qualityDocs: ['dimensional_report'],
+    delivery: { speed: 'standard', maxDeliveryDate: '', latestOfferDate: '' }, parts: [], generalNotes: 'x', qualityDocs: ['dimensional_report'], targetPrice: '1,250', targetBasis: 'total',
   } as unknown as FormValues;
   localStorage.setItem('mh_quote_draft_v1', serializeDraft(draft, Date.now()));
   setAcceptedNda(on ? ({ id: NDA_ID } as never) : null);
@@ -79,15 +79,17 @@ it('all on: the documents stand once, before the notes, and one request carries 
   const [, contact, review] = await walk(true);
   expect(contact.split('Quality documents')).toHaveLength(2);
   expect(contact.indexOf('Quality documents')).toBeLessThan(contact.indexOf('Anything else we should know?'));
+  expect(contact.split('Do you have a target price?')).toHaveLength(2);
+  expect(review).toContain('€1,250.00, for the whole request');
   expect(review).toContain('Dimensional report with photos');
   expect(review).not.toContain('Material document from the material supplier');
-  expect(sent.payload).toMatchObject({ nda_acceptance: NDA_ID, drawing_check: TOKEN, quality_docs: ['dimensional_report'] });
+  expect(sent.payload).toMatchObject({ nda_acceptance: NDA_ID, drawing_check: TOKEN, quality_docs: ['dimensional_report'], target_price: { amount: 1250, basis: 'total' } });
   expect((sent.payload!.parts as Array<{ quantity: number }>).map((p) => p.quantity).sort()).toEqual([12, 3]);
 }, 60_000);
 
-it('all off: nothing of it is shown or sent, also with an old draft that has a document', async () => {
+it('all off: nothing of it is shown or sent, also with an old draft that has a document and a target price', async () => {
   const steps = await walk(false);
-  expect(steps.join(' ')).not.toMatch(/Quality documents|Dimensional report|non-disclosure/i);
-  for (const key of ['nda_acceptance', 'drawing_check', 'quality_docs', 'marketing_opt_in']) expect(sent.payload).not.toHaveProperty(key);
+  expect(steps.join(' ')).not.toMatch(/Quality documents|target price|1,250|Dimensional report|non-disclosure/i);
+  for (const key of ['nda_acceptance', 'drawing_check', 'quality_docs', 'target_price', 'marketing_opt_in']) expect(sent.payload).not.toHaveProperty(key);
   expect(sent.payload!.parts).toHaveLength(1);
 }, 60_000);

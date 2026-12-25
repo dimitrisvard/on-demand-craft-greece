@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0379_replacement_requests+a187e88e0fd0',
+  version: '0381_quote_share_target_price+083a9b13748a',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2394,6 +2394,23 @@ export const SCHEMA: SchemaMeta = {
         { name: 'prices', kind: 'json', pgType: 'jsonb', nullable: false, default: null },
       ],
     },
+    quote_shares: {
+      name: 'quote_shares', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [['token_sha256']],
+      foreignKeys: [
+        { name: 'quote_shares_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'token_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'quote_mark', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+      ],
+    },
     quote_workflows: {
       name: 'quote_workflows', kind: 'table', origin: 'agent_layer', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2638,6 +2655,21 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tolerance', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'surface_treatment_other', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
+      ],
+    },
+    rfq_target_prices: {
+      name: 'rfq_target_prices', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'rfq_target_prices_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'amount', kind: 'real', pgType: 'numeric(14,4)', nullable: false, default: null, precision: 14, scale: 4 },
+        { name: 'basis', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     rfqs: {
@@ -3626,6 +3658,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   quote_sent_prices: [
     { name: 'quote_sent_prices_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
   ],
+  quote_shares: [
+    { name: 'quote_shares_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
+    { name: 'quote_shares_token_sha256_key', columns: ['token_sha256'], primary: false, where: null, expression: false },
+  ],
   quote_workflows: [
     { name: 'quote_workflows_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'quote_workflows_version_key', columns: ['rfq_id', 'quote_version'], primary: false, where: null, expression: false },
@@ -3662,6 +3698,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   rfq_parts: [
     { name: 'rfq_parts_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  rfq_target_prices: [
+    { name: 'rfq_target_prices_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
   ],
   rfqs: [
     { name: 'rfqs_pkey', columns: ['id'], primary: true, where: null, expression: false },

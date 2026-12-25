@@ -439,6 +439,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      with "I am not sure" and send. The message must say URGENT and "Needs a drawing and a person's check", and the photos must open in the request.
   3. For such a request no agent writes a question, a suggestion or a quote. Ask for a drawing or make one, check it, then quote by hand.
   4. The page never shows a postal address. When a customer can post the old part, write the address in your answer.
+- **C45 Shared quotes and target price:** two switches under Settings → Automation flags, both off, independent of each other.
+  1. **Share a quote with a colleague:** switch it on, open one of your own test quotes in the customer portal, make a link and open it in a private window. You see
+     parts, quantities and prices, and no button. Then switch the link off: the page must say that it does not work.
+  2. Part names are shown as they stand on the quote. Do not write a customer's name or a note into them.
+  3. Requests with a non-disclosure agreement have no link. Tell us if you want one there.
+  4. **Target price on the quote form:** switch it on, send a request with a target price, and look at the new-request mail and the request page. It is what
+     the customer hopes to pay; no price is calculated from it and partners do not see it.
 
 ## D. After each deploy (5 minutes)
 

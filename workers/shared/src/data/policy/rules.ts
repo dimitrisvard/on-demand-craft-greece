@@ -322,6 +322,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   customer_po_terms: SERVER,
   order_po_terms: SERVER,
   po_files: SERVER,
+  // Roadmap WP 9.4: links to shared quotes (server only; token hashes) and the price a customer hopes for: staff read it,
+  // nobody writes it from a browser, and customers and partners do not see that there is one.
+  quote_shares: SERVER,
+  rfq_target_prices: STAFF_READ,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

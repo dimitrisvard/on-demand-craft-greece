@@ -70,6 +70,22 @@ describe('rfq-notify', () => {
     expect((await run(null)).admin).not.toContain('Quality documents');
   });
 
+  it('names the target price to staff only, as the wish of the customer (roadmap WP 9.4)', async () => {
+    const run = async (target_price: unknown) => {
+      const mailer = recordingMailer();
+      const calls: string[] = [];
+      const fetch = (async (_u: unknown, init?: RequestInit) => { calls.push(String(init?.body)); return new Response('{"ok":true}'); }) as typeof globalThis.fetch;
+      await notifyNewRfq({ driver: driverWith({ ...ROW, target_price }), mailer, fetch, env: { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' } } as never, ID);
+      const of = (kind: string) => JSON.stringify(mailer.sent.find((m) => m.idempotency_key.endsWith(kind)));
+      return { admin: of(':admin'), customer: of(':customer'), telegram: calls.join() };
+    };
+    const named = await run('{"amount":777.5,"basis":"piece"}');
+    expect(named.admin).toContain('Target price named by the customer (not our price): EUR 777.50 per piece, without VAT');
+    expect(named.telegram).toContain('EUR 777.50 per piece');
+    expect(named.customer).not.toMatch(/777|target/i);
+    expect(Object.values(await run(null)).join()).not.toMatch(/target price/i);
+  });
+
   it('sends the admin alert, the customer confirmation and the Telegram message once each', async () => {
     const mailer = recordingMailer();
     const calls: string[] = [];
