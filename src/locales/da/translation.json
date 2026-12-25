@@ -2277,5 +2277,22 @@
   "mh_q_photo_no_preview": "Din browser kan ikke vise fotoet. Det er vedhæftet og bliver sendt med.",
   "mh_q_photo_busy": "Dit foto gøres klar",
   "mh_q_photo_refused": "{{name}}: filen kan ikke læses som foto. Send den som JPG eller PNG.",
-  "mh_pc_preview_photo": "Forhåndsvisning"
+  "mh_pc_preview_photo": "Forhåndsvisning",
+  "mh_call_now": "Ring til os nu",
+  "mh_call_person": "En person fra vores team svarer.",
+  "mh_call_assistant": "Vores AI-assistent svarer, ikke et menneske.",
+  "mh_call_languages": "Den taler engelsk, tysk, italiensk og græsk.",
+  "mh_call_browser_title": "Ring fra denne browser",
+  "mh_call_consent": "Opkaldet går gennem Twilio, en telefontjeneste fra USA, som modtager din stemme og din IP-adresse. Før det kontrollerer Cloudflare, at du ikke er en robot. Intet sendes, før du accepterer; derefter beder browseren om mikrofonen.",
+  "mh_call_start": "Accepter og ring op",
+  "mh_call_hang_up": "Læg på",
+  "mh_call_st_microphone": "Tillad brug af mikrofonen.",
+  "mh_call_st_connecting": "Opretter forbindelse…",
+  "mh_call_st_live": "Du er forbundet. Værsgo at tale.",
+  "mh_call_st_ended": "Opkaldet er afsluttet.",
+  "mh_call_err_denied": "Mikrofonen er blokeret. Ring til nummeret i stedet.",
+  "mh_call_err_missing": "Der blev ikke fundet en mikrofon. Ring til nummeret i stedet.",
+  "mh_call_err_busy": "Du er allerede i gang med et opkald.",
+  "mh_call_err_limit": "Du har brugt dagens opkald fra browseren. Ring til nummeret i stedet.",
+  "mh_call_err_failed": "Opkaldet kunne ikke oprettes. Ring til nummeret i stedet."
 }

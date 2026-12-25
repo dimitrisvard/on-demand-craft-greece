@@ -38,3 +38,4 @@ Positioning (M-07) is decided: direct manufacturer. The lead-time table (M-09) i
 |---|---|---|
 | F-20 | "We treat your files as confidential." Shown only while `quote.nda` is on and its setting "Show the confidentiality sentence" is ticked. | pending |
 | F-21 | Number of days after which files of a request are deleted (decision D-6). No page names a period until then. | pending |
+| F-22 | The number of the call button (`site.call_button`) as `telephone` in the structured data. Until confirmed it is shown on the page only. | pending |

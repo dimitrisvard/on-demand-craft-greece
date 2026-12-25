@@ -108,6 +108,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
 - **Privacy policy, telephone assistant:** before you switch on C25, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
   "approved" and I will add the text in all 14 languages.
+- **Privacy policy, calls from the browser:** before step 5 of C26, read `docs/roadmap/drafts/privacy-call-button.md` with a lawyer and send me "approved".
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -289,6 +290,16 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
      an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
      Then read the calls in the RFQ inbox and see that a refused recording is not there.
+- **C26 Call button:** Settings → Automation flags → **Call button**. Shows "Call us now" in the header and on the contact page.
+  1. Number only (possible at once): enter the number with + and country code and choose who answers it. Visitors read "A person from our team answers" before
+     they call, so choose `person` only for a telephone that somebody answers. The number in the header is replaced; the contact page also keeps the one it has now.
+     For the number of the telephone assistant finish C25 first.
+  2. Calls from the browser (after C25 works): give `docs/roadmap/drafts/privacy-call-button.md` to the lawyer; the privacy policy must be on the website first.
+  3. At Twilio → Voice → TwiML Apps: create one, Voice request URL `https://voice.micronshub.eu/voice/incoming`, POST. Leave the rest empty.
+  4. At Twilio → API keys: create a standard key for this only. Tell the next session; it names the three values to store in Cloudflare.
+  5. In the switch add `browser` under "Also offer a call from". It refuses while something is missing and says what.
+  6. Test on a computer and on a telephone (Chrome, Safari, Firefox): allow the microphone once and block it once, speak German from a German page, hang up on both
+     sides, change the page during a call. Then see in the RFQ inbox that the call says "Browser call from the website".
 
 ## D. After each deploy (5 minutes)
 

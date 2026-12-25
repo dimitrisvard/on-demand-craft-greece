@@ -2276,5 +2276,22 @@
   "mh_q_photo_no_preview": "Uw browser kan deze foto niet tonen. De foto is bijgevoegd en wordt meegestuurd.",
   "mh_q_photo_busy": "Uw foto wordt voorbereid",
   "mh_q_photo_refused": "{{name}}: dit bestand is niet leesbaar als foto. Stuur het als JPG of PNG.",
-  "mh_pc_preview_photo": "Voorbeeld"
+  "mh_pc_preview_photo": "Voorbeeld",
+  "mh_call_now": "Bel ons nu",
+  "mh_call_person": "Een medewerker van ons team neemt op.",
+  "mh_call_assistant": "Onze AI-assistent neemt op, geen mens.",
+  "mh_call_languages": "De assistent spreekt Engels, Duits, Italiaans en Grieks.",
+  "mh_call_browser_title": "Bellen vanuit deze browser",
+  "mh_call_consent": "Het gesprek loopt via Twilio, een telefoondienst uit de VS, die uw stem en uw IP-adres ontvangt. Daarvoor controleert Cloudflare of u geen robot bent. Er wordt niets verzonden voordat u akkoord gaat; daarna vraagt uw browser om de microfoon.",
+  "mh_call_start": "Akkoord en bellen",
+  "mh_call_hang_up": "Ophangen",
+  "mh_call_st_microphone": "Sta het gebruik van de microfoon toe.",
+  "mh_call_st_connecting": "Verbinden…",
+  "mh_call_st_live": "U bent verbonden. U kunt spreken.",
+  "mh_call_st_ended": "Het gesprek is beëindigd.",
+  "mh_call_err_denied": "De microfoon is geblokkeerd. Bel in plaats daarvan het nummer.",
+  "mh_call_err_missing": "Er is geen microfoon gevonden. Bel in plaats daarvan het nummer.",
+  "mh_call_err_busy": "U bent al in gesprek.",
+  "mh_call_err_limit": "U hebt uw gesprekken via de browser voor vandaag opgebruikt. Bel in plaats daarvan het nummer.",
+  "mh_call_err_failed": "Het gesprek kwam niet tot stand. Bel in plaats daarvan het nummer."
 }

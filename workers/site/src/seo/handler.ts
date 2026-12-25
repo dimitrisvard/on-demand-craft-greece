@@ -64,6 +64,8 @@ import { isClientRoute } from './clientRoutes';
 import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
+import { callHead, readCallOffer, withMicrophone } from '../api/call';
+import { withCallBlock } from '../../../../middleware/renderers/callBlock';
 import { readTools, toolsHead } from '../tools';
 import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from '../og/card';
 export { FLAG_READ_TIMEOUT_MS, fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
@@ -224,7 +226,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     // Every request gets the full SSR body injected into a <article id="seo-content"> sibling of <div id="root">
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
     // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
-    const [shell, tools] = await Promise.all([fetchShell(env, url), readTools(env)]);
+    // And what the call button offers (roadmap WP 5.2): null while site.call_button is off.
+    const [shell, tools, call] = await Promise.all([fetchShell(env, url), readTools(env), readCallOffer(env, url)]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -606,12 +609,13 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     meta = { ...meta, image: ownImage ?? cardUrl(SITE_BASE, canonicalPath), imageAlt: card.heading };
 
     if (tools.live.length > 0 && bodyHtml) bodyHtml = withToolsLink(bodyHtml, route.lang, educationPath(route.lang));
+    if (call && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withCallBlock(bodyHtml, route.lang, call);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
     // it without a request (src/lib/tools.ts).
-    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail');
+    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail') + callHead(call);
     if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}  </head>`);
 
     return new Response(modifiedHtml, {
@@ -620,6 +624,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Seo-Source': seoSource,
+        ...withMicrophone(call),
       },
     });
   }

@@ -120,6 +120,9 @@ export interface OpsEnv {
   XOMETRY_COOKIE?: string;
   TWILIO_ACCOUNT_SID?: string;                           // telephone account (roadmap WP 5.1)
   TWILIO_AUTH_TOKEN?: string;                            // signature of its requests and the recording API
+  TWILIO_API_KEY_SID?: string;                           // calls from the browser (roadmap WP 5.2): signs their tokens
+  TWILIO_API_KEY_SECRET?: string;
+  TWILIO_APP_SID?: string;                               // the application a browser may call; its voice URL is /voice/incoming
 }
 
 /** Parameters of the Workflow "content-daily" (instance content-daily-<date>). */

@@ -11,6 +11,7 @@
 //      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
 //   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
 //      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
+//      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
@@ -39,6 +40,8 @@
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
 import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
+import { CALL_PATH } from '../../shared/src/business/call-button';
+import { handleCall } from './api/call';
 import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
@@ -152,6 +155,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === NDA_PATH) {
       const nda = await handleNda(request, url, env);
       if (nda) return nda;
+    }
+    // 3a8. Token of the call button (src/api/call.ts); the path continues below while no call from the browser is offered.
+    if (url.pathname === CALL_PATH) {
+      const token = await handleCall(request, url, env);
+      if (token) return token;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 

@@ -2276,5 +2276,22 @@
   "mh_q_photo_no_preview": "Il browser non può mostrare questa foto. È allegata e verrà inviata.",
   "mh_q_photo_busy": "Preparazione della foto",
   "mh_q_photo_refused": "{{name}}: questo file non è leggibile come foto. Serve un file JPG o PNG.",
-  "mh_pc_preview_photo": "Anteprima"
+  "mh_pc_preview_photo": "Anteprima",
+  "mh_call_now": "Chiamateci ora",
+  "mh_call_person": "Risponde una persona del nostro team.",
+  "mh_call_assistant": "Risponde il nostro assistente IA, non una persona.",
+  "mh_call_languages": "Parla inglese, tedesco, italiano e greco.",
+  "mh_call_browser_title": "Chiama da questo browser",
+  "mh_call_consent": "La chiamata passa per Twilio, un servizio telefonico statunitense, che riceve la vostra voce e il vostro indirizzo IP. Prima, Cloudflare verifica che non siate un robot. Nulla viene inviato senza il vostro consenso; poi il browser chiede l’accesso al microfono.",
+  "mh_call_start": "Accetta e chiama",
+  "mh_call_hang_up": "Riaggancia",
+  "mh_call_st_microphone": "Consentite l’uso del microfono.",
+  "mh_call_st_connecting": "Connessione in corso…",
+  "mh_call_st_live": "Siete in linea. Potete parlare.",
+  "mh_call_st_ended": "La chiamata è terminata.",
+  "mh_call_err_denied": "Il microfono è bloccato. Chiamate invece il numero.",
+  "mh_call_err_missing": "Nessun microfono trovato. Chiamate invece il numero.",
+  "mh_call_err_busy": "Avete già una chiamata in corso.",
+  "mh_call_err_limit": "Per oggi avete esaurito le chiamate dal browser. Chiamate invece il numero.",
+  "mh_call_err_failed": "Non è stato possibile stabilire la chiamata. Chiamate invece il numero."
 }

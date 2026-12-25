@@ -2276,5 +2276,22 @@
   "mh_q_photo_no_preview": "Przeglądarka nie może wyświetlić tego zdjęcia. Jest dołączone i zostanie wysłane.",
   "mh_q_photo_busy": "Przygotowujemy zdjęcie",
   "mh_q_photo_refused": "{{name}}: nie możemy odczytać tego pliku jako zdjęcia. Wyślij go jako JPG lub PNG.",
-  "mh_pc_preview_photo": "Podgląd"
+  "mh_pc_preview_photo": "Podgląd",
+  "mh_call_now": "Zadzwoń teraz",
+  "mh_call_person": "Odbiera osoba z naszego zespołu.",
+  "mh_call_assistant": "Odbiera nasz asystent AI, a nie człowiek.",
+  "mh_call_languages": "Mówi po angielsku, niemiecku, włosku i grecku.",
+  "mh_call_browser_title": "Zadzwoń z tej przeglądarki",
+  "mh_call_consent": "Połączenie odbywa się przez Twilio, usługę telefoniczną z USA, która otrzymuje Twój głos i adres IP. Wcześniej Cloudflare sprawdza, czy nie jesteś robotem. Bez Twojej zgody nic nie jest wysyłane; potem przeglądarka poprosi o dostęp do mikrofonu.",
+  "mh_call_start": "Zgadzam się i dzwonię",
+  "mh_call_hang_up": "Rozłącz",
+  "mh_call_st_microphone": "Zezwól na użycie mikrofonu.",
+  "mh_call_st_connecting": "Łączenie…",
+  "mh_call_st_live": "Połączono. Możesz mówić.",
+  "mh_call_st_ended": "Połączenie zakończone.",
+  "mh_call_err_denied": "Mikrofon jest zablokowany. Zadzwoń pod podany numer.",
+  "mh_call_err_missing": "Nie znaleziono mikrofonu. Zadzwoń pod podany numer.",
+  "mh_call_err_busy": "Rozmowa już trwa.",
+  "mh_call_err_limit": "Dzisiejszy limit połączeń z przeglądarki został wykorzystany. Zadzwoń pod podany numer.",
+  "mh_call_err_failed": "Nie udało się nawiązać połączenia. Zadzwoń pod podany numer."
 }

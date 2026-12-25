@@ -201,7 +201,7 @@ export interface PhoneCallItem {
   /** missed: nobody was served, or not fully. */
   state: 'open' | 'done' | 'missed';
   language: string;
-  /** null: hidden. */
+  /** null: hidden. 'website': a call from the browser. */
   caller: string | null;
   name: string | null;
   company: string | null;

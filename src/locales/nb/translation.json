@@ -2277,5 +2277,22 @@
   "mh_q_photo_no_preview": "Nettleseren kan ikke vise dette bildet. Det er lagt ved og blir sendt med.",
   "mh_q_photo_busy": "Bildet klargjøres",
   "mh_q_photo_refused": "{{name}}: filen kan ikke leses som et bilde. Send den som JPG eller PNG.",
-  "mh_pc_preview_photo": "Forhåndsvisning"
+  "mh_pc_preview_photo": "Forhåndsvisning",
+  "mh_call_now": "Ring oss nå",
+  "mh_call_person": "En person i teamet vårt svarer.",
+  "mh_call_assistant": "KI-assistenten vår svarer, ikke et menneske.",
+  "mh_call_languages": "Den snakker engelsk, tysk, italiensk og gresk.",
+  "mh_call_browser_title": "Ring fra denne nettleseren",
+  "mh_call_consent": "Samtalen går via Twilio, en telefontjeneste fra USA, som mottar stemmen din og IP-adressen din. Før det kontrollerer Cloudflare at du ikke er en robot. Ingenting sendes før du godtar; deretter ber nettleseren om mikrofonen.",
+  "mh_call_start": "Godta og ring",
+  "mh_call_hang_up": "Legg på",
+  "mh_call_st_microphone": "Tillat bruk av mikrofonen.",
+  "mh_call_st_connecting": "Kobler til…",
+  "mh_call_st_live": "Du er tilkoblet. Du kan snakke.",
+  "mh_call_st_ended": "Samtalen er avsluttet.",
+  "mh_call_err_denied": "Mikrofonen er blokkert. Ring nummeret i stedet.",
+  "mh_call_err_missing": "Fant ingen mikrofon. Ring nummeret i stedet.",
+  "mh_call_err_busy": "Du er allerede i en samtale.",
+  "mh_call_err_limit": "Du har brukt opp dagens samtaler fra nettleseren. Ring nummeret i stedet.",
+  "mh_call_err_failed": "Samtalen kunne ikke kobles opp. Ring nummeret i stedet."
 }

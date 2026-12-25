@@ -33,6 +33,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | |
+| 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -182,8 +183,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Telephone (WP 5.1, `workers/ops/src/phone/`, object `src/do/phone-call.ts`):** each file says in its header what it does. What a
   call does is `conversation.ts` alone (pure, no I/O). A call is a row of `phone_calls`; staff read it with `GET /api/agent/calls`
   (`phone/list.ts`, `phoneCalls()` in `src/utils/agentApi.ts`). Attribution subject `call`, channel `phone`; events `call_received` and `call_missed`.
-  - **WP 5.2 (call button) starts here:** header of `phone/number.ts`, "PLACE FOR WP 5.2": where the token for the browser goes, what it
-    signs, which limit the button needs itself. The call then arrives in `handler.ts` like one from a telephone.
+  - **Call button (WP 5.2):** what the flag means is `callOffer()` in `workers/shared/src/business/call-button.ts`, used by both Workers. The site
+    puts `<meta name="mh-call">` into the page (`workers/site/src/api/call.ts`), React reads it (`src/lib/callOffer.ts`): no request, no shift.
+    A browser call is a `client:` caller: token `phone/web-call.ts`, one-time permission `phone_web_grants` (rpc `phone_web_grant`, `phone_web_claim`), `phone_calls.source` = `web`.
+    To show the button on another page: `<CallOptions offer={callOfferOfPage()}>`. A page that needs the microphone gets it through `withMicrophone()`.
   - The opening sentence has an id (`VOICE_OPENING` in the flag registry). Other words = another id, and the draft for the lawyer with them; a test compares both.
   - `recording.ts` is the only file that calls the telephone API; `test/phone/no-outbound.test.ts` fails when a call could be started from anywhere.
 - New words for the filter: the lists in `chat/output-filter.ts`, numbers written as words in `chat/number-words.ts` (`numberWordsOf()`); a wrong answer seen live becomes a line in `test/chat/evaluation.json`.
@@ -331,6 +334,25 @@ What visitors can see without a switch; newest last.
   their date. The page has a choice only for a quote that was approved with one.
 
 ## Entries
+
+### WP 5.2 Call button on the site
+
+- **Changed:** with the switch on, "Call us now" takes the place of the telephone link in the dark bar of the header and opens a small panel; the contact page has
+  the same block at the top of "Direct contact", also in the HTML for crawlers. Who answers (a person or the AI assistant) stands before the number. 14 languages, no opening hours.
+- **Number:** only the one entered in the switch; without a valid one, or without a word on who answers, it refuses. The assistant's own number always says "AI assistant", and nothing is shown while an assistant that should answer is off.
+- **Browser call** (setting "Also offer a call from: browser"; needs `agent.voice` on, the access for it and Turnstile): notice, then "Agree and call". Only after that click: microphone, SDK, robot check, token, connection. "Hang up" stays in sight on every page. A blocked or missing microphone and every failure point to the number.
+- **Token:** lives for the longest call plus 2 minutes; no incoming calls; the only grant is our own application, whose answer never dials. It is good for one call that starts within 2 minutes; a second use hears the busy signal.
+- **Limits:** 5 tokens per visitor and day, 30 a day, at most half of the calls of an hour (telephones keep the rest), one call at a time, none when the monthly cap of the assistant is reached.
+- **Webhook of WP 5.1:** takes `client:` callers without a number; ignores what the browser writes into `To`; page language from a fixed list (de and it, all others start in English). Staff read "Browser call from the website".
+- **Headers:** `microphone=()` becomes `microphone=(self)` only on pages that offer the browser call. The Content-Security-Policy has only `frame-ancestors`: no change.
+- **Flag:** `site.call_button`, off, no number. Off: pages byte for byte as before (test), `POST /api/call` answers as an unknown address. **Migrations:** two (table `phone_web_grants` and column `phone_calls.source`; the flag, data only). **Deploy:** pending; ops first, then site.
+- **SDK:** `@twilio/voice-sdk` 2.19.2, Apache-2.0, served by us (`public/licenses/twilio-voice-sdk.txt`) as a chunk of its own, 52 KB gzip, loaded by the click. Entry 205 of 250 KB. Read on 24 and 25 December:
+  [SDK](https://www.twilio.com/docs/voice/sdks/javascript), [device](https://www.twilio.com/docs/voice/sdks/javascript/twiliodevice), [access tokens](https://www.twilio.com/docs/iam/access-tokens).
+- **Structured data:** unchanged; FACTS.md allows no new number (F-22 pending).
+- **Checked:** tests of shared, ops, site, frontend; Chromium at 390 and 1280 px with a built site, a fake microphone and stubbed answers: header height and page position the same with and without the button, no request before the click.
+- **Also corrected:** two tests in `scripts/phase7/test` still expected 29 flags; they were red before this package.
+- **Not checked:** a real call, and the SDK against the real service. Not in its documentation, so to be seen in the test call: what `To` and `ApplicationSid` hold for a browser call, and whether a running call survives the end of its token (it lives longer than the call for that reason). Translations not read by native speakers. The 404 page and the login page keep the old telephone link.
+- **Owner:** C26; draft `docs/roadmap/drafts/privacy-call-button.md`.
 
 ### WP 5.1 Phone agent
 
