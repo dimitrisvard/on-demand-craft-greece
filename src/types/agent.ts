@@ -721,7 +721,7 @@ export interface RfqNda {
   owner_mail: string;
 }
 
-/** The reading of the files of a web request (agent_runs.output.suggestion, workers/ops/src/rfq-suggest/). */
+/** The reading of the files of a web request (rfq_file_readings.reading, workers/ops/src/rfq-suggest/). */
 export interface RfqSuggestion {
   open: Array<{ part: number; fields: Array<'material' | 'quantity' | 'tolerance'> }>;
   parts: Array<{ request_part: number | null; name: string } & Record<'quantity' | 'material' | 'thickness_mm' | 'finish' | 'tolerance', { value: string | number | null; confidence: number }>>;

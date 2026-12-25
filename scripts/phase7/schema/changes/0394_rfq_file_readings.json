@@ -1,0 +1,69 @@
+{
+  "description": "Roadmap WP 11: rfq_file_readings, what the model read in the files of a web request (staff read, server writes).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "rfq_file_readings",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 11 (rule 12)",
+        "notes": [
+          "What a model read in the drawings and photos of a web request (workers/ops/src/rfq-suggest/), shown to staff on the request page; one row per request, a new reading replaces the old one. reading: StoredSuggestion of that module, free text of a customer's file included, so it is nowhere else: agent_runs keeps counts. Deleted with the request and after 90 days (agent_retention_purge)."
+        ],
+        "columns": [
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "reading",
+            "type": "jsonb",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "rfq_file_readings_pkey",
+          "columns": [
+            "rfq_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "rfq_file_readings_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "rfq_file_readings",
+      "index": {
+        "name": "idx_rfq_file_readings_created_at",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

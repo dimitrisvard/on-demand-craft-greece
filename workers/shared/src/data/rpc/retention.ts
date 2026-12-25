@@ -11,6 +11,7 @@
 // deleted 180 days after they were found; roadmap WP 10.3: exhibitors go with their fair, 30 days after its last
 // day. Roadmap WP 9.2: calls of the quote tool for AI assistants are deleted after 30 days (the requests stay).
 // Roadmap WP 9.3: the excerpts of model answers are cleared after 90 days and the rows deleted after 13 months.
+// Roadmap WP 11: readings of customers' files are deleted after 90 days, as long as they were kept in agent_runs.
 // (None of these is counted: the answer keeps the shape its callers know.) One batch; the counts are the rows each statement
 // changed itself (the foreign-key actions of a delete are not counted, as ROW_COUNT does not count them).
 
@@ -64,6 +65,7 @@ export const agentRetentionPurge: RpcSpec = {
         params: [before(addMonths(at, -13)), before(new Date(at.getTime() - 90 * DAY_MS))],
       },
       { sql: 'DELETE FROM "assistant_requests" WHERE "created_at" < ?', params: [before(new Date(at.getTime() - 30 * DAY_MS))] },
+      { sql: 'DELETE FROM "rfq_file_readings" WHERE "created_at" < ?', params: [before(new Date(at.getTime() - 90 * DAY_MS))] },
       { sql: 'DELETE FROM "radar_companies" WHERE "created_at" < ? AND "source" <> \'fairs\'', params: [before(new Date(at.getTime() - 180 * DAY_MS))] },
       { sql: 'DELETE FROM "radar_fairs" WHERE "ends_on" < ?', params: [new Date(at.getTime() - 30 * DAY_MS).toISOString().slice(0, 10)] },
       { ...FAIR_COMPANY_SWEEP },

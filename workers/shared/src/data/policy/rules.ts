@@ -338,6 +338,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // nobody writes it from a browser, and customers and partners do not see that there is one.
   quote_shares: SERVER,
   rfq_target_prices: STAFF_READ,
+  // Roadmap WP 11: what a model read in the files of a web request (request page of staff only).
+  rfq_file_readings: STAFF_READ,
   // Roadmap WP 10.8: design offices, their projects and which request stands in which project (server only: the functions
   // design-office and design-office-review name the fields that leave).
   design_offices: SERVER,

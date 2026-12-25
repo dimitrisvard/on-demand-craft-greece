@@ -201,6 +201,19 @@ describe('retention', () => {
     expect(w.rows('assistant_requests').map((r) => r.content_key)).toEqual(['new']);
   });
 
+  it('the purge deletes readings of files after 90 days, not their requests; deleting a request deletes its reading (roadmap WP 11)', async () => {
+    const { w } = world();
+    const second = RFQ.replace(/1$/, '2');
+    const row = (rfq_id: string, days: number) => ({ rfq_id, reading: { v: 1, notes: 'x' }, created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });
+    await w.insert('rfqs', [rfqRow('draft'), { ...rfqRow('draft'), id: second, rfq_number: 'RFQ-2' }]);
+    await w.insert('rfq_file_readings', [row(RFQ, 91), row(second, 89)]);
+    await w.rpc('agent_retention_purge', {});
+    expect(w.rows('rfq_file_readings').map((r) => r.rfq_id)).toEqual([second]);
+    expect(w.rows('rfqs')).toHaveLength(2);
+    await w.remove('rfqs', { id: second });
+    expect(w.rows('rfq_file_readings')).toEqual([]);
+  });
+
   it('the purge clears the excerpts of model answers after 90 days and deletes the rows after 13 months (roadmap WP 9.3)', async () => {
     const { w } = world();
     const row = (question_id: string, days: number) => ({ iso_week: '2026-W01', question_id, language: 'en', try_no: 1, tries: 1, model: 'm', named: false, excerpt: 'text', created_at: new Date(w.now.getTime() - days * 86_400_000).toISOString() });

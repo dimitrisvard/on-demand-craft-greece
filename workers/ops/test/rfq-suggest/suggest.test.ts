@@ -154,10 +154,12 @@ describe('handleRfqSuggest', () => {
     const before = JSON.stringify([s.ports.db.rows('rfqs'), s.ports.db.rows('rfq_files')]);
     expect(await s.handle()).toBe('suggested');
     expect(JSON.stringify([s.ports.db.rows('rfqs'), s.ports.db.rows('rfq_files')])).toBe(before);
-    expect(s.ports.db.calls.filter((c) => !['select', 'rpc'].includes(c.method) && c.target !== 'agent_runs')).toEqual([]);
+    expect(s.ports.db.calls.filter((c) => !['select', 'rpc'].includes(c.method) && !['agent_runs', 'rfq_file_readings'].includes(c.target))).toEqual([]);
     expect(s.run()).toMatchObject({ status: 'succeeded', subject_type: 'rfq', subject_id: RFQ, prompt_version: 'rfq_suggest.extract@v1', llm_calls: 1 });
     expect(Number(s.run().cost_cents)).toBeGreaterThan(0);
-    expect((s.run().output as { suggestion: unknown }).suggestion).toMatchObject({
+    expect(s.run().output).toEqual({ parts: 1, open_parts: 1, files_read: 1, files_total: 1, injection_suspected: true, prices_version: expect.any(String) });
+    expect(s.ports.db.rows('rfq_file_readings')).toHaveLength(1);
+    expect(s.ports.db.rows('rfq_file_readings')[0].reading).toMatchObject({
       open: [{ part: 1, fields: ['material'] }],
       parts: [{ request_part: 1, name: 'BR-1', material: { value: 'S235JR', confidence: 0.62 }, finish: { value: null, confidence: 0 }, tolerance: { value: null, confidence: 0 }, file_ids: ['31111111-2222-4333-8444-555555555555'] }],
       injection_suspected: true, files_read: 1, files_total: 1,
@@ -226,7 +228,7 @@ describe('handleRfqSuggest', () => {
     expect(await last.handle(4)).toBe('failed');
     expect(last.run()).toMatchObject({ status: 'failed', error: 'llm_provider_5xx' });
     const thrown = await setup();
-    thrown.llm.fail = { ok: false, code: 'timeout', retryable: true, message: 'x' };
+    thrown.llm.fail = { ok: false, code: 'provider_5xx', retryable: true, message: 'x' };
     await expect(thrown.handle(1)).rejects.toThrow();
     await failRfqSuggest(thrown.ports, { v: 1, type: 'rfq-suggest', rfq_id: RFQ, tenant_id: TENANT });
     expect(thrown.run()).toMatchObject({ status: 'failed', error: 'suggest_failed' });
@@ -299,13 +301,12 @@ describe('the shared queue', () => {
 });
 
 describe('the stored form', () => {
-  it('the answer fits the schema; unknown numbers are dropped; a long reading stays below the limit of the row', () => {
+  it('the answer fits the schema; unknown numbers are dropped; a long reading is stored whole', () => {
     expect(valueSchemaProblems(schema as never, answer)).toEqual([]);
     const c = cleanReading({ ...answer, parts: [{ ...answer.parts[0], request_part: 7, quantity: { value: -3, confidence: 5 } }] }, 1, [1]);
     expect(c.parts[0]).toMatchObject({ request_part: null, quantity: { value: null, confidence: 0 }, attachment_refs: [1] });
     const many = cleanReading({ ...answer, parts: Array.from({ length: 50 }, () => ({ ...answer.parts[0], name: 'é'.repeat(80), finish: { value: 'é'.repeat(80), confidence: 1 } })) }, 1, [1]);
     const s = storedSuggestion(many, [], [{ n: 1, id: RFQ }], 1);
-    expect(s.parts.length).toBeGreaterThan(5);
-    expect(new TextEncoder().encode(JSON.stringify({ suggestion: s })).length).toBeLessThan(8192);
+    expect(s.parts).toHaveLength(50);
   });
 });

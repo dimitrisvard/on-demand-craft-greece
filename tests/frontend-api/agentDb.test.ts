@@ -181,6 +181,15 @@ describe('queries', () => {
     expect(queries.map((q) => q.table)).toEqual(['rfqs']);
   });
 
+  it('rfqSuggestion reads the table of the readings, never a run', async () => {
+    const reading = { open: [], parts: [], notes: 'n', injection_suspected: false, files_read: 1, files_total: 1 };
+    const { client, queries } = fakeClient({ rfq_file_readings: [{ data: { reading }, error: null }, { data: null, error: null }, { data: { reading: { v: 9 } }, error: null }] });
+    const q = createAgentQueries(client);
+    expect([await q.rfqSuggestion('r1'), await q.rfqSuggestion('r2'), await q.rfqSuggestion('r3')]).toEqual([reading, null, null]);
+    expect(queries[0]).toEqual({ table: 'rfq_file_readings', calls: [['select', 'reading'], ['eq', 'rfq_id', 'r1'], ['maybeSingle']] });
+    expect(new Set(queries.map((x) => x.table))).toEqual(new Set(['rfq_file_readings']));
+  });
+
   it('listFlags ordered by key; listAgentRuns newest 50, filtered by agent when given', async () => {
     const { client, queries } = fakeClient({});
     const q = createAgentQueries(client);
