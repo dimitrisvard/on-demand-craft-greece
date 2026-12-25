@@ -10,6 +10,8 @@
 //   site    findings the nightly audit still sees (now) and those it stopped seeing in the reported week
 //   directories  entries in supplier directories (WP 6.3): proposed and submitted in the reported week; listed, and listed
 //           ones whose page is gone or no longer names our website (now). Empty without a row, so the section is left out.
+//   replacement  requests of the page "Part no longer available?" (WP 10.7) of the reported week, and those that need a
+//           drawing and a person's check. Left out in a week without one.
 //
 // "Needs you": fixed rules, no model; at most one item per rule, so at most three, always in this order
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
@@ -34,6 +36,7 @@
 //     the title of a card and the parts of a request are read or compared here and stay here.
 //   - Needs that only microns-site can answer (worker 'site') are skipped: this Worker does not know them.
 
+import { needsPerson } from '../../../shared/src/business/replacement-part';
 import { outreachStateText } from '../../../shared/src/business/outreach';
 import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
@@ -87,6 +90,8 @@ export interface DigestAdditions {
   site: SiteFindingsSummary;
   /** Missing in a result stored before WP 6.3. */
   directories?: { proposed: number; submitted: number; listed: number; lost: number } | null;
+  /** Missing in a result stored before WP 10.7. */
+  replacement?: { received: number; person: number } | null;
   needs_you: NeedItem[];
 }
 
@@ -140,6 +145,12 @@ export async function collectDirectories(db: Db, w: DigestWindow, now: Date): Pr
     proposed: rows.filter((r) => inWeek(r.created_at)).length, submitted: rows.filter((r) => inWeek(r.submitted_at)).length,
     listed: listed.length, lost: listed.filter((r) => r.link_state === 'gone' || r.link_state === 'no_link').length,
   };
+}
+
+export async function collectReplacement(db: Db, w: DigestWindow): Promise<DigestAdditions['replacement']> {
+  // One row per request, keyed by it (readAll() needs an id).
+  const rows = await db.select<Row>('replacement_requests', { columns: 'rfq_id,safety', filters: [['created_at', 'gte', w.start], ['created_at', 'lt', w.end]], limit: 1000 });
+  return rows.length === 0 ? null : { received: rows.length, person: rows.filter((r) => needsPerson(r.safety)).length };
 }
 
 // ----- needs you -----
@@ -292,6 +303,7 @@ export async function collectAdditions(env: OpsEnv, db: Db, w: DigestWindow, now
     costs: await collectCosts(db, flags.values, now, tenant, registry),
     site: await siteFindings(env, db, new Date(w.start), new Date(w.end)),
     directories: await collectDirectories(db, w, now),
+    replacement: await collectReplacement(db, w),
     needs_you: [await oldestApproval(db), await oldestRequest(db, now), await blockedStep(env, db, flags, now, registry)].filter((x): x is NeedItem => x !== null).slice(0, NEEDS_YOU_MAX),
   };
 }

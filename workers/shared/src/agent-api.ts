@@ -335,6 +335,7 @@ export type AgentApiError =
   | 'flag_off'
   | 'needs_first'
   | 'active_quote_exists'
+  | 'needs_person'
   | 'rate_limited';
 
 /** Body of every error answer. */
@@ -357,6 +358,7 @@ export const AGENT_API_ERRORS: readonly AgentApiError[] = [
   'flag_off',
   'needs_first',
   'active_quote_exists',
+  'needs_person',
   'rate_limited',
 ];
 

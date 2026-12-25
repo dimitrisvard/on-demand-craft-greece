@@ -34,7 +34,8 @@
 // contacts the only place where the address of a chat contact can be read; works with agent.chat off as well.
 // calls    the same for a caller's number, name and address; works with agent.voice off as well.
 // start    quote       agent.quote on (else 409 flag_off); the RFQ exists (404); no active quote_workflows row of
-//                      the RFQ (409 active_quote_exists); version n = highest quote_version + 1 (1 when none);
+//                      the RFQ (409 active_quote_exists); not a replacement part that needs a person's check (409
+//                      needs_person); version n = highest quote_version + 1 (1 when none);
 //                      QUOTE.create('quote-<rfq_id>-v<n>'). Version n has no quote yet, so a final run of it stopped
 //                      before any work (daily cap, flag off for too long): it is reopened and its ended instance
 //                      restarted, as for rfq_intake. A run that waits behind the monthly AI cost cap is woken and
@@ -85,6 +86,7 @@ import {
   type StartResult,
 } from '../../../shared/src/agent-api';
 import { CAP_FIELD, editableSettings, FLAG_REGISTRY, isEditableFlag, monthlyCapCents, settingProblem, type FlagRegistry } from '../../../shared/src/flags/registry';
+import { isPersonOnly } from '../business/replacement';
 import { REROUTABLE_STATUSES, type IntakeRoute } from '../../../shared/src/business/intake-routes';
 import { configError } from '../../../shared/src/http/env-check';
 import { jsonResponse } from '../../../shared/src/http/json';
@@ -369,6 +371,7 @@ export function createAgentAdminHandlers(
     if (!flag.enabled) return fail(409, 'flag_off');
     const rfqs = await ports.db.select<{ id: string; tenant_id: string | null }>('rfqs', { columns: 'id,tenant_id', filters: [['id', 'eq', rfqId]], limit: 1 });
     if (rfqs.length === 0) return fail(404, 'not_found');
+    if (await isPersonOnly(ports.db, rfqId)) return fail(409, 'needs_person');
     const quotes = await ports.db.select<{ quote_version: number; status: string }>('quote_workflows', {
       columns: 'quote_version,status',
       filters: [['rfq_id', 'eq', rfqId]],

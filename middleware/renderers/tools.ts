@@ -5,6 +5,8 @@ import { localizedPath } from '../slugs';
 import { drawingCheckText } from '../drawing-check/i18n';
 import { drawingCheckPath } from '../drawing-check/slugs';
 import { drawingCheckLink } from '../drawing-check/view';
+import { replacementText } from '../replacement-parts/i18n';
+import { replacementPath } from '../replacement-parts/slugs';
 import { toolsText } from '../tools/i18n';
 import { articleTool } from '../tools/articles';
 import type { ToolRate } from '../tools/rates';
@@ -24,6 +26,8 @@ export interface LiveTools {
   rates: readonly ToolRate[];
   /** The free drawing check (roadmap WP 10.1) is live: it is listed with the calculators. */
   drawingCheck?: boolean;
+  /** The page "Part no longer available?" (roadmap WP 10.7) is live: only its menu link is made here. */
+  replacementParts?: boolean;
 }
 
 const e = escapeHtml;
@@ -141,10 +145,11 @@ export function articleToolLink(lang: Lang, translationId: string | null | undef
   return { label: text.ui.article, name: text.tools[id].name, href: toolPath(lang, id) };
 }
 
-/** Menu links of the tools that are live: the calculators, then the free drawing check. */
+/** Menu links of the tools that are live: the calculators, the free drawing check, replacement parts. */
 export const toolMenuLinks = (lang: Lang, tools: LiveTools): Array<{ href: string; label: string }> => [
   ...(tools.live.length > 0 ? [{ href: toolsIndexPath(lang), label: toolsText(lang).ui.nav }] : []),
   ...(tools.drawingCheck ? [{ href: drawingCheckPath(lang), label: drawingCheckText(lang).ui.nav }] : []),
+  ...(tools.replacementParts ? [{ href: replacementPath(lang), label: replacementText(lang).ui.nav }] : []),
 ];
 
 /** The links after the Education link of the page's link list; the body unchanged when that link is not in it. Only

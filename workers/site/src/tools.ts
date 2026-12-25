@@ -8,14 +8,15 @@
 //   - A tool is live when site.calculators is on and value.live names it, or its own switch is on (site.materials,
 //     site.price_range), and, for a tool that prints money, at least one usable active row of public_estimate_rules
 //     exists (middleware/tools/rates.ts). Switching it on without rates changes nothing.
-//   - The switches (with site.drawing_check, whose page stands beside the calculators) are one KV read; the database is asked only when a tool that uses rates is switched on. Rates
-//     are kept for a minute per isolate.
+//   - The switches (with site.drawing_check and site.replacement_parts, two pages without rates) are one KV read; the
+//     database is asked only when a tool that uses rates is switched on. Rates are kept for a minute per isolate.
 //   - Fail closed: after a failed read nothing (flags) or no price (rates) is live; `failed` lets the page answer
 //     503 instead of 404, so a short outage does not take pages out of the search index.
 //   - The rates answer is public on purpose: the visitor's browser calculates the range. Only public_estimate_rules is
 //     read here, only the fields of ToolRate leave, and only rows of tools that are switched on. Never pricing_rules.
 
 import { escapeHtml } from '../../../middleware/inject';
+import { REPLACEMENT_FLAG } from '../../shared/src/business/replacement-part';
 import { DRAWING_CHECK_FLAG } from '../../../middleware/drawing-check/slugs';
 import { effectiveLive, TOOL_FLAGS, USES_RATES, wantedTools, type ToolId } from '../../../middleware/tools/slugs';
 import { ALL_RATE_COLUMNS, hasRatesFor, RATE_COLUMNS, toolRateOfRow, type ToolRate } from '../../../middleware/tools/rates';
@@ -39,9 +40,11 @@ export interface SiteTools {
   failed: boolean;
   /** The free drawing check (roadmap WP 10.1, flag site.drawing_check) is live; read with the same KV read. */
   drawingCheck: boolean;
+  /** The page "Part no longer available?" (roadmap WP 10.7, flag site.replacement_parts) likewise. */
+  replacementParts: boolean;
 }
 
-const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false });
+const NONE: SiteTools = Object.freeze({ live: [], rates: [], failed: false, drawingCheck: false, replacementParts: false });
 
 let cached: { at: number; query: string; rates: readonly ToolRate[] } | null = null;
 
@@ -63,21 +66,22 @@ async function readRates(env: Env, wanted: readonly ToolId[]): Promise<readonly 
 
 /** Rules in the header. Never throws. */
 export async function readTools(env: Env): Promise<SiteTools> {
-  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG]);
+  const flags = await readSiteFlags(env, [...TOOL_FLAGS, DRAWING_CHECK_FLAG, REPLACEMENT_FLAG]);
   if (flags.failed) return { ...NONE, failed: true };
   const drawingCheck = flags.on(DRAWING_CHECK_FLAG);
+  const replacementParts = flags.on(REPLACEMENT_FLAG);
   const wanted = wantedTools(flags);
-  if (wanted.length === 0) return drawingCheck ? { ...NONE, drawingCheck } : NONE;
+  if (wanted.length === 0) return { ...NONE, drawingCheck, replacementParts };
   const priced = wanted.filter((id) => USES_RATES.has(id));
   const rates = priced.length > 0 ? await readRates(env, priced).catch(() => null) : [];
-  return { live: effectiveLive(wanted, (id) => hasRatesFor(id, rates ?? [])), rates: rates ?? [], failed: rates === null, drawingCheck };
+  return { live: effectiveLive(wanted, (id) => hasRatesFor(id, rates ?? [])), rates: rates ?? [], failed: rates === null, drawingCheck, replacementParts };
 }
 
 /** Head tags for the React pages while a tool is live, else ''. mh-tools (every page): the live ids, also the sign for
- *  the menu link. mh-drawing-check: the free drawing check is live (menu link and page). mh-tool-rates (calculator pages,
+ *  the menu link. mh-drawing-check: the free drawing check is live (menu link and page); mh-replacement-parts likewise. mh-tool-rates (calculator pages,
  *  only while a tool that uses rates is live): the rates. */
 export function toolsHead(tools: SiteTools, withRates: boolean): string {
-  const check = tools.drawingCheck ? '  <meta name="mh-drawing-check" content="on" />\n' : '';
+  const check = (tools.drawingCheck ? '  <meta name="mh-drawing-check" content="on" />\n' : '') + (tools.replacementParts ? '  <meta name="mh-replacement-parts" content="on" />\n' : '');
   if (tools.live.length === 0) return check;
   const rates = withRates && tools.live.some((id) => USES_RATES.has(id)) ? `  <meta name="mh-tool-rates" content="${escapeHtml(JSON.stringify(tools.rates))}" />\n` : '';
   return `  <meta name="mh-tools" content="${tools.live.join(' ')}" />\n${rates}${check}`;

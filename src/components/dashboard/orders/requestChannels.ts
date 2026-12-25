@@ -25,6 +25,18 @@ export async function fetchRequestChannels(): Promise<Record<string, string>> {
   }
 }
 
+/** rfq id -> answer to the safety question, for the requests of the page "Part no longer available?" (roadmap WP 10.7):
+ *  they are urgent. null when it could not be read. */
+export async function fetchReplacements(): Promise<Record<string, string> | null> {
+  try {
+    const { data, error } = await (supabase as unknown as SupabaseClient).from('replacement_requests').select('rfq_id, safety').order('created_at', { ascending: false }).limit(LIMIT);
+    if (error || !Array.isArray(data)) return null;
+    return Object.fromEntries((data as Array<{ rfq_id: string; safety: string }>).map((r) => [r.rfq_id, r.safety]));
+  } catch {
+    return null;
+  }
+}
+
 /** English label (the dashboard is English); a channel this build does not know shows its key. */
 export function requestChannelLabel(stored: string | undefined, source: unknown, partsDetails: unknown): string {
   const channel = stored ?? channelOfRequest(source, partsDetails);

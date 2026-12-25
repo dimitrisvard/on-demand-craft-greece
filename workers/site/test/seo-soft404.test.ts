@@ -144,8 +144,8 @@ describe('seo.strict_404 off (default): shadow mode', () => {
   it('reads the flag from KV FLAGS with the SEO_STRICT_404 var as fallback', async () => {
     const off = await runWorker('/en/zz-parity-404', { emptyForUnknown: true, flags: flagsWith(null) });
     expect(off.result).toBeNull();
-    // the calculator switches (WP 7.6, 10.4) with site.drawing_check (WP 10.1; one read) and agent.chat (WP 3.3) decide on every rendered page what the head and the menu say
-    expect(off.flags.gets).toEqual(['site.calculators', 'site.materials', 'site.price_range', 'site.drawing_check', 'agent.chat', 'seo.strict_404']);
+    // the calculator switches (WP 7.6, 10.4) with site.drawing_check (WP 10.1) and site.replacement_parts (WP 10.7; one read) and agent.chat (WP 3.3) decide on every rendered page what the head and the menu say
+    expect(off.flags.gets).toEqual(['site.calculators', 'site.materials', 'site.price_range', 'site.drawing_check', 'site.replacement_parts', 'agent.chat', 'seo.strict_404']);
   });
 
   it('no would_404 for client routes, documents, and non-language paths', async () => {

@@ -41,6 +41,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -390,6 +391,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `research()` fetches with robots, address rules and size limit. `openingProblem()` checks that a quote stands on the page.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
+- **A request that no agent may work on** (WP 10.7): `personOnly(db, rfqIds)` / `isPersonOnly(db, rfqId)` in `workers/ops/src/business/replacement.ts`,
+  true for a replacement part whose failure can hurt somebody ("yes" or "not sure"). It throws when it cannot read. Every new path that suggests, asks,
+  prices or quotes by itself must call it first. Marks and answers of such a request: `workers/shared/src/business/replacement-part.ts`.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -421,6 +426,31 @@ What visitors can see without a switch; newest last.
   No page shows it.
 
 ## Entries
+
+### WP 10.7 "Part no longer available?" page
+
+- **Page** in 14 languages with its own address each (`/en/replacement-parts`, `/de/ersatzteile-fertigen`, ...): photos, machine, number, urgency, whether the
+  old part can be posted, safety question, confirmation, e-mail address. Needed are only a photo, the two answers and the address. On a phone "Take a photo" opens the camera.
+- **Request:** `create_public_rfq` with `replacement`. Channel `replacement_part`; answers in `replacement_requests` (one row per request). The server refuses an
+  unanswered safety question, a missing confirmation and a missing address, and stores nothing then. That a photo is there is checked only in the browser, because files follow the request.
+- **Urgent:** every request of this page, whatever the visitor chose: Telegram message, office mail, request list and request page say so. New notice type
+  `urgent_request`, sent at once; quiet hours hold it like any other request. The answer to "How urgent" is shown but changes nothing.
+- **Safety "yes" or "not sure":** mark "Needs a drawing and a person's check". Blocked on the server: reading of the files (queue and consumer), drafted questions, the
+  quote agent (start and run) and taking a partner's cost into a quote. When the answer cannot be read, nothing runs. There is no button that lifts the block:
+  staff quote by hand. "Ask partner for cost" stays possible, because a person presses it.
+- **Safety "no":** the agents work as for other requests, but do not ask for a drawing, material or quantity. The delivery country is not on the form and may be asked.
+- **Own flag for pictures:** `quote.sketch_upload` is not needed. With `site.replacement_parts` on, pictures are taken only in the folder `<request>/replacement-part/`,
+  through the same check of WP 2.6 (kind by content, location data removed, memory limits).
+- **`quote.no_account` off:** the page works the same with an e-mail address only. The confirmation then has no portal link and the limits per address of WP 2.1 do not apply.
+  With `quote.turnstile_enforce` on, the check against robots applies here too.
+- **Off:** 404 in all languages, not in sitemap, hreflang or menus, no upload, request refused. Quote popup and chat do not appear on this page.
+- **Weekly report:** section "Replacement parts" (received, need a person's check), only in a week with such a request.
+- **Checked:** tests on the real schema for refusals, each blocked path, notices and report; page tests in 14 languages; Chromium at 390 px with the built page, real
+  request function, upload check and SQLite, from two photos to the stored files and the message (`screenshots/wp-10-7-*.png`). Stubbed: mail, Telegram, file storage, the routing in front of the upload.
+- **Not checked:** a real phone, real HEIC photos, the 13 translations by native speakers; the marks in the dashboard only in component tests.
+- **Tests changed on purpose:** counts of tables, flags and revisions, the list of instant notices, one MCP stub that now answers for the new table.
+- **Flag:** `site.replacement_parts` off. **Migrations:** two (table, flag row). **Deploy:** pending; ops first (migrations), then site.
+- **Owner:** `OWNER-TASKS.md` C35; texts `drafts/replacement-part-texts.md`.
 
 ### WP 7.1 and WP 5.1 landed after WP 6.3
 

@@ -15,6 +15,7 @@
 //     'skipped' with that reason. The first two (PAUSED) are taken up again under the same conditions as a new request.
 //   - "Open" = empty, "Not sure", or the tolerance "as on the drawing" (openFields()). Only parts of the quote form count
 //     (they carry original_values): rfqs.source is 'web' for requests and parts typed in by staff as well.
+//   - Never for a replacement part that needs a person's check (business/replacement.ts).
 //   - One message per tick: agent-events also carries the owner's decisions, and one reading can take minutes.
 //   - Files: the visitor names file_path, so a path counts only under the prefix of this request (ownPath(), the rule of
 //     the insert policy); nothing else in the storage can be read through it. How files are read: read.ts.
@@ -27,6 +28,7 @@ import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
 import { monthlyCapReached } from '../agents/monthly-cap';
 import { selectPrompt } from '../agents/prompts/registry';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, isFinal, openRun, OUTPUT_MAX_BYTES, usageFromRow } from '../agents/runs';
+import { isPersonOnly, personOnly } from '../business/replacement';
 import type { Db } from '../db/postgrest';
 import { getRun, patchRun } from '../db/repos/agent-runs';
 import type { OpsEnv } from '../env';
@@ -181,7 +183,9 @@ export async function queueSuggestions(env: OpsEnv, ports: Ports, now: Date): Pr
     const fresh = rows.filter((r) => !seen.has(r.id));
     if (fresh.length === 0) return sent;
     for (const r of fresh) seen.add(r.id);
-    const open = fresh.filter((r) => openFields(r.parts_details).length > 0);
+    const candidates = fresh.filter((r) => openFields(r.parts_details).length > 0);
+    const blocked = await personOnly(db, candidates.map((r) => r.id));
+    const open = candidates.filter((r) => !blocked.has(r.id));
     if (open.length > 0) {
       const ids = open.map((r) => r.id);
       const runs = await db.select<{ idempotency_key: string; status: string; error: string | null }>('agent_runs', { columns: 'idempotency_key,status,error', filters: [['agent', 'eq', SUGGEST_AGENT], ['idempotency_key', 'in', ids]], limit: PAGE });
@@ -270,7 +274,7 @@ export async function handleRfqSuggest(env: OpsEnv, ports: Ports, m: SuggestMess
   if (!flag.enabled) return stop('flag_off');
   const rfq = await loadRfq(db, m.rfq_id);
   const open = rfq?.source === 'web' ? openFields(rfq.parts_details) : [];
-  if (!rfq || open.length === 0) return stop('not_needed');
+  if (!rfq || open.length === 0 || (await isPersonOnly(db, rfq.id))) return stop('not_needed');
   if (await monthlyCapReached(env, ports, SUGGEST_FLAG, flag)) return stop('monthly_cap');
 
   const prompt = selectPrompt('rfq_suggest.extract', flag);

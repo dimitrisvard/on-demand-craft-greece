@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0363_phone_calls+192f7dd61bc1',
+  version: '0365_replacement_requests+9bad1ef5e460',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2253,6 +2253,23 @@ export const SCHEMA: SchemaMeta = {
         { name: 'choice', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
       ],
     },
+    replacement_requests: {
+      name: 'replacement_requests', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'replacement_requests_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'safety', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'urgency', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'can_post', kind: 'bool', pgType: 'boolean', nullable: true, default: null },
+        { name: 'rights_version', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+      ],
+    },
     rfq_files: {
       name: 'rfq_files', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -3293,6 +3310,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'quote_workflows_version_key', columns: ['rfq_id', 'quote_version'], primary: false, where: null, expression: false },
     { name: 'quote_workflows_instance_key', columns: ['workflow_instance_id'], primary: false, where: null, expression: false },
     { name: 'quote_workflows_one_active_idx', columns: ['rfq_id'], primary: false, where: '"status" NOT IN (\'won\', \'lost\', \'expired\', \'rejected\', \'failed\', \'cancelled\')', expression: false },
+  ],
+  replacement_requests: [
+    { name: 'replacement_requests_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
   ],
   rfq_files: [
     { name: 'rfq_files_pkey', columns: ['id'], primary: true, where: null, expression: false },

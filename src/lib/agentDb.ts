@@ -22,6 +22,7 @@ import type {
   InboundStatus,
   QuoteWorkflowRow,
   RfqNda,
+  RfqReplacement,
   RfqStartRow,
   RfqSuggestion,
 } from '@/types/agent';
@@ -133,6 +134,7 @@ export interface AgentQueries {
   rfqSuggestion(rfqId: string): Promise<RfqSuggestion | null>;
   /** The non-disclosure agreement accepted in the visit of this request, or null. */
   rfqNda(rfqId: string): Promise<RfqNda | null>;
+  rfqReplacement(rfqId: string): Promise<RfqReplacement | null>;
   /** The texts of the draft cards. */
   listDrafts(ids: string[]): Promise<DraftCardRow[]>;
   getQuoteWorkflow(id: string): Promise<QuoteWorkflowRow | null>;
@@ -233,6 +235,10 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
       const link = oneOf(await client.from('nda_requests').select('acceptance_id').eq('rfq_id', rfqId).maybeSingle() as Answer<{ acceptance_id: string } | null>);
       if (!link) return null;
       return oneOf(await client.from('nda_acceptances').select('id,text_version,name,company,email,accepted_at,pdf_key,visitor_mail,owner_mail').eq('id', link.acceptance_id).maybeSingle() as Answer<RfqNda | null>);
+    },
+
+    async rfqReplacement(rfqId) {
+      return oneOf(await client.from('replacement_requests').select('safety,urgency,can_post').eq('rfq_id', rfqId).maybeSingle() as Answer<RfqReplacement | null>);
     },
 
     async listFlags() {

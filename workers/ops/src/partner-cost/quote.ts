@@ -8,6 +8,8 @@
 //   - A cost that changes the prices of a draft somebody may be looking at raises pricing.revision. The quote Workflow
 //     applies an approval only to the revision the person saw (workflows/quote.ts, step apply-edits).
 //   - The partner's note is free text: it lives on the row and never in a step result (withoutPartnerNotes).
+//   - A replacement part that needs a person's check gets no price from a cost (business/replacement.ts); the cost itself
+//     stays on the request page.
 //   - The flag quote.partner_cost_link off, or costs that cannot be read: the pricing stays as it is. A quote never waits
 //     for this.
 
@@ -15,6 +17,7 @@ import { PARTNER_COST_FLAG, type LinePartnerCost, type PartnerLineCost } from '.
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
+import { isPersonOnly } from '../business/replacement';
 import type { Db } from '../db/postgrest';
 import { answeredLineCosts } from '../db/repos/partner-costs';
 import { loadActiveRules } from '../db/repos/pricing';
@@ -26,7 +29,7 @@ import type { PricingV1 } from '../pricing/types';
 export async function partnerCostsFor(env: OpsEnv, db: Db, rfqId: string, tenantId: string): Promise<PartnerLineCost[] | null> {
   if (!(await readFlag(env, PARTNER_COST_FLAG, tenantId)).enabled) return null;
   try {
-    return await answeredLineCosts(db, rfqId);
+    return (await isPersonOnly(db, rfqId)) ? null : await answeredLineCosts(db, rfqId);
   } catch (error) {
     console.error(formatLogLine(LOG_PREFIX, 'partner costs not read'), describeError(error));
     return null;
@@ -58,7 +61,7 @@ export async function attachToOpenQuote(db: Db, rfqId: string, at: Date): Promis
       limit: 1,
     });
     const row = rows[0];
-    if (!row || !Array.isArray(row.pricing?.lines)) return 'none';
+    if (!row || !Array.isArray(row.pricing?.lines) || (await isPersonOnly(db, rfqId))) return 'none';
     const pricing = attachPartnerCosts(row.pricing, await answeredLineCosts(db, rfqId), await loadActiveRules(db, row.tenant_id, at));
     if (pricing === row.pricing) return 'none';
     const repriced = !samePrices(row.pricing, pricing);

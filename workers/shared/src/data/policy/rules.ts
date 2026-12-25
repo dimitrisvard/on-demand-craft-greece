@@ -291,6 +291,7 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   nda_texts: SERVER,
   nda_acceptances: STAFF_READ,
   nda_requests: STAFF_READ,
+  replacement_requests: STAFF_READ,
   // Roadmap WP 3.3: suggested questions per article (visitors get them through GET /api/chat).
   article_questions: SERVER,
   // Roadmap WP 6.2: companies that got a first mail and domains nobody writes to again (server only).

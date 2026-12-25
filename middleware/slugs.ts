@@ -2,6 +2,7 @@ import { isMaterialLanguage, isMaterialSlug, materialsLangFor, MATERIALS_SEGMENT
 import { isToolId, toolBySlug, toolPath, toolsIndexPath, TOOLS_SEGMENT } from './tools/slugs';
 import { isServiceSubId, SERVICE_SUB_PARENT, subBySlug, subSlug, type ServiceSubId } from './data/serviceSubs';
 import { drawingCheckPath, isDrawingCheckSlug } from './drawing-check/slugs';
+import { isReplacementSlug, replacementPath } from './replacement-parts/slugs';
 import { Lang, LANGUAGES, ServiceId, SERVICE_IDS, ParsedRoute, PageType, CONTENT_PAGE_SLUGS, ContentPageSlug, BLOG_CATEGORIES, BlogCategory } from './types';
 
 // Slugs we render from content_pages. 'home' is handled by the dedicated
@@ -127,6 +128,8 @@ export function resolvePageType(lang: Lang, segs: string[]): ParsedRoute | null 
     const toolId = segs.length === 2 ? toolBySlug(lang, segs[1]) : null;
     return toolId ? { lang, type: 'tool-detail', toolId, pathAfterLang: `${first}/${segs[1]}` } : null;
   }
+  // "Part no longer available?" (roadmap WP 10.7): live or not is decided by the caller (site.replacement_parts).
+  if (segs.length === 1 && isReplacementSlug(lang, first)) return { lang, type: 'replacement-parts', pathAfterLang: first };
   const firstType = rev.pageType[first];
 
   // services index vs service detail
@@ -251,6 +254,7 @@ export function localizedPath(lang: Lang, type: PageType, extra?: string): strin
     case 'tools-index': return toolsIndexPath(lang);
     case 'tool-detail': return extra && isToolId(extra) ? toolPath(lang, extra) : toolsIndexPath(lang);
     case 'drawing-check': return drawingCheckPath(lang);
+    case 'replacement-parts': return replacementPath(lang);
     default: return `/${lang}`;
   }
 }

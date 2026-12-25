@@ -317,6 +317,7 @@ export type AgentApiError =
   | 'flag_off'
   | 'needs_first'
   | 'active_quote_exists'
+  | 'needs_person'
   | 'rate_limited';
 
 /** Body of every error answer. */
@@ -339,6 +340,7 @@ export const AGENT_API_ERRORS: readonly AgentApiError[] = [
   'flag_off',
   'needs_first',
   'active_quote_exists',
+  'needs_person',
   'rate_limited',
 ];
 
@@ -699,6 +701,13 @@ export interface InboundEmailRow {
 }
 
 /** The non-disclosure agreement accepted before a request (table nda_acceptances, roadmap WP 2.5). */
+/** Answers of the page "Part no longer available?" (replacement_requests). */
+export interface RfqReplacement {
+  safety: string;
+  urgency: string | null;
+  can_post: boolean | null;
+}
+
 export interface RfqNda {
   id: string;
   text_version: string;

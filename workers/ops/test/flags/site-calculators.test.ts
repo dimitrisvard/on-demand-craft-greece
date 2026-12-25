@@ -137,4 +137,18 @@ describe('sitemap', () => {
     expect(one.xml).not.toContain('/de/tools</loc>');
     expect(none.xml).not.toContain('zeichnung-pruefen');
   });
+
+  it('"Part no longer available?" (roadmap WP 10.7) is listed in 14 languages while its own switch is on', async () => {
+    const s = setup();
+    expect(await s.row('site.replacement_parts')).toMatchObject({ enabled: false, value: {} });
+    expect((await s.edit({}, 'site.replacement_parts')).status).toBe(200);
+    const live = await liveTools(s.env, s.db);
+    expect(live).toEqual(['replacement-parts']);
+    const none = buildSitemapXml([], base);
+    const one = buildSitemapXml([], { ...base, tools: live });
+    expect([one.urls - none.urls, one.materialUrls - none.materialUrls]).toEqual([14, 14]);
+    expect(one.xml).toContain('<loc>https://www.micronshub.eu/de/ersatzteile-fertigen</loc>');
+    expect(one.xml).toContain('hreflang="x-default" href="https://www.micronshub.eu/en/replacement-parts"');
+    expect(none.xml).not.toContain('ersatzteile-fertigen');
+  });
 });

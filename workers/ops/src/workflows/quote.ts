@@ -3,6 +3,7 @@
 //
 //   open-run            agent_runs row (agent quote, key '<rfq_id>:v<n>'); a final run exits; prompts pinned
 //   daily-cap           above value.max_runs_per_day (daily_cap): run 'skipped', no LLM call
+//                       a replacement part that needs a person's check: run 'skipped' (needs_person), no quote, no LLM call
 //   flag-start          agent.quote off -> run parked (flag_off) until 'agent-resumed' (7 days, then cancelled); monthly AI
 //                       cost cap reached -> parked (monthly_cap) for as long as it is reached, no LLM call before
 //   supersede           version > 1: the active quote of the RFQ is cancelled and its instance terminated
@@ -112,6 +113,7 @@ import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/bus
 import { confirmedDocs, docOfPart, QUALITY_DOCS_FLAG, qualityDocsOf } from '../../../shared/src/business/quality-docs';
 import { hasChoices, QUOTE_OPTIONS_FLAG, validUntilDay, type StoredChoice } from '../../../shared/src/business/quote-options';
 import { isLostReason, type LostReason } from '../../../shared/src/business/quote-outcomes';
+import { isPersonOnly } from '../business/replacement';
 import { companyName } from '../business/company';
 import { emitEvent, quoteWon } from '../business/events';
 import { cadKindOf, isFinalCadStatus } from '../cad/types';
@@ -620,7 +622,18 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
   const prompts = opened.prompts as { notes: PromptId; cover: PromptId; reply: PromptId };
 
   // 0b daily-cap
-  const capped = await run('daily-cap', DB, async () => applyDailyCap(env, ports, { run_id: main.id, agent: AGENT, flag: await readFlag(env, FLAG, tenant) }));
+  const capped = await run<boolean | 'needs_person'>('daily-cap', DB, async () => {
+    // The start refuses such a request already (routes/agent-admin.ts); this holds for every other way in.
+    if (await isPersonOnly(db, rfqId)) {
+      await closeRun(db, main.id, { status: 'skipped', error: 'needs_person' }, main.acc);
+      return 'needs_person';
+    }
+    return applyDailyCap(env, ports, { run_id: main.id, agent: AGENT, flag: await readFlag(env, FLAG, tenant) });
+  });
+  if (capped === 'needs_person') {
+    log('needs_person');
+    return { outcome: 'cancelled', run_id: main.id };
+  }
   if (capped) {
     log('daily_cap');
     return { outcome: 'daily_cap', run_id: main.id };

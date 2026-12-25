@@ -43,6 +43,9 @@ export const TOOLS_NAV = { path: '/tools', key: 'mh_nav_tools', label: 'Calculat
  *  page: middleware/drawing-check/slugs.ts. */
 export const DRAWING_CHECK_NAV = { key: 'mh_nav_drawing_check', label: 'Drawing check' } as const;
 
+/** "Part no longer available?" (roadmap WP 10.7): last of these while its flag is on; path in middleware/replacement-parts/slugs.ts. */
+export const REPLACEMENT_NAV = { key: 'mh_nav_replacement_parts', label: 'Replacement parts' } as const;
+
 export interface NavLink {
   label: string;
   href: string;

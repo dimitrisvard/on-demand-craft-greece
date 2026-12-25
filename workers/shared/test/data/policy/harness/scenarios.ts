@@ -325,6 +325,10 @@ export const SCENARIOS: readonly Scenario[] = [
     for (const id of [NDA_1, NDA_2]) put(t, 'nda_acceptances', ndaRow(id));
     for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
   }, () => ({ rfq_id: NDA_RFQ_1, acceptance_id: NDA_1 }), () => ({ rfq_id: NDA_RFQ_2, acceptance_id: NDA_1 }), { acceptance_id: NDA_2 }),
+  // Answers of the page "Part no longer available?" (roadmap WP 10.7).
+  withParents('replacement_requests', (t) => {
+    for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
+  }, () => ({ rfq_id: NDA_RFQ_1, safety: 'yes', rights_version: 'v1', created_at: '2026-12-01T00:00:00+00:00' }), () => ({ rfq_id: NDA_RFQ_2, safety: 'no', rights_version: 'v1', created_at: '2026-12-01T00:00:00+00:00' }), { safety: 'unsure' }),
   // Texts waiting for approval (roadmap WP 1.2).
   single('drafts', () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'Seeded', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }),
     () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'New', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }), { title: 'touched' }),

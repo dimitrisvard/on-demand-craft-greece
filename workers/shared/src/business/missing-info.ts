@@ -6,7 +6,7 @@
 //   - material   not named, or named in words nobody can price ("metal"); not when the customer asked for advice. A
 //                material that is written but not on our lists is no gap: a person prices it.
 //   - thickness  sheet and laser parts without one, unless a 3D file carries it
-//   - quantity, country   not said
+//   - quantity, country   not said; not a quantity the page asked for already
 //   - Not asked: the process (a person decides it on the intake card) and the tolerance (general tolerances apply when
 //     nothing is written).
 //   - missingState() is the same text for the same gaps, so "once per state" can use it as a key.
@@ -30,7 +30,7 @@ export function missingPoints(facts: RequestFacts): MissingPoint[] {
     drawing: parts.filter((p) => p.drawing === false).map((p) => p.no),
     material: parts.filter((p) => !p.material_named && !p.material_open).map((p) => p.no),
     thickness: parts.filter((p) => (SHEET_PROCESSES as readonly string[]).includes(p.process ?? '') && p.thickness_mm === null && !p.model_3d).map((p) => p.no),
-    quantity: parts.filter((p) => p.quantity === null).map((p) => p.no),
+    quantity: parts.filter((p) => p.quantity === null && !p.quantity_open).map((p) => p.no),
     country: facts.country === null ? [] : null,
   };
   return MISSING_CODES.flatMap((code) => {
