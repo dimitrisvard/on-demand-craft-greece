@@ -216,7 +216,7 @@ const reorderLine = (hints: SubmitHints): string => (hints.reorder_of ? `Reorder
 const SPEED_LABEL: Record<string, string> = { standard: 'Standard', express: 'Express', urgent: 'Urgent' };
 
 function contactName(r: RfqForMail): string {
-  return [r.contact_first_name, r.contact_last_name].filter(Boolean).join(' ') || 'there';
+  return [r.contact_first_name, r.contact_last_name].filter(Boolean).join(' ') || 'not given';
 }
 
 /** The part lines of the mails; `lang` set = the customer's language, unset = the English staff wording. */

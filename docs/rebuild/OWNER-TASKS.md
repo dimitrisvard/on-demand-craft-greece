@@ -1,23 +1,17 @@
-# What is left for the owner (Dimitris)
+# What is left for the owner
 
-Last updated: 13 December 2026 (after the SEO and redesign release). Items are in order of importance. Each one says what to do, where, and what it unlocks.
-Code work that is still open is listed at the end ("Still to build").
+Last updated: 25 December 2026 (end of the roadmap). Each item says what to do, where, and what it unlocks.
+Finished items are taken out; the others keep their numbers, because other documents name them. So there are gaps.
+
+**Order:** [SWITCH-ON.md](../roadmap/SWITCH-ON.md) says in which order to switch the new functions on, how to test each one in five minutes and what it costs.
+The steps below are what you do before. Older steps with OW numbers are in [MANUAL_STEPS.md](../migration/MANUAL_STEPS.md); still open: OW-9, 10, 13 to 20, 22 to 24 and 26.
 
 ---
 
-## A. One-time settings (10 minutes, then deploys run by themselves)
+## A. Settings and access
 
-### A1. Let deploys run without an approval click
-Every push to `main` now starts **"Deploy to Cloudflare on push to main"** (`.github/workflows/cf-deploy-main.yml`):
-it deploys `microns-ops` first (only when its code changed, applying new database migrations), then `microns-site`.
-The site job runs in the GitHub environment `production`, which still has you as required reviewer, so each run
-waits for one click until you remove that rule:
-
-1. GitHub → repository **on-demand-craft-greece** → **Settings** → **Environments** → **production**.
-2. Under *Deployment protection rules* untick **Required reviewers** → **Save protection rules**.
-3. Keep *Deployment branches and tags* = `main` (only main can deploy).
-
-Rollback stays one action: Actions → "Cloudflare production (microns-site)" → Run workflow → action `deploy`,
+### A1. Going back to an older version
+Deploys run by themselves after every change on `main`. Going back stays one action: Actions → "Cloudflare production (microns-site)" → Run workflow → action `deploy`,
 an older version ID (every run prints its version ID in the summary), confirm `production`.
 When the site check after a deploy finds something worse than before, the run is red and a Telegram message links to
 this page. The new version stays live until you go back.
@@ -25,44 +19,25 @@ this page. The new version stays live until you go back.
 ### A2. Cloudflare API token permissions
 The token saved as `CLOUDFLARE_API_TOKEN` (GitHub secret) must also have:
 - **D1: Edit** (so new database migrations, such as the new page titles and descriptions, are applied automatically),
-- **Workers R2 Storage: Edit** (for A3),
+- **Workers R2 Storage: Edit** (for the upload settings, workflow "Cloudflare R2 CORS (one click)"),
 - **Vectorize: Edit** (for C9).
 
-Cloudflare dashboard → My Profile → API Tokens → edit the token → add the missing permissions → Save. The token value stays the same.
+Cloudflare dashboard → My Profile → API Tokens → edit the token → check these permissions → Save. The token value stays the same.
 
-### A3. R2 upload settings (manual item M-01) — done 13 Dec (you ran the one-click workflow; it succeeded)
-Left for reference and for the check below.
-
-Without this, CAD files still upload (through the slower same-origin fallback added in Phase 1), but the fast
-direct upload fails its CORS check. The exact origins are now in `workers/site/r2/cors.private.json` and
-`cors.public.json` (www, bare domain, all subdomains, laserkritis, the two workers.dev hosts, localhost).
-
-- One click: GitHub → Actions → **"Cloudflare R2 CORS (one click)"** → Run workflow → type `apply`.
-- Or in a terminal, in `workers/site`:
-  `npx wrangler r2 bucket cors set microns-private --jurisdiction eu --file r2/cors.private.json --force`
-  `npx wrangler r2 bucket cors set microns-public --file r2/cors.public.json --force`
-- Check: open the quote form, add a STEP file. In the browser's developer tools (Network tab) the PUT to
-  `…r2.cloudflarestorage.com` returns 200, and there is no CORS error in the console.
-
-### A4. Rotate the old Google Maps key
-`src/pages/Contact.tsx` (deleted in Phase 0) had a Google Maps API key. It is still in the git history.
-Google Cloud Console → APIs & Services → Credentials → that key → **Regenerate**, or delete it if nothing else uses it.
-The new site uses no Google Maps.
+### A4. Google Maps key
+The website uses no Google Maps any more. Google Cloud Console → APIs & Services → Credentials: delete the key of the old map, or give it a new value if another program of yours uses it.
 
 ---
 
 ## B. Facts to confirm (each one switches on a part of the new design)
 
-Reply with the value, or "remove". Nothing below is shown on the site until you confirm it (rule 8).
+Reply with the value, or "remove". Answers so far are in `FACTS.md`. Nothing below is shown on the site until you confirm it (rule 8).
 
 | # | Question | Where it appears once confirmed |
 |---|---|---|
 | B1 | **Lead times (M-09).** One table, in working days: Standard, Express, Urgent (per process if they differ). The site currently contradicts itself: 3–9 days (home), 3 or 5 days (service pages), 2–3 weeks / 1–2 weeks / 3–7 days (quote form), 1–3 weeks (quote FAQ), 4–9 days (Google data). | Home title block "Delivery" and the dimension line, service page spec block and "Lead times" section, quote summary ("fixed price by …"), quote form speed options, structured data |
-| B2 | **Response time.** Can we promise "we reply with a quote within one working day"? | Quote success page, confirmation e-mail, contact page |
 | B3 | **Tolerances.** Standard tolerance (e.g. ISO 2768-m) and tightest tolerance per process; largest part size per process. | Home title block "Tolerance", service page spec blocks, material pages |
-| B4 | **Certificates.** Do you hold ISO 9001 or others? Send the PDFs. ("ISO-standard facility" and "5 certifications" are removed until then.) | About page (downloadable), trust line under quotes |
-| B5 | **"No markups"** wording: keep or drop? ("Direct manufacturer" and "no middlemen" are confirmed.) | Home and About copy |
-| B6 | **Workshop location.** Is production at the legal address (Industrial Area, Street B 4, Heraklion)? Any process made outside it? | About "Where parts are made", title block "Made in" |
+| B5 | **"No markups"** wording: keep or drop? ("Direct manufacturer", "no middlemen", Heraklion as the workshop and a quote within 24 hours are confirmed; see `FACTS.md`.) | Home and About copy |
 | B7 | **Customer quotes.** Up to three real quotes, with the person's name, role and company, and their permission. | Home quotes section, service pages |
 | B8 | **Customer logos.** The Boeing, Tesla, Medtronic, Siemens, Shell and Samsung logos are not used (no permission on record). Send logos only from customers who agreed. | Trust line |
 | B9 | **About you.** Your name as it should appear, a photo, a 3–4 line bio, LinkedIn URL. | About page, article author line and author page (Google uses this for trust) |
@@ -76,13 +51,10 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 | B17 | **Metal 3D printing.** Do you offer it? | Quote form material list for 3D printing |
 | B18 | **Article author.** Which real person is shown as author on the blog (name, photo, short bio)? | "Written by" line and author data on all articles |
 | B19 | **Competitor comparisons** ("most marketplace competitors …", "40–60 % cheaper") in the service rows: keep or drop? | Service pages |
-| B20 | **Material pages data.** Read the 13 pages under /en/materials: values marked "typical", the price level compared with 6061, and the processes listed per material. Translate later, or keep English only? | Material pages |
+| B20 | **Material pages data.** Read the 13 pages under /en/materials: values marked "typical", the price level compared with 6061, and the processes listed per material. | Material pages |
 
 ### B-lang. Language decisions (from the 14 Dec language pass)
-- Done 14 Dec: the Finnish and Swedish (and a German) English-only articles are translated, plus the three English
-  titles. `/pl/uslugi/obrobka-bluzy` and `/hu/szolgaltatasok/frccsnyomas` moved to `obrobka-blach` and `froccsontes`
-  with permanent redirects. The offer PDF and its cover e-mail come in the customer's language; "21 working days" kept.
-- **New, needs you:** the source article on clamp tonnage says "2-8 tons per cm²"; the usual figure is 0.2–0.8 t/cm².
+- The source article on clamp tonnage says "2-8 tons per cm²"; the usual figure is 0.2–0.8 t/cm².
   Confirm and I correct it in every language.
 - 12 more articles are partly in English (list in `docs/rebuild/notes/fix-articles.md`): translate them too?
 - Customers outside the EU (Norway, Switzerland, UK) get the intra-EU VAT notice on the PDF. Send an approved export
@@ -90,9 +62,10 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 - A native speaker should read the VAT notices on the translated PDF.
 - Some older articles still promise a reply "within 24 hours" in boilerplate; part of the article repair (Phase 7).
 - Material pages in 13 languages are careful engineering translations but not yet read by native speakers.
-- Customers get no e-mail today for "quote accepted", "order created" or order status changes. Add them?
 
 ### B-legal. Legal texts (only you can approve these)
+Send all drafts to your lawyer together, that is one visit instead of many. They are in `docs/roadmap/drafts/`; each belongs to one switch, which stays off until then: C10, C11, C18, C19, C21, C27,
+C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with branch claude/roadmap-10-8; add it here on landing. -->.
 - **Privacy policy:** the processor list still names Vercel and Supabase. It should name Cloudflare (hosting, database,
   file storage) and the e-mail provider (Resend). It should also say that an unfinished quote form, including name, e-mail and
   phone, is kept in the visitor's browser for up to 30 days. Send me "approved" and I will write the change in all 14 languages.
@@ -118,12 +91,11 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
 
 ---
 
-## C. Switches to turn on after checking (each is one database flag or setting)
+## C. Switches to turn on after checking
 
-- **C1 `seo.strict_404` (M-21):** unknown URLs answer a real 404 instead of a soft 200. A dry run over all 2,703 URLs of
-  the live sitemap found none that would 404; the ones that would are junk such as `/en/careers`, `/en/search`,
-  `/en/services/surface-finish`. To switch on: Cloudflare dashboard → Storage → KV → the `FLAGS` namespace → add key
-  `seo.strict_404` with value `{"enabled": true}`. To switch off, delete the key. (Or tell me "turn on 404s" and I add it.)
+"Settings → Automation flags" opens the page Approvals on its tab "Agent switches"; both names mean the same page. The card, a short test, the cost and how to go back are in
+[SWITCH-ON.md](../roadmap/SWITCH-ON.md). <!-- WP 10.8: that guide names C50; check on landing that it is here. -->
+
 - **C2 HSTS:** only after confirming every subdomain (www, laserkritis, files, mcp, any custom domain) works on HTTPS.
   Then set the Worker variable `HSTS_VALUE` on `microns-site` to `max-age=31536000` (Workers → microns-site → Settings →
   Variables). Leave out `includeSubDomains` and `preload` unless you are sure; they are hard to undo.
@@ -187,7 +159,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
 - **C12 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
   on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
-  summary in it has a cap of 2 USD a month. Off = no report, as now.
+  summary in it has a cap of 2 USD a month. Once a month the same job deletes old data (texts of mails, look-ups, old links). Switch it on before C11, C18
+  and C27, because their privacy texts name times of deletion. Off = no report and no monthly deletion, as now.
 - **C13 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
   1. Enter your Google and Trustpilot review addresses if you want them in the mail. Without them that part is left out.
   2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
@@ -377,7 +350,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
   3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
      were left out wrongly or should not be there.
-- **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
+  4. **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
 - **C36 Case studies** (switched off):
   1. Read `docs/roadmap/drafts/case-study-consent.md`, have a lawyer check it, fill the open points and send the approved text back. It is then stored under an id.
   2. Settings → Automation flags → content → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
@@ -514,20 +487,15 @@ Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's
 
 ---
 
-## Still to build (code; I continue with these)
+## Still to build (code)
 
-- **Page rows:** once B1, B2, B15, B16 and B19 are answered, one migration rewrites the service and content rows in all
+- **Page rows:** once B1, B15, B16 and B19 are answered, one migration rewrites the service and content rows in all
   14 languages (the claim filter hides the unconfirmed parts until then).
 - **Article images:** move the 54 images from the suspended S3 bucket to R2 and give every article a generated image.
 - **SEO parity baselines:** re-capture against the deployed site.
-- **Phase 1 leftovers:** Turnstile verification on the server for anonymous requests; database flags `files_missing`,
-  `notified_at` and `notify_error` shown in the dashboard; customer e-mails in the customer's language; the
-  "System health" button (presign + upload + download + delete test).
-- **Phase 0 leftovers:** visual snapshot tests, the full render-parity test across all routes, a dead-link check.
-- **Phase 5:** funnel events table and attribution fields on requests (language, landing page, UTM), a signed link to
-  add files later without an account.
-- **Phase 6:** request and order state machines on the server with an activity log; the "Needs your action" work queue;
-  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings (built: C20).
-- **Phase 7:** content engine v2 (structured output, validators, briefs, review screen) and the repair scripts for the
+- **Dashboard:** show missing files and failed mails of a request at the request itself; a "System health" button (upload, download and delete test).
+- **Tests:** visual snapshot tests, the full render-parity test across all routes, a dead-link check.
+- **Work queue:** a page "Needs your action"; the weekly report (C12) has the three most important things already.
+- **Articles:** repair of the
   existing 199 articles and 2,252 translations (broken links, cut titles, boilerplate, missing images and authors).
-- **Phase 8:** country pages, comparison pages, industry child pages, case studies, reviews.
+- **Pages:** countries, comparisons, sub-pages of the industries.

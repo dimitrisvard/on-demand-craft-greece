@@ -6,7 +6,7 @@ notification hook), then `microns-site`.
 ## Deploy
 
 Automatic since 13 Dec 2026: every push to `main` runs `.github/workflows/cf-deploy-main.yml` (ops first when its
-code changed, then the site). See `docs/rebuild/OWNER-TASKS.md` A1 to remove the approval click.
+code changed, then the site). Going back to an older version: `docs/rebuild/OWNER-TASKS.md` A1.
 
 Rollback: Cloudflare dashboard > Workers > microns-site / microns-ops > Deployments > roll back to the previous version.
 

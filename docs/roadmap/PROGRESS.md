@@ -56,7 +56,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
-| 51 | WP 11 Closing checks | partial: part A done (claims, private repository, leftovers); points 1, 2, 4 and 5 come when all packages are in | |
+| 51 | WP 11 Closing checks | done; parts A and B. After WP 10.8 lands, check the lines marked "WP 10.8" | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -107,6 +107,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `workers/ops/src/social-drafts/text.ts`. English only.
 - The facts of a waiting draft changed: `reviseDraft(env, ports, draft, { subject, body, meta, by, note })` in the same file writes a new
   version on a new card. Example: `refreshShippedCard()` in `workers/ops/src/orders/index.ts`.
+- **A new flag also needs its block in `docs/roadmap/SWITCH-ON.md`** (seven lines, section and name of the card, cap); `switch-on-guide.test.ts` names what is missing.
+- **Something new that stays fixed on the screen:** run `node scripts/roadmap/phone-corner.mjs <origin>` against a local copy with the switches on.
 - **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
   `edit`, `needs` with a `first` sentence each, `cost`, `settings`, `public_values`) **plus one seed row** in a data
   migration of its own: copy `workers/ops/migrations/0311_daily_digest_flag.sql` (it takes the next flag revision) and list
@@ -537,8 +539,35 @@ What visitors can see without a switch; newest last.
 - Header on a phone (found with WP 9.1, PLAN WP 11 point 4): the logo becomes a little narrower where the word on the quote button is long. Before, the
   button covered the end of the logo at 390 px: 23 px in Italian, 1 to 2 px in German and French. In Spanish and Dutch the logo is about 4 px narrower too. From 640 px nothing changes; below 390 px more languages get the narrower logo.
 - WP 9.5 (staff only): Suppliers has a button "Enquiries from the website"; the list is empty while the form is off.
+- WP 10.5: `/api/bend-data/<file>` answers its own 404 (JSON) while the page is off; before, it was an unknown address.
+- WP 9.1: the first public page opened from sign-in or the portal without a reload asks `GET /api/site-flags` once. It looks the same.
+- WP 11: **a customer who opens the portal on a new device sees it in the language of his request.** The rule was there before, but the question to the
+  database named a column that does not exist, so it was always English. Staff only: the new-request mail says "Contact: not given" for a request without a name, not "there".
 
 ## Entries
+
+### WP 11 part B Closing checks: everything off, everything on, phone corner, guide, owner list
+
+- **Everything off** (point 1), against `933041e`, the last commit before the roadmap, same data, both built and run locally: 1,078 requests by HTTP (status, headers, body: all addresses of the
+  sitemap in 14 languages, every ninth article, robots, sitemap, `llms.txt`, API paths) and 150 page views in Chromium (en, de, it, 390 and 1280 px, menus included). Every difference stands in
+  "Unflagged public changes"; the last three lines there are new.
+- **Everything on** (point 2): both Workers with local D1, KV, R2, queues and Workflows, 52 of 55 switches on with invented values (not: the way back to the old server, company directories, `mcp.remote`). Bend data stays "not found" without measured values, as it must. The processes had no way out of the
+  machine; three outside addresses were tried first at every start and had to fail. Mails were caught in a file.
+- **Driven end to end in Chromium** (en, de, it; 390 and 1280 px; signed out and in): request with only an e-mail and a photo; full request with document and target price; sign-in link, also used twice; missing-information
+  mail; partner cost page; quote with options, approval, PDF mail; acceptance with a choice, and with a purchase order; VAT check; four order mails; parts, reorder; share link; NDA; drawing check with PDF; replacement part; chat;
+  price range, 3 calculators, materials; add-in handover; supplier form; quote tool. All pages of the sitemap opened once: no script error, no missing text.
+- **Stand-ins:** answers of the AI model and the search index, Turnstile, Resend, VIES, the old file storage, Telegram. The browser upload took the way through our Worker, not the direct one to R2.
+- **Not driven:** telephone and browser calls, mail intake, radar, outreach, content and social jobs, `mcp.remote`, design offices (WP 10.8 was not merged).
+- **Fixed, with tests:** language of the portal on a new device; "Contact: there" in the new-request mail.
+- **Found, not changed (all older than the roadmap):** the names of material and process choices are stored in English, so mails, portal and shared quote show them in English in every language; two articles are wider than a
+  1280 px screen (the German one on overmolding by 142 px, the Italian one on GD&T by 2 px). New but small: the drawing check writes tolerances with a point in German.
+- **Deletion of old data hangs on the weekly report:** `agent_retention_purge` runs only inside `agent.ops_digest`, on the first Monday of a month. While that switch is off, nothing it covers is deleted. The guide says so and puts
+  the report before mail intake and outreach. Better: a job of its own.
+- **Phone corner** (point 4): `scripts/roadmap/phone-corner.mjs <origin>`, 360, 390 and 1280 px, 14 languages, three pages more in en, de, it: cookie banner, chat button, call button, WhatsApp link, quote card: 2,734 controls
+  looked at, none covered.
+- **Guide** (point 5): [SWITCH-ON.md](SWITCH-ON.md), one block per switch in the order of PLAN 0.8, the others where they belong. `workers/shared/test/flags/switch-on-guide.test.ts` compares it with the flag list: keys, section, card, cap, order.
+- **Owner list:** finished rows out (A3, B2, B4, B6, C1 and parts of A1, B-lang and "Still to build"), numbers kept.
+- **Flags, migrations:** none. **Deploy:** pending; ops and site in either order. **On landing of WP 10.8:** `git grep "WP 10.8:" docs/roadmap/SWITCH-ON.md docs/rebuild/OWNER-TASKS.md` and compare block 9.6 with its flag and C50.
 
 ### WP 9.1, WP 9.3 and WP 9.5 landed after WP 9.4 and WP 11 part A
 

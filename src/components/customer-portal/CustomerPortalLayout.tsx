@@ -210,9 +210,9 @@ function useRequestLanguageFallback(userId: string | undefined) {
       try {
         const customerIds = await getMyCustomerIds();
         if (customerIds.length === 0) return;
-        const { data } = await supabase.from('rfqs').select('language, created_at').in('customer_id', customerIds)
+        const { data } = await supabase.from('rfqs').select('parts_details, created_at').in('customer_id', customerIds)
           .order('created_at', { ascending: false }).limit(5);
-        const lang = requestLanguage((data as unknown as { language?: string | null; created_at?: string | null }[]) ?? [], LANGUAGES);
+        const lang = requestLanguage(data ?? [], LANGUAGES);
         if (lang && lang !== currentLanguage && isLanguageGuessed()) setLanguage(lang);
       } catch { /* the portal stays in the current language */ }
     })();

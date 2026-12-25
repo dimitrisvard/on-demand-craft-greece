@@ -27,13 +27,13 @@ describe('portal language', () => {
 
   it('the guess is replaced by the language of the newest request that has one', () => {
     const rows = [
-      { language: 'fr', created_at: '2026-11-01T10:00:00Z' },
-      { language: null, created_at: '2026-12-10T10:00:00Z' },
-      { language: 'DE', created_at: '2026-12-01T10:00:00Z' },
+      { parts_details: [{}, { original_values: { language: 'fr' } }], created_at: '2026-11-01T10:00:00Z' },
+      { parts_details: [{}, { original_values: { language: null } }], created_at: '2026-12-10T10:00:00Z' },
+      { parts_details: [{}, { original_values: { language: 'DE' } }], created_at: '2026-12-01T10:00:00Z' },
     ];
     expect(requestLanguage(rows, LANGUAGES)).toBe('de');
-    expect(requestLanguage([{ language: 'el', created_at: '2026-12-01' }], LANGUAGES)).toBeNull();
-    expect(requestLanguage([{ language: 'pt-BR', created_at: '2026-12-01' }], LANGUAGES)).toBe('pt');
+    expect(requestLanguage([{ parts_details: [{}, { original_values: { language: 'el' } }], created_at: '2026-12-01' }], LANGUAGES)).toBeNull();
+    expect(requestLanguage([{ parts_details: [{}, { original_values: { language: 'pt-BR' } }], created_at: '2026-12-01' }], LANGUAGES)).toBe('pt');
     expect(requestLanguage([], LANGUAGES)).toBeNull();
   });
 
