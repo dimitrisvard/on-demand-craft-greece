@@ -5,7 +5,7 @@
 //   - Waiting: the subject and text are edited in place. "Save text" stores a version and keeps the card open;
 //     approving with unsaved changes sends them along, so what is on the screen is what is approved.
 //   - Approved and hand-over: the text is fixed; "Copy text and open" copies it and opens the target in a new tab,
-//     then "Mark as posted" (or "Not posted").
+//     then "Mark as posted" (or "Not posted"). A web address among the details has a copy button of its own.
 //   - Made for a phone: one column, 44 px controls, 16 px text in the fields (iOS does not zoom in).
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -88,6 +88,7 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
   });
   const disabled = !api || decide.isPending || !run.approval_token_sha256;
 
+  const byHand = isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).by_hand !== undefined;
   const openLabel = ((isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).open) || 'Open').toLowerCase();
   const verbButton = (verb: string) => (
     <Button
@@ -112,7 +113,7 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
         </div>
         <h2 className="m-0 break-words text-[15px] font-bold text-mh-graphite">{draft.title}</h2>
         <p className="m-0 text-[12.5px] text-mh-muted">
-          {output.draft_mode === 'send' ? 'Approving sends this text.' : waiting ? 'Nothing is sent. After approval you paste the text yourself.' : 'Approved. Paste the text, then mark it as posted.'} Closes on {formatDay(draft.expires_at)}.
+          {output.draft_mode === 'send' ? 'Approving sends this text.' : waiting ? 'Nothing is sent. After approval you paste the text yourself.' : `Approved. Paste the text, then mark it as ${byHand ? 'submitted' : 'posted'}.`} Closes on {formatDay(draft.expires_at)}.
         </p>
       </header>
       <div className="space-y-3 px-4 py-3.5">
@@ -129,7 +130,14 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
             {draft.details.map((line, i) => (
               <div key={`${line.label}-${i}`} className="contents">
                 <dt className="text-mh-muted">{line.label}</dt>
-                <dd className="m-0 break-words text-mh-graphite">{line.value}</dd>
+                {/^https:\/\/\S+$/.test(line.value) ? (
+                  <dd className="m-0 flex min-w-0 items-center gap-2 text-mh-graphite">
+                    <span className="min-w-0 break-all">{line.value}</span>
+                    <Button variant="outline" className="h-11 w-11 shrink-0 p-0" onClick={() => void copy(line.value)} aria-label={`Copy ${line.label.toLowerCase()}`}><Copy className="h-4 w-4" aria-hidden="true" /></Button>
+                  </dd>
+                ) : (
+                  <dd className="m-0 break-words text-mh-graphite">{line.value}</dd>
+                )}
               </div>
             ))}
           </dl>

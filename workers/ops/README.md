@@ -221,6 +221,7 @@ its switch-over step, so merging and deploying change nothing on their own.
 | `chat-questions` | `40 8 * * *` | `agent.chat_questions` | queue `translations`, kind `questions` (`src/content/chat-questions.ts`) | `chat_questions:<date>`; one article `chat_questions:<article id>:<date>` |
 | `site-index` | `40 4 * * *` | `agent.site_index` | `SiteIndexWorkflow` `site-index-<date>` (also started by content-daily and after a deploy with migrations) | `site_index:<date>`, other starts `…:<refresh>` |
 | `gsc-weekly` | `30 5 * * 1` | `agent.gsc_weekly` | `GscWeeklyWorkflow` `gsc-weekly-<YYYY>-W<ww>` | `gsc_weekly:<YYYY>-W<ww>` |
+| `directories` | `50 5 * * 1` | `agent.directories` | inline (`src/directories/index.ts`): hand-over cards for supplier directories | `directories:<date>`; one text `directories:<directory>:<date>` |
 | `ops-digest` | `30 6 * * 1` | `agent.ops_digest` | `OpsDigestWorkflow` `ops-digest-<YYYY>-W<ww>` | `ops_digest:<YYYY>-W<ww>` |
 | `marketing-followups`, `marketing-warmup` | `5 * * * *`, `5 0 * * *` | vars `MARKETING_FOLLOWUPS_ENABLED`, `MARKETING_WARMUP_ENABLED` = `"true"` | inline | `marketing.followups:<slot>`, `marketing.warmup:<date>` |
 | campaign send | dashboard click | route answers by `OUTBOUND_MAIL_PAUSED` (503) and `OUTBOUND_MAIL_STOPPED` (423) | one `outbound-mail` message per recipient | `marketing.send:<campaign_id>` (re-queue `:r<n>`) |

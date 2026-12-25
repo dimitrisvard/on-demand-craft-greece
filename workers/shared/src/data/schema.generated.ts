@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0346_article_questions+72cb73b169f5',
+  version: '0348_directory_listings+f67fb4af663f',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -718,6 +718,33 @@ export const SCHEMA: SchemaMeta = {
         { name: 'mobile', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
         { name: 'user_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+      ],
+    },
+    directory_listings: {
+      name: 'directory_listings', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['directory']],
+      foreignKeys: [
+        { name: 'directory_listings_draft_id_fkey', columns: ['draft_id'], refTable: 'drafts', refColumns: ['id'], onDelete: 'SET NULL' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
+        { name: 'directory', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'url', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'site_url', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'proposed\'', json: 'proposed' } },
+        { name: 'listing_text', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'draft_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'submitted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'listing_url', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'link_state', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'link_checked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     drafts: {
@@ -2866,6 +2893,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'customers_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'customers_email_unique', columns: ['email'], primary: false, where: null, expression: false },
     { name: 'customers_email_unique_idx', columns: ['email'], primary: false, where: '"email" IS NOT NULL', expression: true },
+  ],
+  directory_listings: [
+    { name: 'directory_listings_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'directory_listings_directory_key', columns: ['directory'], primary: false, where: null, expression: false },
   ],
   drafts: [
     { name: 'drafts_pkey', columns: ['id'], primary: true, where: null, expression: false },

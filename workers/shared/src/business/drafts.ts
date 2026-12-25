@@ -16,6 +16,8 @@ interface DraftChannelInfo {
   approve?: string;
   /** The button that leads to the target (default 'Open target', after the approval 'Open and paste'). */
   open?: string;
+  /** Buttons and closing words when the owner acts himself (default 'Mark as posted', 'Not posted' / 'Reject'). */
+  by_hand?: { done: string; not: string; marked: string; refused: string };
   /** The card after the system has acted (default 'Sent'). */
   done?: string;
   /** Its cards are about a marketplace request that partners can be asked to price. */
@@ -25,7 +27,10 @@ interface DraftChannelInfo {
 export const DRAFT_CHANNELS = {
   reddit_reply: { label: 'Reddit reply', hand_over_only: true, open: 'Open thread' },
   techpilot_offer: { label: 'Techpilot offer', hand_over_only: true, open: 'Open on Techpilot', partner_cost: true },
-  directory_listing: { label: 'Directory listing', hand_over_only: true },
+  directory_listing: {
+    label: 'Directory listing', hand_over_only: true, open: 'Open the directory',
+    by_hand: { done: 'Mark as submitted', not: 'Decline', marked: 'Marked as submitted', refused: 'Declined' },
+  },
   outreach_email: { label: 'Outreach e-mail', hand_over_only: true },
   social_script: { label: 'Social script', hand_over_only: true },
   linkedin_post: { label: 'LinkedIn post', hand_over_only: false, approve: 'Approve and post' },

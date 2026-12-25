@@ -32,6 +32,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
+| 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C26) | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 
@@ -322,6 +323,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A text of a stranger on a Telegram card: `cleanValue()` (`marketplace/parse.ts`) takes out links, addresses, mentions and hidden characters.
 - `PartFacts.drawing` may be `null` (the source cannot tell): the fit rule says "not checked", no question is asked about it.
 - `reopenDraft()` (`drafts/index.ts`) shows a draft again that expired or was withdrawn before anybody decided it: new version, new card, own run.
+- **Supplier directories** (`workers/ops/src/directories/`): a new directory = one entry in `directories.json` after reading its pages (fields: `list.ts`).
+  Rows: `directory_listings`, one per directory for ever; what became of one: `settleListings()` and `markListing()` in `store.ts`.
+- A hand-over channel may name its closing buttons: `by_hand` in `DRAFT_CHANNELS`. A web address among the details of a card gets a copy button.
+- A section of the weekly report that only appears with data: `sectionsOf()` in `digest/render.ts`. D1 takes at most five SELECTs in one UNION.
 - `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
 
 ## Unflagged public changes
@@ -348,6 +353,29 @@ What visitors can see without a switch; newest last.
   their date. The page has a choice only for a quote that was approved with one.
 
 ## Entries
+
+### WP 6.3 Directories and backlinks (25 December 2026)
+
+- **Changed:** Mondays 05:50 UTC the job `directories` takes the next directories of a curated list for the chosen countries (at most 3 cards a week,
+  setting up to 5) and makes a hand-over card each: "Open the directory", the description in its language, our page in that language with `utm_*`
+  values, cost, rules, and what the owner fills in himself. The owner registers and submits; nothing here opens a form. On the card: "Mark as
+  submitted" or "Decline". On the lead page the block "Supplier directories" takes the address of a listed entry.
+- **The list** (`workers/ops/src/directories/directories.json`, 10 entries): each was opened and read on 25 December; the pages, the words on cost and the
+  rules stand in the entry. International: europages with wlw (one profile), Metal-Interface, Kompass, EngNet, Exportpages, 3Dnatives. Own country: Industritorget
+  (SE), Fabriquons (FR), deindustrie.online (NL), Plattform Zerspanungstechnik (DE, AT, CH; paid, only with its own setting).
+- **Weak spots of the list:** the registration page of europages and the form of Kompass did not open for our reader (cost and rules come from
+  their other pages; the card of europages says so). 3Dnatives and deindustrie.online name no price: the card says "Not stated". For most directories no rule on parameters or
+  repeated entries was found. For GB, IT, ES, PT, PL, CZ, HU, DK, NO, FI, BE, IE and LU no national directory passed the check; the international ones serve them.
+- **Text:** a model writes the description only, from F-17, F-19 and the services of the quote form; numbers, links, certificates, age, staff, speed and
+  rank are refused. Refused twice: the "direct manufacturer" sentence of the website, and the card says so. F-18 (24 hours) is left out.
+- **Look at listed entries:** setting, off. One request a week per address the owner entered, robots.txt first.
+- **Also repaired:** `digest-figures.v2.sql` had more terms than D1 allows in one UNION, so it could not run in the D1 console.
+- **Checked:** the job, card, decisions, link look, report and API on the migrated schema with a fake model (`workers/ops/test/directories/`); the
+  touched suites of ops, shared, site, schema scripts and dashboard; type check; both screens at 390 and 1280 px in a browser with a stubbed server.
+- **Not checked:** the real model, a real registration, a real look at a listed page.
+- **Flags:** `agent.directories`, off, no country, cap 1 USD a month. **Migrations:** two, the table and the flag row. **Deploy:** pending; ops first (table, API).
+- **Owner:** C26. Default of D-8 kept: no country, no card.
+- Screenshots: `docs/roadmap/screenshots/wp-6-3-*.png` (invented data).
 
 ### WP 6.1 and WP 3.3 landed after WP 6.5 and WP 2.4
 

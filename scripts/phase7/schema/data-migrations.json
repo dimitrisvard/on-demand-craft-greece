@@ -323,6 +323,7 @@
     "0341_reddit_alert_mail.sql": "Roadmap WP 6.5: data only. value.alert_mail = false and value.collector = true on the flag agent.growth.reddit where they are missing (enabled is not changed).",
     "0343_quote_options_flag.sql": "Roadmap WP 2.4: data only. The flag quote.options, switched off, with the next flag revision.",
     "0345_techpilot_flag.sql": "Roadmap WP 6.1: data only. The flag agent.techpilot, switched off, with the next flag revision.",
-    "0347_chat_questions_flag.sql": "Roadmap WP 3.3: data only. The flag agent.chat_questions, switched off, with the next flag revision."
+    "0347_chat_questions_flag.sql": "Roadmap WP 3.3: data only. The flag agent.chat_questions, switched off, with the next flag revision.",
+    "0349_directories_flag.sql": "Roadmap WP 6.3: data only. The flag agent.directories, switched off and without a country, with the next flag revision."
   }
 }

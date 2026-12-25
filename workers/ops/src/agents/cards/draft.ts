@@ -31,6 +31,7 @@ export function draftCard(i: DraftCardInput): CardV1 {
   // One line stays free for the decision.
   lines.push(...d.details.slice(0, CARD_LINES_MAX - 1 - lines.length));
   const info = isDraftChannel(d.channel) ? draftChannelInfo(d.channel) : null;
+  const byHand = info?.by_hand;
   const send = info?.approve ?? 'Approve and send';
   return {
     v: 1,
@@ -40,7 +41,7 @@ export function draftCard(i: DraftCardInput): CardV1 {
     lines,
     flags: [],
     allowed_verbs: handedOver ? ['posted', 'reject'] : ['approve', 'edit', 'reject'],
-    verb_labels: handedOver ? { reject: 'Not posted' } : { approve: i.mode === 'send' ? send : 'Approve' },
+    verb_labels: handedOver ? { reject: byHand?.not ?? 'Not posted', ...(byHand ? { posted: byHand.done } : {}) } : { approve: i.mode === 'send' ? send : 'Approve', ...(byHand ? { reject: byHand.not } : {}) },
     open_url: cardOpenUrl(i.site_origin, i.run_id),
     ...(url ? { link: { label: info?.open ?? (handedOver ? 'Open and paste' : 'Open target'), url } } : {}),
     text: { ...(d.subject ? { subject: d.subject } : {}), body: d.body, copy: handedOver },

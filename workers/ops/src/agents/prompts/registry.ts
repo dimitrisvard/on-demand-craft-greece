@@ -45,6 +45,8 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'rfq_suggest.extract@v1': { file: 'rfq_suggest/extract.v1.md', schema: 'rfq_suggest/extract.v1.schema.json', route: 'extract', max_tokens: 4096, effort: 'low' },
   // Roadmap WP 6.5: a helpful answer to a Reddit question, which the owner may post himself (src/reddit-replies/).
   'reddit_reply.answer@v1': { file: 'reddit_reply/answer.v1.md', schema: 'reddit_reply/answer.v1.schema.json', route: 'extract', max_tokens: 1200, effort: 'low' },
+  // Roadmap WP 6.3: our description for a supplier directory, from confirmed facts only (src/directories/).
+  'directories.listing@v1': { file: 'directories/listing.v1.md', schema: 'directories/listing.v1.schema.json', route: 'extract', max_tokens: 2000, effort: 'low' },
   'quote.price_notes@v1': { file: 'quote/price_notes.v1.md', schema: 'quote/price_notes.v1.schema.json', route: 'extract', max_tokens: 2048, effort: 'medium' },
   'quote.cover_email@v1': { file: 'quote/cover_email.v1.md', schema: 'quote/cover_email.v1.schema.json', route: 'extract', max_tokens: 2048, effort: 'low' },
   'quote.classify_reply@v1': { file: 'quote/classify_reply.v1.md', schema: 'quote/classify_reply.v1.schema.json', route: 'classify', max_tokens: 256, effort: null },

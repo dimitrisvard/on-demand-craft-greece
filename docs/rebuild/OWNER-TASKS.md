@@ -284,6 +284,15 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Settings → Automation flags → leads → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
      Each morning you get at most three cards; you open Techpilot, paste the text and submit yourself.
   5. For a price: tap **Ask partners for cost** on the card in the dashboard. It needs your margin (C15); your limits (C16) make the order better.
+- **C26 Supplier directories:**
+  1. Settings → Automation flags → leads → **Supplier directories**: choose the countries whose buyers should find you, then switch it on.
+     On Mondays you get at most three cards. The cap is 1 USD a month.
+  2. A card brings the text, the address of the website and what the entry costs. Search the directory for Microns Hub first. Read the text,
+     tap **Approve**, open the directory, register and submit yourself. Company data the card lists under "Fill in yourself" is not
+     confirmed anywhere: enter only what is true. Then tap **Mark as submitted**, or **Decline**.
+  3. Read the price on the page again before you confirm, above all where the card says "Not stated".
+  4. When an entry is online: Dashboard → leads → **Supplier directories**, paste its address, **Mark as listed**. With the setting
+     **Look once a week** the system tells you in the weekly report when it is gone.
 
 ## D. After each deploy (5 minutes)
 

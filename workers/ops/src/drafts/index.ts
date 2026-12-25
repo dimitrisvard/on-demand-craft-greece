@@ -264,7 +264,8 @@ export async function decideDraft(
     const posted = d.verb === 'posted';
     await patchDraft(db, draft.id, { status: posted ? 'posted_by_owner' : 'rejected', finished_at: now.toISOString(), ...decided });
     await closeRun(db, run.id, { status: posted ? 'succeeded' : 'cancelled' }, EMPTY_USAGE);
-    const label = posted ? 'Marked as posted' : 'Rejected';
+    const byHand = isDraftChannel(draft.channel) ? draftChannelInfo(draft.channel).by_hand : undefined;
+    const label = posted ? (byHand?.marked ?? 'Marked as posted') : (byHand?.refused ?? 'Rejected');
     await retire(label);
     return { outcome: 'dismissed', label };
   }

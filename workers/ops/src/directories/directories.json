@@ -1,0 +1,274 @@
+{
+  "_about": "Curated list of supplier directories (roadmap WP 6.3). Every entry was opened and read on the date in checked.date; quotes in cost_note are the directory's own words. Order = order of the proposals. Add an entry only after reading its pages; rules and field meanings: list.ts.",
+  "directories": [
+    {
+      "id": "europages",
+      "name": "europages and wlw (one profile)",
+      "countries": [
+        "*"
+      ],
+      "language": "en",
+      "register_url": "https://www.europages.co.uk/en/supplier-registration",
+      "register_page_read": false,
+      "cost": "free",
+      "cost_note": "\"you can register your company on europages free of charge\"; more visibility is paid",
+      "foreign": "yes",
+      "foreign_note": "European companies; the form asks for a website with imprint and privacy policy and for the commercial register",
+      "min_chars": null,
+      "max_chars": 1500,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "One profile per company for europages and wlw together; a second one is not approved",
+      "covers": "suppliers and manufacturers of all industries, used by industrial buyers in Europe",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://help.europages.com/en/supplier/can-i-register-my-company-on-ep-for-free",
+          "https://help.europages.com/en/supplier/why-has-my-registration-been-declined",
+          "https://help.europages.com/en/supplier/company-profile-basic-information"
+        ]
+      }
+    },
+    {
+      "id": "metal-interface",
+      "name": "Metal-Interface",
+      "countries": [
+        "*"
+      ],
+      "language": "en",
+      "register_url": "https://www.metal-interface.com/user/register",
+      "register_page_read": true,
+      "cost": "free",
+      "cost_note": "\"Registering your company, putting it online and receiving contact requests are free of charge\"",
+      "foreign": "yes",
+      "foreign_note": "The country list of the form includes Greece",
+      "min_chars": null,
+      "max_chars": null,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "The terms name no rule on repeated or automated entries; the form has a robot check, which you pass yourself",
+      "covers": "sheet metal working: machine makers, suppliers and subcontractors",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://www.metal-interface.com/user/register",
+          "https://www.metal-interface.com/legal-notice-and-terms-use"
+        ]
+      }
+    },
+    {
+      "id": "industritorget",
+      "name": "Industritorget",
+      "countries": [
+        "SE"
+      ],
+      "language": "sv",
+      "register_url": "https://www.industritorget.com/company/register/",
+      "register_page_read": true,
+      "cost": "free_basic",
+      "cost_note": "\"Register basic info for free\"; the full profile is a paid membership",
+      "foreign": "yes",
+      "foreign_note": "The country list of the form includes Greece",
+      "min_chars": null,
+      "max_chars": null,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "No public rule on repeated or automated entries was found",
+      "covers": "Swedish marketplace for industry: suppliers, machines and requests",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://www.industritorget.com/company/register/"
+        ]
+      }
+    },
+    {
+      "id": "fabriquons",
+      "name": "Fabriquons.fr",
+      "countries": [
+        "FR"
+      ],
+      "language": "fr",
+      "register_url": "https://www.fabriquons.fr/offres/inscription-annuaire",
+      "register_page_read": true,
+      "cost": "free",
+      "cost_note": "\"gratuite et sans engagement\"; better placement is paid",
+      "foreign": "yes",
+      "foreign_note": "The form has the choice \"Dans un autre pays\" for the head office",
+      "min_chars": null,
+      "max_chars": 5000,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "They write the profile from the texts and photos of our website and may contact you; give our text in the comment field",
+      "covers": "French directory of industrial manufacturers and subcontractors",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://www.fabriquons.fr/offres/inscription-annuaire"
+        ]
+      }
+    },
+    {
+      "id": "kompass",
+      "name": "Kompass",
+      "countries": [
+        "*"
+      ],
+      "language": "en",
+      "register_url": "https://de.solutions.kompass.com/en/our-products-services/digital-marketing/free-web-presence/",
+      "register_page_read": true,
+      "cost": "free_basic",
+      "cost_note": "\"Register your company for free\"; more visibility is a paid subscription",
+      "foreign": "unclear",
+      "foreign_note": "A worldwide directory; which country's form a Greek company uses was not visible",
+      "min_chars": null,
+      "max_chars": null,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "One company, one registration; the form itself could not be read from here, so check the price again before you confirm",
+      "covers": "companies of all industries worldwide, by activity code",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://de.solutions.kompass.com/en/our-products-services/digital-marketing/free-web-presence/",
+          "https://in.solutions.kompass.com/blog/how-to-register-your-company-on-the-kompass-b2b-directory/"
+        ]
+      }
+    },
+    {
+      "id": "engnet",
+      "name": "EngNet",
+      "countries": [
+        "*"
+      ],
+      "language": "en",
+      "register_url": "https://www.engnetglobal.com/list-your-company",
+      "register_page_read": true,
+      "cost": "free_basic",
+      "cost_note": "The package \"Free\" costs nothing; a link to your website is part of the paid packages only",
+      "foreign": "yes",
+      "foreign_note": "International directory",
+      "min_chars": null,
+      "max_chars": null,
+      "website": "not_in_free",
+      "parameters": "unknown",
+      "rules_note": "Entries are reviewed; the information must be accurate",
+      "covers": "engineering products, manufacturers and services",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://www.engnetglobal.com/list-your-company"
+        ]
+      }
+    },
+    {
+      "id": "exportpages",
+      "name": "Exportpages",
+      "countries": [
+        "*"
+      ],
+      "language": "en",
+      "register_url": "https://exportpages.de/registrieren",
+      "register_page_read": true,
+      "cost": "free_basic",
+      "cost_note": "\"Jetzt Profil erstellen & Inserate schalten - kostenlos!\"; paid accounts run for a year and renew by themselves",
+      "foreign": "yes",
+      "foreign_note": "The terms address companies worldwide",
+      "min_chars": null,
+      "max_chars": null,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "Read the order page before you confirm: the terms describe paid accounts with a one-year term",
+      "covers": "manufacturers and exporters, by product group",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://exportpages.de/",
+          "https://exportpages.de/registrieren",
+          "https://exportpages.de/agb"
+        ]
+      }
+    },
+    {
+      "id": "deindustrie-online",
+      "name": "deindustrie.online",
+      "countries": [
+        "NL"
+      ],
+      "language": "nl",
+      "register_url": "https://deindustrie.online/leveranciers/aanmelden",
+      "register_page_read": true,
+      "cost": "ask",
+      "cost_note": "The page names a basic listing and paid visibility, but no price for the basic listing. Ask before you agree",
+      "foreign": "unclear",
+      "foreign_note": "The page does not say whether foreign companies are listed",
+      "min_chars": null,
+      "max_chars": null,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "A request form: they contact you",
+      "covers": "Dutch marketplace for industrial suppliers, by capacity, material and region",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://deindustrie.online/leveranciers/aanmelden"
+        ]
+      }
+    },
+    {
+      "id": "3dnatives",
+      "name": "3Dnatives directory",
+      "countries": [
+        "*"
+      ],
+      "language": "en",
+      "register_url": "https://www.3dnatives.com/en/add-directory-listing/",
+      "register_page_read": true,
+      "cost": "ask",
+      "cost_note": "The form names no price. Ask before you agree",
+      "foreign": "unclear",
+      "foreign_note": "An international directory; no rule on countries was found",
+      "min_chars": 600,
+      "max_chars": null,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "The form asks for at least 100 words or 600 characters; for the 3D printing service only",
+      "covers": "companies in 3D printing, including printing services",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://www.3dnatives.com/en/add-directory-listing/"
+        ]
+      }
+    },
+    {
+      "id": "plattform-zerspanungstechnik",
+      "name": "Plattform Zerspanungstechnik",
+      "countries": [
+        "DE",
+        "AT",
+        "CH"
+      ],
+      "language": "de",
+      "register_url": "https://platform-zerspanungstechnik.com/sign-up/",
+      "register_page_read": true,
+      "cost": "paid",
+      "cost_note": "A paid membership of the association with a monthly fee; the sign-up page promises the first 6 months free",
+      "foreign": "yes",
+      "foreign_note": "The country list of the form includes Greece",
+      "min_chars": null,
+      "max_chars": null,
+      "website": "shown",
+      "parameters": "unknown",
+      "rules_note": "Registering makes you a member; read the conditions of the association first",
+      "covers": "companies in machining: turning, milling, grinding",
+      "checked": {
+        "date": "2026-12-25",
+        "pages": [
+          "https://platform-zerspanungstechnik.com/preise",
+          "https://platform-zerspanungstechnik.com/sign-up/"
+        ]
+      }
+    }
+  ]
+}

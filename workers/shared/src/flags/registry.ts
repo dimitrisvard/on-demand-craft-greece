@@ -95,6 +95,9 @@ export interface FlagSpec {
 export type FlagRegistry = Readonly<Record<string, FlagSpec>>;
 
 /** What every agent that calls a model needs. */
+/** Countries of the site languages (roadmap decision D-8 chooses among them). */
+const DIRECTORY_COUNTRIES = ['AT', 'BE', 'CH', 'CZ', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'HU', 'IE', 'IT', 'LU', 'NL', 'NO', 'PL', 'PT', 'SE'] as const;
+
 const AI_ACCESS: FlagNeed = { kind: 'env', names: ['AI', 'AI_GATEWAY_ID', 'AI_GATEWAY_TOKEN'], first: 'Set up the AI gateway for the background worker (AI_GATEWAY_TOKEN).' };
 
 /** The calculators of middleware/tools/slugs.ts (TOOL_IDS; a test compares them: this file has no imports). */
@@ -247,6 +250,24 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
       { kind: 'table', table: 'intake_routes', where: { route: 'techpilot', enabled: true }, first: 'Add an intake route "Techpilot" for the sender of its notification mails.' },
     ],
+  },
+  'agent.directories': {
+    group: 'leads',
+    label: 'Supplier directories',
+    summary: 'Sends you a few cards a week with a supplier directory and a ready text for our entry; you register and submit it yourself.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'], first: 'Connect the Telegram bot that sends you messages.' },
+      { kind: 'value', field: 'countries', first: 'Choose at least one country.' },
+    ],
+    settings: [
+      { field: 'countries', label: 'Countries whose buyers should find us', type: 'list', options: DIRECTORY_COUNTRIES, help: 'International directories are proposed once, as soon as any country is chosen.' },
+      { field: 'per_week', label: 'Cards a week at most', type: 'number', min: 0, max: 5, help: 'Without an entry: 3.' },
+      { field: 'paid', label: 'Propose directories that cost money as well', type: 'boolean', help: 'The card says so. Without it only free entries come, and those whose pages name no price.' },
+      { field: 'check_links', label: 'Look once a week whether our listed entries are still there', type: 'boolean', help: 'Only pages whose address you entered, one request each.' },
+    ],
+    cost: { agents: ['directories'], default_cap_cents: 100 },
   },
   'agent.enrichment': {
     group: 'leads',

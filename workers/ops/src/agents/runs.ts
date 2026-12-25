@@ -86,6 +86,8 @@ export type AgentKey =
   | 'missing_info'
   /** The morning list of marketplace requests (src/marketplace/). */
   | 'techpilot'
+  /** Entries in supplier directories: the weekly job and one run per written text (src/directories/). */
+  | 'directories'
   /** Suggested questions under articles (src/content/chat-questions.ts). */
   | 'chat_questions'
   /** Cards of drafted texts (src/drafts/), whoever drafted them: waiting drafts use up no agent's daily cap. */

@@ -702,6 +702,15 @@ const PARTNER_COST_REQUESTS: TableSpec = {
   unique: [pkey('partner_cost_requests')],
 };
 
+// Roadmap WP 6.3: our entries in supplier directories.
+const DIRECTORY_LISTINGS: TableSpec = {
+  id: true,
+  defaults: (now) => ({ status: 'proposed', draft_id: null, submitted_at: null, listing_url: null, link_state: null, link_checked_at: null, created_at: iso(now), updated_at: iso(now) }),
+  notNull: ['id', 'directory', 'country', 'language', 'url', 'site_url', 'status', 'listing_text'],
+  checks: [],
+  unique: [pkey('directory_listings'), plainKey('directory_listings_directory_key', ['directory'])],
+};
+
 // Roadmap WP 6.1: requests of a marketplace.
 const TECHPILOT_RFQS: TableSpec = {
   id: true,
@@ -753,6 +762,7 @@ export const TABLE_SPECS: Readonly<Record<string, TableSpec>> = {
   intake_routes: INTAKE_ROUTES_SPEC,
   quote_outcomes: QUOTE_OUTCOMES,
   techpilot_rfqs: TECHPILOT_RFQS,
+  directory_listings: DIRECTORY_LISTINGS,
   tenders: TENDERS,
   site_index_pages: SITE_INDEX_PAGES,
 };
@@ -793,6 +803,7 @@ export const UNIQUE_KEYS: Readonly<Record<string, ReadonlyArray<readonly string[
   site_index_pages: [['id']],
   quote_outcomes: [['id'], ['rfq_id', 'quote_version', 'source']],
   techpilot_rfqs: [['id'], ['marketplace', 'request_number']],
+  directory_listings: [['id'], ['directory']],
   tenders: [['id'], ['country_code', 'tender_reference']],
 };
 
