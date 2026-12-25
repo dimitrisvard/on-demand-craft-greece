@@ -10,8 +10,9 @@
 //       a trial run (output.shadow): it is silent on purpose
 //       a tool call of an assistant and a text made on a dashboard page: whoever asked sees the error at once
 //   - Work that starts again by itself (every cron run, the articles, their suggested questions, the collectors), and
-//     the website assistant, whose visitors see the error themselves, is named once a day per agent, its own message
-//     included, so a job that fails every 10 minutes is not 144 messages. The digest has the full number. Everything else (a customer's mail, a CAD file, a campaign) is named every time.
+//     the website assistant and the drawing check, whose visitors see the error themselves, is named once a day per
+//     agent, its own message included, so a job that fails every 10 minutes is not 144 messages. The digest has the
+//     full number. Everything else (a customer's mail, a CAD file, a campaign) is named every time.
 //   - The message holds agent names and numbers only. A failure breaks the quiet hours (rules.ts).
 //   - One row per named run (key 'run:<id>'). After a passing error no row is written and the next tick tries again; a
 //     refusal is final and the digest counts it.
@@ -31,7 +32,7 @@ export const REPEAT_MS = 24 * 60 * 60_000;
 const CHUNK = 50;
 
 function startsAgain(run: Row): boolean {
-  return run.trigger === 'cron' || /^(content_daily|growth)(\.|$)|^chat(_questions)?$/.test(String(run.agent));
+  return run.trigger === 'cron' || /^(content_daily|growth)(\.|$)|^(chat(_questions)?|drawing_check)$/.test(String(run.agent));
 }
 
 function answeredAtOnce(run: Row): boolean {

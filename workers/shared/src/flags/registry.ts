@@ -298,6 +298,15 @@ export const FLAG_REGISTRY = {
     // Runs in production already: no cap unless an admin enters one.
     cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
   },
+  'agent.social_drafts': {
+    group: 'content',
+    label: 'Drafts for social media',
+    summary: 'Turns one published article a day into drafted posts for LinkedIn, Facebook, Instagram, TikTok and YouTube; nothing is posted before you approve it.',
+    edit: true,
+    needs: [AI_ACCESS],
+    settings: [{ field: 'per_week', label: 'Articles a week', type: 'number', min: 1, max: 7, help: 'Empty: 7, one a day. Each article gives a LinkedIn post, a video script and a carousel text.' }],
+    cost: { agents: ['social_drafts'], default_cap_cents: 500 },
+  },
   // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
   'agent.site_repair': {
     group: 'content',
@@ -444,6 +453,23 @@ export const FLAG_REGISTRY = {
     summary: 'Shows visitors a rough price range for a part from your own rates, marked as not an offer, with a button to the exact quote.',
     edit: true,
     needs: [{ kind: 'table', table: 'public_estimate_rules', where: { unit: 'kg', is_active: true }, usable: 'price_rate', first: 'Enter your rates for the price range: at least one process with one material.' }],
+  },
+  'site.drawing_check': {
+    group: 'website',
+    label: 'Free drawing check',
+    summary: 'Shows a page where visitors drop a part drawing and see at once what is missing on it and what may raise the price; from there they can ask for a quote.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the result as a PDF.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile).' },
+    ],
+    settings: [
+      { field: 'max_checks_per_ip_day', label: 'Checks per visitor and day', type: 'number', min: 0, max: 100, help: 'Counted per internet connection; a company often shares one. Without an entry: 5.' },
+      { field: 'max_checks_per_day', label: 'Checks per day, all visitors', type: 'number', min: 0, max: 10_000, help: 'After that the page offers the normal quote form until midnight UTC. Without an entry: 100.' },
+    ],
+    cost: { agents: ['drawing_check'], default_cap_cents: 2000 },
   },
   'quote.nda': {
     group: 'quotes',

@@ -19,6 +19,7 @@ describe('chatPlacement', () => {
     ['/de/tools/blechgewicht-berechnen', 'launcher', null, null],
     ['/en/tools/materials-table', 'launcher', null, null],
     ['/de/tools/preisrahmen', 'launcher', null, null],
+    ['/en/tools/drawing-check', 'launcher', null, null],
     ['/en/tools/unknown', null, null, null],
     ['/en/quote', null, null, null],
     ['/en/quote/success', null, null, null],

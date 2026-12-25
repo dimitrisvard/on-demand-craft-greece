@@ -78,7 +78,7 @@ describe('sender registry', () => {
     // @ts-expect-error the type refuses it as well
     const refused: SenderMap = { reddit_reply: s };
     expect(refused).toBeDefined();
-    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
+    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'facebook_post', 'linkedin_post', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
     expect(SEND_ATTEMPTS).toBe(MAX_ATTEMPTS);
   });
 });
@@ -160,6 +160,17 @@ describe('hand-over', () => {
     const draft = await getDraft(ports.db, d.draft_id);
     expect(await reopenDraft(env, ports, draft!, { subject: null, body: 'another text', meta: {}, by: 'x', note: 'n' })).toBe(false);
     expect(row('drafts', d.draft_id)).toMatchObject({ status: 'expired', version: 1 });
+  });
+
+  it.each([[false, 'hand_over'], [true, 'send']])('a reopened draft offers to send only when the account of its channel is connected (%s)', async (connected, mode) => {
+    const s = sender();
+    const senders = senderRegistry({ review_request: { ...s.map.review_request, ready: () => connected } });
+    const d = await createDraft(env, ports, MAIL, { senders });
+    clock.advance(DRAFT_TTL_MS + 1000);
+    expect(await expireDrafts(ports, clock.now())).toBe(1);
+    const draft = await getDraft(ports.db, d.draft_id);
+    expect(await reopenDraft(env, ports, draft!, { subject: 'Your order', body: 'Dear customer', meta: {}, by: 'x', note: 'n' }, { senders })).toBe(true);
+    expect(output(String(row('drafts', d.draft_id).agent_run_id)).draft_mode).toBe(mode);
   });
 
   it('dashboard: the same, once; the Telegram token of the first card is dead', async () => {

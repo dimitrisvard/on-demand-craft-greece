@@ -389,7 +389,8 @@ function resolveAction(endpoint: EndpointId, i: Input): Resolution {
     case 'agent':
     case 'cad-compat':
     case 'chat':
-      // chat: src/api/chat.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
+    case 'drawing-check':
+      // chat and drawing-check: src/api/<name>.ts, before the router. The others: resolved by resolveAgent() / resolveCadCompat() before this switch is reached.
       return { action: '#unknown', rawAction: undefined };
   }
 }

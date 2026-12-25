@@ -87,6 +87,9 @@ const METAL_DESIGNATIONS: readonly RegExp[] = [
   /\b(s\d{3}|e\d{3}|p\d{3}|l\d{3}|hc\d{3}|hx\d{3}|dp\d{3})[a-z0-9+]*\b/, // S700MC, E295, P265GH
   /\b(c|ck|cf)\d{2}[a-z]?\b|\b(dc|dd|dx)\d{2}[a-z]*\b|\bst ?\d{2}\b/, // C35, C45U, DC05, St 60
   /\ben-?gj[lsmn]|\bg?gg-?\d{2}\b|\bgj[ls]-?\d{3}/, // EN-GJL-250, GG25
+  /\bti-?al|\bta6v|\balloy ?\d{3}\b|\bni(cr|mo|cu)\d|\bcocr/, // TiAl6V4, Alloy 718, NiCr19Fe19Nb5Mo3
+  /\bsus ?\d{3}|\bal? ?[1-7]\d{3}\b|\bastm ?[ab] ?\d{2,4}|\ba36\b|\b1[57]-[457] ?ph\b/, // SUS304, AL6061, A5052, ASTM A36, 17-4PH
+  /\b(spc[cde]|secc|sgcc|skd ?\d{2}|scm ?\d{3}|s\d{2}c)\b/, // JIS: SPCC, SKD11, SCM440, S45C
   /\bti-?6|\b(ti|titan\w*)? ?(grade|gr\.?) ?\d{1,2}\b/,
   /hardox|weldox|strenx|domex|raex|docol|corten|inconel|incoloy|hastelloy|monel|nimonic|invar|toolox|creusabro|zamak|ampco|\b(v2a|v4a|rvs|az\d{2}[a-z]?)\b/,
 ];
