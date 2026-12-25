@@ -31,9 +31,9 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
-/** A path for a log line, without the token of an upload, a picture, an answer link of a quote (./quote-reason.ts)
+/** A path for a log line, without the token of an upload, a picture, an answer link of a quote (./quote-reason.ts), a case study (./case-study.ts)
  *  or a partner's cost page (../partner-cost.ts). */
-export const pathForLog = (pathname: string): string => pathname.replace(/^(\/+api\/+(?:upload|picture|quote-reason)\/|\/+partner\/+cost\/).+$/is, '$1<token>');
+export const pathForLog = (pathname: string): string => pathname.replace(/^(\/+api\/+(?:upload|picture|quote-reason|case-study)\/|\/+partner\/+cost\/).+$/is, '$1<token>');
 
 /** `<payload>.<mac>` of a claim; `label` keeps the tokens of one use out of every other. */
 export async function signClaim(label: string, secret: string, claim: object): Promise<string> {

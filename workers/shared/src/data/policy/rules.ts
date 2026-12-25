@@ -285,6 +285,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   nda_texts: SERVER,
   nda_acceptances: STAFF_READ,
   nda_requests: STAFF_READ,
+  // Roadmap WP 7.4: case studies (staff see one through /functions/v1/case-study).
+  case_study_texts: SERVER,
+  case_studies: SERVER,
+  case_study_photos: SERVER,
   // Roadmap WP 3.3: suggested questions per article (visitors get them through GET /api/chat).
   article_questions: SERVER,
   outbound_link_pool: browser({

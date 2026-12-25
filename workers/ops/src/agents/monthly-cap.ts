@@ -106,6 +106,7 @@ const MEANWHILE: Partial<Record<string, string>> = {
   'agent.post_order': ' New orders wait and are prepared by themselves as soon as the cap allows it.',
   'agent.rfq_suggest': ' New website requests arrive as always, without a suggestion.',
   'agent.growth.reddit': ' New Reddit leads are listed as always, without a drafted reply.',
+  'agent.case_studies': ' Case studies a customer has agreed to wait and are drafted by themselves as soon as the cap allows it.',
   'agent.chat': ' The website assistant tells visitors that it is not available.',
   'agent.rfq_intake': ' New request mails are marked "needs review" and are not read by the AI.',
 };

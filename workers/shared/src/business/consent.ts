@@ -8,7 +8,7 @@
 //     changed text.
 //   - purpose has no CHECK in the database; a new purpose = one entry in CONSENT_PURPOSES.
 
-export const CONSENT_PURPOSES = ['marketing_email', 'whatsapp', 'call_recording', 'nda'] as const;
+export const CONSENT_PURPOSES = ['marketing_email', 'whatsapp', 'call_recording', 'nda', 'case_study'] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
 
 export interface ConsentInput {
