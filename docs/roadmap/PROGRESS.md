@@ -37,7 +37,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | 25 Dec, ops `630cd593` |
 | 30 | WP 10.2 Contract-winner radar | done, needs owner test | 25 Dec, ops `ee77322b` |
-| 31 | WP 10.3 Grants and trade fairs in the radar | done, needs owner test | |
+| 31 | WP 10.3 Grants and trade fairs in the radar | done, needs owner test | 25 Dec, ops `59f5fe6b` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 33 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | 25 Dec, ops `0a3d65fd` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
@@ -46,7 +46,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
 | 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | |
-| 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | |
+| 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
 | 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | |
@@ -588,7 +588,7 @@ What holds only together:
   bend data, replacement parts. With all of them off every page is as before.
 - **Website assistant and telephone:** neither knows the page: it is not in the search index, and their requests cannot carry its mark.
 - **Radar (10.3)** stands on the tables of 10.2 as they are live. The purge keeps exhibitors until 30 days after their fair, all others 180 days.
-- **Owner steps** are C41 (10.3) and C42 (10.7). **Migrations** follow those of WP 8.2: 0378 to 0380. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C41 (10.3) and C42 (10.7). **Migrations** follow those of WP 8.2: 0378 to 0380. **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; ops first, then site.
 - **Checked:** `workers/ops/test/customer-area/area.test.ts` reorders such a part with and without the earlier request.
 
 ### WP 10.7 "Part no longer available?" page
@@ -615,7 +615,7 @@ What holds only together:
   request function, upload check and SQLite, from two photos to the stored files and the message (`screenshots/wp-10-7-*.png`). Stubbed: mail, Telegram, file storage, the routing in front of the upload.
 - **Not checked:** a real phone, real HEIC photos, the 13 translations by native speakers; the marks in the dashboard only in component tests.
 - **Tests changed on purpose:** counts of tables, flags and revisions, the list of instant notices, one MCP stub that now answers for the new table.
-- **Flag:** `site.replacement_parts` off. **Migrations:** two (table, flag row). **Deploy:** pending; ops first (migrations), then site.
+- **Flag:** `site.replacement_parts` off. **Migrations:** two (table, flag row). **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; ops first (migrations), then site.
 - **Owner:** `OWNER-TASKS.md` C42; texts `drafts/replacement-part-texts.md`.
 
 ### WP 10.3 Grants and trade fairs in the radar
@@ -639,7 +639,7 @@ What holds only together:
 - **Italy** asks for consent (WP 6.2): the page says that its exhibitors get no draft and that the list is for the owner's visits.
 - **Flags:** `agent.lead_radar`, `value.sources.grants` and `.fairs`, both off. Entering a fair and a list works without them.
 - **Migration:** one, additive: table `radar_fairs`, columns `kind`, `event_name` and `is_builder` of `radar_companies`. A fair and its list go 30 days after its last
-  day or when it is deleted; other radar rows after 180 days as before. **Deploy:** pending; microns-ops first, then the site.
+  day or when it is deleted; other radar rows after 180 days as before. **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; microns-ops first, then the site.
 - **Checked:** the grants source once against the real file (25 Dec 2026, read only): 24,628 projects, 41 kept, 36 organisations, half of them universities; about 3 s of
   computing and 26 MB. Tests with twelve recorded rows (texts replaced, no persons) up to `radar_companies` and the draft; 200 pasted names; trade names without a legal form; hostile values.
   Page in a browser at 390 and 1280 px with stubbed answers, pictures `wp-10-3-fairs-390.png` and `wp-10-3-fairs-asked-390.png`.
