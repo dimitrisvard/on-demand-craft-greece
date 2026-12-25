@@ -328,6 +328,10 @@ export const SCENARIOS: readonly Scenario[] = [
   // Texts waiting for approval (roadmap WP 1.2).
   single('drafts', () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'Seeded', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }),
     () => ({ id: newId(), channel: 'test', source: 'test', dedupe_key: newId(), title: 'New', body: 'Text', expires_at: '2027-01-01T00:00:00Z' }), { title: 'touched' }),
+  // The price a customer hopes for (roadmap WP 9.4).
+  withParents('rfq_target_prices', (t) => {
+    for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
+  }, () => ({ rfq_id: NDA_RFQ_1, amount: 1, basis: 'piece', created_at: '2026-12-01T00:00:00+00:00' }), () => ({ rfq_id: NDA_RFQ_2, amount: 2, basis: 'total', created_at: '2026-12-01T00:00:00+00:00' }), { amount: 3 }),
   // Lost reasons (roadmap WP 2.3): staff write their own answer only.
   labelled('quote_outcomes', (t) => {
     seedRfq(t, R.MINE, {});

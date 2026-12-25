@@ -365,6 +365,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
      an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
      Then read the calls in the RFQ inbox and see that a refused recording is not there.
+- **C35 Shared quotes and target price:** two switches under Settings → Automation flags, both off, independent of each other.
+  1. **Share a quote with a colleague:** switch it on, open one of your own test quotes in the customer portal, make a link and open it in a private window. You see
+     parts, quantities and prices, and no button. Then switch the link off: the page must say that it does not work.
+  2. Part names are shown as they stand on the quote. Do not write a customer's name or a note into them.
+  3. Requests with a non-disclosure agreement have no link. Tell us if you want one there.
+  4. **Target price on the quote form:** switch it on, send a request with a target price, and look at the new-request mail and the request page. It is what
+     the customer hopes to pay; no price is calculated from it and partners do not see it.
 
 ## D. After each deploy (5 minutes)
 

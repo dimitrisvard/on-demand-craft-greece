@@ -569,6 +569,18 @@ export const FLAG_REGISTRY = {
     ],
     public_values: ['documents'],
   },
+  'quote.target_price': {
+    group: 'quotes',
+    label: 'Target price on the quote form',
+    summary: 'Customers can say which price they hope for; you see it in the new-request message and on the request page, and no price is calculated from it.',
+    edit: true,
+  },
+  'portal.quote_share': {
+    group: 'portal',
+    label: 'Share a quote with a colleague',
+    summary: 'A customer can make a link that shows one quote with its prices to a colleague without signing in; the colleague cannot accept or change anything.',
+    edit: true,
+  },
   'mcp.remote': {
     group: 'reports',
     label: 'Access for AI assistants',

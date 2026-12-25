@@ -4,6 +4,8 @@
 // server falls back to the contact name for the request title when no company is given).
 import * as Yup from 'yup';
 import { setIn } from 'formik';
+import { parseAmount } from '../../../workers/shared/src/business/target-price';
+import { targetExample } from './TargetPrice';
 import { THICKNESS_PROCESSES, type Translate } from './quoteOptions';
 
 export type StepKey = 'parts' | 'contact' | 'review';
@@ -12,8 +14,9 @@ export type StepKey = 'parts' | 'contact' | 'review';
  * skipContact: signed-in customers (portal) see only the delivery part of step 2; their contact comes from the profile
  * prefill, which can lack a last name. Validating fields they cannot see would block them with an invisible error.
  * emailOnly (quote.no_account): of the contact step only the e-mail address is required.
+ * targetLang (quote.target_price is on): the typed target price must be an amount as that language writes it, or empty.
  */
-export function buildSchemas(t: Translate, opts: { skipContact?: boolean; emailOnly?: boolean } = {}): Record<StepKey, Yup.AnyObjectSchema> {
+export function buildSchemas(t: Translate, opts: { skipContact?: boolean; emailOnly?: boolean; targetLang?: string } = {}): Record<StepKey, Yup.AnyObjectSchema> {
   const parts = Yup.object().shape({
     parts: Yup.array()
       .of(
@@ -50,7 +53,12 @@ export function buildSchemas(t: Translate, opts: { skipContact?: boolean; emailO
 
   const needed = (message: string) => (opts.emailOnly ? Yup.string().trim() : Yup.string().trim().required(message));
 
-  const contact = opts.skipContact ? Yup.object().shape({ delivery }) : Yup.object().shape({
+  const { targetLang } = opts;
+  const target = targetLang === undefined ? {} : {
+    targetPrice: Yup.string().test('amount', t('mh_q_target_error', 'Enter an amount in EUR above zero, for example {{example}}, or leave the field empty.', { example: targetExample(targetLang) }), (v) => !v?.trim() || parseAmount(v, targetLang) !== null),
+  };
+
+  const contact = opts.skipContact ? Yup.object().shape({ delivery, ...target }) : Yup.object().shape({
     companyName: Yup.string(),
     vatId: Yup.string(),
     address: Yup.object().shape({
@@ -69,6 +77,7 @@ export function buildSchemas(t: Translate, opts: { skipContact?: boolean; emailO
       phone: Yup.string(),
     }),
     delivery,
+    ...target,
   });
 
   const review = Yup.object().shape({

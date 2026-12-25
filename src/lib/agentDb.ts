@@ -12,6 +12,7 @@
 //     the one message a user opens (body_excerpt), never in a list.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import type { TargetPrice } from '../../workers/shared/src/business/target-price';
 import type {
   AgentRunRow,
   DraftCardRow,
@@ -133,6 +134,8 @@ export interface AgentQueries {
   rfqSuggestion(rfqId: string): Promise<RfqSuggestion | null>;
   /** The non-disclosure agreement accepted in the visit of this request, or null. */
   rfqNda(rfqId: string): Promise<RfqNda | null>;
+  /** The target price the customer named on the quote form, or null. */
+  rfqTargetPrice(rfqId: string): Promise<TargetPrice | null>;
   /** The texts of the draft cards. */
   listDrafts(ids: string[]): Promise<DraftCardRow[]>;
   getQuoteWorkflow(id: string): Promise<QuoteWorkflowRow | null>;
@@ -233,6 +236,10 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
       const link = oneOf(await client.from('nda_requests').select('acceptance_id').eq('rfq_id', rfqId).maybeSingle() as Answer<{ acceptance_id: string } | null>);
       if (!link) return null;
       return oneOf(await client.from('nda_acceptances').select('id,text_version,name,company,email,accepted_at,pdf_key,visitor_mail,owner_mail').eq('id', link.acceptance_id).maybeSingle() as Answer<RfqNda | null>);
+    },
+
+    async rfqTargetPrice(rfqId) {
+      return oneOf(await client.from('rfq_target_prices').select('amount,basis').eq('rfq_id', rfqId).maybeSingle() as Answer<TargetPrice | null>);
     },
 
     async listFlags() {

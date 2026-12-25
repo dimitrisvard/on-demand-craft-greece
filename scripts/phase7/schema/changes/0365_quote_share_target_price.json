@@ -1,0 +1,151 @@
+{
+  "description": "Roadmap WP 9.4: quote_shares (a customer's read-only link to a quote, server only) and rfq_target_prices (the price a customer hopes for, staff read).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "quote_shares",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 9.4",
+        "notes": [
+          "The read-only link to a quote that a customer gave to a colleague; at most one per request, a new link replaces the old one, switching it off deletes the row. token_sha256: hash of the token, which only the link holds. quote_mark: hash of the version, quantities and prices that were shared; the page shows nothing once they change. expires_at: end of the last valid day of the quote. Deleted with the request."
+        ],
+        "columns": [
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "token_sha256",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "quote_mark",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "quote_shares_pkey",
+          "columns": [
+            "rfq_id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "quote_shares_token_sha256_key",
+            "columns": [
+              "token_sha256"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "quote_shares_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_table",
+      "table": {
+        "name": "rfq_target_prices",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 9.4",
+        "notes": [
+          "The price a customer hopes for (quote form, flag quote.target_price), in EUR without VAT; written with the request (create_public_rfq). basis: piece, or total for the whole request. Staff read it; pricing, quote drafts, customers, partners and pages never do. Deleted with the request."
+        ],
+        "columns": [
+          {
+            "name": "rfq_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "amount",
+            "type": "numeric(14,4)",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "basis",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": null
+          }
+        ],
+        "primary_key": {
+          "name": "rfq_target_prices_pkey",
+          "columns": [
+            "rfq_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "rfq_target_prices_rfq_id_fkey",
+            "columns": [
+              "rfq_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "rfqs",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": [
+          {
+            "name": "rfq_target_prices_amount_check",
+            "sqlite": "\"amount\" > 0"
+          },
+          {
+            "name": "rfq_target_prices_basis_check",
+            "sqlite": "\"basis\" IN ('piece', 'total')"
+          }
+        ]
+      }
+    }
+  ]
+}

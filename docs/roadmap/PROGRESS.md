@@ -41,6 +41,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C35) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -390,6 +391,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `research()` fetches with robots, address rules and size limit. `openingProblem()` checks that a quote stands on the page.
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
+- **Shared quote** (WP 9.4, for 10.8; `portal.quote_share`): rules in the header of `workers/shared/src/business/quote-share.ts`. RPCs `quote_share_state`,
+  `quote_share_create`, `quote_share_revoke` (`rpc/quote-share.ts`) answer only the signed-in customer of the request; one link per request (`quote_shares`,
+  hash only, own table and prefix). `quote_share_open(p_token_sha256)` is for the server. `sharedQuote(rfq, parts, validUntil, offer)` is the one list of
+  fields that may leave: a new field = that function, `SharedQuote`, and the lists in `rpc/quote-share.test.ts`. `quoteHtml(quote, lang)` in
+  `workers/ops/src/quote-share/page.ts` lays it out. A design office that wants its own margin or logo needs its own answer and its own table, not more fields here.
+- **Is the customer in a text?** `customerDataIn()`, `customerNames()` moved to `workers/shared/src/business/customer-data.ts` (RPCs may load it); `partner-cost.ts` still exports them.
+- **Token behind '#':** a page whose address holds a secret can be an empty document whose script sends the part after '#' in a POST body (`quote-share/page.ts`,
+  site door `workers/site/src/quote-share.ts`): no request log, referrer or link preview gets it.
+- **Target price** (WP 9.4, `quote.target_price`): table `rfq_target_prices`, staff read, written by `create_public_rfq` only. `targetPriceText()`,
+  `parseAmount(typed, lang)` in `workers/shared/src/business/target-price.ts`. `rpc/target-price.test.ts` lists the files that may name it: no pricing, draft or partner file.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -419,8 +431,34 @@ What visitors can see without a switch; newest last.
   other mail are unchanged.
 - WP 7.3: a public read of all columns of a published article also answers `published_at` (empty, or when a stored draft was published).
   No page shows it.
+- WP 9.4: `/quote/shared` answers the English 404 page for every method while `portal.quote_share` is off, also if `seo.strict_404` were off.
 
 ## Entries
+
+### WP 9.4 Share a quote, target price
+
+- **Changed, two flags, both off:** `portal.quote_share` and `quote.target_price`; the plan names none.
+- **Share link:** a block on the portal quote page makes a read-only link and says first that it shows parts, quantities and all prices to everyone who has it.
+  The link of WP 2.1 opens the same portal page, so there is no second place. The page `/quote/shared` is a small document without the site's app: no analytics,
+  consent, session or lead source. Number, parts, material, quantities, prices without VAT, choices, documents, shipping, validity; nothing to press.
+- **Decisions, link:** one per request, a new one ends the old one; shown once, only the hash is stored; ends with the last valid day (a quote sent by hand
+  has none stored: 14 days). Accepted: one sentence, no prices. Declined, withdrawn, a new version sent, or other quantities, prices or shipping: "changed or no longer
+  open", no prices (both 410). Everything else, also flag off: 404. NDA requests: no link, the portal says why; an agreement added later ends a link.
+  VAT is left out because it shows where the customer is; file names never appear, such a part is "Part 2".
+- **Decisions, names:** part names and materials are free text. A text with an address, a phone number or the customer's name in it is left out; this is a help, not a proof.
+- **Target price:** optional field in step 2 of the form, EUR without VAT, per piece or for the whole request (several parts: only the whole). The line below shows how the
+  amount was read. Own table instead of a guarded column: customers and partners cannot read or write it, and nothing that reads `rfqs` meets it. Staff see it in the
+  new-request mail and Telegram message and on the request page. An invalid value is dropped by the server, never the request. Not shown at the quote approval.
+- **Weekly report:** no line; there is no job, model call or cost. Links are deleted 30 days after their end by the nightly clean-up.
+- **Checked:** every text column of request and quote and unknown keys in their JSON filled with a mark: none reaches the page; states, expiry, foreign users,
+  wrong tokens; log lines without the token; both flags off: form steps, payload and portal page as before; amounts in 14 number formats. Chromium at 390 and 1280 px,
+  nothing new scrolls sideways: [page](screenshots/wp-9-4-shared-390.png), [portal](screenshots/wp-9-4-portal-390.png), [form](screenshots/wp-9-4-form-390.png),
+  [staff](screenshots/wp-9-4-staff-390.png). The portal and form had a stubbed backend; the shared page was the real document with a sample quote.
+- **Migrations:** two, the tables and the flags. **Deploy:** pending; ops first, then site.
+- **Not checked:** the link through the deployed Workers, real mail, translations by native speakers. The wrangler case of `import-plan.test.mjs` exceeds its 300 s limit in
+  this environment, as in earlier packages; with a longer limit it is green (464 s). In Hungarian the portal quote page is 4 px too wide at 390 px, with the flag off as well.
+- **Tests changed on purpose:** lists and counts of tables, flags and flag revisions, policy matrix, the all-switches test of the form.
+- **Owner:** `OWNER-TASKS.md` C35.
 
 ### WP 7.1 and WP 5.1 landed after WP 6.3
 

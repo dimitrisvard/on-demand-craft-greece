@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RequestFitCard } from '@/components/rfq/FitBlock';
 import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
 import NdaCard from '@/components/rfq/NdaCard';
+import TargetPriceCard from '@/components/rfq/TargetPriceCard';
 import SuggestionCard from '@/components/rfq/SuggestionCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -2041,6 +2042,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               <RequestFitCard rfq={rfq} />
               <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />
               {rfq?.id && <NdaCard rfqId={rfq.id} contactEmail={rfq.contact_email} />}
+              {rfq?.id && <TargetPriceCard rfqId={rfq.id} />}
               {rfq?.id && <SuggestionCard rfqId={rfq.id} />}
               <Card className={`${CARD} h-fit shadow-none`}>
                 <CardHeader className="border-b border-mh-rule px-4 py-3.5">

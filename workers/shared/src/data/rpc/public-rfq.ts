@@ -29,6 +29,7 @@ import { sha256Hex } from '../../sha256';
 import { rfqAttribution, type LeadChannel } from '../../business/attribution';
 import { eventKey } from '../../business/events';
 import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs, withoutAddedMark, type QualityDoc } from '../../business/quality-docs';
+import { TARGET_PRICE_FLAG, targetPriceOf } from '../../business/target-price';
 import type { SqlStatement, SqlValue } from '../types';
 import {
   boolText,
@@ -342,6 +343,16 @@ export const createPublicRfq: RpcSpec = {
       w.statements.push({
         sql: 'INSERT INTO "nda_requests" ("rfq_id", "acceptance_id", "created_at") SELECT ?, "id", ? FROM "nda_acceptances" WHERE "id" = ?',
         params: [w.id, nowText(rc.now), payload.nda_acceptance],
+      });
+    }
+    // The price the customer hopes for (roadmap WP 9.4), read by staff only: into a table of its own, never into the request
+    // or its parts, so nothing that prices, quotes or shows a request meets it. Anything unexpected is dropped.
+    const target = payload.target_price === undefined ? null : targetPriceOf(payload.target_price, Array.isArray(payload.parts) ? payload.parts.length : 0);
+    if (target !== null) {
+      w.statements.push({
+        sql: 'INSERT INTO "rfq_target_prices" ("rfq_id", "amount", "basis", "created_at") SELECT ?, ?, ?, ? '
+          + 'WHERE EXISTS (SELECT 1 FROM "feature_flags" WHERE "key" = ? AND "tenant_id" = ? AND "enabled" = 1)',
+        params: [w.id, target.amount, target.basis, nowText(rc.now), TARGET_PRICE_FLAG, DEFAULT_TENANT_ID],
       });
     }
     // Sent from the result page of the free drawing check (roadmap WP 10.1); an unknown or expired token links nothing.

@@ -20,6 +20,7 @@
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { QUALITY_DOC_NAMES, qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
+import { targetPriceText, type TargetPrice } from '../../../shared/src/business/target-price';
 import { QUOTE_MARKETING_VERSION } from '../../../shared/src/business/consent';
 import { readFlag } from '../agents/flags';
 import { recordConsent } from '../business/records';
@@ -81,6 +82,8 @@ export interface RfqForMail {
   nda_version?: string | null;
   /** Quality documents asked for on the form (roadmap WP 4.5). */
   quality_docs?: QualityDoc[];
+  /** The price the customer hopes for (roadmap WP 9.4): the two messages to staff only, never the customer's mail. */
+  target_price?: TargetPrice | null;
 }
 
 export interface NotifyResult {
@@ -144,7 +147,8 @@ export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail
   const r = await driver.all({
     sql: 'SELECT "id", "rfq_number", "company_name", "contact_first_name", "contact_last_name", "contact_email", "contact_phone", '
       + '"country", "delivery_speed", "description", "parts_details", '
-      + '(SELECT a."text_version" FROM "nda_requests" n JOIN "nda_acceptances" a ON a."id" = n."acceptance_id" WHERE n."rfq_id" = "rfqs"."id") AS "nda_version", "quality_docs" FROM "rfqs" WHERE "id" = ?',
+      + '(SELECT a."text_version" FROM "nda_requests" n JOIN "nda_acceptances" a ON a."id" = n."acceptance_id" WHERE n."rfq_id" = "rfqs"."id") AS "nda_version", "quality_docs", '
+      + '(SELECT json_object(\'amount\', t."amount", \'basis\', t."basis") FROM "rfq_target_prices" t WHERE t."rfq_id" = "rfqs"."id") AS "target_price" FROM "rfqs" WHERE "id" = ?',
     params: [id],
   });
   const row = r.rows[0];
@@ -163,6 +167,7 @@ export async function loadRfq(driver: SqlDriver, id: string): Promise<RfqForMail
     parts: partsOf(row.parts_details),
     nda_version: str(row.nda_version),
     quality_docs: docsOf(row.quality_docs),
+    target_price: typeof row.target_price === 'string' ? (JSON.parse(row.target_price) as TargetPrice) : null,
   };
 }
 
@@ -202,6 +207,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     `Language: ${hints.language ?? 'unknown'}`,
     ...(r.nda_version ? [`Non-disclosure agreement accepted before the upload: ${r.nda_version}`] : []),
     ...(r.quality_docs?.length ? [`Quality documents asked for: ${docNames(r)}`] : []),
+    ...(r.target_price ? [`Target price named by the customer (not our price): ${targetPriceText(r.target_price)}`] : []),
     '',
     'Parts:',
     ...partLines(r, hints),
@@ -344,6 +350,7 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     `${r.parts.length} part(s), ${fileCount} file(s)`,
     r.delivery_speed ? `Lead time: ${SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed}` : null,
     r.quality_docs?.length ? `Quality documents: ${docNames(r)}` : null,
+    r.target_price ? `Customer's target price: ${targetPriceText(r.target_price)}` : null,
     result.admin === 'failed' ? 'Admin e-mail could not be sent.' : null,
     result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
     `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,
