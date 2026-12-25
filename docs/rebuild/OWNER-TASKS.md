@@ -365,6 +365,20 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
      an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
      Then read the calls in the RFQ inbox and see that a refused recording is not there.
+- **C35 Radar for new companies:** works together with C27 and uses its countries.
+  1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
+     (`docs/roadmap/drafts/outreach.md`).
+  2. Dashboard → Settings → Agent switches: switch on **Radar for new companies**. It runs on Mondays.
+     **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
+  3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
+     were left out wrongly or should not be there.
+- **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
+- **C36 Case studies** (switched off):
+  1. Read `docs/roadmap/drafts/case-study-consent.md`, have a lawyer check it, fill the open points and send the approved text back. It is then stored under an id.
+  2. Settings → Automation flags → content → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
+  3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
+  4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
+  5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
 
 ## D. After each deploy (5 minutes)
 

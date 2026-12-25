@@ -71,6 +71,7 @@ const LeadMonitorPage = lazy(() => import('./pages/dashboard/LeadMonitorPage'));
 const SeoConsolePage = lazy(() => import('./pages/dashboard/SeoConsolePage'));
 const CompanyScannerPage = lazy(() => import('./pages/dashboard/CompanyScannerPage'));
 const TenderMonitorPage = lazy(() => import('./pages/dashboard/TenderMonitorPage'));
+const RadarPage = lazy(() => import('./pages/dashboard/RadarPage'));
 const FundedStartupsPage = lazy(() => import('./pages/dashboard/FundedStartupsPage'));
 const XometryQueuePage = lazy(() => import('./pages/dashboard/XometryQueuePage'));
 const RfqInboxPage = lazy(() => import('./pages/dashboard/RfqInboxPage'));
@@ -325,6 +326,7 @@ function AppContent() {
                   <Route path="/dashboard/seo" element={<SeoConsolePage />} />
                   <Route path="/dashboard/company-scanner" element={<CompanyScannerPage />} />
                   <Route path="/dashboard/tenders" element={<TenderMonitorPage />} />
+                  <Route path="/dashboard/radar" element={<RadarPage />} />
                   <Route path="/dashboard/funded-startups" element={<FundedStartupsPage />} />
                   <Route path="/dashboard/xometry" element={<XometryQueuePage />} />
                   <Route path="/dashboard/rfq-inbox" element={<RfqInboxPage />} />

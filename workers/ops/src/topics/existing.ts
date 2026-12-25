@@ -3,6 +3,7 @@
 import tools from '../../../../middleware/tools/i18n/en.json';
 import { TOOL_SLUGS, type ToolId } from '../../../../middleware/tools/slugs';
 import { readFlag } from '../agents/flags';
+import { studyGroups } from '../case-studies/articles';
 import { selectAll } from '../content/paged';
 import type { Db, Row } from '../db/postgrest';
 import type { OpsEnv } from '../env';
@@ -13,9 +14,11 @@ import type { SiteVectors } from '../site-index/vectors';
 /** Calculators count whether they are switched on or not: the page exists in the build. */
 export const TOOL_TITLES: readonly string[] = Object.entries(tools.tools as Record<string, { title: string; h1: string }>).flatMap(([id, t]) => [t.title, t.h1, (TOOL_SLUGS[id as ToolId]?.en ?? '').replace(/-/g, ' ')]).filter(Boolean);
 
-/** English articles (published and drafts) by title and slug, queued titles, earlier proposals, calculators. */
+/** English articles (published and drafts) by title and slug, queued titles, earlier proposals, calculators. Without case studies: these
+ *  titles go to a model, and a study's can name the customer. */
 export async function existingTitles(db: Db, o: { except_draft?: string } = {}): Promise<string[]> {
-  const articles = await selectAll<Row & { id: string; title: string; slug: string }>(db, 'articles', { columns: 'title,slug', filters: [['language', 'eq', 'en']] });
+  const studies = await studyGroups(db);
+  const articles = (await selectAll<Row & { id: string; translation_id: string | null; title: string; slug: string }>(db, 'articles', { columns: 'translation_id,title,slug', filters: [['language', 'eq', 'en']] })).filter((a) => !studies.has(a.translation_id ?? ''));
   const queued = await selectAll<Row & { id: string; title: string }>(db, 'article_titles', { columns: 'title' });
   const proposed = await selectAll<Row & { id: string; body: string }>(db, 'drafts', { columns: 'body', filters: [['channel', 'eq', 'article_topic']] });
   return [

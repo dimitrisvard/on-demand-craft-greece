@@ -44,6 +44,8 @@ export const NOTICE_TYPES = [
   'order_update',
   /** A rating of three or fewer, and what the customer wrote with it. */
   'low_rating',
+  /** A customer agreed to a case study, declined it or took his consent back. */
+  'case_study_answer',
   'stock_notice',
   /** A daily run limit or the monthly AI cost cap. */
   'ai_limit',
@@ -117,6 +119,7 @@ export const NOTIFY_RULES = {
   forward_confirmation: { route: 'instant', label: 'Forwarding confirmations', path: P.inbox },
   order_update: { route: 'digest', label: 'Order updates', path: P.orders },
   low_rating: { route: 'instant', breaks_quiet: true, label: 'Low ratings', path: P.orders },
+  case_study_answer: { route: 'digest', label: 'Answers about case studies', path: P.orders },
   stock_notice: { route: 'digest', label: 'Stock notices', path: P.stock },
   ai_limit: { route: 'digest', label: 'AI limits reached', path: P.approvals },
   settings_check: { route: 'digest', label: 'Switches out of step', path: P.approvals },

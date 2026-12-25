@@ -5,7 +5,8 @@
 //   settings        agent.outreach off -> 'skipped' (flag_off); what is missing -> refused
 //   mailbox         connection and permission; a refusal ends the run
 //   due, follow-<n> companies whose mail is seven days old: closed, or one follow-up draft (outreach/write.ts)
-//   candidates      stored companies in the allowed countries (outreach/candidates.ts)
+//   candidates      what the radar picked, when agent.lead_radar is on (radar/store.ts), then stored companies in the
+//                   allowed countries (outreach/candidates.ts)
 //   check           look-ups of company data, capped
 //   draft-<n>       re-reads the flag and the monthly cap; research, wording, draft, card
 //   close-run
@@ -35,6 +36,8 @@ import { DAILY_HARD_LIMIT, dailyLimit, firstDraftsToday } from '../outreach/limi
 import { openMailbox, type MailboxState } from '../outreach/mailbox';
 import { OPENING_PROMPT } from '../outreach/text';
 import { closeLeftovers, draftFirstMail, dueProspects, followUp, type FirstResult, type FollowOutcome } from '../outreach/write';
+import { RADAR_FLAG, radarSources } from '../radar/settings';
+import { radarCandidates } from '../radar/store';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import { scraperDeps, type ScraperDeps } from '../scrapers/context';
@@ -205,8 +208,16 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
     const room = stop ? 0 : await run('room', DB, async () => Math.max(0, s.max_per_day - (await firstDraftsToday(db, ports.clock.now()))));
     let checked: Checked = { list: [], lookups: 0, provider: 'not_needed' };
     let inCountries = 0;
+    let fromRadar = 0;
     if (room > 0) {
-      const stored = await run('candidates', DB, () => storedCandidates(db, limits, ports.clock.now()));
+      const stored = await run('candidates', DB, async () => {
+        const now = ports.clock.now();
+        const s1 = await storedCandidates(db, limits, now);
+        const radar = await radarCandidates(db, { sources: radarSources(await readFlag(env, RADAR_FLAG, tenant)), limits, now });
+        const picked = new Set(radar.flatMap((c) => [c.domain, c.lead_id]));
+        return { ...s1, list: [...radar, ...s1.list.filter((c) => !picked.has(c.domain) && !picked.has(c.lead_id))], radar: radar.length };
+      });
+      fromRadar = stored.radar;
       inCountries = stored.in_countries;
       checked = await run('check', WORK, () => checkCandidates(stored, limits, {
         wanted: room * TRIES_PER_DRAFT, max_lookups: s.max_lookups, lookup: (domain) => lookupCompany(env, { db, fetch: d.fetch, now: () => ports.clock.now() }, { domain, purpose: 'prospecting' }),
@@ -237,7 +248,7 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
 
     await run('close-run', DB, () => closeRun(db, runId, {
       status: 'succeeded',
-      output: { state: 'ok', date: p.date, countries: s.countries, excluded: s.excluded.length, in_countries: inCountries, fitting: checked.list.length, lookups: checked.lookups, provider: checked.provider, first, follow, ...(stop ? { stopped: stop } : {}) },
+      output: { state: 'ok', date: p.date, countries: s.countries, excluded: s.excluded.length, in_countries: inCountries, ...(fromRadar ? { radar: fromRadar } : {}), fitting: checked.list.length, lookups: checked.lookups, provider: checked.provider, first, follow, ...(stop ? { stopped: stop } : {}) },
     }, acc));
     console.log(formatLogLine(LOG_PREFIX, 'outreach done', { date: p.date, drafted: first.drafted ?? 0, follow_ups: follow.drafted ?? 0, provider: checked.provider }));
     return { outcome: 'done', run_id: runId, state: 'ok' };

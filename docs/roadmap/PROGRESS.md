@@ -36,12 +36,14 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | 25 Dec, ops `630cd593` |
-| 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | |
+| 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
+| 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | 25 Dec, ops `0a3d65fd` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
+| 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
-| 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | |
+| 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -379,6 +381,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   published articles use and masks the rest. Questions of callers (WP 5.1) are source `call` in `topics/inputs.ts`.
 - **Is there an article about it already?** `duplicateOf(title, existingTitles)` (`topics/duplicates.ts`, `topics/existing.ts`): articles, queued and proposed titles, calculators.
 
+- **Case studies (WP 7.4):** `workers/ops/src/case-studies/`. A job that picks articles leaves out `studyGroups(db)` (`articles.ts`): the consent covers our
+  website only. `questionRecently(db, email, now)` and `quoteQuestionRecently` (`eligible.ts`) tell whether an address was asked
+  within a day: every other mail that asks a customer for something should check it. An approved text = rows in `case_study_texts` through a data
+  migration (`docs/roadmap/drafts/case-study-consent.md`). A photo of a customer: `storeChecked()` in `workers/shared/src/storage/checked-upload.ts` (both Workers).
+- **Take a case study offline (staff):** the order page in the dashboard, block "Case study", **Withdraw consent**. One action, also while the
+  switch is off: a `consents` row with `granted: false`, every study of this address, the article in all languages back to draft, photo files
+  deleted, caches and sitemap renewed. The next run of the dispatcher repairs an interrupted one and a translation that arrives later. The customer has the
+  same button on his answer page. Browsers may keep a photo for up to one hour.
 - **First mail to a company that does not know us** (WP 6.2; WP 10.2 must use the same): `reserveFirstDraft(db, row, { max, now })` in
   `workers/ops/src/outreach/limit.ts` is the one daily limit for all sources (10, in code) and the claim of the company. Before it
   `loadSuppression(db)` and `blocks(s, company)` (`outreach/suppression.ts`), read again right before the draft. Countries:
@@ -388,6 +398,16 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   true })` in `drafts/index.ts`; it starts at "Open in Gmail". Button words of a channel: `hand_over` in `DRAFT_CHANNELS`.
 - **Text of a stranger's page:** `readPage(html, url)` (`outreach/page.ts`) gives main text, language and general address;
   `research()` fetches with robots, address rules and size limit. `openingProblem()` checks that a quote stands on the page.
+- **Radar: another source** (WP 10.3 grants and fairs, WP 10.8 design offices). A source is one key with an entry in three places: words of the
+  page in `RADAR_SOURCES` (`workers/shared/src/business/radar.ts`), `{ find, reason, sentence }` in `SOURCES`
+  (`workers/ops/src/radar/sources.ts`), and the key in the constant `RADAR_SOURCES` of `flags/registry.ts` (`value.sources`; a test compares them).
+  `find(fetch, { countries, from })` gives cleaned `Find` rows, never a person, an address or a company number; `sentence` gives the mail
+  sentence from `customer-messages.js` or null. Import, filters, look-ups, five a week over all sources (`pickOfWeek`), hand-over to the
+  shortlist and page are shared (`radar/store.ts`). A new reason to leave a company out: a code in `REASONS` (`business/radar.ts`). A source
+  that is no CPV list fills `what` in the languages it has; English is the fallback. Company names, towns, dates: `radar/clean.ts`;
+  person, trader, branch, own domain: `radar/rules.ts`.
+- **TED search service:** `TED_SEARCH_URL` and `CC3` in `lib/connectors/ted.js`; field facts at the top of `radar/ted-awards.ts` (which lists run in
+  parallel and which do not).
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
 ## Unflagged public changes
@@ -412,6 +432,8 @@ What visitors can see without a switch; newest last.
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 - WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
   their date. The page has a choice only for a quote that was approved with one.
+- WP 7.4: new addresses `/api/case-study/<signed link>`. They work only for links in a mail that goes out with `agent.case_studies` on;
+  anything else answers 404 with a short page. `/case-study-photos/<id>` answers a photo of a published study only, everything else as before.
 - WP 4.5: a request copied in the portal no longer takes the line "Minimum order surcharge" of the old quote along.
 - WP 6.2: a campaign or its follow-up that goes out through Resend (no Gmail account chosen, or a Resend account) reaches only subscribers
   whose newest row in `consents` says yes to marketing e-mail. The others are skipped (`no_consent` in the figures of the campaign).
@@ -419,8 +441,84 @@ What visitors can see without a switch; newest last.
   other mail are unchanged.
 - WP 7.3: a public read of all columns of a published article also answers `published_at` (empty, or when a stored draft was published).
   No page shows it.
+- WP 10.2 (staff only, no visitor sees it): **the Tender Monitor gets tenders from TED again.** The search was refused (HTTP 400) and its two fallbacks
+  deliver nothing today, so for most countries nothing came from TED. Now every daily scan of a country with fewer than five tenders of its
+  own portal, and the EU-wide scan, stores up to 50 open calls of the last 14 days. More tenders on the page and more
+  "tender found" messages can follow: at most 3 a scan as before and **new: 10 a day (UTC) over all countries**, counted by the messages
+  (`tenders.alerted_at`). No model reads them.
 
 ## Entries
+
+### WP 10.2 and WP 7.4 landed after WP 7.1 and WP 5.1
+
+What holds only together:
+
+- **A case study is no article for other jobs:** the consent text covers our website only. `case-studies/articles.ts` (`studyGroups`, `isStudy`) keeps studies out of
+  social drafts and the social button (7.3), topics, known words and merge plans (7.1), links of generated articles, and `article_edit` cards (7.2; an old card is refused).
+- **A withdrawn study stays offline:** the hook of `articles` that holds unread drafts back (7.1) also holds a study whose consent was taken back. The editor and the
+  translation button say why; a translation that was under way is skipped.
+- **Withdrawal, complete:** article, translations and photos as before; now also the entries of the search index of the website assistant (3.1, at once instead of
+  the next night) and drafts about the article that wait for a tap. The sweep repeats what failed or arrived later. The repair of translations (7.6) reads published articles only.
+- **The fact check of 7.1 does not read a study:** `case-studies/check.ts` compares it with the facts of the order. It gets a `published_at` like every article.
+- **One question a day:** a rating (7.5), a case study (7.4) and the question after a lost quote (2.3) never reach the same address within a day. The last one waits as a
+  card then (`other_question_today` when it is approved too early). Cold mail (6.2) leaves out every customer anyway.
+- **Tender messages** follow the notification rules of 1.4 (`tender_found`); the radar itself only reports a failed run. **Times (UTC):** radar Mondays 04:50, before outreach (05:20).
+- **Checked upload** lives once, in `workers/shared/src/storage/checked-upload.ts`; the drawing check (10.1) and the sketches (2.6) use it through the site's file.
+- **Test made steady:** `article-additions.test.tsx` failed when reading the text files took longer than the two seconds an article waits for its lines. The page was right; the test now takes the limit out.
+- **Owner steps** are C35 (10.2) and C36 (7.4). **Migrations** follow those of WP 5.1. **Deploy:** pending; ops first, then site.
+
+### WP 10.2 Contract-winner radar
+
+- **Changed:** Workflow `lead-radar`, Mondays 04:50 UTC. Reads award notices of TED (goods; machinery, vehicles, medical and laboratory devices), keeps the
+  winners in the countries of "Drafts to new companies" and puts the best five a week on the shortlist of WP 6.2. Page **Radar**
+  (`/dashboard/radar`, staff, shown with the growth tools) with filters by source and country, reasons and the source credit.
+- **It writes to nobody:** no mailbox, model or mail port in its code (`test/radar/run.test.ts`, `test/outreach/no-send.test.ts`). `outreach` takes the
+  picked companies first, with its own suppression, country and size functions and its one daily limit. Reason on the card and one
+  sentence in the mail (14 languages) come from code: name of the goods from the EU's official list, town, date. The title written by the buyer
+  is cleaned, shown on the page only, and never reaches the model or a mail.
+- **Winners only:** `winner-name`; other facts only where the lists run in parallel. Names that can be a person's are dropped before anything is
+  stored; no address or company number is stored. Left out by rule, with the reason on the page: services, traders, sales
+  branches, no website that goes with the name. Such word lists make mistakes in both directions.
+- **Headcount must be known** (company data of WP 6.4 or the lead list): the size in a notice is no proof, Siemens and Thermo Fisher stand there as
+  "sme". So the radar picks next to nobody while `agent.enrichment` is off; companies wait 30 days, and "Needs you" says it.
+- **Lead list:** matched by name and country; a domain is taken from it only when it is one company. For WP 6.2 too: closed, contacted and
+  written-to companies are now also recognised by name, so another domain of the same company gets no second mail.
+- **Repaired:** `lib/connectors/ted.js` (request, fields, dates, values in other currencies no longer taken for euro); news feed kept as fallback, but
+  TED answers it with an empty bot check from here. Bounds, and one notice = one row between country and EU scan: see Unflagged public changes.
+- **Flags:** `agent.lead_radar`, off, `value.sources` = `["ted_awards"]`; no AI cost. "Needs you" of the weekly report says when it has no country.
+- **Migrations:** three: table `radar_companies` (deleted after 180 days), the flag row, column `tenders.alerted_at`. Additive. **Deploy:** pending; microns-ops first, then the site.
+- **Checked:** TED service live on 25 Dec 2026, read only (field list, 162 award notices, repaired monitor search for eight countries); recorded
+  notices of French, Finnish, Swedish, German and Belgian buyers as fixtures, without personal data; type checks; tests of data, flags, jobs, outreach,
+  dashboard. Page in a browser at 390 and 1280 px with made-up rows: `wp-10-2-radar-390.png`.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs, menu entries; the list of database calls (`server-call-shapes.json`).
+- **Not passed here:** the end-to-end test of `scripts/phase7/test/import-plan.test.mjs` ran into its limit of 300 s on the busy build machine (the other
+  14 pass). All migrations went through local wrangler on their own.
+- **Not checked:** a real weekly run, the sentence by native speakers, TED's legal notice itself (reuse with credit is taken from a search summary).
+- **Owner:** C35 in `docs/rebuild/OWNER-TASKS.md`; one row and one sentence more in `docs/roadmap/drafts/outreach.md`.
+
+### WP 7.4 Case studies
+
+- **Who:** `value.days` after the delivery (looked at for 45 days), once per order, at most 5 open cards. Never: cancelled, NDA with the request, three stars or fewer,
+  a mail that came back or was reported, objection or unsubscribed, asked before without a yes. A mail of the customer nobody has dealt with: the question waits.
+  There is no table of complaints or returns, so the card names mails since the delivery and staff can press "Do not ask this customer".
+- **Rating first:** the request for a rating (WP 7.5) always goes first; the question waits until it is sent for a day, skipped or refused. Both
+  sides check again at the moment of sending, by address, so two orders of one customer do not collide either.
+- **Card 1** sends the mail in the customer's language (existing draft and sender path). Its link opens an answer page: no login, `noindex`, signed for this one study, 90 days for the yes,
+  no end for taking it back; opening writes nothing. Ticks: name, logo, photos, quantity, time to delivery; none = anonymous.
+- **Consent:** purpose `case_study`, version with language, scope in `source` (`case_study_page:name.photos`). A mail in free text changes nothing: a person
+  records it on the order page (`case_study_staff:...`). The system places no logo, it only stores the permission.
+- **Photos:** two at most, 8 MB each, checked and without metadata, private until the study is published.
+- **Draft:** the model sees fixed words for material, process and (if allowed) quantity, in `<order_facts>`; never the name or the time. Code writes the list of
+  facts. Names, prices, other numbers, quotations, links and unconfirmed claims are refused, also in your edit. No photos: "Draft without photos" on the order page.
+- **Card 2** publishes `/en/blog/case-study-...` and queues the 13 translations; consent, NDA and order are read again before.
+- **Taking back:** all studies of the address are marked in one write, then taken offline one by one. The dispatcher repeats what was interrupted (one of several
+  studies, an erased order, a cache that was not emptied) and removes photos and translations that arrive within 14 days afterwards.
+- **Flag:** `agent.case_studies` off, no value, cap 5 USD a month; it refuses without days and a stored English text. The weekly report lists its cost and open cards like the others.
+- **Migrations:** two (three tables; the flag row). **Deploy:** pending; microns-ops first, then the site.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, functions, hooks and senders; policy matrix.
+- **Checked:** the whole way over the real schema with a stubbed model and mailer; in Chromium at 390 px the answer pages in 13 languages (Norwegian not) with the draft text and a posted form
+  against a local stand-in server, and the order block with stubbed answers (`screenshots/wp-7-4-answer-page-390.png`, `wp-7-4-order-panel-390.png`).
+- **Not checked:** a real mail, a real model text, a published study in a browser, translations by native speakers. **Owner:** C36.
 
 ### WP 7.1 and WP 5.1 landed after WP 6.3
 
@@ -437,7 +535,7 @@ What holds only together:
 - **Times (UTC):** topics Mondays 06:10, between directories (05:50) and the weekly report (06:30); the merge list on the 3rd at 05:20 shares its minute with
   outreach on weekdays, which is a workflow of its own.
 - **Deploy with the switch off:** migration tag `v3` belongs to `PhoneCall` alone; no new secret, host or route is needed. Two lines in `wrangler.jsonc` follow with the number.
-- **Owner steps** are C33 (7.1) and C34 (5.1). **Migrations** follow those of WP 6.3. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C33 (7.1) and C34 (5.1). **Migrations** follow those of WP 6.3. **Deploy:** 25 Dec, ops `0a3d65fd`, site `8d04d7a7-e488-49c1-898f-8a3299cb816b`; ops first, then site.
 
 ### WP 7.1 Content engine: topics from real questions, fact check
 
@@ -461,7 +559,7 @@ What holds only together:
 - **With `fact_check` on** the writer gets a new prompt version: numbers only from the material values handed over; the released prompts are untouched.
 - **Merge list** (3rd of each month, 05:20 UTC, no AI): up to five pairs of weak articles with the redirects per language, as a card to hand over; pairs that do not fit on it come next month. Nothing is redirected.
 - **Differs from the plan:** unproven numbers are marked and block instead of being removed; figures from quotes are never used, so the rule of five quotes has no case yet.
-- **Migrations:** two, the table `article_reviews` and the three values. **Deploy:** pending; ops first (table, function, jobs), then site.
+- **Migrations:** two, the table `article_reviews` and the three values. **Deploy:** 25 Dec, ops `0a3d65fd`, site `8d04d7a7-e488-49c1-898f-8a3299cb816b`; ops first (table, function, jobs), then site.
 - **Checked:** the real schema with scripted model answers: privacy of the inputs incl. Greek, duplicates, approval, every failure of the check, all ways to publish, the daily run
   and the button with the values off and on; frontend tests; browser at 390 and 1280 px with a stubbed backend.
 - **Tests changed on purpose:** counts of tables, revisions, jobs, prompts, functions and draft channels. Two counts of flag rows were left over from joining WP 6.1 and WP 3.3.
@@ -480,7 +578,7 @@ What holds only together:
   questions. A call over the hour's limit is a missed call in the inbox (at most 60 an hour) and counts for its number; one Telegram message per hour, digest on or off. 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
 - **After the call:** RFQ inbox, block "Phone calls"; lead `phone`; Telegram with a shortened number only. Recording 30 days, notes and row 180 (D-6), deleted by the 10-minute job.
 - **Flag:** `agent.voice`, off; also refuses to go on without the id of the approved opening sentence. While off, both addresses answer 404 and no object is made.
-- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** pending; ops first, then site.
+- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** 25 Dec, ops `0a3d65fd`, site `8d04d7a7-e488-49c1-898f-8a3299cb816b`; ops first, then site.
 - **Relied on** (read 24 December): Twilio
   [messages](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages), [ConversationRelay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay),
   [voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration), [signature](https://www.twilio.com/docs/usage/webhooks/webhooks-security) (also on the handshake; no time in it, so replay is stopped by
@@ -696,6 +794,7 @@ What holds only together:
 - **Not checked:** a real draft in Gmail, the link to a draft (`#drafts/<id>`, not documented by Google), real websites, real model texts, the
   sentences by native speakers. Five of the eight consent countries were read only in summaries, which is why they are left out.
 - **Owner:** C27 and C28 in `docs/rebuild/OWNER-TASKS.md`; privacy note in `docs/roadmap/drafts/outreach.md`.
+
 ### WP 10.4 landed after WP 6.1 and WP 3.3
 
 What holds only together:

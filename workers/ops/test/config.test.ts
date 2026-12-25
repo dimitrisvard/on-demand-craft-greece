@@ -129,6 +129,7 @@ const PHASE5_WORKFLOWS = [
   { name: 'ops-digest', binding: 'OPS_DIGEST', class_name: 'OpsDigestWorkflow' },
   { name: 'gsc-weekly', binding: 'GSC_WEEKLY', class_name: 'GscWeeklyWorkflow' },
   { name: 'outreach', binding: 'OUTREACH', class_name: 'OutreachWorkflow' },
+  { name: 'lead-radar', binding: 'LEAD_RADAR', class_name: 'LeadRadarWorkflow' },
 ];
 const PHASE5_DURABLE_OBJECTS = [
   { name: 'SENDER_LIMITER', class_name: 'SenderLimiter' },

@@ -400,9 +400,9 @@ export const RFQ_DRAFT_SWEEP: Readonly<SqlStatement> = Object.freeze({
   params: [],
 });
 
-/** Removes the drafted texts about orders (roadmap WP 4.4) that no longer exist; meta.order_id names the order. */
+/** Removes the drafted texts about orders (roadmap WP 4.4 and 7.4) that no longer exist; meta.order_id names the order. */
 export const ORDER_DRAFT_SWEEP: Readonly<SqlStatement> = Object.freeze({
-  sql: 'DELETE FROM "drafts" WHERE "channel" IN (\'order_update\', \'review_request\') AND json_extract("meta", \'$.order_id\') IS NOT NULL'
+  sql: 'DELETE FROM "drafts" WHERE "channel" IN (\'order_update\', \'review_request\', \'case_study_request\', \'case_study\') AND json_extract("meta", \'$.order_id\') IS NOT NULL'
     + ' AND NOT EXISTS (SELECT 1 FROM "orders" o WHERE o."id" = json_extract("drafts"."meta", \'$.order_id\'))',
   params: [],
 });
@@ -426,14 +426,15 @@ const rfqsHooks: TableHooks = {
 
 const articlesHooks: TableHooks = {
   // Roadmap WP 7.1: an article with an open review (article_reviews, released_at null) does not become 'published',
-  // whoever asks, and gets no published_at; every other status and every other column is written as asked. "id" is the article's: article_reviews
+  // whoever asks, and gets no published_at; neither does a case study whose consent was taken back (WP 7.4). Every other status and every other column is written as asked. "id" is the article's: article_reviews
   // has no column of that name.
   updateSet(patch, hc) {
     const none: Record<string, SetExpr> = {};
     if (!sets(patch, 'status')) return none;
     const status = newValue(schemaOf(hc), 'articles', patch, 'status');
     if (status.params[0] !== 'published') return none;
-    const held = q`"status" IS NOT 'published' AND EXISTS (SELECT 1 FROM "article_reviews" r WHERE r."article_id" = "id" AND r."released_at" IS NULL)`;
+    const held = q`"status" IS NOT 'published' AND EXISTS (SELECT 1 FROM "article_reviews" r WHERE r."article_id" = "id" AND r."released_at" IS NULL)
+      OR "status" IS NOT 'published' AND "translation_id" IN (SELECT s."translation_id" FROM "case_studies" s WHERE s."status" = 'withdrawn' AND s."translation_id" IS NOT NULL)`;
     const kept = (col: string): SetExpr => q`CASE WHEN ${held} THEN ${ident(col)} ELSE ${newValue(schemaOf(hc), 'articles', patch, col)} END`;
     // The date of a publication that did not happen is not written either.
     return { status: kept('status'), ...(sets(patch, 'published_at') ? { published_at: kept('published_at') } : {}) };
@@ -448,6 +449,8 @@ export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
   // Roadmap WP 2.5: what was accepted, and the wordings, can always be read again.
   nda_texts: { deny: { delete: '42501', truncate: '42501' } },
   nda_acceptances: { deny: { delete: '42501', truncate: '42501' } },
+  // Roadmap WP 7.4: the wording a customer agreed to.
+  case_study_texts: { deny: { delete: '42501', truncate: '42501' } },
   customers: customersHooks,
   feature_flags: featureFlagsHooks,
   marketing_events: marketingEventsHooks,
@@ -478,6 +481,7 @@ export const IMMUTABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = Ob
   // Append-only tables (roadmap WP 1.1): no column of a stored row ever changes.
   consents: Object.freeze(['id', 'email', 'purpose', 'granted', 'source', 'text_version', 'ip_country', 'created_at']),
   nda_texts: Object.freeze(['id', 'text_id', 'language', 'title', 'body', 'accept_label', 'approved_at', 'created_at']),
+  case_study_texts: Object.freeze(['id', 'text_id', 'language', 'title', 'body', 'accept_label', 'rights_label', 'approved_at', 'created_at']),
   nda_acceptances: Object.freeze(['id', 'consent_id', 'text_version', 'name', 'company', 'email', 'ip_country', 'accepted_at']),
   business_events: Object.freeze(['id', 'type', 'subject_type', 'subject_id', 'event_key', 'payload', 'created_at']),
 });

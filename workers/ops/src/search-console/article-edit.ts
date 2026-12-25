@@ -10,6 +10,7 @@
 //     place and changes nothing.
 
 import type { ParsedRoute } from '../../../../middleware/types';
+import { isStudy } from '../case-studies/articles';
 import { saveArticleFields, type StoredArticle } from '../content/article-store';
 import { fitMetaTitle } from '../content/meta-rules';
 import { pageCacheKeys, purgeSeoKeys } from '../content/seo-purge';
@@ -30,6 +31,7 @@ export const articleEditSender: DraftSender = {
       columns: 'id,language,slug,status,content,updated_at,meta_title,translation_id', filters: [['id', 'eq', change.article_id]],
     });
     if (!row || row.status !== 'published') return refused('article_changed');
+    if (await isStudy(db, row.translation_id)) return refused('case_study');
 
     const changeSet = `draft-${draft.id}`;
     let patch: Record<string, unknown> | null = null;

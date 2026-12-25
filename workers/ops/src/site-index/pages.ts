@@ -41,7 +41,7 @@ const isLang = (l: unknown): l is Lang => (LANGUAGES as readonly unknown[]).incl
 
 const renderers = () => import('./render');
 
-const articleKey = (r: Row): string => `a:${String(r.id)}`;
+export const articleKey = (r: Row): string => `a:${String(r.id)}`;
 const rowKey = (prefix: 's' | 'c', r: Row): string => `${prefix}:${String(r.slug)}:${String(r.language)}`;
 
 /** The static pages in a fixed order. */

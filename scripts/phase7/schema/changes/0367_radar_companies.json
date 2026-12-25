@@ -1,0 +1,209 @@
+{
+  "description": "Roadmap WP 10.2: companies with a public reason to write to them now (radar_companies).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "radar_companies",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 10.2",
+        "notes": [
+          "Companies that a public source names for a reason to write to them now (workers/ops/src/radar/; source ted_awards: winners of public contracts). One row per source reference and company. Companies only: no person, no e-mail address, no company number. what = the official name of the goods per language; title = the cleaned title of the notice, for the page only. status: new, filtered (status_reason says why), shortlisted, drafted, dropped. Read only for staff; rows are deleted 180 days after they were found by agent_retention_purge."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "source_ref",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "source_url",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "company_name",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "company_key",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "website",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "domain",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "what",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'{}'::jsonb"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "place",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "event_on",
+            "type": "date",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "published_on",
+            "type": "date",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "value_amount",
+            "type": "numeric",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "value_currency",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "size",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "company_lead_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "score",
+            "type": "integer",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'new'::text"
+          },
+          {
+            "name": "status_reason",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "shortlisted_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "radar_companies_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "radar_companies_source_source_ref_company_key_key",
+            "columns": [
+              "source",
+              "source_ref",
+              "company_key"
+            ]
+          }
+        ],
+        "foreign_keys": [],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "radar_companies",
+      "index": {
+        "name": "idx_radar_companies_status_created_at",
+        "unique": false,
+        "keys": [
+          "status",
+          "created_at"
+        ]
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "radar_companies",
+      "index": {
+        "name": "idx_radar_companies_created_at",
+        "unique": false,
+        "keys": [
+          "created_at"
+        ]
+      }
+    }
+  ]
+}

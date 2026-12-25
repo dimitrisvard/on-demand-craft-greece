@@ -74,7 +74,8 @@
 //   closing             a lost or expired quote gets one question, with four answer links (src/outcomes/), unless the
 //                       reason is known, the customer wants no further mail (said in a reply, or recorded in consents), or the request was ordered after all.
 //                       With value.follow_up_confirm, when a person was in contact with the customer, or when it was not the
-//                       customer who declined on the portal but the team that rejected the request, it waits for the
+//                       customer who declined on the portal but the team that rejected the request, or when a rating or
+//                       a case study was asked for within a day (one question a day, WP 7.4 and 7.5), it waits for the
 //                       owner's tap; with the flag off it is not sent. The outcome of the quote never depends on it
 // Business events (src/business/events.ts): record-send reports quote_sent, outcome-<tag> quote_won, quote_lost,
 // quote_expired or quote_counter_offer. They follow the step's own writes, never throw and never add a step.
@@ -169,6 +170,7 @@ import replyPrompt from '../agents/prompts/quote/classify_reply.v1.md';
 import replySchema from '../agents/prompts/quote/classify_reply.v1.schema.json';
 import replyPromptV2 from '../agents/prompts/quote/classify_reply.v2.md';
 import replySchemaV2 from '../agents/prompts/quote/classify_reply.v2.schema.json';
+import { questionRecently } from '../case-studies/eligible';
 
 registerPromptSource('quote.price_notes@v1', notesPrompt, notesSchema as Record<string, unknown>);
 registerPromptSource('quote.cover_email@v1', coverPrompt, coverSchema as Record<string, unknown>);
@@ -1364,6 +1366,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         if (!isMailAddress(email)) return 'no_recipient';
         if (await withdrawn(db, email)) return 'no_contact';
         if (inContact || flag.value.follow_up_confirm === true) return 'ask';
+        // One question a day: a rating or a case study was asked for within a day.
+        if (await questionRecently(db, email, ports.clock.now())) return 'ask';
         return row.outcome_reason === 'rfq_declined' && !(await declinedOnPortal(db, rfqId, row.sent_at)) ? 'ask' : 'send';
       });
       if (how === 'send') {

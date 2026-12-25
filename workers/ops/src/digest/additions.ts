@@ -26,7 +26,8 @@
 //                 the newest completed poll of the mail reader says that a Gmail account refuses its access;
 //                 the newest answer of Xometry to its reader is a refusal;
 //                 the newest Search Console report (WP 7.2) says that Google wants to be connected;
-//                 the newest run of the daily shortlist (WP 6.2) was refused by the mailbox or by a missing entry
+//                 the newest run of the daily shortlist (WP 6.2) was refused by the mailbox or by a missing entry;
+//                 the radar (WP 10.2) has no country to look in, or nobody to ask for the headcount of its companies
 //               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
@@ -249,6 +250,18 @@ async function googleRefused(db: Db): Promise<boolean> {
   return report?.state === 'not_connected' || report?.state === 'reconnect_needed';
 }
 
+/** What the newest run of the radar lacks. Without company data it picks nobody (radar/store.ts). */
+async function radarLacks(db: Db): Promise<string | null> {
+  const [run] = await db.select<Row>('agent_runs', {
+    columns: 'output', filters: [['agent', 'eq', 'lead_radar'], ['status', 'in', ['succeeded', 'skipped']]], order: [{ column: 'started_at', ascending: false }], limit: 1,
+  });
+  const o = (run?.output ?? {}) as { state?: unknown; size_open?: unknown; provider?: unknown };
+  if (o.state === 'no_countries') return 'Enter a country in the switch "Drafts to new companies": the radar for new companies finds nothing until then';
+  if (Number(o.size_open) > 0 && o.provider === 'off') return 'Switch on "Look up companies and score leads": the radar for new companies picks nobody whose headcount is not known';
+  if (Number(o.size_open) > 0 && o.provider === 'no_key') return 'Store the access key of the company data service in Settings, Integrations: the radar for new companies picks nobody whose headcount is not known';
+  return null;
+}
+
 /** Why the newest finished run of the daily shortlist made no drafts, when only a person can change it. */
 async function outreachRefused(db: Db): Promise<string | null> {
   const [run] = await db.select<Row>('agent_runs', {
@@ -274,6 +287,8 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
+  const radar = flags.on.has('agent.lead_radar') ? await radarLacks(db) : null;
+  if (radar) return { rule: 'blocked', text: radar, path: '/dashboard/settings' };
   const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
   if (outreach) return { rule: 'blocked', text: outreach, path: '/dashboard/settings' };
   const content = flags.values.get(CONTENT_FLAG);

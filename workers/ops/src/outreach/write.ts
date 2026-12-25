@@ -24,10 +24,11 @@ import type { OpsEnv } from '../env';
 import type { LlmMeta, LlmUsage, Ports } from '../ports/index';
 import type { ScraperDeps } from '../scrapers/context';
 import { CANDIDATE_SOURCE, type Candidate } from './candidates';
+import { radarOutcome, radarRow, radarSentence, RADAR_TABLE } from '../radar/store';
 import { reserveFirstDraft, suppressDomain } from './limit';
 import { gmailDraftUrl, MailboxError, type MailboxState, type OutreachMailbox } from './mailbox';
 import { research, type ResearchProblem } from './research';
-import { blocks, loadSuppression, type Block } from './suppression';
+import { blocks, leadDomain, loadSuppression, type Block } from './suppression';
 import { cleanName, firstBody, firstSubject, followUpMail, mailLanguage, writeOpening, type Sender } from './text';
 
 export const CHANNEL = 'outreach_email' as const;
@@ -75,7 +76,7 @@ const byDomain = async (db: Db, domain: string): Promise<Prospect | null> => (aw
 const patch = (db: Db, id: string, values: Record<string, unknown>) => db.update('outreach_prospects', values, { filters: [['id', 'eq', id]] });
 const after = (iso: string): number => Math.floor(Date.parse(iso) / 1000) - 60;
 
-async function finishFirst(d: WriteDeps, p: Prospect, english: string): Promise<void> {
+async function finishFirst(d: WriteDeps, p: Prospect, english: string, why: string | null): Promise<void> {
   const { env, ports } = d;
   const now = ports.clock.now();
   const mail = { from_name: d.sender.name, to: p.contact_email as string, subject: firstSubject(p.language, p.company_name), body: p.body as string };
@@ -90,6 +91,7 @@ async function finishFirst(d: WriteDeps, p: Prospect, english: string): Promise<
     target: `${p.company_name}, ${p.country}`, target_url: gmailDraftUrl(message), language: p.language,
     details: [
       { label: 'Website', value: p.domain },
+      ...(why ? [{ label: 'Why now', value: `${p.company_name} ${why}`.slice(0, 600), of_text: true as const }] : []),
       // Both are words of the mail: shown, but never stored in agent_runs.
       ...(p.quote ? [{ label: 'From their page', value: p.quote, of_text: true as const }] : []),
       ...(english ? [{ label: 'In English', value: english.slice(0, 600), of_text: true as const }] : []),
@@ -100,23 +102,33 @@ async function finishFirst(d: WriteDeps, p: Prospect, english: string): Promise<
 }
 
 export async function draftFirstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<FirstResult> {
+  const r = await firstMail(d, c, meta);
+  if (c.radar_id) await radarOutcome(d.ports.db, c.radar_id, r.outcome);
+  return r;
+}
+
+async function firstMail(d: WriteDeps, c: Candidate, meta: LlmMeta): Promise<FirstResult> {
   const { ports } = d;
   const db = ports.db;
   const usage: LlmUsage[] = [];
   const done = (outcome: FirstOutcome, problem?: string): FirstResult => ({ outcome, usage, ...(problem ? { problem } : {}) });
   try {
+    const radar = c.radar_id ? await radarRow(db, c.radar_id) : null;
+    if (c.radar_id && !radar) return done('gone');
     const mine = await byDomain(db, c.domain);
     if (mine) {
       if (mine.run_id !== d.run_id || !['reserved', 'drafted'].includes(mine.status)) return done('known');
-      await finishFirst(d, mine, '');
+      await finishFirst(d, mine, '', radar?.reason ?? null);
       return done('drafted');
     }
-    const [lead] = await db.select<Row>('company_leads', { columns: 'id,company_name,website_url,outreach_status', filters: [['id', 'eq', c.lead_id]], limit: 1 });
+    const [lead] = radar
+      ? [{ company_name: radar.company_name, website_url: radar.website } as Row]
+      : await db.select<Row>('company_leads', { columns: 'id,company_name,website_url,outreach_status', filters: [['id', 'eq', String(c.lead_id)]], limit: 1 });
     if (!lead) return done('gone');
     const now = ports.clock.now();
     const id = crypto.randomUUID();
     const name = cleanName(lead.company_name);
-    const base = { id, domain: c.domain, source: CANDIDATE_SOURCE, source_id: c.lead_id, company_name: name ?? c.domain, country: c.country, language: 'en', score: c.score, run_id: d.run_id };
+    const base = { id, domain: c.domain, source: radar ? RADAR_TABLE : CANDIDATE_SOURCE, source_id: radar ? radar.id : c.lead_id, company_name: name ?? c.domain, country: c.country, language: 'en', score: c.score, run_id: d.run_id };
     const skip = async (outcome: FirstOutcome, problem?: string): Promise<FirstResult> => {
       try {
         await db.insert('outreach_prospects', { ...base, status: 'skipped', closed_reason: outcome, closed_at: now.toISOString(), created_at: now.toISOString() });
@@ -126,7 +138,10 @@ export async function draftFirstMail(d: WriteDeps, c: Candidate, meta: LlmMeta):
       return done(outcome, problem);
     };
     if (!name) return await skip('no_name');
-    const before = blocks(await loadSuppression(db), { domain: c.domain, company_name: name });
+    // The company of the lead list that the radar matched: it can be closed there under another domain.
+    const [matched] = radar?.company_lead_id ? await db.select<Row>('company_leads', { columns: 'id,website_url,email', filters: [['id', 'eq', radar.company_lead_id]], limit: 1 }) : [];
+    const who = { domain: c.domain, other_domain: matched ? leadDomain(matched) : null, company_name: name };
+    const before = blocks(await loadSuppression(db), who);
     if (before) return done(before);
 
     const site = await research(d.env, d.scraper, { domain: c.domain, website: typeof lead.website_url === 'string' ? lead.website_url : null });
@@ -137,16 +152,16 @@ export async function draftFirstMail(d: WriteDeps, c: Candidate, meta: LlmMeta):
     if (!words.ok) return words.code === 'unavailable' ? done('unavailable') : await skip('not_usable', words.problem);
 
     // Again with the address, right before the draft: reading and wording took time.
-    const late = blocks(await loadSuppression(db), { domain: c.domain, company_name: name, email: site.email });
+    const late = blocks(await loadSuppression(db), { ...who, email: site.email });
     if (late) return done(late);
-    const body = firstBody(language, { domain: c.domain, opening: words.opening }, d.sender);
+    const body = firstBody(language, { domain: c.domain, opening: words.opening, why: radar ? radarSentence(radar, language) : null }, d.sender);
     const row = { ...base, language, contact_email: site.email, contact_url: site.contact_url.slice(0, 1000), page_url: site.page_url.slice(0, 1000), quote: words.quote, body, sender_account_id: d.mailbox.account_id };
     const place = await reserveFirstDraft(db, row, { max: d.max_per_day, now });
     if (place !== 'reserved') return done(place);
     const stored = await byDomain(db, c.domain);
     if (!stored) throw new Error('prospect not stored');
     // The row is new, so there cannot be a draft of ours yet.
-    await finishFirst(d, { ...stored, status: 'new' }, words.english);
+    await finishFirst(d, { ...stored, status: 'new' }, words.english, radar?.reason ?? null);
     return done('drafted');
   } catch (e) {
     if (!(e instanceof MailboxError)) throw e;
@@ -197,7 +212,10 @@ export async function followUp(d: Pick<WriteDeps, 'env' | 'ports' | 'sender' | '
     await patch(db, p.id, { follow_up_at: new Date(now.getTime() + DAY_MS - 3_600_000).toISOString() });
     return 'later';
   };
-  const lead = (status: string) => (p.source === CANDIDATE_SOURCE && p.source_id ? db.update('company_leads', { outreach_status: status }, { filters: [['id', 'eq', String(p.source_id)], ['outreach_status', 'in', ['new', 'email_found', 'contacted']]] }) : Promise.resolve([]));
+  const lead = async (status: string): Promise<void> => {
+    const id = p.source === CANDIDATE_SOURCE ? p.source_id : p.source === RADAR_TABLE && p.source_id ? (await radarRow(db, String(p.source_id)))?.company_lead_id : null;
+    if (id) await db.update('company_leads', { outreach_status: status }, { filters: [['id', 'eq', String(id)], ['outreach_status', 'in', ['new', 'email_found', 'contacted']]] });
+  };
   const mailbox = await o.open(p.sender_account_id);
   if (typeof mailbox === 'string') return refused(mailbox);
   try {

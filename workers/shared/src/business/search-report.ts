@@ -67,6 +67,7 @@ export const PROPOSAL_NOTES: Readonly<Record<string, string>> = Object.freeze({
   recent: 'Had a proposal in the last 8 weeks',
   not_an_article: 'Not an article',
   not_found: 'Not a published article',
+  case_study: 'Case study: the text is the one the customer agreed to',
   no_query: 'No search on positions 8 to 20 was shown often enough',
   no_place: 'No heading fits the search',
   limit: 'More pages than proposals a week',

@@ -40,6 +40,7 @@ interface World {
   digest: FakeWorkflow;
   search: FakeWorkflow;
   outreach: FakeWorkflow;
+  radar: FakeWorkflow;
   memo: Set<string>;
 }
 
@@ -51,6 +52,7 @@ function world(vars: Partial<OpsEnv> = {}): World {
   const digest = new FakeWorkflow();
   const search = new FakeWorkflow();
   const outreach = new FakeWorkflow();
+  const radar = new FakeWorkflow();
   const env = opsEnv({
     ...agentBindings({ FLAGS: kv as unknown as KVNamespace }),
     SCRAPES: scrapes as unknown as OpsEnv['SCRAPES'],
@@ -58,10 +60,11 @@ function world(vars: Partial<OpsEnv> = {}): World {
     SITEMAP: sitemap as unknown as OpsEnv['SITEMAP'],
     GSC_WEEKLY: search as unknown as OpsEnv['GSC_WEEKLY'],
     OUTREACH: outreach as unknown as OpsEnv['OUTREACH'],
+    LEAD_RADAR: radar as unknown as OpsEnv['LEAD_RADAR'],
     OPS_DIGEST: digest as unknown as OpsEnv['OPS_DIGEST'],
     ...vars,
   });
-  return { env, ports: agentPorts(), kv, scrapes, content, sitemap, digest, search, outreach, memo: new Set() };
+  return { env, ports: agentPorts(), kv, scrapes, content, sitemap, digest, search, outreach, radar, memo: new Set() };
 }
 
 function setFlag(w: World, key: string, enabled: boolean, value: Record<string, unknown> = {}, mode: AgentFlag['mode'] = 'assist'): void {
@@ -255,6 +258,14 @@ describe('workflow jobs', () => {
     setFlag(w, 'agent.outreach', true);
     expect(await active(tick(w, t(5, 20)))).toEqual([{ job: 'outreach', slot: '2026-10-05T05:20Z', outcome: 'created' }]);
     expect(w.outreach.created).toEqual([{ id: 'outreach-2026-10-05', params: { date: '2026-10-05', trigger: 'cron' } }]);
+  });
+
+  it('lead-radar on Monday at 04:50, before outreach, one instance a week (roadmap WP 10.2)', async () => {
+    const w = world();
+    expect((await tick(w, t(4, 50))).fired.find((f) => f.job === 'lead-radar')?.outcome).toBe('flag_off');
+    setFlag(w, 'agent.lead_radar', true);
+    expect(await active(tick(w, t(4, 50)))).toEqual([{ job: 'lead-radar', slot: '2026-10-05T04:50Z', outcome: 'created' }]);
+    expect(w.radar.created).toEqual([{ id: 'lead-radar-2026-W41', params: { iso_week: '2026-W41', trigger: 'cron' } }]);
   });
 
   it('gsc-weekly on Monday 05:30, before the digest (roadmap WP 7.2)', async () => {

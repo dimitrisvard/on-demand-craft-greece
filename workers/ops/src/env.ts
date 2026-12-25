@@ -89,6 +89,7 @@ export interface OpsEnv {
   SITE_INDEXER?: Workflow<SiteIndexParams>;              // workflow "site-index" (roadmap WP 3.1)
   GSC_WEEKLY?: Workflow<GscWeeklyParams>;                // workflow "gsc-weekly" (roadmap WP 7.2)
   OUTREACH?: Workflow<OutreachParams>;                   // workflow "outreach" (roadmap WP 6.2)
+  LEAD_RADAR?: Workflow<LeadRadarParams>;                // workflow "lead-radar" (roadmap WP 10.2)
   PROVIDER_CHECK?: Workflow<unknown>;                    // workflow "provider-check" (roadmap WP 0, started by hand)
   SITE_ALERT?: Workflow<unknown>;                        // workflow "site-alert" (roadmap WP 1.6, started by the deploy)
   SENDER_LIMITER?: DurableObjectNamespace<SenderLimiter>;
@@ -163,6 +164,13 @@ export interface OpsDigestParams {
 /** Parameters of the Workflow "gsc-weekly" (instance gsc-weekly-<YYYY>-W<ww>). */
 export interface GscWeeklyParams {
   /** YYYY-Www of the Monday it runs on */
+  iso_week: string;
+  trigger: 'cron' | 'manual';
+}
+
+/** Parameters of the Workflow "lead-radar" (instance lead-radar-<iso week>). */
+export interface LeadRadarParams {
+  /** YYYY-Www */
   iso_week: string;
   trigger: 'cron' | 'manual';
 }

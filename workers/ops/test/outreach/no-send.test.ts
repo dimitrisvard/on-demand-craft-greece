@@ -11,7 +11,7 @@ import { GMAIL_WRITES, OutreachMailbox } from '../../src/outreach/mailbox';
 import { lead, outreachHarness, type Harness } from './harness';
 
 const SRC = resolve(import.meta.dirname, '../../src');
-const files = [...readdirSync(join(SRC, 'outreach')).map((f) => join(SRC, 'outreach', f)), join(SRC, 'workflows/outreach.ts')];
+const files = [...['outreach', 'radar'].flatMap((d) => readdirSync(join(SRC, d)).map((f) => join(SRC, d, f))), join(SRC, 'workflows/outreach.ts'), join(SRC, 'workflows/lead-radar.ts')];
 const code = (f: string) => readFileSync(f, 'utf8').replace(/^\s*(?:\/\/|\/?\*).*$/gm, '');
 
 describe('source', () => {

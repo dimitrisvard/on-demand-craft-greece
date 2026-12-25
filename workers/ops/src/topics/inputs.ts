@@ -17,6 +17,7 @@
 import { customerNames } from '../../../shared/src/business/partner-cost';
 import { missingTopic } from '../../../shared/src/business/chat-outcome';
 import { formatLogLine } from '../../../shared/src/http/log';
+import { studyGroups } from '../case-studies/articles';
 import { errorCode } from '../content/flag';
 import type { Db, Row } from '../db/postgrest';
 import { LOG_PREFIX } from '../env';
@@ -53,12 +54,14 @@ function mayBeTopic(question: string): boolean {
 /** Newest articles per language whose words count as known. */
 const VOCABULARY_ARTICLES = 12;
 
-/** The words of our newest articles in these languages, and of every title. */
+/** The words of our newest articles in these languages, and of every title. Not those of case studies: a customer's
+ *  name is no known word. */
 export async function ownVocabulary(db: Db, titles: readonly string[], languages: Iterable<string>): Promise<Set<string>> {
   const texts = [...titles];
+  const studies = await studyGroups(db);
   for (const language of new Set(['en', ...languages])) {
-    const rows = await db.select<Row & { title: string; content: string | null }>('articles', { columns: 'title,content', filters: [['language', 'eq', language], ['status', 'eq', 'published']], order: [{ column: 'created_at', ascending: false }], limit: VOCABULARY_ARTICLES });
-    for (const r of rows) texts.push(r.title, r.content ?? '');
+    const rows = await db.select<Row & { translation_id: string | null; title: string; content: string | null }>('articles', { columns: 'translation_id,title,content', filters: [['language', 'eq', language], ['status', 'eq', 'published']], order: [{ column: 'created_at', ascending: false }], limit: VOCABULARY_ARTICLES * 2 });
+    for (const r of rows.filter((a) => !studies.has(a.translation_id ?? '')).slice(0, VOCABULARY_ARTICLES)) texts.push(r.title, r.content ?? '');
   }
   return vocabularyOf(texts);
 }
