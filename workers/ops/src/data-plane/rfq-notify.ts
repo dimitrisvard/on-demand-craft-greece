@@ -123,7 +123,8 @@ export function partsOf(raw: unknown): RfqForMail['parts'] {
     const ov = part.original_values && typeof part.original_values === 'object' ? (part.original_values as Record<string, unknown>) : {};
     const material = [str(ov.materialLabel) ?? str(ov.material), str(ov.materialSubtypeLabel)].filter(Boolean).join(' ');
     const files = Array.isArray(ov.files) ? ov.files.filter((f): f is string => typeof f === 'string') : [];
-    const qty = typeof part.quantity === 'number' ? part.quantity : Number(part.quantity);
+    // Number(null) and Number('') are 0: a quantity nobody gave must stay unknown.
+    const qty = part.quantity === null || part.quantity === undefined || part.quantity === '' ? NaN : Number(part.quantity);
     return {
       name: str(part.product_name) ?? str(part.name) ?? `Part ${i + 1}`,
       quantity: Number.isFinite(qty) ? qty : null,

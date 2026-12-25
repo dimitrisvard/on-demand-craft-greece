@@ -12,6 +12,8 @@
 //   - Machine and note are free text of a visitor: control characters out, cut, shown as text; a model sees them only in
 //     the delimited block every reader of requests already uses.
 //   - The part carries original_values.source = REPLACEMENT_SOURCE; the ordinary form cannot set it (withoutSource()).
+//   - A copy of the request (customer portal) carries the mark but has no row of answers: the safety answer is unknown
+//     there, so it needs a person. An edit of the part in the portal keeps the mark (keepSource()).
 
 export const REPLACEMENT_FLAG = 'site.replacement_parts';
 export const REPLACEMENT_SOURCE = 'replacement_part';
@@ -101,6 +103,21 @@ export function replacementPart(r: Replacement, o: { id: string; language: strin
 export const needsPerson = (safety: unknown): boolean => safety !== 'no';
 
 export const isReplacementPart = (part: unknown): boolean => isRec(part) && isRec(part.original_values) && part.original_values.source === REPLACEMENT_SOURCE;
+
+/** Is a part of this page among a stored parts_details value? Text that cannot be read counts when it names the mark. */
+export function hasReplacementPart(parts: unknown): boolean {
+  if (typeof parts === 'string') {
+    try {
+      return hasReplacementPart(JSON.parse(parts) ?? []);
+    } catch {
+      return parts.includes(REPLACEMENT_SOURCE);
+    }
+  }
+  return Array.isArray(parts) && parts.some(isReplacementPart);
+}
+
+/** New original_values of an edited part, with the mark of the old one. */
+export const keepSource = <T extends object>(old: unknown, values: T): T => (isReplacementPart(old) ? { ...values, source: REPLACEMENT_SOURCE } : values);
 
 /** The parts of an ordinary payload without the mark of this page. */
 export function withoutSource(parts: unknown): unknown {

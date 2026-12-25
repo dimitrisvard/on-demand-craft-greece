@@ -392,7 +392,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - Consent for work that is repeated later: `readConsent()` (`business/records.ts`) throws when it cannot read, `hasConsent()` says no.
 
 - **A request that no agent may work on** (WP 10.7): `personOnly(db, rfqIds)` / `isPersonOnly(db, rfqId)` in `workers/ops/src/business/replacement.ts`,
-  true for a replacement part whose failure can hurt somebody ("yes" or "not sure"). It throws when it cannot read. Every new path that suggests, asks,
+  true for a replacement part whose failure can hurt somebody ("yes" or "not sure") and for a copied one without an answer. It throws when it cannot read. Every new path that suggests, asks,
   prices or quotes by itself must call it first. Marks and answers of such a request: `workers/shared/src/business/replacement-part.ts`.
 
 ## Unflagged public changes
@@ -438,6 +438,8 @@ What visitors can see without a switch; newest last.
 - **Safety "yes" or "not sure":** mark "Needs a drawing and a person's check". Blocked on the server: reading of the files (queue and consumer), drafted questions, the
   quote agent (start and run) and taking a partner's cost into a quote. When the answer cannot be read, nothing runs. There is no button that lifts the block:
   staff quote by hand. "Ask partner for cost" stays possible, because a person presses it.
+- **Copy made in the customer portal:** it carries the mark of the part but no answer, so it counts as unanswered: same block, same mark, and the request page says why.
+  Editing the part in the portal keeps the mark. This holds also when the first answer was "no".
 - **Safety "no":** the agents work as for other requests, but do not ask for a drawing, material or quantity. The delivery country is not on the form and may be asked.
 - **Own flag for pictures:** `quote.sketch_upload` is not needed. With `site.replacement_parts` on, pictures are taken only in the folder `<request>/replacement-part/`,
   through the same check of WP 2.6 (kind by content, location data removed, memory limits).

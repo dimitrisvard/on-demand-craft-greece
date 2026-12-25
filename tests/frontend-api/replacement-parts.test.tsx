@@ -27,6 +27,7 @@ import { resetSiteFlags } from '@/lib/siteFlags';
 import { toolLinks } from '@/lib/tools';
 import { replacementText } from '../../middleware/replacement-parts/i18n';
 import { replacementPath } from '../../middleware/replacement-parts/slugs';
+import { hasReplacementPart, keepSource } from '../../workers/shared/src/business/replacement-part';
 import { sample } from '../../workers/shared/test/helpers/pictures';
 
 const { ui, errors } = replacementText('en');
@@ -163,6 +164,18 @@ describe('staff pages', () => {
     await mounted!.unmount();
     staff.row = new Error('down');
     expect(await show(createElement(ReplacementCard, { rfqId: 'r3', parts }))).toContain('could not be read');
+  });
+  it('a copy of the request without an answer: the mark for a check and a warning, never silence', async () => {
+    staff.row = null;
+    const text = await show(createElement(ReplacementCard, { rfqId: 'r4', parts }));
+    for (const s of ['Needs a drawing and a person\'s check', 'no answer to the safety question']) expect(text).toContain(s);
+    await mounted!.unmount();
+    expect(await show(createElement(ReplacementBadges, { parts }))).toContain('Needs a drawing and a person\'s check');
+  });
+  it('an edit in the portal keeps the mark of the part, and adds it to no other', () => {
+    expect(keepSource(parts[0], { process: 'cnc' })).toEqual({ process: 'cnc', source: 'replacement_part' });
+    expect(keepSource({ original_values: { process: 'x' } }, { process: 'cnc' })).toEqual({ process: 'cnc' });
+    expect([JSON.stringify(parts), 'broken replacement_part', 'null', '[{}]', null].map(hasReplacementPart)).toEqual([true, true, false, false, false]);
   });
   it('the list', async () => {
     expect(await show(createElement(ReplacementBadges, { safety: 'yes', parts }))).toBe('Urgent: replacement partNeeds a drawing and a person\'s check');

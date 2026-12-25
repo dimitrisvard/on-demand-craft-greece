@@ -81,6 +81,13 @@ async function send(replacement: Record<string, unknown>, more: Record<string, u
 }
 const addPhoto = (rfq: string) => db.insert('rfq_files', { id: 'f1000000-0000-4000-8000-000000000009', rfq_id: rfq, file_name: 'a.jpg', file_path: `${rfq}/replacement-part/a.jpg`, file_type: 'image/jpeg', file_size: 3, part_id: PART });
 
+function start(id: string): Promise<Response> {
+  const app = new Hono<OpsHono>();
+  app.use('*', async (c, next) => { c.set('call', opsCall({ endpoint: 'agent', functionUrl: '/api/agent/start', action: 'start', principal: STAFF }) as never); await next(); });
+  app.all('*', (c) => createAgentAdminHandlers(() => ports).handleStart(c));
+  return Promise.resolve(app.request('https://x/api/agent/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: 1, kind: 'quote', rfq_id: id }) }, env));
+}
+
 describe('the request arrives', () => {
   it('with only photos and an e-mail address: urgent, with the safety question answered, and a confirmation to the visitor', async () => {
     const r = await send({ safety: 'yes' });
@@ -101,6 +108,17 @@ describe('the request arrives', () => {
     expect(r.admin?.text).not.toContain(PERSON_LABEL);
     expect(r.admin?.text).toContain(MACHINE);
     expect(r.admin?.html).not.toContain('<b>ignore');
+  });
+
+  it('without a quantity no message names one', async () => {
+    const without = await send({ safety: 'no', quantity: null });
+    expect(without.admin?.text).toContain('a.jpg');
+    expect(without.admin?.text).not.toMatch(/qty/);
+    expect(without.customer?.text).toContain('a.jpg');
+    expect(without.customer?.text).not.toMatch(/Menge|Stück/);
+    const given = await send({ safety: 'no', quantity: 3, part_id: 'f1000000-0000-4000-8000-000000000003' });
+    expect(given.admin?.text).toContain('qty 3');
+    expect(given.customer?.text).toMatch(/(Menge|Stück)\D*3|3 (Stück|Menge)/);
   });
 
   it('an ordinary request has none of it', async () => {
@@ -129,10 +147,7 @@ describe.each(['yes', 'unsure'])('answer "%s": nothing runs by itself', (safety)
 
   it('no quote: the start is refused and a run that started another way ends without a price', async () => {
     const { id } = await send({ safety });
-    const app = new Hono<OpsHono>();
-    app.use('*', async (c, next) => { c.set('call', opsCall({ endpoint: 'agent', functionUrl: '/api/agent/start', action: 'start', principal: STAFF }) as never); await next(); });
-    app.all('*', (c) => createAgentAdminHandlers(() => ports).handleStart(c));
-    const res = await app.request('https://x/api/agent/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: 1, kind: 'quote', rfq_id: id }) }, env);
+    const res = await start(id);
     expect([res.status, await res.json()]).toMatchObject([409, { error: 'needs_person' }]);
     const result = await runQuote({ v: 1, rfq_id: id, quote_version: 1, tenant_id: TENANT, trigger: 'dashboard' }, `quote-${id}-v1`, { env, ports, step: new FakeStep() } as never);
     expect(result.outcome).toBe('cancelled');
@@ -156,6 +171,24 @@ it('answer "no": the reading of the files goes on, and nothing the form asked is
   // Only the delivery country, which this page does not ask for: no drawing, material or quantity.
   expect(await askForMissing(env, ports, id)).toBe('drafted');
   expect(sqlite.rows("SELECT json_extract(output, '$.points') AS p FROM agent_runs WHERE agent = 'missing_info'")).toEqual([{ p: '["country"]' }]);
+});
+
+describe.each(['yes', 'no'])('a copy made in the customer portal (first answer "%s") has no answer of its own', (safety) => {
+  it('nothing runs by itself', async () => {
+    const { id } = await send({ safety });
+    const copy = 'f2000000-0000-4000-8000-000000000001';
+    const [first] = await db.select<Record<string, unknown>>('rfqs', { columns: 'company_name,contact_email,parts_details,source,tenant_id', filters: [['id', 'eq', id]], limit: 1 });
+    await db.insert('rfqs', { ...first, id: copy, rfq_number: 'RFQ-COPY-1', status: 'draft' });
+    expect(await personOnly(db, [id, copy])).toEqual(new Set(safety === 'yes' ? [id, copy] : [copy]));
+    expect(await askForMissing(env, ports, copy)).toBe('needs_person');
+    expect(await handleRfqSuggest(env, ports, { v: 1, type: 'rfq-suggest', rfq_id: copy, tenant_id: TENANT }, 1)).toBe('not_needed');
+    expect([(await start(copy)).status, llmCalls]).toEqual([409, 0]);
+  });
+});
+
+it('an ordinary request without answers stays open to the agents', async () => {
+  const { id } = await send({}, { replacement: undefined, parts: [{ quantity: 1, original_values: { process: 'cnc-milling' } }] });
+  expect(await isPersonOnly(db, id)).toBe(false);
 });
 
 it('a failed read never counts as "no"', async () => {
