@@ -166,7 +166,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   "needs review") and be `informs: true`: an authenticated sender then needs no card, for rows that only fill a list for staff.
 - **A Reddit thread:** `threadOf(link)` reads it out of a link or a tracking link without a request, `threadUrl(id)` builds the only
   address we show (`intake-routes/reddit-alert.ts`). `replyProblems(text)` (`reddit-replies/check.ts`) refuses links, our name,
-  the first person and every unconfirmed claim in a text for a public place.
+  the first person, prices and every unconfirmed claim in a text for a public place.
 - A hand-over channel can name its button: `open` in `DRAFT_CHANNELS`.
 
 ## Unflagged public changes
@@ -194,11 +194,15 @@ What visitors can see without a switch; newest last.
 - **Duplicates:** by thread id, which the collector stores as well; whichever comes first stays. The collector now takes a
   thread stored under another address as known, before it counted an error.
 - **The mail** is untrusted: only a thread id survives of a link, and every address is built from it. Not recognised: the mail is
-  "needs review" with a notice. Partly recognised: the leads are stored and the mail is "needs review" too.
+  "needs review" with a notice. Partly recognised: the leads are stored and the mail is "needs review" too; a
+  post without a title, or with text that may belong to its neighbour, counts as that. Each line is cut before it is read.
+- **A match in a comment** is marked in the lead, on the card and for the model: the post itself is not known.
 - **Confirmation:** a sender that passes DMARC needs no card in mode assist, because the rows only fill the lead list (new:
   `informs`). Any other sender waits for a person, in mode auto as well. Tender alerts are as before.
-- **The draft:** at most two model calls per lead; code refuses links, our name, the first person, prices, times and certificates.
-  Then, or when the post is no question, there is no draft; a lead scored high is still announced. Two leads per 10 minutes,
+- **The draft:** at most two model calls per lead; code refuses links, our name, the first person, prices in any
+  common currency, times and certificates. A score set by hand counts like an automatic one.
+  Then, or when the post is no question, there is no draft; a high lead from an alert mail is still announced (the
+  collector announces its own when it finds them). Two leads per 10 minutes,
   none older than 48 hours.
 - **Flags:** `agent.growth.reddit` has two new settings: `alert_mail` (off) and `collector` (on = the archive search as before), and
   a cap of 5 USD a month. `enabled` is untouched; WP 0 recorded it as off, it was not read again. The weekly report

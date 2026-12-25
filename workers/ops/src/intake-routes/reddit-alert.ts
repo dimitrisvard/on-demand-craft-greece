@@ -14,6 +14,12 @@
 //   - A thread that matches none of our own keywords is stored as 'low': the owner's alert keyword did match.
 //   - Entries that name Reddit but no usable address, and what lies above the limits below, are counted as unread: the mail stays
 //     visible to a person. A mail without any thread is "not readable" (needs review).
+//   - Links with the same text ("View post") are matched with their lines by position, and only when there are as many
+//     lines as links. A button ends the entry above it. Text between two threads that may belong to either is given to
+//     neither where possible. A thread without a title or with text placed by such a guess counts as unread.
+//   - A match in a comment is marked: its excerpt is the comment, the post itself is not known (COMMENT_NOTE).
+//   - The mail is untrusted and read before its sender is checked: each line is cut before any pattern sees it, so the
+//     time grows with the length only.
 // Layouts, ALL UNVERIFIED (24 December 2026): no real mail was available. F5Bot's heading and "Reddit Posts (/r/x/): title"
 // follow descriptions on the web; the services do not publish their format. Other services (Syften, KWatch, Google Alerts)
 // are read by what any alert must have: a linked title, or a title followed by its address.
@@ -28,6 +34,7 @@ export const REDDIT_ALERT_FLAG = 'agent.growth.reddit' as const;
 export const MAX_POSTS = 50;
 const MAX_TEXT = 200_000;
 const MAX_LINES = 5_000;
+const MAX_LINE = 4_000;
 /** htmlLinks() reads this many links of a mail; more may be missing. */
 const LINKS_READ = 200;
 const MAX_URL = 4_000;
@@ -35,7 +42,11 @@ const MAX_PARAMS = 20;
 const MAX_DEPTH = 3;
 const TITLE_MAX = 300;
 const EXCERPT_MAX = 1_000;
+/** Text lines kept per entry. */
+const MAX_BODY = 40;
 const THREAD_ID = /^[a-z0-9]{4,12}$/;
+/** Starts leads.body when the alert matched a comment. */
+export const COMMENT_NOTE = '[A comment in the thread; the post itself is not known]';
 const SUBREDDIT = /^[A-Za-z0-9_]{2,24}$/;
 
 export type AlertLayout = 'f5bot' | 'linked_title' | 'title_and_address';
@@ -46,18 +57,22 @@ export interface AlertPost {
   title: string | null;
   excerpt: string | null;
   keyword: string | null;
+  /** The match was a comment: excerpt is its text, not that of the post. */
+  comment: boolean;
 }
 
 export interface AlertReading {
   layout: AlertLayout;
   posts: AlertPost[];
-  /** Reddit entries of the mail that are not in posts. */
+  /** Reddit entries that are not in posts, have no title, or have a text that may belong to another entry. */
   unread: number;
 }
 
 export interface Thread {
   id: string;
   subreddit: string | null;
+  /** The link leads to a comment of the thread. */
+  comment: boolean;
 }
 
 /** The address of a thread, built from its id alone. */
@@ -106,9 +121,9 @@ export function threadOf(href: string, depth = 0): Thread | null {
   }
   if (!url) return null;
   if (/^(?:[a-z0-9-]+\.)*reddit\.com$/.test(url.hostname)) {
-    const m = /^\/(?:r\/([^/]+)\/)?comments\/([^/]+)(?:\/|$)/i.exec(url.pathname);
+    const m = /^\/(?:r\/([^/]+)\/)?comments\/([^/]+)(?:\/[^/]*\/([a-z0-9]{4,12})(?=\/|$)|\/|$)/i.exec(url.pathname);
     const id = m?.[2].toLowerCase() ?? '';
-    if (m && THREAD_ID.test(id) && (m[1] === undefined || SUBREDDIT.test(m[1]))) return { id, subreddit: m[1] ?? null };
+    if (m && THREAD_ID.test(id) && (m[1] === undefined || SUBREDDIT.test(m[1]))) return { id, subreddit: m[1] ?? null, comment: m[3] !== undefined };
   }
   if (depth >= MAX_DEPTH) return null;
   let found: Thread | null = null;
@@ -123,8 +138,8 @@ export function threadOf(href: string, depth = 0): Thread | null {
 
 const URL_IN_TEXT = /https?:\/\/[^\s<>"'()[\]]+/gi;
 /** F5Bot: Reddit Posts (/r/example/): 'Title' */
-const HEADING = /^[\s*•-]*Reddit (?:Posts?|Comments?)\s*\(\s*\/?r\/([A-Za-z0-9_]{2,24})\/?\s*\)\s*:?\s*(.*)$/i;
-const KEYWORD = /^[\s*•-]*Keyword\s*:\s*["'“”]?(.{1,80}?)["'“”]?\s*$/i;
+const HEADING = /^[\s*•-]*Reddit (Posts?|Comments?)\s*\(\s*\/?r\/([A-Za-z0-9_]{2,24})\/?\s*\)\s*:?\s*(.*)$/i;
+const KEYWORD = /^[\s*•-]*Keyword\s*:\s*["'“”]?(.{1,80}?)["'“”]?$/i;
 /** Link texts that are no title. */
 const BUTTON = /^(?:view|open|read|see|go to|visit|show|click|reply|link)\b.{0,40}$/i;
 
@@ -139,8 +154,43 @@ function clean(text: string, max: number): string | null {
 }
 
 function cleanTitle(text: string): string | null {
-  const t = clean(text.replace(HEADING, '$2'), TITLE_MAX)?.replace(/^['"“‘\s:|–—-]+|['"”’\s:|–—-]+$/g, '') ?? '';
+  const t = clean(text.replace(HEADING, '$3'), TITLE_MAX)?.replace(/^['"“‘\s:|–—-]+|['"”’\s:|–—-]+$/g, '') ?? '';
   return t.length >= 4 && !BUTTON.test(t) ? t : null;
+}
+
+/** An address found in running text, without the punctuation behind it. */
+function unpunctuated(url: string): string {
+  let end = url.length;
+  while (end > 0 && '.,;:!?'.includes(url[end - 1])) end--;
+  return url.slice(0, end);
+}
+
+/** The lines of the text with single spaces, each at most MAX_LINE characters; cut = an address may have been left out. */
+function linesOf(text: string): { lines: string[]; cut: boolean } {
+  let cut = text.length > MAX_TEXT;
+  let read = text;
+  if (cut) {
+    // The last line may end inside an address.
+    read = text.slice(0, MAX_TEXT);
+    const end = read.lastIndexOf('\n');
+    if (end > 0) read = read.slice(0, end);
+  }
+  const lines = read.split(/\r?\n/, MAX_LINES).map((raw) => {
+    const line = raw.replace(/\s+/g, ' ').trim();
+    if (line.length <= MAX_LINE) return line;
+    const end = Math.max(line.lastIndexOf(' ', MAX_LINE), 0);
+    if (/https?:/i.test(line.slice(end))) cut = true;
+    return line.slice(0, end);
+  });
+  return { lines, cut: cut || lines.length >= MAX_LINES };
+}
+
+/** The links of the mail by their text, in the order of the mail (null = the link names no thread). */
+type LinksByText = Map<string, { threads: Array<Thread | null>; hrefs: Set<string> }>;
+
+/** "View post" and the like: known words, or a short text that stands on several different links. */
+function isButton(text: string, byText: LinksByText): boolean {
+  return BUTTON.test(text) || ((byText.get(text)?.hrefs.size ?? 0) > 1 && text.split(' ').length <= 3);
 }
 
 /** Pure: what an alert mail names, or null when it names no thread. */
@@ -153,87 +203,158 @@ export function readRedditAlert(mail: Pick<RouteMail, 'text' | 'links'>): AlertR
       over.add(t.id);
       return;
     }
+    // The text of the post counts more than that of a comment in the same thread.
+    const better = old?.comment === true && p.comment === false && Boolean(p.excerpt);
+    const takes = !old || better || (!old.excerpt && Boolean(p.excerpt));
     posts.set(t.id, {
       thread_id: t.id,
       subreddit: old?.subreddit ?? t.subreddit ?? p.subreddit ?? null,
       title: old?.title ?? p.title ?? null,
-      excerpt: old?.excerpt ?? p.excerpt ?? null,
+      excerpt: (takes ? p.excerpt : old?.excerpt) ?? null,
       keyword: old?.keyword ?? p.keyword ?? null,
+      comment: (takes ? p.comment : old?.comment) ?? false,
     });
   };
 
-  const lines = mail.text.slice(0, MAX_TEXT).split(/\r?\n/, MAX_LINES).map((l) => l.trim());
-  const linked = new Map<string, Thread>();
-  const links: Array<{ thread: Thread; title: string | null; subreddit: string | null }> = [];
+  const { lines, cut } = linesOf(mail.text);
+  const byText: LinksByText = new Map();
+  const links: Array<{ thread: Thread; text: string }> = [];
   for (const l of mail.links) {
     const thread = threadOf(l.href);
-    if (!thread) continue;
     const text = l.text.replace(/\s+/g, ' ').trim();
-    if (text && !linked.has(text)) linked.set(text, thread);
-    links.push({ thread, title: cleanTitle(text), subreddit: HEADING.exec(text)?.[1] ?? null });
+    if (thread) links.push({ thread, text });
+    if (!text) continue;
+    const same = byText.get(text) ?? { threads: [], hrefs: new Set<string>() };
+    same.threads.push(thread);
+    same.hrefs.add(l.href);
+    byText.set(text, same);
   }
+  const linesWith = new Map<string, number>();
+  for (const line of lines) if (byText.has(line)) linesWith.set(line, (linesWith.get(line) ?? 0) + 1);
+  const used = new Map<string, number>();
+  /** The thread behind a line that is a link; null = none, or not certain which one. */
+  const threadOfLine = (line: string): Thread | null => {
+    const all = byText.get(line)?.threads;
+    if (!all) return null;
+    if (all.every((t) => t?.id === all[0]?.id)) return all[0];
+    if (all.length !== linesWith.get(line)) return null;
+    const n = used.get(line) ?? 0;
+    used.set(line, n + 1);
+    return all[n];
+  };
 
-  // The text, line by line: an entry starts at its heading, at its linked title, or at its address.
-  type Entry = { thread: Thread | null; subreddit: string | null; title: string | null; body: string[]; keyword: string | null };
+  // The text, line by line: an entry starts at its heading, at its linked title, or at its address, or ends at its button.
+  type Entry = { thread: Thread | null; subreddit: string | null; title: string | null; body: string[]; keyword: string | null; comment: boolean; headed: boolean };
   const entries: Entry[] = [];
+  const doubtful = new Set<string>();
   let keyword: string | null = null;
   let current: Entry | null = null;
+  let lastId: string | null = null;
   let headings = 0;
+  /** Text lines since the last entry began or ended; between = they stand behind another entry. */
+  let loose: string[] = [];
+  let between = false;
+  /** The first address had one line above it: titles stand above addresses, texts below. */
+  let titleAbove: boolean | null = null;
   const start = (e: Partial<Entry>): Entry => {
-    current = { thread: null, subreddit: null, title: null, body: [], keyword, ...e };
+    current = { thread: null, subreddit: null, title: null, body: [], keyword, comment: e.thread?.comment ?? false, headed: false, ...e };
     entries.push(current);
+    lastId = current.thread?.id ?? null;
+    loose = [];
+    between = true;
     return current;
   };
-  lines.forEach((line, i) => {
-    if (line === '') return;
+  const end = (): void => {
+    current = null;
+    loose = [];
+    between = true;
+  };
+  for (const line of lines) {
+    if (line === '') continue;
     const kw = KEYWORD.exec(line);
     if (kw) {
+      end();
       keyword = clean(kw[1], 60);
-      current = null;
-      return;
+      lastId = null;
+      between = false;
+      continue;
     }
     const heading = HEADING.exec(line);
     const urls = line.match(URL_IN_TEXT) ?? [];
-    const thread = linked.get(line) ?? urls.map((u) => threadOf(u.replace(/[.,;:!?]+$/, ''))).find((t) => t !== null) ?? null;
+    const thread = threadOfLine(line) ?? urls.map((u) => threadOf(unpunctuated(u))).find((t) => t !== null) ?? null;
     if (heading) {
       headings++;
-      start({ subreddit: heading[1], title: cleanTitle(line), thread });
-      return;
-    }
-    if (thread) {
-      const open = current as Entry | null;
-      if (open?.thread?.id === thread.id) return;
-      // The address under a heading belongs to it.
-      if (open && !open.thread) {
-        open.thread = thread;
-        return;
-      }
-      const before = i > 0 && !(lines[i - 1].match(URL_IN_TEXT)) && !KEYWORD.test(lines[i - 1]) ? lines[i - 1] : '';
-      const own = cleanTitle(line);
-      const title = own ?? cleanTitle(before);
-      // That line was taken for the end of the entry above.
-      if (!own && title && open && open.body.at(-1) === before) open.body.pop();
-      start({ thread, title });
-      return;
+      start({ subreddit: heading[2], title: cleanTitle(line), thread, comment: /^c/i.test(heading[1]) || (thread?.comment ?? false), headed: true });
+      continue;
     }
     const open = current as Entry | null;
-    if (open && urls.length === 0 && open.body.length < 40) open.body.push(line);
-    // Another source of the same service (Hacker News, Lobsters) ends the entry.
-    if (/^(?:Hacker\s?News|HN|Lobsters)\b/i.test(line)) {
-      open?.body.pop();
-      current = null;
+    const button = byText.has(line) && isButton(line, byText);
+    if (thread) {
+      // The address under a heading belongs to it; another thread in the text below is only mentioned there.
+      if (open?.headed) {
+        if (!open.thread) {
+          open.thread = thread;
+          open.comment ||= thread.comment;
+        }
+        continue;
+      }
+      if (lastId === thread.id) {
+        if (button && open && open.body.length > 0) end();
+        continue;
+      }
+      const own = button ? null : cleanTitle(line);
+      if (own) {
+        start({ thread, title: own });
+      } else if (button && !open) {
+        // Title and text stand above the button.
+        const at = loose.findIndex((l) => cleanTitle(l) !== null);
+        if (between && loose.length > 1) doubtful.add(thread.id);
+        start({ thread, title: at < 0 ? null : cleanTitle(loose[at]), body: at < 0 ? [] : loose.slice(at + 1) });
+        end();
+      } else {
+        // The line right above belongs to this thread; the lines before it may belong to either.
+        const above = loose.at(-1);
+        titleAbove ??= loose.length === 1;
+        if (open && above !== undefined) {
+          if (loose.length > 1 || button) {
+            doubtful.add(thread.id);
+            if (open.thread) doubtful.add(open.thread.id);
+          }
+          open.body = titleAbove && !button ? open.body.slice(0, -1) : [];
+        } else if (between && loose.length > 1) doubtful.add(thread.id);
+        start({ thread, title: above === undefined ? null : cleanTitle(above) });
+        if (button) end();
+      }
+      continue;
     }
-  });
+    // Another source of the same service (Hacker News, Lobsters), or its button, ends the entry.
+    if (button || /^(?:Hacker\s?News|HN|Lobsters)\b/i.test(line)) {
+      if (!open?.headed || !button) end();
+      continue;
+    }
+    if (urls.length > 0) {
+      between = true;
+      continue;
+    }
+    if (loose.length < MAX_BODY) loose.push(line);
+    else loose[MAX_BODY - 1] = line;
+    if (open && open.body.length < MAX_BODY) open.body.push(line);
+  }
 
   // A mail longer than what was read may name more.
-  let nameless = mail.text.length > MAX_TEXT || lines.length >= MAX_LINES || mail.links.length >= LINKS_READ ? 1 : 0;
+  let nameless = cut || mail.links.length >= LINKS_READ ? 1 : 0;
   for (const e of entries) {
-    if (e.thread) add(e.thread, { subreddit: e.subreddit, title: e.title, excerpt: clean(e.body.join(' '), EXCERPT_MAX), keyword: e.keyword });
+    if (e.thread) add(e.thread, { subreddit: e.subreddit, title: e.title, excerpt: clean(e.body.join(' '), EXCERPT_MAX), keyword: e.keyword, comment: e.comment });
     else nameless++;
   }
-  for (const l of links) add(l.thread, { title: l.title, subreddit: l.subreddit });
+  for (const { thread, text } of links) {
+    const heading = HEADING.exec(text);
+    add(thread, { title: isButton(text, byText) ? null : cleanTitle(text), subreddit: heading?.[2] ?? null, comment: thread.comment || /^c/i.test(heading?.[1] ?? '') });
+  }
+  for (const p of posts.values()) if (!p.title) doubtful.add(p.thread_id);
+  for (const id of over) doubtful.delete(id);
   if (posts.size === 0) return null;
-  return { layout: headings > 0 ? 'f5bot' : links.length > 0 ? 'linked_title' : 'title_and_address', posts: [...posts.values()], unread: nameless + over.size };
+  return { layout: headings > 0 ? 'f5bot' : links.length > 0 ? 'linked_title' : 'title_and_address', posts: [...posts.values()], unread: nameless + over.size + doubtful.size };
 }
 
 /** The posts of inbound_emails.parsed, checked again. */
@@ -244,7 +365,7 @@ function postsOf(parsed: Record<string, unknown>): AlertPost[] {
     const id = text(p?.thread_id);
     if (!p || !id || !THREAD_ID.test(id)) return [];
     const sub = text(p.subreddit);
-    return [{ thread_id: id, subreddit: sub && SUBREDDIT.test(sub) ? sub : null, title: text(p.title), excerpt: text(p.excerpt), keyword: text(p.keyword) }];
+    return [{ thread_id: id, subreddit: sub && SUBREDDIT.test(sub) ? sub : null, title: text(p.title), excerpt: text(p.excerpt), keyword: text(p.keyword), comment: p.comment === true }];
   });
 }
 
@@ -273,7 +394,7 @@ export async function storeRedditLeads(db: Db, posts: readonly AlertPost[]): Pro
         url,
         subreddit: p.subreddit ? `r/${p.subreddit}` : null,
         title: p.title ?? 'Reddit thread (the alert mail names no title)',
-        body: p.excerpt,
+        body: p.comment ? `${COMMENT_NOTE}${p.excerpt ? `\n${p.excerpt}` : ''}` : p.excerpt,
         lead_score: score,
         auto_score: score,
         matched_keywords: m.matched.length > 0 || !p.keyword ? m.matched : [p.keyword],

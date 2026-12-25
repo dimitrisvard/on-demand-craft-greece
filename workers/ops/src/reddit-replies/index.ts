@@ -10,7 +10,9 @@
 //   - Nothing here talks to Reddit. The channel is hand_over_only, so no sender can exist for it.
 //   - The post goes to the model only inside <untrusted_post>. The answer is checked (check.ts); one that fails is asked for
 //     once more, with the reasons in fixed words. Failing again, a post that is no question and a suspected injection end
-//     without a draft: the lead stays in the list, and a lead scored high is announced without a text.
+//     without a draft: the lead stays in the list, and one scored high is announced without a text when it came from an
+//     alert mail (the collector has announced its own already).
+//   - When the alert matched a comment, the model and the card are told that the text is not the post.
 //   - The button address is built from the thread id (threadUrl), never from text of the post or the mail.
 //   - The text is stored in leads.suggested_response and in the draft, never over a text that is there already. A retry
 //     after that point uses the stored text and makes no further model call.
@@ -26,7 +28,7 @@ import type { Db } from '../db/postgrest';
 import { getRun, patchRun } from '../db/repos/agent-runs';
 import { createDraft } from '../drafts/index';
 import type { OpsEnv } from '../env';
-import { alertMailOn, REDDIT_ALERT_FLAG, threadOf, threadUrl } from '../intake-routes/reddit-alert';
+import { alertMailOn, COMMENT_NOTE, REDDIT_ALERT_FLAG, threadOf, threadUrl } from '../intake-routes/reddit-alert';
 import { neutralise } from '../mail-in/intake';
 import { notifyVia } from '../notify/index';
 import type { JsonSchemaObject, LlmContent, Ports } from '../ports/index';
@@ -85,12 +87,18 @@ export async function queueRedditReplies(env: OpsEnv, ports: Ports, now: Date): 
   const flag = await readFlag(env, REDDIT_ALERT_FLAG, tenant);
   if (!alertMailOn(flag)) return 0;
   const { db } = ports;
-  const rows = (await db.select<LeadRow & Record<string, unknown>>('leads', {
-    columns: COLUMNS,
-    filters: [['source', 'eq', 'reddit'], ['status', 'eq', 'new'], ['suggested_response', 'is', null], ['auto_score', 'in', ['medium', 'high']], ['discovered_at', 'gte', new Date(now.getTime() - WINDOW_MS).toISOString()]],
-    order: [{ column: 'discovered_at', ascending: false }],
-    limit: SCAN,
-  })).filter(wanted);
+  // A score set by hand counts before the automatic one (wanted()), so either column may bring a lead in.
+  const found = new Map<string, LeadRow>();
+  for (const column of ['manual_score', 'auto_score'] as const) {
+    const some = await db.select<LeadRow & Record<string, unknown>>('leads', {
+      columns: COLUMNS,
+      filters: [['source', 'eq', 'reddit'], ['status', 'eq', 'new'], ['suggested_response', 'is', null], [column, 'in', ['medium', 'high']], ['discovered_at', 'gte', new Date(now.getTime() - WINDOW_MS).toISOString()]],
+      order: [{ column: 'discovered_at', ascending: false }],
+      limit: SCAN,
+    });
+    for (const r of some) if (wanted(r) && found.size < SCAN) found.set(r.id, r);
+  }
+  const rows = [...found.values()].sort((a, b) => Date.parse(b.discovered_at ?? '') - Date.parse(a.discovered_at ?? ''));
   if (rows.length === 0) return 0;
   const runs = await db.select<{ idempotency_key: string; status: string; error: string | null }>('agent_runs', {
     columns: 'idempotency_key,status,error',
@@ -106,6 +114,12 @@ export async function queueRedditReplies(env: OpsEnv, ports: Ports, now: Date): 
   return batch.length;
 }
 
+/** The alert mail matched a comment of the thread, not its post. */
+const isComment = (l: Pick<LeadRow, 'body'>): boolean => String(l.body ?? '').startsWith(COMMENT_NOTE);
+const textOf = (l: Pick<LeadRow, 'body'>): string => (isComment(l) ? String(l.body).slice(COMMENT_NOTE.length).trim() : String(l.body ?? ''));
+/** Rows of an alert mail carry the address we build; the collector stores its own and has announced a high one itself. */
+const fromAlertMail = (l: LeadRow): boolean => l.external_id !== null && l.source_url === threadUrl(l.external_id);
+
 /** Pure: the user turn. `refused` = why the draft before was not used, in our own words. */
 export function postContent(lead: Pick<LeadRow, 'subreddit' | 'title' | 'body'>, refused: readonly ReplyProblem[] = []): LlmContent[] {
   const oneLine = (v: string | null, max: number) => neutralise(String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max));
@@ -114,10 +128,11 @@ export function postContent(lead: Pick<LeadRow, 'subreddit' | 'title' | 'body'>,
     `Subreddit: ${oneLine(lead.subreddit, 40) || 'unknown'}`,
     `Title: ${oneLine(lead.title, 300)}`,
     '',
-    neutralise(String(lead.body ?? '').slice(0, POST_MAX)) || '(no text, only the title is known)',
+    neutralise(textOf(lead).slice(0, POST_MAX)) || '(no text, only the title is known)',
     '</untrusted_post>',
   ].join('\n');
   const user: LlmContent[] = [{ type: 'text', text: block }];
+  if (isComment(lead)) user.push({ type: 'text', text: 'The text in the block is a comment somebody wrote in the thread, not the post. The post itself is not known, only its title.' });
   if (refused.length > 0) user.push({ type: 'text', text: `An earlier draft was refused because ${refused.map((p) => REPLY_PROBLEMS[p]).join('; ')}. Write a new one.` });
   return user;
 }
@@ -164,7 +179,7 @@ export async function handleRedditReply(env: OpsEnv, ports: Ports, m: ReplyMessa
   let acc = row ? usageFromRow(row) : { ...EMPTY_USAGE, by_step: {} };
 
   const withoutDraft = async (error: string, problems?: readonly ReplyProblem[]): Promise<string> => {
-    if (scoreOf(lead) === 'high') {
+    if (scoreOf(lead) === 'high' && fromAlertMail(lead)) {
       const text = `Reddit lead scored high, without a drafted reply\n\n${lead.subreddit ?? 'Reddit'}: ${lead.title.slice(0, 200)}\n${url}`;
       await notifyVia(env, ports, { type: 'hot_lead', content: { text, preview_off: true }, subject: { type: 'run', id: run.run_id } });
     }
@@ -226,6 +241,7 @@ export async function handleRedditReply(env: OpsEnv, ports: Ports, m: ReplyMessa
     language,
     details: [
       { label: 'Score', value: scoreOf(lead) },
+      ...(isComment(lead) ? [{ label: 'Match', value: 'a comment in the thread; the post itself was not known' }] : []),
       { label: 'Before posting', value: 'read the whole thread and the rules of the subreddit; the draft may know only an excerpt' },
     ],
     subject_type: 'lead',

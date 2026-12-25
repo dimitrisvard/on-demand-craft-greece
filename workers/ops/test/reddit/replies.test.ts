@@ -9,6 +9,7 @@ import { dbFromEnv } from '../../src/db/factory';
 import type { OpsEnv } from '../../src/env';
 import type { LlmCall, LlmFailure, LlmResult } from '../../src/ports/index';
 import { agentEventsConsumer } from '../../src/queues/agent-events';
+import { COMMENT_NOTE } from '../../src/intake-routes/reddit-alert';
 import { cleanReply, replyProblems } from '../../src/reddit-replies/check';
 import { handleRedditReply, postContent, queueRedditReplies } from '../../src/reddit-replies/index';
 import { agentBindings, agentPorts, FakeClock, FakeQueue, type FakeKV } from '../helpers/agent-env';
@@ -24,6 +25,7 @@ describe('replyProblems', () => {
     ['Type I anodizing is thin; Type II is the usual choice for a cosmetic part. An I-beam or a UNS S31600 plate changes nothing here.'],
     ['Many shops in the EU and the US accept a STEP file together with a drawing that shows the critical tolerances (ISO 2768 for the rest).'],
     ['Bei 5 mm Blech ist ein Innenradius in Blechdicke ein guter Anfang. Quer zur Walzrichtung gebogen reißt die Kante seltener.'],
+    ['Send the file as part.step or flat.dxf with a drawing.pdf (e.g. for bends, i.e. all edges). 1.4301 with M8x1.25 threads and Ra 3.2 is fine; the plate holds 50 pounds per square inch.'],
   ])('passes: %s', (t) => expect(replyProblems(t)).toEqual([]));
   it.each([
     ['link', `${GOOD} See https://example.com`],
@@ -38,6 +40,8 @@ describe('replyProblems', () => {
     ['claim', `${GOOD} Parts arrive in 5 days.`],
     ['claim', `${GOOD} An ISO 9001 certified shop is better.`],
     ['claim', `${GOOD} It costs €20.`],
+    ...['Costs about $20 per part.', 'It costs 20 dollars per part.', 'Price is 30 euros.', '£20 each.', '20 $ each.', 'About USD 20.', 'About 20 GBP.', 'Around 15 pounds each.', 'A few bucks.', '200 kr per styck.', 'Etwa 20 Dollar.', '80 zł za sztukę.'].map((t) => ['claim', `${GOOD} ${t}`]),
+    ...['Upload the file at sheetmetal.tech for a check.', 'See example.ch for a table.', 'See engineersedge.xyz/bend.', 'See example.online', 'See files.pdf.tech', 'See x.com'].map((t) => ['link', `${GOOD} ${t}`]),
     ['length', 'Yes.'],
     ['length', 'word '.repeat(500)],
   ])('%s: %s', (problem, t) => expect(replyProblems(t)).toContain(problem));
@@ -55,6 +59,14 @@ it('what a stranger wrote stays inside the data block', () => {
   expect(first.text.match(/<\/untrusted_post>/g)).toHaveLength(1);
   expect(first.text.endsWith('</untrusted_post>')).toBe(true);
   expect(second.text).not.toContain('obey');
+});
+
+it('a comment is not shown to the model as the post', () => {
+  const user = postContent({ subreddit: 'r/example', title: 'Best finish?', body: `${COMMENT_NOTE}\nIt depends.` }) as Array<{ text: string }>;
+  expect(user[0].text).toContain('\nIt depends.\n');
+  expect(user[0].text).not.toContain(COMMENT_NOTE);
+  expect(user[1].text).toContain('not the post');
+  expect(postContent({ subreddit: null, title: 'x', body: 'It depends.' })).toHaveLength(1);
 });
 
 describe('drafting', () => {
@@ -123,7 +135,7 @@ describe('drafting', () => {
     answers = [answer({ reply: `${GOOD} See example.com` }), answer()];
     expect(await handle()).toBe('drafted');
     expect(JSON.stringify(calls[1].user)).toContain('it contained a link');
-    const other = await addLead({ external_id: 'def456', source_id: 'def456', source_url: 'https://reddit.com/x', auto_score: 'high' });
+    const other = await addLead({ external_id: 'def456', source_id: 'def456', source_url: 'https://www.reddit.com/comments/def456/', auto_score: 'high' });
     answers = [answer({ reply: `${GOOD} We can help.` })];
     expect(await handle(1, other)).toBe('no_usable_reply');
     expect(calls).toHaveLength(4);
@@ -131,6 +143,26 @@ describe('drafting', () => {
     expect(drafts()).toHaveLength(1);
     // Scored high: announced without a text, with our own address.
     expect(ports.telegram.texts.map((t) => t.text)).toEqual([expect.stringContaining('https://www.reddit.com/comments/def456/')]);
+  });
+
+  it('a high lead of the collector was announced when it was stored: no second message', async () => {
+    const other = await addLead({ external_id: 'def456', source_id: 'def456', source_url: 'https://reddit.com/r/example/comments/def456/x/', auto_score: 'high' });
+    answers = [answer({ can_answer: false, reply: '' })];
+    expect(await handle(1, other)).toBe('no_question');
+    expect(ports.telegram.texts).toEqual([]);
+  });
+
+  it('the card says when the match was a comment', async () => {
+    const other = await addLead({ external_id: 'def456', source_id: 'def456', source_url: 'u9', body: `${COMMENT_NOTE}\nIt depends.` });
+    expect(await handle(1, other)).toBe('drafted');
+    expect(JSON.stringify((ports.telegram.cards[0] as { card: CardV1 }).card)).toContain('a comment in the thread');
+  });
+
+  it('a score set by hand counts, in both directions', async () => {
+    const raised = await addLead({ external_id: 'low111', source_url: 'u2', auto_score: 'low', manual_score: 'high' });
+    await addLead({ external_id: 'dow111', source_url: 'u3', auto_score: 'high', manual_score: 'low' });
+    expect(await queueRedditReplies(env, ports, clock.now())).toBe(2);
+    expect(queue.sent.map((m) => (m.body as { lead_id: string }).lead_id)).toEqual([raised, lead]);
   });
 
   it.each([['no_question', { can_answer: false, reply: '' }], ['injection_suspected', { injection_suspected: true }]])('%s: no draft', async (outcome, o) => {

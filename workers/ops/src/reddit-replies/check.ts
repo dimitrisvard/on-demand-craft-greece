@@ -4,6 +4,7 @@
 //   - A reply answers the question and nothing else: no link or address, no user or subreddit name, not our name, no
 //     first person (it would say something about who writes), and no sentence the claim filter of the website refuses
 //     (middleware/labels/claimFilter.ts: certificates, delivery times, prices, promises; FACTS.md).
+//   - That filter knows euro prices only; other currencies are refused here.
 //   - One problem refuses the whole text: a reply with a sentence cut out can say something wrong.
 //   - The check prefers a refusal to a miss. The word lists cover English and the common languages of the site; the
 //     prompt forbids the same things in every language, and the owner reads each text.
@@ -23,7 +24,14 @@ export const REPLY_PROBLEMS = {
 } as const;
 export type ReplyProblem = keyof typeof REPLY_PROBLEMS;
 
-const LINK = /https?:|www\.|\]\(|@|(?<![\p{L}\p{N}])\/?[ru]\/\w|[\p{L}\p{N}-]{2,}\.(?:com|net|org|eu|io|co|de|gr|uk|fr|it|es|nl|pl|pt|se|dk|no|fi|hu|cz|info|biz|shop|ai|app|dev)(?![\p{L}\p{N}])/iu;
+const LINK = /https?:|www\.|\]\(|@|(?<![\p{L}\p{N}])\/?[ru]\/\w/iu;
+/** name.ending with any ending of letters; the names of CAD and drawing files are none. */
+const ADDRESS = /[\p{L}\p{N}-]{2,}\.(?!(?:step|stp|iges|igs|dxf|dwg|stl|pdf|sldprt|ipt|prt)(?![\p{L}\p{N}/]))\p{L}{2,}(?![\p{L}\p{N}])/iu;
+/** One letter before the dot: only known endings, because of abbreviations such as "p.ej". */
+const SHORT_ADDRESS = /(?<![\p{L}\p{N}.])[\p{L}\p{N}]\.(?:com|net|org|eu|io|co|ai|app|dev|me)(?![\p{L}\p{N}])/iu;
+const CURRENCY_CODE = /(?<![\p{L}\p{N}])(?:USD|EUR|GBP|CHF|PLN|SEK|DKK|NOK|HUF|CZK)(?![\p{L}])|\d(?:USD|EUR|GBP|CHF)(?![\p{L}])/u;
+/** Money: a sign, a currency by name, or a number with a word that also means something else. */
+const PRICE = /[$£€¥]|(?<![\p{L}])(?:dollars?|dólar(?:es)?|euros?|euroa|bucks|quid|zł|złotych|forint|kč)(?![\p{L}])|\d\s?(?:pounds?(?!\s+(?:of|per\s+square)(?![\p{L}]))|pence|cents?|kr|kronor|kroner)(?![\p{L}])/iu;
 const BRAND = /microns?[\s-]*hub/iu;
 /** Lower case or capitalised, never upper case: US, EU and UNS are no pronouns. */
 const PRONOUNS = [
@@ -51,9 +59,9 @@ export function cleanReply(text: string): string {
 export function replyProblems(text: string): ReplyProblem[] {
   const out: ReplyProblem[] = [];
   if (text.length < REPLY_MIN || text.length > REPLY_MAX) out.push('length');
-  if (LINK.test(text)) out.push('link');
+  if ([LINK, ADDRESS, SHORT_ADDRESS].some((re) => re.test(text))) out.push('link');
   if (BRAND.test(text)) out.push('brand');
   if (FIRST_PERSON.test(text) || ENGLISH_I.test(text) || AS_A.test(text)) out.push('first_person');
-  if (text.split('\n').flatMap(splitSentences).some((s) => hasUnconfirmedClaim(s))) out.push('claim');
+  if (PRICE.test(text) || CURRENCY_CODE.test(text) || text.split('\n').flatMap(splitSentences).some((s) => hasUnconfirmedClaim(s))) out.push('claim');
   return out;
 }
