@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { translateUrlSlug } from "@/utils/urlSlugTranslator";
 import { getSlugT } from "@/i18n";
 import ChatArticleSlot from '@/components/chat/ChatArticleSlot';
+import { chatMarker } from '@/components/chat/chatPages';
 import SEOMeta from "@/components/SEOMeta";
 import NotFound from "@/pages/NotFound";
 import { articleDocumentTitle } from "../../middleware/titles";
@@ -16,7 +17,7 @@ import { blogArticlePath, blogCategoryPath, blogIndexPath, relatedArticles, usab
 import { blogCategoryCopy, blogCopy } from "../../middleware/labels/blogLabels";
 import { articleCtaCopy, articleExtrasCopy, articleServiceSubs, articleSources, lastUpdatedDate } from "../../middleware/articleExtras";
 import { ARTICLE_AUTHOR, authorCopy } from "../../middleware/author";
-import { useServiceSubsText } from "@/lib/serviceSubsText";
+import { loadServiceSubsText, useServiceSubsText } from "@/lib/serviceSubsText";
 import { loadToolsText, toolsOnPage, useToolsText } from "@/lib/tools";
 import { articleTool } from "../../middleware/tools/articles";
 import { toolPath } from "../../middleware/tools/slugs";
@@ -41,8 +42,8 @@ interface Article {
   translation_id?: string;
 }
 
-/** Longest wait of an article for the text of its calculator line. */
-const TOOL_TEXT_WAIT_MS = 2000;
+/** Longest wait of an article for the texts of the lines below it. */
+const LINES_WAIT_MS = 2000;
 
 const BlogPost = () => {
   const { lang, slug } = useParams();
@@ -136,9 +137,15 @@ const BlogPost = () => {
         setMissing(true);
         return;
       }
-      // The text of the calculator line first, so the line is there when the article appears and nothing below it moves.
-      if (articleTool(currentArticle.translation_id, toolsOnPage())) {
-        await Promise.race([loadToolsText(blogLang(currentLang)).catch(() => null), new Promise((done) => setTimeout(done, TOOL_TEXT_WAIT_MS))]);
+      // With the calculator line or the assistant on, the texts of the lines above the assistant come first, so that they
+      // are there when the article appears and nothing below them moves.
+      const tool = articleTool(currentArticle.translation_id, toolsOnPage());
+      if (tool || chatMarker()) {
+        const lines = [
+          tool && loadToolsText(blogLang(currentLang)),
+          articleServiceSubs(currentArticle.translation_id).length > 0 && loadServiceSubsText(blogLang(currentLang)),
+        ];
+        await Promise.race([Promise.allSettled(lines), new Promise((done) => setTimeout(done, LINES_WAIT_MS))]);
         // Another article was opened in the meantime.
         if (window.location.pathname !== asked) return;
       }

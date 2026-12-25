@@ -426,8 +426,8 @@ What holds only together:
 What holds only together:
 
 - **Below an article:** the text, the block with the calculator line, then the box of the assistant (it stood above that block before).
-  The article waits for the text of its line (at most 2 seconds), so the line does not arrive later and move the box. Both off: the page is
-  the one without them (`tests/frontend-api/article-additions.test.tsx`).
+  With one of them on, the article waits for the texts of the calculator line and of the related services (at most 2 seconds), so no line
+  arrives later and moves the box. Both off: nothing waits and the page is the one without them (`tests/frontend-api/article-additions.test.tsx`).
 - **Assistant:** with `pages` = `all` its button stands on the new pages as well. Its search index holds no calculator, materials table or price
   range page, so no answer links one, live or not; it reads no rates and still names no price.
 - **Search Console report:** the index figures count the materials table and the price range only while they are live, like the sitemap.
