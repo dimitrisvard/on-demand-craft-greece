@@ -166,11 +166,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
     // 3a5b. Free drawing check (src/api/drawing-check.ts); with the flag off an unknown /api path as well.
     if (isDrawingCheckPath(url.pathname) && (await drawingCheckEnabled(env))) return await handleDrawingCheck(request, env);
-    // 3a5d. Files of the Fusion add-in (src/api/addin-handover.ts); with the flag off an unknown /api path as well.
-    if (isAddinHandoverPath(url.pathname) && (await addinHandoverEnabled(env))) return await handleAddinHandover(request, env);
     // 3a5c. Downloads of the bend data page (src/bend-data.ts); 404 while it is not live.
     if (url.pathname.startsWith(BEND_DATA_FILES_PATH)) return await handleBendData(request, url, env, ctx);
-    // 3a5c. Quote tool for AI assistants, /capabilities.json and the longer /llms.txt (src/api/assistant-mcp.ts); with the
+    // 3a5d. Files of the Fusion add-in (src/api/addin-handover.ts); with the flag off an unknown /api path as well.
+    if (isAddinHandoverPath(url.pathname) && (await addinHandoverEnabled(env))) return await handleAddinHandover(request, env);
+    // 3a5e. Quote tool for AI assistants, /capabilities.json and the longer /llms.txt (src/api/assistant-mcp.ts); with the
     //       flag off the paths continue below: two unknown addresses and the file.
     if (isAssistantPath(request.method, url.pathname) && (await assistantToolEnabled(env))) return await handleAssistant(request, url, env);
     // 3a6. Answer links of a quote's closing question (src/api/quote-reason.ts).
