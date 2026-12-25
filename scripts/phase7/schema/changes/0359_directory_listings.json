@@ -1,0 +1,154 @@
+{
+  "description": "Roadmap WP 6.3: directory_listings (our entries in supplier directories; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "directory_listings",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 6.3",
+        "notes": [
+          "One row per directory of the curated list workers/ops/src/directories/directories.json (directory = its id), for ever. url: registration page; site_url: address of our website for the entry. status: proposed, submitted, declined, listed or expired; only a person sets submitted, declined and listed. listing_url: the entry as staff typed it in; link_state and link_checked_at: the last look at it."
+        ],
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "tenant_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": "'00000000-0000-0000-0000-000000000001'::uuid"
+          },
+          {
+            "name": "directory",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "url",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "site_url",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "nullable": false,
+            "default": "'proposed'::text"
+          },
+          {
+            "name": "listing_text",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "draft_id",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "submitted_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "listing_url",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "link_state",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "link_checked_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "directory_listings_pkey",
+          "columns": [
+            "id"
+          ]
+        },
+        "unique_constraints": [
+          {
+            "name": "directory_listings_directory_key",
+            "columns": [
+              "directory"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "name": "directory_listings_draft_id_fkey",
+            "columns": [
+              "draft_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "drafts",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "SET NULL"
+          }
+        ],
+        "checks": []
+      }
+    },
+    {
+      "op": "create_index",
+      "table": "directory_listings",
+      "index": {
+        "name": "idx_directory_listings_draft",
+        "unique": false,
+        "keys": [
+          "draft_id"
+        ]
+      }
+    }
+  ]
+}
