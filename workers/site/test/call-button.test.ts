@@ -1,11 +1,11 @@
-// The call button on microns-site (src/api/call.ts, roadmap WP 5.2): off = every page and /api/call as before; on = the
+// The call button on microns-site (src/call-offer.ts, src/api/call.ts, roadmap WP 5.2): off = every page and /api/call as before; on = the
 // head tag, the contact page and the microphone header; the checks of POST /api/call before microns-ops.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGES } from '../../../middleware/types';
 import { localizedPath } from '../../../middleware/slugs';
 import type { OpsCall } from '../../shared/src/http/rpc';
 import { VOICE_OPENING } from '../../shared/src/flags/registry';
-import { callHead, MICROPHONE_POLICY, readCallOffer } from '../src/api/call';
+import { callHead, MICROPHONE_POLICY, readCallOffer } from '../src/call-offer';
 import { ipKeyOf } from '../src/api/chat';
 import type { Env } from '../src/env';
 import worker from '../src/index';

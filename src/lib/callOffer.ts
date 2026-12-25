@@ -1,5 +1,5 @@
 // What the call button offers (roadmap WP 5.2), from <meta name="mh-call"> that microns-site puts into the page while the
-// flag site.call_button is on (workers/site/src/api/call.ts). No request: without the tag nothing is shown, and a page
+// flag site.call_button is on (workers/site/src/call-offer.ts). No request: without the tag nothing is shown, and a page
 // answered before the flag was switched keeps what it said until the next full load.
 import type { CallOffer } from '../../workers/shared/src/business/call-button';
 
