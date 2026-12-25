@@ -320,6 +320,7 @@
     "0337_gsc_weekly_flag.sql": "Roadmap WP 7.2: data only. The flag agent.gsc_weekly, switched off, with the next flag revision.",
     "0339_nda_flag.sql": "Roadmap WP 2.5: data only. The flag quote.nda, switched off and without a text, with the next flag revision.",
     "0340_sketch_upload_flag.sql": "Roadmap WP 2.6: data only. The flag quote.sketch_upload, switched off, with the next flag revision.",
-    "0341_reddit_alert_mail.sql": "Roadmap WP 6.5: data only. value.alert_mail = false and value.collector = true on the flag agent.growth.reddit where they are missing (enabled is not changed)."
+    "0341_reddit_alert_mail.sql": "Roadmap WP 6.5: data only. value.alert_mail = false and value.collector = true on the flag agent.growth.reddit where they are missing (enabled is not changed).",
+    "0343_quote_options_flag.sql": "Roadmap WP 2.4: data only. The flag quote.options, switched off, with the next flag revision."
   }
 }

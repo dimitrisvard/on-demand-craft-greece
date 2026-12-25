@@ -12,18 +12,19 @@
 //     VAT notices are translated faithfully from the English text, the closing is a proper closing in each language
 //     (the English PDF no longer carries the German "Mit freundlichen Grüßen"), and the terms link is
 //     https://www.micronshub.eu/{lang}/terms.
-//   - Placeholders are {name}, {company}, {date}, {pos}, {note}, {phone}, {id}, {days}, {url}, {no} and {role}.
+//   - Placeholders are {name}, {company}, {date}, {pos}, {note}, {phone}, {id}, {days}, {url}, {no}, {role} and {amount}.
 //     The texts hold no HTML; the dashboard escapes them, pdf-lib draws them as plain text.
 //   - Brand (Microns Hub), postal address, bank name, IBAN, SWIFT/BIC, GEMI, Incoterms and units are not translated.
 //   - A key missing in a language falls back to the English text of that key.
 
+import { OFFER_VALID_DAYS, STANDARD_WORKING_DAYS } from '../business/quote-options';
 import { languageOf, requestLanguage, type CustomerLanguage } from './customer-messages.js';
 
 /** Delivery time of every offer (owner, 14 Dec 2026: keep 21 working days). */
-export const DELIVERY_WORKING_DAYS = 21;
+export const DELIVERY_WORKING_DAYS = STANDARD_WORKING_DAYS;
 /** Payment term (days net) and offer validity (days) printed on every offer. */
 export const PAYMENT_DAYS = 14;
-export const OFFER_VALIDITY_DAYS = 14;
+export const OFFER_VALIDITY_DAYS = OFFER_VALID_DAYS;
 
 export const SITE_ORIGIN = 'https://www.micronshub.eu';
 
@@ -93,6 +94,13 @@ const EN = {
   f_bank: 'BANK ACCOUNT',
   surcharge_name: 'Minimum order surcharge',
   surcharge_desc: 'Minimum order value',
+  options_title: 'Quantities and delivery times to choose from',
+  options_note: 'The total above is for the quantities you requested with standard delivery. For any other row of this table, choose one row per part in your Microns Hub account or tell us in your reply. The shipping cost stays the same.',
+  options_min: 'The chosen parts are charged at no less than the minimum order value of EUR {amount}.',
+  col_delivery: 'DELIVERY',
+  col_working_days: 'WORKING DAYS',
+  speed_standard: 'Standard',
+  speed_express: 'Express',
 } as const;
 
 export type QuotePdfKey = keyof typeof EN;
@@ -164,6 +172,13 @@ const DE: QuotePdfCatalogue = {
   f_bank: 'BANKVERBINDUNG',
   surcharge_name: 'Mindermengenzuschlag',
   surcharge_desc: 'Mindestbestellwert',
+  options_title: 'Mengen und Lieferzeiten zur Auswahl',
+  options_note: 'Die Summe oben gilt für die angefragten Mengen mit Standardlieferung. Für eine andere Wahl aus dieser Tabelle wählen Sie je Teil eine Zeile in Ihrem Microns-Hub-Konto oder teilen Sie uns Ihre Wahl in Ihrer Antwort mit. Die Versandkosten bleiben gleich.',
+  options_min: 'Die gewählten Teile werden mindestens mit dem Mindestbestellwert von EUR {amount} berechnet.',
+  col_delivery: 'LIEFERUNG',
+  col_working_days: 'ARBEITSTAGE',
+  speed_standard: 'Standard',
+  speed_express: 'Express',
 };
 
 const FR: QuotePdfCatalogue = {
@@ -232,6 +247,13 @@ const FR: QuotePdfCatalogue = {
   f_bank: 'COORDONNÉES BANCAIRES',
   surcharge_name: 'Supplément commande minimale',
   surcharge_desc: 'Montant minimum de commande',
+  options_title: 'Quantités et délais au choix',
+  options_note: 'Le total ci-dessus correspond aux quantités demandées en livraison standard. Pour un autre choix dans ce tableau, choisissez une ligne par pièce dans votre compte Microns Hub ou indiquez-nous votre choix dans votre réponse. Les frais de port restent identiques.',
+  options_min: 'Les pièces choisies sont facturées au moins au montant minimum de commande de {amount} EUR.',
+  col_delivery: 'LIVRAISON',
+  col_working_days: 'JOURS OUVRÉS',
+  speed_standard: 'Standard',
+  speed_express: 'Express',
 };
 
 const ES: QuotePdfCatalogue = {
@@ -300,6 +322,13 @@ const ES: QuotePdfCatalogue = {
   f_bank: 'CUENTA BANCARIA',
   surcharge_name: 'Recargo por pedido mínimo',
   surcharge_desc: 'Importe mínimo de pedido',
+  options_title: 'Cantidades y plazos a elegir',
+  options_note: 'El total anterior corresponde a las cantidades solicitadas con entrega estándar. Para otra opción de esta tabla, elija una fila por pieza en su cuenta de Microns Hub o indíquenos su elección en su respuesta. Los gastos de envío no cambian.',
+  options_min: 'Las piezas elegidas se facturan como mínimo por el importe mínimo de pedido de {amount} EUR.',
+  col_delivery: 'ENTREGA',
+  col_working_days: 'DÍAS HÁBILES',
+  speed_standard: 'Estándar',
+  speed_express: 'Exprés',
 };
 
 const IT: QuotePdfCatalogue = {
@@ -368,6 +397,13 @@ const IT: QuotePdfCatalogue = {
   f_bank: 'CONTO BANCARIO',
   surcharge_name: 'Supplemento ordine minimo',
   surcharge_desc: "Valore minimo d'ordine",
+  options_title: 'Quantità e tempi di consegna a scelta',
+  options_note: 'Il totale sopra vale per le quantità richieste con consegna standard. Per un\'altra opzione di questa tabella, scelga una riga per ogni pezzo nel Suo account Microns Hub o ci comunichi la Sua scelta nella risposta. Le spese di spedizione restano invariate.',
+  options_min: 'I pezzi scelti sono fatturati almeno per il valore minimo d\'ordine di {amount} EUR.',
+  col_delivery: 'CONSEGNA',
+  col_working_days: 'GIORNI LAVORATIVI',
+  speed_standard: 'Standard',
+  speed_express: 'Express',
 };
 
 const PT: QuotePdfCatalogue = {
@@ -436,6 +472,13 @@ const PT: QuotePdfCatalogue = {
   f_bank: 'CONTA BANCÁRIA',
   surcharge_name: 'Suplemento de encomenda mínima',
   surcharge_desc: 'Valor mínimo de encomenda',
+  options_title: 'Quantidades e prazos de entrega à escolha',
+  options_note: 'O total acima refere-se às quantidades pedidas com entrega normal. Para outra opção desta tabela, escolha uma linha por peça na sua conta Microns Hub ou indique-nos a sua escolha na resposta. Os custos de envio mantêm-se.',
+  options_min: 'As peças escolhidas são faturadas no mínimo pelo valor mínimo de encomenda de {amount} EUR.',
+  col_delivery: 'ENTREGA',
+  col_working_days: 'DIAS ÚTEIS',
+  speed_standard: 'Normal',
+  speed_express: 'Expresso',
 };
 
 const NL: QuotePdfCatalogue = {
@@ -504,6 +547,13 @@ const NL: QuotePdfCatalogue = {
   f_bank: 'BANKREKENING',
   surcharge_name: 'Toeslag minimale bestelling',
   surcharge_desc: 'Minimale bestelwaarde',
+  options_title: 'Aantallen en levertijden naar keuze',
+  options_note: 'Het totaal hierboven geldt voor de gevraagde aantallen met standaardlevering. Kies voor een andere optie uit deze tabel één regel per onderdeel in uw Microns Hub-account of laat ons uw keuze weten in uw antwoord. De verzendkosten blijven gelijk.',
+  options_min: 'Voor de gekozen onderdelen wordt minimaal de minimale bestelwaarde van EUR {amount} berekend.',
+  col_delivery: 'LEVERING',
+  col_working_days: 'WERKDAGEN',
+  speed_standard: 'Standaard',
+  speed_express: 'Expres',
 };
 
 const PL: QuotePdfCatalogue = {
@@ -572,6 +622,13 @@ const PL: QuotePdfCatalogue = {
   f_bank: 'RACHUNEK BANKOWY',
   surcharge_name: 'Dopłata do minimalnego zamówienia',
   surcharge_desc: 'Minimalna wartość zamówienia',
+  options_title: 'Ilości i terminy dostawy do wyboru',
+  options_note: 'Powyższa suma dotyczy zamawianych ilości z dostawą standardową. Aby wybrać inną opcję z tej tabeli, prosimy wskazać jeden wiersz dla każdej części na koncie Microns Hub albo podać wybór w odpowiedzi. Koszt wysyłki pozostaje bez zmian.',
+  options_min: 'Za wybrane części naliczamy co najmniej minimalną wartość zamówienia {amount} EUR.',
+  col_delivery: 'DOSTAWA',
+  col_working_days: 'DNI ROBOCZE',
+  speed_standard: 'Standardowa',
+  speed_express: 'Ekspresowa',
 };
 
 const CS: QuotePdfCatalogue = {
@@ -640,6 +697,13 @@ const CS: QuotePdfCatalogue = {
   f_bank: 'BANKOVNÍ SPOJENÍ',
   surcharge_name: 'Příplatek za minimální objednávku',
   surcharge_desc: 'Minimální hodnota objednávky',
+  options_title: 'Množství a dodací lhůty na výběr',
+  options_note: 'Celková částka výše platí pro poptávaná množství se standardním dodáním. Pro jinou možnost z této tabulky zvolte u každého dílu jeden řádek ve svém účtu Microns Hub nebo nám svou volbu sdělte v odpovědi. Náklady na dopravu se nemění.',
+  options_min: 'Za zvolené díly účtujeme nejméně minimální hodnotu objednávky {amount} EUR.',
+  col_delivery: 'DODÁNÍ',
+  col_working_days: 'PRACOVNÍ DNY',
+  speed_standard: 'Standardní',
+  speed_express: 'Expresní',
 };
 
 const HU: QuotePdfCatalogue = {
@@ -708,6 +772,13 @@ const HU: QuotePdfCatalogue = {
   f_bank: 'BANKSZÁMLA',
   surcharge_name: 'Minimális rendelési felár',
   surcharge_desc: 'Minimális rendelési érték',
+  options_title: 'Választható mennyiségek és szállítási határidők',
+  options_note: 'A fenti végösszeg a kért mennyiségekre és normál szállításra vonatkozik. A táblázat más lehetőségéhez alkatrészenként válasszon egy sort a Microns Hub-fiókjában, vagy írja meg választását a válaszában. A szállítási költség nem változik.',
+  options_min: 'A kiválasztott alkatrészekre legalább a {amount} EUR minimális rendelési értéket számítjuk fel.',
+  col_delivery: 'SZÁLLÍTÁS',
+  col_working_days: 'MUNKANAP',
+  speed_standard: 'Normál',
+  speed_express: 'Expressz',
 };
 
 const DA: QuotePdfCatalogue = {
@@ -776,6 +847,13 @@ const DA: QuotePdfCatalogue = {
   f_bank: 'BANKFORBINDELSE',
   surcharge_name: 'Tillæg for minimumsordre',
   surcharge_desc: 'Minimumsordreværdi',
+  options_title: 'Antal og leveringstider at vælge imellem',
+  options_note: 'Totalen ovenfor gælder de ønskede antal med standardlevering. Ønsker du en anden mulighed fra denne tabel, vælger du én linje pr. emne på din Microns Hub-konto eller giver os besked om dit valg i dit svar. Fragtprisen er den samme.',
+  options_min: 'De valgte emner faktureres med mindst minimumsordreværdien på {amount} EUR.',
+  col_delivery: 'LEVERING',
+  col_working_days: 'ARBEJDSDAGE',
+  speed_standard: 'Standard',
+  speed_express: 'Ekspres',
 };
 
 const NB: QuotePdfCatalogue = {
@@ -844,6 +922,13 @@ const NB: QuotePdfCatalogue = {
   f_bank: 'BANKKONTO',
   surcharge_name: 'Tillegg for minsteordre',
   surcharge_desc: 'Minste ordreverdi',
+  options_title: 'Antall og leveringstider å velge mellom',
+  options_note: 'Summen ovenfor gjelder de ønskede antallene med standardlevering. Ønsker du et annet alternativ fra denne tabellen, velger du én linje per del på Microns Hub-kontoen din eller gir oss beskjed om valget i svaret ditt. Fraktkostnaden er den samme.',
+  options_min: 'De valgte delene faktureres med minst minste ordreverdi på {amount} EUR.',
+  col_delivery: 'LEVERING',
+  col_working_days: 'ARBEIDSDAGER',
+  speed_standard: 'Standard',
+  speed_express: 'Ekspress',
 };
 
 const SV: QuotePdfCatalogue = {
@@ -912,6 +997,13 @@ const SV: QuotePdfCatalogue = {
   f_bank: 'BANKKONTO',
   surcharge_name: 'Tillägg för minsta order',
   surcharge_desc: 'Minsta ordervärde',
+  options_title: 'Antal och leveranstider att välja mellan',
+  options_note: 'Summan ovan gäller de efterfrågade antalen med standardleverans. Vill du ha ett annat alternativ i tabellen väljer du en rad per detalj i ditt Microns Hub-konto eller meddelar oss ditt val i svaret. Fraktkostnaden är densamma.',
+  options_min: 'De valda detaljerna debiteras med minst det minsta ordervärdet på {amount} EUR.',
+  col_delivery: 'LEVERANS',
+  col_working_days: 'ARBETSDAGAR',
+  speed_standard: 'Standard',
+  speed_express: 'Express',
 };
 
 const FI: QuotePdfCatalogue = {
@@ -980,6 +1072,13 @@ const FI: QuotePdfCatalogue = {
   f_bank: 'PANKKITILI',
   surcharge_name: 'Minimitilauslisä',
   surcharge_desc: 'Minimitilausarvo',
+  options_title: 'Valittavat määrät ja toimitusajat',
+  options_note: 'Yllä oleva summa koskee pyydettyjä määriä vakiotoimituksella. Jos haluat muun vaihtoehdon tästä taulukosta, valitse yksi rivi osaa kohden Microns Hub -tililläsi tai kerro valintasi vastauksessasi. Toimituskulut pysyvät samoina.',
+  options_min: 'Valituista osista veloitetaan vähintään minimitilausarvo {amount} EUR.',
+  col_delivery: 'TOIMITUS',
+  col_working_days: 'TYÖPÄIVÄT',
+  speed_standard: 'Vakio',
+  speed_express: 'Pika',
 };
 
 export const QUOTE_PDF_MESSAGES: Readonly<Record<CustomerLanguage, QuotePdfCatalogue>> = Object.freeze({

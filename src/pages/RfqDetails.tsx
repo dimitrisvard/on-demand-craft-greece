@@ -1,6 +1,8 @@
 import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import React, { useState, useEffect, Suspense, useRef, lazy } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { choiceNet, choiceOf, CREATE_ORDER_PARAM, createOrder, offerWithChoices, OrderChoice, OrderChoiceError } from '@/components/quotes/OrderChoice';
+import type { Picks, PortalRfq, QuoteOffer } from '@/components/customer-portal/portalQuote';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
@@ -119,6 +121,30 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const [isDeleteItemDialogOpen, setIsDeleteItemDialogOpen] = useState(false);
   const [isDeleteRfqDialogOpen, setIsDeleteRfqDialogOpen] = useState(false);
   const [isCreateOrderDialogOpen, setIsCreateOrderDialogOpen] = useState(false);
+  const [choiceOffer, setChoiceOffer] = useState<QuoteOffer | null | undefined>(undefined); // undefined: not read yet
+  const [orderPicks, setOrderPicks] = useState<Picks>({});
+  const [choiceError, setChoiceError] = useState(false);
+  const [choiceTry, setChoiceTry] = useState(0);
+  const choiceRfqId = isCreateOrderDialogOpen ? id : undefined;
+  useEffect(() => {
+    if (!choiceRfqId) return;
+    let current = true;
+    setOrderPicks({});
+    setChoiceOffer(undefined);
+    setChoiceError(false);
+    offerWithChoices(choiceRfqId).then((o) => current && setChoiceOffer(o), () => current && setChoiceError(true));
+    return () => {
+      current = false;
+    };
+  }, [choiceRfqId, choiceTry]);
+  // The request list sends a quote with choices here (CREATE_ORDER_PARAM).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const orderAsked = searchParams.has(CREATE_ORDER_PARAM) && Boolean(rfq);
+  useEffect(() => {
+    if (!orderAsked) return;
+    setSearchParams((p) => { p.delete(CREATE_ORDER_PARAM); return p; }, { replace: true });
+    setIsCreateOrderDialogOpen(true);
+  }, [orderAsked]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isCustomerAssignDialogOpen, setIsCustomerAssignDialogOpen] = useState(false);
   const [isDeletionError, setIsDeletionError] = useState(false);
   const [deletionErrorMessage, setDeletionErrorMessage] = useState('');
@@ -509,38 +535,28 @@ const RfqDetails = (props: RfqDetailsProps) => {
     setIsCreatingOrder(true);
     
     try {
-      // Decided on the server (order_create_from_rfq): one order per request, PO number, items, delivery date from the
-      // request's lead-time choice, request approved.
-      const { data: created, error: createError } = await (supabase as any).rpc('order_create_from_rfq', { p_rfq_id: rfq.id });
-      if (createError) throw createError;
-      const row = Array.isArray(created) ? created[0] : created;
-      if (!row?.order_id) throw new Error('The order could not be created.');
-      const orderData = [{ id: row.order_id as string }];
-      if (row.created === false) {
+      // A choice is quantities and speeds; the server has the prices and sets the delivery date.
+      const order = await createOrder(rfq.id, choiceOf(choiceOffer, orderPicks));
+      if (!order.created) {
         toast({ title: 'Order already exists', description: 'This request already has an order. Opening it.' });
         setIsCreateOrderDialogOpen(false);
-        navigate(`/dashboard/orders/${row.order_id}`);
+        navigate(`/dashboard/orders/${order.orderId}`);
         return;
       }
       if (selectedPartnerId && selectedPartnerId !== 'none') {
-        const { error: partnerError } = await supabase.from('orders').update({ partner_id: selectedPartnerId }).eq('id', row.order_id);
+        // The partner is told the delivery date of the order.
+        const { data: assigned, error: partnerError } = await supabase.from('orders').update({ partner_id: selectedPartnerId }).eq('id', order.orderId).select('delivery_date').single();
         if (partnerError) throw partnerError;
-      }
-      const dueDate = new Date();
-      dueDate.setDate(dueDate.getDate() + 14);
-
-      // Send partner notification if a partner is assigned
-      if (selectedPartnerId && selectedPartnerId !== 'none') {
         try {
           const { notifyPartnerOfOrderAssignment } = await import('../utils/partnerNotificationUtils');
           const startDate = new Date().toISOString();
           await notifyPartnerOfOrderAssignment(
-            orderData[0].id,
+            order.orderId,
             selectedPartnerId,
             newOrderTitle,
             startDate,
-            dueDate.toISOString(),
-            rfq.total_amount,
+            assigned.delivery_date ?? '',
+            choiceNet(rfq as unknown as PortalRfq, choiceOffer, orderPicks) ?? rfq.total_amount,
             'EUR'
           );
         } catch (notificationError) {
@@ -557,7 +573,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
       setIsCreateOrderDialogOpen(false);
       
       // Navigate to the order page
-      navigate(`/dashboard/orders/${orderData[0].id}`);
+      navigate(`/dashboard/orders/${order.orderId}`);
       
     } catch (error: any) {
       console.error("Error creating order:", error);
@@ -2405,6 +2421,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
               <div className="grid gap-2">
                 <label className="text-sm text-mh-muted">Order ID will be auto-generated (PO-DDMMYYYY-N)</label>
               </div>
+              {choiceError && <OrderChoiceError onRetry={() => setChoiceTry((n) => n + 1)} />}
+              {choiceOffer && rfq && <OrderChoice rfq={rfq as unknown as PortalRfq} offer={choiceOffer} picks={orderPicks} onPick={(n, p) => setOrderPicks((s) => ({ ...s, [n]: p }))} money={(n) => formatCurrency(n, rfq.currency)} />}
               
               <div className="grid gap-2">
                 <label htmlFor="production_partner">Production Partner (Optional)</label>
@@ -2437,7 +2455,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               </Button>
               <Button 
                 onClick={handleCreateOrder}
-                disabled={isCreatingOrder}
+                disabled={isCreatingOrder || choiceOffer === undefined}
               >
                 {isCreatingOrder ? (
                   <>

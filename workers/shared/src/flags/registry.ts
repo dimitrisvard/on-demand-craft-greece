@@ -161,6 +161,13 @@ export const FLAG_REGISTRY = {
     ],
     cost: { agents: ['missing_info'], default_cap_cents: 200 },
   },
+  'quote.options': {
+    group: 'sales',
+    label: 'Quotes with choices',
+    summary: 'A quote also gives prices for larger quantities and, with an express rule or your own price, express delivery; the customer picks on the portal.',
+    edit: true,
+    internal: true,
+  },
   'agent.post_order': {
     group: 'sales',
     label: 'Prepare the work after an order',

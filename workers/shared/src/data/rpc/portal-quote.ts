@@ -9,15 +9,17 @@
 //     [{quote_version, offer_date, valid_until, sent_at, pdf_emailed}] (a cancelled, e.g. superseded, quote is skipped)
 //     or [] when no quote was e-mailed through the
 //     quote workflow (a quote sent by hand from the dashboard has no row). valid_until = offer date + 14 days, the
-//     validity printed on the offer PDF (workers/ops/src/pdf/quote-pdf.ts VALIDITY_DAYS). The PDF itself is the
-//     e-mail attachment; no download URL is given here.
+//     validity printed on the offer PDF; the offer date is the one printed there (quote_workflows.offer_date; for quotes
+//     from before that column, the day of the row). The PDF itself is the e-mail attachment; no download URL is given.
+//   - a quote with choices (roadmap WP 2.4) also answers `options`: quantity, speed, prices and working days per line
+//     (business/quote-options.ts lineOffer, named fields only: no cost, margin, source or rule), and after the
+//     acceptance `choice`. Without choices the answer has none of these keys.
 
 import type { RpcContext, RpcSpec } from './registry';
 import { quoteLostEvent } from '../../business/events';
-import { DAY_MS, nowText, raise, RpcError, runOne, uuidArg } from './util';
-
-/** Days an offer is valid, as printed on the offer PDF (workers/ops/src/pdf/quote-pdf.ts VALIDITY_DAYS). */
-export const OFFER_VALIDITY_DAYS = 14;
+import { nowText, raise, RpcError, runOne, uuidArg } from './util';
+import { offerDay, validUntilDay } from '../../business/quote-options';
+import { loadOffer, publicChoice, publicOptions } from './quote-choice';
 
 const forbidden = (): never => {
   throw new RpcError('42501', 'permission denied', 403);
@@ -33,10 +35,6 @@ async function ownedRfq(rc: RpcContext, id: string | null) {
   const owns = typeof row.customer_id === 'string' && rc.ctx.customerIds.includes(row.customer_id);
   if (!rc.ctx.staff && !owns) forbidden();
   return row;
-}
-
-function isoDay(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
 }
 
 export const quoteDecline: RpcSpec = {
@@ -64,20 +62,23 @@ export const myQuoteOffer: RpcSpec = {
   callers: ['signed_in'],
   async run(args, rc) {
     const rfq = await ownedRfq(rc, uuidArg(args.p_rfq_id));
-    const row = (await runOne(rc.driver, {
-      sql: 'SELECT "quote_version", "created_at", "sent_at", "quote_pdf_r2_key" FROM "quote_workflows"'
-        + ' WHERE "rfq_id" = ? AND "sent_at" IS NOT NULL AND "status" <> \'cancelled\' ORDER BY "quote_version" DESC, "created_at" DESC LIMIT 1',
+    const quoted = (await runOne(rc.driver, {
+      sql: 'SELECT "parts_details", "shipping_cost" FROM "rfqs" WHERE "id" = ?',
       params: [rfq.id],
     })).rows[0];
-    if (!row) return [];
-    const offered = Date.parse(String(row.created_at));
-    if (!Number.isFinite(offered)) return [];
+    const offer = await loadOffer(rc, String(rfq.id), quoted?.parts_details, quoted?.shipping_cost);
+    if (!offer) return [];
+    const row = offer.row;
+    const offered = offerDay(row);
+    if (!offered) return [];
     return [{
       quote_version: Number(row.quote_version),
-      offer_date: isoDay(offered),
-      valid_until: isoDay(offered + OFFER_VALIDITY_DAYS * DAY_MS),
+      offer_date: offered,
+      valid_until: validUntilDay(offered),
       sent_at: row.sent_at,
       pdf_emailed: typeof row.quote_pdf_r2_key === 'string' && row.quote_pdf_r2_key !== '',
+      ...(offer.options ? { options: publicOptions(offer.options) } : {}),
+      ...(offer.choice ? { choice: publicChoice(offer.choice) } : {}),
     }];
   },
 };

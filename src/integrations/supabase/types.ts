@@ -3029,6 +3029,7 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           approved_via: string | null
+          choice: Json | null
           created_at: string
           currency: string
           current_step: string | null
@@ -3037,6 +3038,7 @@ export type Database = {
           follow_ups_sent: number
           id: string
           last_event_at: string | null
+          offer_date: string | null
           outbound_message_ids: string[]
           outcome_reason: string | null
           pdf_sha256: string | null
@@ -3057,6 +3059,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           approved_via?: string | null
+          choice?: Json | null
           created_at?: string
           currency?: string
           current_step?: string | null
@@ -3065,6 +3068,7 @@ export type Database = {
           follow_ups_sent?: number
           id?: string
           last_event_at?: string | null
+          offer_date?: string | null
           outbound_message_ids?: string[]
           outcome_reason?: string | null
           pdf_sha256?: string | null
@@ -3085,6 +3089,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           approved_via?: string | null
+          choice?: Json | null
           created_at?: string
           currency?: string
           current_step?: string | null
@@ -3093,6 +3098,7 @@ export type Database = {
           follow_ups_sent?: number
           id?: string
           last_event_at?: string | null
+          offer_date?: string | null
           outbound_message_ids?: string[]
           outcome_reason?: string | null
           pdf_sha256?: string | null

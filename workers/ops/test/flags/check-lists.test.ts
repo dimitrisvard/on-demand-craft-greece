@@ -50,8 +50,11 @@ describe('CHECK lists of the migration', () => {
     expect(sorted(values)).toEqual(sorted(checkList(name, column)));
   });
 
+  /** Columns that a later migration added (roadmap WP 2.4: date of the offer, chosen options). */
+  const LATER: Record<string, string[]> = { quote_workflows: ['offer_date', 'choice'] };
+
   it.each(AGENT_TABLES)('memory-rpc knows exactly the columns the migration gives %s', (table) => {
-    expect(sorted(TABLE_SPECS[table].columns ?? [])).toEqual(sorted(migrationColumns(table)));
+    expect(sorted(TABLE_SPECS[table].columns ?? [])).toEqual(sorted([...migrationColumns(table), ...(LATER[table] ?? [])]));
   });
 
   it.each(['rfqs', 'rfq_files'])('memory-rpc rows of %s carry the columns the migration adds', (table) => {

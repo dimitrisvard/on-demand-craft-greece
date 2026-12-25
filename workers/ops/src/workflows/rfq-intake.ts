@@ -403,7 +403,8 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
    *  the run (Halt) when the monthly AI cost cap is reached: the mail waits for a person. */
   const flagGate = async (name: string): Promise<{ mode: 'shadow' | 'assist' | 'auto'; min_confidence: number }> => {
     for (let k = 1; ; k++) {
-      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-${k}`;
+      // '-on<k>', not '-<k>': 'flag-resumed-triage-2' is the gate after the second park of triage, and a step name counts once
+      const stepName = k === 1 ? `flag-${name}` : `flag-${name}-on${k}`;
       const r = await run(stepName, DB, async () => {
         const flag = await readFlag(env, FLAG, tenant);
         const over = name === 'start' && flag.enabled && (await monthlyCapReached(env, ports, FLAG, flag));

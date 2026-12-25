@@ -263,6 +263,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      "needs review" was not (or not fully) understood; tell the next session.
   6. A card brings the draft. Open the thread, read all of it and the rules of the subreddit, change the text so that it is yours,
      paste it, then tap **Mark as posted**. If you mention the company, say openly that it is yours.
+- **C24 Quotes with choices:** Settings → Automation flags → **Quotes with choices**. It counts for quotes that are drafted afterwards.
+  1. Send a request to yourself and wait for the approval card. The window shows further quantities per line. The proposed
+     numbers of pieces are only suggestions: change them, or take the line out. One without a price is not offered.
+  2. Express: type a price and the working days you can really keep. Without both, no express delivery is offered.
+  3. Approve, look at the table in the PDF, then choose another quantity in the customer portal and accept. Compare
+     quantity, price and delivery date of the order.
+  4. A customer accepts by e-mail? Read which quantity he names, then use **Create Order** on the request and pick it there.
+     The button on the Telegram card orders what was requested.
 
 ## D. After each deploy (5 minutes)
 

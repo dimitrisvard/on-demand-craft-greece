@@ -51,6 +51,8 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   // Roadmap WP 2.3: three follow-ups and the closing question; the reason of a lost quote.
   'quote.cover_email@v2': { file: 'quote/cover_email.v2.md', schema: 'quote/cover_email.v2.schema.json', route: 'extract', max_tokens: 3072, effort: 'low' },
   'quote.classify_reply@v2': { file: 'quote/classify_reply.v2.md', schema: 'quote/classify_reply.v2.schema.json', route: 'classify', max_tokens: 256, effort: null },
+  // Roadmap WP 2.4: no dates in the mail, because the offer is dated when its approval card is made.
+  'quote.cover_email@v3': { file: 'quote/cover_email.v3.md', schema: 'quote/cover_email.v3.schema.json', route: 'extract', max_tokens: 3072, effort: 'low' },
   'post_order.traveller_notes@v1': { file: 'post_order/traveller_notes.v1.md', schema: 'post_order/traveller_notes.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   'post_order.reorder_draft@v1': { file: 'post_order/reorder_draft.v1.md', schema: 'post_order/reorder_draft.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   // Roadmap WP 4.3: words the fixed list of missing points (input = the points and the part names).

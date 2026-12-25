@@ -10,6 +10,7 @@
 //   - A line with a partner's cost shows cost, margin and price; the margin follows the price typed here (roadmap WP 4.2).
 //     The approval names the revision of the prices shown: when a partner's cost changed them meanwhile, microns-ops sends
 //     nothing and asks again with the new prices.
+//   - A quote with choices (flag quote.options, roadmap WP 2.4) has a grid of quantities and speeds per line (QuoteChoices).
 //   - Every text from the quote is rendered as text; the PDF is shown from an object URL that is revoked on close.
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -28,6 +29,8 @@ import type { AgentRunRow, QuoteEdits, QuotePricingLine, QuoteWorkflowRow, Simil
 import { dashboardDecision, describeAgentError, validateQuoteEdits, type AgentApiClient, type PreviewTarget } from '@/utils/agentApi';
 import { answerText, AskPartnerButton, usePartnerCostOn } from '@/components/partner-cost/PartnerCost';
 import { marginOf, percentText } from '../../../../workers/shared/src/business/partner-cost';
+import { roundMoney } from '../../../../workers/shared/src/business/quote-options';
+import { choiceEdit, choiceProblem, lineAfter, QuoteChoices, type ChoiceDraft } from './QuoteChoices';
 import { MONO, NUM_TD, NUM_TH, TABLE, TD, TH, pill } from '@/components/dashboard/orders/opsStyles';
 
 /** A price as typed: a number with at most two decimals, '.' or ',' as separator; null when empty or not a number. */
@@ -150,12 +153,14 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
   const [shipping, setShipping] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [choices, setChoices] = useState<Record<number, ChoiceDraft>>({});
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
 
   useEffect(() => {
     if (!row) return;
     setPrices({});
     setNotes({});
+    setChoices({});
     setShipping('');
     setSubject(row.drafts?.subject ?? '');
     setBody(row.drafts?.body_text ?? '');
@@ -163,18 +168,23 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
 
   useEffect(() => () => preview?.revoke(), [preview]);
 
-  const { edits, invalid } = editsFrom(lines, prices, notes, { stored: row?.pricing?.shipping, text: shipping }, { stored: row?.drafts, subject, body });
+  const { edits, invalid: refused } = editsFrom(lines, prices, notes, { stored: row?.pricing?.shipping, text: shipping }, { stored: row?.drafts, subject, body });
   const lineCount = lines.length || (typeof output.line_count === 'number' ? output.line_count : 0);
-  const problem = invalid ?? validateQuoteEdits(edits, lineCount);
 
   const priceOf = (line: QuotePricingLine): number | null => {
     const typed = prices[line.line_no];
     if (typed !== undefined && typed.trim() !== '') return parsePrice(typed);
     return typeof line.unit_price === 'number' ? line.unit_price : null;
   };
+  const choiceEdits = lines.map((l) => choiceEdit(l, choices[l.line_no], parsePrice));
+  const changedChoices = choiceEdits.flatMap((c) => (c.edit ? [c.edit] : []));
+  if (changedChoices.length > 0) edits.options = changedChoices;
+  const after = Object.fromEntries(lines.map((l, i) => [l.line_no, lineAfter(l, priceOf(l), choiceEdits[i].edit)]));
+  const invalid = refused ?? choiceEdits.find((c) => c.invalid)?.invalid ?? null;
+  const problem = invalid ?? validateQuoteEdits(edits, lineCount) ?? lines.map((l) => choiceProblem(after[l.line_no])).find((p) => p !== null) ?? null;
   const shippingValue = shipping.trim() !== '' ? parsePrice(shipping) : (row?.pricing?.shipping ?? null);
   const unpriced = lines.filter((l) => priceOf(l) === null).length;
-  const subtotal = unpriced === 0 && lines.length > 0 ? lines.reduce((sum, l) => sum + (priceOf(l) ?? 0) * (l.qty ?? 0), 0) : null;
+  const subtotal = unpriced === 0 && lines.length > 0 ? lines.reduce((sum, l) => sum + roundMoney((priceOf(l) ?? 0) * (l.qty ?? 0)), 0) : null;
   const minimum = row?.pricing?.basis?.min_order_value ?? 0;
   const surcharge = subtotal === null ? 0 : Math.max(0, minimum - subtotal);
   const net = subtotal === null ? null : subtotal + surcharge + (shippingValue ?? 0);
@@ -308,6 +318,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                 </TableBody>
               </Table>
               </div>
+              <QuoteChoices lines={lines} after={after} drafts={choices} onChange={(n, d) => setChoices((c) => ({ ...c, [n]: d }))} money={(n) => money(n, currency)} />
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1">
                   <Label htmlFor="agent-quote-shipping">Shipping</Label>
@@ -320,7 +331,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                   />
                 </div>
                 <div className="space-y-1 text-sm">
-                  <div className="text-mh-graphite">Net total (display only): <span className="font-mono font-semibold">{money(net, currency)}</span></div>
+                  <div className="text-mh-graphite">Net total{lines.some((l) => l.options) ? ' as requested' : ''} (display only): <span className="font-mono font-semibold">{money(net, currency)}</span></div>
                   {surcharge > 0 && <div className="text-mh-muted">With {money(surcharge, currency)} up to the minimum order value of {money(minimum, currency)}.</div>}
                   <div className="text-mh-muted">VAT and the final total are set on the quote.</div>
                 </div>

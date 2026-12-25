@@ -10,6 +10,9 @@
 //   - Lines without a price print 'on request' (a draft for staff); a quote is only sent when every line is priced.
 //   - VAT: customers outside Greece get the template's intra-Community notice and 'VAT (0%)'; customers in Greece get
 //     'VAT 24 %: to be confirmed' and no intra-Community notice (no tax amount is computed here).
+//   - A quote with choices (roadmap WP 2.4) has a second table under the totals: every quantity and delivery speed on offer
+//     with its prices. The first table and the totals stay those of the requested quantities. The table is made of
+//     lineOffer(): no cost, margin or source of a price can get here.
 //   - Every text is drawn as plain text (no HTML); the customer's own contact data appears only in BILL TO.
 //   - Language (rebuild step fix-pdf, owner 14 Dec 2026): every static text comes from the offer PDF catalogue
 //     (workers/shared/src/mail/quote-pdf-messages.ts) in `language` (the customer e-mails' resolver: the language
@@ -18,6 +21,7 @@
 //     is https://www.micronshub.eu/{lang}/terms. Customer data (names, part names, descriptions) is printed as given.
 
 import { sha256hex } from '../agents/ids';
+import { hasChoices, lineOffer, OFFER_VALID_DAYS, offerMinimum, type OfferOption } from '../../../shared/src/business/quote-options';
 import { round2 } from '../pricing/calc';
 import type { PricingV1 } from '../pricing/types';
 import type { CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
@@ -42,6 +46,7 @@ import {
   drawKeyValueBox,
   drawParagraph,
   drawTable,
+  ensureSpace,
   fitText,
   gap,
   saveDocument,
@@ -51,7 +56,7 @@ import {
   type TableColumn,
 } from './layout';
 
-export const VALIDITY_DAYS = 14;
+export const VALIDITY_DAYS = OFFER_VALID_DAYS;
 const DAY_MS = 86_400_000;
 
 /**
@@ -80,6 +85,12 @@ export interface QuotePdfLine {
   note?: string | null;
 }
 
+export interface QuotePdfOptions {
+  lines: Array<{ pos: number; product_name: string; options: OfferOption[] }>;
+  /** The minimum order value when a choice can fall below it. */
+  minimum: number | null;
+}
+
 export interface QuotePdfInput {
   offer_no: string;
   /** Offer date: also the PDF creation and modification date. */
@@ -98,6 +109,8 @@ export interface QuotePdfInput {
   shipping: number | null;
   total_net: number | null;
   vat_mode: PricingV1['vat']['mode'];
+  /** What the customer can choose from; absent or null = the PDF without that table. */
+  options?: QuotePdfOptions | null;
   /** Language of the static texts (one of the 14 site languages; anything else prints English). */
   language?: string | null;
   /** Condition values as printed; default: the standard conditions in `language`. */
@@ -150,6 +163,16 @@ export function pdfLines(pricing: PricingV1, language?: string | null): QuotePdf
     lines.push({ pos: lines.length + 1, product_name: quotePdfText(language, 'surcharge_name'), description: quotePdfText(language, 'surcharge_desc'), files: [], qty: 1, unit_price: pricing.min_order_surcharge, total: pricing.min_order_surcharge });
   }
   return lines;
+}
+
+/** The options table of a pricing, or null when there is nothing to choose. Lines without a choice are not in it. */
+export function pdfOptions(pricing: PricingV1): QuotePdfOptions | null {
+  if (!hasChoices(pricing)) return null;
+  const offer = pricing.lines.map(lineOffer);
+  return {
+    lines: pricing.lines.flatMap((l, i) => (offer[i].options.length > 1 ? [{ pos: i + 1, product_name: l.product_name, options: offer[i].options }] : [])),
+    minimum: offerMinimum(offer, pricing.basis?.min_order_value ?? null),
+  };
 }
 
 /** Seller lines under the name in the header, in `lang`. */
@@ -295,6 +318,29 @@ export async function renderQuotePdf(i: QuotePdfInput): Promise<RenderedPdf> {
   ], { width_mm: 90, row_mm: 5.8 });
   at = drawParagraph(c, at, `${t('pricing_note_label')} ${t('pricing_note')}`, { size: 8.5, color: COLORS.greyText });
   at = gap(c, at, 1);
+
+  // Choices
+  if (i.options?.lines.length) {
+    at = ensureSpace(c, at, 45 * MM); // the title stays with its first rows
+    at = drawParagraph(c, at, t('options_title'), { bold: true, size: 11, color: COLORS.teal });
+    at = drawTable(c, at, {
+      columns: widenForLabels(c.fonts.bold, [
+        { label: '#', width_mm: 8 },
+        { label: t('col_part'), width_mm: 62 },
+        { label: t('col_qty'), width_mm: 16, align: 'right' },
+        { label: t('col_delivery'), width_mm: 26 },
+        { label: t('col_working_days'), width_mm: 22, align: 'right' },
+        { label: t('col_unit_price'), width_mm: 22, align: 'right' },
+        { label: t('col_total'), width_mm: 24, align: 'right' },
+      ], 1),
+      rows: i.options.lines.flatMap((l) =>
+        l.options.map((o) => [String(l.pos), l.product_name, String(o.qty), t(o.speed === 'express' ? 'speed_express' : 'speed_standard'), String(o.days), money(o.unit_price), money(o.line_total)]),
+      ),
+      boldColumns: [2, 5, 6],
+    });
+    at = drawParagraph(c, at, [t('options_note'), ...(i.options.minimum === null ? [] : [t('options_min', { amount: money(i.options.minimum) })])].join(' '), { size: 8.5, color: COLORS.greyText });
+    at = gap(c, at, 1);
+  }
 
   // Conditions
   at = drawTable(c, at, {

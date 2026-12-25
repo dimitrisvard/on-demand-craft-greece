@@ -19,6 +19,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | 24 Dec, ops `ff287ab8` |
+| 13 | WP 2.4 Quotes with choices | done, needs owner test | |
 | 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C21) | |
 | 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
@@ -191,6 +192,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A draft that is already with the owner changes only through `attachPartnerCosts(draft, costs, rules)`; when prices change,
   `pricing.revision` rises. An approval counts only for the revision the person saw (step `apply-edits`), else a new card
   asks again. New code that changes prices of an open draft must raise it too.
+- **An order made by staff in the browser:** `createOrder()` in `src/components/quotes/OrderChoice.tsx`, never an insert.
+- **Choices of a quote** (WP 2.4): every rule is in `workers/shared/src/business/quote-options.ts` (header = specification).
+  `lineOffer()` is the only way options leave the staff area, `pricedChoice()` looks a choice up in the approved pricing,
+  `quoteSums()` and `roundMoney()` make every total. `STANDARD_WORKING_DAYS` and `OFFER_VALID_DAYS` live there too.
+  RPCs read a sent offer through `loadOffer()` (`data/rpc/quote-choice.ts`). What was ordered: `quote_workflows.choice`, null = as requested.
+- **Date of an offer:** `quote_workflows.offer_date` (`offerDay(row)`, `validUntilDay(day)`), the day of the card that was approved.
+  Never count a validity from `created_at`. The cover prompt from v3 on gets no date.
+- UI of choices: `ChoicePicker.tsx` (portal), `QuoteChoices.tsx` (approval), `components/quotes/OrderChoice.tsx` (Create Order).
 - Partner notes are free text and stay on the row: a Workflow step returns a pricing only through `withoutPartnerNotes()`
   (`workers/ops/src/partner-cost/quote.ts`) and writes one only from the stored pricing.
 - A reminder card that must show fresh data: options `prepare` and `onReminded` of `waitWithReminder()` (`agents/approval.ts`).
@@ -310,8 +319,21 @@ What visitors can see without a switch; newest last.
   `robots.txt` allows crawlers to read it.
 - WP 2.6: the service pages and the file lists of the portal and dashboard now ask `GET /api/site-flags`; they look and work as
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
+- WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
+  their date. The page has a choice only for a quote that was approved with one.
 
 ## Entries
+
+### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6
+
+What holds only together:
+
+- **Accepting on the portal:** with `quote.no_account` and `quote.options` on, `quote_accept` gets the details and the choice in one call. It checks
+  the choice and the validity first; a refused acceptance changes nothing on the customer or the request.
+- **Orders from the request list** come from `order_create_from_rfq`, so each one is reported once as `order_created` (the confirmation mail of
+  WP 4.4) and once as `quote_won`, also when the button is pressed twice.
+- **Owner steps:** Reddit is C23, quotes with choices C24.
+- **Deploy:** pending; ops first, then site.
 
 ### WP 6.5 Reddit lead cards
 
@@ -342,6 +364,40 @@ What visitors can see without a switch; newest last.
 - **Not checked:** no real alert mail was available. All layouts (F5Bot, linked titles, title and address) are **unverified** and the
   samples are invented. No real model answer was read. The word lists of the check cover the common languages, not all.
 - **Owner:** `OWNER-TASKS.md` C23.
+
+### WP 2.4 Quotes with choices
+
+- **Changed (behind `quote.options`, off):** the agent proposes up to two further quantities per line, from the partner's cost, else
+  from the calculator (2 and 5 times the requested one), and express delivery. The approval window shows the grid: change
+  quantities, type prices, set express days, or take a line out. Dearer prices for more pieces stop the approval. Where
+  nothing gives a price, the quantities (with the partner's cost) are suggested without one; they count once a price is typed.
+- **Express** appears only with a price (typed, or the rule `express_factor`) and working days (typed, or the rule
+  `express_lead_days`). Neither rule exists, so nothing is proposed until a person types both.
+  Both rules hold for a line with all its quantities: a row with a quantity range is never applied and is named in the warnings.
+- **Customer:** options table per line on the PDF, one more sentence in the mail (14 languages), and a choice per part in the
+  portal. The browser sends quantity and speed. `quote_accept` takes prices from the approved quote; anything else is refused.
+- **Order:** quantities, prices, minimum order value (once, on the chosen total) and delivery date follow the choice; an express line says so
+  in its text. One atomic batch: of two tabs with two choices one wins, the other gets a message. Acceptance by e-mail stays
+  with a person: "Create Order" on the request asks for the choice; the button on the reply card orders as requested.
+- **Request list (no flag, staff only):** "Convert to Order" and "Approve & Create Order" now use `order_create_from_rfq` like the
+  request page: one order per request, total with shipping and VAT, delivery date from the request, request approved. With
+  choices they open the "Create Order" window. If the quote cannot be read, no order is made. A partner is told the order's own date.
+- **Found, not changed:** the partner list in "Create Order" is never loaded, so it stays empty (also before this package).
+  Partners are assigned on the order page. Before it is repaired: decide whether the partner's mail may name the customer's total.
+- **Unchanged:** quotes without choices, and all quotes from before. The PDF without choices is byte for byte the same.
+- **Open point (a), closed:** the validity counts from the day of the card (`offer_date`); a card of a later day, a reminder included, has a new PDF.
+  An approval or a send on the last valid day or later sends nothing and brings a card "New date". Follow-ups count from the sent
+  offer. For this the cover mail (`quote.cover_email@v3`) names no date any more; this part belongs to `agent.quote`.
+- **Open point (b), closed:** the same step-name clash was in `rfq-intake.ts` and `post-order.ts`; now `flag-<step>-on<k>`.
+- **Checked:** rules, refusals, two tabs, totals of page, quote and order equal, old stored pricing, no cost or margin in PDF, mails and
+  portal answers, dates over several cards, texts and PDF in 14 languages, sample PDF looked at (`pdf:samples`). Browser at 390 and 1280 px
+  with stubs: [portal](screenshots/wp-2-4-portal-390.png), [approval](screenshots/wp-2-4-editor-390.png),
+  [create order](screenshots/wp-2-4-create-order-390.png).
+- **Tests changed on purpose:** prompt version and model fixture, step names, day of the closing question's draft, lists of flags and columns.
+- **Migrations:** two, the columns `offer_date` and `choice`, and the flag. **Deploy:** pending; ops first (it migrates, the site reads the columns).
+- **Not checked:** the real model with the new prompt, real mail, `test/t2/*`, translations by native speakers. The quote page in Hungarian is 4 px
+  wider than a 390 px screen, also without choices (not changed). There is no invoice store yet; an invoice is written from the order.
+- **Owner:** `OWNER-TASKS.md` C24.
 
 ### WP 2.5 and WP 2.6 landed after WP 7.2
 
@@ -600,8 +656,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
 - **Checked:** `workers/ops/test/quote/partner-price-follow-ups.test.ts` (new price while the card waits, one tap each, a "no", a crash and
   restart before a follow-up, flag off when one is due, replay from stored results), card, editor; the tests of the touched areas and all type
   checks. The complete suite runs at landing.
-- **Open point:** an offer is valid from the day its draft was made. Each new price gives the card up to 14 more days, so a quote can
-  be approved after its own end of validity. It then goes out with the old date and gets no follow-up.
+- **Open point, closed with WP 2.4:** an offer's validity counted from the day of the draft. It now counts from the day of the card.
 - **Deploy:** 24 Dec, ops `ff287ab8`, site `9c76aa60-7716-487c-9ebb-9a606260ce2a`.
 
 ### WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason
