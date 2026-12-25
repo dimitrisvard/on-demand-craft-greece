@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { isAssistantNote } from '../../../workers/shared/src/business/assistant-quote';
 import { QUALITY_DOC_NAMES, qualityDocsOf } from '../../../workers/shared/src/business/quality-docs';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -94,6 +95,13 @@ const SubmittedDetailsCard: React.FC<Props> = ({ rfq, customer, onCustomerUpdate
           <div className="rounded-lg border border-red-200 border-l-4 border-l-[#B91C1C] bg-[#FEF2F2] p-3 text-sm" role="alert">
             <p className="font-semibold text-[#B91C1C]">Files not received</p>
             <p className="text-mh-graphite">The visitor attached {missing.join(', ')}, but {missing.length === 1 ? 'it was' : 'they were'} not stored. Ask the customer to send {missing.length === 1 ? 'it' : 'them'} again.</p>
+          </div>
+        )}
+        {/* Roadmap WP 9.2. Plain text on purpose: a link in it is never a link to click. */}
+        {isAssistantNote(rfq.description) && (
+          <div className="rounded-lg border border-mh-rule border-l-4 border-l-[#B45309] bg-[#FFFBEB] p-3 text-sm" role="note">
+            <p className="font-semibold text-[#92400E]">From an AI assistant: read it before you answer. Nothing was sent to the address.</p>
+            <p className="mt-1 whitespace-pre-line text-mh-graphite [overflow-wrap:anywhere]">{rfq.description}</p>
           </div>
         )}
         <dl className="divide-y divide-mh-rule">

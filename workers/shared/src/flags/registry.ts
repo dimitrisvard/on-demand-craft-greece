@@ -605,6 +605,32 @@ export const FLAG_REGISTRY = {
     summary: 'Shows a page where maintenance staff send photos of a broken part that nobody sells any more; the request reaches you marked as urgent.',
     edit: true,
   },
+  'site.addin_handover': {
+    group: 'website',
+    label: 'Files from the Fusion add-in',
+    summary: 'The Microns Hub add-in for Autodesk Fusion can send a part to the website; the quote form opens with the file attached.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile); its key also protects the counting of uploads.' },
+    ],
+    settings: [
+      { field: 'max_uploads_per_ip_day', label: 'Uploads per internet connection and day', type: 'number', min: 0, max: 200, help: 'A company often shares one connection. Without an entry: 20.' },
+      { field: 'max_uploads_per_day', label: 'Uploads per day, all users', type: 'number', min: 0, max: 2_000, help: 'After that the add-in offers the normal quote form until midnight UTC. Without an entry: 200.' },
+    ],
+  },
+  'site.ai_quote_tool': {
+    group: 'website',
+    label: 'Quote tool for AI assistants',
+    summary: 'Lets AI assistants send you a quote request for their user, when the user agrees; every request waits for you, and the address gets no automatic mail.',
+    edit: true,
+    needs: [
+      { kind: 'env', names: ['TURNSTILE_SECRET_KEY'], worker: 'site', first: 'Set up the check against robots for the website (Turnstile); its key also protects the counter per connection.' },
+    ],
+    settings: [
+      { field: 'max_per_day', label: 'Requests per day', type: 'number', min: 0, max: 200, help: 'All assistants together; one internet connection can use half of it, because one AI service often sends for many people. After that the assistant is told to use the quote form until midnight UTC. Without an entry: 20.' },
+    ],
+  },
   'quote.nda': {
     group: 'quotes',
     label: 'Non-disclosure agreement before the upload',

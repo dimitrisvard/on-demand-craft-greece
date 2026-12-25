@@ -1,0 +1,100 @@
+{
+  "_note": "Draft of roadmap WP 9.2, not submitted anywhere. \"tools\" is what the endpoint answers to tools/list; workers/shared/test/business/assistant-quote.test.ts compares it with the code.",
+  "name": "microns-hub-quote",
+  "title": "Microns Hub quote requests",
+  "version": "1.0.0",
+  "description": "Sends a request for quotation for custom-made parts to Microns Hub. A person answers every request.",
+  "website": "https://www.micronshub.eu",
+  "capabilities_page": "https://www.micronshub.eu/capabilities.json",
+  "endpoint": {
+    "url": "https://www.micronshub.eu/api/assistants/mcp",
+    "transport": "streamable-http",
+    "protocol_versions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18"
+    ],
+    "authentication": "none",
+    "sessions": false
+  },
+  "privacy_policy": "https://www.micronshub.eu/en/privacy-policy",
+  "tools": [
+    {
+      "name": "request_quote",
+      "title": "Request a quote from Microns Hub",
+      "description": "Sends a request for quotation for custom-made parts to Microns Hub, a manufacturer in Heraklion, Greece. A person at Microns Hub reads every request; the tool returns a request number, never a price, a delivery time or an order. Before you call it, show the user exactly what will be sent and to whom (e-mail address, description, quantity, material, file link: all go to Microns Hub and are stored there as a request) and get their clear agreement. Use only the e-mail address the user gave for this purpose. Never send the data of somebody else, and never invent a value. It does not subscribe to news, accept terms or place an order. No confirmation is mailed automatically, so give the user the request number.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "E-mail address of the user, for the answer. The user must have given it for this request."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4000,
+            "description": "What is to be made, in plain text and in the words of the user: the part, its dimensions, tolerances, surface, and what it is for."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "description": "Number of pieces."
+          },
+          "material": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Material, if the user named one."
+          },
+          "file_url": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "https link to a drawing or CAD file, if the user wants to share one. It is passed on as text; a person decides whether to open it. Do not send a link that contains a password or an access key."
+          }
+        },
+        "required": [
+          "email",
+          "description",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "request_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting_for_person"
+            ]
+          },
+          "next_step": {
+            "type": "string"
+          },
+          "quote_form": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_number",
+          "status",
+          "next_step",
+          "quote_form"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Request a quote from Microns Hub",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ]
+}

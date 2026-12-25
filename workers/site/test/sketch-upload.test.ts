@@ -7,7 +7,7 @@ import { handleFiles, type FilesEnv } from '../src/api/files';
 import type { ResolvedApi } from '../src/api/resolve';
 import { handlePicture, PICTURE_KINDS, pictureUrl, storeChecked } from '../src/api/checked-upload';
 import { handleDirectUpload, signUploadClaim } from '../src/api/direct-upload';
-import { MAX_CHECKED_BYTES, MEMORY_BUDGET, readBody, takeMemory } from '../src/api/picture-memory';
+import { MAX_CHECKED_BYTES, MEMORY_BUDGET, readBody, takeMemory, UNCHECKED_BUDGET } from '../src/api/picture-memory';
 import { pathForLog } from '../src/api/signed-claim';
 import worker from '../src/index';
 import { UPLOAD_EXTENSIONS, type FileConstraints } from '../src/auth/constraints';
@@ -229,6 +229,16 @@ describe('memory and failures', () => {
     all?.();
   });
 
+  it('unchecked callers fill only their half', async () => {
+    const first = await takeMemory(UNCHECKED_BUDGET, 0, true);
+    expect(first).not.toBeNull();
+    expect(await takeMemory(1, 0, true)).toBeNull();
+    const photo = await takeMemory(MEMORY_BUDGET - UNCHECKED_BUDGET, 0);
+    expect(photo).not.toBeNull();
+    first?.();
+    photo?.();
+  });
+
   it('no room: 503 for an upload and a view, and the body is not read', async () => {
     bucket.objects.set('rfq/RFQ-1/b.jpg', { bytes: sample('jpeg') });
     const url = await pictureUrl(SECRET, ORIGIN, 'RFQ-1/b.jpg', 9_999_999_999);
@@ -266,6 +276,8 @@ describe('memory and failures', () => {
     expect(await readBody(body([1, 2]), 3)).toBeNull();
     expect(await readBody(body([1, 2], [3, 4]), 3)).toBeNull();
     expect(await readBody(new ReadableStream(), 3, 20)).toBeNull();
+    // Sends one byte and then nothing: ends after the pause, not after the whole time.
+    expect(await readBody(new ReadableStream({ start: (c) => c.enqueue(new Uint8Array(1)) }), 3, 60_000, 20)).toBeNull();
   });
 
   it('a store or a client that fails gets an answer, and no log line holds the token', async () => {

@@ -23,7 +23,7 @@
 //                   consumers that care: the notification rules (src/notify/digest.ts announceEvent; a
 //                   passing failure is retried like a card's), and the lead score (src/enrichment/leads.ts), which
 //                   runs on the queue "scrapes" so that no message here waits for an outside service;
-//                   a new request also goes to src/missing-info/
+//                   a new request also goes to src/missing-info/; one from an AI assistant to none of the last two
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -36,6 +36,7 @@
 //   - Log lines carry the message type, ids and outcome only.
 
 import { UUID_RE } from '../../../shared/src/agent-api';
+import { ASSISTANT_CHANNEL } from '../../../shared/src/business/assistant-quote';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
@@ -168,6 +169,8 @@ async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV
   const order = await handleOrderEvent(env, ports, m, again);
   const vat = await onOrderCreated(env, ports, m, again);
   const announced = await announceEvent(env, ports, m, again);
+  // A request of the quote tool for AI assistants waits for a person: no company look-up and no reading (roadmap WP 9.2).
+  if (m.event === 'rfq_received' && m.payload?.channel === ASSISTANT_CHANNEL) return order === null ? announced : `${order},${announced}`;
   await queueLeadScore(env, m);
   const said = [order, vat, announced].filter((x) => x !== null).join(',');
   if (m.event !== 'rfq_received') return said;
