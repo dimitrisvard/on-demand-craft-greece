@@ -19,7 +19,7 @@ describe('the rule table', () => {
 
   it('sends at once what the plan names, and nothing else', () => {
     const instant = Object.entries(NOTIFY_RULES).filter(([, r]) => r.route === 'instant').map(([t]) => t).sort();
-    expect(instant).toEqual(['approval_waiting', 'call_missed', 'forward_confirmation', 'hot_lead', 'low_rating', 'partner_cost', 'quote_won', 'rfq_received', 'run_failed', 'service_problem', 'summary', 'test']);
+    expect(instant).toEqual(['approval_waiting', 'call_missed', 'call_received', 'forward_confirmation', 'hot_lead', 'low_rating', 'partner_cost', 'quote_won', 'rfq_received', 'run_failed', 'service_problem', 'summary', 'test']);
     const breaks = Object.entries(NOTIFY_RULES).filter(([, r]) => 'breaks_quiet' in r).map(([t]) => t).sort();
     expect(breaks).toEqual(['low_rating', 'run_failed', 'service_problem']);
   });

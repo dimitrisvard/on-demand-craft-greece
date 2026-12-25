@@ -9,10 +9,12 @@
 //                                  ProviderCheckWorkflow (roadmap WP 0, started by hand),
 //                                  SiteAlertWorkflow (roadmap WP 1.6, started by a deploy whose site check failed)
 //   Durable Objects                RfqThread, MaterialStock, CadRouter (Phase 4, migration tag v1);
-//                                  SenderLimiter, CadContainer (Phase 5, migration tag v2)
+//                                  SenderLimiter, CadContainer (Phase 5, migration tag v2);
+//                                  PhoneCall (roadmap WP 5.1, migration tag v3)
 //   ContainerProxy                 outbound interception of CadContainer (Phase 5), re-exported from the single
 //                                  '@cloudflare/containers' copy that src/cad-container/cad-container.ts imports
-//   default export                 fetch: the MCP host (MCP_HOSTNAME) -> remote MCP; every other request, and a call
+//   default export                 fetch: the MCP host (MCP_HOSTNAME) -> remote MCP; the host of the telephone service
+//                                  (VOICE_HOSTNAME, roadmap WP 5.1) -> src/phone/handler.ts; every other request, and a call
 //                                  without arguments, answers 404 with no body. queue: dispatch by queue name and
 //                                  message envelope. scheduled: dispatch by cron expression.
 //
@@ -51,6 +53,7 @@ import { LOG_PREFIX, type OpsEnv } from './env';
 import { handleDataPlane } from './data-plane/app';
 import { installOpsData } from './data-plane/inprocess';
 import { handleMcp } from './mcp/index';
+import { handleVoice, isVoiceRequest } from './phone/handler';
 import { installLegacyNotices } from './notify/legacy';
 import { agentEventsConsumer } from './queues/agent-events';
 import { cadJobsConsumer } from './queues/cad-jobs';
@@ -90,6 +93,7 @@ export { GscWeeklyWorkflow } from './workflows/gsc-weekly';
 export { ProviderCheckWorkflow } from './workflows/provider-check';
 export { SiteAlertWorkflow } from './workflows/site-alert';
 export { SenderLimiter } from './do/sender-limiter';
+export { PhoneCall } from './do/phone-call';
 export { CadContainer } from './cad-container/cad-container';
 export { ContainerProxy } from '@cloudflare/containers';
 
@@ -181,6 +185,7 @@ function hasP5ScrapeKind(body: unknown): boolean {
 
 async function fetchHandler(req?: Request, env?: OpsEnv, ctx?: ExecutionContext): Promise<Response> {
   if (req && env && ctx && isMcpRequest(req, env)) return handleMcp(req, env, ctx);
+  if (req && env && ctx && isVoiceRequest(req, env)) return handleVoice(req, env, ctx);
   return new Response(null, { status: 404 });
 }
 

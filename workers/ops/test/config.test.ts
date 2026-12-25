@@ -373,6 +373,13 @@ describe('Phase 5 additions (consolidated compute)', () => {
     expect(new Set(tags).size).toBe(tags.length);
   });
 
+  it('the telephone (roadmap WP 5.1): its object under a migration of its own; no host until the owner has a number', () => {
+    expect(config.durable_objects.bindings).toContainEqual({ name: 'PHONE_CALL', class_name: 'PhoneCall' });
+    expect(config.migrations.at(-1)).toEqual({ tag: 'v3', new_sqlite_classes: ['PhoneCall'] });
+    expect(config.vars.VOICE_HOSTNAME).toBeUndefined();
+    expect(JSON.stringify(config.routes)).not.toContain('voice');
+  });
+
   it('containers: the CAD Container by registry tag, standard-1, three instances; CAD_SLOTS equals max_instances', () => {
     expect(config.containers).toEqual(PHASE5_CONTAINERS);
     expect(config.vars.CAD_SLOTS).toBe(String(config.containers[0].max_instances));
