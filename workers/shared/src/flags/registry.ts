@@ -48,9 +48,13 @@ type FlagNeedKind =
   | { kind: 'env'; names: readonly string[]; any?: true; worker?: 'ops' | 'site'; setting?: string; first: string }
   /** A field of the flag's own value: a non-empty text or list, a number, or true. */
   | { kind: 'value'; field: string; first: string }
+  /** The text in `field` of the flag's value has this form. An empty field is met: add a need 'value' for it. */
+  | { kind: 'value_format'; field: string; pattern: RegExp; first: string }
   /** A table with at least one row, or one row that matches `where`. `usable`: the row must also pass this check
    *  (ROW_CHECKS in workers/ops/src/flags/needs.ts). */
   | { kind: 'table'; table: string; where?: Readonly<Record<string, string | boolean>>; usable?: 'laser_rate'; first: string }
+  /** A row whose `column` is the text in `field` of the flag's value, and that also matches `where`. */
+  | { kind: 'value_row'; field: string; table: string; column: string; where?: Readonly<Record<string, string | boolean>>; first: string }
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
 
@@ -322,6 +326,12 @@ export const FLAG_REGISTRY = {
     settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],
     public_values: ['marketing_box'],
   },
+  'quote.sketch_upload': {
+    group: 'quotes',
+    label: 'Sketches and photos in quote requests',
+    summary: 'The quote form and the service pages invite customers to send a sketch or a photo; photos are checked, cleaned of position data and shown as pictures.',
+    edit: true,
+  },
   'quote.turnstile_enforce': {
     group: 'quotes',
     label: 'Security check for quote requests',
@@ -353,6 +363,25 @@ export const FLAG_REGISTRY = {
     ],
     settings: [{ field: 'live', label: 'Calculators visitors can use', type: 'list', options: CALCULATORS, help: 'The laser cutting estimate also needs your rates per square metre.' }],
     public_values: ['live'],
+  },
+  'quote.nda': {
+    group: 'quotes',
+    label: 'Non-disclosure agreement before the upload',
+    summary: 'Visitors can accept your non-disclosure agreement before they send files; they and you get a PDF copy by e-mail, and the request shows it.',
+    edit: true,
+    needs: [
+      { kind: 'value', field: 'text_id', first: 'Approve the text of the agreement and enter its id.' },
+      // The same form as NDA_TEXT_ID_RE (business/nda.ts); another id could be shown but never accepted.
+      { kind: 'value_format', field: 'text_id', pattern: /^[a-z0-9][a-z0-9_-]{0,55}$/, first: 'The id may have only small letters, digits, _ and - (for example nda_v1). Ask for the text to be stored under such an id.' },
+      { kind: 'value_row', field: 'text_id', table: 'nda_texts', column: 'text_id', where: { language: 'en' }, first: 'The approved text with this id is not stored yet.' },
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the copies.' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+    ],
+    settings: [
+      { field: 'text_id', label: 'Id of the approved text', type: 'text', help: 'You get the id when your approved text has been stored: small letters, digits, _ and - only, for example nda_v1. A new wording gets a new id; earlier acceptances keep their text.' },
+      { field: 'confidential_line', label: 'Show the confidentiality sentence', type: 'boolean', help: 'A public promise under the upload box and on the success page. Switch it on only after you confirmed it (FACTS.md F-20).' },
+    ],
+    public_values: ['confidential_line'],
   },
   'mcp.remote': {
     group: 'reports',

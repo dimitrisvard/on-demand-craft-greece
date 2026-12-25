@@ -5,6 +5,7 @@ import MultiStepQuoteForm from '../components/quote-form/MultiStepQuoteForm';
 import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/contexts/TenantContext';
 import { FaqList, CONTACT } from '@/design';
+import { useSiteFlag } from '@/lib/siteFlags';
 import { quotePageCopy } from '../../middleware/labels/quoteLabels';
 
 /**
@@ -16,7 +17,7 @@ import { quotePageCopy } from '../../middleware/labels/quoteLabels';
 const Quote = () => {
   const { t, i18n } = useTranslation();
   const { tenant } = useTenant();
-  const c = quotePageCopy((k, d) => t(k, d));
+  const c = quotePageCopy((k, d) => t(k, d), useSiteFlag('quote.sketch_upload').on);
 
   return (
     <main id="main" className="mh min-h-screen bg-mh-paper">

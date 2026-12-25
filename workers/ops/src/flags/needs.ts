@@ -32,7 +32,7 @@ export function isEnvSet(value: unknown): boolean {
 /** Checks of FlagNeed.usable. */
 const ROW_CHECKS: Readonly<Record<'laser_rate', (row: unknown) => boolean>> = { laser_rate: (row) => rateOfRow(row) !== null };
 
-async function hasRow(db: Db, need: Extract<FlagNeed, { kind: 'table' }>): Promise<boolean> {
+async function hasRow(db: Db, need: Pick<Extract<FlagNeed, { kind: 'table' }>, 'table' | 'where' | 'usable'>): Promise<boolean> {
   const filters = Object.entries(need.where ?? {}).map(([column, v]): Filter => (typeof v === 'boolean' ? [column, 'is', v] : [column, 'eq', v]));
   try {
     const rows = await db.select(need.table, { columns: '*', filters, limit: need.usable ? 200 : 1 });
@@ -59,8 +59,16 @@ async function isMet(need: FlagNeed, value: Readonly<Record<string, unknown>>, c
     }
     case 'value':
       return isFieldSet(value[need.field]);
+    case 'value_format': {
+      const text = value[need.field];
+      return !isFieldSet(text) || (typeof text === 'string' && need.pattern.test(text.trim()));
+    }
     case 'table':
       return hasRow(c.db, need);
+    case 'value_row': {
+      const wanted = value[need.field];
+      return typeof wanted === 'string' && wanted.trim() !== '' && hasRow(c.db, { table: need.table, where: { ...need.where, [need.column]: wanted.trim() } });
+    }
     case 'data_file':
       return isDataFileReady(need.file, c.dataFiles ?? FLAG_DATA_FILES);
   }

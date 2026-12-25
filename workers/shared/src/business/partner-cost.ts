@@ -19,6 +19,7 @@
 //   - The status column has no CHECK; 'expired' is not stored, it follows from expires_at.
 
 import { CUSTOMER_LANGUAGES } from '../mail/customer-messages.js';
+import { DOMAIN } from './web-address';
 
 /** The site languages and Greek. */
 export const PARTNER_LANGUAGES: readonly string[] = [...CUSTOMER_LANGUAGES, 'el'];
@@ -409,10 +410,6 @@ export function customerNames(c: { company?: string | null; first_name?: string 
   return [...new Set([company, core.length >= 6 ? core : '', contact, alone])].filter((n) => words(n).trim().length >= 3);
 }
 
-// A web address without www: a name with a letter, then a usual ending. The ending is in one case, so a missing space
-// after a full stop ("edges.It must") is no address.
-const TLDS = 'com net org info biz eu de at ch fr es it nl be lu pl pt se dk fi no hu cz sk si gr cy ro bg hr ie uk io'.split(' ');
-const DOMAIN = new RegExp(`(?<![\\p{L}\\p{N}])[\\p{L}\\p{N}-]*\\p{L}[\\p{L}\\p{N}-]*\\.(?:${[...TLDS, ...TLDS.map((t) => t.toUpperCase())].join('|')})(?![\\p{L}\\p{N}])`, 'u');
 const DATE_RE = /(?<![\d./-])\d{1,2}[./-]\d{1,2}[./-](?:19|20)\d{2}(?![\d./-]*\d)/g;
 // A national phone number: a 0 before another digit, not inside a number or after a decimal point.
 const NATIONAL_RE = /(?<![\p{L}\d.,]|\d[/-])0[1-9][\d ()/.-]{5,}\d/gu;

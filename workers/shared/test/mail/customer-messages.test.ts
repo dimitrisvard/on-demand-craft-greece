@@ -20,7 +20,7 @@ import {
 
 const EN = CUSTOMER_MESSAGES.en;
 const GROUPS = Object.keys(EN) as CustomerGroup[];
-const VARS = { name: 'Anna Novak', number: 'RFQ-14122026-7', qty: 25, files: 'bracket.step, plate.dxf', count: 3, phone: '+30 697 007 7401', link: 'https://x.test/a', carrier: 'DHL', tracking: 'JD-01', stars: 4 };
+const VARS = { name: 'Anna Novak', number: 'RFQ-14122026-7', qty: 25, files: 'bracket.step, plate.dxf', count: 3, phone: '+30 697 007 7401', link: 'https://x.test/a', carrier: 'DHL', tracking: 'JD-01', stars: 4, version: 'nda_v1.en', date: '2026-12-24 10:00 UTC' };
 
 /** Every text of a group, rendered and joined (one "e-mail" of that group). */
 function renderGroup(lang: string, group: CustomerGroup): string {
@@ -34,7 +34,7 @@ const ENGLISH_MARKERS = ['the', 'your', 'you', 'thank', 'thanks', 'request', 're
   'review', 'specifications', 'contacting', 'details', 'reference', 'company', 'urgent', 'ignore'];
 
 /** Values that are the same word in English and in that language. */
-const SAME_AS_ENGLISH: Record<string, string[]> = { fr: ['quote_sent.date'] };
+const SAME_AS_ENGLISH: Record<string, string[]> = { fr: ['quote_sent.date', 'nda_pdf.version'], de: ['nda_pdf.version'], da: ['nda_pdf.version'], sv: ['nda_pdf.version'] };
 
 const placeholders = (s: string): string => (s.match(/\{[a-z_]+\}/g) ?? []).sort().join(',');
 

@@ -60,7 +60,7 @@ export const AGENT_API_BASE = '/api/agent';
 
 /** Keys the staff preview may read (quote and traveller PDFs, CAD outputs, stored e-mails and attachments). */
 export const STAFF_FILE_KEY_RE =
-  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
+  /^(quotes\/[0-9a-f-]{36}\/v\d+\/quote\.pdf|orders\/[0-9a-f-]{36}\/traveler\.pdf|nda\/[0-9a-f-]{36}\.pdf|cad\/[0-9a-f-]{36}\/output\/[a-z_.]+|email\/[0-9a-f]{64}\/(raw\.eml|att\/[0-9]+-[A-Za-z0-9._-]{1,100}))$/;
 
 /** Limits of approval edits (the same rules decide() applies in microns-ops). */
 export const EDIT_LIMITS = Object.freeze({ priceMax: 10_000_000, noteMax: NOTE_MAX, subjectMax: 200, bodyMax: 10_000 });

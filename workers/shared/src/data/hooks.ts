@@ -426,6 +426,9 @@ const rfqsHooks: TableHooks = {
 export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
   // Append-only (roadmap WP 1.1): a withdrawal of a consent is a new row.
   consents: { deny: { delete: '42501', truncate: '42501' } },
+  // Roadmap WP 2.5: what was accepted, and the wordings, can always be read again.
+  nda_texts: { deny: { delete: '42501', truncate: '42501' } },
+  nda_acceptances: { deny: { delete: '42501', truncate: '42501' } },
   customers: customersHooks,
   feature_flags: featureFlagsHooks,
   marketing_events: marketingEventsHooks,
@@ -455,6 +458,8 @@ export const IMMUTABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = Ob
   feature_flags: Object.freeze(['key', 'tenant_id']),
   // Append-only tables (roadmap WP 1.1): no column of a stored row ever changes.
   consents: Object.freeze(['id', 'email', 'purpose', 'granted', 'source', 'text_version', 'ip_country', 'created_at']),
+  nda_texts: Object.freeze(['id', 'text_id', 'language', 'title', 'body', 'accept_label', 'approved_at', 'created_at']),
+  nda_acceptances: Object.freeze(['id', 'consent_id', 'text_version', 'name', 'company', 'email', 'ip_country', 'accepted_at']),
   business_events: Object.freeze(['id', 'type', 'subject_type', 'subject_id', 'event_key', 'payload', 'created_at']),
 });
 

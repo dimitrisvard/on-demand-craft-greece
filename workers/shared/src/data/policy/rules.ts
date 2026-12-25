@@ -280,6 +280,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   gsc_query_stats: SERVER,
   gsc_weekly_reports: STAFF_READ,
   oauth_state_uses: SERVER,
+  // Roadmap WP 2.5: non-disclosure agreements (staff see an acceptance on the request page; the server does the rest).
+  nda_texts: SERVER,
+  nda_acceptances: STAFF_READ,
+  nda_requests: STAFF_READ,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

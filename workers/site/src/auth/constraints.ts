@@ -25,7 +25,7 @@ export interface FileConstraints {
 /** Longest lifetime of a presigned download URL, for every caller. */
 export const MAX_DOWNLOAD_EXPIRES_SEC = 3600;
 
-/** File types a non-staff caller may upload. */
+/** File types a non-staff caller may upload. WebP and HEIC only while quote.sketch_upload is on (src/api/files.ts). */
 export const UPLOAD_EXTENSIONS: readonly string[] = [
   'step', 'stp', 'iges', 'igs', 'stl', 'dxf', 'dwg', 'pdf', 'png', 'jpg', 'jpeg', 'zip', 'x_t', 'sldprt',
   // Rebuild Phase 1: formats the quote form accepts or the site copy promises.
