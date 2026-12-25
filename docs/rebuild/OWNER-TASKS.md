@@ -227,6 +227,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
   5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
      questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
+- **C20 Drafts for social media** (switched off; nothing is posted without your approval):
+  1. Dashboard, Approvals, Agent switches: switch on "Drafts for social media". "Articles a week" is 7 (one a day), the highest cost 5 USD a month.
+  2. The next day three cards arrive: a LinkedIn post, a video script for TikTok and YouTube, and a carousel text for Instagram. Compare
+     the first ones with the article: every statement must stand there. Unanswered cards close after three days.
+  3. Without a connection you copy the LinkedIn text yourself ("Open and paste"). To let the system post after your approval, the background
+     worker needs an access to the LinkedIn company page and, if you want, to the Facebook page; the Facebook card appears only then.
+  4. After the first approved post, open the page on LinkedIn and check text, hashtags and link. When a card says "It is not clear whether
+     this was sent", look at the page before you approve again.
 
 ## D. After each deploy (5 minutes)
 

@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0334_chat+30f65b5a4bbb',
+  version: '0336_social_stories+3aac4688c47d',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2227,6 +2227,21 @@ export const SCHEMA: SchemaMeta = {
         { name: 'indexed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
+    social_stories: {
+      name: 'social_stories', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['article_id', 'format']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'article_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'format', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'agent_run_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     stock_items: {
       name: 'stock_items', kind: 'table', origin: 'live', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2949,6 +2964,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   site_index_pages: [
     { name: 'site_index_pages_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  social_stories: [
+    { name: 'social_stories_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'social_stories_article_format_key', columns: ['article_id', 'format'], primary: false, where: null, expression: false },
   ],
   stock_items: [
     { name: 'stock_items_pkey', columns: ['id'], primary: true, where: null, expression: false },

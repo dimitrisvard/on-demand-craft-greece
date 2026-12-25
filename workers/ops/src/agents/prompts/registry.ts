@@ -53,6 +53,8 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'post_order.reorder_draft@v1': { file: 'post_order/reorder_draft.v1.md', schema: 'post_order/reorder_draft.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
   // Roadmap WP 4.3: words the fixed list of missing points (input = the points and the part names).
   'missing_info.questions@v1': { file: 'missing_info/questions.v1.md', schema: 'missing_info/questions.v1.schema.json', route: 'extract', max_tokens: 1024, effort: 'low' },
+  // Roadmap WP 7.3: post, video script and carousel text from one published article (src/social-drafts/).
+  'social_drafts.story@v1': { file: 'social_drafts/story.v1.md', schema: 'social_drafts/story.v1.schema.json', route: 'extract', max_tokens: 3072, effort: 'low' },
   // Phase 5: the weekly ops digest narrative (input = the metrics JSON only).
   'ops_digest.narrative@v1': { file: 'ops_digest/narrative.v1.md', schema: 'ops_digest/narrative.v1.schema.json', route: 'extract', max_tokens: 800, effort: 'low' },
   // Roadmap WP 3.2: one answer of the website assistant (streamed text, no structured output, no tool).

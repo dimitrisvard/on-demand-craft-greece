@@ -106,6 +106,7 @@ const MEANWHILE: Partial<Record<string, string>> = {
   'agent.post_order': ' New orders wait and are prepared by themselves as soon as the cap allows it.',
   'agent.rfq_suggest': ' New website requests arrive as always, without a suggestion.',
   'agent.chat': ' The website assistant tells visitors that it is not available.',
+  'agent.social_drafts': ' Until then no new social posts are drafted; waiting drafts stay as they are.',
   'agent.rfq_intake': ' New request mails are marked "needs review" and are not read by the AI.',
 };
 
