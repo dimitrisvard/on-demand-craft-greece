@@ -265,6 +265,8 @@ vi.mock('@/components/ui/dropdown-menu', () => ({
 
 // Its own call to /api is not a data-plane call and has its own test (google-connection.test.tsx).
 vi.mock('@/components/dashboard/GoogleConnectionCard', () => ({ default: () => null }));
+// The fact check of a draft (roadmap WP 7.1) asks on every draft; its own test is fact-check-panel.test.tsx.
+vi.mock('@/components/blog/FactCheckPanel', () => ({ default: () => null }));
 
 const { default: SettingsPage } = await import('@/pages/dashboard/SettingsPage');
 const { default: BlogEditor } = await import('@/pages/dashboard/BlogEditor');

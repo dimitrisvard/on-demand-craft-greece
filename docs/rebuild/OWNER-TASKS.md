@@ -284,6 +284,14 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. Settings → Automation flags → leads → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
      Each morning you get at most three cards; you open Techpilot, paste the text and submit yourself.
   5. For a price: tap **Ask partners for cost** on the card in the dashboard. It needs your margin (C15); your limits (C16) make the order better.
+- **C26 Article topics from real questions, and the fact check:** Settings → Automation flags → **Daily article**. Both switches are off; until then articles are written and published as today.
+  1. Switch on **Check facts before publishing** first. From then on a new article is a draft. A message tells you when it can be read.
+  2. Open the draft in the dashboard (Blog). The box **Fact check** marks each number, standard or claim without a source. Change the text and save, or tap **I have checked this**
+     when you know it is right. Then **Publish article**; the translations follow by themselves. After five unread drafts no new article is written.
+  3. After three drafts look at the marks: if nearly everything is marked, tell me; the sources then need more confirmed values (`docs/rebuild/FACTS.md`).
+  4. Then switch on **Propose topics from real questions**. On Mondays you get up to five titles as cards; **Approve topic** puts one into the list of article titles.
+     Once a month a card lists articles that could become one, with the redirects. It is a plan only.
+  5. The AI cost of both is limited to 10 USD a month; the field next to the switches changes it.
 
 ## D. After each deploy (5 minutes)
 

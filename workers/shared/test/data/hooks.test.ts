@@ -38,7 +38,7 @@ const STAFF = '1a000000-0000-4000-8000-000000000001';
 
 describe('hook registry', () => {
   it('holds a hook for every ported trigger table, the append-only consents and agreements, the requests, the orders and no other', () => {
-    expect(Object.keys(HOOKS).sort()).toEqual(['consents', 'customers', 'feature_flags', 'marketing_events', 'nda_acceptances', 'nda_texts', 'orders', 'rfqs', 'stock_items', 'tender_connectors']);
+    expect(Object.keys(HOOKS).sort()).toEqual(['articles', 'consents', 'customers', 'feature_flags', 'marketing_events', 'nda_acceptances', 'nda_texts', 'orders', 'rfqs', 'stock_items', 'tender_connectors']);
   });
 });
 
@@ -342,8 +342,8 @@ function counterPlusOneWriter(w: World, key: string, enabled: boolean): void {
     + `"kv_seed_pending" = 0 WHERE "key" = '${key}' AND "tenant_id" = '${T1}'`);
 }
 
-/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest), 0313 (agent.rfq_intake: value.routes), 0315 (agent.site_repair), 0317 (quote.partner_cost_link), 0319 (agent.site_index), two for 0321 (quote.no_account, quote.turnstile_enforce), one each for 0322 (agent.rfq_suggest), 0325 (agent.order_updates), 0327 (agent.quote: value.follow_up_days) and 0328 (agent.missing_info), and one each for the flags of WP 7.6 (site.calculators, agent.translation_check), WP 6.4 (agent.enrichment), WP 3.2 (agent.chat), WP 7.2 (agent.gsc_weekly), WP 2.5 (quote.nda) and WP 2.6 (quote.sketch_upload), one for WP 6.5 (agent.growth.reddit: value.alert_mail), one for WP 2.4 (quote.options), one for WP 6.1 (agent.techpilot) and one for WP 3.3 (agent.chat_questions). */
-const SEED_REV = 38;
+/** The flag revision counter after the migrations: the seed's 13, plus one each for migrations 0008 (content_daily paused), 0014 (resumed), 0016 (seo.strict_404 on), 0311 (agent.daily_digest), 0313 (agent.rfq_intake: value.routes), 0315 (agent.site_repair), 0317 (quote.partner_cost_link), 0319 (agent.site_index), two for 0321 (quote.no_account, quote.turnstile_enforce), one each for 0322 (agent.rfq_suggest), 0325 (agent.order_updates), 0327 (agent.quote: value.follow_up_days) and 0328 (agent.missing_info), and one each for the flags of WP 7.6 (site.calculators, agent.translation_check), WP 6.4 (agent.enrichment), WP 3.2 (agent.chat), WP 7.2 (agent.gsc_weekly), WP 2.5 (quote.nda) and WP 2.6 (quote.sketch_upload), one for WP 6.5 (agent.growth.reddit: value.alert_mail), one for WP 2.4 (quote.options), one for WP 6.1 (agent.techpilot) one for WP 3.3 (agent.chat_questions) and one for WP 7.1 (agent.content_daily: topics and fact_check). */
+const SEED_REV = 39;
 
 describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
   const KEY = 'agent.growth.hn';
@@ -358,9 +358,9 @@ describe('H-flags: feature_flags revisions and edit bookkeeping', () => {
     return w;
   }
 
-  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.site_repair, 0317 adds quote.partner_cost_link, 0319 adds agent.site_index, 0321 adds two quote flags, 0322 adds agent.rfq_suggest, 0325 adds agent.order_updates, 0327 moves agent.quote, 0328 adds agent.missing_info, then WP 7.6 adds two flags, WP 6.4, 3.2, 7.2, 2.5 and 2.6 one each, WP 6.5 moves agent.growth.reddit, WP 2.4 adds quote.options, WP 6.1 adds agent.techpilot, WP 3.3 adds agent.chat_questions, the counter follows', () => {
+  it('the seed holds revisions 1…13, migrations 0008 and 0014 move agent.content_daily on twice and 0016 moves seo.strict_404, 0311 adds agent.daily_digest, 0313 moves agent.rfq_intake, 0315 adds agent.site_repair, 0317 adds quote.partner_cost_link, 0319 adds agent.site_index, 0321 adds two quote flags, 0322 adds agent.rfq_suggest, 0325 adds agent.order_updates, 0327 moves agent.quote, 0328 adds agent.missing_info, then WP 7.6 adds two flags, WP 6.4, 3.2, 7.2, 2.5 and 2.6 one each, WP 6.5 moves agent.growth.reddit, WP 2.4 adds quote.options, WP 6.1 adds agent.techpilot, WP 3.3 adds agent.chat_questions, WP 7.1 moves agent.content_daily, the counter follows', () => {
     const w = makeWorld();
-    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 5, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, SEED_REV]);
+    expect(w.rows('feature_flags').map((r) => r.rev).sort((a, b) => Number(a) - Number(b))).toEqual([2, 5, 7, 8, 9, 10, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, SEED_REV]);
     expect(w.db.rows('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'')).toEqual([{ value: SEED_REV }]);
   });
 

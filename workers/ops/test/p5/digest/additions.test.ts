@@ -258,6 +258,17 @@ describe('needs you: a blocked step', () => {
     expect(await needs()).toEqual([]);
   });
 
+  it('five article drafts nobody has read are named, only while the content engine is on (roadmap WP 7.1)', async () => {
+    await db.insert('articles', Array.from({ length: 5 }, (_, i) => ({ id: rid(50 + i), title: `T${i}`, slug: `t${i}`, content: 'x', language: 'en', status: 'draft' })));
+    await db.insert('article_reviews', Array.from({ length: 5 }, (_, i) => ({ article_id: rid(50 + i), state: 'checked' })));
+    switchOn('agent.content_daily');
+    expect(await needs()).toEqual([]);
+    sqlite.exec(`UPDATE feature_flags SET value = '{"fact_check":true}' WHERE key = 'agent.content_daily'`);
+    expect(await needs()).toMatchObject([{ text: expect.stringContaining('Read the article drafts'), path: '/dashboard/blog' }]);
+    await db.update('article_reviews', { released_at: NOW.toISOString() }, { filters: [['article_id', 'eq', rid(50)]] });
+    expect(await needs()).toEqual([]);
+  });
+
   it('the calculators: a live cost estimate without rates is named, the others need nothing', async () => {
     switchOn('site.calculators');
     const live = (...tools: string[]) => sqlite.exec(`UPDATE feature_flags SET value = '${JSON.stringify({ live: tools })}' WHERE key = 'site.calculators'`);

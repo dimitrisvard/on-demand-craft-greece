@@ -200,6 +200,16 @@ export interface QuestionsMessageV1 {
   parent_run_id: string;
 }
 
+/** Queue "translations": compare a draft with its sources (src/article-review/check.ts). */
+export interface FactCheckMessageV1 {
+  v: 1;
+  kind: 'fact_check';
+  article_id: string;
+  /** One check: a redelivery continues it, a new request is a new run. */
+  request_id: string;
+  parent_run_id: string | null;
+}
+
 /** Queue "outbound-mail": one campaign mail or follow-up to one subscriber. */
 export interface OutboundMailV1 {
   v: 1;

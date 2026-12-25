@@ -12,7 +12,7 @@
 //     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>',
 //     'gsc-weekly-<YYYY>-W<ww>', 'marketing.followups:<slot>', 'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
 //     'translation_check:<date>', 'techpilot:<date>',
-//     'chat_questions:<date>'. Every run the dispatcher opens has trigger 'cron'.
+//     'chat_questions:<date>', 'content_daily.topics:<YYYY>-W<ww>', 'content_daily.merge:<YYYY-MM>'. Every run the dispatcher opens has trigger 'cron'.
 //   - Tenders: one PostgREST read of the active connectors; due = last_scan_at null or older than 6 h before the
 //     tick, then filtered by flag value.countries when it is a non-empty list; one 'tender-scheduled' message per
 //     due connector with the parent run id; the parent closes 'succeeded' with {due (by the 6 h rule), enqueued,
@@ -38,11 +38,14 @@ import { enqueueDueFollowups } from '../marketing/followups';
 import { runShortlist, SHORTLIST_AGENT } from '../marketplace/shortlist';
 import { runWarmup } from '../marketing/warmup';
 import { enqueueQuestions, QUESTIONS_AGENT } from '../content/chat-questions';
+import { MERGE_AGENT, TOPICS_AGENT } from '../content/engine';
 import { enqueueRetranslations } from '../content/retranslate';
 import { runTranslationCheck, TRANSLATION_CHECK_AGENT } from '../content/translation-check-run';
 import { DIGEST_AGENT, DigestNotDelivered, runDailyDigest } from '../notify/digest';
 import { pageFindings } from '../site-findings/record';
 import { REPAIR_AGENT, runSiteRepair } from '../site-findings/repair';
+import { runMergeList } from '../topics/merge';
+import { runTopicProposals } from '../topics/propose';
 import { makePorts, type Ports } from '../ports/index';
 import type { P5Ports } from '../ports/p5';
 import type { P5ScrapeKind, P5ScrapeMessage } from '../queues/messages';
@@ -275,6 +278,10 @@ async function fireInline(t: TickContext, job: JobId, slot: string): Promise<Sch
                 ? { agent: SHORTLIST_AGENT, key: `${SHORTLIST_AGENT}:${date}`, run: (run_id: string) => runShortlist(t.env, ports, run_id) }
                 : job === 'chat-questions'
                   ? { agent: QUESTIONS_AGENT, key: `${QUESTIONS_AGENT}:${date}`, run: (run_id: string) => enqueueQuestions(t.env, date, { run_id, ports }) }
+                  : job === 'article-topics'
+                    ? { agent: TOPICS_AGENT, key: `${TOPICS_AGENT}:${isoWeekKey(new Date(`${date}T00:00:00Z`))}`, run: (run_id: string) => runTopicProposals(t.env, ports, { run_id, week: isoWeekKey(new Date(`${date}T00:00:00Z`)) }) }
+                    : job === 'article-merge'
+                      ? { agent: MERGE_AGENT, key: `${MERGE_AGENT}:${date.slice(0, 7)}`, run: (run_id: string) => runMergeList(t.env, ports, { run_id, month: date.slice(0, 7) }) }
               : null;
   if (!spec) throw new ScheduleError('no_inline_job');
   const run = await openRun(ports.db, { agent: spec.agent, trigger: 'cron', idempotency_key: spec.key });

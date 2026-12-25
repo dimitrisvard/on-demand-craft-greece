@@ -1,0 +1,100 @@
+{
+  "description": "Roadmap WP 7.1: article_reviews (an article draft that waits for a person, with the result of the fact check; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "article_reviews",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 7.1",
+        "notes": [
+          "One row per generated article that a person has to publish (workers/ops/src/article-review/). While released_at is null the article cannot become 'published': the hook of table articles in workers/shared/src/data/hooks.ts keeps its status. state: waiting (the check is queued or runs), checked, failed (error says why), off (written while the check was switched off). checks: key of a paragraph (hash of its text) -> the points the check found; a paragraph without an entry has not been checked. confirmed: array of {id, by, at}, the points a person has confirmed."
+        ],
+        "columns": [
+          {
+            "name": "article_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "state",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "checks",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'{}'::jsonb"
+          },
+          {
+            "name": "confirmed",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "error",
+            "type": "text",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "checked_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "released_at",
+            "type": "timestamp with time zone",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "released_by",
+            "type": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "article_reviews_pkey",
+          "columns": [
+            "article_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "article_reviews_article_id_fkey",
+            "columns": [
+              "article_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "articles",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    }
+  ]
+}

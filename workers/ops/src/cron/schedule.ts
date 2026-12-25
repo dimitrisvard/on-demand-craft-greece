@@ -29,6 +29,8 @@ export type JobId =
   | 'site-index'
   | 'chat-questions'
   | 'retranslate'
+  | 'article-topics'
+  | 'article-merge'
   | 'ops-digest'
   | 'gsc-weekly'
   | 'daily-digest'
@@ -58,6 +60,9 @@ export function redditCollectorOn(f: Pick<AgentFlag, 'value'>): boolean {
   return f.value.collector !== false;
 }
 
+/** The topic proposals of agent.content_daily (roadmap WP 7.1): only when switched on. */
+export const topicsOn = (f: Pick<AgentFlag, 'value'>): boolean => f.value.topics === true;
+
 export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'reddit-t1', cron: '*/15 * * * *', gate: { flag: 'agent.growth.reddit', when: redditCollectorOn }, action: 'scrape' },
   { job: 'reddit-t2', cron: '*/30 * * * *', gate: { flag: 'agent.growth.reddit', when: redditCollectorOn }, action: 'scrape' },
@@ -85,6 +90,9 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   // Roadmap WP 7.2: the Search Console report, an hour before the digest.
   { job: 'gsc-weekly', cron: '30 5 * * 1', gate: { flag: 'agent.gsc_weekly' }, action: 'workflow' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
+  // Roadmap WP 7.1: topic proposals after the Search Console report and before the digest; the merge list once a month.
+  { job: 'article-topics', cron: '10 6 * * 1', gate: { flag: 'agent.content_daily', when: topicsOn }, action: 'inline' },
+  { job: 'article-merge', cron: '20 5 3 * *', gate: { flag: 'agent.content_daily', when: topicsOn }, action: 'inline' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },
   // Roadmap WP 7.6: a sample of the public pages per language (src/content/translation-check-run.ts), Tuesdays.

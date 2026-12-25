@@ -61,6 +61,12 @@ export type AgentKey =
   | 'content_daily.sitemap'
   | 'content_daily.links'
   | 'content_daily.retranslate_queue'
+  /** Weekly topic proposals (src/topics/propose.ts). */
+  | 'content_daily.topics'
+  /** Monthly list of article pairs that could be one (src/topics/merge.ts; no LLM call). */
+  | 'content_daily.merge'
+  /** The fact check of a draft (src/article-review/check.ts). */
+  | 'content_daily.fact_check'
   | 'growth.reddit'
   /** Reply drafts for Reddit leads (src/reddit-replies/). */
   | 'growth.reddit_reply'

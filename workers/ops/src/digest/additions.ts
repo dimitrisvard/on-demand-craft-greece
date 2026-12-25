@@ -38,6 +38,8 @@ import { wasQuoted } from '../business/row-events';
 import { flagKeyFor } from '../cron/dispatcher';
 import { POLLER_AGENT } from '../cron/gmail-poller';
 import { FORM_ERRORS_TABLE, QUOTE_FORM } from '../data-plane/form-errors';
+import { draftsWaiting, engineSettings } from '../content/engine';
+import { CONTENT_FLAG } from '../content/flag';
 import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
 import type { OpsEnv } from '../env';
@@ -244,6 +246,8 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
+  const content = flags.values.get(CONTENT_FLAG);
+  if (flags.on.has(CONTENT_FLAG) && content && engineSettings({ enabled: true, value: content }).review && (await draftsWaiting(db))) return { rule: 'blocked', text: 'Read the article drafts: five are waiting, and no new article is written until one is published or deleted', path: '/dashboard/blog' };
   return null;
 }
 

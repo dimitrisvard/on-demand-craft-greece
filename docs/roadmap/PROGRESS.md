@@ -33,6 +33,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
+| 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -323,6 +324,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - `PartFacts.drawing` may be `null` (the source cannot tell): the fit rule says "not checked", no question is asked about it.
 - `reopenDraft()` (`drafts/index.ts`) shows a draft again that expired or was withdrawn before anybody decided it: new version, new card, own run.
 - `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
+- **A draft that must not go online by itself** (`article_reviews`, one row per article): `openReview(db, article_id, state)` in
+  `workers/ops/src/article-review/check.ts`. While `released_at` is empty no path makes the article `published`: the hook of table `articles`
+  (`workers/shared/src/data/hooks.ts`) keeps its status. Only `/functions/v1/article-review` (op `publish`) releases it, with the person's id.
+- **What an article may state:** `sourcesFor(db, title, text)` in `article-review/sources.ts`: rows of `docs/rebuild/FACTS.md` with the status exactly
+  `**confirmed**` (the file is part of the ops bundle: a new fact counts after a deploy), values of the material pages, `outbound_link_pool`, names of standards.
+  No figure of a quote or a customer is a source, not even as a range. The model names proofs, `readAnswer()` (`evaluate.ts`) decides.
+- **Text of strangers as input for a model:** `cleanInput(text, { vocabulary, names })` in `workers/ops/src/topics/clean.ts` keeps only words that our own
+  published articles use and masks the rest. Call summaries (WP 5.1) = one more source in `topics/inputs.ts`.
+- **Is there an article about it already?** `duplicateOf(title, existingTitles)` (`topics/duplicates.ts`, `topics/existing.ts`): articles, queued and proposed titles, calculators.
 
 ## Unflagged public changes
 
@@ -348,6 +358,32 @@ What visitors can see without a switch; newest last.
   their date. The page has a choice only for a quote that was approved with one.
 
 ## Entries
+
+### WP 7.1 Content engine: topics from real questions, fact check
+
+- **What runs by itself today, unchanged with both values off:** 07:00 UTC the daily article (written and published at once, then translated), 03:20 links,
+  09:00 sitemap, every 15 minutes translations again; the button "Generate article now" publishes at once. None of it was started, moved or stopped.
+- **Switch:** `agent.content_daily`, values `topics` and `fact_check`, both seeded off, and `engine_cost_cents_per_month` (US cents for both, 1000).
+  An entered limit of the flag itself stops them as well. With either on, a new article is a **draft** and is translated only after a person published it.
+  Five unread drafts: no new article is written; the weekly report names it.
+- **Topics** (Mondays 06:10 UTC): searches at positions 8 to 30, chat questions without an answer, sentences with a question mark in requests (90 days) and leads
+  (60 days). Words our own articles do not use are masked before anything is counted or sent; texts with contact data, a legal form, a place or the customer's
+  name are dropped; files and what was read from them are never touched. Greek questions pass a fixed technical word list. At most five titles a week, each
+  a card; an approval puts the title into `article_titles`. A subject is proposed once, also when it was rejected.
+- **Duplicates:** by rule on titles and slugs of articles, queued and proposed titles and calculators; with `agent.site_index` on also by the index (score from 0.8, unverified).
+- **Fact check:** a second model step (Anthropic, from the queue `translations`) names each checkable statement with its source and the quoted line. Code accepts it only
+  when statement, quote, number, unit and standard match. Every number and standard that code finds itself and nobody proved is marked too. A paragraph
+  without a usable result is an open place. Failure, cost limit, switched off: the draft stays blocked and says why.
+- **Editor:** box "Fact check" above a waiting draft: marks at their place, confirm one by one, check again, publish. A changed paragraph is compared again.
+  "I have read the rest" covers only paragraphs no check looked at. The marks never enter the article.
+- **With `fact_check` on** the writer gets a new prompt version: numbers only from the material values handed over; the released prompts are untouched.
+- **Merge list** (3rd of each month, 05:20 UTC, no AI): up to five pairs of weak articles with the redirects per language, as a card to hand over. Nothing is redirected.
+- **Differs from the plan:** unproven numbers are marked and block instead of being removed; figures from quotes are never used, so the rule of five quotes has no case yet.
+- **Migrations:** two, the table `article_reviews` and the three values. **Deploy:** pending; ops first (table, function, jobs), then site.
+- **Checked:** the real schema with scripted model answers: privacy of the inputs incl. Greek, duplicates, approval, every failure of the check, all ways to publish, the daily run
+  and the button with the values off and on; frontend tests; browser at 390 and 1280 px with a stubbed backend.
+- **Tests changed on purpose:** counts of tables, revisions, jobs, prompts, functions and draft channels. Two counts of flag rows were left over from joining WP 6.1 and WP 3.3.
+- **Owner:** OWNER-TASKS C26. **Not checked:** a real model answer (quality, number of marks, cost of a check), the score limit of the index, a real week of inputs.
 
 ### WP 6.1 and WP 3.3 landed after WP 6.5 and WP 2.4
 

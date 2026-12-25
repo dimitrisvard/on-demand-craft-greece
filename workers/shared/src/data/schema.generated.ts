@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0346_article_questions+72cb73b169f5',
+  version: '0348_article_reviews+2539b61168f0',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -188,6 +188,27 @@ export const SCHEMA: SchemaMeta = {
         { name: 'requested_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'queued_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'done_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+      ],
+    },
+    article_reviews: {
+      name: 'article_reviews', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['article_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'article_reviews_article_id_fkey', columns: ['article_id'], refTable: 'articles', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'article_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'checks', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'confirmed', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'checked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'released_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'released_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     article_revisions: {
@@ -2777,6 +2798,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   article_retranslate_requests: [
     { name: 'article_retranslate_requests_pkey', columns: ['translation_id', 'language', 'change_set'], primary: true, where: null, expression: false },
+  ],
+  article_reviews: [
+    { name: 'article_reviews_pkey', columns: ['article_id'], primary: true, where: null, expression: false },
   ],
   article_revisions: [
     { name: 'article_revisions_pkey', columns: ['id'], primary: true, where: null, expression: false },

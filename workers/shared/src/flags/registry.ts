@@ -265,8 +265,14 @@ export const FLAG_REGISTRY = {
     summary: 'Publishes one new English article a day, translates it into the other languages and keeps links and sitemap up to date.',
     edit: true,
     needs: [AI_ACCESS],
+    // Roadmap WP 7.1. Both are off without an entry; what they spend has its own limit, because the flag itself has none.
+    settings: [
+      { field: 'topics', label: 'Propose topics from real questions', type: 'boolean', help: 'Once a week: up to five article titles from Google searches, questions in the website chat and questions in requests, each as an approval; once a month: pairs of articles that could become one. While this is on, new articles are drafts until you publish them.' },
+      { field: 'fact_check', label: 'Check facts before publishing', type: 'boolean', help: 'A second AI step compares every number, standard and claim of a new article with the confirmed facts and the named sources. New articles are drafts; what has no source is marked and must be changed or confirmed before you can publish.' },
+      { field: 'engine_cost_cents_per_month', label: 'Highest AI cost a month for topics and fact check (US cents)', type: 'number', min: 0, max: 100_000, help: 'Without an entry: 1000. When it is reached no topics are proposed, and new articles stay drafts until you have read them yourself.' },
+    ],
     // Runs in production already: no cap unless an admin enters one.
-    cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links'], default_cap_cents: null },
+    cost: { agents: ['content_daily', 'content_daily.translate', 'content_daily.links', 'content_daily.topics', 'content_daily.fact_check'], default_cap_cents: null },
   },
   // Its paid part, a missing translation, is work of the translation queue and counts on the cap of 'agent.content_daily'.
   'agent.site_repair': {

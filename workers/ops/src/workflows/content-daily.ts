@@ -15,6 +15,10 @@
 //                      value.shadow_generate, the result goes to R2 phase5-shadow/content-daily/<date>/en.json)
 //   publish-en(-log, -done)  insert articles (23505 on slug and language -> the existing row), the generation log,
 //                      title processed, rpc mark_queue_job_completed
+//   [review mode, roadmap WP 7.1: value.topics or value.fact_check] drafts-waiting: with five unread drafts no new article
+//                      is written; publish-en stores a DRAFT with a row in article_reviews, then draft-check queues
+//                      the fact check (or tells that the draft can be read); no translation goes out before a person
+//                      has published it. With both values off none of these steps exists.
 //   seo-purge-en       KV SEO_CACHE seo:v1:list:en (best effort)
 //   fan-out            [translate] 13 'daily' messages for today's group + backfill (oldest first, value cap per
 //                      language; pairs with a recent slug conflict held, other recent failures planned last) on
@@ -47,6 +51,8 @@ import { need } from '../agents/config';
 import { readFlag } from '../agents/flags';
 import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, checkpointRun, closeRun, EMPTY_USAGE, isAlreadyExists, isFinal, mergeUsage, openRun, usageFromRow, type UsageAcc } from '../agents/runs';
+import { draftNotice, openReview, requestCheck } from '../article-review/check';
+import { draftsWaiting, engineSettings, type EngineSettings } from '../content/engine';
 import { englishMasters, incompleteGroups, INCOMPLETE_AFTER_DAYS, planBackfill, presentLanguages, recentPairOutcomes } from '../content/backfill';
 import { CONTENT_FLAG, errorCode, isDay, mustHalt, snapshotFlag, tenantOf, type ContentFlagSnap } from '../content/flag';
 import { linkPassForLanguage, loadLinkData } from '../content/link-pass-db';
@@ -55,7 +61,6 @@ import {
   generateSlug,
   GENERATE_GATEWAY_TIMEOUT_MS,
   GENERATE_MAX_TOKENS,
-  GENERATE_PROMPT_ID,
   GENERATE_TIMEOUT_MS,
   parseMasterArticle,
   finishMasterContent,
@@ -114,7 +119,7 @@ export interface ContentDailyOutput {
   slug: string | null;
   words: number | null;
   no_titles: boolean;
-  generate: 'published' | 'failed' | 'skipped' | 'shadow' | 'none';
+  generate: 'published' | 'draft' | 'failed' | 'skipped' | 'shadow' | 'none';
   translations: Partial<Record<TargetLang, TranslationState>>;
   backfilled: number;
   daily_queued: number;
@@ -123,6 +128,8 @@ export interface ContentDailyOutput {
   fix_links: Partial<Record<TargetLang, { scanned: number; updated: number }>>;
   sitemap: { instance: string; created: boolean; urls: number | null } | null;
   shadow?: true;
+  /** Why no article was written, when that was not a failure. */
+  generate_reason?: 'drafts_waiting';
   reason?: string;
   halted_at?: string;
 }
@@ -258,7 +265,9 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
       const f = await readFlag(env, CONTENT_FLAG);
       const s = snapshotFlag(f);
       const paid = s.enabled && (s.steps.includes('generate') || s.steps.includes('translate'));
-      return { ...s, capped: paid && (await monthlyCapReached(env, ports, CONTENT_FLAG, f)) };
+      const capped = paid && (await monthlyCapReached(env, ports, CONTENT_FLAG, f));
+      const engine = engineSettings(f);
+      return { ...s, capped, ...(engine.review ? { engine } : {}) };
     });
     if (!flag.enabled) {
       await run('close-run', DB, () => closeRun(db, runId, { status: 'skipped', output: { reason: 'flag_off' } }, acc));
@@ -278,6 +287,14 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
       const f = snapshotFlag(await readFlag(env, CONTENT_FLAG));
       return mustHalt(mode, f) ? null : f;
     };
+
+    // 2a drafts that wait for a person (review mode only)
+    const engine: EngineSettings | null = shadow ? null : flag.engine ?? null;
+    if (engine && steps.has('generate') && (await run('drafts-waiting', DB, () => draftsWaiting(db)))) {
+      steps.delete('generate');
+      out.generate = 'skipped';
+      out.generate_reason = 'drafts_waiting';
+    }
 
     // 2-6 generation
     if (steps.has('generate')) {
@@ -323,7 +340,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
           generated = await run('generate-en', GENERATE_STEP, async () => {
             let g: Generated;
             try {
-              g = await generateEnglish(p5, db, claimed, { date, runId, tenant, model: flag.model, shadow });
+              g = await generateEnglish(p5, db, claimed, { date, runId, tenant, model: flag.model, shadow, grounded: engine?.fact_check === true });
             } catch (e) {
               await keepFailedUsage(db, runId, e);
               throw e;
@@ -365,7 +382,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
         } else if (generated && claimed.queue_id) {
           const g = generated;
           const queueId = claimed.queue_id;
-          const published = await run('publish-en', DB, () => publishEnglish(db, g));
+          const published = await run('publish-en', DB, () => publishEnglish(db, g, engine));
           await run('publish-en-log', DB, async () => {
             await db.insert('article_generation_logs', {
               summary_data: {
@@ -374,7 +391,7 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
                 scheduled_silo: todaysSilo(date),
                 matched_scheduled_silo: g.silo_category === todaysSilo(date),
                 master_article_id: published.article_id,
-                status: 'published',
+                status: published.draft ? 'draft' : 'published',
                 translations_pending: true,
                 silo_neighbors_used: g.silo_neighbors_used,
               },
@@ -386,12 +403,21 @@ export async function runContentDaily(p: ContentDailyParams, instanceId: string,
             await db.rpc('mark_queue_job_completed', { queue_job_id: queueId, article_id: published.article_id });
             return true;
           });
-          out.generate = 'published';
+          out.generate = published.draft ? 'draft' : 'published';
           out.article_id = published.article_id;
           out.slug = published.slug;
           out.words = g.words;
-          await run('seo-purge-en', DB, () => purgeSeoKeys(env.SEO_CACHE, [listKey('en')]));
-          todays = { translation_id: published.translation_id, article_id: published.article_id };
+          if (published.draft) {
+            // Nothing of a draft leaves the house: no cache entry, no translation.
+            await run('draft-check', NOTIFY, async () => {
+              if (engine?.fact_check) return requestCheck(env, db, published.article_id, runId);
+              await notifyText(env, db, p5.telegramText, 'content_notice', draftNotice(env.SITE_ORIGIN, { id: published.article_id, title: g.title }, 1, 'off'), { subject: { type: 'article', id: published.article_id } });
+              return true;
+            });
+          } else {
+            await run('seo-purge-en', DB, () => purgeSeoKeys(env.SEO_CACHE, [listKey('en')]));
+            todays = { translation_id: published.translation_id, article_id: published.article_id };
+          }
         }
       } else if (job) {
         out.generate = 'skipped';
@@ -573,7 +599,7 @@ async function generateEnglish(
   p5: P5Ports,
   db: Ports['db'],
   job: Job,
-  o: { date: string; runId: string; tenant: string; model: string; shadow: boolean },
+  o: { date: string; runId: string; tenant: string; model: string; shadow: boolean; grounded: boolean },
 ): Promise<Generated> {
   const rows = await db.select<{ id: string; title: string; silo_category: string | null; processed: boolean | null }>('article_titles', {
     columns: 'id,title,silo_category,processed',
@@ -584,7 +610,7 @@ async function generateEnglish(
   if (!titleRow) throw new NonRetryableError('title_missing');
   if (titleRow.processed && !o.shadow) throw new NonRetryableError('title_processed');
   const silo = titleRow.silo_category ?? null;
-  const prep = await prepareGeneration(db, titleRow.title, silo);
+  const prep = await prepareGeneration(db, titleRow.title, silo, { grounded: o.grounded });
   const prompt = prep.prompt;
   const result = await p5.textLlm.anthropic({
     model: o.model,
@@ -592,7 +618,7 @@ async function generateEnglish(
     userText: prompt,
     timeoutMs: GENERATE_TIMEOUT_MS,
     gatewayTimeoutMs: GENERATE_GATEWAY_TIMEOUT_MS,
-    meta: { agent: AGENT, run_id: o.runId, tenant_id: o.tenant, step: 'generate-en', prompt: GENERATE_PROMPT_ID },
+    meta: { agent: AGENT, run_id: o.runId, tenant_id: o.tenant, step: 'generate-en', prompt: prep.prompt_id },
   });
   if (!result.ok) throw withAnsweredUsage(new Error(`llm_${result.code}`), result.usage);
   let article: ReturnType<typeof parseMasterArticle>;
@@ -618,8 +644,11 @@ async function generateEnglish(
   };
 }
 
-/** publish-en: insert the English article (a new translation_id); 23505 on (slug, language) -> the existing row. */
-async function publishEnglish(db: Ports['db'], g: Generated): Promise<{ article_id: string; translation_id: string; slug: string; existed: boolean }> {
+type Stored = { article_id: string; translation_id: string; slug: string; existed: boolean; draft?: true };
+
+/** publish-en: insert the English article (a new translation_id); 23505 on (slug, language) -> the existing row. In
+ *  review mode it is a draft with its review row; an existing row that is public stays as it is. */
+async function publishEnglish(db: Ports['db'], g: Generated, engine: EngineSettings | null): Promise<Stored> {
   const translationId = crypto.randomUUID();
   try {
     const rows = await db.insert<{ id: string; translation_id: string; slug: string }>(
@@ -630,7 +659,7 @@ async function publishEnglish(db: Ports['db'], g: Generated): Promise<{ article_
         content: g.content,
         excerpt: g.excerpt,
         language: 'en',
-        status: 'published',
+        status: engine ? 'draft' : 'published',
         meta_title: g.meta_title,
         meta_description: g.meta_description,
         translation_id: translationId,
@@ -639,16 +668,20 @@ async function publishEnglish(db: Ports['db'], g: Generated): Promise<{ article_
     );
     const row = rows[0];
     if (!row) throw new Error('article insert returned no row');
-    return { article_id: row.id, translation_id: row.translation_id ?? translationId, slug: row.slug ?? g.slug, existed: false };
+    if (engine) await openReview(db, row.id, engine.fact_check ? 'waiting' : 'off');
+    return { article_id: row.id, translation_id: row.translation_id ?? translationId, slug: row.slug ?? g.slug, existed: false, ...(engine ? { draft: true as const } : {}) };
   } catch (e) {
     if (!(e instanceof DbError && e.code === '23505')) throw e;
-    const existing = await db.select<{ id: string; translation_id: string | null; slug: string }>('articles', {
-      columns: 'id,translation_id,slug',
+    const existing = await db.select<{ id: string; translation_id: string | null; slug: string; status?: string | null }>('articles', {
+      columns: engine ? 'id,translation_id,slug,status' : 'id,translation_id,slug',
       filters: [['slug', 'eq', g.slug], ['language', 'eq', 'en']],
       limit: 1,
     });
     const row = existing[0];
     if (!row || !row.translation_id) throw e;
-    return { article_id: row.id, translation_id: row.translation_id, slug: row.slug, existed: true };
+    // The step runs again after a break: the draft may still lack its review row.
+    const draft = engine !== null && row.status !== 'published';
+    if (draft) await openReview(db, row.id, engine.fact_check ? 'waiting' : 'off');
+    return { article_id: row.id, translation_id: row.translation_id, slug: row.slug, existed: true, ...(draft ? { draft: true as const } : {}) };
   }
 }

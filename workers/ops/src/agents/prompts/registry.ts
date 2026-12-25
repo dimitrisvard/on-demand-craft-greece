@@ -63,6 +63,9 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'chat.answer@v1': { file: 'chat/answer.v1.md', schema: null, route: 'chat', max_tokens: 1200, effort: 'low' },
   // Roadmap WP 7.2: the wording of one proposed article change (input = <search_data>).
   'gsc_weekly.propose@v1': { file: 'gsc_weekly/propose.v1.md', schema: 'gsc_weekly/propose.v1.schema.json', route: 'extract', max_tokens: 1200, effort: 'low' },
+  // Roadmap WP 7.1: titles from real questions (input = <questions>); the check of a draft against its sources.
+  'content_daily.topics@v1': { file: 'content_daily/topics.v1.md', schema: 'content_daily/topics.v1.schema.json', route: 'extract', max_tokens: 1500, effort: 'low' },
+  'content_daily.fact_check@v1': { file: 'content_daily/fact_check.v1.md', schema: 'content_daily/fact_check.v1.schema.json', route: 'extract', max_tokens: 8000, effort: 'low' },
 });
 
 export interface LoadedPrompt {

@@ -287,6 +287,8 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   nda_requests: STAFF_READ,
   // Roadmap WP 3.3: suggested questions per article (visitors get them through GET /api/chat).
   article_questions: SERVER,
+  // Roadmap WP 7.1: drafts under review (staff read and confirm them through /functions/v1/article-review).
+  article_reviews: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

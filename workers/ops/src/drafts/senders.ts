@@ -17,6 +17,7 @@ import { ORDER_MAIL_SENDER } from '../orders/sender';
 import type { Ports } from '../ports/index';
 import { quoteFollowUpSender } from './quote-follow-up';
 import { articleEditSender } from '../search-console/article-edit';
+import { articleTopicSender } from '../topics/accept';
 import type { DraftRow } from './store';
 
 export interface SendInput {
@@ -56,6 +57,8 @@ export const DRAFT_SENDERS: SenderRegistry = senderRegistry({
   review_request: ORDER_MAIL_SENDER,
   // Roadmap WP 7.2.
   article_edit: articleEditSender,
+  // Roadmap WP 7.1.
+  article_topic: articleTopicSender,
 });
 
 export function senderFor(channel: string, registry: SenderRegistry = DRAFT_SENDERS): DraftSender | null {
