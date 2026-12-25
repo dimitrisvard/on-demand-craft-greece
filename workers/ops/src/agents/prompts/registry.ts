@@ -61,6 +61,8 @@ export const PROMPTS: Readonly<Record<PromptId, PromptEntry>> = Object.freeze({
   'ops_digest.narrative@v1': { file: 'ops_digest/narrative.v1.md', schema: 'ops_digest/narrative.v1.schema.json', route: 'extract', max_tokens: 800, effort: 'low' },
   // Roadmap WP 3.2: one answer of the website assistant (streamed text, no structured output, no tool).
   'chat.answer@v1': { file: 'chat/answer.v1.md', schema: null, route: 'chat', max_tokens: 1200, effort: 'low' },
+  // Roadmap WP 5.1: the same for the telephone, short and speakable.
+  'chat.phone@v1': { file: 'chat/phone.v1.md', schema: null, route: 'chat', max_tokens: 500, effort: 'low' },
   // Roadmap WP 7.2: the wording of one proposed article change (input = <search_data>).
   'gsc_weekly.propose@v1': { file: 'gsc_weekly/propose.v1.md', schema: 'gsc_weekly/propose.v1.schema.json', route: 'extract', max_tokens: 1200, effort: 'low' },
 });

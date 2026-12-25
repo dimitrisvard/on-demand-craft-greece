@@ -13,6 +13,8 @@ import { PROMPTS, type PromptId } from '../agents/prompts/registry';
 import type { PageKind } from '../site-index/pages';
 
 export const CHAT_PROMPT: PromptId = 'chat.answer@v1';
+/** Answers that are spoken (roadmap WP 5.1). It may write less than CHAT_PROMPT, so RESERVE_CENTS covers it. */
+export const PHONE_PROMPT: PromptId = 'chat.phone@v1';
 
 /** Characters of one visitor message. */
 export const MESSAGE_MAX_CHARS = 800;
