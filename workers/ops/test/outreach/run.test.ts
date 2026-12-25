@@ -3,9 +3,10 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { OpsEnv } from '../../src/env';
+import { renderTelegram } from '../../src/agents/cards/index';
 import { FakeStep } from '../helpers/fake-step';
 import { assertNoSecretsLogged, RecordingLogger } from '../helpers/recorders';
-import { BOX, bodyOf, lead, OPENING, outreachHarness, OWNER, PAGE, QUOTE, type Harness } from './harness';
+import { BOX, bodyOf, FULL_SCOPES, lead, OPENING, outreachHarness, OWNER, PAGE, QUOTE, type Harness } from './harness';
 
 let h: Harness;
 let logger: RecordingLogger;
@@ -48,6 +49,8 @@ describe('a first mail', () => {
     const run = h.rows('SELECT status, output FROM agent_runs WHERE id = ?', String(card.agent_run_id))[0];
     expect(run.status).toBe('waiting_human');
     expect(String(run.output)).toContain('hand_over');
+    expect(String(run.output)).toContain('maker1.example');
+    expect(String(run.output)).not.toContain(QUOTE);
     expect(suppressed()).toEqual(['maker1.example:contacted']);
     expect(h.output()).toMatchObject({ state: 'ok', first: { drafted: 1 }, provider: 'not_needed', lookups: 0 });
     // Neither the run nor its steps name an address or a text.
@@ -72,7 +75,10 @@ describe('a first mail', () => {
     expect(prospects()[0].language).toBe('fr');
     expect(bodyOf(h.mailbox.drafts[0].raw)).toContain('Je suis Jo Writer');
     expect(bodyOf(h.mailbox.drafts[0].raw)).toContain('/fr/');
+    // The translation is for the owner: on the page and on Telegram, never in agent_runs.
     expect(String(cards()[0].details)).toContain('I read ...');
+    expect(renderTelegram(h.ports.telegram.cards[0].card, null).text).toMatch(/In English: I read \.\.\.\nSubject: /);
+    expect(JSON.stringify(h.rows('SELECT output, error FROM agent_runs'))).not.toMatch(/I read|J'ai lu|conveyor/);
   });
 
   it('a second run of the day and the next day write to nobody again', async () => {
@@ -286,6 +292,65 @@ describe('the company data service', () => {
     expect(h.output()).toMatchObject({ provider: 'ok', lookups: 2, first: { drafted: 2 } });
   });
 
+  const company = (industry: string | null, o: Record<string, unknown> = {}) => (domain: string) =>
+    Response.json({ organization: { id: 'x', name: domain, primary_domain: domain, website_url: `https://${domain}`, industry, estimated_num_employees: 80, country: 'United Kingdom', ...o } });
+  const number = (domain: string) => Number(/\d+/.exec(domain)?.[0]);
+
+  it('companies that turned out not to fit leave the list: the next days reach the ones behind them', async () => {
+    on();
+    h.env.APOLLO_API_KEY = 'provider-test-value';
+    h.setFlag({ value: { max_lookups_per_day: 4 } });
+    // Tried in the order of their names: 101 to 108 do not fit, each in its own way, 109 to 112 do.
+    for (let n = 101; n <= 112; n++) await h.addLead(n, { industry_tags: null });
+    h.apollo = (domain) => {
+      const n = number(domain);
+      if (n > 108) return company('machinery')(domain);
+      return [company('law practice'), company('machinery', { estimated_num_employees: 90_000 }), company('machinery', { country: 'Germany' }), company(null)][n % 4](domain);
+    };
+    const seen: unknown[] = [];
+    for (let day = 0; day < 4; day++) {
+      await h.go();
+      const { lookups, first, provider } = h.output();
+      seen.push([lookups, (first as { drafted?: number }).drafted ?? 0, provider]);
+      days(1);
+    }
+    expect(seen).toEqual([[4, 0, 'ok'], [4, 0, 'ok'], [4, 4, 'ok'], [0, 0, 'not_needed']]);
+    expect(asked()).toBe(12);
+  });
+
+  it('more than sixty unfit companies do not hide the ones behind them', async () => {
+    for (let n = 101; n <= 165; n++) {
+      const domain = await h.addLead(n, { industry_tags: null });
+      await h.ports.db.insert('company_profiles', { domain, status: 'not_found', source: 'apollo', expires_at: '2027-03-01T00:00:00Z' });
+    }
+    // An answer that is too old does not count any more.
+    await h.addLead(166, { industry_tags: null });
+    await h.ports.db.insert('company_profiles', { domain: 'maker166.example', status: 'not_found', source: 'apollo', expires_at: '2027-01-01T00:00:00Z' });
+    on();
+    h.env.APOLLO_API_KEY = 'provider-test-value';
+    h.apollo = company('machinery');
+    await h.go();
+    expect(h.output()).toMatchObject({ lookups: 1, first: { drafted: 1 } });
+  });
+
+  it('an industry of a customer with an order comes first, also when it was only just found', async () => {
+    on();
+    h.env.APOLLO_API_KEY = 'provider-test-value';
+    await h.ports.db.insert('customers', { id: lead(90), email: 'buyer@client.example', first_name: 'A', last_name: 'B' });
+    await h.ports.db.insert('orders', { id: lead(95), customer_id: lead(90), title: 'Order' });
+    await h.ports.db.insert('company_profiles', { domain: 'client.example', status: 'found', industry: 'Medical Devices', source: 'apollo', expires_at: '2026-01-01T00:00:00Z' });
+    h.setFlag({ value: { max_per_day: 1 } });
+    for (const n of [1, 2]) await h.addLead(n, { industry_tags: null });
+    h.apollo = (domain) => company(number(domain) === 2 ? 'medical devices' : 'machinery')(domain);
+    await h.go();
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@maker2.example']);
+    // The other one is next, with the facts we have by now.
+    days(1);
+    await h.go();
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@maker2.example', 'info@maker1.example']);
+    expect(asked()).toBe(2);
+  });
+
   it('refuses: asked once, said in the run, and stored companies still work', async () => {
     on();
     h.env.APOLLO_API_KEY = 'provider-test-value';
@@ -352,6 +417,62 @@ describe('refused by the mailbox or by a missing entry', () => {
     h.gmailError = { status: 403, reason: 'rateLimitExceeded' };
     expect(await h.go()).toMatchObject({ outcome: 'refused', state: 'google_unavailable' });
     expect(h.texts).toEqual([]);
+  });
+});
+
+describe('the owner has changed the mailbox', () => {
+  const NEXT = 'b2b2b2b2-0000-4000-8000-000000000002';
+  const NEW_OWNER = 'sales@office.example';
+  const change = async () => {
+    await h.ports.db.insert('marketing_sender_accounts', { id: NEXT, email: NEW_OWNER, display_name: 'Sales', provider: 'google_workspace', is_active: false, provider_config: { refresh_token: 'stored', scopes: FULL_SCOPES } });
+    h.setFlag({ value: { mailbox: NEW_OWNER, max_per_day: 10 } });
+  };
+  /** Google's answer for the old mailbox only. */
+  const oldToken = (error: string) => {
+    h.ports.gmail = { accessToken: async (a: { id: string }) => (a.id === BOX ? { error } : h.token) } as never;
+  };
+
+  it.each<[string, () => unknown]>([
+    ['removed', () => h.sqlite.exec(`DELETE FROM marketing_sender_accounts WHERE id = '${BOX}'`)],
+    ['refused by Google', () => oldToken('invalid_grant')],
+    ['without the permission', () => h.ports.db.update('marketing_sender_accounts', { provider_config: { refresh_token: 'stored', scopes: '' } }, { filters: [['id', 'eq', BOX]] })],
+  ])('the old one is %s: its companies are closed, the new ones go on', async (_name, lose) => {
+    h.setFlag({ value: { max_per_day: 10 } });
+    for (let n = 1; n <= 10; n++) await h.addLead(n);
+    await h.go();
+    await change();
+    await lose();
+    await h.addLead(11);
+    days(1);
+    await h.go();
+    expect(h.mailbox.drafts.at(-1)?.raw).toContain(NEW_OWNER);
+    h.mailbox.sent.push({ id: 's11', thread: 'thread-11', to: 'info@maker11.example', at: h.clock.now().toISOString() });
+    h.mailbox.drafts.length = 0;
+    days(7);
+    // All ten old rows are due before the eleventh, and ten are looked at in a run.
+    expect(await h.go()).toMatchObject({ outcome: 'done', state: 'ok' });
+    expect(h.output()).toMatchObject({ follow: { old_mailbox: 10 } });
+    days(1);
+    await h.go();
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@maker11.example']);
+    expect(prospects().filter((p) => p.closed_reason === 'old_mailbox')).toHaveLength(10);
+    expect(h.texts).toEqual([]);
+  });
+
+  it('the old one does not answer: tried again the next day, the run goes on', async () => {
+    await h.addLead(1);
+    await h.go();
+    await change();
+    oldToken('unavailable');
+    days(8);
+    await h.addLead(2);
+    expect(await h.go()).toMatchObject({ outcome: 'done' });
+    expect(h.output()).toMatchObject({ follow: { later: 1 }, first: { drafted: 1 } });
+    h.ports.gmail = { accessToken: async () => h.token } as never;
+    h.mailbox.drafts.length = 0;
+    days(1);
+    await h.go();
+    expect(prospects()[0]).toMatchObject({ status: 'closed', closed_reason: 'not_sent' });
   });
 });
 

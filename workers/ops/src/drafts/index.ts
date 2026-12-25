@@ -34,7 +34,7 @@ import {
 import type { QuoteEdits } from '../../../shared/src/agent-api';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { replaceCard, request, retireCard } from '../agents/approval';
-import { draftCard, type DraftMode } from '../agents/cards/draft';
+import { draftCard, type DraftDetail, type DraftMode } from '../agents/cards/draft';
 import type { CardV1 } from '../agents/cards/index';
 import { closeRun, EMPTY_USAGE, isFinal, openRun, type RunTrigger } from '../agents/runs';
 import { getRun, type AgentRunRow, type WaitingRun } from '../db/repos/agent-runs';
@@ -67,8 +67,8 @@ export interface NewDraft {
   target_url?: string;
   /** Language of the text. */
   language?: string;
-  /** Further lines of the card: business fields only. */
-  details?: Array<{ label: string; value: string }>;
+  /** Further lines of the card: business fields only, or marked of_text. */
+  details?: DraftDetail[];
   /** The row it belongs to. Drafts of a deleted request (subject_type 'rfq') are deleted with it. */
   subject_type?: string;
   subject_id?: string;

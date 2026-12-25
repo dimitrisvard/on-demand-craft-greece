@@ -62,6 +62,12 @@ describe('the page', () => {
     for (const piece of ['<', '<a ', '<script>', '<!--', '&#', 'a@', '<a href="', '</']) readPage(piece.repeat(Math.floor(400_000 / piece.length)), 'https://www.maker.example/');
     expect(Date.now() - started).toBeLessThan(15_000);
   });
+  it('a page full of "<" with one end of a tag behind them is not read again for each', () => {
+    const started = Date.now();
+    for (const piece of ['<', '1<', '< ']) expect(readPage(`${piece.repeat(Math.floor(1_048_576 / piece.length))}>`, 'https://www.maker.example/').contact_links).toEqual([]);
+    // It took more than 10 seconds for one of them before.
+    expect(Date.now() - started).toBeLessThan(8_000);
+  });
 });
 
 describe('the passage of the model', () => {

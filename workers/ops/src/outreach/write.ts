@@ -12,6 +12,8 @@
 //     sender (shared/src/business/drafts.ts).
 //   - Whether a mail was sent, answered or came back is asked from the mailbox at that moment. The reader of customer mail
 //     (cron/gmail-poller.ts) can be switched off; a follow-up must not depend on that.
+//   - A follow-up needs the mailbox the first mail was sent from. When that is not the one named in the switch any more and
+//     cannot be opened, the company is closed ('old_mailbox'); it never holds up the others.
 //   - Any answer ends it, not only a "no": what happens next is up to the owner.
 //   - Results hold codes only.
 
@@ -88,8 +90,9 @@ async function finishFirst(d: WriteDeps, p: Prospect, english: string): Promise<
     target: `${p.company_name}, ${p.country}`, target_url: gmailDraftUrl(message), language: p.language,
     details: [
       { label: 'Website', value: p.domain },
-      ...(p.quote ? [{ label: 'From their page', value: p.quote }] : []),
-      ...(english ? [{ label: 'In English', value: english.slice(0, 600) }] : []),
+      // Both are words of the mail: shown, but never stored in agent_runs.
+      ...(p.quote ? [{ label: 'From their page', value: p.quote, of_text: true as const }] : []),
+      ...(english ? [{ label: 'In English', value: english.slice(0, 600), of_text: true as const }] : []),
       { label: 'Sending', value: 'Only you send it, from Gmail' },
     ],
     subject_type: SUBJECT_TYPE, subject_id: p.id, parent_run_id: d.run_id,
@@ -157,7 +160,7 @@ export async function draftFirstMail(d: WriteDeps, c: Candidate, meta: LlmMeta):
 
 // ----- seven days later -----
 
-export type FollowOutcome = 'drafted' | 'waiting' | 'replied' | 'bounced' | 'not_sent' | 'declined' | 'owner_wrote' | 'country' | 'no_reply' | 'gone' | 'draft_refused' | Block | MailboxState;
+export type FollowOutcome = 'drafted' | 'waiting' | 'replied' | 'bounced' | 'not_sent' | 'declined' | 'owner_wrote' | 'country' | 'no_reply' | 'gone' | 'draft_refused' | 'old_mailbox' | 'later' | Block | MailboxState;
 
 /** Rows that are due; the oldest first. */
 export async function dueProspects(db: Db, now: Date, limit: number): Promise<string[]> {
@@ -175,19 +178,28 @@ export async function closeLeftovers(db: Db, runId: string, now: Date): Promise<
   return old.length;
 }
 
-export async function followUp(d: Pick<WriteDeps, 'env' | 'ports' | 'sender' | 'run_id'>, id: string, o: { countries: readonly string[]; open: (accountId: string) => Promise<OutreachMailbox | MailboxState> }): Promise<FollowOutcome> {
+/** A MailboxState is about the mailbox named in the switch (o.mailbox_id) and ends the run. */
+export async function followUp(d: Pick<WriteDeps, 'env' | 'ports' | 'sender' | 'run_id'>, id: string, o: { countries: readonly string[]; mailbox_id: string; open: (accountId: string) => Promise<OutreachMailbox | MailboxState> }): Promise<FollowOutcome> {
   const { env, ports } = d;
   const db = ports.db;
   const now = ports.clock.now();
   const [p] = await db.select<Prospect>('outreach_prospects', { filters: [['id', 'eq', id], ['status', 'in', ['drafted', 'followed_up']]], limit: 1 });
-  if (!p || !p.contact_email || !p.sender_account_id) return 'gone';
+  if (!p) return 'gone';
   const close = async (outcome: FollowOutcome, status: 'closed' | 'replied' = 'closed'): Promise<FollowOutcome> => {
     await patch(db, p.id, { status, closed_reason: outcome, closed_at: now.toISOString(), follow_up_at: null });
     return outcome;
   };
+  if (!p.contact_email || !p.sender_account_id) return close('gone');
+  const refused = async (state: MailboxState): Promise<FollowOutcome> => {
+    if (p.sender_account_id === o.mailbox_id) return state;
+    if (state !== 'google_unavailable') return close('old_mailbox');
+    // An hour less than a day: due again at tomorrow's run.
+    await patch(db, p.id, { follow_up_at: new Date(now.getTime() + DAY_MS - 3_600_000).toISOString() });
+    return 'later';
+  };
   const lead = (status: string) => (p.source === CANDIDATE_SOURCE && p.source_id ? db.update('company_leads', { outreach_status: status }, { filters: [['id', 'eq', String(p.source_id)], ['outreach_status', 'in', ['new', 'email_found', 'contacted']]] }) : Promise.resolve([]));
   const mailbox = await o.open(p.sender_account_id);
-  if (typeof mailbox === 'string') return mailbox;
+  if (typeof mailbox === 'string') return refused(mailbox);
   try {
     if ((await mailbox.search(`from:(mailer-daemon OR postmaster) "${p.contact_email}" after:${after(p.created_at)}`, 1)).length > 0) {
       await suppressDomain(db, p.domain, 'bounced');
@@ -236,6 +248,6 @@ export async function followUp(d: Pick<WriteDeps, 'env' | 'ports' | 'sender' | '
     return 'drafted';
   } catch (e) {
     if (!(e instanceof MailboxError)) throw e;
-    return e.state === 'draft_refused' ? close('draft_refused') : e.state;
+    return e.state === 'draft_refused' ? close('draft_refused') : refused(e.state);
   }
 }

@@ -158,7 +158,7 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
     const limits = { countries: s.countries, employees_min: s.employees_min, employees_max: s.employees_max };
     if (s.shadow) {
       const seen = await run('candidates', DB, async () => {
-        const r = await storedCandidates(db, limits);
+        const r = await storedCandidates(db, limits, ports.clock.now());
         return { candidates: r.list.length, in_countries: r.in_countries };
       });
       await run('close-run', DB, () => closeRun(db, runId, { status: 'succeeded', output: { state: s.countries.length ? 'ok' : 'no_countries', date: p.date, shadow: true, ...seen } }, acc));
@@ -168,11 +168,11 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
     if (!s.privacy_published) return await refused(s, 'no_privacy_note');
     if (!s.mailbox) return await refused(s, 'no_mailbox');
     const box = () => openMailbox(env, ports, { address: s.mailbox }, d.fetch);
-    const state = await run('mailbox', DB, async () => {
+    const connected = await run('mailbox', DB, async () => {
       const m = await box();
-      return typeof m === 'string' ? m : ('ok' as const);
+      return typeof m === 'string' ? { state: m, id: '' } : { state: 'ok' as const, id: m.account_id };
     });
-    if (state !== 'ok') return await refused(s, state);
+    if (connected.state !== 'ok') return await refused(s, connected.state);
 
     const sender = { name: s.sender, site_origin: env.SITE_ORIGIN };
     const live = async (): Promise<'on' | 'switched_off' | typeof MONTHLY_CAP> => {
@@ -192,12 +192,12 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
       const r: FollowOutcome | 'switched_off' = await run(`follow-${i}`, WORK, async () => {
         // No model writes here, so the monthly cap does not count.
         if ((await live()) === 'switched_off') return 'switched_off' as const;
-        return followUp({ env, ports, sender, run_id: runId }, due[i], { countries: s.countries, open: (id) => openMailbox(env, ports, { id }, d.fetch) });
+        return followUp({ env, ports, sender, run_id: runId }, due[i], { countries: s.countries, mailbox_id: connected.id, open: (id) => openMailbox(env, ports, { id }, d.fetch) });
       });
       count(follow, r);
       if (r === 'switched_off') stop = r;
-      // A row of another, disconnected mailbox must not stop the rest.
-      else if (isMailboxState(r) && r !== 'no_mailbox') return await refused(s, r);
+      // Only about the mailbox in the switch: rows of an older one are closed or put off (outreach/write.ts).
+      else if (isMailboxState(r)) return await refused(s, r);
     }
     if (!stop && s.countries.length === 0) return await refused(s, 'no_countries');
 
@@ -206,9 +206,9 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
     let checked: Checked = { list: [], lookups: 0, provider: 'not_needed' };
     let inCountries = 0;
     if (room > 0) {
-      const stored = await run('candidates', DB, () => storedCandidates(db, limits));
+      const stored = await run('candidates', DB, () => storedCandidates(db, limits, ports.clock.now()));
       inCountries = stored.in_countries;
-      checked = await run('check', WORK, () => checkCandidates(stored.list, limits, {
+      checked = await run('check', WORK, () => checkCandidates(stored, limits, {
         wanted: room * TRIES_PER_DRAFT, max_lookups: s.max_lookups, lookup: (domain) => lookupCompany(env, { db, fetch: d.fetch, now: () => ports.clock.now() }, { domain, purpose: 'prospecting' }),
       }));
     }

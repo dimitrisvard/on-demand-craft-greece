@@ -64,7 +64,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A table hook may add statements to a delete: `afterDelete` in `workers/shared/src/data/hooks.ts`.
 - A text that needs the owner's yes (`drafts`): `createDraft(env, ports, { channel, source, dedupe_key, title, body, ... })`
   in `workers/ops/src/drafts/index.ts` stores it and puts the card on Telegram and the Approvals page. One draft per
-  channel and `dedupe_key`, for ever; safe to repeat. Never put an address in `target`, `details` or `meta`
+  channel and `dedupe_key`, for ever; safe to repeat. A detail with words of the text (a translation) needs `of_text: true`:
+  it is shown but not stored in `agent_runs`. Never put an address in `target`, `details` or `meta`
   (`maskEmail`); set `subject_type: 'rfq'` for a request's draft, so that it is deleted with the request.
   The producer checks its own flag first.
 - New draft channel = one entry in `DRAFT_CHANNELS` (`workers/shared/src/business/drafts.ts`), no migration. Sending an
@@ -314,7 +315,10 @@ What visitors can see without a switch; newest last.
 - **Mail:** the model words two or three sentences about the company; code checks that the quote stands on the page, and refuses
   figures, claims (claim filter), addresses and anything about us. Who writes, source of the address, how to object: fixed, 14 languages.
 - **Limits in code:** 10 new drafts a day (5 without a setting), one follow-up, 20 look-ups. The company data service only completes
-  companies we know; when it refuses, the run says so and uses the stored facts.
+  companies we know; when it refuses, the run says so and uses the stored facts. Its answers of the last 90 days count as stored
+  facts, so a company that does not fit leaves the list and the next days reach the ones behind it.
+- **Another mailbox in the switch:** companies written to from the old one get their follow-up from there while it is connected; when it is not,
+  they are closed (`old_mailbox`) and the rest goes on.
 - **Countries:** none entered, no drafts (D-8). Germany, Austria, Italy, Spain, Denmark, the Netherlands, Poland and Czechia are always left out
   (consent needed), as is every country not checked. Possible today: France, Finland, Sweden, United Kingdom. Sources: `drafts/outreach.md`.
 - **Answers** are looked up in Gmail at the moment of the follow-up, not taken from the mail reader, which can be switched off.

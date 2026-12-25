@@ -1,7 +1,9 @@
 // Which companies are worth a first mail (roadmap WP 6.2). Fixed rules, no model.
 //
 //   storedCandidates()   companies of the lead list (company_leads) in the allowed countries that nobody has written to,
-//                        best first: those whose stored facts already fit, then those that need a look-up
+//                        best first: those whose stored facts already fit, then those that need a look-up. Facts of an
+//                        earlier look-up (company_profiles) count as stored: a company that turned out not to fit leaves the
+//                        list, and nobody is asked about twice while that answer is valid
 //   checkCandidates()    completes them with lookupCompany() (WP 6.4) and keeps the ones that fit
 //
 // Rules
@@ -59,29 +61,52 @@ export interface Candidate {
   score: number;
   /** An industry of a customer who ordered. */
   like_customer: boolean;
+  /** Looked up before, with an answer that is still valid: another question would bring the same one. */
+  asked: boolean;
+}
+
+interface Profile extends Row {
+  domain: string;
+  status: string;
+  industry: string | null;
+  employees: number | null;
+  country: string | null;
+  expires_at: string;
 }
 
 /** Industries of customers with an order, as far as their company was looked up. */
-async function customerIndustries(db: Db): Promise<Set<string>> {
+async function customerIndustries(db: Db, profiles: readonly Profile[]): Promise<string[]> {
   const ordered = new Set((await readAll<Row>(db, 'orders', 'id,customer_id', [])).map((o) => String(o.customer_id)));
   const domains = new Set((await readAll<Row>(db, 'customers', 'id,email', [])).filter((c) => ordered.has(String(c.id))).map((c) => companyDomain(c.email)));
-  const profiles = await db.select<{ domain: string; industry: string | null }>('company_profiles', { columns: 'domain,industry', filters: [['status', 'eq', 'found']], limit: 1000 });
-  return new Set(profiles.filter((p) => p.industry && domains.has(p.domain)).map((p) => String(p.industry).toLowerCase()));
+  return [...new Set(profiles.filter((p) => p.status === 'found' && p.industry && domains.has(p.domain)).map((p) => String(p.industry).toLowerCase()))];
 }
 
-const rate = (f: Facts, like: ReadonlySet<string>) => ({
+const rate = (f: Facts, like: readonly string[]) => ({
   score: scoreFacts({ ...NO_FACTS, employees: f.employees, industry: f.industry }).score ?? 0,
-  like_customer: f.industry !== null && [...like].some((i) => (f.industry as string).toLowerCase().includes(i)),
+  like_customer: f.industry !== null && like.some((i) => (f.industry as string).toLowerCase().includes(i)),
 });
 const best = (a: Candidate, b: Candidate): number => Number(b.like_customer) - Number(a.like_customer) || b.score - a.score || (a.domain < b.domain ? -1 : 1);
 
+/** What the provider knows replaces the stored facts: its industry has one name in one language. */
+const merge = (stored: Facts, p: { industry: string | null; employees: number | null }): Facts => ({ industry: p.industry ?? stored.industry, employees: p.employees ?? stored.employees });
+const elsewhere = (country: string | null | undefined, l: Limits): boolean => Boolean(country) && !l.countries.includes(countryKey(country as string));
+
+export interface Stored {
+  list: Candidate[];
+  in_countries: number;
+  /** Industries of customers with an order, for checkCandidates(). */
+  like: string[];
+}
+
 /** Ids, domains and business facts only: this is a step result. */
-export async function storedCandidates(db: Db, l: Limits): Promise<{ list: Candidate[]; in_countries: number }> {
+export async function storedCandidates(db: Db, l: Limits, now: Date): Promise<Stored> {
   const allowed = new Set(l.countries);
   const rows = await readAll<Row>(db, 'company_leads', 'id,company_name,country,website_url,email,employee_count,industry_tags,products_services', [['outreach_status', 'in', ['new', 'email_found']]]);
   const known = new Set((await readAll<Row>(db, 'outreach_prospects', 'id,domain', [])).map((r) => String(r.domain)));
   const suppressed = await loadSuppression(db);
-  const like = await customerIndustries(db);
+  const profiles = await readAll<Profile>(db, 'company_profiles', 'id,domain,status,industry,employees,country,expires_at', []);
+  const like = await customerIndustries(db, profiles);
+  const answers = new Map(profiles.filter((p) => Date.parse(p.expires_at) > now.getTime()).map((p) => [p.domain, p]));
   const ready = new Map<string, Candidate>();
   const open = new Map<string, Candidate>();
   let inCountries = 0;
@@ -94,13 +119,16 @@ export async function storedCandidates(db: Db, l: Limits): Promise<{ list: Candi
     if (blocks(suppressed, { domain, company_name: String(r.company_name ?? '') })) continue;
     // Tags of a directory are in any language: only a hit says something, a miss is "not known".
     const tags = `${words(r.industry_tags)}, ${words(r.products_services)}`;
-    const facts: Facts = { industry: PART_BUYING_INDUSTRY.test(tags) ? tags.slice(0, 200) : null, employees: employeesOf(r.employee_count) };
+    const listed: Facts = { industry: PART_BUYING_INDUSTRY.test(tags) ? tags.slice(0, 200) : null, employees: employeesOf(r.employee_count) };
+    const answer = answers.get(domain);
+    if (answer && elsewhere(answer.country, l)) continue;
+    const facts = answer ? merge(listed, answer) : listed;
     const state = fit(facts, l);
-    if (state === 'size') continue;
-    (state === 'fits' ? ready : open).set(domain, { lead_id: String(r.id), domain, country, facts, ...rate(facts, like) });
+    if (state !== 'fits' && (answer || state !== 'industry_unknown')) continue;
+    (state === 'fits' ? ready : open).set(domain, { lead_id: String(r.id), domain, country, facts, ...rate(facts, like), asked: answer !== undefined });
   }
   const list = [...[...ready.values()].sort(best), ...[...open.values()].sort(best)].slice(0, LIST_MAX);
-  return { list, in_countries: inCountries };
+  return { list, in_countries: inCountries, like };
 }
 
 /** States after which the next question would get the same answer. */
@@ -113,7 +141,7 @@ export interface Checked {
   provider: 'ok' | 'not_needed' | LookupState;
 }
 
-export async function checkCandidates(list: readonly Candidate[], l: Limits, o: { wanted: number; max_lookups: number; lookup: (domain: string) => Promise<CompanyLookup> }): Promise<Checked> {
+export async function checkCandidates({ list, like }: Pick<Stored, 'list' | 'like'>, l: Limits, o: { wanted: number; max_lookups: number; lookup: (domain: string) => Promise<CompanyLookup> }): Promise<Checked> {
   const out: Candidate[] = [];
   let lookups = 0;
   let provider: Checked['provider'] = 'not_needed';
@@ -121,7 +149,7 @@ export async function checkCandidates(list: readonly Candidate[], l: Limits, o: 
   for (const c of list) {
     if (out.length >= o.wanted) break;
     let next = c;
-    if ((c.facts.industry === null || c.facts.employees === null) && !stopped && lookups < o.max_lookups) {
+    if (!c.asked && (c.facts.industry === null || c.facts.employees === null) && !stopped && lookups < o.max_lookups) {
       const r = await o.lookup(c.domain);
       if (STOPPED.includes(r.state)) {
         stopped = true;
@@ -129,11 +157,10 @@ export async function checkCandidates(list: readonly Candidate[], l: Limits, o: 
       } else {
         lookups++;
         provider = 'ok';
-        if (r.company?.country && !l.countries.includes(countryKey(r.company.country))) continue;
+        if (elsewhere(r.company?.country, l)) continue;
         if (r.company) {
-          // Where both know something, the provider's industry has one name in one language.
-          const facts: Facts = { industry: r.company.industry ?? c.facts.industry, employees: r.company.employees ?? c.facts.employees };
-          next = { ...c, facts, score: scoreFacts({ ...NO_FACTS, ...facts }).score ?? 0 };
+          const facts = merge(c.facts, r.company);
+          next = { ...c, facts, ...rate(facts, like) };
         }
       }
     }

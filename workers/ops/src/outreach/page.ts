@@ -49,18 +49,17 @@ function walk(html: string, skip: ReadonlySet<string>, onTag?: (name: string, ta
       at = end < 0 ? html.length : end + 3;
       continue;
     }
+    // "3 < 5": no tag. Decided before the end of the tag is searched, or a page full of "<" would be read again for each.
+    if (!/[a-z!/?]/.test(lower[open + 1] ?? '')) {
+      out.push('<');
+      at = open + 1;
+      continue;
+    }
     const close = html.indexOf('>', open);
     if (close < 0) break;
     const name = /^<\/?([a-z][a-z0-9-]*)/.exec(lower.slice(open, Math.min(close, open + 40)))?.[1] ?? '';
     at = close + 1;
-    if (!name) {
-      // "3 < 5": no tag.
-      if (!/[!/?]/.test(lower[open + 1] ?? '')) {
-        out.push('<');
-        at = open + 1;
-      }
-      continue;
-    }
+    if (!name) continue;
     if (lower[open + 1] !== '/') {
       onTag?.(name, html.slice(open, Math.min(close + 1, open + 4_000)));
       if (skip.has(name) && html[close - 1] !== '/') {

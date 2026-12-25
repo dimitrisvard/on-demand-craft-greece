@@ -395,6 +395,17 @@ describe('Telegram text', () => {
     expect(m.text).toContain('\nSubject: Your order\n\nDear customer');
     expect(JSON.stringify(row('agent_runs', d.run_id))).not.toContain('Your order');
   });
+  it('lines that repeat words of the text are shown and not stored; they give way when the text needs the room', async () => {
+    const d = await createDraft(env, ports, { ...MAIL, dedupe_key: 'about', details: [{ label: 'Order', value: 'A-1' }, { label: 'In English', value: 'Words <of> the text', of_text: true }] });
+    const sent = ports.telegram.cards.at(-1)!.card;
+    expect(renderTelegram(sent, null).text).toMatch(/Order: A-1\nIn English: Words &lt;of&gt; the text\nSubject: /);
+    expect(String(row('agent_runs', d.run_id).output)).toContain('A-1');
+    expect(String(row('agent_runs', d.run_id).output)).not.toContain('In English');
+    expect(String(row('drafts', d.draft_id).details)).toContain('Words <of> the text');
+    const long = renderTelegram({ ...sent, text: { ...sent.text!, about: [{ label: 'In English', value: 'e'.repeat(600) }], body: 'a'.repeat(3700) } }, null).text;
+    expect(long).toContain('a'.repeat(3700));
+    expect(long).not.toContain('In English');
+  });
   it('long lines and a long subject keep the message within the limit', () => {
     const details = Array.from({ length: 11 }, () => ({ label: 'x', value: '&'.repeat(200) }));
     for (const body of ['short', 'a'.repeat(3000)]) {
