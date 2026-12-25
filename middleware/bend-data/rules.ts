@@ -25,14 +25,19 @@
 //   - A deduction that does not follow from thickness, radius and k_factor (SOLIDWORKS Help "Bend Allowance and Bend
 //     Deduction": BD = twice the outside setback - BA). Allowed difference: rounding only, see deductionTolerance_mm.
 //   - An outside leg shorter than the setback R + T: the bend itself needs that much.
-//   - In a V die at 90 degrees both legs stand at 45 degrees and rest on the edges of the opening V, so the leg must reach
-//     V / 2 * sqrt(2) from the virtual corner. Rounded die edges need more, never less. For the same reason the opening
-//     must be at least sqrt(2) * (R + T), or the edges would touch the rounded part.
+//   - In a V die at 90 degrees both legs stand at 45 degrees and rest on the edges of the opening V. On sharp edges the leg
+//     would have to reach V / sqrt(2) = 0.71 V from the virtual corner. On an edge of radius r, with die flanks at the angle a
+//     to the horizontal, it is V / sqrt(2) + r * (sqrt(2) * tan(a / 2) - 1): 0.4 r less for an 88 degree die. The table does
+//     not say r, and the usual charts give about 0.7 V, so only a leg below MIN_LEG_PER_OPENING * V is refused.
+//   - An opening below sqrt(2) * (R + T): its edges would touch the rounded part.
+//   - A material number with fewer than four decimals (1.431): a spreadsheet dropped the last zero of 1.4310.
 import { bendAllowance, type BendAllowanceResult } from '../tools/compute/bendAllowance';
 
 export const BEND_ANGLE_DEG = 90;
 export const BEND_DATA_PAGE = 'https://www.micronshub.eu/en/tools/bend-data';
 export const MAX_RULES = 500;
+/** 0.6 leaves room for a die edge radius of a quarter of the opening. */
+export const MIN_LEG_PER_OPENING = 0.6;
 
 export interface BendRule {
   material: string;
@@ -86,6 +91,9 @@ function ruleProblems(r: Partial<BendRule> | null): string[] {
   for (const field of ['material', 'tool'] as const) {
     if (typeof r[field] !== 'string' || !TEXT_RE.test(r[field])) out.push(`${field}: enter a name of up to 60 letters and digits that starts with a letter or digit`);
   }
+  if (typeof r.material === 'string' && /^\d[.,]\d{1,3}$/.test(r.material)) {
+    out.push(`material: "${r.material}" is not a complete material number, which has four decimals. If it is ${r.material.replace(',', '.').padEnd(6, '0')}, the spreadsheet dropped the zero: format the column as text and enter it again`);
+  }
   const number = (field: 'thickness_mm' | 'inside_radius_mm' | 'k_factor' | 'bend_deduction_mm' | 'min_flange_mm', min: number, max: number, places: number): boolean => {
     const x = r[field];
     if (typeof x !== 'number' || !Number.isFinite(x)) return out.push(`${field}: a number is missing`), false;
@@ -113,7 +121,7 @@ function ruleProblems(r: Partial<BendRule> | null): string[] {
   if (flange < ri + t) out.push(`min_flange_mm: ${flange} is impossible; the bend alone needs ${mm(ri + t)} (radius plus thickness)`);
   if (die != null) {
     if (die < Math.SQRT2 * (ri + t)) out.push(`die_opening_mm: ${die} is too small for radius ${ri} and thickness ${t}; at least ${mm(Math.SQRT2 * (ri + t))}`);
-    else if (flange < die / Math.SQRT2 - 0.005) out.push(`min_flange_mm: ${flange} is impossible; in a die of ${die} mm the leg must reach ${mm(die / Math.SQRT2)}`);
+    else if (flange < MIN_LEG_PER_OPENING * die - 1e-9) out.push(`min_flange_mm: ${flange} is too short for a die of ${die} mm; the leg would slip into the opening. About ${mm(0.7 * die)} is usual, less than ${mm(MIN_LEG_PER_OPENING * die)} is not accepted`);
   }
   return out;
 }

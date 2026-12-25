@@ -1,11 +1,14 @@
 // The command that takes the owner's table (roadmap WP 10.5). Example numbers only.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { parseCsv, rulesFromTable, takeTable } from './bend-data.mjs';
+import { parseCsv, readTable, rulesFromTable, takeTable } from './bend-data.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const out = await build({ entryPoints: [`${ROOT}middleware/bend-data/rules.ts`], bundle: true, write: false, format: 'esm', logLevel: 'silent' });
@@ -43,6 +46,34 @@ test('mistakes are named with their row', () => {
   assert.deepEqual(take(`${HEAD}\nTest 1;two;V16;16;2;;;12;maybe`).problems, ['Row 1, thickness_mm: "two" is not a number.', 'Row 1, k_factor: enter the K-factor or the bend deduction.', 'Row 1, standard: "maybe" is not yes or no.']);
   assert.match(take(`${HEAD}\nTest 1;2;V16;16;2;0,41;4,2;12;`).problems[0], /4.2 does not fit/);
   assert.match(take(`${HEAD}\n=1+1;2;V16;16;2;0,41;;12;`).problems[0], /material: enter a name/);
+});
+
+test('an Excel file: a material or tool typed as a number is refused, as text it is taken', () => {
+  const xlsx = createRequire(import.meta.url)('xlsx');
+  const folder = mkdtempSync(join(tmpdir(), 'bend-data-'));
+  const takeXlsx = (material, tool) => {
+    const book = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet([HEAD.split(';'), [material, 2, tool, 16, 2, 0.41, '', 11, '']]), 'Table');
+    const file = join(folder, 'table.xlsx');
+    writeFileSync(file, xlsx.write(book, { type: 'buffer', bookType: 'xlsx' }));
+    return takeTable(readTable(file), example, lib, { today: '2027-01-31' });
+  };
+  try {
+    const wrong = takeXlsx(1.4310, 16).problems;
+    assert.equal(wrong.length, 2);
+    assert.match(wrong[0], /^Row 1, material: the cell holds the number 1.431, .*format the column as text/);
+    assert.match(wrong[1], /^Row 1, tool: the cell holds the number 16,/);
+    const right = takeXlsx('1.4310', '16');
+    assert.deepEqual(right.problems, []);
+    assert.deepEqual([right.data.rules[0].material, right.data.rules[0].tool], ['1.4310', '16']);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test('a CSV in which a spreadsheet dropped the last zero of the material number', () => {
+  assert.match(take(`${HEAD}\n1.431;2;V16;16;2;0,41;;12;`).problems[0], /^Row 1, material: "1.431" is not a complete material number.*If it is 1.4310,/);
+  assert.deepEqual(take(`${HEAD}\n1.4310;2;V16;16;2;0,41;;12;`).problems, []);
 });
 
 test('the command: the template is refused and nothing is written', () => {

@@ -413,7 +413,8 @@ What visitors can see without a switch; newest last.
 - **The owner's values:** a table with the columns of `data/bend-rules-template.csv`, then `npm run bend-data -- <table.xlsx|.csv>`. It checks and
   writes, or names every problem by row and changes nothing. One of K-factor and deduction is enough. `--preview <folder>` writes the downloads.
 - **Refused:** K-factor not above 0 or above 0.5; a deduction that does not fit radius, thickness and K-factor; an outside leg shorter than radius plus
-  thickness or than the V opening / 1.414; a die narrower than the bend; names that start like a formula.
+  thickness or than 0.6 times the V opening (usual charts say about 0.7; rounded die edges allow a little less); a die narrower than the bend; names that start
+  like a formula; in Excel a material or tool stored as a number, and a material number without four decimals (1.4310 becomes 1.431).
 - **Equal to the calculator of WP 7.6** (tests): SolidWorks and Inventor files to 0.0001 mm, table with its rounded deduction to 0.03 mm (stated on the page).
 - **Sources, 25 Dec 2026.** SolidWorks 2026 help, [Sheet Metal Gauge Tables](https://help.solidworks.com/2026/english/solidworks/sldshellutils/c_sheet_metal_gauge_tables.htm),
   [Bend Table](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Bend_Table_Overview.htm), [K-Factor](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_K_Factor.htm);

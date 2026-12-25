@@ -9,6 +9,7 @@
 // The table has the columns of data/bend-rules-template.csv, in any order. CSV with ; , or tab; decimal comma or point.
 // k_factor or bend_deduction_mm may stay empty: the other one gives it. standard may stay empty where a material and
 // thickness has one row. A wrong table changes nothing: every problem is printed with its row and the exit code is 1.
+// In an Excel file material and tool must be text cells: as a number, 1.4310 is stored as 1.431.
 // Version and date are set here; the same values again keep both.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,7 +55,8 @@ export function parseCsv(text) {
   return cell !== '' || row.length > 0 ? [...rows, [...row, cell]] : rows;
 }
 
-function readTable(path) {
+/** The cells of the first sheet; cells of an Excel file keep their type (text or number). */
+export function readTable(path) {
   if (extname(path).toLowerCase() === '.csv') return parseCsv(readFileSync(path, 'utf8'));
   const xlsx = createRequire(import.meta.url)('xlsx');
   const book = xlsx.read(readFileSync(path), { type: 'buffer' });
@@ -70,6 +72,10 @@ export function rulesFromTable(cells, { bendOf, kFromDeduction }) {
   const rules = cells.slice(1).filter((r) => r.some((c) => String(c ?? '').trim() !== '')).map((r, i) => {
     const text = (name) => String(r[names.indexOf(name)] ?? '').trim();
     const bad = (name, why) => { problems.push(`Row ${i + 1}, ${name}: ${why}.`); return NaN; };
+    for (const name of ['material', 'tool']) {
+      const cell = r[names.indexOf(name)];
+      if (typeof cell === 'number') bad(name, `the cell holds the number ${cell}, and a number loses zeros at the end; format the column as text and enter the name again`);
+    }
     const n = Object.fromEntries(NUMBERS.map((name) => {
       const s = text(name);
       if (s === '') return [name, null];

@@ -40,7 +40,9 @@ describe('impossible values', () => {
     ['K-factor above 0.5', { k_factor: 0.51, bend_deduction_mm: 3 }, /k_factor: 0.51 is outside/],
     ['a deduction that does not fit', { bend_deduction_mm: 4.2 }, /4.2 does not fit.*give 3.57 mm.*K-factor of 0.2/],
     ['a flange shorter than the bend', { die_opening_mm: null, min_flange_mm: 3.9 }, /3.9 is impossible; the bend alone needs 4 mm/],
-    ['a flange that falls into the die', { min_flange_mm: 11 }, /11 is impossible; in a die of 16 mm the leg must reach 11.31 mm/],
+    ['a flange that falls into the die', { min_flange_mm: 9.5 }, /9.5 is too short for a die of 16 mm.*less than 9.6 mm is not accepted/],
+    ['a material number without its last zero', { material: '1.431' }, /"1.431" is not a complete material number.*1.4310/],
+    ['the same with a decimal comma', { material: '1,43' }, /"1,43" is not a complete.*1.4300/],
     ['a die narrower than the bend', { die_opening_mm: 5 }, /die_opening_mm: 5 is too small/],
     ['a thickness the calculator refuses', { thickness_mm: 25, bend_deduction_mm: 30 }, /thickness_mm: 25 is outside 0.3 to 20/],
     ['no number', { thickness_mm: null as never, bend_deduction_mm: 3 }, /thickness_mm: a number is missing/],
@@ -50,6 +52,14 @@ describe('impossible values', () => {
   ])('%s', (_, r, message) => {
     expect(problems(r)).toMatch(message);
     expect(usableBendData(testBendData({ rules: [testRule(r)] }))).toBeNull();
+  });
+  it('accepts the shortest legs of the usual charts, about 0.7 times the opening', () => {
+    for (const [die_opening_mm, min_flange_mm] of [[6, 4], [8, 5.5], [10, 7], [12, 8.5], [16, 11], [20, 14], [25, 17.5], [32, 22]]) {
+      expect(problems({ thickness_mm: 1, inside_radius_mm: 1, die_opening_mm, min_flange_mm }), `V${die_opening_mm}`).toBe('');
+    }
+  });
+  it('accepts complete material numbers and other names with digits', () => {
+    for (const material of ['1.4301', '1.4310', '3.3535', '304', 'S355', 'AlMg3 1.5']) expect(problems({ material }), material).toBe('');
   });
   it('rows that contradict each other', () => {
     const of = (...rules: BendRule[]) => bendDataProblems(testBendData({ rules })).join(' ');
