@@ -1,0 +1,19 @@
+{
+  "tool": "price-break",
+  "about": "The visitor enters every amount; the page holds none.",
+  "sources": [
+    {"name": "AccountingTools, setup cost", "url": "https://www.accountingtools.com/articles/setup-cost"},
+    {"name": "Racklify, batch production costs", "url": "https://racklify.com/encyclopedia/how-to-calculate-batch-production-costs-setup-yield-and-unit-cost/"}
+  ],
+  "cases": [
+    {"input": {"setup_eur": 2500, "piece_eur": 5, "quantity_pcs": 1000}, "expected": {"batch_cost_eur": 7500, "unit_cost_eur": 7.5}, "tolerance": 1e-09, "source": "Racklify, example: 2000 setup + 1000 x 5 + 500 overhead = 7500 (scrap left out)"},
+    {"input": {"setup_eur": 675, "piece_eur": 1, "quantity_pcs": 500}, "expected": {"setup_share_eur": 1.35}, "tolerance": 1e-09, "source": "AccountingTools, example: 675 setup for 500 parts; the share by hand"},
+    {"input": {"setup_eur": 100, "piece_eur": 10, "quantity_pcs": 1}, "expected": {"unit_cost_eur": 110, "setup_share_percent": 90.90909}, "tolerance": 0.0001, "source": "by hand"},
+    {"input": {"setup_eur": 100, "piece_eur": 10, "quantity_pcs": 20}, "expected": {"unit_cost_eur": 15, "batch_cost_eur": 300}, "tolerance": 1e-09, "source": "by hand: 5 + 10"},
+    {"input": {"setup_eur": 0, "piece_eur": 10, "quantity_pcs": 20}, "expected": {"unit_cost_eur": 10, "setup_share_percent": 0}, "tolerance": 0, "source": "no setup"},
+    {"input": {"setup_eur": -1, "piece_eur": 10, "quantity_pcs": 20}, "expected": null, "source": "negative setup"},
+    {"input": {"setup_eur": 100, "piece_eur": 10, "quantity_pcs": 0}, "expected": null, "source": "no parts"},
+    {"input": {"setup_eur": 100, "piece_eur": 10, "quantity_pcs": 2.5}, "expected": null, "source": "half a part"},
+    {"input": {"setup_eur": 0, "piece_eur": 0, "quantity_pcs": 1}, "expected": null, "source": "nothing to divide"}
+  ]
+}

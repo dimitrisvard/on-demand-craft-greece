@@ -301,7 +301,7 @@ describe('from a contact in the chat to the score', () => {
   /** The conversation and its contact as src/chat/contact.ts stores and announces them. */
   async function contact(email = 'ada@example.com'): Promise<void> {
     await db.insert('chat_sessions', { id: CHAT, token_sha256: TOKEN, language: 'de', messages: 1, last_message_at: now.toISOString(), created_at: now.toISOString() });
-    expect(await storeContact(env, ports as never, TOKEN, { email, consent: true, text: 'v1' })).toBe('stored');
+    expect(await storeContact(env, ports as never, TOKEN, { email, consent: true, text: 'chat_contact_v1.en' }, 'chat_contact_v1')).toBe('stored');
     await consumeEvent();
   }
 

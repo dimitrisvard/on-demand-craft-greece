@@ -22,16 +22,20 @@ export type JobId =
   | 'hn'
   | 'tenders'
   | 'xometry'
+  | 'techpilot'
   | 'content-daily'
   | 'sitemap'
   | 'content-links'
   | 'site-index'
+  | 'chat-questions'
   | 'retranslate'
   | 'ops-digest'
   | 'gsc-weekly'
+  | 'outreach'
   | 'daily-digest'
   | 'site-repair'
   | 'translation-check'
+  | 'social-drafts'
   | 'marketing-followups'
   | 'marketing-warmup';
 
@@ -63,6 +67,9 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'hn', cron: '*/30 * * * *', gate: { flag: 'agent.growth.hn' }, action: 'scrape' },
   { job: 'tenders', cron: '0 6 * * *', gate: { flag: 'agent.growth.tenders' }, action: 'scrape' },
   { job: 'xometry', cron: '0 6,8,10,12,14,16,18 * * *', gate: { flag: 'agent.growth.xometry' }, action: 'scrape' },
+  // Roadmap WP 6.1: the best three open requests of the marketplaces (src/marketplace/shortlist.ts), in the morning in
+  // Athens and after the Monday start of gsc-weekly.
+  { job: 'techpilot', cron: '40 5 * * *', gate: { flag: 'agent.techpilot' }, action: 'inline' },
   { job: 'content-daily', cron: '0 7 * * *', gate: { flag: 'agent.content_daily', when: (f) => !sitemapOnly(f) }, action: 'workflow' },
   { job: 'sitemap', cron: '0 9 * * *', gate: { flag: 'agent.content_daily', when: sitemapOnly }, action: 'workflow' },
   // SEO work order 2026-12-15: the link pass over stored articles. Hourly slot, one instance per day
@@ -72,15 +79,22 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'site-repair', cron: '10 4 * * *', gate: { flag: 'agent.site_repair' }, action: 'inline' },
   // Roadmap WP 3.1: the nightly catch-up of the search index, after the link pass and the meta repair have changed rows.
   { job: 'site-index', cron: '40 4 * * *', gate: { flag: 'agent.site_index' }, action: 'workflow' },
+  // Roadmap WP 3.3: suggested questions for the website assistant (src/content/chat-questions.ts), after the daily article
+  // and its translations.
+  { job: 'chat-questions', cron: '40 8 * * *', gate: { flag: 'agent.chat_questions' }, action: 'inline' },
   // SEO work order 2026-12-15, Phase 8: article_retranslate_requests into the translations queue (src/content/retranslate.ts).
   { job: 'retranslate', cron: '7,22,37,52 * * * *', gate: { flag: 'agent.content_daily' }, action: 'inline' },
   // Roadmap WP 7.2: the Search Console report, an hour before the digest.
   { job: 'gsc-weekly', cron: '30 5 * * 1', gate: { flag: 'agent.gsc_weekly' }, action: 'workflow' },
+  // Roadmap WP 6.2: drafts to new companies, before the working day begins in Greece.
+  { job: 'outreach', cron: '20 5 * * 1-5', gate: { flag: 'agent.outreach' }, action: 'workflow' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },
   // Roadmap WP 7.6: a sample of the public pages per language (src/content/translation-check-run.ts), Tuesdays.
   { job: 'translation-check', cron: '10 5 * * 2', gate: { flag: 'agent.translation_check' }, action: 'inline' },
+  // Roadmap WP 7.3: drafted posts from one published article (src/social-drafts/), after the articles of the morning.
+  { job: 'social-drafts', cron: '20 10 * * *', gate: { flag: 'agent.social_drafts' }, action: 'inline' },
   { job: 'marketing-followups', cron: '5 * * * *', gate: { varName: 'MARKETING_FOLLOWUPS_ENABLED' }, action: 'inline' },
   { job: 'marketing-warmup', cron: '5 0 * * *', gate: { varName: 'MARKETING_WARMUP_ENABLED' }, action: 'inline' },
 ] satisfies ScheduleEntry[]);

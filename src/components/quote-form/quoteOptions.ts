@@ -182,6 +182,18 @@ const GRADES: Record<string, Grade[]> = {
   ],
 };
 
+/** The listed grade a material note names ("EN AW-6082 T6", "1.4301"), by a whole designation; null when none fits. */
+export function gradeFromText(text: string): { material: string; materialSubtype: string } | null {
+  const words = (s: string): string => ` ${s.toUpperCase().replace(/\bAW(?=\d)/g, ' ').replace(/[^A-Z0-9.]+/g, ' ').trim()} `;
+  const note = words(text);
+  for (const [material, grades] of Object.entries(GRADES)) {
+    if (material.startsWith('3dp-')) continue;
+    const hit = grades.find((g) => g.designation?.split(' / ').some((d) => note.includes(words(d))));
+    if (hit) return { material, materialSubtype: hit.value };
+  }
+  return null;
+}
+
 function routeOf(process: string): Route | null {
   switch (process) {
     case 'cnc-milling':

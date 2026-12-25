@@ -1,0 +1,76 @@
+// The whole quote form with every switch that adds something to it (roadmap WP 2.1, 2.5, 2.6, 4.5, 7.6 and 10.1): together
+// each thing stands in its place once and arrives in one request; with all of them off nothing of it is there or sent.
+import { createElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { act, jsonResponse, render, stubFetch } from './helpers';
+
+const sent = vi.hoisted(() => ({ payload: null as Record<string, unknown> | null }));
+const t = (_k: string, d?: string) => d ?? _k;
+vi.mock('react-i18next', async (importOriginal) => ({ ...(await importOriginal<typeof import('react-i18next')>()), useTranslation: () => ({ i18n: { language: 'en' }, t }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: 'en', getLocalizedPath: (p: string) => p }) }));
+// The request is refused after it was read: this test is about what is sent.
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: async (_name: string, a: { p_payload: Record<string, unknown> }) => { sent.payload = a.p_payload; return { data: null, error: { code: 'PT503' } }; } } }));
+
+import MultiStepQuoteForm from '@/components/quote-form/MultiStepQuoteForm';
+import { dropCheckedDrawing, setCheckedDrawing } from '@/components/quote-form/drawingVisit';
+import { setAcceptedNda } from '@/components/quote-form/ndaVisit';
+import { serializeDraft } from '@/components/quote-form/quoteOptions';
+import type { FormValues } from '@/components/quote-form/types';
+import { resetSiteFlags } from '@/lib/siteFlags';
+
+const ON = { 'quote.no_account': { marketing_box: true }, 'quote.nda': { confidential_line: false }, 'quote.sketch_upload': {}, 'quote.quality_docs': { documents: ['dimensional_report', 'material_certificate'] } };
+const NDA_ID = 'e6000000-0000-4000-8000-000000000001';
+const TOKEN = 'T'.repeat(43);
+const wait = async (ms: number) => { await act(async () => { await new Promise((r) => setTimeout(r, ms)); }); };
+
+/** Fills the form through its three steps; answers the text of each step. */
+async function walk(on: boolean): Promise<string[]> {
+  resetSiteFlags();
+  localStorage.clear();
+  sent.payload = null;
+  stubFetch((c) => (c.url === '/api/site-flags' ? jsonResponse(200, { v: 1, flags: on ? ON : {} }) : c.url === '/api/tools' ? jsonResponse(200, { v: 1, live: on ? ['sheet-weight'] : [], rates: [] }) : jsonResponse(404, {})));
+  const draft = {
+    companyName: 'Example', vatId: '', address: { street: '', city: '', zipCode: '', country: 'DE' }, contact: { firstName: 'Ada', lastName: 'Example', position: '', email: 'ada@example.test', phone: '1', mobile: '' },
+    delivery: { speed: 'standard', maxDeliveryDate: '', latestOfferDate: '' }, parts: [], generalNotes: 'x', qualityDocs: ['dimensional_report'],
+  } as unknown as FormValues;
+  localStorage.setItem('mh_quote_draft_v1', serializeDraft(draft, Date.now()));
+  setAcceptedNda(on ? ({ id: NDA_ID } as never) : null);
+  setCheckedDrawing({ file: new File(['%PDF-1.7'], 'checked.pdf', { type: 'application/pdf' }), check: on ? { token: TOKEN, prefill: { material: null, quantity: 12, thickness_mm: null, tolerance: null }, comment: 'Threads: M8' } : null });
+  window.history.replaceState(null, '', on ? '/en/quote?calc=sheet-weight&material=structural-steel-s235-s355&length_mm=1000&width_mm=500&thickness_mm=2.5&quantity_pcs=3' : '/en/quote');
+  const m = await render(createElement(MemoryRouter, null, createElement(MultiStepQuoteForm)));
+  const text = () => m.container.textContent ?? '';
+  const until = async (done: () => boolean) => { for (let i = 0; i < 100 && !done(); i++) await wait(50); expect(done()).toBe(true); };
+  const press = async (label: string) => { const b = [...m.container.querySelectorAll('button')].find((x) => x.textContent?.includes(label)); expect(b, label).toBeTruthy(); await act(async () => b!.click()); };
+  await until(() => text().includes('checked.pdf') && (!on || !window.location.search.includes('calc')));
+  const steps = [text()];
+  await press('Continue to delivery and contact');
+  await until(() => text().includes('Anything else we should know?'));
+  steps.push(text());
+  await press('Continue to check and send');
+  await until(() => m.container.querySelector('input[type="checkbox"]') !== null);
+  steps.push(text());
+  await act(async () => m.container.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+  await press('Send request');
+  await until(() => sent.payload !== null);
+  await m.unmount();
+  dropCheckedDrawing();
+  return steps;
+}
+
+it('all on: the documents stand once, before the notes, and one request carries the agreement, the drawing, both parts and the documents', async () => {
+  const [, contact, review] = await walk(true);
+  expect(contact.split('Quality documents')).toHaveLength(2);
+  expect(contact.indexOf('Quality documents')).toBeLessThan(contact.indexOf('Anything else we should know?'));
+  expect(review).toContain('Dimensional report with photos');
+  expect(review).not.toContain('Material document from the material supplier');
+  expect(sent.payload).toMatchObject({ nda_acceptance: NDA_ID, drawing_check: TOKEN, quality_docs: ['dimensional_report'] });
+  expect((sent.payload!.parts as Array<{ quantity: number }>).map((p) => p.quantity).sort()).toEqual([12, 3]);
+}, 60_000);
+
+it('all off: nothing of it is shown or sent, also with an old draft that has a document', async () => {
+  const steps = await walk(false);
+  expect(steps.join(' ')).not.toMatch(/Quality documents|Dimensional report|non-disclosure/i);
+  for (const key of ['nda_acceptance', 'drawing_check', 'quality_docs', 'marketing_opt_in']) expect(sent.payload).not.toHaveProperty(key);
+  expect(sent.payload!.parts).toHaveLength(1);
+}, 60_000);

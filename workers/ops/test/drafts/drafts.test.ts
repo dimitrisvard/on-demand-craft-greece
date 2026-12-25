@@ -8,7 +8,8 @@ import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/
 import { renderTelegram, TELEGRAM_TEXT_MAX, TEXT_CUT_NOTICE, type CardV1 } from '../../src/agents/cards/index';
 import { draftCard } from '../../src/agents/cards/draft';
 import { decide, type DecideInput } from '../../src/agents/decision';
-import { createDraft, DRAFT_TTL_MS, expireDrafts, repairDrafts, type NewDraft } from '../../src/drafts/index';
+import { createDraft, DRAFT_TTL_MS, expireDrafts, repairDrafts, reopenDraft, type NewDraft } from '../../src/drafts/index';
+import { getDraft } from '../../src/drafts/store';
 import { DRAFT_SENDERS, senderFor, senderRegistry, type SenderMap, type SendInput, type SendResult } from '../../src/drafts/senders';
 import { RFQ_DRAFT_SWEEP } from '../../../shared/src/data/hooks';
 import { dbFromEnv } from '../../src/db/factory';
@@ -77,7 +78,7 @@ describe('sender registry', () => {
     // @ts-expect-error the type refuses it as well
     const refused: SenderMap = { reddit_reply: s };
     expect(refused).toBeDefined();
-    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
+    expect([...DRAFT_SENDERS.keys()].sort()).toEqual(['article_edit', 'facebook_post', 'linkedin_post', 'missing_info', 'order_update', 'quote_follow_up', 'review_request']);
     expect(SEND_ATTEMPTS).toBe(MAX_ATTEMPTS);
   });
 });
@@ -133,6 +134,43 @@ describe('hand-over', () => {
     expect(row('drafts', d.draft_id).status).toBe('posted_by_owner');
     expect(row('agent_runs', d.run_id).status).toBe('succeeded');
     expect(queue.sent).toEqual([]);
+  });
+
+  it('made as handed over (a draft that lies in the mailbox): the first card is the last step; nothing to approve or edit', async () => {
+    const MAILBOX = { ...REDDIT, channel: 'outreach_email' as const, target_url: 'https://mail.google.com/mail/#drafts/m1', handed_over: true as const };
+    const d = await createDraft(env, ports, MAILBOX);
+    expect(row('drafts', d.draft_id).status).toBe('approved');
+    const m = renderTelegram(ports.telegram.cards[0].card as CardV1, ports.telegram.cards[0].token as string);
+    expect(m.text).toContain('<b>Open in Gmail');
+    expect(m.reply_markup.inline_keyboard.map((r) => (r as Array<{ text: string }>).map((x) => x.text))).toEqual([['Mark as sent', 'Not sent'], ['Open in Gmail'], ['Open']]);
+    expect(await decide(env, ports, dash(d.run_id, 'approve'))).toMatchObject({ ok: false });
+    // The same call again finds the card.
+    expect(await createDraft(env, ports, MAILBOX)).toMatchObject({ created: false, run_id: d.run_id });
+    expect(ports.telegram.cards).toHaveLength(1);
+    expect(await decide(env, ports, tap(ports.telegram.cards[0].token as string, 'pst'))).toMatchObject({ ok: true, result: { label: 'Marked as sent' } });
+    expect(row('drafts', d.draft_id).status).toBe('posted_by_owner');
+    expect(queue.sent).toEqual([]);
+    await expect(createDraft(env, ports, { ...MAILBOX, channel: 'review_request', dedupe_key: 'other' })).rejects.toThrow('not a hand-over channel');
+  });
+
+  it('a draft that lies in the mailbox is never reopened: it would wait here with a text that is not the one there', async () => {
+    const d = await createDraft(env, ports, { ...REDDIT, channel: 'outreach_email', target_url: 'https://mail.google.com/mail/#drafts/m1', handed_over: true });
+    clock.advance(DRAFT_TTL_MS + 1000);
+    expect(await expireDrafts(ports, clock.now())).toBe(1);
+    const draft = await getDraft(ports.db, d.draft_id);
+    expect(await reopenDraft(env, ports, draft!, { subject: null, body: 'another text', meta: {}, by: 'x', note: 'n' })).toBe(false);
+    expect(row('drafts', d.draft_id)).toMatchObject({ status: 'expired', version: 1 });
+  });
+
+  it.each([[false, 'hand_over'], [true, 'send']])('a reopened draft offers to send only when the account of its channel is connected (%s)', async (connected, mode) => {
+    const s = sender();
+    const senders = senderRegistry({ review_request: { ...s.map.review_request, ready: () => connected } });
+    const d = await createDraft(env, ports, MAIL, { senders });
+    clock.advance(DRAFT_TTL_MS + 1000);
+    expect(await expireDrafts(ports, clock.now())).toBe(1);
+    const draft = await getDraft(ports.db, d.draft_id);
+    expect(await reopenDraft(env, ports, draft!, { subject: 'Your order', body: 'Dear customer', meta: {}, by: 'x', note: 'n' }, { senders })).toBe(true);
+    expect(output(String(row('drafts', d.draft_id).agent_run_id)).draft_mode).toBe(mode);
   });
 
   it('dashboard: the same, once; the Telegram token of the first card is dead', async () => {
@@ -377,6 +415,17 @@ describe('Telegram text', () => {
     const m = renderTelegram(ports.telegram.cards[0].card, null);
     expect(m.text).toContain('\nSubject: Your order\n\nDear customer');
     expect(JSON.stringify(row('agent_runs', d.run_id))).not.toContain('Your order');
+  });
+  it('lines that repeat words of the text are shown and not stored; they give way when the text needs the room', async () => {
+    const d = await createDraft(env, ports, { ...MAIL, dedupe_key: 'about', details: [{ label: 'Order', value: 'A-1' }, { label: 'In English', value: 'Words <of> the text', of_text: true }] });
+    const sent = ports.telegram.cards.at(-1)!.card;
+    expect(renderTelegram(sent, null).text).toMatch(/Order: A-1\nIn English: Words &lt;of&gt; the text\nSubject: /);
+    expect(String(row('agent_runs', d.run_id).output)).toContain('A-1');
+    expect(String(row('agent_runs', d.run_id).output)).not.toContain('In English');
+    expect(String(row('drafts', d.draft_id).details)).toContain('Words <of> the text');
+    const long = renderTelegram({ ...sent, text: { ...sent.text!, about: [{ label: 'In English', value: 'e'.repeat(600) }], body: 'a'.repeat(3700) } }, null).text;
+    expect(long).toContain('a'.repeat(3700));
+    expect(long).not.toContain('In English');
   });
   it('long lines and a long subject keep the message within the limit', () => {
     const details = Array.from({ length: 11 }, () => ({ label: 'x', value: '&'.repeat(200) }));

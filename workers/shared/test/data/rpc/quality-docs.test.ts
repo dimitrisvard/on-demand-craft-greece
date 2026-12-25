@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { documentPart, isAddedPart } from '../../../src/business/quality-docs';
 import { surchargePartOf } from '../../../src/business/quote-options';
+import { sha256Hex } from '../../../src/sha256';
 import { addUser, ANON, attempt, makeWorld, user, type World } from './harness';
 
 const id = (n: number) => `d5000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -36,6 +37,20 @@ describe('create_public_rfq', () => {
     expect((await submit(w, ['material_certificate', 'first_article_inspection', 'iso_9001', 'dimensional_report', { a: 1 }])).quality_docs).toEqual(['dimensional_report', 'material_certificate']);
     for (const x of [undefined, [], ['first_article_inspection'], 'dimensional_report', { 0: 'dimensional_report' }, null, 5]) expect((await submit(w, x)).quality_docs, JSON.stringify(x)).toBeNull();
   });
+});
+
+it('one request with the agreement, a drawing of the free check and documents keeps all three (WP 2.5, 10.1)', async () => {
+  const w = makeWorld();
+  switchOn(w);
+  const token = 'T'.repeat(43);
+  const at = w.now.toISOString();
+  await w.insert('nda_texts', [{ id: 'nda-v1.en', text_id: 'nda-v1', language: 'en', title: 'x', body: 'x', accept_label: 'x', approved_at: at }]);
+  await w.insert('nda_acceptances', [{ id: id(20), consent_id: id(21), text_version: 'nda-v1.en', name: 'Ada', company: 'Example', email: 'ada@example.test', accepted_at: at }]);
+  await w.insert('drawing_checks', [{ id: id(22), token_sha256: await sha256Hex(token), day: at.slice(0, 10), ip_key: 'a', file_sha256: 'b', kind: 'pdf', language: 'en', status: 'done', run_id: id(23), created_at: at, expires_at: new Date(w.now.getTime() + 3_600_000).toISOString() }]);
+  const [r] = (await w.rpc('create_public_rfq', { p_payload: { ...PAYLOAD, nda_acceptance: id(20), drawing_check: token, quality_docs: ['dimensional_report'] } }, w.ctx(ANON), 'rest')) as Row[];
+  expect(w.rows('rfqs')[0]).toMatchObject({ id: r.id, quality_docs: ['dimensional_report'] });
+  expect(w.rows('nda_requests')[0]).toMatchObject({ rfq_id: r.id, acceptance_id: id(20) });
+  expect(w.rows('drawing_checks')[0].rfq_id).toBe(r.id);
 });
 
 // The mark hides a part from pricing and production, so only the quote may set it, whatever the flag says.

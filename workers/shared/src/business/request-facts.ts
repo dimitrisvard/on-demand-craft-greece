@@ -43,8 +43,8 @@ export interface PartFacts {
   size_mm: readonly number[] | null;
   /** Tightest written tolerance, +/- mm. */
   tolerance_mm: number | null;
-  /** A drawing, picture or CAD file belongs (or may belong) to the part. */
-  drawing: boolean;
+  /** A drawing, picture or CAD file belongs (or may belong) to the part; null = the source cannot tell (marketplace mail). */
+  drawing: boolean | null;
   /** One of them is a 3D file, which carries the thickness and the size. */
   model_3d: boolean;
 }
@@ -71,7 +71,7 @@ export interface FileSize {
 
 export const PARTS_MAX = 100;
 
-const PLASTIC = /pl[aá]sti|\bplast\b|kunststof|plastov|muovi|m[uű]anyag|tworzyw|acetal|polystyr|\b(ps|san|ppsu|pps|pvdf|pbt|pei|ultem|abs|asa|pla|petg?|pa ?6(6|\.6)?|pa ?1[12]|nylon|polyamid[e]?|pom|delrin|peek|pc|polycarbonate?|pmma|acryl\w*|plexiglas|pp|polypropylen\w*|pe|hdpe|pe-?hd|pvc|ptfe|teflon|tpu|resin)\b/i;
+export const PLASTIC = /pl[aá]sti|\bplast\b|kunststof|plastov|muovi|m[uű]anyag|tworzyw|acetal|polystyr|\b(ps|san|ppsu|pps|pvdf|pbt|pei|ultem|abs|asa|pla|petg?|pa ?6(6|\.6)?|pa ?1[12]|nylon|polyamid[e]?|pom|delrin|peek|pc|polycarbonate?|pmma|acryl\w*|plexiglas|pp|polypropylen\w*|pe|hdpe|pe-?hd|pvc|ptfe|teflon|tpu|resin)\b/i;
 const NOT_SAID = new Set(['', 'not-sure', 'not sure', 'unknown', 'other', 'n/a', '-', '?', 'tbd', 'tba', 'any', 'none', 'unbekannt', 'egal']);
 const MODEL_3D = /\.(step|stp|stl|iges|igs|obj|3mf|x_t|x_b|sldprt|ipt|prt|catpart|f3d|jt)$/i;
 const DRAWING = /\.(pdf|dxf|dwg|png|jpe?g|webp|tiff?|bmp|heic|zip)$/i;

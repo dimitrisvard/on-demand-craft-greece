@@ -35,10 +35,12 @@ export interface RewriteInput {
   bodyHtml?: string;
   /** robots meta content; default index,follow,max-image-preview:large,max-snippet:-1. */
   robots?: string;
+  /** Pages with the website assistant (roadmap WP 3.3). Left out while it is off: the HTML is then unchanged. */
+  chatPages?: string;
 }
 
 export function rewriteHtml(html: string, input: RewriteInput): string {
-  const { meta, lang, canonicalPath, hreflangTags, jsonLdBlocks = [], bodyHtml, robots } = input;
+  const { meta, lang, canonicalPath, hreflangTags, jsonLdBlocks = [], bodyHtml, robots, chatPages } = input;
   let result = html;
 
   result = result.replace(/<html\s+lang="[^"]*"/, `<html lang="${lang}"`);
@@ -78,6 +80,7 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
       `<meta property="og:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
       `<meta name="twitter:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
     ] : []),
+    ...(chatPages ? [`<meta name="mh-chat" content="${escapeHtml(chatPages)}" />`] : []),
   ];
   for (const block of jsonLdBlocks) {
     injections.push(`<script type="application/ld+json">\n    ${block}\n    </script>`);

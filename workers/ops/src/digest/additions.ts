@@ -13,7 +13,8 @@
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
 //               button that waits for a parcel (WAITS_BY_NATURE of stuck.ts) is no overdue decision.
 //   2 request   the oldest request of the last REQUEST_LOOKBACK_DAYS days in status draft or received that nobody quoted
-//               (wasQuoted: status and prices, an e-mailed quote, a quote_sent event). Older ones are left out: one
+//               (wasQuoted: status and prices, an e-mailed quote, a quote_sent event). A request staff made themselves of a
+//               marketplace request (WP 6.1) waits for no answer and does not count. Older ones are left out: one
 //               forgotten request would hide every new one.
 //   3 blocked   the first of these facts, each of which only a person can change:
 //                 a flag that is on while something it needs is missing (flags/needs.ts, order of the flag list);
@@ -22,7 +23,8 @@
 //                 (agents/runs.ts failRun);
 //                 the newest completed poll of the mail reader says that a Gmail account refuses its access;
 //                 the newest answer of Xometry to its reader is a refusal;
-//                 the newest Search Console report (WP 7.2) says that Google wants to be connected
+//                 the newest Search Console report (WP 7.2) says that Google wants to be connected;
+//                 the newest run of the daily shortlist (WP 6.2) was refused by the mailbox or by a missing entry
 //               A job that is switched off is left out: it makes no newer run that could clear an old fact.
 //
 // Rules
@@ -30,6 +32,7 @@
 //     the title of a card and the parts of a request are read or compared here and stay here.
 //   - Needs that only microns-site can answer (worker 'site') are skipped: this Worker does not know them.
 
+import { outreachStateText } from '../../../shared/src/business/outreach';
 import { flagSpec, FLAG_REGISTRY, monthlyCapCents, type FlagKey, type FlagRegistry } from '../../../shared/src/flags/registry';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
 import { flagSpend, monthSpend } from '../agents/monthly-cap';
@@ -41,6 +44,7 @@ import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
+import { ownRequests } from '../marketplace/store';
 import { ORDER_FLAG } from '../orders/facts';
 import { STATUS_AGENT } from '../orders/status-card';
 import { siteFindings, type SiteFindingsSummary } from '../site-findings/repair';
@@ -133,9 +137,11 @@ async function oldestApproval(db: Db): Promise<NeedItem | null> {
 
 async function oldestRequest(db: Db, now: Date): Promise<NeedItem | null> {
   const since = new Date(now.getTime() - REQUEST_LOOKBACK_DAYS * DAY_MS).toISOString();
-  const rows = await readAll<Row>(db, 'rfqs', 'id,rfq_number,status,created_at', [['status', 'in', ['draft', 'received']], ['created_at', 'gte', since]]);
+  const rows = await readAll<Row>(db, 'rfqs', 'id,rfq_number,status,source,created_at', [['status', 'in', ['draft', 'received']], ['created_at', 'gte', since]]);
+  const own = await ownRequests(db, rows.map((r) => ({ id: String(r.id), source: typeof r.source === 'string' ? r.source : null })));
   for (const r of rows.sort(byTime('created_at'))) {
     const id = String(r.id);
+    if (own.has(id)) continue;
     // Only 'received' needs the prices to tell (business/quoted.ts).
     const [row] = r.status === 'received' ? await db.select<Row>('rfqs', { columns: 'status,parts_details', filters: [['id', 'eq', id]], limit: 1 }) : [r];
     if (!row || (await wasQuoted(db, id, row))) continue;
@@ -153,7 +159,7 @@ interface FlagState {
 const isBlocked = (r: Row): boolean => /\bconfig_missing\b/.test(String(r.error));
 
 /** Jobs whose switch has another name than the job. */
-const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit' };
+const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit', drawing_check: 'site.drawing_check' };
 
 /** The switch of a job: as the dispatcher knows it, else 'agent.<job>' of the flag list (rfq_suggest, site_index). */
 function switchOf(agent: string): string | null {
@@ -224,6 +230,15 @@ async function googleRefused(db: Db): Promise<boolean> {
   return report?.state === 'not_connected' || report?.state === 'reconnect_needed';
 }
 
+/** Why the newest finished run of the daily shortlist made no drafts, when only a person can change it. */
+async function outreachRefused(db: Db): Promise<string | null> {
+  const [run] = await db.select<Row>('agent_runs', {
+    columns: 'output', filters: [['agent', 'eq', 'outreach'], ['status', 'in', ['succeeded', 'skipped']]], order: [{ column: 'started_at', ascending: false }], limit: 1,
+  });
+  const state = String((run?.output as { state?: unknown } | null | undefined)?.state);
+  return ['no_countries', 'no_mailbox', 'permission_missing', 'reconnect_needed'].includes(state) ? outreachStateText(state) : null;
+}
+
 async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, registry: FlagRegistry): Promise<NeedItem | null> {
   const item = (text: string, run?: Row): NeedItem => ({ rule: 'blocked', text, path: run ? `${APPROVALS}?run=${encodeURIComponent(String(run.id))}` : APPROVALS });
   for (const key of Object.keys(registry)) {
@@ -240,6 +255,8 @@ async function blockedStep(env: OpsEnv, db: Db, flags: FlagState, now: Date, reg
   if (jobIsOn(POLLER_AGENT, env, flags) && (await gmailRefused(db, since))) return item('Connect the Gmail account again: customer replies in it are not read until then');
   if (flags.on.has(XOMETRY_FLAG) && (await xometryRefused(db, since))) return item('Renew the access of the Xometry account: its jobs are not read until then');
   if (flags.on.has('agent.gsc_weekly') && (await googleRefused(db))) return { rule: 'blocked', text: 'Press "Connect Google" in Settings, Integrations: the Google search report has no figures until then', path: '/dashboard/settings' };
+  const outreach = flags.on.has('agent.outreach') ? await outreachRefused(db) : null;
+  if (outreach) return { rule: 'blocked', text: outreach, path: '/dashboard/settings' };
   return null;
 }
 

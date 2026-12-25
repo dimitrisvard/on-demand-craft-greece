@@ -17,11 +17,13 @@
     "range": "{from} to {to}",
     "quote": "Request a quote with these values",
     "quoteHint": "The values you entered are added to the quote form.",
+    "quoteHintQuantity": "Only the quantity is added to the quote form, not your amounts.",
     "from": "From the calculator",
     "ctaTitle": "Need the part made?",
     "ctaText": "Send us your drawing or 3D model. You get a quote for your part from the direct manufacturer.",
     "contact": "Talk to an engineer",
-    "notOffer": "This is an estimate, not an offer."
+    "notOffer": "This is an estimate, not an offer.",
+    "article": "Calculator for this topic"
   },
   "families": {
     "steel": "Steel",
@@ -35,7 +37,95 @@
   "words": {
     "clearance": "Clearance fit",
     "transition": "Transition fit",
-    "interference": "Interference fit"
+    "interference": "Interference fit",
+    "transverse": "Across",
+    "parallel": "Along",
+    "from_mm": "Millimetres",
+    "from_inch": "Inches",
+    "from_fraction": "Fraction of an inch",
+    "from_gauge": "Gauge number",
+    "gauge_steel": "Steel",
+    "gauge_stainless": "Stainless steel",
+    "gauge_aluminium": "Aluminium",
+    "from_ra": "Ra",
+    "from_rz": "Rz",
+    "from_grade": "N grade",
+    "from_cutting_speed": "Cutting speed",
+    "from_spindle_speed": "Spindle speed",
+    "fit_fine": "Fine",
+    "fit_medium": "Medium",
+    "fit_coarse": "Coarse",
+    "own_value": "Own value",
+    "round_bar": "Round bar",
+    "square_bar": "Square bar",
+    "flat_bar": "Flat bar",
+    "hex_bar": "Hexagon bar",
+    "round_tube": "Round tube",
+    "rect_tube": "Rectangular tube",
+    "plate": "Plate or sheet",
+    "item_taper_pin": "Taper pin",
+    "item_parallel_pin": "Parallel pin",
+    "item_slotted_cheese": "Slotted cheese head screw",
+    "item_slotted_pan": "Slotted pan head screw",
+    "item_split_pin": "Split pin",
+    "item_washer": "Washer",
+    "item_spring_washer": "Spring washer",
+    "item_thin_nut": "Thin hexagon nut",
+    "item_retaining_ring": "Retaining ring for shafts",
+    "item_coach_bolt": "Carriage bolt",
+    "item_socket_cap": "Hexagon socket head cap screw",
+    "item_set_screw": "Set screw with hexagon socket",
+    "item_hex_bolt": "Hexagon head bolt",
+    "item_hex_screw": "Hexagon head screw, full thread",
+    "item_hex_nut": "Hexagon nut",
+    "item_slotted_countersunk": "Slotted countersunk screw",
+    "item_cross_countersunk": "Cross recess countersunk screw",
+    "item_lock_nut": "Prevailing torque nut",
+    "item_spring_pin": "Spring pin",
+    "item_toothed_washer": "Toothed lock washer",
+    "item_flange_bolt": "Hexagon flange bolt",
+    "item_flange_nut": "Hexagon flange nut",
+    "item_tapping_screw": "Tapping screw",
+    "item_cross_pan": "Cross recess pan head screw",
+    "item_socket_countersunk": "Hexagon socket countersunk screw",
+    "item_large_washer": "Large washer",
+    "no_iso": "None in the lists used",
+    "use_frames": "frames and welded structures",
+    "use_shafts": "shafts and pins",
+    "use_gear_shafts": "gears and highly loaded shafts",
+    "use_food": "food equipment and housings",
+    "use_turned": "turned parts",
+    "use_marine": "marine and chemical equipment",
+    "use_tanks": "tanks and vehicle bodies",
+    "use_housings": "housings and brackets",
+    "use_machine_parts": "machine parts and frames",
+    "use_light_strong": "light parts under high load",
+    "use_busbars": "busbars and contacts",
+    "use_formed": "formed parts and springs",
+    "use_fittings": "fittings and turned parts",
+    "use_aerospace": "aerospace and motor sport",
+    "use_sliding": "gears and sliding parts",
+    "use_hot_seals": "seals and parts for high temperature",
+    "use_prototypes": "prototypes and small series",
+    "machining": "machining",
+    "sheet_metal": "sheet metal work",
+    "moulding": "injection moulding",
+    "printing_3d": "3D printing",
+    "cnc-milling": "CNC milling",
+    "turning": "CNC turning",
+    "sheet-metal": "Sheet metal work",
+    "laser-cutting": "Laser cutting",
+    "3d-printing": "3D printing",
+    "injection-molding": "Injection moulding",
+    "by_size": "Size of the raw piece",
+    "by_weight": "Weight of the raw piece",
+    "no_finish": "No finish",
+    "anodizing": "Anodising",
+    "powder-coating": "Powder coating",
+    "galvanizing": "Hot-dip galvanising",
+    "black-finishing": "Black oxide",
+    "passivating": "Passivation",
+    "nickel-plating": "Nickel plating"
   },
   "labels": {
     "thickness_mm": "Sheet thickness",
@@ -73,7 +163,118 @@
     "pitch_diameter_mm": "Pitch diameter (d₂)",
     "minor_diameter_mm": "Minor diameter (d₁)",
     "root_diameter_mm": "Root diameter (d₃)",
-    "stress_area_mm2": "Stress area (Aₛ)"
+    "stress_area_mm2": "Stress area (Aₛ)",
+    "linear_class": "Tolerance class for lengths",
+    "geometric_class": "Tolerance class for shape and position",
+    "linear_tolerance_mm": "Permissible deviation",
+    "size_limits_mm": "Smallest and largest size",
+    "edge_tolerance_mm": "Edge radius and chamfer",
+    "angle_tolerance": "Angle",
+    "flatness_mm": "Straightness and flatness",
+    "perpendicularity_mm": "Perpendicularity",
+    "symmetry_mm": "Symmetry",
+    "runout_mm": "Run-out",
+    "tensile_mpa": "Tensile strength (Rm)",
+    "bend_length_mm": "Bend length",
+    "die_opening_mm": "Die opening (V)",
+    "force_kn": "Bending force",
+    "force_per_metre_kn": "Force per metre",
+    "die_suggested_mm": "Usual die opening",
+    "formed_radius_mm": "Inside radius that results",
+    "min_leg_mm": "Shortest leg, outside",
+    "bend_grade": "Grade",
+    "bend_direction": "Bend line to rolling direction",
+    "min_radius_mm": "Smallest inside radius",
+    "radius_factor": "Radius divided by thickness",
+    "hole_distance_mm": "Hole edge to bend, at least",
+    "convert_from": "Convert from",
+    "length_in_mm": "Length in mm",
+    "length_in_inch": "Length in inches",
+    "inch_whole": "Whole inches",
+    "inch_top": "Numerator",
+    "inch_bottom": "Denominator",
+    "gauge_system": "Gauge for",
+    "gauge": "Gauge number",
+    "result_mm": "Millimetres",
+    "result_inch": "Inches",
+    "result_fraction": "Nearest fraction",
+    "fraction_error_mm": "Difference of the fraction",
+    "n_grade": "N grade",
+    "tool_diameter_mm": "Tool diameter",
+    "cutting_speed_m_min": "Cutting speed",
+    "spindle_speed_rpm": "Spindle speed",
+    "teeth": "Number of teeth",
+    "feed_per_tooth_mm": "Feed per tooth",
+    "depth_mm": "Depth of cut",
+    "width_cut_mm": "Width of cut",
+    "feed_mm_min": "Feed rate",
+    "removal_cm3_min": "Removal rate",
+    "hardness_scale": "Scale",
+    "hardness_value": "Value",
+    "screw_size": "Screw size",
+    "hole_fit": "Fit",
+    "clearance_hole_mm": "Clearance hole",
+    "counterbore_diameter_mm": "Counterbore diameter",
+    "counterbore_depth_mm": "Counterbore depth",
+    "countersink_diameter_mm": "Countersink diameter",
+    "strength_class": "Property class",
+    "friction": "Coefficient of friction (µ)",
+    "torque_nm": "Tightening torque",
+    "preload_kn": "Preload",
+    "alpha_um_m_k": "Coefficient of expansion (α)",
+    "from_c": "Temperature at the start",
+    "to_c": "Temperature at the end",
+    "change_mm": "Change in length",
+    "new_length_mm": "New length",
+    "shape": "Shape",
+    "diameter_mm": "Outer diameter",
+    "across_flats_mm": "Width across flats",
+    "height_mm": "Height",
+    "wall_mm": "Wall thickness",
+    "mass_per_metre_kg": "Weight per metre",
+    "major_diameter_mm": "Major diameter (d)",
+    "threads_per_inch": "Threads per inch",
+    "bore_mm": "Bore, inside thread",
+    "gauge_length_mm": "Gauge length",
+    "useful_length_mm": "Useful thread length",
+    "surface_total_m2": "Total surface",
+    "surface_piece_dm2": "Surface per part",
+    "surface_per_metre_m2": "Outer surface per metre",
+    "din_number": "DIN number",
+    "iso_number": "ISO or EN number",
+    "iso_status": "ISO or EN number",
+    "fastener_item": "Part",
+    "setup_eur": "Setup cost per batch",
+    "piece_eur": "Cost per part without setup",
+    "unit_cost_eur": "Cost per part",
+    "batch_cost_eur": "Cost of the batch",
+    "setup_share_eur": "Setup share per part",
+    "setup_share_percent": "Setup share",
+    "en_name": "EN name",
+    "material_number": "Material number",
+    "typical_use": "Typical use",
+    "suited_process": "Suitable process",
+    "price_band_eur_kg": "Price band",
+    "price_band_date": "Date of the price band",
+    "price_process": "Process",
+    "price_basis": "Enter as",
+    "raw_weight_kg": "Weight of one raw piece",
+    "price_finish": "Surface finish",
+    "unit_range_eur": "Per part",
+    "raw_weight_total_kg": "Raw material in total",
+    "hardness_hv": "Vickers (HV 10)",
+    "hardness_hb": "Brinell (HB)",
+    "hardness_hrb": "Rockwell (HRB)",
+    "hardness_hrc": "Rockwell (HRC)",
+    "ra_um": "Ra",
+    "rz_um": "Rz",
+    "ra_uin": "Ra",
+    "ra_range_um": "Ra",
+    "rz_range_um": "Rz",
+    "rz_low_um": "Rz min.",
+    "rz_high_um": "Rz max.",
+    "aisi_name": "AISI / UNS",
+    "jis_name": "JIS"
   },
   "tools": {
     "bend-allowance": {
@@ -150,6 +351,263 @@
         "Coarse threads",
         "Fine threads"
       ]
+    },
+    "general-tolerances": {
+      "name": "General tolerances",
+      "title": "ISO 2768 general tolerance calculator",
+      "description": "Permissible deviations after ISO 2768-1 and ISO 2768-2 for lengths, edges, angles, flatness, perpendicularity, symmetry and run-out, with the full length table.",
+      "h1": "ISO 2768 general tolerances",
+      "lead": "Enter a nominal size and the class on the drawing, for example mK. You get the deviation and both size limits.",
+      "formula": "N is the nominal size and t the deviation of its size step. A size on the end of a step belongs to the lower step.",
+      "notes": [
+        "A tolerance written at a dimension always comes before the general tolerance. The angle value holds for an angle whose shorter side has the nominal size.",
+        "ISO 2768-2 was withdrawn in 2021 and ISO 22081 took its place. Many drawings still name it, so its values are shown up to 3000 mm."
+      ],
+      "charts": [
+        "Permissible deviations for lengths"
+      ]
+    },
+    "press-brake-force": {
+      "name": "Press brake force",
+      "title": "Press brake force calculator",
+      "description": "Bending force in air bending from thickness, tensile strength, bend length and die opening, with the usual V-die, inside radius and shortest leg.",
+      "h1": "Press brake force calculator",
+      "lead": "Find out how much force a bend needs, which die is usual and how short the leg may be.",
+      "formula": "F is the force in newtons, Rm the tensile strength, s the thickness, l the bend length and V the die opening. Radius and shortest leg follow from the die.",
+      "notes": [
+        "The formula holds for air bending by 90°. Bottoming and coining need more force.",
+        "Delivered sheet is often stronger than the minimum of its standard, so leave a reserve.",
+        "The shortest leg is a guide value from published bending guidelines. The shop that bends the part has the final word."
+      ],
+      "charts": [
+        "Force and die by thickness, for the entered strength"
+      ]
+    },
+    "minimum-bend-radius": {
+      "name": "Minimum bend radius",
+      "title": "Minimum bend radius chart for sheet metal",
+      "description": "Smallest inside radius for cold bending of structural steel and aluminium by thickness and rolling direction, and how far a hole must be from the bend.",
+      "h1": "Minimum bend radius",
+      "lead": "Choose a grade and a thickness. You get the smallest recommended inside radius and the distance a hole should keep.",
+      "formula": "a is the distance from the edge of a hole to the start of the bend, s the thickness and r the inside radius.",
+      "notes": [
+        "The radii are the recommended smallest values for cold bending by 90° from EN 10025-2 and EN 485-2. A bend along the rolling direction often needs a larger radius.",
+        "The hole distance is a rule of thumb from design guides. Holes closer to the bend can be pulled out of shape."
+      ],
+      "charts": [
+        "Smallest inside radius by thickness and grade"
+      ]
+    },
+    "gauge-inch-converter": {
+      "name": "Gauge and inch converter",
+      "title": "Sheet metal gauge and inch to mm converter",
+      "description": "Convert sheet metal gauge numbers, inches and fractions of an inch to millimetres and back, with charts for steel, stainless steel and aluminium.",
+      "h1": "Gauge, inch and fraction to mm",
+      "lead": "Turn a gauge number, a decimal inch value or a fraction into millimetres, or go the other way.",
+      "formula": "One inch is exactly 25.4 mm. The second line gives the thickness of aluminium for gauge number n.",
+      "notes": [
+        "The same gauge number means a different thickness for steel, stainless steel and aluminium. Galvanised sheet has its own series, which is not included.",
+        "Write the thickness in millimetres on your drawing, then there is no doubt."
+      ],
+      "charts": [
+        "Gauge numbers in mm",
+        "Fractions of an inch in mm"
+      ]
+    },
+    "surface-roughness": {
+      "name": "Surface roughness",
+      "title": "Surface roughness converter: Ra, Rz, N grade",
+      "description": "Convert Ra to Rz, to microinches and to N grades. With a chart from N1 to N12 and a plain word on why Ra and Rz have no exact conversion.",
+      "h1": "Surface roughness: Ra, Rz and N grade",
+      "lead": "Convert a roughness value from an older or a foreign drawing.",
+      "formula": "Ra and Rz have no exact conversion. The range is the usual one for machined surfaces.",
+      "notes": [
+        "Rz depends on the process and on the profile. If the drawing asks for Rz, Rz has to be measured.",
+        "The N grade shown is the roughest one that still keeps your value."
+      ],
+      "charts": [
+        "N grades with Ra and Rz"
+      ]
+    },
+    "cutting-speed": {
+      "name": "Cutting speed and feed",
+      "title": "Cutting speed, spindle speed and feed calculator",
+      "description": "Calculate spindle speed from cutting speed or the other way round, with feed rate and material removal rate for milling. Formulas and a speed chart.",
+      "h1": "Cutting speed, spindle speed and feed",
+      "lead": "Enter the tool and the cutting data. You get spindle speed, feed rate and removal rate.",
+      "formula": "n is the spindle speed, v_c the cutting speed, D the tool diameter, f_z the feed per tooth, z the number of teeth, a_p the depth and a_e the width of cut.",
+      "notes": [
+        "Take cutting speed and feed per tooth from the data of the tool maker. This page does not recommend any values.",
+        "In turning, D is the diameter of the workpiece."
+      ],
+      "charts": [
+        "Spindle speed in 1/min by diameter and cutting speed"
+      ]
+    },
+    "hardness-conversion": {
+      "name": "Hardness conversion",
+      "title": "Hardness conversion chart: HRC, HV, HB, HRB",
+      "description": "Convert Rockwell, Vickers and Brinell hardness of steel and see the matching tensile strength. Approximate values after ISO 18265 with a chart.",
+      "h1": "Hardness conversion: HRC, HV, HB and tensile strength",
+      "lead": "Enter a hardness in one scale and read it in the others.",
+      "formula": "The calculator uses points of the conversion table and draws a straight line between them.",
+      "notes": [
+        "The table holds for unalloyed and low-alloy steel. Other materials follow other relations.",
+        "Every conversion is approximate. If the drawing names a scale, test in that scale."
+      ],
+      "charts": [
+        "Hardness and tensile strength of steel"
+      ]
+    },
+    "screw-holes": {
+      "name": "Screw holes",
+      "title": "Clearance hole, counterbore and countersink chart",
+      "description": "Clearance holes after ISO 273 for M1.6 to M36, counterbores for socket head cap screws and 90° countersinks for flat head screws, in one chart.",
+      "h1": "Clearance holes, counterbores and countersinks",
+      "lead": "Choose a screw size and get the holes to draw.",
+      "formula": "ISO 273 gives clearance holes in three fits. The counterbore suits socket head cap screws, the countersink suits countersunk screws with hexagon socket.",
+      "notes": [
+        "The countersink is given for M3 to M20, with an angle of 90°.",
+        "The counterbore depth takes in the screw head without a washer. With a washer, make it deeper by its thickness."
+      ],
+      "charts": [
+        "Hole sizes by screw size"
+      ]
+    },
+    "tightening-torque": {
+      "name": "Tightening torque",
+      "title": "Tightening torque chart for metric screws",
+      "description": "Tightening torque and preload for M4 to M30 screws in classes 8.8, 10.9 and 12.9 after VDI 2230, for the coefficient of friction you enter.",
+      "h1": "Tightening torque for metric screws",
+      "lead": "Choose size and property class and enter the friction. You get the torque and the preload it gives.",
+      "formula": "F is the preload and M the torque. The screw is used to 90 % of its yield strength. µ is the friction in the thread and under the head.",
+      "notes": [
+        "The values hold for hexagon head screws with coarse thread and medium clearance holes.",
+        "These are guide values. Friction changes the preload strongly, and a joint that matters for safety needs its own calculation after VDI 2230."
+      ],
+      "charts": [
+        "Tightening torque for the entered friction"
+      ]
+    },
+    "thermal-expansion": {
+      "name": "Thermal expansion",
+      "title": "Thermal expansion calculator for metals",
+      "description": "Change in length of steel, stainless steel, aluminium, copper and brass parts with temperature, from the coefficient of expansion. With a chart per metre.",
+      "h1": "Thermal expansion calculator",
+      "lead": "See how much a part grows or shrinks when its temperature changes.",
+      "formula": "α is the coefficient of expansion, L the length and T the temperature.",
+      "notes": [
+        "The coefficients are mean values between about 20 and 100 °C.",
+        "For plastics, enter the value from the data sheet. It differs a lot between grades."
+      ],
+      "charts": [
+        "Change in mm for each metre of length"
+      ]
+    },
+    "bar-tube-weight": {
+      "name": "Bar and tube weight",
+      "title": "Bar and tube weight calculator",
+      "description": "Weight of round, square, flat and hexagon bars and of round and rectangular tubes in steel, stainless steel, aluminium, copper alloys and plastics.",
+      "h1": "Bar and tube weight calculator",
+      "lead": "Choose a shape and a material and enter the size. You get the weight per part, per metre and in total.",
+      "formula": "A is the cross-section, l the length, ρ the density, d a diameter, s the width across flats and t the wall thickness.",
+      "notes": [
+        "Rectangular tubes are calculated with sharp corners. Real tubes have rounded corners and weigh slightly less.",
+        "The densities come from our material pages and from the data sheets named in the materials table."
+      ],
+      "charts": [
+        "Weight per metre of solid bars"
+      ]
+    },
+    "pipe-threads": {
+      "name": "Pipe threads",
+      "title": "Pipe thread chart: G and R threads",
+      "description": "Dimensions of pipe threads G after ISO 228-1 and R after ISO 7-1: major, pitch and minor diameter, threads per inch, bore and gauge length.",
+      "h1": "Pipe threads G and R",
+      "lead": "Choose a thread and read all its dimensions in millimetres.",
+      "formula": "z is the number of threads per inch and d the major diameter. R is tapered 1 to 16, and its diameters hold at the gauge plane.",
+      "notes": [
+        "G is a parallel thread and needs a seal. R is a tapered outside thread that seals in the thread.",
+        "The size in inches is a name, not the diameter. G 1/2 measures about 21 mm."
+      ],
+      "charts": [
+        "Thread G after ISO 228-1",
+        "Thread R after ISO 7-1"
+      ]
+    },
+    "surface-area": {
+      "name": "Surface area",
+      "title": "Surface area calculator for coating",
+      "description": "Surface of plates, bars and tubes in square decimetres and square metres, for anodising, plating, powder coating and painting.",
+      "h1": "Surface area for coating",
+      "lead": "Coating is often priced by area. Get the area of simple parts in dm² and m².",
+      "formula": "l is the length, b the width, s the thickness, d the outer diameter and t the wall thickness.",
+      "notes": [
+        "All sides count, for a tube also the inside and both ends.",
+        "Holes and cut-outs are not included. One square decimetre is 100 cm²."
+      ],
+      "charts": [
+        "Outer surface of round bars and tubes"
+      ]
+    },
+    "din-iso-fasteners": {
+      "name": "DIN to ISO fasteners",
+      "title": "DIN to ISO conversion for screws and nuts",
+      "description": "Find the ISO or EN standard that took the place of a DIN fastener standard, for screws, bolts, nuts, washers and pins, with changed wrench sizes.",
+      "h1": "DIN to ISO numbers for fasteners",
+      "lead": "Your drawing names a DIN number and the supplier lists an ISO number? Look up the pair here.",
+      "formula": "These four sizes have another width across flats in the ISO standards for hexagon bolts and nuts.",
+      "notes": [
+        "A new number does not always mean the same part. Compare width across flats, head height and property class before you mix them.",
+        "Each pair stands in at least two published conversion lists. A dash means that these lists name no successor."
+      ],
+      "charts": [
+        "DIN numbers and their successors"
+      ]
+    },
+    "price-break": {
+      "name": "Price break",
+      "title": "Price break calculator: cost per part by quantity",
+      "description": "See how the cost per part falls when the setup cost is spread over a larger batch. You enter your own figures, nothing is stored.",
+      "h1": "Price break by quantity",
+      "lead": "Setup costs the same for one part or a hundred. Enter your own figures and see what a larger batch saves.",
+      "formula": "k is the cost per part, R the setup cost, n the number of parts and e the cost of one part without setup.",
+      "notes": [
+        "All amounts are your own figures. They are not sent to us, not even with a request.",
+        "Lower material prices for larger quantities are not included."
+      ],
+      "charts": [
+        "Cost per part by batch size"
+      ]
+    },
+    "materials-table": {
+      "name": "Materials table",
+      "title": "Materials table: EN, DIN, AISI and JIS names",
+      "description": "Common steels, stainless steels, aluminium, copper alloys and plastics with their EN, DIN, AISI and JIS names, density, typical use and suitable process.",
+      "h1": "Materials table with EN, DIN, AISI and JIS names",
+      "lead": "Look up what a material is called in another standard, how heavy it is and what it is used for.",
+      "formula": "The weight m of a part is its volume V times the density ρ.",
+      "notes": [
+        "Names in other systems are the nearest counterparts. Composition and strength differ in detail, so check the certificate before you replace one with the other.",
+        "A dash means that we have no confirmed name or value."
+      ],
+      "charts": [
+        "Names and density",
+        "Typical use and suitable process"
+      ]
+    },
+    "price-range": {
+      "name": "Price range",
+      "title": "Price range for custom parts",
+      "description": "Rough price range for custom parts from process, material, size or weight, quantity and surface finish. An estimate, not an offer.",
+      "h1": "Price range for your part",
+      "lead": "Get a first idea of the price before you send a drawing.",
+      "formula": "R is the setup, n the number of parts, m the weight of the raw piece and f the rate for process, material and finish. Each has a low and a high value.",
+      "notes": [
+        "This is a rough range and not an offer. Shape, tolerances, packing and delivery are not in it.",
+        "The price that counts is the one in our quote for your drawing."
+      ],
+      "charts": []
     }
   }
 }

@@ -21,8 +21,8 @@ export const AGENT_API_VERSION = 1 as const;
 export type CardKind = 'intake' | 'quote' | 'reply' | 'reply_pick' | 'handoff' | 'reorder' | 'order_status' | 'draft' | 'failure' | 'test';
 export const CARD_KINDS: readonly CardKind[] = ['intake', 'quote', 'reply', 'reply_pick', 'handoff', 'reorder', 'order_status', 'draft', 'failure', 'test'];
 
-export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'start' | 'file' | 'partner-cost';
-export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'start', 'file', 'partner-cost'];
+export type AgentAction = 'decision' | 'status' | 'flag' | 'flags' | 'contacts' | 'chat-questions' | 'start' | 'file' | 'partner-cost';
+export const AGENT_ACTIONS: readonly AgentAction[] = ['decision', 'status', 'flag', 'flags', 'contacts', 'chat-questions', 'start', 'file', 'partner-cost'];
 
 /** Verb -> Telegram code per card kind (null: dashboard only). */
 export const VERB_CODES: Readonly<Record<CardKind, Readonly<Record<string, string | null>>>> = {
@@ -197,12 +197,38 @@ export interface ChatContacts {
   more: boolean;
 }
 
+/** What visitors asked the website assistant (GET /api/agent/chat-questions; staff). Same words = one entry. */
+export interface ChatQuestion {
+  /** Without e-mail addresses and telephone numbers. */
+  text: string;
+  language: string;
+  /** Page of the newest one. */
+  page: string | null;
+  count: number;
+  last_at: string;
+  /** How the newest answer came about that did not fail; 'failed' or null: every one failed. Meaning: business/chat-outcome.ts. */
+  outcome: string | null;
+  /** One of the questions suggested under the article. */
+  suggested: boolean;
+}
+
+export interface ChatQuestions {
+  v: 1;
+  ok: true;
+  /** Newest first. */
+  questions: ChatQuestion[];
+  /** There are older ones that are not in the list. */
+  more: boolean;
+}
+
 export type StartBody =
   | { v: 1; kind: 'quote'; rfq_id: string }
   /** route: staff choose where the mail goes; remember (ADMIN): the same for every later mail of this sender. */
   | { v: 1; kind: 'rfq_intake'; inbound_email_id: string; route?: IntakeRoute; remember?: true }
   | { v: 1; kind: 'test_card' }
-  | { v: 1; kind: 'test_draft' };
+  | { v: 1; kind: 'test_draft' }
+  /** Makes a request of a marketplace card, so that partners can be asked for their cost. instance_id = its id. */
+  | { v: 1; kind: 'marketplace_request'; draft_id: string };
 
 export interface StartResult {
   v: 1;
@@ -401,6 +427,16 @@ export function isChatContacts(x: unknown): x is ChatContacts {
   return x.v === 1 && x.ok === true && Array.isArray(x.contacts) && x.contacts.every(isChatContact) && typeof x.more === 'boolean';
 }
 
+function isChatQuestion(x: unknown): x is ChatQuestion {
+  if (!isObj(x) || !hasOnlyKeys(x, ['text', 'language', 'page', 'count', 'last_at', 'outcome', 'suggested'])) return false;
+  return isStr(x.text) && isStr(x.language) && (x.page === null || isStr(x.page)) && typeof x.count === 'number' && Number.isInteger(x.count) && x.count > 0 && isStr(x.last_at) && (x.outcome === null || isStr(x.outcome)) && typeof x.suggested === 'boolean';
+}
+
+export function isChatQuestions(x: unknown): x is ChatQuestions {
+  if (!isObj(x) || !hasOnlyKeys(x, ['v', 'ok', 'questions', 'more'])) return false;
+  return x.v === 1 && x.ok === true && Array.isArray(x.questions) && x.questions.every(isChatQuestion) && typeof x.more === 'boolean';
+}
+
 export function isStartBody(x: unknown): x is StartBody {
   if (!isObj(x) || x.v !== 1) return false;
   switch (x.kind) {
@@ -414,6 +450,8 @@ export function isStartBody(x: unknown): x is StartBody {
         optional(x, 'route', isIntakeRoute) &&
         optional(x, 'remember', (r): r is true => r === true && x.route !== undefined)
       );
+    case 'marketplace_request':
+      return hasOnlyKeys(x, ['v', 'kind', 'draft_id']) && isStr(x.draft_id) && UUID_RE.test(x.draft_id);
     case 'test_card':
     case 'test_draft':
       return hasOnlyKeys(x, ['v', 'kind']);
@@ -443,6 +481,7 @@ export const AGENT_API_GUARDS = {
   FlagEditResult: isFlagEditResult,
   FlagStates: isFlagStates,
   ChatContacts: isChatContacts,
+  ChatQuestions: isChatQuestions,
   StartBody: isStartBody,
   StartResult: isStartResult,
   AgentApiErrorBody: isAgentApiErrorBody,

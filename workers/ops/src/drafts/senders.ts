@@ -7,6 +7,8 @@
 //   - It passes idempotency_key to its provider and sets idempotent: true only when the provider then ignores a second
 //     call. Without that it runs at most once: after an unclear end the owner is asked again instead.
 //   - code is a short fixed word ('no_recipient', 'http_422'): it is logged and shown. Never an address or a text.
+//   - ready() says whether the account it needs is connected. While it is not, the channel is hand-over: the card says
+//     "Open and paste" instead of promising a send that must fail.
 //   - A channel marked hand_over_only cannot have a sender: the type refuses it, senderRegistry() refuses it when the
 //     registry is built, and senderFor() ignores it.
 
@@ -15,6 +17,7 @@ import { missingInfoSender } from '../missing-info/send';
 import type { OpsEnv } from '../env';
 import { ORDER_MAIL_SENDER } from '../orders/sender';
 import type { Ports } from '../ports/index';
+import { facebookSender, linkedinSender } from '../social-drafts/send';
 import { quoteFollowUpSender } from './quote-follow-up';
 import { articleEditSender } from '../search-console/article-edit';
 import type { DraftRow } from './store';
@@ -32,6 +35,8 @@ export type SendResult = { ok: true; ref?: string } | { ok: false; code: string;
 
 export interface DraftSender {
   idempotent: boolean;
+  /** Left out = always ready. */
+  ready?(env: OpsEnv): boolean;
   send(i: SendInput): Promise<SendResult>;
 }
 
@@ -56,9 +61,18 @@ export const DRAFT_SENDERS: SenderRegistry = senderRegistry({
   review_request: ORDER_MAIL_SENDER,
   // Roadmap WP 7.2.
   article_edit: articleEditSender,
+  // Roadmap WP 7.3.
+  linkedin_post: linkedinSender(),
+  facebook_post: facebookSender(),
 });
 
 export function senderFor(channel: string, registry: SenderRegistry = DRAFT_SENDERS): DraftSender | null {
   if (!isDraftChannel(channel) || DRAFT_CHANNELS[channel].hand_over_only) return null;
   return registry.get(channel) ?? null;
+}
+
+/** As senderFor, and its account is connected. */
+export function readySenderFor(env: OpsEnv, channel: string, registry: SenderRegistry): DraftSender | null {
+  const sender = senderFor(channel, registry);
+  return sender && (sender.ready?.(env) ?? true) ? sender : null;
 }

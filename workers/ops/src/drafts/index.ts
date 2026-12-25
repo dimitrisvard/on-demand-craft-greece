@@ -2,17 +2,19 @@
 //
 //   createDraft()        the one function for producers: stores the text and puts its card on Telegram and the dashboard
 //   reviseDraft()        the producer writes the text of a waiting draft again, because its facts have changed
+//   reopenDraft()        the same for a draft that expired without a decision: it waits again, on a new card
 //   decideDraft()        called by decide() for a claimed 'draft' card
 //     approve            hand-over: the card turns into "Open and paste" (verbs posted, reject)
 //                        send:      an agent-events 'decision' message; sendApprovedDraft() does the rest
 //     edit               a new version of the text; the card stays open with a new token
+//                        A draft made with handed_over starts there.
 //     posted, reject     the draft and its run are closed
 //   sendApprovedDraft()  the consumer's half: the channel's sender (senders.ts), then 'sent'; a failure brings the card
 //                        back with a note
 //   failDraftSend()      the consumer's last attempt threw: the card comes back
 //   repairDrafts()       dispatcher job: closes the cards of deleted drafts and brings back what died on the way
 //   withdrawDraft()      the producer no longer needs it: a draft nobody has decided is closed with its card
-//   expireDrafts()       dispatcher job: no answer for 7 days -> 'expired', without a reminder
+//   expireDrafts()       dispatcher job: no answer for 7 days (or meta.ttl_days) -> 'expired', without a reminder
 //
 // Rules
 //   - Approval is for one text: the card carries the version it shows (output.draft_version). When the stored text has
@@ -22,6 +24,8 @@
 //   - Once: the approval token is single use; a sender gets the same idempotency key on every attempt, and one that
 //     cannot use it is started at most once (send_started_at).
 //   - The text is in the drafts row and on Telegram only: never in agent_runs, a queue message or a log line.
+//   - An expired draft comes back only through reopenDraft(), and only when nobody had decided it. One that lies in the
+//     owner's mailbox (hand_over of the channel) never does: a new text here would not be the text there.
 //   - A draft that is approved for sending is never 'expired': it ends 'sent' or its card comes back. send_started_at
 //     stays set when the card comes back, so a repair knows that a sender had been started; an approval clears it.
 //   - A deleted draft (its request was erased) takes its card along: title and lines leave agent_runs and Telegram.
@@ -33,17 +37,25 @@ import {
 import type { QuoteEdits } from '../../../shared/src/agent-api';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { replaceCard, request, retireCard } from '../agents/approval';
-import { draftCard, type DraftMode } from '../agents/cards/draft';
+import { draftCard, type DraftDetail, type DraftMode } from '../agents/cards/draft';
 import type { CardV1 } from '../agents/cards/index';
 import { closeRun, EMPTY_USAGE, isFinal, openRun, type RunTrigger } from '../agents/runs';
 import { getRun, type AgentRunRow, type WaitingRun } from '../db/repos/agent-runs';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import type { Ports } from '../ports/index';
 import type { DecisionMessageV1 } from '../queues/messages';
-import { DRAFT_SENDERS, senderFor, type SenderRegistry, type SendResult } from './senders';
+import { DRAFT_SENDERS, readySenderFor, type SenderRegistry, type SendResult } from './senders';
 import { draftByKey, getDraft, patchDraft, type DraftPatch, type DraftRow } from './store';
 
-export const DRAFT_TTL_MS = 7 * 86_400_000;
+const DAY_MS = 86_400_000;
+export const DRAFT_TTL_MS = 7 * DAY_MS;
+
+/** When an unanswered draft closes: after 7 days, or after meta.ttl_days (1 to 7) of a producer that drafts often. */
+function dueAt(now: Date, meta: Record<string, unknown> | undefined): string {
+  const days = meta?.ttl_days;
+  return new Date(now.getTime() + (typeof days === 'number' && days >= 1 && days <= 7 ? days * DAY_MS : DRAFT_TTL_MS)).toISOString();
+}
+
 /** Attempts of one send (MAX_ATTEMPTS of the agent-events consumer). */
 export const SEND_ATTEMPTS = 4;
 const CLAIM_STALE_MS = 3_600_000;
@@ -66,13 +78,16 @@ export interface NewDraft {
   target_url?: string;
   /** Language of the text. */
   language?: string;
-  /** Further lines of the card: business fields only. */
-  details?: Array<{ label: string; value: string }>;
+  /** Further lines of the card: business fields only, or marked of_text. */
+  details?: DraftDetail[];
   /** The row it belongs to. Drafts of a deleted request (subject_type 'rfq') are deleted with it. */
   subject_type?: string;
   subject_id?: string;
-  /** Ids and codes the sender needs. */
+  /** Ids and codes the sender needs; ttl_days (1 to 7) = the card closes earlier than after 7 days. */
   meta?: Record<string, unknown>;
+  /** Hand-over from the start: the text already lies where the owner sends it from (a draft in his mailbox), so there is
+   *  nothing to approve and nothing to edit here. Only for hand-over-only channels. */
+  handed_over?: true;
   /** The producer's run. */
   parent_run_id?: string;
   trigger?: RunTrigger;
@@ -102,6 +117,7 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
   if (!d.dedupe_key || !d.source || !d.title.trim()) throw new Error('draft refused: dedupe_key, source and title are required');
   if (draftTextProblem(d)) throw new Error('draft refused: text empty or too long');
   if (d.target_url !== undefined && !safeTargetUrl(d.target_url)) throw new Error('draft refused: target_url');
+  if (d.handed_over && !draftChannelInfo(d.channel).hand_over_only) throw new Error('draft refused: not a hand-over channel');
   const now = ports.clock.now();
   const id = crypto.randomUUID();
   const subject = d.subject?.trim() || null;
@@ -110,7 +126,7 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
     channel: d.channel,
     source: d.source,
     dedupe_key: d.dedupe_key,
-    status: 'pending',
+    status: d.handed_over ? 'approved' : 'pending',
     title: d.title.trim().slice(0, DRAFT_TITLE_MAX),
     subject,
     body: d.body,
@@ -123,49 +139,87 @@ export async function createDraft(env: OpsEnv, ports: Ports, d: NewDraft, o: Dra
     meta: d.meta ?? {},
     subject_type: d.subject_type ?? null,
     subject_id: d.subject_id ?? null,
-    expires_at: new Date(now.getTime() + DRAFT_TTL_MS).toISOString(),
+    expires_at: dueAt(now, d.meta),
   }, { onConflict: ['channel', 'dedupe_key'], ignoreDuplicates: true, returning: 'id' });
   const draft = await draftByKey(ports.db, d.channel, d.dedupe_key);
   if (!draft) throw new Error('draft not stored');
   const opened = await openRun(ports.db, {
     agent: 'drafts', trigger: d.trigger ?? 'workflow', idempotency_key: `draft:${draft.id}`, subject_type: 'draft', subject_id: draft.id, parent_run_id: d.parent_run_id, tenant_id: d.tenant_id,
   });
-  // A repeated call finishes what an interrupted one left: a pending draft whose run never got its card.
-  if (draft.status === 'pending' && opened.status === 'running' && (opened.created || !(await getRun(ports.db, opened.run_id))?.output)) {
+  // A repeated call finishes what an interrupted one left: an open draft whose run never got its card.
+  if ((draft.status === 'pending' || (d.handed_over && draft.status === 'approved')) && opened.status === 'running' && (opened.created || !(await getRun(ports.db, opened.run_id))?.output)) {
     await patchDraft(ports.db, draft.id, { agent_run_id: opened.run_id });
-    await showCard(env, ports, opened.run_id, draft, senderFor(draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over');
+    await showCard(env, ports, opened.run_id, draft, readySenderFor(env, draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over');
   }
   const created = inserted.length > 0;
   log('draft', { draft_id: draft.id, channel: draft.channel, outcome: created ? 'created' : 'exists' });
   return { draft_id: draft.id, run_id: opened.run_id, created };
 }
 
+export interface DraftRevision {
+  subject: string | null;
+  body: string;
+  meta: Record<string, unknown>;
+  details?: DraftRow['details'];
+  by: string;
+  note: string;
+}
+
+/** The columns of the next version, with a new time to decide. */
+function revision(draft: DraftRow, next: DraftRevision, now: Date): DraftPatch {
+  const version = draft.version + 1;
+  return {
+    subject: next.subject, body: next.body, meta: next.meta, version,
+    ...(next.details ? { details: next.details } : {}),
+    versions: [...draft.versions, { v: version, subject: next.subject, body: next.body, by: next.by, at: now.toISOString() }],
+    expires_at: dueAt(now, next.meta),
+  };
+}
+
 /** A new version of a draft that still waits, on a new card with a note. False: it no longer waits, or somebody changed
  *  it meanwhile. A decision taken on the old card shows the new text instead of being carried out (see the rules). */
-export async function reviseDraft(env: OpsEnv, ports: Ports, draft: DraftRow, next: { subject: string; body: string; meta: Record<string, unknown>; by: string; note: string }, o: DraftOptions = {}): Promise<boolean> {
+export async function reviseDraft(env: OpsEnv, ports: Ports, draft: DraftRow, next: DraftRevision, o: DraftOptions = {}): Promise<boolean> {
   if (draft.status !== 'pending' || draftTextProblem(next)) return false;
-  const now = ports.clock.now();
-  const version = draft.version + 1;
-  const patch: DraftPatch = {
-    subject: next.subject, body: next.body, meta: next.meta, version,
-    versions: [...draft.versions, { v: version, subject: next.subject, body: next.body, by: next.by, at: now.toISOString() }],
-    expires_at: new Date(now.getTime() + DRAFT_TTL_MS).toISOString(),
-  };
+  const patch = revision(draft, next, ports.clock.now());
   if (!(await patchDraft(ports.db, draft.id, patch, ['pending'], [['version', 'eq', draft.version]]))) return false;
   const revised: DraftRow = { ...draft, ...patch };
   const run = draft.agent_run_id ? await getRun(ports.db, draft.agent_run_id) : null;
   if (run) {
-    const mode = modeOf(run.output ?? {}, revised, o.senders ?? DRAFT_SENDERS);
-    await replaceCard(env, ports, run, draftCard({ run_id: run.id, site_origin: env.SITE_ORIGIN, mode, draft: revised, note: next.note }), { draft_version: version }, 'Replaced by a new text');
+    const mode = modeOf(env, run.output ?? {}, revised, o.senders ?? DRAFT_SENDERS);
+    await replaceCard(env, ports, run, draftCard({ run_id: run.id, site_origin: env.SITE_ORIGIN, mode, draft: revised, note: next.note }), { draft_version: revised.version }, 'Replaced by a new text');
   }
   log('draft', { draft_id: draft.id, channel: draft.channel, outcome: 'revised' });
   return true;
 }
 
+/** True when a pending draft has no card to decide on: reopenDraft() was interrupted after it had written the row. */
+export async function cardIsMissing(ports: Ports, draft: DraftRow): Promise<boolean> {
+  if (draft.status !== 'pending' || !draft.agent_run_id) return false;
+  const run = await getRun(ports.db, draft.agent_run_id);
+  return run?.status === 'running' && !run.output?.card_kind;
+}
+
+/** Shows a draft again that expired, or was withdrawn, before anybody decided it: a new version on a new card with a run
+ *  of its own (the old run is closed). Also finishes an earlier call that got no card out. False: it was decided, still
+ *  waits on its card, its text lies in the owner's mailbox, or somebody else was faster. */
+export async function reopenDraft(env: OpsEnv, ports: Ports, draft: DraftRow, next: DraftRevision, o: DraftOptions & { tenant_id?: string } = {}): Promise<boolean> {
+  if (isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).hand_over) return false;
+  const over = draft.status === 'expired' && draft.decided_at === null;
+  const unfinished = !over && (await cardIsMissing(ports, draft)) ? draft.agent_run_id : null;
+  if ((!over && !unfinished) || draftTextProblem(next)) return false;
+  const patch = revision(draft, next, ports.clock.now());
+  const runId = unfinished ?? (await openRun(ports.db, { agent: 'drafts', trigger: 'workflow', idempotency_key: `draft:${draft.id}:v${patch.version}`, subject_type: 'draft', subject_id: draft.id, tenant_id: o.tenant_id })).run_id;
+  Object.assign(patch, { status: 'pending', finished_at: null, agent_run_id: runId });
+  if (!(await patchDraft(ports.db, draft.id, patch, [draft.status], [['version', 'eq', draft.version]]))) return false;
+  await showCard(env, ports, runId, { ...draft, ...patch }, readySenderFor(env, draft.channel, o.senders ?? DRAFT_SENDERS) ? 'send' : 'hand_over', { note: next.note });
+  log('draft', { draft_id: draft.id, channel: draft.channel, outcome: 'reopened' });
+  return true;
+}
+
 type Output = Record<string, unknown>;
 
-function modeOf(output: Output, draft: DraftRow, senders: SenderRegistry): DraftMode {
-  return output.draft_mode === 'send' && senderFor(draft.channel, senders) ? 'send' : 'hand_over';
+function modeOf(env: OpsEnv, output: Output, draft: DraftRow, senders: SenderRegistry): DraftMode {
+  return output.draft_mode === 'send' && readySenderFor(env, draft.channel, senders) ? 'send' : 'hand_over';
 }
 
 /** The columns of a new version, or null when the text is the stored one. */
@@ -225,17 +279,17 @@ export async function decideDraft(
     const posted = d.verb === 'posted';
     await patchDraft(db, draft.id, { status: posted ? 'posted_by_owner' : 'rejected', finished_at: now.toISOString(), ...decided });
     await closeRun(db, run.id, { status: posted ? 'succeeded' : 'cancelled' }, EMPTY_USAGE);
-    const label = posted ? 'Marked as posted' : 'Rejected';
+    const label = posted ? (draftChannelInfo(draft.channel as DraftChannel)?.hand_over ? 'Marked as sent' : 'Marked as posted') : 'Rejected';
     await retire(label);
     return { outcome: 'dismissed', label };
   }
 
-  const mode = modeOf(output, draft, senders);
+  const mode = modeOf(env, output, draft, senders);
   if (output.draft_version !== draft.version) {
     await showCard(env, ports, run.id, draft, mode, { replace: message });
     return { outcome: 'event_sent', label: 'The text has changed; read it again' };
   }
-  const patch: DraftPatch = { ...newVersion(draft, d.edits, d.actor, now), expires_at: new Date(now.getTime() + DRAFT_TTL_MS).toISOString() };
+  const patch: DraftPatch = { ...newVersion(draft, d.edits, d.actor, now), expires_at: dueAt(now, draft.meta) };
   if (d.verb === 'approve') Object.assign(patch, { status: 'approved', send_started_at: null, ...decided });
   if (!(await patchDraft(db, draft.id, patch, OPEN_DRAFT_STATUSES, [['version', 'eq', draft.version]]))) throw new Error('draft changed meanwhile');
   const next: DraftRow = { ...draft, ...patch };
@@ -266,10 +320,10 @@ const UNCLEAR = 'It is not clear whether this was sent. Check before you approve
 
 /** Shows the card of a draft that was not (or perhaps not) sent again, as a new message so that the owner is told. */
 async function bringBack(env: OpsEnv, ports: Ports, runId: string, output: Output, draft: DraftRow, note: string, senders: SenderRegistry): Promise<void> {
-  const again: DraftPatch = { status: 'pending', expires_at: new Date(ports.clock.now().getTime() + DRAFT_TTL_MS).toISOString() };
+  const again: DraftPatch = { status: 'pending', expires_at: dueAt(ports.clock.now(), draft.meta) };
   // First the row: while the database refuses writes, no message with dead buttons goes out.
   if (!(await patchDraft(ports.db, draft.id, again, OPEN_DRAFT_STATUSES, [['version', 'eq', draft.version]]))) return;
-  await showCard(env, ports, runId, { ...draft, ...again }, modeOf(output, draft, senders), { note });
+  await showCard(env, ports, runId, { ...draft, ...again }, modeOf(env, output, draft, senders), { note });
 }
 
 /** A claimed run that nothing carries on any more ('running' with a card): its card comes back or the run closes. */
@@ -288,7 +342,7 @@ async function recover(env: OpsEnv, ports: Ports, run: AgentRunRow, draft: Draft
   if (draft.send_started_at) return bringBack(env, ports, run.id, output, draft, UNCLEAR, senders);
   if (draft.status === 'approved' && output.draft_mode === 'send') return bringBack(env, ports, run.id, output, draft, NOT_SENT('error'), senders);
   // The decision itself died: nothing was sent, the card is decidable again.
-  await showCard(env, ports, run.id, draft, modeOf(output, draft, senders), { replace: output.telegram_message_id });
+  await showCard(env, ports, run.id, draft, modeOf(env, output, draft, senders), { replace: output.telegram_message_id });
 }
 
 /** After the last failed attempt of a 'decision' message. When this throws too, repairDrafts() does it later. */
@@ -318,7 +372,7 @@ export async function sendApprovedDraft(env: OpsEnv, ports: Ports, run: AgentRun
     await recover(env, ports, run, draft, senders);
     return 'draft_closed';
   }
-  const sender = output.draft_mode === 'send' ? senderFor(draft.channel, senders) : null;
+  const sender = output.draft_mode === 'send' ? readySenderFor(env, draft.channel, senders) : null;
   if (!sender) {
     // A new message: decideDraft() may still be changing the old one.
     await showCard(env, ports, run.id, draft, 'hand_over');

@@ -1,0 +1,364 @@
+{
+  "type": "object",
+  "properties": {
+    "is_part_drawing": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "general_tolerance": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "tightest_tolerance_mm": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "threads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "designation": {
+            "type": "string"
+          },
+          "depth_shown": {
+            "type": "boolean"
+          },
+          "confidence": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "designation",
+          "depth_shown",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "surface_finish": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "coating": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "none",
+            "anodised",
+            "hard_anodised",
+            "powder_coated",
+            "painted",
+            "zinc_plated",
+            "hot_dip_galvanised",
+            "nickel_plated",
+            "chrome_plated",
+            "black_oxide",
+            "passivated",
+            "other",
+            ""
+          ]
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "mm",
+            "inch",
+            ""
+          ]
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "scale": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "projection": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "first",
+            "third",
+            ""
+          ]
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "quantity": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "revision": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "views": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "rotational": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "thickness_mm": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "holes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "diameter_mm": {
+            "type": "number"
+          },
+          "depth_mm": {
+            "type": "number"
+          },
+          "confidence": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "diameter_mm",
+          "depth_mm",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "inside_radii": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "radius_mm": {
+            "type": "number"
+          },
+          "pocket_depth_mm": {
+            "type": "number"
+          },
+          "confidence": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "radius_mm",
+          "pocket_depth_mm",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "machined_sides": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "injection_suspected": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "is_part_drawing",
+    "material",
+    "general_tolerance",
+    "tightest_tolerance_mm",
+    "threads",
+    "surface_finish",
+    "coating",
+    "units",
+    "scale",
+    "projection",
+    "quantity",
+    "revision",
+    "views",
+    "rotational",
+    "thickness_mm",
+    "holes",
+    "inside_radii",
+    "machined_sides",
+    "injection_suspected"
+  ],
+  "additionalProperties": false
+}

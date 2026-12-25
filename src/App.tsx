@@ -10,6 +10,7 @@ import { SiteHeader, SiteFooter } from './design';
 import ScrollToTop from './components/ScrollToTop';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import QuotePopupSlot from './components/quote-popup/QuotePopupSlot';
+import ChatLauncherSlot from './components/chat/ChatLauncherSlot';
 import TranslatedRouteMatcher from './components/TranslatedRouteMatcher';
 import SEORedirects from './components/SEORedirects';
 import { hasCustomPage } from './pages/tenants/customPageRegistry';
@@ -214,6 +215,7 @@ function AppContent() {
                 <Route path="/:lang/materials/:slug" element={<MaterialPage />} />
                 {/* Calculators (roadmap WP 7.6): the 404 page while a tool is not live. */}
                 <Route path="/:lang/tools" element={<ToolsIndex />} />
+                {/* ToolPage hands the address of the free drawing check on (roadmap WP 10.1). */}
                 <Route path="/:lang/tools/:slug" element={<ToolPage />} />
                 <Route path="/en/industries" element={<IndustriesPageDB />} />
                 <Route path="/en/our-work" element={<OurWorkPageDB />} />
@@ -353,6 +355,7 @@ function AppContent() {
             </Suspense>
           <CookieConsentBanner />
           <QuotePopupSlot />
+          <ChatLauncherSlot />
           <ConditionalFooter />
         </AuthProvider>
       </LanguageProvider>

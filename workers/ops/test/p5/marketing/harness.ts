@@ -244,6 +244,8 @@ export function marketingHarness(o: { now?: number; env?: Partial<OpsEnv>; rando
 export interface SeedOptions {
   subscribers?: number;
   inactive?: number[];
+  /** Subscribers without a consents row (roadmap WP 6.2); everybody else has said yes. */
+  noConsent?: number[];
   tags?: Record<number, string[]>;
   campaign?: Partial<Record<string, unknown>>;
   senders?: Array<{ id: string; provider: 'google_workspace' | 'resend'; daily_limit?: number; warmup_enabled?: boolean; warmup_current_limit?: number; is_active?: boolean; provider_config?: Record<string, unknown> }>;
@@ -261,6 +263,9 @@ export function seedCampaign(h: MarketingHarness, o: SeedOptions = {}): void {
     status: (o.inactive ?? []).includes(i + 1) ? 'unsubscribed' : 'active',
     tags: o.tags?.[i + 1] ?? ['cnc'],
     replied_at: null,
+  })));
+  h.db.seed('consents', Array.from({ length: n }, (_, i) => i + 1).filter((i) => !(o.noConsent ?? []).includes(i)).map((i) => ({
+    id: `c0c0c0c0-0000-4000-8000-${String(i).padStart(12, '0')}`, email: email(i), purpose: 'marketing_email', granted: true, source: 'test', text_version: 'test', created_at: '2026-01-01T00:00:00.000Z',
   })));
   h.db.seed('marketing_campaigns', [{
     id: CAMPAIGN,

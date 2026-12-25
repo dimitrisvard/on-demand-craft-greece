@@ -1,0 +1,59 @@
+{
+  "type": "object",
+  "properties": {
+    "linkedin": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "hashtags": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["text", "hashtags"],
+      "additionalProperties": false
+    },
+    "video": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "say": { "type": "string" },
+              "on_screen": { "type": "string" }
+            },
+            "required": ["say", "on_screen"],
+            "additionalProperties": false
+          }
+        },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["title", "lines", "caption", "hashtags"],
+      "additionalProperties": false
+    },
+    "carousel": {
+      "type": "object",
+      "properties": {
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "text": { "type": "string" }
+            },
+            "required": ["title", "text"],
+            "additionalProperties": false
+          }
+        },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["slides", "caption", "hashtags"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["linkedin", "video", "carousel"],
+  "additionalProperties": false
+}

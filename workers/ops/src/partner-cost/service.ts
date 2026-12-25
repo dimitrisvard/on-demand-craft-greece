@@ -37,6 +37,7 @@ import { claimReminder, dueReminders, getPartnerCost, insertPartnerCost, partner
 import { activePartners, getPartner, partnerAddress, suggestPartner } from '../db/repos/partners';
 import { LOG_PREFIX, type OpsEnv } from '../env';
 import { plainMail } from '../mail-out/templates';
+import { refreshOfferOfRfq } from '../marketplace/offer';
 import { notifyVia } from '../notify/index';
 import type { Ports } from '../ports/index';
 import { partnerFiles, readOffer, readOfferRfq, type StoredOffer } from './offer';
@@ -249,6 +250,11 @@ export async function submit(env: OpsEnv, ports: Ports, row: PartnerCostRow, ans
     repriced = (await attachToOpenQuote(ports.db, row.rfq_id, ports.clock.now())) === 'prices';
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'partner cost not added to the quote draft', { id: row.id }));
+  }
+  try {
+    await refreshOfferOfRfq(env, ports, row.rfq_id);
+  } catch {
+    console.error(formatLogLine(LOG_PREFIX, 'partner cost not added to the marketplace card', { id: row.id }));
   }
   let partner = 'A partner';
   try {

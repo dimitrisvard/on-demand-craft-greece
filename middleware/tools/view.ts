@@ -6,10 +6,9 @@ import type { Lang } from '../types';
 import { LANGUAGES } from '../types';
 import { withBrand } from '../titles';
 import { localizedPath } from '../slugs';
-import type { AreaRate } from './compute/laserCost';
-import { TOOLS } from './registry';
+import type { ToolRate } from './rates';
 import { toolPath, toolsIndexPath, type ToolId } from './slugs';
-import type { ChartNumber, InputDef, OutputDef, ToolDef, ToolsText, ToolTexts, ToolValues } from './types';
+import type { ChartName, ChartNumber, ChartWords, FamilyId, InputDef, OutputDef, ToolDef, ToolsText, ToolTexts, ToolValues } from './types';
 
 export interface Crumb { label: string; href: string }
 
@@ -30,36 +29,42 @@ export function localizeDecimals(lang: string, text: string): string {
 
 const withUnit = (value: string, unit: string): string => (unit === '' ? value : unit === '°' ? `${value}°` : `${value} ${unit}`);
 
-/** "Sheet thickness (mm)". */
+/** "Sheet thickness (mm)". A table header can also be a choice of an input (texts.words). */
 export function fieldLabel(text: ToolsText, id: string, unit = ''): string {
-  const label = text.labels[id] ?? id;
+  const label = text.labels[id] ?? text.words[id] ?? id;
   return unit ? `${label} (${unit})` : label;
 }
 
 export function choiceLabel(def: Extract<InputDef, { kind: 'choice' }>, value: string, text: ToolsText, lang: string): string {
+  if (def.word && text.words[value]) return text.words[value];
   const family = def.family ? text.families[def.family(value)] ?? '' : '';
   const label = def.label ? def.label(value) : value;
   // A material number (1.4301) is a name, not a decimal.
   return [family, def.family ? label : localizeDecimals(lang, label)].filter(Boolean).join(' ');
 }
 
+/** The inputs that count for the entered values. */
+export const activeInputs = (def: ToolDef, values: ToolValues): InputDef[] => def.inputs.filter((i) => !i.when || i.when(values));
+
 /** The example the page opens with; a choice without a fixed start takes its first option. */
-export function initialValues(def: ToolDef, rates: readonly AreaRate[] = []): ToolValues {
-  return { ...Object.fromEntries(def.inputs.map((i) => [i.id, i.kind === 'choice' && i.initial === '' ? i.options(rates)[0] ?? '' : i.initial])), ...def.example?.(rates) };
+export function initialValues(def: ToolDef, rates: readonly ToolRate[] = []): ToolValues {
+  const values: ToolValues = {};
+  for (const i of def.inputs) values[i.id] = i.kind === 'choice' && i.initial === '' ? i.options(rates, values)[0] ?? '' : i.initial;
+  return { ...values, ...def.example?.(rates) };
 }
 
 /** Ids of the inputs whose value is missing, not a number of the allowed kind, or out of range. */
-export function invalidInputs(def: ToolDef, values: ToolValues, rates: readonly AreaRate[] = []): string[] {
-  return def.inputs.filter((i) => {
+export function invalidInputs(def: ToolDef, values: ToolValues, rates: readonly ToolRate[] = []): string[] {
+  return activeInputs(def, values).filter((i) => {
     const v = values[i.id];
-    if (i.kind === 'choice') return !i.options(rates).includes(String(v));
+    if (i.kind === 'choice') return !i.options(rates, values).includes(String(v));
     if (typeof v !== 'number' || !Number.isFinite(v) || v < i.min || v > i.max || (i.integer === true && !Number.isInteger(v))) return true;
     return i.ranges !== undefined && !i.ranges(values, rates).some((r) => v > r.above && v <= r.to);
   }).map((i) => i.id);
 }
 
 /** What an input accepts, as text: "0.1 to 50 mm", or the parts that have an answer: "0.1 to 3, 5.1 to 8 mm". */
-export function printRange(i: Extract<InputDef, { kind: 'number' }>, values: ToolValues, rates: readonly AreaRate[], text: ToolsText, lang: string): string {
+export function printRange(i: Extract<InputDef, { kind: 'number' }>, values: ToolValues, rates: readonly ToolRate[], text: ToolsText, lang: string): string {
   const one = (from: number, to: number): string => text.ui.range
     .replace('{from}', formatNumber(lang, from, 2, { trim: true })).replace('{to}', formatNumber(lang, to, 2, { trim: true }));
   const parts = (i.ranges?.(values, rates) ?? []).map((r) => {
@@ -78,25 +83,25 @@ function decimalsFor(value: number, decimals: number, digits?: number): number {
 }
 
 function printOutput(o: OutputDef, result: Record<string, number | string>, text: ToolsText, lang: string): string {
-  if (o.word) return text.words[String(result[o.fields[0]])] ?? '';
+  if (o.word) return String(result[o.fields[0]]).split(' ').map((w) => text.words[w] ?? '').join(', ');
+  if (o.text) return withUnit(String(result[o.fields[0]]), o.unit);
   const values = o.fields.map((f) => Number(result[f]));
   const small = o.small && values.every((v) => Math.abs(v) < o.small!.below) ? o.small : undefined;
   const cents = o.money === true && values[0] < 10;
   const one = (raw: number): string => {
-    if (cents) return formatNumber(lang, Math.max(raw, 0.01), 2);
+    if (cents) return formatNumber(lang, raw === 0 ? 0 : Math.max(raw, 0.01), 2);
     const v = raw * (small?.factor ?? 1);
     return formatNumber(lang, v, decimalsFor(v, o.decimals, small?.digits ?? o.digits), { signed: o.signed, trim: true });
   };
-  return withUnit(values.length === 2 ? text.ui.range.replace('{from}', one(values[0])).replace('{to}', one(values[1])) : one(values[0]), small?.unit ?? o.unit);
+  return (o.plusMinus ? '±' : '') + withUnit(values.length === 2 ? text.ui.range.replace('{from}', one(values[0])).replace('{to}', one(values[1])) : one(values[0]), small?.unit ?? o.unit);
 }
 
 /** The results for the entered values, or null when an input is out of range or the calculation has no answer. */
-export function runTool(id: ToolId, values: ToolValues, rates: readonly AreaRate[], text: ToolsText, lang: string): PrintedOutput[] | null {
-  const def = TOOLS[id];
+export function runTool(def: ToolDef, values: ToolValues, rates: readonly ToolRate[], text: ToolsText, lang: string): PrintedOutput[] | null {
   if (invalidInputs(def, values, rates).length > 0) return null;
   const result = def.compute(values, rates);
   if (!result) return null;
-  return def.outputs.map((o) => ({ id: o.id, label: text.labels[o.id] ?? o.id, value: printOutput(o, result, text, lang), main: o.main === true }));
+  return def.outputs.filter((o) => result[o.fields[0]] !== undefined).map((o) => ({ id: o.id, label: text.labels[o.id] ?? o.id, value: printOutput(o, result, text, lang), main: o.main === true }));
 }
 
 /** An entered value as printed: "2 mm", "Steel S235 / S355". */
@@ -107,16 +112,19 @@ export function printInput(def: ToolDef, id: string, values: ToolValues, text: T
 
 export interface ChartView { title: string; headers: string[]; rows: string[][] }
 
-export function toolCharts(id: ToolId, values: ToolValues, rates: readonly AreaRate[], text: ToolsText, lang: string): ChartView[] {
-  const cell = (c: string | ChartNumber): string => (typeof c === 'string' ? localizeDecimals(lang, c) : formatNumber(lang, c.value, c.decimals, { signed: c.signed }));
-  return TOOLS[id].charts(values, rates).map((c, i) => ({
-    title: text.tools[id].charts[i],
+export function toolCharts(def: ToolDef, values: ToolValues, rates: readonly ToolRate[], text: ToolsText, lang: string): ChartView[] {
+  const cell = (c: string | ChartNumber | ChartWords | ChartName): string => (typeof c === 'string' ? localizeDecimals(lang, c)
+    : 'name' in c ? c.name : 'words' in c ? c.words.map((w) => text.words[w] ?? text.families[w as FamilyId] ?? w).join(', ')
+      : formatNumber(lang, c.value, c.decimals, { signed: c.signed, trim: c.trim }));
+  return def.charts(values, rates).map((c, i) => ({
+    title: text.tools[def.id].charts[i],
     headers: c.headers.map((h) => ('text' in h ? h.text : fieldLabel(text, h.label, h.unit))),
     rows: c.rows.map((r) => r.map(cell)),
   }));
 }
 
-export interface ToolLink { id: ToolId; name: string; lead: string; href: string }
+/** id: a calculator, or 'drawing-check' (roadmap WP 10.1) in the list of all tools. */
+export interface ToolLink { id: ToolId | 'drawing-check'; name: string; lead: string; href: string }
 
 export interface ToolPageBase {
   lang: Lang;
@@ -160,9 +168,9 @@ const links = (lang: Lang, text: ToolsText, live: readonly ToolId[]): ToolLink[]
   live.map((id) => ({ id, name: text.tools[id].name, lead: text.tools[id].lead, href: toolPath(lang, id) }));
 
 /** `live`: the tools that answer 200. null when the tool is not one of them. */
-export function toolView(id: ToolId, lang: Lang, text: ToolsText, live: readonly ToolId[], rates: readonly AreaRate[], words: SiteWords): ToolView | null {
+export function toolView(def: ToolDef, lang: Lang, text: ToolsText, live: readonly ToolId[], rates: readonly ToolRate[], words: SiteWords): ToolView | null {
+  const { id } = def;
   if (!live.includes(id)) return null;
-  const def = TOOLS[id];
   const t = text.tools[id];
   const values = initialValues(def, rates);
   return {
@@ -175,7 +183,7 @@ export function toolView(id: ToolId, lang: Lang, text: ToolsText, live: readonly
     sources: def.sources.map((x) => (x.page
       ? { name: `${x.name}: ${words.materials}`, href: localizedPath(lang, 'materials-index'), internal: true }
       : { name: x.name, ...(x.url ? { href: x.url } : {}), internal: false })),
-    charts: toolCharts(id, values, rates, text, lang),
+    charts: toolCharts(def, values, rates, text, lang),
     others: links(lang, text, live.filter((x) => x !== id)),
   };
 }

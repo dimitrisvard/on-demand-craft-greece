@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "usable": { "type": "boolean" },
+    "quote": { "type": "string" },
+    "opening": { "type": "string" },
+    "english": { "type": "string" }
+  },
+  "required": ["usable", "quote", "opening", "english"],
+  "additionalProperties": false
+}

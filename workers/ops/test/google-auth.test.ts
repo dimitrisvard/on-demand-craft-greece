@@ -4,7 +4,7 @@
 
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GOOGLE_PERMISSIONS, permissionsOf, requestedScopes } from '../../shared/src/google/permissions';
+import { allows, allowsOne, GOOGLE_PERMISSIONS, permissionsOf, requestedScopes } from '../../shared/src/google/permissions';
 import { sha256hex } from '../src/agents/ids';
 import type { OpsCall, Principal } from '../../shared/src/http/rpc';
 import type { OpsEnv, OpsHono } from '../src/env';
@@ -18,6 +18,7 @@ const ADMIN: Principal = { class: 'ADMIN', uid: 'b7e1c2d3-0000-4000-8000-0000000
 const PREVIEW_ORIGIN = 'https://abc123-microns-site.example-sub.workers.dev';
 
 const GMAIL = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
+const DRAFTS = 'https://www.googleapis.com/auth/gmail.compose';
 const SEARCH = 'https://www.googleapis.com/auth/webmasters';
 /** The one-time cookie value of the browser that started the sign-in. */
 const BINDING = 'b'.repeat(43);
@@ -144,7 +145,7 @@ describe('authorize (MK-3)', () => {
     expect(google.origin + google.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
     expect(Object.fromEntries(google.searchParams)).toMatchObject({
       client_id: 'client-id.apps.example', redirect_uri: REDIRECT_URI, response_type: 'code', access_type: 'offline', prompt: 'consent',
-      scope: 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly',
+      scope: `${GMAIL} ${DRAFTS}`,
     });
     const state = await verifyState(CLIENT_SECRET, stateFrom(google.href), Math.floor(Date.now() / 1000));
     expect(state).toMatchObject({ aid: ACCOUNT_ID, uid: ADMIN.uid, origin: 'https://www.micronshub.eu' });
@@ -235,7 +236,7 @@ describe('callback (MK-4, T17)', () => {
     await go();
     expect(writes()).toHaveLength(1);
     expect(writes()[0].method).toBe('POST');
-    expect(JSON.parse(writes()[0].body)).toMatchObject({ email: 'box@example.test', provider: 'google_workspace', is_active: true, provider_config: { refresh_token: 'rt-new', scopes: GMAIL } });
+    expect(JSON.parse(writes()[0].body)).toMatchObject({ email: 'box@example.test', provider: 'google_workspace', is_active: true, provider_config: { refresh_token: 'rt-new', scopes: `${GMAIL} ${DRAFTS}` } });
 
     calls = [];
     accounts = [{ id: ACCOUNT_ID, email: 'box@example.test', provider: 'google_workspace' }];
@@ -300,7 +301,7 @@ describe('one sign-in, one browser (WP 7.2)', () => {
   it('the redirect address and the scopes never come from the request', async () => {
     const { text } = await run('/api/marketing?action=google-auth&step=authorize&redirect_uri=https%3A%2F%2Fevil.example&scope=everything&connect=evil', { principal: ADMIN, accept: 'application/json' });
     const p = new URL(JSON.parse(text).url).searchParams;
-    expect([p.get('redirect_uri'), p.get('scope')]).toEqual([REDIRECT_URI, GMAIL]);
+    expect([p.get('redirect_uri'), p.get('scope')]).toEqual([REDIRECT_URI, `${GMAIL} ${DRAFTS}`]);
   });
 });
 
@@ -314,7 +315,7 @@ describe('Connect Google in Settings (WP 7.2)', () => {
   it('asks for exactly the permissions of the shared list, whatever account_id says', async () => {
     const { text } = await run(`/api/marketing?action=google-auth&step=authorize&connect=all&account_id=${ACCOUNT_ID}`, { principal: ADMIN, accept: 'application/json' });
     const url = JSON.parse(text).url as string;
-    expect(new URL(url).searchParams.get('scope')).toBe(`${GMAIL} ${SEARCH}`);
+    expect(new URL(url).searchParams.get('scope')).toBe(`${GMAIL} ${DRAFTS} ${SEARCH}`);
     expect(requestedScopes('all').split(' ')).toEqual(GOOGLE_PERMISSIONS.map((p) => p.scope));
     expect(await verifyState(CLIENT_SECRET, stateFrom(url), 0)).toMatchObject({ aid: 'new', t: 'all' });
   });
@@ -381,7 +382,7 @@ describe('status (MK-9)', () => {
     expect(text).not.toMatch(/rt-|at-old|client_secret|refresh_token/);
     const body = JSON.parse(text);
     expect(body).toMatchObject({ ready: true, search_console: { connected: true, account: 'box@example.test', permissions: [{ key: 'search_console', granted: true }] }, last_report: { iso_week: '2026-W52', state: 'ok' } });
-    expect(body.mailboxes).toMatchObject([{ email: 'box@example.test', active: true, connected: true, permissions: [{ key: 'gmail_send', granted: true }, { key: 'gmail_read', granted: false }] }, { connected: true, permissions: null }]);
+    expect(body.mailboxes).toMatchObject([{ email: 'box@example.test', active: true, connected: true, permissions: [{ key: 'gmail_send', granted: true }, { key: 'gmail_read', granted: false }, { key: 'gmail_drafts', granted: false }] }, { connected: true, permissions: null }]);
     // Only named columns leave the database for Search Console.
     expect(calls.find((c) => c.url.includes('gsc_config'))!.url).not.toMatch(/refresh_token|client_/);
   });
@@ -393,7 +394,10 @@ describe('status (MK-9)', () => {
   });
 
   it('a wider scope covers a narrower one', () => {
-    expect(permissionsOf('gmail', 'https://mail.google.com/')).toMatchObject([{ granted: true }, { granted: true }]);
+    expect(permissionsOf('gmail', 'https://mail.google.com/')).toMatchObject([{ granted: true }, { granted: true }, { granted: true }]);
+    // Without the drafts (optional, roadmap WP 6.2) the connection works as before.
+    const before = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
+    expect([allows('gmail', before), allowsOne('gmail_drafts', before), allowsOne('gmail_drafts', `${before} https://www.googleapis.com/auth/gmail.compose`), allowsOne('gmail_drafts', null)]).toEqual([true, false, true, false]);
     // Reading alone is not enough: the sitemap buttons write.
     expect(permissionsOf('search_console', 'https://www.googleapis.com/auth/webmasters.readonly')).toMatchObject([{ granted: false }]);
     expect(permissionsOf('gmail', '')).toBeNull();

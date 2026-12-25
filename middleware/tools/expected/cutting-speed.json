@@ -1,0 +1,20 @@
+{
+  "tool": "cutting-speed",
+  "about": "Formulas and worked examples of the source; no recommended cutting data.",
+  "sources": [
+    {"name": "Keyence, milling formulas", "url": "https://www.keyence.com/products/measure-sys/image-measure/resources/image-measure-resources/formula-for-cutting-speed-in-milling.jsp"},
+    {"name": "Keyence, formulas", "url": "https://keyence.com/ss/products/measure-sys/machining/formula/milling.jsp"},
+    {"name": "University of Florida, speeds and feeds", "url": "https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Drilling%20and%20Milling%20Speeds%20and%20Feeds.pdf"}
+  ],
+  "cases": [
+    {"input": {"tool_diameter_mm": 100, "teeth": 4, "feed_per_tooth_mm": 0.05, "depth_mm": 5, "width_mm": 4, "spindle_speed_rpm": 400}, "expected": {"cutting_speed_m_min": 125.6}, "tolerance": 0.07, "source": "Keyence, example: D 100 mm, 400 1/min = 125.6 m/min (with pi = 3.14)"},
+    {"input": {"tool_diameter_mm": 10, "teeth": 10, "feed_per_tooth_mm": 0.075, "depth_mm": 5, "width_mm": 4, "spindle_speed_rpm": 600}, "expected": {"feed_mm_min": 450}, "tolerance": 1e-06, "source": "Keyence, example: 450 / (10 x 600) = 0.075 mm per tooth"},
+    {"input": {"tool_diameter_mm": 10, "teeth": 8, "feed_per_tooth_mm": 0.2, "depth_mm": 5, "width_mm": 4, "spindle_speed_rpm": 600}, "expected": {"feed_mm_min": 960}, "tolerance": 1e-06, "source": "Keyence, example: 0.2 x 8 x 600 = 960 mm/min"},
+    {"input": {"tool_diameter_mm": 10, "teeth": 8, "feed_per_tooth_mm": 0.2, "depth_mm": 2, "width_mm": 50, "spindle_speed_rpm": 600}, "expected": {"removal_cm3_min": 96}, "tolerance": 1e-06, "source": "by hand: 2 x 50 x 960 / 1000"},
+    {"input": {"tool_diameter_mm": 10, "teeth": 4, "feed_per_tooth_mm": 0.05, "depth_mm": 5, "width_mm": 4, "cutting_speed_m_min": 100}, "expected": {"spindle_speed_rpm": 3183.1, "feed_mm_min": 636.62, "removal_cm3_min": 12.7324}, "tolerance": 0.01, "source": "by hand: 100 000 / (pi x 10)"},
+    {"input": {"tool_diameter_mm": 0, "teeth": 4, "feed_per_tooth_mm": 0.05, "depth_mm": 5, "width_mm": 4, "cutting_speed_m_min": 100}, "expected": null, "source": "no diameter"},
+    {"input": {"tool_diameter_mm": 10, "teeth": 4, "feed_per_tooth_mm": 0.05, "depth_mm": 5, "width_mm": 4, "cutting_speed_m_min": -1}, "expected": null, "source": "negative speed"},
+    {"input": {"tool_diameter_mm": 10, "teeth": 4, "feed_per_tooth_mm": 0.05, "depth_mm": 5, "width_mm": 4}, "expected": null, "source": "no speed given"},
+    {"input": {"tool_diameter_mm": 10, "teeth": 4, "feed_per_tooth_mm": 0.05, "depth_mm": 5, "width_mm": 4, "cutting_speed_m_min": 100, "spindle_speed_rpm": 100}, "expected": null, "source": "two speeds given"}
+  ]
+}
