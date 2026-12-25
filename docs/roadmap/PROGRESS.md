@@ -43,11 +43,11 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | 25 Dec, ops `ee77322b` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
-| 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | |
+| 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
 | 42 | WP 8.1 Customer area | done, needs owner test | |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
-| 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | |
+| 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -566,7 +566,7 @@ What holds only together:
   a company is left out of outreach; without a number there is nothing else to compare.
 - **Deploy:** `data/` in `cf-deploy-main.yml` only decides that ops is deployed; migrations still depend on `workers/ops/migrations/` alone, and ops runs once before the site.
 - **Owner steps** are C37 (5.2) and C38 (10.5); the telephone assistant is C34. The line for the number in the structured data is F-23 in FACTS.md.
-  **Migrations** follow those of WP 10.2. **Deploy:** pending; ops first, then site.
+  **Migrations** follow those of WP 10.2. **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site.
 
 ### WP 10.5 Bend data for CAD programs
 
@@ -594,7 +594,7 @@ What holds only together:
   endpoints: en, de, hu, fi, pl at 390 px, fr at 320, en at 1280, no sideways scrolling, off = 404 page (`screenshots/wp-10-5-bend-data-390.png`).
 - **Not checked:** the 13 translations by native speakers; a real edge cache for the PDF.
 - **Tests changed on purpose:** counts of flags and revisions; the page flags are read with one more name in the same KV read.
-- **Flag:** `site.bend_data` off. **Migration:** one (flag row). **Deploy:** pending; ops first, then site. A change of `data/` now deploys ops too. **Owner:** C38.
+- **Flag:** `site.bend_data` off. **Migration:** one (flag row). **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site. A change of `data/` now deploys ops too. **Owner:** C38.
 
 ### WP 5.2 Call button on the site
 
@@ -606,7 +606,7 @@ What holds only together:
 - **Limits:** 5 tokens per visitor and day, 30 a day, at most half of the calls of an hour (telephones keep the rest), one call at a time (one that never connected blocks for a minute), none when the monthly cap of the assistant is reached.
 - **Webhook of WP 5.1:** takes `client:` callers without a number; ignores what the browser writes into `To`; page language from a fixed list (de and it, all others start in English). Staff read "Browser call from the website".
 - **Headers:** `microphone=()` becomes `microphone=(self)` only on pages that offer the browser call. The Content-Security-Policy has only `frame-ancestors`: no change.
-- **Flag:** `site.call_button`, off, no number. Off: pages byte for byte as before (test), `POST /api/call` answers as an unknown address. **Migrations:** two (table `phone_web_grants` and column `phone_calls.source`; the flag, data only). **Deploy:** pending; ops first, then site.
+- **Flag:** `site.call_button`, off, no number. Off: pages byte for byte as before (test), `POST /api/call` answers as an unknown address. **Migrations:** two (table `phone_web_grants` and column `phone_calls.source`; the flag, data only). **Deploy:** 25 Dec, ops `c31df534`, site `7f2bf88e-7a0b-4870-81dd-59a400d258c1`; ops first, then site.
 - **SDK:** `@twilio/voice-sdk` 2.19.2, Apache-2.0, served by us (`public/licenses/twilio-voice-sdk.txt`) as a chunk of its own, 52 KB gzip, loaded by the click. Entry 205 of 250 KB. Read on 24 and 25 December:
   [SDK](https://www.twilio.com/docs/voice/sdks/javascript), [device](https://www.twilio.com/docs/voice/sdks/javascript/twiliodevice), [access tokens](https://www.twilio.com/docs/iam/access-tokens).
 - **Structured data:** unchanged; FACTS.md allows no new number (F-23 pending).
