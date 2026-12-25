@@ -7,7 +7,7 @@
 //   POST /voice/recording                   a recording is ready -> private bucket (recording.ts)
 //
 // Rules
-//   - 404 without a body, as for any unknown path: the flag agent.voice off or without its number, no account, a request
+//   - 404 without a body, as for any unknown path: the flag agent.voice off, without its number or an approved opening, no account, a request
 //     without a valid signature, for another account or another number, a wrong token, a second connection. Nothing is
 //     written before the signature is checked, and no Durable Object is created before the last check has passed.
 //     /voice/ended and /voice/recording work with the flag off as well, so that a call that was running then ends well
@@ -70,7 +70,7 @@ export async function handleVoice(request: Request, env: OpsEnv, ctx: Pick<Execu
     if (relay || pathname === VOICE_PATHS.incoming) {
       const flag = await readFlag(env, VOICE_FLAG);
       const settings = voiceSettings(flag.value);
-      if (!flag.enabled || settings.number === '') return notFound();
+      if (!flag.enabled || settings.number === '' || !settings.approved) return notFound();
       const d = deps ?? { ports: makePorts(env) };
       return relay ? await connect(request, env, account, d) : await incoming(request, env, ctx, account, settings, d);
     }

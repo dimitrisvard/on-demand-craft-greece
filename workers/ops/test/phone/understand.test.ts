@@ -1,5 +1,7 @@
 // What fixed code reads out of speech (roadmap WP 5.1), in the four languages.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { VOICE_OPENING } from '../../../shared/src/flags/registry';
 import { PHONE_LANGS } from '../../src/phone/number';
 import { ANSWER_TEXTS, MAIL_TEXTS, PHONE_TEXTS } from '../../src/phone/texts';
 import { emailFromSpeech, heardLanguage, intentOf, isSkip, languageWish, spelled, yesNo } from '../../src/phone/understand';
@@ -82,5 +84,21 @@ describe('the fixed sentences', () => {
     }
     expect(all.join(' ')).not.toMatch(/call you back|rufen Sie zurück|richiam|θα σας καλέσ/i);
     for (const t of Object.values(MAIL_TEXTS[lang])) expect(t).not.toMatch(/[\d€$%<>{}]/);
+  });
+});
+
+describe('the opening sentence', () => {
+  // A person approved exactly these words by the id VOICE_OPENING. Another wording: a new id here and in the registry, and
+  // the draft for the lawyer (docs/roadmap/drafts/privacy-phone.md), never only the words.
+  it('is the one of its id, and the draft for the lawyer has it word for word', () => {
+    expect(VOICE_OPENING).toBe('opening_v1');
+    expect((['en', 'de', 'it', 'el'] as const).map((l) => PHONE_TEXTS[l].opening)).toEqual([
+      'Hello, this is the AI assistant of Microns Hub, I take written notes of our call, and I would like to ask: may I also record it? Please say yes or no.',
+      'Guten Tag, hier spricht der KI-Assistent von Microns Hub, ich mache schriftliche Notizen zu unserem Gespräch und möchte Sie fragen: Darf ich es auch aufzeichnen? Bitte sagen Sie Ja oder Nein.',
+      'Buongiorno, sono l’assistente di intelligenza artificiale di Microns Hub, prendo appunti scritti della nostra conversazione e vorrei chiederle: posso anche registrarla? Risponda sì o no, per favore.',
+      'Γεια σας, είμαι ο βοηθός τεχνητής νοημοσύνης της Microns Hub, κρατάω γραπτές σημειώσεις από τη συνομιλία μας και θα ήθελα να σας ρωτήσω: μπορώ και να την ηχογραφήσω; Παρακαλώ πείτε ναι ή όχι.',
+    ]);
+    const draft = readFileSync(new URL('../../../../docs/roadmap/drafts/privacy-phone.md', import.meta.url), 'utf8');
+    for (const t of Object.values(PHONE_TEXTS)) for (const k of ['opening', 'consent_again'] as const) expect(draft).toContain(t[k]);
   });
 });

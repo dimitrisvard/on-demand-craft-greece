@@ -13,7 +13,7 @@ const FORM = { AccountSid: ACCOUNT, CallSid: 'CA00000000000000000000000000000042
 const relayOf = (xml: string): string => /<ConversationRelay url="([^"]+)"/.exec(xml)?.[1] as string;
 
 describe('switched off', () => {
-  it.each([['off', { ...FLAG, enabled: false }], ['without a number', { enabled: true, value: {} }], ['unreadable', 'x']])('%s: like an unknown address, nothing written, no object', async (_n, flag) => {
+  it.each([['off', { ...FLAG, enabled: false }], ['without a number', { enabled: true, value: { ...FLAG.value, number: '' } }], ['without an approved opening sentence', { enabled: true, value: { ...FLAG.value, opening_text: '' } }], ['with the id of another sentence', { enabled: true, value: { ...FLAG.value, opening_text: 'opening_v0' } }], ['unreadable', 'x']])('%s: like an unknown address, nothing written, no object', async (_n, flag) => {
     w = phoneWorld(undefined, flag);
     const res = await w.post('/voice/incoming', FORM);
     expect([res.status, await res.text()]).toEqual([404, '']);
@@ -186,7 +186,7 @@ describe('numbers and settings', () => {
   });
   it('a missing or broken limit is the default, never "no limit"', () => {
     const d = voiceSettings({});
-    expect(d).toMatchObject({ number: '', day_cents: 300, month_cents: 3000, calls_per_hour: 12, calls_per_number: 5, call_minutes: 10 });
+    expect(d).toMatchObject({ number: '', approved: false, day_cents: 300, month_cents: 3000, calls_per_hour: 12, calls_per_number: 5, call_minutes: 10 });
     expect(voiceSettings({ max_calls_per_hour: null, max_call_minutes: 999, max_cost_cents_per_month: 'x', max_cost_cents_per_day: -1 })).toEqual(d);
   });
 });

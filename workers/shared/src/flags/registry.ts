@@ -58,6 +58,10 @@ type FlagNeedKind =
   /** A data file of the repository that is not marked "status": "example" (loader: workers/ops/src/flags/data-files.ts). */
   | { kind: 'data_file'; file: string; first: string };
 
+/** Id of the opening sentence of the telephone assistant (workers/ops/src/phone/texts.ts `opening`): a person approves
+ *  this wording by entering the id. A changed sentence needs a new id. */
+export const VOICE_OPENING = 'opening_v1';
+
 export interface FlagSetting {
   field: string;
   label: string;
@@ -306,9 +310,12 @@ export const FLAG_REGISTRY = {
       { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
       { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
       { kind: 'value', field: 'number', first: 'Enter the telephone number of the assistant.' },
+      { kind: 'value', field: 'opening_text', first: 'Have the opening sentence checked by a lawyer and enter its id.' },
+      { kind: 'value_format', field: 'opening_text', pattern: new RegExp(`^${VOICE_OPENING}$`), first: `The id of the opening sentence in use is ${VOICE_OPENING}.` },
     ],
     settings: [
       { field: 'number', label: 'Telephone number (with +30)', type: 'text', help: 'Calls to another number are refused.' },
+      { field: 'opening_text', label: 'Id of the approved opening sentence', type: 'text', help: `The sentence that asks for permission to record. Enter ${VOICE_OPENING} after a lawyer has approved it (docs/roadmap/drafts/privacy-phone.md). A new wording gets a new id.` },
       { field: 'max_call_minutes', label: 'Longest call (minutes)', type: 'number', min: 1, max: 30, help: 'Without an entry: 10. The assistant then says goodbye.' },
       { field: 'max_calls_per_hour', label: 'Calls per hour at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 12. Further callers hear a sentence and you get a message.' },
       { field: 'max_calls_per_number_per_day', label: 'Calls per number and day at most', type: 'number', min: 0, max: 1000, help: 'Without an entry: 5. Further calls hear the busy signal.' },

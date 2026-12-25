@@ -20,7 +20,7 @@ export const NUMBER = '+302100000000';
 export const ACCOUNT = 'AC00000000000000000000000000000001';
 export const TOKEN = 'test-token-of-the-telephone-account';
 export const NUMBERS: Readonly<Record<PhoneLang, string>> = { en: '+441632960011', de: '+4930555001122', it: '+390655501122', el: '+302105550011' };
-export const FLAG = { enabled: true, value: { number: NUMBER, max_cost_cents_per_day: 300, max_cost_cents_per_month: 3000, max_calls_per_hour: 12, max_calls_per_number_per_day: 5, max_call_minutes: 10, min_score: 0 } };
+export const FLAG = { enabled: true, value: { number: NUMBER, opening_text: 'opening_v1', max_cost_cents_per_day: 300, max_cost_cents_per_month: 3000, max_calls_per_hour: 12, max_calls_per_number_per_day: 5, max_call_minutes: 10, min_score: 0 } };
 
 class FakeSocket {
   readonly sent: Array<Record<string, unknown>> = [];

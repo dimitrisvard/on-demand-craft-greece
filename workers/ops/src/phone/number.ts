@@ -19,7 +19,7 @@
 
 import type { AssistantLang } from '../chat/texts';
 import type { OpsEnv } from '../env';
-import { CAP_FIELD, FLAG_REGISTRY } from '../../../shared/src/flags/registry';
+import { CAP_FIELD, FLAG_REGISTRY, VOICE_OPENING } from '../../../shared/src/flags/registry';
 
 export const VOICE_FLAG = 'agent.voice' as const;
 
@@ -41,6 +41,8 @@ export function voiceAccount(env: Pick<OpsEnv, 'TWILIO_ACCOUNT_SID' | 'TWILIO_AU
 export interface VoiceSettings {
   /** The number people call, E.164; a call to another one is refused. '' = not entered. */
   number: string;
+  /** The opening sentence in use (question for permission to record) was approved. Without it no call is answered. */
+  approved: boolean;
   day_cents: number;
   month_cents: number;
   calls_per_hour: number;
@@ -57,6 +59,7 @@ const between = (v: unknown, min: number, max: number, fallback: number): number
 export function voiceSettings(value: Readonly<Record<string, unknown>>): VoiceSettings {
   return {
     number: phoneNumber(value.number) ?? '',
+    approved: value.opening_text === VOICE_OPENING,
     day_cents: between(value.max_cost_cents_per_day, 0, Infinity, VOICE_DEFAULTS.day_cents),
     month_cents: between(value[CAP_FIELD], 0, Infinity, FLAG_REGISTRY[VOICE_FLAG].cost.default_cap_cents),
     calls_per_hour: between(value.max_calls_per_hour, 0, 1_000, VOICE_DEFAULTS.calls_per_hour),

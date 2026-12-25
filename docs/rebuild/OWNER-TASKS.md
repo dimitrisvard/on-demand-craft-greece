@@ -106,6 +106,8 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   and that Google tags load in restricted mode before consent.
 - **Privacy policy, company look-up:** before you switch on C18, read `docs/roadmap/drafts/company-lookup.md`: what is sent, what is
   stored, and the paragraph for the privacy policy. Send me "approved" and I will add it in all 14 languages.
+- **Privacy policy, telephone assistant:** before you switch on C25, read `docs/roadmap/drafts/privacy-phone.md` with a lawyer. Send me
+  "approved" and I will add the text in all 14 languages.
 - **Terms (B13):** once the text exists, the terms page loses its `noindex`, gets hreflang, and the quote consent line and
   the offer PDFs (today they point to the wrong domain, `microns-hub.com/terms`) link it.
 
@@ -271,6 +273,22 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      quantity, price and delivery date of the order.
   4. A customer accepts by e-mail? Read which quantity he names, then use **Create Order** on the request and pick it there.
      The button on the Telegram card orders what was requested.
+- **C25 Telephone assistant:** Settings → Automation flags → **Telephone assistant**. It is off and cannot be reached yet. It never calls anybody.
+  1. Give `docs/roadmap/drafts/privacy-phone.md` to a lawyer: the opening sentence with the question for permission to record (Germany first),
+     the storage periods, the text for the privacy policy. The policy must be on the website before the first caller.
+  2. Let a native speaker read the Greek sentences and word lists: `workers/ops/src/phone/texts.ts`, `understand.ts`, `workers/ops/src/chat/greek.ts`.
+  3. Open an account at Twilio. Set a **spending limit**: prepaid credit without automatic top-up, and an alert. Under Voice, General settings, accept the
+     addendum for AI features; without it the assistant cannot speak. Switch outgoing calls to all countries off (Voice, Geographic permissions).
+  4. Buy a **Greek number** with Voice. Twilio asks for proof of address or company papers; this can take days.
+  5. Tell the next session that the number exists. It connects the web address `voice.micronshub.eu` (route and variable in
+     `workers/ops/wrangler.jsonc`, exception in `scripts/phase3/payloads/zone-routes.json`) and names the two access values to store in Cloudflare.
+  6. At the number, "A call comes in": Webhook, `https://voice.micronshub.eu/voice/incoming`, POST. Leave the fallback empty.
+  7. Cloudflare → R2 → the private bucket → Settings → Object lifecycle rules: delete `phone-recordings/` after 30 days and `phone-transcripts/` after 180.
+     A job deletes them anyway; this is the second line. Check at Twilio how long it keeps call logs.
+  8. In the dashboard enter the number and the id of the approved opening sentence (`opening_v1`), then switch it on.
+  9. Test calls in all four languages, from a Greek and a foreign telephone. Each time: say yes once and no once, ask for a price (it must refuse), spell
+     an e-mail address, say nothing for 20 seconds, hang up in the middle. Listen especially to the Greek voice: it could not be checked before.
+     Then read the calls in the RFQ inbox and see that a refused recording is not there.
 
 ## D. After each deploy (5 minutes)
 

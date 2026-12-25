@@ -9,7 +9,7 @@ WHERE "name" = 'feature_flags_rev'
   AND NOT EXISTS (SELECT 1 FROM "feature_flags" WHERE "key" = 'agent.voice');
 
 INSERT INTO "feature_flags" ("key", "tenant_id", "enabled", "value", "description", "rev")
-SELECT 'agent.voice', '00000000-0000-0000-0000-000000000001', 0, '{"number":"","max_cost_cents_per_day":300,"max_cost_cents_per_month":3000,"max_calls_per_hour":12,"max_calls_per_number_per_day":5,"max_call_minutes":10}',
+SELECT 'agent.voice', '00000000-0000-0000-0000-000000000001', 0, '{"number":"","opening_text":"","max_cost_cents_per_day":300,"max_cost_cents_per_month":3000,"max_calls_per_hour":12,"max_calls_per_number_per_day":5,"max_call_minutes":10}',
   'Roadmap WP 5.1: an AI assistant answers incoming telephone calls; it never names a price or a date and never calls anybody.',
   coalesce((SELECT "value" FROM "_sequences" WHERE "name" = 'feature_flags_rev'), 1)
 WHERE NOT EXISTS (SELECT 1 FROM "feature_flags" WHERE "key" = 'agent.voice');

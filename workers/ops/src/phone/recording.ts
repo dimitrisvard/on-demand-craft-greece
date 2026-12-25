@@ -10,7 +10,7 @@
 //     recording_consent = 'yes' and names this recording. For anything else the recording is deleted at the telephone
 //     service and nothing is stored.
 //   - A caller who takes the yes back: recording_consent becomes 'no' first, then the recording is stopped and deleted.
-//   - Deleted after RECORDING_DAYS (cleanup.ts).
+//   - Deleted after RECORDING_DAYS (upkeep.ts).
 //   - Errors carry a status, never an address with the id of the account.
 
 import type { Db, Row } from '../db/postgrest';

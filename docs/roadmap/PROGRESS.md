@@ -32,6 +32,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
+| 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -176,8 +177,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `workers/ops/src/chat/answer.ts`: an async generator of checked sentences; the return value has `outcome`, `sources`, `usage`, `costKnown`.
   `style: 'phone'` leaves out `[n]` and the closing line. The caller reserves and records the cost, checks its flag and takes personal
   data out first (`redact.ts`). It gives the model no tool; collecting name or e-mail is fixed code of the caller.
-  **Greek is missing:** `Lang` and `texts.ts` have the 14 website languages, and `output-filter.ts` drops every Greek sentence. WP 5.1 adds
-  the Greek words to every list of the filter and of `number-words.ts`, tests them like the others in `test/chat/output-filter.test.ts`, and only then allows the script.
+  The filter, the redaction and the fixed sentences know Greek too (`chat/greek.ts`, to be read by a native speaker); the website chat still answers in its 14 languages.
+  Turn, caps and settlement are shared: `settleTurn()` in `chat/turn.ts` (`channel`), `capNotice()` and `isCapRefusal()` in `chat/caps.ts`.
+- **Telephone (WP 5.1, `workers/ops/src/phone/`, object `src/do/phone-call.ts`):** each file says in its header what it does. What a
+  call does is `conversation.ts` alone (pure, no I/O). A call is a row of `phone_calls`; staff read it with `GET /api/agent/calls`
+  (`phone/list.ts`, `phoneCalls()` in `src/utils/agentApi.ts`). Attribution subject `call`, channel `phone`; events `call_received` and `call_missed`.
+  - **WP 5.2 (call button) starts here:** header of `phone/number.ts`, "PLACE FOR WP 5.2": where the token for the browser goes, what it
+    signs, which limit the button needs itself. The call then arrives in `handler.ts` like one from a telephone.
+  - The opening sentence has an id (`VOICE_OPENING` in the flag registry). Other words = another id, and the draft for the lawyer with them; a test compares both.
+  - `recording.ts` is the only file that calls the telephone API; `test/phone/no-outbound.test.ts` fails when a call could be started from anywhere.
 - New words for the filter: the lists in `chat/output-filter.ts`, numbers written as words in `chat/number-words.ts` (`numberWordsOf()`); a wrong answer seen live becomes a line in `test/chat/evaluation.json`.
 - What the owner did not get: table `notice_log` (`outcome` `failed`, `held` or `digest`; type, code and ids only, 90 days).
 - **Costs from partners** (`partner_cost_requests`): `answeredLineCosts(db, rfqId)` in `workers/ops/src/db/repos/partner-costs.ts`
@@ -323,6 +331,32 @@ What visitors can see without a switch; newest last.
   their date. The page has a choice only for a quote that was approved with one.
 
 ## Entries
+
+### WP 5.1 Phone agent
+
+- **Changed:** an AI assistant answers calls in English, German, Italian and Greek: asks for permission to record, answers questions with the
+  website assistant's code and filter, takes a quote request, mails the upload link, writes the notes. No account, number or call exists yet.
+- **Recording:** started only by a clear yes. No, unclear twice, silence, or a yes taken back: no audio object. Notes are always taken; the first sentence says so.
+- **Language:** starts with the country of the number (+30 and +357 Greek, +49, +43 and +41 German, +39 Italian, others and hidden ones English); changes
+  when the caller names a language, presses its key (1 English, said after the Greek opening) or speaks another one as far as the recognition can tell.
+- **Mail:** only after the address was spelled back and confirmed; one per call, limits per address, number and day; nothing the caller said is in it.
+- **Limits:** signature on every request and on the WebSocket, one connection per call, 5 calls per number and day, 12 an hour, 10 minutes, 8
+  questions, 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
+- **After the call:** RFQ inbox, block "Phone calls"; lead `phone`; Telegram with a shortened number only. Recording 30 days, notes and row 180 (D-6), deleted by the 10-minute job.
+- **Flag:** `agent.voice`, off; also refuses to go on without the id of the approved opening sentence. While off, both addresses answer 404 and no object is made.
+- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** pending; ops first, then site.
+- **Relied on** (read 24 December): Twilio
+  [messages](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages), [ConversationRelay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay),
+  [voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration), [signature](https://www.twilio.com/docs/usage/webhooks/webhooks-security) (also on the handshake; no time in it, so replay is stopped by
+  the row), [recording](https://www.twilio.com/docs/voice/api/recording); Cloudflare [hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/),
+  [limits](https://developers.cloudflare.com/durable-objects/platform/limits/), [alarms](https://developers.cloudflare.com/durable-objects/api/alarms/) (one per object).
+- **Not confirmed by them:** a Greek voice and Greek recognition in ConversationRelay; changing between automatic recognition and Greek in a call; whether the
+  handshake signs `wss://` or `https://` (both accepted); whether `end` cuts speech off (we wait an estimated time); a callback when the caller hangs up early (the job closes such calls).
+- **Checked:** simulated calls in the four languages on the migrated schema with a stand-in for the object; refused, unclear and withdrawn recording; silence; failures; forged and
+  repeated requests; search for outbound call code. Block "Phone calls" at 390 px in Chromium with a stubbed backend.
+- **Tests changed on purpose:** lists of tables, flags and server functions, flag revisions; `call_missed` is announced by the call itself, no longer by the digest consumer.
+- **Not checked:** any real call, voice, recognition or model answer. The Greek texts and word lists were not read by a native speaker. The pages of the site index are not in Greek.
+- **Owner:** `OWNER-TASKS.md` C25.
 
 ### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6
 
