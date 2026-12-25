@@ -37,13 +37,13 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | 25 Dec, ops `630cd593` |
 | 30 | WP 10.2 Contract-winner radar | done, needs owner test | |
-| 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | |
+| 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | 25 Dec, ops `0a3d65fd` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
-| 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | |
+| 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -535,7 +535,7 @@ What holds only together:
 - **Times (UTC):** topics Mondays 06:10, between directories (05:50) and the weekly report (06:30); the merge list on the 3rd at 05:20 shares its minute with
   outreach on weekdays, which is a workflow of its own.
 - **Deploy with the switch off:** migration tag `v3` belongs to `PhoneCall` alone; no new secret, host or route is needed. Two lines in `wrangler.jsonc` follow with the number.
-- **Owner steps** are C33 (7.1) and C34 (5.1). **Migrations** follow those of WP 6.3. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C33 (7.1) and C34 (5.1). **Migrations** follow those of WP 6.3. **Deploy:** 25 Dec, ops `0a3d65fd`, site `8d04d7a7-e488-49c1-898f-8a3299cb816b`; ops first, then site.
 
 ### WP 7.1 Content engine: topics from real questions, fact check
 
@@ -559,7 +559,7 @@ What holds only together:
 - **With `fact_check` on** the writer gets a new prompt version: numbers only from the material values handed over; the released prompts are untouched.
 - **Merge list** (3rd of each month, 05:20 UTC, no AI): up to five pairs of weak articles with the redirects per language, as a card to hand over; pairs that do not fit on it come next month. Nothing is redirected.
 - **Differs from the plan:** unproven numbers are marked and block instead of being removed; figures from quotes are never used, so the rule of five quotes has no case yet.
-- **Migrations:** two, the table `article_reviews` and the three values. **Deploy:** pending; ops first (table, function, jobs), then site.
+- **Migrations:** two, the table `article_reviews` and the three values. **Deploy:** 25 Dec, ops `0a3d65fd`, site `8d04d7a7-e488-49c1-898f-8a3299cb816b`; ops first (table, function, jobs), then site.
 - **Checked:** the real schema with scripted model answers: privacy of the inputs incl. Greek, duplicates, approval, every failure of the check, all ways to publish, the daily run
   and the button with the values off and on; frontend tests; browser at 390 and 1280 px with a stubbed backend.
 - **Tests changed on purpose:** counts of tables, revisions, jobs, prompts, functions and draft channels. Two counts of flag rows were left over from joining WP 6.1 and WP 3.3.
@@ -578,7 +578,7 @@ What holds only together:
   questions. A call over the hour's limit is a missed call in the inbox (at most 60 an hour) and counts for its number; one Telegram message per hour, digest on or off. 3 USD a day and 30 USD a month for the AI. Silence of 9 seconds twice ends the call. A failure plays a fixed sentence and sends the alert.
 - **After the call:** RFQ inbox, block "Phone calls"; lead `phone`; Telegram with a shortened number only. Recording 30 days, notes and row 180 (D-6), deleted by the 10-minute job.
 - **Flag:** `agent.voice`, off; also refuses to go on without the id of the approved opening sentence. While off, both addresses answer 404 and no object is made.
-- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** pending; ops first, then site.
+- **Migrations:** two (table `phone_calls`; the flag, data only); new Durable Object class `PhoneCall`. **Deploy:** 25 Dec, ops `0a3d65fd`, site `8d04d7a7-e488-49c1-898f-8a3299cb816b`; ops first, then site.
 - **Relied on** (read 24 December): Twilio
   [messages](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages), [ConversationRelay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay),
   [voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration), [signature](https://www.twilio.com/docs/usage/webhooks/webhooks-security) (also on the handshake; no time in it, so replay is stopped by
