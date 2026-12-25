@@ -37,7 +37,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | 25 Dec, ops `630cd593` |
 | 30 | WP 10.2 Contract-winner radar | done, needs owner test | 25 Dec, ops `ee77322b` |
-| 31 | WP 10.3 Grants and trade fairs in the radar | done, needs owner test | |
+| 31 | WP 10.3 Grants and trade fairs in the radar | done, needs owner test | 25 Dec, ops `59f5fe6b` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 33 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | 25 Dec, ops `0a3d65fd` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
@@ -46,7 +46,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
 | 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | |
-| 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | |
+| 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
 | 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
@@ -522,6 +522,21 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 9.4 and WP 11 part A landed after WP 9.2 and WP 10.6
+
+What holds only together:
+
+- **Agreement and reorder (2.5, 8.1, 9.4):** a reorder copies the files of a request with a non-disclosure agreement, but did not name the agreement. Now `create_reorder_rfq` takes the
+  acceptance of the earlier request along: staff see it on the request and in the mail, nobody is asked for a case study about it, and its quote cannot be shared by a link.
+- **Shared link:** an order made with a purchase order (8.2) is one sentence without prices or order data, as every accepted quote; quality documents (4.5) and choices (2.4) are lines of the
+  page; a replacement part (10.7) is "Part 1" until staff name it, its machine and note never appear.
+- **Target price** comes only from the quote form: a replacement part, a reorder and a request of an AI assistant (9.2) have none. Tests: `rpc/public-rfq-callers.test.ts`, `customer-area/area.test.ts`.
+- **The form with everything on:** the test now has the files of the Fusion add-in (10.6) too: three parts, one request; with all of it off nothing is shown or sent.
+- **Is the customer in a text?** One rule (`business/customer-data.ts`, `web-address.ts`) for partner texts, shared quotes, article topics (7.1) and case studies (7.4).
+- **PDF guard:** every PDF of a stranger passes `safeToOpen()` before it is opened: mail intake, files of a request, drawing check. The pages of 9.2, 10.6 and 10.7 open none.
+- **Test of long texts (9.4)** measures computing time instead of the clock, so a busy machine cannot fail it.
+- **Owner steps** are C45 (9.4) and C46 (11). **Migrations** follow those of WP 10.6: 0385 and 0386. **Deploy:** pending; ops first, then site.
+
 ### WP 11 part A Closing checks: claims, private repository, leftovers
 
 Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
@@ -572,8 +587,8 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
   nothing new scrolls sideways: [page](screenshots/wp-9-4-shared-390.png), [portal](screenshots/wp-9-4-portal-390.png), [form](screenshots/wp-9-4-form-390.png),
   [staff](screenshots/wp-9-4-staff-390.png). The portal and form had a stubbed backend; the shared page was the real document with a sample quote.
 - **Migrations:** two, the tables and the flags. **Deploy:** pending; ops first, then site.
-- **Not checked:** the link through the deployed Workers, real mail, translations by native speakers. The wrangler case of `import-plan.test.mjs` exceeds its 300 s limit in
-  this environment, as in earlier packages; with a longer limit it is green (464 s). In Hungarian the portal quote page is 4 px too wide at 390 px, with the flag off as well.
+- **Not checked:** the link through the deployed Workers, real mail, translations by native speakers. The wrangler case of `import-plan.test.mjs` takes 464 s in
+  this environment; WP 11 part A gave it 900 s. In Hungarian the portal quote page is 4 px too wide at 390 px, with the flag off as well.
 - **Tests changed on purpose:** lists and counts of tables, flags and flag revisions, policy matrix, the all-switches test of the form.
 - **Owner:** `OWNER-TASKS.md` C45.
 
@@ -658,7 +673,7 @@ What holds only together:
   bend data, replacement parts. With all of them off every page is as before.
 - **Website assistant and telephone:** neither knows the page: it is not in the search index, and their requests cannot carry its mark.
 - **Radar (10.3)** stands on the tables of 10.2 as they are live. The purge keeps exhibitors until 30 days after their fair, all others 180 days.
-- **Owner steps** are C41 (10.3) and C42 (10.7). **Migrations** follow those of WP 8.2: 0378 to 0380. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C41 (10.3) and C42 (10.7). **Migrations** follow those of WP 8.2: 0378 to 0380. **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; ops first, then site.
 - **Checked:** `workers/ops/test/customer-area/area.test.ts` reorders such a part with and without the earlier request.
 
 ### WP 10.7 "Part no longer available?" page
@@ -685,7 +700,7 @@ What holds only together:
   request function, upload check and SQLite, from two photos to the stored files and the message (`screenshots/wp-10-7-*.png`). Stubbed: mail, Telegram, file storage, the routing in front of the upload.
 - **Not checked:** a real phone, real HEIC photos, the 13 translations by native speakers; the marks in the dashboard only in component tests.
 - **Tests changed on purpose:** counts of tables, flags and revisions, the list of instant notices, one MCP stub that now answers for the new table.
-- **Flag:** `site.replacement_parts` off. **Migrations:** two (table, flag row). **Deploy:** pending; ops first (migrations), then site.
+- **Flag:** `site.replacement_parts` off. **Migrations:** two (table, flag row). **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; ops first (migrations), then site.
 - **Owner:** `OWNER-TASKS.md` C42; texts `drafts/replacement-part-texts.md`.
 
 ### WP 10.3 Grants and trade fairs in the radar
@@ -709,7 +724,7 @@ What holds only together:
 - **Italy** asks for consent (WP 6.2): the page says that its exhibitors get no draft and that the list is for the owner's visits.
 - **Flags:** `agent.lead_radar`, `value.sources.grants` and `.fairs`, both off. Entering a fair and a list works without them.
 - **Migration:** one, additive: table `radar_fairs`, columns `kind`, `event_name` and `is_builder` of `radar_companies`. A fair and its list go 30 days after its last
-  day or when it is deleted; other radar rows after 180 days as before. **Deploy:** pending; microns-ops first, then the site.
+  day or when it is deleted; other radar rows after 180 days as before. **Deploy:** 25 Dec, ops `59f5fe6b`, site `fb4d776a-d04b-4765-b59b-0d4b3d6b1e5d`; microns-ops first, then the site.
 - **Checked:** the grants source once against the real file (25 Dec 2026, read only): 24,628 projects, 41 kept, 36 organisations, half of them universities; about 3 s of
   computing and 26 MB. Tests with twelve recorded rows (texts replaced, no persons) up to `radar_companies` and the draft; 200 pasted names; trade names without a legal form; hostile values.
   Page in a browser at 390 and 1280 px with stubbed answers, pictures `wp-10-3-fairs-390.png` and `wp-10-3-fairs-asked-390.png`.

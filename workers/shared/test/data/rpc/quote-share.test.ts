@@ -216,11 +216,12 @@ describe('what it answers', () => {
       ...long.map((s) => ({ product_name: s, original_values: { processLabel: s, materialLabel: s, toleranceLabel: s, thickness: s } })),
       ...long.map((s) => ({ product_name: s, description: `Material: ${s}\nThickness: 5${' '.repeat(N)}x` })),
     ];
-    const start = performance.now();
+    // Computing time of this process, not the clock: a busy machine lets it wait. About 0.3 s; without the limits one long
+    // company name alone takes more than 20 s.
+    const start = process.cpuUsage();
     expect(sharedQuote(rfq, parts, null, null).lines).toHaveLength(parts.length);
-    // About 0.3 s; without the limits one of these texts alone takes minutes. Wide, because test machines are busy.
-    expect(performance.now() - start).toBeLessThan(3000);
-  });
+    expect(process.cpuUsage(start).user / 1000).toBeLessThan(5000);
+  }, 60_000);
 
   it('a text cut for the page is searched beyond the cut', () => {
     const rfq = { company_name: 'Examplia GmbH' };
