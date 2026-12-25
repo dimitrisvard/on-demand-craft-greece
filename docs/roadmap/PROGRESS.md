@@ -35,7 +35,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
-| 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | |
+| 29 | WP 6.3 Directories and backlinks | done, switched off; countries wait for the owner (C32) | 25 Dec, ops `630cd593` |
 | 31 | WP 7.1 Content engine: topics from real questions, fact check | done, switched off; needs a live trial and owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
@@ -510,7 +510,7 @@ What holds only together:
 - **Two text checks stay apart:** `directories/text.ts` refuses every number, in five languages; `social-drafts/text.ts` compares numbers with an article, English only.
 - **D1 takes at most five SELECTs in one UNION** (six are refused by a local D1 as well; SQLite in the tests takes more). Searched in `workers/*/src`: the only
   UNION there is the free request number (`rpc/public-rfq.ts`), with two. It and `digest-figures.v2.sql` ran on a local D1 with all migrations.
-- **Owner step** is C32. **Migrations** follow those of WP 4.5. **Deploy:** pending; ops first, then site.
+- **Owner step** is C32. **Migrations** follow those of WP 4.5. **Deploy:** 25 Dec, ops `630cd593`, site `90c47afe-11bc-4dd0-836a-888637d5d183`; ops first, then site.
 
 ### WP 6.3 Directories and backlinks (25 December 2026)
 
@@ -534,7 +534,7 @@ What holds only together:
 - **Checked:** the job, card, decisions, link look, report and API on the migrated schema with a fake model (`workers/ops/test/directories/`); the
   touched suites of ops, shared, site, schema scripts and dashboard; type check; both screens at 390 and 1280 px in a browser with a stubbed server.
 - **Not checked:** the real model, a real registration, a real look at a listed page.
-- **Flags:** `agent.directories`, off, no country, cap 1 USD a month. **Migrations:** two, the table and the flag row. **Deploy:** pending; ops first (table, API).
+- **Flags:** `agent.directories`, off, no country, cap 1 USD a month. **Migrations:** two, the table and the flag row. **Deploy:** 25 Dec, ops `630cd593`, site `90c47afe-11bc-4dd0-836a-888637d5d183`; ops first (table, API).
 - **Owner:** C32. Default of D-8 kept: no country, no card.
 - Screenshots: `docs/roadmap/screenshots/wp-6-3-*.png` (invented data).
 
