@@ -2285,5 +2285,19 @@
   "mh_qdoc_material_certificate": "Documento del material emitido por el proveedor del material",
   "mh_qdoc_certificate_of_conformance": "Declaración de que las piezas corresponden al pedido",
   "mh_qdoc_first_article_inspection": "Informe de inspección de la primera pieza",
-  "mh_qdoc_scope": "Para todo el pedido"
+  "mh_qdoc_scope": "Para todo el pedido",
+  "mh_portal_po_title": "Pagar con factura según nuestra orden de compra",
+  "mh_portal_po_note": "A pagar en un plazo de {{days}} días desde la fecha de la factura.",
+  "mh_portal_po_number": "Su número de orden de compra",
+  "mh_portal_po_number_error": "Escriba el número de su orden de compra: 40 caracteres como máximo, solo letras, cifras, espacios y . / _ # -",
+  "mh_portal_po_file": "Orden de compra como archivo",
+  "mh_portal_po_file_hint": "PDF o imagen, 10 MB como máximo",
+  "mh_portal_po_file_remove": "Quitar el archivo",
+  "mh_portal_po_file_uploading": "El archivo se está subiendo",
+  "mh_portal_po_file_error": "No se pudo guardar este archivo. Use un PDF o una imagen de 10 MB como máximo, o acepte sin él.",
+  "mh_portal_vat_check": "No hemos podido confirmar su NIF-IVA en el registro de la UE (VIES). Revíselo, por favor. Si es correcto, acepte de nuevo: su pedido sigue adelante y nosotros comprobamos el número.",
+  "mh_portal_err_po_other": "Esta oferta ya se aceptó con otras condiciones de pago. Encontrará el pedido en Pedidos.",
+  "mh_portal_err_po_changed": "Las condiciones de pago han cambiado. Revíselas y acepte de nuevo.",
+  "mh_portal_err_po_off": "El pago con orden de compra ya no está disponible aquí. Puede aceptar sin él.",
+  "mh_portal_err_po_file": "El archivo de su orden de compra ya no está disponible. Quítelo y súbalo de nuevo."
 }

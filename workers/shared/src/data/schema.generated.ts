@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0357_rfq_quality_docs+80717c51cbf9',
+  version: '0359_purchase_terms+a8a965bed9f1',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -668,6 +668,21 @@ export const SCHEMA: SchemaMeta = {
         { name: 'is_primary', kind: 'bool', pgType: 'boolean', nullable: true, default: { kind: 'literal', sql: '0', json: false } },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
+      ],
+    },
+    customer_po_terms: {
+      name: 'customer_po_terms', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['customer_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'customer_po_terms_customer_id_fkey', columns: ['customer_id'], refTable: 'customers', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'customer_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'allowed', kind: 'bool', pgType: 'boolean', nullable: false, default: null },
+        { name: 'changed_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'changed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     customer_profiles: {
@@ -1790,6 +1805,24 @@ export const SCHEMA: SchemaMeta = {
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
+    order_po_terms: {
+      name: 'order_po_terms', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['order_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'order_po_terms_order_id_fkey', columns: ['order_id'], refTable: 'orders', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'order_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'po_number', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'payment_days', kind: 'int', pgType: 'integer', nullable: false, default: null },
+        { name: 'file_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'accepted_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'accepted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+      ],
+    },
     order_reviews: {
       name: 'order_reviews', kind: 'table', origin: 'internal', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -1808,6 +1841,30 @@ export const SCHEMA: SchemaMeta = {
         { name: 'comment_told_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    order_vat_checks: {
+      name: 'order_vat_checks', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['order_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'order_vat_checks_order_id_fkey', columns: ['order_id'], refTable: 'orders', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'order_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'given', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'number', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'checked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'consultation_number', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'attempts', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'next_attempt_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'reviewed_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'reviewed_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     orders: {
@@ -1968,6 +2025,24 @@ export const SCHEMA: SchemaMeta = {
         { name: 'comment', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
+      ],
+    },
+    po_files: {
+      name: 'po_files', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'uploaded_by', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'object_name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'file_name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'content_type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'size', kind: 'bigint', pgType: 'bigint', nullable: false, default: null },
+        { name: 'sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     pricing_rules: {
@@ -2798,6 +2873,22 @@ export const SCHEMA: SchemaMeta = {
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
       ],
     },
+    vat_checks: {
+      name: 'vat_checks', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['number'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'number', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'result', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'checked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'consultation_number', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'address', kind: 'text', pgType: 'text', nullable: true, default: null },
+      ],
+    },
     xometry_offers: {
       name: 'xometry_offers', kind: 'table', origin: 'live', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -2960,6 +3051,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   customer_contacts: [
     { name: 'customer_contacts_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  customer_po_terms: [
+    { name: 'customer_po_terms_pkey', columns: ['customer_id'], primary: true, where: null, expression: false },
   ],
   customer_profiles: [
     { name: 'customer_profiles_pkey', columns: ['id'], primary: true, where: null, expression: false },
@@ -3146,9 +3240,15 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'order_photos_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'order_photos_r2_key_key', columns: ['r2_key'], primary: false, where: null, expression: false },
   ],
+  order_po_terms: [
+    { name: 'order_po_terms_pkey', columns: ['order_id'], primary: true, where: null, expression: false },
+  ],
   order_reviews: [
     { name: 'order_reviews_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'order_reviews_order_key', columns: ['order_id'], primary: false, where: null, expression: false },
+  ],
+  order_vat_checks: [
+    { name: 'order_vat_checks_pkey', columns: ['order_id'], primary: true, where: null, expression: false },
   ],
   orders: [
     { name: 'orders_pkey', columns: ['id'], primary: true, where: null, expression: false },
@@ -3169,6 +3269,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   partner_ratings: [
     { name: 'partner_ratings_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  po_files: [
+    { name: 'po_files_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   pricing_rules: [
     { name: 'pricing_rules_pkey', columns: ['id'], primary: true, where: null, expression: false },
@@ -3296,6 +3399,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   user_tenant_roles: [
     { name: 'user_tenant_roles_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'user_tenant_roles_user_id_tenant_id_key', columns: ['user_id', 'tenant_id'], primary: false, where: null, expression: false },
+  ],
+  vat_checks: [
+    { name: 'vat_checks_pkey', columns: ['number'], primary: true, where: null, expression: false },
   ],
   xometry_offers: [
     { name: 'xometry_offers_pkey', columns: ['id'], primary: true, where: null, expression: false },

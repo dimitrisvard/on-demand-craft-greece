@@ -2285,5 +2285,19 @@
   "mh_qdoc_material_certificate": "Materialdokument fra materialleverandøren",
   "mh_qdoc_certificate_of_conformance": "Erklæring om at delene stemmer med bestillingen",
   "mh_qdoc_first_article_inspection": "Kontrollrapport for den første delen",
-  "mh_qdoc_scope": "For hele bestillingen"
+  "mh_qdoc_scope": "For hele bestillingen",
+  "mh_portal_po_title": "Betal på faktura mot vår innkjøpsordre",
+  "mh_portal_po_note": "Betales innen {{days}} dager fra fakturadato.",
+  "mh_portal_po_number": "Deres innkjøpsordrenummer",
+  "mh_portal_po_number_error": "Skriv nummeret på innkjøpsordren: høyst 40 tegn, bare bokstaver, tall, mellomrom og . / _ # -",
+  "mh_portal_po_file": "Innkjøpsordre som fil",
+  "mh_portal_po_file_hint": "PDF eller bilde, høyst 10 MB",
+  "mh_portal_po_file_remove": "Fjern filen",
+  "mh_portal_po_file_uploading": "Filen lastes opp",
+  "mh_portal_po_file_error": "Filen kunne ikke lagres. Bruk en PDF eller et bilde på høyst 10 MB, eller godta uten fil.",
+  "mh_portal_vat_check": "Vi kunne ikke bekrefte MVA-nummeret ditt i EU-registeret (VIES). Kontroller det. Hvis det stemmer, godtar du på nytt: Bestillingen går videre, og vi undersøker nummeret.",
+  "mh_portal_err_po_other": "Tilbudet er allerede godtatt med andre betalingsbetingelser. Du finner bestillingen under Bestillinger.",
+  "mh_portal_err_po_changed": "Betalingsbetingelsene er endret. Kontroller dem og godta på nytt.",
+  "mh_portal_err_po_off": "Betaling mot innkjøpsordre er ikke lenger tilgjengelig her. Du kan godta uten.",
+  "mh_portal_err_po_file": "Filen med innkjøpsordren finnes ikke lenger. Fjern den og last den opp på nytt."
 }

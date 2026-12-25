@@ -3,7 +3,8 @@
 // and "Accept quote" only for a priced quote that has not expired (portalQuote.canAccept). Accepting and declining
 // run on the server (quote_accept, quote_decline). A quote with choices (roadmap WP 2.4) lets the customer pick quantity and
 // speed per part first; parts and totals follow the picks. While quote.no_account is on, accepting asks for company, VAT
-// number and addresses first (AcceptDetailsForm). Parts can be changed only before anything is priced.
+// number and addresses first (AcceptDetailsForm); a purchase order and the check of the VAT number (roadmap WP 8.2) are in
+// PurchaseStep. Parts can be changed only before anything is priced.
 import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -18,6 +19,7 @@ import { CONTACT } from '@/design/facts';
 import { PortalHelp } from '@/components/customer-portal/CustomerPortalLayout';
 import '@/components/customer-portal/portal.css';
 import { AcceptDetailsForm } from '@/components/customer-portal/AcceptDetailsForm';
+import { usePurchaseStep } from '@/components/customer-portal/PurchaseStep';
 import { ChoicePicker } from '@/components/customer-portal/ChoicePicker';
 import { knownDetails, type AcceptDetails } from '@/components/customer-portal/acceptDetails';
 import { useSiteFlag } from '@/lib/siteFlags';
@@ -88,6 +90,7 @@ export default function QuoteDetailPage() {
   const [confirmDecline, setConfirmDecline] = useState(false);
   const askDetails = useSiteFlag('quote.no_account').on;
   const [known, setKnown] = useState<AcceptDetails | null>(null);
+  const purchase = usePurchaseStep(rfq);
   const [viewer, setViewer] = useState<{ url: string; type: string; name: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -175,8 +178,10 @@ export default function QuoteDetailPage() {
   const onAccept = async (details?: AcceptDetails) => {
     try {
       setBusy(true);
+      const ready = await purchase.prepare(details);
+      if (!ready) return;
       const choice = options && offer ? { quote_version: offer.quote_version, lines: picked } : undefined;
-      const r = await acceptQuote(rfq.id, { details, choice });
+      const r = await acceptQuote(rfq.id, { details, choice, terms: ready.terms });
       toast({
         title: t('mh_portal_accepted_title', 'Quote accepted'),
         description: r.poNumber ? t('mh_portal_accepted_body_po', 'Your order {{po}} has been created.', { po: r.poNumber }) : t('mh_portal_accepted_body', 'Your order has been created.'),
@@ -399,11 +404,14 @@ export default function QuoteDetailPage() {
                 <div className="flex justify-between gap-4 py-3 border-t border-mh-rule"><dt>{t('mh_portal_vat', 'VAT')}</dt><dd className="m-0 text-right">{totals.vat.kind === 'on_invoice' ? t('mh_portal_vat_invoice_short', 'on the invoice') : totals.vatAmount !== null ? money(totals.vatAmount) : ''}</dd></div>
               </dl>
               {askDetails ? (
-                known && <AcceptDetailsForm key={rfq.id} initial={known} busy={busy || isOfferExpired(offer)} onSubmit={(details) => void onAccept(details)} />
+                known && <AcceptDetailsForm key={rfq.id} initial={known} busy={busy || purchase.busy || isOfferExpired(offer)} onSubmit={(details) => void onAccept(details)}>{purchase.view}</AcceptDetailsForm>
               ) : (
-              <button type="button" className="mh-btn mh-btn-action w-full mt-4" disabled={busy || isOfferExpired(offer)} onClick={() => void onAccept()}>
+              <>
+              {purchase.view}
+              <button type="button" className="mh-btn mh-btn-action w-full mt-4" disabled={busy || purchase.busy || isOfferExpired(offer)} onClick={() => void onAccept()}>
                 {t('mh_portal_accept', 'Accept quote and order')}
               </button>
+              </>
               )}
               <p className="m-0 mt-3 mh-small mh-muted">{t('mh_portal_accept_note', 'We check the price again on our side when you accept, then your order appears under Orders.')}</p>
               <div className="mt-4 pt-4 border-t border-mh-rule">

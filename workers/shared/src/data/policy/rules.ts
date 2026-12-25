@@ -295,6 +295,12 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   // Roadmap WP 10.1: free drawing checks and the mails with their results, one day long (server only).
   drawing_checks: SERVER,
   drawing_check_mails: SERVER,
+  // Roadmap WP 8.2: check of VAT numbers and payment against a purchase order (server only; the function purchase-terms).
+  vat_checks: SERVER,
+  order_vat_checks: SERVER,
+  customer_po_terms: SERVER,
+  order_po_terms: SERVER,
+  po_files: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

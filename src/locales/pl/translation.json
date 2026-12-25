@@ -2284,5 +2284,19 @@
   "mh_qdoc_material_certificate": "Dokument materiałowy od dostawcy materiału",
   "mh_qdoc_certificate_of_conformance": "Oświadczenie, że części odpowiadają zamówieniu",
   "mh_qdoc_first_article_inspection": "Raport z kontroli pierwszej sztuki",
-  "mh_qdoc_scope": "Dla całego zamówienia"
+  "mh_qdoc_scope": "Dla całego zamówienia",
+  "mh_portal_po_title": "Płatność na podstawie faktury do naszego zamówienia",
+  "mh_portal_po_note": "Płatne w ciągu {{days}} dni od daty faktury.",
+  "mh_portal_po_number": "Numer Państwa zamówienia",
+  "mh_portal_po_number_error": "Prosimy podać numer zamówienia: najwyżej 40 znaków, tylko litery, cyfry, spacje oraz . / _ # -",
+  "mh_portal_po_file": "Zamówienie jako plik",
+  "mh_portal_po_file_hint": "PDF lub obraz, najwyżej 10 MB",
+  "mh_portal_po_file_remove": "Usuń plik",
+  "mh_portal_po_file_uploading": "Trwa przesyłanie pliku",
+  "mh_portal_po_file_error": "Nie udało się zapisać tego pliku. Prosimy użyć pliku PDF lub obrazu do 10 MB albo zaakceptować bez niego.",
+  "mh_portal_vat_check": "Nie mogliśmy potwierdzić Państwa numeru VAT w rejestrze UE (VIES). Prosimy go sprawdzić. Jeśli jest poprawny, prosimy zaakceptować ponownie: zamówienie będzie realizowane, a my wyjaśnimy numer.",
+  "mh_portal_err_po_other": "Ta oferta została już przyjęta z innymi warunkami płatności. Zamówienie znajduje się w zakładce Zamówienia.",
+  "mh_portal_err_po_changed": "Warunki płatności się zmieniły. Prosimy je sprawdzić i zaakceptować ponownie.",
+  "mh_portal_err_po_off": "Płatność na podstawie zamówienia nie jest już tutaj dostępna. Można zaakceptować bez niej.",
+  "mh_portal_err_po_file": "Plik Państwa zamówienia nie jest już dostępny. Prosimy go usunąć i przesłać ponownie."
 }

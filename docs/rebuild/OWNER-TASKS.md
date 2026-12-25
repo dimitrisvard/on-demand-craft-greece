@@ -330,6 +330,18 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Test: send a request to yourself with a tick, look at the approval window and the PDF, accept, and check the order.
      "Ask partner for cost" shows the same documents; the partner reads which ones to supply.
   4. Tell us which ones are confirmed, so that FACTS.md F-22 can say so.
+- **C32 VAT check and payment against a purchase order** (two switches, both off):
+  1. Ask your accountant: how is an invoice against a customer's purchase order issued (does its number have to stand on it), when is
+     the VAT 0 % (reverse charge), and what do you do when a VAT number is not valid? Important: quotes and orders already show 0 % for a
+     company in another EU country that gives a number. The new check does not change that; it only tells you about a wrong number.
+  2. Let a lawyer read `docs/roadmap/drafts/privacy-vat-check.md` and add the text to the privacy policy.
+  3. Settings → Automation flags → **Check of EU VAT numbers**: switch it on. Your own VAT number is optional; with it every check gets a
+     consultation number as proof.
+  4. When a number is wrong you get a message and the Monday report names it. Open the order, look, press **I have looked at it**.
+  5. **Payment against a purchase order**: enter the days until payment. We propose no number. Then switch it on.
+  6. Nobody can use it yet. Open a request of a customer who has paid an order before and tick **This customer may pay by invoice
+     against a purchase order**. The system does not know who has paid; that is your decision.
+  7. Test with an account of your own: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
 
 ## D. After each deploy (5 minutes)
 

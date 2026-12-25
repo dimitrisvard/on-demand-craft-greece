@@ -39,6 +39,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
+| 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C32) | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -152,12 +153,17 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   step, dxf or null, from the bytes. **A photo without position, device and time = `cleanPicture(bytes)`** (same file): pieces
   to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
 - **An upload the Worker checks (WP 10.1, 10.6, 10.7) = `storeChecked(bucket, { key, bytes, accept, overwrite? })`**
-  (`workers/site/src/api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
+  (`workers/shared/src/storage/checked-upload.ts`, in microns-site through `api/checked-upload.ts`): kind by content, photos cleaned, stored with a fixed type, never over an existing
   file; 415 `content_not_accepted`, 413, 409. The caller decides who, how much and where, and reads the bytes with `takeMemory()`
-  and `readBody()` (`api/picture-memory.ts`: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
+  and `readBody()` (`picture-memory.ts` next to it: 20 MB a picture, 40 MB at a time in one isolate, else 503). Link to a stored picture:
   `pictureUrl()`, answered at `/api/picture/<token>` (cleaned again, nosniff, sandbox; HEIC and others as a download). Any other
   signed token in an address: `signClaim(label, ...)` / `verifyClaim()` in `api/signed-claim.ts`, one label per use;
   add its path to `pathForLog()` there, so that no log line holds the token.
+- **Is this VAT number real = `readVatNumber(given, country)`** (form only, `workers/shared/src/business/vat-number.ts`), then
+  `checkForCustomer(env, db, given, country, now)` (`workers/ops/src/vat/index.ts`: register, stored answers). The result of an order is
+  in `order_vat_checks`; `flaggedOrders(db)` lists those a person must look at. No answer is ever a reason to stop a customer.
+- **May this customer pay against a purchase order = `offeredDays(ctx, customerId)`** (`workers/shared/src/data/rpc/purchase-terms.ts`), the
+  payment days or null. "Paid" is recorded nowhere in this system: `customer_po_terms` holds the decision of staff. What was agreed: `order_po_terms`.
 - In React: `preparedForUpload(files)` and `uniqueNames()` (`src/lib/pictures.ts`; the converter loads only with a photo),
   `uploadRfqFile()`, and `<PictureThumb file fallback>` (`src/components/rfq/`) for a stored picture.
 - An automatic mail to somebody who wrote to us: check `automaticHeader()` (`mail-in/parse.ts`) and `ackBlocker()`
@@ -398,6 +404,35 @@ What visitors can see without a switch; newest last.
   No page shows it.
 
 ## Entries
+
+### WP 8.2 Purchase order and VAT check
+
+- **Flags, both off:** `portal.po_terms` (value `payment_days`, no default: it cannot be switched on without) and, separate, `portal.vat_check`
+  (optional `own_vat_number`, for a consultation number). They work alone. Off: no request from the portal, same page, same call.
+- **VAT check:** form per member state first; GB, CH, NO and other countries outside the register are marked "outside", XI is checked. Then
+  the REST service of the Commission (5 s), an answer kept 24 h (valid) or 1 h (not valid). The customer hears only "please check it" for a
+  wrong number and goes on with the next click. Outage, timeout, limit, blocked member state: he sees nothing.
+- **On the order:** the `order_created` event writes one row, the 10-minute dispatcher asks, again after 10 min to 24 h, for about four days; then
+  "did not answer". A wrong or unanswered number is a message to the owner and stands under "Needs you" of the Monday report until somebody pressed
+  "I have looked at it". This covers acceptance on the portal and orders staff create.
+- **No price, VAT rate or status changes.** Today's rule (`vatTreatment`: 0 % with a number of another member state) does not look at the result.
+- **Purchase order:** for customers whom staff allowed on the request page. **"Paid" is recorded nowhere**, so it cannot be read; the card shows
+  the number of earlier orders and a person decides. `quote_accept` checks flag, customer, term, number and file again and writes the
+  terms in the batch of the order. A repeat with the same terms gives the same order, with others a refusal.
+- **Number:** 40 characters, letters, digits, spaces and `. / _ # -`. **File:** PDF or picture by content, 10 MB, five per request, private; staff and that
+  customer only, always a download; deleted after 7 days when no order uses it. Partners see none of it.
+- **Where it shows:** card on request and order, order confirmation (14 languages), order PDF of the dashboard. There is no invoice generator
+  here: whoever writes the invoice takes number and term from the order. The two staff pages ask the function with the flags off as well. "Create Order" by staff has no field for a PO number.
+- **Kept:** result, date and consultation number with the order; name and address of the register 30 days, for staff only.
+- **Migrations:** three (five new tables, two flags). **Deploy:** pending; ops first (migrations, function, acceptance), then site.
+- **Checked:** the real service with the public number of one large company, the documented test service and the status page (28 areas,
+  no GB); every error code with a stand-in; chromium at 390 and 1280 px with a stubbed backend: [portal](screenshots/wp-8-2-portal-390.png),
+  [staff](screenshots/wp-8-2-staff-390.png).
+- **Not checked:** the table of forms on the Commission's page (it needs a browser; the forms are the known ones), the service from a
+  deployed Worker, a real order mail, translations by native speakers. The Commission publishes no numeric limits.
+- **Known:** in Hungarian the quote page is 4 px too wide at 390 px, with the flags off as well.
+- **Tests changed on purpose:** lists and counts of flags, tables, functions, RPCs and flag revisions.
+- **Owner:** `OWNER-TASKS.md` C32; privacy text in `drafts/privacy-vat-check.md`.
 
 ### WP 4.5 landed after WP 10.1 and WP 7.3
 

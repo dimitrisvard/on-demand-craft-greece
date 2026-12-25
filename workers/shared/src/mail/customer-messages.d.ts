@@ -37,7 +37,7 @@ export interface CustomerCatalogue {
     button: string; thanks_title: string; thanks: string; already: string; invalid_title: string; invalid: string; retry: string;
   };
   order: { number: string; parts: string; account: string; questions: string };
-  order_confirmed: { subject: string; intro: string };
+  order_confirmed: { subject: string; intro: string; purchase_order: string; purchase_terms: string };
   order_in_production: { subject: string; intro: string; photo: string };
   order_shipped: { subject: string; intro: string; carrier: string; tracking: string };
   order_delivered: { subject: string; intro: string; problem: string };

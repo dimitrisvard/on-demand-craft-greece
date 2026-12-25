@@ -2285,5 +2285,19 @@
   "mh_qdoc_material_certificate": "Materiaalitoimittajan asiakirja materiaalista",
   "mh_qdoc_certificate_of_conformance": "Vakuutus siitä, että osat vastaavat tilausta",
   "mh_qdoc_first_article_inspection": "Ensimmäisen osan tarkastusraportti",
-  "mh_qdoc_scope": "Koko tilaukselle"
+  "mh_qdoc_scope": "Koko tilaukselle",
+  "mh_portal_po_title": "Maksa laskulla ostotilaustamme vastaan",
+  "mh_portal_po_note": "Maksettava {{days}} päivän kuluessa laskun päiväyksestä.",
+  "mh_portal_po_number": "Ostotilauksenne numero",
+  "mh_portal_po_number_error": "Kirjoita ostotilauksen numero: enintään 40 merkkiä, vain kirjaimia, numeroita, välilyöntejä ja . / _ # -",
+  "mh_portal_po_file": "Ostotilaus tiedostona",
+  "mh_portal_po_file_hint": "PDF tai kuva, enintään 10 Mt",
+  "mh_portal_po_file_remove": "Poista tiedosto",
+  "mh_portal_po_file_uploading": "Tiedostoa ladataan",
+  "mh_portal_po_file_error": "Tiedostoa ei voitu tallentaa. Käytä PDF-tiedostoa tai kuvaa, enintään 10 Mt, tai hyväksy ilman tiedostoa.",
+  "mh_portal_vat_check": "Emme voineet vahvistaa ALV-tunnustasi EU:n rekisteristä (VIES). Tarkista se. Jos se on oikein, hyväksy uudelleen: tilauksesi etenee ja me selvitämme tunnuksen.",
+  "mh_portal_err_po_other": "Tarjous on jo hyväksytty toisilla maksuehdoilla. Löydät tilauksen kohdasta Tilaukset.",
+  "mh_portal_err_po_changed": "Maksuehdot ovat muuttuneet. Tarkista ne ja hyväksy uudelleen.",
+  "mh_portal_err_po_off": "Maksu ostotilausta vastaan ei ole enää käytettävissä täällä. Voit hyväksyä ilman sitä.",
+  "mh_portal_err_po_file": "Ostotilauksen tiedostoa ei enää ole. Poista se ja lataa se uudelleen."
 }

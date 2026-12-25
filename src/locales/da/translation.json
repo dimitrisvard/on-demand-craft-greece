@@ -2285,5 +2285,19 @@
   "mh_qdoc_material_certificate": "Materialedokument fra materialeleverandøren",
   "mh_qdoc_certificate_of_conformance": "Erklæring om, at emnerne svarer til ordren",
   "mh_qdoc_first_article_inspection": "Kontrolrapport for det første emne",
-  "mh_qdoc_scope": "For hele ordren"
+  "mh_qdoc_scope": "For hele ordren",
+  "mh_portal_po_title": "Betal på faktura mod vores indkøbsordre",
+  "mh_portal_po_note": "Betales senest {{days}} dage efter fakturadatoen.",
+  "mh_portal_po_number": "Jeres indkøbsordrenummer",
+  "mh_portal_po_number_error": "Skriv nummeret på jeres indkøbsordre: højst 40 tegn, kun bogstaver, tal, mellemrum og . / _ # -",
+  "mh_portal_po_file": "Indkøbsordre som fil",
+  "mh_portal_po_file_hint": "PDF eller billede, højst 10 MB",
+  "mh_portal_po_file_remove": "Fjern filen",
+  "mh_portal_po_file_uploading": "Filen uploades",
+  "mh_portal_po_file_error": "Filen kunne ikke gemmes. Brug en PDF eller et billede på højst 10 MB, eller acceptér uden fil.",
+  "mh_portal_vat_check": "Vi kunne ikke bekræfte dit momsnummer i EU-registeret (VIES). Kontrollér det. Hvis det er rigtigt, så acceptér igen: Din ordre går videre, og vi undersøger nummeret.",
+  "mh_portal_err_po_other": "Tilbuddet er allerede accepteret med andre betalingsbetingelser. Du finder ordren under Ordrer.",
+  "mh_portal_err_po_changed": "Betalingsbetingelserne er ændret. Kontrollér dem, og acceptér igen.",
+  "mh_portal_err_po_off": "Betaling mod indkøbsordre er ikke længere mulig her. Du kan acceptere uden.",
+  "mh_portal_err_po_file": "Filen med indkøbsordren findes ikke længere. Fjern den, og upload den igen."
 }

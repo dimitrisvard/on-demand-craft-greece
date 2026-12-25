@@ -135,6 +135,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Your order {number} is confirmed',
       intro: 'Thank you for your order. We have confirmed it under the number {number}.',
+      purchase_order: 'Your purchase order: {po}',
+      purchase_terms: 'Payment: by invoice, within {days} days',
     },
     order_in_production: {
       subject: 'Your order {number} is in production',
@@ -326,6 +328,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Vaše objednávka {number} je potvrzena',
       intro: 'Děkujeme za objednávku. Potvrdili jsme ji pod číslem {number}.',
+      purchase_order: 'Vaše číslo objednávky: {po}',
+      purchase_terms: 'Platba: na fakturu, splatnost {days} dní',
     },
     order_in_production: {
       subject: 'Vaše objednávka {number} je ve výrobě',
@@ -517,6 +521,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Din ordre {number} er bekræftet',
       intro: 'Tak for din ordre. Vi har bekræftet den under nummer {number}.',
+      purchase_order: 'Din indkøbsordre: {po}',
+      purchase_terms: 'Betaling: på faktura, senest {days} dage efter fakturadato',
     },
     order_in_production: {
       subject: 'Din ordre {number} er i produktion',
@@ -708,6 +714,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Ihr Auftrag {number} ist bestätigt',
       intro: 'Vielen Dank für Ihren Auftrag. Wir haben ihn unter der Nummer {number} bestätigt.',
+      purchase_order: 'Ihre Bestellnummer: {po}',
+      purchase_terms: 'Zahlung: auf Rechnung, innerhalb von {days} Tagen',
     },
     order_in_production: {
       subject: 'Ihr Auftrag {number} ist in Produktion',
@@ -899,6 +907,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Su pedido {number} está confirmado',
       intro: 'Gracias por su pedido. Lo hemos confirmado con el número {number}.',
+      purchase_order: 'Su orden de compra: {po}',
+      purchase_terms: 'Pago: con factura, en un plazo de {days} días',
     },
     order_in_production: {
       subject: 'Su pedido {number} está en producción',
@@ -1090,6 +1100,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Tilauksesi {number} on vahvistettu',
       intro: 'Kiitos tilauksestasi. Olemme vahvistaneet sen numerolla {number}.',
+      purchase_order: 'Ostotilauksesi numero: {po}',
+      purchase_terms: 'Maksu: laskulla, maksuaika {days} päivää',
     },
     order_in_production: {
       subject: 'Tilauksesi {number} on tuotannossa',
@@ -1281,6 +1293,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Votre commande {number} est confirmée',
       intro: "Merci pour votre commande. Nous l'avons confirmée sous le numéro {number}.",
+      purchase_order: 'Votre bon de commande : {po}',
+      purchase_terms: 'Paiement : sur facture, sous {days} jours',
     },
     order_in_production: {
       subject: 'Votre commande {number} est en production',
@@ -1472,6 +1486,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Visszaigazoltuk a(z) {number} számú rendelését',
       intro: 'Köszönjük a rendelését. A(z) {number} számon visszaigazoltuk.',
+      purchase_order: 'Az Ön megrendelésszáma: {po}',
+      purchase_terms: 'Fizetés: számla alapján, {days} napon belül',
     },
     order_in_production: {
       subject: 'Megkezdtük a(z) {number} számú rendelés gyártását',
@@ -1663,6 +1679,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Il Suo ordine {number} è confermato',
       intro: 'Grazie per il Suo ordine. Lo abbiamo confermato con il numero {number}.',
+      purchase_order: 'Il Suo ordine di acquisto: {po}',
+      purchase_terms: 'Pagamento: su fattura, entro {days} giorni',
     },
     order_in_production: {
       subject: 'Il Suo ordine {number} è in produzione',
@@ -1854,6 +1872,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Ordren din {number} er bekreftet',
       intro: 'Takk for ordren. Vi har bekreftet den med nummer {number}.',
+      purchase_order: 'Din innkjøpsordre: {po}',
+      purchase_terms: 'Betaling: på faktura, innen {days} dager',
     },
     order_in_production: {
       subject: 'Ordren din {number} er i produksjon',
@@ -2045,6 +2065,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Uw bestelling {number} is bevestigd',
       intro: 'Bedankt voor uw bestelling. We hebben deze bevestigd onder nummer {number}.',
+      purchase_order: 'Uw inkoopordernummer: {po}',
+      purchase_terms: 'Betaling: op factuur, binnen {days} dagen',
     },
     order_in_production: {
       subject: 'Uw bestelling {number} is in productie',
@@ -2236,6 +2258,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Zamówienie {number} zostało potwierdzone',
       intro: 'Dziękujemy za zamówienie. Potwierdziliśmy je pod numerem {number}.',
+      purchase_order: 'Państwa numer zamówienia: {po}',
+      purchase_terms: 'Płatność: na podstawie faktury, w ciągu {days} dni',
     },
     order_in_production: {
       subject: 'Zamówienie {number} jest w produkcji',
@@ -2427,6 +2451,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'A sua encomenda {number} está confirmada',
       intro: 'Obrigado pela sua encomenda. Confirmámo-la com o número {number}.',
+      purchase_order: 'A sua ordem de compra: {po}',
+      purchase_terms: 'Pagamento: por fatura, no prazo de {days} dias',
     },
     order_in_production: {
       subject: 'A sua encomenda {number} está em produção',
@@ -2618,6 +2644,8 @@ export const CUSTOMER_MESSAGES = Object.freeze({
     order_confirmed: {
       subject: 'Din order {number} är bekräftad',
       intro: 'Tack för din order. Vi har bekräftat den med nummer {number}.',
+      purchase_order: 'Ditt inköpsordernummer: {po}',
+      purchase_terms: 'Betalning: mot faktura, inom {days} dagar',
     },
     order_in_production: {
       subject: 'Din order {number} är i produktion',

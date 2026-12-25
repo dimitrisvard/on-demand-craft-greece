@@ -2285,5 +2285,19 @@
   "mh_qdoc_material_certificate": "Az anyagbeszállító anyagdokumentuma",
   "mh_qdoc_certificate_of_conformance": "Nyilatkozat arról, hogy az alkatrészek megfelelnek a megrendelésnek",
   "mh_qdoc_first_article_inspection": "Az első darab ellenőrzési jegyzőkönyve",
-  "mh_qdoc_scope": "A teljes megrendeléshez"
+  "mh_qdoc_scope": "A teljes megrendeléshez",
+  "mh_portal_po_title": "Fizetés számlára, a saját megrendelésünk alapján",
+  "mh_portal_po_note": "Fizetendő a számla keltétől számított {{days}} napon belül.",
+  "mh_portal_po_number": "Az Ön megrendelésszáma",
+  "mh_portal_po_number_error": "Adja meg a megrendelése számát: legfeljebb 40 karakter, csak betűk, számjegyek, szóközök és . / _ # -",
+  "mh_portal_po_file": "Megrendelés fájlként",
+  "mh_portal_po_file_hint": "PDF vagy kép, legfeljebb 10 MB",
+  "mh_portal_po_file_remove": "Fájl eltávolítása",
+  "mh_portal_po_file_uploading": "A fájl feltöltése folyamatban van",
+  "mh_portal_po_file_error": "Ezt a fájlt nem sikerült tárolni. Használjon legfeljebb 10 MB-os PDF-et vagy képet, vagy fogadja el fájl nélkül.",
+  "mh_portal_vat_check": "Nem tudtuk megerősíteni a közösségi adószámát az EU nyilvántartásában (VIES). Kérjük, ellenőrizze. Ha helyes, fogadja el újra: a rendelése folytatódik, mi pedig utánanézünk a számnak.",
+  "mh_portal_err_po_other": "Ezt az ajánlatot már más fizetési feltételekkel elfogadták. A rendelést a Rendelések alatt találja.",
+  "mh_portal_err_po_changed": "A fizetési feltételek megváltoztak. Kérjük, ellenőrizze őket, és fogadja el újra.",
+  "mh_portal_err_po_off": "A megrendelés alapján történő fizetés itt már nem érhető el. Enélkül is elfogadhatja.",
+  "mh_portal_err_po_file": "A megrendelés fájlja már nem érhető el. Távolítsa el, és töltse fel újra."
 }

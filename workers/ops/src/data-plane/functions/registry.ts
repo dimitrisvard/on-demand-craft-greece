@@ -18,6 +18,7 @@ import { fixArticleLinks, generateDailyArticle, generateSitemap, saveArticle, tr
 import { leadsApi } from './leads';
 import { orderReview } from './order-review';
 import { orderUpdates } from './order-updates';
+import { purchaseTerms } from './purchase-terms';
 import { createPartnerAuthUser, updatePartnerPassword } from './partner-auth';
 import { sendUserEmail } from './send-user-email';
 import { postToSocialMedia } from './social';
@@ -48,7 +49,7 @@ export interface FnContext {
 export type FnHandler = (request: Request, rest: string, fc: FnContext) => Promise<Response>;
 
 /** The 17 routed names of §4.11, plus save-article (SEO work order 2026-12-15) and order-updates and
- * order-review (roadmap WP 4.4 and 7.5; 404 like an unknown name while agent.order_updates is off, except that
+ * order-review, and purchase-terms of WP 8.2 (roadmap WP 4.4 and 7.5; 404 like an unknown name while agent.order_updates is off, except that
  * order-updates tells signed-in staff and partners that it is off); the 17 dropped names answer 404. */
 export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'create-partner-auth-user': createPartnerAuthUser,
@@ -62,6 +63,7 @@ export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
   'order-review': orderReview,
   'order-updates': orderUpdates,
   'post-to-social-media': postToSocialMedia,
+  'purchase-terms': purchaseTerms,
   'reddit-collector': redditCollector,
   'save-article': saveArticle,
   'send-campaign': sendCampaign,

@@ -1701,5 +1701,19 @@
   "mh_qdoc_material_certificate": "Material document from the material supplier",
   "mh_qdoc_certificate_of_conformance": "Declaration that the parts match the order",
   "mh_qdoc_first_article_inspection": "First-part inspection report",
-  "mh_qdoc_scope": "For the whole order"
+  "mh_qdoc_scope": "For the whole order",
+  "mh_portal_po_title": "Pay by invoice against our purchase order",
+  "mh_portal_po_note": "Payable within {{days}} days of the invoice.",
+  "mh_portal_po_number": "Your purchase order number",
+  "mh_portal_po_number_error": "Enter the number of your purchase order: at most 40 characters, only letters, digits, spaces and . / _ # -",
+  "mh_portal_po_file": "Purchase order as a file",
+  "mh_portal_po_file_hint": "PDF or picture, at most 10 MB",
+  "mh_portal_po_file_remove": "Remove file",
+  "mh_portal_po_file_uploading": "The file is being uploaded",
+  "mh_portal_po_file_error": "This file could not be stored. Use a PDF or a picture of at most 10 MB, or accept without it.",
+  "mh_portal_vat_check": "We could not confirm your VAT number in the EU register (VIES). Please check it. If it is correct, accept again: your order goes ahead and we look into the number.",
+  "mh_portal_err_po_other": "This quote is already accepted with other payment terms. You find the order under Orders.",
+  "mh_portal_err_po_changed": "The payment terms have changed. Please check them and accept again.",
+  "mh_portal_err_po_off": "Payment against a purchase order is no longer available here. You can accept without it.",
+  "mh_portal_err_po_file": "Your purchase order file is no longer there. Remove it and upload it again."
 }
