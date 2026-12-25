@@ -30,13 +30,13 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 23 | WP 4.5 Quality documents as quote options | done, switched off; waits for the owner (D-9, C31) | |
-| 24 | WP 10.1 Free drawing check | built, reading quality not measured (C29) | |
+| 24 | WP 10.1 Free drawing check | built, reading quality not measured (C29) | 25 Dec, ops `7bfb4726` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
 | 28 | WP 6.2 Daily prospecting shortlist | done, needs owner test | 25 Dec, ops `db3562bd` |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
-| 34 | WP 7.3 Article-to-social drafts | done, needs owner test | |
+| 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 
@@ -453,7 +453,7 @@ What holds only together:
   only for the PDF is no consent and is deleted after one day, so 6.2 does not know it either.
 - **`articles.published_at`** is set in the one save path of 6.1 (`content/article-store.ts` is called with it); a stored draft counts from then.
 - **Times (UTC):** social drafts 10:20; no other daily job starts then. **Owner steps** are C29 and C30.
-- **Migrations** follow those of WP 6.2. **Deploy:** pending; ops first, then site.
+- **Migrations** follow those of WP 6.2. **Deploy:** 25 Dec, ops `7bfb4726`, site `48c2c90d-065d-47ff-9076-5a2a8ad3d039`; ops first, then site.
 
 ### WP 10.1 Free drawing check
 
@@ -479,7 +479,7 @@ What holds only together:
 - **Not checked:** a real model answer, workerd with real R2, a real phone, the 13 translations by native speakers.
 - **Sources read 25 Dec 2026:** page and picture limits of the AI service; the rule for small inside radii (Sandvik Coromant). Each rule names its source.
 - **Double opt-in:** the box stores a consent like the one of the quote form; the confirming mail comes with the newsletter (WP 5.3).
-- **Flag:** `site.drawing_check` off. **Migrations:** two (tables, flag row). **Deploy:** pending; ops first, then site.
+- **Flag:** `site.drawing_check` off. **Migrations:** two (tables, flag row). **Deploy:** 25 Dec, ops `7bfb4726`, site `48c2c90d-065d-47ff-9076-5a2a8ad3d039`; ops first, then site.
 - **Tests changed on purpose:** counts of tables, flags and RPCs; the page flags are read with one more name in the same KV read.
 - **Owner:** `OWNER-TASKS.md` C29; privacy text `drafts/privacy-drawing-check.md`.
 
@@ -506,7 +506,7 @@ What holds only together:
 - **Checked:** end-to-end tests with a mocked model and mocked platforms. **Not checked:** a live model answer (how often the checks refuse a
   usable text), a real post, the platform documentation beyond reading it (LinkedIn 202611, Facebook Graph v27.0).
 - **Tests changed on purpose:** lists of tables, flags, revisions, jobs and senders.
-- **Flags:** `agent.social_drafts` (new, off; `per_week` 7). **Migrations:** two, `social_stories` (with `articles.published_at`) and `social_drafts_flag`. **Deploy:** pending; ops
+- **Flags:** `agent.social_drafts` (new, off; `per_week` 7). **Migrations:** two, `social_stories` (with `articles.published_at`) and `social_drafts_flag`. **Deploy:** 25 Dec, ops `7bfb4726`, site `48c2c90d-065d-47ff-9076-5a2a8ad3d039`; ops
   only, the site is unchanged. **Owner:** `OWNER-TASKS.md` C30.
 
 ### WP 6.2 landed after WP 10.4

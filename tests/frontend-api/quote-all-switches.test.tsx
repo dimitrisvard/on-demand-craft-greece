@@ -22,7 +22,17 @@ import { resetSiteFlags } from '@/lib/siteFlags';
 const ON = { 'quote.no_account': { marketing_box: true }, 'quote.nda': { confidential_line: false }, 'quote.sketch_upload': {}, 'quote.quality_docs': { documents: ['dimensional_report', 'material_certificate'] } };
 const NDA_ID = 'e6000000-0000-4000-8000-000000000001';
 const TOKEN = 'T'.repeat(43);
+// jsdom has none; the form scrolls to a field with an error.
+Element.prototype.scrollIntoView ??= () => undefined;
 const wait = async (ms: number) => { await act(async () => { await new Promise((r) => setTimeout(r, ms)); }); };
+
+const choose = async (el: HTMLSelectElement) => {
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(el, [...el.options].map((o) => o.value).find((v) => v !== '')!);
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await wait(20);
+};
 
 /** Fills the form through its three steps; answers the text of each step. */
 async function walk(on: boolean): Promise<string[]> {
@@ -44,7 +54,14 @@ async function walk(on: boolean): Promise<string[]> {
   const press = async (label: string) => { const b = [...m.container.querySelectorAll('button')].find((x) => x.textContent?.includes(label)); expect(b, label).toBeTruthy(); await act(async () => b!.click()); };
   await until(() => text().includes('checked.pdf') && (!on || !window.location.search.includes('calc')));
   const steps = [text()];
-  await press('Continue to delivery and contact');
+  // The part of the drawing has no process and material yet; the grade appears with the material.
+  for (let i = 0; i < 4 && !text().includes('Anything else we should know?'); i++) {
+    for (const field of ['process', 'material', 'materialSubtype']) {
+      for (const el of m.container.querySelectorAll<HTMLSelectElement>(`select[name$=".${field}"]`)) if (el.value === '') await choose(el);
+    }
+    await press('Continue to delivery and contact');
+    await wait(100);
+  }
   await until(() => text().includes('Anything else we should know?'));
   steps.push(text());
   await press('Continue to check and send');
