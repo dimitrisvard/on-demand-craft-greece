@@ -6,7 +6,7 @@
     "h1": "Formulário para fornecedores",
     "lead": "Fabrica peças e quer apresentar-nos a sua empresa? Diga-nos aqui o que a sua oficina sabe fazer.",
     "note": "Uma pessoa lê o seu pedido e responde por e-mail se for adequado. Não recebe nenhum e-mail automático. Um pedido não é uma promessa de encomendas para nenhuma das partes.",
-    "once": "Guardamos um pedido por empresa. Se já nos escreveu, conta o primeiro.",
+    "once": "Guardamos um pedido por endereço de e-mail. Se já nos escreveu com o mesmo endereço, conta o primeiro.",
     "privacy": "Usamos os seus dados apenas para analisar o seu pedido. São apagados 12 meses após a nossa decisão, ou 12 meses após a chegada se não tivermos decidido.",
     "companyTitle": "A sua empresa",
     "workTitle": "O que faz",

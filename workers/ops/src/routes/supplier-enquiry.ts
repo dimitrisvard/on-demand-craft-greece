@@ -1,7 +1,7 @@
 // POST /api/supplier-enquiry in microns-ops (roadmap WP 9.5). The site (workers/site/src/api/supplier-enquiry.ts) has
 // checked origin, burst limit, Turnstile, size and the honeypot, and sends the visitor's keyed address hash in call.chat.
 //
-//   200 {ok: true}                        stored, or the company was already there: the answer is the same, so nobody
+//   200 {ok: true}                        stored, or the address was already there: the answer is the same, so nobody
 //                                         learns from it who is in our lists
 //   422 {error: 'invalid', fields}        fields that are missing or wrong
 //   429 {error: 'visitor_limit' | 'day_limit'} | 503 {error: 'unavailable'}

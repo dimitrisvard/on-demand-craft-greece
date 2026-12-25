@@ -133,16 +133,17 @@ it('the footer has the link only while the form is on', async () => {
 describe('the review screen', () => {
   const item: SupplierItem = {
     id: '70000000-0000-4000-8000-000000000001', state: 'new', company: '<b>Muster</b>', contact: 'Ada', email: 'ada@muster.example', phone: null, country: 'Germany', language: 'de', website: 'https://muster.example',
-    processes: ['turning'], materials: [], machine_sizes: null, capacity: null, certificates_claimed: 'ISO 9001', message: 'Hello', created_at: '2026-12-20T10:00:00+00:00', decided_at: null,
+    processes: ['turning'], materials: [], machine_sizes: null, capacity: null, certificates_claimed: 'ISO 9001', message: 'Hello', created_at: '2026-12-20T10:00:00+00:00', decided_at: null, same: [], same_count: 0,
   };
   let state: SupplierItem['state'];
   let refuse: string | null;
+  let twins: Partial<SupplierItem> = {};
   async function open(first: SupplierItem['state']) {
     state = first;
     refuse = null;
     posts = [];
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-      if ((init.method ?? 'GET') === 'GET') return new Response(JSON.stringify({ v: 1, enabled: true, items: [{ ...item, state }], more: false }));
+      if ((init.method ?? 'GET') === 'GET') return new Response(JSON.stringify({ v: 1, enabled: true, items: [{ ...item, ...twins, state }], more: false }));
       const body = JSON.parse(String(init.body)) as Record<string, unknown>;
       posts.push({ url, body });
       if (refuse) return new Response(JSON.stringify({ error: refuse }), { status: 409 });
@@ -161,6 +162,18 @@ describe('the review screen', () => {
     expect(c.querySelector('b')).toBeNull();
     expect(c.textContent).toContain('Certificates: claimed, not checked');
     expect(button('Make partner')).toBeUndefined();
+  });
+
+  it('marks a possible duplicate and refuses nothing', async () => {
+    expect((await open('new')).textContent).not.toContain('Possible duplicate');
+    await mounted?.unmount();
+    twins = { same: [{ company: '<i>Rival</i>', partner: true, domain: 'muster.example' }], same_count: 3 };
+    const c = await open('new');
+    twins = {};
+    expect(c.textContent).toContain('Possible duplicate');
+    expect(c.textContent).toContain('<i>Rival</i> (partner, same domain muster.example)');
+    expect(c.textContent).toContain('and 2 more');
+    expect(button('Accept')).toBeDefined();
   });
 
   it('accept, then the second step: a password and a confirmation are needed, then the login is made', async () => {

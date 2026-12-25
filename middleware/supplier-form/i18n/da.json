@@ -6,7 +6,7 @@
     "h1": "Formular til leverandører",
     "lead": "Fremstiller du emner, og vil du præsentere din virksomhed for os? Fortæl her, hvad jeres værksted kan.",
     "note": "Et menneske læser din henvendelse og svarer på e-mail, hvis den passer. Du får ingen e-mail fra systemet. En henvendelse er ikke et løfte om ordrer for nogen af parterne.",
-    "once": "Vi gemmer én henvendelse pr. virksomhed. Har du allerede skrevet til os, gælder den første.",
+    "once": "Vi gemmer én henvendelse pr. e-mailadresse. Har du allerede skrevet til os med samme adresse, gælder den første.",
     "privacy": "Vi bruger kun dine oplysninger til at vurdere henvendelsen. De slettes 12 måneder efter vores beslutning, eller 12 måneder efter modtagelsen, hvis vi ikke har besluttet os.",
     "companyTitle": "Din virksomhed",
     "workTitle": "Hvad I laver",

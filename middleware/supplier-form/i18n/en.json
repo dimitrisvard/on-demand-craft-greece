@@ -6,7 +6,7 @@
     "h1": "Supplier enquiry",
     "lead": "Do you make parts and want to introduce your company to us? Tell us here what your workshop can do.",
     "note": "A person reads your enquiry and answers by e-mail if it fits. You get no automatic e-mail. An enquiry is no promise of orders, for either side.",
-    "once": "We keep one enquiry per company. If you have already written to us, the first one counts.",
+    "once": "We keep one enquiry per e-mail address. If you have already written to us from it, the first one counts.",
     "privacy": "We use your details only to look at your enquiry. They are deleted 12 months after our decision, or 12 months after they arrived if we have not decided.",
     "companyTitle": "Your company",
     "workTitle": "What you do",

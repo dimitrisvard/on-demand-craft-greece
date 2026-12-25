@@ -407,7 +407,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   3. Send one enquiry from the page. No mail comes back; the page says that a person answers. The first enquiry of a day is announced to you, the weekly
      report counts them all.
   4. Suppliers → **Enquiries from the website**: read it, accept or reject it. The system never writes to the company: write from your own mailbox. Nobody
-     has checked the e-mail address or the certificates.
+     has checked the e-mail address or the certificates. "Possible duplicate" means that a partner or another enquiry has the same domain: find out which one is real.
   5. An accepted company is still no partner. After you have been in touch, **Make partner** asks for the details and a password. Only then can it get orders
      and cost requests. Delete your test enquiry afterwards.
 

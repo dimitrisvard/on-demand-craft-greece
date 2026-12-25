@@ -1,7 +1,8 @@
 // /functions/v1/supplier-enquiries (roadmap WP 9.5): what staff read and decide about the supplier enquiries of the
 // website. Staff only.
 //
-//   GET                          SupplierList (shared/src/business/supplier-enquiry.ts): undecided first, then the newest
+//   GET                          SupplierList (shared/src/business/supplier-enquiry.ts): undecided first, then the newest;
+//                                each with the partners and enquiries that share its company domain (supplier-same.ts)
 //   POST {id, action, partner?}
 //     accept | reject            the first decision; it can be changed while the company is no partner
 //     make_partner               the second decision, for an accepted enquiry only: `partner` holds the fields staff
@@ -15,7 +16,8 @@
 //   - Works while the flag is off, so that enquiries can still be read, decided and deleted.
 //   - Log lines: action, outcome and the id of the enquiry.
 
-import { newPartner, SUPPLIER_FLAG, type SupplierItem, type SupplierList, type SupplierState } from '../../../../shared/src/business/supplier-enquiry';
+import { newPartner, SAME_SHOWN, SUPPLIER_FLAG, type SupplierItem, type SupplierList, type SupplierState } from '../../../../shared/src/business/supplier-enquiry';
+import { sameCompany } from '../../../../shared/src/business/supplier-same';
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { readFlag } from '../../agents/flags';
@@ -30,10 +32,14 @@ const refuse = (status: number, error: string): Response => answer(status, { err
 /** More are not shown; the oldest decided ones are left out first. */
 export const ENQUIRIES_SHOWN = 200;
 
-const LIST = `SELECT a."id", a."state", p."company_name", p."contact_name", p."email", p."phone", p."country", a."language", a."website", a."processes", a."materials",
+const LIST = `SELECT a."id", a."partner_id", a."state", p."company_name", p."contact_name", p."email", p."phone", p."country", a."language", a."website", a."processes", a."materials",
   a."machine_sizes", a."capacity", a."certificates_claimed", a."message", a."created_at", a."decided_at"
   FROM "supplier_applications" a JOIN "production_partners" p ON p."id" = a."partner_id"
   ORDER BY CASE a."state" WHEN 'new' THEN 0 WHEN 'accepted' THEN 1 ELSE 2 END, a."created_at" DESC, a."id" LIMIT ?`;
+
+/** Every company of the table, to find the ones that may be the same. */
+const COMPANIES = `SELECT p."id", p."company_name", p."email", p."status", a."website" FROM "production_partners" p
+  LEFT JOIN "supplier_applications" a ON a."partner_id" = p."id" ORDER BY p."created_at" DESC, p."id"`;
 
 const text = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 function words(v: unknown): string[] {
@@ -46,11 +52,15 @@ function words(v: unknown): string[] {
 }
 
 async function list(fc: FnContext): Promise<SupplierList> {
-  const [{ enabled }, { rows }] = await Promise.all([readFlag(fc.env, SUPPLIER_FLAG), fc.driver.all({ sql: LIST, params: [ENQUIRIES_SHOWN + 1] })]);
+  const [{ enabled }, { rows }, companies] = await Promise.all([
+    readFlag(fc.env, SUPPLIER_FLAG), fc.driver.all({ sql: LIST, params: [ENQUIRIES_SHOWN + 1] }), fc.driver.all({ sql: COMPANIES, params: [] }),
+  ]);
+  const same = sameCompany(companies.rows.map((r) => ({ id: String(r.id), company: String(r.company_name), email: String(r.email), website: text(r.website), partner: r.status === 'partner' })), new Set(rows.map((r) => String(r.partner_id))));
   const items = rows.slice(0, ENQUIRIES_SHOWN).map((r): SupplierItem => ({
     id: String(r.id), state: r.state as SupplierState, company: String(r.company_name), contact: String(r.contact_name), email: String(r.email), phone: text(r.phone), country: text(r.country),
     language: String(r.language), website: text(r.website), processes: words(r.processes), materials: words(r.materials), machine_sizes: text(r.machine_sizes), capacity: text(r.capacity),
     certificates_claimed: text(r.certificates_claimed), message: text(r.message), created_at: String(r.created_at), decided_at: text(r.decided_at),
+    same: (same.get(String(r.partner_id)) ?? []).slice(0, SAME_SHOWN), same_count: same.get(String(r.partner_id))?.length ?? 0,
   }));
   return { v: 1, enabled, items, more: rows.length > ENQUIRIES_SHOWN };
 }

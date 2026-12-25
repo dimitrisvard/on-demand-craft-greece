@@ -478,8 +478,9 @@ What visitors can see without a switch; newest last.
   as every page does and never "partner" (D-2); no promise of orders, no conditions. Only on our own host, not on a tenant's domain.
 - **Flag** `site.supplier_form`, off: page 404 in every language, other pages the same byte for byte, `POST /api/supplier-enquiry` as an unknown address. After a failed
   read of the flag the page answers 503. Limits in its value: 3 a day per visitor, 50 a day in total.
-- **Endpoint:** origin, burst limit, Turnstile, 16 KB, honeypot, fields. A company we know (address, or domain unless a free mailbox) changes nothing and gets
-  the answer of a new one. **No confirmation mail:** the address is not proven, and we must not write to strangers. At most one message a day to the owner, without
+- **Endpoint:** origin, burst limit, Turnstile, 16 KB, honeypot, fields. An e-mail address we know (partner or applicant) changes nothing
+  and gets the answer of a new one. A known domain or website keeps nobody out, because nobody has checked it: staff see "Possible duplicate" with the names
+  (`business/supplier-same.ts`; social networks and website builders name no company). **No confirmation mail:** the address is not proven, and we must not write to strangers. At most one message a day to the owner, without
   content, sent after the answer. No file upload.
 - **An applicant is no partner:** see "Partners and applicants" in the Map; each path has a test.
 - **Review** under Suppliers → Enquiries from the website, staff only: accept, reject, delete, and "Make partner" as a second step with the fields and password of "Add

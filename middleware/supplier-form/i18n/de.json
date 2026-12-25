@@ -6,7 +6,7 @@
     "h1": "Anfrage für Lieferanten",
     "lead": "Sie fertigen Teile und möchten uns Ihr Unternehmen vorstellen? Schreiben Sie uns hier, was Ihre Werkstatt kann.",
     "note": "Ein Mensch liest Ihre Anfrage und antwortet per E-Mail, wenn sie passt. Unser System schickt Ihnen keine E-Mail. Eine Anfrage ist für keine Seite eine Zusage von Aufträgen.",
-    "once": "Wir bewahren eine Anfrage pro Unternehmen auf. Haben Sie uns schon geschrieben, zählt die erste.",
+    "once": "Wir bewahren eine Anfrage pro E-Mail-Adresse auf. Haben Sie uns von dort schon geschrieben, zählt die erste.",
     "privacy": "Wir verwenden Ihre Angaben nur, um Ihre Anfrage zu prüfen. Sie werden 12 Monate nach unserer Entscheidung gelöscht, ohne Entscheidung 12 Monate nach dem Eingang.",
     "companyTitle": "Ihr Unternehmen",
     "workTitle": "Was Sie machen",

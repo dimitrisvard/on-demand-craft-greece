@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0373_supplier_applications+2041542cf374',
+  version: '0373_supplier_applications+a65264334476',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2765,7 +2765,6 @@ export const SCHEMA: SchemaMeta = {
         { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'new\'', json: 'new' } },
         { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'website', kind: 'text', pgType: 'text', nullable: true, default: null },
-        { name: 'domain', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'processes', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
         { name: 'materials', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
         { name: 'machine_sizes', kind: 'text', pgType: 'text', nullable: true, default: null },

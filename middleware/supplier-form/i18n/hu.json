@@ -6,7 +6,7 @@
     "h1": "Űrlap beszállítóknak",
     "lead": "Alkatrészeket gyártanak, és bemutatnák nekünk a cégüket? Írják meg itt, mire képes a műhelyük.",
     "note": "A megkeresést ember olvassa el, és e-mailben válaszol, ha megfelel nekünk. A rendszer nem küld e-mailt. A megkeresés egyik félnek sem jelent ígéretet megrendelésre.",
-    "once": "Cégenként egy megkeresést őrzünk meg. Ha már írtak nekünk, az első számít.",
+    "once": "E-mail-címenként egy megkeresést őrzünk meg. Ha erről a címről már írtak nekünk, az első számít.",
     "privacy": "Az adatokat csak a megkeresés elbírálásához használjuk. A döntésünk után 12 hónappal töröljük őket, döntés nélkül pedig 12 hónappal a beérkezés után.",
     "companyTitle": "A cégük",
     "workTitle": "Mivel foglalkoznak",

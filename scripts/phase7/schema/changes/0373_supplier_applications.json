@@ -25,7 +25,7 @@
         "source": "docs/roadmap/PLAN.md WP 9.5",
         "notes": [
           "What a company wrote in the supplier enquiry form of the website, one row per enquiry (rpc supplier_apply). The company, contact and address are the row of production_partners (partner_id), which has status 'applicant' until staff make it a partner (rpc supplier_make_partner).",
-          "state: new, accepted, rejected or partner. domain: company domain of the e-mail address or the website, null for a free mailbox. certificates_claimed: what the company says about itself, never checked and never shown outside the review screen. Every text is untrusted.",
+          "state: new, accepted, rejected or partner. certificates_claimed: what the company says about itself, never checked and never shown outside the review screen. Every text is untrusted.",
           "Deleted 12 months after the decision, or after it arrived when nobody decided (rpc supplier_cleanup)."
         ],
         "columns": [
@@ -55,12 +55,6 @@
           },
           {
             "name": "website",
-            "type": "text",
-            "nullable": true,
-            "default": null
-          },
-          {
-            "name": "domain",
             "type": "text",
             "nullable": true,
             "default": null
@@ -217,17 +211,6 @@
         "keys": [
           "state",
           "created_at"
-        ]
-      }
-    },
-    {
-      "op": "create_index",
-      "table": "supplier_applications",
-      "index": {
-        "name": "idx_supplier_applications_domain",
-        "unique": false,
-        "keys": [
-          "domain"
         ]
       }
     },

@@ -9,7 +9,7 @@
 // size, honeypot, fields; then microns-ops counts per visitor and per day.
 //
 // Rules
-//   - The answer to a stored enquiry, to one of a company that is already known and to a filled honeypot is the same.
+//   - The answer to a stored enquiry, to one from an address that is already known and to a filled honeypot is the same.
 //   - microns-ops gets no cookie, credential or address of the visitor, only a keyed hash of his network and the day.
 //   - Log lines carry a code and the request id only.
 // Refusals: {"error": "method_not_allowed" | "forbidden" | "rate_limited" | "turnstile_failed" | "turnstile_unavailable" |

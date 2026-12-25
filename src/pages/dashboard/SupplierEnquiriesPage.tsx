@@ -5,6 +5,7 @@
 // Rules
 //   - Everything goes through /functions/v1/supplier-enquiries. Works while the form is off, so nothing gets stuck.
 //   - Every text here was typed by a stranger: shown as plain text; the certificates always as "claimed, not checked".
+//   - A company that may be there already (same domain) is marked; nothing is merged or refused because of it.
 //   - No button sends a mail. Staff write from their own mailbox.
 //   - English, like the rest of the dashboard.
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
@@ -124,10 +125,23 @@ function Enquiry({ item, onChange }: { item: SupplierItem; onChange: (message: s
           <span className="block font-bold text-mh-graphite [overflow-wrap:anywhere]">{item.company}</span>
           <span className="block text-sm text-mh-muted">{[item.country, `received ${day(item.created_at)}`].filter(Boolean).join(', ')}</span>
         </span>
-        <span className={pill(state.tone)}>{state.label}</span>
+        <span className="flex flex-wrap gap-2">
+          {item.same_count > 0 && <span className={pill('amber')}>Possible duplicate</span>}
+          <span className={pill(state.tone)}>{state.label}</span>
+        </span>
       </button>
       {open && (
         <div className="mt-3 border-t border-mh-rule pt-4">
+          {item.same_count > 0 && (
+            <div className="mb-4 rounded-lg border border-mh-rule bg-mh-paper p-4 text-sm">
+              <p className="m-0 font-semibold">May be the same company as:</p>
+              <ul className="my-1 list-disc pl-5 [overflow-wrap:anywhere]">
+                {item.same.map((s, i) => <li key={i}>{s.company} ({s.partner ? 'partner' : 'another enquiry'}, same domain {s.domain})</li>)}
+                {item.same_count > item.same.length && <li>and {item.same_count - item.same.length} more</li>}
+              </ul>
+              <p className="m-0 text-mh-muted">Nobody has checked who owns the domain: anybody can type a website or an e-mail address. Find out which enquiry is real before you decide.</p>
+            </div>
+          )}
           <dl className="m-0 grid gap-4 sm:grid-cols-2">
             <Row label="Contact person">{item.contact}</Row>
             <Row label="E-mail (not checked)">{item.email}</Row>

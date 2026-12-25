@@ -6,7 +6,7 @@
     "h1": "Formulaire fournisseurs",
     "lead": "Vous fabriquez des pièces et souhaitez nous présenter votre entreprise ? Dites-nous ici ce que votre atelier sait faire.",
     "note": "Une personne lit votre demande et répond par e-mail si elle nous convient. Vous ne recevez pas d’e-mail automatique. Une demande n’est une promesse de commandes pour aucune des parties.",
-    "once": "Nous gardons une demande par entreprise. Si vous nous avez déjà écrit, la première compte.",
+    "once": "Nous gardons une demande par adresse e-mail. Si vous nous avez déjà écrit avec la même adresse, la première compte.",
     "privacy": "Nous utilisons vos données uniquement pour étudier votre demande. Elles sont supprimées 12 mois après notre décision, ou 12 mois après leur réception si nous n’avons pas décidé.",
     "companyTitle": "Votre entreprise",
     "workTitle": "Ce que vous faites",

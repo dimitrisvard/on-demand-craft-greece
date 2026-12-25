@@ -6,7 +6,7 @@
     "h1": "Lomake toimittajille",
     "lead": "Valmistatteko osia ja haluatteko esitellä yrityksenne meille? Kertokaa tässä, mitä konepajanne osaa.",
     "note": "Ihminen lukee yhteydenottonne ja vastaa sähköpostilla, jos se sopii meille. Järjestelmä ei lähetä sähköpostia. Yhteydenotto ei ole lupaus tilauksista kummallekaan osapuolelle.",
-    "once": "Säilytämme yhden yhteydenoton yritystä kohden. Jos olette jo kirjoittaneet meille, ensimmäinen on voimassa.",
+    "once": "Säilytämme yhden yhteydenoton sähköpostiosoitetta kohden. Jos olette jo kirjoittaneet meille samasta osoitteesta, ensimmäinen on voimassa.",
     "privacy": "Käytämme tietojanne vain yhteydenoton arviointiin. Ne poistetaan 12 kuukautta päätöksemme jälkeen tai 12 kuukautta saapumisesta, jos emme ole päättäneet.",
     "companyTitle": "Yrityksenne",
     "workTitle": "Mitä teette",

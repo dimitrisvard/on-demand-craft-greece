@@ -6,7 +6,7 @@
     "h1": "Formulär för leverantörer",
     "lead": "Tillverkar du detaljer och vill presentera ditt företag för oss? Berätta här vad er verkstad kan göra.",
     "note": "En person läser din förfrågan och svarar via e-post om den passar. Du får inget e-postmeddelande från systemet. En förfrågan är inget löfte om order för någon av parterna.",
-    "once": "Vi sparar en förfrågan per företag. Har du redan skrivit till oss gäller den första.",
+    "once": "Vi sparar en förfrågan per e-postadress. Har du redan skrivit till oss med samma adress gäller den första.",
     "privacy": "Vi använder uppgifterna bara för att bedöma din förfrågan. De raderas 12 månader efter vårt beslut, eller 12 månader efter att de kom in om vi inte har beslutat.",
     "companyTitle": "Ditt företag",
     "workTitle": "Vad ni gör",

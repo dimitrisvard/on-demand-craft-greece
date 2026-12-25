@@ -51,7 +51,7 @@ beforeEach(async () => {
 });
 
 describe('POST /api/supplier-enquiry', () => {
-  it('stores an applicant; a known company gets the same answer; one message a day, without content; no mail', async () => {
+  it('stores an applicant; a known address gets the same answer; one message a day, without content; no mail', async () => {
     const first = await post();
     expect(first).toEqual({ status: 200, body: '{"ok":true}', announced: 1 });
     expect(await post({ ...GOOD, message: 'again' })).toEqual({ ...first, announced: 0 });
@@ -107,6 +107,26 @@ describe('/functions/v1/supplier-enquiries', () => {
     flag(false);
     const l = await list();
     expect(l).toMatchObject({ v: 1, enabled: false, more: false, items: [{ state: 'new', company: 'Muster Metall', contact: 'Ada Example', email: 'ada@muster.example', country: 'Germany', processes: ['turning'], materials: [], certificates_claimed: 'ISO 9001', message: GOOD.message, decided_at: null }] });
+  });
+
+  it('marks enquiries and partners of the same domain, whichever of address and website names it', async () => {
+    expect((await list()).items).toMatchObject([{ same: [], same_count: 0 }]);
+    w.sqlite.exec(`UPDATE production_partners SET email = 'sales@rival.example', company_name = 'Rival' WHERE id = '${PARTNER}'`);
+    const sender = async (company: string, email: string, website: string, ip: string) => expect((await post({ ...GOOD, company, email, website }, { ip })).status).toBe(200);
+    await sender('Fake', 'fake@gmail.com', 'https://www.rival.example', 'b');
+    await sender('Rival info', 'info@rival.example', '', 'c');
+    await sender('Page one', 'one@gmail.com', 'https://facebook.com/one', 'd');
+    await sender('Page two', 'two@gmail.com', 'https://facebook.com/two', 'e');
+    const { items } = await list();
+    const same = Object.fromEntries(items.map((i) => [i.company, i.same]));
+    const rival = { company: 'Rival', partner: true, domain: 'rival.example' };
+    expect(same).toEqual({
+      'Muster Metall': [], 'Page one': [], 'Page two': [],
+      Fake: [rival, { company: 'Rival info', partner: false, domain: 'rival.example' }], 'Rival info': [rival, { company: 'Fake', partner: false, domain: 'rival.example' }],
+    });
+    for (const n of [1, 2, 3, 4]) await sender(`More ${n}`, `m${n}@rival.example`, '', n < 4 ? 'f' : 'a');
+    const many = (await list()).items.find((i) => i.company === 'Fake');
+    expect([many?.same.length, many?.same[0], many?.same_count]).toEqual([5, rival, 6]);
   });
 
   it('accept is no partner; the second step is; then only the enquiry can be deleted', async () => {

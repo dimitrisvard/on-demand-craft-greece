@@ -24,36 +24,43 @@ describe('supplier_apply', () => {
     expect(await apply(w)).toEqual({ ok: true, stored: true, first_today: true });
     const [p] = w.rows('production_partners');
     expect(p).toMatchObject({ company_name: 'Muster Metall', country: 'Germany', status: 'applicant', active: false });
-    expect(w.rows('supplier_applications')).toMatchObject([{ partner_id: p.id, state: 'new', language: 'de', domain: 'muster.example', processes: ['turning'], certificates_claimed: 'ISO 9001', decided_at: null }]);
+    expect(w.rows('supplier_applications')).toMatchObject([{ partner_id: p.id, state: 'new', language: 'de', processes: ['turning'], certificates_claimed: 'ISO 9001', decided_at: null }]);
     expect(await apply(w, { company: 'Else', email: 'x@else.example' })).toMatchObject({ stored: true, first_today: false });
     w.tick(DAY);
     expect(await apply(w, { company: 'Third', email: 'x@third.example' })).toMatchObject({ stored: true, first_today: true });
   });
 
-  it.each<[string, Record<string, unknown>]>([
-    ['the same address', {}], ['another person of the domain', { email: 'bob@sales.muster.example' }],
-    ['the same website behind a free mailbox', { email: 'muster@gmail.com', website: 'https://www.muster.example/x' }],
-  ])('%s changes nothing', async (_n, o) => {
+  it('the same address changes nothing', async () => {
     const w = makeWorld();
     await apply(w);
     const before = [w.rows('production_partners'), w.rows('supplier_applications')];
     w.tick();
-    expect(await apply(w, { company: 'Changed', message: 'new', ...o })).toEqual({ ok: true, stored: false, first_today: false });
+    expect(await apply(w, { company: 'Changed', message: 'new' })).toEqual({ ok: true, stored: false, first_today: false });
     expect([w.rows('production_partners'), w.rows('supplier_applications')]).toEqual(before);
     expect(w.rows('supplier_attempts')).toHaveLength(2);
   });
 
-  it('a company that is a partner already is not touched; two companies with free mailboxes are two', async () => {
+  it('a partner is not touched, and its address is refused in silence; two companies with free mailboxes are two', async () => {
     const w = makeWorld();
     await w.insert('production_partners', { company_name: 'Real', contact_name: 'R', email: 'R@Real.example' });
     expect(w.rows('production_partners')).toMatchObject([{ status: 'partner' }]);
-    expect(await apply(w, { email: 'other@real.example' })).toMatchObject({ stored: false });
+    expect(await apply(w, { email: 'r@real.example' })).toMatchObject({ stored: false });
     expect(await apply(w, { email: 'one@gmail.com' })).toMatchObject({ stored: true });
     expect(await apply(w, { email: 'two@gmail.com' })).toMatchObject({ stored: true });
     expect(w.rows('production_partners', "email = 'R@Real.example'")).toMatchObject([{ company_name: 'Real', status: 'partner' }]);
   });
 
-  it('limits per visitor and per day; a known company counts, too', async () => {
+  it.each<[string, Array<[string, string | null]>]>([
+    ['companies with a page on one platform', [['a@gmail.com', 'https://www.facebook.com/a'], ['b@gmail.com', 'https://www.facebook.com/b'], ['c@cshop.example', 'https://www.facebook.com/c']]],
+    ['a stranger who names the website of another company, then that company', [['evil@gmail.com', 'https://rival.example'], ['info@rival.example', 'https://rival.example']]],
+    ['two people of one company', [['info@muster.example', null], ['bob@sales.muster.example', null]]],
+  ])('nobody is shut out by a domain: %s', async (_n, senders) => {
+    const w = makeWorld();
+    for (const [email, website] of senders) expect(await apply(w, { email, website })).toMatchObject({ ok: true, stored: true });
+    expect(w.rows('supplier_applications')).toHaveLength(senders.length);
+  });
+
+  it('limits per visitor and per day; a known address counts, too', async () => {
     const w = makeWorld();
     const l = { p_limits: { per_visitor: 2, per_day: 3 } };
     expect([(await apply(w, {}, l)).ok, (await apply(w, {}, l)).ok]).toEqual([true, true]);
@@ -111,7 +118,7 @@ it('supplier_cleanup: 12 months after the decision, or after the enquiry arrived
   for (const [i, state] of ['new', 'accepted', 'rejected', 'partner'].entries()) {
     await apply(w, { company: state, email: `a@${state}.example` });
     if (state === 'new') continue;
-    w.exec(`UPDATE supplier_applications SET state = '${state}', decided_at = '2026-0${i + 2}-10T10:00:00+00:00' WHERE domain = '${state}.example'`);
+    w.exec(`UPDATE supplier_applications SET state = '${state}', decided_at = '2026-0${i + 2}-10T10:00:00+00:00' WHERE partner_id = (SELECT id FROM production_partners WHERE company_name = '${state}')`);
     if (state === 'partner') w.exec("UPDATE production_partners SET status = 'partner', active = 1 WHERE company_name = 'partner'");
   }
   const left = async (now: string) => {

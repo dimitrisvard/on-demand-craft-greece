@@ -6,7 +6,7 @@
     "h1": "Formulario para proveedores",
     "lead": "¿Fabrica piezas y quiere presentarnos su empresa? Cuéntenos aquí qué puede hacer su taller.",
     "note": "Una persona lee su solicitud y responde por correo electrónico si encaja. No recibirá ningún correo automático. Una solicitud no es una promesa de pedidos para ninguna de las partes.",
-    "once": "Guardamos una solicitud por empresa. Si ya nos ha escrito, cuenta la primera.",
+    "once": "Guardamos una solicitud por dirección de correo electrónico. Si ya nos ha escrito con la misma, cuenta la primera.",
     "privacy": "Usamos sus datos solo para estudiar su solicitud. Se borran 12 meses después de nuestra decisión, o 12 meses después de su llegada si no hemos decidido.",
     "companyTitle": "Su empresa",
     "workTitle": "Qué hace",

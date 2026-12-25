@@ -12,7 +12,6 @@ CREATE TABLE "supplier_applications" (
   "state" TEXT NOT NULL DEFAULT 'new',
   "language" TEXT NOT NULL,
   "website" TEXT,
-  "domain" TEXT,
   "processes" TEXT NOT NULL DEFAULT '[]' CONSTRAINT "supplier_applications_processes_json" CHECK (json_valid("processes")),
   "materials" TEXT NOT NULL DEFAULT '[]' CONSTRAINT "supplier_applications_materials_json" CHECK (json_valid("materials")),
   "machine_sizes" TEXT,
@@ -38,7 +37,5 @@ CREATE TABLE "supplier_attempts" (
 );
 
 CREATE INDEX "idx_supplier_applications_state" ON "supplier_applications" ("state", "created_at");
-
-CREATE INDEX "idx_supplier_applications_domain" ON "supplier_applications" ("domain");
 
 CREATE INDEX "idx_supplier_attempts_day" ON "supplier_attempts" ("day", "ip_key");

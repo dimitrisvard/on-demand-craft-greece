@@ -6,7 +6,7 @@
     "h1": "Skjema for leverandører",
     "lead": "Lager du deler og vil presentere firmaet ditt for oss? Fortell her hva verkstedet deres kan.",
     "note": "Et menneske leser henvendelsen din og svarer på e-post hvis den passer. Du får ingen e-post fra systemet. En henvendelse er ikke et løfte om ordrer for noen av partene.",
-    "once": "Vi lagrer én henvendelse per firma. Har du allerede skrevet til oss, gjelder den første.",
+    "once": "Vi lagrer én henvendelse per e-postadresse. Har du allerede skrevet til oss med samme adresse, gjelder den første.",
     "privacy": "Vi bruker opplysningene bare til å vurdere henvendelsen. De slettes 12 måneder etter beslutningen vår, eller 12 måneder etter at de kom inn hvis vi ikke har bestemt oss.",
     "companyTitle": "Firmaet ditt",
     "workTitle": "Hva dere gjør",

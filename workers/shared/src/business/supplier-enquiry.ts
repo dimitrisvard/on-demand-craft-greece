@@ -9,6 +9,8 @@
 //   - Names never start with a character a spreadsheet reads as a formula (cleanName), because a company that becomes a
 //     partner keeps its name in lists that may be exported.
 
+import type { SameCompany } from './supplier-same';
+
 export const SUPPLIER_FLAG = 'site.supplier_form' as const;
 export const SUPPLIER_PATH = '/api/supplier-enquiry';
 /** Turnstile action. */
@@ -158,7 +160,11 @@ export interface SupplierItem {
   message: string | null;
   created_at: string;
   decided_at: string | null;
+  /** Partners and other enquiries with the same company domain, partners first; at most SAME_SHOWN, `same_count` counts all. */
+  same: SameCompany[];
+  same_count: number;
 }
+export const SAME_SHOWN = 5;
 export interface SupplierList { v: 1; enabled: boolean; items: SupplierItem[]; more: boolean }
 
 /** What staff confirm when an enquiry becomes a partner: the fields of "Add partner" without the password. */

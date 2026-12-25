@@ -2,9 +2,10 @@
 //
 //   supplier_apply         one enquiry of the website, checked by checkEnquiry(). Counts it, then stores the company as an
 //                          applicant (production_partners, status 'applicant', never active) with its answers in
-//                          supplier_applications. Nothing is stored or changed when the address, or the company behind the
-//                          address or the website, is already there, as a partner or as an applicant: `stored` is false then,
-//                          and the visitor must not be told. `first_today`: no other enquiry arrived on this UTC day.
+//                          supplier_applications. Nothing is stored or changed when the same e-mail address is already there,
+//                          as a partner or as an applicant: `stored` is false then, and the visitor must not be told. A
+//                          shared domain or website is no reason, since nobody has checked them: staff see it in the list
+//                          (business/supplier-same.ts). `first_today`: no other enquiry arrived on this UTC day.
 //   supplier_make_partner  the second decision of staff: an accepted enquiry becomes a partner with the values they
 //                          confirmed. Only here does an applicant row change its status.
 //   supplier_cleanup       deletes enquiries SUPPLIER_KEEP_MONTHS after the decision, or after they arrived when nobody
@@ -12,7 +13,6 @@
 //
 // Check and write are one batch each (one transaction).
 
-import { companyDomain, domainKind, registrableDomain } from '../../business/company-domain';
 import { newPartner, SUPPLIER_KEEP_MONTHS, type SupplierEnquiry } from '../../business/supplier-enquiry';
 import { limits, refused, selectAll } from './phone';
 import type { SqlStatement } from '../types';
@@ -21,12 +21,6 @@ import { addMonths, DAY_MS, isObject, nowText, RpcError, runBatch, textArg, time
 
 export const SUPPLIER_REFUSALS = ['visitor_limit', 'day_limit'] as const;
 export type SupplierRefusal = (typeof SUPPLIER_REFUSALS)[number];
-
-/** The domains that name this company; a free mailbox or a platform names none. */
-function domainsOf(email: string, website: string | null): string[] {
-  const found = [companyDomain(email), website === null ? null : registrableDomain(new URL(website).hostname)];
-  return [...new Set(found.filter((d): d is string => d !== null && domainKind(d) === 'company'))];
-}
 
 export const supplierApply: RpcSpec = {
   name: 'supplier_apply',
@@ -49,17 +43,9 @@ export const supplierApply: RpcSpec = {
     const day = now.slice(0, 10);
     const attempt = rc.uuid();
     const partner = rc.uuid();
-    const domains = domainsOf(e.email, e.website);
     const conditions: Array<[SupplierRefusal, SqlStatement]> = [
       ['visitor_limit', { sql: '(SELECT count(*) FROM "supplier_attempts" WHERE "day" = ? AND "ip_key" = ?) < ?', params: [day, visitor, l.per_visitor] }],
       ['day_limit', { sql: '(SELECT count(*) FROM "supplier_attempts" WHERE "day" = ?) < ?', params: [day, l.per_day] }],
-    ];
-    const known: SqlStatement[] = [
-      { sql: 'EXISTS (SELECT 1 FROM "production_partners" WHERE lower(trim("email")) = ?)', params: [e.email] },
-      ...domains.flatMap((d): SqlStatement[] => [
-        { sql: 'EXISTS (SELECT 1 FROM "supplier_applications" WHERE "domain" = ?)', params: [d] },
-        { sql: 'EXISTS (SELECT 1 FROM "production_partners" WHERE substr(lower(trim("email")), ?) IN (?, ?))', params: [-(d.length + 1), `@${d}`, `.${d}`] },
-      ]),
     ];
     const [checks, counted, earlier, stored] = await runBatch(rc.driver, [
       selectAll(conditions),
@@ -70,13 +56,13 @@ export const supplierApply: RpcSpec = {
       { sql: 'SELECT count(*) AS "n" FROM "supplier_applications" WHERE "created_at" >= ?', params: [day] },
       {
         sql: 'INSERT INTO "production_partners" ("id", "company_name", "contact_name", "email", "phone", "country", "active", "status", "created_at", "updated_at") '
-          + `SELECT ?, ?, ?, ?, ?, ?, 0, 'applicant', ?, ? WHERE EXISTS (SELECT 1 FROM "supplier_attempts" WHERE "id" = ?) AND NOT (${known.map((k) => k.sql).join(' OR ')}) RETURNING "id"`,
-        params: [partner, e.company, e.contact, e.email, e.phone, e.country_name, now, now, attempt, ...known.flatMap((k) => k.params)],
+          + 'SELECT ?, ?, ?, ?, ?, ?, 0, \'applicant\', ?, ? WHERE EXISTS (SELECT 1 FROM "supplier_attempts" WHERE "id" = ?) AND NOT EXISTS (SELECT 1 FROM "production_partners" WHERE lower(trim("email")) = ?) RETURNING "id"',
+        params: [partner, e.company, e.contact, e.email, e.phone, e.country_name, now, now, attempt, e.email],
       },
       {
-        sql: 'INSERT INTO "supplier_applications" ("id", "partner_id", "language", "website", "domain", "processes", "materials", "machine_sizes", "capacity", "certificates_claimed", "message", "created_at", "updated_at") '
-          + 'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM "production_partners" WHERE "id" = ?)',
-        params: [rc.uuid(), partner, e.language, e.website, domains[0] ?? null, JSON.stringify(e.processes), JSON.stringify(e.materials), e.machine_sizes, e.capacity, e.certificates, e.message, now, now, partner],
+        sql: 'INSERT INTO "supplier_applications" ("id", "partner_id", "language", "website", "processes", "materials", "machine_sizes", "capacity", "certificates_claimed", "message", "created_at", "updated_at") '
+          + 'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM "production_partners" WHERE "id" = ?)',
+        params: [rc.uuid(), partner, e.language, e.website, JSON.stringify(e.processes), JSON.stringify(e.materials), e.machine_sizes, e.capacity, e.certificates, e.message, now, now, partner],
       },
     ]);
     if (counted.rows.length === 0) return { ok: false, reason: refused(conditions, checks.rows[0]) };
