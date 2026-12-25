@@ -65,7 +65,7 @@ Reply with the value, or "remove". Answers so far are in `FACTS.md`. Nothing bel
 
 ### B-legal. Legal texts (only you can approve these)
 Send all drafts to your lawyer together, that is one visit instead of many. They are in `docs/roadmap/drafts/`; each belongs to one switch, which stays off until then: C10, C11, C18, C19, C21, C27,
-C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with branch claude/roadmap-10-8; add it here on landing. -->.
+C29, C34, C36, C37, C40, C42, C43, C44, C47, C49, C50.
 - **Privacy policy:** the processor list still names Vercel and Supabase. It should name Cloudflare (hosting, database,
   file storage) and the e-mail provider (Resend). It should also say that an unfinished quote form, including name, e-mail and
   phone, is kept in the visitor's browser for up to 30 days. Send me "approved" and I will write the change in all 14 languages.
@@ -96,7 +96,7 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
 ## C. Switches to turn on after checking
 
 "Settings → Automation flags" opens the page Approvals on its tab "Agent switches"; both names mean the same page. The card, a short test, the cost and how to go back are in
-[SWITCH-ON.md](../roadmap/SWITCH-ON.md). <!-- WP 10.8: that guide names C50; check on landing that it is here. -->
+[SWITCH-ON.md](../roadmap/SWITCH-ON.md).
 
 - **C2 HSTS:** only after confirming every subdomain (www, laserkritis, files, mcp, any custom domain) works on HTTPS.
   Then set the Worker variable `HSTS_VALUE` on `microns-site` to `max-age=31536000` (Workers → microns-site → Settings →
@@ -152,30 +152,31 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
   1. Read `docs/roadmap/drafts/reading-requests-with-ai.md` (privacy policy) and answer "approved" or send
      changes. Then do OW-9 of `docs/migration/MANUAL_STEPS.md` (mail routing). OW-18 is step 2 here; OW-19 (comparison with past
      request mails) comes before step 3.
-  2. Leave the mode on `shadow` and switch it on for one week. Each mail gives a card without buttons and creates nothing. Compare
+  2. Under **How it works** leave **Try-out (shadow)** and switch it on for one week. Each mail gives a card without buttons and creates nothing. Compare
      the cards with the real mails: "Open drawing" shows the drawing beside what was read.
-  3. If the cards are right, set the mode to `assist`: you confirm each request with a button. Do not use `auto`.
+  3. If the cards are right, choose **Normal (assist)**: you confirm each request with a button. Do not use "On its own (auto)".
   4. Then tick **Send the customer a confirmation mail**. Send a request with a drawing from a private address, confirm the card:
      one mail in the language of your request must arrive. Platform mails such as Techpilot get none; write to those contacts yourself.
   5. **Read drawings of web requests** is separate: it shows a suggestion on the request page when a customer left material,
      quantity or tolerance open. Limit: $10 a month, change it on the same card. It needs the text of step 1 too.
 - **C12 Weekly report by e-mail:** Settings → Automation flags → **Weekly report**. Enter the address that gets it, then switch it
   on. It comes every Monday morning and starts with "Needs you": at most three things that wait for you. The AI
-  summary in it has a cap of 2 USD a month. Once a month the same job deletes old data (texts of mails, look-ups, old links). Switch it on before C10, C11,
-  C18, C27, C35 and C43, because their privacy texts name times of deletion. Off = no report and no monthly deletion, as now.
+  summary in it has a cap of 2 USD a month. On the first Monday of a month the same job deletes old data (texts of mails, look-ups, old links).
+  **The deletion times that the privacy texts of C10, C11, C18, C27, C35 and C43 promise are kept only while this switch is on:** switch it on before them and leave it on.
+  Off = no report and none of these deletions, as now.
 - **C13 Mails about orders and the request for a rating:** Settings → Automation flags → **Order status mails and ratings**. Before you switch it on:
   1. Enter your Google and Trustpilot review addresses if you want them in the mail. Without them that part is left out.
   2. Check the two waiting times. 7 days (rating) and 6 months (reorder reminder) are only starting values.
   3. Ask your lawyer once: in some countries a request for a rating counts as advertising. If in doubt, clear the number of days;
      then no request is sent.
-  4. Switch it on with "confirm" on. Every mail waits as a card. Try it with an order of your own address first: open the
+  4. Leave **Show me every mail before it goes out** ticked and switch it on. Every mail waits as a card. Try it with an order of your own address first: open the
      order and use the buttons under **Delivery updates** (in production, ready to ship, shipped, delivered),
      approve the cards and look at the mails and at the rating page on your phone.
   5. For the requests for a rating: approve them for every customer or for none. Google and Trustpilot do not allow asking
      only happy customers.
   6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
   The reorder reminder is sent only after the customer area is switched on (C39).
-- **C14 Follow-ups after a quote:** Settings → Automation flags → quotes. As set, your approval of a quote covers three follow-ups
+- **C14 Follow-ups after a quote:** Settings → Automation flags → **Prepare quotes**. As set, your approval of a quote covers three follow-ups
   (day 2, 5 and 10) and one closing question. The approval window shows their texts. Prefer to see each one first? Switch
   on **Ask before each follow-up**. After the first quote to yourself: open an answer link, press the button, and
   check Dashboard → Analytics → **Lost reasons by month**. There you can also set the reason yourself.
@@ -213,13 +214,13 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
      ask a question, then widen it. Switching off removes it again; a page from the cache may show an empty frame for a moment.
   7. Suggested questions under articles: switch on "Suggested questions under articles" (at most 2 USD a month). The first ones come the next morning.
   8. Contact field: it stays hidden until you have approved the English sentence in the privacy draft and chosen it under "Approved consent text for the e-mail step". Until the
-     other languages have an approved text, only English pages show it. What visitors asked is on the Auto-Blog page, tab Titles.
+     other languages have an approved text, only English pages show it. What visitors asked is under Content and SEO → Article queue and review, tab **Title Manager**.
 - **C20 Weekly Google search report:** Settings → Integrations → **Connect Google**, once, on www.micronshub.eu.
   1. Sign in with the Google account that owns the website in Search Console and tick every permission. The window closes and
      the card lists what is allowed. If Google shows a message about the redirect address
      instead, add the address from that message to the OAuth client in the Google Cloud console and press the button again.
   2. Switch on Settings → Automation flags → **Weekly Google search report**. It runs on Monday mornings; the figures are in the
-     SEO Console, tab **Weekly report**.
+     dashboard under Content and SEO → SEO, tab **Weekly report**.
   3. Proposed titles and paragraphs come as cards. Read them like any text on the website: approving changes the article at once.
 - **C21 Non-disclosure agreement before the upload:** Settings → Automation flags → **Non-disclosure agreement before the upload**. It is
   off and cannot be switched on before your text is stored.
@@ -263,7 +264,7 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
   2. Collect two or three of its notification mails, remove names and addresses, and put them into the private file store under
      `eval/techpilot/`. The reader was built on an assumed layout and must be adjusted to the real one.
   3. Forward the notification mails to the request inbox, and check under Settings that the intake rule for the sender exists.
-  4. Settings → Automation flags → leads → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
+  4. Settings → Automation flags → switch on **Techpilot shortlist**. Each mail first asks you whether to add its requests.
      Each morning you get at most three cards; you open Techpilot, paste the text and submit yourself.
   5. For a price: tap **Ask partners for cost** on the card in the dashboard. It needs your margin (C15); your limits (C16) make the order better.
 - **C26 More calculators, materials table and price range** (all switched off):
@@ -313,14 +314,14 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
      "Ask partner for cost" shows the same documents; the partner reads which ones to supply.
   4. Tell us which ones are confirmed, so that FACTS.md F-22 can say so.
 - **C32 Supplier directories:**
-  1. Settings → Automation flags → leads → **Supplier directories**: choose the countries whose buyers should find you, then switch it on.
+  1. Settings → Automation flags → **Supplier directories**: choose the countries whose buyers should find you, then switch it on.
      On Mondays you get at most three cards. The cap is 1 USD a month.
   2. A card brings the text, the address of the website and what the entry costs. Search the directory for Microns Hub first. Read the text,
      tap **Approve**, open the directory, register and submit yourself. Company data the card lists under "Fill in yourself" is not
      confirmed anywhere: enter only what is true. Then tap **Mark as submitted**, or **Decline**.
   3. Read the price on the page again before you confirm, above all where the card says "Not stated".
-  4. When an entry is online: Dashboard → leads → **Supplier directories**, paste its address, **Mark as listed**. With the setting
-     **Look once a week** the system tells you in the weekly report when it is gone.
+  4. When an entry is online: Dashboard → Lead Feed (`/dashboard/leads`) → **Supplier directories**, paste its address, **Mark as listed**. With the setting
+     **Look once a week whether our listed entries are still there** the system tells you in the weekly report when it is gone.
 - **C33 Article topics from real questions, and the fact check:** Settings → Automation flags → **Daily article**. Both switches are off; until then articles are written and published as today.
   1. Switch on **Check facts before publishing** first. From then on a new article is a draft. A message tells you when it can be read.
   2. Open the draft in the dashboard (Blog). The box **Fact check** marks each number, standard or claim without a source. Change the text and save, or tap **I have checked this**
@@ -348,14 +349,14 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
 - **C35 Radar for new companies:** works together with C27 and uses its countries.
   1. Do C27 first. If you did it before this package, add the sentence about public tender notices to the privacy note
      (`docs/roadmap/drafts/outreach.md`).
-  2. Dashboard → Settings → Agent switches: switch on **Radar for new companies**. It runs on Mondays.
+  2. Settings → Automation flags: switch on **Radar for new companies**. It runs on Mondays.
      **Look up companies and score leads** must be on too: only companies whose headcount is known are picked.
   3. Open **Radar** in the menu (with the growth tools on). Look at the first list, also at "All, also left out", and tell us which companies
      were left out wrongly or should not be there.
   4. **Tender Monitor:** it finds tenders of the EU portal again. If the messages are too many, tell us; there are at most 10 a day.
 - **C36 Case studies** (switched off):
   1. Read `docs/roadmap/drafts/case-study-consent.md`, have a lawyer check it, fill the open points and send the approved text back. It is then stored under an id.
-  2. Settings → Automation flags → content → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
+  2. Settings → Automation flags → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
   3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
   4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
   5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
@@ -395,14 +396,14 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
      consultation number as proof.
   4. When a number is wrong you get a message and the Monday report names it. When the register does not answer, the order says so at
      once, the Monday report names it, and a message comes after about four days. Open the order, look, press **I have looked at it**.
-  5. **Payment against a purchase order**: enter the days until payment. We propose no number. Then switch it on.
+  5. **Pay by invoice against a purchase order**: enter the days until payment. We propose no number. Then switch it on.
   6. Nobody can use it yet. Open a request of a customer who has paid an order before and tick **This customer may pay by invoice
      against a purchase order**. The system does not know who has paid; that is your decision.
      A customer without any order cannot be ticked.
   7. Test with an account of your own that already has an order: accept a quote with a number and a PDF, then look at the order, its mail and its PDF.
 - **C41 Research projects and trade fairs in the radar:** after C35.
   1. If your privacy note is online already, add the sentences about research projects and exhibitor lists (`docs/roadmap/drafts/outreach.md`).
-  2. Dashboard → Settings → Agent switches → **Radar for new companies**: in the setting `sources` add `"grants"` and `"fairs"`, each when you want it.
+  2. Settings → Automation flags → **Radar for new companies**: under **Sources** add `grants` and `fairs`, each when you want it.
   3. MECSPE: open **Radar**, "Add a fair", "Fill in MECSPE", check the dates, save. Then "Import exhibitors" and paste the list you got from the
      organiser. This works without the switches. The page may ask which names are companies: tick
      them, the others are not stored.
@@ -418,7 +419,7 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
   4. The page never shows a postal address. When a customer can post the old part, write the address in your answer.
 - **C43 Quote tool for AI assistants** (switched off):
   1. Give `docs/roadmap/drafts/privacy-ai-quote-tool.md` to a lawyer; its paragraph must be in the privacy policy before you go on.
-  2. Settings → Automation flags → website → **Quote tool for AI assistants**: check the number of requests a day, then switch it on. Wait two minutes.
+  2. Settings → Automation flags → **Quote tool for AI assistants**: check the number of requests a day, then switch it on. Wait two minutes.
   3. In an AI assistant that accepts your own tools (often called "connector" or "MCP server") enter `https://www.micronshub.eu/api/assistants/mcp`, no
      sign-in. Ask it for a quote for a test part with your own second address. It must show you the data and ask first. You get a mail and a message; the
      address gets nothing. Delete the test request.
@@ -457,7 +458,7 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
   5. Click the link on your telephone and on a computer: a chat with your number must open with the first line already written.
 - **C48 Do AI assistants name us?** (switched off): once a week an AI model gets 12 buyer questions, and the weekly report shows how often it names us.
   1. Read the questions in `workers/ops/src/ai-visibility/questions.json`. Tell me which ones your customers would ask differently. Our name must not be in them.
-  2. Settings → Automation flags → content → **Do AI assistants name us?**: switch it on. It may spend 1 USD a month; about 24 AI calls a week should stay below that.
+  2. Settings → Automation flags → **Do AI assistants name us?**: switch it on. It may spend 1 USD a month; about 24 AI calls a week should stay below that.
   3. It runs on Mondays before the weekly report; the line is under "Content". It shows what the model has learned about us, **not** what ChatGPT or Google answer today,
      and it can stay at 0 for months. Look at it over many weeks, not from one week to the next.
      "Incomplete" in the line means that not every question was answered that week; do not compare that share with other weeks.
@@ -472,14 +473,15 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49 <!-- WP 10.8: C50 comes with br
   5. An accepted company is still no partner. After you have been in touch, **Make partner** asks for the details and a password. Only then can it get orders
      and cost requests. Delete your test enquiry afterwards.
 - **C50 Design offices:** Settings → Automation flags → **Design offices**. It is off, and the page answers "not found".
-  1. Get the privacy text approved (see above). Read the page texts; I can show them to you in any language.
+  1. Get the privacy text approved (B-legal) and put on the website. Read the page texts; I can show them to you in any language.
   2. Switch it on, wait two minutes, open https://www.micronshub.eu/en/design-offices and apply with an address of your own that is not a staff account.
   3. Dashboard → Customers → **Design offices**: open the application and approve it. No mail goes out: write to the office yourself. What you agree with
      it goes into the note; only staff see it, and nothing is calculated from it.
-  4. The office signs in once **with the sign-in link sent to the address of its application**; a password alone is not enough. Then "Clients" appears in its
+  4. The office signs in once **with the sign-in link sent to the address of its application**; a password alone is not enough. That link is on the
+     sign-in page while C10 is on; without it the office sets a new password with "Forgot password". Then "Clients" appears in its
      customer account. Create two projects and download a quote with "PDF to pass on".
-  5. The link to a quote also needs the switch **Share a quote** of C45.
-  6. **Finding offices** (optional, after C18 and C27): Agent switches → **Radar for new companies**, add `"design_offices"` to `sources`. It asks the
+  5. The link to a quote also needs the switch **Share a quote with a colleague** (C45).
+  6. **Finding offices** (optional, after C18 and C27): Settings → Automation flags → **Radar for new companies**, add `design_offices` under **Sources**. It asks the
      company data service, at most three searches a week, counted in the limits of "Look up companies and score leads".
      It does not search while enough offices are waiting, and after it has read the whole list it rests for 90 days. Another country or size starts it at once.
 

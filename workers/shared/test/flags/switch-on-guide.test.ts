@@ -10,12 +10,11 @@ const LINES = ['What it does', 'First', 'Switch on', 'Test in five minutes', 'Fi
 
 const blocks = GUIDE.split(/^### /m).slice(1).map((text) => ({ key: /\(`([a-z0-9_.]+)`\)$/.exec(text.split('\n', 1)[0])?.[1] ?? '', text }));
 const block = (key: string) => blocks.find((b) => b.key === key)?.text ?? '';
-/** Written for a package that is not merged yet; counts as any other flag once it is in the list. */
-const WAITING = ['portal.design_office'].filter((key) => flagSpec(key) === null);
+const OWNER = readFileSync(new URL('../../../../docs/rebuild/OWNER-TASKS.md', import.meta.url), 'utf8');
 
 describe('the guide for switching on', () => {
   it('has one block for every flag and none for an unknown one', () => {
-    expect(blocks.map((b) => b.key).filter((key) => !WAITING.includes(key)).sort()).toEqual(Object.keys(FLAG_REGISTRY).sort());
+    expect(blocks.map((b) => b.key).sort()).toEqual(Object.keys(FLAG_REGISTRY).sort());
   });
 
   it.each(Object.keys(FLAG_REGISTRY))('%s: all lines, the right card, the right cap', (key) => {
@@ -29,13 +28,27 @@ describe('the guide for switching on', () => {
   });
 
   // agent_retention_purge runs only inside the weekly report, and the privacy texts of these functions name times of deletion.
-  it.each(['quote.no_account', 'agent.rfq_intake', 'site.ai_quote_tool', 'agent.enrichment', 'agent.lead_radar', 'agent.outreach'])(
+  it.each(['quote.no_account', 'agent.rfq_intake', 'agent.rfq_suggest', 'site.ai_quote_tool', 'agent.enrichment', 'agent.lead_radar', 'agent.outreach'])(
     '%s: the weekly report is on before it',
     (key) => {
       expect(block('agent.ops_digest')).toMatch(/^2\.2 /);
       expect(/^- \*\*First:\*\* (.*)$/m.exec(block(key))?.[1]).toMatch(/\b2\.2 on\b/);
     },
   );
+
+  it('both lists say that old data is deleted only while the weekly report is on', () => {
+    expect(block('agent.ops_digest')).toContain('kept only while this switch is on');
+    expect(/^- \*\*C12 [\s\S]*?(?=^- \*\*C13 )/m.exec(OWNER)?.[0].replace(/\s+/g, ' ')).toContain('are kept only while this switch is on');
+  });
+
+  it('names steps and cards the owner can find', () => {
+    const steps = new Set([...OWNER.matchAll(/^(?:- \*\*|\| )([BC]\d+)\b/gm)].map((m) => m[1]));
+    expect([...new Set([...GUIDE.matchAll(/\b[BC]\d+\b/g)].map((m) => m[0]))].filter((step) => !steps.has(step))).toEqual([]);
+    const cards = Object.keys(FLAG_REGISTRY).map((key) => flagSpec(key)!.label);
+    const named = [...OWNER.replace(/\s+/g, ' ').matchAll(/Automation flags → (?:switch on )?\*\*([^*]+)\*\*/g)].map((m) => m[1]);
+    expect(named.length).toBeGreaterThan(20);
+    expect(named.filter((name) => !cards.includes(name))).toEqual([]);
+  });
 
   // Gmail's confirmation reaches the owner only through the running intake, and mails that arrive before would all be read at once.
   it('sets up the forwarding from Gmail after the mail intake is switched on', () => {

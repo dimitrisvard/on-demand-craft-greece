@@ -4,6 +4,8 @@
 //   node scripts/roadmap/phone-corner.mjs http://127.0.0.1:8787
 //   node scripts/roadmap/phone-corner.mjs https://www.micronshub.eu --local     that name served by this machine
 //
+//   node scripts/roadmap/phone-corner.mjs <origin> --also=/en/design-offices,/de/konstruktionsbueros     more pages of these languages
+//
 //   PLAYWRIGHT    folder of the playwright package, when it is not installed here
 //   CHROMIUM      the browser to use
 //
@@ -20,7 +22,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const [origin, ...options] = process.argv.slice(2);
-if (!origin) { console.error('usage: node scripts/roadmap/phone-corner.mjs <origin> [--local]'); process.exit(2); }
+if (!origin) { console.error('usage: node scripts/roadmap/phone-corner.mjs <origin> [--local] [--also=/en/page,...]'); process.exit(2); }
 const site = new URL(origin);
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT ? path.resolve(process.env.PLAYWRIGHT) : 'playwright');
@@ -31,6 +33,7 @@ const PAGES = {
   it: ['/it', '/it/contatti', '/it/preventivo', '/it/tools'],
 };
 for (const lang of ['fr', 'es', 'nl', 'pl', 'pt', 'sv', 'da', 'fi', 'nb', 'hu', 'cs']) PAGES[lang] = [`/${lang}`];
+for (const address of (options.find((o) => o.startsWith('--also='))?.slice(7) ?? '').split(',').filter(Boolean)) (PAGES[address.split('/')[1]] ??= []).push(address);
 const SIZES = [{ width: 390, height: 844 }, { width: 360, height: 640 }, { width: 1280, height: 800 }];
 
 /** Runs in the page: names of controls in `where` that another element lies over, and how many were looked at. */

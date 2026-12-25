@@ -106,8 +106,16 @@ describe('texts', () => {
 
   it('low confidence is shown as "please check", and a read value as itself', () => {
     const t = drawingCheckText('en');
-    const shown = shownResult({ is_drawing: true, read: [{ id: 'material', text: 'S235JR', state: 'check' }], missing: [{ code: 'scale', state: 'check' }, { code: 'units', state: 'sure' }], price: [], prefill: { material: null, quantity: null, thickness_mm: null, tolerance: null } }, t);
+    const shown = shownResult({ is_drawing: true, read: [{ id: 'material', text: 'S235JR', state: 'check' }], missing: [{ code: 'scale', state: 'check' }, { code: 'units', state: 'sure' }], price: [], prefill: { material: null, quantity: null, thickness_mm: null, tolerance: null } }, t, 'en');
     expect(shown.read[0]).toMatchObject({ value: 'S235JR', note: t.ui.pleaseCheck });
     expect(shown.missing.map((p) => p.note ?? null)).toEqual([t.ui.pleaseCheck, null]);
+  });
+
+  it.each([...LANGUAGES])('%s: measures have the decimal sign of the page, names keep theirs', (lang: Lang) => {
+    const text = ['1.4301', 'ISO 2768-m', 'ASME Y14.5', '±0,1', '±0.01 mm', 'M1.6, M8x1.25', 'Ra 1.6', '1:2.5', '1.2', '1000'];
+    const none = { missing: [], price: [], prefill: { material: null, quantity: null, thickness_mm: null, tolerance: null } };
+    const shown = shownResult({ is_drawing: true, read: text.map((x) => ({ id: 'views', text: x, state: 'sure' })), ...none }, drawingCheckText(lang), lang);
+    const d = lang === 'en' ? '.' : ',';
+    expect(shown.read.map((r) => r.value)).toEqual(['1.4301', 'ISO 2768-m', 'ASME Y14.5', `±0${d}1`, `±0${d}01 mm`, 'M1.6, M8x1.25', `Ra 1${d}6`, `1:2${d}5`, '1.2', '1000']);
   });
 });

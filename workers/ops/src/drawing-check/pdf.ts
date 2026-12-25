@@ -13,7 +13,7 @@ import { footerColumns } from '../pdf/quote-pdf';
 export async function renderCheckPdf(i: { language: string; date: Date; result: CheckResult }): Promise<Uint8Array> {
   const lang = customerLanguage(i.language);
   const t = drawingCheckText(lang as Lang);
-  const shown = shownResult(i.result, t);
+  const shown = shownResult(i.result, t, lang);
   // Company, register and management; the bank account has no place on this document.
   const c = await createDocument({ title: t.ui.h1, date: i.date, footer: footerColumns(lang).slice(0, 3) });
   let at: Cursor = drawParagraph(c, addPage(c), t.ui.h1, { bold: true, size: 17 });

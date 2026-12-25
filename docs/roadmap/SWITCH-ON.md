@@ -28,7 +28,7 @@ cautious starting values, not forecasts. Amounts in the AI lines are US dollars 
 
 ## Step 1. Easier requests
 
-Before you start: send a request through the website as it is today. Two mails must arrive, one to you and one to the customer address. Then take 2.2 (weekly report) first, although it stands in step 2: it also deletes old data.
+Before you start: send a request through the website as it is today. Two mails must arrive, one to you and one to the customer address. Then take 2.2 (weekly report) first, although it stands in step 2: old data is deleted only while that switch is on, and the privacy texts promise when it is deleted.
 
 ### 1.1 Quote request with an e-mail address only (`quote.no_account`)
 
@@ -78,7 +78,7 @@ Before you start: send a request through the website as it is today. Two mails m
 
 - **What it does:** One e-mail on Monday morning: at most three things that wait for you, then requests, quotes, orders and what is stuck. On the first Monday of a month the same job deletes old data, for example
   the text of mails, look-ups of companies and old links.
-- **First:** C12: enter the address under **Send the report to**. Have this switch on before 1.1, before step 3, and before 8.2, 9.1, 9.2 and 9.3, because their privacy texts name times after which data is deleted.
+- **First:** C12: enter the address under **Send the report to**. Have this switch on before 1.1, before step 3, and before 8.2, 9.1, 9.2 and 9.3, and leave it on: their privacy texts name times after which data is deleted, and those times are kept only while this switch is on.
 - **Switch on:** Section "Reports and tools", card **Weekly report**.
 - **Test in five minutes:** Not possible at once. The first report comes on the next Monday at about 06:30 UTC. Compare one number in it with the dashboard.
 - **First week:** Does it arrive, and is the list "Needs you" right?
@@ -102,7 +102,7 @@ Before you start: send a request through the website as it is today. Two mails m
 ### 3.2 Read drawings of web requests (`agent.rfq_suggest`)
 
 - **What it does:** A customer leaves material, quantity or tolerance open. The AI reads his drawing or photo and shows you a suggestion on the request page. The customer sees nothing of it.
-- **First:** The same privacy text (C11, step 1).
+- **First:** The same privacy text (C11, step 1). 2.2 on: it deletes what the AI read after 90 days.
 - **Switch on:** Section "Quotes, orders and mail", card **Read drawings of web requests**.
 - **Test in five minutes:** Send a request with a drawing and choose "Not sure" as material. After about 10 minutes the request page shows the suggestion.
 - **First week:** Compare each suggestion with the drawing. It is a proposal, never a fact.
@@ -409,7 +409,7 @@ Wait one month after step 4. Your won and lost quotes then show which customers 
 
 - **What it does:** Looks every Monday in public sources for companies that may need parts now, and puts the best five on the list of 9.3. It writes to nobody.
 - **First:** 9.1 and 2.2 on. C27, because the countries of 9.3 count here too. C35. For research projects and trade fairs also C41.
-- **Switch on:** Section "Finding new customers", card **Radar for new companies**. Under **Sources** `ted_awards` is chosen; add `grants` and `fairs` when you want them.
+- **Switch on:** Section "Finding new customers", card **Radar for new companies**. Under **Sources** `ted_awards` is chosen; add `grants` and `fairs` when you want them, and `design_offices` with 9.6.
 - **Test in five minutes:** Not possible at once. On the next Monday after about 05:00 UTC open **Radar** in the menu (C3 brings the menu entry) and look at the list.
 - **First week:** Look at "All, also left out". Which companies were left out wrongly?
 - **Switch off:** No new companies. The list stays.
@@ -445,16 +445,15 @@ Wait one month after step 4. Your won and lost quotes then show which customers 
 - **Switch off:** No more cards. Your entries stay online.
 - **Cost:** Cap 1.00 USD a month. A paid entry costs what its directory asks.
 
-<!-- WP 10.8: written from branch claude/roadmap-10-8. Check this block against the merged code on landing. -->
 ### 9.6 Design offices (`portal.design_office`)
 
 - **What it does:** A page where engineering and design offices can apply. An office you approve can group its requests by client and download a quote as a PDF to pass on.
-- **First:** C50, step 1: the privacy text. Decide yourself what you agree with an office; the system knows no commission or discount.
+- **First:** C50, step 1: the privacy text, approved and on the website. Decide yourself what you agree with an office; the system knows no commission or discount.
 - **Switch on:** Section "Customer portal", card **Design offices**. The limits are applications per visitor and day (3) and a day in total (50).
-- **Test in five minutes:** Open www.micronshub.eu/en/design-offices and apply with a test address. Approve it under Customers, **Design offices**. Sign in once with the mailed link: "Clients" must appear.
-- **First week:** No mail tells the office that it is approved: write to it yourself. The mailed link needs 1.1; the link to a quote needs 4.6.
+- **Test in five minutes:** Open www.micronshub.eu/en/design-offices and apply with a test address. Approve it under Customers, **Design offices**. On the sign-in page enter that address and press **E-mail me a link**; after you open the link, "Clients" must appear.
+- **First week:** No mail tells the office that it is approved: write to it yourself. The sign-in link needs 1.1; without it the office sets a new password with "Forgot password". The link to a quote needs 4.6.
 - **Switch off:** Page and "Clients" go. Requests, projects and your decision stay.
-- **Cost:** No AI cost. The search for offices in 9.2 (`design_offices` under **Sources**) uses credits of 9.1.
+- **Cost:** No AI cost. If you let 9.2 search for offices (`design_offices` under **Sources**), each search is one credit of 9.1, at most three a week.
 
 ### 9.7 Watch Reddit (`agent.growth.reddit`)
 
