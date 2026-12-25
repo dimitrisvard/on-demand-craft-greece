@@ -126,13 +126,14 @@ function PortalHeader() {
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-mh-rule">
       <div className="mh-wrap flex items-center justify-between gap-4 min-h-[68px]">
         <div className="flex items-center gap-4 lg:gap-8 min-w-0 self-stretch">
-          <Link to={getLocalizedPath('/')} className="shrink-0 self-center" aria-label={tenant?.name || 'Microns Hub'}>
+          {/* On a phone the logo gives way to a long word on "New quote" (French) instead of lying under it, as in the public header. */}
+          <Link to={getLocalizedPath('/')} className="max-sm:min-w-0 sm:shrink-0 self-center" aria-label={tenant?.name || 'Microns Hub'}>
             {tenant?.logoUrl ? (
-              <img src={tenant.logoUrl} alt="" width={150} height={35} className="h-[35px] w-auto" />
+              <img src={tenant.logoUrl} alt="" width={150} height={35} className="h-[35px] w-auto max-sm:max-w-full max-sm:object-contain max-sm:object-left" />
             ) : (
               <picture>
                 <source type="image/webp" srcSet={LOGO_WEBP} />
-                <img src={LOGO} alt="" width={150} height={35} className="h-[35px] w-auto" />
+                <img src={LOGO} alt="" width={150} height={35} className="h-[35px] w-auto max-sm:max-w-full max-sm:object-contain max-sm:object-left" />
               </picture>
             )}
           </Link>
@@ -215,9 +216,9 @@ function useRequestLanguageFallback(userId: string | undefined) {
       try {
         const customerIds = await getMyCustomerIds();
         if (customerIds.length === 0) return;
-        const { data } = await supabase.from('rfqs').select('language, created_at').in('customer_id', customerIds)
+        const { data } = await supabase.from('rfqs').select('parts_details, created_at').in('customer_id', customerIds)
           .order('created_at', { ascending: false }).limit(5);
-        const lang = requestLanguage((data as unknown as { language?: string | null; created_at?: string | null }[]) ?? [], LANGUAGES);
+        const lang = requestLanguage(data ?? [], LANGUAGES);
         if (lang && lang !== currentLanguage && isLanguageGuessed()) setLanguage(lang);
       } catch { /* the portal stays in the current language */ }
     })();

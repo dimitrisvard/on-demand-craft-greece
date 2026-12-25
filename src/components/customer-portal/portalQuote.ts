@@ -295,12 +295,14 @@ export function formatDay(iso: string | null | undefined, lang: string): string 
 
 /**
  * The language a signed-in customer gets when the browser has no saved choice (for example a new device opened
- * from an e-mail): the language saved with the newest request that has one. Null: keep the current language.
+ * from an e-mail): the language saved with the newest request that has one. The form saves it with the parts
+ * (`original_values.language`); the table has no column of its own. Null: keep the current language.
  */
-export function requestLanguage(rows: ReadonlyArray<{ language?: string | null; created_at?: string | null }>, supported: readonly string[]): string | null {
+export function requestLanguage(rows: ReadonlyArray<{ parts_details?: unknown; created_at?: string | null }>, supported: readonly string[]): string | null {
   const sorted = [...rows].sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
   for (const r of sorted) {
-    const lang = String(r.language ?? '').trim().toLowerCase().slice(0, 2);
+    const part = (Array.isArray(r.parts_details) ? r.parts_details : []).find((p) => p?.original_values?.language);
+    const lang = String(part?.original_values.language ?? '').trim().toLowerCase().slice(0, 2);
     if (lang && supported.includes(lang)) return lang;
   }
   return null;

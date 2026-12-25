@@ -1,7 +1,12 @@
 # Roadmap progress log
 
-Work order: `docs/roadmap/PLAN.md` (version 4). Read this file first in every session.
-Order of the packages: PLAN 0.2. One entry per package, newest on top.
+**The run of 24 and 25 December 2026 is finished once the landing of WP 11 part B (first entry below) is live.** All 51 packages are built; everything new is switched off.
+What is left is with the owner: [SWITCH-ON.md](SWITCH-ON.md) (which switch when) and [OWNER-TASKS.md](../rebuild/OWNER-TASKS.md) (what must be ready before it).
+
+A later session reads first: this page down to "Status", the first entry with "Not driven" and "Found, not changed", "Unflagged public changes", then the "Map" before it builds
+anything, and the rules in PLAN section 2. If "Deploy:" of the first entry still says pending, fill it from the last run of the workflow on `main`; the ids are not known before a landing.
+
+Work order: `docs/roadmap/PLAN.md` (version 4). Order of the packages: PLAN 0.2. One entry per package, newest on top.
 
 ## Status
 
@@ -30,7 +35,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 23 | WP 4.5 Quality documents as quote options | done, switched off; waits for the owner (D-9, C31) | 25 Dec, ops `688dc3ba` |
-| 24 | WP 10.1 Free drawing check | built, reading quality not measured (C29) | 25 Dec, ops `7bfb4726` |
+| 24 | WP 10.1 Free drawing check | done, switched off; reading quality not measured (C29) | 25 Dec, ops `7bfb4726` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
 | 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | 25 Dec, ops `34e86a98` |
@@ -50,14 +55,14 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | 25 Dec, ops `bc58eab9` |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
-| 44 | WP 10.8 Design offices | done, switched off; needs owner test (C50) and the privacy text | |
+| 44 | WP 10.8 Design offices | done, switched off; needs owner test (C50) and the privacy text | 25 Dec, ops `b09c5759` |
 | 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | 25 Dec, ops `6ebe75be` |
 | 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | 25 Dec, ops `66eba98c` |
 | 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | 25 Dec, ops `6ebe75be` |
 | 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | 25 Dec, ops `6ebe75be` |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
 | 50 | WP 5.2 Call button on the site | done, switched off; needs a number, and for browser calls the steps of WP 5.1 and a test call | 25 Dec, ops `c31df534` |
-| 51 | WP 11 Closing checks | partial: part A done (claims, private repository, leftovers); points 1, 2, 4 and 5 come when all packages are in | |
+| 51 | WP 11 Closing checks | done | 25 Dec, part A and follow-ups ops `20afb69f`; part B with the last landing |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -108,6 +113,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `workers/ops/src/social-drafts/text.ts`. English only.
 - The facts of a waiting draft changed: `reviseDraft(env, ports, draft, { subject, body, meta, by, note })` in the same file writes a new
   version on a new card. Example: `refreshShippedCard()` in `workers/ops/src/orders/index.ts`.
+- **A new flag also needs its block in `docs/roadmap/SWITCH-ON.md`** (seven lines, section and name of the card, cap); `switch-on-guide.test.ts` names what is missing.
+- **Something new that stays fixed on the screen:** run `node scripts/roadmap/phone-corner.mjs <origin>` against a local copy with the switches on.
+- **A change in the bar of the customer portal:** `npm run build`, then `node scripts/roadmap/portal-header.mjs` (14 languages, 360 to 1280 px; no server or account needed).
+- **A test that looks for a short name or number in a text with random ids:** `withoutIds()` (`workers/shared/test/helpers/without-ids.ts`) first; an id can hold "ada" by chance.
 - **New flag = one entry in `FLAG_REGISTRY`** (`workers/shared/src/flags/registry.ts`: group, label, one plain sentence,
   `edit`, `needs` with a `first` sentence each, `cost`, `settings`, `public_values`) **plus one seed row** in a data
   migration of its own: copy `workers/ops/migrations/0311_daily_digest_flag.sql` (it takes the next flag revision) and list
@@ -547,8 +556,46 @@ What visitors can see without a switch; newest last.
 - Header on a phone (found with WP 9.1, PLAN WP 11 point 4): the logo becomes a little narrower where the word on the quote button is long. Before, the
   button covered the end of the logo at 390 px: 23 px in Italian, 1 to 2 px in German and French. In Spanish and Dutch the logo is about 4 px narrower too. From 640 px nothing changes; below 390 px more languages get the narrower logo.
 - WP 9.5 (staff only): Suppliers has a button "Enquiries from the website"; the list is empty while the form is off.
+- WP 10.5: `/api/bend-data/<file>` answers its own 404 (JSON) while the page is off; before, it was an unknown address.
+- WP 9.1: the first public page opened from sign-in or the portal without a reload asks `GET /api/site-flags` once. It looks the same.
+- WP 11: **a customer who opens the portal on a new device sees it in the language of his request.** The rule was there before, but the question to the
+  database named a column that does not exist, so it was always English. Staff only: the new-request mail says "Contact: not given" for a request without a name, not "there".
+- Customer portal on a phone (found with WP 11, older than the roadmap: the built version of `933041e` shows it too): the logo gives way to a long word on "New quote", as in the
+  public header. Before, the button lay on the logo at 390 px in French (26 px), Dutch (15), Polish and Danish (6), Italian (2) and Spanish (1), at 360 px in every language but English. From 640 px nothing changes.
 
 ## Entries
+
+### WP 11 part B Closing checks: everything off, everything on, phone corner, guide, owner list
+
+- **Everything off** (point 1), against `933041e`, the last commit before the roadmap, same data, both built and run locally: 1,078 requests by HTTP (status, headers, body: all addresses of the
+  sitemap in 14 languages, every ninth article, robots, sitemap, `llms.txt`, API paths) and 150 page views in Chromium (en, de, it, 390 and 1280 px, menus included). Every difference stands in
+  "Unflagged public changes"; the last three lines there are new.
+- **Everything on** (point 2): both Workers with local D1, KV, R2, queues and Workflows, 52 of 55 switches on with invented values (not: the way back to the old server, company directories, `mcp.remote`). Bend data stays "not found" without measured values, as it must. The processes had no way out of the
+  machine; three outside addresses were tried first at every start and had to fail. Mails were caught in a file.
+- **Driven end to end in Chromium** (en, de, it; 390 and 1280 px; signed out and in): request with only an e-mail and a photo; full request with document and target price; sign-in link, also used twice; missing-information
+  mail; partner cost page; quote with options, approval, PDF mail; acceptance with a choice, and with a purchase order; VAT check; four order mails; parts, reorder; share link; NDA; drawing check with PDF; replacement part; chat;
+  price range, 3 calculators, materials; add-in handover; supplier form; quote tool. All pages of the sitemap opened once: no script error, no missing text.
+- **Design offices with everything on** (after WP 10.8 landed; 53 of 56 switches, the same closed machine, block tried first; en, de, it at 390 and 1280 px, six full runs in Chromium): application (no mail goes out), approval
+  by staff, nothing before the address is proven, sign-in link by mail, "Clients" as fifth link, two projects with one request each, the quote as PDF to pass on, share link opened by somebody else. PDF and shared page name neither the
+  office nor its client. Requests and projects of others answer 404; an ordinary customer has four links, "This page does not exist", and 404 for PDF, project and assignment; a visitor 401. No script error, nothing scrolls sideways.
+- **Stand-ins:** answers of the AI model and the search index, Turnstile, Resend, VIES, the old file storage, Telegram. The browser upload took the way through our Worker, not the direct one to R2.
+- **Not driven:** telephone and browser calls, mail intake, radar, outreach, content and social jobs, `mcp.remote`.
+- **Fixed, with tests:** language of the portal on a new device; "Contact: there" in the new-request mail; the drawing check (page, PDF, comment in the request) writes measures with the decimal comma, except in English;
+  the portal logo under "New quote" on a phone (older than the roadmap; check: `scripts/roadmap/portal-header.mjs`, fails on the old build, passes on this one).
+- **Found, not changed (all older than the roadmap):** the names of material and process choices are stored in English, so mails, portal and shared quote show them in English in every language; two articles are wider than a
+  1280 px screen (the German one on overmolding by 142 px, the Italian one on GD&T by 2 px).
+- **Deletion of old data hangs on the weekly report:** `agent_retention_purge` runs only inside `agent.ops_digest`, on the first Monday of a month. While that switch is off, nothing it covers is deleted. The guide says so and asks for
+  the report before every switch whose privacy text names such a time: 1.1, 3.1, 8.2, 9.1, 9.2, 9.3 (the test checks it). Better: a job of its own.
+- **Phone corner** (point 4): `scripts/roadmap/phone-corner.mjs <origin>`, 360, 390 and 1280 px, 14 languages, three pages more in en, de, it: cookie banner, chat button, call button, WhatsApp link, quote card: 2,734 controls
+  looked at, none covered. That run counted the header menus as the call button. Corrected (only visible controls count) and run again on the built site with the tags of the call button and the WhatsApp link put in by a stand-in server:
+  both seen, 2,484 controls, none covered; the chat button did not show there, it was seen only in the first run. Third run after WP 10.8, all switches on, with the
+  page for design offices in three languages: all five seen, chat button included, 3,115 controls, none covered. The quote card may lie over the footer until it is closed.
+- **Guide** (point 5): [SWITCH-ON.md](SWITCH-ON.md), one block per switch in the order of PLAN 0.8, the others where they belong. `workers/shared/test/flags/switch-on-guide.test.ts` compares it with the flag list: keys, section, card, cap, order, the weekly report before the switches that need its deletion, C6 after the switch.
+- **Owner list:** finished rows out (A3, B2, B4, B6, C1 and parts of A1, B-lang and "Still to build"), numbers kept. Still open there: analytics on the server with a funnel table, and
+  server rules for the status of requests and orders with a log.
+- **Landed after WP 10.8 and the two follow-ups:** guide block 9.6 and C50 compared with the code; names of cards and menus in the owner list corrected; the guide test now also checks that every step the guide names
+  exists, that every card the owner list names exists, and that both lists tie the deletion times to the weekly report (also 3.2, whose readings live 90 days).
+- **Flags, migrations:** none. **Deploy:** pending; ops and site in either order.
 
 ### WP 11 follow-up: no company or person in a step result, no drawing in a run
 
@@ -572,7 +619,8 @@ What visitors can see without a switch; newest last.
 - **Migration:** one table (`rfq_file_readings`). No flag.
 - **Checked:** type checks; tests of outreach, radar, intake, quote, post-order and kernel; the reading through consumer and data plane on the migrated schema (every table,
   the log and the outgoing messages searched for invented notes; five kinds of reader; deletion; failed writes); one search over all step results and the run for names, domains and addresses. **Not checked:** the deployed Workers.
-- **Deploy:** pending; ops first, then the site.
+- **Deploy:** 25 Dec, ops `20afb69f`, site `0b0a12e4-0ac2-42ca-bb20-f571b4918214`, second attempt. The first one stopped before anything was deployed: a unit test looked for a short name in a text with random ids, and an id
+  held it. Such tests now remove the ids first (`withoutIds()`, `workers/shared/test/helpers/without-ids.ts`).
 
 ### WP 10.8 landed after WP 9.1, WP 9.3 and WP 9.5
 
@@ -585,7 +633,7 @@ What holds only together:
 - **Portal bar** with "Parts" (8.1) and "Clients" (10.8): "Clients" lay under "New quote" on a tablet. With five links they now stay in the second row up to 1280 px; with four nothing changes.
 - **On a phone with every switch on** (Chromium, 390 and 1280 px, 14 languages, built site with a stubbed server): nothing in the header or footer lies on something else, the chat button covers no link, nothing scrolls sideways.
 - **PDF to pass on:** has the sheet thickness and the shortened long texts of the shared quote (9.4); a reorder of a request with a non-disclosure agreement has none, because the agreement goes along.
-- **Owner steps** are C50. **Migrations** follow those of WP 9.5: 0392 and 0393. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C50. **Migrations** follow those of WP 9.5: 0392 and 0393. **Deploy:** 25 Dec, ops `b09c5759`, site `8c25f5d6-c680-401f-96ca-2532b1673ce1`; ops first, then site.
 
 ### WP 10.8 Design offices
 
@@ -606,7 +654,7 @@ What holds only together:
 - **Checked:** the acceptance of the plan as one test; guessed ids by a customer, a partner, another office and a visitor; PDF text in 14 languages with a mark in every column;
   page and endpoint off in 14 languages, other pages equal byte for byte. Chromium at 390 and 1280 px, nothing scrolls sideways: [page](screenshots/wp-10-8-page-390.png),
   [clients](screenshots/wp-10-8-clients-390.png), [review](screenshots/wp-10-8-review-390.png). The browser had a stubbed backend.
-- **Migrations:** two, the tables and the flag. **Deploy:** pending; ops first, then site.
+- **Migrations:** two, the tables and the flag. **Deploy:** 25 Dec, ops `b09c5759`, site `8c25f5d6-c680-401f-96ca-2532b1673ce1`; ops first, then site.
 - **Not checked:** the real answer of the company data service to the industry filter (no call was made; field names from its documentation), Turnstile with its real key, the deployed
   Workers, translations by native speakers.
 - **Tests changed on purpose:** lists and counts of tables, flags, flag revisions, RPCs and endpoints, policy matrix, switches read for a page; the "source nobody knows" of `radar/run.test.ts` has another name now.

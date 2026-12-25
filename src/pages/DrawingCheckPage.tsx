@@ -73,7 +73,7 @@ const Check: React.FC<{ lang: Lang; text: DrawingCheckText }> = ({ lang, text })
 
   const toForm = async (file: File | null, done?: CheckAnswer) => {
     if (file) {
-      const rows = done ? shownResult(done.result, text).read.map((v) => `${v.label}: ${v.value}${v.note ? ` (${v.note})` : ''}`) : [];
+      const rows = done ? shownResult(done.result, text, lang).read.map((v) => `${v.label}: ${v.value}${v.note ? ` (${v.note})` : ''}`) : [];
       setCheckedDrawing({
         file: await fileForForm(file),
         check: done ? { token: done.token, prefill: done.result.prefill, comment: rows.length ? [`${ui.nav}:`, ...rows].join('\n') : '' } : null,
@@ -143,7 +143,7 @@ const Check: React.FC<{ lang: Lang; text: DrawingCheckText }> = ({ lang, text })
 
           {checked && (
             <Result
-              text={text} answer={checked.answer} heading={heading}
+              lang={lang} text={text} answer={checked.answer} heading={heading}
               onQuote={() => void toForm(checked.file, checked.answer)}
               onAgain={() => { setChecked(null); setError(null); }}
             />
@@ -198,7 +198,7 @@ const Points: React.FC<{ id: string; title: string; none: string; points: ShownP
   </section>
 );
 
-const Result: React.FC<{ text: DrawingCheckText; answer: CheckAnswer; heading: React.Ref<HTMLHeadingElement>; onQuote: () => void; onAgain: () => void }> = ({ text, answer, heading, onQuote, onAgain }) => {
+const Result: React.FC<{ lang: Lang; text: DrawingCheckText; answer: CheckAnswer; heading: React.Ref<HTMLHeadingElement>; onQuote: () => void; onAgain: () => void }> = ({ lang, text, answer, heading, onQuote, onAgain }) => {
   const { ui } = text;
   const again = <MhButton type="button" variant="outline" onClick={onAgain} className="w-full sm:w-auto">{ui.again}</MhButton>;
   if (!answer.result.is_drawing) {
@@ -209,7 +209,7 @@ const Result: React.FC<{ text: DrawingCheckText; answer: CheckAnswer; heading: R
       </div>
     );
   }
-  const shown = shownResult(answer.result, text);
+  const shown = shownResult(answer.result, text, lang);
   return (
     <div id="result" className="flex flex-col gap-6">
       <p className="m-0 flex max-w-[76ch] items-start gap-2 text-[16px] leading-[26px] text-mh-graphite"><AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-mh-teal" />{ui.firstCheck}</p>

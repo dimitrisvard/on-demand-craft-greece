@@ -142,6 +142,11 @@ describe('rfq-notify', () => {
     expect(adminMail(r, { files: ['x.stl'] }, ['a@example.test']).text).toContain('Files: x.stl');
   });
 
+  it('says "not given" for a request without a name (roadmap WP 11)', () => {
+    const r = { id: ID, rfq_number: 'R', company_name: 'C', contact_first_name: null, contact_last_name: null, contact_email: 'a@example.test', contact_phone: null, country: null, delivery_speed: null, description: null, parts: [] };
+    expect(adminMail(r, {}, ['a@example.test']).text).toContain('\nContact: not given\n');
+  });
+
   it('parses the RPC answer and the request hints', () => {
     expect(rfqIdOfAnswer([{ id: ID, rfq_number: 'R' }])).toBe(ID);
     expect(rfqIdOfAnswer({ id: 'nope' })).toBeNull();
