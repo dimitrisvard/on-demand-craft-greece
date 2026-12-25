@@ -399,7 +399,7 @@ What holds only together:
 - **Tool pages:** the drawing check stands next to the 20 calculators, the materials and the price range page of 7.6 and 10.4 in the menu, the overview,
   the sitemap, the index figures of 7.2 and the page list of the assistant. All page flags are read in one KV read.
 - **Drafts:** a card has two buttons more only when the account of its channel is connected; this now also holds for a draft that 6.1 shows again
-  (`reopenDraft()`), with the closing time of its channel. The channel of 6.2 still cannot get a sender.
+  (`reopenDraft()`). The channel of 6.2 still cannot get a sender.
 - **News box of the drawing check:** it stores the consent under `marketing_email`, the only purpose the campaigns of 6.2 accept. An address left
   only for the PDF is no consent and is deleted after one day, so 6.2 does not know it either.
 - **`articles.published_at`** is set in the one save path of 6.1 (`content/article-store.ts` is called with it); a stored draft counts from then.

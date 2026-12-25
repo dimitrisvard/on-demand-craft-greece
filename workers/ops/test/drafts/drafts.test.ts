@@ -162,6 +162,17 @@ describe('hand-over', () => {
     expect(row('drafts', d.draft_id)).toMatchObject({ status: 'expired', version: 1 });
   });
 
+  it.each([[false, 'hand_over'], [true, 'send']])('a reopened draft offers to send only when the account of its channel is connected (%s)', async (connected, mode) => {
+    const s = sender();
+    const senders = senderRegistry({ review_request: { ...s.map.review_request, ready: () => connected } });
+    const d = await createDraft(env, ports, MAIL, { senders });
+    clock.advance(DRAFT_TTL_MS + 1000);
+    expect(await expireDrafts(ports, clock.now())).toBe(1);
+    const draft = await getDraft(ports.db, d.draft_id);
+    expect(await reopenDraft(env, ports, draft!, { subject: 'Your order', body: 'Dear customer', meta: {}, by: 'x', note: 'n' }, { senders })).toBe(true);
+    expect(output(String(row('drafts', d.draft_id).agent_run_id)).draft_mode).toBe(mode);
+  });
+
   it('dashboard: the same, once; the Telegram token of the first card is dead', async () => {
     const d = await createDraft(env, ports, REDDIT);
     const first = dash(d.run_id, 'approve');
