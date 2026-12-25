@@ -18,7 +18,8 @@
 //     written with the smallest cost (0.0001) and output.price_missing, so exit gate 4 never sees an unpriced call.
 //   - idempotency keys start with '<agent>:' or a fixed prefix (rfq_intake: the message_id_sha256; quote:
 //     '<rfq_id>:v<n>'; post-order: the order id; cad: the cad_jobs id; stock notices:
-//     'post_order.stock:<material_id>:<minute>'; rfq_intake.ack and rfq_suggest: the RFQ id).
+//     'post_order.stock:<material_id>:<minute>'; rfq_intake.ack and rfq_suggest: the RFQ id;
+//     growth.reddit_reply: the lead id).
 //   - The daily cap counts the runs of one agent key, so work that must not use up an agent's cap runs under a key
 //     of its own (MaterialStock's daily stock notices are 'post_order.stock', not 'post_order').
 // Phase 5 extends AgentKey in this file and changes nothing else here.
@@ -61,6 +62,8 @@ export type AgentKey =
   | 'content_daily.links'
   | 'content_daily.retranslate_queue'
   | 'growth.reddit'
+  /** Reply drafts for Reddit leads (src/reddit-replies/). */
+  | 'growth.reddit_reply'
   | 'growth.hn'
   | 'growth.tenders'
   | 'growth.xometry'
@@ -68,12 +71,17 @@ export type AgentKey =
   | 'marketing.followups'
   | 'marketing.warmup'
   | 'ops_digest'
+  /** The weekly Search Console report (src/workflows/gsc-weekly.ts). */
+  | 'gsc_weekly'
   /** The daily message of what needed no message of its own (src/notify/digest.ts; no LLM call). */
   | 'daily_digest'
   /** Repairs of audit findings (src/site-findings/repair.ts; no LLM call of its own). */
   | 'site_repair'
+  | 'translation_check'
   /** The search index of the website (src/site-index/; embeddings only). */
   | 'site_index'
+  /** One answer of the website assistant (src/chat/); the row is made by rpc chat_turn_begin. */
+  | 'chat'
   /** Questions about what is missing in a request (src/missing-info/). */
   | 'missing_info'
   /** The morning list of marketplace requests (src/marketplace/). */

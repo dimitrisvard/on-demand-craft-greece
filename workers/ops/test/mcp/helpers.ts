@@ -114,6 +114,7 @@ export async function mcpHarness(o: HarnessOptions = {}): Promise<McpHarness> {
   const inprocessCalls: InProcessCall[] = [];
   const gscCalls: Array<{ fn: string; args: unknown[] }> = [];
   const gscFake: GscClient = {
+    inspectionRow: (url) => ({ url }),
     searchAnalytics: async (...args) => { gscCalls.push({ fn: 'searchAnalytics', args }); return { rows: [{ keys: ['cnc machining'], clicks: 12, impressions: 340, ctr: 0.035, position: 7.2 }] }; },
     inspectUrl: async (...args) => { gscCalls.push({ fn: 'inspectUrl', args }); return { indexStatusResult: { verdict: 'PASS', coverageState: 'Submitted and indexed' } }; },
     getIndexingQuotaUsed: async () => { gscCalls.push({ fn: 'getIndexingQuotaUsed', args: [] }); return { used: 3, limit: 200 }; },

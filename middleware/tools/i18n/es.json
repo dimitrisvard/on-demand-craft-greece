@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Calculadoras",
+    "indexTitle": "Calculadoras para piezas metálicas",
+    "indexDescription": "Calculadoras gratuitas de desarrollo de chapa, peso, ajustes ISO 286 y roscas métricas. Cada página muestra su fórmula y la fuente de los valores.",
+    "indexH1": "Calculadoras para piezas y planos",
+    "indexLead": "Herramientas sencillas para los números que se consultan al dibujar una pieza. Cada página muestra su fórmula y su fuente.",
+    "indexList": "Todas las calculadoras",
+    "inputs": "Sus valores",
+    "result": "Resultado",
+    "formula": "Fórmula",
+    "source": "Fuente",
+    "notes": "Conviene saber",
+    "other": "Más calculadoras",
+    "all": "Todas las calculadoras",
+    "invalid": "Revise los valores marcados. Faltan o están fuera del rango de esta calculadora.",
+    "range": "{from} a {to}",
+    "quote": "Pedir oferta con estos valores",
+    "quoteHint": "Los valores introducidos se añaden al formulario de solicitud.",
+    "from": "De la calculadora",
+    "ctaTitle": "¿Necesita fabricar la pieza?",
+    "ctaText": "Envíenos su plano o modelo 3D. Recibirá una oferta para su pieza directamente del fabricante.",
+    "contact": "Hablar con un ingeniero",
+    "notOffer": "Es una estimación, no una oferta."
+  },
+  "families": {
+    "steel": "Acero",
+    "stainless-steel": "Acero inoxidable",
+    "aluminum": "Aluminio",
+    "titanium": "Titanio",
+    "copper": "Cobre",
+    "brass": "Latón",
+    "plastic": "Plástico"
+  },
+  "words": {
+    "clearance": "Ajuste con juego",
+    "transition": "Ajuste indeterminado",
+    "interference": "Ajuste con apriete"
+  },
+  "labels": {
+    "thickness_mm": "Espesor de la chapa",
+    "inside_radius_mm": "Radio interior",
+    "bend_angle_deg": "Ángulo de plegado",
+    "k_factor": "Factor K",
+    "leg_a_mm": "Ala a, exterior",
+    "leg_b_mm": "Ala b, exterior",
+    "material": "Material",
+    "length_mm": "Longitud",
+    "width_mm": "Anchura",
+    "quantity_pcs": "Número de piezas",
+    "nominal_mm": "Medida nominal",
+    "hole_class": "Tolerancia del agujero",
+    "shaft_class": "Tolerancia del eje",
+    "thread": "Rosca",
+    "flat_length_mm": "Longitud desarrollada",
+    "bend_allowance_mm": "Arco de la fibra neutra (BA)",
+    "bend_deduction_mm": "Deducción de plegado (BD)",
+    "outside_setback_mm": "Retroceso exterior (OSSB)",
+    "mass_per_piece_kg": "Peso por pieza",
+    "mass_total_kg": "Peso total",
+    "mass_per_area_kg_m2": "Peso por superficie",
+    "density_g_cm3": "Densidad",
+    "cost_range_eur": "Rango de coste aproximado",
+    "area_total_m2": "Superficie total de chapa",
+    "fit": "Tipo de ajuste",
+    "clearance_um": "Juego",
+    "hole_size_mm": "Medida del agujero",
+    "hole_deviation_um": "Desviaciones del agujero",
+    "shaft_size_mm": "Medida del eje",
+    "shaft_deviation_um": "Desviaciones del eje",
+    "tapping_drill_mm": "Broca para roscar",
+    "pitch_mm": "Paso (P)",
+    "pitch_diameter_mm": "Diámetro medio (d₂)",
+    "minor_diameter_mm": "Diámetro interior (d₁)",
+    "root_diameter_mm": "Diámetro del núcleo (d₃)",
+    "stress_area_mm2": "Sección resistente (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Desarrollo de chapa",
+      "title": "Cálculo del desarrollo de chapa plegada",
+      "description": "Calcule la longitud desarrollada y la deducción de plegado de una pieza de chapa a partir del espesor, el radio interior, el ángulo y el factor K.",
+      "h1": "Cálculo del desarrollo de chapa",
+      "lead": "Obtenga la longitud desarrollada de una pieza de chapa con un pliegue y su deducción de plegado.",
+      "formula": "BA es la longitud de la fibra neutra en el pliegue. K indica a qué profundidad está esa fibra, como parte del espesor.",
+      "notes": [
+        "Mida cada ala desde el borde hasta la esquina exterior. El ángulo es el que se dobla la chapa: una chapa plana tiene 0°.",
+        "El factor K depende del material, del utillaje y del método de plegado. 0,33 es solo un ejemplo. Use el valor del taller que pliega la pieza o mida un pliegue de prueba."
+      ],
+      "charts": [
+        "Arco neutro y deducción con radio igual al espesor"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Peso de chapa",
+      "title": "Calculadora de peso de chapa",
+      "description": "Calcule el peso de chapa de acero, acero inoxidable, aluminio y cobre por longitud, anchura y espesor, con una tabla en kg por metro cuadrado.",
+      "h1": "Calculadora de peso de chapa",
+      "lead": "Peso de una chapa o un formato plano según sus medidas, espesor y material.",
+      "formula": "El peso es longitud por anchura por espesor por densidad. Un metro cuadrado de 1 mm de espesor tiene un volumen de un litro.",
+      "notes": [
+        "Las densidades son las de nuestras páginas de materiales. No se descuentan agujeros ni recortes.",
+        "El espesor real de una chapa laminada puede variar dentro de la tolerancia de su norma, así que una báscula puede mostrar un peso algo distinto."
+      ],
+      "charts": [
+        "Peso en kg por metro cuadrado"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Coste de corte láser",
+      "title": "Estimación del coste de corte láser",
+      "description": "Rango de coste aproximado para piezas de chapa cortadas por láser según medidas, espesor, material y cantidad. Una estimación, no una oferta.",
+      "h1": "Estimación del coste de corte láser",
+      "lead": "Vea un rango de coste aproximado para piezas planas cortadas por láser antes de enviar un plano.",
+      "formula": "La estimación es superficie por un factor. La superficie es el rectángulo que rodea la pieza por el número de piezas. El factor f tiene un valor bajo y uno alto por metro cuadrado según material y espesor.",
+      "notes": [
+        "Es un rango aproximado y no una oferta. No incluye longitud de contorno, agujeros, anidado, acabado ni envío.",
+        "El precio que vale es el de nuestra oferta para su plano."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Ajustes y tolerancias",
+      "title": "Ajustes ISO 286 y tabla de tolerancias",
+      "description": "Límites de agujero y eje según ISO 286 hasta 500 mm: desviaciones, juego o apriete y tablas de las clases de tolerancia más usadas.",
+      "h1": "Ajustes y tolerancias ISO 286",
+      "lead": "Introduzca una medida nominal y dos clases de tolerancia. Obtendrá las medidas límite y el tipo de ajuste.",
+      "formula": "ISO 286 deriva sus tolerancias de i, donde D es la media geométrica del grupo de medidas. Las demás letras siguen fórmulas como las de arriba.",
+      "notes": [
+        "Los valores mostrados son los de las tablas de ISO 286. Si la tabla y la fórmula redondeada difieren, la norma da prioridad a la tabla.",
+        "Un juego negativo es un apriete."
+      ],
+      "charts": [
+        "Tolerancias de agujero habituales, desviaciones en µm",
+        "Tolerancias de eje habituales, desviaciones en µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Roscas métricas",
+      "title": "Tabla de roscas métricas y brocas",
+      "description": "Roscas métricas ISO de M1,6 a M39 con paso, diámetro medio, diámetro interior, sección resistente y broca para roscar, paso normal y fino.",
+      "h1": "Tabla de roscas métricas",
+      "lead": "Medidas de roscas métricas ISO de M1,6 a M39, paso normal y fino, con la broca para el agujero previo.",
+      "formula": "Todos los diámetros salen del diámetro nominal d y del paso P. La última línea es la broca para roscar.",
+      "notes": [
+        "La broca sigue la regla habitual para roscas cortadas: diámetro nominal menos paso. Elija la broca más próxima. Las roscas laminadas necesitan un agujero mayor.",
+        "La tabla muestra medidas básicas sin tolerancias."
+      ],
+      "charts": [
+        "Paso normal",
+        "Paso fino"
+      ]
+    }
+  }
+}

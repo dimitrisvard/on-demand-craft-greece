@@ -88,6 +88,7 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
   });
   const disabled = !api || decide.isPending || !run.approval_token_sha256;
 
+  const openLabel = ((isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).open) || 'Open').toLowerCase();
   const verbButton = (verb: string) => (
     <Button
       key={verb}
@@ -154,7 +155,7 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
             <Button asChild className={`${TOUCH} w-full`}>
               <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void copy(body)} data-testid="copy-open">
                 <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-                Copy text and open
+                {`Copy text and ${openLabel}`}
               </a>
             </Button>
           ) : (

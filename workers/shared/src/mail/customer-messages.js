@@ -9,8 +9,10 @@
 //   - workers/ops/src/data-plane/auth/mail.ts    password reset (password_reset), account link (account_link) and
 //                                                the requested portal link (portal_link)
 //   - workers/ops/src/data-plane/auth/access-page.ts  the page behind a portal link (access_page)
+//   - workers/ops/src/nda/  copy of an accepted non-disclosure agreement (nda_accepted) and its PDF (nda_pdf)
 //   - workers/ops/src/outcomes/                  closing question of a quote: the four answers under the mail and the
 //                                                 page behind each answer link (quote_reason, roadmap WP 2.3)
+//   - workers/ops/src/mail-out/quote-send.ts     the sentence of a quote with choices (quote_options, roadmap WP 2.4)
 //   - api/emails.js (run by the site Worker)      contact-form auto-reply (contact_reply), quote sent from the
 //                                                 dashboard with the offer PDF (quote_sent), legacy confirmation
 //   - workers/ops/src/orders/                    order status mails, review request, reorder reminder (order*) and
@@ -22,7 +24,7 @@
 //   - Staff alerts stay in English and are not in this file.
 //   - No reply-time promise, lead time, certification or customer name (docs/rebuild/FACTS.md, rule 8). The only
 //     durations are the validity of the auth links (one hour, 24 hours, 7 days), which the auth code enforces.
-//   - Placeholders are {name}, {number}, {qty}, {files}, {count}, {phone}, {link}, {carrier}, {tracking} and {stars}. The texts hold no HTML; callers escape them.
+//   - Placeholders are {name}, {number}, {qty}, {files}, {count}, {phone}, {link}, {carrier}, {tracking}, {stars}, {version} and {date}. The texts hold no HTML; callers escape them.
 //   - A key missing in a language falls back to the English text of that key.
 
 /** The site languages (src/i18n, middleware/labels). */
@@ -102,6 +104,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'You will then choose the password of the account. Every other sign-in of the account ends, and the password given at registration no longer works.',
       button: 'Confirm my e-mail address',
       outro: 'If you did not register, you can ignore this e-mail; nothing is linked until the link is opened.',
+    },
+    quote_options: {
+      choose: 'The attached quotation lists more than one quantity or delivery time for some parts. You can choose in your Microns Hub account or tell us your choice in your reply.',
     },
     quote_reason: {
       price: 'The price',
@@ -190,6 +195,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Too many attempts. Wait a minute and try again.',
       script: 'Turn on JavaScript in your browser to open this link.',
     },
+    nda_accepted: {
+      subject: 'Your accepted non-disclosure agreement',
+      intro: 'On {date} someone entered this e-mail address on www.micronshub.eu and accepted our non-disclosure agreement.',
+      attached: 'The attached PDF names both parties and contains the accepted text (version {version}).',
+      next: 'If you send your quote request in the same visit, we add the agreement to it.',
+      not_you: 'If this was not you, please reply to this e-mail and tell us.',
+    },
+    nda_pdf: {
+      version: 'Version',
+      party1: 'Party 1',
+      party2: 'Party 2',
+      unverified: 'as entered, not checked',
+      accepted: 'Accepted',
+      how: 'Accepted on www.micronshub.eu by ticking the box beside this sentence:',
+      reference: 'Reference',
+    },
   },
 
   cs: {
@@ -260,6 +281,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Poté si zvolíte heslo k účtu. Všechna ostatní přihlášení k účtu skončí a heslo zadané při registraci přestane platit.',
       button: 'Potvrdit mou e-mailovou adresu',
       outro: 'Pokud jste se neregistrovali, můžete tento e-mail ignorovat; dokud odkaz neotevřete, nic se nepropojí.',
+    },
+    quote_options: {
+      choose: 'Přiložená nabídka uvádí u některých dílů více množství nebo dodacích lhůt. Vybrat si můžete ve svém účtu Microns Hub nebo nám svou volbu sdělte v odpovědi.',
     },
     quote_reason: {
       price: 'Cena',
@@ -348,6 +372,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.',
       script: 'Pro otevření odkazu zapněte v prohlížeči JavaScript.',
     },
+    nda_accepted: {
+      subject: 'Vaše přijatá dohoda o mlčenlivosti',
+      intro: 'Dne {date} byla na www.micronshub.eu zadána tato e-mailová adresa a přijata naše dohoda o mlčenlivosti.',
+      attached: 'Přiložené PDF uvádí obě strany a obsahuje přijatý text (verze {version}).',
+      next: 'Pokud během téže návštěvy odešlete poptávku, dohodu k ní připojíme.',
+      not_you: 'Pokud jste to nebyli vy, odpovězte prosím na tento e-mail a dejte nám vědět.',
+    },
+    nda_pdf: {
+      version: 'Verze',
+      party1: 'Strana 1',
+      party2: 'Strana 2',
+      unverified: 'jak bylo zadáno, neověřeno',
+      accepted: 'Přijato',
+      how: 'Přijato na www.micronshub.eu zaškrtnutím políčka vedle této věty:',
+      reference: 'Referenční číslo',
+    },
   },
 
   da: {
@@ -418,6 +458,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Derefter vælger du kontoens adgangskode. Alle andre logins på kontoen afsluttes, og den adgangskode, der blev angivet ved oprettelsen, virker ikke længere.',
       button: 'Bekræft min e-mailadresse',
       outro: 'Hvis du ikke har oprettet en konto, kan du se bort fra denne e-mail; intet bliver knyttet sammen, før linket åbnes.',
+    },
+    quote_options: {
+      choose: 'Det vedhæftede tilbud viser flere antal eller leveringstider for nogle emner. Du kan vælge på din Microns Hub-konto eller give os besked om dit valg i dit svar.',
     },
     quote_reason: {
       price: 'Prisen',
@@ -506,6 +549,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'For mange forsøg. Vent et minut, og prøv igen.',
       script: 'Slå JavaScript til i din browser for at åbne linket.',
     },
+    nda_accepted: {
+      subject: 'Din accepterede fortrolighedsaftale',
+      intro: 'Den {date} blev denne e-mailadresse indtastet på www.micronshub.eu, og vores fortrolighedsaftale blev accepteret.',
+      attached: 'Den vedhæftede PDF angiver begge parter og indeholder den accepterede tekst (version {version}).',
+      next: 'Hvis du sender din tilbudsforespørgsel under samme besøg, føjer vi aftalen til den.',
+      not_you: 'Hvis det ikke var dig, så svar på denne e-mail og fortæl os det.',
+    },
+    nda_pdf: {
+      version: 'Version',
+      party1: 'Part 1',
+      party2: 'Part 2',
+      unverified: 'som indtastet, ikke kontrolleret',
+      accepted: 'Accepteret',
+      how: 'Accepteret på www.micronshub.eu ved at sætte kryds i feltet ud for denne sætning:',
+      reference: 'Referencenummer',
+    },
   },
 
   de: {
@@ -576,6 +635,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Anschließend legen Sie das Passwort des Kontos fest. Alle anderen Anmeldungen des Kontos werden beendet, und das bei der Registrierung angegebene Passwort gilt nicht mehr.',
       button: 'E-Mail-Adresse bestätigen',
       outro: 'Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren; es wird nichts verknüpft, solange der Link nicht geöffnet wird.',
+    },
+    quote_options: {
+      choose: 'Das beigefügte Angebot nennt für einige Teile mehrere Mengen oder Lieferzeiten. Sie können in Ihrem Microns-Hub-Konto wählen oder uns Ihre Wahl in Ihrer Antwort mitteilen.',
     },
     quote_reason: {
       price: 'Der Preis',
@@ -664,6 +726,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.',
       script: 'Aktivieren Sie JavaScript in Ihrem Browser, um diesen Link zu öffnen.',
     },
+    nda_accepted: {
+      subject: 'Ihre angenommene Geheimhaltungsvereinbarung',
+      intro: 'Am {date} wurde auf www.micronshub.eu diese E-Mail-Adresse eingegeben und unsere Geheimhaltungsvereinbarung angenommen.',
+      attached: 'Das angehängte PDF nennt beide Parteien und enthält den angenommenen Text (Version {version}).',
+      next: 'Wenn Sie Ihre Angebotsanfrage im selben Besuch senden, fügen wir die Vereinbarung der Anfrage hinzu.',
+      not_you: 'Falls Sie das nicht waren, antworten Sie bitte auf diese E-Mail und sagen Sie uns Bescheid.',
+    },
+    nda_pdf: {
+      version: 'Version',
+      party1: 'Partei 1',
+      party2: 'Partei 2',
+      unverified: 'wie eingegeben, nicht geprüft',
+      accepted: 'Angenommen',
+      how: 'Angenommen auf www.micronshub.eu durch Ankreuzen des Kästchens neben diesem Satz:',
+      reference: 'Referenz',
+    },
   },
 
   es: {
@@ -734,6 +812,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'A continuación elegirá la contraseña de la cuenta. Se cerrarán todas las demás sesiones de la cuenta y la contraseña indicada en el registro dejará de funcionar.',
       button: 'Confirmar mi dirección de correo',
       outro: 'Si no se ha registrado, puede ignorar este correo; no se vinculará nada hasta que se abra el enlace.',
+    },
+    quote_options: {
+      choose: 'La oferta adjunta incluye varias cantidades o plazos de entrega para algunas piezas. Puede elegir en su cuenta de Microns Hub o indicarnos su elección en su respuesta.',
     },
     quote_reason: {
       price: 'El precio',
@@ -822,6 +903,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Demasiados intentos. Espere un minuto y vuelva a intentarlo.',
       script: 'Active JavaScript en su navegador para abrir este enlace.',
     },
+    nda_accepted: {
+      subject: 'Su acuerdo de confidencialidad aceptado',
+      intro: 'El {date} alguien introdujo esta dirección de correo en www.micronshub.eu y aceptó nuestro acuerdo de confidencialidad.',
+      attached: 'El PDF adjunto identifica a ambas partes y contiene el texto aceptado (versión {version}).',
+      next: 'Si envía su solicitud de presupuesto en la misma visita, le añadimos el acuerdo.',
+      not_you: 'Si no fue usted, responda a este correo y díganoslo.',
+    },
+    nda_pdf: {
+      version: 'Versión',
+      party1: 'Parte 1',
+      party2: 'Parte 2',
+      unverified: 'tal como se introdujo, sin comprobar',
+      accepted: 'Aceptado',
+      how: 'Aceptado en www.micronshub.eu marcando la casilla junto a esta frase:',
+      reference: 'Referencia',
+    },
   },
 
   fi: {
@@ -892,6 +989,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Sen jälkeen valitset tilin salasanan. Kaikki tilin muut kirjautumiset päättyvät, eikä rekisteröinnissä annettu salasana enää toimi.',
       button: 'Vahvista sähköpostiosoitteeni',
       outro: 'Jos et rekisteröitynyt, voit jättää tämän viestin huomiotta; mitään ei yhdistetä ennen kuin linkki avataan.',
+    },
+    quote_options: {
+      choose: 'Liitteenä olevassa tarjouksessa on joillekin osille useita määriä tai toimitusaikoja. Voit valita Microns Hub -tililläsi tai kertoa valintasi vastauksessasi.',
     },
     quote_reason: {
       price: 'Hinta',
@@ -980,6 +1080,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Liian monta yritystä. Odota minuutti ja yritä uudelleen.',
       script: 'Ota JavaScript käyttöön selaimessasi, jotta voit avata linkin.',
     },
+    nda_accepted: {
+      subject: 'Hyväksymäsi salassapitosopimus',
+      intro: 'Tämä sähköpostiosoite annettiin sivustolla www.micronshub.eu ja salassapitosopimuksemme hyväksyttiin {date}.',
+      attached: 'Liitteenä olevassa PDF-tiedostossa on molempien osapuolten tiedot ja hyväksytty teksti (versio {version}).',
+      next: 'Jos lähetät tarjouspyyntösi saman käynnin aikana, liitämme sopimuksen siihen.',
+      not_you: 'Jos et tehnyt tätä itse, vastaa tähän sähköpostiin ja kerro siitä meille.',
+    },
+    nda_pdf: {
+      version: 'Versio',
+      party1: 'Osapuoli 1',
+      party2: 'Osapuoli 2',
+      unverified: 'kuten annettu, ei tarkistettu',
+      accepted: 'Hyväksytty',
+      how: 'Hyväksytty sivustolla www.micronshub.eu rastittamalla ruutu tämän lauseen vierestä:',
+      reference: 'Viite',
+    },
   },
 
   fr: {
@@ -1050,6 +1166,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: "Vous choisirez ensuite le mot de passe du compte. Toutes les autres sessions du compte seront fermées et le mot de passe indiqué lors de l'inscription ne fonctionnera plus.",
       button: 'Confirmer mon adresse e-mail',
       outro: "Si vous ne vous êtes pas inscrit, ignorez cet e-mail ; rien n'est associé tant que le lien n'est pas ouvert.",
+    },
+    quote_options: {
+      choose: 'L\'offre ci-jointe propose plusieurs quantités ou délais de livraison pour certaines pièces. Vous pouvez choisir dans votre compte Microns Hub ou nous indiquer votre choix dans votre réponse.',
     },
     quote_reason: {
       price: 'Le prix',
@@ -1138,6 +1257,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Trop de tentatives. Patientez une minute, puis réessayez.',
       script: 'Activez JavaScript dans votre navigateur pour ouvrir ce lien.',
     },
+    nda_accepted: {
+      subject: 'Votre accord de confidentialité accepté',
+      intro: 'Le {date}, cette adresse e-mail a été saisie sur www.micronshub.eu et notre accord de confidentialité a été accepté.',
+      attached: 'Le PDF joint nomme les deux parties et contient le texte accepté (version {version}).',
+      next: 'Si vous envoyez votre demande de devis au cours de la même visite, nous y joignons l’accord.',
+      not_you: 'Si ce n’était pas vous, répondez à cet e-mail pour nous le signaler.',
+    },
+    nda_pdf: {
+      version: 'Version',
+      party1: 'Partie 1',
+      party2: 'Partie 2',
+      unverified: 'telle que saisie, non vérifiée',
+      accepted: 'Accepté',
+      how: 'Accepté sur www.micronshub.eu en cochant la case à côté de cette phrase :',
+      reference: 'Référence',
+    },
   },
 
   hu: {
@@ -1208,6 +1343,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Ezután megadja a fiók jelszavát. A fiók minden más bejelentkezése megszűnik, és a regisztrációkor megadott jelszó többé nem érvényes.',
       button: 'E-mail-címem megerősítése',
       outro: 'Ha nem Ön regisztrált, hagyja figyelmen kívül ezt az e-mailt; amíg a linket nem nyitják meg, semmi sem kapcsolódik össze.',
+    },
+    quote_options: {
+      choose: 'A mellékelt ajánlat egyes alkatrészekhez több mennyiséget vagy szállítási határidőt tartalmaz. Választhat a Microns Hub-fiókjában, vagy megírhatja választását a válaszában.',
     },
     quote_reason: {
       price: 'Az ár',
@@ -1296,6 +1434,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Túl sok próbálkozás. Várjon egy percet, majd próbálja újra.',
       script: 'A hivatkozás megnyitásához kapcsolja be a JavaScriptet a böngészőjében.',
     },
+    nda_accepted: {
+      subject: 'Az Ön által elfogadott titoktartási megállapodás',
+      intro: '{date} időpontban ezt az e-mail-címet adták meg a www.micronshub.eu oldalon, és elfogadták titoktartási megállapodásunkat.',
+      attached: 'A csatolt PDF megnevezi mindkét felet, és tartalmazza az elfogadott szöveget (verzió: {version}).',
+      next: 'Ha ugyanazon látogatás során küldi el ajánlatkérését, a megállapodást hozzárendeljük.',
+      not_you: 'Ha ezt nem Ön tette, kérjük, válaszoljon erre az e-mailre, és jelezze nekünk.',
+    },
+    nda_pdf: {
+      version: 'Verzió',
+      party1: '1. fél',
+      party2: '2. fél',
+      unverified: 'a megadott adat szerint, nem ellenőrzött',
+      accepted: 'Elfogadva',
+      how: 'Elfogadva a www.micronshub.eu oldalon az e mondat melletti négyzet bejelölésével:',
+      reference: 'Hivatkozás',
+    },
   },
 
   it: {
@@ -1366,6 +1520,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: "Sceglierà poi la password dell'account. Tutti gli altri accessi all'account verranno chiusi e la password indicata alla registrazione non sarà più valida.",
       button: 'Conferma il mio indirizzo e-mail',
       outro: 'Se non si è registrato, può ignorare questa e-mail; nulla viene collegato finché il link non viene aperto.',
+    },
+    quote_options: {
+      choose: 'L\'offerta allegata indica più quantità o tempi di consegna per alcuni pezzi. Può scegliere nel Suo account Microns Hub o comunicarci la Sua scelta nella risposta.',
     },
     quote_reason: {
       price: 'Il prezzo',
@@ -1454,6 +1611,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Troppi tentativi. Attenda un minuto e riprovi.',
       script: 'Attivi JavaScript nel browser per aprire questo link.',
     },
+    nda_accepted: {
+      subject: 'Il Suo accordo di riservatezza accettato',
+      intro: 'Il {date} qualcuno ha inserito questo indirizzo e-mail su www.micronshub.eu e ha accettato il nostro accordo di riservatezza.',
+      attached: 'Il PDF allegato indica entrambe le parti e contiene il testo accettato (versione {version}).',
+      next: 'Se invia la richiesta di preventivo nella stessa visita, vi aggiungiamo l’accordo.',
+      not_you: 'Se non è stato Lei, risponda a questa e-mail e ce lo comunichi.',
+    },
+    nda_pdf: {
+      version: 'Versione',
+      party1: 'Parte 1',
+      party2: 'Parte 2',
+      unverified: 'come inserito, non verificato',
+      accepted: 'Accettato',
+      how: 'Accettato su www.micronshub.eu spuntando la casella accanto a questa frase:',
+      reference: 'Riferimento',
+    },
   },
 
   nb: {
@@ -1524,6 +1697,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Deretter velger du passordet til kontoen. Alle andre innlogginger på kontoen avsluttes, og passordet du oppga ved registreringen, virker ikke lenger.',
       button: 'Bekreft e-postadressen min',
       outro: 'Hvis du ikke har registrert deg, kan du se bort fra denne e-posten; ingenting kobles sammen før lenken åpnes.',
+    },
+    quote_options: {
+      choose: 'Det vedlagte tilbudet viser flere antall eller leveringstider for noen deler. Du kan velge på Microns Hub-kontoen din eller gi oss beskjed om valget i svaret ditt.',
     },
     quote_reason: {
       price: 'Prisen',
@@ -1612,6 +1788,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'For mange forsøk. Vent et minutt, og prøv igjen.',
       script: 'Slå på JavaScript i nettleseren for å åpne lenken.',
     },
+    nda_accepted: {
+      subject: 'Din godtatte taushetsavtale',
+      intro: '{date} ble denne e-postadressen oppgitt på www.micronshub.eu, og vår taushetsavtale ble godtatt.',
+      attached: 'Den vedlagte PDF-en navngir begge parter og inneholder den godtatte teksten (versjon {version}).',
+      next: 'Hvis du sender tilbudsforespørselen under samme besøk, legger vi avtalen til den.',
+      not_you: 'Hvis dette ikke var deg, svar på denne e-posten og si fra til oss.',
+    },
+    nda_pdf: {
+      version: 'Versjon',
+      party1: 'Part 1',
+      party2: 'Part 2',
+      unverified: 'som oppgitt, ikke kontrollert',
+      accepted: 'Godtatt',
+      how: 'Godtatt på www.micronshub.eu ved å krysse av i boksen ved siden av denne setningen:',
+      reference: 'Referanse',
+    },
   },
 
   nl: {
@@ -1682,6 +1874,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Daarna kiest u het wachtwoord van het account. Alle andere aanmeldingen van het account worden beëindigd en het wachtwoord dat bij de registratie is opgegeven, werkt niet meer.',
       button: 'Mijn e-mailadres bevestigen',
       outro: 'Hebt u zich niet geregistreerd? Dan kunt u deze e-mail negeren; er wordt niets gekoppeld zolang de link niet wordt geopend.',
+    },
+    quote_options: {
+      choose: 'De bijgevoegde offerte vermeldt voor sommige onderdelen meerdere aantallen of levertijden. U kunt kiezen in uw Microns Hub-account of ons uw keuze laten weten in uw antwoord.',
     },
     quote_reason: {
       price: 'De prijs',
@@ -1770,6 +1965,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Te veel pogingen. Wacht een minuut en probeer het opnieuw.',
       script: 'Zet JavaScript aan in uw browser om deze link te openen.',
     },
+    nda_accepted: {
+      subject: 'Uw geaccepteerde geheimhoudingsovereenkomst',
+      intro: 'Op {date} is dit e-mailadres ingevuld op www.micronshub.eu en is onze geheimhoudingsovereenkomst geaccepteerd.',
+      attached: 'De bijgevoegde pdf noemt beide partijen en bevat de geaccepteerde tekst (versie {version}).',
+      next: 'Als u uw offerteaanvraag tijdens hetzelfde bezoek verstuurt, voegen we de overeenkomst eraan toe.',
+      not_you: 'Was u dit niet? Beantwoord dan deze e-mail en laat het ons weten.',
+    },
+    nda_pdf: {
+      version: 'Versie',
+      party1: 'Partij 1',
+      party2: 'Partij 2',
+      unverified: 'zoals ingevuld, niet gecontroleerd',
+      accepted: 'Geaccepteerd',
+      how: 'Geaccepteerd op www.micronshub.eu door het vakje naast deze zin aan te vinken:',
+      reference: 'Referentie',
+    },
   },
 
   pl: {
@@ -1840,6 +2051,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Następnie ustawią Państwo hasło do konta. Wszystkie inne sesje konta zostaną zakończone, a hasło podane przy rejestracji przestanie działać.',
       button: 'Potwierdź mój adres e-mail',
       outro: 'Jeśli to nie Państwo się rejestrowali, można zignorować tę wiadomość; nic nie zostanie powiązane, dopóki link nie zostanie otwarty.',
+    },
+    quote_options: {
+      choose: 'Załączona oferta zawiera dla niektórych części kilka ilości lub terminów dostawy. Wyboru można dokonać na koncie Microns Hub albo podać go w odpowiedzi.',
     },
     quote_reason: {
       price: 'Cena',
@@ -1928,6 +2142,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Zbyt wiele prób. Prosimy odczekać minutę i spróbować ponownie.',
       script: 'Aby otworzyć ten link, prosimy włączyć JavaScript w przeglądarce.',
     },
+    nda_accepted: {
+      subject: 'Zaakceptowana umowa o zachowaniu poufności',
+      intro: '{date} na stronie www.micronshub.eu podano ten adres e-mail i zaakceptowano naszą umowę o zachowaniu poufności.',
+      attached: 'Załączony plik PDF wskazuje obie strony i zawiera zaakceptowany tekst (wersja {version}).',
+      next: 'Jeśli wyślą Państwo zapytanie ofertowe podczas tej samej wizyty, dołączymy do niego umowę.',
+      not_you: 'Jeśli to nie Państwo, prosimy odpowiedzieć na tę wiadomość i nas o tym poinformować.',
+    },
+    nda_pdf: {
+      version: 'Wersja',
+      party1: 'Strona 1',
+      party2: 'Strona 2',
+      unverified: 'zgodnie z wpisem, niesprawdzony',
+      accepted: 'Zaakceptowano',
+      how: 'Zaakceptowano na www.micronshub.eu przez zaznaczenie pola obok tego zdania:',
+      reference: 'Numer referencyjny',
+    },
   },
 
   pt: {
@@ -1998,6 +2228,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Em seguida, escolherá a palavra-passe da conta. Todas as outras sessões da conta serão terminadas e a palavra-passe indicada no registo deixará de funcionar.',
       button: 'Confirmar o meu endereço de e-mail',
       outro: 'Se não se registou, pode ignorar este e-mail; nada é associado enquanto a ligação não for aberta.',
+    },
+    quote_options: {
+      choose: 'A proposta em anexo indica várias quantidades ou prazos de entrega para algumas peças. Pode escolher na sua conta Microns Hub ou indicar-nos a sua escolha na resposta.',
     },
     quote_reason: {
       price: 'O preço',
@@ -2086,6 +2319,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Demasiadas tentativas. Aguarde um minuto e tente novamente.',
       script: 'Ative o JavaScript no seu navegador para abrir esta ligação.',
     },
+    nda_accepted: {
+      subject: 'O seu acordo de confidencialidade aceite',
+      intro: 'Em {date}, alguém introduziu este endereço de e-mail em www.micronshub.eu e aceitou o nosso acordo de confidencialidade.',
+      attached: 'O PDF em anexo identifica ambas as partes e contém o texto aceite (versão {version}).',
+      next: 'Se enviar o seu pedido de orçamento na mesma visita, juntamos-lhe o acordo.',
+      not_you: 'Se não foi o próprio, responda a este e-mail e informe-nos.',
+    },
+    nda_pdf: {
+      version: 'Versão',
+      party1: 'Parte 1',
+      party2: 'Parte 2',
+      unverified: 'tal como introduzido, não verificado',
+      accepted: 'Aceite',
+      how: 'Aceite em www.micronshub.eu ao assinalar a caixa ao lado desta frase:',
+      reference: 'Referência',
+    },
   },
 
   sv: {
@@ -2156,6 +2405,9 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       next: 'Därefter väljer du kontots lösenord. Alla andra inloggningar på kontot avslutas och lösenordet som angavs vid registreringen fungerar inte längre.',
       button: 'Bekräfta min e-postadress',
       outro: 'Om du inte har registrerat dig kan du bortse från det här e-postmeddelandet; ingenting kopplas ihop förrän länken öppnas.',
+    },
+    quote_options: {
+      choose: 'Den bifogade offerten anger flera antal eller leveranstider för vissa detaljer. Du kan välja i ditt Microns Hub-konto eller meddela oss ditt val i svaret.',
     },
     quote_reason: {
       price: 'Priset',
@@ -2243,6 +2495,22 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Om vi har en förfrågan eller ett konto med den här adressen är en ny länk på väg till dig.',
       busy: 'För många försök. Vänta en minut och försök igen.',
       script: 'Slå på JavaScript i webbläsaren för att öppna länken.',
+    },
+    nda_accepted: {
+      subject: 'Ditt godkända sekretessavtal',
+      intro: 'Den {date} angavs den här e-postadressen på www.micronshub.eu och vårt sekretessavtal godkändes.',
+      attached: 'Den bifogade PDF-filen anger båda parterna och innehåller den godkända texten (version {version}).',
+      next: 'Om du skickar din offertförfrågan under samma besök lägger vi till avtalet i den.',
+      not_you: 'Om det inte var du, svara på det här mejlet och berätta det för oss.',
+    },
+    nda_pdf: {
+      version: 'Version',
+      party1: 'Part 1',
+      party2: 'Part 2',
+      unverified: 'som angivet, inte kontrollerat',
+      accepted: 'Godkänt',
+      how: 'Godkänt på www.micronshub.eu genom att kryssa i rutan bredvid denna mening:',
+      reference: 'Referens',
     },
   },
 });

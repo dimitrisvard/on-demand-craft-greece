@@ -21,6 +21,7 @@ import type {
   InboundMailbox,
   InboundStatus,
   QuoteWorkflowRow,
+  RfqNda,
   RfqStartRow,
   RfqSuggestion,
 } from '@/types/agent';
@@ -130,6 +131,8 @@ export interface AgentQueries {
   listPendingApprovals(): Promise<AgentRunRow[]>;
   /** What the AI read in the files of a web request, or null. */
   rfqSuggestion(rfqId: string): Promise<RfqSuggestion | null>;
+  /** The non-disclosure agreement accepted in the visit of this request, or null. */
+  rfqNda(rfqId: string): Promise<RfqNda | null>;
   /** The texts of the draft cards. */
   listDrafts(ids: string[]): Promise<DraftCardRow[]>;
   getQuoteWorkflow(id: string): Promise<QuoteWorkflowRow | null>;
@@ -224,6 +227,12 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
       const answer = await client.from('agent_runs').select('output').eq('agent', 'rfq_suggest').eq('idempotency_key', rfqId).eq('status', 'succeeded').maybeSingle();
       const s = (oneOf(answer as Answer<{ output: { suggestion?: RfqSuggestion } | null }>)?.output?.suggestion ?? null) as RfqSuggestion | null;
       return s && Array.isArray(s.parts) && Array.isArray(s.open) ? s : null;
+    },
+
+    async rfqNda(rfqId) {
+      const link = oneOf(await client.from('nda_requests').select('acceptance_id').eq('rfq_id', rfqId).maybeSingle() as Answer<{ acceptance_id: string } | null>);
+      if (!link) return null;
+      return oneOf(await client.from('nda_acceptances').select('id,text_version,name,company,email,accepted_at,pdf_key,visitor_mail,owner_mail').eq('id', link.acceptance_id).maybeSingle() as Answer<RfqNda | null>);
     },
 
     async listFlags() {

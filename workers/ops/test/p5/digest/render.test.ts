@@ -30,6 +30,8 @@ const ADDED: DigestAdditions = {
 describe('renderDigest', () => {
   it('subject, sections in order, every figure row in the text part', async () => {
     const { m, s } = await figures();
+    expect(renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: false, lines: [] }, siteOrigin: SITE, search: [] }).text).not.toContain('Google search');
+    expect(renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: false, lines: [] }, siteOrigin: SITE, search: ['<b> 3'] }).html).toContain('<h3>Google search</h3><ul><li>&lt;b&gt; 3</li></ul>');
     const r = renderDigest({ metrics: m, stuck: s, additions: ADDED, narrative: { ok: true, lines: ['Line one.', 'Line two.', 'Line three.', 'Line four.', 'Line five.'] }, siteOrigin: SITE });
     expect(r.subject).toBe('MicronsHub ops digest 2026-W41 (2026-10-05 to 2026-10-11)');
     const titles = ['Needs you', 'Summary', 'Pipeline', 'Quotes', 'Orders and margin', 'Agents and cost', 'AI cost against the caps', 'Content and lag', 'Collectors', 'Marketing', 'Mail and forms', 'Site check', 'Stuck items'];

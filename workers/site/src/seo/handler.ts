@@ -36,6 +36,7 @@ import { renderHomepage } from '../../../../middleware/renderers/homepage';
 import { renderServicesIndex } from '../../../../middleware/renderers/servicesIndex';
 import { renderServiceDetail } from '../../../../middleware/renderers/serviceDetail';
 import { renderIndustries } from '../../../../middleware/renderers/industries';
+import { readSiteFlags } from '../site-flags';
 import { renderSimplePage } from '../../../../middleware/renderers/simplePage';
 import { renderBlogIndex, paginationHeadLinks } from '../../../../middleware/renderers/blogIndex';
 import { renderBlogCategory, blogCategoryDescription } from '../../../../middleware/renderers/blogCategory';
@@ -44,6 +45,7 @@ import { renderContentFromRow } from '../../../../middleware/renderers/contentPa
 import { contentHeadMeta } from '../../../../middleware/labels/contentPageLabels';
 import { renderMaterialRoute } from '../../../../middleware/renderers/materials';
 import { renderServiceSubRoute } from '../../../../middleware/renderers/serviceSub';
+import { renderToolRoute, withToolsLink } from '../../../../middleware/renderers/tools';
 import {
   createCaches,
   fetchArticleMeta,
@@ -59,9 +61,10 @@ import {
   type SupabaseIo,
 } from './supabase';
 import { isClientRoute } from './clientRoutes';
-import { contentAliasRedirectTarget } from '../../../../middleware/legal';
+import { contentAliasRedirectTarget, educationPath } from '../../../../middleware/legal';
 import { legalStaticDocument } from '../../../../middleware/renderers/legalPage';
 import { fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
+import { readTools, toolsHead } from '../tools';
 import { backgroundForCategory, backgroundForService, cardUrl, headingFromTitle, type CardBackground, type CardSpec } from '../og/card';
 export { FLAG_READ_TIMEOUT_MS, fetchShell, notFoundResponse, strict404Enabled, type Shell } from './not-found';
 
@@ -220,7 +223,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
 
     // Every request gets the full SSR body injected into a <article id="seo-content"> sibling of <div id="root">
     // (middleware.ts:414-419). Fetch the base shell first, as middleware.ts:421-431 does.
-    const shell = await fetchShell(env, url);
+    // Beside it the live calculators (roadmap WP 7.6): while none is live the page is exactly the page without them.
+    const [shell, tools] = await Promise.all([fetchShell(env, url), readTools(env)]);
     if (!shell) return null;
     const originalHtml = shell.html;
 
@@ -291,16 +295,17 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       }
 
       case 'service-detail': {
-        const [row, svcBlog] = await Promise.all([
+        const [row, svcBlog, flags] = await Promise.all([
           fetchServicePage(caches, io, route.lang, route.serviceId!),
           loadBlogData(route.lang, () => fetchBlogList(caches, io, route.lang), () => fetchEnglishIndex(caches, io)),
+          readSiteFlags(env, ['quote.sketch_upload']),
         ]);
         meta = getMeta(route, row);
         canonicalPath = localizedPath(route.lang, 'service-detail', route.serviceId);
         hreflangTags = staticHreflangs((l) => localizedPath(l, 'service-detail', route.serviceId));
         seoSource = row ? 'db' : 'i18n';
         cardBackground = backgroundForService(route.serviceId!);
-        const rendered = renderServiceDetail(route.lang, route.serviceId!, row, svcBlog);
+        const rendered = renderServiceDetail(route.lang, route.serviceId!, row, svcBlog, flags.on('quote.sketch_upload'));
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
         break;
@@ -361,7 +366,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         meta = getMeta(route);
         canonicalPath = localizedPath(route.lang, route.type);
         hreflangTags = staticHreflangs((l) => localizedPath(l, route.type));
-        const rendered = renderSimplePage(route.lang, route.type);
+        const rendered = renderSimplePage(route.lang, route.type, route.type === 'quote' && (await readSiteFlags(env, ['quote.sketch_upload'])).on('quote.sketch_upload'));
         bodyHtml = rendered.bodyHtml;
         jsonLdBlocks = rendered.jsonLd;
         break;
@@ -457,6 +462,26 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
         if (!rendered) return softNotFound(env, url, route, shell, io.state.degraded);
         meta = rendered.meta;
         cardBackground = 'materials';
+        canonicalPath = rendered.canonicalPath;
+        hreflangTags = rendered.hreflangTags;
+        bodyHtml = rendered.bodyHtml;
+        jsonLdBlocks = rendered.jsonLd;
+        break;
+      }
+
+      case 'tools-index':
+      case 'tool-detail': {
+        // Calculators: static texts and pure functions; the flag site.calculators and the rates decide what is live.
+        // Not live = 404 whatever seo.strict_404 says; after a failed read 503, so a crawler comes back.
+        const rendered = renderToolRoute(route, tools);
+        if (!rendered) {
+          const missing = notFoundResponse(shell, route.lang);
+          if (!tools.failed) return missing;
+          missing.headers.set('Retry-After', '120');
+          missing.headers.set('Cache-Control', 'no-store');
+          return new Response(missing.body, { status: 503, headers: missing.headers });
+        }
+        meta = rendered.meta;
         canonicalPath = rendered.canonicalPath;
         hreflangTags = rendered.hreflangTags;
         bodyHtml = rendered.bodyHtml;
@@ -580,9 +605,14 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (out) out.card = card;
     meta = { ...meta, image: ownImage ?? cardUrl(SITE_BASE, canonicalPath), imageAlt: card.heading };
 
-    const modifiedHtml = rewriteHtml(originalHtml, {
+    if (tools.live.length > 0 && bodyHtml) bodyHtml = withToolsLink(bodyHtml, route.lang, educationPath(route.lang));
+    let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
     });
+    // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from
+    // it without a request (src/lib/tools.ts).
+    const head = toolsHead(tools, route.type === 'tools-index' || route.type === 'tool-detail');
+    if (head) modifiedHtml = modifiedHtml.replace('</head>', () => `${head}  </head>`);
 
     return new Response(modifiedHtml, {
       status: 200,

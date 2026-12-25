@@ -267,6 +267,24 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   order_mails: SERVER,
   order_photos: SERVER,
   order_reviews: SERVER,
+  // Roadmap WP 7.6: rates of the public cost estimates (server only; the site hands out the ones that are active).
+  public_estimate_rules: SERVER,
+  // Roadmap WP 6.4: company look-ups by domain, their count and the lead scores (server only).
+  company_profiles: SERVER,
+  company_lookups: SERVER,
+  lead_scores: SERVER,
+  // Roadmap WP 3.2: conversations with the website assistant and its counters (server only).
+  chat_sessions: SERVER,
+  chat_messages: SERVER,
+  chat_limits: SERVER,
+  // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
+  gsc_query_stats: SERVER,
+  gsc_weekly_reports: STAFF_READ,
+  oauth_state_uses: SERVER,
+  // Roadmap WP 2.5: non-disclosure agreements (staff see an acceptance on the request page; the server does the rest).
+  nda_texts: SERVER,
+  nda_acceptances: STAFF_READ,
+  nda_requests: STAFF_READ,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

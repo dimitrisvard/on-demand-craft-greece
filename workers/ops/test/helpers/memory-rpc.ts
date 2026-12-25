@@ -395,7 +395,7 @@ const QUOTE_WORKFLOWS: TableSpec = {
     tenant_id: DEFAULT_TENANT_ID, created_at: iso(now), updated_at: iso(now), quote_version: 1, status: 'started', current_step: null,
     process: null, pricing: null, total_amount: null, currency: 'EUR', quote_pdf_r2_key: null, pdf_sha256: null, drafts: null,
     outbound_message_ids: [], resend_email_ids: [], approved_by: null, approved_via: null, approved_at: null, sent_at: null,
-    follow_ups_sent: 0, outcome_reason: null, last_event_at: null, error: null,
+    follow_ups_sent: 0, outcome_reason: null, last_event_at: null, error: null, offer_date: null, choice: null,
   }),
   notNull: ['id', 'tenant_id', 'created_at', 'updated_at', 'rfq_id', 'quote_version', 'workflow_instance_id', 'status', 'currency',
     'outbound_message_ids', 'resend_email_ids', 'follow_ups_sent'],
@@ -1420,6 +1420,8 @@ function agentRetentionPurge(tables: MemoryTableSet, a: Record<string, unknown>,
   const goneDraft = (r: MemoryRow): boolean => (before(r.created_at, addMonths(at, -13)) && !inList(r.status, ['pending', 'approved'])) || (r.subject_type === 'rfq' && !requests.has(r.subject_id));
   for (const i of indexWhere(tables, 'drafts', goneDraft).reverse()) deleteRow(tables, 'drafts', i, now);
   for (const i of indexWhere(tables, 'notice_log', (r) => before(r.created_at, addMs(at, -90 * DAY_MS))).reverse()) deleteRow(tables, 'notice_log', i, now);
+  for (const i of indexWhere(tables, 'gsc_query_stats', (r) => before(r.created_at, addMonths(at, -6))).reverse()) deleteRow(tables, 'gsc_query_stats', i, now);
+  for (const i of indexWhere(tables, 'oauth_state_uses', (r) => before(r.used_at, addMonths(at, -1))).reverse()) deleteRow(tables, 'oauth_state_uses', i, now);
   return jsonbOrder({ excerpts_cleared: excerpts.length, emails_deleted: emails, run_outputs_cleared: outputs.length, runs_deleted: runs });
 }
 

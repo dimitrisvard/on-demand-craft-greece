@@ -14,14 +14,16 @@ interface DraftChannelInfo {
   hand_over_only: boolean;
   /** The approve button when the system acts on the approval (default 'Approve and send'). */
   approve?: string;
-  /** The link button while the draft waits (default 'Open target'). */
+  /** The button that leads to the target (default 'Open target', after the approval 'Open and paste'). */
   open?: string;
+  /** The card after the system has acted (default 'Sent'). */
+  done?: string;
   /** Its cards are about a marketplace request that partners can be asked to price. */
   partner_cost?: true;
 }
 
 export const DRAFT_CHANNELS = {
-  reddit_reply: { label: 'Reddit reply', hand_over_only: true },
+  reddit_reply: { label: 'Reddit reply', hand_over_only: true, open: 'Open thread' },
   techpilot_offer: { label: 'Techpilot offer', hand_over_only: true, open: 'Open on Techpilot', partner_cost: true },
   directory_listing: { label: 'Directory listing', hand_over_only: true },
   outreach_email: { label: 'Outreach e-mail', hand_over_only: true },
@@ -34,6 +36,7 @@ export const DRAFT_CHANNELS = {
   order_update: { label: 'Order update', hand_over_only: false },
   quote_follow_up: { label: 'Quote follow-up', hand_over_only: false },
   article_topic: { label: 'Article topic', hand_over_only: false, approve: 'Approve topic' },
+  article_edit: { label: 'Article change', hand_over_only: false, approve: 'Approve and change', done: 'Changed on the website' },
   test: { label: 'Test', hand_over_only: true },
 } as const satisfies Record<string, DraftChannelInfo>;
 

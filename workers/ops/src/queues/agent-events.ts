@@ -9,6 +9,8 @@
 //                   'cancelled' (instance_ended); any other Workflows error is retried
 //   rfq-suggest     the files of a web request are read for a suggestion (src/rfq-suggest/); agent.rfq_suggest off or
 //                   the monthly cap reached -> acked, the dispatcher sends it again while the request is new
+//   reddit-reply    a reply to a Reddit lead is drafted for the owner (src/reddit-replies/); switched off or the monthly
+//                   cap reached -> acked, the dispatcher sends it again while the lead is new
 //   card            a notice card of a consumer or cron unit, without buttons, through notify(); a passing failure is
 //                   retried, any other or the last one is acked, logged and counted in the daily digest
 //   decision        a decision on a card of a run without a Workflow instance (decide() sends it): reply_pick cards
@@ -17,14 +19,16 @@
 //                   'unhandled_decision') instead of staying 'running'
 //   business-event  a row of business_events was written (src/business/events.ts); businessEvent() hands it to the
 //                   consumers that care: the notification rules (src/notify/digest.ts announceEvent; a
-//                   passing failure is retried like a card's); a new request also goes to src/missing-info/
+//                   passing failure is retried like a card's), and the lead score (src/enrichment/leads.ts), which
+//                   runs on the queue "scrapes" so that no message here waits for an outside service;
+//                   a new request also goes to src/missing-info/
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
 //     code, row 'failed' (the dispatcher no longer sends it). A reply_pick decision that fails on its last attempt
 //     is closed the same way (error 'reply_pick_failed'), so no claimed run stays 'running'. An approved draft
 //     comes back as a card; when even that fails, the dispatcher's draft_repair job does it later.
-//   - The rfq-suggest messages of a batch come last: a reading can take minutes, and a decision, a reply or a card must
+//   - The rfq-suggest and reddit-reply messages of a batch come last: a model call can take minutes, and a decision, a reply or a card must
 //     not wait for it.
 //   - A message of an unknown shape is acked and logged (retrying cannot fix it).
 //   - Log lines carry the message type, ids and outcome only.
@@ -44,10 +48,12 @@ import { handleOrderEvent } from '../orders/index';
 import { applyStatusDecision } from '../orders/status-card';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
+import { queueLeadScore } from '../enrichment/leads';
 import { askForMissing } from '../missing-info/index';
 import { announceEvent } from '../notify/digest';
 import { isTransient, notifyVia, type Notice } from '../notify/index';
 import type { NotifyType } from '../notify/rules';
+import { failRedditReply, handleRedditReply } from '../reddit-replies/index';
 import { failRfqSuggest, handleRfqSuggest } from '../rfq-suggest/index';
 import type { AgentEventV1, BusinessEventMessageV1, DecisionMessageV1 } from './messages';
 
@@ -157,6 +163,7 @@ async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV
   const again = attempts < MAX_ATTEMPTS;
   const order = await handleOrderEvent(env, ports, m, again);
   const announced = await announceEvent(env, ports, m, again);
+  await queueLeadScore(env, m);
   const said = order === null ? announced : `${order},${announced}`;
   if (m.event !== 'rfq_received') return said;
   return `${said}, ${await askForMissing(env, ports, m.subject_id, { last: attempts >= MAX_ATTEMPTS })}`;
@@ -183,6 +190,14 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
       } catch (error) {
         if (attempts < MAX_ATTEMPTS) throw error;
         await failRfqSuggest(ports, body);
+        return 'failed';
+      }
+    case 'reddit-reply':
+      try {
+        return await handleRedditReply(env, ports, body, attempts);
+      } catch (error) {
+        if (attempts < MAX_ATTEMPTS) throw error;
+        await failRedditReply(ports, body);
         return 'failed';
       }
     case 'card':
@@ -212,7 +227,7 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
   }
 }
 
-const isReading = (m: { body: AgentEventV1 }): boolean => m.body?.type === 'rfq-suggest';
+const isReading = (m: { body: AgentEventV1 }): boolean => m.body?.type === 'rfq-suggest' || m.body?.type === 'reddit-reply';
 
 export async function agentEventsConsumer(batch: MessageBatch<AgentEventV1>, env: OpsEnv, ctx: ExecutionContext, deps: AgentEventsDeps = {}): Promise<void> {
   void ctx;

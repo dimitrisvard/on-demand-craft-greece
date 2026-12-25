@@ -97,6 +97,7 @@ export interface DecisionEventPayload {
   overrides?: QuoteEdits['overrides'];
   shipping?: number;
   drafts?: QuoteEdits['drafts'];
+  options?: QuoteEdits['options'];
   /** pricing.revision the dashboard showed; absent on Telegram and MCP, where the card's prices were seen. */
   revision?: number;
 }
@@ -167,6 +168,8 @@ export function editsProblem(edits: QuoteEdits, lineCount: number | null): strin
     if (o.note !== undefined && (o.note.length > NOTE_MAX || HTML_RE.test(o.note))) return 'note';
   }
   if (edits.shipping !== undefined && (edits.shipping < 0 || edits.shipping > PRICE_MAX)) return 'shipping';
+  const chosen = (edits.options ?? []).map((o) => o.line_no);
+  if (new Set(chosen).size !== chosen.length || chosen.some((n) => n < 1 || (lineCount !== null && n > lineCount))) return 'options';
   const d = edits.drafts;
   if (d?.subject !== undefined && (d.subject.length > SUBJECT_MAX || HTML_RE.test(d.subject))) return 'subject';
   if (d?.body_text !== undefined && (d.body_text.length > BODY_MAX || HTML_RE.test(d.body_text))) return 'body_text';
@@ -175,7 +178,7 @@ export function editsProblem(edits: QuoteEdits, lineCount: number | null): strin
 
 /** Edits of a draft card: a changed subject or text only. */
 export function draftEditsProblem(edits: QuoteEdits): string | null {
-  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined || edits.revision !== undefined) return 'shape';
+  if (!isQuoteEdits(edits) || !edits.drafts || edits.overrides !== undefined || edits.shipping !== undefined || edits.options !== undefined || edits.revision !== undefined) return 'shape';
   return draftTextProblem({ subject: edits.drafts.subject, body: edits.drafts.body_text });
 }
 
@@ -273,6 +276,7 @@ async function act(env: OpsEnv, ports: Ports, run: WaitingRun, kind: CardKind, v
     if (i.edits.overrides) payload.overrides = i.edits.overrides;
     if (i.edits.shipping !== undefined) payload.shipping = i.edits.shipping;
     if (i.edits.drafts) payload.drafts = i.edits.drafts;
+    if (i.edits.options) payload.options = i.edits.options;
     if (i.edits.revision !== undefined) payload.revision = i.edits.revision;
   }
 

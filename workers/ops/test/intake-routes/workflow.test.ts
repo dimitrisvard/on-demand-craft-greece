@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LlmCall, LlmFailure, LlmPort, LlmResult } from '../../src/ports/index';
 import { ROUTE_HANDLERS, type RouteHandlers } from '../../src/intake-routes/handlers';
+import { P5MemoryDb } from '../../src/ports/p5-stub/index';
 import type { IntakeDeps } from '../../src/workflows/rfq-intake';
 import { FakeStep } from '../helpers/fake-step';
 import { RecordingLogger } from '../helpers/recorders';
@@ -78,7 +79,7 @@ describe('stored with the route while its switch is off or it has no parser', ()
     const r = await go('routes/techpilot.eml', { mode: 'auto', deps: { authserv: AUTHSERV } });
     expect(r.result.outcome).toBe('routed');
     expect(r.inbound).toMatchObject({ kind: 'techpilot', status: 'parsed', classification: { route: 'techpilot', route_by: 'rule' } });
-    expect(r.run).toMatchObject({ status: 'skipped', output: { route: 'techpilot', reason: 'flag_off' } });
+    expect(r.run).toMatchObject({ status: 'skipped', output: { route: 'techpilot', reason: 'switched_off' } });
     expect(r.cards.map((c) => [c.card.title.startsWith('Techpilot'), c.card.allowed_verbs])).toEqual([[true, []]]);
     expect(r.llm.calls).toEqual([]);
     nothingCreated(r);
@@ -96,6 +97,49 @@ describe('stored with the route while its switch is off or it has no parser', ()
     expect(seen[0]).toContain('Reddit Posts');
     expect(r.inbound).toMatchObject({ status: 'parsed', parsed: { posts: 1 } });
     expect(r.run).toMatchObject({ status: 'succeeded', output: { route: 'reddit_alert', count: 1 } });
+  });
+});
+
+describe('Reddit alert (WP 6.5)', () => {
+  const world = (value: Row = { alert_mail: true }, mode = 'assist') => {
+    const h = harness({ flag: { enabled: true, value: { mode, routes: true }, rev: 1 } });
+    (h.env.FLAGS as unknown as { setJson(k: string, v: unknown): void }).setJson('agent.growth.reddit', { enabled: true, value: { mode: 'assist', ...value }, rev: 1 });
+    // The lead tables with the unique keys of the migrations.
+    const leads = new P5MemoryDb();
+    const db = h.ports.db as unknown as Record<string, (table: string, ...a: unknown[]) => unknown>;
+    for (const m of ['select', 'insert', 'rows']) {
+      const other = db[m].bind(db);
+      db[m] = (table, ...a) => (table.startsWith('lead') ? (leads as unknown as typeof db)[m](table, ...a) : other(table, ...a));
+    }
+    return h;
+  };
+  const ids = (r: { rows: (t: string) => Row[] }) => r.rows('leads').map((l) => l.external_id);
+  it('its own switch off: stored only, as without a parser', async () => {
+    const r = await go('routes/f5bot-html.eml', { h: world({ alert_mail: false }) });
+    expect(r.run).toMatchObject({ status: 'skipped', output: { reason: 'switched_off' } });
+    expect([ids(r), r.cards.length, r.inbound.status]).toEqual([[], 0, 'parsed']);
+  });
+  it('an authenticated sender: leads without a card, no model call', async () => {
+    const r = await go('routes/f5bot-html.eml', { h: world(), deps: { authserv: AUTHSERV } });
+    expect(ids(r)).toEqual(['abc123', 'def456']);
+    expect([r.cards.length, r.llm.calls.length]).toEqual([0, 0]);
+    expect(r.inbound).toMatchObject({ kind: 'other', status: 'matched', parsed: { layout: 'f5bot', layout_verified: false } });
+  });
+  it('a sender that is not authenticated: a person decides first', async () => {
+    const r = await go('routes/f5bot.eml', { h: world({ alert_mail: true }, 'auto') });
+    expect([r.result.outcome, ids(r)]).toEqual(['timed_out', []]);
+    expect(r.cards[0].card).toMatchObject({ allowed_verbs: ['add_items', 'ignore'] });
+    expect(ids(await go('routes/f5bot.eml', { h: world(), verb: 'add_items' }))).toEqual(['abc123']);
+  });
+  it('nothing recognised: needs review with a notice', async () => {
+    const r = await go('routes/f5bot.eml', { h: world(), edit: (raw) => raw.replace('www.reddit.com', 'www.reddit.example') });
+    expect(r.inbound).toMatchObject({ status: 'needs_review', error: 'route_not_readable' });
+    expect([r.cards.length, ids(r)]).toEqual([1, []]);
+  });
+  it('partly read: the leads are stored and the mail stays for a person', async () => {
+    const r = await go('routes/f5bot-html.eml', { h: world(), deps: { authserv: AUTHSERV }, edit: (raw) => raw.replace('?u=https%3A%2F%2Fwww.reddit.com%2Fr%2Fother_sub', '?u=x%2Fr%2Fother_sub') });
+    expect(ids(r)).toEqual(['abc123']);
+    expect(r.inbound).toMatchObject({ status: 'needs_review', error: 'route_partly_read' });
   });
 });
 

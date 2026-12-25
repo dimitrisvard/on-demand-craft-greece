@@ -30,7 +30,7 @@
 //   - These functions change the Telegram card themselves; decide() leaves draft cards alone.
 
 import {
-  DRAFT_TITLE_MAX, draftChannelLabel, draftTextProblem, isDraftChannel, OPEN_DRAFT_STATUSES, safeTargetUrl, type DraftChannel,
+  DRAFT_TITLE_MAX, draftChannelInfo, draftChannelLabel, draftTextProblem, isDraftChannel, OPEN_DRAFT_STATUSES, safeTargetUrl, type DraftChannel,
 } from '../../../shared/src/business/drafts';
 import type { QuoteEdits } from '../../../shared/src/agent-api';
 import { formatLogLine } from '../../../shared/src/http/log';
@@ -386,7 +386,7 @@ export async function sendApprovedDraft(env: OpsEnv, ports: Ports, run: AgentRun
   }
   await patchDraft(db, draft.id, { status: 'sent', sent_ref: result.ref?.slice(0, 200) ?? null, finished_at: ports.clock.now().toISOString() }, ['approved']);
   await closeRun(db, run.id, { status: 'succeeded' }, EMPTY_USAGE);
-  await retireCard(ports, run.id, output.telegram_message_id, output.card, 'Sent', 'system');
+  await retireCard(ports, run.id, output.telegram_message_id, output.card, (isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).done) || 'Sent', 'system');
   return 'sent';
 }
 

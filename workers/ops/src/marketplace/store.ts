@@ -9,7 +9,8 @@
 //   - The reader has no field for a contact person and takes addresses and links out of every value. A title or another
 //     free text is stored as the mail words it.
 
-import { platformReading, type MarketplaceKey, type PlatformFacts, type PlatformRequest } from '../../../shared/src/business/marketplaces';
+import { platformReading, TECHPILOT_FLAG, type MarketplaceKey, type PlatformFacts, type PlatformRequest } from '../../../shared/src/business/marketplaces';
+import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
 import type { RouteHandler } from '../intake-routes/handlers';
 import { readMarketplaceMail } from './parse';
@@ -71,13 +72,26 @@ export async function getPlatformRow(db: Db, id: string): Promise<PlatformRow | 
   return (await db.select<PlatformRow & Record<string, unknown>>(TABLE, { filters: [['id', 'eq', id]], limit: 1 }))[0] ?? null;
 }
 
+/** Of these requests (rfqs) the ones staff made to ask partners for cost: no customer wrote them (digest/). */
+export async function ownRequests(db: Db, requests: ReadonlyArray<{ id: string; source: string | null }>): Promise<Set<string>> {
+  const ids = requests.filter((r) => r.source === 'techpilot').map((r) => r.id);
+  const own = new Set<string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const rows = await db.select<{ rfq_id: string }>(TABLE, { columns: 'rfq_id', filters: [['rfq_id', 'in', ids.slice(i, i + 100)]], limit: 100 });
+    for (const r of rows) own.add(r.rfq_id);
+  }
+  return own;
+}
+
 /** The route of one marketplace. A mail without a readable request keeps its reason in parsed.problem. */
 export function marketplaceHandler(marketplace: MarketplaceKey): RouteHandler {
   return {
+    // With the switch off, such a mail is stored and shown as before.
+    enabled: async (env, tenantId) => (await readFlag(env, TECHPILOT_FLAG, tenantId)).enabled,
     parse(mail) {
       const parsed = readMarketplaceMail(marketplace, mail);
       const left = parsed.unread.length;
-      return { parsed, count: parsed.requests.length, what: left > 0 ? `requests (${left} more not readable)` : 'requests' };
+      return { parsed, count: parsed.requests.length, what: left > 0 ? `requests (${left} more not readable)` : 'requests', unread: left };
     },
     async apply(db, parsed) {
       const r = platformReading(parsed);

@@ -192,9 +192,9 @@ export const NOTES_ANSWER = {
 export const COVER_ANSWER = {
   language: 'de',
   subject: `Ihr Angebot ${RFQ_NUMBER}`,
-  body_text: `Sehr geehrte Frau Beispiel,\n\nvielen Dank fuer Ihre Anfrage. Im Anhang finden Sie unser Angebot ${RFQ_NUMBER}, gueltig bis 2026-10-19.\n\nBitte antworten Sie auf diese E-Mail, um das Angebot anzunehmen oder Aenderungen zu besprechen.\n\nMicrons Hub`,
+  body_text: `Sehr geehrte Frau Beispiel,\n\nvielen Dank fuer Ihre Anfrage. Im Anhang finden Sie unser Angebot ${RFQ_NUMBER}. Bis wann es gueltig ist, steht im PDF.\n\nBitte antworten Sie auf diese E-Mail, um das Angebot anzunehmen oder Aenderungen zu besprechen.\n\nMicrons Hub`,
   followup_1: { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\nist unser Angebot gut angekommen? Wir beantworten gern Ihre Fragen.\n\nMicrons Hub' },
-  followup_2: { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\nunser Angebot ist bis 2026-10-19 gueltig. Melden Sie sich gern bei Fragen.\n\nMicrons Hub' },
+  followup_2: { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\nhaben Sie Fragen zu den Teilen, zum Material oder zur Lieferzeit? Wir passen das Angebot gern an.\n\nMicrons Hub' },
   followup_3: { subject: `Re: Ihr Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\ndies ist unsere letzte Erinnerung an das Angebot. Eine kurze Antwort genuegt.\n\nMicrons Hub' },
   closing: { subject: `Eine Frage zu unserem Angebot ${RFQ_NUMBER}`, body_text: 'Sehr geehrte Frau Beispiel,\n\nvielen Dank fuer Ihre Anfrage. Was war ausschlaggebend? Bitte waehlen Sie unten eine Antwort oder schreiben Sie uns.' },
 };

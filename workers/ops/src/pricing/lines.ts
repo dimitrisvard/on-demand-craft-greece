@@ -15,6 +15,7 @@
 //   - Thickness: the CAD result's thickness, else the part's thickness value or its 'Thickness: <n> mm' line.
 //   - The embedded text carries technical fields only (no customer, company or file name).
 
+import { SURCHARGE_SOURCE } from '../../../shared/src/business/quote-options';
 import { cadKindOf, isFinalCadStatus, type CadResultV1 } from '../cad/types';
 import { recogniseMaterial } from './materials';
 import type { LineInput, LineProcess, QuoteProcess } from './types';
@@ -53,7 +54,7 @@ export interface JobRow {
   error: string | null;
 }
 
-export const SURCHARGE_SOURCE = 'quote_surcharge';
+export { SURCHARGE_SOURCE };
 
 const SHEET_PROCESSES = new Set(['sheet-metal', 'sheet_metal', 'sheet metal', 'laser-cutting', 'laser_cutting', 'plasma-cutting', 'bending', 'sheetmetal']);
 const CNC_PROCESSES = new Set(['cnc', 'cnc-machining', 'cnc_machining', 'cnc-milling', 'cnc_milling', 'milling', 'turning', 'cnc-turning']);

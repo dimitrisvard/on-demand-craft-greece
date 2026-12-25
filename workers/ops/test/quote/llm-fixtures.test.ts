@@ -14,8 +14,8 @@ import { harness, messageOf, runCase } from './harness';
 import { COVER_ANSWER, NOTES_ANSWER } from './seed';
 
 const WRITE = process.env.QUOTE_FIXTURES_WRITE === '1';
-const PROMPTS = ['quote.price_notes@v1', 'quote.cover_email@v2'] as const;
-const ANSWERS: Record<(typeof PROMPTS)[number], Record<string, unknown>> = { 'quote.price_notes@v1': NOTES_ANSWER, 'quote.cover_email@v2': COVER_ANSWER };
+const PROMPTS = ['quote.price_notes@v1', 'quote.cover_email@v3'] as const;
+const ANSWERS: Record<(typeof PROMPTS)[number], Record<string, unknown>> = { 'quote.price_notes@v1': NOTES_ANSWER, 'quote.cover_email@v3': COVER_ANSWER };
 const SCHEMA_DIR = new URL('../../src/agents/prompts/quote/', import.meta.url).pathname;
 const CASE = 'canonical-de-bracket';
 

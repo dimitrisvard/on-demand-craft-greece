@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Calcolatori",
+    "indexTitle": "Calcolatori per parti metalliche",
+    "indexDescription": "Calcolatori gratuiti per sviluppo lamiera, peso, accoppiamenti ISO 286 e filettature metriche. Ogni pagina riporta la formula e la fonte dei valori.",
+    "indexH1": "Calcolatori per pezzi e disegni",
+    "indexLead": "Piccoli strumenti per i numeri che si cercano mentre si disegna un pezzo. Ogni pagina mostra la formula e la fonte.",
+    "indexList": "Tutti i calcolatori",
+    "inputs": "I vostri valori",
+    "result": "Risultato",
+    "formula": "Formula",
+    "source": "Fonte",
+    "notes": "Da sapere",
+    "other": "Altri calcolatori",
+    "all": "Tutti i calcolatori",
+    "invalid": "Controllate i valori segnalati. Mancano o sono fuori dal campo di questo calcolatore.",
+    "range": "da {from} a {to}",
+    "quote": "Richiedi un preventivo con questi valori",
+    "quoteHint": "I valori inseriti vengono riportati nel modulo di richiesta.",
+    "from": "Dal calcolatore",
+    "ctaTitle": "Vi serve il pezzo finito?",
+    "ctaText": "Inviateci il disegno o il modello 3D. Riceverete un preventivo per il vostro pezzo direttamente dal produttore.",
+    "contact": "Parla con un tecnico",
+    "notOffer": "È una stima, non un'offerta."
+  },
+  "families": {
+    "steel": "Acciaio",
+    "stainless-steel": "Acciaio inox",
+    "aluminum": "Alluminio",
+    "titanium": "Titanio",
+    "copper": "Rame",
+    "brass": "Ottone",
+    "plastic": "Plastica"
+  },
+  "words": {
+    "clearance": "Accoppiamento con gioco",
+    "transition": "Accoppiamento incerto",
+    "interference": "Accoppiamento con interferenza"
+  },
+  "labels": {
+    "thickness_mm": "Spessore della lamiera",
+    "inside_radius_mm": "Raggio interno",
+    "bend_angle_deg": "Angolo di piega",
+    "k_factor": "Fattore K",
+    "leg_a_mm": "Lato a, esterno",
+    "leg_b_mm": "Lato b, esterno",
+    "material": "Materiale",
+    "length_mm": "Lunghezza",
+    "width_mm": "Larghezza",
+    "quantity_pcs": "Numero di pezzi",
+    "nominal_mm": "Dimensione nominale",
+    "hole_class": "Tolleranza del foro",
+    "shaft_class": "Tolleranza dell'albero",
+    "thread": "Filettatura",
+    "flat_length_mm": "Lunghezza sviluppata",
+    "bend_allowance_mm": "Arco della fibra neutra (BA)",
+    "bend_deduction_mm": "Deduzione di piega (BD)",
+    "outside_setback_mm": "Arretramento esterno (OSSB)",
+    "mass_per_piece_kg": "Peso per pezzo",
+    "mass_total_kg": "Peso totale",
+    "mass_per_area_kg_m2": "Peso per superficie",
+    "density_g_cm3": "Densità",
+    "cost_range_eur": "Fascia di costo indicativa",
+    "area_total_m2": "Superficie totale di lamiera",
+    "fit": "Tipo di accoppiamento",
+    "clearance_um": "Gioco",
+    "hole_size_mm": "Dimensione del foro",
+    "hole_deviation_um": "Scostamenti del foro",
+    "shaft_size_mm": "Dimensione dell'albero",
+    "shaft_deviation_um": "Scostamenti dell'albero",
+    "tapping_drill_mm": "Punta per maschiatura",
+    "pitch_mm": "Passo (P)",
+    "pitch_diameter_mm": "Diametro medio (d₂)",
+    "minor_diameter_mm": "Diametro interno (d₁)",
+    "root_diameter_mm": "Diametro di nocciolo (d₃)",
+    "stress_area_mm2": "Sezione resistente (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Sviluppo lamiera",
+      "title": "Calcolo dello sviluppo di lamiera piegata",
+      "description": "Calcolate la lunghezza sviluppata e la deduzione di piega di un pezzo in lamiera da spessore, raggio interno, angolo e fattore K.",
+      "h1": "Calcolo dello sviluppo della lamiera",
+      "lead": "Ottenete la lunghezza sviluppata di un pezzo in lamiera con una piega e la sua deduzione di piega.",
+      "formula": "BA è la lunghezza della fibra neutra nella piega. K indica a quale profondità si trova la fibra, come quota dello spessore.",
+      "notes": [
+        "Misurate ogni lato dal bordo allo spigolo esterno. L'angolo è quello di cui si piega la lamiera: una lamiera piana è a 0°.",
+        "Il fattore K dipende da materiale, utensili e metodo di piegatura. 0,33 è solo un esempio. Usate il valore dell'officina che piega il pezzo o misurate una piega di prova."
+      ],
+      "charts": [
+        "Arco neutro e deduzione con raggio uguale allo spessore"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Peso lamiera",
+      "title": "Calcolo del peso della lamiera",
+      "description": "Calcolate il peso di lamiere in acciaio, inox, alluminio e rame da lunghezza, larghezza e spessore, con tabella in kg al metro quadrato.",
+      "h1": "Calcolo del peso della lamiera",
+      "lead": "Peso di una lamiera piana o di uno sviluppo da dimensioni, spessore e materiale.",
+      "formula": "Il peso è lunghezza per larghezza per spessore per densità. Un metro quadrato spesso 1 mm ha un volume di un litro.",
+      "notes": [
+        "Le densità sono quelle delle nostre pagine sui materiali. Fori e ritagli non vengono sottratti.",
+        "Lo spessore reale di una lamiera laminata può variare entro la tolleranza della sua norma, quindi una bilancia può indicare un peso un po' diverso."
+      ],
+      "charts": [
+        "Peso in kg al metro quadrato"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Costo taglio laser",
+      "title": "Stima del costo del taglio laser",
+      "description": "Fascia di costo indicativa per pezzi in lamiera tagliati al laser da dimensioni, spessore, materiale e quantità. Una stima, non un'offerta.",
+      "h1": "Stima del costo del taglio laser",
+      "lead": "Vedete una fascia di costo indicativa per pezzi piani tagliati al laser prima di inviare un disegno.",
+      "formula": "La stima è superficie per un fattore. La superficie è il rettangolo attorno al pezzo per il numero di pezzi. Il fattore f ha un valore basso e uno alto al metro quadrato secondo materiale e spessore.",
+      "notes": [
+        "È una fascia indicativa e non un'offerta. Lunghezza del contorno, fori, nesting, finitura e consegna non sono compresi.",
+        "Il prezzo che vale è quello del nostro preventivo per il vostro disegno."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Accoppiamenti e tolleranze",
+      "title": "Accoppiamenti ISO 286 e tabella tolleranze",
+      "description": "Limiti di foro e albero secondo ISO 286 fino a 500 mm: scostamenti, gioco o interferenza e tabelle delle classi di tolleranza più usate.",
+      "h1": "Accoppiamenti e tolleranze ISO 286",
+      "lead": "Inserite una dimensione nominale e due classi di tolleranza. Ottenete le dimensioni limite e il tipo di accoppiamento.",
+      "formula": "ISO 286 ricava le tolleranze da i, dove D è la media geometrica del gruppo di dimensioni. Le altre lettere seguono formule come quelle sopra.",
+      "notes": [
+        "I valori mostrati sono quelli delle tabelle ISO 286. Dove tabella e formula arrotondata differiscono, la norma dà la precedenza alla tabella.",
+        "Un gioco negativo è un'interferenza."
+      ],
+      "charts": [
+        "Tolleranze comuni per fori, scostamenti in µm",
+        "Tolleranze comuni per alberi, scostamenti in µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Filettature metriche",
+      "title": "Tabella filettature metriche e preforo",
+      "description": "Filettature metriche ISO da M1,6 a M39 con passo, diametro medio, diametro interno, sezione resistente e punta per maschiatura, grosse e fini.",
+      "h1": "Tabella delle filettature metriche",
+      "lead": "Dimensioni delle filettature metriche ISO da M1,6 a M39, passo grosso e fine, con la punta per il preforo.",
+      "formula": "Tutti i diametri derivano dal diametro nominale d e dal passo P. L'ultima riga è la punta per maschiatura.",
+      "notes": [
+        "La punta segue la regola comune per filetti tagliati: diametro nominale meno passo. Scegliete la punta più vicina. I filetti rullati richiedono un foro più grande.",
+        "La tabella riporta le dimensioni di base senza tolleranze."
+      ],
+      "charts": [
+        "Passo grosso",
+        "Passo fine"
+      ]
+    }
+  }
+}

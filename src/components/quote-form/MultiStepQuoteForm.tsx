@@ -5,7 +5,7 @@
 // (values, never files) is kept in localStorage and restored, errors show next to their fields, focus moves to the
 // first one (roadmap WP 2.1: with quote.no_account only the e-mail address is required, and with
 // quote.turnstile_enforce a signed-out visitor sends a security check), and "Next" scrolls to the top of the form and focuses the step heading.
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef, useMemo } from 'react';
 import { Formik, Form, type FormikProps, type FormikHelpers } from 'formik';
 import { Check } from 'lucide-react';
 import * as Yup from 'yup';
@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadRfqFile } from '@/utils/awsS3Storage';
+import { uploadRfqFile, type UploadError } from '@/utils/awsS3Storage';
 import StepPartDetails from './steps/StepPartDetails';
 import StepContactDelivery from './steps/StepContactDelivery';
 import StepReviewSubmit from './steps/StepReviewSubmit';
@@ -27,9 +27,14 @@ import { TURNSTILE_HEADER } from '@/utils/turnstile';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
 import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
+import NdaBox, { type NdaParty } from './NdaBox';
+import { acceptedNda } from './ndaVisit';
 import { QuoteSummary } from './QuoteSummary';
 import { buildSchemas, errorsFromYup, type StepKey } from './validation';
 import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
+
+// Values of a calculator in the address (roadmap WP 7.6); nothing is loaded without them.
+const CalculatorPrefill = lazy(() => import('./CalculatorPrefill'));
 
 const initialValues: FormValues = {
   // Contact (step 2)
@@ -109,6 +114,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const tr = t as unknown as Translate;
   const draftKey = skipCompanyStep ? DRAFT_KEY_PORTAL : DRAFT_KEY_PUBLIC;
   const [restored, setRestored] = useState<FormValues | null>(() => parseDraft(readStorage(draftKey), initialValues, Date.now()));
+  const [fromCalculator] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('calc'));
   const [formKey, setFormKey] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
   const [prefillValues, setPrefillValues] = useState<Partial<typeof initialValues> | null>(null);
@@ -279,7 +285,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
       return true;
     } catch (err) {
       const message = err instanceof Error && err.name === 'UploadError'
-        ? err.message
+        ? ((err as UploadError).reason === 'content' ? t('mh_q_photo_refused', '{{name}}: we cannot read this file as a photo. Please send it as JPG or PNG.', { name: item.file.name }) : err.message)
         : t('quote_upload_failed_generic', 'The file could not be stored.');
       updateUpload(item.id, { status: 'failed', error: message });
       return false;
@@ -308,7 +314,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
       return;
     }
     navigate(getLocalizedPath('/quote/success'), {
-      state: { rfqNumber: done.rfqNumber, partCount: done.partCount, stored, missing },
+      state: { rfqNumber: done.rfqNumber, partCount: done.partCount, stored, missing, ...(acceptedNda() ? { ndaVersion: acceptedNda()?.version } : {}) },
     });
   };
   const handleSubmit = async (values: FormValues, { setSubmitting, setErrors, setTouched }: FormikHelpers<FormValues>) => {
@@ -439,6 +445,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         // Where the visit began; the server checks it and a request without it is just as good.
         attribution: firstVisit(),
         parts: partsDetails,
+        // Accepted in this visit; only possible while quote.nda is on.
+        ...(acceptedNda() ? { nda_acceptance: acceptedNda()?.id } : {}),
         ...(marketingBox && values.marketingOptIn === true ? { marketing_opt_in: true } : {}),
       };
       const send = async (token: string | null) => {
@@ -558,9 +566,16 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
     setFormKey((k) => k + 1);
   };
 
+  const ndaPrefill = (v: FormValues): NdaParty => ({ name: [v.contact.firstName, v.contact.lastName].filter(Boolean).join(' '), company: v.companyName, email: v.contact.email });
+  /** Company and address of the agreement go into fields that are still empty, so nobody types them twice. */
+  const fillFromNda = (f: FormikProps<FormValues>, p: NdaParty) => {
+    if (!f.values.companyName) void f.setFieldValue('companyName', p.company, false);
+    if (!f.values.contact.email) void f.setFieldValue('contact.email', p.email, false);
+  };
+
   const renderStep = (formikProps: FormikProps<FormValues>) => {
     switch (stepKey) {
-      case 'parts': return <StepPartDetails formikProps={formikProps} />;
+      case 'parts': return <StepPartDetails formikProps={formikProps} underUpload={<NdaBox prefill={ndaPrefill(formikProps.values)} onAccepted={(p) => fillFromNda(formikProps, p)} />} />;
       case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} />;
       default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
     }
@@ -602,6 +617,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           return (
             <Form noValidate>
               <DraftAutosave values={values} storageKey={draftKey} enabled={!isSubmitting} />
+              {fromCalculator && <Suspense fallback={null}><CalculatorPrefill /></Suspense>}
 
               <nav aria-label={t('mh_quote_steps_label', 'Quote steps')} className="mb-6 rounded-[10px] border border-mh-rule bg-white px-4 py-3 sm:px-5">
                 <p className="m-0 mb-2 text-[14px] font-semibold text-mh-muted sm:hidden">

@@ -11,7 +11,7 @@
 //   - The flag quote.partner_cost_link off, or costs that cannot be read: the pricing stays as it is. A quote never waits
 //     for this.
 
-import { PARTNER_COST_FLAG, type PartnerLineCost } from '../../../shared/src/business/partner-cost';
+import { PARTNER_COST_FLAG, type LinePartnerCost, type PartnerLineCost } from '../../../shared/src/business/partner-cost';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
@@ -41,7 +41,8 @@ export async function addPartnerCosts(env: OpsEnv, db: Db, rfqId: string, tenant
 
 /** The pricing as a step result of the Workflow: everything but what partners wrote in the note. */
 export function withoutPartnerNotes(pricing: PricingV1): PricingV1 {
-  return { ...pricing, lines: pricing.lines.map((l) => (l.partner_cost?.note ? { ...l, partner_cost: { ...l.partner_cost, note: '' } } : l)) };
+  const plain = <T extends { partner_cost?: LinePartnerCost }>(x: T): T => (x.partner_cost?.note ? { ...x, partner_cost: { ...x.partner_cost, note: '' } } : x);
+  return { ...pricing, lines: pricing.lines.map((l) => (l.options ? { ...plain(l), options: { ...l.options, breaks: l.options.breaks.map(plain) } } : plain(l))) };
 }
 
 const OPEN_DRAFT = ['pricing', 'awaiting_approval'] as const;

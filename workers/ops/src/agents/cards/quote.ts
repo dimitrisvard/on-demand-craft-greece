@@ -12,6 +12,7 @@
 //   - "Open" goes to the approvals page of the run (/dashboard/approvals?run=<run_id>).
 
 import { marginOf, percentText } from '../../../../shared/src/business/partner-cost';
+import { lineOffer, optionProblem, STANDARD_WORKING_DAYS, type StoredChoice } from '../../../../shared/src/business/quote-options';
 import type { PricingV1 } from '../../pricing/types';
 import { CARD_LINES_MAX, CARD_VALUE_MAX, cardOpenUrl, type CardFlag, type CardV1 } from './index';
 
@@ -37,11 +38,13 @@ export interface QuoteCardInput {
   notes: { assumptions: number; risks: number; suggestions: number; injection_suspected: boolean } | null;
   similar: { lines: number; won: number; lost: number };
   pdf_pages: number;
+  /** Last valid day of the offer (YYYY-MM-DD). */
+  valid_until?: string;
   /** What goes out after the quote when the customer does not answer: days after the send, the closing question. */
   follow_ups?: { days: number[]; closing: boolean; confirm: boolean };
   /** 'reminder' after the first wait, 'incomplete' when an approval left lines without a price, 'repriced' when a partner's
-   *  cost changed the prices before the approval came. */
-  variant?: 'first' | 'reminder' | 'incomplete' | 'repriced';
+   *  cost changed the prices before the approval came, 'outdated' when the offer ran out before it was sent. */
+  variant?: 'first' | 'reminder' | 'incomplete' | 'repriced' | 'outdated';
 }
 
 function money(n: number | null): string {
@@ -109,6 +112,32 @@ function costLines(p: PricingV1, room: number): CardV1['lines'] {
   return rows.map((value) => ({ label: 'Cost per line', value }));
 }
 
+/** 'line 1: 40 pcs EUR 9.10, 100 pcs EUR 8.20, express 7 days from EUR 11.38': what the customer can choose. */
+function choicesLine(p: PricingV1): string | null {
+  const texts = p.lines.flatMap((l) => {
+    if (!l.options?.offered) return [];
+    const o = lineOffer(l);
+    const other = o.options.filter((x) => x.speed === 'standard' && x.qty !== o.qty).map((x) => `${x.qty} pcs ${money(x.unit_price)}`);
+    const fast = o.options.filter((x) => x.speed === 'express');
+    if (fast.length) other.push(`express ${fast[0].days} days from ${money(Math.min(...fast.map((x) => x.unit_price)))}`);
+    return other.length ? [`line ${l.line_no}: ${other.join(', ')}`] : [];
+  });
+  if (!texts.length) return null;
+  const all = texts.join('; ');
+  return all.length <= CARD_VALUE_MAX ? all : `${texts.length} lines with further quantities or express; see the dashboard`;
+}
+
+/** Notice rows of an accepted quote with choices. */
+export function choiceLines(c: StoredChoice | null): CardV1['lines'] {
+  if (!c) return [];
+  const all = c.lines.map((l) => `line ${l.line_no}: ${l.qty} pcs ${l.speed} at ${money(l.unit_price)}`).join('; ');
+  return [
+    { label: c.picked ? 'Chosen' : 'Ordered as requested', value: all.length <= CARD_VALUE_MAX ? all : `${c.lines.length} lines; see the order` },
+    { label: 'Total net', value: money(c.total_net) },
+    { label: 'Delivery', value: c.delivery_date },
+  ];
+}
+
 const GEOMETRY_REASONS = new Set(['geometry_missing', 'cad_failed', 'cad_pending', 'inline_too_large', 'flat_size_missing', 'bbox_or_volume_missing']);
 
 /** Approval card of a quote draft. */
@@ -117,12 +146,14 @@ export function quoteCard(i: QuoteCardInput): CardV1 {
   const manual = p.manual_lines.length;
   const geometryMissing = p.lines.filter((l) => l.unit_price === null && l.manual_reasons.some((r) => GEOMETRY_REASONS.has(r))).length;
   const margins = percentRange(p.lines.map((l) => (l.partner_price ? null : l.margin_pct)).filter((m): m is number => typeof m === 'number'));
-  const prefix = i.variant === 'reminder' ? 'Reminder: quote draft' : i.variant === 'incomplete' ? 'Quote incomplete' : i.variant === 'repriced' ? 'New prices: quote draft' : 'Quote draft';
+  const prefix = i.variant === 'reminder' ? 'Reminder: quote draft' : i.variant === 'incomplete' ? 'Quote incomplete' : i.variant === 'repriced' ? 'New prices: quote draft' : i.variant === 'outdated' ? 'New date: quote draft' : 'Quote draft';
+  const wrong = p.lines.flatMap((l) => (optionProblem(l) ? [`line ${l.line_no}: ${optionProblem(l)}`] : []));
   const lines: CardV1['lines'] = [
     { label: 'Offer', value: `${i.rfq_number} v${i.version}` },
     { label: 'Lines', value: `${p.lines.length}${manual ? ` (${manual} without price)` : ''}` },
     // What to do and what the approval covers stand near the top: a card keeps its first CARD_LINES_MAX rows only.
-    ...(i.variant === 'incomplete' ? [{ label: 'Action', value: 'Set the missing prices and shipping on the dashboard, then approve' }] : []),
+    ...(i.variant === 'incomplete' ? [{ label: 'Action', value: wrong.length ? `Correct the choices on the dashboard, then approve (${wrong.join('; ')})`.slice(0, CARD_VALUE_MAX) : 'Set the missing prices and shipping on the dashboard, then approve' }] : []),
+    ...(i.variant === 'outdated' ? [{ label: 'Action', value: `The offer had run out before it was sent, so nothing went out. It is dated today now${i.valid_until ? ` and valid until ${i.valid_until}` : ''}. Check it, then approve` }] : []),
     ...(i.variant === 'repriced' ? [{ label: 'Action', value: "A partner's cost changed the prices after the last card, so nothing was sent. Check them, then approve" }] : []),
     ...(i.follow_ups?.days.length ? [{ label: 'Follow-ups', value: followUpLine(i.follow_ups) }] : []),
     { label: 'Subtotal', value: money(p.subtotal) },
@@ -131,12 +162,14 @@ export function quoteCard(i: QuoteCardInput): CardV1 {
   if (p.min_order_surcharge) lines.push({ label: 'Minimum order surcharge', value: money(p.min_order_surcharge) });
   lines.push({ label: 'Total net', value: p.complete ? money(p.total_net) : 'open (prices missing)' });
   const costsAt = lines.length;
+  const choices = choicesLine(p);
+  if (choices) lines.push({ label: 'Choices', value: choices });
   if (margins) lines.push({ label: 'Margin', value: margins });
   lines.push({ label: 'Similar quote lines', value: `${i.similar.lines} (won ${i.similar.won}, lost ${i.similar.lost})${mostAlike(p)}` });
   if (i.notes) lines.push({ label: 'Model notes', value: `${i.notes.assumptions} assumptions, ${i.notes.risks} risks, ${i.notes.suggestions} suggestions` });
   if (geometryMissing) lines.push({ label: 'Geometry', value: `${geometryMissing} line(s) without CAD result` });
   if (p.vat.mode === 'to_be_confirmed') lines.push({ label: 'VAT', value: 'to be confirmed (customer in Greece)' });
-  lines.push({ label: 'PDF', value: `${i.pdf_pages} page(s)` });
+  lines.push({ label: 'PDF', value: `${i.pdf_pages} page(s)${i.valid_until ? `, valid until ${i.valid_until}` : ''}` });
   lines.splice(costsAt, 0, ...costLines(p, CARD_LINES_MAX - lines.length));
   const flags: CardFlag[] = [];
   if (manual || !p.complete) flags.push('manual_lines');
@@ -169,6 +202,8 @@ export interface ReplyCardInput {
   reminder?: boolean;
   /** The model did not read this reply (monthly AI cost cap): outcome and confidence mean nothing. */
   unread?: boolean;
+  /** The quote has choices: an order from this card takes none of them. */
+  choices?: boolean;
 }
 
 function pct(n: number): string {
@@ -188,6 +223,7 @@ export function quoteReplyCard(i: ReplyCardInput): CardV1 {
   if (i.checks) {
     lines.push({ label: 'Checks', value: `reply to our e-mail: ${yesNo(i.checks.in_thread)} · sender authenticated: ${yesNo(i.checks.sender_authenticated)} · RFQ contact: ${yesNo(i.checks.sender_is_contact)}` });
   }
+  if (i.choices) lines.push({ label: 'Choices', value: `'Won' orders the requested quantities with standard delivery (${STANDARD_WORKING_DAYS} working days). If the customer names another quantity or express, create the order on the request page first` });
   const flags: CardFlag[] = [];
   if (!i.unread && i.confidence < 0.8) flags.push('low_confidence');
   if (i.checks && !i.checks.sender_authenticated) flags.push('dmarc_fail');

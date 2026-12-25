@@ -113,6 +113,14 @@ export function corsMode(env: CorsModeEnv): CorsMode {
   return 'parity';
 }
 
+const corsFree = new WeakSet<Response>();
+
+/** Marks an answer that must carry no CORS grant in any mode (only src/api/chat.ts); finalise() reads the mark. */
+export function withoutCors(response: Response): Response {
+  corsFree.add(response);
+  return response;
+}
+
 export function finalise(response: Response, request: Request, env: CorsModeEnv): Response {
   const url = new URL(request.url);
   const isHead = request.method === 'HEAD';
@@ -144,6 +152,10 @@ export function finalise(response: Response, request: Request, env: CorsModeEnv)
       requestHost: normaliseHost(url.hostname),
       requestIsPreview: isPreviewHost(url.hostname, env),
     });
+  }
+
+  if (corsFree.has(response)) {
+    for (const name of [...out.headers.keys()]) if (name.toLowerCase().startsWith('access-control-')) out.headers.delete(name);
   }
 
   if (isPreviewHost(url.hostname, env)) {

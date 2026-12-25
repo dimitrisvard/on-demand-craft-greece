@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Rechner",
+    "indexTitle": "Rechner für Metallteile",
+    "indexDescription": "Kostenlose Rechner für Biegezuschnitt, Blechgewicht, Passungen nach ISO 286 und metrische Gewinde. Jede Seite nennt Formel und Quelle der Werte.",
+    "indexH1": "Rechner für Bauteile und Zeichnungen",
+    "indexLead": "Kleine Werkzeuge für die Zahlen, die Sie beim Zeichnen eines Teils nachschlagen. Jede Seite zeigt ihre Formel und ihre Quelle.",
+    "indexList": "Alle Rechner",
+    "inputs": "Ihre Werte",
+    "result": "Ergebnis",
+    "formula": "Formel",
+    "source": "Quelle",
+    "notes": "Gut zu wissen",
+    "other": "Weitere Rechner",
+    "all": "Alle Rechner",
+    "invalid": "Bitte prüfen Sie die markierten Werte. Sie fehlen oder liegen außerhalb des Bereichs dieses Rechners.",
+    "range": "{from} bis {to}",
+    "quote": "Angebot mit diesen Werten anfragen",
+    "quoteHint": "Ihre Eingaben werden in das Anfrageformular übernommen.",
+    "from": "Aus dem Rechner",
+    "ctaTitle": "Soll das Teil gefertigt werden?",
+    "ctaText": "Senden Sie uns Ihre Zeichnung oder Ihr 3D-Modell. Sie erhalten ein Angebot für Ihr Teil direkt vom Hersteller.",
+    "contact": "Mit einem Techniker sprechen",
+    "notOffer": "Das ist eine Schätzung, kein Angebot."
+  },
+  "families": {
+    "steel": "Stahl",
+    "stainless-steel": "Edelstahl",
+    "aluminum": "Aluminium",
+    "titanium": "Titan",
+    "copper": "Kupfer",
+    "brass": "Messing",
+    "plastic": "Kunststoff"
+  },
+  "words": {
+    "clearance": "Spielpassung",
+    "transition": "Übergangspassung",
+    "interference": "Übermaßpassung"
+  },
+  "labels": {
+    "thickness_mm": "Blechdicke",
+    "inside_radius_mm": "Innenradius",
+    "bend_angle_deg": "Biegewinkel",
+    "k_factor": "K-Faktor",
+    "leg_a_mm": "Schenkel a, außen",
+    "leg_b_mm": "Schenkel b, außen",
+    "material": "Werkstoff",
+    "length_mm": "Länge",
+    "width_mm": "Breite",
+    "quantity_pcs": "Anzahl Teile",
+    "nominal_mm": "Nennmaß",
+    "hole_class": "Toleranz der Bohrung",
+    "shaft_class": "Toleranz der Welle",
+    "thread": "Gewinde",
+    "flat_length_mm": "Gestreckte Länge",
+    "bend_allowance_mm": "Biegezugabe (BA)",
+    "bend_deduction_mm": "Biegeverkürzung (BD)",
+    "outside_setback_mm": "Äußerer Rücksprung (OSSB)",
+    "mass_per_piece_kg": "Gewicht pro Teil",
+    "mass_total_kg": "Gesamtgewicht",
+    "mass_per_area_kg_m2": "Flächengewicht",
+    "density_g_cm3": "Dichte",
+    "cost_range_eur": "Grober Kostenrahmen",
+    "area_total_m2": "Blechfläche gesamt",
+    "fit": "Art der Passung",
+    "clearance_um": "Spiel",
+    "hole_size_mm": "Bohrungsmaß",
+    "hole_deviation_um": "Abmaße der Bohrung",
+    "shaft_size_mm": "Wellenmaß",
+    "shaft_deviation_um": "Abmaße der Welle",
+    "tapping_drill_mm": "Kernlochbohrer",
+    "pitch_mm": "Steigung (P)",
+    "pitch_diameter_mm": "Flankendurchmesser (d₂)",
+    "minor_diameter_mm": "Kerndurchmesser (d₁)",
+    "root_diameter_mm": "Kerndurchmesser Bolzen (d₃)",
+    "stress_area_mm2": "Spannungsquerschnitt (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Biegezuschnitt",
+      "title": "Abwicklung für Biegeteile berechnen",
+      "description": "Gestreckte Länge, Biegezugabe und Biegeverkürzung eines gekanteten Blechteils aus Blechdicke, Innenradius, Winkel und K-Faktor berechnen.",
+      "h1": "Abwicklung eines Biegeteils berechnen",
+      "lead": "Berechnen Sie die gestreckte Länge eines Blechteils mit einer Biegung, dazu Biegezugabe und Biegeverkürzung.",
+      "formula": "Die Biegezugabe ist die Länge der neutralen Faser im Bogen. K gibt an, wie tief diese Faser im Blech liegt, als Anteil der Blechdicke.",
+      "notes": [
+        "Messen Sie jeden Schenkel von der Kante bis zur äußeren Ecke. Der Winkel ist der, um den das Blech gebogen wird. Ein ebenes Blech hat 0°.",
+        "Der K-Faktor hängt von Werkstoff, Werkzeug und Biegeverfahren ab. 0,33 ist nur ein Beispiel. Nehmen Sie den Wert des Betriebs, der das Teil biegt, oder messen Sie eine Probebiegung."
+      ],
+      "charts": [
+        "Biegezugabe und Biegeverkürzung bei Radius gleich Blechdicke"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Blechgewicht",
+      "title": "Blechgewicht berechnen",
+      "description": "Gewicht von Blechen aus Stahl, Edelstahl, Aluminium und Kupfer aus Länge, Breite und Dicke berechnen, mit Tabelle in kg pro Quadratmeter.",
+      "h1": "Blechgewicht berechnen",
+      "lead": "Gewicht einer Blechtafel oder Platine aus Maßen, Dicke und Werkstoff.",
+      "formula": "Das Gewicht ist Länge mal Breite mal Dicke mal Dichte. Ein Quadratmeter mit 1 mm Dicke hat ein Volumen von einem Liter.",
+      "notes": [
+        "Die Dichten sind die unserer Werkstoffseiten. Löcher und Ausschnitte werden nicht abgezogen.",
+        "Gewalztes Blech darf im Rahmen seiner Norm von der Nenndicke abweichen. Eine Waage kann deshalb etwas anderes anzeigen."
+      ],
+      "charts": [
+        "Gewicht in kg pro Quadratmeter"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Laserschneiden, Kosten",
+      "title": "Kosten für Laserschneiden schätzen",
+      "description": "Grober Kostenrahmen für lasergeschnittene Blechteile aus Maßen, Dicke, Werkstoff und Stückzahl. Eine Schätzung, kein Angebot.",
+      "h1": "Kosten für Laserschneiden schätzen",
+      "lead": "Sehen Sie einen groben Kostenrahmen für flache Laserteile, bevor Sie eine Zeichnung senden.",
+      "formula": "Die Schätzung ist Fläche mal Faktor. Die Fläche ist das Rechteck um das Teil mal Stückzahl. Der Faktor f hat je Werkstoff und Dicke einen unteren und einen oberen Wert pro Quadratmeter.",
+      "notes": [
+        "Das ist ein grober Rahmen und kein Angebot. Konturlänge, Löcher, Verschachtelung, Oberfläche und Lieferung sind nicht enthalten.",
+        "Es gilt der Preis in unserem Angebot zu Ihrer Zeichnung."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Passungen und Toleranzen",
+      "title": "ISO 286 Passungen und Toleranztabelle",
+      "description": "Grenzmaße für Bohrung und Welle nach ISO 286 bis 500 mm: Abmaße, Spiel oder Übermaß und Tabellen für gängige Toleranzklassen.",
+      "h1": "Passungen und Toleranzen nach ISO 286",
+      "lead": "Geben Sie ein Nennmaß und zwei Toleranzklassen ein. Sie erhalten die Grenzmaße und die Art der Passung.",
+      "formula": "ISO 286 leitet die Toleranzen aus i ab. D ist das geometrische Mittel des Nennmaßbereichs. Die weiteren Buchstaben folgen aus Formeln wie den oben gezeigten.",
+      "notes": [
+        "Angezeigt werden die Tabellenwerte der ISO 286. Weichen Tabelle und gerundete Formel voneinander ab, gilt nach der Norm die Tabelle.",
+        "Ein negatives Spiel ist ein Übermaß."
+      ],
+      "charts": [
+        "Gängige Toleranzen für Bohrungen, Abmaße in µm",
+        "Gängige Toleranzen für Wellen, Abmaße in µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metrische Gewinde",
+      "title": "Metrische Gewinde: Tabelle mit Kernloch",
+      "description": "Metrische ISO-Gewinde von M1,6 bis M39 mit Steigung, Flankendurchmesser, Kerndurchmesser, Spannungsquerschnitt und Kernlochbohrer.",
+      "h1": "Tabelle für metrische Gewinde",
+      "lead": "Maße metrischer ISO-Gewinde von M1,6 bis M39, Regel- und Feingewinde, mit Bohrer für das Kernloch.",
+      "formula": "Alle Durchmesser folgen aus dem Nenndurchmesser d und der Steigung P. Die letzte Zeile ist der Kernlochbohrer.",
+      "notes": [
+        "Der Kernlochbohrer folgt der üblichen Regel für geschnittene Gewinde: Nenndurchmesser minus Steigung. Nehmen Sie den nächstliegenden Bohrer. Geformte Gewinde brauchen ein größeres Loch.",
+        "Die Tabelle zeigt Grundmaße ohne Toleranzen."
+      ],
+      "charts": [
+        "Regelgewinde",
+        "Feingewinde"
+      ]
+    }
+  }
+}

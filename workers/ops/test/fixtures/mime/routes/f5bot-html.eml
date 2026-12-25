@@ -1,0 +1,20 @@
+From: F5Bot <admin@f5bot.com>
+To: rfq@example.com
+Subject: F5Bot found something: machine shop
+Date: Mon, 05 Oct 2026 14:30:00 +0100
+Message-ID: <f5-2@mail.example.com>
+Authentication-Results: mx.example.net; dmarc=pass header.from=f5bot.com; dkim=pass header.d=f5bot.com; spf=pass smtp.mailfrom=f5bot.com
+Precedence: bulk
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><h2>F5Bot found something!</h2>
+<p>Keyword: "machine shop"</p>
+<p><a href="https://f5bot.com/url?u=https%3A%2F%2Fwww.reddit.com%2Fr%2Fexample%2Fcomments%2Fabc123%2Fslug_text%2F&amp;i=1&amp;h=aa">Reddit Posts (/r/example/): 'Need a machine shop in Europe for 50 aluminium parts'</a><br>
+Which tolerance should the drawing ask for?</p>
+<p><a href="https://f5bot.com/url?u=https%3A%2F%2Fwww.reddit.com%2Fr%2Fother_sub%2Fcomments%2Fdef456%2Fx%2Fk9z8y7x%2F&amp;i=2&amp;h=bb">Reddit Comments (/r/other_sub/): 'Best bead blast before anodizing'</a><br>
+The machine shop said it depends.</p>
+<p><a href="https://f5bot.com/url?u=https%3A%2F%2Fnews.ycombinator.com%2Fitem%3Fid%3D1&amp;i=3">Hacker News Comments: 'Something else'</a><br>
+another machine shop</p>
+<p><a href="https://f5bot.com/settings">Manage your keywords</a></p>
+</body></html>

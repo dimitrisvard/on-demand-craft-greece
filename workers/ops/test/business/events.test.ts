@@ -148,6 +148,9 @@ describe('acceptance of WP 1.1', () => {
     await seedRfq({ parts_details: [] }); // an offer whose prices are only in its PDF: the quote_sent event tells it
     for (const status of ['sent', 'received']) await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status }, auth);
     await call('POST', '/rest/v1/rpc/order_create_from_rfq', { p_rfq_id: RFQ }, auth);
+    // The request list writes its orders this way too (roadmap WP 2.4): pressed twice, still one order, one mail trigger, one win.
+    await call('POST', '/rest/v1/rpc/order_create_from_rfq', { p_rfq_id: RFQ }, auth);
+    await call('PATCH', `/rest/v1/rfqs?id=eq.${RFQ}`, { status: 'approved' }, auth);
     expect(events().map((e) => e.type)).toEqual(['quote_sent', 'order_created', 'quote_won']);
 
     const second = RFQ.replace(/1$/, '2');
@@ -199,16 +202,18 @@ describe('acceptance of WP 1.1', () => {
     expect(events().slice(1)).toEqual([{ type: 'order_created', subject_type: 'order', subject_id: order.id, payload: { rfq_id: rfq.id } }]);
   });
 
-  it('deleting a request deletes its source and its drafts, and only its own', async () => {
+  it('deleting a request deletes its source, its drafts and its score, and only its own', async () => {
     const auth = await staff();
     const second = RFQ.replace(/1$/, '2');
     for (const [id, n] of [[RFQ, 1], [second, 2]] as const) await seedRfq({ id, rfq_number: `RFQ-${n}` });
     for (const subject_id of [RFQ, second]) await recordAttribution(db, { subject_type: 'rfq', subject_id, channel: 'web_form', gclid: 'Cj0KCQiA_abc-123' });
     await recordAttribution(db, { subject_type: 'lead', subject_id: 'l-1', channel: 'reddit' });
     for (const subject_id of [RFQ, second]) await db.insert('drafts', { channel: 'missing_info', source: 'test', dedupe_key: subject_id, title: 't', body: 'b', expires_at: '2027-01-01T00:00:00Z', subject_type: 'rfq', subject_id });
+    for (const subject_id of [RFQ, second]) await db.insert('lead_scores', { subject_type: 'rfq', subject_id, company_state: 'found', weights: 'v1' });
     expect((await call('DELETE', `/rest/v1/rfqs?id=eq.${RFQ}`, undefined, auth)).status).toBe(204);
     expect(attributions().map((a) => a.subject_id)).toEqual([second, 'l-1']);
     expect(sqlite.rows('SELECT subject_id FROM drafts')).toEqual([{ subject_id: second }]);
+    expect(sqlite.rows('SELECT subject_id FROM lead_scores')).toEqual([{ subject_id: second }]);
   });
 });
 

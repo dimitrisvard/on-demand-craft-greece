@@ -209,7 +209,7 @@ for (const variant of VARIANTS) {
           const m = SCHEMA.tables[table];
           const col = m.primaryKey[0] ?? m.columns[0].name;
           const kind = m.columns.find((c) => c.name === col)?.kind;
-          const probe = kind === 'uuid' ? '00000000-0000-4000-8000-000000000999' : kind === 'int' || kind === 'bigint' ? 999 : 'probe';
+          const probe = kind === 'uuid' ? '00000000-0000-4000-8000-000000000999' : kind === 'int' || kind === 'bigint' ? 999 : kind === 'date' ? '2000-01-01' : 'probe';
           const where: FilterSpec[] = [{ column: col, op: 'eq', value: probe }];
           for (const persona of PERSONA_NAMES.filter((n) => n !== 'service')) {
             const p = PERSONAS[persona].principal;
@@ -233,20 +233,20 @@ for (const variant of VARIANTS) {
         }
       });
 
-      // consents is append-only: hook H-consents refuses the delete for every principal (roadmap WP 1.1; the
+      // consents and nda_texts are append-only: a hook refuses the delete for every principal (roadmap WP 1.1; the
       // minimal harness has no hooks).
       it('the service principal may update and delete in every server table', async () => {
         for (const table of ORACLE.server_tables) {
           const m = SCHEMA.tables[table];
           const col = m.primaryKey[0] ?? m.columns[0].name;
           const kind = m.columns.find((c) => c.name === col)?.kind;
-          const probe = kind === 'uuid' ? '00000000-0000-4000-8000-000000000999' : kind === 'int' || kind === 'bigint' ? 999 : 'probe';
+          const probe = kind === 'uuid' ? '00000000-0000-4000-8000-000000000999' : kind === 'int' || kind === 'bigint' ? 999 : kind === 'date' ? '2000-01-01' : 'probe';
           const where: FilterSpec[] = [{ column: col, op: 'eq', value: probe }];
           const results = await t.isolated(async () => [
             await client.update(PERSONAS.service.principal, table, { [col]: probe }, where),
             await client.delete(PERSONAS.service.principal, table, where),
           ]);
-          expect(results.map((r) => (r.ok ? 'ok' : `${r.status} ${r.code} ${r.message}`)), table).toEqual(['ok', table === 'consents' && variant.name === 'rest surface' ? '403 42501 delete on consents is not allowed' : 'ok']);
+          expect(results.map((r) => (r.ok ? 'ok' : `${r.status} ${r.code} ${r.message}`)), table).toEqual(['ok', ['consents', 'nda_texts'].includes(table) && variant.name === 'rest surface' ? `403 42501 delete on ${table} is not allowed` : 'ok']);
         }
       });
     });

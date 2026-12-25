@@ -19,6 +19,8 @@ import { serviceLinkSet, type LinkItem } from '../../middleware/serviceLinks';
 import { useBlogData } from '@/hooks/useBlogData';
 import { useMaterialsText } from '@/lib/materialsText';
 import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
+import { sketchCopy } from '../../middleware/labels/quoteLabels';
+import { useSiteFlag } from '@/lib/siteFlags';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 // Sections on the desk ground. Tables stay on the white sheet (their sticky first column is white).
 const DESK_SECTIONS = new Set<ServiceSectionId>(['processes', 'questions']);
@@ -40,6 +42,8 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   const { data: content, isLoading } = useServicePage(slug, currentLanguage);
   const labels = labelsFor(lang);
   const view = serviceDetailView(slug, content ?? null, labels, (k, d) => t(k, d));
+  const sketches = useSiteFlag('quote.sketch_upload').on;
+  const sketch = sketchCopy((k, d) => t(k, d));
   const { data: blog } = useBlogData(lang);
   const mtext = useMaterialsText(lang);
   // Same links as the Worker renderer (middleware/serviceLinks.ts, SEO work order Phase 6.2).
@@ -247,6 +251,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
       <CtaBand
         title={view.cta.title}
         text={view.cta.text}
+        note={sketches ? <><strong className="block text-white">{sketch.title}</strong> {sketch.text}</> : undefined}
         actions={<>
           <MhButton to={quote}>{view.cta.quote}</MhButton>
           <MhButton to={contact} variant="outline">{view.cta.engineer}</MhButton>

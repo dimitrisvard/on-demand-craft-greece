@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0329_techpilot_rfqs+4332d20c4374',
+  version: '0344_techpilot_rfqs+ebdd1cad5741',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -441,6 +441,61 @@ export const SCHEMA: SchemaMeta = {
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
       ],
     },
+    chat_limits: {
+      name: 'chat_limits', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['day', 'ip_key'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'day', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'ip_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'messages', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'sessions', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+      ],
+    },
+    chat_messages: {
+      name: 'chat_messages', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['session_id', 'turn', 'role']],
+      foreignKeys: [
+        { name: 'chat_messages_session_id_fkey', columns: ['session_id'], refTable: 'chat_sessions', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'session_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'turn', kind: 'int', pgType: 'integer', nullable: false, default: null },
+        { name: 'role', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'content', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'page_path', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'sources', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'outcome', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    chat_sessions: {
+      name: 'chat_sessions', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['token_sha256']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'token_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'channel', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'chat\'', json: 'chat' } },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'page_path', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'messages', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'busy_until', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'contact_email', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'contact_consent', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'contact_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'last_message_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     company_leads: {
       name: 'company_leads', kind: 'table', origin: 'live', hasUpdatedAt: true,
       primaryKey: ['id'],
@@ -478,6 +533,41 @@ export const SCHEMA: SchemaMeta = {
         { name: 'contacted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
+      ],
+    },
+    company_lookups: {
+      name: 'company_lookups', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'provider', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'purpose', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'outcome', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'started\'', json: 'started' } },
+        { name: 'counted', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '1', json: true } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    company_profiles: {
+      name: 'company_profiles', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['domain']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'domain', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'website', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'industry', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'employees', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'country', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'source', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'fetched_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'expires_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
     consents: {
@@ -777,6 +867,8 @@ export const SCHEMA: SchemaMeta = {
         { name: 'service_account', kind: 'json', pgType: 'jsonb', nullable: false, default: null },
         { name: 'site_url', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'sc-domain:micronshub.eu\'', json: 'sc-domain:micronshub.eu' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'scopes', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'google_email', kind: 'text', pgType: 'text', nullable: true, default: null },
       ],
     },
     gsc_index_log: {
@@ -861,6 +953,42 @@ export const SCHEMA: SchemaMeta = {
         { name: 'service_type', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'priority', kind: 'int', pgType: 'smallint', nullable: false, default: { kind: 'literal', sql: '5', json: 5 } },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    gsc_query_stats: {
+      name: 'gsc_query_stats', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['period_end', 'query', 'page']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'period_start', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'period_end', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'query', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'page', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'clicks', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'impressions', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'position', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    gsc_weekly_reports: {
+      name: 'gsc_weekly_reports', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['iso_week']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'iso_week', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'period_start', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'period_end', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'summary', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     impressum_settings: {
@@ -1035,6 +1163,27 @@ export const SCHEMA: SchemaMeta = {
         { name: 'channel', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'telegram\'', json: 'telegram' } },
         { name: 'sent_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: { kind: 'now' } },
         { name: 'payload', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
+      ],
+    },
+    lead_scores: {
+      name: 'lead_scores', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['subject_type', 'subject_id']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'subject_type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'subject_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'company_state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'score', kind: 'int', pgType: 'integer', nullable: true, default: null },
+        { name: 'known', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'hot', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'points', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'[]\'', json: [] } },
+        { name: 'weights', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'notified_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     leads: {
@@ -1366,6 +1515,61 @@ export const SCHEMA: SchemaMeta = {
         { name: 'source', kind: 'text', pgType: 'character varying(20)', nullable: true, default: { kind: 'literal', sql: '\'reddit\'', json: 'reddit' }, maxLength: 20 },
       ],
     },
+    nda_acceptances: {
+      name: 'nda_acceptances', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'nda_acceptances_text_version_fkey', columns: ['text_version'], refTable: 'nda_texts', refColumns: ['id'], onDelete: 'NO ACTION' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'consent_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'text_version', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'name', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'company', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'ip_country', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'accepted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'pdf_key', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'pdf_sha256', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'visitor_mail', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
+        { name: 'owner_mail', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'pending\'', json: 'pending' } },
+      ],
+    },
+    nda_requests: {
+      name: 'nda_requests', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'nda_requests_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+        { name: 'nda_requests_acceptance_id_fkey', columns: ['acceptance_id'], refTable: 'nda_acceptances', refColumns: ['id'], onDelete: 'NO ACTION' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'acceptance_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    nda_texts: {
+      name: 'nda_texts', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'text_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'title', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'body', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'accept_label', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'approved_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     nesting_session_jobs: {
       name: 'nesting_session_jobs', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -1454,6 +1658,17 @@ export const SCHEMA: SchemaMeta = {
         { name: 'subject_id', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'notice_key', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    oauth_state_uses: {
+      name: 'oauth_state_uses', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['state_sha256'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'state_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'used_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     order_items: {
@@ -1732,6 +1947,28 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tenant_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: { kind: 'literal', sql: '\'00000000-0000-0000-0000-000000000001\'', json: '00000000-0000-0000-0000-000000000001' } },
       ],
     },
+    public_estimate_rules: {
+      name: 'public_estimate_rules', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['tool', 'material', 'thickness_from_mm', 'unit']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'tool', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'material', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'thickness_from_mm', kind: 'real', pgType: 'numeric', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'thickness_to_mm', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'unit', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'m2\'', json: 'm2' } },
+        { name: 'low_eur_per_unit', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'high_eur_per_unit', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'minimum_order_eur', kind: 'real', pgType: 'numeric', nullable: true, default: null },
+        { name: 'is_active', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '1', json: true } },
+        { name: 'note', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
     quote_fields_registry: {
       name: 'quote_fields_registry', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -1828,6 +2065,8 @@ export const SCHEMA: SchemaMeta = {
         { name: 'outcome_reason', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'last_event_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'error', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'offer_date', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'choice', kind: 'json', pgType: 'jsonb', nullable: true, default: null },
       ],
     },
     rfq_files: {
@@ -2565,9 +2804,27 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   catalog_stock_log: [
     { name: 'catalog_stock_log_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
+  chat_limits: [
+    { name: 'chat_limits_pkey', columns: ['day', 'ip_key'], primary: true, where: null, expression: false },
+  ],
+  chat_messages: [
+    { name: 'chat_messages_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'chat_messages_session_turn_role_key', columns: ['session_id', 'turn', 'role'], primary: false, where: null, expression: false },
+  ],
+  chat_sessions: [
+    { name: 'chat_sessions_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'chat_sessions_token_sha256_key', columns: ['token_sha256'], primary: false, where: null, expression: false },
+  ],
   company_leads: [
     { name: 'company_leads_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'company_leads_source_source_url_key', columns: ['source', 'source_url'], primary: false, where: null, expression: false },
+  ],
+  company_lookups: [
+    { name: 'company_lookups_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  company_profiles: [
+    { name: 'company_profiles_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'company_profiles_domain_key', columns: ['domain'], primary: false, where: null, expression: false },
   ],
   consents: [
     { name: 'consents_pkey', columns: ['id'], primary: true, where: null, expression: false },
@@ -2630,6 +2887,14 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'gsc_monitored_urls_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'gsc_monitored_urls_url_key', columns: ['url'], primary: false, where: null, expression: false },
   ],
+  gsc_query_stats: [
+    { name: 'gsc_query_stats_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'gsc_query_stats_period_query_page_key', columns: ['period_end', 'query', 'page'], primary: false, where: null, expression: false },
+  ],
+  gsc_weekly_reports: [
+    { name: 'gsc_weekly_reports_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'gsc_weekly_reports_iso_week_key', columns: ['iso_week'], primary: false, where: null, expression: false },
+  ],
   impressum_settings: [
     { name: 'impressum_settings_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
@@ -2658,6 +2923,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   lead_notifications: [
     { name: 'lead_notifications_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  lead_scores: [
+    { name: 'lead_scores_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'lead_scores_subject_key', columns: ['subject_type', 'subject_id'], primary: false, where: null, expression: false },
   ],
   leads: [
     { name: 'leads_pkey', columns: ['id'], primary: true, where: null, expression: false },
@@ -2712,6 +2981,15 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'monitored_subreddits_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'monitored_subreddits_subreddit_key', columns: ['subreddit'], primary: false, where: null, expression: false },
   ],
+  nda_acceptances: [
+    { name: 'nda_acceptances_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  nda_requests: [
+    { name: 'nda_requests_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
+  ],
+  nda_texts: [
+    { name: 'nda_texts_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
   nesting_session_jobs: [
     { name: 'nesting_session_jobs_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
@@ -2724,6 +3002,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   notice_log: [
     { name: 'notice_log_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'notice_log_notice_key_key', columns: ['notice_key'], primary: false, where: null, expression: false },
+  ],
+  oauth_state_uses: [
+    { name: 'oauth_state_uses_pkey', columns: ['state_sha256'], primary: true, where: null, expression: false },
   ],
   order_items: [
     { name: 'order_items_pkey', columns: ['id'], primary: true, where: null, expression: false },
@@ -2761,6 +3042,10 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   products: [
     { name: 'products_pkey', columns: ['id'], primary: true, where: null, expression: false },
+  ],
+  public_estimate_rules: [
+    { name: 'public_estimate_rules_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'public_estimate_rules_range_key', columns: ['tool', 'material', 'thickness_from_mm', 'unit'], primary: false, where: null, expression: false },
   ],
   quote_fields_registry: [
     { name: 'quote_fields_registry_pkey', columns: ['id'], primary: true, where: null, expression: false },

@@ -7,6 +7,8 @@ import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/
 import { decide } from '../../src/agents/decision';
 import { runSchedule } from '../../src/cron/run-schedule';
 import { dbFromEnv } from '../../src/db/factory';
+import { collectAdditions } from '../../src/digest/additions';
+import { collectPipeline } from '../../src/digest/collect';
 import { DRAFT_TTL_MS, expireDrafts } from '../../src/drafts/index';
 import type { DraftRow } from '../../src/drafts/store';
 import { patchDraft } from '../../src/drafts/store';
@@ -23,7 +25,7 @@ import { opsEnv } from '../helpers/ops';
 const TENANT = '00000000-0000-0000-0000-000000000001';
 const PARTNER = 'd1000000-0000-4000-8000-000000000002';
 const ACTOR = 'user:0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
-const MORNING = Date.parse('2026-12-28T05:30:00Z');
+const MORNING = Date.parse('2026-12-28T05:40:00Z');
 
 let sqlite: SqliteD1;
 let env: OpsEnv;
@@ -62,7 +64,7 @@ const request = (n: number, o: Partial<PlatformRequest> = {}, facts: PlatformReq
   ...o, facts: { process: 'Laser cutting', material: 'S235JR', quantity: '100', country: 'Germany', drawing: 'yes', ...facts },
 });
 const store = (...r: PlatformRequest[]) => storeRequests(ports.db, 'techpilot', r, null);
-const morning = async (day = '2026-12-28') => (await runSchedule(env, Date.parse(`${day}T05:30:00Z`), { ports: ports as never, memo: new Set() })).fired.find((f) => f.job === 'techpilot')?.outcome;
+const morning = async (day = '2026-12-28') => (await runSchedule(env, Date.parse(`${day}T05:40:00Z`), { ports: ports as never, memo: new Set() })).fired.find((f) => f.job === 'techpilot')?.outcome;
 const cards = () => ports.telegram.cards.map((c) => c.card);
 const drafts = () => ports.db.select<DraftRow & Record<string, unknown>>('drafts', { order: [{ column: 'created_at', ascending: true }], limit: 50 });
 const draftOf = async (n: number) => (await drafts()).find((d) => d.dedupe_key === `techpilot:TP-100000${n}`) as DraftRow;
@@ -111,7 +113,7 @@ describe('the morning list', () => {
     expect(await morning()).toBe('exists');
     expect(cards()).toHaveLength(3);
     expect(sqlite.rows("SELECT output FROM agent_runs WHERE agent = 'techpilot'").map((r) => JSON.parse(String(r.output)))).toEqual([{ open: 5, suggested: 3, closed: 0, updated: 0, failed: 0 }]);
-    setNow('2026-12-29T05:30:00Z');
+    setNow('2026-12-29T05:40:00Z');
     expect(await morning('2026-12-29')).toBe('created');
     expect(cards().slice(3).map((c) => c.title.match(/TP-\d+/)?.[0]).sort()).toEqual(['TP-1000001', 'TP-1000006']);
     // The first card's deadline (28 December) has passed: it closes by itself.
@@ -122,7 +124,7 @@ describe('the morning list', () => {
 
   it('without a readable deadline a request is dropped after 30 days', async () => {
     await store(request(1, { deadline: null }));
-    setNow('2027-02-15T05:30:00Z');
+    setNow('2027-02-15T05:40:00Z');
     expect(await morning('2027-02-15')).toBe('created');
     expect(cards()).toEqual([]);
   });
@@ -137,7 +139,7 @@ describe('the morning list', () => {
     expect(await morning()).toBe('error');
     expect(sqlite.rows("SELECT status, error FROM agent_runs WHERE agent = 'techpilot'")).toEqual([{ status: 'failed', error: 'ShortlistNotShown' }]);
     send.mockRestore();
-    setNow('2026-12-29T05:30:00Z');
+    setNow('2026-12-29T05:40:00Z');
     await morning('2026-12-29');
     expect(cards().map((c) => c.title.match(/TP-\d+/)?.[0])).toEqual(['TP-1000001']);
   });
@@ -170,7 +172,7 @@ describe('the card', () => {
     expect(JSON.parse(String(row.output))).toMatchObject({ draft_mode: 'hand_over' });
     const r = await decide(env, ports as never, { run_id: String(row.id), verb: 'approve', actor: ACTOR, channel: 'dashboard', token_sha256: String(row.sha) } as never);
     expect(r).toMatchObject({ ok: true, result: { label: 'Approved: open and paste' } });
-    expect(ports.telegram.edits.at(-1)?.card).toMatchObject({ allowed_verbs: ['posted', 'reject'], link: { label: 'Open and paste' } });
+    expect(ports.telegram.edits.at(-1)?.card).toMatchObject({ allowed_verbs: ['posted', 'reject'], link: { label: 'Open on Techpilot' } });
     expect(queue.sent).toEqual([]);
     expect(ports.mailer.sent).toEqual([]);
   });
@@ -181,12 +183,12 @@ describe('the card', () => {
     await store(request(1, { deadline: '2026-12-28' }), request(2, { deadline: '2026-12-29' }));
     await morning();
     await store(request(2, { deadline: '2027-01-20' }));
-    setNow('2026-12-29T05:30:00Z');
+    setNow('2026-12-29T05:40:00Z');
     await morning('2026-12-29');
     expect(detail(await draftOf(2), 'Deadline')).toBe('2027-01-20');
     expect((await draftOf(1)).status).toBe('expired');
     await store(request(1, { deadline: '2027-01-20' }));
-    setNow('2026-12-30T05:30:00Z');
+    setNow('2026-12-30T05:40:00Z');
     await morning('2026-12-30');
     const d = await draftOf(1);
     expect(d).toMatchObject({ status: 'pending', finished_at: null, version: 2 });
@@ -198,7 +200,7 @@ describe('the card', () => {
     const run = sqlite.rows(`SELECT id, approval_token_sha256 AS sha FROM agent_runs WHERE id = '${d.agent_run_id}'`)[0];
     expect(await decide(env, ports as never, { run_id: String(run.id), verb: 'reject', actor: ACTOR, channel: 'dashboard', token_sha256: String(run.sha) } as never)).toMatchObject({ ok: true });
     await store(request(1, { deadline: '2027-02-20' }));
-    setNow('2026-12-31T05:30:00Z');
+    setNow('2026-12-31T05:40:00Z');
     await morning('2026-12-31');
     expect((await draftOf(1)).status).toBe('rejected');
   });
@@ -210,7 +212,7 @@ describe('the card', () => {
     setNow(at);
     await expireDrafts(ports as never, new Date(at));
     await store(request(1, { deadline: '2027-01-20' }));
-    setNow('2027-01-05T05:30:00Z');
+    setNow('2027-01-05T05:40:00Z');
     await morning('2027-01-05');
     expect((await draftOf(1)).status).toBe('expired');
     // Closed by its deadline, then extended, while Telegram and the run table fail once.
@@ -222,11 +224,11 @@ describe('the card', () => {
       if (table === 'agent_runs' && patch.approval_token_sha256) throw new Error('down');
       return (real as (...x: unknown[]) => unknown)(table, patch, ...a);
     }) as never);
-    setNow('2027-01-06T05:30:00Z');
+    setNow('2027-01-06T05:40:00Z');
     await morning('2027-01-06');
     broken.mockRestore();
     expect([(await draftOf(1)).status, waiting()]).toEqual(['pending', 0]);
-    setNow('2027-01-07T05:30:00Z');
+    setNow('2027-01-07T05:40:00Z');
     await morning('2027-01-07');
     expect([(await draftOf(1)).status, waiting()]).toEqual(['pending', 1]);
   });
@@ -268,6 +270,17 @@ describe('the draft cost', () => {
     expect(await requestOfDraft(ports as never, crypto.randomUUID())).toBeNull();
   });
 
+  it('the weekly report does not count it as a request of a customer, and nobody is told to answer it', async () => {
+    await requestOfDraft(ports as never, (await draftOf(1)).id);
+    const w = { start: '2026-12-28T00:00:00.000Z', end: '2027-01-04T00:00:00.000Z' } as never;
+    const asked = async () => (await collectAdditions(env, ports.db, w, new Date(MORNING))).needs_you.filter((n) => n.rule === 'request');
+    expect([await collectPipeline(ports.db, w), await asked()]).toEqual([{ rfqs: 0, by_source: {} }, []]);
+    // A notification that staff handled as a request of its own does count.
+    await ports.db.insert('rfqs', { rfq_number: 'RFQ-28122026-9', company_name: 'Muster', status: 'draft', source: 'techpilot', due_date: '2027-01-10T00:00:00Z' });
+    expect(await collectPipeline(ports.db, w)).toEqual({ rfqs: 1, by_source: { techpilot: 1 } });
+    expect((await asked())[0].text).toContain('RFQ-28122026-9');
+  });
+
   it('a partner cost with the margin rule makes the price; cost and margin stay out of the text', async () => {
     await saveMargin(ports as never, TENANT, null, { margin_percent: 30, min_order_value: null, currency: 'EUR' });
     await answer(7);
@@ -279,7 +292,7 @@ describe('the draft cost', () => {
     const card = ports.telegram.cards.at(-1)!.card;
     expect(card.lines.find((l) => l.label === 'Draft cost')?.value).toContain('7.00 EUR');
     // Looking again changes nothing.
-    setNow('2026-12-29T05:30:00Z');
+    setNow('2026-12-29T05:40:00Z');
     await morning('2026-12-29');
     expect((await draftOf(1)).version).toBe(2);
   });
@@ -298,7 +311,7 @@ describe('the draft cost', () => {
     expect(ports.telegram.cards).toHaveLength(n + 1);
     expect(ports.telegram.cards.at(-1)!.card.lines[0].value).toBe('The cost has changed');
     // Another answer after the deadline changes nothing on a closed card.
-    setNow('2027-01-16T05:30:00Z');
+    setNow('2027-01-16T05:40:00Z');
     await morning('2027-01-16');
     await answer(8);
     expect((await draftOf(1)).status).toBe('expired');

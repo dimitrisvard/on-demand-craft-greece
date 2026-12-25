@@ -10,6 +10,8 @@
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
 //      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
 //   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
+//      /api/nda (src/nda.ts)                       non-disclosure agreement of the quote form, while quote.nda is on
+//      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
@@ -24,7 +26,7 @@
 // Every response passes through finalise() (src/preview.ts) exactly once, here, except a 101 (the Realtime stub's
 // WebSocket upgrade), which is returned as it is. installSiteData(env) is the first statement of fetch() (Phase 7:
 // the in-process data interceptor, a no-op outside workerd).
-// Errors (every one is logged with LOG_PREFIX, the step and the path):
+// Errors (every one is logged with LOG_PREFIX, the step and the path, a signed token in it left out):
 //   - step 2 on a public sitemap URL (/sitemap*.xml): 500. On Vercel these are Function rewrites, and a crashing
 //     Function answers 5xx (FUNCTION_INVOCATION_FAILED), never the SPA shell with 200 (SEO_PARITY.md section 10.3
 //     treats a non-XML /sitemap*.xml answer as a rollback trigger);
@@ -37,13 +39,17 @@
 // changed to the Vercel behaviour above, hard rule 6, and reported.)
 
 import { REASON_PATH } from '../../shared/src/business/quote-outcomes';
+import { CHAT_PATH, chatEnabled, handleChat } from './api/chat';
+import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
 import { handleApi } from './api/forward';
 import { handleQuoteReason } from './api/quote-reason';
+import { pathForLog } from './api/signed-claim';
 import { handleDataPlane, isDataPlanePath, isT2DataPath } from './data/route';
 import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
 import { LOG_PREFIX } from './env';
+import { handleNda, NDA_PATH } from './nda';
 import { handlePartnerCostPage } from './partner-cost';
 import { finalise } from './preview';
 import { matchRedirect } from './redirects';
@@ -55,11 +61,12 @@ import { handleSitemap, isPublicSitemapPath } from './sitemap';
 import { handleSiteFlags, SITE_FLAGS_PATH } from './site-flags';
 import { handleVisitorCountry, VISITOR_COUNTRY_PATH } from './visitor-country';
 import { hasStaticFile, serveStatic } from './static';
+import { handleTools, TOOLS_PATH } from './tools';
 
 type Step = 'redirect' | 'sitemap' | 'api' | 'data' | 'og-card' | 'seo' | 'static';
 
 function logStepError(step: Step, request: Request, url: URL, err: unknown): void {
-  console.error(`${LOG_PREFIX} router step ${step} failed: ${request.method} ${url.pathname}`, err);
+  console.error(`${LOG_PREFIX} router step ${step} failed: ${request.method} ${pathForLog(url.pathname)}`, err);
 }
 
 function internalError(): Response {
@@ -123,6 +130,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     step = 'api';
     // 3a. Same-origin RFQ upload fallback (src/api/direct-upload.ts): streamed, never buffered by the API router.
     if (url.pathname.startsWith(DIRECT_UPLOAD_PREFIX)) return await handleDirectUpload(request, env);
+    // 3a1. An uploaded sketch or photo behind a signed link (src/api/checked-upload.ts); any other token continues below.
+    if (url.pathname.startsWith(PICTURE_PATH)) {
+      const picture = await handlePicture(request, env);
+      if (picture) return picture;
+    }
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
     // 3a3. Country for the quote form (src/visitor-country.ts); the path continues below while its flag is off.
@@ -130,8 +142,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       const country = await handleVisitorCountry(request, env);
       if (country) return country;
     }
-    // 3a4. Answer links of a quote's closing question (src/api/quote-reason.ts).
+    // 3a4. Live calculators and the rates of the cost estimate for the React pages (src/tools.ts).
+    if (url.pathname === TOOLS_PATH) return await handleTools(request, env);
+    // 3a5. Website assistant (src/api/chat.ts); with the flag off the path is an unknown /api path like any other.
+    if (url.pathname === CHAT_PATH && (await chatEnabled(env))) return await handleChat(request, env);
+    // 3a6. Answer links of a quote's closing question (src/api/quote-reason.ts).
     if (url.pathname.startsWith(REASON_PATH)) return await handleQuoteReason(request, env);
+    // 3a7. The non-disclosure agreement of the quote form (src/nda.ts); the path continues below while its flag is off.
+    if (url.pathname === NDA_PATH) {
+      const nda = await handleNda(request, url, env);
+      if (nda) return nda;
+    }
     if (url.pathname.startsWith('/api/')) return await handleApi(request, env, ctx);
 
     // 3b. Data plane (Phase 7): every host; handleDataPlane answers its own failures (503 per surface). /__t2/ only

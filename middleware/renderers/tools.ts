@@ -1,0 +1,137 @@
+import { DEFAULT_IMAGE, SITE_BASE, type Lang, type ParsedRoute } from '../types';
+import { t } from '../i18n';
+import { breadcrumbSchema, itemListSchema } from '../schema';
+import { localizedPath } from '../slugs';
+import type { AreaRate } from '../tools/compute/laserCost';
+import { toolsText } from '../tools/i18n';
+import { toolsIndexPath, type ToolId } from '../tools/slugs';
+import { printInput, runTool, toolsIndexView, toolView, fieldLabel, type ChartView, type SiteWords, type ToolLink } from '../tools/view';
+import { escapeHtml, renderBreadcrumbs, renderFooterLinks } from './common';
+import { materialHreflang, type MaterialRender } from './materials';
+
+/**
+ * Crawler HTML and head of the calculators (roadmap WP 7.6), from the view model the React pages use
+ * (middleware/tools/view.ts): same H1, same ordered H2s, same example values and results, formula, source and table.
+ * The caller decides which tools are live (workers/site/src/tools.ts); null means "no document".
+ */
+export interface LiveTools {
+  live: readonly ToolId[];
+  rates: readonly AreaRate[];
+}
+
+const e = escapeHtml;
+
+const siteWords = (lang: Lang): SiteWords => ({ home: t(lang, 'home', 'Home'), materials: t(lang, 'mh_nav_materials', 'Materials') });
+
+const section = (id: string, title: string, inner: string): string => `  <section class="tool-${id}">
+    <h2>${e(title)}</h2>
+${inner}
+  </section>`;
+
+const definitions = (rows: Array<[string, string]>): string => `    <dl>
+${rows.map(([k, v]) => `      <dt>${e(k)}</dt><dd>${e(v)}</dd>`).join('\n')}
+    </dl>`;
+
+const chartTable = (c: ChartView): string => `    <table>
+      <thead><tr>${c.headers.map((h) => `<th>${e(h)}</th>`).join('')}</tr></thead>
+      <tbody>
+${c.rows.map((r) => `        <tr>${r.map((v, i) => (i === 0 ? `<th scope="row">${e(v)}</th>` : `<td>${e(v)}</td>`)).join('')}</tr>`).join('\n')}
+      </tbody>
+    </table>`;
+
+const toolList = (tools: readonly ToolLink[]): string => `    <ul>
+${tools.map((x) => `      <li><h3><a href="${x.href}">${e(x.name)}</a></h3><p>${e(x.lead)}</p></li>`).join('\n')}
+    </ul>`;
+
+function ctaBlock(lang: Lang, title: string, text: string, contact: string): string {
+  return `  <section>
+    <h2>${e(title)}</h2>
+    <p>${e(text)}</p>
+    <p><a href="${localizedPath(lang, 'quote')}">${e(t(lang, 'mh_get_quote', 'Get a quote'))}</a> <a href="${localizedPath(lang, 'contact')}">${e(contact)}</a></p>
+  </section>`;
+}
+
+export function renderToolsIndex(lang: Lang, tools: LiveTools): MaterialRender | null {
+  const view = toolsIndexView(lang, toolsText(lang), tools.live, siteWords(lang));
+  if (!view) return null;
+  const ui = view.text.ui;
+  return {
+    meta: { title: view.title, description: view.description, ogType: 'website', image: DEFAULT_IMAGE },
+    canonicalPath: view.canonicalPath,
+    hreflangTags: materialHreflang(view.alternates),
+    bodyHtml: `
+${renderBreadcrumbs(lang, view.crumbs)}
+  <header>
+    <h1>${e(view.h1)}</h1>
+    <p>${e(view.lead)}</p>
+  </header>
+${section('calculators', ui.indexList, toolList(view.tools))}
+${ctaBlock(lang, ui.ctaTitle, ui.ctaText, ui.contact)}
+${renderFooterLinks(lang)}
+`,
+    jsonLd: [
+      breadcrumbSchema(lang, view.crumbs.map((c) => ({ name: c.label, path: c.href }))),
+      itemListSchema(view.tools.map((x) => ({ name: x.name, url: `${SITE_BASE}${x.href}` }))),
+    ],
+  };
+}
+
+export function renderToolDetail(id: ToolId, lang: Lang, tools: LiveTools): MaterialRender | null {
+  const view = toolView(id, lang, toolsText(lang), tools.live, tools.rates, siteWords(lang));
+  if (!view) return null;
+  const { text, def } = view;
+  const ui = text.ui;
+  const result = runTool(id, view.values, tools.rates, text, lang) ?? [];
+  const blocks = [
+    section('values', ui.inputs, definitions(def.inputs.map((i) => [fieldLabel(text, i.id), printInput(def, i.id, view.values, text, lang)]))),
+    section('result', ui.result, `${definitions(result.map((r) => [r.label, r.value]))}${id === 'laser-cutting-cost' ? `
+    <p>${e(ui.notOffer)}</p>` : ''}
+    <p><a href="${localizedPath(lang, 'quote')}">${e(ui.quote)}</a></p>`),
+    section('formula', ui.formula, `    <ul>
+${view.formula.map((f) => `      <li>${e(f)}</li>`).join('\n')}
+    </ul>
+    <p>${e(view.texts.formula)}</p>
+    <p>${e(ui.source)}:</p>
+    <ul>
+${view.sources.map((s) => `      <li>${s.href ? `<a href="${e(s.href)}"${s.internal ? '' : ' rel="noopener"'}>${e(s.name)}</a>` : e(s.name)}</li>`).join('\n')}
+    </ul>`),
+    ...view.charts.map((c, i) => section(`table-${i + 1}`, c.title, chartTable(c))),
+    section('notes', ui.notes, `    <ul>
+${view.texts.notes.map((n) => `      <li>${e(n)}</li>`).join('\n')}
+    </ul>`),
+    ...(view.others.length ? [section('more', ui.other, `${toolList(view.others)}
+    <p><a href="${toolsIndexPath(lang)}">${e(ui.all)}</a></p>`)] : []),
+  ];
+  return {
+    meta: { title: view.title, description: view.description, ogType: 'website', image: DEFAULT_IMAGE },
+    canonicalPath: view.canonicalPath,
+    hreflangTags: materialHreflang(view.alternates),
+    bodyHtml: `
+${renderBreadcrumbs(lang, view.crumbs)}
+  <header>
+    <h1>${e(view.h1)}</h1>
+    <p>${e(view.lead)}</p>
+  </header>
+${blocks.join('\n')}
+${ctaBlock(lang, ui.ctaTitle, ui.ctaText, ui.contact)}
+${renderFooterLinks(lang)}
+`,
+    jsonLd: [breadcrumbSchema(lang, view.crumbs.map((c) => ({ name: c.label, path: c.href })))],
+  };
+}
+
+export function renderToolRoute(route: ParsedRoute, tools: LiveTools): MaterialRender | null {
+  if (route.type === 'tools-index') return renderToolsIndex(route.lang, tools);
+  if (route.type === 'tool-detail' && route.toolId) return renderToolDetail(route.toolId, route.lang, tools);
+  return null;
+}
+
+/** The menu link "Calculators" after the Education link of the page's link list; the body unchanged when that link
+ *  is not in it. Only called while a tool is live. */
+export function withToolsLink(bodyHtml: string, lang: Lang, educationHref: string): string {
+  const at = bodyHtml.lastIndexOf(`        <li><a href="${educationHref}"`);
+  const end = at < 0 ? -1 : bodyHtml.indexOf('</li>\n', at);
+  if (end < 0) return bodyHtml;
+  const cut = end + '</li>\n'.length;
+  return `${bodyHtml.slice(0, cut)}        <li><a href="${toolsIndexPath(lang)}">${e(toolsText(lang).ui.nav)}</a></li>\n${bodyHtml.slice(cut)}`;
+}

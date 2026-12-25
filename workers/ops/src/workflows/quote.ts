@@ -16,11 +16,15 @@
 //   price               pricing_rules valid at that moment (not on the day of the row: a new rule switches the old one
 //                       off) + catalog_materials -> PricingV1 (pricing/calc.ts); stored on the row, with the
 //                       costs partners sent when quote.partner_cost_link is on (partner-cost/quote.ts) and the prices
-//                       the rule margin_on_partner_cost makes of them (roadmap WP 4.2)
+//                       the rule margin_on_partner_cost makes of them (roadmap WP 4.2). With quote.options on, each
+//                       line also gets further quantities and express delivery (roadmap WP 2.4)
 //   price-notes         quote.price_notes@v1 (staff-only review; suggestions are never applied)
-//   cover-email         quote.cover_email@v2 (cover text, three follow-ups and the closing question, no prices; v1, which
-//                       value.prompts can pin, has two follow-ups and no closing question); stored in drafts
-//   draft-pdf           offer PDF -> R2 quotes/<rfq_id>/v<n>/quote.pdf, pdf_sha256, status awaiting_approval
+//   cover-email         quote.cover_email@v3 (cover text, three follow-ups and the closing question, no prices and no dates;
+//                       value.prompts can pin v2, which writes the validity date of the day of the draft, or v1, with two
+//                       follow-ups and no closing question); stored in drafts
+//   draft-pdf           offer PDF -> R2 quotes/<rfq_id>/v<n>/quote.pdf, pdf_sha256, status awaiting_approval. The offer is
+//                       dated the day of the card it is approved on (offer_date): every card of a later day renders it
+//                       again, and its 14 days count from there
 //   flag-approval       shadow mode: notice card only, quote cancelled ('shadow'), nothing is sent
 //   request-approval    approval card (approve / reject; edits on the dashboard travel with 'approve'). A cost that came
 //                       since the last render and changed the prices is on the card and in the PDF
@@ -30,9 +34,11 @@
 //                       approved_by / approved_via / approved_at. A quote still missing prices gets another
 //                       approval round (at most 3, then cancelled 'pricing_incomplete'). When a partner's cost changed the
 //                       prices after the person saw them (pricing.revision), nothing is approved: the edits are kept
-//                       and a new card shows the new prices, without a limit on these rounds
+//                       and a new card shows the new prices, without a limit on these rounds. The same when the approval
+//                       comes on the last valid day of the offer or later: the new card has an offer dated that day
 //   write-rfq           approved prices back to rfqs.parts_details, total_amount, shipping_cost (flag gate first)
-//   send                Resend with Idempotency-Key quote/<qwid>/send, our Message-ID, Reply-To (flag gate first)
+//   send                an offer whose last valid day has come meanwhile (a park, a late Retry) is not sent: a new
+//                       approval round. Else Resend with Idempotency-Key quote/<qwid>/send, our Message-ID, Reply-To (flag gate first)
 //   record-send         provider message id read back; outbound ids, sent_at, status sent; rfqs.status 'sent';
 //                       RfqThread.registerOutbound
 //   index-quote         one vector per line (outcome 'open'); the quote's run closes 'succeeded'
@@ -63,7 +69,8 @@
 //   outcome             won: order-<tag> (rpc/create_order_from_quote, its own step, so a retried event send never
 //                       calls it again), then agent-events 'order-created'; won / lost / counter_offer / expired:
 //                       row status, Vectorize outcome update; the reason a declining customer gave goes to
-//                       quote_outcomes (source 'reply')
+//                       quote_outcomes (source 'reply'). The chosen quantities and prices of a quote with choices
+//                       (quote_workflows.choice) are what the notice names and Vectorize keeps
 //   closing             a lost or expired quote gets one question, with four answer links (src/outcomes/), unless the
 //                       reason is known, the customer wants no further mail (said in a reply, or recorded in consents), or the request was ordered after all.
 //                       With value.follow_up_confirm, when a person was in contact with the customer, or when it was not the
@@ -92,7 +99,7 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type Workflo
 import { NonRetryableError } from 'cloudflare:workflows';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { isWaitTimeout, request, waitWithReminder } from '../agents/approval';
-import { quoteCard, quoteNotice, quoteReplyCard, REPLY_VERB_OUTCOME, type QuoteCardInput } from '../agents/cards/quote';
+import { choiceLines, quoteCard, quoteNotice, quoteReplyCard, REPLY_VERB_OUTCOME, type QuoteCardInput } from '../agents/cards/quote';
 import { maskEmail, type CardV1 } from '../agents/cards/index';
 import { isConfigMissing, need } from '../agents/config';
 import type { DecisionEventPayload } from '../agents/decision';
@@ -102,6 +109,7 @@ import { loadPrompt, registerPromptSource, selectPrompt, type PromptId } from '.
 import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, type OpenRun, type UsageAcc } from '../agents/runs';
 import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
+import { hasChoices, QUOTE_OPTIONS_FLAG, validUntilDay, type StoredChoice } from '../../../shared/src/business/quote-options';
 import { isLostReason, type LostReason } from '../../../shared/src/business/quote-outcomes';
 import { companyName } from '../business/company';
 import { emitEvent, quoteWon } from '../business/events';
@@ -136,7 +144,7 @@ import { withdrawn } from '../orders/consent';
 import { declinedOnPortal, requestState, type RequestState } from '../outcomes/request-state';
 import { hasOutcome, recordOutcome } from '../outcomes/store';
 import { languageOfParts, requestLanguage } from '../../../shared/src/mail/customer-messages.js';
-import { DEFAULT_CONDITIONS, offerNumber, pdfLines, renderQuotePdf, VALIDITY_DAYS, isoDate } from '../pdf/quote-pdf';
+import { DEFAULT_CONDITIONS, offerNumber, pdfLines, pdfOptions, renderQuotePdf, isoDate } from '../pdf/quote-pdf';
 import { addPartnerCosts, partnerCostsFor, refreshOpenQuote, withoutPartnerNotes } from '../partner-cost/quote';
 import { calculateQuote, reprice } from '../pricing/calc';
 import { analysableFiles, buildLines, lineEmbeddingText, partProcess, type FileRow, type JobRow, type PartRow } from '../pricing/lines';
@@ -154,6 +162,8 @@ import coverPrompt from '../agents/prompts/quote/cover_email.v1.md';
 import coverSchema from '../agents/prompts/quote/cover_email.v1.schema.json';
 import coverPromptV2 from '../agents/prompts/quote/cover_email.v2.md';
 import coverSchemaV2 from '../agents/prompts/quote/cover_email.v2.schema.json';
+import coverPromptV3 from '../agents/prompts/quote/cover_email.v3.md';
+import coverSchemaV3 from '../agents/prompts/quote/cover_email.v3.schema.json';
 import replyPrompt from '../agents/prompts/quote/classify_reply.v1.md';
 import replySchema from '../agents/prompts/quote/classify_reply.v1.schema.json';
 import replyPromptV2 from '../agents/prompts/quote/classify_reply.v2.md';
@@ -163,6 +173,7 @@ registerPromptSource('quote.price_notes@v1', notesPrompt, notesSchema as Record<
 registerPromptSource('quote.cover_email@v1', coverPrompt, coverSchema as Record<string, unknown>);
 registerPromptSource('quote.classify_reply@v1', replyPrompt, replySchema as Record<string, unknown>);
 registerPromptSource('quote.cover_email@v2', coverPromptV2, coverSchemaV2 as Record<string, unknown>);
+registerPromptSource('quote.cover_email@v3', coverPromptV3, coverSchemaV3 as Record<string, unknown>);
 registerPromptSource('quote.classify_reply@v2', replyPromptV2, replySchemaV2 as Record<string, unknown>);
 
 export type { QuoteDrafts } from '../mail-out/quote-send';
@@ -253,6 +264,8 @@ export const PARK_TIMEOUT: WorkflowTimeoutDuration = '7 days';
 export const DEFAULT_FOLLOW_UP_DAYS: readonly number[] = Object.freeze([2, 3, 5]);
 /** The version of the cover prompt that writes two follow-ups and no closing question. */
 const COVER_V1 = 'quote.cover_email@v1';
+/** The versions that name the validity date (from v3 on only the PDF does: its date moves with the approval card). */
+const COVER_WITH_DATES: readonly string[] = [COVER_V1, 'quote.cover_email@v2'];
 export const MAX_APPROVAL_ROUNDS = 3;
 /** A classified reply at or above this confidence is applied without asking (counter-offers always ask). */
 export const DIRECT_CONFIDENCE = 0.8;
@@ -459,8 +472,8 @@ export function rfqNotesText(description: string | null, parts: readonly PartRow
   return out.join('\n');
 }
 
-/** User content of quote.cover_email@v1. */
-export function coverContent(d: { language: string; offer_no: string; company: string | null; first_name: string | null; last_name: string | null; parts: number; offer_date: string; valid_until: string }): LlmContent[] {
+/** User content of quote.cover_email; the dates only for the versions that name them. */
+export function coverContent(d: { language: string; offer_no: string; company: string | null; first_name: string | null; last_name: string | null; parts: number; dates?: { offer_date: string; valid_until: string } }): LlmContent[] {
   const quote = {
     language: d.language,
     offer_no: d.offer_no,
@@ -468,8 +481,7 @@ export function coverContent(d: { language: string; offer_no: string; company: s
     contact_first_name: d.first_name,
     contact_last_name: d.last_name,
     parts: d.parts,
-    offer_date: d.offer_date,
-    valid_until: d.valid_until,
+    ...(d.dates ?? {}),
     delivery_time: DEFAULT_CONDITIONS.delivery_time,
   };
   return [{ type: 'text', text: `<quote>\n${blockJson(quote)}\n</quote>` }];
@@ -799,7 +811,11 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       return { outcome: 'cancelled', run_id: main.id, quote_workflow_id: qwid };
     }
     const offerNo = offerNumber(snap.rfq_number, version);
-    const quoteDate = new Date(snap.quote_date);
+    /** The date on the offer PDF of the last card (YYYY-MM-DD); the validity counts from it. */
+    let offerDate = isoDate(new Date(snap.quote_date));
+    const today = (): string => isoDate(ports.clock.now());
+    /** On its last valid day an offer is no longer sent: a new card with a new date asks again. */
+    const ranOut = (): boolean => today() >= validUntilDay(offerDate);
 
     // 3 ensure-cad
     await flagGate('ensure-cad');
@@ -901,7 +917,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     // 8 price
     const draft = await run<PricingV1>('price', DB, async () => {
       const [rules, catalog, costs] = await Promise.all([loadActiveRules(db, tenant, ports.clock.now()), loadCatalog(db, tenant), partnerCostsFor(env, db, rfqId, tenant)]);
-      const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country, partner_costs: costs ?? [] });
+      const options = (await readFlag(env, QUOTE_OPTIONS_FLAG, tenant)).enabled;
+      const pricing = calculateQuote({ lines, rules, catalog, rules_version: await rulesVersion(rules), country: snap.country, partner_costs: costs ?? [], options });
       pricing.similar = sim.similar;
       await patchQuoteWorkflow(db, snap.qwid, { pricing, total_amount: pricing.total_net, status: 'pricing', current_step: 'price' }, LIVE_STATUSES);
       return withoutPartnerNotes(pricing);
@@ -933,8 +950,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           first_name: contact.first_name,
           last_name: contact.last_name,
           parts: draft.lines.length,
-          offer_date: isoDate(quoteDate),
-          valid_until: isoDate(new Date(quoteDate.getTime() + VALIDITY_DAYS * DAY_MS)),
+          ...(COVER_WITH_DATES.includes(prompts.cover) ? { dates: { offer_date: offerDate, valid_until: validUntilDay(offerDate) } } : {}),
         });
       },
       async (v) => {
@@ -945,7 +961,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     );
 
     // 11 draft-pdf
-    const renderStore = async (pr: PricingV1): Promise<{ pdf_sha256: string; pages: number }> => {
+    const renderStore = async (pr: PricingV1, date: string): Promise<{ pdf_sha256: string; pages: number }> => {
       const contact = await readContact(db, rfqId);
       const name = [contact.first_name, contact.last_name].filter(Boolean).join(' ') || null;
       // The offer PDF is in the customer's language, by the customer e-mails' resolver: the intake language (e-mail
@@ -953,10 +969,11 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       const language = requestLanguage({ language: await intakeLanguage(db, snap.inbound_email_id), partsDetails: snap.parts, country: snap.country ?? contact.country });
       const pdf = await renderQuotePdf({
         offer_no: offerNo,
-        date: quoteDate,
+        date: new Date(`${date}T00:00:00.000Z`),
         inquiry_date: new Date(snap.inquiry_date),
         buyer: { company: contact.company, name, address_lines: contact.address_lines, country: contact.country, phone: contact.phone, email: contact.email },
         lines: pdfLines(pr, language),
+        options: pdfOptions(pr),
         subtotal: pr.subtotal + (pr.min_order_surcharge ?? 0),
         shipping: pr.shipping,
         total_net: pr.total_net,
@@ -978,29 +995,38 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       // meanwhile changes the row, and request-approval sees that.
       const latest = await addPartnerCosts(env, db, rfqId, tenant, { ...(await storedPricing()), notes }, ports.clock.now());
       await patchQuoteWorkflow(db, snap.qwid, { pricing: latest, total_amount: latest.total_net }, LIVE_STATUSES);
-      const r = await renderStore(latest);
-      await patchQuoteWorkflow(db, snap.qwid, { quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, current_step: 'draft-pdf' }, LIVE_STATUSES);
-      return { ...r, pricing: withoutPartnerNotes(latest) };
+      const offer_date = today();
+      const r = await renderStore(latest, offer_date);
+      await patchQuoteWorkflow(db, snap.qwid, { quote_pdf_r2_key: quotePdfKey(rfqId, version), pdf_sha256: r.pdf_sha256, offer_date, current_step: 'draft-pdf' }, LIVE_STATUSES);
+      return { ...r, offer_date, pricing: withoutPartnerNotes(latest) };
     });
     pricing = firstPdf.pricing ?? pricing;
     let pages = firstPdf.pages;
+    offerDate = firstPdf.offer_date ?? offerDate;
 
     const days = opened.follow_up_days as number[];
     const asksReason = prompts.cover !== COVER_V1;
     const followUpNos: readonly FollowUpNo[] = asksReason ? [1, 2, 3] : [1, 2];
 
-    /** What the next card shows: the draft on the row with every cost that came, and the PDF of its prices. The caller
+    interface Shown {
+      pricing: PricingV1;
+      pages: number;
+      offer_date: string;
+    }
+
+    /** What the next card shows: the draft on the row with every cost that came, and the PDF of its prices, dated today. The caller
      *  takes it over from the step's result, once the card is out. */
-    const latestDraft = async (): Promise<{ pricing: PricingV1; pages: number }> => {
+    const latestDraft = async (): Promise<Shown> => {
       await refreshOpenQuote(env, db, rfqId, tenant, ports.clock.now());
       const stored = await storedPricing();
-      if ((stored.revision ?? 0) === (pricing.revision ?? 0)) return { pricing: withoutPartnerNotes(stored), pages };
-      const pdf = await renderStore(stored);
-      await patchQuote({ pdf_sha256: pdf.pdf_sha256 }, LIVE_STATUSES);
-      return { pricing: withoutPartnerNotes(stored), pages: pdf.pages };
+      const offer_date = today();
+      if ((stored.revision ?? 0) === (pricing.revision ?? 0) && offer_date === offerDate) return { pricing: withoutPartnerNotes(stored), pages, offer_date };
+      const pdf = await renderStore(stored, offer_date);
+      await patchQuote({ pdf_sha256: pdf.pdf_sha256, offer_date }, LIVE_STATUSES);
+      return { pricing: withoutPartnerNotes(stored), pages: pdf.pages, offer_date };
     };
 
-    const cardInput = (variant: QuoteCardInput['variant'], { pricing, pages }: { pricing: PricingV1; pages: number }, confirm: boolean): QuoteCardInput => {
+    const cardInput = (variant: QuoteCardInput['variant'], { pricing, pages, offer_date }: Shown, confirm: boolean): QuoteCardInput => {
       const hits = (pricing.similar ?? []).flatMap((s) => s.hits);
       return {
         run_id: main.id,
@@ -1013,12 +1039,26 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         notes: pricing.notes ? { assumptions: pricing.notes.assumptions.length, risks: pricing.notes.risks.length, suggestions: pricing.notes.suggestions.length, injection_suspected: pricing.notes.injection_suspected } : null,
         similar: { lines: hits.length, won: hits.filter((h) => h.outcome === 'won').length, lost: hits.filter((h) => h.outcome === 'lost').length },
         pdf_pages: pages,
+        valid_until: validUntilDay(offer_date),
         follow_ups: { days: followUpNos.map((k) => days.slice(0, k).reduce((sum, d) => sum + d, 0)), closing: asksReason, confirm },
         variant,
       };
     };
 
-    // 12-13 approval rounds
+    const ref: QuoteRef = { rfq_id: rfqId, rfq_number: snap.rfq_number, version, quote_workflow_id: snap.qwid };
+
+    /** Sends quote mail k (mail-out/quote-send.ts) and returns the provider id. */
+    const sendMail = async (k: QuoteMailNo): Promise<{ provider_id: string }> => {
+      const r = await sendQuoteMail({ env, ports }, ref, k);
+      ports.events.point({ event: 'send', run_id: cur.id, agent: AGENT, step: k === 0 ? 'send' : k === CLOSING_NO ? 'closing' : `follow-up-${k}`, outcome: r.ok ? 'ok' : `error_${r.status}`, tenant_id: tenant, workflow_instance_id: instanceId });
+      if (r.ok) return { provider_id: r.provider_id };
+      if (r.retryable) throw new Error(`send_unavailable ${r.status}`);
+      throw new NonRetryableError(`send_failed ${r.status}`);
+    };
+
+    // 12-15 approval rounds, each followed by write-rfq and send; an offer that ran out before the send starts another round
+    let sendTry = 1;
+    let sent: { provider_id: string };
     let incomplete = 0;
     let variant: QuoteCardInput['variant'] = 'first';
     for (let round = 1; ; round++) {
@@ -1041,12 +1081,13 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         await patchQuote({ status: 'awaiting_approval', current_step: 'request-approval' }, LIVE_STATUSES);
         return { telegram_message_id: r.telegram_message_id, ...shown };
       });
-      const seen = (shown: { pricing?: PricingV1; pages?: number }): void => {
+      const seen = (shown: Partial<Shown>): void => {
         pricing = shown.pricing ?? pricing;
         pages = shown.pages ?? pages;
+        offerDate = shown.offer_date ?? offerDate;
       };
       seen(asked);
-      const waited = await waitWithReminder<DecisionEventPayload, { pricing: PricingV1; pages: number }>(
+      const waited = await waitWithReminder<DecisionEventPayload, Shown>(
         step,
         {
           run_id: main.id,
@@ -1054,7 +1095,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           first: APPROVAL_FIRST,
           second: APPROVAL_SECOND,
           prepare: latestDraft,
-          card: (shown) => quoteCard(cardInput('reminder', shown ?? { pricing, pages }, confirm)),
+          card: (shown) => quoteCard(cardInput('reminder', shown ?? { pricing, pages, offer_date: offerDate }, confirm)),
           onReminded: seen,
           onTimeout: async () => {
             await run(`approval-expired${sfx}`, DB, async () => {
@@ -1077,9 +1118,10 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         const stored = await storedPricing();
         const revision = stored.revision ?? 0;
         const unseen = revision !== (decision.revision ?? (decision.channel === 'dashboard' ? 0 : (pricing.revision ?? 0)));
-        const edited = decision.overrides?.length || decision.shipping !== undefined ? reprice(stored, { overrides: decision.overrides, shipping: decision.shipping }) : stored;
+        const outdated = ranOut();
+        const edited = decision.overrides?.length || decision.shipping !== undefined || decision.options?.length ? reprice(stored, { overrides: decision.overrides, shipping: decision.shipping, options: decision.options }) : stored;
         let rendered: { pdf_sha256: string; pages: number } | null = null;
-        if (edited !== stored || revision !== (pricing.revision ?? 0)) rendered = await renderStore(edited);
+        if (edited !== stored || revision !== (pricing.revision ?? 0)) rendered = await renderStore(edited, offerDate);
         if (decision.drafts && (decision.drafts.subject !== undefined || decision.drafts.body_text !== undefined)) {
           const row = await getQuoteWorkflow(db, snap.qwid);
           const stored = (row?.drafts ?? {}) as unknown as QuoteDrafts;
@@ -1096,8 +1138,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           pricing: edited,
           total_amount: edited.total_net,
           ...(rendered ? { pdf_sha256: rendered.pdf_sha256 } : {}),
-          status: edited.complete && !unseen ? 'approved' : 'awaiting_approval',
-          ...(unseen
+          status: edited.complete && !unseen && !outdated ? 'approved' : 'awaiting_approval',
+          ...(unseen || outdated
             ? {}
             : {
                 approved_by: /^(user:[0-9a-f-]{36}|telegram:-?[0-9]+)$/.test(decision.actor) ? decision.actor : null,
@@ -1107,8 +1149,8 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
           current_step: 'apply-edits',
           last_event_at: ports.clock.now().toISOString(),
         }, LIVE_STATUSES);
-        await checkpointRun(db, main.id, main.acc, { output: { quote_workflow_id: snap.qwid, approved: !unseen, complete: edited.complete } });
-        return { pricing: withoutPartnerNotes(edited), pages: rendered?.pages ?? pages, unseen };
+        await checkpointRun(db, main.id, main.acc, { output: { quote_workflow_id: snap.qwid, approved: !unseen && !outdated, complete: edited.complete } });
+        return { pricing: withoutPartnerNotes(edited), pages: rendered?.pages ?? pages, unseen, outdated };
       });
       pricing = applied.pricing;
       pages = applied.pages;
@@ -1116,7 +1158,34 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
         variant = 'repriced';
         continue;
       }
-      if (pricing.complete) break;
+      if (applied.outdated) {
+        variant = 'outdated';
+        continue;
+      }
+      if (pricing.complete) {
+        const nth = sendTry === 1 ? '' : `-${sendTry}`;
+        // 14 write-rfq
+        await flagGate(`write-rfq${nth}`);
+        await run(`write-rfq${nth}`, DB, async () => {
+          const rfq = await readRfq(db, rfqId);
+          await writeApprovedPrices(db, rfqId, Array.isArray(rfq.parts_details) ? rfq.parts_details : [], pricing, await uuidV5(rfqId, `quote-surcharge:v${version}`), ports.clock.now());
+          return true;
+        });
+        // 15 send
+        await flagGate(`send${nth}`);
+        const mail = await run<{ provider_id: string; outdated?: undefined } | { outdated: true }>(`send${nth}`, SEND, async () => {
+          if (!ranOut()) return sendMail(0);
+          await patchQuote({ status: 'awaiting_approval', approved_by: null, approved_via: null, approved_at: null }, LIVE_STATUSES);
+          return { outdated: true };
+        });
+        if (!mail.outdated) {
+          sent = mail;
+          break;
+        }
+        sendTry++;
+        variant = 'outdated';
+        continue;
+      }
       variant = 'incomplete';
       if (++incomplete >= MAX_APPROVAL_ROUNDS) {
         await run('pricing-incomplete', DB, async () => {
@@ -1129,24 +1198,6 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       }
     }
 
-    // 14 write-rfq
-    await flagGate('write-rfq');
-    await run('write-rfq', DB, async () => {
-      const rfq = await readRfq(db, rfqId);
-      await writeApprovedPrices(db, rfqId, Array.isArray(rfq.parts_details) ? rfq.parts_details : [], pricing, await uuidV5(rfqId, `quote-surcharge:v${version}`), ports.clock.now());
-      return true;
-    });
-
-    const ref: QuoteRef = { rfq_id: rfqId, rfq_number: snap.rfq_number, version, quote_workflow_id: snap.qwid };
-
-    /** Sends quote mail k (mail-out/quote-send.ts) and returns the provider id. */
-    const sendMail = async (k: QuoteMailNo): Promise<{ provider_id: string }> => {
-      const r = await sendQuoteMail({ env, ports }, ref, k);
-      ports.events.point({ event: 'send', run_id: cur.id, agent: AGENT, step: k === 0 ? 'send' : k === CLOSING_NO ? 'closing' : `follow-up-${k}`, outcome: r.ok ? 'ok' : `error_${r.status}`, tenant_id: tenant, workflow_instance_id: instanceId });
-      if (r.ok) return { provider_id: r.provider_id };
-      if (r.retryable) throw new Error(`send_unavailable ${r.status}`);
-      throw new NonRetryableError(`send_failed ${r.status}`);
-    };
     const recordMail = (k: QuoteMailNo, providerId: string): Promise<{ sent_at: string }> => recordQuoteMail({ env, ports }, ref, k, providerId);
 
     /** The follow-up or closing question that waits for the owner's tap (value.follow_up_confirm), if any. */
@@ -1186,9 +1237,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
       await run(`fu${k}-withdraw`, DB, async () => withdrawDraft(ports, QUOTE_FOLLOW_UP_CHANNEL, followUpDraftKey(snap.qwid, k), 'No longer needed'));
     };
 
-    // 15 send, 16 record-send
-    await flagGate('send');
-    const sent = await run('send', SEND, async () => sendMail(0));
+    // 16 record-send
     const recorded = await run('record-send', DB, async () => {
       const r = await recordMail(0, sent.provider_id);
       await setRfqStatus(db, rfqId, 'sent');
@@ -1197,9 +1246,16 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     });
     const sentAtUnix = Math.floor(Date.parse(recorded.sent_at) / 1000);
 
+    /** What was ordered from a quote with choices. */
+    const chosen = async (): Promise<StoredChoice | null> => (await getQuoteWorkflow(db, snap.qwid))?.choice ?? null;
+
     /** Upserts one vector per priced line with the outcome; returns the embedding usage. */
     const indexLines = async (outcome: QuoteVectorMeta['outcome'], ctx: RunCtx, stepName: string) => {
-      const priced = pricing.lines.filter((l) => l.unit_price !== null);
+      const choice = outcome === 'won' ? await chosen() : null;
+      const priced = pricing.lines.filter((l) => l.unit_price !== null).map((l) => {
+        const c = choice?.lines.find((x) => x.line_no === l.line_no);
+        return c ? { ...l, qty: c.qty, unit_price: c.unit_price, line_total: c.line_total } : l;
+      });
       if (!priced.length) return null;
       const texts = priced.map((l) => lineEmbeddingText(lines.find((x) => x.line_no === l.line_no) as LineInput));
       const { vectors, usage } = await ports.embed.embed(texts, { agent: AGENT, run_id: ctx.id, tenant_id: tenant, step: stepName });
@@ -1264,7 +1320,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
               : existing
                 ? `RFQ accepted on the portal or dashboard${order?.po_number ? ` (order ${order.po_number})` : ''}: no further follow-ups`
                 : `Customer accepted: order ${order?.po_number ?? ''} created`;
-          await sendNotice(quoteNotice({ run_id: ctx.id, site_origin: env.SITE_ORIGIN, rfq_number: snap.rfq_number, version, company: snap.company, country: snap.country, text }));
+          await sendNotice(quoteNotice({ run_id: ctx.id, site_origin: env.SITE_ORIGIN, rfq_number: snap.rfq_number, version, company: snap.company, country: snap.country, text, ...(outcome === 'won' ? { lines: choiceLines(await chosen()) } : {}) }));
         }
         return true;
       });
@@ -1409,6 +1465,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
             injection_suspected: cls.injection_suspected,
             unread,
             reminder,
+            choices: hasChoices(pricing),
           });
         await run(`request-reply-${n}`, NOTIFY, async () => {
           await checkpointRun(db, ctx.id, ctx.acc);
@@ -1445,7 +1502,7 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     };
 
     // 18-21 follow-ups and replies; each wait's time base is the clock reading of the step before it
-    const validUntil = quoteDate.getTime() + VALIDITY_DAYS * DAY_MS;
+    const validUntil = Date.parse(`${validUntilDay(offerDate)}T00:00:00.000Z`) + DAY_MS; // to the end of that day
     let stageStart = Date.parse(recorded.sent_at);
     let now = closedAt;
     let replies = 0;

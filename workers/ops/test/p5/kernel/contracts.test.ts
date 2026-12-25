@@ -75,15 +75,17 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
       ['hn', '*/30 * * * *', 'agent.growth.hn', 'scrape'],
       ['tenders', '0 6 * * *', 'agent.growth.tenders', 'scrape'],
       ['xometry', '0 6,8,10,12,14,16,18 * * *', 'agent.growth.xometry', 'scrape'],
-      ['techpilot', '30 5 * * *', 'agent.techpilot', 'inline'],
+      ['techpilot', '40 5 * * *', 'agent.techpilot', 'inline'],
       ['content-daily', '0 7 * * *', 'agent.content_daily', 'workflow'],
       ['sitemap', '0 9 * * *', 'agent.content_daily', 'workflow'],
       ['content-links', '20 3 * * *', 'agent.content_daily', 'workflow'],
       ['site-repair', '10 4 * * *', 'agent.site_repair', 'inline'],
       ['site-index', '40 4 * * *', 'agent.site_index', 'workflow'],
       ['retranslate', '7,22,37,52 * * * *', 'agent.content_daily', 'inline'],
+      ['gsc-weekly', '30 5 * * 1', 'agent.gsc_weekly', 'workflow'],
       ['ops-digest', '30 6 * * 1', 'agent.ops_digest', 'workflow'],
       ['daily-digest', '30 16 * * *', 'agent.daily_digest', 'inline'],
+      ['translation-check', '10 5 * * 2', 'agent.translation_check', 'inline'],
       ['marketing-followups', '5 * * * *', 'MARKETING_FOLLOWUPS_ENABLED', 'inline'],
       ['marketing-warmup', '5 0 * * *', 'MARKETING_WARMUP_ENABLED', 'inline'],
     ];
@@ -122,9 +124,16 @@ describe('schedule table (PHASE5_SPEC §5.2)', () => {
     expect(sitemapOnly(FLAG_OFF)).toBe(false);
   });
 
+  it('the Reddit tiers run unless value.collector is false (roadmap WP 6.5)', () => {
+    for (const job of ['reddit-t1', 'reddit-t2', 'reddit-t3']) {
+      const g = byJob.get(job as never)!.gate as { when: (f: AgentFlag) => boolean };
+      expect([{}, { collector: true }, { collector: 'x' }, { collector: false }].map((v) => g.when(flag(v)))).toEqual([true, true, true, false]);
+    }
+  });
+
   it('every other flag-gated entry has no extra condition', () => {
     for (const entry of SCHEDULE) {
-      if (entry.job === 'content-daily' || entry.job === 'sitemap' || !('flag' in entry.gate)) continue;
+      if (entry.job === 'content-daily' || entry.job === 'sitemap' || entry.job.startsWith('reddit-') || !('flag' in entry.gate)) continue;
       expect(entry.gate.when, entry.job).toBeUndefined();
     }
   });

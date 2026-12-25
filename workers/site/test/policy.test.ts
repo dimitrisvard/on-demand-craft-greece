@@ -6,9 +6,9 @@ import { bindingFor, rateKey } from '../../shared/src/auth/rate-limit';
 import { ACTION_RULES, ALL_ACTION_IDS, machinesFor, parseGateModes, userScopeOf, type ActionId } from '../src/auth/policy';
 
 describe('ACTION_RULES', () => {
-  it('has a rule for each of the 44 action IDs (34 of Phase 2, AG-1…AG-7 of Phase 4, MK-8 and CD-1 of Phase 5, AG-8 of roadmap WP 4.1)', () => {
-    expect(ALL_ACTION_IDS).toHaveLength(44);
-    expect(new Set(ALL_ACTION_IDS).size).toBe(44);
+  it('has a rule for each of the 45 action IDs (34 of Phase 2, AG-1…AG-7 of Phase 4, MK-8 and CD-1 of Phase 5, AG-8 of roadmap WP 4.1, MK-9 of WP 7.2)', () => {
+    expect(ALL_ACTION_IDS).toHaveLength(45);
+    expect(new Set(ALL_ACTION_IDS).size).toBe(45);
   });
 
   it('allows machine callers exactly as listed', () => {
@@ -26,7 +26,7 @@ describe('ACTION_RULES', () => {
     expect(byAccess('public')).toEqual(['MK-1', 'MK-2', 'MK-4', 'MK-6']);
     expect(byAccess('turnstile')).toEqual(['EM-1', 'EM-2']);
     expect(byAccess('turnstile-or-staff')).toEqual(['EM-3']);
-    expect(byAccess('admin')).toEqual(['AG-4', 'MK-5', 'NT-7']);
+    expect(byAccess('admin')).toEqual(['AG-4', 'MK-5', 'MK-9', 'NT-7']);
     expect(byAccess('admin-json')).toEqual(['MK-3']);
     expect(byAccess('files')).toEqual(['S3-1', 'S3-2', 'S3-3']);
     expect(byAccess('relay')).toEqual(['AG-2']);

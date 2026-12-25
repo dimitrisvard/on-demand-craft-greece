@@ -378,5 +378,7 @@ describe('site files', () => {
       'Disallow: /customer', 'Disallow: /partner', 'Disallow: /rest/', 'Disallow: /auth/', 'Disallow: /storage/', 'Disallow: /functions/']) {
       expect(robotsTxt.split('\n')).toContain(rule);
     }
+    // the calculator pages read it in the browser (roadmap WP 7.6)
+    expect(robotsTxt.split('\n')).toContain('Allow: /api/tools');
   });
 });

@@ -1,0 +1,155 @@
+{
+  "ui": {
+    "nav": "Rekentools",
+    "indexTitle": "Rekentools voor metalen onderdelen",
+    "indexDescription": "Gratis rekentools voor uitslag van zetwerk, plaatgewicht, passingen volgens ISO 286 en metrische schroefdraad. Elke pagina toont formule en bron.",
+    "indexH1": "Rekentools voor onderdelen en tekeningen",
+    "indexLead": "Kleine hulpmiddelen voor de getallen die u opzoekt terwijl u een onderdeel tekent. Elke pagina toont de formule en de bron.",
+    "indexList": "Alle rekentools",
+    "inputs": "Uw waarden",
+    "result": "Resultaat",
+    "formula": "Formule",
+    "source": "Bron",
+    "notes": "Goed om te weten",
+    "other": "Meer rekentools",
+    "all": "Alle rekentools",
+    "invalid": "Controleer de gemarkeerde waarden. Ze ontbreken of vallen buiten het bereik van deze rekentool.",
+    "range": "{from} tot {to}",
+    "quote": "Offerte aanvragen met deze waarden",
+    "quoteHint": "De ingevulde waarden komen in het offerteformulier.",
+    "from": "Uit de rekentool",
+    "ctaTitle": "Moet het onderdeel gemaakt worden?",
+    "ctaText": "Stuur ons uw tekening of 3D-model. U krijgt een offerte voor uw onderdeel rechtstreeks van de fabrikant.",
+    "contact": "Praat met een engineer",
+    "notOffer": "Dit is een schatting, geen aanbod."
+  },
+  "families": {
+    "steel": "Staal",
+    "stainless-steel": "Roestvast staal",
+    "aluminum": "Aluminium",
+    "titanium": "Titanium",
+    "copper": "Koper",
+    "brass": "Messing",
+    "plastic": "Kunststof"
+  },
+  "words": {
+    "clearance": "Losse passing",
+    "transition": "Overgangspassing",
+    "interference": "Vaste passing"
+  },
+  "labels": {
+    "thickness_mm": "Plaatdikte",
+    "inside_radius_mm": "Binnenradius",
+    "bend_angle_deg": "Buighoek",
+    "k_factor": "K-factor",
+    "leg_a_mm": "Been a, buitenmaat",
+    "leg_b_mm": "Been b, buitenmaat",
+    "material": "Materiaal",
+    "length_mm": "Lengte",
+    "width_mm": "Breedte",
+    "quantity_pcs": "Aantal onderdelen",
+    "nominal_mm": "Nominale maat",
+    "hole_class": "Tolerantie van het gat",
+    "shaft_class": "Tolerantie van de as",
+    "thread": "Schroefdraad",
+    "flat_length_mm": "Uitslaglengte",
+    "bend_allowance_mm": "Lengte neutrale lijn (BA)",
+    "bend_deduction_mm": "Buigaftrek (BD)",
+    "outside_setback_mm": "Buitenste terugsprong (OSSB)",
+    "mass_per_piece_kg": "Gewicht per onderdeel",
+    "mass_total_kg": "Totaalgewicht",
+    "mass_per_area_kg_m2": "Gewicht per oppervlak",
+    "density_g_cm3": "Dichtheid",
+    "cost_range_eur": "Globale kostenmarge",
+    "area_total_m2": "Totaal plaatoppervlak",
+    "fit": "Soort passing",
+    "clearance_um": "Speling",
+    "hole_size_mm": "Maat van het gat",
+    "hole_deviation_um": "Afwijkingen van het gat",
+    "shaft_size_mm": "Maat van de as",
+    "shaft_deviation_um": "Afwijkingen van de as",
+    "tapping_drill_mm": "Tapboor",
+    "pitch_mm": "Spoed (P)",
+    "pitch_diameter_mm": "Flankdiameter (d₂)",
+    "minor_diameter_mm": "Kerndiameter (d₁)",
+    "root_diameter_mm": "Kerndiameter bout (d₃)",
+    "stress_area_mm2": "Spanningsdoorsnede (Aₛ)"
+  },
+  "tools": {
+    "bend-allowance": {
+      "name": "Uitslag van zetwerk",
+      "title": "Uitslag van zetwerk berekenen",
+      "description": "Bereken uitslaglengte en buigaftrek van een gezet plaatdeel uit plaatdikte, binnenradius, buighoek en K-factor.",
+      "h1": "Uitslag van zetwerk berekenen",
+      "lead": "Bereken de uitslaglengte van een plaatdeel met één zetting, samen met de buigaftrek.",
+      "formula": "BA is de lengte van de neutrale lijn door de zetting. K geeft aan hoe diep die lijn in de plaat ligt, als deel van de dikte.",
+      "notes": [
+        "Meet elk been van de rand tot de buitenste hoek. De hoek is die waarover de plaat wordt gebogen, dus vlakke plaat is 0°.",
+        "De K-factor hangt af van materiaal, gereedschap en buigmethode. 0,33 is alleen een voorbeeld. Gebruik de waarde van het bedrijf dat het deel zet, of meet een proefzetting."
+      ],
+      "charts": [
+        "Neutrale lijn en buigaftrek bij radius gelijk aan dikte"
+      ]
+    },
+    "sheet-weight": {
+      "name": "Plaatgewicht",
+      "title": "Plaatgewicht berekenen",
+      "description": "Bereken het gewicht van plaat in staal, roestvast staal, aluminium en koper uit lengte, breedte en dikte, met tabel in kg per vierkante meter.",
+      "h1": "Plaatgewicht berekenen",
+      "lead": "Gewicht van een vlakke plaat of uitslag uit maat, dikte en materiaal.",
+      "formula": "Gewicht is lengte maal breedte maal dikte maal dichtheid. Een vierkante meter van 1 mm dik heeft een volume van één liter.",
+      "notes": [
+        "De dichtheden zijn die van onze materiaalpagina's. Gaten en uitsparingen worden niet afgetrokken.",
+        "Gewalste plaat mag binnen de tolerantie van de norm afwijken van de nominale dikte. Een weegschaal kan dus iets anders aangeven."
+      ],
+      "charts": [
+        "Gewicht in kg per vierkante meter"
+      ]
+    },
+    "laser-cutting-cost": {
+      "name": "Kosten lasersnijden",
+      "title": "Kosten van lasersnijden schatten",
+      "description": "Globale kostenmarge voor lasergesneden plaatdelen uit maat, dikte, materiaal en aantal. Een schatting, geen aanbod.",
+      "h1": "Kosten van lasersnijden schatten",
+      "lead": "Zie een globale kostenmarge voor vlakke lasergesneden delen voordat u een tekening stuurt.",
+      "formula": "De schatting is oppervlak maal een factor. Het oppervlak is de rechthoek om het deel maal het aantal. De factor f heeft per materiaal en dikte een lage en een hoge waarde per vierkante meter.",
+      "notes": [
+        "Dit is een globale marge en geen aanbod. Contourlengte, gaten, nesting, afwerking en levering zitten er niet in.",
+        "De prijs die telt staat in onze offerte voor uw tekening."
+      ],
+      "charts": []
+    },
+    "fits-tolerances": {
+      "name": "Passingen en toleranties",
+      "title": "ISO 286 passingen en tolerantietabel",
+      "description": "Grensmaten van gat en as volgens ISO 286 tot 500 mm: afwijkingen, speling of klemming en tabellen voor gangbare tolerantieklassen.",
+      "h1": "Passingen en toleranties volgens ISO 286",
+      "lead": "Vul een nominale maat en twee tolerantieklassen in. U krijgt de grensmaten en de soort passing.",
+      "formula": "ISO 286 leidt de toleranties af van i, waarbij D het meetkundig gemiddelde van het maatgebied is. De andere letters volgen uit formules zoals hierboven.",
+      "notes": [
+        "De getoonde waarden zijn de tabelwaarden van ISO 286. Waar tabel en afgeronde formule verschillen, gaat volgens de norm de tabel voor.",
+        "Een negatieve speling is een klemming."
+      ],
+      "charts": [
+        "Gangbare toleranties voor gaten, afwijkingen in µm",
+        "Gangbare toleranties voor assen, afwijkingen in µm"
+      ]
+    },
+    "thread-chart": {
+      "name": "Metrische schroefdraad",
+      "title": "Tabel metrische schroefdraad met tapboor",
+      "description": "Metrische ISO-schroefdraad van M1,6 tot M39 met spoed, flankdiameter, kerndiameter, spanningsdoorsnede en tapboor, grof en fijn.",
+      "h1": "Tabel voor metrische schroefdraad",
+      "lead": "Maten van metrische ISO-schroefdraad van M1,6 tot M39, grof en fijn, met de boor voor het kerngat.",
+      "formula": "Alle diameters volgen uit de nominale diameter d en de spoed P. De laatste regel is de tapboor.",
+      "notes": [
+        "De tapboor volgt de gangbare regel voor gesneden draad: nominale diameter min spoed. Kies de dichtstbijzijnde boor. Gevormde draad vraagt een groter gat.",
+        "De tabel toont basismaten zonder toleranties."
+      ],
+      "charts": [
+        "Grove schroefdraad",
+        "Fijne schroefdraad"
+      ]
+    }
+  }
+}

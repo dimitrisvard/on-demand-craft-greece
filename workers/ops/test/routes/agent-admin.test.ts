@@ -789,7 +789,7 @@ describe('staff file previews', () => {
 
   it("'..' anywhere in a key -> null and 403; every vector otherwise fits STAFF_FILE_KEY_RE", async () => {
     expect(STAFF_FILE_KEY_RE.source).toBe(
-      '^(quotes\\/[0-9a-f-]{36}\\/v\\d+\\/quote\\.pdf|orders\\/[0-9a-f-]{36}\\/traveler\\.pdf|cad\\/[0-9a-f-]{36}\\/output\\/[a-z_.]+|email\\/[0-9a-f]{64}\\/(raw\\.eml|att\\/[0-9]+-[A-Za-z0-9._-]{1,100}))$',
+      '^(quotes\\/[0-9a-f-]{36}\\/v\\d+\\/quote\\.pdf|orders\\/[0-9a-f-]{36}\\/traveler\\.pdf|nda\\/[0-9a-f-]{36}\\.pdf|cad\\/[0-9a-f-]{36}\\/output\\/[a-z_.]+|email\\/[0-9a-f]{64}\\/(raw\\.eml|att\\/[0-9]+-[A-Za-z0-9._-]{1,100}))$',
     );
     const s = setup();
     for (const key of DOT_KEYS) {

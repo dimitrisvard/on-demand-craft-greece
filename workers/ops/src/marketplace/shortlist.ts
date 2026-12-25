@@ -1,4 +1,4 @@
-// The morning list (roadmap WP 6.1): job 'techpilot' of cron/schedule.ts, 05:30 UTC, flag agent.techpilot (seeded off).
+// The morning list (roadmap WP 6.1): job 'techpilot' of cron/schedule.ts, 05:40 UTC, flag agent.techpilot (seeded off).
 //
 // Rules
 //   - Order: the fit score (WP 4.3), then the number of rules that could be checked, then the nearest deadline, then the

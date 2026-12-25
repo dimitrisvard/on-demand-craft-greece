@@ -3,6 +3,12 @@
  *
  * Credentials are stored in a single `gsc_config` row in Supabase and read
  * using SUPABASE_SERVICE_KEY. This avoids adding any new Vercel env vars.
+ * The row is written by "Connect Google" in Settings (roadmap WP 7.2).
+ *
+ * Errors carry `code`: NOT_CONNECTED (no row), AUTH_FAILED (Google declines the
+ * connection or the property), RATE_LIMITED, API_ERROR (`status` = HTTP status).
+ * A network failure or timeout has no code. Nothing here tries again by itself:
+ * repeating a declined request only uses up quota.
  *
  * Deliberately implemented with plain `fetch` + Node's `crypto` rather than
  * the `googleapis` package: that library's type graph is huge (~8 GB to
@@ -29,9 +35,38 @@ const SEARCHCONSOLE_BASE = 'https://searchconsole.googleapis.com/v1';
 const INDEXING_BASE = 'https://indexing.googleapis.com/v3';
 
 let cachedSupabase = null;
-let cachedConfig = null;
-let cachedOAuthToken = null; // { access_token, exp }
+let cachedConfig = null;     // { row, until }
+let cachedOAuthToken = null; // { access_token, exp, refresh_token it came from }
 let cachedSaToken = null;    // { access_token, exp }
+
+/** A new connection counts after this long in an isolate that read the old one. */
+const CONFIG_TTL_MS = 60_000;
+const REQUEST_TIMEOUT_MS = 30_000;
+const RECONNECT = 'Press "Connect Google" in Settings, Integrations.';
+const LIMIT_REASONS = ['rateLimitExceeded', 'userRateLimitExceeded', 'quotaExceeded', 'dailyLimitExceeded', 'RESOURCE_EXHAUSTED'];
+
+function coded(message, code, status) {
+  const e = new Error(message);
+  e.code = code;
+  if (status !== undefined) e.status = status;
+  return e;
+}
+
+/** The next call reads the stored connection again. */
+function forgetConnection() {
+  cachedConfig = null;
+  cachedOAuthToken = null;
+}
+
+async function readJson(res) {
+  const text = await res.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
 
 function getSupabase() {
   if (cachedSupabase) return cachedSupabase;
@@ -45,20 +80,17 @@ function getSupabase() {
 }
 
 async function loadConfig() {
-  if (cachedConfig) return cachedConfig;
+  if (cachedConfig && cachedConfig.until > Date.now()) return cachedConfig.row;
   const sb = getSupabase();
   const { data, error } = await sb
     .from('gsc_config')
     .select('client_id, client_secret, refresh_token, service_account, site_url')
     .eq('id', 1)
     .single();
-  if (error || !data) {
-    throw new Error(
-      'gsc_config row not found. Insert credentials into gsc_config (id=1) via Supabase SQL editor.',
-    );
-  }
-  cachedConfig = data;
-  return cachedConfig;
+  if (error && error.code !== 'PGRST116') throw coded('The Search Console connection could not be read.', 'API_ERROR');
+  if (!data || !data.refresh_token) throw coded(`Search Console is not connected. ${RECONNECT}`, 'NOT_CONNECTED');
+  cachedConfig = { row: data, until: Date.now() + CONFIG_TTL_MS };
+  return data;
 }
 
 export async function getSiteUrl() {
@@ -69,10 +101,10 @@ export async function getSiteUrl() {
 // ---- OAuth2 refresh token → access token ----------------------------------
 
 async function getOAuthAccessToken() {
-  if (cachedOAuthToken && cachedOAuthToken.exp > Date.now() + 60_000) {
+  const cfg = await loadConfig();
+  if (cachedOAuthToken && cachedOAuthToken.refresh_token === cfg.refresh_token && cachedOAuthToken.exp > Date.now() + 60_000) {
     return cachedOAuthToken.access_token;
   }
-  const cfg = await loadConfig();
   const body = new URLSearchParams({
     client_id: cfg.client_id,
     client_secret: cfg.client_secret,
@@ -83,19 +115,22 @@ async function getOAuthAccessToken() {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  const json = await res.json();
-  if (!res.ok) {
-    const e = new Error(
-      `OAuth refresh failed (${res.status}): ${json.error_description || json.error || 'unknown'}. ` +
-        `Update gsc_config.refresh_token via Supabase SQL editor.`,
-    );
-    e.code = res.status === 401 || json.error === 'invalid_grant' ? 'AUTH_FAILED' : 'API_ERROR';
-    throw e;
+  const json = (await readJson(res)) || {};
+  if (!res.ok || !json.access_token) {
+    if (res.status === 429) throw coded('Google asked us to slow down.', 'RATE_LIMITED', 429);
+    // 400 and 401 of the token endpoint: the connection or its client is not accepted (invalid_grant and others).
+    if (res.status === 400 || res.status === 401) {
+      forgetConnection();
+      throw coded(`Google asks for a new sign-in (${json.error || res.status}). ${RECONNECT}`, 'AUTH_FAILED', res.status);
+    }
+    throw coded(`OAuth refresh failed (${res.status}): ${json.error || 'unknown'}`, 'API_ERROR', res.status);
   }
   cachedOAuthToken = {
     access_token: json.access_token,
     exp: Date.now() + (json.expires_in || 3000) * 1000,
+    refresh_token: cfg.refresh_token,
   };
   return cachedOAuthToken.access_token;
 }
@@ -116,6 +151,7 @@ async function getServiceAccountAccessToken() {
     typeof cfg.service_account === 'string'
       ? JSON.parse(cfg.service_account)
       : cfg.service_account;
+  if (!sa || !sa.private_key) throw coded('No service account for the Indexing API is stored.', 'AUTH_FAILED');
 
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: 'RS256', typ: 'JWT', kid: sa.private_key_id };
@@ -142,6 +178,7 @@ async function getServiceAccountAccessToken() {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const json = await res.json();
   if (!res.ok) {
@@ -168,25 +205,22 @@ async function gapi(url, { method = 'GET', body, token }) {
       ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (res.status === 204) return null;
-  const text = await res.text();
-  const json = text ? JSON.parse(text) : null;
+  const json = await readJson(res);
   if (!res.ok) {
     const reason =
       json?.error?.errors?.[0]?.reason ||
       json?.error?.status ||
       'API_ERROR';
-    const msg = json?.error?.message || `HTTP ${res.status}`;
-    const e = new Error(`GSC API error: ${msg}`);
-    if (res.status === 429 || reason === 'rateLimitExceeded' || reason === 'quotaExceeded') {
-      e.code = 'RATE_LIMITED';
-    } else if (res.status === 401 || res.status === 403) {
-      e.code = 'AUTH_FAILED';
-    } else {
-      e.code = 'API_ERROR';
+    const message = `GSC API error: ${json?.error?.message || `HTTP ${res.status}`}`;
+    if (res.status === 429 || LIMIT_REASONS.includes(reason)) throw coded(message, 'RATE_LIMITED', res.status);
+    if (res.status === 401 || res.status === 403) {
+      forgetConnection();
+      throw coded(message, 'AUTH_FAILED', res.status);
     }
-    throw e;
+    throw coded(message, 'API_ERROR', res.status);
   }
   return json;
 }
@@ -236,10 +270,10 @@ export async function inspectUrl(inspectionUrl, languageCode = 'en-US') {
   return data?.inspectionResult || data;
 }
 
-export async function cacheInspectionResult(url, result) {
-  const sb = getSupabase();
+/** The gsc_inspection_cache row of an inspection (indexing_state PASS = in the index). */
+export function inspectionRow(url, result) {
   const ir = result?.indexStatusResult || {};
-  const row = {
+  return {
     url,
     indexing_state: ir.verdict || ir.indexingState || null,
     coverage_state: ir.coverageState || null,
@@ -255,7 +289,11 @@ export async function cacheInspectionResult(url, result) {
     raw_result: result || null,
     inspected_at: new Date().toISOString(),
   };
-  await sb.from('gsc_inspection_cache').upsert(row, { onConflict: 'url' });
+}
+
+export async function cacheInspectionResult(url, result) {
+  const sb = getSupabase();
+  await sb.from('gsc_inspection_cache').upsert(inspectionRow(url, result), { onConflict: 'url' });
 }
 
 // ===== Indexing API =========================================================
