@@ -191,6 +191,19 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      only happy customers.
   6. When a customer answers that he wants no such mails: open his order and tap **Customer wants no more requests**.
   The reorder reminder is not sent yet; its page comes with a later package.
+- **C14 Reddit leads from alert mails, with a drafted reply:** nothing here writes to Reddit; you paste every reply yourself.
+  1. Set up **F5Bot** (f5bot.com, free) with your own business mailbox as its address, and confirm it there. Good keywords
+     are phrases of people who look for something ("machine shop recommendation", "sheet metal prototype", "CNC quote").
+     Another service works too when it mails the title and the link of each post.
+  2. Forward its mails with the Gmail filter of C6 to `rfq@rfq.micronshub.eu`. For another service than F5Bot, open its
+     first mail in the RFQ inbox and give its sender the way "Reddit alert".
+  3. C11 must be on, with **Sort platform mails and alerts**.
+  4. Settings → Automation flags → **Watch Reddit**: tick **Use keyword alert mails and draft replies**. Clear **Search the
+     Reddit archive** if you only want your alert mails. Then switch it on. The cap is 5 USD a month.
+  5. Look at the first alert mails in the RFQ inbox: the format of these mails could not be checked before. One marked
+     "needs review" was not (or not fully) understood; tell the next session.
+  6. A card brings the draft. Open the thread, read all of it and the rules of the subreddit, change the text so that it is yours,
+     paste it, then tap **Mark as posted**. If you mention the company, say openly that it is yours.
 
 ## D. After each deploy (5 minutes)
 

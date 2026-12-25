@@ -152,7 +152,7 @@ interface FlagState {
 const isBlocked = (r: Row): boolean => /\bconfig_missing\b/.test(String(r.error));
 
 /** Jobs whose switch has another name than the job. */
-const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG };
+const SWITCH_OF: Readonly<Record<string, FlagKey>> = { [STATUS_AGENT]: ORDER_FLAG, 'growth.reddit_reply': 'agent.growth.reddit' };
 
 /** The switch of a job: as the dispatcher knows it, else 'agent.<job>' of the flag list (rfq_suggest, site_index). */
 function switchOf(agent: string): string | null {

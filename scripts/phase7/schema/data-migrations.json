@@ -310,6 +310,7 @@
     "0319_site_index_flag.sql": "Roadmap WP 3.1: data only. The flag agent.site_index, switched off, with the next flag revision.",
     "0321_quote_no_account_flags.sql": "Roadmap WP 2.1: data only. The flags quote.no_account and quote.turnstile_enforce, switched off, with the next two flag revisions.",
     "0322_rfq_suggest_flag.sql": "Roadmap WP 2.2: data only. The flag agent.rfq_suggest, switched off, with the next flag revision.",
-    "0325_order_updates_flag.sql": "Roadmap WP 4.4 and 7.5: data only. The flag agent.order_updates, switched off, with the next flag revision."
+    "0325_order_updates_flag.sql": "Roadmap WP 4.4 and 7.5: data only. The flag agent.order_updates, switched off, with the next flag revision.",
+    "0326_reddit_alert_mail.sql": "Roadmap WP 6.5: data only. value.alert_mail = false and value.collector = true on the flag agent.growth.reddit where they are missing (enabled is not changed)."
   }
 }

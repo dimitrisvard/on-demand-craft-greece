@@ -21,6 +21,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | |
+| 26 | WP 6.5 Reddit lead cards | done, needs owner test | |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -96,8 +97,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   owner reads it twice. `output.shadow: true` keeps a trial run silent.
 - **A mail to the request mailbox with its own route** (`intake_routes`: sender address or domain, optional subject text).
   Routes and matching: `workers/shared/src/business/intake-routes.ts`. A new route = one entry in `INTAKE_ROUTES`, one in
-  `ROUTE_HANDLERS`, no migration. **WP 6.1 and WP 6.5 register their parser** by replacing `null` for `techpilot` and
-  `reddit_alert` in `workers/ops/src/intake-routes/handlers.ts`: `parse(mail)` only reads (null = "needs review"), `apply(db,
+  `ROUTE_HANDLERS`, no migration. **WP 6.1 registers its parser** by replacing `null` for `techpilot` in
+  `workers/ops/src/intake-routes/handlers.ts`: `parse(mail)` only reads (null = "needs review"), `apply(db,
   parsed)` writes rows and must be safe to run twice. The Workflow calls `apply` only after a yes on the card, or in mode
   `auto` for an authenticated sender. A route never proves the sender. The text of a mail: `mail.text`, HTML links `mail.links`.
 - A request with a fixed source: `payload.attribution.channel` of `create_email_rfq`, as the route `directory_enquiry` does.
@@ -161,6 +162,13 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   numbers only, limited writes). A new public form gets its own value of `form` there.
 - Is a request answered? `wasQuoted(db, id, row)` in `workers/ops/src/business/row-events.ts`.
 
+- **A route parser** (`intake-routes/handlers.ts`) may have its own switch (`enabled()`), report `unread` entries (the mail then stays
+  "needs review") and be `informs: true`: an authenticated sender then needs no card, for rows that only fill a list for staff.
+- **A Reddit thread:** `threadOf(link)` reads it out of a link or a tracking link without a request, `threadUrl(id)` builds the only
+  address we show (`intake-routes/reddit-alert.ts`). `replyProblems(text)` (`reddit-replies/check.ts`) refuses links, our name,
+  the first person and every unconfirmed claim in a text for a public place.
+- A hand-over channel can name its button: `open` in `DRAFT_CHANNELS`.
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -177,6 +185,32 @@ What visitors can see without a switch; newest last.
   dashboard; `noindex`, linked from nowhere. Every other address under `/partner` answers as before.
 
 ## Entries
+
+### WP 6.5 Reddit lead cards
+
+- **Changed:** a keyword-alert mail (route `reddit_alert`) becomes one lead per Reddit thread. Every new Reddit lead scored medium or
+  high, from a mail or from the collector, gets a drafted answer as a hand-over card with "Open thread" and the text to copy.
+  Nothing calls Reddit, opens a link of the mail or posts.
+- **Duplicates:** by thread id, which the collector stores as well; whichever comes first stays. The collector now takes a
+  thread stored under another address as known, before it counted an error.
+- **The mail** is untrusted: only a thread id survives of a link, and every address is built from it. Not recognised: the mail is
+  "needs review" with a notice. Partly recognised: the leads are stored and the mail is "needs review" too.
+- **Confirmation:** a sender that passes DMARC needs no card in mode assist, because the rows only fill the lead list (new:
+  `informs`). Any other sender waits for a person, in mode auto as well. Tender alerts are as before.
+- **The draft:** at most two model calls per lead; code refuses links, our name, the first person, prices, times and certificates.
+  Then, or when the post is no question, there is no draft; a lead scored high is still announced. Two leads per 10 minutes,
+  none older than 48 hours.
+- **Flags:** `agent.growth.reddit` has two new settings: `alert_mail` (off) and `collector` (on = the archive search as before), and
+  a cap of 5 USD a month. `enabled` is untouched; WP 0 recorded it as off, it was not read again. The weekly report
+  shows one more cost line. **Migration:** 0326 (data only). **Deploy:** pending
+- **Checked:** both orders of arrival on the migrated schema, hostile links and texts, the queue with a crash after the text, card up to
+  "Mark as posted". Card and switch at 390 px in Chromium with a stubbed backend (`screenshots/wp-6-5-open-thread-390.png`,
+  `screenshots/wp-6-5-switch-390.png`).
+- **Tests changed on purpose:** button "Open thread" (drafts), collector duplicate is no error, schedule condition of the Reddit
+  tiers, flag revisions, list of flags without AI cost, cost line in `digest.v2.json`.
+- **Not checked:** no real alert mail was available. All layouts (F5Bot, linked titles, title and address) are **unverified** and the
+  samples are invented. No real model answer was read. The word lists of the check cover the common languages, not all.
+- **Owner:** `OWNER-TASKS.md` C14.
 
 ### WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection
 

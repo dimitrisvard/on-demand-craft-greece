@@ -94,7 +94,7 @@ describe('createDraft', () => {
     const { card, token } = ports.telegram.cards[0];
     const m = renderTelegram(card, token);
     expect(m.text).toContain('use a bend radius of &lt;1.5 mm &amp; check');
-    expect(m.reply_markup.inline_keyboard.map((r) => (r as Array<{ text: string }>).map((x) => x.text))).toEqual([['Approve', 'Reject'], ['Open target'], ['Open']]);
+    expect(m.reply_markup.inline_keyboard.map((r) => (r as Array<{ text: string }>).map((x) => x.text))).toEqual([['Approve', 'Reject'], ['Open thread'], ['Open']]);
   });
 
   it('an interrupted call is finished by the next one; a Telegram outage still leaves the card on the dashboard', async () => {
@@ -128,7 +128,7 @@ describe('hand-over', () => {
     const m = renderTelegram(ports.telegram.edits[0].card as CardV1, lastToken());
     expect(m.text).toContain('<b>Open and paste \u00b7 Reddit reply');
     expect(m.text).toContain('<pre>Hello,\n\nuse a bend');
-    expect(m.reply_markup.inline_keyboard.map((r) => (r as Array<{ text: string }>).map((x) => x.text))).toEqual([['Mark as posted', 'Not posted'], ['Open and paste'], ['Open']]);
+    expect(m.reply_markup.inline_keyboard.map((r) => (r as Array<{ text: string }>).map((x) => x.text))).toEqual([['Mark as posted', 'Not posted'], ['Open thread'], ['Open']]);
     expect(await decide(env, ports, tap(lastToken(), 'pst'))).toMatchObject({ ok: true, result: { label: 'Marked as posted', outcome: 'dismissed' } });
     expect(row('drafts', d.draft_id).status).toBe('posted_by_owner');
     expect(row('agent_runs', d.run_id).status).toBe('succeeded');
