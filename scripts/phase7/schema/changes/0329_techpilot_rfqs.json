@@ -8,7 +8,7 @@
         "origin": "internal",
         "source": "docs/roadmap/PLAN.md WP 6.1",
         "notes": [
-          "One row per marketplace and its own request number. title and facts are cleaned text of the mail (facts holds the values as written: process, material, quantity, dimensions, tolerance, drawing, country, deadline); url is a checked address on the marketplace's own host. No name, address or phone number of a buyer. shown_at: when its offer card was made (once). rfq_id: the request staff made of it to ask partners for cost. The known marketplaces are in workers/shared/src/business/marketplaces.ts."
+          "One row per marketplace and its own request number. title and facts are cleaned text of the mail (facts holds the values as written: process, material, quantity, dimensions, tolerance, drawing, country, deadline); url is a checked address on the marketplace's own host. No field for a contact person; addresses and links are taken out of every value. shown_at: when its offer card was made (once). rfq_id: the request staff made of it to ask partners for cost. The known marketplaces are in workers/shared/src/business/marketplaces.ts."
         ],
         "columns": [
           {

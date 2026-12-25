@@ -7,7 +7,10 @@
 //     with the owner's margin rule (WP 4.2). Without a partner cost the card says "needs cost" and the text has a gap.
 //   - The offer text uses the words of the offer PDF in the buyer's language, and the delivery time every offer has; a
 //     partner who needs longer leaves a gap for the owner to fill.
-//   - A cost that arrives later changes the waiting card (refreshOffer). A text the owner has edited stays as he left it.
+//   - A cost or a later deadline that arrives later changes the waiting card (refreshOffer). While the request is open it
+//     also brings back a card that closed without a decision: a partner may answer after the 7 days of the card, and a
+//     deadline that had closed the card may be extended. A rejected or approved card stays as it is.
+//   - A text the owner has edited stays as he left it.
 
 import { DELIVERY_WORKING_DAYS, quotePdfText } from '../../../shared/src/mail/quote-pdf-messages';
 import { requestLanguage } from '../../../shared/src/mail/customer-messages.js';
@@ -17,14 +20,14 @@ import { percentText } from '../../../shared/src/business/partner-cost';
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
 import { loadActiveRules } from '../db/repos/pricing';
-import { reviseDraft, type NewDraft } from '../drafts/index';
-import { draftByKey } from '../drafts/store';
+import { cardIsMissing, reopenDraft, reviseDraft, type NewDraft } from '../drafts/index';
+import { draftByKey, type DraftRow } from '../drafts/store';
 import type { OpsEnv } from '../env';
 import { partnerCostsFor } from '../partner-cost/quote';
 import type { Ports } from '../ports/index';
 import { calculateQuote } from '../pricing/calc';
 import { buildLines, type PartRow } from '../pricing/lines';
-import { TABLE, type PlatformRow } from './store';
+import { isOpen, TABLE, type PlatformRow } from './store';
 
 export const SHORTLIST_AGENT = 'techpilot' as const;
 export const SUBJECT_TYPE = 'techpilot_rfq';
@@ -151,25 +154,43 @@ export function offerDraft(row: PlatformRow, limits: FitLimits, cost: OfferCost,
   };
 }
 
-/** Puts the costs that count now on the waiting card of a request; true when the card changed. */
+const linesOf = (d: NewDraft['details'], label: RegExp): string => JSON.stringify((d ?? []).filter((x) => label.test(x.label)).map((x) => [x.label, x.value]));
+
+/** The deadline on the card had passed when the card closed (and not: nobody answered in 7 days). */
+function closedByDeadline(draft: DraftRow): boolean {
+  const day = draft.details.find((x) => x.label === PLATFORM_FACTS.deadline)?.value ?? '';
+  return /^\d{4}-\d\d-\d\d$/.test(day) && draft.finished_at !== null && day < draft.finished_at.slice(0, 10);
+}
+
+/** Puts the costs and the deadline that count now on the card of a request (see the rules); true when the card changed. */
 export async function refreshOffer(env: OpsEnv, ports: Ports, row: PlatformRow): Promise<boolean> {
   if (!isMarketplace(row.marketplace)) return false;
   const draft = await draftByKey(ports.db, MARKETPLACES[row.marketplace].channel, offerKey(row));
-  if (draft?.status !== 'pending') return false;
-  const cost = await costOf(env, ports.db, row, ports.clock.now());
+  const now = ports.clock.now();
+  const closed = draft?.status === 'expired' && draft.decided_at === null && isOpen(row, now);
+  if (!draft || (draft.status !== 'pending' && !closed)) return false;
+  const cost = await costOf(env, ports.db, row, now);
   if (cost === 'unknown') return false;
   const next = offerDraft(row, await fitLimits(env, row.tenant_id), cost) as NewDraft;
-  const costLines = (details: NewDraft['details']) => JSON.stringify((details ?? []).filter((d) => /^(Draft cost|Minimum order)/.test(d.label)).map((d) => [d.label, d.value]));
-  if (costLines(draft.details) === costLines(next.details)) return false;
-  const edited = draft.versions.at(-1)?.by !== SHORTLIST_AGENT;
-  return reviseDraft(env, ports, draft, {
+  const differs = (label: RegExp) => linesOf(draft.details, label) !== linesOf(next.details, label);
+  const newCost = differs(/^(Draft cost|Minimum order)/);
+  const newDeadline = differs(/^Deadline$/);
+  const wanted = closed
+    ? (newCost && cost.lines.some((l) => l.cost !== null)) || (newDeadline && closedByDeadline(draft))
+    : newCost || newDeadline || (await cardIsMissing(ports, draft));
+  if (!wanted) return false;
+  const by = draft.versions.at(-1)?.by ?? SHORTLIST_AGENT;
+  const edited = by !== SHORTLIST_AGENT;
+  const what = [newDeadline ? 'deadline' : '', newCost || !newDeadline ? 'cost' : ''].filter(Boolean).join(' and the ');
+  const revision = {
     subject: draft.subject,
     body: edited ? draft.body : next.body,
     details: next.details,
     meta: draft.meta,
-    by: edited ? (draft.versions.at(-1)?.by ?? SHORTLIST_AGENT) : SHORTLIST_AGENT,
-    note: edited ? 'The cost has changed; your text was kept, check its price' : 'The cost has changed',
-  });
+    by,
+    note: `The ${what} ${newDeadline && newCost ? 'have' : 'has'} changed${edited && newCost ? '; your text was kept, check its price' : ''}`,
+  };
+  return (await reopenDraft(env, ports, draft, revision, { tenant_id: row.tenant_id })) || reviseDraft(env, ports, draft, revision);
 }
 
 /** After a partner answered: the card of the marketplace request this RFQ was made from, if there is one. */

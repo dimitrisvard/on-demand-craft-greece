@@ -58,7 +58,9 @@ export interface PlatformRequest {
 export const UNREAD_REASONS = {
   no_text: 'the mail has no text',
   unknown_layout: 'no line with a request number was found, so the layout is not the one we know',
+  number_not_first: 'details stand before the first request number, so it is not clear which request they belong to',
   number_not_readable: 'the request number does not look like one',
+  number_repeated: 'the same request number again with other details; the first ones were kept',
   no_details: 'a request number without title, process or material',
   too_many: `more than ${REQUESTS_PER_MAIL} requests in one mail; the rest was left out`,
   too_long: 'the mail is too long; its end was not read',
@@ -111,19 +113,23 @@ export function quantityOf(text: string | undefined): number | null {
   return Number.isSafeInteger(n) && n > 0 && n <= 10_000_000 ? n : null;
 }
 
-/** '40 x 40 x 120 mm' or 'Ø 40 x 120 mm' in mm; null without a unit. */
+/** A group of three digits after a mark or a space: '2.500' is 2500 or 2.5, '1 200' is 1200 or two sizes. */
+const TWO_READINGS = /(?<![\d.,])(?!0[.,])\d{1,3}[.,'\u2019\s]\d{3}(?!\d)|\d{6}/;
+
+/** '40 x 40 x 120 mm' or 'Ø 40 x 120 mm' in mm; null without a unit, or when a number has two readings. */
 export function sizeOf(text: string | undefined): number[] | null {
   const s = (text ?? '').slice(0, 100);
   const unit = /\d\s*(mm|cm)\b/i.exec(s)?.[1].toLowerCase();
-  if (!unit) return null;
+  if (!unit || TWO_READINGS.test(s)) return null;
   const list = (s.match(/\d{1,5}(?:[.,]\d{1,3})?/g) ?? []).slice(0, 3).map((n) => Number(n.replace(',', '.')) * (unit === 'cm' ? 10 : 1));
   return list.length > 0 && list.every((n) => n > 0) ? list : null;
 }
 
-/** Words of the mail -> the process codes of the quote form; the first match counts. */
-const PROCESS_WORDS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/laser/i, 'laser-cutting'],
-  [/3d[- ]?(print|druck)|additive|sls|fdm/i, '3d-printing'],
+/** Words of the mail -> the process codes of the quote form; the first match counts. null = the form does not offer it. */
+const PROCESS_WORDS: ReadonlyArray<readonly [RegExp, string | null]> = [
+  [/3d[- ]?(print|druck)|additiv|\b(sls|slm|fdm)\b|laser[- ]?(sinter|melt|strahlschmelz|schmelz)/i, '3d-printing'],
+  [/laser.*(cut|schneid|schnitt)|(cut|schneid|schnitt).*laser|laser[- ]?(teil|part)|^\W*laser\W*$/i, 'laser-cutting'],
+  [/laser[- ]?(beam|strahl)?[- ]?(weld|schwei|engrav|gravi|mark|beschrift|hard|h\u00e4rt)/i, null],
   [/inject|spritzgie|spritzgu/i, 'injection-molding'],
   [/\bturn(ing|ed)|\bdreh/i, 'turning'],
   [/milling|milled|fr\u00e4s|fraes|\bcnc\b|machin|zerspan/i, 'cnc-milling'],
@@ -135,7 +141,8 @@ const PROCESS_WORDS: ReadonlyArray<readonly [RegExp, string]> = [
 export function factsOfPlatform(r: { title: string; facts: PlatformFacts }): RequestFacts {
   const f = r.facts;
   const said = f.process ?? '';
-  const code = PROCESS_WORDS.find(([re]) => re.test(said))?.[1] ?? (said || PROCESS_WORDS.find(([re]) => re.test(r.title))?.[1] || '');
+  const codeOf = (text: string) => PROCESS_WORDS.find(([re]) => re.test(text))?.[1];
+  const code = codeOf(said) ?? (said || codeOf(r.title) || '');
   const value = (v: unknown) => ({ value: v ?? null });
   const base = factsOfMail({ country: value(f.country), parts: [{ name: r.title, process_hint: code, material: value(f.material), quantity: value(quantityOf(f.quantity)), tolerance: value(f.tolerance) }] }, [], null);
   const drawing = f.drawing === undefined ? null : !/^(no|none|nein|keine?|0|-|n\/a)\b|^-$/i.test(f.drawing);

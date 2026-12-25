@@ -7,6 +7,7 @@ import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/
 import { decide } from '../../src/agents/decision';
 import { runSchedule } from '../../src/cron/run-schedule';
 import { dbFromEnv } from '../../src/db/factory';
+import { DRAFT_TTL_MS, expireDrafts } from '../../src/drafts/index';
 import type { DraftRow } from '../../src/drafts/store';
 import { patchDraft } from '../../src/drafts/store';
 import type { OpsEnv } from '../../src/env';
@@ -174,6 +175,62 @@ describe('the card', () => {
     expect(ports.mailer.sent).toEqual([]);
   });
 
+  const waiting = () => sqlite.rows("SELECT count(*) AS n FROM agent_runs WHERE agent = 'drafts' AND status = 'waiting_human'")[0].n;
+
+  it('a later deadline reaches a waiting card, and brings back a card that the old deadline had closed', async () => {
+    await store(request(1, { deadline: '2026-12-28' }), request(2, { deadline: '2026-12-29' }));
+    await morning();
+    await store(request(2, { deadline: '2027-01-20' }));
+    setNow('2026-12-29T05:30:00Z');
+    await morning('2026-12-29');
+    expect(detail(await draftOf(2), 'Deadline')).toBe('2027-01-20');
+    expect((await draftOf(1)).status).toBe('expired');
+    await store(request(1, { deadline: '2027-01-20' }));
+    setNow('2026-12-30T05:30:00Z');
+    await morning('2026-12-30');
+    const d = await draftOf(1);
+    expect(d).toMatchObject({ status: 'pending', finished_at: null, version: 2 });
+    expect(detail(d, 'Deadline')).toBe('2027-01-20');
+    expect(ports.telegram.cards.at(-1)!.card).toMatchObject({ allowed_verbs: ['approve', 'edit', 'reject'] });
+    expect(ports.telegram.cards.at(-1)!.card.lines[0].value).toBe('The deadline has changed');
+    expect(waiting()).toBe(2);
+    // The card that came back can be decided, and is not shown again.
+    const run = sqlite.rows(`SELECT id, approval_token_sha256 AS sha FROM agent_runs WHERE id = '${d.agent_run_id}'`)[0];
+    expect(await decide(env, ports as never, { run_id: String(run.id), verb: 'reject', actor: ACTOR, channel: 'dashboard', token_sha256: String(run.sha) } as never)).toMatchObject({ ok: true });
+    await store(request(1, { deadline: '2027-02-20' }));
+    setNow('2026-12-31T05:30:00Z');
+    await morning('2026-12-31');
+    expect((await draftOf(1)).status).toBe('rejected');
+  });
+
+  it('a card nobody answered stays closed when only the deadline moves; one that got no card out is finished', async () => {
+    await store(request(1));
+    await morning();
+    const at = new Date(MORNING + DRAFT_TTL_MS + 60_000).toISOString();
+    setNow(at);
+    await expireDrafts(ports as never, new Date(at));
+    await store(request(1, { deadline: '2027-01-20' }));
+    setNow('2027-01-05T05:30:00Z');
+    await morning('2027-01-05');
+    expect((await draftOf(1)).status).toBe('expired');
+    // Closed by its deadline, then extended, while Telegram and the run table fail once.
+    await ports.db.update('techpilot_rfqs', { deadline: '2027-02-20' }, { filters: [['request_number', 'eq', 'TP-1000001']] });
+    const d = await draftOf(1);
+    await ports.db.update('drafts', { details: d.details.map((x) => (x.label === 'Deadline' ? { ...x, value: '2027-01-01' } : x)) }, { filters: [['id', 'eq', d.id]] });
+    const real = ports.db.update.bind(ports.db);
+    const broken = vi.spyOn(ports.db, 'update').mockImplementation((async (table: string, patch: Record<string, unknown>, ...a: unknown[]) => {
+      if (table === 'agent_runs' && patch.approval_token_sha256) throw new Error('down');
+      return (real as (...x: unknown[]) => unknown)(table, patch, ...a);
+    }) as never);
+    setNow('2027-01-06T05:30:00Z');
+    await morning('2027-01-06');
+    broken.mockRestore();
+    expect([(await draftOf(1)).status, waiting()]).toEqual(['pending', 0]);
+    setNow('2027-01-07T05:30:00Z');
+    await morning('2027-01-07');
+    expect([(await draftOf(1)).status, waiting()]).toEqual(['pending', 1]);
+  });
+
   it('no link in the mail: the button opens the marketplace and the card says what to search for', async () => {
     await store(request(1, { url: null }));
     await morning();
@@ -225,6 +282,26 @@ describe('the draft cost', () => {
     setNow('2026-12-29T05:30:00Z');
     await morning('2026-12-29');
     expect((await draftOf(1)).version).toBe(2);
+  });
+
+  it('a cost that arrives after the card has expired brings the card back while the request is open', async () => {
+    await requestOfDraft(ports as never, (await draftOf(1)).id);
+    setNow('2027-01-04T06:00:00Z');
+    expect(await expireDrafts(ports as never, new Date('2027-01-04T06:00:00Z'))).toBe(1);
+    setNow('2027-01-05T10:00:00Z');
+    const n = ports.telegram.cards.length;
+    await answer(7);
+    const d = await draftOf(1);
+    expect(d).toMatchObject({ status: 'pending', version: 2 });
+    expect(Date.parse(d.expires_at)).toBeGreaterThan(Date.parse('2027-01-12T00:00:00Z'));
+    expect(detail(d, 'Draft cost')).toContain('7.00 EUR');
+    expect(ports.telegram.cards).toHaveLength(n + 1);
+    expect(ports.telegram.cards.at(-1)!.card.lines[0].value).toBe('The cost has changed');
+    // Another answer after the deadline changes nothing on a closed card.
+    setNow('2027-01-16T05:30:00Z');
+    await morning('2027-01-16');
+    await answer(8);
+    expect((await draftOf(1)).status).toBe('expired');
   });
 
   it('a cost without a margin rule: no price is made up; a longer lead time leaves a gap', async () => {

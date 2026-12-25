@@ -6,7 +6,8 @@
 //     Workflow decides). The number is the key, so a repeated mail makes no second row.
 //   - A later mail about a known request adds what was missing and may only move the deadline back in time: the later
 //     day counts. So the result does not depend on the order in which mails are handled, or handled again.
-//   - No name, address or phone number of a buyer is read or stored.
+//   - The reader has no field for a contact person and takes addresses and links out of every value. A title or another
+//     free text is stored as the mail words it.
 
 import { platformReading, type MarketplaceKey, type PlatformFacts, type PlatformRequest } from '../../../shared/src/business/marketplaces';
 import type { Db } from '../db/postgrest';
@@ -33,6 +34,14 @@ export interface PlatformRow {
 }
 
 export const TABLE = 'techpilot_rfqs';
+/** A technical limit, not a promise of the marketplace: how long a request without a readable deadline is kept open. */
+export const OPEN_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+export function isOpen(row: Pick<PlatformRow, 'deadline' | 'created_at'>, now: Date): boolean {
+  return row.deadline === null ? now.getTime() - Date.parse(row.created_at) <= OPEN_DAYS * DAY_MS : row.deadline >= now.toISOString().slice(0, 10);
+}
+
 const later = (a: string | null, b: string | null): string | null => (a === null ? b : b === null || a >= b ? a : b);
 
 export async function storeRequests(db: Db, marketplace: MarketplaceKey, requests: readonly PlatformRequest[], inboundEmailId: string | null): Promise<{ created: number; known: number }> {

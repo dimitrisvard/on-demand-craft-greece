@@ -8,9 +8,14 @@
 //   - A link counts only when it is https, on the marketplace's own host, without a user name or port, and belongs to
 //     the request by its number (in the address or in the text of the link). The fragment and every query parameter
 //     without the number are dropped: they may sign somebody in or lead elsewhere. When a dropped parameter was needed
-//     to find the request, the link is not used at all.
+//     to find the request, the link is not used at all. A path that looks like a sign-in, or has a long piece that
+//     may be a sign-in token, is not used either: the button then opens the marketplace's home page.
 //   - Nothing is lost silently: each entry that cannot be read is listed with a reason, and a mail without a readable
-//     request says why (problem).
+//     request says why (problem). A number that continues in a way we do not know is not cut to its beginning, and a
+//     number that comes twice with different values is listed.
+//   - A field belongs to the number line above it. When fields stand before the first number, that rule does not hold for
+//     this mail, so nothing is taken from it. The header lines of a forwarded mail are no fields.
+//   - A label without a value takes the line right below it, unless that line is a label, a contact or empty.
 //   - A date that has two readings (05/06/2026) or none stays unread; the text is kept beside it.
 
 import {
@@ -25,8 +30,11 @@ const LINE_MAX = 500;
 const TITLE_MAX = 90;
 const FACT_MAX = 120;
 const URL_MAX = 500;
-/** A longer piece of a path is more likely a sign-in token than an id (a UUID has 36 characters). */
-const PATH_PIECE_MAX = 40;
+/** A piece of a path this long, without the request number, is taken for a sign-in token unless it is a UUID or words. */
+const TOKEN_MIN = 20;
+const WORDS = /^[a-z]{1,20}([-_][a-z]{1,20})+$/;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const SIGN_IN = /(log|sign)[-_]?in|anmeld|\bsso\b|\bauth|token|ticket/i;
 
 // eslint-disable-next-line no-control-regex
 const INVISIBLE = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]+/g;
@@ -38,7 +46,8 @@ export function cleanValue(raw: string, max = FACT_MAX): string {
     .replace(INVISIBLE, ' ')
     .replace(/\b[a-z][a-z0-9+.-]{1,20}:\/\/\S*/gi, ' ')
     .replace(/[^\s@]{1,64}@[^\s@]{1,190}/g, ' ')
-    .replace(/(?<![a-z0-9-])(?:[a-z0-9-]{1,63}\.)+[a-z]{2,24}(?![a-z0-9-])/gi, (host) => host.replace(/\./g, ' '))
+    // Every dot (also the ones browsers read as a dot) that a word in any script follows: 'evil.com', 'x.рф', 'x.xn--p1ai'.
+    .replace(/(?<=[\p{L}\p{N}\p{M}-])[.\u2024\u3002\uff0e\uff61](?=\p{L}[\p{L}\p{M}])/gu, ' ')
     .replace(/@/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -46,10 +55,13 @@ export function cleanValue(raw: string, max = FACT_MAX): string {
     .trim();
 }
 
-/** 'tp 1234567' -> 'TP-1234567'; null when the text does not begin with a request number. */
+/** 'tp 1234567' -> 'TP-1234567', '2026/12345' as it is; null when the text does not begin with a request number, or when
+ *  the number may go on ('1234 5678'): its beginning alone would make different requests the same one. */
 export function requestNumber(text: string): string | null {
-  const m = /^#?([a-z]{1,5})?[- ]?(\d{4,12})(-\d{1,4})?(?![\w-])/i.exec(text.replace(INVISIBLE, '').trim().slice(0, 60));
-  return m ? `${m[1] ? `${m[1].toUpperCase()}-` : ''}${m[2]}${m[3] ?? ''}` : null;
+  const s = text.replace(INVISIBLE, '').trim().slice(0, 80);
+  const m = /^#?([a-z]{1,5})?[- ]?(\d{4,12}(?:[-/.]\d{1,12}){0,2})(?![\p{L}\p{N}_-]|[^\s\p{L}\p{N}(][\p{L}\p{N}])/iu.exec(s);
+  if (!m || /^\s*[^\s\p{L}\p{N}(]?\s*\d/u.test(s.slice(m[0].length)) || /^20\d\d([-/.]\d{1,2}){2}$/.test(m[2])) return null;
+  return `${m[1] ? `${m[1].toUpperCase()}-` : ''}${m[2]}`;
 }
 
 const MONTHS: readonly string[] = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -94,9 +106,9 @@ export function requestUrl(marketplace: MarketplaceKey, href: string, number: st
   const host = url.hostname;
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   if (!MARKETPLACES[marketplace].hosts.some((h) => host === h || host.endsWith(`.${h}`))) return null;
-  if (/\/\/|\\|:/.test(path) || path.split('/').some((p) => p.length > PATH_PIECE_MAX)) return null;
   const digits = number.replace(/^[A-Z]+-/, '');
   const has = (s: string) => hasNumber(s, digits);
+  if (/\/\/|\\|:/.test(path) || SIGN_IN.test(path) || path.split('/').some((p) => looksLikeToken(p, digits))) return null;
   let dropped = false;
   for (const [key, value] of [...url.searchParams]) {
     if (value.length <= 40 && has(value) && /^[\w -]+$/.test(value)) continue;
@@ -105,6 +117,11 @@ export function requestUrl(marketplace: MarketplaceKey, href: string, number: st
   }
   url.hash = '';
   return has(path) || has(url.search) || (named && !dropped) ? url.href : null;
+}
+
+function looksLikeToken(piece: string, digits: string): boolean {
+  const rest = piece.split(digits).join('').replace(/^[-_.]+|[-_.]+$/g, '');
+  return rest.length >= TOKEN_MIN && !UUID.test(rest) && !WORDS.test(rest);
 }
 
 /** The digits of a number stand alone in the text. */
@@ -121,21 +138,32 @@ interface Block {
   values: Partial<Record<LayoutField, string>>;
 }
 
-/** The labelled lines, one block per number line; a value may stand on the line after its label. */
-function readBlocks(marketplace: MarketplaceKey, text: string): Block[] {
+const HEADER_LINE = /^(from|von|sent|gesendet|to|an|cc|date|datum)\s*:/i;
+/** 'Contact: ...', an address or a phone number: not the value of the label above it. */
+const NOT_A_VALUE = /^[^:]{1,40}:(\s|$)|@|\+\d[\d ()-]{7,}/;
+
+/** The labelled lines, one block per number line; null when fields stand before the first number (see the rules). */
+function readBlocks(marketplace: MarketplaceKey, text: string): Block[] | null {
   const fields = new Map<string, LayoutField>();
   for (const [field, words] of Object.entries(LAYOUTS[marketplace].labels)) for (const w of words) fields.set(w, field as LayoutField);
-  const lines = text.slice(0, TEXT_MAX).split(/\r?\n/, LINES_MAX).map((l) => l.slice(0, LINE_MAX).replace(/^[\s>*•·|-]+/, '').trim()).filter(Boolean);
-  const labelled = lines.map((line) => {
+  const lines = text.slice(0, TEXT_MAX).split(/\r?\n/, LINES_MAX).map((l) => l.slice(0, LINE_MAX).replace(/^[\s>*•·|-]+/, '').trim());
+  const inHeader = (i: number): boolean => {
+    for (const step of [-1, 1]) for (let n = 1; n <= 4 && lines[i + step * n]; n++) if (HEADER_LINE.test(lines[i + step * n])) return true;
+    return false;
+  };
+  const labelled = lines.map((line, i) => {
     const at = line.indexOf(':');
     if (at < 1 || at > 40) return null;
     const field = fields.get(line.slice(0, at).replace(INVISIBLE, '').trim().toLowerCase().replace(/\.$/, ''));
-    return field ? { field, value: line.slice(at + 1).trim() } : null;
+    return field && !(field === 'title' && inHeader(i)) ? { field, value: line.slice(at + 1).trim() } : null;
   });
   const blocks: Block[] = [];
+  const first = labelled.find(Boolean);
+  if (first && first.field !== 'number' && labelled.some((l) => l?.field === 'number')) return null;
   labelled.forEach((l, i) => {
     if (!l) return;
-    const value = l.value || (labelled[i + 1] === null ? lines[i + 1] : '');
+    const below = labelled[i + 1] === null ? lines[i + 1] : '';
+    const value = l.value || (NOT_A_VALUE.test(below) ? '' : below);
     if (l.field === 'number') blocks.push({ entry: blocks.length + 1, number: requestNumber(value), values: {} });
     const block = blocks[blocks.length - 1];
     if (block && l.field !== 'number' && !block.values[l.field]) block.values[l.field] = value;
@@ -157,9 +185,17 @@ export function readMarketplaceMail(marketplace: MarketplaceKey, mail: Pick<Rout
   const found = new Map<string, PlatformRequest>();
   const unread: UnreadEntry[] = [];
   const blocks = readBlocks(marketplace, mail.text);
+  if (blocks === null) return { marketplace, inbound_email_id: mail.id, requests: [], unread: [], problem: 'number_not_first' };
   for (const b of blocks) {
     const request = b.number === null ? null : requestOf(b.number, b.values);
-    if (request && found.has(request.number)) continue;
+    const before = request && found.get(request.number);
+    if (request && before) {
+      // A summary and the full entry of one request add up; a value that differs is not dropped without a word.
+      const differs = request.title !== before.title || PLATFORM_FACT_KEYS.some((k) => request.facts[k] && before.facts[k] && request.facts[k] !== before.facts[k]);
+      if (!differs) found.set(request.number, { ...before, facts: { ...request.facts, ...before.facts }, deadline: before.deadline ?? request.deadline });
+      else if (unread.length < REQUESTS_PER_MAIL) unread.push({ entry: b.entry, reason: 'number_repeated' });
+      continue;
+    }
     if (request && found.size >= REQUESTS_PER_MAIL) {
       unread.push({ entry: b.entry, reason: 'too_many' });
       break;

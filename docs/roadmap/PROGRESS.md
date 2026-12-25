@@ -207,6 +207,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   is read in `handleRoute()` of `workflows/rfq-intake.ts`, today for the route `techpilot` only.
 - A text of a stranger on a Telegram card: `cleanValue()` (`marketplace/parse.ts`) takes out links, addresses, mentions and hidden characters.
 - `PartFacts.drawing` may be `null` (the source cannot tell): the fit rule says "not checked", no question is asked about it.
+- `reopenDraft()` (`drafts/index.ts`) shows a draft again that expired or was withdrawn before anybody decided it: new version, new card, own run.
 - `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
 
 ## Unflagged public changes
@@ -235,12 +236,15 @@ What visitors can see without a switch; newest last.
   after a yes on the card, or by themselves in mode `auto` when the sender is authenticated.
 - **The mail layout is assumed (unverified):** Techpilot publishes none (searched on 24 December 2026) and no sample was available. All samples in the
   tests are invented. A mail that does not fit stays in the RFQ inbox as "needs review" with its reason, and a notice says so; the same for single
-  entries of a mail.
-- **Untrusted mail:** lengths and counts are cut; only an https link to Techpilot's own hosts that carries the request number becomes the button,
-  without sign-in tokens or redirects. No link is ever requested, and no name or address of a buyer is stored.
+  entries of a mail: a number that may go on after what was read, a number that comes twice with other details, details before the first number.
+- **Untrusted mail:** lengths and counts are cut; only an https link to Techpilot's own hosts that carries the request number becomes the button.
+  Redirects, sign-in paths and long pieces that look like a token are refused; a short token in another path cannot be told from an id. No link is
+  ever requested. Addresses are taken out of every value and there is no field for a contact person; a title is stored as the mail words it.
 - **Morning list:** 05:30 UTC, the best three open requests that were not suggested before, by the fit rules only. Limits without the owner's
   confirmation read "not checked". Expired requests drop out and their cards close; without a readable deadline a request counts for 30 days.
-  Nothing open: no message.
+  Nothing open: no message. A size with two readings (`2.500 mm`) and a process we do not offer (laser welding) are not guessed.
+- **While a request is open** its card follows it: a later deadline is put on the card the next morning, and a card that closed without a decision
+  comes back when a partner's cost arrives after its 7 days, or when the deadline that had closed it is extended. Rejected and approved cards stay.
 - **Card:** hand-over only: "Open on Techpilot", facts, fit, draft cost and an offer text in the buyer's language. The system never submits
   and never signs in. "Needs cost" until a partner answered: **Ask partners for cost** on the dashboard makes a request of it, once, without a
   contact address. The answer updates the card (cost, margin, price); the text holds the price only, and a text you edited is kept.

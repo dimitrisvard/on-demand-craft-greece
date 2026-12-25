@@ -49,6 +49,27 @@ describe('invented samples', () => {
   });
 });
 
+describe('a layout that is not quite the assumed one: nothing is mixed up or lost without a reason', () => {
+  it('numbers with a year are different requests; a number that may go on is not cut', () => {
+    const r = read('Request no.: 2026/12345\nTitle: A\nRequest no.: 2026/12346\nTitle: B\nRequest no.: 1234 5678\nTitle: C');
+    expect(r.requests.map((x) => [x.number, x.title])).toEqual([['2026/12345', 'A'], ['2026/12346', 'B']]);
+    expect(r.unread).toEqual([{ entry: 3, reason: 'number_not_readable' }]);
+  });
+  it('an empty field takes no contact, no line after a gap and no phone number', () => {
+    for (const next of ['\nContact: Eva Muster, +49 30 1234567', 'Contact: Eva Muster, +49 30 1234567', '\nEva Muster', 'Eva Muster, +49 30 1234567', 'eva@example.de', '']) {
+      expect(read(`Request no.: 1000001\nTitle: A\nDrawing:\n${next}`).requests).toEqual([{ number: '1000001', title: 'A', facts: {}, deadline: null, url: null }]);
+    }
+  });
+  it('fields before the first number: not guessed at', () => {
+    expect(read('Title: A\nRequest no.: 1000001\nMaterial: X\nTitle: B\nRequest no.: 1000002\nMaterial: Y')).toMatchObject({ requests: [], unread: [], problem: 'number_not_first' });
+  });
+  it('the header of a forwarded mail is not a field', () => {
+    const r = read('---------- Forwarded message ---------\nFrom: Techpilot <x@example.com>\nDate: Mon, 5 Oct 2026\nSubject: New requests\nTo: rfq@example.com\n\nRequest no.: 1000001\nTitle: A');
+    expect(r.requests.map((x) => x.title)).toEqual(['A']);
+    expect(r.problem).toBeUndefined();
+  });
+});
+
 describe('a hostile mail', () => {
   it('is cut: entries, values, lines and time', () => {
     const many = Array.from({ length: 200 }, (_, i) => `Request no.: ${2_000_000 + i}\nTitle: ${'x'.repeat(400)}\nMaterial: ${'y'.repeat(400)}`).join('\n');
@@ -65,11 +86,19 @@ describe('a hostile mail', () => {
     expect(cleanValue('Open https://evil.example.com/x now')).toBe('Open now');
     expect(cleanValue('write to a.b@example.com or @someone')).toBe('write to or someone');
     expect(cleanValue('see evil.example.com/x')).toBe('see evil example com/x');
+    for (const [raw, clean] of [
+      ['login at portal-\u00e9.com/verify', 'login at portal-\u00e9 com/verify'], ['see beispiel.xn--p1ai/x', 'see beispiel xn--p1ai/x'],
+      ['\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444/login', '\u043f\u0440\u0438\u043c\u0435\u0440 \u0440\u0444/login'], ['evil\u3002com', 'evil com'], ['evil\uff0ecom', 'evil com'], ['evil.com-', 'evil com-'],
+    ]) expect(cleanValue(raw)).toBe(clean);
     expect(cleanValue('ab\u202ecd\u200b\u0007 e')).toBe('ab cd e');
     expect(cleanValue('EN 1.4301, 0.2 mm')).toBe('EN 1.4301, 0.2 mm');
   });
-  it('the same number twice in a mail is one request', () => {
-    expect(read('RFQ: 1000001\nTitle: A\nRFQ: 1000001\nTitle: B').requests.map((x) => x.title)).toEqual(['A']);
+  it('the same number twice in a mail is one request; other details are listed, missing ones added', () => {
+    const r = read('RFQ: 1000001\nTitle: A\nRFQ: 1000001\nTitle: B');
+    expect(r.requests.map((x) => x.title)).toEqual(['A']);
+    expect(r.unread).toEqual([{ entry: 2, reason: 'number_repeated' }]);
+    const twice = read('RFQ: 1000001\nTitle: A\nRFQ: 1000001\nTitle: A\nDeadline: 2026-10-20');
+    expect([twice.requests, twice.unread]).toEqual([[expect.objectContaining({ deadline: '2026-10-20' })], []]);
   });
 });
 
@@ -88,6 +117,12 @@ describe('the address behind the button', () => {
     ['https://www.techpilot.com/go/https://evil.example.com/1000001', null],
     ['https://www.techpilot.com/go/https%3A%2F%2Fevil.example.com/1000001', null],
     [`https://www.techpilot.com/login/${'a'.repeat(60)}/1000001`, null],
+    ['https://portal.techpilot.net/autologin/0123456789abcdef0123456789abcdef/1000001', null],
+    ['https://portal.techpilot.net/autologin/k3x9/1000001', null],
+    ['https://portal.techpilot.net/r/0123456789abcdef0123456789abcdef/1000001', null],
+    ['https://portal.techpilot.net/r/Zm9vYmFyYmF6cXV4Zm9v-1000001', null],
+    ['https://portal.techpilot.net/r/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/1000001', 'https://portal.techpilot.net/r/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/1000001'],
+    ['https://portal.techpilot.net/r/1000001/laser-cutting-of-example-brackets', 'https://portal.techpilot.net/r/1000001/laser-cutting-of-example-brackets'],
     ['javascript:alert(1000001)', null],
     ['https://www.techpilot.com/%E0%A4%A', null],
   ])('%s -> %s', (href, expected) => {
@@ -102,10 +137,19 @@ describe('the address behind the button', () => {
 });
 
 describe('numbers and dates', () => {
-  it.each([['tp 1234567', 'TP-1234567'], ['#1234567', '1234567'], ['RFQ-2026-0001', 'RFQ-2026-0001'], ['1234567 (new)', '1234567'], ['12', null], ['see portal', null], ['1234567890123456', null]])('number %s', (t, e) => expect(requestNumber(t)).toBe(e));
+  it.each([['tp 1234567', 'TP-1234567'], ['#1234567', '1234567'], ['RFQ-2026-0001', 'RFQ-2026-0001'], ['1234567 (new)', '1234567'], ['12', null], ['see portal', null], ['1234567890123456', null], ['2026/12345', '2026/12345'], ['1234.9999', '1234.9999'], ['1234 5678', null], ['1234 / 5678', null], ['1234/A', null], ['20.10.2026', null], ['2026-10-20', null], ['1234567, laser cutting', '1234567']])('number %s', (t, e) => expect(requestNumber(t)).toBe(e));
   it.each([['2026-10-20', '2026-10-20'], ['20.10.2026, 18:00', '2026-10-20'], ['20/10/2026', '2026-10-20'], ['10/20/2026', '2026-10-20'], ['05/06/2026', null], ['1. März 2027', '2027-03-01'], ['31.02.2026', null], ['soon', null]])('day %s', (t, e) => expect(readDay(t)).toBe(e));
   it.each([['1.000 pcs', 1000], ['1,000', 1000], ['50', 50], ['Lot of 25 Stück', 25], ['2.5', null], ['100 kg', null], ['', null], ['on request', null]])('quantity %s', (t, e) => expect(quantityOf(t)).toBe(e));
-  it.each([['40 x 40 x 120 mm', [40, 40, 120]], ['Ø 4,5 x 12 cm', [45, 120]], ['40 x 40', null]])('size %s', (t, e) => expect(sizeOf(t as string)).toEqual(e));
+  it.each([['40 x 40 x 120 mm', [40, 40, 120]], ['Ø 4,5 x 12 cm', [45, 120]], ['40 x 40', null], ['2.500 x 900 x 3 mm', null], ['1,200 x 800 x 3 mm', null], ['1 200 x 800 x 3 mm', null], ['0.125 x 40 mm', [0.125, 40]], ['12.5 x 1200 x 3 mm', [12.5, 1200, 3]]])('size %s', (t, e) => expect(sizeOf(t as string)).toEqual(e));
+});
+
+it.each([
+  ['Laser cutting', 'laser-cutting'], ['Laser', 'laser-cutting'], ['Laserschneiden', 'laser-cutting'], ['Laserzuschnitt', 'laser-cutting'],
+  ['Selective laser sintering (SLS)', '3d-printing'], ['Lasersintern', '3d-printing'], ['Laser welding', 'laser welding'], ['Laserschwei\u00dfen', 'laserschwei\u00dfen'], ['Laser welding of sheet metal', 'laser welding of sheet metal'],
+])('process %s -> %s', (process, code) => {
+  const facts = factsOfPlatform({ title: 'x', facts: { process } });
+  expect(facts.parts[0].process).toBe(code);
+  expect(fitScore(facts, limitsOf({})).rules[0].result).toBe(code.includes(' ') || code.includes('\u00df') ? 'no' : 'yes');
 });
 
 it('facts for the fit rules: what the mail does not say is not checked, never a no', () => {
