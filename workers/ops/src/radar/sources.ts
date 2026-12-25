@@ -9,6 +9,8 @@
 // and only where it needs them
 //   prepare  a first part of the reading, in a Workflow step of its own; its result (JSON) comes to find as `prepared`
 //   window   when a company may be proposed; without it: from the first day, for 30 days
+//   lasting  the company itself is the reason and no occasion: it is not too old after 30 days, and one that stood on the
+//            shortlist for 30 days without a draft goes back among the found ones
 //   keep     whether a company with these facts belongs to the source, asked before it is picked
 // Everything else (filters, look-ups, five a week, shortlist, limits) is the same for every source.
 
@@ -17,7 +19,7 @@ import type { CustomerLanguage } from '../../../shared/src/mail/customer-message
 import type { Size } from './rules';
 import type { RadarRow } from './store';
 import { findGrants, prepareGrants } from './cordis';
-import { findDesignOffices, officeReason } from './design-offices';
+import { foundDesignOffices, officeReason, searchDesignOffices } from './design-offices';
 import type { SearchCompanies } from '../enrichment/search';
 import { fairWindow, isBuilder } from './fair-rules';
 import { findAwards } from './ted-awards';
@@ -66,6 +68,8 @@ export interface SourceInput {
   employees?: { min: number; max: number };
   /** The search of the company data service, with its switch, caps and pause (design_offices). */
   search?: SearchCompanies;
+  /** Companies of this source in these countries that wait to be picked. */
+  waiting?: () => Promise<number>;
 }
 
 export interface FoundBatch {
@@ -81,7 +85,7 @@ export interface FoundBatch {
   file?: string;
   /** That file was read before: nothing to do. */
   unchanged?: boolean;
-  /** Why the source could not ask (no_key, off, capped, …). The run says so; it is no failure. */
+  /** Why the source did not ask (no_key, off, capped, enough_waiting, …). The run says so; it is no failure. */
   state?: string;
 }
 
@@ -89,6 +93,7 @@ export interface RadarSource {
   prepare?(fetchImpl: typeof fetch, o: SourceInput): Promise<unknown>;
   find(fetchImpl: typeof fetch, o: SourceInput): Promise<FoundBatch>;
   window?(row: Pick<RadarRow, 'event_on'>, now: Date): 'early' | 'open' | 'late';
+  lasting?: true;
   keep?(row: Pick<RadarRow, 'company_name' | 'title'>, industry: string | null): boolean;
   reason(row: RadarRow): string;
   sentence(row: RadarRow, language: CustomerLanguage): string | null;
@@ -100,5 +105,5 @@ export const SOURCES: Readonly<Record<RadarSourceKey, RadarSource>> = {
   // Nothing is fetched: the owner imports the list of exhibitors on the page (fairs.ts).
   fairs: { find: async () => ({ finds: [], entries: 0, without_company: 0, persons: 0, more: false }), reason: fairReason, sentence: fairSentence, window: fairWindow, keep: isBuilder },
   // No sentence for the mail: an industry of a data service is no occasion, and the office need not hear where it stands.
-  design_offices: { find: findDesignOffices, reason: officeReason, sentence: () => null },
+  design_offices: { prepare: searchDesignOffices, find: foundDesignOffices, lasting: true, reason: officeReason, sentence: () => null },
 };

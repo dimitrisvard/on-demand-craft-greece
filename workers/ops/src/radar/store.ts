@@ -24,12 +24,13 @@
 //     countries without drafts are never picked or looked up, only sorted (is_builder) by company data that is there
 //     already: the owner reads that list for his visits.
 //   - A place on the shortlist lasts FRESH_DAYS. A company nobody wrote to in that time is closed ('expired') and can come
-//     back with a new reason.
+//     back with a new reason. A company of a lasting source (design_offices) has no other reason to come back with, and a
+//     search that finds it again adds nothing: it is never too old, and goes back to 'new' instead of being closed.
 
 import { isRadarSource, type RadarSourceKey } from '../../../shared/src/business/radar';
 import { countryKey } from '../../../shared/src/business/fit-score';
 import type { CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
-import type { Db, Row } from '../db/postgrest';
+import type { Db, Filter, Row } from '../db/postgrest';
 import { readAll } from '../digest/collect';
 import type { CompanyLookup, LookupState } from '../enrichment/companies';
 import { PART_BUYING_INDUSTRY } from '../enrichment/score';
@@ -80,7 +81,13 @@ export interface RadarRow extends Row {
   created_at: string;
 }
 
+const LASTING = (Object.keys(SOURCES) as RadarSourceKey[]).filter((k) => SOURCES[k].lasting);
+
 const patch = (db: Db, id: string, values: Row) => db.update(RADAR_TABLE, values, { filters: [['id', 'eq', id]] });
+
+/** Companies of a source that wait to be picked in these countries. */
+export const waitingOf = async (db: Db, source: RadarSourceKey, countries: readonly string[]): Promise<number> =>
+  (await readAll<Row>(db, RADAR_TABLE, 'id', [['status', 'eq', 'new'], ['source', 'eq', source], ['country', 'in', [...countries]]])).length;
 
 export async function importFinds(db: Db, source: RadarSourceKey, finds: readonly Find[], now: Date, existing: ReadonlyMap<string, RadarRow> = new Map()): Promise<{ added: number; completed: number; filtered: number; competitors: number }> {
   if (finds.length === 0) return { added: 0, completed: 0, filtered: 0, competitors: 0 };
@@ -163,7 +170,9 @@ export async function pickOfWeek(db: Db, o: { sources: readonly RadarSourceKey[]
   const { now, limits } = o;
   const out: Picked = { shortlisted: 0, left_out: 0, lookups: 0, size_open: 0, provider: 'not_needed' };
   const old = now.getTime() - FRESH_DAYS * DAY_MS;
-  await db.update(RADAR_TABLE, { status: 'dropped', status_reason: EXPIRED }, { filters: [['status', 'eq', 'shortlisted'], ['shortlisted_at', 'lt', new Date(old).toISOString()]] });
+  const over: [Filter, Filter] = [['status', 'eq', 'shortlisted'], ['shortlisted_at', 'lt', new Date(old).toISOString()]];
+  await db.update(RADAR_TABLE, { status: 'new', status_reason: null, score: null, reason: null, shortlisted_at: null }, { filters: [...over, ['source', 'in', LASTING]] });
+  await db.update(RADAR_TABLE, { status: 'dropped', status_reason: EXPIRED }, { filters: over });
   const done = await db.select(RADAR_TABLE, { columns: 'id,kind', filters: [['shortlisted_at', 'gte', monday(now)]], limit: WEEKLY_PICK });
   const doneUniversities = done.filter((r) => r.kind === 'university').length;
   const room = WEEKLY_PICK - done.length;
@@ -196,7 +205,7 @@ export async function pickOfWeek(db: Db, o: { sources: readonly RadarSourceKey[]
         continue;
       }
     }
-    if (!source.window && Date.parse(r.created_at) < old) await leave(r, 'too_old');
+    if (!source.window && !source.lasting && Date.parse(r.created_at) < old) await leave(r, 'too_old');
     else if (!r.domain) await leave(r, 'no_website');
     // Not for good: the list of countries can grow within the 30 days.
     else if (limits.countries.includes(r.country)) {

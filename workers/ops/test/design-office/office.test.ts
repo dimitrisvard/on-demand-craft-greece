@@ -306,6 +306,17 @@ describe('the PDF for passing on', () => {
     expect(seen.size).toBe(14);
   });
 
+  it('a quote without shipping has no shipping row, as on the shared page, and never "on request"', async () => {
+    const text = async (shipping_cost: number) => {
+      const q = sharedQuote({ rfq_number: 'RFQ-06122026-9', currency: 'EUR', shipping_cost }, [{ product_name: 'Bracket', quantity: 2, unit_price: 3, total_price: 6 }], '2027-01-05', null);
+      return pdfText((await renderForwardPdf(forwardInput(q, 'en')!, new Date('2026-12-25T00:00:00Z'))).bytes);
+    };
+    const without = await text(0);
+    expect(without).toMatch(/TOTAL \(EUR, net\)/);
+    expect(without).not.toMatch(/on request|Shipping Cost/i);
+    expect(await text(4)).toMatch(/Shipping Cost/i);
+  });
+
   it('no quote for an agreement on confidentiality, for a request that is not open, or in another currency', async () => {
     await approvedOffice();
     expect((await pdf(RFQ2)).status).toBe(409);

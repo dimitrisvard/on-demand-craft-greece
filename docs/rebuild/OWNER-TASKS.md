@@ -458,6 +458,7 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   5. The link to a quote also needs the switch **Share a quote** of C45.
   6. **Finding offices** (optional, after C18 and C27): Agent switches → **Radar for new companies**, add `"design_offices"` to `sources`. It asks the
      company data service, at most three searches a week, counted in the limits of "Look up companies and score leads".
+     It does not search while enough offices are waiting, and after it has read the whole list it rests for 90 days. Another country or size starts it at once.
 
 ## D. After each deploy (5 minutes)
 

@@ -15,7 +15,8 @@
 //     lineOffer(): no cost, margin or source of a price can get here.
 //   - renderForwardPdf(): the same quote for a design office to pass on (roadmap WP 10.8). Its input is SharedQuote, the one
 //     list of fields that may leave (shared/src/business/quote-share.ts), and nothing else: no customer, file name, note, cost,
-//     target price or VAT row can be printed, because none can be handed over. forwardInput() is that translation.
+//     target price or VAT row can be printed, because none can be handed over. forwardInput() is that translation. Its
+//     shipping is null when the quote has none on it: then no row, as on the shared page, and never 'on request'.
 //   - Every text is drawn as plain text (no HTML); the customer's own contact data appears only in BILL TO.
 //   - Language (rebuild step fix-pdf, owner 14 Dec 2026): every static text comes from the offer PDF catalogue
 //     (workers/shared/src/mail/quote-pdf-messages.ts) in `language` (the customer e-mails' resolver: the language
@@ -377,7 +378,7 @@ async function render(i: QuotePdfInput, forward: { valid_until: string | null } 
   const vatRow = i.vat_mode === 'to_be_confirmed' ? { label: t('vat_greek'), value: t('vat_tbc') } : { label: t('vat_zero'), value: money(0) };
   at = drawKeyValueBox(c, at, [
     { label: t('subtotal'), value: money(i.subtotal) },
-    { label: t('shipping'), value: i.shipping === null ? t('on_request') : money(i.shipping) },
+    ...(forward && i.shipping === null ? [] : [{ label: t('shipping'), value: i.shipping === null ? t('on_request') : money(i.shipping) }]),
     ...(forward ? [] : [vatRow]),
     { label: t('total_net'), value: money(i.total_net), highlight: true },
   ], { width_mm: 90, row_mm: 5.8 });

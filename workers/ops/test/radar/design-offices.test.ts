@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APOLLO_SEARCH_URL } from '../../src/enrichment/search';
 import { collectAdditions } from '../../src/digest/additions';
 import { reportWindow } from '../../src/digest/collect';
-import { findDesignOffices, officeReason, PER_PAGE, SEARCHES } from '../../src/radar/design-offices';
+import { ENOUGH, officeReason, PER_PAGE, ROUND_DAYS, searchDesignOffices, SEARCHES } from '../../src/radar/design-offices';
 import { runLeadRadar } from '../../src/workflows/lead-radar';
 import { FakeStep } from '../helpers/fake-step';
 import { bodyOf, outreachHarness, PAGE, type Harness } from '../outreach/harness';
@@ -100,19 +100,71 @@ describe('what it may cost', () => {
     expect(h.texts).toEqual([]);
   });
 
-  it('three searches a run, no page twice; after a whole round without anything it starts again, not in the same run', async () => {
+  it('three searches a run, no page twice; after a whole round it rests, then starts again; another country starts at once', async () => {
     await go();
     expect(asked()).toEqual([['france', '1'], ['sweden', '1']]);
     await next('2027-W02');
-    expect(asked().slice(2)).toEqual([['france', '1'], ['sweden', '1']]);
+    expect(asked()).toHaveLength(2);
+    expect(output('2027-W02')).toMatchObject({ state: 'round_done', more: false });
+    h.clock.advance((ROUND_DAYS - 14) * 86_400_000);
     pages = Object.fromEntries([1, 2, 3, 4].map((p) => [`france ${p}`, [{ name: `Office ${p} Design`, website_url: `https://o${p}.example` }]]));
     await next('2027-W03');
     await next('2027-W04');
-    expect(asked().slice(4)).toEqual([['france', '1'], ['sweden', '1'], ['france', '2'], ['sweden', '2'], ['france', '3'], ['sweden', '3']]);
+    expect(asked().slice(2)).toEqual([['france', '1'], ['sweden', '1'], ['france', '2'], ['sweden', '2'], ['france', '3'], ['sweden', '3']]);
     // Another country in the switch: from the beginning.
     h.setFlag({ value: { countries: ['FI'] } });
     await next('2027-W05');
-    expect(asked().slice(10)).toEqual([['finland', '1']]);
+    expect(asked().slice(8)).toEqual([['finland', '1']]);
+  });
+
+  it('no new search while enough offices wait; none is lost by waiting, and the round is paid for once', async () => {
+    h.setFlag({ value: { countries: ['FR'] } });
+    const total = 4 * PER_PAGE;
+    pages = Object.fromEntries([1, 2, 3, 4].map((p) => [`france ${p}`, Array.from({ length: PER_PAGE }, (_, i) => ({ name: `Office ${p}x${i} Design`, website_url: `https://office${p}x${i}.example` }))]));
+    await go('2027-W01');
+    await next('2027-W02');
+    expect(asked()).toHaveLength(SEARCHES);
+    expect(output('2027-W02')).toMatchObject({ state: 'enough_waiting', companies: 0 });
+    for (let w = 3; w <= 24; w++) await next(`2027-W${String(w).padStart(2, '0')}`);
+    expect(asked()).toHaveLength(SEARCHES);
+    expect(rows()).toHaveLength(SEARCHES * PER_PAGE);
+    // Nobody is too old, and an office on the shortlist that got no draft (outreach never ran) waits again.
+    expect(new Set(rows().map((r) => r.status))).toEqual(new Set(['new', 'shortlisted']));
+    expect(rows().filter((r) => r.status === 'new').length).toBeGreaterThanOrEqual(ENOUGH);
+    // With drafts the stock runs down: page 4 and the empty one that ends the round, then nothing more is paid for.
+    for (let w = 25; w <= 44; w++) {
+      h.sqlite.exec("UPDATE radar_companies SET status = 'drafted' WHERE status = 'shortlisted'");
+      await next(`2027-W${w}`);
+    }
+    expect(asked().map(([, p]) => p)).toEqual(['1', '2', '3', '4', '5']);
+    expect(rows()).toHaveLength(total);
+    expect(rows().filter((r) => !['new', 'shortlisted', 'drafted'].includes(String(r.status)))).toEqual([]);
+  });
+
+  it('a failed import is repeated without paying again, and the next run looks from the same place', async () => {
+    h.setFlag({ value: { countries: ['FR'] } });
+    pages = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((p) => [`france ${p}`, [{ name: `Office ${p} Design`, website_url: `https://o${p}.example` }]]));
+    await go();
+    // A second source that works, so that the run ends as done.
+    setRadar({ value: { sources: ['design_offices', 'fairs'] } });
+    const { db } = h.ports;
+    const insert = db.insert.bind(db);
+    const broken = vi.spyOn(db, 'insert').mockImplementation(((table: string, ...rest: unknown[]) => {
+      if (table === 'radar_companies') throw new Error('down');
+      return (insert as (...a: unknown[]) => unknown)(table, ...rest);
+    }) as never);
+    expect(await next('2027-W02')).toMatchObject({ outcome: 'done' });
+    expect(broken.mock.calls.filter(([t]) => t === 'radar_companies')).toHaveLength(4);
+    expect(asked().slice(3).map(([, p]) => p)).toEqual(['4', '5', '6']);
+    expect(output('2027-W02')).toMatchObject({ error: 'error', file: output('2027-W01').file });
+    broken.mockRestore();
+    // A trial week does not lose the place either.
+    setRadar({ mode: 'shadow' });
+    await next('2027-W03');
+    setRadar();
+    await next('2027-W04');
+    expect(asked().slice(6).map(([, p]) => p)).toEqual(['4', '5', '6']);
+    expect(rows()).toHaveLength(6);
   });
 
   it('the trial mode, a switched-off source and a missing country pay for nothing', async () => {
@@ -167,7 +219,7 @@ describe('which names', () => {
   const find = async (orgs: Org[]) => {
     const list = orgs.map((o) => ({ name: String(o.name ?? ''), website: (o.website_url as string) ?? null }));
     let first = true;
-    return findDesignOffices(fetchImpl, { countries: ['FR'], from: '', now: new Date(), seen: null, employees: { min: 20, max: 500 }, search: async (q) => { expect(q.per_page).toBe(PER_PAGE); const companies = first ? list : []; first = false; return { state: 'ok', companies }; } });
+    return searchDesignOffices(fetchImpl, { waiting: async () => 0, countries: ['FR'], from: '', now: new Date(), seen: null, employees: { min: 20, max: 500 }, search: async (q) => { expect(q.per_page).toBe(PER_PAGE); const companies = first ? list : []; first = false; return { state: 'ok', companies }; } });
   };
   it('a person is dropped and counted, a maker of parts for others is a competitor, the words of offices are no traders', async () => {
     const r = await find([

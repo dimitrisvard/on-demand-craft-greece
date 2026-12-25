@@ -3,7 +3,8 @@
 //
 //   open-run        agent_runs lead_radar, key lead_radar:<iso week>; a final run exits
 //   settings        agent.lead_radar off -> 'skipped' (flag_off); sources, and the countries and sizes of agent.outreach
-//   read-<source>   only a source that reads a large file: its first part (radar/cordis.ts)
+//   read-<source>   only a source with a first part of its own: a large file (radar/cordis.ts) or a paid search
+//                   (radar/design-offices.ts), which a failed import must not repeat
 //   find-<source>   the source, and its companies into radar_companies
 //   pick            look-ups of company data (capped), the best five of the week
 //   close-run
@@ -14,9 +15,10 @@
 //   - One source that fails does not stop the others. All failed: the run fails and says so.
 //   - A run looks back to the last one that worked (at least 8 days, at most 28; 28 when a source failed in it), so a week without a run
 //     loses nothing.
-//   - Step results and agent_runs.output hold codes and counts; no name of a company.
+//   - agent_runs.output and the step results hold codes and counts; no name of a company. The one exception is the result of
+//     read-design_offices: names and websites of offices, no person.
 //   - A source that comes as a whole file is read again only when the file or the countries changed: the run stores which one it
-//     read (`file`), and the next one passes it on.
+//     read (`file`), and the next one passes it on. A source that failed, or was only tried (shadow), keeps the one before.
 //   - Mode shadow: the sources are read and counted, nothing is stored.
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from 'cloudflare:workers';
@@ -33,7 +35,7 @@ import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import { RADAR_FLAG, radarSources } from '../radar/settings';
 import { SOURCES } from '../radar/sources';
-import { importFinds, pickOfWeek } from '../radar/store';
+import { importFinds, pickOfWeek, waitingOf } from '../radar/store';
 import { OUTREACH_FLAG, outreachSettings } from './outreach';
 import { DB, NOTIFY } from './steps';
 
@@ -65,6 +67,8 @@ export class LeadRadarWorkflow extends WorkflowEntrypoint<OpsEnv, LeadRadarParam
     return runLeadRadar(event.payload, event.instanceId, { env: this.env, ports: { db, clock }, p5: { telegramText }, step });
   }
 }
+
+const fileOf = (file: string | undefined): { file?: string } => (file ? { file } : {});
 
 function errorCode(e: unknown): string {
   if (e instanceof DbError) return `db_error ${e.status}${e.code ? ` ${e.code}` : ''}`;
@@ -119,16 +123,17 @@ export async function runLeadRadar(p: LeadRadarParams, instanceId: string, d: Le
     for (const key of s.sources) {
       try {
         const { prepare, find } = SOURCES[key];
-        const input = () => ({ countries: s.limits.countries, from: s.from, now: clock.now(), seen: s.seen[key] ?? null, employees: { min: s.limits.employees_min, max: s.limits.employees_max }, search });
+        const input = () => ({ countries: s.limits.countries, from: s.from, now: clock.now(), seen: s.seen[key] ?? null, employees: { min: s.limits.employees_min, max: s.limits.employees_max }, search, waiting: () => waitingOf(db, key, s.limits.countries) });
         const prepared = prepare ? await run(`read-${key}`, WORK, () => prepare(fetchImpl, input())) : undefined;
         found[key] = await run(`find-${key}`, WORK, async () => {
           const b = await find(fetchImpl, { ...input(), prepared });
           const { added, filtered } = s.shadow ? { added: 0, filtered: 0 } : await importFinds(db, key, b.finds, clock.now());
-          return { entries: b.entries, without_company: b.without_company, persons: b.persons, companies: b.finds.length, more: b.more, added, filtered, ...(b.unchanged ? { unchanged: true } : {}), ...(b.state ? { state: b.state } : {}), ...(b.file && !s.shadow ? { file: b.file } : {}) };
+          return { entries: b.entries, without_company: b.without_company, persons: b.persons, companies: b.finds.length, more: b.more, added, filtered, ...(b.unchanged ? { unchanged: true } : {}), ...(b.state ? { state: b.state } : {}), ...fileOf(s.shadow ? s.seen[key] : b.file) };
         });
       } catch (e) {
         failed.push(`${key}: ${errorCode(e)}`);
-        found[key] = { error: errorCode(e) };
+        // What was found is not stored: the next run looks from the same place again.
+        found[key] = { error: errorCode(e), ...fileOf(s.seen[key]) };
       }
     }
     if (failed.length === s.sources.length) throw new Error('all_sources');

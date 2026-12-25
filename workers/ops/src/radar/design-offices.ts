@@ -3,8 +3,14 @@
 //
 // Rules
 //   - At most SEARCHES pages a run, each one credit, within the caps of agent.enrichment. A run takes the countries in turn and goes on where
-//     the last one stopped: `file` holds the countries and sizes asked for and the number of the next page. When one round over
-//     all countries brings nothing more, or countries or sizes change, it starts again.
+//     the last one stopped: `file` holds what was asked for (industry, countries, sizes), the number of the next page, how many
+//     pages in a row were empty, and the first day of the next round.
+//   - No search while ENOUGH offices of an earlier one still wait for their look-up: a run finds up to 75 and picks five.
+//   - When every page was read, the next round starts ROUND_DAYS later: the same list again would bring nobody new. Another
+//     country, size or industry starts at once.
+//   - The search is a step of its own (`prepare`), and its result holds the cleaned offices: when writing them fails, only the
+//     writing is repeated, not the paid search.
+//   - An office stays an office: it waits as long as it takes (`lasting` in sources.ts).
 //   - Without a key, or while the look-up is off, paused or used up: no company, and the run says why (`state`). That is no fault.
 //   - Name and website only. No person: a name that can be a person's is dropped and counted (rules.ts).
 //   - "Consult", "conseil" and "services" stand in the names of offices, so they do not make a trader here. An office that also
@@ -21,28 +27,33 @@ import type { RadarRow } from './store';
 export const OFFICE_INDUSTRIES = ['mechanical or industrial engineering'] as const;
 export const SEARCHES = 3;
 export const PER_PAGE = 25;
+/** As many as one run can look up (LOOKUPS in workflows/lead-radar.ts). */
+export const ENOUGH = 15;
+export const ROUND_DAYS = 90;
+const DAY_MS = 86_400_000;
 const PAGE_MAX = 500;
 
 /** Words that make a name an office and no person or trader. */
 const OFFICE_WORD = /(?<!\p{L})(?:bureaux?\s+d['’]?\s?[eé]tudes?|design|engineers|consult(?:ing|ants?|ancy|eurs?)?|conseils?|services?|konstruktion\p{L}*|konstruktör\p{L}*|suunnittelu\p{L}*|insinööri\p{L}*|\p{L}*(?:suunnittelu|konsult\p{L}*)|ing[eé]nieurs?)(?!\p{L})/giu;
 
-export async function findDesignOffices(_fetch: typeof fetch, o: SourceInput): Promise<FoundBatch> {
+/** The paid part, for the step before the import. */
+export async function searchDesignOffices(_fetch: typeof fetch, o: SourceInput): Promise<FoundBatch> {
   const batch: FoundBatch & { finds: Find[] } = { finds: [], entries: 0, without_company: 0, persons: 0, more: false };
-  const { search, employees } = o;
-  if (!search || !employees || o.countries.length === 0) return { ...batch, state: 'off' };
+  const { search, employees, waiting } = o;
+  if (!search || !employees || !waiting || o.countries.length === 0) return { ...batch, state: 'off' };
   const countries = [...o.countries].sort();
-  const what = `${countries.join(',')} ${employees.min}-${employees.max}`;
-  const [seenWhat, at, empty] = (o.seen ?? '').split('|');
+  const what = `${OFFICE_INDUSTRIES.join(',')} ${countries.join(',')} ${employees.min}-${employees.max}`;
+  const [seenWhat, at, empty, rest] = (o.seen ?? '').split('|');
   let next = seenWhat === what && /^\d{1,6}$/.test(at ?? '') ? Number(at) : 0;
   let nothing = next > 0 && /^\d{1,3}$/.test(empty ?? '') ? Number(empty) : 0;
+  const today = o.now.toISOString().slice(0, 10);
+  let again = seenWhat === what && /^\d{4}-\d{2}-\d{2}$/.test(rest ?? '') && rest > today ? rest : '';
+  const file = () => `${what}|${next}|${nothing}|${again}`;
+  if (again) return { ...batch, state: 'round_done', file: file() };
+  // Before the first search: an error here costs nothing.
+  if ((await waiting()) >= ENOUGH) return { ...batch, more: true, state: 'enough_waiting', file: file() };
   const known = new Set<string>();
   for (let i = 0; i < SEARCHES; i++) {
-    if (nothing >= countries.length || next >= PAGE_MAX * countries.length) {
-      // Every page was read. The next run starts again; not this one, which would pay for the same page twice.
-      next = 0;
-      nothing = 0;
-      break;
-    }
     const country = countries[next % countries.length];
     const { state, companies } = await search({ country, industries: OFFICE_INDUSTRIES, employees, page: Math.floor(next / countries.length) + 1, per_page: PER_PAGE });
     if (state !== 'ok') {
@@ -73,8 +84,17 @@ export async function findDesignOffices(_fetch: typeof fetch, o: SourceInput): P
         problem: isCompetitor(name) ? 'competitor' : nameProblem(name.replace(OFFICE_WORD, ' ').trim()), name_checked: true,
       });
     }
+    if (nothing >= countries.length || next >= PAGE_MAX * countries.length) {
+      // Every page was read.
+      next = 0;
+      nothing = 0;
+      again = new Date(o.now.getTime() + ROUND_DAYS * DAY_MS).toISOString().slice(0, 10);
+      break;
+    }
   }
-  return { ...batch, more: true, file: `${what}|${next}|${nothing}` };
+  return { ...batch, more: !again, file: file() };
 }
+
+export const foundDesignOffices = async (_fetch: typeof fetch, o: SourceInput): Promise<FoundBatch> => o.prepared as FoundBatch;
 
 export const officeReason = (r: Pick<RadarRow, 'country'>): string => `engineering or design office in ${new Intl.DisplayNames(['en'], { type: 'region' }).of(r.country) ?? r.country}, by its industry`;
