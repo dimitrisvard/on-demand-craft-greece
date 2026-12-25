@@ -44,6 +44,8 @@ export interface CustomerCatalogue {
   order_review: { subject: string; intro: string; rate: string; public: string; once: string };
   order_review_page: { title: string; lead: string; stars: string; button: string; choose: string; thanks: string; public: string; low: string; comment: string; comment_button: string; comment_thanks: string; invalid: string };
   order_reorder: { subject: string; intro: string; action: string; changes: string };
+  case_study_mail: { subject: string; intro: string; ask: string; choose: string; action: string; free: string };
+  case_study_page: { title: string; lead: string; choose: string; always: string; name: string; logo: string; photos: string; quantity: string; lead_time: string; files: string; yes: string; no: string; agreed_title: string; agreed: string; received: string; add_photos: string; withdraw_info: string; withdraw: string; declined_title: string; declined: string; withdrawn_title: string; withdrawn: string; bad_photo: string; rights_missing: string; too_many: string; invalid_title: string; invalid: string; retry: string };
   outreach: { hello: string; subject: string; who: string; source: string; follow_up: string; /** Reason of the radar (WP 10.2). */ won_contract: string };
 }
 

@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0359_directory_listings+2f118d6eed11',
+  version: '0351_case_studies+114244e8b2a8',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -398,6 +398,80 @@ export const SCHEMA: SchemaMeta = {
         { name: 'category', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'sort_order', kind: 'int', pgType: 'integer', nullable: true, default: { kind: 'literal', sql: '0', json: 0 } },
         { name: 'is_active', kind: 'bool', pgType: 'boolean', nullable: true, default: { kind: 'literal', sql: '1', json: true } },
+      ],
+    },
+    case_studies: {
+      name: 'case_studies', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['order_id']],
+      foreignKeys: [
+        { name: 'case_studies_order_id_fkey', columns: ['order_id'], refTable: 'orders', refColumns: ['id'], onDelete: 'SET NULL' },
+        { name: 'case_studies_text_version_fkey', columns: ['text_version'], refTable: 'case_study_texts', refColumns: ['id'], onDelete: 'NO ACTION' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'order_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'status', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'reason', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'email', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'customer_name', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'en\'', json: 'en' } },
+        { name: 'text_version', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'request_draft_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'provider_ref', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'asked_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'answered_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'allow_name', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'allow_logo', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'allow_photos', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'allow_quantity', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'allow_lead_time', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'without_photos', kind: 'bool', pgType: 'boolean', nullable: false, default: { kind: 'literal', sql: '0', json: false } },
+        { name: 'draft_no', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '1', json: 1 } },
+        { name: 'study_draft_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'translation_id', kind: 'uuid', pgType: 'uuid', nullable: true, default: null },
+        { name: 'published_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'withdrawn_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    case_study_photos: {
+      name: 'case_study_photos', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['file_key']],
+      foreignKeys: [
+        { name: 'case_study_photos_case_study_id_fkey', columns: ['case_study_id'], refTable: 'case_studies', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'case_study_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'file_key', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'content_type', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'size', kind: 'int', pgType: 'integer', nullable: false, default: null },
+        { name: 'rights_version', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'deleted_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    case_study_texts: {
+      name: 'case_study_texts', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'text_id', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'title', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'body', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'accept_label', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'rights_label', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'approved_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     catalog_materials: {
@@ -2980,6 +3054,17 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   capabilities_registry: [
     { name: 'capabilities_registry_pkey', columns: ['key'], primary: true, where: null, expression: false },
+  ],
+  case_studies: [
+    { name: 'case_studies_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'case_studies_order_key', columns: ['order_id'], primary: false, where: null, expression: false },
+  ],
+  case_study_photos: [
+    { name: 'case_study_photos_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'case_study_photos_file_key_key', columns: ['file_key'], primary: false, where: null, expression: false },
+  ],
+  case_study_texts: [
+    { name: 'case_study_texts_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
   catalog_materials: [
     { name: 'catalog_materials_pkey', columns: ['id'], primary: true, where: null, expression: false },

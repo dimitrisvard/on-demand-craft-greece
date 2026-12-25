@@ -293,6 +293,12 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
      material and the setup cost per order, the same for each surface finish, and a minimum order value if there is one. Visitors can see
      these rates, so send round figures, not your internal ones. The page says that the range is not an offer.
      For 42CrMo4 visitors enter the weight of the raw piece, because its density is not confirmed; a rate for it works like the others.
+- **C27 Case studies** (switched off):
+  1. Read `docs/roadmap/drafts/case-study-consent.md`, have a lawyer check it, fill the open points and send the approved text back. It is then stored under an id.
+  2. Settings → Automation flags → content → **Case studies**: enter the days after the delivery and the id of the text, then switch it on.
+  3. First card: may we ask this customer? Say no when there was a complaint or a return that only you know about. Second card: read the article before you publish it.
+  4. A customer answers by mail instead of the link: order page, block **Case study**, **Record an answer**. Tick only what he named himself.
+  5. A customer changes his mind: the same block, **Withdraw consent**. Article and photos go offline in all languages.
 - **C27 Drafts to new companies:** the system writes drafts into your Gmail; only you send them.
   1. Read `docs/roadmap/drafts/outreach.md`: cold mail rules differ per country, and in Germany a company must generally agree first. Have the
      privacy note checked and put on the website.

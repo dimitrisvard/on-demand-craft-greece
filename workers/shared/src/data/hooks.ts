@@ -400,9 +400,9 @@ export const RFQ_DRAFT_SWEEP: Readonly<SqlStatement> = Object.freeze({
   params: [],
 });
 
-/** Removes the drafted texts about orders (roadmap WP 4.4) that no longer exist; meta.order_id names the order. */
+/** Removes the drafted texts about orders (roadmap WP 4.4 and 7.4) that no longer exist; meta.order_id names the order. */
 export const ORDER_DRAFT_SWEEP: Readonly<SqlStatement> = Object.freeze({
-  sql: 'DELETE FROM "drafts" WHERE "channel" IN (\'order_update\', \'review_request\') AND json_extract("meta", \'$.order_id\') IS NOT NULL'
+  sql: 'DELETE FROM "drafts" WHERE "channel" IN (\'order_update\', \'review_request\', \'case_study_request\', \'case_study\') AND json_extract("meta", \'$.order_id\') IS NOT NULL'
     + ' AND NOT EXISTS (SELECT 1 FROM "orders" o WHERE o."id" = json_extract("drafts"."meta", \'$.order_id\'))',
   params: [],
 });
@@ -429,6 +429,8 @@ export const HOOKS: Readonly<Record<string, TableHooks>> = Object.freeze({
   // Roadmap WP 2.5: what was accepted, and the wordings, can always be read again.
   nda_texts: { deny: { delete: '42501', truncate: '42501' } },
   nda_acceptances: { deny: { delete: '42501', truncate: '42501' } },
+  // Roadmap WP 7.4: the wording a customer agreed to.
+  case_study_texts: { deny: { delete: '42501', truncate: '42501' } },
   customers: customersHooks,
   feature_flags: featureFlagsHooks,
   marketing_events: marketingEventsHooks,
@@ -459,6 +461,7 @@ export const IMMUTABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = Ob
   // Append-only tables (roadmap WP 1.1): no column of a stored row ever changes.
   consents: Object.freeze(['id', 'email', 'purpose', 'granted', 'source', 'text_version', 'ip_country', 'created_at']),
   nda_texts: Object.freeze(['id', 'text_id', 'language', 'title', 'body', 'accept_label', 'approved_at', 'created_at']),
+  case_study_texts: Object.freeze(['id', 'text_id', 'language', 'title', 'body', 'accept_label', 'rights_label', 'approved_at', 'created_at']),
   nda_acceptances: Object.freeze(['id', 'consent_id', 'text_version', 'name', 'company', 'email', 'ip_country', 'accepted_at']),
   business_events: Object.freeze(['id', 'type', 'subject_type', 'subject_id', 'event_key', 'payload', 'created_at']),
 });

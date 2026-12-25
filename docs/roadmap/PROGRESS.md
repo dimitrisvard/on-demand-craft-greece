@@ -40,6 +40,7 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 34 | WP 7.3 Article-to-social drafts | done, needs owner test | 25 Dec, ops `7bfb4726` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
+| 35 | WP 7.4 Case studies | done, needs an approved consent text and owner test | |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
@@ -362,6 +363,14 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - A section of the weekly report that only appears with data: `sectionsOf()` in `digest/render.ts`. D1 takes at most five SELECTs in one UNION.
 - `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
 
+- **Case studies (WP 7.4):** `workers/ops/src/case-studies/`. `askedRecently(db, email, now)` (`eligible.ts`) tells whether an address was asked
+  within a day: every other mail that asks a customer for something should check it. An approved text = rows in `case_study_texts` through a data
+  migration (`docs/roadmap/drafts/case-study-consent.md`). A photo of a customer: `storeChecked()` in `workers/shared/src/storage/checked-upload.ts` (both Workers).
+- **Take a case study offline (staff):** the order page in the dashboard, block "Case study", **Withdraw consent**. One action, also while the
+  switch is off: a `consents` row with `granted: false`, every study of this address, the article in all languages back to draft, photo files
+  deleted, caches and sitemap renewed. The next run of the dispatcher repairs an interrupted one and a translation that arrives later. The customer has the
+  same button on his answer page. Browsers may keep a photo for up to one hour.
+
 - **First mail to a company that does not know us** (WP 6.2; WP 10.2 must use the same): `reserveFirstDraft(db, row, { max, now })` in
   `workers/ops/src/outreach/limit.ts` is the one daily limit for all sources (10, in code) and the claim of the company. Before it
   `loadSuppression(db)` and `blocks(s, company)` (`outreach/suppression.ts`), read again right before the draft. Countries:
@@ -405,6 +414,8 @@ What visitors can see without a switch; newest last.
   before while the flag is off. Pictures on the partner cost page (itself behind a flag) are always sent without hidden data.
 - WP 2.4: a quote page in the portal shows the date and validity printed on the PDF (`offer_date`); quotes sent before keep
   their date. The page has a choice only for a quote that was approved with one.
+- WP 7.4: new addresses `/api/case-study/<signed link>`. They work only for links in a mail that goes out with `agent.case_studies` on;
+  anything else answers 404 with a short page. `/case-study-photos/<id>` answers a photo of a published study only, everything else as before.
 - WP 4.5: a request copied in the portal no longer takes the line "Minimum order surcharge" of the old quote along.
 - WP 6.2: a campaign or its follow-up that goes out through Resend (no Gmail account chosen, or a Resend account) reaches only subscribers
   whose newest row in `consents` says yes to marketing e-mail. The others are skipped (`no_consent` in the figures of the campaign).
@@ -649,6 +660,31 @@ What holds only together:
 - **Not checked:** a real draft in Gmail, the link to a draft (`#drafts/<id>`, not documented by Google), real websites, real model texts, the
   sentences by native speakers. Five of the eight consent countries were read only in summaries, which is why they are left out.
 - **Owner:** C27 and C28 in `docs/rebuild/OWNER-TASKS.md`; privacy note in `docs/roadmap/drafts/outreach.md`.
+
+### WP 7.4 Case studies
+
+- **Who:** `value.days` after the delivery (looked at for 45 days), once per order, at most 5 open cards. Never: cancelled, NDA with the request, three stars or fewer,
+  a mail that came back or was reported, objection or unsubscribed, asked before without a yes. A mail of the customer nobody has dealt with: the question waits.
+  There is no table of complaints or returns, so the card names mails since the delivery and staff can press "Do not ask this customer".
+- **Rating first:** the request for a rating (WP 7.5) always goes first; the question waits until it is sent for a day, skipped or refused. Both
+  sides check again at the moment of sending, by address, so two orders of one customer do not collide either.
+- **Card 1** sends the mail in the customer's language (existing draft and sender path). Its link opens an answer page: no login, `noindex`, signed for this one study, 90 days for the yes,
+  no end for taking it back; opening writes nothing. Ticks: name, logo, photos, quantity, time to delivery; none = anonymous.
+- **Consent:** purpose `case_study`, version with language, scope in `source` (`case_study_page:name.photos`). A mail in free text changes nothing: a person
+  records it on the order page (`case_study_staff:...`). The system places no logo, it only stores the permission.
+- **Photos:** two at most, 8 MB each, checked and without metadata, private until the study is published.
+- **Draft:** the model sees fixed words for material, process and (if allowed) quantity, in `<order_facts>`; never the name or the time. Code writes the list of
+  facts. Names, prices, other numbers, quotations, links and unconfirmed claims are refused, also in your edit. No photos: "Draft without photos" on the order page.
+- **Card 2** publishes `/en/blog/case-study-...` and queues the 13 translations; consent, NDA and order are read again before.
+- **Taking back:** all studies of the address are marked in one write, then taken offline one by one. The dispatcher repeats what was interrupted (one of several
+  studies, an erased order, a cache that was not emptied) and removes photos and translations that arrive within 14 days afterwards.
+- **Flag:** `agent.case_studies` off, no value, cap 5 USD a month; it refuses without days and a stored English text. The weekly report lists its cost and open cards like the others.
+- **Migrations:** two (three tables; the flag row). **Deploy:** pending; microns-ops first, then the site.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, functions, hooks and senders; policy matrix.
+- **Checked:** the whole way over the real schema with a stubbed model and mailer; in Chromium at 390 px the answer pages in 13 languages (Norwegian not) with the draft text and a posted form
+  against a local stand-in server, and the order block with stubbed answers (`screenshots/wp-7-4-answer-page-390.png`, `wp-7-4-order-panel-390.png`).
+- **Not checked:** a real mail, a real model text, a published study in a browser, translations by native speakers. **Owner:** C27.
+
 ### WP 10.4 landed after WP 6.1 and WP 3.3
 
 What holds only together:

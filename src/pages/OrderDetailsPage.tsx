@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
 import OrderUpdatesPanel from '@/components/shared/OrderUpdatesPanel';
+import CaseStudyPanel from '@/components/shared/CaseStudyPanel';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import jsPDF from 'jspdf';
@@ -1837,6 +1838,9 @@ export default function OrderDetailsPage() {
             productionStatus={order.production_status}
             onProductionStatus={(s) => setOrder(prev => prev ? { ...prev, production_status: s as Order['production_status'] } : null)}
           />
+
+          {/* Staff only; renders nothing while agent.case_studies is off and nothing was asked */}
+          {user?.role !== 'partner_seller' && <CaseStudyPanel orderId={order.id} />}
 
           {/* Customer Information */}
           {user?.role !== 'partner_seller' && (

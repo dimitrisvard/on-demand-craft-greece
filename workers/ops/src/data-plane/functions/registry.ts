@@ -11,6 +11,7 @@
 import type { DataEngine } from '../../../../shared/src/data/engine';
 import type { AuthContext, DataPrincipal, SessionChecker, SqlDriver } from '../../../../shared/src/data/types';
 import type { DataPlaneEnv } from '../env';
+import { caseStudy } from './case-study';
 import { extractFlatPattern, generateManufacturingPdf } from './cad';
 import { sendCampaign } from './campaign';
 import { hnCollector, redditCollector } from './collectors';
@@ -49,8 +50,9 @@ export type FnHandler = (request: Request, rest: string, fc: FnContext) => Promi
 
 /** The 17 routed names of §4.11, plus save-article (SEO work order 2026-12-15) and order-updates and
  * order-review (roadmap WP 4.4 and 7.5; 404 like an unknown name while agent.order_updates is off, except that
- * order-updates tells signed-in staff and partners that it is off); the 17 dropped names answer 404. */
+ * order-updates tells signed-in staff and partners that it is off) and case-study (roadmap WP 7.4, staff only); the 17 dropped names answer 404. */
 export const FUNCTIONS: Readonly<Record<string, FnHandler>> = Object.freeze({
+  'case-study': caseStudy,
   'create-partner-auth-user': createPartnerAuthUser,
   'extract-flat-pattern': extractFlatPattern,
   'fix-article-links': fixArticleLinks,

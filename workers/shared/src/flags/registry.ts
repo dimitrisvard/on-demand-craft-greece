@@ -212,6 +212,28 @@ export const FLAG_REGISTRY = {
       { field: 'reorder_after_months', label: 'Remind of an order after this many months', type: 'number', min: 1, max: 36, help: 'The reminder is only prepared for now; it is sent once the reorder page exists.' },
     ],
   },
+  'agent.case_studies': {
+    group: 'content',
+    label: 'Case studies',
+    summary: 'Some days after a delivery it asks you whether to ask the customer for a case study; with his written yes and his photos it drafts the article, which you publish or not.',
+    edit: true,
+    needs: [
+      AI_ACCESS,
+      { kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the service that sends your e-mails.' },
+      { kind: 'env', names: ['AGENT_APPROVAL_SECRET'], first: 'Set the secret that protects the answer links (AGENT_APPROVAL_SECRET).' },
+      { kind: 'env', names: ['PRIVATE_FILES'], first: 'Connect the private file storage.' },
+      { kind: 'value', field: 'days', first: 'Enter after how many days the customer may be asked.' },
+      { kind: 'value', field: 'text_id', first: 'Approve the consent text for case studies and enter its id.' },
+      // The same form as CASE_STUDY_TEXT_ID_RE (business/case-studies.ts).
+      { kind: 'value_format', field: 'text_id', pattern: /^[a-z0-9][a-z0-9_-]{0,55}$/, first: 'The id may have only small letters, digits, _ and - (for example case_study_v1). Ask for the text to be stored under such an id.' },
+      { kind: 'value_row', field: 'text_id', table: 'case_study_texts', column: 'text_id', where: { language: 'en' }, first: 'The approved consent text with this id is not stored yet.' },
+    ],
+    settings: [
+      { field: 'days', label: 'Ask this many days after the delivery', type: 'number', min: 2, max: 180, help: 'The request for a rating always goes first; the two never go out on the same day.' },
+      { field: 'text_id', label: 'Id of the approved consent text', type: 'text', help: 'You get the id when your approved text has been stored, for example case_study_v1. A new wording gets a new id; earlier answers keep their text.' },
+    ],
+    cost: { agents: ['case_studies'], default_cap_cents: 500 },
+  },
   'agent.growth.reddit': {
     group: 'leads',
     label: 'Watch Reddit',
