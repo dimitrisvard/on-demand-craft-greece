@@ -45,13 +45,13 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 | 37 | WP 10.4 Fifteen more calculators, materials table, price range | done, needs owner test | 25 Dec, ops `b8ec0056` |
 | 38 | WP 10.5 Bend data for CAD programs | done, waits for the workshop's values (C38) | 25 Dec, ops `c31df534` |
-| 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | |
+| 39 | WP 10.6 Fusion add-in "Get a quote from Microns Hub" | needs owner test (C44, `FUSION-TEST.md`) | 25 Dec, ops `66eba98c` |
 | 40 | WP 10.7 "Part no longer available?" page | done, switched off; needs owner test | 25 Dec, ops `59f5fe6b` |
 | 41 | WP 9.4 Share a quote, target price | done, switched off; needs owner test (C45) | |
 | 42 | WP 8.1 Customer area | done, needs owner test | 25 Dec, ops `c67e7c5c` |
 | 43 | WP 8.2 Purchase order and VAT check | done, switched off; needs owner and accountant (C40) | 25 Dec, ops `c67e7c5c` |
 | 45 | WP 9.1 WhatsApp link | done, switched off; needs the number and owner test | |
-| 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | |
+| 46 | WP 9.2 Quote tool for AI assistants | done, switched off; needs the privacy text and a test with a real assistant (C43) | 25 Dec, ops `66eba98c` |
 | 47 | WP 9.3 AI-visibility tracker | done, switched off; needs a first real run | |
 | 48 | WP 9.5 Supplier enquiry form | done, switched off; needs the privacy text and owner test (C49) | |
 | 49 | WP 5.1 Phone agent | done, switched off; needs an account, a number and test calls | 25 Dec, ops `0a3d65fd` |
@@ -695,7 +695,7 @@ What holds only together:
 - **A reorder** of an order that began with an assistant is an ordinary request of a signed-in customer: we have answered the address by then, and the mark of the first text is not copied.
 - **Memory for uploads:** one copy of the code, `workers/shared/src/storage/picture-memory.ts`. The half for unchecked callers (10.6) counts within the budget of microns-site, which
   2.6, 10.1 and the photos of 10.7 share; microns-ops (7.4, 8.2) has a budget of its own.
-- **Owner steps** are C43 (9.2) and C44 (10.6). **Migrations** follow those of WP 10.7: 0381 to 0384. **Deploy:** pending; ops first, then site.
+- **Owner steps** are C43 (9.2) and C44 (10.6). **Migrations** follow those of WP 10.7: 0381 to 0384. **Deploy:** 25 Dec, ops `66eba98c`, site `a193cb0b-4f86-44b4-8098-c3157c8b1bd9`; ops first, then site.
 
 ### WP 9.2 Quote tool for AI assistants
 
@@ -712,7 +712,7 @@ What holds only together:
   network. No limit per address: its refusal would show that the address was used. The same request within 7 days gets the same number (linked in the batch that stores it). A hidden field is
   no trap here (a model reads the schema): unknown fields, placeholder and throw-away addresses, markup and filler text are refused instead.
 - **Notices:** a mail for each request, Telegram for the first three a day and for any whose mail failed, one message a day per reached limit. The request list shows "AI assistant" as source; the weekly report needs no line (no agent run of its own).
-- **Flag:** `site.ai_quote_tool`, off, `max_per_day` 20. **Migrations:** two, table `assistant_requests` (hashes only, 30 days) and the flag row. **Deploy:** pending; ops first, then site.
+- **Flag:** `site.ai_quote_tool`, off, `max_per_day` 20. **Migrations:** two, table `assistant_requests` (hashes only, 30 days) and the flag row. **Deploy:** 25 Dec, ops `66eba98c`, site `a193cb0b-4f86-44b4-8098-c3157c8b1bd9`; ops first, then site.
 - **Drafts:** `drafts/marketplace/ai-quote-tool-manifest.json`, `ai-quote-tool-publisher-declaration.md`, `drafts/privacy-ai-quote-tool.md`. Nothing submitted. **Owner:** C43.
 - **Read on 25 Dec 2026:** modelcontextprotocol.io/specification/2026-07-28: basic/transports/streamable-http, basic/versioning, server/discover, server/tools.
 - **Checked:** both official client packages (already dependencies) against site, ops and the migrated database; all tests of microns-site; tests of the lists, data plane, mails, staff MCP; types.
@@ -747,7 +747,7 @@ What holds only together:
   after a reload, second browser refused, request sent with both files, flag off (`screenshots/wp-10-6-*.png`). File storage, mail and limits were stand-ins.
 - **Not checked:** the 13 translations by native speakers.
 - **Tests changed on purpose:** counts of tables, flags, server functions and revisions.
-- **Flag:** `site.addin_handover` off. **Migrations:** two (table, flag row). **Deploy:** pending; ops first, then site. **Owner:** C44. Drafts: `drafts/marketplace/`.
+- **Flag:** `site.addin_handover` off. **Migrations:** two (table, flag row). **Deploy:** 25 Dec, ops `66eba98c`, site `a193cb0b-4f86-44b4-8098-c3157c8b1bd9`; ops first, then site. **Owner:** C44. Drafts: `drafts/marketplace/`.
   The Monday report needs no new list: the package makes no AI runs; its requests carry their source.
 
 ### WP 10.3 and WP 10.7 landed after WP 8.1 and WP 8.2
