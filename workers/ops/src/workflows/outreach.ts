@@ -16,7 +16,9 @@
 //   - Nothing on this channel is sent, by anybody but the owner (PLAN section 2, rules 5 and 6; outreach/mailbox.ts).
 //   - A refusal is a result, not an error: no step is repeated for it, the run closes 'skipped' with output.state, and the
 //     owner is told once, when the state is new. 'google_unavailable' passes by itself and is not reported.
-//   - Step results and agent_runs.output hold ids, domains, codes and counts; no address and no text.
+//   - Step results and agent_runs.output hold ids, codes and counts: no company, domain, address, name or text, the owner's own
+//     included (PLAN rule 12). Each step reads the companies again by their ids, and the sender from the switch. A run that
+//     an older version began may hold results with more fields; they are not read, and its `sender` and `mailbox` count as set.
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
@@ -30,14 +32,14 @@ import { DbError } from '../db/postgrest';
 import { lookupCompany } from '../enrichment/companies';
 import { LOG_PREFIX, type OpsEnv, type OutreachParams } from '../env';
 import { notifyText } from '../notify/index';
-import { checkCandidates, storedCandidates, type Checked } from '../outreach/candidates';
+import { checkCandidates, readCandidates, refsOf, storedCandidates, type CandidateRef, type Checked } from '../outreach/candidates';
 import { allowedCountries } from '../outreach/countries';
 import { DAILY_HARD_LIMIT, dailyLimit, firstDraftsToday } from '../outreach/limit';
 import { openMailbox, type MailboxState } from '../outreach/mailbox';
-import { OPENING_PROMPT } from '../outreach/text';
+import { OPENING_PROMPT, type Sender } from '../outreach/text';
 import { closeLeftovers, draftFirstMail, dueProspects, followUp, type FirstResult, type FollowOutcome } from '../outreach/write';
 import { RADAR_FLAG, radarSources } from '../radar/settings';
-import { radarCandidates } from '../radar/store';
+import { radarCandidates, radarDomains } from '../radar/store';
 import { makePorts, type Ports } from '../ports/index';
 import { makeP5Ports, type P5Ports } from '../ports/p5';
 import { scraperDeps, type ScraperDeps } from '../scrapers/context';
@@ -136,7 +138,7 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
   const first: Record<string, number> = {};
   const count = (into: Record<string, number>, key: string) => { into[key] = (into[key] ?? 0) + 1; };
 
-  const refused = async (s: Settings, state: OutreachState): Promise<OutreachResult> => {
+  const refused = async (s: Pick<Settings, 'shadow' | 'excluded'>, state: OutreachState): Promise<OutreachResult> => {
     const isNew = await run('last-state', DB, async () => {
       const [last] = await db.select<{ output: { state?: unknown } | null }>('agent_runs', {
         columns: 'output', filters: [['agent', 'eq', OUTREACH_AGENT], ['status', 'in', ['succeeded', 'skipped']]], order: [{ column: 'started_at', ascending: false }], limit: 1,
@@ -153,7 +155,10 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
   };
 
   try {
-    const s = await run('settings', DB, async () => outreachSettings(await readFlag(env, OUTREACH_FLAG, tenant)));
+    const s = await run('settings', DB, async () => {
+      const v = outreachSettings(await readFlag(env, OUTREACH_FLAG, tenant));
+      return { ...v, sender: v.sender !== '', mailbox: v.mailbox !== '' };
+    });
     if (!s.enabled) {
       await run('close-run', DB, () => closeRun(db, runId, { status: 'skipped', output: { reason: 'flag_off', date: p.date } }, acc));
       return { outcome: 'flag_off', run_id: runId };
@@ -170,18 +175,17 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
     if (!s.sender) return await refused(s, 'no_sender');
     if (!s.privacy_published) return await refused(s, 'no_privacy_note');
     if (!s.mailbox) return await refused(s, 'no_mailbox');
-    const box = () => openMailbox(env, ports, { address: s.mailbox }, d.fetch);
     const connected = await run('mailbox', DB, async () => {
-      const m = await box();
+      const m = await openMailbox(env, ports, { address: outreachSettings(await readFlag(env, OUTREACH_FLAG, tenant)).mailbox }, d.fetch);
       return typeof m === 'string' ? { state: m, id: '' } : { state: 'ok' as const, id: m.account_id };
     });
     if (connected.state !== 'ok') return await refused(s, connected.state);
 
-    const sender = { name: s.sender, site_origin: env.SITE_ORIGIN };
-    const live = async (): Promise<'on' | 'switched_off' | typeof MONTHLY_CAP> => {
+    const live = async (): Promise<{ on: 'on' | 'switched_off' | typeof MONTHLY_CAP; sender: Sender }> => {
       const flag = await readFlag(env, OUTREACH_FLAG, tenant);
-      if (!flag.enabled || flag.mode === 'shadow') return 'switched_off';
-      return (await monthlyCapReached(env, ports, OUTREACH_FLAG, flag)) ? MONTHLY_CAP : 'on';
+      const sender = { name: outreachSettings(flag).sender, site_origin: env.SITE_ORIGIN };
+      if (!flag.enabled || flag.mode === 'shadow' || !sender.name) return { on: 'switched_off', sender };
+      return { on: (await monthlyCapReached(env, ports, OUTREACH_FLAG, flag)) ? MONTHLY_CAP : 'on', sender };
     };
 
     // ----- seven days later -----
@@ -194,7 +198,8 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
     for (let i = 0; i < due.length && !stop; i++) {
       const r: FollowOutcome | 'switched_off' = await run(`follow-${i}`, WORK, async () => {
         // No model writes here, so the monthly cap does not count.
-        if ((await live()) === 'switched_off') return 'switched_off' as const;
+        const { on, sender } = await live();
+        if (on === 'switched_off') return 'switched_off' as const;
         return followUp({ env, ports, sender, run_id: runId }, due[i], { countries: s.countries, mailbox_id: connected.id, open: (id) => openMailbox(env, ports, { id }, d.fetch) });
       });
       count(follow, r);
@@ -206,7 +211,7 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
 
     // ----- new companies -----
     const room = stop ? 0 : await run('room', DB, async () => Math.max(0, s.max_per_day - (await firstDraftsToday(db, ports.clock.now()))));
-    let checked: Checked = { list: [], lookups: 0, provider: 'not_needed' };
+    let checked: Omit<Checked, 'list'> & { list: CandidateRef[] } = { list: [], lookups: 0, provider: 'not_needed' };
     let inCountries = 0;
     let fromRadar = 0;
     if (room > 0) {
@@ -215,21 +220,24 @@ export async function runOutreach(p: OutreachParams, instanceId: string, d: Outr
         const s1 = await storedCandidates(db, limits, now);
         const radar = await radarCandidates(db, { sources: radarSources(await readFlag(env, RADAR_FLAG, tenant)), limits, now });
         const picked = new Set(radar.flatMap((c) => [c.domain, c.lead_id]));
-        return { ...s1, list: [...radar, ...s1.list.filter((c) => !picked.has(c.domain) && !picked.has(c.lead_id))], radar: radar.length };
+        return { list: refsOf([...radar, ...s1.list.filter((c) => !picked.has(c.domain) && !picked.has(c.lead_id))]), in_countries: s1.in_countries, radar: radar.length };
       });
       fromRadar = stored.radar;
       inCountries = stored.in_countries;
-      checked = await run('check', WORK, () => checkCandidates(stored, limits, {
-        wanted: room * TRIES_PER_DRAFT, max_lookups: s.max_lookups, lookup: (domain) => lookupCompany(env, { db, fetch: d.fetch, now: () => ports.clock.now() }, { domain, purpose: 'prospecting' }),
-      }));
+      checked = await run('check', WORK, async () => {
+        const r = await checkCandidates(await readCandidates(db, stored.list, await radarDomains(db, stored.list)), limits, {
+          wanted: room * TRIES_PER_DRAFT, max_lookups: s.max_lookups, lookup: (domain) => lookupCompany(env, { db, fetch: d.fetch, now: () => ports.clock.now() }, { domain, purpose: 'prospecting' }),
+        });
+        return { ...r, list: refsOf(r.list) };
+      });
     }
     for (let i = 0; i < checked.list.length && !stop && (first.drafted ?? 0) < room; i++) {
       let r: FirstResult | { outcome: 'switched_off' | typeof MONTHLY_CAP; usage: [] };
       try {
         r = await run(`draft-${i}`, WORK, async () => {
-          const on = await live();
+          const { on, sender } = await live();
           if (on !== 'on') return { outcome: on, usage: [] as [] };
-          const mailbox = await box();
+          const mailbox = await openMailbox(env, ports, { id: connected.id }, d.fetch);
           if (typeof mailbox === 'string') return { outcome: mailbox, usage: [] };
           return draftFirstMail(
             { env, ports, mailbox, sender, run_id: runId, max_per_day: s.max_per_day, scraper: d.scraper ?? scraperDeps(env, { db, browser: null }) },

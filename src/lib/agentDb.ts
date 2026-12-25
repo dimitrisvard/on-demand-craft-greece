@@ -242,8 +242,8 @@ export function createAgentQueries(client: SupabaseClient = agentDb): AgentQueri
     },
 
     async rfqSuggestion(rfqId) {
-      const answer = await client.from('agent_runs').select('output').eq('agent', 'rfq_suggest').eq('idempotency_key', rfqId).eq('status', 'succeeded').maybeSingle();
-      const s = (oneOf(answer as Answer<{ output: { suggestion?: RfqSuggestion } | null }>)?.output?.suggestion ?? null) as RfqSuggestion | null;
+      const answer = await client.from('rfq_file_readings').select('reading').eq('rfq_id', rfqId).maybeSingle();
+      const s = oneOf(answer as Answer<{ reading: RfqSuggestion | null }>)?.reading ?? null;
       return s && Array.isArray(s.parts) && Array.isArray(s.open) ? s : null;
     },
 

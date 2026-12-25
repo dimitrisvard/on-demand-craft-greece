@@ -166,7 +166,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
   model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
   No HEIC, no picture above 9.5 MB as base64 or 8,000 px a side. Uploaded sketches and photos (WP 2.6) get their suggestion
-  from the same job, when the request has an open field.
+  from the same job, when the request has an open field. Its result is in `rfq_file_readings` (staff read, 90 days, gone with the
+  request): what a model says about a customer's file goes there or into a table like it, never into `agent_runs.output`.
 - **What is this file, really = `kindOfContent(bytes)`** (`workers/shared/src/storage/pictures.ts`): jpeg, png, webp, heic, pdf,
   step, dxf or null, from the bytes. **A photo without position, device and time = `cleanPicture(bytes)`** (same file): pieces
   to write, content type, size in pixels, or an error; it changes its buffer, so hand it over. Both run in Workers and browser.
@@ -431,6 +432,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   a source that is read in two passes; it waits in `radar_staging`, the step result shows counts only: `radar/staging.ts`), `paid` (it is not repeated when it cannot be kept), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then),
   `lasting` (no occasion, so no 30-day rule; without a draft back to `new`) and `keep(row, industry)`. A search that costs money belongs in `prepare`. `file` and `unchanged` skip a file that was read before. `kind: 'university'` has no headcount check, at most two a week
   and no model in the mail; `event_name` is the project or fair.
+- **Companies in a workflow without their names in a step result:** `refsOf()` for the result, `readCandidates()` (`outreach/candidates.ts`) and `radarDomains()` (`radar/store.ts`) in the step that needs them.
 - **One file out of a large ZIP on another server:** `openZip()` and `readCsv()` (`workers/ops/src/radar/zip-csv.ts`): byte ranges, unpacked and read row by row, with limits
   for bytes, rows and one row. **A list the owner pastes:** `parseExhibitors()` and `batches()` (`workers/shared/src/business/fairs.ts`): text or CSV, formula signs,
   addresses and control signs taken out, parts that fit the site's limit of 64 KB.
@@ -547,6 +549,30 @@ What visitors can see without a switch; newest last.
 - WP 9.5 (staff only): Suppliers has a button "Enquiries from the website"; the list is empty while the form is off.
 
 ## Entries
+
+### WP 11 follow-up: no company or person in a step result, no drawing in a run
+
+- **Changed:** the workflow `outreach` keeps ids, codes and counts in its step results; before, two of them had company domains and trades and one the owner's name and mail address.
+  Every step reads the companies again by id and the sender from the switch. Who is written to, order, limits, look-ups and drafts are the same. No flag, no migration.
+- **A lost result** is not paid or drafted twice: a look-up is answered from `company_profiles`, and a draft step first finds the row its run made, also when the website of the company was changed meanwhile.
+- **A run begun by the version before** goes on: its results have the same fields and more, which nobody reads (test with such results).
+- **Also corrected:** the masked sender (with its domain) stood in `route-read`, `follow-up-decide`, `dedupe-customer` and `decide` of `rfq-intake` and in `reply-check-<n>` of `quote`; it is read when a card or its reminder is made. The cards are the same.
+- **Looked at:** all other workflows and queue jobs that this roadmap run added or changed; the rest hold ids, codes, counts and our own pages, or need a decision of their own:
+  approval cards are kept in `agent_runs.output` because the dashboard reads them there (list below), and older steps still hold names:
+  company or partner in `extract` and `decide` (`rfq-intake`), `load` (`quote`), `load` and `reload-partner` (`post-order`); names of files or parts in `parse-and-store` and `insert-files` (`rfq-intake`)
+  and in `lines`, `price`, `draft-pdf`, `request-approval` and `apply-edits` (`quote`).
+- **The reading of a drawing** (`rfq_suggest`, off) moved from `agent_runs.output` to the new table `rfq_file_readings`: staff read, nobody else, only the server writes.
+  One row per request, a new reading replaces it; deleted with the request and after 90 days. A customer with requests cannot be deleted before them. The run keeps counts.
+  No existing place fitted: `drawing_checks` belongs to a visitor's link and lives one day, `rfqs` is read by its customer and its partner. The request page reads the new
+  table. Readings in old runs are not shown and not copied (the job was never switched on by us); their output is cleared after 90 days as before.
+- **Not paid twice:** the run is marked right before the request to the model leaves (`LlmCall.beforeSend`; an error before that is simply tried again). A retry finds the stored reading and closes the run, or closes it `answer_lost`; only a failure
+  without a known cost (outage, rate limit) is tried again. New: a call that ran into the time limit is not repeated, because it may have been billed (its cost is unknown and not booked).
+- **Model text about a customer's mail or file still in `agent_runs.output`:** approval cards only (`output.card`): the intake card (values read from a mail or its drawing)
+  and the cards of topic drafts (cleaned questions of visitors). The cards of quotes, replies, follow-ups and case studies hold company, masked sender, codes and counts.
+- **Migration:** one table (`rfq_file_readings`). No flag.
+- **Checked:** type checks; tests of outreach, radar, intake, quote, post-order and kernel; the reading through consumer and data plane on the migrated schema (every table,
+  the log and the outgoing messages searched for invented notes; five kinds of reader; deletion; failed writes); one search over all step results and the run for names, domains and addresses. **Not checked:** the deployed Workers.
+- **Deploy:** pending; ops first, then the site.
 
 ### WP 10.8 landed after WP 9.1, WP 9.3 and WP 9.5
 
@@ -1932,7 +1958,7 @@ Both packages change the quote Workflow, so they became one branch. What holds o
   value. Preview only for PDF, PNG and JPEG, with a type set by us. Cards may have 22 lines (were 12).
 - **Suggestion for web requests** (`agent.rfq_suggest`, new, off): material or grade empty or "Not sure", quantity missing, or
   tolerance "as on the drawing", plus a drawing or photo: the files are read once and the request page shows "Suggested from the
-  files". Stored in the run (`agent_runs`, 90 days); the request is never changed. 40 a day, $10 a month. Only parts of the quote
+  files". Stored in the run (`agent_runs`, 90 days; since WP 11 in `rfq_file_readings`); the request is never changed. 40 a day, $10 a month. Only parts of the quote
   form count (`original_values`), not parts typed in by staff. One request per 10-minute tick, and last in its queue batch,
   because `agent-events` also carries the owner's decisions. A run stopped by the switch or the cap is taken up again within 48 h.
 - **Checked:** the recorded samples from mail to card (plain, PDF drawing, photo, Techpilot, spam; all invented, model answers

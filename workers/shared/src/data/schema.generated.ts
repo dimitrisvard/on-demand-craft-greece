@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0392_design_offices+1e1dac10dd79',
+  version: '0394_rfq_file_readings+ec303baa6eb8',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2707,6 +2707,20 @@ export const SCHEMA: SchemaMeta = {
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
       ],
     },
+    rfq_file_readings: {
+      name: 'rfq_file_readings', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['rfq_id'],
+      uniques: [],
+      foreignKeys: [
+        { name: 'rfq_file_readings_rfq_id_fkey', columns: ['rfq_id'], refTable: 'rfqs', refColumns: ['id'], onDelete: 'CASCADE' },
+      ],
+      conflictAliases: {},
+      columns: [
+        { name: 'rfq_id', kind: 'uuid', pgType: 'uuid', nullable: false, default: null },
+        { name: 'reading', kind: 'json', pgType: 'jsonb', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: null },
+      ],
+    },
     rfq_files: {
       name: 'rfq_files', kind: 'table', origin: 'live', hasUpdatedAt: false,
       primaryKey: ['id'],
@@ -3897,6 +3911,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   ],
   rfq_file_hashes: [
     { name: 'rfq_file_hashes_pkey', columns: ['file_id'], primary: true, where: null, expression: false },
+  ],
+  rfq_file_readings: [
+    { name: 'rfq_file_readings_pkey', columns: ['rfq_id'], primary: true, where: null, expression: false },
   ],
   rfq_files: [
     { name: 'rfq_files_pkey', columns: ['id'], primary: true, where: null, expression: false },

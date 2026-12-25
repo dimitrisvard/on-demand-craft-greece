@@ -340,6 +340,10 @@ export const SCENARIOS: readonly Scenario[] = [
   withParents('rfq_target_prices', (t) => {
     for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
   }, () => ({ rfq_id: NDA_RFQ_1, amount: 1, basis: 'piece', created_at: '2026-12-01T00:00:00+00:00' }), () => ({ rfq_id: NDA_RFQ_2, amount: 2, basis: 'total', created_at: '2026-12-01T00:00:00+00:00' }), { amount: 3 }),
+  // What a model read in the files of a web request (roadmap WP 11).
+  withParents('rfq_file_readings', (t) => {
+    for (const id of [NDA_RFQ_1, NDA_RFQ_2]) seedRfq(t, id, {});
+  }, () => ({ rfq_id: NDA_RFQ_1, reading: { v: 1 }, created_at: '2026-12-01T00:00:00+00:00' }), () => ({ rfq_id: NDA_RFQ_2, reading: { v: 1 }, created_at: '2026-12-01T00:00:00+00:00' }), { reading: { v: 2 } }),
   // Lost reasons (roadmap WP 2.3): staff write their own answer only.
   labelled('quote_outcomes', (t) => {
     seedRfq(t, R.MINE, {});

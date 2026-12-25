@@ -62,6 +62,9 @@ export interface LlmCall<S = unknown> {
   schema: JsonSchemaObject;
   maxTokens: number;
   meta: LlmMeta;
+  /** Awaited right before each provider request, once the client is ready: until then nothing can have been billed. What it
+   *  throws is thrown by call(), and the request is not sent. */
+  beforeSend?: () => Promise<void>;
 }
 
 export type LlmContent =
