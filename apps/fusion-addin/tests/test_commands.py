@@ -179,7 +179,7 @@ class Quote(InFusion):
 
     def test_stop_during_an_upload_opens_nothing(self):
         stopped = threading.Event()
-        with mock.patch.object(handover, 'send', lambda files: stopped.wait(5) and TOKEN):
+        with mock.patch.object(handover, 'send', lambda files: stopped.wait(60) and TOKEN):
             self.choose(self.bracket(), OK)
             self.app.pump()
             addin.stop(None)
@@ -190,7 +190,7 @@ class Quote(InFusion):
     def test_an_upload_from_before_the_stop_does_not_end_the_new_one(self):
         old, new = threading.Event(), threading.Event()
         for wait, token in ((old, 'O' * 43), (new, 'N' * 43)):
-            with mock.patch.object(handover, 'send', lambda files, wait=wait, token=token: wait.wait(5) and token):
+            with mock.patch.object(handover, 'send', lambda files, wait=wait, token=token: wait.wait(60) and token):
                 self.choose(self.bracket(), OK)
                 self.app.pump()
             if wait is old:
@@ -208,7 +208,7 @@ class Quote(InFusion):
 
     def test_a_second_part_waits_for_the_first(self):
         first = threading.Event()
-        with mock.patch.object(handover, 'send', lambda files: first.wait(5) and TOKEN):
+        with mock.patch.object(handover, 'send', lambda files: first.wait(60) and TOKEN):
             self.choose(self.bracket(), OK)
             self.app.pump()
             self.choose(self.bracket())

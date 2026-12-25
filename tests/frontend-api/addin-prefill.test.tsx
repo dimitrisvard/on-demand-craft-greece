@@ -23,7 +23,13 @@ const serve = (make: () => Response) => {
   bodies = [];
   stubFetch((call) => { bodies.push([call.url, JSON.parse(String((call as unknown as { body: unknown }).body))]); return make(); });
 };
-const settle = async () => { for (let i = 0; i < 10; i++) await act(async () => { await new Promise((r) => setTimeout(r, 5)); }); };
+/** Until the files are there or refused, then ten more turns: no fixed time, a slow machine needs more turns than a fast one. */
+const settle = async () => {
+  for (let quiet = 0, turns = 0; quiet < 10 && turns < 2000; turns++) {
+    await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+    quiet = mounted?.container.textContent?.includes('Loading your part') ? 0 : quiet + 1;
+  }
+};
 const Spy = () => {
   const f = useFormikContext<FormValues>();
   parts = f.values.parts;
