@@ -9,8 +9,8 @@
 //     ('enqueued'); the marketing jobs run inline under their run ('created').
 //   - Run keys and instance ids (PHASE5_SPEC §5.2, §5.5): 'growth.reddit:t<N>:<slot>', 'growth.hn:<slot>',
 //     'growth.tenders:<date>' (children ':<CC>' are opened by the consumer), 'growth.xometry:<slot>',
-//     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>', 'marketing.followups:<slot>',
-//     'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
+//     'content-daily-<date>', 'sitemap-<date>', 'site-index-<date>', 'ops-digest-<YYYY>-W<ww>',
+//     'gsc-weekly-<YYYY>-W<ww>', 'marketing.followups:<slot>', 'marketing.warmup:<date>', 'daily_digest:<date>', 'site_repair:<date>',
 //     'translation_check:<date>'. Every run the dispatcher opens has trigger 'cron'.
 //   - Tenders: one PostgREST read of the active connectors; due = last_scan_at null or older than 6 h before the
 //     tick, then filtered by flag value.countries when it is a non-empty list; one 'tender-scheduled' message per
@@ -242,6 +242,11 @@ async function fireWorkflow(t: TickContext, job: JobId, slot: string): Promise<S
       need(env, 'OPS_DIGEST');
       const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
       return createInstance(env.OPS_DIGEST, `ops-digest-${week}`, { iso_week: week, trigger: 'cron' });
+    }
+    case 'gsc-weekly': {
+      need(env, 'GSC_WEEKLY');
+      const week = isoWeekKey(new Date(Date.parse(`${date}T00:00:00Z`)));
+      return createInstance(env.GSC_WEEKLY, `gsc-weekly-${week}`, { iso_week: week, trigger: 'cron' });
     }
     default:
       throw new ScheduleError('no_workflow');

@@ -28,6 +28,7 @@ export type JobId =
   | 'site-index'
   | 'retranslate'
   | 'ops-digest'
+  | 'gsc-weekly'
   | 'daily-digest'
   | 'site-repair'
   | 'translation-check'
@@ -68,6 +69,8 @@ export const SCHEDULE: readonly ScheduleEntry[] = Object.freeze([
   { job: 'site-index', cron: '40 4 * * *', gate: { flag: 'agent.site_index' }, action: 'workflow' },
   // SEO work order 2026-12-15, Phase 8: article_retranslate_requests into the translations queue (src/content/retranslate.ts).
   { job: 'retranslate', cron: '7,22,37,52 * * * *', gate: { flag: 'agent.content_daily' }, action: 'inline' },
+  // Roadmap WP 7.2: the Search Console report, an hour before the digest.
+  { job: 'gsc-weekly', cron: '30 5 * * 1', gate: { flag: 'agent.gsc_weekly' }, action: 'workflow' },
   { job: 'ops-digest', cron: '30 6 * * 1', gate: { flag: 'agent.ops_digest' }, action: 'workflow' },
   // Roadmap WP 1.4: what did not need a message of its own (src/notify/digest.ts).
   { job: 'daily-digest', cron: '30 16 * * *', gate: { flag: 'agent.daily_digest' }, action: 'inline' },

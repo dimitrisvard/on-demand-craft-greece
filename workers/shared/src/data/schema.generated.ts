@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0334_chat+30f65b5a4bbb',
+  version: '0336_search_console+235ec256f7fa',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -867,6 +867,8 @@ export const SCHEMA: SchemaMeta = {
         { name: 'service_account', kind: 'json', pgType: 'jsonb', nullable: false, default: null },
         { name: 'site_url', kind: 'text', pgType: 'text', nullable: false, default: { kind: 'literal', sql: '\'sc-domain:micronshub.eu\'', json: 'sc-domain:micronshub.eu' } },
         { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'scopes', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'google_email', kind: 'text', pgType: 'text', nullable: true, default: null },
       ],
     },
     gsc_index_log: {
@@ -951,6 +953,42 @@ export const SCHEMA: SchemaMeta = {
         { name: 'service_type', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'priority', kind: 'int', pgType: 'smallint', nullable: false, default: { kind: 'literal', sql: '5', json: 5 } },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    gsc_query_stats: {
+      name: 'gsc_query_stats', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['id'],
+      uniques: [['period_end', 'query', 'page']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'period_start', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'period_end', kind: 'date', pgType: 'date', nullable: false, default: null },
+        { name: 'query', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'page', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'language', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'clicks', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'impressions', kind: 'int', pgType: 'integer', nullable: false, default: { kind: 'literal', sql: '0', json: 0 } },
+        { name: 'position', kind: 'real', pgType: 'numeric', nullable: false, default: null },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    gsc_weekly_reports: {
+      name: 'gsc_weekly_reports', kind: 'table', origin: 'internal', hasUpdatedAt: true,
+      primaryKey: ['id'],
+      uniques: [['iso_week']],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'id', kind: 'uuid', pgType: 'uuid', nullable: false, default: { kind: 'uuid' } },
+        { name: 'iso_week', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'state', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'period_start', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'period_end', kind: 'date', pgType: 'date', nullable: true, default: null },
+        { name: 'summary', kind: 'json', pgType: 'jsonb', nullable: false, default: { kind: 'literal', sql: '\'{}\'', json: {} } },
+        { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+        { name: 'updated_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     impressum_settings: {
@@ -1565,6 +1603,17 @@ export const SCHEMA: SchemaMeta = {
         { name: 'subject_id', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'notice_key', kind: 'text', pgType: 'text', nullable: false, default: null },
         { name: 'created_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
+      ],
+    },
+    oauth_state_uses: {
+      name: 'oauth_state_uses', kind: 'table', origin: 'internal', hasUpdatedAt: false,
+      primaryKey: ['state_sha256'],
+      uniques: [],
+      foreignKeys: [],
+      conflictAliases: {},
+      columns: [
+        { name: 'state_sha256', kind: 'text', pgType: 'text', nullable: false, default: null },
+        { name: 'used_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: false, default: { kind: 'now' } },
       ],
     },
     order_items: {
@@ -2756,6 +2805,14 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
     { name: 'gsc_monitored_urls_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'gsc_monitored_urls_url_key', columns: ['url'], primary: false, where: null, expression: false },
   ],
+  gsc_query_stats: [
+    { name: 'gsc_query_stats_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'gsc_query_stats_period_query_page_key', columns: ['period_end', 'query', 'page'], primary: false, where: null, expression: false },
+  ],
+  gsc_weekly_reports: [
+    { name: 'gsc_weekly_reports_pkey', columns: ['id'], primary: true, where: null, expression: false },
+    { name: 'gsc_weekly_reports_iso_week_key', columns: ['iso_week'], primary: false, where: null, expression: false },
+  ],
   impressum_settings: [
     { name: 'impressum_settings_pkey', columns: ['id'], primary: true, where: null, expression: false },
   ],
@@ -2854,6 +2911,9 @@ export const UNIQUE_KEYS: Readonly<Record<string, readonly UniqueKeyMeta[]>> = {
   notice_log: [
     { name: 'notice_log_pkey', columns: ['id'], primary: true, where: null, expression: false },
     { name: 'notice_log_notice_key_key', columns: ['notice_key'], primary: false, where: null, expression: false },
+  ],
+  oauth_state_uses: [
+    { name: 'oauth_state_uses_pkey', columns: ['state_sha256'], primary: true, where: null, expression: false },
   ],
   order_items: [
     { name: 'order_items_pkey', columns: ['id'], primary: true, where: null, expression: false },

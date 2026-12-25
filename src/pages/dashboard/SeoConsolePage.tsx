@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { SUPPORTED_LANGUAGES } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import WeeklyReport from '@/components/seo-console/WeeklyReport';
 import { Navigate } from 'react-router-dom';
 
 // Redesign: underline tabs as in the dashboard shell.
@@ -1228,6 +1229,7 @@ export default function SeoConsolePage() {
             <TabsTrigger value="countries" className={TAB_CLASS}>Countries</TabsTrigger>
             <TabsTrigger value="index" className={TAB_CLASS}>Index status</TabsTrigger>
             <TabsTrigger value="sitemaps" className={TAB_CLASS}>Sitemaps</TabsTrigger>
+            <TabsTrigger value="weekly" className={TAB_CLASS}>Weekly report</TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="mt-4">
             <OverviewTab preset={preset} />
@@ -1246,6 +1248,9 @@ export default function SeoConsolePage() {
           </TabsContent>
           <TabsContent value="sitemaps" className="mt-4">
             <SitemapsTab />
+          </TabsContent>
+          <TabsContent value="weekly" className="mt-4">
+            <WeeklyReport />
           </TabsContent>
         </Tabs>
       </div>

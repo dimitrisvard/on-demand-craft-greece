@@ -276,6 +276,10 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
   chat_sessions: SERVER,
   chat_messages: SERVER,
   chat_limits: SERVER,
+  // Roadmap WP 7.2: search figures (server only), the weekly report (staff see it in the SEO Console), used Google sign-ins.
+  gsc_query_stats: SERVER,
+  gsc_weekly_reports: STAFF_READ,
+  oauth_state_uses: SERVER,
   outbound_link_pool: browser({
     select: { anon: true },
     insert: { staff: true },

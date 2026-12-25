@@ -56,7 +56,7 @@ export interface ResolvedApi {
   rawAction: unknown;
   /** s3 only. */
   scope?: 'rfq' | 'articles';
-  /** marketing google-auth: 'error' | 'authorize' | 'callback' | 'refresh'. */
+  /** marketing google-auth: 'error' | 'authorize' | 'callback' | 'refresh' | 'status'. */
   step?: string;
 }
 
@@ -86,7 +86,7 @@ export const CATALOGUE_PATHS: readonly string[] = [...CATALOGUE.keys()];
 const SENTINELS: ReadonlySet<string> = new Set(['#options', '#method', '#unknown', '#unknown-step', '#throws']);
 
 const S3_ACTIONS: ReadonlySet<string> = new Set(['presign-upload', 'presign-download', 'delete', 'delete-folder', 'list']);
-const OAUTH_STEPS: ReadonlySet<string> = new Set(['authorize', 'callback', 'refresh']);
+const OAUTH_STEPS: ReadonlySet<string> = new Set(['authorize', 'callback', 'refresh', 'status']);
 
 const SCRIPT_EXTENSION = /\.(?:js|mjs|cjs|ts)$/;
 const TRAILING_SLASHES = /\/+$/;

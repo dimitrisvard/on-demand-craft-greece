@@ -33,6 +33,7 @@ describe('OPS RPC contract', () => {
       functionUrl: string;
       principal: Principal;
       openerOrigin?: string;
+      oauthBinding?: string;
       siteNames?: string[];
       chat?: { ipKey: string; verified: boolean };
     }>();

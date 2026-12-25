@@ -22,6 +22,9 @@
 //   AG-6  start                     STAFF or ADMIN session ('test_*': ADMIN)                  rate u:<uid>:agent
 //   AG-7  file, staff preview       STAFF or ADMIN session, fixed key patterns                rate u:<uid>:agent
 //   AG-8  partner-cost              STAFF or ADMIN session ('sample', margin rules: ADMIN)    rate u:<uid>:agent
+// Roadmap WP 7.2:
+//   MK-9  marketing google-auth status  ADMIN session                                        rate u:<uid>:marketing
+//   MK-4 hands the one-time cookie of the sign-in (GOOGLE_CONNECT_COOKIE) to ops as call.oauthBinding.
 // actionIdOf() gives AG-1 for every decision; the gate takes AG-2 when the request carries a relay header.
 //
 // Phase 5:
@@ -38,7 +41,9 @@ export type ActionId = 'EM-1' | 'EM-2' | 'EM-3' | 'EM-4' | 'S3-1' | 'S3-2' | 'S3
   // Phase 4: /api/agent/*
   | 'AG-1' | 'AG-2' | 'AG-3' | 'AG-4' | 'AG-5' | 'AG-6' | 'AG-7' | 'AG-8'
   // Phase 5: marketing send-campaign, CAD compat path
-  | 'MK-8' | 'CD-1';
+  | 'MK-8' | 'CD-1'
+  // Roadmap WP 7.2
+  | 'MK-9';
 
 export type MachineName = 'collector' | 'mcp';
 
@@ -100,6 +105,7 @@ export const ACTION_RULES: Readonly<Record<ActionId, ActionRule>> = {
   'AG-8': { access: 'staff', userScope: 'agent' },
   'MK-8': { access: 'staff', userScope: 'send-campaign' },
   'CD-1': { access: 'cad-token' },
+  'MK-9': { access: 'admin', userScope: 'marketing' },
 };
 
 export const ALL_ACTION_IDS = Object.keys(ACTION_RULES) as ActionId[];
@@ -122,7 +128,7 @@ const EMAIL_IDS: Readonly<Record<string, ActionId>> = { email: 'EM-1', contact: 
 const S3_IDS: Readonly<Record<string, ActionId>> = {
   'presign-upload': 'S3-1', 'presign-download': 'S3-2', delete: 'S3-3', 'delete-folder': 'S3-4', list: 'S3-5',
 };
-const OAUTH_STEP_IDS: Readonly<Record<string, ActionId>> = { authorize: 'MK-3', callback: 'MK-4', refresh: 'MK-5', error: 'MK-6' };
+const OAUTH_STEP_IDS: Readonly<Record<string, ActionId>> = { authorize: 'MK-3', callback: 'MK-4', refresh: 'MK-5', error: 'MK-6', status: 'MK-9' };
 const NOTIFICATION_IDS: Readonly<Record<string, ActionId>> = {
   partner: 'NT-1', 'production-status': 'NT-2', nest: 'NT-3', 'inv-label': 'NT-5', 'inv-stock-scan': 'NT-6', 'inv-cron-batch': 'NT-7',
 };

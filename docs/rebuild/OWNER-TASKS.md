@@ -227,6 +227,13 @@ Reply with the value, or "remove". Nothing below is shown on the site until you 
   4. After switching it on, ask it ten questions in two languages. If it finds no page too often, lower "How well a page must fit a question".
   5. Visitors who ask to be contacted appear on the dashboard page `/dashboard/leads` under "Contacts from the chat" (e-mail address, page,
      questions); the daily message counts them and links there. Answer them by e-mail; the entry is deleted after 180 days.
+- **C20 Weekly Google search report:** Settings → Integrations → **Connect Google**, once, on www.micronshub.eu.
+  1. Sign in with the Google account that owns the website in Search Console and tick every permission. The window closes and
+     the card lists what is allowed. If Google shows a message about the redirect address
+     instead, add the address from that message to the OAuth client in the Google Cloud console and press the button again.
+  2. Switch on Settings → Automation flags → **Weekly Google search report**. It runs on Monday mornings; the figures are in the
+     SEO Console, tab **Weekly report**.
+  3. Proposed titles and paragraphs come as cards. Read them like any text on the website: approving changes the article at once.
 
 ## D. After each deploy (5 minutes)
 
@@ -258,7 +265,7 @@ Test supplier "testoulis sa", the test campaigns "jhukh" and "fghf", the audit's
 - **Phase 5:** funnel events table and attribution fields on requests (language, landing page, UTM), a signed link to
   add files later without an account.
 - **Phase 6:** request and order state machines on the server with an activity log; the "Needs your action" work queue;
-  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings.
+  analytics computed on the server (funnel, speed, money, customers, content); Search Console reconnect in Settings (built: C20).
 - **Phase 7:** content engine v2 (structured output, validators, briefs, review screen) and the repair scripts for the
   existing 199 articles and 2,252 translations (broken links, cut titles, boilerplate, missing images and authors).
 - **Phase 8:** country pages, comparison pages, industry child pages, case studies, reviews.

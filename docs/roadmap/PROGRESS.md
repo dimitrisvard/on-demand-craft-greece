@@ -20,13 +20,14 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
-| 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | |
+| 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | 25 Dec, ops `3204bbab` |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
-| 25 | WP 6.4 Enrichment and scoring | done, needs owner test | |
-| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | |
+| 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
+| 32 | WP 7.2 Search Console weekly report | done, needs owner test | |
+| 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 
 States: `done`, `partial` (what is missing is in the entry), `needs owner test`, `open`.
 
@@ -203,6 +204,19 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `site_findings` = its own list of names next to `PAGE_CHECKS` (`checks.ts`); a writer closes only its own checks, and only
   what it looked at.
 - microns-ops may request pages of our own site: `global_fetch_strictly_public` in its `wrangler.jsonc`.
+- **What people search** (`gsc_query_stats`, one row per 28-day period, search and page path; 6 months; written on Mondays by
+  `gsc-weekly`): **WP 7.1 calls** `latestQueries(db, { position: [8, 30], min_impressions, page, language, limit })` in
+  `workers/ops/src/search-console/figures.ts`. It reads the newest period; empty before the first report. Searches are text of
+  strangers: into a model only in a data block, on a card only escaped.
+- **Google permissions in one place:** `GOOGLE_PERMISSIONS` (`workers/shared/src/google/permissions.ts`). **WP 6.2 adds the
+  permission for Gmail drafts there**; the request to Google, the check of the answer and the card in Settings follow. A
+  stored connection keeps its old permissions until "Connect Google" is pressed again: test with `allows()` before use.
+- `searchConsole` calls: `api/_lib/gsc-client.js` throws `NOT_CONNECTED`, `AUTH_FAILED`, `RATE_LIMITED` or `API_ERROR`;
+  `refusal(e)` (`search-console/figures.ts`) turns that into a report state. Stop at the first refusal, never try again.
+- **Changing an article from code:** `saveArticleFields(db, row, fields, options)` in `workers/ops/src/content/article-store.ts`, the
+  same path as the article editor. A change that a person approves first = a draft in channel `article_edit` with an
+  `ArticleChange` in `meta` (`search-console/article-change.ts`); its sender checks claims, length and that the article is
+  unchanged since the proposal.
 - **The site audit is a gate** (`scripts/seo-audit/`): a red "SEO audit" job after a deploy means that a check is worse than
   recorded in `baseline.json`. Look at the job summary, fix the cause; never raise a limit or remove a key to get green.
   Try it before a push: `node scripts/seo-audit/audit.ts --fast --strict scripts/seo-audit/baseline.json --out <dir>`
@@ -269,6 +283,37 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 7.2 Search Console weekly report
+
+- **Changed:** Workflow `gsc-weekly`, Mondays 05:30 UTC, before the digest: pages in Google and not, searches that rise, pages on
+  positions 8 to 20. Shown in SEO Console, tab "Weekly report", and in the Monday digest.
+- **Proposals:** rules choose the pages (at least 50 times shown, at most 5 a week, one per article in 8 weeks) and whether a title or
+  one paragraph is proposed; the model only words it. Each is a card on Telegram and the Approvals page. Approving saves it
+  through the path of the article editor with the claim filter. Address and layout never change; an article edited since then
+  is not touched.
+- **No access:** the run ends once with a state (not connected, new sign-in needed, no access to the website, limit reached, no answer),
+  shown in Settings and the SEO Console. One message when the state is new; nothing is tried again before the next Monday.
+- **Connect Google:** Settings, Integrations, administrators only. Search Console and Gmail as before, one sign-in. The
+  state is signed, tied to the browser by a 10-minute HttpOnly cookie and usable once; the return address is fixed. The card
+  lists the permissions of the stored connection. A mailbox added here starts switched off for campaigns.
+- **Index figures** count what the sitemap holds on that day (static, material and category pages, live calculators, published articles).
+- **Search Console permission** is the one the old terminal script asked for (read, and send or remove sitemaps): the
+  sitemap buttons of the SEO Console need it. A connection that may only read is shown as "not allowed".
+- **Flags:** `agent.gsc_weekly`, off, cap 200 cents a month. The Connect Google card has no flag (dashboard, administrators).
+- **Migrations:** 0336 (tables `gsc_query_stats`, `gsc_weekly_reports`, `oauth_state_uses`; two columns on `gsc_config`), 0337 (flag
+  row). Additive.
+- **Deploy:** pending. microns-ops first: the site asks it for the new status step.
+- **Checked:** tests with a made-up Search Console (figures, every refusal, proposals, approval, sign-in, digest), site gate and cookie,
+  dashboard components, type checks; all migrations through local wrangler. Browser at 390 and 1280 px with made-up answers;
+  screenshots `wp-7-2-*`. Google's documentation read on 24 Dec 2026.
+- **Tests changed on purpose:** lists and counts of tables, flags, revisions, jobs, action IDs (MK-9) and server calls; the sign-in tests
+  follow the new state and cookie.
+- **Not checked:** a real sign-in at Google, real figures, a real model answer.
+- **Landed after WP 7.6, 6.4 and 3.2:** the calculators that are live count among the pages of the index figures. The weekly report names a missing
+  Google connection under "Needs you", with the link to Settings, while the switch is on; "Google search" is its last section. An
+  approved change of an article reaches the search index of the assistant (3.1) with its next nightly run.
+- **Owner:** C20 in `docs/rebuild/OWNER-TASKS.md`.
+
 ### WP 7.6, WP 6.4 and WP 3.2 landed after WP 2.3, WP 4.2 and WP 4.3
 
 What holds only together:
@@ -280,7 +325,8 @@ What holds only together:
   and no questions.
 - **Quantity a mail does not name:** the intake now always marks it (4.3), so the lead score leaves it out instead of counting one piece.
 - **Weekly report:** the cost lines of the assistant and of the questions both stand in it.
-- **Migrations** of these three packages follow those of WP 2.3 and 4.3. **Deploy:** pending; ops first, then site.
+- **Migrations** of these three packages follow those of WP 2.3 and 4.3. **Deploy:** 25 Dec, ops `3204bbab`, site
+  `5665927e-b11d-4c2b-9f5a-91262c52dce0`; ops first, then site.
 
 ### WP 3.2 Chat backend
 
@@ -307,7 +353,8 @@ What holds only together:
   every answer (this shows the wordings of the file only, not every wording a model can find); filter in 14 languages; injection in page, message and history; caps with 8 requests at once; visitor who leaves; failing model.
 - **Not checked:** a live model answer, real search scores (`min_score` 0.5 is a guess, the index is empty), the wording of the 13 translations by a
   native speaker, a stream through the deployed Workers.
-- **Flags:** `agent.chat` (new, off; `pages`, `max_cost_cents_per_day`, `min_score`). **Migrations:** two, `chat` (tables) and `chat_flag`. **Deploy:** pending; ops first, then site
+- **Flags:** `agent.chat` (new, off; `pages`, `max_cost_cents_per_day`, `min_score`). **Migrations:** two, `chat` (tables) and `chat_flag`. **Deploy:** 25 Dec, ops `3204bbab`, site
+  `5665927e-b11d-4c2b-9f5a-91262c52dce0`; ops first, then site
 - **Tests changed on purpose:** lists of tables, flags, revisions, RPCs, endpoints, prompts and routes; the policy probe knows date keys.
 - **Owner:** `OWNER-TASKS.md` C19. Privacy draft: `docs/roadmap/drafts/privacy-chat.md`.
 
@@ -333,7 +380,7 @@ What holds only together:
   end, caps, parallel calls, 401, 402, 403, 422, 429, 5xx, no connection, broken database, delivered twice, deleted request, retention.
   Apollo's pages for organization enrichment, status codes and rate limits read on 24 December.
 - **Assumptions:** used-up credits answer 402 or a 4xx naming credits, an unknown domain answers 200 without a company (not documented).
-- **Flags:** `agent.enrichment`, off. **Migrations:** two (three tables; the flag). **Deploy:** pending; ops only
+- **Flags:** `agent.enrichment`, off. **Migrations:** two (three tables; the flag). **Deploy:** 25 Dec, ops `3204bbab`; ops only
 - **Tests changed on purpose:** lists of tables, flags and flag revisions; the test of a deleted request also covers its score.
 - **Not checked:** a real look-up, the real queue, a real Telegram message.
 - **Owner:** `OWNER-TASKS.md` C18 and B-legal; privacy draft `drafts/company-lookup.md`.
@@ -356,7 +403,7 @@ hand-over and menu. Local Worker with local D1 and KV in a browser at 390 and 12
 (`screenshots/wp-7-6-calculator-390.png`). The page checks ran read-only over about 200 live pages in all languages.
 Flags: `site.calculators` (`value.live` = the tools that answer) and `agent.translation_check`, both off.
 Migrations: three: table `public_estimate_rules`, the two flags.
-Deploy: pending. microns-ops first (table, flags, sitemap), then the site.
+Deploy: 25 Dec, ops `3204bbab`, site `5665927e-b11d-4c2b-9f5a-91262c52dce0`. microns-ops first (table, flags, sitemap), then the site.
 Tests changed on purpose: counts of tables, flags and flag revisions, schedule lists, compatibility flags of
 microns-ops, and `seo-soft404` (a rendered page now also reads the flag `site.calculators`).
 Not checked: the weekly job against the live site from the deployed Worker; translations by a native speaker.
