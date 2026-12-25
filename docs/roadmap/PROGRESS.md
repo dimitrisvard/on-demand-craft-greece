@@ -446,6 +446,7 @@ What visitors can see without a switch; newest last.
   open", no prices (both 410). Everything else, also flag off: 404. NDA requests: no link, the portal says why; an agreement added later ends a link.
   VAT is left out because it shows where the customer is; file names never appear, such a part is "Part 2".
 - **Decisions, names:** part names and materials are free text. A text with an address, a phone number or the customer's name in it is left out; this is a help, not a proof.
+  Every material, finish and tolerance of the form's own lists passes. Texts and names are cut before they are searched, so a very long one cannot make an open link slow.
 - **Target price:** optional field in step 2 of the form, EUR without VAT, per piece or for the whole request (several parts: only the whole). The line below shows how the
   amount was read. Own table instead of a guarded column: customers and partners cannot read or write it, and nothing that reads `rfqs` meets it. Staff see it in the
   new-request mail and Telegram message and on the request page. An invalid value is dropped by the server, never the request. Not shown at the quote approval.

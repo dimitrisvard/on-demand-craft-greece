@@ -61,6 +61,10 @@ describe('what may not go to a partner', () => {
     ['break edges.It must be flat, see part.step', null],
     ['tolerance +0.1/-0.05 on 40.000 mm', null],
     ['+1.5/-0.5, 4 x M6, DIN EN 10025-2', null],
+    ['Copper E-Cu57 / E-Cu58 / Cu-ETP / 2.0060 / 2.0065 / CW004A', null],
+    ['Tel.0049 30 1234567', 'contact'],
+    ['see 3d-parts-24.example-shop.de', 'contact'],
+    ['4-5.de 24.de', null],
     ['Ada', null],
   ])('%s', (text, found) => expect(customerDataIn(text, names)).toBe(found));
 

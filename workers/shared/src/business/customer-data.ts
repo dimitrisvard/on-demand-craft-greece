@@ -12,14 +12,16 @@ function words(text: string): string {
 /** Last names that are ordinary words of a part text ("RAL 9005 schwarz"); alone they are not taken for a person. */
 const PART_WORDS = new Set('stahl eisen kupfer silber gold blech metall schwarz weiss weiß grau grün gruen blau braun roth steel iron copper silver metal black white grey gray green blue brown sharp short long round flat cross'.split(' '));
 
+/** No real name is longer. Customers write these fields themselves, in any length, and every text is searched for them. */
+const NAME_MAX = 200;
+
 /** The names of a customer that a partner text must not hold: the company, also without its legal form, the full name of
  *  the contact, and his last name alone from 4 letters on. A short company name without its legal form and a last name out
  *  of PART_WORDS are left out: they may be ordinary words. */
 export function customerNames(c: { company?: string | null; first_name?: string | null; last_name?: string | null }): string[] {
-  const company = (c.company ?? '').trim();
+  const [company, first, last] = [c.company, c.first_name, c.last_name].map((n) => (n ?? '').trim().slice(0, NAME_MAX).trim());
   const core = company.replace(LEGAL_FORM_RE, '').trim();
-  const contact = c.first_name?.trim() && c.last_name?.trim() ? `${c.first_name.trim()} ${c.last_name.trim()}` : '';
-  const last = (c.last_name ?? '').trim();
+  const contact = first && last ? `${first} ${last}` : '';
   const alone = last.replace(/[^\p{L}]/gu, '').length >= 4 && !PART_WORDS.has(last.toLowerCase()) ? last : '';
   return [...new Set([company, core.length >= 6 ? core : '', contact, alone])].filter((n) => words(n).trim().length >= 3);
 }
@@ -41,9 +43,10 @@ function hasNationalNumber(text: string): boolean {
  *  A help for staff, not a proof: a national number without a leading 0, or a name spelled another way, is not found. */
 export function customerDataIn(text: string, names: readonly string[]): 'contact' | 'name' | null {
   const t = text.normalize('NFKC');
-  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t) || /\bhttps?:\/\/|\bwww\.\S/i.test(t) || DOMAIN.test(t)) return 'contact';
+  if (/[^\s@]@[^\s@]+\.[a-z]{2,}/i.test(t) || /\bhttps?:\/\/|\bwww\.\S/i.test(t) || DOMAIN.test(t)) return 'contact';
   // An international phone number: + or 00, a country code (never 0, so '+0.1/-0.05' stays a tolerance), 9 digits or more.
-  for (const m of t.matchAll(/(?:\+|\b00)\s*[1-9][\d\s()/.-]{7,}/g)) if (m[0].replace(/\D/g, '').length >= 9) return 'contact';
+  // Not the 00 inside a material number: 'E-Cu58 / 2.0060 / 2.0065'.
+  for (const m of t.matchAll(/(?:\+|(?<!\d[.,])\b00)\s*[1-9][\d\s()/.-]{7,}/g)) if (m[0].replace(/\D/g, '').length >= 9) return 'contact';
   if (hasNationalNumber(t)) return 'contact';
   const plain = words(t);
   return names.some((n) => plain.includes(words(n))) ? 'name' : null;

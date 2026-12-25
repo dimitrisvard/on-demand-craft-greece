@@ -207,6 +207,27 @@ describe('what it answers', () => {
     expect(sharedQuote(rfq, [{ product_name: 'x'.repeat(500) }], null, null).lines[0].name).toHaveLength(120);
     expect(sharedQuote({ ...rfq, rfq_number: 'Examplia 1', currency: 'x' }, [], null, null)).toMatchObject({ number: null, currency: 'EUR' });
   });
+
+  it('texts and names of any length take no time: whoever has the link can open it again and again', () => {
+    const N = 100_000;
+    const rfq = { company_name: `x${' '.repeat(N)}x`, contact_first_name: 'a-'.repeat(N), contact_last_name: ', '.repeat(N) };
+    const long = ['a-', 'a.', '1-', '0', '01 ', '+1 ', 'a@', '@a.', '.step', '1.1.2000'].map((s) => s.repeat(N));
+    const parts = [
+      ...long.map((s) => ({ product_name: s, original_values: { processLabel: s, materialLabel: s, toleranceLabel: s, thickness: s } })),
+      ...long.map((s) => ({ product_name: s, description: `Material: ${s}\nThickness: 5${' '.repeat(N)}x` })),
+    ];
+    const start = performance.now();
+    expect(sharedQuote(rfq, parts, null, null).lines).toHaveLength(parts.length);
+    // About 0.3 s; without the limits one of these texts alone takes minutes. Wide, because test machines are busy.
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+
+  it('a text cut for the page is searched beyond the cut', () => {
+    const rfq = { company_name: 'Examplia GmbH' };
+    for (const tail of ['ask ada@examplia.test', 'for Examplia']) {
+      expect(sharedQuote(rfq, [{ product_name: `${'flange '.repeat(16)}${tail}` }], null, null).lines[0].name).toBeNull();
+    }
+  });
 });
 
 // The rule of the package: the page shows named fields. Here every text column of the tables behind it, and unknown keys in

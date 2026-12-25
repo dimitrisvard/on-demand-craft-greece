@@ -89,6 +89,9 @@ export interface SharedRequest {
 }
 
 const TEXT_MAX = 120;
+/** So much of a text is read: the part shown, and enough behind it to see an address or a name that begins in it. The
+ *  customer writes these texts in any length, and everybody with the link has them read again. */
+const READ_MAX = 400;
 const FILE_NAME_RE = /\.(?:step|stp|stl|iges|igs|dxf|dwg|pdf|jpe?g|png|webp|heic|tiff?|gif|zip|sldprt|sldasm|slddrw|ipt|iam|idw|f3d|x_t|x_b|3mf|obj|glb|gltf|prt|catpart|xlsx?|docx?)\b/i;
 
 const amount = (v: unknown): number => {
@@ -99,7 +102,7 @@ const amount = (v: unknown): number => {
 /** One line of plain text without the customer in it, or null. */
 function safeText(v: unknown, names: readonly string[]): string | null {
   if (typeof v !== 'string') return null;
-  const s = v.replace(/\s+/g, ' ').trim();
+  const s = v.replace(/\s+/g, ' ').trim().slice(0, READ_MAX);
   if (!s || FILE_NAME_RE.test(s) || customerDataIn(s, names) !== null) return null;
   return s.length > TEXT_MAX ? `${s.slice(0, TEXT_MAX - 1)}…` : s;
 }
@@ -140,7 +143,7 @@ function sharedLine(part: Row, names: readonly string[], offered: OfferLine | un
   const specs = kind === 'part' ? specsOf(part) : {};
   // "Part 1 RFQ-01022026-1-1" is the name every part of the form gets: the page says "Part 1" in its own language.
   const ownName = kind === 'part' && !/^Part \d+(?: (?:RFQ|ORD)-[\d-]+)?$/.test(String(part.product_name ?? '')) ? safeText(part.product_name, names) : null;
-  const thickness = /^\d{1,3}(?:[.,]\d{1,3})?(?=\s*(?:mm)?\s*$)/i.exec(String(specs.thickness ?? '').trim())?.[0] ?? null;
+  const thickness = /^\d{1,3}(?:[.,]\d{1,3})?(?=\s*(?:mm\s*)?$)/i.exec(String(specs.thickness ?? '').trim())?.[0] ?? null;
   return {
     kind,
     name: ownName,

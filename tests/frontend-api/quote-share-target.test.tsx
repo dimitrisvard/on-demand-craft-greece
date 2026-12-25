@@ -6,11 +6,13 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ShareQuote } from '@/components/customer-portal/ShareQuote';
 import { TargetPrice, targetText } from '@/components/quote-form/TargetPrice';
+import { materialOptions, surfaceRoughnessOptions, surfaceTreatmentOptions, toleranceOptions } from '@/components/quote-form/constants/materialOptions';
 import type { FormValues } from '@/components/quote-form/types';
 import { buildSchemas } from '@/components/quote-form/validation';
 import TargetPriceCard from '@/components/rfq/TargetPriceCard';
 import { resetSiteFlags } from '@/lib/siteFlags';
 import QuoteDetailPage from '@/pages/customer/QuoteDetailPage';
+import { sharedQuote } from '../../workers/shared/src/business/quote-share';
 import { act, flush, jsonResponse, render, stubFetch, typeInto, type Mounted } from './helpers';
 
 type Answer = { data: unknown; error: { message: string } | null };
@@ -94,6 +96,18 @@ describe('ShareQuote', () => {
       expect((await show(createElement(ShareQuote, { rfqId: RFQ }))).textContent).toBe('');
     }
   });
+});
+
+it('the shared page shows every material, finish and tolerance the form offers', () => {
+  const show = (part: Record<string, unknown>) => sharedQuote({ company_name: 'Examplia GmbH' }, [part], null, null).lines[0].specs;
+  for (const m of materialOptions) {
+    for (const s of m.subtypes) {
+      expect(show({ original_values: { materialLabel: m.label, materialSubtypeLabel: s.label } })).toEqual([`${m.label} ${s.label}`]);
+      expect(show({ description: `Material: ${m.label} (${s.label})` })).toEqual([`${m.label} (${s.label})`]);
+    }
+  }
+  for (const o of [...surfaceTreatmentOptions, ...surfaceRoughnessOptions]) expect(show({ original_values: { surfaceTreatmentLabel: o.label } })).toEqual([o.label]);
+  for (const o of toleranceOptions) expect(show({ original_values: { toleranceLabel: o.label } })).toEqual([o.label]);
 });
 
 describe('TargetPrice', () => {
