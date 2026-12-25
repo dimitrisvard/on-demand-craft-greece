@@ -592,3 +592,97 @@ describe('seven days later', () => {
     expect(prospects()[0]).toMatchObject({ status: 'closed', closed_reason: 'owner_wrote' });
   });
 });
+
+describe('PLAN rule 12: no company and no person in a step result', () => {
+  const NAMES = /maker|example|jo writer|machinery|conveyor|https?:|www\.|@/i;
+  const stored = (step: FakeStep) => JSON.stringify([...step.cache]);
+  const runs = () => JSON.stringify(h.rows("SELECT output, error FROM agent_runs WHERE agent = 'outreach'"));
+  const asked = () => h.requests.filter((r) => r.url.hostname === 'api.apollo.io').map((r) => r.url.searchParams.get('domain'));
+  /** The result of the named step is lost once: the platform runs it again. */
+  const losing = (name: string, between: () => unknown = () => {}): FakeStep => {
+    const step = new FakeStep();
+    const real = step.do.bind(step) as (n: string, c: unknown, f: () => Promise<unknown>) => Promise<unknown>;
+    let lost = false;
+    step.do = ((n: string, c: unknown, f: () => Promise<unknown>) => real(n, c, async () => {
+      const r = await f();
+      if (n === name && !lost) {
+        lost = true;
+        await between();
+        throw new Error('result lost');
+      }
+      return r;
+    })) as never;
+    return step;
+  };
+  const lookups = () => {
+    h.flags.setJson('agent.enrichment', { enabled: true, mode: 'assist', value: { max_per_day: 50, max_per_month: 100 }, rev: 1 });
+    h.env.APOLLO_API_KEY = 'provider-test-value';
+    h.apollo = (domain) => Response.json({ organization: { id: 'x', name: domain, primary_domain: domain, website_url: `https://${domain}`, industry: 'machinery', estimated_num_employees: 80, country: 'United Kingdom' } });
+  };
+
+  it('stored and looked-up companies, a follow-up, a card: all results of the runs hold ids, codes and counts', async () => {
+    lookups();
+    await h.addLead(1);
+    await h.addLead(2, { industry_tags: null });
+    const step = new FakeStep();
+    await h.go(undefined, step);
+    expect(h.output()).toMatchObject({ lookups: 1, first: { drafted: 2 } });
+    h.mailbox.sent.push(...h.mailbox.drafts.map((d, i) => ({ id: `s${i}`, thread: `thread-${i}`, to: d.to, at: h.clock.now().toISOString() })));
+    h.mailbox.drafts.length = 0;
+    days(8);
+    const later = new FakeStep();
+    await h.go(undefined, later);
+    expect(h.output()).toMatchObject({ follow: { drafted: 2 } });
+    for (const text of [stored(step), stored(later), runs()]) expect(text).not.toMatch(NAMES);
+    expect(step.cache.get('candidates#1')).toMatchObject({ list: [{ lead_id: lead(1) }, { lead_id: lead(2) }] });
+  });
+
+  it('a look-up whose step result was lost is not paid twice; order and drafts stay', async () => {
+    lookups();
+    for (let n = 1; n <= 3; n++) await h.addLead(n, { industry_tags: null });
+    h.setFlag({ value: { max_lookups_per_day: 2 } });
+    const step = losing('check');
+    expect(await h.go(undefined, step)).toMatchObject({ outcome: 'done' });
+    expect(asked().slice(0, 2)).toEqual(['maker1.example', 'maker2.example']);
+    expect(new Set(asked()).size).toBe(asked().length);
+    expect(h.mailbox.drafts.map((d) => d.to).slice(0, 2)).toEqual(['info@maker1.example', 'info@maker2.example']);
+    expect(stored(step)).not.toMatch(NAMES);
+  });
+
+  it('a draft whose step result was lost is not made twice, even when the website of the company was changed meanwhile', async () => {
+    await h.addLead(1);
+    await h.go(undefined, losing('draft-0', () => h.ports.db.update('company_leads', { website_url: 'https://www.maker9.example/' }, { filters: [['id', 'eq', lead(1)]] })));
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@maker1.example']);
+    expect(cards()).toHaveLength(1);
+    expect(prospects().map((p) => [p.domain, p.status])).toEqual([['maker1.example', 'drafted']]);
+    expect(h.output()).toMatchObject({ first: { drafted: 1 } });
+    expect(h.prompts).toHaveLength(1);
+  });
+
+  it('a company deleted between the steps is left out', async () => {
+    await h.addLead(1);
+    await h.addLead(2);
+    await h.go(undefined, losing('candidates', () => h.sqlite.exec(`DELETE FROM company_leads WHERE id = '${lead(1)}'`)));
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@maker2.example']);
+  });
+
+  it('a run that an older version began goes on with its results: names in them, the same drafts', async () => {
+    for (let n = 1; n <= 2; n++) await h.addLead(n);
+    const step = new FakeStep();
+    step.crashAt('draft-1');
+    await h.go(undefined, step).catch(() => undefined);
+    expect(h.mailbox.drafts).toHaveLength(1);
+    // As it was stored before: the sender and the mailbox in words, every company with its domain and facts.
+    type Stored = Record<string, unknown> & { list: object[] };
+    const old = (key: string, change: (v: Stored) => void) => { const v = structuredClone(step.cache.get(key)) as Stored; change(v); step.cache.set(key, v); };
+    const full = (v: Stored) => { v.list = v.list.map((c, i) => ({ ...c, domain: `maker${i + 1}.example`, facts: { industry: 'Machinery, ', employees: 51 } })); };
+    old('settings#1', (v) => Object.assign(v, { sender: 'Jo Writer', mailbox: OWNER }));
+    old('candidates#1', (v) => { full(v); v.like = []; });
+    old('check#1', full);
+    for (const key of [...step.cache.keys()]) if (/^(close|alert|draft-1)/.test(key)) step.cache.delete(key);
+    h.sqlite.exec("UPDATE agent_runs SET status = 'running', finished_at = NULL, error = NULL WHERE agent = 'outreach'");
+    expect(await h.go(undefined, step.replay())).toMatchObject({ outcome: 'done', state: 'ok' });
+    expect(h.mailbox.drafts.map((d) => d.to)).toEqual(['info@maker1.example', 'info@maker2.example']);
+    expect(runs()).not.toMatch(NAMES);
+  });
+});

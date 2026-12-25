@@ -34,7 +34,7 @@ import type { Db, Filter, Row } from '../db/postgrest';
 import { readAll } from '../digest/collect';
 import type { CompanyLookup, LookupState } from '../enrichment/companies';
 import { PART_BUYING_INDUSTRY } from '../enrichment/score';
-import { elsewhere, employeesOf, fit, merge, PROVIDER_STOPPED, type Candidate, type Facts, type Limits, type Profile } from '../outreach/candidates';
+import { elsewhere, employeesOf, fit, merge, PROVIDER_STOPPED, type Candidate, type CandidateRef, type Facts, type Limits, type Profile } from '../outreach/candidates';
 import { blocks, leadDomain, loadSuppression, nameKey } from '../outreach/suppression';
 import { builderSign } from './fair-rules';
 import { nameProblem, type Size } from './rules';
@@ -269,7 +269,7 @@ export async function pickOfWeek(db: Db, o: { sources: readonly RadarSourceKey[]
   return out;
 }
 
-/** Picked companies whose reason is still fresh, best first. Ids, domains and codes only: part of a step result. */
+/** Picked companies whose reason is still fresh, best first. With domains: not a step result (refsOf in outreach/candidates.ts). */
 export async function radarCandidates(db: Db, o: { sources: readonly RadarSourceKey[]; limits: Limits; now: Date }): Promise<Candidate[]> {
   if (o.sources.length === 0) return [];
   const rows = await readAll<RadarRow>(db, RADAR_TABLE, 'id,source,domain,country,company_name,company_lead_id,score,shortlisted_at,event_on', [
@@ -282,6 +282,13 @@ export async function radarCandidates(db: Db, o: { sources: readonly RadarSource
     .filter((r) => r.domain && o.limits.countries.includes(r.country) && !blocks(suppressed, { domain: r.domain, other_domain: otherDomain(leads, r), company_name: r.company_name }))
     .map((r) => ({ lead_id: r.company_lead_id, radar_id: r.id, domain: String(r.domain), country: r.country, facts: { industry: null, employees: null }, score: Number(r.score ?? 0), like_customer: false, asked: true }))
     .sort((a, b) => b.score - a.score || (a.domain < b.domain ? -1 : 1));
+}
+
+/** The domains of picked companies by their id, for readCandidates() of outreach. */
+export async function radarDomains(db: Db, refs: readonly CandidateRef[]): Promise<Map<string, string>> {
+  const ids = refs.flatMap((c) => c.radar_id ?? []);
+  if (ids.length === 0) return new Map();
+  return new Map((await readAll<Row>(db, RADAR_TABLE, 'id,domain', [['id', 'in', ids]])).flatMap((r) => (r.domain ? [[String(r.id), String(r.domain)] as const] : [])));
 }
 
 export async function radarRow(db: Db, id: string): Promise<RadarRow | null> {

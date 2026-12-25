@@ -137,7 +137,7 @@ export interface WaitOptions<S = unknown> {
   first: WorkflowTimeoutDuration;
   second: WorkflowTimeoutDuration;
   /** The reminder card (built when the first wait times out), from the result of prepare() when there is one. */
-  card: (prepared?: S) => CardV1;
+  card: (prepared?: S) => CardV1 | Promise<CardV1>;
   /** Reads what the reminder shows; the result is stored as a step result (no personal data). */
   prepare?: () => Promise<S>;
   /** The reminder went out with this. */
@@ -172,7 +172,7 @@ async function remind<S>(deps: { env: OpsEnv; ports: Ports }, o: WaitOptions<S>)
   }
   const output = run.output ?? null;
   const prepared = o.prepare ? await o.prepare() : undefined;
-  const issued = await issue(env, ports, { run_id: o.run_id, card: o.card(prepared) }, { output: callerOutput(output) }, currentHash);
+  const issued = await issue(env, ports, { run_id: o.run_id, card: await o.card(prepared) }, { output: callerOutput(output) }, currentHash);
   if (!issued.stored) {
     // Decided between the read above and the PATCH: the reminder card that was just sent loses its buttons.
     await retireCard(ports, o.run_id, issued.telegram_message_id, issued.card, 'Already decided');

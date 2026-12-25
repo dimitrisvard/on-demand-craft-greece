@@ -4,6 +4,8 @@
 //                        best first: those whose stored facts already fit, then those that need a look-up. Facts of an
 //                        earlier look-up (company_profiles) count as stored: a company that turned out not to fit leaves the
 //                        list, and nobody is asked about twice while that answer is valid
+//   refsOf()             what of them may stand in a step result: ids, codes and numbers (PLAN rule 12)
+//   readCandidates()     the companies of such a list, read again from the tables inside the step that needs them
 //   checkCandidates()    completes them with lookupCompany() (WP 6.4) and keeps the ones that fit
 //
 // Rules
@@ -13,6 +15,8 @@
 //     score for size and industry.
 //   - Companies the radar picked (radar/store.ts) come first; their size and industry were checked there. An industry nobody
 //     knows does not count against them: what they won is the sign.
+//   - Order, points and "asked before" are those of the first reading, so a repeated check asks about the same companies; an
+//     answer it has already paid for lies in company_profiles.
 //   - The data provider can only look up a known domain, so it adds facts, not companies. Look-ups are capped twice: here a
 //     run, and by the daily and monthly caps of agent.enrichment. Once it cannot answer (off, no key, refused, a cap)
 //     nothing more is asked, the run says so, and the stored facts decide.
@@ -55,20 +59,27 @@ export function fit(f: Facts, l: Limits): 'fits' | 'industry_unknown' | 'industr
   return PART_BUYING_INDUSTRY.test(f.industry) ? 'fits' : 'industry';
 }
 
-export interface Candidate {
+/** Ids, codes and numbers only: stands in step results. A result of an older version may hold more fields; nobody reads them. */
+export interface CandidateRef {
   /** null: a company of the radar that is not in the lead list. */
   lead_id: string | null;
   /** Set for a company the radar picked (radar_companies, roadmap WP 10.2): it was looked up there and comes first. */
   radar_id?: string;
-  domain: string;
   country: string;
-  facts: Facts;
   score: number;
   /** An industry of a customer who ordered. */
   like_customer: boolean;
   /** Looked up before, with an answer that is still valid: another question would bring the same one. */
   asked: boolean;
 }
+
+export interface Candidate extends CandidateRef {
+  domain: string;
+  facts: Facts;
+}
+
+export const refsOf = (list: readonly CandidateRef[]): CandidateRef[] =>
+  list.map((c) => ({ lead_id: c.lead_id, ...(c.radar_id === undefined ? {} : { radar_id: c.radar_id }), country: c.country, score: c.score, like_customer: c.like_customer, asked: c.asked }));
 
 export interface Profile extends Row {
   domain: string;
@@ -96,6 +107,12 @@ const best = (a: Candidate, b: Candidate): number => Number(b.radar_id !== undef
 export const merge = (stored: Facts, p: { industry: string | null; employees: number | null }): Facts => ({ industry: p.industry ?? stored.industry, employees: p.employees ?? stored.employees });
 export const elsewhere = (country: string | null | undefined, l: Limits): boolean => Boolean(country) && !l.countries.includes(countryKey(country as string));
 
+/** Tags of a directory are in any language: only a hit says something, a miss is "not known". */
+function listedFacts(r: Row): Facts {
+  const tags = `${words(r.industry_tags)}, ${words(r.products_services)}`;
+  return { industry: PART_BUYING_INDUSTRY.test(tags) ? tags.slice(0, 200) : null, employees: employeesOf(r.employee_count) };
+}
+
 export interface Stored {
   list: Candidate[];
   in_countries: number;
@@ -103,7 +120,7 @@ export interface Stored {
   like: string[];
 }
 
-/** Ids, domains and business facts only: this is a step result. */
+/** With domains and facts: not a step result (refsOf). */
 export async function storedCandidates(db: Db, l: Limits, now: Date): Promise<Stored> {
   const allowed = new Set(l.countries);
   const rows = await readAll<Row>(db, 'company_leads', 'id,company_name,country,website_url,email,employee_count,industry_tags,products_services', [['outreach_status', 'in', ['new', 'email_found']]]);
@@ -122,9 +139,7 @@ export async function storedCandidates(db: Db, l: Limits, now: Date): Promise<St
     inCountries++;
     if (known.has(domain) || ready.has(domain) || open.has(domain)) continue;
     if (blocks(suppressed, { domain, company_name: String(r.company_name ?? '') })) continue;
-    // Tags of a directory are in any language: only a hit says something, a miss is "not known".
-    const tags = `${words(r.industry_tags)}, ${words(r.products_services)}`;
-    const listed: Facts = { industry: PART_BUYING_INDUSTRY.test(tags) ? tags.slice(0, 200) : null, employees: employeesOf(r.employee_count) };
+    const listed = listedFacts(r);
     const answer = answers.get(domain);
     if (answer && elsewhere(answer.country, l)) continue;
     const facts = answer ? merge(listed, answer) : listed;
@@ -134,6 +149,29 @@ export async function storedCandidates(db: Db, l: Limits, now: Date): Promise<St
   }
   const list = [...[...ready.values()].sort(best), ...[...open.values()].sort(best)].slice(0, LIST_MAX);
   return { list, in_countries: inCountries, like };
+}
+
+/** The companies behind the references, in the same order; one that is gone since is left out. radar: radarDomains(). */
+export async function readCandidates(db: Db, refs: readonly CandidateRef[], radar: ReadonlyMap<string, string>): Promise<Pick<Stored, 'list' | 'like'>> {
+  const ids = refs.flatMap((c) => (c.radar_id === undefined && c.lead_id ? [c.lead_id] : []));
+  const rows = ids.length ? await readAll<Row>(db, 'company_leads', 'id,website_url,email,employee_count,industry_tags,products_services', [['id', 'in', ids]]) : [];
+  const leads = new Map(rows.map((r) => [String(r.id), r]));
+  const profiles = await readAll<Profile>(db, 'company_profiles', 'id,domain,status,industry,employees,country,expires_at', []);
+  const answers = new Map(profiles.map((p) => [p.domain, p]));
+  const list = refs.flatMap((c): Candidate[] => {
+    const [ref] = refsOf([c]);
+    if (c.radar_id !== undefined) {
+      const domain = radar.get(c.radar_id);
+      return domain ? [{ ...ref, domain, facts: { industry: null, employees: null } }] : [];
+    }
+    const lead = leads.get(String(c.lead_id));
+    const domain = lead ? leadDomain(lead) : null;
+    if (!lead || !domain) return [];
+    // An answer that came in since the first reading is left to the look-up: it finds it in the cache.
+    const answer = c.asked ? answers.get(domain) : undefined;
+    return [{ ...ref, domain, facts: answer ? merge(listedFacts(lead), answer) : listedFacts(lead) }];
+  });
+  return { list, like: await customerIndustries(db, profiles) };
 }
 
 /** States after which the next question would get the same answer. */

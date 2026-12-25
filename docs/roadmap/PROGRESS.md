@@ -431,6 +431,7 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   a source that is read in two passes; it waits in `radar_staging`, the step result shows counts only: `radar/staging.ts`), `paid` (it is not repeated when it cannot be kept), `window(row, now)` (early, open, late: when a company may be proposed; no 30-day rule then),
   `lasting` (no occasion, so no 30-day rule; without a draft back to `new`) and `keep(row, industry)`. A search that costs money belongs in `prepare`. `file` and `unchanged` skip a file that was read before. `kind: 'university'` has no headcount check, at most two a week
   and no model in the mail; `event_name` is the project or fair.
+- **Companies in a workflow without their names in a step result:** `refsOf()` for the result, `readCandidates()` (`outreach/candidates.ts`) and `radarDomains()` (`radar/store.ts`) in the step that needs them.
 - **One file out of a large ZIP on another server:** `openZip()` and `readCsv()` (`workers/ops/src/radar/zip-csv.ts`): byte ranges, unpacked and read row by row, with limits
   for bytes, rows and one row. **A list the owner pastes:** `parseExhibitors()` and `batches()` (`workers/shared/src/business/fairs.ts`): text or CSV, formula signs,
   addresses and control signs taken out, parts that fit the site's limit of 64 KB.
@@ -547,6 +548,18 @@ What visitors can see without a switch; newest last.
 - WP 9.5 (staff only): Suppliers has a button "Enquiries from the website"; the list is empty while the form is off.
 
 ## Entries
+
+### WP 11 follow-up: no company or person in a step result
+
+- **Changed:** the workflow `outreach` keeps ids, codes and counts in its step results; before, two of them had company domains and trades and one the owner's name and mail address.
+  Every step reads the companies again by id and the sender from the switch. Who is written to, order, limits, look-ups and drafts are the same. No flag, no migration.
+- **A lost result** is not paid or drafted twice: a look-up is answered from `company_profiles`, and a draft step first finds the row its run made, also when the website of the company was changed meanwhile.
+- **A run begun by the version before** goes on: its results have the same fields and more, which nobody reads (test with such results).
+- **Also corrected:** the intake of alert mails kept the masked sender (with its domain) in `route-read`; it is read when a card is made.
+- **Looked at:** all other workflows and queue jobs that this roadmap run added or changed; the rest hold ids, codes, counts and our own pages, or need a decision of their own:
+  approval cards and the drawing reading of `rfq_suggest` are kept in `agent_runs.output` because the dashboard reads them there, and the first steps of the older workflows `rfq-intake`, `quote` and `post-order` have company names.
+- **Checked:** type checks; tests of outreach, radar, intake, quote, post-order and kernel; one search over all step results and the run for names, domains and addresses. **Not checked:** the deployed Workers.
+- **Deploy:** pending; ops only.
 
 ### WP 10.8 landed after WP 9.1, WP 9.3 and WP 9.5
 

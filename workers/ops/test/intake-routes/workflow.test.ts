@@ -233,6 +233,9 @@ describe('TED alert', () => {
     const r = await go('routes/ted-alert.eml', { mode, verb });
     expect(r.result.outcome).toBe(outcome);
     expect(r.cards.length).toBeGreaterThan(0);
+    // The sender stands on every card, the reminder included, and in no step result (PLAN rule 12).
+    for (const c of r.cards) expect(c.card.lines.find((l) => l.label === 'Sender')?.value).toMatch(/^.\*\*\*@\S+$/);
+    expect(JSON.stringify([...r.step.cache])).not.toMatch(/\*\*\*@|europa\.eu/);
     nothingCreated(r);
   });
   it('mode auto and an authenticated sender: added without a card', async () => {

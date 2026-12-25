@@ -971,7 +971,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         return null;
       }
       await updateInboundEmail(db, id, { kind, parsed: r.parsed });
-      return { count: r.count, what: r.what ?? 'entries', unread: r.unread ?? 0, message: Boolean(r.message), sender_masked: maskEmail((await readRow()).from_email) };
+      return { count: r.count, what: r.what ?? 'entries', unread: r.unread ?? 0, message: Boolean(r.message) };
     });
     if (!reading) return done();
 
@@ -1003,19 +1003,22 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
 
     // The latest flag decides, not the one of the start.
     const { mode } = await flagGate('route');
-    const card = { run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, route, sender_masked: reading.sender_masked, count: reading.count, what: reading.what, dmarc_pass: dmarcPass };
+    // The sender is read when a card is made: it is in no step result (rule 12).
+    const cardInput = async () => ({
+      run_id, site_origin: env.SITE_ORIGIN, inbound_email_id: id, route, sender_masked: maskEmail((await readRow()).from_email), count: reading.count, what: reading.what, dmarc_pass: dmarcPass,
+    });
     if (mode === 'shadow') {
       await run('route-shadow', DB, async () => {
         await updateInboundEmail(db, id, { status: 'parsed' });
         await closeRun(db, run_id, { status: 'succeeded', output: { mode: 'shadow', route, count: reading.count } }, acc);
-        await sendNotice(env, ports, 'mail_notice', routeItemsCard({ ...card, shadow: true }), run_id);
+        await sendNotice(env, ports, 'mail_notice', routeItemsCard({ ...(await cardInput()), shadow: true }), run_id);
         return true;
       });
       return done('shadow');
     }
     if (!dmarcPass || (mode !== 'auto' && !handler.informs)) {
       await run('request-route-confirmation', DB, async () => {
-        const { telegram_message_id } = await request(env, ports, { run_id, card: routeItemsCard(card) });
+        const { telegram_message_id } = await request(env, ports, { run_id, card: routeItemsCard(await cardInput()) });
         return { telegram_message_id };
       });
       current = 'request-route-confirmation';
@@ -1026,7 +1029,7 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
           type: 'intake-confirmed',
           first: CONFIRM_FIRST,
           second: CONFIRM_SECOND,
-          card: () => routeItemsCard(card, { reminder: true }),
+          card: async () => routeItemsCard(await cardInput(), { reminder: true }),
           onTimeout: async () => {
             await run('route-timeout', DB, async () => {
               await updateInboundEmail(db, id, { status: 'needs_review' });
