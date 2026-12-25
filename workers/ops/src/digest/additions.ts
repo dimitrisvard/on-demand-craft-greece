@@ -13,7 +13,8 @@
 //   1 approval  the oldest run that waits for a decision (it has a card with a live token; a parked run has none). A
 //               button that waits for a parcel (WAITS_BY_NATURE of stuck.ts) is no overdue decision.
 //   2 request   the oldest request of the last REQUEST_LOOKBACK_DAYS days in status draft or received that nobody quoted
-//               (wasQuoted: status and prices, an e-mailed quote, a quote_sent event). Older ones are left out: one
+//               (wasQuoted: status and prices, an e-mailed quote, a quote_sent event). A request staff made themselves of a
+//               marketplace request (WP 6.1) waits for no answer and does not count. Older ones are left out: one
 //               forgotten request would hide every new one.
 //   3 blocked   the first of these facts, each of which only a person can change:
 //                 a flag that is on while something it needs is missing (flags/needs.ts, order of the flag list);
@@ -41,6 +42,7 @@ import type { Db, Row } from '../db/postgrest';
 import { listFlags } from '../db/repos/feature-flags';
 import type { OpsEnv } from '../env';
 import { missingNeeds } from '../flags/needs';
+import { ownRequests } from '../marketplace/store';
 import { ORDER_FLAG } from '../orders/facts';
 import { STATUS_AGENT } from '../orders/status-card';
 import { siteFindings, type SiteFindingsSummary } from '../site-findings/repair';
@@ -133,9 +135,11 @@ async function oldestApproval(db: Db): Promise<NeedItem | null> {
 
 async function oldestRequest(db: Db, now: Date): Promise<NeedItem | null> {
   const since = new Date(now.getTime() - REQUEST_LOOKBACK_DAYS * DAY_MS).toISOString();
-  const rows = await readAll<Row>(db, 'rfqs', 'id,rfq_number,status,created_at', [['status', 'in', ['draft', 'received']], ['created_at', 'gte', since]]);
+  const rows = await readAll<Row>(db, 'rfqs', 'id,rfq_number,status,source,created_at', [['status', 'in', ['draft', 'received']], ['created_at', 'gte', since]]);
+  const own = await ownRequests(db, rows.map((r) => ({ id: String(r.id), source: typeof r.source === 'string' ? r.source : null })));
   for (const r of rows.sort(byTime('created_at'))) {
     const id = String(r.id);
+    if (own.has(id)) continue;
     // Only 'received' needs the prices to tell (business/quoted.ts).
     const [row] = r.status === 'received' ? await db.select<Row>('rfqs', { columns: 'status,parts_details', filters: [['id', 'eq', id]], limit: 1 }) : [r];
     if (!row || (await wasQuoted(db, id, row))) continue;

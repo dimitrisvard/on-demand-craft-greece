@@ -19,17 +19,19 @@ Order of the packages: PLAN 0.2. One entry per package, newest on top.
 | 10 | WP 2.1 Quote without an account | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 11 | WP 2.2 Switch on e-mail to RFQ | done, needs owner test | 24 Dec, ops `5ab9530a` |
 | 12 | WP 2.3 Follow-ups on day 2, 5, 10 and the lost reason | done, needs owner test | 24 Dec, ops `ff287ab8` |
-| 13 | WP 2.4 Quotes with choices | done, needs owner test | |
-| 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C21) | |
-| 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | |
+| 13 | WP 2.4 Quotes with choices | done, needs owner test | 25 Dec, ops `ae3eaf73` |
+| 14 | WP 2.5 NDA and confidentiality | done, text waits for the owner (C21) | 25 Dec, ops `0cceb16c` |
+| 15 | WP 2.6 No CAD file? Send a sketch or a photo | done, needs owner test | 25 Dec, ops `0cceb16c` |
 | 16 | WP 3.1 Site index | done, index still to be filled in production | 24 Dec, ops `b885ba9f` |
 | 17 | WP 3.2 Chat backend | done, switched off; needs the filled index and a live trial | 25 Dec, ops `3204bbab` |
+| 18 | WP 3.3 Chat box on the pages | done, switched off; needs owner test | |
 | 19 | WP 4.1 Partner cost link | done, needs owner test | 24 Dec, ops `25d5161f` |
 | 20 | WP 4.2 Quote drafting from the partner cost | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 21 | WP 4.3 Fit score and missing-information questions | done, needs owner test | 24 Dec, ops `ff287ab8` |
 | 22 | WP 4.4 Order status and after-sale mails, with WP 7.5 Review collection | done, needs owner test | 24 Dec, ops `a96ec8af` |
 | 25 | WP 6.4 Enrichment and scoring | done, needs owner test | 25 Dec, ops `3204bbab` |
-| 26 | WP 6.5 Reddit lead cards | done, needs owner test | |
+| 26 | WP 6.5 Reddit lead cards | done, needs owner test | 25 Dec, ops `ae3eaf73` |
+| 27 | WP 6.1 Techpilot daily shortlist | done, needs a real mail and owner test | |
 | 32 | WP 7.2 Search Console weekly report | done, needs owner test | 25 Dec, ops `bd5bb600` |
 | 36 | WP 7.6 Calculators and translation checker | done, needs owner test | 25 Dec, ops `3204bbab` |
 
@@ -170,8 +172,22 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   - Refusal: JSON `{error, text?, url?}`; show `text` with the link `url` when present. 400 `invalid_request`; 403 `forbidden`,
     `turnstile_failed`, `verification_required`, `page_not_covered` (hide the box); 409 `session_expired` (start again without
     `session`), `busy`, `exists`; 413; 429 `rate_limited`, `session_limit`, `ip_limit`; 503 `unavailable`, `turnstile_unavailable`. 404 = switched off.
-  - Whether to show the box: `agent.*` flags are not in `GET /api/site-flags`; WP 3.3 needs its own page flag or a public field.
-  - Questions for the dashboard: `chat_messages` (role `user`, `outcome` on the assistant row), server only: read them in an ops route.
+  - Suggested questions: `GET /api/chat?page=<path>` gives `{v: 1, questions: []}` (at most three; `suggestionsFor()` in `content/chat-questions.ts`).
+  - Where the box stands: the Worker writes `<meta name="mh-chat" content="all|articles|services">` into the head while `agent.chat` is on
+    (`chatPagesOf()` in `workers/site/src/seo/handler.ts`), nothing while it is off. React reads only that (`src/components/chat/chatPages.ts`)
+    and asks `GET /api/site-flags` when the box is about to load. A page made before a switch keeps its head until its cache ends.
+- **An `agent.*` flag the pages may know:** `public_state: true` and `public_values: [...]` in `FLAG_REGISTRY` put the state and exactly these
+  values into `GET /api/site-flags`. Only `agent.chat` has it (`pages`, `contact_text`): no cap, cost or threshold.
+- **Topic input for WP 7.1: what visitors asked.** `listQuestions(db)` in `workers/ops/src/chat/questions.ts` (staff: `GET /api/agent/chat-questions`,
+  shown on the Auto-Blog page, tab Titles, by `src/components/leads/ChatQuestionList.tsx`). Per question: `text`, `language`, `page`, `count` (same
+  words, language and page), `last_at`, `outcome` (of the newest answer that did not fail technically), `suggested` (our own suggested question,
+  weak evidence of demand). A missing topic is only what `missingTopic(outcome)` in `workers/shared/src/business/chat-outcome.ts` says
+  (`no_answer`, `filtered`); `failed` and null are technical failures, `refused` was declined by the model. Last 180 days. E-mail addresses and telephone numbers are taken out when a question is stored and again when it is
+  read; names are not recognised. It is text of strangers: give it to a model only in a data block.
+- **One text per article, made once and translated:** `content/chat-questions.ts` is the pattern (row in its own table, `[]` = tried and nothing
+  usable, English first, other languages through the queue `translations` with kind `questions`).
+- **A link from stored or foreign text on a page of ours:** `safePath()` in `src/lib/safePath.ts` (path on this site, or null).
+- Lower right corner of the pages: `src/lib/pageCorner.ts` decides between quote card and chat. A new element there must ask it.
 - **Its knowledge part, for the phone (WP 5.1):** `answerQuestion(deps, { question, lang, page?, history, first, minScore, style, meta })` in
   `workers/ops/src/chat/answer.ts`: an async generator of checked sentences; the return value has `outcome`, `sources`, `usage`, `costKnown`.
   `style: 'phone'` leaves out `[n]` and the closing line. The caller reserves and records the cost, checks its flag and takes personal
@@ -299,6 +315,15 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   the first person, prices and every unconfirmed claim in a text for a public place.
 - A hand-over channel can name its button: `open` in `DRAFT_CHANNELS`.
 
+- **Requests of a marketplace** (`workers/ops/src/marketplace/`, names and hosts in `workers/shared/src/business/marketplaces.ts`): a second
+  source = one entry in `MARKETPLACES`, one mail layout in `layouts.ts`, its intake route (`INTAKE_ROUTES`, handler
+  `marketplaceHandler('<key>')`) and its hand-over channel. Parser, table `techpilot_rfqs`, morning list and card stay as they are. The switch
+  is the handler's `enabled()` in `marketplace/store.ts`, today `agent.techpilot` for every marketplace.
+- A text of a stranger on a Telegram card: `cleanValue()` (`marketplace/parse.ts`) takes out links, addresses, mentions and hidden characters.
+- `PartFacts.drawing` may be `null` (the source cannot tell): the fit rule says "not checked", no question is asked about it.
+- `reopenDraft()` (`drafts/index.ts`) shows a draft again that expired or was withdrawn before anybody decided it: new version, new card, own run.
+- `reviseDraft()` also takes `details`; a draft channel may name its link button (`open`) and offer "Ask partners for cost" (`partner_cost`).
+
 ## Unflagged public changes
 
 What visitors can see without a switch; newest last.
@@ -324,6 +349,70 @@ What visitors can see without a switch; newest last.
 
 ## Entries
 
+### WP 6.1 and WP 3.3 landed after WP 6.5 and WP 2.4
+
+What holds only together:
+
+- **A request made by "Ask partners for cost"** on a Techpilot card is ours, not a customer's. It has no address and raises no `rfq_received`, so it gets no
+  mail, no questions (4.3), no lead score (6.4) and no agreement (2.5). New: the weekly report leaves it out of the new requests and of "Needs you"
+  (`ownRequests()` in `marketplace/store.ts`; test in `test/marketplace/shortlist.test.ts`). A Techpilot mail handled as a request does count.
+- **Its price** is for the quantity asked; the choices of 2.4 are not on the card.
+- **Route handlers:** Techpilot uses `enabled()` and `unread` of WP 6.5. It is not `informs`: in mode assist every mail still asks first.
+- **Link button of a draft:** the name in `DRAFT_CHANNELS` now stays after the approval too ("Open on Techpilot").
+- **Morning list at 05:40 UTC**, ten minutes later than built: at 05:30 on Mondays the Search Console report starts.
+- **Assistant on the calculators:** with `pages` = `all` its button stands there as well. The boxes for photos and for the agreement are on pages without
+  the button (quote form) or inside the page (services), so only the quote card and the assistant share the corner.
+- **`GET /api/site-flags`** names `agent.chat` only while it is on, with `pages` and `contact_text`; flags marked `internal` stay out.
+- **Owner steps:** Techpilot is C25; the chat box is C19, steps 6 to 8. **Migrations** follow those of WP 2.4.
+- **Deploy:** pending; ops first, then site.
+
+### WP 6.1 Techpilot daily shortlist
+
+- **Reading:** with `agent.techpilot` on, a mail of the route `techpilot` is read without a model into one row per request (`techpilot_rfqs`,
+  key: marketplace and its request number). A repeated mail adds what was missing and the later deadline, never a second row. Rows are stored
+  after a yes on the card, or by themselves in mode `auto` when the sender is authenticated.
+- **The mail layout is assumed (unverified):** Techpilot publishes none (searched on 24 December 2026) and no sample was available. All samples in the
+  tests are invented. A mail that does not fit stays in the RFQ inbox as "needs review" with its reason, and a notice says so; the same for single
+  entries of a mail: a number that may go on after what was read, a number that comes twice with other details, details before the first number.
+- **Untrusted mail:** lengths and counts are cut; only an https link to Techpilot's own hosts that carries the request number becomes the button.
+  Redirects, sign-in paths and long pieces that look like a token are refused; a short token in another path cannot be told from an id. No link is
+  ever requested. Addresses are taken out of every value and there is no field for a contact person; a title is stored as the mail words it.
+- **Morning list:** 05:40 UTC, the best three open requests that were not suggested before, by the fit rules only. Limits without the owner's
+  confirmation read "not checked". Expired requests drop out and their cards close; without a readable deadline a request counts for 30 days.
+  Nothing open: no message. A size with two readings (`2.500 mm`) and a process we do not offer (laser welding) are not guessed.
+- **While a request is open** its card follows it: a later deadline is put on the card the next morning, and a card that closed without a decision
+  comes back when a partner's cost arrives after its 7 days, or when the deadline that had closed it is extended. Rejected and approved cards stay.
+- **Card:** hand-over only: "Open on Techpilot", facts, fit, draft cost and an offer text in the buyer's language. The system never submits
+  and never signs in. "Needs cost" until a partner answered: **Ask partners for cost** on the dashboard makes a request of it, once, without a
+  contact address. The answer updates the card (cost, margin, price); the text holds the price only, and a text you edited is kept.
+- **Checked:** parser with hostile samples; intake Workflow; scheduler, cards, partner cost, decision and the numbers of requests over the
+  migrated database (Telegram is a fake); frontend tests; typecheck. Browser at 390 and 1280 px with a stubbed backend: no
+  sideways scrolling (`screenshots/wp-6-1-card-390.png`, `wp-6-1-inbox-390.png`, invented data).
+- **Flags:** `agent.techpilot`, off, no AI cost. **Migrations:** two, the table and the flag row. **Deploy:** pending; ops first (table, start action).
+- **Tests changed on purpose:** counts of tables, flags, revisions and jobs; the routed Techpilot mail now ends with `switched_off`, not `no_parser`.
+- **Owner:** OWNER-TASKS C25. **Not checked:** a real Techpilot mail, its links and sender; the offer form of Techpilot (which fields it has).
+
+### WP 3.3 Chat box on the pages
+
+- **Changed:** "Ask a question about this article" below the article body, and a button on service, material and (with `pages` = `all`) other public
+  pages. Not on the quote flow, legal pages, sign-in, dashboard, portals and tenant pages. BlogPost.tsx has one new line for the block.
+- **Before typing** the visitor reads that an AI answers, that it can be wrong, and finds the link to the privacy policy. Answers are text; links come
+  only from the fields of the server and stay on this site. The contact step stays hidden until the owner chooses the text (setting `contact_text`),
+  and in the 13 languages without a text; the server refuses an address without it too. The box is never ticked in advance.
+- **Suggested questions:** new daily job (08:40 UTC) and queue kind `questions`. English once per article, the other languages translated from it.
+  Each line passes the claim filter and may hold no price, date, certificate, company name, link or number that is not in the article. Cap 2 USD a month.
+- **Data:** table `article_questions` (server only). **Migrations:** two, `article_questions` and `chat_questions_flag`.
+- **Flags:** `agent.chat_questions` (new, off; `per_day` 10, `max_cost_cents_per_month` 200); `agent.chat` has the new setting `contact_text` (empty).
+- **Checked in a browser** (built site, answers and robot check stubbed) at 390 and 1280 px. Off: the DOM of an article, the services page and the home
+  page is the one of the build before, same number of scripts, no request. On: layout shift 0 while scrolling to the block, at most 0.006 in a
+  conversation; block fits its reserved height in 14 languages; keyboard, focus and Escape. Server HTML off: same bytes (test over 12 pages).
+- **Bundle:** the first load grows by about 3 kB gzip to about 212 kB (budget 350 kB). Lighthouse itself did not run here; CI runs it.
+- **Not checked:** a live answer and live questions of the model, the real Turnstile widget, a real screen reader, the texts in 13 languages by a native speaker.
+- **Tests changed on purpose:** lists of tables, flags, jobs, prompts and endpoints; `GET /api/chat` is now an address; contact tests choose the text first;
+  a page now reads one more flag from KV.
+- **Deploy:** pending; ops first, then site.
+- **Owner:** `OWNER-TASKS.md` C19, steps 6 to 8.
+
 ### WP 6.5 and WP 2.4 landed after WP 2.5 and WP 2.6
 
 What holds only together:
@@ -333,7 +422,7 @@ What holds only together:
 - **Orders from the request list** come from `order_create_from_rfq`, so each one is reported once as `order_created` (the confirmation mail of
   WP 4.4) and once as `quote_won`, also when the button is pressed twice.
 - **Owner steps:** Reddit is C23, quotes with choices C24.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`; ops first, then site.
 
 ### WP 6.5 Reddit lead cards
 
@@ -355,7 +444,7 @@ What holds only together:
   none older than 48 hours.
 - **Flags:** `agent.growth.reddit` has two new settings: `alert_mail` (off) and `collector` (on = the archive search as before), and
   a cap of 5 USD a month. `enabled` is untouched; WP 0 recorded it as off, it was not read again. The weekly report
-  shows one more cost line. **Migration:** one, data only. **Deploy:** pending
+  shows one more cost line. **Migration:** one, data only. **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`
 - **Checked:** both orders of arrival on the migrated schema, hostile links and texts, the queue with a crash after the text, card up to
   "Mark as posted". Card and switch at 390 px in Chromium with a stubbed backend (`screenshots/wp-6-5-open-thread-390.png`,
   `screenshots/wp-6-5-switch-390.png`).
@@ -394,7 +483,7 @@ What holds only together:
   with stubs: [portal](screenshots/wp-2-4-portal-390.png), [approval](screenshots/wp-2-4-editor-390.png),
   [create order](screenshots/wp-2-4-create-order-390.png).
 - **Tests changed on purpose:** prompt version and model fixture, step names, day of the closing question's draft, lists of flags and columns.
-- **Migrations:** two, the columns `offer_date` and `choice`, and the flag. **Deploy:** pending; ops first (it migrates, the site reads the columns).
+- **Migrations:** two, the columns `offer_date` and `choice`, and the flag. **Deploy:** 25 Dec, ops `ae3eaf73`, site `984f32cc-e934-4ef0-9262-e99435d1f590`; ops first (it migrates, the site reads the columns).
 - **Not checked:** the real model with the new prompt, real mail, `test/t2/*`, translations by native speakers. The quote page in Hungarian is 4 px
   wider than a 390 px screen, also without choices (not changed). There is no invoice store yet; an invoice is written from the order.
 - **Owner:** `OWNER-TASKS.md` C24.
@@ -412,7 +501,7 @@ What holds only together:
 - **Weekly report:** "Needs you" names the agreement when it is on and its text or the mail service is missing.
 - `readBodyCapped()` now lives in `workers/site/src/api/body.ts`. The assistant and the partner page keep their own readers: they stop reading a
   body that is too long, this one reads it to the end and throws it away.
-- **Deploy:** pending; ops first, then site.
+- **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; ops first, then site.
 
 ### WP 2.6 No CAD file? Send a sketch or a photo
 
@@ -437,7 +526,7 @@ What holds only together:
   model answer. The portal and request pages were only type-checked; their thumbnail component is tested.
 - **Limits:** TIFF, GIF and ZIP files keep their hidden data, as today. Pictures still only in the old AWS store or above 20 MB are
   served as before.
-- **Flag:** `quote.sketch_upload` off. **Migration:** 0340 (flag row). **Deploy:** pending; either order (without the row the flag is off).
+- **Flag:** `quote.sketch_upload` off. **Migration:** 0340 (flag row). **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; either order (without the row the flag is off).
 - **Tests changed on purpose:** counts of flags and revisions.
 - **Owner:** `OWNER-TASKS.md` C22.
 
@@ -462,7 +551,7 @@ What holds only together:
   with the id up to the success page (`screenshots/wp-2-5-nda-390.png`).
 - **Not checked:** a real mail, a real Turnstile check in the dialog, the staff card in a browser (component test only), the
   translations by native speakers.
-- **Flags:** `quote.nda` off. **Migrations:** 0338 (three tables), 0339 (flag row). **Deploy:** pending; ops first.
+- **Flags:** `quote.nda` off. **Migrations:** 0338 (three tables), 0339 (flag row). **Deploy:** 25 Dec, ops `0cceb16c`, site `eb61738b-b9bb-4ee1-b62e-b3d33601b051`; ops first.
 - **Tests changed on purpose:** lists and counts of tables, flags and revisions; policy matrix; the pattern of files staff may open (`nda/<id>.pdf` added).
 - **Owner:** C21 in `docs/rebuild/OWNER-TASKS.md`.
 

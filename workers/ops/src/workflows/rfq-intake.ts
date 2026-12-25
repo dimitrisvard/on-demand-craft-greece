@@ -147,6 +147,7 @@ import { bodyTextKey, rawKey, uuidV5 } from '../mail-in/safe-name';
 import { CAD_KINDS, RFQ_FILE_KINDS } from '../mail-in/sniff';
 import { bytesToBase64, trimPdf } from '../pdf/trim';
 import { notifyVia } from '../notify/index';
+import { platformReading, UNREAD_REASONS } from '../../../shared/src/business/marketplaces';
 import { abandonRfqAck, ackText, sendRfqAck, type AckInput, type AckOutcome } from '../mail-out/rfq-ack';
 import { makePorts, type JsonSchemaObject, type LlmContent, type LlmUsage, type Ports } from '../ports/index';
 import { matchReply, type ReplyHeaders, type ReplyMatch } from '../replies/match';
@@ -961,6 +962,13 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
         await notice('the mail does not look as expected; check it in the inbox');
         return null;
       }
+      const problem = platformReading(r.parsed)?.problem;
+      if (problem) {
+        await updateInboundEmail(db, id, { kind, parsed: r.parsed, status: 'needs_review', error: 'route_not_readable' });
+        await closeRun(db, run_id, { status: 'skipped', output: { route, reason: 'not_readable', problem } }, acc);
+        await notice(`not readable: ${UNREAD_REASONS[problem]}. Look at the mail in the inbox`);
+        return null;
+      }
       await updateInboundEmail(db, id, { kind, parsed: r.parsed });
       return { count: r.count, what: r.what ?? 'entries', unread: r.unread ?? 0, message: Boolean(r.message), sender_masked: maskEmail((await readRow()).from_email) };
     });
@@ -1043,6 +1051,8 @@ export async function runIntake(p: RfqIntakeParams, instanceId: string, d: Intak
       const r = await apply(db, (await readRow()).parsed ?? {});
       await updateInboundEmail(db, id, reading.unread > 0 ? { status: 'needs_review', error: 'route_partly_read' } : { status: 'matched' });
       await closeRun(db, run_id, { status: 'succeeded', output: { route, created: r.created, known: r.known, ...(reading.unread > 0 ? { unread: reading.unread } : {}) } }, acc);
+      // Without a card nobody has seen the count of what could not be read.
+      if (reading.unread > 0 && mode === 'auto' && dmarcPass && !handler.informs) await notice(`${reading.unread} of its entries could not be read; look at the mail in the inbox`);
       return true;
     });
     return done();

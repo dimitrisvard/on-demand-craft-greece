@@ -9,6 +9,7 @@
 //   - Made for a phone: one column, 44 px controls, 16 px text in the fields (iOS does not zoom in).
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Copy, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +49,7 @@ export interface DraftCardProps {
 
 /** Mount with key = draft id and version: a new version replaces what is in the fields. */
 export function DraftCard({ run, draft, api, highlighted = false, onChanged }: DraftCardProps) {
+  const navigate = useNavigate();
   const [subject, setSubject] = useState(draft.subject ?? '');
   const [body, setBody] = useState(draft.body);
   const output = run.output ?? {};
@@ -74,6 +76,15 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
       toast.error(message.title);
       if (message.refetch) onChanged();
     },
+  });
+  // A card of a marketplace: its request is made once, then partners can be asked for their cost there.
+  const askCost = useMutation({
+    mutationFn: () => {
+      if (!api) throw new Error('Agent API unavailable');
+      return api.start({ v: 1, kind: 'marketplace_request', draft_id: draft.id });
+    },
+    onSuccess: (result) => navigate(`/dashboard/requests/${result.instance_id}`),
+    onError: (error) => toast.error(describeAgentError(error).title),
   });
   const disabled = !api || decide.isPending || !run.approval_token_sha256;
 
@@ -154,6 +165,11 @@ export function DraftCard({ run, draft, api, highlighted = false, onChanged }: D
             </Button>
           )}
           {waiting && verbButton('edit')}
+          {waiting && isDraftChannel(draft.channel) && draftChannelInfo(draft.channel).partner_cost && (
+            <Button variant="outline" className={TOUCH} disabled={!api || askCost.isPending} onClick={() => askCost.mutate()} data-testid="ask-cost">
+              Ask partners for cost
+            </Button>
+          )}
         </div>
         <div className="flex flex-wrap gap-2 border-t border-mh-rule pt-3">{verbs.filter((v) => v !== 'edit').map(verbButton)}</div>
       </div>

@@ -654,10 +654,10 @@
     }
   },
   "server_tables": [
-    "article_generation_queue", "article_retranslate_requests", "article_revisions", "business_events", "chat_limits", "chat_messages", "chat_sessions", "company_lookups", "company_profiles", "consents", "customer_access_links", "customer_contacts", "form_errors", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
+    "article_generation_queue", "article_questions", "article_retranslate_requests", "article_revisions", "business_events", "chat_limits", "chat_messages", "chat_sessions", "company_lookups", "company_profiles", "consents", "customer_access_links", "customer_contacts", "form_errors", "funded_startups", "funding_feeds", "funding_scan_logs", "gsc_config",
     "gsc_index_log", "gsc_indexing_log", "gsc_query_stats", "intake_routes", "inventory_settings", "lead_activity", "lead_notifications", "lead_scores", "logs", "low_stock_alerts", "nda_texts",
     "nesting_session_jobs", "nesting_session_sheets", "nesting_sessions", "notice_log", "oauth_state_uses", "order_mails", "order_photos", "order_reviews", "partner_cost_requests", "public_estimate_rules", "rfq_part_files", "rfq_parts", "scan_logs", "site_findings", "site_index_pages", "stock_items",
-    "stock_transactions", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",
+    "stock_transactions", "techpilot_rfqs", "tender_connectors", "tender_scan_logs", "tenders", "xometry_offers",
     "auth_one_time_tokens", "auth_refresh_tokens", "auth_sessions", "auth_users",
     "_p7_state", "_policy_guard", "_sequences"
   ]

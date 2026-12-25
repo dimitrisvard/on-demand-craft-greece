@@ -15,10 +15,13 @@
 //     UTC day; the newest reddit lead before the end of the week; marketing_events by created_at per event_type;
 //     unprocessed article_titles (processed = false) when the digest runs (point in time).
 //   - Money and cost are summed exactly (BigInt in micro units) and rounded half away from zero, as numeric round().
+//   - Roadmap WP 6.1: a request staff made of a marketplace request, to ask partners for cost, is no request of a customer
+//     and is not counted (ownRequests; Q12b does not know the table).
 //   - Pages are keyed by id (the port has no offset): order id ascending, the next page starts at the last id read.
 //   - The result holds figures only: no names, e-mail addresses, message text or customer data.
 
 import type { Db, Filter, Row } from '../db/postgrest';
+import { ownRequests } from '../marketplace/store';
 
 export const PAGE_ROWS = 1000;
 const DAY_MS = 86_400_000;
@@ -225,7 +228,9 @@ function str(v: unknown, fallback: string): string {
 // The figures
 
 export async function collectPipeline(db: Db, w: DigestWindow): Promise<DigestMetrics['pipeline']> {
-  const rows = await readAll<Row>(db, 'rfqs', 'id,source', inWindow('created_at', w));
+  const all = await readAll<Row>(db, 'rfqs', 'id,source', inWindow('created_at', w));
+  const own = await ownRequests(db, all.map((r) => ({ id: String(r.id), source: str(r.source, '') })));
+  const rows = all.filter((r) => !own.has(String(r.id)));
   const by_source: Record<string, number> = {};
   for (const r of rows) inc(by_source, str(r.source, 'web'));
   return { rfqs: rows.length, by_source: sortedRecord(by_source) };

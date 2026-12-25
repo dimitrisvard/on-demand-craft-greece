@@ -1,0 +1,21 @@
+From: Techpilot <notifications@techpilot.net>
+To: rfq@example.com
+Subject: Neue Anfrage passt zu Ihrem Profil
+Date: Tue, 06 Oct 2026 08:00:00 +0200
+Message-ID: <tp-3@mail.example.com>
+Authentication-Results: mx.example.net; spf=pass smtp.mailfrom=techpilot.net; dkim=pass header.d=techpilot.net; dmarc=pass header.from=techpilot.net
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+ERFUNDENES MUSTER, kein echtes Layout.
+Anfrage-Nr.: 1000003
+Bezeichnung: Beispielwinkel
+Verfahren: Fräsen
+Werkstoff:
+EN AW-6082
+Stückzahl: 25 Stück
+Toleranz: ISO 2768-m
+Land: Deutschland
+Angebotsfrist: 20. Oktober 2026
+Link: https://www.techpilot.com/anfragen/1000003

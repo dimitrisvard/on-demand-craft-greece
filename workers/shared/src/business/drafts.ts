@@ -18,11 +18,13 @@ interface DraftChannelInfo {
   open?: string;
   /** The card after the system has acted (default 'Sent'). */
   done?: string;
+  /** Its cards are about a marketplace request that partners can be asked to price. */
+  partner_cost?: true;
 }
 
 export const DRAFT_CHANNELS = {
   reddit_reply: { label: 'Reddit reply', hand_over_only: true, open: 'Open thread' },
-  techpilot_offer: { label: 'Techpilot offer', hand_over_only: true },
+  techpilot_offer: { label: 'Techpilot offer', hand_over_only: true, open: 'Open on Techpilot', partner_cost: true },
   directory_listing: { label: 'Directory listing', hand_over_only: true },
   outreach_email: { label: 'Outreach e-mail', hand_over_only: true },
   social_script: { label: 'Social script', hand_over_only: true },

@@ -1,0 +1,64 @@
+{
+  "description": "Roadmap WP 3.3: article_questions (suggested questions for the website assistant; server only).",
+  "operations": [
+    {
+      "op": "create_table",
+      "table": {
+        "name": "article_questions",
+        "origin": "internal",
+        "source": "docs/roadmap/PLAN.md WP 3.3",
+        "notes": [
+          "The questions the website assistant suggests under one article (one row per article and so per language), written once. questions: array of texts that passed the claim filter; an empty array = tried, nothing usable, and not tried again. A row that a person deletes is written anew by the next daily run (workers/ops/src/content/chat-questions.ts)."
+        ],
+        "columns": [
+          {
+            "name": "article_id",
+            "type": "uuid",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "nullable": false,
+            "default": null
+          },
+          {
+            "name": "questions",
+            "type": "jsonb",
+            "nullable": false,
+            "default": "'[]'::jsonb"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "primary_key": {
+          "name": "article_questions_pkey",
+          "columns": [
+            "article_id"
+          ]
+        },
+        "unique_constraints": [],
+        "foreign_keys": [
+          {
+            "name": "article_questions_article_id_fkey",
+            "columns": [
+              "article_id"
+            ],
+            "ref_schema": "public",
+            "ref_table": "articles",
+            "ref_columns": [
+              "id"
+            ],
+            "on_delete": "CASCADE"
+          }
+        ],
+        "checks": []
+      }
+    }
+  ]
+}
