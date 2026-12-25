@@ -495,7 +495,9 @@ Points 1, 2, 4 and 5 of the package are open on purpose. No flag, no migration.
 - **For the owner** (C41): the drawing check proposes the note "ISO 2768-m", a designation of the withdrawn edition; `drafts/nda.md` section 3 says "production partners", which FACTS F-17
   does not cover; case studies can name the real time from order to delivery when the customer agrees. The cover-mail prompt (`quote/cover_email`) calls us "contract manufacturer", F-17
   says "direct manufacturer": wording for the next version of the prompt, `agent.quote` is off.
-- **Private repository:** [PRIVATE-REPO.md](PRIVATE-REPO.md) with the patch for GitHub Free beside it. Prepared, not switched.
+- **Private repository:** [PRIVATE-REPO.md](PRIVATE-REPO.md) with the patch for GitHub Free beside it. Prepared, not switched. **Differs from the plan:** route (b) is this
+  patch file, not a branch, because nothing was pushed and a waiting branch falls behind `main`; the page gives the reason and the four commands that make the branch. Without its
+  environment the push job of `cad-image.yml` would have run from any branch, so the patch adds a first step that allows only `main`, and the test asks for it.
 - **Leftovers done:** `get_rfq` (MCP) counts parts only and names the quality documents. A packed bomb in a mail or at a request is not opened: the request goes on, the card counts it as
   unreadable. Failed acceptances of `/api/nda` are counted in ops (409 "text changed" is not a failure); what microns-site refuses itself, the limit per IP and the security check, is not:
   the site Worker writes nothing to D1 and that should stay so. The end-to-end test of `import-plan.test.mjs` may take 900 s.

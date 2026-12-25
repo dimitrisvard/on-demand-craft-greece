@@ -102,7 +102,9 @@ Proposal: the first two. The third only if the allowance ever gets tight, becaus
    ```
    git apply docs/roadmap/PRIVATE-REPO.route-b.patch
    ```
-   It reads the two new names, takes the `environment:` line out of the three jobs and changes the one test that asks for that line. Without the secrets the
+   It reads the two new names, takes the `environment:` line out of the three jobs and changes the one test that asks for that line. All three jobs then refuse
+   every branch but `main` in their first step; for `cad-image.yml` the patch adds that step. It stops a wrong choice in the menu "Run workflow",
+   not somebody who changes the workflow file on his own branch. Only an environment stops that, so only route (a). Without the secrets the
    deploy stops before it builds and names what to set; the website stays as it is.
 3. Check that this deploy is green. It then used only what a private repository on Free has as well.
 4. Repository → Settings → General → Danger Zone → Change visibility → Private. Start the deploy once more.
@@ -112,10 +114,25 @@ Proposal: the first two. The third only if the allowance ever gets tight, becaus
 
 **Way back:** make the repository public again (GitHub then restores the environments), then `git apply -R` with the same patch.
 
+## Why a patch and not a branch
+
+The plan (WP 11, point 6) asked for route (b) as a branch without the prefix `claude/`. It is a patch file instead, on purpose: the package was built
+without pushing, and a branch left behind `main` for weeks would have to be brought up to date before its merge. The patch is reviewed and versioned together with
+this page. Its drawback: nothing warns when one of its five files changes, so run `git apply --check` first. Whoever wants the branch makes it from an up-to-date `main`:
+
+```
+git switch -c private-repo/route-b origin/main
+git apply --index docs/roadmap/PRIVATE-REPO.route-b.patch
+git commit -m "Private repository on GitHub Free: secrets without environments"
+git push -u origin private-repo/route-b
+```
+
+It does not merge by itself. Merge it at step 2 of route (b), after the two secrets of step 1 exist.
+
 ## What was tested
 
 The patch applies to this branch (`git apply --check`), all workflow files are valid YAML after it, `actionlint` 1.7.7 reports nothing in the four changed
-ones, and the changed test passes. No run was started with it. If a workflow changes before the patch is used, `git apply --3way` shows the place.
+ones, and the changed test passes. The new step of `cad-image.yml` was run in a shell: `main` passes, another branch is refused. No run was started with it. If a workflow changes before the patch is used, `git apply --3way` shows the place.
 
 [env]: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
 [envref]: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments

@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/cad-image.yml b/.github/workflows/cad-image.yml
-index 588f0ad..d32b548 100644
+index 588f0ad..b08aca6 100644
 --- a/.github/workflows/cad-image.yml
 +++ b/.github/workflows/cad-image.yml
 @@ -12,12 +12,12 @@ name: CAD Container image (microns-cad)
@@ -7,7 +7,7 @@ index 588f0ad..d32b548 100644
  #          stay outside this gate) -> the parity check of the 5 reference parts against workers/cad/parity/golden
  #          -> a second container with PROCESSING_TIMEOUT=0.05 must answer 504 -> the image is saved as an artefact
 -#   push   (dispatch with push: true only; environment cad-release with a required reviewer)
-+#   push   (dispatch with push: true only)
++#   push   (dispatch with push: true only, from the main branch: first step of the job)
  #          loads the tested image and runs `wrangler containers push`; the job summary prints the reference.
  #
 -# Environment cad-release secrets (names only; Settings -> Environments -> cad-release):
@@ -28,7 +28,7 @@ index 588f0ad..d32b548 100644
          required: true
          default: false
          type: boolean
-@@ -129,22 +129,22 @@ jobs:
+@@ -129,22 +129,28 @@ jobs:
      if: github.event_name == 'workflow_dispatch' && inputs.push
      runs-on: ubuntu-latest
      timeout-minutes: 30
@@ -37,6 +37,12 @@ index 588f0ad..d32b548 100644
        run:
          shell: bash
      steps:
++      - name: Guard - main only
++        run: |
++          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
++            echo "::error title=Not main::The image is pushed only from the main branch (dispatched from $GITHUB_REF). Nothing was pushed."; exit 1
++          fi
++
        - name: Guard - push secrets present
          env:
 -          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -55,7 +61,7 @@ index 588f0ad..d32b548 100644
              exit 1
            fi
  
-@@ -161,7 +161,7 @@ jobs:
+@@ -161,7 +167,7 @@ jobs:
  
        - name: Push to the Cloudflare registry
          env:
@@ -200,7 +206,7 @@ index e975068..93f4747 100644
          run: |
            # The command validates the assets directory setting; a placeholder page is enough for it.
 diff --git a/workers/ops/test/p5/cad/deploy-shape.test.ts b/workers/ops/test/p5/cad/deploy-shape.test.ts
-index d3fce25..86a841d 100644
+index d3fce25..96aafba 100644
 --- a/workers/ops/test/p5/cad/deploy-shape.test.ts
 +++ b/workers/ops/test/p5/cad/deploy-shape.test.ts
 @@ -2,7 +2,7 @@
@@ -208,22 +214,25 @@ index d3fce25..86a841d 100644
  // class (port = the image's port), the Dockerfile (amd64 base pinned by digest, locked dependencies,
  // PYTHONHASHSEED=0, the service command on port 8000), the lock file (exact pins only) and the image workflow
 -// (actions pinned by commit, push only after the cad-release approval).
-+// (actions pinned by commit, push only on request with its own secret).
++// (actions pinned by commit, push only on request, from main, with its own secret).
  
  import { readFileSync } from 'node:fs';
  import path from 'node:path';
-@@ -98,12 +98,12 @@ describe('the image', () => {
+@@ -98,12 +98,15 @@ describe('the image', () => {
  describe('.github/workflows/cad-image.yml', () => {
    const wf = read('.github/workflows/cad-image.yml');
  
 -  it('every action is pinned by commit; the push job runs only on a dispatch with push, in environment cad-release', () => {
-+  it('every action is pinned by commit; the push job runs only on a dispatch with push, with its own secret', () => {
++  it('every action is pinned by commit; the push job runs only on a dispatch with push from main, with its own secret', () => {
      const uses = [...wf.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
      expect(uses.length).toBeGreaterThanOrEqual(4);
      for (const u of uses) expect(u, u).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/);
      expect(wf).toMatch(/\n {2}push:\n(?:.*\n)*? {4}if: github\.event_name == 'workflow_dispatch' && inputs\.push\n/);
 -    expect(wf).toMatch(/\n {4}environment: cad-release\n/);
-+    expect(wf.slice(wf.indexOf('\n  push:\n    name:')).match(/secrets\.CLOUDFLARE_API_TOKEN\w*/g)).toEqual(Array(2).fill('secrets.CLOUDFLARE_API_TOKEN_CAD_RELEASE'));
++    const push = wf.slice(wf.indexOf('\n  push:\n    name:'));
++    // The first step refuses every other branch, before a step reads the token.
++    expect(push).toMatch(/\n {4}steps:\n {6}- name: Guard - main only\n {8}run: \|\n {10}if \[ "\$GITHUB_REF" != "refs\/heads\/main" \]; then\n.*; exit 1\n {10}fi\n/);
++    expect(push.match(/secrets\.CLOUDFLARE_API_TOKEN\w*/g)).toEqual(Array(2).fill('secrets.CLOUDFLARE_API_TOKEN_CAD_RELEASE'));
      expect(wf).toContain('npx --yes wrangler@4.145.0 containers push');
      expect(wf).toContain('docker build --platform linux/amd64');
      expect(wf).toContain('cad_parity.py check');
