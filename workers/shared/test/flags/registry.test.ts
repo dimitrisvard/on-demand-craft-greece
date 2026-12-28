@@ -41,7 +41,9 @@ describe('the list and the database', () => {
   it('every key has exactly one seed row and every seed row has an entry', () => {
     const { db } = createSqliteDriver() as unknown as { db: { prepare(sql: string): { all(): Array<{ key: string }> } } };
     const keys = db.prepare('SELECT "key" FROM "feature_flags" ORDER BY "key"').all().map((r) => r.key);
-    expect(keys).toEqual(Object.keys(REGISTRY).sort());
+    // dashboard.growth_tools only shows menu entries (OWNER-TASKS C3): it has a row and no card.
+    expect(keys).toContain('dashboard.growth_tools');
+    expect(keys.filter((key) => key !== 'dashboard.growth_tools')).toEqual(Object.keys(REGISTRY).sort());
   });
 
   it('every table a flag needs, and every column it asks for, exists', () => {

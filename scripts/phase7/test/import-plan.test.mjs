@@ -161,7 +161,7 @@ test('0001 + 0002 + reset + import leave no foreign-key violation; the reload is
   assert.equal(await call(importMain, ['--in', dir, ...LOCAL], { io: collectIo(), model: m, run }), 0);
   await check();
   assert.equal(db.prepare('SELECT "name" FROM "tenants" WHERE "id" = ?').get(DEFAULT_TENANT).name, 'Microns Hub (exported)', 'the exported default tenant replaces the seeded row');
-  assert.equal(db.prepare('SELECT count(*) AS n FROM "feature_flags"').get().n, 56, 'flag rows are never emptied');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM "feature_flags"').get().n, 57, 'flag rows are never emptied');
   assert.equal(db.prepare("SELECT \"enabled\" FROM \"feature_flags\" WHERE \"key\" = 'agent.growth.hn'").get().enabled, 0, 'flag state survives the import');
   db.prepare("UPDATE \"feature_flags\" SET \"updated_by\" = ? WHERE \"key\" = 'agent.growth.hn'").run(USERS.linked);
   // Rows written in D1 between two copies disappear with the next full reload.
@@ -411,11 +411,11 @@ test('end to end: reset-schema, import and verify --local through the wrangler o
   assert.equal(await call(verifyMain, ['--in', dir, ...target], { io: ver, model: m }), 0, ver.text());
   assert.match(ver.text(), /^verify done: tables \d+ all ok/m);
   assert.ok(ver.lines.out.includes('articles 2 ok') && ver.lines.out.includes('auth_users 3 ok'));
-  // The real D1 engine agrees: no foreign-key violation, the flags stayed off through the import.
+  // The real D1 engine agrees: no foreign-key violation, the per-job flags stayed off through the import.
   const { wranglerRunner } = await import('../lib/wrangler.mjs');
   const d1 = new D1({ run: wranglerRunner({ logDir: join(base, 'logs') }), database: 'microns-db', target: { remote: false, persistTo: join(base, 'state'), config } });
-  // seo.strict_404 is not a job flag: migration 0016 turns it on and reset-schema leaves it on.
-  const [fk, flags] = await d1.query('PRAGMA foreign_key_check; SELECT count(*) AS "n" FROM "feature_flags" WHERE "enabled" = 1 AND "key" <> \'seo.strict_404\'');
+  // Only the per-job flags are held off; what other migrations switch on (0016, 0395) stays on.
+  const [fk, flags] = await d1.query('PRAGMA foreign_key_check; SELECT count(*) AS "n" FROM "feature_flags" WHERE "enabled" = 1 AND "key" IN (\'agent.growth.reddit\', \'agent.growth.hn\', \'agent.growth.tenders\', \'agent.growth.xometry\', \'agent.content_daily\', \'agent.ops_digest\')');
   assert.deepEqual(fk, []);
   assert.equal(flags[0].n, 0);
 });

@@ -17,7 +17,7 @@ const express = { offered: true, factor: 1.5, rule_id: 'rule-secret', days: 7, t
 
 async function quoted({ offer = true, on = true }: { offer?: boolean; on?: boolean } = {}): Promise<World> {
   const w = makeWorld();
-  if (on) switchOn(w);
+  switchOn(w, on ? 1 : 0);
   addUser(w, UID, 'cust@example.test', ['customer']);
   addUser(w, OTHER, 'other@example.test', ['customer']);
   addUser(w, STAFF, 'staff@example.test', ['sales_rep']);
@@ -51,7 +51,7 @@ const tokenOf = (path: string) => path.split('#')[1];
 const open = async (w: World, token: string) => w.rpc('quote_share_open', { p_token_sha256: await tokenHash(token) });
 
 describe('the link', () => {
-  it('the flag is seeded off: no state, no link, and nothing is written', async () => {
+  it('with the flag off: no state, no link, and nothing is written', async () => {
     const w = await quoted({ on: false });
     expect(w.rows('feature_flags', '"key" = ?', 'portal.quote_share')[0]).toMatchObject({ enabled: false });
     expect(await state(w)).toBeUndefined();

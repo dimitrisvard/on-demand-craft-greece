@@ -1,6 +1,8 @@
 # Roadmap progress log
 
-**The run of 24 and 25 December 2026 is finished once the landing of WP 11 part B (first entry below) is live.** All 51 packages are built; everything new is switched off.
+**The run of 24 and 25 December 2026 is finished.** All 51 packages are live. On 28 December the owner asked to switch on everything that needs nothing external:
+migration `0395_switch_on_internal_flags.sql` did so (13 flags, 17 calculators, the menu of the lead pages). The list is at the top of SWITCH-ON.md; the state in production is
+the table `feature_flags` ("Ops diagnostics (read only)"), because the owner changes switches on the dashboard too.
 What is left is with the owner: [SWITCH-ON.md](SWITCH-ON.md) (which switch when) and [OWNER-TASKS.md](../rebuild/OWNER-TASKS.md) (what must be ready before it).
 
 A later session reads first: this page down to "Status", the first entry with "Not driven" and "Found, not changed", "Unflagged public changes", then the "Map" before it builds
@@ -595,7 +597,7 @@ What visitors can see without a switch; newest last.
   server rules for the status of requests and orders with a log.
 - **Landed after WP 10.8 and the two follow-ups:** guide block 9.6 and C50 compared with the code; names of cards and menus in the owner list corrected; the guide test now also checks that every step the guide names
   exists, that every card the owner list names exists, and that both lists tie the deletion times to the weekly report (also 3.2, whose readings live 90 days).
-- **Flags, migrations:** none. **Deploy:** pending; ops and site in either order.
+- **Flags, migrations:** none. **Deploy:** 25 Dec, ops `1a61f60a`.
 
 ### WP 11 follow-up: no company or person in a step result, no drawing in a run
 

@@ -347,6 +347,7 @@
     "0387_whatsapp_link_flag.sql": "Roadmap WP 9.1: data only. The flag site.whatsapp_link, switched off and without a number, with the next flag revision.",
     "0389_ai_visibility_flag.sql": "Roadmap WP 9.3: data only. The flag agent.ai_visibility, switched off and with its cap, with the next flag revision.",
     "0391_supplier_form_flag.sql": "Roadmap WP 9.5: data only. The flag site.supplier_form, switched off, with the next flag revision.",
-    "0393_design_office_flag.sql": "Roadmap WP 10.8: data only. The flag portal.design_office, switched off, with the next flag revision."
+    "0393_design_office_flag.sql": "Roadmap WP 10.8: data only. The flag portal.design_office, switched off, with the next flag revision.",
+    "0395_switch_on_internal_flags.sql": "Owner request of 28 Dec 2026: data only. Switches on the 13 flags that need nothing external (rows still off only, settings kept), lists 17 calculators in site.calculators, and adds dashboard.growth_tools, on."
   }
 }

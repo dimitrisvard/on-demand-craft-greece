@@ -68,8 +68,9 @@ afterEach(() => {
 });
 
 describe('the weekly job', () => {
-  it('is seeded off, with a small cap; off means no run, no call, no line', async () => {
-    expect(seeded()).toEqual({ enabled: 0, value: { tries: 2, max_cost_cents_per_month: 100 } });
+  it('has a small cap; off means no run, no call, no line', async () => {
+    expect(seeded()).toEqual({ enabled: 1, value: { tries: 2, max_cost_cents_per_month: 100 } }); // on since 0395
+    setFlag(false);
     await tick();
     expect([calls.length, answers().length, theRun(), await line()]).toEqual([0, 0, undefined, []]);
   });
