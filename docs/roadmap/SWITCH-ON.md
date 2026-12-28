@@ -1,6 +1,8 @@
 # Switching the new functions on
 
-For the owner. Everything built in the roadmap is on the server and switched off. This guide says, switch by switch, what a function does,
+For the owner. **On since 28 December 2026, at your request:** 1.1, 1.2, 1.3, 4.5 (by you) and 4.2, 4.6, 6.1 (17 of 20 calculators), 6.2, 6.5, 7.2, 7.3, 7.8, 7.10, 7.11, 9.7 (archive search only), 9.8, 9.9.
+For these, go straight to "Test in five minutes". The calculators for screw holes and minimum bend radius wait until you compared them with your own tables; the laser estimate waits for your rates.
+Everything else built in the roadmap is on the server and switched off. This guide says, switch by switch, what a function does,
 what must be ready before it, and how to test it. Take the switches in this order, one after the other, a few days apart. Then you always know which change caused what.
 
 ## How to use a switch

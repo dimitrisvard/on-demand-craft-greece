@@ -35,6 +35,9 @@ afterEach(() => {
 function setup() {
   const own = (sqlite = createSqliteDriver());
   own.db.exec(`INSERT INTO "auth_users" ("id", "email", "encrypted_password") VALUES ('${ADMIN.uid}', 'admin@example.test', 'not-a-password-hash')`);
+  // Migration 0395 switches these on; the tests of the switch start from off and empty.
+  own.db.exec(`UPDATE "feature_flags" SET "enabled" = 0, "value" = '{}' WHERE "key" = 'site.materials'`);
+  own.db.exec(`UPDATE "feature_flags" SET "enabled" = 0, "value" = '{"live":[]}' WHERE "key" = 'site.calculators'`);
   const db = new D1Db(createEngine({ driver: own.driver, now: () => NOW }));
   const ports = agentPorts({ db: db as never });
   ports.clock.set(NOW);
@@ -55,7 +58,7 @@ function setup() {
 }
 
 describe('site.calculators', () => {
-  it('is seeded off with an empty list, and the rates table is empty', async () => {
+  it('off with an empty list no tool is live, and the rates table is empty', async () => {
     const s = setup();
     expect(await s.row()).toMatchObject({ enabled: false, value: { live: [] } });
     expect(await s.db.select('public_estimate_rules', { limit: 1 })).toEqual([]);

@@ -92,8 +92,7 @@ describe('two nights', () => {
     expect(siteFindingsText(await siteFindings(env, db, NIGHT, new Date('2026-12-25T16:30:00Z')))).toBe('Site check, fixed: 1');
   });
 
-  it('with the flag off, as seeded, nothing is repaired', async () => {
-    expect(sqlite.rows("SELECT enabled FROM feature_flags WHERE key = 'agent.site_repair'")).toEqual([{ enabled: 0 }]);
+  it('with the flag off nothing is repaired', async () => {
     setFlag('agent.site_repair', false);
     audit(AUDIT_1, [DEAD]);
     expect((await night()).fired.find((f) => f.job === 'site-repair')?.outcome).toBe('flag_off');

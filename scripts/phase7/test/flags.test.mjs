@@ -1,6 +1,7 @@
 // flags.mjs (PHASE7_SPEC.md §4.18, F7-16, H-flags of §4.8): the six per-job flags go off and on through the revision
 // rule in SQL: a row whose `enabled` changes takes the next `_sequences('feature_flags_rev')` value, `kv_seed_pending`
 // 0 and a new `updated_at`; a row already in the wanted state and every other flag stay untouched.
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EXIT } from '../lib/cli.mjs';
@@ -12,6 +13,7 @@ import { call, collectIo, d1Json, fakeRunner, sqliteRunner, sqliteWithMigrations
 const LOCAL = ['--database', 'microns-db', '--local'];
 const flagRows = (db) => db.prepare('SELECT "key", "enabled", "rev", "kv_seed_pending", "updated_at" FROM "feature_flags" ORDER BY "key"').all().map((r) => ({ ...r }));
 // The seed takes flag revisions 1…13; migrations 0008 (SEO work order: content_daily paused) 0014 (resumed) and 0016 (seo.strict_404 on) take 14, 15 and 16, and 0311 (agent.daily_digest, new and off) 17, 0313 (agent.rfq_intake: value.routes) 18, 0315 (agent.site_repair, new and off) 19, 0317 (quote.partner_cost_link, new and off) 20, 0319 (agent.site_index, new and off) 21, 0321 (quote.no_account, quote.turnstile_enforce; new and off) 22 and 23, 0322 (agent.rfq_suggest, new and off) 24, 0325 (agent.order_updates, new and off) 25, 0327 (agent.quote: value.follow_up_days) 26, 0328 (agent.missing_info, new and off) 27; the flags of WP 7.6 (two), WP 6.4 and WP 3.2 (one each), all new and off, take the next four; agent.gsc_weekly of WP 7.2 (new and off) takes 32, quote.nda of WP 2.5 (new and off) 33, quote.sketch_upload of WP 2.6 (new and off) 34; WP 6.5 (agent.growth.reddit: value.alert_mail and value.collector) 35; quote.options of WP 2.4 (new and off) 36; agent.techpilot of WP 6.1 (new and off) 37; agent.chat_questions of WP 3.3 (new and off) 38; the two of WP 10.4 (site.materials, site.price_range; new and off) 39 and 40; agent.outreach of WP 6.2 (new and off) 41; site.drawing_check of WP 10.1 (new and off) 42; agent.social_drafts of WP 7.3 (new and off) 43; quote.quality_docs of WP 4.5 (new and off) 44; agent.directories of WP 6.3 (new and off) 45; WP 7.1 (agent.content_daily: topics, fact_check and their cap) 46; agent.voice of WP 5.1 (new and off) 47; agent.case_studies of WP 7.4 (new and off) 48; agent.lead_radar of WP 10.2 (new and off) 49; site.call_button of WP 5.2 (new and off) 50; site.bend_data of WP 10.5 (new and off) 51; portal.customer_area of WP 8.1 (new and off) 52; portal.po_terms and portal.vat_check of WP 8.2 (new and off) 53 and 54; site.replacement_parts of WP 10.7 (new and off) 55; site.ai_quote_tool of WP 9.2 (new and off) 56; site.addin_handover of WP 10.6 (new and off) 57; the two of WP 9.4 (portal.quote_share, quote.target_price; new and off) 58 and 59; site.whatsapp_link of WP 9.1 (new and off) 60; agent.ai_visibility of WP 9.3 (new and off) 61; site.supplier_form of WP 9.5 (new and off) 62; portal.design_office of WP 10.8 (new and off) 63.
+// 0395 (owner request of 28 Dec 2026) switches ten flags on and adds dashboard.growth_tools: 64 to 74.
 const seq = (db) => db.prepare('SELECT "value" FROM "_sequences" WHERE "name" = \'feature_flags_rev\'').get().value;
 
 test('the six per-job flags of the seed', () => {
@@ -39,10 +41,10 @@ test('off then on: each changed row takes the next revision; repeating a state c
   const db = await sqliteWithMigrations();
   const run = sqliteRunner(db);
   const before = flagRows(db);
-  assert.equal(before.length, 56);
-  assert.equal(seq(db), 63);
+  assert.equal(before.length, 57);
+  assert.equal(seq(db), 74);
   const others = before.filter((r) => !PER_JOB_FLAGS.includes(r.key));
-  assert.equal(others.length, 50);
+  assert.equal(others.length, 51);
 
   let io = collectIo();
   assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
@@ -51,15 +53,15 @@ test('off then on: each changed row takes the next revision; repeating a state c
   let after = flagRows(db);
   const jobs = after.filter((r) => PER_JOB_FLAGS.includes(r.key));
   assert.ok(jobs.every((r) => r.enabled === 0 && r.kv_seed_pending === 0));
-  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [64, 65, 66, 67, 68, 69], 'one new revision per changed row');
-  assert.equal(seq(db), 69);
+  assert.deepEqual(jobs.map((r) => r.rev).sort((a, b) => a - b), [75, 76, 77, 78, 79, 80], 'one new revision per changed row');
+  assert.equal(seq(db), 80);
   assert.ok(jobs.every((r) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?\+00:00$/.test(r.updated_at)), 'canonical now');
   assert.deepEqual(after.filter((r) => !PER_JOB_FLAGS.includes(r.key)), others, 'other flags untouched');
 
   io = collectIo();
   assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run }), 0);
   assert.ok(io.lines.out.includes('flags off: rows changed 0'));
-  assert.equal(seq(db), 69, 'no revision taken when nothing changes');
+  assert.equal(seq(db), 80, 'no revision taken when nothing changes');
   assert.deepEqual(flagRows(db), after);
 
   // One flag on by hand (as the dashboard would), then all on: only the five others change.
@@ -70,7 +72,7 @@ test('off then on: each changed row takes the next revision; repeating a state c
   after = flagRows(db);
   assert.ok(after.filter((r) => PER_JOB_FLAGS.includes(r.key)).every((r) => r.enabled === 1));
   assert.equal(after.find((r) => r.key === 'agent.growth.hn').rev, jobs.find((r) => r.key === 'agent.growth.hn').rev, 'the row already on keeps its revision');
-  assert.equal(seq(db), 74);
+  assert.equal(seq(db), 85);
 });
 
 test('a lagging or missing revision counter: each changed row still gets a revision above every earlier one', async () => {
@@ -80,14 +82,14 @@ test('a lagging or missing revision counter: each changed row still gets a revis
   ]) {
     const db = await sqliteWithMigrations();
     const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
-    assert.equal(top, 63, label);
+    assert.equal(top, 74, label);
     damage(db);
     const io = collectIo();
     assert.equal(await call(flagsMain, ['off', ...LOCAL], { io, run: sqliteRunner(db) }), 0, `${label}: ${io.text()}`);
     assert.ok(io.lines.out.includes('flags off: rows changed 6'), label);
     const revs = flagRows(db).filter((r) => PER_JOB_FLAGS.includes(r.key)).map((r) => r.rev).sort((a, b) => a - b);
-    assert.deepEqual(revs, [64, 65, 66, 67, 68, 69], label);
-    assert.equal(seq(db), 69, `${label}: the counter is at the last revision again`);
+    assert.deepEqual(revs, [75, 76, 77, 78, 79, 80], label);
+    assert.equal(seq(db), 80, `${label}: the counter is at the last revision again`);
   }
 });
 
@@ -115,4 +117,32 @@ test('usage: off|on and a database are required; target options are checked', as
   for (const argv of [[], ['maybe', ...LOCAL], ['off', '--local'], ['off', '--database', 'microns-db'], ['off', '--database', 'microns-db', '--remote', '--persist-to', '/tmp/x'], ['off', 'on', ...LOCAL]]) {
     assert.equal(await call(flagsMain, argv, { io: collectIo(), run: fakeRunner() }), EXIT.REFUSED, argv.join(' '));
   }
+});
+
+test('0395 switches on what needs nothing external: only rows that are off, settings kept, a new revision each', async () => {
+  const db = await sqliteWithMigrations();
+  const sql = readFileSync(new URL('../../../workers/ops/migrations/0395_switch_on_internal_flags.sql', import.meta.url), 'utf8');
+  const row = (key) => ({ ...db.prepare('SELECT "enabled", "value", "rev", "kv_synced_rev" FROM "feature_flags" WHERE "key" = ?').get(key) });
+  const keys = [...new Set([...sql.matchAll(/^WHERE "key" = '([a-z0-9_.]+)'/gm)].map((m) => m[1]))];
+  assert.equal(keys.length, 13);
+  for (const key of [...keys, 'dashboard.growth_tools']) assert.equal(row(key).enabled, 1, key);
+  // These wait for a key, an account, an approved text or a value of the owner.
+  for (const key of ['agent.chat', 'agent.voice', 'agent.quote', 'agent.outreach', 'agent.rfq_intake', 'site.whatsapp_link', 'site.addin_handover', 'site.supplier_form', 'site.drawing_check', 'quote.nda']) assert.equal(row(key).enabled, 0, key);
+  const live = JSON.parse(row('site.calculators').value).live;
+  assert.equal(live.length, 17);
+  for (const tool of ['laser-cutting-cost', 'screw-holes', 'minimum-bend-radius']) assert.ok(!live.includes(tool), tool);
+
+  const before = flagRows(db);
+  db.exec(sql);
+  assert.deepEqual(flagRows(db), before, 'a second run changes nothing');
+
+  // As in production: a row switched off earlier, in KV with its revision, a counter that lags, a list the owner chose.
+  db.exec('UPDATE "feature_flags" SET "enabled" = 0, "kv_synced_rev" = "rev" WHERE "key" IN (\'agent.growth.hn\', \'site.calculators\')');
+  db.exec('UPDATE "feature_flags" SET "value" = \'{"live":["thread-chart"]}\' WHERE "key" = \'site.calculators\'');
+  db.exec('UPDATE "_sequences" SET "value" = 3 WHERE "name" = \'feature_flags_rev\'');
+  const top = db.prepare('SELECT max("rev") AS m FROM "feature_flags"').get().m;
+  db.exec(sql);
+  assert.deepEqual(row('site.calculators'), { enabled: 1, value: '{"live":["thread-chart"]}', rev: top + 1, kv_synced_rev: 67 });
+  assert.equal(row('agent.growth.hn').enabled, 1);
+  assert.equal(row('agent.growth.hn').rev, top + 2);
 });

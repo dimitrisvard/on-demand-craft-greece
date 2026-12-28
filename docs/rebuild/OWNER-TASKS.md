@@ -101,7 +101,7 @@ C29, C34, C36, C37, C40, C42, C43, C44, C47, C49, C50.
 - **C2 HSTS:** only after confirming every subdomain (www, laserkritis, files, mcp, any custom domain) works on HTTPS.
   Then set the Worker variable `HSTS_VALUE` on `microns-site` to `max-age=31536000` (Workers → microns-site → Settings →
   Variables). Leave out `includeSubDomains` and `preload` unless you are sure; they are hard to undo.
-- **C3 `dashboard.growth_tools`:** only if you still want Lead Feed, Company Scanner, Tender Monitor, Funded Startups,
+- **C3 `dashboard.growth_tools`:** done on 28 December 2026 (migration 0395). It was: only if you still want Lead Feed, Company Scanner, Tender Monitor, Funded Startups,
   Email Marketing and Xometry Queue in the menu. D1 console:
   `INSERT INTO feature_flags (key, enabled, value, description) VALUES ('dashboard.growth_tools', 1, '{}', 'Show the growth tools');`
 - **C4 Agent switches and AI cost caps:** Dashboard → Settings → Automation flags. Look at each card once. A yellow box
