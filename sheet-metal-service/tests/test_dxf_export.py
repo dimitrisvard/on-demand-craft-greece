@@ -82,7 +82,9 @@ class TestDXFExport:
         doc = ezdxf.readfile(path)
         msp = doc.modelspace()
         outline_entities = [e for e in msp if e.dxf.layer == "OUTLINE"]
-        assert len(outline_entities) == 4  # 4 edges of rectangle
+        # One closed polyline with the 4 corners, not 4 loose lines.
+        assert [e.dxftype() for e in outline_entities] == ["LWPOLYLINE"]
+        assert outline_entities[0].closed and len(outline_entities[0]) == 4
 
 
 class TestSVGExport:

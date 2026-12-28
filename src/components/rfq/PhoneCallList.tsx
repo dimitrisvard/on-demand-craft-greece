@@ -8,7 +8,7 @@
 //   - The recording is deleted after 30 days, everything else after 180; the page keeps no copy.
 import { useQuery } from "@tanstack/react-query";
 import { FileText, Phone, Play } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

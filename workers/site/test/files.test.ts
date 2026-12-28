@@ -345,6 +345,18 @@ describe('presign-download', () => {
     expect(await (await fake.fetch(dl.url)).text()).toBe('r2');
   });
 
+  it('with links: true a file in R2 also gets links on the site itself; without it, and for the other store, the answer is unchanged', async () => {
+    fake.seed('microns-private', 'rfq/RFQ-1/a.step', 'r2');
+    fake.seed(RFQ_BUCKET, 'RFQ-1/old.pdf', 'legacy');
+    const of = async (body: object) => json(await ours({ search: '?action=presign-download', json: body }));
+    const links = await of({ key: 'RFQ-1/a.step', links: true, downloadName: 'Part.step' });
+    expect(Object.keys(links).sort()).toEqual(['downloadUrl', 'url', 'viewUrl']);
+    // The Worker's router passes its own origin; without one the links are relative.
+    for (const u of [links.viewUrl, links.downloadUrl]) expect(u).toMatch(/^\/api\/file\/[\w-]+\.[\w-]+$/);
+    expect(Object.keys(await of({ key: 'RFQ-1/a.step' }))).toEqual(['url']);
+    expect(Object.keys(await of({ key: 'RFQ-1/old.pdf', links: true }))).toEqual(['url']);
+  });
+
   it('articles scope reads the legacy articles bucket only', async () => {
     fake.seed('microns-private', 'rfq/featured/7/hero.png', 'r2');
     fake.seed(ARTICLES_BUCKET, 'featured/7/hero.png', 'article');

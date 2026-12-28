@@ -25,7 +25,7 @@ import type { Edge2D, MeshAnalysis, UnfoldData } from './inline/mesh-analyzer';
 
 // ----- Types -----
 
-/** Part fields the drawing prints (the `part_info` of the request, src/utils/technicalDrawingPdf.ts). */
+/** Part fields the drawing prints (the `part_info` of the request, src/utils/serverManufacturingPdf.ts). */
 export interface PartInfo {
   name: string;
   material?: string;
@@ -68,9 +68,9 @@ const DEGREE = '\u00b0';
 // ----- Material density lookup (subset, g/cm3) -----
 
 const DENSITIES: Readonly<Record<string, number>> = Object.freeze({
-  aluminum: 2.7, '6061': 2.7, '6082': 2.7, '5052': 2.68, '7075': 2.81,
+  aluminum: 2.7, aluminium: 2.7, '6061': 2.7, '6082': 2.7, '5052': 2.68, '7075': 2.81,
+  stainless: 8.0, '304': 8.0, '316': 8.0, '316l': 8.0, // before steel: the first key found decides
   steel: 7.85, 'mild steel': 7.85, 'carbon steel': 7.85,
-  stainless: 8.0, '304': 8.0, '316': 8.0, '316l': 8.0,
   copper: 8.96, brass: 8.5, bronze: 8.8,
   titanium: 4.51, 'ti-6al-4v': 4.43,
   zinc: 7.13, nickel: 8.9, inconel: 8.44,
@@ -312,6 +312,13 @@ export async function buildManufacturingPDF(
   page.drawText(headerTitle, { x: pageW - m - 14 - fontBold.widthOfTextAtSize(headerTitle, 13), y: curY - 14, size: 13, font: fontBold, color: WHITE });
   const partLabel = line(`Part: ${partInfo.name || fileName.replace(/\.[^.]+$/, '')}`);
   page.drawText(partLabel, { x: pageW - m - 14 - font.widthOfTextAtSize(partLabel, 7), y: curY - 26, size: 7, font, color: MUTED });
+  const previewNote = unfoldData?.preview_note;
+  if (previewNote) {
+    const stamp = 'PREVIEW ONLY, NOT FOR PRODUCTION';
+    const stampW = fontBold.widthOfTextAtSize(stamp, 12) + 20;
+    page.drawRectangle({ x: (pageW - stampW) / 2, y: curY - headerH + 7, width: stampW, height: 20, color: rgb(0.75, 0.22, 0.17) });
+    page.drawText(stamp, { x: (pageW - stampW) / 2 + 10, y: curY - headerH + 13, size: 12, font: fontBold, color: WHITE });
+  }
   curY -= headerH + 6;
 
   // Top row: isometric view and part information
@@ -408,7 +415,7 @@ export async function buildManufacturingPDF(
   page.drawRectangle({ x: m, y: curY - flatH, width: contentW, height: flatH, color: WHITE, borderColor: BORDER_GRAY, borderWidth: 0.5 });
   const flatLabel = line(unfoldData?.success ? `FLAT PATTERN (${unfoldData.unfold_method || 'unfolded'})` : 'FLAT PATTERN');
   page.drawText(flatLabel, { x: m + 12, y: curY - 14, size: 9, font: fontBold, color: ACCENT_BLUE });
-  page.drawText(`Bend lines shown as red dashed lines ${EM_DASH} dimensions in mm`, {
+  page.drawText(previewNote ? line(previewNote) : `Bend lines shown as red dashed lines ${EM_DASH} dimensions in mm`, {
     x: m + 12 + fontBold.widthOfTextAtSize(flatLabel, 9) + 8,
     y: curY - 13,
     size: 6,

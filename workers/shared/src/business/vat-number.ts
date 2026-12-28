@@ -66,7 +66,7 @@ export type VatNumber =
 
 const member = (code: string): string | null => {
   const c = code === 'GR' ? 'EL' : code;
-  return Object.hasOwn(VAT_FORMS, c) ? c : null;
+  return Object.prototype.hasOwnProperty.call(VAT_FORMS, c) ? c : null;
 };
 
 function fits(country: string, rest: string): string | null {

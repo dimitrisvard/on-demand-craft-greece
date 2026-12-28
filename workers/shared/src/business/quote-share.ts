@@ -28,6 +28,7 @@
 //     and a link can be passed on to anybody.
 
 import { sha256Hex } from '../sha256';
+import { materialOfValues } from './part-text';
 import { customerDataIn, customerNames } from './customer-data';
 import { docOfPart, type QualityDoc } from './quality-docs';
 import { isSurcharge, roundMoney, type OfferLine, type QuoteSpeed } from './quote-options';
@@ -121,7 +122,7 @@ function specsOf(part: Row): Partial<Record<(typeof LABELS)[string], string>> {
     const treatment = s('surfaceTreatmentLabel') ?? s('surfaceTreatment');
     return {
       process: s('processLabel') ?? s('process'),
-      material: [s('materialLabel') ?? s('material'), s('materialSubtypeLabel') ?? s('materialSubtype')].filter(Boolean).join(' ') || undefined,
+      material: materialOfValues(ov) ?? undefined,
       treatment: treatment === 'none' ? undefined : treatment,
       tolerance: s('toleranceLabel') ?? s('tolerance'),
       thickness: s('thickness'),

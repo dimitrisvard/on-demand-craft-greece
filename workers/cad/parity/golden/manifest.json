@@ -1,12 +1,12 @@
 {
   "captures": {
     "l_bend_135.flat-pattern": {
-      "bytes": 29525,
+      "bytes": 28839,
       "headers": {
         "content-type": "application/json"
       },
       "kind": "flat-pattern",
-      "normalised_sha256": "ee3cb96677342ebccddb047588d0d0cadac3cf70fbf2f9babd3121061015f00c",
+      "normalised_sha256": "b14f7e37c5f7a1095341e385ad6172d46c7d3e98fe74a675f0d82cacbc03cb28",
       "status": 200
     },
     "l_bend_135.info": {
@@ -19,7 +19,7 @@
       "status": 200
     },
     "l_bend_135.unfold-dxf": {
-      "bytes": 19009,
+      "bytes": 18822,
       "headers": {
         "content-disposition": "attachment; filename=\"l_bend_135_flat.dxf\"",
         "content-type": "application/dxf",
@@ -29,11 +29,11 @@
         "x-part-thickness": "2.0"
       },
       "kind": "dxf",
-      "normalised_sha256": "29943955288a542c0b76e2b581c8f2f11a579d02f671baa3228a75518140ef95",
+      "normalised_sha256": "06399452679b816ff310205820c58bbe03656d8a4e470f0e951aa02cef54d747",
       "status": 200
     },
     "l_bend_135.unfold-pdf": {
-      "bytes": 4109,
+      "bytes": 4102,
       "headers": {
         "content-disposition": "attachment; filename=\"l_bend_135_bending_drawing.pdf\"",
         "content-type": "application/pdf",
@@ -43,11 +43,11 @@
         "x-part-thickness": "2.0"
       },
       "kind": "pdf",
-      "normalised_sha256": "e8467c8206d9ec437c55471a4e9f46b4b26526a0c46743fda00c6d09c755eef0",
+      "normalised_sha256": "7b4a8d15031eda199cc8f54b132e6f7362570d86644951a4e2286714e07c4fdd",
       "status": 200
     },
     "l_bend_135.unfold-svg": {
-      "bytes": 2164,
+      "bytes": 1985,
       "headers": {
         "content-type": "image/svg+xml",
         "x-part-flat-height": "60.0",
@@ -56,16 +56,16 @@
         "x-part-thickness": "2.0"
       },
       "kind": "svg",
-      "normalised_sha256": "bcd2d5a9276e9d7aee885f4a94ebf7551b38a730bf747922d8bd2e77c5c7d3dd",
+      "normalised_sha256": "843416dab37bafb90e5d70a131ab9ad826172975d8a4eb478be5237f7d61fcbc",
       "status": 200
     },
     "l_bend_45.flat-pattern": {
-      "bytes": 29399,
+      "bytes": 28699,
       "headers": {
         "content-type": "application/json"
       },
       "kind": "flat-pattern",
-      "normalised_sha256": "ca880ceb832fdbab27b6ef90010f9864b6b707e72789a8a20394a0d7260ceeeb",
+      "normalised_sha256": "95a700614b17df0bc5747e91df61f9e2b6984207f2023284913d218b0bdc15a8",
       "status": 200
     },
     "l_bend_45.info": {
@@ -78,7 +78,7 @@
       "status": 200
     },
     "l_bend_45.unfold-dxf": {
-      "bytes": 18995,
+      "bytes": 18812,
       "headers": {
         "content-disposition": "attachment; filename=\"l_bend_45_flat.dxf\"",
         "content-type": "application/dxf",
@@ -88,11 +88,11 @@
         "x-part-thickness": "2.0"
       },
       "kind": "dxf",
-      "normalised_sha256": "93c5cf8e483549eb2c850f2d0d5403e69d1604e1cf478282a620ae3ac0f2aeb1",
+      "normalised_sha256": "b2f0d85b423c6a42a97eee0ca3dcb043e831d07518a76517489d594becc6dec8",
       "status": 200
     },
     "l_bend_45.unfold-pdf": {
-      "bytes": 4105,
+      "bytes": 4095,
       "headers": {
         "content-disposition": "attachment; filename=\"l_bend_45_bending_drawing.pdf\"",
         "content-type": "application/pdf",
@@ -102,11 +102,11 @@
         "x-part-thickness": "2.0"
       },
       "kind": "pdf",
-      "normalised_sha256": "4486d7de74aae339109f0531a7ef15dcef2ad810e53fbe18d1598ffd4cd70ab8",
+      "normalised_sha256": "edb91ffadfe6342ae652a8ea6bacc168779030a16fd548efae1319ec75b0a5ba",
       "status": 200
     },
     "l_bend_45.unfold-svg": {
-      "bytes": 2090,
+      "bytes": 1898,
       "headers": {
         "content-type": "image/svg+xml",
         "x-part-flat-height": "60.0",
@@ -115,16 +115,16 @@
         "x-part-thickness": "2.0"
       },
       "kind": "svg",
-      "normalised_sha256": "5f571d3c703f5219d59cfc57bc5db6ff5ffe99455faebfb7e34f456d21e2f68a",
+      "normalised_sha256": "f8d4256ebcd1406a1d2702340e8a3005c5428dd1d446c3ef5dd4492929d9817f",
       "status": 200
     },
     "l_bend_90.flat-pattern": {
-      "bytes": 29393,
+      "bytes": 28755,
       "headers": {
         "content-type": "application/json"
       },
       "kind": "flat-pattern",
-      "normalised_sha256": "5f15a7c9e214abe7eb93a86606eb6a134248f82f55d930150c9bb79f5c675782",
+      "normalised_sha256": "743c134287bdeba58b0869ca9af96b4eda940c4f0d10ae8a89e3774f6449ac16",
       "status": 200
     },
     "l_bend_90.info": {
@@ -137,7 +137,7 @@
       "status": 200
     },
     "l_bend_90.unfold-dxf": {
-      "bytes": 18995,
+      "bytes": 18831,
       "headers": {
         "content-disposition": "attachment; filename=\"l_bend_90_flat.dxf\"",
         "content-type": "application/dxf",
@@ -147,7 +147,7 @@
         "x-part-thickness": "2.0"
       },
       "kind": "dxf",
-      "normalised_sha256": "95bbbcb164f0b8d0c7a12d4573c805a73d970bd98ffc21e72b59dc017e4ae041",
+      "normalised_sha256": "9fa2a7a1fe9eaaef5230104f8f08c449d03538740a66db79d288ef8cebde738e",
       "status": 200
     },
     "l_bend_90.unfold-pdf": {
@@ -161,11 +161,11 @@
         "x-part-thickness": "2.0"
       },
       "kind": "pdf",
-      "normalised_sha256": "ef700340c9a24c3a1855cecf610366e70336162e4daef45a565eadc373ec802a",
+      "normalised_sha256": "784f8754627caff863b18f58eed2129a1ed52f264abb4989bd51ed299217b893",
       "status": 200
     },
     "l_bend_90.unfold-svg": {
-      "bytes": 2088,
+      "bytes": 1919,
       "headers": {
         "content-type": "image/svg+xml",
         "x-part-flat-height": "60.0",
@@ -174,125 +174,125 @@
         "x-part-thickness": "2.0"
       },
       "kind": "svg",
-      "normalised_sha256": "43353a290dc68b7472af6af2cb546abb2917c595c21ac2517ed6d7eaee1140a9",
+      "normalised_sha256": "bb29f9221e8e4b5034561cb87fb029bb131ea6478ac099e232ce031cb7251130",
       "status": 200
     },
     "u_channel.flat-pattern": {
-      "bytes": 33018,
+      "bytes": 30949,
       "headers": {
         "content-type": "application/json"
       },
       "kind": "flat-pattern",
-      "normalised_sha256": "ff7cb9b53301bcf5ca644059d9918c84bc38858c756ee777f8a0b534670a913a",
+      "normalised_sha256": "51c041ddd0ba6a4c74ee1dad7d6f8c22484648c8987dc5ed5f841e0187216245",
       "status": 200
     },
     "u_channel.info": {
+      "bytes": 393,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "kind": "json",
+      "normalised_sha256": "a6f69cf7f41e00b1949783901f464efc0551859bd31c69ce10a02128f00899c1",
+      "status": 200
+    },
+    "u_channel.unfold-dxf": {
+      "bytes": 19502,
+      "headers": {
+        "content-disposition": "attachment; filename=\"u_channel_flat.dxf\"",
+        "content-type": "application/dxf",
+        "x-part-flat-height": "60.0",
+        "x-part-flat-width": "209.05",
+        "x-part-num-bends": "2",
+        "x-part-thickness": "2.0"
+      },
+      "kind": "dxf",
+      "normalised_sha256": "01cccb85bf6271a7850c3dfb17c2ccc680a214eafe99cb0591cb2fcfbeb9865c",
+      "status": 200
+    },
+    "u_channel.unfold-pdf": {
+      "bytes": 4352,
+      "headers": {
+        "content-disposition": "attachment; filename=\"u_channel_bending_drawing.pdf\"",
+        "content-type": "application/pdf",
+        "x-part-flat-height": "60.0",
+        "x-part-flat-width": "209.05",
+        "x-part-num-bends": "2",
+        "x-part-thickness": "2.0"
+      },
+      "kind": "pdf",
+      "normalised_sha256": "1ed10ad2882443924a11412e0f225441ce181024407ca5386d83b994f714e358",
+      "status": 200
+    },
+    "u_channel.unfold-svg": {
+      "bytes": 2545,
+      "headers": {
+        "content-type": "image/svg+xml",
+        "x-part-flat-height": "60.0",
+        "x-part-flat-width": "209.05",
+        "x-part-num-bends": "2",
+        "x-part-thickness": "2.0"
+      },
+      "kind": "svg",
+      "normalised_sha256": "94ea8d57009f2fe10d98a3ad4b72275bfb7cd5c189ecd5c36c4c485f434c4966",
+      "status": 200
+    },
+    "z_fold.flat-pattern": {
+      "bytes": 30970,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "kind": "flat-pattern",
+      "normalised_sha256": "5739c505b39ce7e7e64a78cb06f78eb68e15f0fef239ea94d752cae37e82523a",
+      "status": 200
+    },
+    "z_fold.info": {
       "bytes": 395,
       "headers": {
         "content-type": "application/json"
       },
       "kind": "json",
-      "normalised_sha256": "60a3d68c7d5ac7987a323c32534af98173cda01b1fc07a37c45681e9d24bfedb",
-      "status": 200
-    },
-    "u_channel.unfold-dxf": {
-      "bytes": 19600,
-      "headers": {
-        "content-disposition": "attachment; filename=\"u_channel_flat.dxf\"",
-        "content-type": "application/dxf",
-        "x-part-flat-height": "60.0",
-        "x-part-flat-width": "159.05",
-        "x-part-num-bends": "2",
-        "x-part-thickness": "2.0"
-      },
-      "kind": "dxf",
-      "normalised_sha256": "098cce02025810896156f0a888bc28596cc2f0ac3341bf70149702b4c8828f63",
-      "status": 200
-    },
-    "u_channel.unfold-pdf": {
-      "bytes": 4380,
-      "headers": {
-        "content-disposition": "attachment; filename=\"u_channel_bending_drawing.pdf\"",
-        "content-type": "application/pdf",
-        "x-part-flat-height": "60.0",
-        "x-part-flat-width": "159.05",
-        "x-part-num-bends": "2",
-        "x-part-thickness": "2.0"
-      },
-      "kind": "pdf",
-      "normalised_sha256": "03eab387c2628f5e686930fb0eee6779597e2b05e0853270977ff13c87deb346",
-      "status": 200
-    },
-    "u_channel.unfold-svg": {
-      "bytes": 3659,
-      "headers": {
-        "content-type": "image/svg+xml",
-        "x-part-flat-height": "60.0",
-        "x-part-flat-width": "159.05",
-        "x-part-num-bends": "2",
-        "x-part-thickness": "2.0"
-      },
-      "kind": "svg",
-      "normalised_sha256": "380257d8cec78a096aae68a29a621214911e108cb4cf37dffc2166c00d3bc91a",
-      "status": 200
-    },
-    "z_fold.flat-pattern": {
-      "bytes": 33500,
-      "headers": {
-        "content-type": "application/json"
-      },
-      "kind": "flat-pattern",
-      "normalised_sha256": "292935565c030c80db3ebd9a668f2423f7dffa78df6b29331b4ce302c0086ff6",
-      "status": 200
-    },
-    "z_fold.info": {
-      "bytes": 498,
-      "headers": {
-        "content-type": "application/json"
-      },
-      "kind": "json",
-      "normalised_sha256": "c7fc1ac2c1aa26e1d8124fed5525c09cf6cb26458266f08b53f007be22a3d71d",
+      "normalised_sha256": "90b7974aa993a8dad3e264e62318ffbb201af61cdad211cb2fe7283cc6874665",
       "status": 200
     },
     "z_fold.unfold-dxf": {
-      "bytes": 19969,
+      "bytes": 19518,
       "headers": {
         "content-disposition": "attachment; filename=\"z_fold_flat.dxf\"",
         "content-type": "application/dxf",
         "x-part-flat-height": "60.0",
-        "x-part-flat-width": "216.71",
-        "x-part-num-bends": "3",
+        "x-part-flat-width": "209.05",
+        "x-part-num-bends": "2",
         "x-part-thickness": "2.0"
       },
       "kind": "dxf",
-      "normalised_sha256": "a3dfdb9b4cbb6122696219ce30375035eef3cbdd1ee6d2860e15fa04c0c862ba",
+      "normalised_sha256": "3bab95bb68e884057bdbc4ffb88bfb23c8d5c2ec7ff07a8900052de13308cde1",
       "status": 200
     },
     "z_fold.unfold-pdf": {
-      "bytes": 4414,
+      "bytes": 4375,
       "headers": {
         "content-disposition": "attachment; filename=\"z_fold_bending_drawing.pdf\"",
         "content-type": "application/pdf",
         "x-part-flat-height": "60.0",
-        "x-part-flat-width": "216.71",
-        "x-part-num-bends": "3",
+        "x-part-flat-width": "209.05",
+        "x-part-num-bends": "2",
         "x-part-thickness": "2.0"
       },
       "kind": "pdf",
-      "normalised_sha256": "ee84f4c4b53f0803b5d380ddb52d7b899c50d805ed97c4d7c0970dc17ae24f5a",
+      "normalised_sha256": "57c784a98ca6d117e5dcebdb8c782a6363ba4fb62ec6f7a6f137416418c455c7",
       "status": 200
     },
     "z_fold.unfold-svg": {
-      "bytes": 3395,
+      "bytes": 2546,
       "headers": {
         "content-type": "image/svg+xml",
         "x-part-flat-height": "60.0",
-        "x-part-flat-width": "216.71",
-        "x-part-num-bends": "3",
+        "x-part-flat-width": "209.05",
+        "x-part-num-bends": "2",
         "x-part-thickness": "2.0"
       },
       "kind": "svg",
-      "normalised_sha256": "97e82115f63f98dbe23801bbee3074e38c857438946b4bfaffdef20c22c78442",
+      "normalised_sha256": "703acd03be267a3a6b9df4f5d2a4f5ee97acb1f74efd95f61447f2621b53d601",
       "status": 200
     }
   },

@@ -1,0 +1,9 @@
+{
+  "description": "QA report of 28 Dec 2026, P1-4: the sale of an order with net, VAT rule, VAT rate and VAT amount apart (orders.total_amount is net plus VAT; vat_amount and total_with_vat of this table are production costs). Empty on orders written before.",
+  "operations": [
+    { "op": "add_column", "table": "orders", "column": { "name": "sale_net", "type": "numeric(10,2)", "nullable": true, "default": null } },
+    { "op": "add_column", "table": "orders", "column": { "name": "sale_vat_rule", "type": "text", "nullable": true, "default": null }, "checks": [{ "name": "orders_sale_vat_rule_check", "sqlite": "\"sale_vat_rule\" IN ('greek', 'reverse_charge', 'on_invoice')" }] },
+    { "op": "add_column", "table": "orders", "column": { "name": "sale_vat_rate", "type": "numeric(5,4)", "nullable": true, "default": null } },
+    { "op": "add_column", "table": "orders", "column": { "name": "sale_vat_amount", "type": "numeric(10,2)", "nullable": true, "default": null } }
+  ]
+}

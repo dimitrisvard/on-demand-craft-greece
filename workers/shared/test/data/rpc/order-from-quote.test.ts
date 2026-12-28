@@ -19,7 +19,7 @@ async function quoteWorld(): Promise<World> {
   await w.insert('customers', { id: CUSTOMER, email: 'buyer@example.test', company_name: 'Buyer Ltd', status: 'active' });
   await w.insert('rfqs', {
     id: RFQ, company_name: 'Buyer Ltd', customer_id: CUSTOMER, rfq_number: 'RFQ-06122026-4', status: 'quoted', currency: 'EUR',
-    shipping_cost: 5,
+    shipping_cost: 5, country: 'Greece',
     parts_details: [
       { product_name: 'Bracket', description: 'Laser cut', quantity: '3', unit_price: '10.005', total_price: '30.015' },
       { product_name: 'Cover', quantity: 2, total_price: 20 },
@@ -41,8 +41,8 @@ describe('create_order_from_quote', () => {
     expect(w.rows('orders')).toEqual([expect.objectContaining({
       id: r.order_id, customer_id: CUSTOMER, rfq_id: RFQ, status: 'new', currency: 'EUR', title: 'PO-06122026-1', po_number: 'PO-06122026-1',
       from_rfq_number: 'RFQ-06122026-4', tenant_id: T1,
-      // (30.015 + 20 + 0 + 5) × 1.24 = 68.2186 → numeric(10,2)
-      total_amount: 68.22,
+      // 30.015 + 20 + 0 + 5 = 55.015 → numeric(10,2); a customer in Greece pays 24% on it
+      sale_net: 55.02, sale_vat_rule: 'greek', sale_vat_rate: 0.24, sale_vat_amount: 13.2, total_amount: 68.22,
       start_date: '2026-12-06T10:00:01+00:00', delivery_date: '2026-12-20T10:00:01+00:00', created_at: '2026-12-06T10:00:01+00:00',
     })]);
     expect(w.rows('order_items').map((i) => [i.order_id, i.product_name, i.description, i.quantity, i.unit_price, i.total_price, i.tenant_id])).toEqual([
@@ -51,6 +51,20 @@ describe('create_order_from_quote', () => {
       [r.order_id, '', '', 0, 0, 0, T1],
     ]);
     expect(w.rows('rfqs', '"id" = ?', RFQ)[0]).toMatchObject({ status: 'approved', updated_at: '2026-12-06T10:00:01+00:00' });
+  });
+
+  it.each([
+    ['Italy', 'IT12345678901', 'reverse_charge', 0, 0],
+    ['Italy', null, 'on_invoice', null, null],
+    ['Italy', 'N/A', 'on_invoice', null, null],
+    ['Italy', 'EL123456789', 'on_invoice', null, null],
+    ['Norway', 'NO123456789', 'on_invoice', null, null],
+    [null, null, 'on_invoice', null, null],
+  ])('%s, VAT number %s: %s, and the order shows the net amount of the quote', async (country, vat_id, rule, rate, amount) => {
+    const w = await quoteWorld();
+    await w.update('rfqs', { country, vat_id }, { id: RFQ });
+    await create(w);
+    expect(w.rows('orders')[0]).toMatchObject({ sale_net: 55.02, sale_vat_rule: rule, sale_vat_rate: rate, sale_vat_amount: amount, total_amount: 55.02 });
   });
 
   it('a second call answers the first order with created = false and writes nothing', async () => {

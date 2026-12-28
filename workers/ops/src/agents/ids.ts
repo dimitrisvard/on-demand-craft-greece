@@ -32,7 +32,7 @@ export function toHex(bytes: Uint8Array): string {
 }
 
 export async function sha256hex(data: ArrayBuffer | Uint8Array | string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', bytesOf(data));
+  const digest = await crypto.subtle.digest('SHA-256', bytesOf(data) as BufferSource);
   return toHex(new Uint8Array(digest));
 }
 

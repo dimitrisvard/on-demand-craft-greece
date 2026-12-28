@@ -89,36 +89,34 @@ def export_dxf(
         layer = "BEND_UP" if direction == "UP" else "BEND_DOWN"
         linetype = "DASHED" if direction == "UP" else "DASHDOT"
 
-        # Use the bend-line endpoints as computed in unfolder (already clamped
-        # to the outline's Y-range at this X). Extend 3mm beyond for visibility.
+        # Along the bend line itself, whatever its direction, and 3 mm beyond its ends for visibility.
         overshoot = 3.0
-        x = bl.start[0]
-        y_lo = min(bl.start[1], bl.end[1])
-        y_hi = max(bl.start[1], bl.end[1])
+        (x0, y0), (x1, y1) = sorted((bl.start, bl.end), key=lambda p: (p[1], p[0]))
+        length = math.hypot(x1 - x0, y1 - y0) or 1.0
+        ux, uy = (x1 - x0) / length, (y1 - y0) / length
         msp.add_line(
-            pt(x, y_lo - overshoot),
-            pt(x, y_hi + overshoot),
+            pt(x0 - ux * overshoot, y0 - uy * overshoot),
+            pt(x1 + ux * overshoot, y1 + uy * overshoot),
             dxfattribs={"layer": layer, "linetype": linetype},
         )
 
-        # Bend annotation above the line
-        arrow = "↑" if direction == "UP" else "↓"
+        # Bend annotation above the line. Plain characters only (%%d is the degree sign in every CAD program): a reader
+        # that takes the file for Latin-1 showed "â€" and "Â°" (QA report of 28 Dec 2026).
         label = (
-            f"B{bl.bend_info.bend_id} {arrow}{bl.bend_info.angle_deg:.0f}° "
+            f"B{bl.bend_info.bend_id} {direction} {bl.bend_info.angle_deg:.0f}%%d "
             f"R{bl.bend_info.inner_radius:.1f}"
         )
-        text_y = y_hi + overshoot + 2
         msp.add_text(
             label,
             dxfattribs={
                 "layer": "NOTES",
                 "height": 3.0,
-                "insert": pt(x - 15, text_y),
+                "insert": pt(x1 - 15, y1 + overshoot + 2),
             },
         )
 
         # Small direction triangle on the bend line
-        _add_direction_arrow(msp, pt, x, (y_lo + y_hi) / 2, direction)
+        _add_direction_arrow(msp, pt, (x0 + x1) / 2, (y0 + y1) / 2, direction)
 
     # ── Holes ──────────────────────────────────────────────────────────────
     for hole in flat.holes:
@@ -167,9 +165,11 @@ def export_dxf(
     )
 
     # ── Bend-to-bend dimensions ────────────────────────────────────────────
-    if flat.bend_lines:
+    # Only bends that run along Y have a place on the horizontal chain.
+    across = sorted({round(bl.start[0], 3) for bl in flat.bend_lines if abs(bl.start[0] - bl.end[0]) < 0.01})
+    if across:
         dim_y = -dim_offset - 8
-        points = [0.0] + [bl.start[0] for bl in flat.bend_lines] + [flat.width]
+        points = [0.0] + across + [flat.width]
         for i in range(len(points) - 1):
             val = points[i + 1] - points[i]
             if val < 0.5:

@@ -16,7 +16,7 @@ export type StepKey = 'parts' | 'contact' | 'review';
  * emailOnly (quote.no_account): of the contact step only the e-mail address is required.
  * targetLang (quote.target_price is on): the typed target price must be an amount as that language writes it, or empty.
  */
-export function buildSchemas(t: Translate, opts: { skipContact?: boolean; emailOnly?: boolean; targetLang?: string } = {}): Record<StepKey, Yup.AnyObjectSchema> {
+export function buildSchemas(t: Translate, opts: { skipContact?: boolean; askCountry?: boolean; emailOnly?: boolean; targetLang?: string } = {}): Record<StepKey, Yup.AnyObjectSchema> {
   const parts = Yup.object().shape({
     parts: Yup.array()
       .of(
@@ -53,19 +53,21 @@ export function buildSchemas(t: Translate, opts: { skipContact?: boolean; emailO
 
   const needed = (message: string) => (opts.emailOnly ? Yup.string().trim() : Yup.string().trim().required(message));
 
+  const country = needed(t('mh_q_err_country', 'Choose the country the parts go to.'));
+
   const { targetLang } = opts;
   const target = targetLang === undefined ? {} : {
     targetPrice: Yup.string().test('amount', t('mh_q_target_error', 'Enter an amount in EUR above zero, for example {{example}}, or leave the field empty.', { example: targetExample(targetLang) }), (v) => !v?.trim() || parseAmount(v, targetLang) !== null),
   };
 
-  const contact = opts.skipContact ? Yup.object().shape({ delivery, ...target }) : Yup.object().shape({
+  const contact = opts.skipContact ? Yup.object().shape({ ...(opts.askCountry ? { address: Yup.object().shape({ country }) } : {}), delivery, ...target }) : Yup.object().shape({
     companyName: Yup.string(),
     vatId: Yup.string(),
     address: Yup.object().shape({
       street: Yup.string(),
       city: Yup.string(),
       zipCode: Yup.string(),
-      country: needed(t('mh_q_err_country', 'Choose the country the parts go to.')),
+      country,
     }),
     contact: Yup.object().shape({
       firstName: needed(t('mh_q_err_first_name', 'Enter your first name.')),

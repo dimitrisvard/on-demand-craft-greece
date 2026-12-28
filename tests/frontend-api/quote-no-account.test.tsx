@@ -24,7 +24,7 @@ import { AcceptDetailsForm } from '@/components/customer-portal/AcceptDetailsFor
 import { detailsComplete, knownDetails } from '@/components/customer-portal/acceptDetails';
 import { portalErrorText } from '@/components/customer-portal/portalQuote';
 import { personName } from '@/utils/personName';
-import { generateAndSendRFQPDF } from '@/utils/rfqPdfEmailService';
+import { generateAndSendRFQPDF, PDF_MAX_BASE64, sendRFQPDFEmail } from '@/utils/rfqPdfEmailService';
 import Login from '@/pages/Login';
 import QuoteSuccess from '@/pages/QuoteSuccess';
 import { QUOTE_MARKETING_VERSION } from '../../workers/shared/src/business/consent';
@@ -129,6 +129,35 @@ describe('a customer without a name', () => {
     const { calls } = stubFetch(() => jsonResponse(200, { success: true }));
     await generateAndSendRFQPDF({ id: '1', rfq_number: 'RFQ-1' }, { first_name: null, last_name: null, email: 'buyer@example.com', company_name: 'Alone' }, async () => 'cGRm');
     expect(JSON.parse(calls.find((x) => x.url.includes('/api/emails'))?.body as string).customerName).toBe(' ');
+  });
+});
+
+describe('sending the quote PDF (QA report of 28 Dec 2026, P0-2)', () => {
+  const mail = { customerName: 'A', customerEmail: 'a@example.com', companyName: 'C', rfqNumber: 'RFQ-1', pdfBase64: 'JVBERi0=' };
+  beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => undefined); });
+
+  it('says why it failed, and never reports success then', async () => {
+    stubFetch(() => jsonResponse(500, { error: 'Failed to process email request', details: 'The mail provider did not accept the message: x', success: false }));
+    expect(await sendRFQPDFEmail(mail)).toEqual({ success: false, message: 'The mail provider did not accept the message: x' });
+    stubFetch(() => new Response('gateway', { status: 502 }));
+    expect(await sendRFQPDFEmail(mail)).toEqual({ success: false, message: 'The mail service answered with an error (502).' });
+    stubFetch(() => { throw new TypeError('offline'); });
+    expect((await sendRFQPDFEmail(mail)).message).toContain('could not be reached');
+  });
+
+  it('a PDF that is too large is not sent; an answer that never comes ends the wait', async () => {
+    const { calls } = stubFetch(() => jsonResponse(200, { success: true }));
+    expect((await sendRFQPDFEmail({ ...mail, pdfBase64: 'A'.repeat(PDF_MAX_BASE64 + 1) })).message).toContain('too large');
+    expect(calls).toHaveLength(0);
+    vi.stubGlobal('fetch', (_u: unknown, init: RequestInit) => new Promise((_ok, no) => init.signal?.addEventListener('abort', () => no(new DOMException('stop', 'AbortError')))));
+    const late = await sendRFQPDFEmail(mail, 20);
+    expect([late.success, late.message]).toEqual([false, expect.stringContaining('did not answer in time')]);
+  });
+
+  it('a PDF that cannot be made sends nothing', async () => {
+    const { calls } = stubFetch(() => jsonResponse(200, {}));
+    expect(await generateAndSendRFQPDF({ id: '1' }, { email: 'a@example.com' }, async () => { throw new Error('no font'); })).toEqual({ success: false, message: 'The PDF could not be made.' });
+    expect(calls).toHaveLength(0);
   });
 });
 

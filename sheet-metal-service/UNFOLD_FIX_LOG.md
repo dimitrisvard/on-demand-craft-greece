@@ -256,3 +256,13 @@ the planning conversation the user deferred symptom C until A and B
 were verified — bring a reproducible "3D preview wrong" example back
 and we can decide which surface (PDF isometric, frontend WASM
 tessellator, or a new server-side GLB endpoint) to attack.
+
+### QA report of 28 December 2026 — two outlines, a notch and a gap at the bend
+
+* **Symptom**: the DXF of a plain L-bracket (`qa_bracket.step`) had two separate outlines with a 3.6 mm gap and a V-shaped
+  notch in the flange; engraved text and stray lines on larger parts; `Â°` instead of `°` in the browser.
+* **Root causes**: edges were sampled against their own direction, so a contour crossed itself; the bend area was never
+  drawn; every inner wire counted as a hole; the browser read the UTF-8 drawing as Latin-1.
+* **Fix**: `core/skin_unfold.py` (one contour across the bend allowance), `core/flat_check.py` (nothing wrong leaves as a
+  DXF), K-factor by material family in `core/kfactor.py`, `textFromBase64` in `src/utils/serverManufacturingPdf.ts`.
+* **Fixture**: `qa_bracket.step`: one closed contour of 153.6 x 60 mm with 3 holes (`tests/test_skin_unfold.py`).

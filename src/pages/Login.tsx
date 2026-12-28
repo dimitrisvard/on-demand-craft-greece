@@ -19,6 +19,7 @@ import { useSiteFlag } from "@/lib/siteFlags";
 import { legalPath } from "../../middleware/legal";
 import { orderOfPath } from "../../workers/shared/src/business/customer-area";
 import { HeroGrid } from "@/components/content/HeroGrid";
+import { countryOptions } from "@/components/quote-form/countries";
 
 // Redesign 14 Dec 2026: 8px controls with a control-grey border, blue border and ring on focus.
 const inputCls = "block w-full box-border min-h-[48px] px-3.5 py-2.5 border border-mh-control rounded-[8px] text-[16px] bg-white text-mh-graphite transition-[border-color,box-shadow] duration-200 hover:border-mh-slate focus:outline-none focus:border-mh-teal focus:shadow-[0_0_0_3px_rgba(3,105,161,0.22)]";
@@ -120,7 +121,7 @@ function LinkSignIn({ email, language, order }: { email: string; language: strin
 }
 
 const Login = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { currentLanguage, getLocalizedPath } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -407,7 +408,10 @@ const Login = () => {
                 </label>
                 <label className={labelCls} htmlFor="reg-country">
                   <span>{t('mh_auth_country', 'Country')}</span>
-                  <input id="reg-country" className={inputCls} value={regCountry} onChange={(e) => setRegCountry(e.target.value)} autoComplete="country-name" />
+                  <select id="reg-country" className={inputCls} value={regCountry} onChange={(e) => setRegCountry(e.target.value)} autoComplete="country-name">
+                    <option value="">{t('mh_q_choose', 'Choose')}</option>
+                    {countryOptions(i18n.language || 'en').map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                  </select>
                 </label>
               </div>
             </details>

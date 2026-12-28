@@ -45,7 +45,7 @@ def _run_engine(name: str):
     bend_graph = build_bend_graph(classified, bends)
     k = get_k_factor("mild_steel", t)
     flat = unfold(topo, classified, bends, bend_graph, t, k)
-    return flat, bends, t, k
+    return flat, flat.bends if flat.bends is not None else bends, t, k  # as main._run_pipeline does
 
 
 def _has_fixture(name: str) -> bool:
@@ -92,28 +92,16 @@ def test_l_bend_engine_matches_expected(name, expected_angle, expected_radius):
 
 @pytest.mark.skipif(not _has_fixture("z_fold"),
                     reason="z_fold fixture not generated")
-@pytest.mark.xfail(reason="z_fold trips two open engine bugs documented in "
-                          "UNFOLD_FIX_LOG.md: phantom bend detection on the "
-                          "middle flange's tangent-continuous cylindrical "
-                          "surface, and disconnected-component layout not "
-                          "feeding the outline bbox.",
-                  strict=False)
 def test_z_fold_engine_matches_expected():
     expected = _load_expected("z_fold")
     flat, bends, thickness, k = _run_engine("z_fold")
-    assert len(bends) == 2  # currently 3 — phantom from B-rep tangent issue
+    assert len(bends) == 2
     expected_w = expected["flat_dimensions_mm"]["width"]
     assert abs(flat.width - expected_w) < 0.01
 
 
 @pytest.mark.skipif(not _has_fixture("u_channel"),
                     reason="u_channel fixture not generated")
-@pytest.mark.xfail(reason="u_channel trips the open disconnected-component "
-                          "outline bug documented in UNFOLD_FIX_LOG.md: the "
-                          "second side flange's projection isn't merged into "
-                          "the unioned outline so the flat width comes out "
-                          "short by ~one flange length.",
-                  strict=False)
 def test_u_channel_engine_matches_expected():
     expected = _load_expected("u_channel")
     flat, bends, thickness, k = _run_engine("u_channel")

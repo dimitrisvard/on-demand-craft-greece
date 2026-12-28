@@ -6,7 +6,7 @@ import { gradeLabel, gradesFor, MATERIAL_FAMILIES } from '../../../../src/compon
 import { recogniseMaterial } from '../../src/business/material-names';
 import { factsOfMail, factsOfRequest, OFFERED_PROCESSES, toleranceMm, type PartFacts, type RequestFacts } from '../../src/business/request-facts';
 import { countryKey, fitScore, limitsOf, NO_LIMITS, type FitLimits } from '../../src/business/fit-score';
-import { missingPoints, missingState, missingText } from '../../src/business/missing-info';
+import { missingPoints, missingState, missingText, openChoices } from '../../src/business/missing-info';
 
 const part = (o: Partial<PartFacts> = {}): PartFacts => ({ no: 1, name: 'Bracket', process: 'sheet-metal', material: 'S235', material_known: true, material_named: true, material_open: false, quantity: 10, thickness_mm: 2, size_mm: null, tolerance_mm: null, drawing: true, model_3d: false, ...o });
 const facts = (parts: PartFacts[], country: string | null = 'Germany'): RequestFacts => ({ parts: parts.map((p, i) => ({ ...p, no: i + 1 })), country });
@@ -48,7 +48,7 @@ describe('fit score', () => {
 
   it('several parts count by their share; the average explains the score', () => {
     const s = fitScore(facts([part(), part({ drawing: false }), part(), part()]));
-    expect(s.rules.find((r) => r.rule === 'drawing')).toMatchObject({ result: 'partly', share: 0.75, reason: 'no drawing or CAD file (3 of 4 parts)' });
+    expect(s.rules.find((r) => r.rule === 'drawing')).toMatchObject({ result: 'partly', share: 0.75, reason: 'no drawing or CAD file (1 of 4 parts)' });
     expect(s.score).toBe(Math.round(((1 + 1 + 0.75) / 3) * 100));
     expect(fitScore({ parts: [], country: null })).toMatchObject({ score: null, checked: 0 });
   });
@@ -68,6 +68,13 @@ describe('fit score', () => {
 });
 
 describe('missing information', () => {
+  it('what the customer left to us is no missing point, but is named for the dashboard', () => {
+    const f = facts([part(), part({ process: null }), part({ process: null, material_open: true, material_known: false })]);
+    expect(missingPoints(f)).toEqual([]);
+    expect(openChoices(f)).toEqual([{ label: 'Process', parts: [2, 3] }, { label: 'Material', parts: [3] }]);
+    expect(openChoices(facts([part()]))).toEqual([]);
+  });
+
   it('nothing for a complete request; every gap once, in fixed order, with the parts', () => {
     expect(missingPoints(facts([part()]))).toEqual([]);
     const f = facts([part({ drawing: false, thickness_mm: null }), part({ quantity: null, material_known: false, material_named: false, thickness_mm: null, model_3d: true })], null);

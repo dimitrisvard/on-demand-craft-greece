@@ -7,7 +7,7 @@
 //   - What the form accepts is what the server accepts (shared/src/business/partner-cost.ts).
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { INPUT } from '@/components/dashboard/orders/opsStyles';
 import { AgentApiRequestError, describeAgentError, type AgentApiClient } from '@/utils/agentApi';

@@ -8,7 +8,7 @@ import { getIn } from 'formik';
 import { useTranslation } from 'react-i18next';
 import type { StepComponentProps } from '../types';
 import { TargetPrice } from '../TargetPrice';
-import { countries } from '../countries';
+import { countryOptions } from '../countries';
 import { guessCountry } from '../visitorCountry';
 import { Field, controlClass, describedBy, FieldError } from '../fields';
 import { SPEED_VALUES, speedLabel, speedHint, fieldId, type Translate } from '../quoteOptions';
@@ -17,6 +17,8 @@ import { requestedDocs, type QualityDoc } from '../../../../workers/shared/src/b
 
 interface Props extends StepComponentProps {
   skipContact?: boolean;
+  /** The profile of the signed-in customer names no country of the form: ask for it. */
+  askCountry?: boolean;
   emailOnly?: boolean;
   /** The quality documents that can be asked for (quote.quality_docs); none = no question. */
   offeredDocs?: readonly QualityDoc[];
@@ -24,24 +26,11 @@ interface Props extends StepComponentProps {
   askTarget?: boolean;
 }
 
-/** Country names in the visitor's language; the stored value stays the English name the admin pages expect. */
-function countryOptions(lang: string) {
-  let names: Intl.DisplayNames | null = null;
-  try {
-    names = new Intl.DisplayNames([lang], { type: 'region' });
-  } catch {
-    names = null;
-  }
-  return countries
-    .map((c) => ({ value: c.name, label: names?.of(c.code) ?? c.name }))
-    .sort((a, b) => a.label.localeCompare(b.label, lang));
-}
-
 const toDateInput = (iso: string) => (iso ? iso.slice(0, 10) : '');
 const fromDateInput = (v: string) => (v ? new Date(`${v}T00:00:00Z`).toISOString() : '');
 const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
 
-const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false, emailOnly = false, offeredDocs = [], askTarget = false }) => {
+const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false, askCountry = false, emailOnly = false, offeredDocs = [], askTarget = false }) => {
   const { values, errors, touched, handleChange, handleBlur, setFieldValue } = formikProps;
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
@@ -91,6 +80,29 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
   const countryId = fieldId('address.country');
   const countryError = err('address.country');
 
+  const countryField = (
+    <Field id={countryId} label={t('mh_q_country', 'Country')} required={!emailOnly} optional={emailOnly} error={countryError}>
+      <select
+        id={countryId}
+        name="address.country"
+        autoComplete="country-name"
+        value={values.address.country}
+        onChange={(e) => {
+          if (emailOnly) void setFieldValue('countryAsked', true);
+          void setFieldValue('address.country', e.target.value);
+        }}
+        onBlur={handleBlur}
+        aria-invalid={!!countryError}
+        aria-required={!emailOnly || undefined}
+        aria-describedby={describedBy(countryId, undefined, countryError)}
+        className={controlClass(!!countryError)}
+      >
+        <option value="">{t('mh_q_choose', 'Choose')}</option>
+        {countryOptions(i18n.language || 'en').map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+      </select>
+    </Field>
+  );
+
   return (
     <section aria-labelledby="q-step-title" className="flex flex-col gap-8">
       <div className="flex flex-col gap-1.5">
@@ -125,30 +137,18 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
             ? t('mh_q_details_later', 'Everything here is optional. We ask for the full address when you accept a quote.')
             : t('mh_q_address_hint', 'Only the country is needed for the quote. You can add the full address now or when you order.')}</p>
           <div className={grid}>
-            <Field id={countryId} label={t('mh_q_country', 'Country')} required={!emailOnly} optional={emailOnly} error={countryError}>
-              <select
-                id={countryId}
-                name="address.country"
-                autoComplete="country-name"
-                value={values.address.country}
-                onChange={(e) => {
-                  if (emailOnly) void setFieldValue('countryAsked', true);
-                  void setFieldValue('address.country', e.target.value);
-                }}
-                onBlur={handleBlur}
-                aria-invalid={!!countryError}
-                aria-required={!emailOnly || undefined}
-                aria-describedby={describedBy(countryId, undefined, countryError)}
-                className={controlClass(!!countryError)}
-              >
-                <option value="">{t('mh_q_choose', 'Choose')}</option>
-                {countryOptions(i18n.language || 'en').map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-              </select>
-            </Field>
+            {countryField}
             {text('address.zipCode', t('mh_q_postal_code', 'Postal code'), { optional: true, autoComplete: 'postal-code' })}
             {text('address.city', t('mh_q_city', 'City'), { optional: true, autoComplete: 'address-level2' })}
             {text('address.street', t('mh_q_street', 'Street and number'), { optional: true, autoComplete: 'street-address' })}
           </div>
+        </fieldset>
+      )}
+
+      {skipContact && askCountry && (
+        <fieldset className={fieldset}>
+          <legend className={legend}>{t('mh_q_delivery_address', 'Delivery address')}</legend>
+          <div className={grid}>{countryField}</div>
         </fieldset>
       )}
 

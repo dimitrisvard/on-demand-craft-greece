@@ -103,23 +103,41 @@ export const uploadFileToS3 = async (file: File, prefix?: string): Promise<strin
   }
 };
 
-/**
- * Get a presigned GET URL for a file.
- * @param filePath The file path (S3 key)
- * @returns The signed URL if successful, null if failed
- */
-export const getSignedUrl = async (filePath: string): Promise<string | null> => {
+export interface FileLinks {
+  /** For the browser to read or open: on the site itself, so no cross-origin rule can refuse it. */
+  viewUrl: string;
+  /** Saves the file under its name and never leaves the page. */
+  downloadUrl: string;
+  /** Presigned URL of the store, for a server that fetches the file (the CAD services). */
+  storageUrl: string;
+}
+
+/** The links of one stored file, or null when the server gives none. A file outside R2 has only the store's own URL. */
+export const getFileLinks = async (filePath: string, downloadName?: string): Promise<FileLinks | null> => {
   try {
-    const { url } = await callS3<{ url: string }>('presign-download', {
+    const r = await callS3<{ url: string; viewUrl?: string; downloadUrl?: string }>('presign-download', {
       key: filePath,
       scope: SCOPE,
+      links: true,
+      ...(downloadName ? { downloadName } : {}),
     });
-    return url;
+    if (!r.url) return null;
+    return { storageUrl: r.url, viewUrl: r.viewUrl ?? r.url, downloadUrl: r.downloadUrl ?? r.url };
   } catch (error) {
     console.error('Error generating signed URL:', error);
     return null;
   }
 };
+
+/**
+ * Get a short-lived URL the browser can read a file with (viewer, preview, new tab).
+ * @param filePath The file path (S3 key)
+ * @returns The signed URL if successful, null if failed
+ */
+export const getSignedUrl = async (filePath: string): Promise<string | null> => (await getFileLinks(filePath))?.viewUrl ?? null;
+
+/** Same for a server that fetches the file: the CAD services accept only the store's own host. */
+export const getStorageUrl = async (filePath: string): Promise<string | null> => (await getFileLinks(filePath))?.storageUrl ?? null;
 
 /**
  * Delete a file from S3.

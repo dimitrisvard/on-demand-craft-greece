@@ -102,7 +102,12 @@ it('the shared page shows every material, finish and tolerance the form offers',
   const show = (part: Record<string, unknown>) => sharedQuote({ company_name: 'Examplia GmbH' }, [part], null, null).lines[0].specs;
   for (const m of materialOptions) {
     for (const s of m.subtypes) {
-      expect(show({ original_values: { materialLabel: m.label, materialSubtypeLabel: s.label } })).toEqual([`${m.label} ${s.label}`]);
+      // The grade alone when it names its family ("Aluminium 5754"), both otherwise ("Steel S235"); never a word twice.
+      const [line, ...more] = show({ original_values: { materialLabel: m.label, materialSubtypeLabel: s.label } }) as string[];
+      expect(more).toEqual([]);
+      expect([s.label, `${m.label} ${s.label}`, `${m.label} (${s.label})`]).toContain(line);
+      const words = line.toLowerCase().replace(/aluminum/g, 'aluminium').match(/[a-z]{6,}/g) ?? [];
+      expect(words.filter((w, i) => w === words[i - 1])).toEqual([]);
       expect(show({ description: `Material: ${m.label} (${s.label})` })).toEqual([`${m.label} (${s.label})`]);
     }
   }

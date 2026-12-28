@@ -26,6 +26,7 @@
 
 import type { SqlDriver } from '../../../shared/src/data/types';
 import { formatLogLine } from '../../../shared/src/http/log';
+import { materialOfValues, onceEach } from '../../../shared/src/business/part-text';
 import { QUALITY_DOC_NAMES, qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { answerLines, hasReplacementPart, needsPerson, PERSON_LABEL, RIGHTS_LINE, URGENT_LABEL } from '../../../shared/src/business/replacement-part';
 import { targetPriceText, type TargetPrice } from '../../../shared/src/business/target-price';
@@ -89,7 +90,9 @@ export interface RfqForMail {
   country: string | null;
   delivery_speed: string | null;
   description: string | null;
-  parts: Array<{ name: string; quantity: number | null; process: string | null; material: string | null; files: string[] }>;
+  parts: Array<{ name: string; quantity: number | null; process: string | null; material: string | null; files: string[];
+    /** Process and material in the words of the page the customer sent it from (original_values.shown). */
+    shown?: { language: string | null; process: string | null; material: string | null } }>;
   /** Text version of the non-disclosure agreement accepted in the same visit (roadmap WP 2.5). */
   nda_version?: string | null;
   /** Quality documents asked for on the form (roadmap WP 4.5). */
@@ -133,7 +136,7 @@ export function partsOf(raw: unknown): RfqForMail['parts'] {
   return value.map((p, i) => {
     const part = p && typeof p === 'object' ? (p as Record<string, unknown>) : {};
     const ov = part.original_values && typeof part.original_values === 'object' ? (part.original_values as Record<string, unknown>) : {};
-    const material = [str(ov.materialLabel) ?? str(ov.material), str(ov.materialSubtypeLabel)].filter(Boolean).join(' ');
+    const shown = ov.shown && typeof ov.shown === 'object' ? (ov.shown as Record<string, unknown>) : {};
     const files = Array.isArray(ov.files) ? ov.files.filter((f): f is string => typeof f === 'string') : [];
     // Number(null) and Number('') are 0: a quantity nobody gave must stay unknown.
     const qty = part.quantity === null || part.quantity === undefined || part.quantity === '' ? NaN : Number(part.quantity);
@@ -141,7 +144,8 @@ export function partsOf(raw: unknown): RfqForMail['parts'] {
       name: str(part.product_name) ?? str(part.name) ?? `Part ${i + 1}`,
       quantity: Number.isFinite(qty) ? qty : null,
       process: str(ov.processLabel) ?? str(ov.process),
-      material: material || null,
+      material: materialOfValues(ov),
+      shown: { language: str(shown.language), process: str(shown.process), material: str(shown.material) },
       files,
     };
   });
@@ -225,7 +229,8 @@ function partLines(r: RfqForMail, hints: SubmitHints, lang?: CustomerLanguage): 
   const filesText = (f: string[]) => (lang ? customerText(lang, 'rfq_received', 'files', { files: f.join(', ') }) : `files: ${f.join(', ')}`);
   const filesLine = (f: string[]) => (lang ? customerText(lang, 'rfq_received', 'files_line', { files: f.join(', ') }) : `Files: ${f.join(', ')}`);
   const lines = r.parts.map((p, i) => {
-    const bits = [p.process, p.material, p.quantity !== null ? qtyText(p.quantity) : null].filter(Boolean).join(', ');
+    const said = (k: 'process' | 'material'): string | null => (lang && p.shown?.language === lang ? p.shown[k] : null) ?? p[k];
+    const bits = onceEach([said('process'), said('material'), p.quantity !== null ? qtyText(p.quantity) : null]).join(', ');
     const files = p.files.length ? ` (${filesText(p.files)})` : '';
     return `${i + 1}. ${p.name}${bits ? ` - ${bits}` : ''}${files}`;
   });
@@ -235,10 +240,18 @@ function partLines(r: RfqForMail, hints: SubmitHints, lang?: CustomerLanguage): 
   return lines;
 }
 
+/** Every file the visitor attached with a link that opens it in the dashboard, behind the sign-in. The address names the
+ *  request and the file only; it is no download link and opens nothing without a staff session. */
+function fileLinks(r: RfqForMail, hints: SubmitHints): Array<{ name: string; url: string }> {
+  const names = [...new Set([...r.parts.flatMap((p) => p.files), ...(hints.files ?? [])])];
+  return names.map((name) => ({ name, url: `${SITE_ORIGIN}/dashboard/requests/${r.id}?file=${encodeURIComponent(name)}` }));
+}
+
 const ASSISTANT_LINE = 'Sent through an AI assistant. The address is not proven and got no confirmation: read the request before you answer.';
 
 export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Parameters<MailerPort['send']>[0] {
   const link = `${SITE_ORIGIN}/dashboard/rfq/${r.id}`;
+  const files = fileLinks(r, hints);
   const lines = [
     `New quote request ${r.rfq_number}`,
     ...(hints.reorder_of ? [reorderLine(hints)] : []),
@@ -263,10 +276,12 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     '',
     `Open in the dashboard: ${link}`,
   ];
-  const text = lines.join('\n');
+  const text = [...lines, ...(files.length ? ['', 'Files (sign in to open them):', ...files.map((f) => `${f.name}: ${f.url}`)] : [])].join('\n');
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23282B">`
     + lines.map((l) => (l === '' ? '<br>' : `<div>${escapeHtml(l)}</div>`)).join('')
-    + `<p><a href="${escapeHtml(link)}" style="color:#007C7C">Open ${escapeHtml(r.rfq_number)} in the dashboard</a></p></div>`;
+    + `<p><a href="${escapeHtml(link)}" style="color:#007C7C">Open ${escapeHtml(r.rfq_number)} in the dashboard</a></p>`
+    + (files.length ? `<p style="margin-bottom:4px">Files (sign in to open them):</p><ul style="margin-top:0">${files.map((f) => `<li><a href="${escapeHtml(f.url)}" style="color:#007C7C">${escapeHtml(f.name)}</a></li>`).join('')}</ul>` : '')
+    + '</div>';
   return {
     from: NOTIFY_FROM,
     to,

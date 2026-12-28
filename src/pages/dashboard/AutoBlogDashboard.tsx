@@ -539,6 +539,12 @@ const AutoBlogDashboard = () => {
           </TabsList>
 
           <TabsContent value="titles" className="space-y-4">
+            {/* The daily run takes the oldest pending title. With none it writes nothing, and nothing looks broken. */}
+            {!loading && titles.length > 0 && titles.every((x) => x.processed) && (
+              <div role="status" data-testid="no-titles-left" className="rounded-[10px] border border-[#FCD34D] bg-[#FFFBEB] p-4 text-sm text-[#92400E]">
+                <strong className="font-bold">No titles left, so no articles are written.</strong> Add titles below: the daily run takes the oldest pending one each morning (07:00 UTC).
+              </div>
+            )}
             {/* Topic input: questions from the website assistant; nothing without one */}
             <ChatQuestionList />
             <Card className="rounded-[10px] border-mh-rule shadow-none">

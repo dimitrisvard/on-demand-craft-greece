@@ -9,6 +9,7 @@ import { TenantProvider, useTenant as useTenantCtx } from './contexts/TenantCont
 import { SiteHeader, SiteFooter } from './design';
 import ScrollToTop from './components/ScrollToTop';
 import CookieConsentBanner from './components/CookieConsentBanner';
+import { ToastHost } from './components/ToastHost';
 import QuotePopupSlot from './components/quote-popup/QuotePopupSlot';
 import ChatLauncherSlot from './components/chat/ChatLauncherSlot';
 import TranslatedRouteMatcher from './components/TranslatedRouteMatcher';
@@ -367,6 +368,7 @@ function AppContent() {
                 {/* Translated impressum routes are handled by TranslatedRouteMatcher above */}
               </Routes>
             </Suspense>
+          <ToastHost />
           <CookieConsentBanner />
           <QuotePopupSlot />
           <ChatLauncherSlot />

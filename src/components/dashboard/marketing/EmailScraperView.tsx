@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Globe, Search, UserPlus, Loader2, Trash2, Upload, CheckCircle2 } from 'lucide-react';
 
 // Redesign status pills: tinted background + dot + the existing word.

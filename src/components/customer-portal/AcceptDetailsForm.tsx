@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONTACT } from '@/design/facts';
-import { countries } from '@/components/quote-form/countries';
+import { countryOptions } from '@/components/quote-form/countries';
 import { Field, controlClass } from '@/components/quote-form/fields';
 import { detailsComplete, type AcceptAddress, type AcceptDetails } from './acceptDetails';
 
@@ -14,17 +14,6 @@ interface Props {
   onSubmit: (details: AcceptDetails) => void;
   /** What stands above the button (roadmap WP 8.2). */
   children?: ReactNode;
-}
-
-/** Country names in the reader's language; the stored value is the English name, as in the quote form. */
-function countryOptions(lang: string) {
-  let names: Intl.DisplayNames | null = null;
-  try {
-    names = new Intl.DisplayNames([lang], { type: 'region' });
-  } catch {
-    names = null;
-  }
-  return countries.map((c) => ({ value: c.name, label: names?.of(c.code) ?? c.name })).sort((a, b) => a.label.localeCompare(b.label, lang));
 }
 
 export function AcceptDetailsForm({ initial, busy, onSubmit, children }: Props) {

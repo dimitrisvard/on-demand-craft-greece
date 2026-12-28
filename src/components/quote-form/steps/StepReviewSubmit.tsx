@@ -17,6 +17,8 @@ import {
 
 interface Props extends StepComponentProps {
   skipContact?: boolean;
+  /** The country was asked for although the contact step is skipped. */
+  askCountry?: boolean;
   /** quote.no_account with marketing_box: the separate, unticked box for news by e-mail. */
   marketingBox?: boolean;
   /** The quality documents that can be asked for. */
@@ -65,7 +67,7 @@ export function partRows(t: Translate, part: PartDetails): Array<[string, string
   return rows;
 }
 
-const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, marketingBox = false, offeredDocs = [], askTarget = false, goToStep }) => {
+const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, askCountry = false, marketingBox = false, offeredDocs = [], askTarget = false, goToStep }) => {
   const { values, errors, touched, setFieldValue } = formikProps;
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
@@ -136,6 +138,7 @@ const StepReviewSubmit: React.FC<Props> = ({ formikProps, skipContact = false, m
           </button>
         </div>
         <dl className="m-0">
+          {askCountry && values.address.country && <Row label={t('mh_q_country', 'Country')} value={countryName(values.address.country)} />}
           {!skipContact && (
             <>
               <Row label={t('mh_q_name', 'Name')} value={name || '-'} />

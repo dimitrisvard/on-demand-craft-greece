@@ -238,6 +238,41 @@ describe('customer e-mails in the customer\'s language (step i18n-emails)', () =
   });
 });
 
+describe('a mail the provider does not accept (QA report of 28 Dec 2026, P0-2)', () => {
+  const refuse = (which: (to: string) => boolean) => vi.stubGlobal('fetch', vi.fn(async (i: RequestInfo | URL, init?: RequestInit) => {
+    const mail = JSON.parse(await new Request(i, init).text()) as { to: string[] };
+    return which(mail.to[0]) ? Response.json({ statusCode: 422, name: 'validation_error', message: 'Invalid `to` field' }, { status: 422 }) : Response.json({ id: 'ok' });
+  }));
+  const send = async (body: object) => {
+    const { handleEmails } = await import('../src/api/emails');
+    const res = await handleEmails(input('POST', '/api/emails', JSON.stringify(body)));
+    return [res.status, await res.json()] as [number, Record<string, unknown>];
+  };
+  const quote = { action: 'rfq-pdf', customerName: 'Ada', customerEmail: 'a@example.test', companyName: 'C', rfqNumber: 'RFQ-1', pdfBase64: 'JVBERi0=' };
+
+  it('the quote mail: refused is an error with the reason, never "sent"', async () => {
+    refuse(() => true);
+    const [status, body] = await send(quote);
+    expect([status, body.success]).toEqual([500, false]);
+    expect(body.details).toContain('did not accept the message: Invalid `to` field');
+  });
+
+  it('the quote mail: a file that is no PDF or is too large is refused before anything is sent', async () => {
+    expect((await send({ ...quote, pdfBase64: 'cGRm' }))[0]).toBe(400);
+    const [status, body] = await send({ ...quote, pdfBase64: Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(6 * 1024 * 1024)]).toString('base64') });
+    expect([status, String(body.error)]).toEqual([413, expect.stringContaining('too large')]);
+    expect(outbound).toHaveLength(0);
+  });
+
+  it('the contact form: the message to us must arrive; a refused copy does not fail the visitor', async () => {
+    const contact = { name: 'N', email: 'n@example.test', message: 'm' };
+    refuse((to) => to === 'n@example.test');
+    expect((await send(contact))[0]).toBe(200);
+    refuse((to) => to !== 'n@example.test');
+    expect((await send(contact))[0]).toBe(500);
+  });
+});
+
 describe('routing: a missing RESEND_API_KEY fails /api/emails only', () => {
   it('/api/emails -> 500 (names of its target), tracking and the SEO paths unaffected', async () => {
     const worker = (await import('../src/index')).default;

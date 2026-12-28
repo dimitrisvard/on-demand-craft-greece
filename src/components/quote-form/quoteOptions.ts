@@ -388,7 +388,7 @@ export function emptyPart(name: string, fields: Partial<PartDetails> = {}): Part
     tolerance: DEFAULT_TOLERANCE,
     surfaceTreatmentOther: '',
     thickness: '',
-    needsBending: false,
+    needsBending: fields?.process === 'sheet-metal',
     ...fields,
   };
 }

@@ -39,6 +39,18 @@ export function missingPoints(facts: RequestFacts): MissingPoint[] {
   });
 }
 
+/**
+ * What the customer left to us, for the dashboard only ("Not sure, recommend one", or no process at all): a person
+ * decides it before the parts can be priced. Never asked by mail, so it is no part of missingPoints().
+ */
+export function openChoices(facts: RequestFacts): Array<{ label: string; parts: number[] }> {
+  const at = (test: (p: RequestFacts['parts'][number]) => boolean): number[] => facts.parts.filter(test).map((p) => p.no);
+  return [
+    { label: 'Process', parts: at((p) => p.process === null) },
+    { label: 'Material', parts: at((p) => p.material_open) },
+  ].filter((c) => c.parts.length > 0);
+}
+
 /** 'drawing:1,2;quantity:2;country', '' when nothing is missing. */
 export function missingState(points: readonly MissingPoint[]): string {
   return points.map((p) => (p.parts.length ? `${p.code}:${p.parts.join(',')}` : p.code)).join(';');

@@ -3,7 +3,6 @@
 // quote form instead.
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Toaster } from '@/components/ui/toaster';
 import MultiStepQuoteForm from '@/components/quote-form/MultiStepQuoteForm';
 
 const CustomerQuotePage = () => {
@@ -18,7 +17,6 @@ const CustomerQuotePage = () => {
       <div className="mt-6">
         <MultiStepQuoteForm skipCompanyStep />
       </div>
-      <Toaster />
     </div>
   );
 };

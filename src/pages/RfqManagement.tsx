@@ -57,6 +57,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CustomerSearchAssign } from "@/components/customers/CustomerSearchAssign";
 import { CREATE_ORDER_PARAM, orderFromList } from "@/components/quotes/OrderChoice";
+import { unpricedParts } from "@/components/quotes/unpricedParts";
+import { vatLabel } from "@/components/dashboard/orders/orderAmounts";
 import PersistentDashboardLayout from "@/components/dashboard/PersistentDashboardLayout";
 import ReplacementBadges from "@/components/rfq/ReplacementBadges";
 import { agentQueries } from "@/lib/agentDb";
@@ -81,9 +83,10 @@ type Customer = {
 
 // Status config matching customer-side
 const RFQ_STATUS_CONFIG: Record<RfqStatus, { label: string; className: string }> = {
-  draft: { label: 'Draft', className: pill('slate') },
+  // The words of the customer portal (portalQuote.ts): a request nobody has worked on is "Received" on both sides.
+  draft: { label: 'Received', className: pill('slate') },
   sent: { label: 'Quoted', className: pill('blue') },
-  received: { label: 'Under Review', className: pill('amber') },
+  received: { label: 'Under review', className: pill('amber') },
   approved: { label: 'Approved', className: pill('green') },
   rejected: { label: 'Rejected', className: pill('red') },
 };
@@ -463,8 +466,15 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     }
   };
 
-  /** Written by the server; a quote with choices goes to the request page, where staff pick what the customer named. */
+  /** Written by the server; a quote with choices goes to the request page, where staff pick what the customer named. So does
+   *  a request with parts without a price: the "Create Order" dialog there names them. */
   const createOrderFromRfq = async (rfqId: string, approve = false) => {
+    const unpriced = unpricedParts(rfqs.find((r) => r.id === rfqId)?.parts_details);
+    if (unpriced.length > 0) {
+      toast({ title: 'Not all parts have a price', description: `Without a price: ${unpriced.join(', ')}. No order was created yet.` });
+      navigate(`/dashboard/requests/${rfqId}?${CREATE_ORDER_PARAM}=1`);
+      return;
+    }
     try {
       const order = await orderFromList(rfqId);
       if (order === 'choose') {
@@ -740,7 +750,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                     )}
                     {rfq.status === 'sent' && (
                       <DropdownMenuItem onClick={() => handleUpdateRfqStatus(rfq.id, 'received')}>
-                        <FileCheck className="mr-2 h-4 w-4" /> Mark as Received
+                        <FileCheck className="mr-2 h-4 w-4" /> Back to review
                       </DropdownMenuItem>
                     )}
                     {rfq.status === 'received' && (
@@ -997,9 +1007,14 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                 <p className={`text-lg font-semibold text-mh-graphite whitespace-nowrap ${MONO}`}>
                   {order.total_amount ? formatCurrency(order.total_amount, order.currency || 'EUR') : '—'}
                 </p>
+                {order.sale_net != null && (
+                  <p className="text-xs text-mh-muted">
+                    net <span className={MONO}>{formatCurrency(order.sale_net, order.currency || 'EUR')}</span> · {vatLabel(order)}
+                  </p>
+                )}
                 {order.total_with_vat > 0 && (
                   <p className="text-xs text-mh-muted">
-                    incl. VAT: <span className={MONO}>{formatCurrency(order.total_with_vat, 'EUR')}</span>
+                    production cost incl. VAT: <span className={MONO}>{formatCurrency(order.total_with_vat, 'EUR')}</span>
                   </p>
                 )}
               </div>

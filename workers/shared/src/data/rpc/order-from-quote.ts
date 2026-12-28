@@ -12,6 +12,9 @@
 // is written only while the request is as it was read, and everything else only when that order exists: of two calls with two
 // choices one writes, and the other one is refused.
 //
+// VAT: orders.total_amount is net plus VAT, and sale_net, sale_vat_rule, sale_vat_rate and sale_vat_amount say how it came
+// about (business/vat.ts, from the country and VAT number of the request). Until 28 Dec 2026 every order got 24%.
+//
 // Business events (roadmap WP 1.1): a call that wrote an order reports order_created, and quote_won when the RFQ was
 // quoted and not approved yet (an approval in the dashboard has reported it) or the call came from a quote. Reported
 // after the batch, so they can never fail the order.
@@ -21,6 +24,7 @@ import type { RpcContext, RpcSpec } from './registry';
 import { poNumberSql } from './po-number';
 import { orderCreatedEvent, quoteWonEvent } from '../../business/events';
 import { quotedByStatus } from '../../business/quoted';
+import { vatAmountOf, vatTreatment } from '../../business/vat';
 import { partsWithChoice, surchargePartOf, type QuoteChoice, type StoredChoice } from '../../business/quote-options';
 import { termsStatement, type AcceptedTerms } from './purchase-terms';
 import { loadOffer, OFFER_CHANGED, sameChoiceOrRaise, storedChoice, type SentOffer } from './quote-choice';
@@ -30,7 +34,6 @@ import {
   dec,
   DEC_ZERO,
   decAdd,
-  decMul,
   decToNumber,
   decodeRow,
   fromCodec,
@@ -46,9 +49,6 @@ import {
   type Dec,
 } from './util';
 import type { SqlValue } from '../types';
-
-/** VAT factor of the portal's total: (parts + shipping) × 1.24. */
-const VAT_FACTOR: Dec = { n: 124n, s: 2 };
 
 /** `COALESCE(NULLIF(part->>key, '')::numeric, 0)`. */
 function numericOrZero(part: unknown, key: string): Dec {
@@ -139,7 +139,11 @@ export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFal
     const express = new Map((chosen?.lines ?? []).filter((l) => l.speed === 'express').map((l) => [l.part_id, l.days]));
     const subtotal = parts.reduce<Dec>((sum, p) => decAdd(sum, numericOrZero(p, 'total_price')), DEC_ZERO);
     const shipping = rfq.shipping_cost === null || rfq.shipping_cost === undefined ? DEC_ZERO : dec(rfq.shipping_cost);
-    const total = fromCodec(() => roundNumeric(columnMeta(schema, 'orders', 'total_amount'), decToNumber(decMul(decAdd(subtotal, shipping), VAT_FACTOR))));
+    // Net, VAT and their sum apart (QA report of 28 Dec 2026, P1-4), by the rule the customer saw in the portal.
+    const net = fromCodec(() => roundNumeric(columnMeta(schema, 'orders', 'sale_net'), decToNumber(decAdd(subtotal, shipping))));
+    const vat = vatTreatment(rfq.country as string | null | undefined, rfq.vat_id as string | null | undefined);
+    const vatAmount = vatAmountOf(Number(net), vat);
+    const total = fromCodec(() => roundNumeric(columnMeta(schema, 'orders', 'total_amount'), Number(net) + (vatAmount ?? 0)));
     const currency = typeof rfq.currency === 'string' && rfq.currency !== '' ? rfq.currency : 'EUR';
     const tenant = rfq.tenant_id ?? qw.tenant_id;
     const unitCol = columnMeta(schema, 'order_items', 'unit_price');
@@ -185,10 +189,10 @@ export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFal
       }]),
       {
         sql: `WITH num AS (SELECT ${po.sql} AS n) INSERT INTO "orders" ("id", "customer_id", "rfq_id", "status", "total_amount", "currency", `
-          + '"title", "po_number", "from_rfq_number", "start_date", "delivery_date", "tenant_id", "created_at", "updated_at") '
-          + `SELECT ?, ?, ?, 'new', ?, ?, num.n, num.n, ?, ?, ?, ?, ?, ? FROM num WHERE ${noOrder}${unchanged.sql} RETURNING "id", "po_number"`,
+          + '"title", "po_number", "from_rfq_number", "start_date", "delivery_date", "tenant_id", "created_at", "updated_at", "sale_net", "sale_vat_rule", "sale_vat_rate", "sale_vat_amount") '
+          + `SELECT ?, ?, ?, 'new', ?, ?, num.n, num.n, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM num WHERE ${noOrder}${unchanged.sql} RETURNING "id", "po_number"`,
         params: [...po.params, orderId, (rfq.customer_id as SqlValue) ?? null, rfqId, total, currency, rfqNo, now,
-          nowText(deliveryDate), (tenant as SqlValue) ?? null, now, now, rfqId, rfqNo, ...unchanged.params],
+          nowText(deliveryDate), (tenant as SqlValue) ?? null, now, now, net, vat.kind, vat.kind === 'greek' ? vat.rate : vat.kind === 'reverse_charge' ? 0 : null, vatAmount, rfqId, rfqNo, ...unchanged.params],
       },
       ...approve,
     ];

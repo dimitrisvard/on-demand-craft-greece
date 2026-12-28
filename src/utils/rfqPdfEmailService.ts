@@ -32,91 +32,68 @@ export function storedRequestLanguage(partsDetails: unknown): string | undefined
   return undefined;
 }
 
-/**
- * Send RFQ PDF via email to customer
- */
-export const sendRFQPDFEmail = async (data: RFQPDFEmailData): Promise<{ success: boolean; message: string }> => {
+/** Most the offer PDF may weigh as base64: a text PDF of 40 parts is far below 1 MB. api/emails.js refuses more too. */
+export const PDF_MAX_BASE64 = 6 * 1024 * 1024;
+/** The mail route answers in a few seconds. After this the send counts as failed. */
+export const SEND_TIMEOUT_MS = 30_000;
+
+export interface SendResult {
+  success: boolean;
+  /** For the person who pressed the button. */
+  message: string;
+}
+
+/** Sends the offer PDF to the customer. Success only when the mail provider accepted it (api/emails.js). */
+export const sendRFQPDFEmail = async (data: RFQPDFEmailData, timeoutMs = SEND_TIMEOUT_MS): Promise<SendResult> => {
+  if (data.pdfBase64.length > PDF_MAX_BASE64) {
+    return { success: false, message: `The PDF is too large to send by e-mail (${Math.round((data.pdfBase64.length * 0.75) / 1048576)} MB).` };
+  }
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), timeoutMs);
   try {
-    console.log('Sending RFQ PDF email...');
-    console.log('Email data:', { 
-      customerName: data.customerName, 
-      customerEmail: data.customerEmail, 
-      companyName: data.companyName, 
-      rfqNumber: data.rfqNumber,
-      pdfFileName: data.pdfFileName 
-    });
-    
     const response = await fetchWithAuth('/api/emails', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ ...data, action: 'rfq-pdf' })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...data, action: 'rfq-pdf' }),
+      signal: stop.signal,
     });
-    
-    console.log('Response status:', response.status);
-
-    if (!response.ok) {
-      let errorData;
-      try {
-        const responseText = await response.text();
-        errorData = responseText ? JSON.parse(responseText) : { error: 'Empty response' };
-      } catch (parseError) {
-        errorData = { error: 'Failed to parse error response', status: response.status };
-      }
-      console.error('API error:', errorData);
-      return { success: false, message: errorData.error || 'Failed to send email' };
-    }
-
-    let result;
-    try {
-      const responseText = await response.text();
-      result = responseText ? JSON.parse(responseText) : { success: true };
-    } catch (parseError) {
-      console.error('Failed to parse response:', parseError);
-      return { success: false, message: 'Failed to parse server response' };
-    }
-    
-    console.log('RFQ PDF email sent successfully:', result);
-    
-    return { success: true, message: result.message || 'Email sent successfully' };
+    const answer = (await response.json().catch(() => null)) as { success?: boolean; error?: unknown; details?: unknown; message?: string } | null;
+    if (response.ok && answer?.success !== false) return { success: true, message: answer?.message || 'Email sent successfully' };
+    const reason = [answer?.details, answer?.error].find((x): x is string => typeof x === 'string' && x !== '');
+    return { success: false, message: reason ?? `The mail service answered with an error (${response.status}).` };
   } catch (error) {
-    console.error('Exception sending RFQ PDF email:', error);
-    return { success: false, message: 'Network error occurred' };
+    console.error('Sending the RFQ PDF failed:', error);
+    return {
+      success: false,
+      message: stop.signal.aborted
+        ? 'The mail service did not answer in time. Check with the customer before sending again: the mail may still arrive.'
+        : 'The mail service could not be reached. Check your connection and try again.',
+    };
+  } finally {
+    clearTimeout(timer);
   }
 };
 
-/**
- * Generate PDF and send via email
- */
-export const generateAndSendRFQPDF = async (
-  rfqData: any,
-  customerData: any,
-  pdfGenerator: () => Promise<string>
-): Promise<{ success: boolean; message: string }> => {
+/** Makes the PDF and sends it to the customer. */
+export const generateAndSendRFQPDF = async (rfqData: any, customerData: any, pdfGenerator: () => Promise<string>): Promise<SendResult> => {
+  let pdfBase64: string;
   try {
-    // Generate PDF and get base64
-    const pdfBase64 = await pdfGenerator();
-    
-    // Prepare email data
-    const emailData: RFQPDFEmailData = {
-      // The mail route refuses an empty value; a blank one gets the greeting without a name.
-      customerName: personName(customerData.first_name, customerData.last_name) || ' ',
-      customerEmail: customerData.email,
-      companyName: customerData.company_name,
-      rfqNumber: rfqData.rfq_number || rfqData.id,
-      pdfBase64: pdfBase64,
-      pdfFileName: `quote_${rfqData.rfq_number || rfqData.id}.pdf`,
-      // The e-mail is written in the request's language (rebuild step i18n-emails); the server falls back to the
-      // country's language, then English.
-      language: storedRequestLanguage(rfqData.parts_details),
-      country: rfqData.country || customerData.country || undefined,
-    };
-    
-    // Send email
-    return await sendRFQPDFEmail(emailData);
+    pdfBase64 = await pdfGenerator();
   } catch (error) {
-    console.error('Error generating and sending RFQ PDF:', error);
-    return { success: false, message: 'Failed to generate or send PDF' };
+    console.error('Making the RFQ PDF failed:', error);
+    return { success: false, message: 'The PDF could not be made.' };
   }
+  return sendRFQPDFEmail({
+    // The mail route refuses an empty value; a blank one gets the greeting without a name.
+    customerName: personName(customerData.first_name, customerData.last_name) || ' ',
+    customerEmail: customerData.email,
+    companyName: customerData.company_name || ' ',
+    rfqNumber: rfqData.rfq_number || rfqData.id,
+    pdfBase64,
+    pdfFileName: `quote_${rfqData.rfq_number || rfqData.id}.pdf`,
+    // The e-mail is written in the request's language (rebuild step i18n-emails); the server falls back to the
+    // country's language, then English.
+    language: storedRequestLanguage(rfqData.parts_details),
+    country: rfqData.country || customerData.country || undefined,
+  });
 };

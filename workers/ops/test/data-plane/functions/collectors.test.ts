@@ -96,7 +96,7 @@ describe('reddit-collector (targeted scan)', () => {
     });
   });
 
-  it('reads the newest 100 posts, stores new leads, alerts on new high leads, sets last_scanned_at', async () => {
+  it('reads the newest 100 posts, stores new leads (low when the post names no part-making), alerts on new high leads, sets last_scanned_at', async () => {
     const a = await h.call('reddit-collector?subreddit=engineering');
     expect(a).toEqual({ status: 200, body: { success: true, subredditsScanned: 1, totalNewLeads: 2, results: { engineering: { newPosts: 2 } } } });
     const req = h.p5.sources.requests[0];
@@ -107,7 +107,7 @@ describe('reddit-collector (targeted scan)', () => {
     const leads = h.db.rows('leads');
     expect(leads.map((l) => [l.external_id, l.auto_score, l.source_url])).toEqual([
       ['p1', 'high', 'https://reddit.com/r/engineering/comments/p1/x/'],
-      ['p2', 'medium', 'https://reddit.com/r/engineering/comments/p2/x/'],
+      ['p2', 'low', 'https://reddit.com/r/engineering/comments/p2/x/'],
     ]);
     expect(h.p5.telegramText.messages).toHaveLength(1);
     expect(h.p5.telegramText.messages[0].disableWebPagePreview).toBe(true);

@@ -3,7 +3,7 @@
 import { createElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { portalErrorText } from '@/components/customer-portal/portalQuote';
 import PurchaseCard from '@/components/shared/PurchaseCard';
 import { resetSiteFlags } from '@/lib/siteFlags';
@@ -219,8 +219,8 @@ describe('for staff', () => {
     expect(mounted!.container.innerHTML).toBe('');
   });
 
-  it('the order PDF: escaped, and the usual terms without a purchase order', () => {
+  it('the order PDF: as text, and the usual terms without a purchase order', () => {
     expect(purchasePdfLines(null)).toBeNull();
-    expect(purchasePdfLines(state().terms)).toEqual({ number: '4500&lt;img src=x&gt;', payment: 'By invoice within 30 days, purchase order 4500&lt;img src=x&gt;' });
+    expect(purchasePdfLines(state().terms)).toEqual({ number: '4500<img src=x>', payment: 'By invoice within 30 days, purchase order 4500<img src=x>' });
   });
 });

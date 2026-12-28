@@ -337,7 +337,8 @@ function PartRow({ part, index, open, canCollapse, processes, t, errors, touched
       set('materialSubtype', '');
     }
     if (!THICKNESS_PROCESSES.includes(process)) set('thickness', '');
-    if (process !== 'sheet-metal') set('needsBending', false);
+    // "Sheet metal (cut and bent)" is bent unless the visitor says otherwise; the box stays free to clear.
+    if (process !== part.process) set('needsBending', process === 'sheet-metal');
   };
 
   const changeMaterial = (material: string) => {

@@ -13,7 +13,7 @@ import { agentDb, agentQueries, agentRetry } from '@/lib/agentDb';
 import { DT, MONO, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
 import { factsOfMail, factsOfRequest, type FactFile, type FileSize, type MailAttachment, type RequestFacts } from '../../../workers/shared/src/business/request-facts';
 import { FIT_LIMITS_FLAG, fitScore, limitsOf, NO_LIMITS, type FitLimits, type FitResult } from '../../../workers/shared/src/business/fit-score';
-import { MISSING_POINTS, missingPoints } from '../../../workers/shared/src/business/missing-info';
+import { MISSING_POINTS, missingPoints, openChoices } from '../../../workers/shared/src/business/missing-info';
 
 const RESULT: Record<FitResult, { text: string; tone: PillTone }> = {
   yes: { text: 'ok', tone: 'green' },
@@ -31,6 +31,8 @@ function useFitLimits() {
 export function FitBlock({ facts, limits, limitsFailed = false }: { facts: RequestFacts; limits: FitLimits; limitsFailed?: boolean }) {
   const fit = fitScore(facts, limits);
   const missing = missingPoints(facts);
+  const open = openChoices(facts);
+  const partsText = (list: readonly number[]): string => (facts.parts.length < 2 ? '' : list.length === facts.parts.length ? ' (all parts)' : ` (part ${list.join(', ')})`);
   return (
     <div className="space-y-3 text-sm" data-testid="fit-block">
       <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-mh-slate">
@@ -52,18 +54,27 @@ export function FitBlock({ facts, limits, limitsFailed = false }: { facts: Reque
       <div>
         <h3 className={`${DT} mb-1`}>Missing information</h3>
         {missing.length === 0 ? (
-          <p className="m-0 text-mh-slate">Nothing.</p>
+          <p className="m-0 text-mh-slate">{open.length ? 'Nothing to ask the customer for.' : 'Nothing.'}</p>
         ) : (
           <ul className="m-0 list-disc space-y-0.5 pl-5 text-mh-graphite" data-testid="fit-missing">
             {missing.map((m) => (
               <li key={m.code}>
                 {MISSING_POINTS[m.code]}
-                {facts.parts.length > 1 && m.parts.length > 0 && <span className="text-mh-muted"> ({m.parts.length === facts.parts.length ? 'all parts' : `part ${m.parts.join(', ')}`})</span>}
+                {m.parts.length > 0 && <span className="text-mh-muted">{partsText(m.parts)}</span>}
               </li>
             ))}
           </ul>
         )}
       </div>
+      {open.length > 0 && (
+        <div>
+          <h3 className={`${DT} mb-1`}>For you to decide</h3>
+          <p className="m-0 mb-1 text-[13px] text-mh-muted">The customer chose nothing here, or asked for a recommendation.</p>
+          <ul className="m-0 list-disc space-y-0.5 pl-5 text-mh-graphite" data-testid="fit-open">
+            {open.map((c) => <li key={c.label}>{c.label}<span className="text-mh-muted">{partsText(c.parts)}</span></li>)}
+          </ul>
+        </div>
+      )}
       {limitsFailed && <p role="alert" className="m-0 text-[13px] text-[#92400E]">Your limits could not be read, so size, quantity, tolerance and country are not checked.</p>}
       <p className="m-0 text-[13px] text-mh-muted">
         A rule that is not checked does not lower the score. Set your limits under{' '}

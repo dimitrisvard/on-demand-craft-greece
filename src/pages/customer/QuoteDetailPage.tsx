@@ -9,7 +9,7 @@ import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, Copy, FileText, Mail, Pencil, Trash2 } from 'lucide-react';
+import { Box, Copy, Download, FileText, Mail, Pencil, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { getSignedUrl } from '@/utils/awsS3Storage';
@@ -26,9 +26,12 @@ import { knownDetails, type AcceptDetails } from '@/components/customer-portal/a
 import { useSiteFlag } from '@/lib/siteFlags';
 import { qualityDocLabel } from '@/lib/qualityDocLabels';
 import { isAddedPart } from '../../../workers/shared/src/business/quality-docs';
+import { openPartFile } from '@/components/customer-portal/areaApi';
+import { finishLabel, gradeLabel, materialLabel, processLabel, toleranceLabel, type Translate } from '@/components/quote-form/quoteOptions';
+import { materialText } from '../../../workers/shared/src/business/part-text';
 import { acceptQuote, declineQuote, fetchOwnCustomer, fetchQuoteOffer } from '@/components/customer-portal/portalApi';
 import {
-  STATUS_TONE, canAccept, canEditParts, formatDay, formatMoney, isOfferExpired, partDocument, partsOf, portalStatusOf, quoteTotals, requestName,
+  STATUS_TONE, canAccept, canEditParts, customerFiles, formatDay, formatMoney, isOfferExpired, partDocument, partsOf, portalStatusOf, quoteTotals, requestName,
   statusLabel, totalPieces, vatLabel, type PortalPart, type PortalRfq, type QuoteOffer,
   pickedLines, portalErrorText, withPicks, type Picks,
 } from '@/components/customer-portal/portalQuote';
@@ -45,18 +48,25 @@ interface RfqFile {
 
 interface ParsedSpecs { process?: string; material?: string; treatment?: string; tolerance?: string; thickness?: string }
 
-/** Specs of a part from its original form values, else from the "Label: value" lines of its description. */
-function specsOf(part: PortalPart): ParsedSpecs {
+/** Specs of a part in the reader's language from its original form values, else from the "Label: value" lines of its description. */
+function specsOf(part: PortalPart, t: Translate): ParsedSpecs {
   const specs: ParsedSpecs = {};
   const ov = part.original_values;
   if (ov && typeof ov === 'object') {
     const s = (k: string) => (typeof ov[k] === 'string' && ov[k] ? String(ov[k]) : undefined);
-    specs.process = s('processLabel') ?? s('process');
-    specs.material = [s('materialLabel') ?? s('material'), s('materialSubtypeLabel') ?? s('materialSubtype')].filter(Boolean).join(' ') || undefined;
-    specs.treatment = s('surfaceTreatmentLabel') ?? s('surfaceTreatment');
-    specs.tolerance = s('toleranceLabel') ?? s('tolerance');
+    // A code of the form has a name in every language; anything else (a mail, a part typed in by staff) stays as stored.
+    const named = (key: string, labelKey: string, name: (code: string) => string): string | undefined => {
+      const code = s(key);
+      const own = code ? name(code) : undefined;
+      return own && own !== code ? own : s(labelKey) ?? code;
+    };
+    const family = s('material') ?? '';
+    specs.process = named('process', 'processLabel', (v) => processLabel(t, v));
+    specs.material = materialText(named('material', 'materialLabel', (v) => materialLabel(t, v)), named('materialSubtype', 'materialSubtypeLabel', (v) => gradeLabel(t, family, v)), s('materialSubtype')) || undefined;
+    specs.treatment = s('surfaceTreatment') === 'other' ? s('surfaceTreatmentLabel') : named('surfaceTreatment', 'surfaceTreatmentLabel', (v) => finishLabel(t, v));
+    specs.tolerance = named('tolerance', 'toleranceLabel', (v) => toleranceLabel(t, v));
     specs.thickness = s('thickness');
-    if (specs.treatment === 'none') specs.treatment = undefined;
+    if (s('surfaceTreatment') === 'none' || specs.treatment === 'none') specs.treatment = undefined;
     return specs;
   }
   for (const line of String(part.description ?? '').split('\n')) {
@@ -82,6 +92,7 @@ export default function QuoteDetailPage() {
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
   const lang = i18n.language || 'en';
+  const tr = t as unknown as Translate;
   const [rfq, setRfq] = useState<PortalRfq | null>(null);
   const [files, setFiles] = useState<RfqFile[]>([]);
   const [offer, setOffer] = useState<QuoteOffer | null>(null);
@@ -146,6 +157,7 @@ export default function QuoteDetailPage() {
   const chosen = options ? withPicks(rfq, options, picks) : null;
   const shown = chosen?.rfq ?? rfq;
   const parts = partsOf(shown);
+  const ownFiles = customerFiles(files, parts);
   const totals = quoteTotals(shown);
   // A price is shown once one exists on a quoted request, also after it was accepted, declined or expired.
   const priced = totals.subtotal > 0 && (status === 'quote_ready' || status === 'expired' || status === 'accepted' || status === 'declined');
@@ -174,6 +186,10 @@ export default function QuoteDetailPage() {
     if (!f) return;
     const url = await getSignedUrl(f.file_path);
     setViewer({ url: url || f.file_path, type: f.file_type, name: f.file_name });
+  };
+
+  const openFile = async (f: RfqFile) => {
+    if (!(await openPartFile(f.file_path))) toast({ title: t('mh_area_file_failed', 'This file could not be opened. It may no longer be stored.'), variant: 'destructive' });
   };
 
   const onAccept = async (details?: AcceptDetails) => {
@@ -211,7 +227,7 @@ export default function QuoteDetailPage() {
   };
 
   const partHead = (part: PortalPart, index: number) => {
-    const specs = specsOf(part);
+    const specs = specsOf(part, tr);
     const partFiles = files.filter((f) => part.id && f.part_id === part.id);
     const has3D = partFiles.some((f) => is3D(f.file_name));
     const doc = partDocument(part);
@@ -255,7 +271,7 @@ export default function QuoteDetailPage() {
 
   const partMaterial = (part: PortalPart) => {
     if (partDocument(part)) return <p className="m-0 mh-muted">{t('mh_qdoc_scope', 'For the whole order')}</p>;
-    const specs = specsOf(part);
+    const specs = specsOf(part, tr);
     return (
       <>
         <p className="m-0">{specs.material || t('mh_portal_not_set', 'Not set')}</p>
@@ -384,6 +400,21 @@ export default function QuoteDetailPage() {
               </p>
             )}
           </section>
+
+          {ownFiles.length > 0 && (
+            <section aria-labelledby="mh-portal-files" className="rounded-[10px] bg-white border border-mh-rule p-5 md:p-6">
+              <h2 id="mh-portal-files" className="m-0 font-bold text-[17px] text-mh-graphite">{t('mh_area_files', 'Files')}</h2>
+              <ul className="list-none m-0 mt-2 p-0">
+                {ownFiles.map((f) => (
+                  <li key={f.id}>
+                    <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer inline-flex items-center gap-1.5 min-h-[44px] text-left [overflow-wrap:anywhere]" onClick={() => void openFile(f)}>
+                      <Download className="w-4 h-4 shrink-0" aria-hidden="true" />{f.file_name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {status === 'quote_ready' && <ShareQuote rfqId={rfq.id} />}
 

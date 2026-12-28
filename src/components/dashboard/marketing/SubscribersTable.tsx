@@ -22,7 +22,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Upload, Download, Trash2, Search, Loader2 } from 'lucide-react';
 import Papa, { ParseResult } from 'papaparse';
 import AddSubscriberDialog from './AddSubscriberDialog';

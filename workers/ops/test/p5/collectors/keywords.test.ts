@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { loadKeywords, matchKeywords, type Keyword } from '../../../src/collectors/keywords';
+import { aboutMaking } from '../../../../shared/src/business/lead-relevance';
 import { P5MemoryDb } from '../../../src/ports/p5-stub/index';
 import { fixture, seedKeywords, type FixtureKeyword } from './harness';
 import { fakeSupabase, loadLive } from './live-source';
@@ -30,6 +31,7 @@ describe('rule table (hand-computed)', () => {
     { text: 'cnc', reddit: 'low', hn: 'low', matched: ['cnc'], weight: 1 },
     { text: 'tolerance only', reddit: 'noise', hn: 'noise', matched: ['tolerance'], weight: 0 },
     { text: 'anodising (null weight)', reddit: 'noise', hn: 'noise', matched: ['anodising'], weight: 0 },
+    { text: 'who can machine learning models beat, in Germany', reddit: 'low', hn: 'low', matched: ['who can machine', 'Germany'], weight: 3 },
     { text: 'titanium', reddit: 'low', hn: 'low', matched: ['titanium'], weight: 1 },
   ];
   for (const c of cases) {
@@ -44,11 +46,12 @@ describe('rule table (hand-computed)', () => {
     });
   }
 
-  it('categories keep the order of their first match; matching is a case-insensitive substring', () => {
+  it('categories keep the order of their first match; a keyword is a word of its own, in any case', () => {
     const m = matchKeywords('CNC in germany: Looking For Manufacturer', KW, 'reddit');
     expect(m.matched).toEqual(['looking for manufacturer', 'Germany', 'cnc']);
     expect(m.categories).toEqual(['sourcing_intent', 'geographic_europe', 'process']);
-    expect(matchKeywords('xometryish', KW, 'reddit').matched).toEqual(['xometry']);
+    expect(matchKeywords('xometryish and unprotolabs', KW, 'reddit').matched).toEqual([]);
+    expect(matchKeywords('CNCs, EU suppliers (Xometry)', KW, 'reddit').matched).toEqual(['EU supplier', 'xometry', 'cnc']);
   });
 });
 
@@ -94,7 +97,11 @@ function corpus(n: number, seed: number): string[] {
   return out;
 }
 
-describe('equal to the live matchKeywords (600 seeded texts per variant)', () => {
+/** The live score, lowered for a text that names no part-making, no team and no competitor. */
+const expected = (text: string, live: { score: string; categories: string[] }): string =>
+  ['high', 'medium'].includes(live.score) && !aboutMaking(text) && !live.categories.some((c) => c.startsWith('competit')) ? 'low' : live.score;
+
+describe('the live matchKeywords, lowered for posts that are not about making parts (600 seeded texts per variant)', () => {
   const rt = { env: {}, supabase: fakeSupabase(new P5MemoryDb()), fetch: async () => new Response(null, { status: 599 }) };
   const liveReddit = loadLive('reddit-collector', rt);
   const liveHn = loadLive('hn-collector', rt);
@@ -105,7 +112,7 @@ describe('equal to the live matchKeywords (600 seeded texts per variant)', () =>
     for (const text of texts) {
       const port = matchKeywords(text, KW, 'reddit');
       const live = liveReddit.matchKeywords(text, KW);
-      expect({ matched: port.matched, categories: port.categories, score: port.score }, text).toEqual({ matched: live.matched, categories: live.categories, score: live.score });
+      expect({ matched: port.matched, categories: port.categories, score: port.score }, text).toEqual({ matched: live.matched, categories: live.categories, score: expected(text, live) });
       if (port.score !== 'noise') nonNoise++;
     }
     expect(nonNoise).toBeGreaterThan(300);
@@ -116,7 +123,7 @@ describe('equal to the live matchKeywords (600 seeded texts per variant)', () =>
     for (const text of texts) {
       const port = matchKeywords(text, KW, 'hn');
       const live = liveHn.matchKeywords(text, KW);
-      expect(port, text).toEqual({ matched: live.matched, categories: live.categories, score: live.score, scoreValue: live.scoreValue });
+      expect(port, text).toEqual({ matched: live.matched, categories: live.categories, score: expected(text, live), scoreValue: live.scoreValue });
       scores.add(port.score);
     }
     expect([...scores].sort()).toEqual(['high', 'low', 'medium', 'noise']);

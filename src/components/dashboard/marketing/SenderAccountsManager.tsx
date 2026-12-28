@@ -30,7 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Plus, Trash2, Edit, Loader2, Mail, ExternalLink, RefreshCw, Check, X } from 'lucide-react';
 import { isTrustedMessageOrigin, openAuthorizedPopup } from '@/utils/apiAuth';
 

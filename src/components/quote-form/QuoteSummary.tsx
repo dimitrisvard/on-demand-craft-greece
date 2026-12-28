@@ -29,7 +29,7 @@ export function QuoteSummary({ values, primaryLabel, onPrimary, busy, showSpeed 
   return (
     <aside
       aria-labelledby="q-summary-title"
-      className="sticky bottom-0 z-30 -mx-5 border-t border-mh-rule bg-white shadow-[0_-10px_30px_-14px_rgba(15,23,42,0.25)] sm:mx-0 sm:rounded-t-[10px] sm:border-x lg:bottom-auto lg:top-6 lg:z-auto lg:self-start lg:rounded-[10px] lg:border lg:border-mh-rule lg:shadow-none"
+      className="sticky bottom-[var(--mh-banner-h,0px)] z-30 -mx-5 border-t border-mh-rule bg-white shadow-[0_-10px_30px_-14px_rgba(15,23,42,0.25)] sm:mx-0 sm:rounded-t-[10px] sm:border-x lg:bottom-auto lg:top-6 lg:z-auto lg:self-start lg:rounded-[10px] lg:border lg:border-mh-rule lg:shadow-none"
     >
       {/* Bottom sheet handle (below 1024 px) */}
       <div className="flex items-center justify-between gap-3 px-5 pt-3 lg:hidden">

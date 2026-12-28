@@ -31,6 +31,7 @@ precedence.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 
 # ── Default K-factor table ─────────────────────────────────────────────────
@@ -46,9 +47,21 @@ K_FACTOR_TABLE: dict[str, list[tuple[float, float]]] = {
 }
 
 
+# Material names as requests carry them ("Aluminium 5754", "Stainless Steel 304", "AISI 316L / 1.4404"): the table was
+# only found for its own exact keys, so all of these were bent with the value for steel.
+_FAMILIES = [
+    ("stainless_steel", re.compile(r"stainless|inox|\b1\.4\d{3}\b|\b(aisi|ss)?\s*(304|316)l?\b", re.I)),
+    ("aluminum", re.compile(r"alumin|\ben[\s-]?aw\b|\balmg", re.I)),
+    ("brass", re.compile(r"brass|\bcuzn", re.I)),
+    ("copper", re.compile(r"copper|\bcu-?(etp|of)\b", re.I)),
+]
+
+
 def get_k_factor(material: str = "steel", thickness: float = 1.0) -> float:
     """Look up the K-factor for *material* at *thickness*."""
     key = material.lower().replace(" ", "_").replace("-", "_")
+    if key not in K_FACTOR_TABLE:
+        key = next((family for family, names in _FAMILIES if names.search(material)), "steel")
     table = K_FACTOR_TABLE.get(key, K_FACTOR_TABLE["steel"])
     for max_t, kf in table:
         if thickness <= max_t:

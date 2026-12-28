@@ -1482,7 +1482,8 @@ function nextPoNumber(tables: MemoryTableSet, _a: Record<string, unknown>, now: 
   return `PO-${date}-${seq}`;
 }
 
-const VAT_FACTOR: Dec = { n: 124n, s: 2 };
+/** The live function adds VAT only for Greece (shared/src/business/vat.ts); the vectors order from Greece. */
+const vatFactor = (country: unknown): Dec => (/^(greece|gr|el)$/i.test(String(country ?? '')) ? { n: 124n, s: 2 } : { n: 1n, s: 0 });
 
 function createOrderFromQuote(tables: MemoryTableSet, a: Record<string, unknown>, now: Date): unknown {
   const qwId = uuidCast(a.p_quote_workflow_id);
@@ -1509,7 +1510,7 @@ function createOrderFromQuote(tables: MemoryTableSet, a: Record<string, unknown>
   const currency = typeof rfq.currency === 'string' && rfq.currency !== '' ? rfq.currency : 'EUR';
   const order = insertRow(tables, 'orders', {
     customer_id: rfq.customer_id ?? null, rfq_id: rfqId, status: 'new',
-    total_amount: decToNumber(decMul(decAdd(subtotal, shipping), VAT_FACTOR)), currency, title: po, po_number: po,
+    total_amount: decToNumber(decMul(decAdd(subtotal, shipping), vatFactor(rfq.country))), currency, title: po, po_number: po,
     from_rfq_number: rfqNo, start_date: iso(now), delivery_date: iso(addMs(now, 14 * DAY_MS)), tenant_id: tenant,
   }, now);
   for (const p of parts) {

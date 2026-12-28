@@ -14,13 +14,12 @@
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ClipboardCheck, Send } from 'lucide-react';
 import PersistentDashboardLayout from '@/components/dashboard/PersistentDashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Toaster } from '@/components/ui/sonner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
@@ -29,7 +28,7 @@ import type { StartBody } from '@/types/agent';
 import { describeAgentError, isCurrentText, useAgentApi } from '@/utils/agentApi';
 import { useApiUnauthorized } from '@/utils/apiAuth';
 import { AgentActivity } from './agent/AgentActivity';
-import { AgentSwitches } from './agent/AgentSwitches';
+import { AgentSwitches, FLAGS_QUERY_KEY } from './agent/AgentSwitches';
 import { ApprovalCard } from './agent/ApprovalCard';
 import { channelCounts, channelOf } from './agent/channels';
 import { DraftCard } from './agent/DraftCard';
@@ -72,6 +71,10 @@ function ApprovalsContent() {
     retry: agentRetry,
     enabled: pending.isSuccess,
   });
+
+  // "Start quote" answers 409 while the switch "Prepare quotes" is off; then the page says so and leads to the switch.
+  const flags = useQuery({ queryKey: FLAGS_QUERY_KEY, queryFn: () => agentQueries.listFlags(), retry: agentRetry, enabled: pending.isSuccess });
+  const quotesOff = flags.data ? !flags.data.some((f) => f.key === 'agent.quote' && f.enabled) : false;
 
   const runs = pending.data ?? [];
   const draftIds = runs.flatMap((r) => (r.output?.draft_id ? [r.output.draft_id] : []));
@@ -200,9 +203,18 @@ function ApprovalsContent() {
             <Card className={`${CARD} overflow-hidden shadow-none`}>
               <CardHeader className="space-y-0.5 border-b border-mh-rule px-4 py-3.5">
                 <CardTitle className={CARD_TITLE}>RFQs without a quote</CardTitle>
-                <CardDescription className="text-[12.5px] text-mh-muted">Draft or received RFQs that have no running quote.</CardDescription>
+                <CardDescription className="text-[12.5px] text-mh-muted">Received requests, and those under review, that have no running quote.</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
+                {quotesOff && (
+                  <p className="m-0 border-b border-mh-rule bg-mh-paper px-4 py-3 text-sm text-mh-slate" data-testid="quotes-off">
+                    Automatic quotes are off. They need your price rules first, then the switch "Prepare quotes".{' '}
+                    <button type="button" className="font-semibold text-mh-action underline" onClick={() => setTab('switches')}>
+                      Open the switch and see what is missing
+                    </button>
+                    . Until then, open a request to write its quote yourself.
+                  </p>
+                )}
                 {rfqs.isLoading && <Skeleton className="m-4 h-20" />}
                 {rfqs.isError && <p className="px-4 py-3 text-sm text-[#B91C1C]">The RFQs could not be loaded.</p>}
                 {rfqs.data && rfqs.data.length === 0 && <p className="px-4 py-4 text-sm text-mh-muted">None.</p>}
@@ -225,9 +237,9 @@ function ApprovalsContent() {
                             </Link>
                           </TableCell>
                           <TableCell className={TD}>{rfq.company_name ?? ''}</TableCell>
-                          <TableCell className={TD}>{rfq.status ? <span className={pill(rfq.status === 'received' ? 'amber' : 'slate')}>{rfq.status}</span> : ''}</TableCell>
+                          <TableCell className={TD}>{rfq.status ? <span className={pill(rfq.status === 'received' ? 'amber' : 'slate')}>{rfq.status === 'draft' ? 'received' : rfq.status === 'received' ? 'under review' : rfq.status}</span> : ''}</TableCell>
                           <TableCell className={`${TD} !text-right`}>
-                            <Button size="sm" disabled={!api || start.isPending} onClick={() => start.mutate({ v: 1, kind: 'quote', rfq_id: rfq.id })}>
+                            <Button size="sm" disabled={!api || quotesOff || start.isPending} title={quotesOff ? 'The switch "Prepare quotes" is off' : undefined} onClick={() => start.mutate({ v: 1, kind: 'quote', rfq_id: rfq.id })}>
                               Start quote
                             </Button>
                           </TableCell>
@@ -249,7 +261,6 @@ function ApprovalsContent() {
           <AgentActivity />
         </TabsContent>
       </Tabs>
-      <Toaster />
     </div>
   );
 }

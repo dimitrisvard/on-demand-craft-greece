@@ -32,8 +32,6 @@ import OrderUpdatesPanel from '@/components/shared/OrderUpdatesPanel';
 import CaseStudyPanel from '@/components/shared/CaseStudyPanel';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import { 
   Dialog,
   DialogContent, 
@@ -46,14 +44,16 @@ import { useToast } from "@/hooks/use-toast";
 // CustomerDetailsPanel replaced with inline card display
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { downloadAndSaveFile } from "@/utils/fileStorage";
 import ThreeDViewerModal from '@/components/ThreeDViewerModal';
-import { downloadAllRfqFiles, getRfqFiles } from '@/utils/rfqFileStorage';
-import { getSignedUrl } from '@/utils/awsS3Storage';
+import { downloadAllRfqFiles, downloadAndSaveRfqFile, getRfqFiles } from '@/utils/rfqFileStorage';
+import { saveBlob, zipStoredFiles } from '@/utils/zipFiles';
+import { OrderAmounts, withNet } from '@/components/dashboard/orders/orderAmounts';
+import { renderOrderPdf } from '@/utils/offerPdf';
+import { personName } from '@/utils/personName';
+import { getSignedUrl, getStorageUrl } from '@/utils/awsS3Storage';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackFileDownload, trackUserInteraction } from '@/utils/analytics';
-import { type PartInfo } from '@/utils/technicalDrawingPdf';
-import { generateManufacturingPdfWithFallback } from '@/utils/serverManufacturingPdf';
+import { canUnfold, downloadManufacturingPdf, type PartInfo } from '@/utils/serverManufacturingPdf';
 import { fetchWithAuth } from '@/utils/apiAuth';
 
 interface QuoteFile {
@@ -536,120 +536,6 @@ export default function OrderDetailsPage() {
     return `PO-${day}${month}${year}-${orderSequenceNum}`;
   };
   
-  // Helper: Generate 3D model screenshot
-  const generate3DModelScreenshot = async (partId: string): Promise<string | null> => {
-    if (!order?.rfq_id) return null;
-    
-    try {
-      // Get 3D files for this part
-      const files = await getRfqFiles(order.rfq_id, partId);
-      const modelFiles = files.filter(file => is3DFile(file.file_name));
-      
-      if (modelFiles.length === 0) return null;
-      
-      // Use the first 3D model file
-      const modelFile = modelFiles[0];
-      
-      // Create a simple placeholder image with model information
-      const canvas = document.createElement('canvas');
-      canvas.width = 200;
-      canvas.height = 150;
-      const ctx = canvas.getContext('2d');
-      
-      if (ctx) {
-        // Background
-        ctx.fillStyle = '#2d3748';
-        ctx.fillRect(0, 0, 200, 150);
-        
-        // Border
-        ctx.strokeStyle = '#4a5568';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(4, 4, 192, 142);
-        
-        // 3D icon
-        ctx.fillStyle = '#718096';
-        ctx.font = 'bold 24px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('🧊', 100, 60);
-        
-        // File type
-        ctx.fillStyle = '#a0aec0';
-        ctx.font = '12px Arial';
-        ctx.fillText(modelFile.file_name.split('.').pop()?.toUpperCase() || '3D', 100, 85);
-        
-        // Model name
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '10px Arial';
-        const fileName = modelFile.file_name.length > 15 
-          ? modelFile.file_name.substring(0, 12) + '...' 
-          : modelFile.file_name;
-        ctx.fillText(fileName, 100, 105);
-        
-        // "3D Model" text
-        ctx.fillStyle = '#cbd5e0';
-        ctx.font = '8px Arial';
-        ctx.fillText('3D Model', 100, 120);
-      }
-      
-      return canvas.toDataURL('image/png');
-    } catch (error) {
-      console.error('Error generating 3D model screenshot:', error);
-      return null;
-    }
-  };
-
-  // Helper: Capture screenshot from 3D viewer
-  const capture3DViewerScreenshot = async (file: QuoteFile): Promise<string | null> => {
-    try {
-      const url = await getSignedUrl(file.file_path);
-      if (!url) return null;
-      
-      // Create a temporary container for the 3D viewer
-      const container = document.createElement('div');
-      container.style.width = '200px';
-      container.style.height = '150px';
-      container.style.position = 'absolute';
-      container.style.left = '-9999px';
-      container.style.background = '#2d3748';
-      document.body.appendChild(container);
-      
-      // Create a simple 3D viewer component
-      const viewerHtml = `
-        <div style="width:200px;height:150px;background:#2d3748;border:2px solid #4a5568;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-          <div style="font-size:24px;color:#718096;">🧊</div>
-          <div style="font-size:12px;color:#a0aec0;margin-top:8px;">${file.file_name.split('.').pop()?.toUpperCase() || '3D'}</div>
-          <div style="font-size:10px;color:#e2e8f0;margin-top:4px;text-align:center;max-width:180px;overflow:hidden;text-overflow:ellipsis;">
-            ${file.file_name.length > 15 ? file.file_name.substring(0, 12) + '...' : file.file_name}
-          </div>
-          <div style="font-size:8px;color:#cbd5e0;margin-top:4px;">3D Model</div>
-        </div>
-      `;
-      
-      container.innerHTML = viewerHtml;
-      
-      // Convert to canvas
-      const canvas = document.createElement('canvas');
-      canvas.width = 200;
-      canvas.height = 150;
-      
-      // Use html2canvas to capture the viewer
-      const screenshot = await html2canvas(container, { 
-        scale: 2,
-        backgroundColor: '#2d3748',
-        width: 200,
-        height: 150
-      });
-      
-      // Cleanup
-      document.body.removeChild(container);
-      
-      return screenshot.toDataURL('image/png');
-    } catch (error) {
-      console.error('Error capturing 3D viewer screenshot:', error);
-      return null;
-    }
-  };
-
   const downloadPdf = async () => {
     if (!order || !customer) return;
 
@@ -751,200 +637,29 @@ export default function OrderDetailsPage() {
     });
     const againstPo = purchasePdfLines(purchase?.terms ?? null);
 
-    // Prepare the data structure for PDF
-    const data = {
-      seller: {
-        company_name: 'MICRONS HUB DV Ε.Ε.',
-        address_lines: [
-          'Industrial Area Street B Number 4',
-          'Heraklion Greece 71601',
-          '+306970077401',
-          'info@micronshub.eu',
-          'VAT ID EL803129638'
-        ],
-      },
-      buyer: isPartner ? {
-        name: '',
-        company: '',
-        address_lines: [''],
-        country: '',
-      } : {
-        name: (customer.first_name || '') + ' ' + (customer.last_name || ''),
-        company: customer.company_name || '',
-        address_lines: [customer.street_address || '', (customer.city || '') + ', ' + (customer.zip_code || '')],
-        country: customer.country || '',
-      },
-      order_id: generateOrderId(),
+    const orderNo = generateOrderId();
+    const bytes = await renderOrderPdf({
+      order_id: orderNo,
       title: order.title,
       date: order.created_at,
       start_date: order.start_date,
       delivery_date: order.delivery_date,
       status: order.status,
-      partner: partners.find(p => p.id === order.partner_id)?.company_name || '',
-      items: itemsWithFiles.map((item) => ({
-        product_name: item.product_name,
-        description: item.description || '',
-        quantity: item.quantity,
-        files: item.files,
-        // Hide prices for partners and make them blank as requested
-        unit_price: null,
-        total_price: null,
-      })),
-      conditions: {
-        delivery_time: '21 working days',
-        shipping_terms: 'CIP',
-        payment_terms: againstPo?.payment ?? '14 days net',
-        validity_days: '14 days',
+      buyer: isPartner ? null : {
+        name: personName(customer.first_name, customer.last_name),
+        company: customer.company_name || '',
+        address_lines: [customer.street_address || '', [customer.zip_code, customer.city].filter(Boolean).join(' ')],
+        country: customer.country || '',
       },
-      footer_notes: [
-        'This order is subject to our general terms and conditions.',
-        'All prices are net, plus VAT where applicable.'
-      ],
-      terms_url: 'https://www.micronshub.eu/en/terms', // was microns-hub.com (rebuild step fix-pdf); dashboard documents stay English
-    };
+      partner: partners.find(p => p.id === order.partner_id)?.company_name || '',
+      customer_po: againstPo?.number ?? null,
+      payment_terms: againstPo?.payment ?? '14 days net',
+      items: itemsWithFiles.map((item) => ({ product_name: item.product_name, description: item.description || '', quantity: item.quantity, files: item.files })),
+    });
+    saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `order_${orderNo}.pdf`);
 
-    // Create a container for html2canvas rendering
-    const container = document.createElement('div');
-    container.style.width = '800px';
-    container.style.fontFamily = 'Helvetica, Arial, sans-serif';
-    container.style.fontSize = '12px';
-    container.style.color = '#222';
-    container.style.background = '#fff';
-    container.style.padding = '32px';
-
-    // Use an absolute path for the logo and set width for reliability
-    const logoHtml = `<img src='/logo.png' style="width:180px;height:auto;display:block;" />`;
-
-    // Build the HTML for the PDF (header, info, items table, conditions, footer)
-    container.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        ${logoHtml}
-        <div style="text-align:right;">
-          <div style="font-size:20px;font-weight:bold;">${data.seller.company_name}</div>
-          <div style="font-size:12px;">${data.seller.address_lines.join('<br/>')}</div>
-        </div>
-      </div>
-      <hr style="margin:16px 0; border: 1px solid #e0e0e0;" />
-      <div style="display:flex;justify-content:space-between;">
-        <div>
-          <b>Buyer:</b><br/>
-          ${data.buyer.name}<br/>
-          ${data.buyer.company}<br/>
-          ${data.buyer.address_lines.join('<br/>')}<br/>
-          ${data.buyer.country}
-        </div>
-        <div style="text-align:right;">
-          <b>Order ID:</b> ${data.order_id}<br/>
-          <b>Order Title:</b> ${data.title}<br/>
-          <b>Order Date:</b> ${format(new Date(data.date), 'yyyy-MM-dd')}<br/>
-          <b>Start Date:</b> ${data.start_date ? format(new Date(data.start_date), 'yyyy-MM-dd') : 'Not set'}<br/>
-          <b>Delivery Date:</b> ${data.delivery_date ? format(new Date(data.delivery_date), 'yyyy-MM-dd') : 'Not set'}<br/>
-          <b>Status:</b> ${data.status.toUpperCase()}<br/>
-          ${againstPo ? `<b>Customer PO:</b> ${againstPo.number}<br/>` : ''}
-          ${data.partner ? `<b>Production Partner:</b> ${data.partner}` : ''}
-        </div>
-      </div>
-      <h2 style="text-align:center;margin:24px 0 8px 0; color:#1a237e;">PURCHASE ORDER</h2>
-      <table style="width:100%;border-collapse:collapse;margin-top:24px;">
-        <thead>
-          <tr style="background:#f3f4f6;">
-            <th style="border:1px solid #ccc;padding:6px;">Item</th>
-            <th style="border:1px solid #ccc;padding:6px;">Files</th>
-            <th style="border:1px solid #ccc;padding:6px;">Description</th>
-            <th style="border:1px solid #ccc;padding:6px;">Quantity</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data.items.map(item => `
-            <tr>
-              <td style="border:1px solid #ccc;padding:6px;">${item.product_name}</td>
-              <td style="border:1px solid #ccc;padding:6px;white-space:pre-line;color:#1976d2;font-size:10px;">
-                ${item.files && item.files.length > 0 ? item.files.join('<br/>') : '—'}
-              </td>
-              <td style="border:1px solid #ccc;padding:6px;white-space:pre-line;">${item.description}</td>
-              <td style="border:1px solid #ccc;padding:6px;text-align:right;">${item.quantity}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-      <div style="margin-top:24px;float:right;width:320px;">
-        <table style="width:100%;font-size:13px;background:#f5f7fa;border-radius:8px;box-shadow:0 1px 4px #e0e0e0;">
-          <tr><td style="color:#333;">Total Amount:</td><td style="text-align:right;color:#333;">—</td></tr>
-          <tr><td style="color:#333;">Currency:</td><td style="text-align:right;color:#333;">—</td></tr>
-          <tr style="font-weight:bold;"><td style="padding:8px 0 8px 8px;">Shipping Cost:</td><td style="text-align:right;padding:8px 8px 8px 0;">—</td></tr>
-        </table>
-      </div>
-      <div style="clear:both;"></div>
-      <div style="margin-top:32px;">
-        <b style="color:#1a237e;">Conditions:</b><br/>
-        <ul style="margin:0 0 0 16px;padding:0;font-size:13px;color:#333;background:#f5f7fa;border-radius:8px;padding:12px 16px;box-shadow:0 1px 4px #e0e0e0;">
-          <li><b>Delivery Time:</b> ${data.conditions.delivery_time}</li>
-          <li><b>Shipping Terms:</b> ${data.conditions.shipping_terms}</li>
-          <li><b>Payment Terms:</b> ${data.conditions.payment_terms}</li>
-          <li><b>Offer Validity:</b> ${data.conditions.validity_days}</li>
-        </ul>
-      </div>
-      
-      <div style="margin-top:32px;text-align:center;font-size:12px;color:#1a237e;background:#f8f9fa;padding:16px;border-radius:8px;border:1px solid #e0e0e0;">
-        <strong>This order is subject to our general terms and conditions.</strong><br/><br/>
-        All prices and shipping costs will be provided separately. Should you have any questions, please do not hesitate to call us at <strong>+306970077401</strong>
-      </div>
-      
-      <div style="margin-top:32px;display:flex;justify-content:space-between;font-size:10px;color:#444;">
-        <div style="text-align:left;">
-          <div style="font-weight:bold;margin-bottom:4px;">MICRONS HUB DV Ε.Ε.</div>
-          <div>Industrial Area Street B Number 4</div>
-          <div>Heraklion Greece</div>
-          <div>71601</div>
-        </div>
-        
-        <div style="text-align:center;">
-          <div style="font-weight:bold;margin-bottom:4px;">Trade Register</div>
-          <div>Greece</div>
-          <div style="margin-top:8px;font-weight:bold;">VAT ID</div>
-          <div>EL803129638</div>
-        </div>
-        
-        <div style="text-align:center;">
-          <div style="font-weight:bold;margin-bottom:4px;">Managing Directors</div>
-          <div>Dimitris Vardalachakis</div>
-        </div>
-        
-        <div style="text-align:right;">
-          <div style="font-weight:bold;margin-bottom:4px;">Bank Account</div>
-          <div>National Bank of Greece</div>
-          <div style="margin-top:4px;">SWIFT Code: ETHNGRAA</div>
-          <div style="margin-top:4px;">GR4901102040000020400891170</div>
-          <div style="margin-top:4px;">SWIFT/BIC: ETHNGRAA</div>
-        </div>
-      </div>
-      
-      <div style="margin-top:32px;font-size:10px;color:#444;">
-        ${data.footer_notes.map(note => `<div>${note}</div>`).join('')}
-        <div style="margin-top:8px;"><a href='${data.terms_url}' style='color:#1976d2;text-decoration:underline;'>General Sale and Delivery Terms and Conditions</a></div>
-      </div>
-    `;
-
-    document.body.appendChild(container);
-    await new Promise(resolve => setTimeout(resolve, 100)); // Wait for DOM
-    const pdf = new jsPDF({ unit: 'mm', format: 'a4', putOnlyUsedFonts: true });
-    const canvas = await html2canvas(container, { scale: 4, useCORS: true });
-    const imgData = canvas.toDataURL('image/png');
-    const imgProps = pdf.getImageProperties(imgData);
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const pdfWidth = pageWidth - 20; // 10mm margin each side
-    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-    pdf.addImage(imgData, 'PNG', 10, 10, pdfWidth, pdfHeight);
-    pdf.setFontSize(9);
-    pdf.text(`Page 1`, pageWidth - 30, pageHeight - 10);
-
-    pdf.save(`order_${data.order_id}.pdf`);
-    document.body.removeChild(container);
-    
     // Track PDF download
-    trackFileDownload(`order_${data.order_id}.pdf`, 'pdf');
+    trackFileDownload(`order_${orderNo}.pdf`, 'pdf');
     trackUserInteraction('download', 'order_pdf');
     
     toast({
@@ -953,8 +668,6 @@ export default function OrderDetailsPage() {
     });
     } catch (error) {
       console.error('Error generating PDF:', error);
-      // Clean up container if it was added to the DOM
-      try { document.body.removeChild(container); } catch (_) {}
       toast({
         title: 'Error',
         description: 'Failed to generate PDF. Please try again.',
@@ -1021,7 +734,7 @@ export default function OrderDetailsPage() {
           partner_id: newPartnerId,
           start_date: order.start_date,
           delivery_date: order.delivery_date,
-          total_amount: order.total_amount,
+          ...(order.sale_net == null ? { total_amount: order.total_amount } : withNet(order, order.sale_net)),
           updated_at: new Date().toISOString()
         })
         .eq('id', id);
@@ -1197,7 +910,7 @@ export default function OrderDetailsPage() {
 
   const handleDownloadFile = async (filePath: string, fileName?: string) => {
     try {
-      await downloadAndSaveFile(filePath, fileName);
+      await downloadAndSaveRfqFile(filePath, fileName);
       
       // Track file download
       if (fileName) {
@@ -1234,7 +947,12 @@ export default function OrderDetailsPage() {
       toast({ title: 'Error', description: 'Missing RFQ info', variant: 'destructive' });
       return;
     }
-    await downloadAllRfqFiles(order.rfq_id, rfq.rfq_number);
+    try {
+      const count = await downloadAllRfqFiles(order.rfq_id, rfq.rfq_number);
+      toast({ title: 'Zip saved', description: `${count} file${count === 1 ? '' : 's'}` });
+    } catch (error: any) {
+      toast({ title: 'Download failed', description: error?.message || 'The files could not be downloaded.', variant: 'destructive' });
+    }
   };
 
   // Helper: Download all files for a part as zip
@@ -1246,29 +964,15 @@ export default function OrderDetailsPage() {
       toast({ title: 'No files', description: 'No files for this part', variant: 'destructive' });
       return;
     }
-    // Use JSZip to zip and download
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
-    const downloadPromises = files.map(async (file) => {
-      const signedUrl = await getSignedUrl(file.file_path);
-      if (!signedUrl) return null;
-      const response = await fetch(signedUrl);
-      if (!response.ok) return null;
-      const blob = await response.blob();
-      zip.file(file.file_name, blob);
-      return file.file_name;
-    });
-    await Promise.all(downloadPromises);
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(zipBlob);
-    link.download = `${partName.replace(/\s+/g, '_')}-Files.zip`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try {
+      const zip = await zipStoredFiles(files.map((f) => ({ path: f.file_path, name: f.file_name })));
+      saveBlob(zip, `${partName.replace(/\s+/g, '_')}-Files.zip`);
+    } catch (error: any) {
+      toast({ title: 'Download failed', description: error?.message || 'The files could not be downloaded.', variant: 'destructive' });
+    }
   };
 
-  // Generate manufacturing drawing PDF from 3D files (client-side)
+  // Shop drawing PDF of a sheet metal part (made on the server)
   const [drawingLoading, setDrawingLoading] = useState<string | null>(null);
 
   const buildPartInfo = (file: QuoteFile, idx: number): PartInfo => {
@@ -1324,13 +1028,12 @@ export default function OrderDetailsPage() {
   const handleManufacturingDrawing = async (file: QuoteFile, partIdx: number) => {
     try {
       setDrawingLoading(file.id);
-      const signedUrl = await getSignedUrl(file.file_path);
-      if (!signedUrl) {
+      const url = await getStorageUrl(file.file_path);
+      if (!url) {
         toast({ title: 'Error', description: 'Could not get file URL', variant: 'destructive' });
         return;
       }
-      const partInfo = buildPartInfo(file, partIdx);
-      await generateManufacturingPdfWithFallback(signedUrl, file.file_name, partInfo);
+      await downloadManufacturingPdf(url, file.file_name, buildPartInfo(file, partIdx));
       toast({ title: 'Manufacturing Drawing Generated', description: 'PDF downloaded successfully.' });
     } catch (error: any) {
       console.error('Manufacturing drawing error:', error);
@@ -1563,12 +1266,12 @@ export default function OrderDetailsPage() {
                 <div className="space-y-2">
                   {isEditMode ? (
                     <div>
-                      <Label htmlFor="edit_total_amount" className="text-sm font-medium">Total Amount</Label>
+                      <Label htmlFor="edit_total_amount" className="text-sm font-medium">{order.sale_net == null ? 'Total' : 'Net amount (without VAT)'}</Label>
                       <input
                         id="edit_total_amount"
-                        name="total_amount"
+                        name={order.sale_net == null ? 'total_amount' : 'sale_net'}
                         type="number"
-                        value={order.total_amount}
+                        value={order.sale_net ?? order.total_amount}
                         onChange={handleInputChange}
                         className="mt-1 h-10 w-full rounded-lg border border-mh-control bg-white px-3 text-sm text-mh-graphite focus:outline-none focus:ring-2 focus:ring-mh-teal/25 focus:border-mh-teal"
                         disabled={user?.role === 'partner_seller'}
@@ -1576,10 +1279,7 @@ export default function OrderDetailsPage() {
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <p className="text-sm">
-                        <span className="text-mh-muted">Total Amount:</span>{' '}
-                        <span className={`font-semibold text-mh-graphite ${MONO}`}>{user?.role === 'partner_seller' ? '' : formatCurrency(order.total_amount, order.currency)}</span>
-                      </p>
+                      {user?.role !== 'partner_seller' && <OrderAmounts order={order} money={(n) => formatCurrency(n, order.currency)} />}
                       {user?.role === 'partner_seller' && (
                         <p className="text-sm">
                           <span className="text-mh-muted">Revenue:</span>{' '}
@@ -1805,10 +1505,10 @@ export default function OrderDetailsPage() {
                           showPricing={!isPartner}
                           showActions={true}
                         />
-                        {/* PDF Generation buttons for 3D files */}
-                        {itemFiles.filter(f => is3DFile(f.file_name)).length > 0 && (
+                        {/* Shop drawing, for sheet metal parts */}
+                        {itemFiles.filter(f => canUnfold(f.file_name, buildPartInfo(f, idx).process)).length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-2">
-                            {itemFiles.filter(f => is3DFile(f.file_name)).map(file => (
+                            {itemFiles.filter(f => canUnfold(f.file_name, buildPartInfo(f, idx).process)).map(file => (
                               <Button
                                 key={file.id}
                                 variant="outline"

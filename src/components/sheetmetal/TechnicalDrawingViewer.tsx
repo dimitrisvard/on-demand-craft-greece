@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { FlatPatternResponse, FlatPatternBend } from '@/utils/serverManufacturingPdf';
+import { textFromBase64, type FlatPatternResponse, type FlatPatternBend } from '@/utils/serverManufacturingPdf';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -139,7 +139,7 @@ export function TechnicalDrawingViewer({
     if (!flatPattern?.flat_pattern) return '';
     if (flatPattern.svg_base64) {
       try {
-        return atob(flatPattern.svg_base64);
+        return textFromBase64(flatPattern.svg_base64);
       } catch {
         // fall through to inline renderer
       }
@@ -172,6 +172,7 @@ export function TechnicalDrawingViewer({
   const fp = flatPattern.flat_pattern;
   const bends: FlatPatternBend[] = fp?.bends ?? [];
   const hasDxf = Boolean(flatPattern.dxf_base64);
+  const fitToCut = flatPattern.validation?.ok === true;
 
   return (
     <div className="space-y-4">
@@ -189,7 +190,7 @@ export function TechnicalDrawingViewer({
         <div className="flex gap-2">
           {onDownloadPdf ? (
             <Button size="sm" variant="outline" onClick={onDownloadPdf}>
-              Download PDF
+              {fitToCut ? 'Download PDF' : 'Download preview PDF'}
             </Button>
           ) : null}
           {onDownloadDxf && hasDxf ? (
@@ -199,6 +200,16 @@ export function TechnicalDrawingViewer({
           ) : null}
         </div>
       </div>
+
+      {fitToCut ? null : (
+        <div role="alert" className="rounded border border-destructive/40 bg-destructive/5 p-3 text-sm">
+          <p className="font-semibold text-destructive">Preview only, not for production</p>
+          {(flatPattern.validation?.problems ?? []).map((p) => (
+            <p key={p} className="mt-1">{p}</p>
+          ))}
+          <p className="mt-1">There is no DXF for this part. Draw the flat pattern in your CAD program, or ask the customer for it.</p>
+        </div>
+      )}
 
       {svgMarkup ? (
         <div

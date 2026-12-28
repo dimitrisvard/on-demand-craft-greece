@@ -81,8 +81,8 @@ export function getMaterialDensity(materialName: string): number | null {
     return materialDensities[lower].density;
   }
 
-  // Partial match - find best match
-  for (const [key, info] of Object.entries(materialDensities)) {
+  // Partial match: the longest name wins, so "stainless steel 321" is not read as "steel", nor "copper" as "pp".
+  for (const [key, info] of Object.entries(materialDensities).sort((a, b) => b[0].length - a[0].length)) {
     if (lower.includes(key) || key.includes(lower)) {
       return info.density;
     }
