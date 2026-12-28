@@ -1,5 +1,6 @@
 // QA report of 28 December 2026: "Download All" gives every file or names the missing one (P0-1), and "Start quote" is off
-// with a way to the switch while automatic quotes are off (P1-6).
+// with a way to the switch while automatic quotes are off (P1-6). 3D printing is offered in plastics and resins only (P1-9).
+import { readdirSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -23,6 +24,7 @@ vi.mock('@/lib/agentDb', async (original) => ({
 
 import ApprovalsPage from '@/pages/dashboard/ApprovalsPage';
 import { zipStoredFiles } from '@/utils/zipFiles';
+import { METAL_3D_PRINTING } from '@/components/quote-form/quoteOptions';
 
 let mounted: Mounted | null = null;
 afterEach(async () => {
@@ -68,4 +70,15 @@ describe('Start quote (P1-6)', () => {
     const on = await open(true);
     expect([on.button.disabled, on.notice]).toEqual([false, null]);
   });
+});
+
+it('3D printing: no text offers metal while the form does not (P1-9)', () => {
+  expect(METAL_3D_PRINTING).toBe(false);
+  const metal = /met[aá]l|métal|metaal|\bkov|fém/i;
+  const languages = readdirSync('src/locales');
+  expect(languages).toHaveLength(14);
+  for (const lang of languages) expect(JSON.parse(readFileSync(`src/locales/${lang}/translation.json`, 'utf8')).mh_svc_3dp_desc, lang).not.toMatch(metal);
+  const materials = [...readFileSync('middleware/labels/servicePageLabels.ts', 'utf8').matchAll(/'3d-printing': \{ bestFor: "[^"]*", materials: "([^"]*)"/g)].map((m) => m[1]);
+  expect(materials).toHaveLength(14);
+  for (const text of materials) expect(text).not.toMatch(metal);
 });

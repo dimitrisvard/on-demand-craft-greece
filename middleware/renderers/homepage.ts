@@ -15,7 +15,7 @@ import { materialsText } from '../data/materials-i18n';
 const SERVICE_NAV: { id: ServiceId; key: string; label: string; descKey: string; desc: string }[] = [
   { id: 'cnc-machining', key: 'mh_svc_cnc', label: 'CNC machining', descKey: 'mh_svc_cnc_desc', desc: 'Milled and turned parts in metals and plastics, from a single prototype to series.' },
   { id: 'sheet-metal', key: 'mh_svc_sheet', label: 'Sheet metal', descKey: 'mh_svc_sheet_desc', desc: 'Laser cutting, bending and welding for brackets, enclosures and frames.' },
-  { id: '3d-printing', key: 'mh_svc_3dp', label: '3D printing', descKey: 'mh_svc_3dp_desc', desc: 'Functional prototypes and small batches in engineering plastics and metal.' },
+  { id: '3d-printing', key: 'mh_svc_3dp', label: '3D printing', descKey: 'mh_svc_3dp_desc', desc: 'Functional prototypes and small batches in engineering plastics and resins.' },
   { id: 'injection-molding', key: 'mh_svc_im', label: 'Injection molding', descKey: 'mh_svc_im_desc', desc: 'Tooling and molded plastic parts, from bridge tooling to production runs.' },
   { id: 'surface-finishes', key: 'mh_svc_sf', label: 'Surface finishes', descKey: 'mh_svc_sf_desc', desc: 'Anodizing, powder coating, plating and polishing, applied before delivery.' },
   { id: 'rapid-prototyping', key: 'mh_svc_rp', label: 'Rapid prototyping', descKey: 'mh_svc_rp_desc', desc: 'The fastest route from a first design to a part you can test.' },

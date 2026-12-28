@@ -11,7 +11,7 @@ import type { FormValues, PartDetails } from './types';
 
 export type Translate = (key: string, fallback: string, options?: Record<string, unknown>) => string;
 
-/** Metal 3D printing is not a confirmed offer yet (owner decision): while false, 3D printing offers plastics only. */
+/** Metal 3D printing is not offered (owner decision of 28 December 2026): the form and the site texts say plastics and resins only. */
 export const METAL_3D_PRINTING = false;
 
 export const SHEET_PROCESSES = ['laser-cutting', 'sheet-metal'] as const;
