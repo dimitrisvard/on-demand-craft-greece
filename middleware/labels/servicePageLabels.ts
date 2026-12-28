@@ -23,7 +23,7 @@ import { cleanFaq, cleanTitle, dropClaimItems, stripUnconfirmed } from './claimF
 export const SERVICE_LINES = [
   { slug: 'cnc-machining', key: 'mh_svc_cnc', label: 'CNC machining', descKey: 'mh_svc_cnc_desc', desc: 'Milled and turned parts in metals and plastics, from a single prototype to series.' },
   { slug: 'sheet-metal', key: 'mh_svc_sheet', label: 'Sheet metal', descKey: 'mh_svc_sheet_desc', desc: 'Laser cutting, bending and welding for brackets, enclosures and frames.' },
-  { slug: '3d-printing', key: 'mh_svc_3dp', label: '3D printing', descKey: 'mh_svc_3dp_desc', desc: 'Functional prototypes and small batches in engineering plastics and metal.' },
+  { slug: '3d-printing', key: 'mh_svc_3dp', label: '3D printing', descKey: 'mh_svc_3dp_desc', desc: 'Functional prototypes and small batches in engineering plastics and resins.' },
   { slug: 'injection-molding', key: 'mh_svc_im', label: 'Injection molding', descKey: 'mh_svc_im_desc', desc: 'Tooling and molded plastic parts, from bridge tooling to production runs.' },
   { slug: 'surface-finishes', key: 'mh_svc_sf', label: 'Surface finishes', descKey: 'mh_svc_sf_desc', desc: 'Anodizing, powder coating, plating and polishing, applied before delivery.' },
   { slug: 'rapid-prototyping', key: 'mh_svc_rp', label: 'Rapid prototyping', descKey: 'mh_svc_rp_desc', desc: 'The fastest route from a first design to a part you can test.' },
@@ -131,7 +131,7 @@ const EN: ServicePageLabels = {
   selection: {
     'cnc-machining': { bestFor: "Precise parts in metal and plastic, tight fits and bores", materials: "Aluminium, steel, stainless steel, brass, POM, PEEK" },
     'sheet-metal': { bestFor: "Enclosures, brackets, panels and frames", materials: "Steel, stainless steel, aluminium" },
-    '3d-printing': { bestFor: "Complex shapes and quick prototypes without tooling", materials: "PA12, resins, metals" },
+    '3d-printing': { bestFor: "Complex shapes and quick prototypes without tooling", materials: "PA12, ABS, resins" },
     'injection-molding': { bestFor: "Plastic parts in larger quantities", materials: "ABS, PP, PA, PC" },
     'surface-finishes': { bestFor: "Protection and appearance of finished parts", materials: "Anodizing, powder coating, plating, polishing" },
     'rapid-prototyping': { bestFor: "First parts and design checks", materials: "Depends on the process" },
@@ -186,7 +186,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Präzise Teile aus Metall und Kunststoff, enge Passungen und Bohrungen", materials: "Aluminium, Stahl, Edelstahl, Messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Gehäuse, Halterungen, Paneele und Rahmen", materials: "Stahl, Edelstahl, Aluminium" },
-      '3d-printing': { bestFor: "Komplexe Formen und schnelle Prototypen ohne Werkzeug", materials: "PA12, Harze, Metalle" },
+      '3d-printing': { bestFor: "Komplexe Formen und schnelle Prototypen ohne Werkzeug", materials: "PA12, ABS, Harze" },
       'injection-molding': { bestFor: "Kunststoffteile in größeren Stückzahlen", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Schutz und Optik fertiger Teile", materials: "Eloxieren, Pulverbeschichten, Galvanisieren, Polieren" },
       'rapid-prototyping': { bestFor: "Erste Teile und Konstruktionsprüfungen", materials: "Je nach Verfahren" },
@@ -238,7 +238,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Pièces précises en métal et en plastique, ajustements serrés et alésages", materials: "Aluminium, acier, acier inoxydable, laiton, POM, PEEK" },
       'sheet-metal': { bestFor: "Boîtiers, supports, panneaux et châssis", materials: "Acier, acier inoxydable, aluminium" },
-      '3d-printing': { bestFor: "Formes complexes et prototypes rapides sans outillage", materials: "PA12, résines, métaux" },
+      '3d-printing': { bestFor: "Formes complexes et prototypes rapides sans outillage", materials: "PA12, ABS, résines" },
       'injection-molding': { bestFor: "Pièces plastiques en grandes quantités", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Protection et aspect des pièces finies", materials: "Anodisation, thermolaquage, traitements galvaniques, polissage" },
       'rapid-prototyping': { bestFor: "Premières pièces et validation de conception", materials: "Selon le procédé" },
@@ -290,7 +290,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Piezas precisas en metal y plástico, ajustes y taladros exactos", materials: "Aluminio, acero, acero inoxidable, latón, POM, PEEK" },
       'sheet-metal': { bestFor: "Carcasas, soportes, paneles y bastidores", materials: "Acero, acero inoxidable, aluminio" },
-      '3d-printing': { bestFor: "Formas complejas y prototipos rápidos sin utillaje", materials: "PA12, resinas, metales" },
+      '3d-printing': { bestFor: "Formas complejas y prototipos rápidos sin utillaje", materials: "PA12, ABS, resinas" },
       'injection-molding': { bestFor: "Piezas de plástico en grandes cantidades", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Protección y aspecto de las piezas terminadas", materials: "Anodizado, pintura en polvo, recubrimientos galvánicos, pulido" },
       'rapid-prototyping': { bestFor: "Primeras piezas y verificación del diseño", materials: "Según el proceso" },
@@ -342,7 +342,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Pezzi precisi in metallo e plastica, accoppiamenti e fori di precisione", materials: "Alluminio, acciaio, acciaio inox, ottone, POM, PEEK" },
       'sheet-metal': { bestFor: "Involucri, staffe, pannelli e telai", materials: "Acciaio, acciaio inox, alluminio" },
-      '3d-printing': { bestFor: "Forme complesse e prototipi rapidi senza stampi", materials: "PA12, resine, metalli" },
+      '3d-printing': { bestFor: "Forme complesse e prototipi rapidi senza stampi", materials: "PA12, ABS, resine" },
       'injection-molding': { bestFor: "Pezzi in plastica in grandi quantità", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Protezione ed estetica dei pezzi finiti", materials: "Anodizzazione, verniciatura a polvere, galvanica, lucidatura" },
       'rapid-prototyping': { bestFor: "Primi pezzi e verifiche di progetto", materials: "Dipende dal processo" },
@@ -394,7 +394,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Nauwkeurige onderdelen in metaal en kunststof, nauwe passingen en boringen", materials: "Aluminium, staal, roestvast staal, messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Behuizingen, beugels, panelen en frames", materials: "Staal, roestvast staal, aluminium" },
-      '3d-printing': { bestFor: "Complexe vormen en snelle prototypes zonder matrijs", materials: "PA12, harsen, metalen" },
+      '3d-printing': { bestFor: "Complexe vormen en snelle prototypes zonder matrijs", materials: "PA12, ABS, harsen" },
       'injection-molding': { bestFor: "Kunststof onderdelen in grotere aantallen", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Bescherming en uiterlijk van afgewerkte onderdelen", materials: "Anodiseren, poedercoaten, galvaniseren, polijsten" },
       'rapid-prototyping': { bestFor: "Eerste onderdelen en ontwerpcontroles", materials: "Afhankelijk van het proces" },
@@ -446,7 +446,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Precyzyjne części z metalu i tworzyw, ciasne pasowania i otwory", materials: "Aluminium, stal, stal nierdzewna, mosiądz, POM, PEEK" },
       'sheet-metal': { bestFor: "Obudowy, wsporniki, panele i ramy", materials: "Stal, stal nierdzewna, aluminium" },
-      '3d-printing': { bestFor: "Złożone kształty i szybkie prototypy bez oprzyrządowania", materials: "PA12, żywice, metale" },
+      '3d-printing': { bestFor: "Złożone kształty i szybkie prototypy bez oprzyrządowania", materials: "PA12, ABS, żywice" },
       'injection-molding': { bestFor: "Części z tworzyw w większych ilościach", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Ochrona i wygląd gotowych części", materials: "Anodowanie, malowanie proszkowe, powłoki galwaniczne, polerowanie" },
       'rapid-prototyping': { bestFor: "Pierwsze części i weryfikacja projektu", materials: "Zależnie od procesu" },
@@ -498,7 +498,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Peças precisas em metal e plástico, ajustes e furos exatos", materials: "Alumínio, aço, aço inoxidável, latão, POM, PEEK" },
       'sheet-metal': { bestFor: "Caixas, suportes, painéis e estruturas", materials: "Aço, aço inoxidável, alumínio" },
-      '3d-printing': { bestFor: "Formas complexas e protótipos rápidos sem ferramentas", materials: "PA12, resinas, metais" },
+      '3d-printing': { bestFor: "Formas complexas e protótipos rápidos sem ferramentas", materials: "PA12, ABS, resinas" },
       'injection-molding': { bestFor: "Peças de plástico em maiores quantidades", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Proteção e aspeto das peças acabadas", materials: "Anodização, pintura a pó, revestimentos galvânicos, polimento" },
       'rapid-prototyping': { bestFor: "Primeiras peças e verificação do projeto", materials: "Depende do processo" },
@@ -550,7 +550,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Precisa detaljer i metall och plast, snäva passningar och hål", materials: "Aluminium, stål, rostfritt stål, mässing, POM, PEEK" },
       'sheet-metal': { bestFor: "Kapslingar, fästen, paneler och ramar", materials: "Stål, rostfritt stål, aluminium" },
-      '3d-printing': { bestFor: "Komplexa former och snabba prototyper utan verktyg", materials: "PA12, hartser, metaller" },
+      '3d-printing': { bestFor: "Komplexa former och snabba prototyper utan verktyg", materials: "PA12, ABS, hartser" },
       'injection-molding': { bestFor: "Plastdetaljer i större volymer", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Skydd och utseende för färdiga detaljer", materials: "Anodisering, pulverlackering, plätering, polering" },
       'rapid-prototyping': { bestFor: "Första detaljer och designkontroller", materials: "Beror på processen" },
@@ -602,7 +602,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Præcise emner i metal og plast, snævre pasninger og boringer", materials: "Aluminium, stål, rustfrit stål, messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Kabinetter, beslag, paneler og rammer", materials: "Stål, rustfrit stål, aluminium" },
-      '3d-printing': { bestFor: "Komplekse former og hurtige prototyper uden værktøj", materials: "PA12, harpikser, metaller" },
+      '3d-printing': { bestFor: "Komplekse former og hurtige prototyper uden værktøj", materials: "PA12, ABS, harpikser" },
       'injection-molding': { bestFor: "Plastemner i større antal", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Beskyttelse og udseende af færdige emner", materials: "Anodisering, pulverlakering, galvanisering, polering" },
       'rapid-prototyping': { bestFor: "Første emner og designkontrol", materials: "Afhænger af processen" },
@@ -654,7 +654,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Tarkat osat metallista ja muovista, tiukat sovitteet ja reiät", materials: "Alumiini, teräs, ruostumaton teräs, messinki, POM, PEEK" },
       'sheet-metal': { bestFor: "Kotelot, kiinnikkeet, paneelit ja rungot", materials: "Teräs, ruostumaton teräs, alumiini" },
-      '3d-printing': { bestFor: "Monimutkaiset muodot ja nopeat prototyypit ilman työkaluja", materials: "PA12, hartsit, metallit" },
+      '3d-printing': { bestFor: "Monimutkaiset muodot ja nopeat prototyypit ilman työkaluja", materials: "PA12, ABS, hartsit" },
       'injection-molding': { bestFor: "Muoviosat suurina määrinä", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Valmiiden osien suojaus ja ulkonäkö", materials: "Anodisointi, jauhemaalaus, pinnoitus, kiillotus" },
       'rapid-prototyping': { bestFor: "Ensimmäiset osat ja suunnittelun tarkistus", materials: "Riippuu menetelmästä" },
@@ -706,7 +706,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Presise deler i metall og plast, trange pasninger og boringer", materials: "Aluminium, stål, rustfritt stål, messing, POM, PEEK" },
       'sheet-metal': { bestFor: "Kabinetter, braketter, paneler og rammer", materials: "Stål, rustfritt stål, aluminium" },
-      '3d-printing': { bestFor: "Komplekse former og raske prototyper uten verktøy", materials: "PA12, harpikser, metaller" },
+      '3d-printing': { bestFor: "Komplekse former og raske prototyper uten verktøy", materials: "PA12, ABS, harpikser" },
       'injection-molding': { bestFor: "Plastdeler i større antall", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Beskyttelse og utseende på ferdige deler", materials: "Anodisering, pulverlakkering, plettering, polering" },
       'rapid-prototyping': { bestFor: "Første deler og designkontroll", materials: "Avhenger av prosessen" },
@@ -758,7 +758,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Pontos fém- és műanyag alkatrészek, szoros illesztések és furatok", materials: "Alumínium, acél, rozsdamentes acél, sárgaréz, POM, PEEK" },
       'sheet-metal': { bestFor: "Házak, konzolok, panelek és keretek", materials: "Acél, rozsdamentes acél, alumínium" },
-      '3d-printing': { bestFor: "Összetett formák és gyors prototípusok szerszám nélkül", materials: "PA12, gyanták, fémek" },
+      '3d-printing': { bestFor: "Összetett formák és gyors prototípusok szerszám nélkül", materials: "PA12, ABS, gyanták" },
       'injection-molding': { bestFor: "Műanyag alkatrészek nagyobb darabszámban", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Kész alkatrészek védelme és megjelenése", materials: "Eloxálás, porfestés, galvanizálás, polírozás" },
       'rapid-prototyping': { bestFor: "Első darabok és tervellenőrzés", materials: "Az eljárástól függ" },
@@ -810,7 +810,7 @@ export const SERVICE_PAGE_LABELS: Record<Lang, ServicePageLabels> = {
     selection: {
       'cnc-machining': { bestFor: "Přesné díly z kovu a plastu, těsná uložení a otvory", materials: "Hliník, ocel, nerezová ocel, mosaz, POM, PEEK" },
       'sheet-metal': { bestFor: "Kryty, držáky, panely a rámy", materials: "Ocel, nerezová ocel, hliník" },
-      '3d-printing': { bestFor: "Složité tvary a rychlé prototypy bez nástrojů", materials: "PA12, pryskyřice, kovy" },
+      '3d-printing': { bestFor: "Složité tvary a rychlé prototypy bez nástrojů", materials: "PA12, ABS, pryskyřice" },
       'injection-molding': { bestFor: "Plastové díly ve větších sériích", materials: "ABS, PP, PA, PC" },
       'surface-finishes': { bestFor: "Ochrana a vzhled hotových dílů", materials: "Eloxování, práškové lakování, galvanické pokovení, leštění" },
       'rapid-prototyping': { bestFor: "První díly a kontrola návrhu", materials: "Podle technologie" },
