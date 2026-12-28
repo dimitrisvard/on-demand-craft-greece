@@ -7,6 +7,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/fira-code';
 import './index.css'
 import './design/design.css'
+import './design/first-paint.css'
 import './styles/blog-content.css'
 
 // Wait for the active locale (and the English fallback) before the first render, so no raw

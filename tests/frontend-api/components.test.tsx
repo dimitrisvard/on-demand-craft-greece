@@ -19,8 +19,8 @@ import {
 } from './helpers';
 import type { TurnstileApi, TurnstileRenderOptions } from '@/utils/turnstile';
 
-const sonner = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('sonner', () => ({ toast: sonner }));
+const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('@/lib/toast', () => ({ toast: toasts }));
 
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const TEST_SITE_KEY = '1x00000000000000000000AA';
@@ -91,8 +91,8 @@ class NoopResizeObserver {
 
 beforeEach(() => {
   supabaseMock.reset();
-  sonner.success.mockReset();
-  sonner.error.mockReset();
+  toasts.success.mockReset();
+  toasts.error.mockReset();
   objectUrls = stubObjectUrls();
   vi.stubGlobal('ResizeObserver', NoopResizeObserver);
   for (const s of scripts()) s.remove();
@@ -294,7 +294,9 @@ describe('QRScanner label button', () => {
       return jsonResponse(500, { error: 'Label generation failed' });
     });
     const { default: QRScanner } = await import('@/pages/inventory/QRScanner');
-    mounted = await render(createElement(MemoryRouter, null, createElement(QRScanner)));
+    // App.tsx mounts one ToastHost for every page.
+    const { ToastHost } = await import('@/components/ToastHost');
+    mounted = await render(createElement(MemoryRouter, null, createElement(QRScanner), createElement(ToastHost)));
     const c = mounted.container;
     await act(async () => {
       typeInto(c.querySelector('input[placeholder="Enter QR code manually..."]') as HTMLInputElement, 'QR-7');
@@ -346,15 +348,15 @@ describe('SenderAccountsManager (Gmail connect)', () => {
     act(() => {
       window.dispatchEvent(new MessageEvent('message', { data, origin: 'https://evil.example' }));
     });
-    expect(sonner.success).not.toHaveBeenCalled();
+    expect(toasts.success).not.toHaveBeenCalled();
     act(() => {
       window.dispatchEvent(new MessageEvent('message', { data, origin: window.location.origin }));
     });
-    expect(sonner.success).toHaveBeenCalledTimes(1);
+    expect(toasts.success).toHaveBeenCalledTimes(1);
     act(() => {
       window.dispatchEvent(new MessageEvent('message', { data: { type: 'google-oauth-error', error: 'x' }, origin: 'https://www.micronshub.eu' }));
     });
-    expect(sonner.error).toHaveBeenCalledTimes(1);
+    expect(toasts.error).toHaveBeenCalledTimes(1);
   });
 
   it('opens the popup in the click, asks for JSON with the session token, then navigates it', async () => {
@@ -397,30 +399,28 @@ describe('RfqFileDownload', () => {
     return mounted.container;
   }
 
-  it('finds the file through /api/s3 list and opens a presigned download from a window opened in the click', async () => {
+  it('finds the file through /api/s3 list and saves it under its own name; the dashboard stays open', async () => {
     supabaseMock.accessToken = 'staff-token';
-    const log: string[] = [];
-    const w = fakeWindow();
-    stubWindowOpen(w, log);
-    const presigned = 'https://bucket.example/rfq/RFQ-20261004-1/part-A/bracket.step?X-Amz-Signature=x';
+    const open = stubWindowOpen(fakeWindow());
+    const clicks = captureAnchorClicks();
+    const downloadUrl = 'https://www.micronshub.eu/api/file/token.mac';
     const { calls } = stubFetch((call) => {
       if (call.url === '/api/s3?action=list') return jsonResponse(200, { objects: [{ key: FILE, url: 'u', lastModified: 'd' }] });
-      return jsonResponse(200, { url: presigned });
-    }, log);
+      return jsonResponse(200, { url: 'https://bucket.example/x', viewUrl: 'https://www.micronshub.eu/api/file/view.mac', downloadUrl });
+    });
     const c = await mountDownload();
     await waitFor(() => expect(button(c, 'Download').disabled).toBe(false));
     expect(JSON.parse(calls[0].body ?? '{}')).toEqual({ prefix: 'RFQ-20261004-1/part-A/', scope: 'rfq' });
     expect(calls[0].headers.get('authorization')).toBe('Bearer staff-token');
 
-    log.length = 0;
-    act(() => {
+    await act(async () => {
       button(c, 'Download').click();
     });
-    expect(log).toEqual(['open ']);
-    await waitFor(() => expect(w.location.href).toBe(presigned));
-    expect(log[1]).toBe('fetch /api/s3?action=presign-download');
+    await waitFor(() => expect(clicks).toHaveLength(1));
+    expect(clicks[0]).toEqual({ href: downloadUrl, download: 'bracket.step' });
+    expect(open).not.toHaveBeenCalled();
     const presign = calls.find((x) => x.url === '/api/s3?action=presign-download');
-    expect(JSON.parse(presign?.body ?? '{}')).toEqual({ key: FILE, scope: 'rfq' });
+    expect(JSON.parse(presign?.body ?? '{}')).toEqual({ key: FILE, scope: 'rfq', links: true, downloadName: 'bracket.step' });
     expect(presign?.headers.get('authorization')).toBe('Bearer staff-token');
   });
 

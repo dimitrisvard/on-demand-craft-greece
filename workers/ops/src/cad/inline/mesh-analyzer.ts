@@ -100,6 +100,8 @@ export interface UnfoldData {
     type: string;
   }>;
   unfold_method?: string;
+  /** Set when the flat pattern is not fit to cut: the reason, printed on the drawing with "PREVIEW ONLY". */
+  preview_note?: string;
   /** Real folded 3D bounding box (mm) reported by the unfold service. */
   bounding_box_mm?: { x: number; y: number; z: number };
 }

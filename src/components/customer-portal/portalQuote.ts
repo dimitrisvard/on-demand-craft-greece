@@ -14,18 +14,17 @@
 // "Accept" is offered only for Quote ready: a price above zero and not expired. The server decides again
 // (quote_accept): quoted status, price above zero, owner of the request.
 //
-// VAT (read only what exists, no invented rates):
-//   country Greece                                    VAT 24% of (parts + delivery), the Greek standard rate
-//   other EU member state and a VAT ID on the request reverse charge, no VAT on the quote
-//   anything else                                     "VAT calculated on the invoice" (no amount); no settings row
-//                                                     defines another rule today
+// VAT: the rule of workers/shared/src/business/vat.ts, the same as on the order.
 //
 // Quotes with choices (roadmap WP 2.4): the options and their prices come from the server (my_quote_offer). What is picked is
 // shown as the request would look after the acceptance (withPicks), so parts, totals and VAT have one calculation, with the
 // sums and the rounding of workers/shared/src/business/quote-options.ts. Only quantities and speeds are sent back.
 
+import { vatAmountOf, vatTreatment, type VatTreatment } from '../../../workers/shared/src/business/vat';
 import { docOfPart, isAddedPart, type QualityDoc } from '../../../workers/shared/src/business/quality-docs';
 import { partsWithChoice, pricedChoice, quoteSums, requestedLines, roundMoney, surchargePartOf, type ChosenLine, type OfferLine, type QuoteChoice, type QuoteSpeed } from '../../../workers/shared/src/business/quote-options';
+
+export { euCountryCode, vatTreatment, type VatTreatment } from '../../../workers/shared/src/business/vat';
 
 export type PortalStatus = 'received' | 'reviewing' | 'quote_ready' | 'accepted' | 'declined' | 'expired';
 export type StatusTone = 'ok' | 'warning' | 'problem' | 'info' | 'neutral';
@@ -109,6 +108,22 @@ export function statusLabel(status: PortalStatus, t: Translate): string {
     case 'declined': return t('mh_portal_status_declined', 'Declined');
     case 'expired': return t('mh_portal_status_expired', 'Expired');
   }
+}
+
+/** Values of a part that an edit of its specification leaves alone: its files, its measured size and the page language. */
+export function keptValues(part: unknown): Record<string, unknown> {
+  const ov = (part as PortalPart | null | undefined)?.original_values ?? {};
+  return Object.fromEntries(['files', 'dimensions', 'language'].flatMap((k) => (ov[k] === undefined ? [] : [[k, ov[k]]])));
+}
+
+/**
+ * The files of the request a customer sees: all of them, except a DXF our own nesting made from a STEP file (same name,
+ * not named by any part). That one is a working file, and older ones can be wrong.
+ */
+export function customerFiles<T extends { file_name: string }>(files: readonly T[], parts: readonly PortalPart[]): T[] {
+  const sent = new Set(parts.flatMap((p) => (Array.isArray(p.original_values?.files) ? (p.original_values.files as unknown[]) : [])));
+  const models = new Set(files.filter((f) => /\.(step|stp)$/i.test(f.file_name)).map((f) => f.file_name.replace(/\.[^.]+$/, '')));
+  return files.filter((f) => sent.has(f.file_name) || !/\.dxf$/i.test(f.file_name) || !models.has(f.file_name.replace(/\.[^.]+$/, '')));
 }
 
 /** The parts of a request (parts_details may arrive as JSON text). */
@@ -198,47 +213,6 @@ export function partsWithoutPrices(parts: PortalPart[]): PortalPart[] {
 
 // ===== VAT =====
 
-const EU_MEMBERS: ReadonlySet<string> = new Set([
-  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
-  'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
-]);
-
-/** English names (the stored value of the quote form) and common spellings of the EU member states. */
-/* i18n-ignore-start (lookup table of stored values, never shown) */
-const EU_NAMES: Readonly<Record<string, string>> = {
-  austria: 'AT', belgium: 'BE', bulgaria: 'BG', croatia: 'HR', cyprus: 'CY', 'czech republic': 'CZ', czechia: 'CZ',
-  denmark: 'DK', estonia: 'EE', finland: 'FI', france: 'FR', germany: 'DE', greece: 'GR', hellas: 'GR', ellada: 'GR',
-  'ελλαδα': 'GR', 'ελλας': 'GR', hungary: 'HU', ireland: 'IE', italy: 'IT', latvia: 'LV', lithuania: 'LT', luxembourg: 'LU',
-  malta: 'MT', netherlands: 'NL', 'the netherlands': 'NL', poland: 'PL', portugal: 'PT', romania: 'RO', slovakia: 'SK',
-  slovenia: 'SI', spain: 'ES', sweden: 'SE',
-};
-/* i18n-ignore-end */
-
-/** ISO code of an EU member state from a stored country (code or name), or null. Greece also as EL / GRC. */
-export function euCountryCode(country: string | null | undefined): string | null {
-  const raw = String(country ?? '').trim();
-  if (!raw) return null;
-  const folded = raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  if (folded === 'el' || folded === 'grc') return 'GR';
-  const upper = raw.toUpperCase();
-  if (upper.length === 2 && EU_MEMBERS.has(upper)) return upper;
-  return EU_NAMES[folded] ?? null;
-}
-
-export const GREEK_VAT_RATE = 0.24;
-
-export type VatTreatment =
-  | { kind: 'greek'; rate: number }
-  | { kind: 'reverse_charge' }
-  | { kind: 'on_invoice' };
-
-export function vatTreatment(country: string | null | undefined, vatId: string | null | undefined): VatTreatment {
-  const code = euCountryCode(country);
-  if (code === 'GR') return { kind: 'greek', rate: GREEK_VAT_RATE };
-  if (code && String(vatId ?? '').trim() !== '') return { kind: 'reverse_charge' };
-  return { kind: 'on_invoice' };
-}
-
 export interface QuoteTotals {
   subtotal: number;
   /** null: no delivery cost recorded on the request. */
@@ -259,7 +233,7 @@ export function quoteTotals(rfq: PortalRfq): QuoteTotals {
   const delivery = typeof shipping === 'number' && Number.isFinite(shipping) && shipping > 0 ? round2(shipping) : null;
   const net = round2(subtotal + (delivery ?? 0));
   const vat = vatTreatment(rfq.country, rfq.vat_id);
-  const vatAmount = vat.kind === 'greek' ? round2(net * vat.rate) : vat.kind === 'reverse_charge' ? 0 : null;
+  const vatAmount = vatAmountOf(net, vat);
   return { subtotal, delivery, net, vat, vatAmount, gross: vatAmount === null ? null : round2(net + vatAmount) };
 }
 

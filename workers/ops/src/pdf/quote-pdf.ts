@@ -25,9 +25,9 @@
 //     is https://www.micronshub.eu/{lang}/terms. Customer data (names, part names, descriptions) is printed as given.
 
 import { sha256hex } from '../agents/ids';
-import { hasChoices, lineOffer, OFFER_VALID_DAYS, offerMinimum, type OfferOption } from '../../../shared/src/business/quote-options';
+import { hasChoices, lineOffer, OFFER_VALID_DAYS, offerMinimum, roundMoney as round2, type OfferOption } from '../../../shared/src/business/quote-options';
 import type { SharedQuote } from '../../../shared/src/business/quote-share';
-import { round2 } from '../pricing/calc';
+// Not from ../pricing/calc: the dashboard bundles this file, and a browser needs none of the price rules.
 import type { PricingV1 } from '../pricing/types';
 import { customerLanguage, customerText, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 import {

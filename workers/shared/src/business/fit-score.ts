@@ -90,7 +90,9 @@ function byPart(rule: FitRule, parts: readonly PartFacts[], test: (p: PartFacts)
   if (judged.length === 0) return { rule, label, result: 'not_checked', share: null, reason: say.open };
   const passed = judged.filter(Boolean).length;
   const share = passed / judged.length;
-  const of = parts.length > 1 ? ` (${passed} of ${judged.length} parts${judged.length < parts.length ? `, ${parts.length - judged.length} not checked` : ''})` : '';
+  // The number belongs to the words before it: how many pass after "recognised", how many do not after "not recognised".
+  const counted = share === 1 ? passed : judged.length - passed;
+  const of = parts.length > 1 ? ` (${counted} of ${judged.length} parts${judged.length < parts.length ? `, ${parts.length - judged.length} not checked` : ''})` : '';
   return { rule, label, result: share === 1 ? 'yes' : share === 0 ? 'no' : 'partly', share, reason: `${share === 1 ? say.yes : say.no}${of}` };
 }
 

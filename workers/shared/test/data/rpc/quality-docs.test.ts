@@ -9,7 +9,7 @@ import { addUser, ANON, attempt, makeWorld, user, type World } from './harness';
 const id = (n: number) => `d5000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const [UID, STAFF, CUST, RFQ, QW, P1] = [1, 2, 3, 4, 5, 6].map(id);
 type Row = Record<string, unknown>;
-/** The order adds Greek VAT: this customer gave neither country nor VAT number. */
+/** The order adds Greek VAT: the request is from Greece. */
 const VAT = 1.24;
 
 const switchOn = (w: World, documents: unknown = ['dimensional_report', 'material_certificate'], enabled = 1) =>
@@ -95,7 +95,7 @@ async function quoted(options = false): Promise<World> {
     line(2, doc.id as string, 1, 40, { document: 'dimensional_report' }),
   ];
   await w.insert('rfqs', [{
-    id: RFQ, company_name: 'Cust', rfq_number: 'RFQ-06122026-9', status: 'sent', customer_id: CUST, shipping_cost: 35, currency: 'EUR', total_amount: 235, quality_docs: ['dimensional_report'],
+    id: RFQ, company_name: 'Cust', rfq_number: 'RFQ-06122026-9', country: 'Greece', status: 'sent', customer_id: CUST, shipping_cost: 35, currency: 'EUR', total_amount: 235, quality_docs: ['dimensional_report'],
     parts_details: [{ id: P1, product_name: 'Bracket', quantity: 10, unit_price: 10, total_price: 100 }, doc, surchargePartOf(60)],
   }]);
   await w.insert('quote_workflows', [{

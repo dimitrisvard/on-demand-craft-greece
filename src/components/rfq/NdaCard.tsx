@@ -5,7 +5,7 @@
 //   - Name, company and address are what the visitor typed: rendered as text, and the card says the address is not
 //     checked and whether it differs from the address of the request.
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CARD } from '@/components/dashboard/orders/opsStyles';

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
-import { getSignedUrl } from '@/utils/awsS3Storage';
+import { getSignedUrl, getStorageUrl } from '@/utils/awsS3Storage';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,6 +25,9 @@ import ReorderCard from '@/components/rfq/ReorderCard';
 import PurchaseCard from '@/components/shared/PurchaseCard';
 import TargetPriceCard from '@/components/rfq/TargetPriceCard';
 import SuggestionCard from '@/components/rfq/SuggestionCard';
+import { applySpec, specOfPart, type PartSpec } from '@/components/rfq/partSpec';
+import { PartSpecFields } from '@/components/rfq/PartSpecFields';
+import { docOfPart } from '../../workers/shared/src/business/quality-docs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -74,15 +77,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { BackToDashboardButton } from '@/components/dashboard/BackToDashboardButton';
 import { useDashboardCrumb } from '@/components/dashboard/shell/DashboardShell';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { generateAndSendRFQPDF } from '@/utils/rfqPdfEmailService';
 // The offer PDF goes to the customer, so it is printed in the customer's language (rebuild step fix-pdf); the
 // dashboard screens around it stay English (owner, 14 Dec 2026).
-import { OFFER_PDF_DARK, offerPdfDefaults, offerPdfHtml, offerPdfItemText, offerPdfLanguage } from '@/utils/offerPdfHtml';
-import { type PartInfo } from '@/utils/technicalDrawingPdf';
-import { generateManufacturingPdfWithFallback, extractFlatPattern, type FlatPatternResponse } from '@/utils/serverManufacturingPdf';
+import { bytesToBase64, offerPdfInput, renderOfferPdf } from '@/utils/offerPdf';
+import { saveBlob } from '@/utils/zipFiles';
+import { unpricedParts, UnpricedPartsNotice } from '@/components/quotes/unpricedParts';
+import { canUnfold, downloadManufacturingPdf, extractFlatPattern, saveDxf, textFromBase64, type FlatPatternResponse, type PartInfo } from '@/utils/serverManufacturingPdf';
 import { TechnicalDrawingViewer } from '@/components/sheetmetal/TechnicalDrawingViewer';
 import { fetchWithAuth, useApiUnauthorized } from '@/utils/apiAuth';
 import { CARD, DT, MONO, PAGE_H1, SPINNER, pill } from '@/components/dashboard/orders/opsStyles';
@@ -165,6 +167,26 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const [isCheckingReferences, setIsCheckingReferences] = useState(false);
   const [newOrderTitle, setNewOrderTitle] = useState('');
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendWarning, setSendWarning] = useState(false);
+  // The new-request mail links each file here (?file=<name>, workers/ops/src/data-plane/rfq-notify.ts).
+  const fileAsked = quoteFiles.length > 0 ? searchParams.get('file') : null;
+  useEffect(() => {
+    if (!fileAsked) return;
+    setSearchParams((p) => { p.delete('file'); return p; }, { replace: true });
+    const file = quoteFiles.find((f) => f.file_name === fileAsked);
+    if (!file) {
+      toast({ title: 'File not found', description: `"${fileAsked}" is not stored with this request.`, variant: 'destructive' });
+    } else if (is3DRenderable(file.file_name)) {
+      void getSignedUrl(file.file_path).then((url) => {
+        if (!url) return;
+        setViewerFile({ url, type: 'model', name: file.file_name });
+        setViewerOpen(true);
+      });
+    } else {
+      downloadAndSaveRfqFile(file.file_path, file.file_name).catch(() => toast({ title: 'Download failed', description: file.file_name, variant: 'destructive' }));
+    }
+  }, [fileAsked]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filesRefreshTrigger, setFilesRefreshTrigger] = useState(0);
   const [fileDrawerOpen, setFileDrawerOpen] = useState(false);
   const [selectedPartIdForFiles, setSelectedPartIdForFiles] = useState<string | null>(null);
@@ -178,6 +200,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const is3DRenderable = (name: string) => /\.(step|stp|stl|obj|glb|gltf)$/i.test(name);
   const findBest3DFile = (files: any[]) => files.find(f => is3DRenderable(f.file_name)) || files.find(f => is3DFile(f.file_name));
 
+  /** The specification in the edit dialog (src/components/rfq/partSpec.ts). */
+  const [spec, setSpec] = useState<PartSpec | null>(null);
   const [newItem, setNewItem] = useState<Partial<RfqItem>>({
     product_name: "",
     description: "",
@@ -378,6 +402,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
         unit_price: selectedItem.unit_price,
         total_price: selectedItem.total_price
       });
+      setSpec(specOfPart(selectedItem));
     }
   }, [selectedItem]);
 
@@ -721,12 +746,13 @@ const RfqDetails = (props: RfqDetailsProps) => {
       
       // Update item in parts_details array
       const currentParts = ((rfqData as unknown as { parts_details: RfqItem[] })?.parts_details || []) as RfqItem[];
+      const edited = (part: RfqItem) => applySpec({ ...part, description: newItem.description || '' }, specOfPart(selectedItem), spec ?? specOfPart(selectedItem));
       const updatedParts = currentParts.map((part) => 
         part.id === selectedItem.id
           ? {
               ...part,
               product_name: newItem.product_name || '',
-              description: newItem.description || '',
+              ...edited(part),
               quantity: newItem.quantity || 0,
               unit_price: newItem.unit_price || 0,
               total_price: newItem.total_price || 0,
@@ -749,7 +775,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
           ? {
               ...item,
               product_name: newItem.product_name || '',
-              description: newItem.description || '',
+              ...edited(item),
               quantity: newItem.quantity || 0,
               unit_price: newItem.unit_price || 0,
               total_price: newItem.total_price || 0,
@@ -932,36 +958,32 @@ const RfqDetails = (props: RfqDetailsProps) => {
     }
   };
 
-  const handleUpdateStatus = async (newStatus: 'draft' | 'sent' | 'received' | 'approved' | 'rejected') => {
-    if (!rfq || !customer) return;
-    
+  /** `unpricedSeen`: staff have read which parts have no price. The status is "sent" only after the mail was accepted. */
+  const handleUpdateStatus = async (newStatus: 'draft' | 'sent' | 'received' | 'approved' | 'rejected', unpricedSeen = false) => {
+    if (!rfq || sending) return;
+    if (newStatus === 'sent' && !customer?.email) {
+      toast({ title: 'No customer to send to', description: 'Assign a customer with an e-mail address to this request first.', variant: 'destructive' });
+      return;
+    }
+    if (newStatus === 'sent' && !unpricedSeen && unpricedParts(rfqItems).length > 0) {
+      setSendWarning(true);
+      return;
+    }
+    setSendWarning(false);
+    let mailed = false;
+
     try {
       // If marking as sent, send email with PDF
       if (newStatus === 'sent') {
-        toast({
-          title: "Sending Email",
-          description: "Generating PDF and sending email to customer...",
-        });
+        setSending(true);
+        toast({ title: 'Sending the quote', description: 'Making the PDF and sending it to the customer.' });
 
-        const emailResult = await generateAndSendRFQPDF(
-          rfq,
-          customer,
-          generateRFQPDF
-        );
-
+        const emailResult = await generateAndSendRFQPDF(rfq, customer, async () => bytesToBase64(await generateRFQPDF()));
         if (!emailResult.success) {
-          toast({
-            title: "Email Error",
-            description: emailResult.message,
-            variant: "destructive",
-          });
+          toast({ title: 'The quote was not sent', description: `${emailResult.message} The status is unchanged.`, variant: 'destructive' });
           return;
         }
-
-        toast({
-          title: "Email Sent",
-          description: "PDF has been sent to customer successfully!",
-        });
+        mailed = true;
       }
 
       // Update RFQ status
@@ -972,20 +994,19 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
       if (error) throw error;
 
-      if (newStatus !== 'sent') {
-        toast({
-          title: "Success",
-          description: `RFQ status updated to ${newStatus}`,
-        });
-      }
+      toast(newStatus === 'sent'
+        ? { title: 'Quote sent', description: `The PDF is on its way to ${customer.email}.` }
+        : { title: 'Success', description: `The request is now ${newStatus === 'received' ? 'under review' : newStatus}.` });
 
       fetchRfqDetails();
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update status",
-        variant: "destructive",
+        title: mailed ? 'The quote was sent, but the status could not be saved' : 'Error',
+        description: error.message || 'Failed to update status',
+        variant: 'destructive',
       });
+    } finally {
+      setSending(false);
     }
   };
 
@@ -1016,140 +1037,20 @@ const RfqDetails = (props: RfqDetailsProps) => {
     });
   };
 
-  const generateRFQPDF = async (): Promise<string> => {
-    if (!rfq) return '';
-    // Use customer data if available, otherwise use empty defaults
-    const pdfCustomer = customer || {
-      first_name: '', last_name: '', company_name: '',
-      street_address: '', city: '', zip_code: '', country: '',
-      phone: '', email: '',
-    };
-
-    try {
-    // The offer goes to the customer in the language of the e-mail it is attached to (api/emails.js rfq-pdf): the
-    // language stored with the request's parts, else the country's, else English (rebuild step fix-pdf).
-    const lang = offerPdfLanguage(rfq as unknown as { parts_details?: unknown; country?: string | null }, pdfCustomer.country);
-    const data = {
-      seller: {
-        company_name: 'MICRONS HUB DV Ε.Ε.',
-        address_lines: [
-          'Industrial Area Street B Number 4',
-          'Heraklion Greece 71601',
-          '+306970077401',
-          'info@micronshub.eu',
-          'VAT ID EL803129638'
-        ],
-      },
-      buyer: {
-        name: (pdfCustomer.first_name || '') + ' ' + (pdfCustomer.last_name || ''),
-        company: pdfCustomer.company_name || '',
-        address_lines: [pdfCustomer.street_address || '', (pdfCustomer.city || '') + ', ' + (pdfCustomer.zip_code || '')],
-        country: pdfCustomer.country || '',
-      },
-      project_no: rfq.project_no || '',
-      receipt_no: rfqNumber,
-      date: rfq.created_at,
-      inquiry_date: rfq.inquiry_date || rfq.created_at,
-      contact_partner: {
-        name: (pdfCustomer.first_name || '') + ' ' + (pdfCustomer.last_name || ''),
-        phone: pdfCustomer.phone || '',
-        email: pdfCustomer.email || '',
-      },
-      items: rfqItems.map((item) => {
-        const filesForPartArr = (partFiles[item.id] || []).map(f => {
-          // Show the full filename as it appears on AWS server
-          // If file_path contains the full path, extract just the filename
-          if (f.file_path) {
-            // Extract filename from path (e.g., "RFQ-123/part-1/filename.stl" -> "filename.stl")
-            const pathParts = f.file_path.split('/');
-            return pathParts[pathParts.length - 1] || f.file_name;
-          }
-          return f.file_name;
-        });
-        return {
-          ...offerPdfItemText(lang, item), // product_name (e.g. Part 1 RFQ-08052025-1-1) and description
-          files: filesForPartArr,
-          quantity: item.quantity || 0,
-          unit_price: item.unit_price || 0,
-          total_price: item.total_price || 0,
-          notes: item.notes || '',
-        };
-      }),
-      shipping_cost: rfq.shipping_cost || 0,
-      net_price: rfq.net_price || 0,
-      vat_rate: 0,
-      vat_amount: 0,
-      total_price: rfq.total_amount || 0,
-      // Conditions (21 working days, owner 14 Dec 2026), footer notes and terms link in the offer's language.
-      ...offerPdfDefaults(lang, rfq.footer_notes),
-    };
-
-    // Create a container for html2canvas rendering
-    const container = document.createElement('div');
-    container.style.width = '800px';
-    container.style.fontFamily = 'Helvetica, Arial, sans-serif';
-    container.style.fontSize = '12px';
-    container.style.color = OFFER_PDF_DARK;
-    container.style.background = '#fff';
-    container.style.padding = '0';
-
-    container.innerHTML = offerPdfHtml(lang, data);
-
-    // Use html2canvas to render the container, then jsPDF to create a multi-page PDF
-    document.body.appendChild(container);
-    await new Promise(resolve => setTimeout(resolve, 100)); // Wait for DOM
-    const pdf = new jsPDF({ unit: 'mm', format: 'a4', putOnlyUsedFonts: true });
-    const pageWidth = pdf.internal.pageSize.getWidth();
-
-    // Render the HTML to canvas (higher scale for better quality)
-    const canvas = await html2canvas(container, { scale: 4, useCORS: true });
-    const imgData = canvas.toDataURL('image/png');
-    const imgProps = pdf.getImageProperties(imgData);
-    // Edge-to-edge so the top accent bar and dark footer reach the page border
-    const pdfWidth = pageWidth;
-    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-
-    // Get PDF as base64
-    const pdfBase64 = pdf.output('datauristring').split(',')[1];
-
-    // Clean up
-    document.body.removeChild(container);
-
-    return pdfBase64;
-    } catch (error) {
-      console.error('Error in generateRFQPDF:', error);
-      throw error;
-    }
+  /** The offer as a text PDF (src/utils/offerPdf.ts), in the customer's language. */
+  const generateRFQPDF = (): Promise<Uint8Array> => {
+    if (!rfq) throw new Error('The request is not loaded yet');
+    const filesOf = (partId: string) => (partFiles[partId] || []).map((f) => f.file_path?.split('/').pop() || f.file_name);
+    return renderOfferPdf(offerPdfInput(rfq, rfqNumber, customer, rfqItems, filesOf));
   };
 
   const handleDownloadPdf = async () => {
-    if (!rfq || !customer) return;
-
     try {
-      const pdfBase64 = await generateRFQPDF();
-      if (!pdfBase64) return;
-
-      // Create download link
-      const link = document.createElement('a');
-      link.href = `data:application/pdf;base64,${pdfBase64}`;
-      link.download = `offer_${rfq.rfq_number || rfq.id}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      toast({
-        title: 'Success',
-        description: 'PDF downloaded successfully',
-      });
+      saveBlob(new Blob([(await generateRFQPDF()) as BlobPart], { type: 'application/pdf' }), `offer_${rfq?.rfq_number || id}.pdf`);
+      toast({ title: 'PDF saved' });
     } catch (error) {
       console.error('Error generating PDF:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to generate PDF',
-        variant: 'destructive',
-      });
+      toast({ title: 'Error', description: 'Failed to generate PDF', variant: 'destructive' });
     }
   };
 
@@ -1162,8 +1063,11 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
   const getStatusBadge = (status: string) => {
     switch(status) {
+      // The word the customer reads too (portalQuote.ts): nobody has worked on the request yet.
       case 'draft':
-        return <Badge className={pill('slate')}>Draft</Badge>;
+        return <Badge className={pill('slate')}>Received</Badge>;
+      case 'received':
+        return <Badge className={pill('amber')}>Under review</Badge>;
       case 'sent':
         return <Badge className={pill('blue')}>Sent</Badge>;
       case 'approved':
@@ -1259,29 +1163,31 @@ const RfqDetails = (props: RfqDetailsProps) => {
             dxfEntries.push({ file, item });
           }
         } else {
-          // No DXF — check for STEP/STL files that can be converted
-          const cadFiles = itemFiles.filter(f => /\.(step|stp|stl)$/i.test(f.file_name));
+          // No DXF: a STEP file of a sheet metal part can be unfolded
+          const cadFiles = itemFiles.filter(f => canUnfold(f.file_name, item.original_values?.process));
           if (cadFiles.length > 0) {
             stepItemsWithoutDxf.push({ file: cadFiles[0], item });
           }
         }
       }
 
-      // Auto-extract DXF flat patterns from STEP/STL files
+      // Flat patterns of STEP files; only one that passed the check of the service comes with a DXF
+      const notUnfolded: string[] = [];
       if (stepItemsWithoutDxf.length > 0) {
         toast({ title: 'Extracting flat patterns', description: `Converting ${stepItemsWithoutDxf.length} CAD file(s) to DXF...` });
-        const { extractFlatPattern } = await import('@/utils/serverManufacturingPdf');
         const { uploadFileToS3 } = await import('@/utils/awsS3Storage');
         for (const { file, item } of stepItemsWithoutDxf) {
           try {
             // Always mint a fresh presigned URL — cached ones in signedUrls
             // expire after 3600s and the unfold service then gets 403 Forbidden.
-            const url = await getSignedUrl(file.file_path);
+            const url = await getStorageUrl(file.file_path);
             if (!url) continue;
-            const result = await extractFlatPattern(url, file.file_name, undefined, id);
-            if (result?.dxf_base64) {
+            const result = await extractFlatPattern(url, file.file_name, buildPartInfo(file, item), id);
+            if (!result.dxf_base64) {
+              notUnfolded.push(`${file.file_name}: ${result.error || result.validation?.problems?.[0] || 'no flat pattern'}`);
+            } else {
               // Decode base64 DXF and add to entries
-              const dxfContent = atob(result.dxf_base64);
+              const dxfContent = textFromBase64(result.dxf_base64);
               const dxfName = file.file_name.replace(/\.[^.]+$/, '.dxf');
               dxfEntries.push({
                 file: { ...file, file_name: dxfName },
@@ -1293,8 +1199,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               // finds it directly without re-extracting.
               try {
                 const stepDir = (file.file_path || '').split('/').slice(0, -1).join('/');
-                const bytes = new Uint8Array(dxfContent.length);
-                for (let i = 0; i < dxfContent.length; i++) bytes[i] = dxfContent.charCodeAt(i) & 0xff;
+                const bytes = new TextEncoder().encode(dxfContent);
                 const dxfFile = new File([bytes], dxfName, { type: 'application/dxf' });
                 const dxfPath = await uploadFileToS3(dxfFile, stepDir);
                 if (dxfPath && id) {
@@ -1318,7 +1223,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
       }
 
       if (dxfEntries.length === 0) {
-        setNestingError('No DXF files found and flat pattern extraction failed. Upload DXF flat pattern files or ensure the FreeCAD service is running for STEP files.');
+        setNestingError(`There is no flat pattern to nest. Upload a DXF file for each sheet metal part.${notUnfolded.length ? ` ${notUnfolded.join(' ')}` : ''}`);
         return;
       }
 
@@ -1417,13 +1322,12 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const handleManufacturingDrawing = async (file: QuoteFile, item: any) => {
     try {
       setDrawingLoading(file.id);
-      const url = await getSignedUrl(file.file_path);
+      const url = await getStorageUrl(file.file_path);
       if (!url) {
         toast({ title: 'Error', description: 'Could not get file URL', variant: 'destructive' });
         return;
       }
-      const partInfo = buildPartInfo(file, item);
-      await generateManufacturingPdfWithFallback(url, file.file_name, partInfo);
+      await downloadManufacturingPdf(url, file.file_name, buildPartInfo(file, item));
       toast({ title: 'Manufacturing Drawing Generated', description: 'PDF downloaded successfully.' });
     } catch (error: any) {
       console.error('Manufacturing drawing error:', error);
@@ -1436,7 +1340,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const handleViewDrawing = async (file: QuoteFile, item: any) => {
     setDrawingViewer({ open: true, file, item, data: null, loading: true });
     try {
-      const url = await getSignedUrl(file.file_path);
+      const url = await getStorageUrl(file.file_path);
       if (!url) {
         setDrawingViewer((s) => ({
           ...s,
@@ -1445,7 +1349,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
         }));
         return;
       }
-      const data = await extractFlatPattern(url, file.file_name);
+      const data = await extractFlatPattern(url, file.file_name, buildPartInfo(file, item));
       setDrawingViewer((s) => ({ ...s, loading: false, data }));
     } catch (error: any) {
       setDrawingViewer((s) => ({
@@ -1458,19 +1362,6 @@ const RfqDetails = (props: RfqDetailsProps) => {
         } as FlatPatternResponse,
       }));
     }
-  };
-
-  const downloadDxfFromBase64 = (base64: string, fileName: string) => {
-    const bin = atob(base64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: 'application/dxf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   const parseSpecsFromDescription = (description: string) => {
@@ -1537,11 +1428,11 @@ const RfqDetails = (props: RfqDetailsProps) => {
         description: "Creating zip file of all RFQ files...",
       });
       
-      await downloadAllRfqFiles(id, rfqNumber);
+      const count = await downloadAllRfqFiles(id, rfqNumber);
       
       toast({
-        title: "Success",
-        description: "All files downloaded as zip",
+        title: "Zip saved",
+        description: `${count} file${count === 1 ? '' : 's'}`,
       });
     } catch (error: any) {
       console.error("Error downloading all files:", error);
@@ -1673,9 +1564,10 @@ const RfqDetails = (props: RfqDetailsProps) => {
                     variant="outline" 
                     size="sm"
                     onClick={() => handleUpdateStatus('sent')}
+                    disabled={sending}
                   >
                     <Send className="h-4 w-4 mr-1" />
-                    Mark as Sent
+                    {sending ? 'Sending…' : 'Mark as Sent'}
                   </Button>
                 )}
                 {rfq.status === 'sent' && (
@@ -1686,7 +1578,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                       onClick={() => handleUpdateStatus('received')}
                     >
                       <CheckCircle className="h-4 w-4 mr-1" />
-                      Mark as Received
+                      Back to review
                     </Button>
                   </>
                 )}
@@ -1705,7 +1597,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
                   </div>
                   <div>
                     <h3 className={DT}>Customer</h3>
-                    <p className="mt-1 text-mh-slate">{rfq.customer_name}</p>
+                    <p className="mt-1 text-mh-slate [overflow-wrap:anywhere]">
+                      {[...new Set([customer?.company_name || rfq.customer_name, [customer?.first_name, customer?.last_name].filter(Boolean).join(' ') || customer?.contact_name].filter(Boolean))].join(', ') || 'Not assigned'}
+                    </p>
                   </div>
                 </div>
                 <div className="space-y-4">
@@ -1905,10 +1799,10 @@ const RfqDetails = (props: RfqDetailsProps) => {
                               showActions
                               onPriceChange={(unitPrice) => handlePriceChange(item.id, unitPrice)}
                             />
-                            {/* Manufacturing Drawing buttons for 3D files */}
-                            {itemPartFiles.filter(f => is3DFile(f.file_name)).length > 0 && (
+                            {/* Flat pattern and shop drawing, for sheet metal parts */}
+                            {itemPartFiles.filter(f => canUnfold(f.file_name, specs.process as string)).length > 0 && (
                               <div className="mt-2 flex flex-wrap gap-2">
-                                {itemPartFiles.filter(f => is3DFile(f.file_name)).map(file => (
+                                {itemPartFiles.filter(f => canUnfold(f.file_name, specs.process as string)).map(file => (
                                   <div key={file.id} className="flex flex-wrap gap-1.5">
                                     <Button
                                       variant="outline"
@@ -2267,7 +2161,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
         {/* Edit Item Dialog */}
         <Dialog open={isEditItemDialogOpen} onOpenChange={setIsEditItemDialogOpen}>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Item</DialogTitle>
               <DialogDescription>
@@ -2286,6 +2180,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 />
               </div>
               
+              {spec && selectedItem && docOfPart(selectedItem as unknown as Record<string, unknown>) === null && <PartSpecFields spec={spec} onChange={setSpec} />}
+
               <div className="grid gap-2">
                 <label htmlFor="edit_description">Description</label>
                 <Textarea
@@ -2428,6 +2324,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               <div className="grid gap-2">
                 <label className="text-sm text-mh-muted">Order ID will be auto-generated (PO-DDMMYYYY-N)</label>
               </div>
+              <UnpricedPartsNotice names={unpricedParts(rfqItems)} what="order" />
               {choiceError && <OrderChoiceError onRetry={() => setChoiceTry((n) => n + 1)} />}
               {choiceOffer && rfq && <OrderChoice rfq={rfq as unknown as PortalRfq} offer={choiceOffer} picks={orderPicks} onPick={(n, p) => setOrderPicks((s) => ({ ...s, [n]: p }))} money={(n) => formatCurrency(n, rfq.currency)} />}
               
@@ -2470,9 +2367,23 @@ const RfqDetails = (props: RfqDetailsProps) => {
                     Creating...
                   </>
                 ) : (
-                  'Create Order'
+                  unpricedParts(rfqItems).length > 0 ? 'Create order anyway' : 'Create Order'
                 )}
               </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={sendWarning} onOpenChange={setSendWarning}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Send this quote?</DialogTitle>
+              <DialogDescription>Enter the missing prices first, or send the quote as it is.</DialogDescription>
+            </DialogHeader>
+            <UnpricedPartsNotice names={unpricedParts(rfqItems)} what="quote" />
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setSendWarning(false)}>Back to the prices</Button>
+              <Button onClick={() => handleUpdateStatus('sent', true)}>Send anyway</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -2782,7 +2693,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
               onDownloadDxf={
                 drawingViewer.data?.dxf_base64
                   ? () =>
-                      downloadDxfFromBase64(
+                      saveDxf(
                         drawingViewer.data!.dxf_base64!,
                         (drawingViewer.file?.file_name?.replace(/\.[^.]+$/, '') ||
                           'part') + '_flat.dxf',

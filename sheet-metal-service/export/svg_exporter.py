@@ -77,10 +77,7 @@ def export_svg(
     for bl in flat.bend_lines:
         color = "#C0392B" if bl.bend_info.direction == "UP" else "#2E6EA6"
         dash = "8,4" if bl.bend_info.direction == "UP" else "8,4,2,4"
-        x = bl.start[0]
-
-        p1 = pt(x, -2)
-        p2 = pt(x, flat.height + 2)
+        p1, p2 = pt(*bl.start), pt(*bl.end)
         dwg.add(dwg.line(
             start=p1, end=p2,
             stroke=color, stroke_width=1.5,
@@ -90,7 +87,8 @@ def export_svg(
         # Label
         arrow = "↑" if bl.bend_info.direction == "UP" else "↓"
         label_text = f"B{bl.bend_info.bend_id} {arrow}{bl.bend_info.angle_deg:.0f}°"
-        label_pos = pt(x, flat.height + 5)
+        top = max(bl.start, bl.end, key=lambda p: (p[1], p[0]))
+        label_pos = (pt(*top)[0], pt(*top)[1] - 5)
         dwg.add(dwg.text(
             label_text,
             insert=label_pos,

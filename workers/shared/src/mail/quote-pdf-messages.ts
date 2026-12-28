@@ -4,7 +4,7 @@
 //
 // Used by
 //   - workers/ops/src/pdf/quote-pdf.ts   the quote Workflow's offer PDF (pdf-lib, Liberation Sans)
-//   - src/pages/RfqDetails.tsx           the dashboard offer PDF (html2canvas + jsPDF), attached by api/emails.js
+//   - src/utils/offerPdf.ts              the dashboard offer PDF (the same drawing code), attached by api/emails.js
 //                                        action rfq-pdf; the dashboard screens themselves stay English (owner)
 //
 // Rules

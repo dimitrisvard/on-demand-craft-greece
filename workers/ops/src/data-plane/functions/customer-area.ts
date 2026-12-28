@@ -20,6 +20,7 @@
 //   - Log lines: action, outcome and ids.
 
 import { CUSTOMER_AREA_FLAG, orderedQuantity, orderTimeline, reachedSteps, realItems, realParts, type AreaOrder, type AreaOrderDetail, type LibraryItem, type PartsAnswer, type ReorderAnswer, type SentMail, type StatusEvent } from '../../../../shared/src/business/customer-area';
+import { materialOfValues, onceEach } from '../../../../shared/src/business/part-text';
 import { describeError } from '../../../../shared/src/compat/vercel-node';
 import { REORDER_OPEN_MS } from '../../../../shared/src/data/rpc/customer-area';
 import type { AuthContext } from '../../../../shared/src/data/types';
@@ -69,8 +70,7 @@ const ownItems = (fc: FnContext, own: AuthContext, order: Order): Promise<Item[]
 function partLine(part: Record<string, unknown>, quantity: number | null): AreaOrderDetail['parts'][number] {
   const ov = (typeof part.original_values === 'object' && part.original_values !== null ? part.original_values : {}) as Record<string, unknown>;
   const file = Array.isArray(ov.files) ? text(ov.files[0]) : null;
-  const material = [text(ov.materialLabel) ?? text(ov.material), text(ov.materialSubtypeLabel)].filter(Boolean).join(' ');
-  return { name: file ?? text(part.product_name) ?? '', detail: [text(ov.processLabel) ?? text(ov.process), material].filter(Boolean).join(', ') || null, quantity };
+  return { name: file ?? text(part.product_name) ?? '', detail: onceEach([text(ov.processLabel) ?? text(ov.process), materialOfValues(ov)]).join(', ') || null, quantity };
 }
 
 async function openReorder(fc: FnContext, db: Db, own: AuthContext, order: Order): Promise<AreaOrderDetail['open_reorder']> {

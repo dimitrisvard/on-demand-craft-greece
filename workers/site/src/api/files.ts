@@ -9,6 +9,9 @@
 // | delete-folder    | first list page of each store under `<prefix>/`; both deleted    | legacy bucket  |
 // | list             | first list page of each store, merged (R2 wins), in key order    | legacy bucket  |
 //
+// presign-download with `links: true` also returns viewUrl and downloadUrl for a file in R2: links on the site itself
+// (./file-view.ts). The pages read and save files with those; `url` is for servers (CAD services).
+//
 // The key returned to the browser is the key api/s3.js returns (`<prefix>/<safe name>`); R2 stores it under
 // `rfq/`. `publicUrl` and `url` keep the legacy S3 URL format. A delete-folder prefix always ends in '/' before
 // listing, so `RFQ-…-1` never matches `RFQ-…-10/`. The gate's FileConstraints are applied here; a caller that
@@ -58,6 +61,7 @@ import { readSiteFlags } from '../site-flags';
 import { articlesStore, handleArticlesR2 } from './articles-store';
 import type { ResolvedApi } from './resolve';
 import { pictureUrl } from './checked-upload';
+import { fileLinks } from './file-view';
 import { DIRECT_UPLOAD_PREFIX, signUploadClaim, type UploadClaim } from './direct-upload';
 import { MAX_CHECKED_BYTES } from './picture-memory';
 
@@ -301,10 +305,13 @@ async function presignDownload(s: Stores, scope: Scope, body: any, c: FileConstr
   const ttl = Math.min(Number(expiresIn) || DOWNLOAD_EXPIRES_SEC, c.maxExpiresIn);
   const head = scope === 'rfq' ? await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + k) : null;
   const inR2 = head !== null;
+  const expires = Math.floor(Date.now() / 1000) + Math.max(1, Math.floor(ttl));
   if (inR2 && head.size <= MAX_CHECKED_BYTES && (await asPicture(s.env, scope, k, true))) {
-    return handlerJson(200, { url: await pictureUrl(s.env.R2_SECRET_ACCESS_KEY.trim(), origin, k, Math.floor(Date.now() / 1000) + Math.max(1, Math.floor(ttl))) });
+    return handlerJson(200, { url: await pictureUrl(s.env.R2_SECRET_ACCESS_KEY.trim(), origin, k, expires) });
   }
   const url = inR2 ? await presignGet(s.r2, R2_RFQ_PREFIX + k, ttl) : await presignGet(s.legacy, k, ttl);
+  // Asked for by the site's pages: links on the site itself, for everything the browser reads or saves (./file-view.ts).
+  if (body.links === true && inR2) return handlerJson(200, { url, ...(await fileLinks(s.env.R2_SECRET_ACCESS_KEY.trim(), origin, k, expires, body.downloadName)) });
   return handlerJson(200, { url });
 }
 

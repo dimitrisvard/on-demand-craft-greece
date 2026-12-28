@@ -21,7 +21,7 @@ export function orderStatusLabel(t: Translate, status: string | null | undefined
 /** rfqs.status as staff read it on the dashboard home page. */
 export function requestStatusLabel(t: Translate, status: string | null | undefined): string {
   switch (status) {
-    case 'draft': return t('mh_dh_rfq_draft', 'Draft');
+    case 'draft': return t('mh_dh_rfq_draft', 'Received');
     case 'sent': return t('mh_dh_rfq_quoted', 'Quoted');
     case 'received': return t('mh_dh_rfq_review', 'Under review');
     case 'approved': return t('mh_dh_rfq_approved', 'Approved');

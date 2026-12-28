@@ -23,7 +23,7 @@ export interface UniqueKeyMeta {
 }
 
 export const SCHEMA: SchemaMeta = {
-  version: '0394_rfq_file_readings+ec303baa6eb8',
+  version: '0396_order_vat+da785edccd80',
   tables: {
     _p7_state: {
       name: '_p7_state', kind: 'table', origin: 'internal', hasUpdatedAt: false,
@@ -2157,6 +2157,10 @@ export const SCHEMA: SchemaMeta = {
         { name: 'tracking_number', kind: 'text', pgType: 'text', nullable: true, default: null },
         { name: 'shipped_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
         { name: 'delivered_at', kind: 'timestamptz', pgType: 'timestamp with time zone', nullable: true, default: null },
+        { name: 'sale_net', kind: 'real', pgType: 'numeric(10,2)', nullable: true, default: null, precision: 10, scale: 2 },
+        { name: 'sale_vat_rule', kind: 'text', pgType: 'text', nullable: true, default: null },
+        { name: 'sale_vat_rate', kind: 'real', pgType: 'numeric(5,4)', nullable: true, default: null, precision: 5, scale: 4 },
+        { name: 'sale_vat_amount', kind: 'real', pgType: 'numeric(10,2)', nullable: true, default: null, precision: 10, scale: 2 },
       ],
     },
     outbound_link_pool: {

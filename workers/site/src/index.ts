@@ -22,6 +22,7 @@
 //      /api/call (src/api/call.ts)                 token for a call from the browser, while site.call_button offers it
 //      /api/supplier-enquiry (src/api/supplier-enquiry.ts)  supplier enquiry form, while site.supplier_form is on
 //      /api/picture/<token> (src/api/checked-upload.ts)   an uploaded sketch or photo behind a signed link
+//      /api/file/<token> (src/api/file-view.ts)    a stored file of a request behind a signed link
 //   3b data plane (src/data/route.ts)              Phase 7: /rest/v1, /auth/v1, /storage/v1, /functions/v1 to ops
 //                                                  over OPS; /realtime/v1/websocket served here; own 503 answers
 //   3d partner cost page (src/partner-cost.ts)     /partner/cost/<signed token>, rendered by ops over OPS; null for a
@@ -66,6 +67,7 @@ import { assistantToolEnabled, handleAssistant, isAssistantPath } from './api/as
 import { drawingCheckEnabled, handleDrawingCheck, isDrawingCheckPath } from './api/drawing-check';
 import { handlePicture, PICTURE_PATH } from './api/checked-upload';
 import { DIRECT_UPLOAD_PREFIX, handleDirectUpload } from './api/direct-upload';
+import { FILE_PATH, handleFileView } from './api/file-view';
 import { handleApi } from './api/forward';
 import { CASE_STUDY_PATH, CASE_STUDY_PHOTO_PATH, handleCaseStudyPage, handleCaseStudyPhoto } from './api/case-study';
 import { handleQuoteReason } from './api/quote-reason';
@@ -160,6 +162,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname.startsWith(PICTURE_PATH)) {
       const picture = await handlePicture(request, env);
       if (picture) return picture;
+    }
+    if (url.pathname.startsWith(FILE_PATH)) {
+      const file = await handleFileView(request, env);
+      if (file) return file;
     }
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);

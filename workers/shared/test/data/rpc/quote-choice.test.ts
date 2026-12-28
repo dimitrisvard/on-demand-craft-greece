@@ -34,7 +34,7 @@ async function world(o: { pricing?: unknown; parts?: unknown[]; offerDate?: stri
   addUser(w, STAFF_UID, 'staff@example.test', ['sales_rep']);
   await w.insert('customers', [{ id: CUST, email: 'cust@example.test', company_name: 'Cust', user_id: CUST_UID, status: 'active' }]);
   const day = w.now.toISOString().slice(0, 10);
-  await w.insert('rfqs', [{ id: RFQ, company_name: 'Cust', rfq_number: 'RFQ-06122026-5', status: 'sent', customer_id: CUST, parts_details: o.parts ?? parts, delivery_speed: 'urgent', shipping_cost: o.shipping ?? 35, currency: 'EUR', total_amount: 200 }]);
+  await w.insert('rfqs', [{ id: RFQ, company_name: 'Cust', country: 'Greece', rfq_number: 'RFQ-06122026-5', status: 'sent', customer_id: CUST, parts_details: o.parts ?? parts, delivery_speed: 'urgent', shipping_cost: o.shipping ?? 35, currency: 'EUR', total_amount: 200 }]);
   await w.insert('quote_workflows', [{ id: QW, rfq_id: RFQ, quote_version: 1, workflow_instance_id: `quote-${RFQ}-v1`, status: 'sent', pricing: 'pricing' in o ? o.pricing : pricing(), total_amount: 235, currency: 'EUR', sent_at: w.now.toISOString(), offer_date: o.offerDate === undefined ? day : o.offerDate, quote_pdf_r2_key: `quotes/${RFQ}/v1/quote.pdf` }]);
   return w;
 }
@@ -108,7 +108,7 @@ describe('quote_accept with a choice', () => {
     // 225.20 + 40 = 265.20, above the minimum; shipping 35
     expect(choice).toMatchObject({ v: 1, by: 'customer', picked: true, subtotal: 265.2, min_order_surcharge: 0, shipping: 35, total_net: 300.2 });
     expect(qw.total_amount).toBe(300.2);
-    expect(order.total_amount).toBe(372.25); // 300.20 with the 1.24 every order has
+    expect(order.total_amount).toBe(372.25); // 300.20 and the 24% of a customer in Greece
     expect(items.map((i) => [i.product_name, i.quantity, i.unit_price, i.total_price])).toEqual([['Bracket', 20, 11.26, 225.2], ['Plate', 2, 20, 40]]);
     expect(items[0].description).toBe('Process: Sheet Metal\nDelivery: express, 7 working days');
     // the slowest line decides, not the lead-time wish of the request

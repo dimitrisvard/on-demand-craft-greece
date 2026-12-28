@@ -17,7 +17,7 @@
 // - customers.user_id: insert absent, null or the caller's own account id; update unchanged. Exempt: staff. A
 //   customer row belongs to the account in its user_id (F7-11), so only staff link a row to another account or move
 //   it between accounts; every other principal links rows to its own account only, and only when it creates them.
-// - orders.rfq_id, customer_id, tenant_id, total_amount, currency: insert free; update unchanged. Exempt: staff,
+// - orders.rfq_id, customer_id, tenant_id, total_amount, sale_net, sale_vat_*, currency: insert free; update unchanged. Exempt: staff,
 //   tenant_admin.
 // - orders.po_number, from_rfq_number: insert free; update unchanged. Exempt: staff, tenant_admin. The numbers stand in
 //   the mails to the customer (roadmap WP 4.4), so a partner cannot write there.
@@ -204,6 +204,11 @@ export const COLUMN_GUARDS: Readonly<Record<string, readonly ColumnGuard[]>> = O
     guard('tracking_number', NONE, absentOrNull, 'unchanged'),
     guard('shipped_at', NONE, absentOrNull, 'unchanged'),
     guard('delivered_at', NONE, absentOrNull, 'unchanged'),
+    // What the order was sold at (net and VAT, src/business/vat.ts).
+    guard('sale_net', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
+    guard('sale_vat_rule', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
+    guard('sale_vat_rate', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
+    guard('sale_vat_amount', STAFF_OR_TENANT_ADMIN, 'free', 'unchanged'),
   ]),
   app_settings: Object.freeze([guard('is_secret', NONE, 'free', protectOnlyOnUpdate)]),
 });

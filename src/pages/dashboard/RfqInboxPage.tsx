@@ -16,7 +16,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Download, MailOpen } from 'lucide-react';
 import PersistentDashboardLayout from '@/components/dashboard/PersistentDashboardLayout';
 import { Badge } from '@/components/ui/badge';
@@ -24,7 +24,6 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Toaster } from '@/components/ui/sonner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/contexts/AuthContext';
 import { agentQueries, agentRetry, INBOX_PAGE_SIZE, isNotInstalled, maskEmail, pollAfterSuccess, type InboxFilter } from '@/lib/agentDb';
@@ -472,7 +471,6 @@ function InboxContent() {
           )}
         </SheetContent>
       </Sheet>
-      <Toaster />
     </div>
   );
 }

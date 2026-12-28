@@ -5,12 +5,12 @@ import { fetchWithTurnstile } from '@/utils/turnstile';
 import { MhButton } from '@/design';
 import { legalPath } from '../../../middleware/legal';
 
-// Contact form (rebuild Phase 4, mockup Contact.dc.html): four fields (name, e-mail, message, optional file).
+// Contact form (rebuild Phase 4, mockup Contact.dc.html): three fields (name, e-mail, message).
 // Submission path unchanged: POST /api/emails with action "email" through fetchWithTurnstile, so the gate keeps
 // its JSON / field-length / e-mail rules, the Turnstile check and the per-IP and per-recipient rate limits
-// (workers/site/src/auth/gate.ts, body.ts). The endpoint takes text fields only (no attachments): the chosen
-// file's name and size go into the message, and the person is asked to reply to the confirmation e-mail with
-// the file attached. No reply-time promise (FACTS F-13, unconfirmed).
+// (workers/site/src/auth/gate.ts, body.ts). The endpoint takes text fields only: there is no file field, because a
+// chosen file was never sent (QA report of 28 Dec 2026, P1-7); the hint under the message says to reply to the
+// confirmation e-mail with the file attached. No reply-time promise (FACTS F-13, unconfirmed).
 
 interface FormState {
   name: string;
@@ -22,24 +22,14 @@ interface FormState {
 const EMPTY: FormState = { name: '', email: '', message: '', website: '' };
 
 const MIN_MESSAGE = 20;
-/** The gate caps `message` at 5,000 characters; the file note needs room. */
+/** The gate caps `message` at 5,000 characters. */
 const MAX_MESSAGE = 4800;
 const MAILTO = 'info@micronshub.eu';
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
-function formatSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
-export function messageWithFile(message: string, file: { name: string; size: number } | null): string {
-  if (!file) return message;
-  return `${message}\n\n[File chosen on the contact form, to follow by e-mail: ${file.name.slice(0, 120)} (${formatSize(file.size)})]`;
-}
-
-function buildMailto(state: FormState, file: File | null): string {
+function buildMailto(state: FormState): string {
   const subject = `Inquiry — ${state.name || 'New inquiry'}`;
-  const body = [`Name: ${state.name}`, `Email: ${state.email}`, '', messageWithFile(state.message, file)].join('\n');
+  const body = [`Name: ${state.name}`, `Email: ${state.email}`, '', state.message].join('\n');
   return `mailto:${MAILTO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
@@ -56,10 +46,8 @@ const ContactForm: React.FC = () => {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language || 'en').split('-')[0];
   const [state, setState] = useState<FormState>(EMPTY);
-  const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [sentFile, setSentFile] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
@@ -115,7 +103,7 @@ const ContactForm: React.FC = () => {
           body: JSON.stringify({
             name: state.name.trim(),
             email: state.email.trim(),
-            message: messageWithFile(state.message, file),
+            message: state.message,
             action: 'email',
             // The auto-reply is written in the page language (api/emails.js, rebuild step i18n-emails).
             language: lang,
@@ -125,10 +113,8 @@ const ContactForm: React.FC = () => {
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      setSentFile(file ? file.name : null);
       setSuccess(true);
       setState(EMPTY);
-      setFile(null);
       try {
         (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'contact_form_submit_success');
       } catch {
@@ -137,7 +123,7 @@ const ContactForm: React.FC = () => {
     } catch {
       // Fall back to the visitor's mail program so the message still reaches us.
       setError(t('mh_contact_error_send', 'The message could not be sent. Your e-mail program opens with the message so you can send it directly.') as string);
-      if (typeof window !== 'undefined') window.location.href = buildMailto(state, file);
+      if (typeof window !== 'undefined') window.location.href = buildMailto(state);
     } finally {
       widget?.reset();
       setSubmitting(false);
@@ -151,12 +137,10 @@ const ContactForm: React.FC = () => {
           {t('mh_contact_success_title', 'Message sent')}
         </p>
         <p className="m-0 mt-3 text-[17px] leading-[28px] text-mh-slate">{t('mh_contact_success_text', 'Thank you. Your message has reached us, and we answer by e-mail.')}</p>
-        {sentFile && (
-          <p className="m-0 mt-3 text-[17px] leading-[28px] text-mh-slate">
-            {t('mh_contact_file_followup', 'Please reply to the confirmation e-mail and attach {{name}}.', { name: sentFile })}
-          </p>
-        )}
-        <button type="button" onClick={() => { setSuccess(false); setSentFile(null); }} className="mh-link mt-6 bg-transparent border-0 p-0 cursor-pointer text-[16px]">
+        <p className="m-0 mt-3 text-[17px] leading-[28px] text-mh-slate">
+          {t('mh_contact_file_hint', 'Drawings, photos or models: after sending, reply to our confirmation e-mail with the file attached.')}
+        </p>
+        <button type="button" onClick={() => setSuccess(false)} className="mh-link mt-6 bg-transparent border-0 p-0 cursor-pointer text-[16px]">
           {t('mh_contact_send_another', 'Send another message')}
         </button>
       </div>
@@ -203,17 +187,10 @@ const ContactForm: React.FC = () => {
         <textarea id={id('message')} name="message" required minLength={MIN_MESSAGE} maxLength={MAX_MESSAGE} rows={6}
           value={state.message} onChange={onChange} className={`${inputCls} resize-y`}
           aria-invalid={errors.message ? true : undefined}
-          aria-describedby={errors.message ? id('message-error') : undefined} />
+          aria-describedby={errors.message ? `${id('message-error')} ${id('file-hint')}` : id('file-hint')} />
         {errorText('message')}
-      </div>
-
-      <div>
-        <label htmlFor={id('file')} className={label}>{t('mh_contact_file', 'Attach a file (optional)')}</label>
-        <input id={id('file')} name="file" type="file" aria-describedby={id('file-hint')}
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="block w-full rounded-[8px] border border-dashed border-mh-rule-strong bg-mh-paper p-2 text-[15px] text-mh-slate file:mr-4 file:min-h-[40px] file:px-4 file:rounded-[8px] file:border file:border-solid file:border-mh-rule-strong file:bg-white file:font-semibold file:text-mh-graphite file:cursor-pointer file:transition-colors hover:file:border-mh-graphite focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mh-teal" />
         <p id={id('file-hint')} className="m-0 mt-1.5 mh-small mh-muted">
-          {t('mh_contact_file_hint', 'Drawings, photos or models. After sending, reply to our confirmation e-mail with the file attached.')}
+          {t('mh_contact_file_hint', 'Drawings, photos or models: after sending, reply to our confirmation e-mail with the file attached.')}
         </p>
       </div>
 

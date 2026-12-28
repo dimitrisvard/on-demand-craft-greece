@@ -8,7 +8,7 @@ export const DIRECT_MANUFACTURER_TEXT: Record<Lang, string> = {
   de: 'Microns Hub ist ein direkter Hersteller. Wir fertigen Ihre Teile selbst in Heraklion, Kreta, Griechenland, ohne Zwischenhändler zwischen Ihrer Zeichnung und der Maschine.',
   fr: 'Microns Hub est un fabricant direct. Nous fabriquons vos pièces nous-mêmes à Héraklion, en Crète (Grèce), sans intermédiaire entre votre plan et la machine.',
   es: 'Microns Hub es un fabricante directo. Fabricamos sus piezas nosotros mismos en Heraklion, Creta (Grecia), sin intermediarios entre su plano y la máquina.',
-  it: 'Microns Hub è un produttore diretto. Produciamo noi stessi le vostre parti a Heraklion, Creta (Grecia), senza intermediari tra il vostro disegno e la macchina.',
+  it: 'Microns Hub è un produttore diretto. Produciamo noi stessi le tue parti a Heraklion, Creta (Grecia), senza intermediari tra il tuo disegno e la macchina.',
   nl: 'Microns Hub is een directe fabrikant. Wij maken uw onderdelen zelf in Heraklion, Kreta, Griekenland, zonder tussenpersonen tussen uw tekening en de machine.',
   pl: 'Microns Hub jest bezpośrednim producentem. Twoje części wykonujemy sami w Heraklionie na Krecie (Grecja), bez pośredników między rysunkiem a maszyną.',
   pt: 'A Microns Hub é um fabricante direto. Fabricamos as suas peças nós mesmos em Heraklion, Creta (Grécia), sem intermediários entre o seu desenho e a máquina.',

@@ -6,7 +6,6 @@ import { useToast } from '@/hooks/use-toast';
 import { downloadAndSaveRfqFile } from '@/utils/rfqFileStorage';
 import { supabase } from '@/integrations/supabase/client';
 import { callS3 } from '@/utils/s3Api';
-import { openInNewWindow } from '@/utils/apiAuth';
 
 /** Where the file was found: the /api/s3 file store, or the `rfq-files` Supabase Storage bucket. */
 type FileSource = 'files-api' | 'storage';
@@ -123,17 +122,11 @@ const RfqFileDownload: React.FC<RfqFileDownloadProps> = ({
     setIsDownloading(true);
 
     if (source === 'files-api') {
-      // The window opens inside the click, before the presign request.
-      const opened = await openInNewWindow(async () => {
-        const { url } = await callS3<{ url?: string }>('presign-download', { key: filePath, scope: 'rfq' });
-        if (!url) throw new Error('No download URL was returned');
-        return { href: url };
-      }, fileName);
-      if (opened) {
-        toast({
-          title: "Download started",
-          description: `File "${fileName}" is being downloaded`,
-        });
+      try {
+        await downloadAndSaveRfqFile(filePath, fileName);
+        toast({ title: "Download started", description: `File "${fileName}" is being downloaded` });
+      } catch {
+        toast({ title: "Download failed", description: `File "${fileName}" could not be downloaded`, variant: "destructive" });
       }
       setIsDownloading(false);
       return;

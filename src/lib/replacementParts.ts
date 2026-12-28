@@ -7,6 +7,7 @@ import type { SafetyAnswer, Urgency } from '../../workers/shared/src/business/re
 import { acceptedNda } from '@/components/quote-form/ndaVisit';
 import { supabase } from '@/integrations/supabase/client';
 import { firstVisit } from './attribution';
+import { SecurityCheckError } from '@/components/security/SecurityCheck';
 import { TURNSTILE_HEADER } from '@/utils/turnstile';
 
 export const replacementOnPage = (): boolean => typeof document !== 'undefined' && document.querySelector('meta[name="mh-replacement-parts"]') !== null;
@@ -79,7 +80,8 @@ export async function sendReplacement(lang: string, a: ReplacementAnswers, token
     if (error) return { error: error.code === 'PGRST429' ? 'rate_limited' : error.code === 'PT403' || error.code === 'PT503' ? 'security' : 'failed' };
     const row = (Array.isArray(data) ? data[0] : data) as { id?: string; rfq_number?: string } | null;
     return row?.id && row.rfq_number ? { rfqId: row.id, rfqNumber: row.rfq_number, partId } : { error: 'failed' };
-  } catch {
-    return { error: 'failed' };
+  } catch (e) {
+    // No token: nothing was sent, and the box itself says what to do.
+    return { error: e instanceof SecurityCheckError ? 'security' : 'failed' };
   }
 }

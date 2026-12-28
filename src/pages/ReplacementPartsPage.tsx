@@ -7,7 +7,7 @@ import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import { controlClass, describedBy, Field, FieldError, IconButton } from '@/components/quote-form/fields';
 import { acceptedNda } from '@/components/quote-form/ndaVisit';
 import UploadProgressPanel, { type UploadItem } from '@/components/quote-form/UploadProgressPanel';
-import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
+import SecurityCheck, { type SecurityCheckHandle } from '@/components/security/SecurityCheck';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Breadcrumbs, MhButton, SectionHeading } from '@/design';
@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { isPicture, preparedForUpload, uniqueNames } from '@/lib/pictures';
 import { replacementOnPage, sendReplacement, useReplacementText } from '@/lib/replacementParts';
 import { useSiteFlag } from '@/lib/siteFlags';
-import { trackFormSubmission, trackQuoteFormSubmitSuccess, trackQuoteRequest } from '@/utils/analytics';
+import { isStaffRole, trackFormSubmission, trackQuoteFormSubmitSuccess, trackQuoteRequest } from '@/utils/analytics';
 import { uploadRfqFile, type UploadError } from '@/utils/awsS3Storage';
 import { cleanNdaEmail } from '../../workers/shared/src/business/nda';
 import { FILES_MAX, MACHINE_MAX, needsPerson, NOTE_MAX, QUANTITY_MAX, REPLACEMENT_FOLDER, type SafetyAnswer, type Urgency } from '../../workers/shared/src/business/replacement-part';
@@ -104,7 +104,7 @@ const RequestForm: React.FC<{ lang: Lang; text: ReplacementText }> = ({ lang, te
   const { getLocalizedPath } = useLanguage();
   const navigate = useNavigate();
   const checkVisitor = useSiteFlag('quote.turnstile_enforce').on && !user;
-  const turnstile = useRef<TurnstileWidgetHandle>(null);
+  const turnstile = useRef<SecurityCheckHandle>(null);
   const camera = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -192,9 +192,10 @@ const RequestForm: React.FC<{ lang: Lang; text: ReplacementText }> = ({ lang, te
         trackFormSubmission('replacement_part_form', false);
         return setFailure(result.error);
       }
-      trackQuoteRequest({ value: 0, currency: 'EUR', partCount: 1, industry: 'general' });
-      trackFormSubmission('replacement_part_form', true);
-      trackQuoteFormSubmitSuccess({ part_count: 1 });
+      if (!isStaffRole(user?.role)) {
+        trackQuoteRequest({ value: 0, currency: 'EUR', partCount: 1, industry: 'general' });
+        trackQuoteFormSubmitSuccess({ part_count: 1, event_label: 'replacement_part_form', transaction_id: result.rfqNumber });
+      }
       const items = files.map((file, i): UploadItem => ({ id: String(i), file, partId: result.partId, partName: ui.nav, prefix: `${result.rfqNumber}/${REPLACEMENT_FOLDER}`, status: 'waiting', progress: 0 }));
       setUploads(items);
       setSent(result);
@@ -294,7 +295,7 @@ const RequestForm: React.FC<{ lang: Lang; text: ReplacementText }> = ({ lang, te
           />
         </Field>
 
-        {checkVisitor && <TurnstileWidget ref={turnstile} action="quote" />}
+        {checkVisitor && <SecurityCheck ref={turnstile} action="quote" />}
         {failure && <p role="alert" className="m-0 rounded-[8px] border border-mh-problem px-4 py-3 text-[16px] font-semibold text-mh-graphite">{messages[failure]}</p>}
         <div className="flex flex-col items-start gap-4">
           <MhButton type="submit" disabled={busy || reading} className="w-full sm:w-auto">{busy ? ui.sending : ui.send}</MhButton>

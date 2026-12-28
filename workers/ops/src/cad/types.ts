@@ -11,7 +11,7 @@
 //     (CadLease, with the container slot) as an optional 4th argument of run(), slot priorities and the recycle
 //     outcome; every addition is optional, so Phase 4 callers and backends are unchanged.
 
-import type { CadJobMessageV1 } from '../queues/messages';
+import type { CadJobMessageV1 } from './job';
 
 export type BackendName = 'vps' | 'container' | 'inline' | 'mac_mini';
 

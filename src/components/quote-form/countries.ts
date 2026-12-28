@@ -1,3 +1,4 @@
+import { countryKey } from '../../../workers/shared/src/business/fit-score';
 
 export const countries = [
   // EU countries, plus the other EEA countries (Norway is a site language; Switzerland/UK: owner decision). Stored value: the English name.
@@ -32,3 +33,24 @@ export const countries = [
   { code: 'LI', name: 'Liechtenstein' },
   { code: 'NO', name: 'Norway' },
 ];
+
+/** The country choices in the reader's language; the stored value stays the English name the admin pages expect. */
+export function countryOptions(lang: string): Array<{ value: string; label: string }> {
+  let names: Intl.DisplayNames | null = null;
+  try {
+    names = new Intl.DisplayNames([lang], { type: 'region' });
+  } catch {
+    names = null;
+  }
+  return countries
+    .map((c) => ({ value: c.name, label: names?.of(c.code) ?? c.name }))
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
+}
+
+/** The form's name of a stored country: a code or a name in any case ("greece", "GR", "Czechia"); '' when it is none of the list. */
+export function formCountry(stored: unknown): string {
+  if (typeof stored !== 'string' || !stored.trim()) return '';
+  const key = countryKey(stored);
+  const code = key === 'EL' ? 'GR' : key === 'UK' ? 'GB' : key;
+  return countries.find((c) => c.code === code || c.name.toLowerCase() === key)?.name ?? '';
+}

@@ -8,6 +8,8 @@
 //   - Subset fonts get fixed names (customName), so the same document renders to the same bytes.
 //   - Text is drawn through pdfSafe(): control characters become spaces; characters the font lacks render as the
 //     font's missing-glyph box and never throw.
+//   - In the Worker an asset is its bytes (Data module). The dashboard draws the same PDFs in the browser
+//     (src/utils/offerPdf.ts); there the bundler gives an asset's address, and assetBytes() fetches it.
 
 import fontkit from '@pdf-lib/fontkit';
 import type { PDFDocument, PDFFont, PDFImage } from 'pdf-lib';
@@ -23,10 +25,19 @@ export interface PdfFonts {
 /** PDF subset tag + font name (a fixed tag keeps the output deterministic). */
 export const FONT_NAMES = Object.freeze({ regular: 'MHUBRG+LiberationSans', bold: 'MHUBBD+LiberationSans-Bold' });
 
+/** The bytes of a bundled asset: given as they are (Worker) or as an address (browser). */
+async function assetBytes(asset: ArrayBuffer | string): Promise<ArrayBuffer> {
+  if (typeof asset !== 'string') return asset;
+  const res = await fetch(asset);
+  if (!res.ok) throw new Error(`The PDF could not be made: ${asset} answered ${res.status}`);
+  return res.arrayBuffer();
+}
+
 export async function embedFonts(doc: PDFDocument): Promise<PdfFonts> {
   doc.registerFontkit(fontkit);
-  const regular = await doc.embedFont(regularTtf, { subset: true, customName: FONT_NAMES.regular });
-  const bold = await doc.embedFont(boldTtf, { subset: true, customName: FONT_NAMES.bold });
+  const [regularBytes, boldBytes] = await Promise.all([assetBytes(regularTtf), assetBytes(boldTtf)]);
+  const regular = await doc.embedFont(regularBytes, { subset: true, customName: FONT_NAMES.regular });
+  const bold = await doc.embedFont(boldBytes, { subset: true, customName: FONT_NAMES.bold });
   return { regular, bold };
 }
 
@@ -40,9 +51,10 @@ export function imageFormat(bytes: ArrayBuffer | Uint8Array): 'png' | 'jpeg' | n
 
 /** The logo image, or null when the bundled bytes are neither PNG nor JPEG (the PDF is drawn without it). */
 export async function embedLogo(doc: PDFDocument): Promise<PDFImage | null> {
-  const format = imageFormat(logoPng);
-  if (format === 'png') return doc.embedPng(logoPng);
-  if (format === 'jpeg') return doc.embedJpg(logoPng);
+  const bytes = await assetBytes(logoPng);
+  const format = imageFormat(bytes);
+  if (format === 'png') return doc.embedPng(bytes);
+  if (format === 'jpeg') return doc.embedJpg(bytes);
   return null;
 }
 

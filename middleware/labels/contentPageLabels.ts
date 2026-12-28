@@ -252,7 +252,7 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
   it: {
     related: 'Pagine correlate',
     aboutLead: 'Microns Hub realizza parti su misura per team di ingegneria in tutta Europa, a Heraklion, Creta.',
-    whereTitle: 'Dove vengono prodotte le vostre parti',
+    whereTitle: 'Dove vengono prodotte le tue parti',
     whereText: DIRECT_MANUFACTURER_TEXT.it,
     whoTitle: 'Chi guida l’azienda',
     whoText: '{name} ha fondato Microns Hub e guida l’azienda.',
@@ -267,7 +267,7 @@ export const CONTENT_PAGE_LABELS: Record<Lang, ContentPageLabels> = {
     contactLead: 'Domande su un progetto, un materiale o un ordine in corso. Per un prezzo, usate il modulo di preventivo: è la via più rapida.',
     messageTitle: 'Invia un messaggio',
     priceTitle: 'Serve un prezzo?',
-    priceText: 'Inviate i vostri file con il modulo di preventivo. Nessun account richiesto, e un ingegnere controlla ogni richiesta.',
+    priceText: 'Invia i tuoi file con il modulo di preventivo. Nessun account richiesto, e un ingegnere controlla ogni richiesta.',
     directTitle: 'Contatto diretto',
     casesTitle: 'Parti che abbiamo realizzato',
     casesNote: 'I nomi dei clienti sono omessi: i casi sono anonimizzati. Le foto mostrano parti della nostra officina, non sempre la parte esatta descritta.',

@@ -4,7 +4,7 @@ import { groupPartsByMaterialThickness, autoSelectSheet } from '../lib/nesting/g
 import { nestGroup } from '../lib/nesting/nester.js';
 import { generateSvgPreview } from '../lib/nesting/preview.js';
 import { generateNestedDxf } from '../lib/nesting/dxf-export.js';
-import { nestOrder } from '../lib/nesting/index.js';
+import { getMaterialDensity, nestOrder } from '../lib/nesting/index.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -237,6 +237,13 @@ async function main() {
   });
 
   // 8. Oversized part
+  await test('Density — the grade decides, stainless is not read as steel', async () => {
+    const want = { 'Stainless Steel 304': 7900, '1.4404 / AISI 316L': 8000, 'Stainless Steel 321': 7900, 'Aluminium 5754': 2670, Aluminum: 2710, S235JR: 7850, 'Mild steel': 7850, CuZn37: 8530, '': 7850 };
+    for (const [name, density] of Object.entries(want)) {
+      if (getMaterialDensity(name) !== density) throw new Error(`${name}: ${getMaterialDensity(name)} instead of ${density}`);
+    }
+  });
+
   await test('Oversized part — does not crash, gets skipped', async () => {
     const dxf = makeRectDxf(5000, 3000);
     const part = parseDXF(dxf, { id: 'huge', name: 'huge' });

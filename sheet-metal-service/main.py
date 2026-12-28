@@ -205,8 +205,17 @@ def _run_pipeline(step_path: str, material: str, thickness_override: float,
             "bbox": list(topo.bbox) if topo.bbox else None,
         }
 
-    # Detect thickness
-    if thickness_override > 0:
+    # Thickness: measured between the two sides of the sheet; the number of the request only when that fails.
+    from core.skin_unfold import sheet_thickness
+    try:
+        measured = sheet_thickness(topo)
+    except Exception:
+        logger.exception("Thickness measurement failed")
+        measured = None
+    if measured is not None:
+        thickness = measured
+        thickness_confidence = 1.0
+    elif thickness_override > 0:
         thickness = thickness_override
         thickness_confidence = 1.0
     else:
@@ -285,6 +294,10 @@ def _run_pipeline(step_path: str, material: str, thickness_override: float,
 
     # Unfold
     flat = unfold(topo, classified, bends, bend_graph, thickness, k_factor)
+    if flat.bends is not None:
+        bends = flat.bends
+    if thickness_override > 0 and measured is not None and abs(measured - thickness_override) > max(0.05, 0.03 * thickness_override):
+        flat.warnings.insert(0, f"The model is {measured:g} mm thick, but {thickness_override:g} mm was entered. The pattern uses the model.")
 
     if debug:
         debug_dump["flat_pattern"] = {
@@ -373,17 +386,24 @@ async def unfold_endpoint(
             step_path, material, thickness_override, k_factor_override
         )
 
+        from core.flat_check import problems as flat_problems
+        faults = flat_problems(flat, topo.volume, thickness)
+        flat.warnings.extend(f"Preview only, not for production: {f}" for f in faults)
+
         # Add metadata headers
         meta_headers = {
             "X-Part-Thickness": str(thickness),
             "X-Part-Flat-Width": str(flat.width),
             "X-Part-Flat-Height": str(flat.height),
             "X-Part-Num-Bends": str(len(bends)),
+            "X-Part-Valid": "0" if faults else "1",
         }
         if flat.warnings:
             meta_headers["X-Part-Warnings"] = json.dumps(flat.warnings)
 
         if output_format == "dxf":
+            if faults:
+                raise HTTPException(status_code=422, detail="No DXF: this flat pattern is not fit to cut. " + " ".join(faults))
             from export.dxf_exporter import export_dxf
             dxf_path = os.path.join(tmpdir, f"{part_name}_flat.dxf")
             export_dxf(flat, dxf_path, part_name)
@@ -588,17 +608,22 @@ async def flat_pattern_compat(request: Request):
         part_name = os.path.splitext(file_name)[0]
         extra_warnings: list[str] = []
 
+        # A pattern that fails the check is a preview: no DXF (QA report of 28 Dec 2026, P1-1).
+        from core.flat_check import problems as flat_problems
+        faults = flat_problems(flat, topo.volume, thickness)
+
         # Export DXF for base64 embedding
         dxf_base64 = None
-        try:
-            from export.dxf_exporter import export_dxf
-            dxf_path = os.path.join(tmpdir, f"{part_name}_flat.dxf")
-            export_dxf(flat, dxf_path, part_name)
-            with open(dxf_path, "rb") as f:
-                dxf_base64 = base64.b64encode(f.read()).decode()
-        except Exception as e:
-            logger.exception("DXF export failed")
-            extra_warnings.append(f"DXF export failed: {e}")
+        if not faults:
+            try:
+                from export.dxf_exporter import export_dxf
+                dxf_path = os.path.join(tmpdir, f"{part_name}_flat.dxf")
+                export_dxf(flat, dxf_path, part_name)
+                with open(dxf_path, "rb") as f:
+                    dxf_base64 = base64.b64encode(f.read()).decode()
+            except Exception as e:
+                logger.exception("DXF export failed")
+                extra_warnings.append(f"DXF export failed: {e}")
 
         # Always render an SVG so the frontend has at least a preview even
         # when DXF export fails.
@@ -769,7 +794,8 @@ async def flat_pattern_compat(request: Request):
                 }
                 for b in bends
             ],
-            "analysis": {"dimensions": bbox_3d},
+            "analysis": {"dimensions": bbox_3d, "volume_mm3": round(topo.volume, 2)},
+            "validation": {"ok": not faults, "problems": faults},
             "warnings": list(flat.warnings) + extra_warnings,
         }
 

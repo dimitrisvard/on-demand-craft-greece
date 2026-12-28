@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
-import { uploadFileToS3, getSignedUrl, deleteFileFromS3 } from './awsS3Storage';
+import { uploadFileToS3, getFileLinks, getSignedUrl, deleteFileFromS3 } from './awsS3Storage';
+import { saveBlob, zipStoredFiles } from './zipFiles';
 
 const BUCKET_NAME = 'rfq-files';
 
@@ -110,16 +111,15 @@ export const downloadAndSaveRfqFile = async (path: string, fileName: string): Pr
   try {
     console.log(`Downloading file from S3: ${path}`);
     
-    // Get signed URL from S3
-    const signedUrl = await getSignedUrl(path);
+    const links = await getFileLinks(path, fileName);
     
-    if (!signedUrl) {
+    if (!links) {
       throw new Error('Failed to generate signed URL for file');
     }
     
-    // Create a temporary link and trigger download
+    // Same-origin link that answers as an attachment: the page stays open
     const link = document.createElement('a');
-    link.href = signedUrl;
+    link.href = links.downloadUrl;
     link.download = fileName;
     document.body.appendChild(link);
     link.click();
@@ -258,118 +258,25 @@ export const checkFilesExistForPart = async (
   }
 };
 
+/** Folder of a file inside the zip: what follows the request number in its path (e.g. part-Part-1). */
+function zipFolder(filePath: string | null | undefined, rfqNumber: string): string {
+  const parts = (filePath ?? '').split('/');
+  const at = parts.findIndex((p) => p.includes(rfqNumber));
+  return at < 0 ? '' : parts.slice(at + 1, -1).join('/');
+}
+
 /**
- * Download all files for an RFQ as a zip
+ * Download all files for an RFQ as a zip. Saves nothing and throws when a file cannot be fetched (zipFiles.ts names it).
  * @param rfqId The RFQ ID to download files for
  * @param rfqNumber The RFQ number for file naming
- * @returns Promise that resolves when download is complete
+ * @returns The number of files in the zip
  */
-export const downloadAllRfqFiles = async (rfqId: string, rfqNumber: string): Promise<void> => {
-  try {
-    // Use JSZip library to create a zip file in the browser
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
-    
-    console.log(`Downloading all files for RFQ: ${rfqNumber} (${rfqId})`);
-    
-    // Get all files for this RFQ
-    const files = await getRfqFiles(rfqId);
-    
-    if (!files || files.length === 0) {
-      console.log('No files found for RFQ:', rfqNumber);
-      // Instead of throwing an error, create an empty zip with a README
-      zip.file('README.txt', `No files were found for RFQ: ${rfqNumber}.\nPlease upload files to this RFQ first.`);
-    } else {
-      // Create a promise for each file download
-      const downloadPromises = files.map(async (file) => {
-        try {
-          // Get signed URL for the file
-          const signedUrl = await getSignedUrl(file.file_path);
-          
-          if (!signedUrl) {
-            console.error(`Failed to get signed URL for ${file.file_name}`);
-            return null;
-          }
-          
-          // Fetch the file content
-          const response = await fetch(signedUrl);
-          
-          if (!response.ok) {
-            console.error(`Failed to download ${file.file_name}: ${response.statusText}`);
-            return null;
-          }
-          
-          // Get the blob content
-          const blob = await response.blob();
-          
-          // Preserve the exact S3 path structure for the zip file
-          // Extract the path after the rfqNumber prefix to maintain the folder structure
-          let zipPath = '';
-          
-          if (file.file_path) {
-            // Example path: rfq-files/RFQ-08052025-2/part-Part-1/filename.ext
-            // Extract just the part after the RFQ number
-            const pathParts = file.file_path.split('/');
-            
-            // Find the index of the part containing the RFQ number
-            const rfqIndex = pathParts.findIndex(part => part.includes(rfqNumber));
-            
-            if (rfqIndex >= 0 && rfqIndex < pathParts.length - 1) {
-              // Extract all parts after the RFQ folder to preserve structure
-              zipPath = pathParts.slice(rfqIndex + 1).join('/');
-              
-              // If we just have the filename without folders, make sure we have the part folder
-              if (!zipPath.includes('/') && file.part_id) {
-                // Use the S3 folder structure with part-Part-X format from the file path
-                const partFolderMatch = file.file_path.match(/part-[^/]+/);
-                if (partFolderMatch) {
-                  zipPath = `${partFolderMatch[0]}/${file.file_name}`;
-                }
-              }
-            }
-            
-            // If we couldn't extract a path, just use the filename
-            if (!zipPath) {
-              zipPath = file.file_name;
-            }
-          } else {
-            zipPath = file.file_name;
-          }
-          
-          // Add the file to the zip
-          zip.file(zipPath, blob);
-          
-          return file.file_name;
-        } catch (err) {
-          console.error(`Error downloading file ${file.file_name}:`, err);
-          return null;
-        }
-      });
-      
-      // Wait for all downloads to complete
-      const results = await Promise.all(downloadPromises);
-      const successfulDownloads = results.filter(Boolean);
-      
-      if (successfulDownloads.length === 0) {
-        // If no files were downloaded successfully, add a README
-        zip.file('README.txt', `Failed to download any files for RFQ: ${rfqNumber}.\nPlease check the console for error details.`);
-      }
-    }
-    
-    // Generate the zip file
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    
-    // Create a download link
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(zipBlob);
-    link.download = `${rfqNumber}-Files.zip`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    console.log(`Zip file created for RFQ: ${rfqNumber}`);
-  } catch (error) {
-    console.error('Error downloading all files:', error);
-    throw error;
-  }
+export const downloadAllRfqFiles = async (rfqId: string, rfqNumber: string): Promise<number> => {
+  const { data, error } = await supabase.from('rfq_files').select('file_name, file_path').eq('rfq_id', rfqId);
+  if (error) throw new Error('The list of files could not be loaded. Please try again.');
+  const files = data ?? [];
+  if (files.length === 0) throw new Error(`${rfqNumber} has no files.`);
+  const zip = await zipStoredFiles(files.map((f) => ({ path: f.file_path, name: f.file_name, folder: zipFolder(f.file_path, rfqNumber) })));
+  saveBlob(zip, `${rfqNumber}-Files.zip`);
+  return files.length;
 };

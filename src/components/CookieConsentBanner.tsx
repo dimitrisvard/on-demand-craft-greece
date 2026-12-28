@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -15,14 +15,23 @@ export function openCookieSettings(): void {
 
 /**
  * Tells the Google tag the visitor's choice (consent mode). index.html sets the default from the stored choice before
- * the tag loads: analytics granted unless the visitor declined (every visit is counted without a click on Accept),
- * advertising denied unless the visitor accepted. Accept grants both; Decline denies both.
+ * the tag loads: all four signals denied unless the visitor accepted. Accept grants all four; Decline denies them.
  */
 function updateGoogleConsent(choice: 'accepted' | 'declined'): void {
   const w = window as unknown as { gtag?: (...args: unknown[]) => void };
   if (typeof w.gtag !== 'function') return;
   const v = choice === 'accepted' ? 'granted' : 'denied';
   w.gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+}
+
+/** After "Decline" the Google cookies of an earlier "Accept" go as well (_ga, _ga_<id>, _gcl_*), on every parent domain. */
+export function removeGoogleCookies(): void {
+  const parts = window.location.hostname.split('.');
+  const domains = ['', ...parts.slice(0, -1).map((_, i) => `; domain=.${parts.slice(i).join('.')}`)];
+  for (const name of document.cookie.split(';').map((c) => c.split('=')[0].trim())) {
+    if (!/^(_ga($|_)|_gid$|_gat|_gcl_)/.test(name)) continue;
+    for (const domain of domains) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+  }
 }
 
 // Navy bar with the white primary and the outline-light secondary button (redesign, 14 Dec 2026).
@@ -84,6 +93,7 @@ const linkStyle: React.CSSProperties = {
 
 export const CookieConsentBanner: React.FC = () => {
   const [visible, setVisible] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   const { currentLanguage } = useLanguage();
 
@@ -98,9 +108,25 @@ export const CookieConsentBanner: React.FC = () => {
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open);
   }, []);
 
+  // What else sits at the bottom of the screen (messages, the "Continue" bar of the quote form) stays above the banner.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const el = box.current;
+    if (!visible || !el) return;
+    const measure = () => root.setProperty('--mh-banner-h', `${el.offsetHeight}px`);
+    measure();
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    watch?.observe(el);
+    return () => {
+      watch?.disconnect();
+      root.removeProperty('--mh-banner-h');
+    };
+  }, [visible]);
+
   const handleConsent = (choice: 'accepted' | 'declined') => {
     try { localStorage.setItem(COOKIE_CONSENT_KEY, choice); } catch { /* storage blocked */ }
     updateGoogleConsent(choice);
+    if (choice === 'declined') removeGoogleCookies();
     applyVisitConsent();
     setVisible(false);
   };
@@ -108,7 +134,7 @@ export const CookieConsentBanner: React.FC = () => {
   if (!visible) return null;
 
   return (
-    <div style={bannerStyle} className="mh-dark" role="dialog" aria-modal="false" aria-label={t('mh_cookie_banner_label', 'Cookie choice')}>
+    <div ref={box} style={bannerStyle} className="mh-dark" role="dialog" aria-modal="false" aria-label={t('mh_cookie_banner_label', 'Cookie choice')}>
       <div style={{ flex: '1 1 320px', marginRight: 8, minWidth: 220, maxWidth: 640 }}>
         {t('cookie_consent_message')}
         {' '}

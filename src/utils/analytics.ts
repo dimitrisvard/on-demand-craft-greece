@@ -138,7 +138,12 @@ export const trackGoogleAdsConversion = (eventName: string, parameters?: Record<
   }
 };
 
-// Track quote form submission success event for Google Ads and analytics
+/** People of the company and its partners: what they send is a test or internal work, never a conversion. */
+export const isStaffRole = (role?: string | null): boolean => !!role && role !== 'customer';
+
+// Track quote form submission success event for Google Ads and analytics. This is the only `form_submit_success` of a
+// request: do not call trackFormSubmission(..., true) next to it. Pass `transaction_id` (the RFQ number), so that Google
+// Ads counts a request once.
 export const trackQuoteFormSubmitSuccess = (parameters?: Record<string, any>) => {
   const eventParameters = {
     event_category: 'form',

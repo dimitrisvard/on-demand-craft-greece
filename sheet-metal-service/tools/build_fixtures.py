@@ -220,20 +220,17 @@ def _build_z_fold_profile() -> List[Tuple[str, tuple]]:
     cz2 = T + R + L
     c2 = (cx2, cz2)
 
-    # Outer arc of bend 2 (radius R + T) goes from (BASE_LEN + R + T, cz2) at
-    # angle π (pointing -X from centre) around CCW to (cx2, cz2 + R + T) at
-    # angle π/2 (pointing +Z).
+    # The sheet keeps its thickness through an S: the side that is outside at bend 1 (x = BASE_LEN + R + T) faces the
+    # centre of bend 2 and turns on the small radius R; the other side turns on R + T. (Until 28 Dec 2026 the two radii
+    # were swapped here, so the profile crossed itself and the solid was not a sheet.)
     arc2_outer_start = (BASE_LEN + R + T, cz2)           # = middle_outer_top
-    arc2_outer_end = (cx2, cz2 + R + T)
-    arc2_mid_outer = _arc_midpoint(c2, R + T, math.pi, math.pi / 2)
-    # Inner arc of bend 2 (radius R) from (BASE_LEN + R, cz2) at angle π to
-    # (cx2, cz2 + R) at angle π/2.
+    arc2_outer_end = (cx2, cz2 + R)
+    arc2_mid_outer = _arc_midpoint(c2, R, math.pi, math.pi / 2)
     arc2_inner_start = (BASE_LEN + R, cz2)               # = middle_inner_top
-    arc2_inner_end = (cx2, cz2 + R)
-    arc2_mid_inner = _arc_midpoint(c2, R, math.pi, math.pi / 2)
+    arc2_inner_end = (cx2, cz2 + R + T)
+    arc2_mid_inner = _arc_midpoint(c2, R + T, math.pi, math.pi / 2)
 
-    # Top flange — runs along +X from the end of bend 2 for FLANGE_LEN.
-    # Outer surface at z = cz2 + R + T, inner surface at z = cz2 + R.
+    # Top flange: runs along +X from the end of bend 2 for FLANGE_LEN.
     top_outer_far = (arc2_outer_end[0] + L, arc2_outer_end[1])
     top_inner_far = (arc2_inner_end[0] + L, arc2_inner_end[1])
 
@@ -450,6 +447,34 @@ def _expected_u_channel() -> Expected:
     )
 
 
+def _build_qa_bracket():
+    """The part of the QA report of 28 Dec 2026: 100 + 50 mm flanges, 60 wide, t = 3, one 90° bend, three holes."""
+    import cadquery as cq
+
+    t, r, w = 3.0, 1.0, 60.0
+    solid = (
+        cq.Workplane("XZ").moveTo(0, 0).lineTo(100, 0).threePointArc((100 + (r + t) * math.sin(math.pi / 4), (r + t) * (1 - math.cos(math.pi / 4))), (100 + r + t, r + t))
+        .lineTo(100 + r + t, r + t + 50).lineTo(100 + r, r + t + 50).lineTo(100 + r, r + t)
+        .threePointArc((100 + r * math.sin(math.pi / 4), t + r * (1 - math.cos(math.pi / 4))), (100, t)).lineTo(0, t).close()
+        .extrude(-w)
+    )
+    solid = solid.cut(cq.Workplane("XY").pushPoints([(25, 30), (70, 30)]).circle(4.5).extrude(t))
+    solid = solid.cut(cq.Workplane("YZ", origin=(100, 0, 0)).center(30, 34).circle(5).extrude(10))
+    return solid.val()
+
+
+def _expected_qa_bracket() -> Expected:
+    k = 0.38  # mild steel, 3 mm
+    ba = bend_allowance(90.0, 1.0, 3.0, k)
+    return Expected(
+        name="qa_bracket", thickness_mm=3.0, k_factor=k, material=MATERIAL,
+        bends=[ExpectedBend(angle_deg=90.0, inner_radius_mm=1.0, direction="UP", length_mm=60.0)],
+        flat_dimensions_mm={"width": round(150 + ba, 3), "height": 60.0},
+        bend_lines_on_flat=[{"x_from_left_mm": round(100 + ba / 2, 3), "y0": 0.0, "y1": 60.0}],
+        notes="QA report of 28 Dec 2026, part A: one closed rectangle with three holes.",
+    )
+
+
 # ── Orchestration ─────────────────────────────────────────────────────────
 
 
@@ -471,6 +496,7 @@ _FIXTURES = [
      _expected_z_fold),
     ("u_channel",  lambda: _profile_to_solid(_build_u_channel_profile()),
      _expected_u_channel),
+    ("qa_bracket", _build_qa_bracket, _expected_qa_bracket),
 ]
 
 

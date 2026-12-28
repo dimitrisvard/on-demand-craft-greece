@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { LayoutTemplate, Save, Trash2, Loader2, Plus } from 'lucide-react';
 
 interface Template {

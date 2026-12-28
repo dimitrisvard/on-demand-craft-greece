@@ -15,33 +15,25 @@ import pytest
 
 
 def _make_l_bracket(flange1=50, flange2=30, width=40, thickness=2, radius=2):
-    """L-bracket: one 90° bend."""
+    """L-bracket: one 90° bend of a sheet (the profile used a degenerate arc until 28 Dec 2026 and could not be built)."""
     import cadquery as cq
 
-    result = (
+    t, r, m = thickness, radius, math.sqrt(0.5)
+    c = t + r  # both arcs turn around (c, c)
+    return (
         cq.Workplane("XY")
-        .box(flange1, width, thickness)
-        .faces(">Z").workplane()
-        .transformed(offset=(flange1 / 2 - thickness / 2, 0, 0))
-        .box(thickness, width, flange2)
-    )
-
-    # Simpler approach: create as a sheet metal part via extrude + fillet
-    # For testing, use a solid L-shape
-    result = (
-        cq.Workplane("XY")
-        .moveTo(0, 0)
+        .moveTo(c, 0)
         .lineTo(flange1, 0)
-        .lineTo(flange1, thickness)
-        .lineTo(thickness + radius, thickness)
-        .threePointArc((thickness, thickness + radius), (thickness, thickness + radius))
-        .lineTo(thickness, flange2)
+        .lineTo(flange1, t)
+        .lineTo(c, t)
+        .threePointArc((c - r * m, c - r * m), (t, c))
+        .lineTo(t, flange2)
         .lineTo(0, flange2)
+        .lineTo(0, c)
+        .threePointArc((c - c * m, c - c * m), (c, 0))
         .close()
         .extrude(width)
     )
-
-    return result
 
 
 def _make_u_channel(flange_top=30, flange_bottom=60, flange_side=25,
@@ -129,6 +121,11 @@ class TestBendCalculations:
         assert get_k_factor("mild_steel", 1.0) == 0.33
         assert get_k_factor("mild_steel", 3.0) == 0.38
         assert get_k_factor("mild_steel", 5.0) == 0.40
+        # Names as requests carry them find their family; anything unknown is steel.
+        assert get_k_factor("Aluminium 5754", 2.0) == get_k_factor("EN AW-6082", 2.0) == 0.33
+        assert get_k_factor("Stainless Steel 304", 2.0) == get_k_factor("1.4404", 2.0) == 0.35
+        assert get_k_factor("CuZn37", 2.0) == 0.35
+        assert get_k_factor("S235JR", 2.0) == get_k_factor("", 2.0) == 0.44
 
     def test_flat_length(self):
         from core.kfactor import compute_flat_length

@@ -27,7 +27,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { CONTACT } from '@/design/facts';
 import { keepSource } from '../../../workers/shared/src/business/replacement-part';
-import { canEditParts, partsWithoutPrices, portalErrorText, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
+import { canEditParts, keptValues, partsWithoutPrices, portalErrorText, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
 import {
   finishLabel, gradeLabel, materialLabel, processLabel, speedHint, speedLabel, toleranceLabel, type Translate,
 } from '@/components/quote-form/quoteOptions';
@@ -296,6 +296,8 @@ export default function PartConfigurationPage() {
         ].filter(Boolean).join('\n'),
         /* i18n-ignore-end */
         original_values: keepSource(updatedParts[idx], {
+          // What this page does not ask for stays with the part.
+          ...keptValues(updatedParts[idx]),
           process,
           processLabel: manufacturingProcessOptions.find(p => p.value === process)?.label || process,
           material: materialCategory,

@@ -100,11 +100,18 @@ export class TurnstileController {
     private readonly siteKey: string | null = turnstileSiteKey(),
     private readonly load: () => Promise<TurnstileApi | null> = loadTurnstile,
     private readonly waitMs: number = TOKEN_WAIT_MS,
+    /** 'interaction-only' shows the box only when it must be ticked; 'always' also shows that the check is running or done. */
+    private readonly appearance: 'always' | 'interaction-only' = 'interaction-only',
   ) {}
 
   /** False when the build has no site key: no widget, no script, no token. */
   get enabled(): boolean {
     return this.siteKey !== null;
+  }
+
+  /** True when there is no widget on the page: the script is still loading, was blocked, or could not render. */
+  get absent(): boolean {
+    return this.widgetId === null;
   }
 
   /** Sets the element the widget renders into (null detaches). */
@@ -138,7 +145,7 @@ export class TurnstileController {
           sitekey: this.siteKey,
           action: this.action,
           'refresh-expired': 'auto',
-          appearance: 'interaction-only',
+          appearance: this.appearance,
           callback: (token) => {
             this.errored = false;
             this.settle(token);

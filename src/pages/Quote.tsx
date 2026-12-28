@@ -1,4 +1,3 @@
-import { Toaster } from '@/components/ui/toaster';
 import SEOMeta from '../components/SEOMeta';
 import { staticPageTitle } from '../../middleware/titles';
 import MultiStepQuoteForm from '../components/quote-form/MultiStepQuoteForm';
@@ -47,7 +46,6 @@ const Quote = () => {
         </div>
       </section>
 
-      <Toaster />
     </main>
   );
 };

@@ -1,0 +1,50 @@
+{
+  "mh_q_check_tick": {
+    "en": "Please tick the box of the security check, then send your request. Everything you entered and your files are still here.",
+    "de": "Bitte setzen Sie das Häkchen bei der Sicherheitsprüfung und senden Sie dann Ihre Anfrage. Alle Eingaben und Ihre Dateien sind noch da.",
+    "fr": "Veuillez cocher la case du contrôle de sécurité, puis envoyer votre demande. Vos saisies et vos fichiers sont toujours là.",
+    "it": "Seleziona la casella del controllo di sicurezza, poi invia la richiesta. I dati inseriti e i file sono ancora qui.",
+    "es": "Marque la casilla de la comprobación de seguridad y envíe su solicitud. Todo lo que ha introducido y sus archivos siguen aquí.",
+    "pt": "Marque a caixa da verificação de segurança e envie o seu pedido. Tudo o que introduziu e os seus ficheiros continuam aqui.",
+    "nl": "Vink het vakje van de beveiligingscontrole aan en verstuur daarna uw aanvraag. Alles wat u hebt ingevuld en uw bestanden staan er nog.",
+    "pl": "Zaznacz pole kontroli bezpieczeństwa, a następnie wyślij zapytanie. Wprowadzone dane i pliki nadal tu są.",
+    "cs": "Zaškrtněte políčko bezpečnostní kontroly a poté poptávku odešlete. Vše, co jste zadali, i vaše soubory zde zůstaly.",
+    "hu": "Jelölje be a biztonsági ellenőrzés négyzetét, majd küldje el az ajánlatkérést. A megadott adatok és a fájlok megmaradtak.",
+    "sv": "Markera rutan för säkerhetskontrollen och skicka sedan din förfrågan. Allt du har fyllt i och dina filer finns kvar.",
+    "da": "Sæt kryds i feltet for sikkerhedstjekket, og send derefter din forespørgsel. Alt, hvad du har indtastet, og dine filer er her stadig.",
+    "nb": "Kryss av i boksen for sikkerhetskontrollen, og send deretter forespørselen. Alt du har fylt ut og filene dine er fortsatt her.",
+    "fi": "Rastita turvatarkistuksen ruutu ja lähetä sitten pyyntösi. Antamasi tiedot ja tiedostosi ovat yhä tallella."
+  },
+  "mh_q_check_blocked": {
+    "en": "The security check could not load, so nothing was sent. An ad blocker or a company network may be blocking challenges.cloudflare.com: please allow it and send again, or e-mail your files to info@micronshub.eu. Everything you entered is still here.",
+    "de": "Die Sicherheitsprüfung konnte nicht geladen werden, es wurde nichts gesendet. Möglicherweise blockiert ein Werbeblocker oder Ihr Firmennetz challenges.cloudflare.com: Bitte lassen Sie die Adresse zu und senden Sie erneut, oder schicken Sie Ihre Dateien an info@micronshub.eu. Alle Eingaben sind noch da.",
+    "fr": "Le contrôle de sécurité n’a pas pu se charger, rien n’a été envoyé. Un bloqueur de publicité ou le réseau de votre entreprise bloque peut-être challenges.cloudflare.com : autorisez cette adresse et renvoyez, ou envoyez vos fichiers à info@micronshub.eu. Vos saisies sont toujours là.",
+    "it": "Il controllo di sicurezza non si è caricato e non è stato inviato nulla. Un blocco pubblicità o la rete aziendale potrebbe bloccare challenges.cloudflare.com: consenti l’indirizzo e invia di nuovo, oppure manda i file a info@micronshub.eu. I dati inseriti sono ancora qui.",
+    "es": "La comprobación de seguridad no se ha podido cargar y no se ha enviado nada. Puede que un bloqueador de anuncios o la red de su empresa bloquee challenges.cloudflare.com: permítalo y envíe de nuevo, o mande sus archivos a info@micronshub.eu. Todo lo que ha introducido sigue aquí.",
+    "pt": "Não foi possível carregar a verificação de segurança e nada foi enviado. Um bloqueador de anúncios ou a rede da empresa pode estar a bloquear challenges.cloudflare.com: autorize o endereço e envie de novo, ou mande os ficheiros para info@micronshub.eu. Tudo o que introduziu continua aqui.",
+    "nl": "De beveiligingscontrole kon niet laden en er is niets verstuurd. Mogelijk blokkeert een adblocker of uw bedrijfsnetwerk challenges.cloudflare.com: sta dit adres toe en verstuur opnieuw, of mail uw bestanden naar info@micronshub.eu. Alles wat u hebt ingevuld staat er nog.",
+    "pl": "Nie udało się załadować kontroli bezpieczeństwa i nic nie zostało wysłane. Bloker reklam lub sieć firmowa może blokować challenges.cloudflare.com: zezwól na ten adres i wyślij ponownie albo prześlij pliki na info@micronshub.eu. Wprowadzone dane nadal tu są.",
+    "cs": "Bezpečnostní kontrolu se nepodařilo načíst a nic nebylo odesláno. Adresu challenges.cloudflare.com možná blokuje blokátor reklam nebo firemní síť: povolte ji a odešlete znovu, nebo pošlete soubory na info@micronshub.eu. Vše, co jste zadali, zde zůstalo.",
+    "hu": "A biztonsági ellenőrzés nem töltődött be, ezért semmit sem küldtünk el. Lehet, hogy egy hirdetésblokkoló vagy a céges hálózat tiltja a challenges.cloudflare.com címet: engedélyezze, és küldje el újra, vagy küldje el a fájlokat az info@micronshub.eu címre. A megadott adatok megmaradtak.",
+    "sv": "Säkerhetskontrollen kunde inte laddas och inget har skickats. En annonsblockerare eller företagets nätverk kan blockera challenges.cloudflare.com: tillåt adressen och skicka igen, eller mejla dina filer till info@micronshub.eu. Allt du har fyllt i finns kvar.",
+    "da": "Sikkerhedstjekket kunne ikke indlæses, og intet er sendt. En annonceblokering eller firmaets netværk blokerer måske challenges.cloudflare.com: tillad adressen, og send igen, eller send dine filer til info@micronshub.eu. Alt, hvad du har indtastet, er her stadig.",
+    "nb": "Sikkerhetskontrollen kunne ikke lastes, og ingenting er sendt. En annonseblokkering eller bedriftsnettverket kan blokkere challenges.cloudflare.com: tillat adressen og send på nytt, eller send filene til info@micronshub.eu. Alt du har fylt ut er fortsatt her.",
+    "fi": "Turvatarkistusta ei voitu ladata, eikä mitään lähetetty. Mainosten esto tai yrityksen verkko saattaa estää osoitteen challenges.cloudflare.com: salli se ja lähetä uudelleen, tai lähetä tiedostot osoitteeseen info@micronshub.eu. Antamasi tiedot ovat yhä tallella."
+  },
+  "mh_q_check_refused": {
+    "en": "The security check did not pass, so nothing was sent. Please complete the new check and send again, or e-mail your files to info@micronshub.eu. Everything you entered is still here.",
+    "de": "Die Sicherheitsprüfung wurde nicht bestanden, es wurde nichts gesendet. Bitte schließen Sie die neue Prüfung ab und senden Sie erneut, oder schicken Sie Ihre Dateien an info@micronshub.eu. Alle Eingaben sind noch da.",
+    "fr": "Le contrôle de sécurité a échoué, rien n’a été envoyé. Veuillez effectuer le nouveau contrôle et renvoyer, ou envoyez vos fichiers à info@micronshub.eu. Vos saisies sont toujours là.",
+    "it": "Il controllo di sicurezza non è riuscito e non è stato inviato nulla. Completa il nuovo controllo e invia di nuovo, oppure manda i file a info@micronshub.eu. I dati inseriti sono ancora qui.",
+    "es": "La comprobación de seguridad ha fallado y no se ha enviado nada. Complete la nueva comprobación y envíe de nuevo, o mande sus archivos a info@micronshub.eu. Todo lo que ha introducido sigue aquí.",
+    "pt": "A verificação de segurança falhou e nada foi enviado. Conclua a nova verificação e envie de novo, ou mande os ficheiros para info@micronshub.eu. Tudo o que introduziu continua aqui.",
+    "nl": "De beveiligingscontrole is mislukt en er is niets verstuurd. Rond de nieuwe controle af en verstuur opnieuw, of mail uw bestanden naar info@micronshub.eu. Alles wat u hebt ingevuld staat er nog.",
+    "pl": "Kontrola bezpieczeństwa nie powiodła się i nic nie zostało wysłane. Wykonaj nową kontrolę i wyślij ponownie albo prześlij pliki na info@micronshub.eu. Wprowadzone dane nadal tu są.",
+    "cs": "Bezpečnostní kontrola se nezdařila a nic nebylo odesláno. Dokončete novou kontrolu a odešlete znovu, nebo pošlete soubory na info@micronshub.eu. Vše, co jste zadali, zde zůstalo.",
+    "hu": "A biztonsági ellenőrzés nem sikerült, ezért semmit sem küldtünk el. Végezze el az új ellenőrzést, és küldje el újra, vagy küldje el a fájlokat az info@micronshub.eu címre. A megadott adatok megmaradtak.",
+    "sv": "Säkerhetskontrollen misslyckades och inget har skickats. Slutför den nya kontrollen och skicka igen, eller mejla dina filer till info@micronshub.eu. Allt du har fyllt i finns kvar.",
+    "da": "Sikkerhedstjekket mislykkedes, og intet er sendt. Gennemfør det nye tjek, og send igen, eller send dine filer til info@micronshub.eu. Alt, hvad du har indtastet, er her stadig.",
+    "nb": "Sikkerhetskontrollen mislyktes, og ingenting er sendt. Fullfør den nye kontrollen og send på nytt, eller send filene til info@micronshub.eu. Alt du har fylt ut er fortsatt her.",
+    "fi": "Turvatarkistus epäonnistui, eikä mitään lähetetty. Tee uusi tarkistus ja lähetä uudelleen, tai lähetä tiedostot osoitteeseen info@micronshub.eu. Antamasi tiedot ovat yhä tallella."
+  }
+}

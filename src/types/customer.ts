@@ -88,6 +88,11 @@ export type Order = {
   status: OrderStatus;
   production_status?: 'pending' | 'in_production' | 'ready' | 'completed';
   total_amount: number;
+  /** What the customer pays, from 28 Dec 2026 (components/dashboard/orders/orderAmounts.tsx); null on older orders. */
+  sale_net?: number | null;
+  sale_vat_rule?: string | null;
+  sale_vat_rate?: number | null;
+  sale_vat_amount?: number | null;
   currency: string;
   created_at: string;
   title: string;

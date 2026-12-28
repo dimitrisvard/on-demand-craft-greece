@@ -23,6 +23,28 @@ import {
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+/** Sends one mail. The Resend client answers `{ error }` instead of throwing: a mail it did not accept throws here, so that
+ *  no caller reports a mail that was never sent (QA report of 28 Dec 2026, P0-2). */
+async function sendMail(mail) {
+  const result = await resend.emails.send(mail);
+  if (result?.error) throw new Error(`The mail provider did not accept the message: ${result.error.message || result.error.name || 'no reason given'}`);
+  return result;
+}
+
+/** The copy for the visitor. The message itself has arrived at Microns Hub by then, so a refused copy (a mistyped address, say)
+ *  is logged and does not make the visitor send everything again. */
+async function sendCopy(mail) {
+  try {
+    return await sendMail(mail);
+  } catch (error) {
+    console.error('Confirmation mail not sent:', error.message);
+    return {};
+  }
+}
+
+/** Largest PDF of a quote mail, as sent (base64 is a third larger than the file). */
+const PDF_MAX_BYTES = 5 * 1024 * 1024;
+
 function setCors(res) {
   res.setHeader('Access-Control-Allow-Credentials', true);
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -111,7 +133,7 @@ async function handleContact(req, res) {
     return res.status(400).json({ error: 'Missing required fields: name, email, and message are required' });
   }
 
-  const companyEmail = await resend.emails.send({
+  const companyEmail = await sendMail({
     from: 'MicronsHub Contact Form <info@micronshub.eu>',
     to: ['info@micronshub.eu'],
     subject: `New Contact Form Submission: ${subject || 'General Inquiry'}`,
@@ -140,7 +162,7 @@ async function handleContact(req, res) {
   });
 
   const reply = contactReply(customerLanguage(req.body.language), name, message);
-  const customerEmail = await resend.emails.send({
+  const customerEmail = await sendCopy({
     from: 'MicronsHub <info@micronshub.eu>',
     to: [email],
     subject: reply.subject,
@@ -167,7 +189,7 @@ async function handleEmail(req, res) {
 
   const isRfqSubmission = rfqNumber && companyName;
 
-  const companyEmail = await resend.emails.send({
+  const companyEmail = await sendMail({
     from: 'MicronsHub Contact Form <info@micronshub.eu>',
     to: ['info@micronshub.eu', 'dimitrisvard@hotmail.com'],
     subject: isRfqSubmission ? `🚨 New RFQ Request - ${rfqNumber}` : `New Contact Form Submission: ${subject || 'General Inquiry'}`,
@@ -218,7 +240,7 @@ async function handleEmail(req, res) {
 
   const lang = customerLanguage(req.body.language);
   const reply = isRfqSubmission ? rfqConfirmation(lang, name, rfqNumber) : contactReply(lang, name, message);
-  const customerEmail = await resend.emails.send({
+  const customerEmail = await sendCopy({
     from: 'MicronsHub <info@micronshub.eu>',
     to: [email],
     subject: reply.subject,
@@ -242,14 +264,14 @@ async function handleRfq(req, res) {
   }
 
   const confirmation = rfqConfirmation(customerLanguage(req.body.language), customerName, rfqNumber);
-  const confirmationEmail = await resend.emails.send({
+  const confirmationEmail = await sendCopy({
     from: 'MicronsHub <info@micronshub.eu>',
     to: [customerEmail],
     subject: confirmation.subject,
     html: confirmation.html,
   });
 
-  const notificationEmail = await resend.emails.send({
+  const notificationEmail = await sendMail({
     from: 'MicronsHub System <info@micronshub.eu>',
     to: ['dimitrisvard@hotmail.com', 'info@micronshub.eu'],
     subject: `🚨 New Quote Request Received - ${rfqNumber}`,
@@ -299,6 +321,12 @@ async function handleRfqPdf(req, res) {
   }
 
   const pdfBuffer = Buffer.from(pdfBase64, 'base64');
+  if (pdfBuffer.length > PDF_MAX_BYTES) {
+    return res.status(413).json({ error: `The PDF is too large to send by e-mail (${Math.round(pdfBuffer.length / 1048576)} MB, at most 5 MB).`, success: false });
+  }
+  if (pdfBuffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
+    return res.status(400).json({ error: 'The attachment is not a PDF.', success: false });
+  }
 
   const lang = requestLanguage({ language: req.body.language, country: req.body.country });
   // This staff-only action is not HTML-escaped by the site gate (unlike the public ones): escape the values here.
@@ -307,7 +335,7 @@ async function handleRfqPdf(req, res) {
   const safeNumber = escText(rfqNumber);
   const q = (key, vars) => ct(lang, 'quote_sent', key, vars);
   const vars = { number: safeNumber };
-  const emailResult = await resend.emails.send({
+  const emailResult = await sendMail({
     from: 'MicronsHub Quotations <info@micronshub.eu>',
     to: [customerEmail],
     subject: fillTemplate(customerTemplate(lang, 'quote_sent', 'subject'), { number: rfqNumber }),
@@ -369,14 +397,14 @@ export default async function handler(req, res) {
 
     switch (action) {
       case 'contact':
-        return handleContact(req, res);
+        return await handleContact(req, res);
       case 'rfq':
-        return handleRfq(req, res);
+        return await handleRfq(req, res);
       case 'rfq-pdf':
-        return handleRfqPdf(req, res);
+        return await handleRfqPdf(req, res);
       case 'email':
       default:
-        return handleEmail(req, res);
+        return await handleEmail(req, res);
     }
   } catch (error) {
     console.error('Email handler error:', error);

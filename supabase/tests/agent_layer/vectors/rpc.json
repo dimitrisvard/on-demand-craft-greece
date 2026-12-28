@@ -15,17 +15,17 @@
       { "id": "c0000000-0000-4000-8000-000000000001", "email": "cust@example.test", "company_name": "Cust GmbH", "user_id": "22222222-2222-4222-8222-222222222222", "status": "active" } ] },
     { "table": "rfqs", "rows": [
       { "id": "a0000000-0000-4000-8000-000000000001", "company_name": "Cust GmbH", "customer_id": "c0000000-0000-4000-8000-000000000001",
-        "rfq_number": "RFQ-01102026-1", "shipping_cost": 20, "currency": "EUR",
+        "rfq_number": "RFQ-01102026-1", "country": "Greece", "shipping_cost": 20, "currency": "EUR",
         "parts_details": [
           { "product_name": "Part 1 RFQ-01102026-1-1", "description": "Bracket, S235, 2 mm", "quantity": 10, "unit_price": 12.5, "total_price": 125 },
           { "product_name": "Part 2 RFQ-01102026-1-2", "description": "Cover, AlMg3, 3 mm", "quantity": 4, "unit_price": 11.375, "total_price": 45.5 } ] },
       { "id": "a0000000-0000-4000-8000-000000000002", "company_name": "Cust GmbH", "customer_id": "c0000000-0000-4000-8000-000000000001",
-        "rfq_number": "RFQ-01102026-2", "shipping_cost": null, "currency": null,
+        "rfq_number": "RFQ-01102026-2", "country": "Greece", "shipping_cost": null, "currency": null,
         "parts_details": [
           { "description": "no name, no numbers" },
           { "product_name": null, "description": null, "quantity": null, "unit_price": null, "total_price": null },
           { "product_name": "Part 3", "quantity": 2, "unit_price": "", "total_price": 7 } ] },
-      { "id": "a0000000-0000-4000-8000-000000000003", "company_name": "Other AE", "rfq_number": "RFQ-01102026-3", "shipping_cost": 15.5,
+      { "id": "a0000000-0000-4000-8000-000000000003", "company_name": "Other AE", "rfq_number": "RFQ-01102026-3", "country": "Greece", "shipping_cost": 15.5,
         "currency": "GBP", "parts_details": [], "tenant_id": "$T2" } ] },
     { "table": "quote_workflows", "rows": [
       { "id": "a2000000-0000-4000-8000-000000000001", "rfq_id": "a0000000-0000-4000-8000-000000000001", "workflow_instance_id": "quote-a0000000-0000-4000-8000-000000000001-v1", "status": "sent" },

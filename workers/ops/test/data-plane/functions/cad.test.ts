@@ -3,6 +3,7 @@
 // analysed inline; STEP unfolded through the CAD compat path; a drawing PDF with the live `analysis` keys.
 
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { PDFDocument } from 'pdf-lib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { OpsCall } from '../../../../shared/src/http/rpc';
@@ -16,6 +17,7 @@ import {
   partInfoOf,
   type CadFnDeps,
   type CompatCall,
+  UNCHECKED_PATTERN,
 } from '../../../src/data-plane/functions/cad';
 import { parseSTL } from '../../../src/cad/inline/stl-parser';
 import { RecordingLogger, assertNoSecretsLogged } from '../../helpers/recorders';
@@ -98,6 +100,7 @@ const UNFOLD_ANSWER = {
   },
   analysis: { dimensions: { x: 60, y: 120, z: 62 } },
   dxf_base64: 'AAAA',
+  validation: { ok: true, problems: [] as string[] },
 };
 
 beforeEach(() => {
@@ -127,6 +130,20 @@ async function pdfBytes(res: Response): Promise<{ bytes: Uint8Array; body: Recor
   const body = (await res.json()) as Record<string, unknown>;
   const bytes = Uint8Array.from(atob(String(body.pdf_base64)), (c) => c.charCodeAt(0));
   return { bytes, body };
+}
+
+/** The drawing operators of a PDF (its texts are glyph numbers of an embedded font, so they are not searched). */
+function drawing(bytes: Uint8Array): string {
+  const raw = Buffer.from(bytes);
+  let out = '';
+  for (let at = raw.indexOf('\nstream\n'); at >= 0; at = raw.indexOf('\nstream\n', at + 8)) {
+    try {
+      out += Buffer.from(inflateSync(raw.subarray(at + 8, raw.indexOf('endstream', at)))).toString('latin1');
+    } catch {
+      // not a compressed stream
+    }
+  }
+  return out;
 }
 
 describe('generate-manufacturing-pdf', () => {
@@ -236,6 +253,38 @@ describe('extract-flat-pattern', () => {
     const body = (await res.json()) as Record<string, unknown>;
     expect(body).toMatchObject({ status: 'completed', source: 'cadquery', file_name: 'bracket.step', order_id: 'o-2', unfold_method: 'occ_direct', dxf_base64: 'AAAA' });
     expect(downloads).toHaveLength(0);
+  });
+
+  it('STEP: material goes to the service; a model thinner than the entry is named', async () => {
+    const c = compat(() => Response.json(UNFOLD_ANSWER));
+    const res = await flat({ file_url: `${FILES}/cad/bracket-sheet.step`, file_name: 'bracket.step', part_info: { material: 'Aluminium 5754', thickness: '3' } }, staffCaller(), { compat: c.fn });
+    expect(c.calls[0].body.part_info).toEqual({ material: 'Aluminium 5754', thickness: 0 });
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body.warnings).toEqual(['The model is 2 mm thick, but 3 mm was entered.']);
+    expect(body.dxf_base64).toBe('AAAA');
+  });
+
+  it('STEP: no DXF for a pattern that failed the check, nor for one that was never checked', async () => {
+    const step = { file_url: `${FILES}/cad/bracket-sheet.step`, file_name: 'bracket.step' };
+    const failed = { ...UNFOLD_ANSWER, validation: { ok: false, problems: ['The outer contour crosses itself.'] } };
+    const { validation: _none, ...unchecked } = UNFOLD_ANSWER;
+    for (const [answer, reason] of [[failed, 'The outer contour crosses itself.'], [unchecked, UNCHECKED_PATTERN]] as const) {
+      const body = (await (await flat(step, staffCaller(), { compat: compat(() => Response.json(answer)).fn })).json()) as Record<string, unknown>;
+      expect(body.status).toBe('completed');
+      expect(body).not.toHaveProperty('dxf_base64');
+      expect(body.validation).toEqual({ ok: false, problems: [reason] });
+    }
+  });
+
+  it('STEP: the PDF of an unchecked pattern is stamped as a preview', async () => {
+    const step = { file_url: `${FILES}/cad/block-cnc.step`, file_name: 'block-cnc.step' };
+    const { validation: _none, ...unchecked } = UNFOLD_ANSWER;
+    const drawn = async (answer: unknown) => drawing((await pdfBytes(await pdf(step, staffCaller(), { compat: compat(() => Response.json(answer)).fn }))).bytes);
+    const stamp = /0\.75 0\.22 0\.17 rg/; // the red box behind PREVIEW ONLY, NOT FOR PRODUCTION
+    expect(await drawn(unchecked)).toMatch(stamp);
+    const checked = await drawn(UNFOLD_ANSWER);
+    expect(checked).toContain(' rg');
+    expect(checked).not.toMatch(stamp);
   });
 
   it('STEP: an unavailable unfold answers 422 unavailable with the reason (also through the real compat path)', async () => {

@@ -14,6 +14,11 @@ server; `manifest` re-run over the same bodies on 2026-10-09 when the drawing da
 five `unfold-pdf` hashes changed). The patched service (key middleware and wall clock) reproduces it for all 25
 captures on later days (`tests/test_p5_service.py`, `cad_parity.py check`).
 
-At the parity gate the owner replaces it with the manifest of the VPS capture (`workers/cad/README.md`, Parity),
+**28 Dec 2026:** captured again on purpose, the same way. The flat pattern now comes from `core/skin_unfold.py` and is
+checked before a DXF leaves the service (QA report of 28 Dec 2026, P1-1), so the answers differ from the VPS image by
+design: `u_channel` and `z_fold` have their full width for the first time, and `z_fold.step` itself was corrected.
+A comparison with the old VPS image is therefore expected to differ from this date on.
+
+Before that date: at the parity gate the owner replaces it with the manifest of the VPS capture (`workers/cad/README.md`, Parity),
 together with the raw VPS bodies when they are kept for review. The raw bodies are synthetic parts and carry no
 customer data.

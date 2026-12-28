@@ -46,6 +46,7 @@ stay English (owner): only the document that goes to the customer is translated.
   (MENGE, MNOŽSTVÍ, EINZELPREIS, YKSIKKÖHINTA ...); DESCRIPTION gives the room back. English widths are unchanged.
   `DEFAULT_CONDITIONS` stays English for the cover e-mail prompt (the model writes in the customer's language).
   `TERMS_URL` and `DEFAULT_FOOTER_NOTES` exports were removed (no other user).
+- **Since 28 December 2026** the offer PDF is made on the server (`workers/ops/src/pdf/quote-pdf.ts`, data from `src/utils/offerPdf.ts`); `offerPdfHtml.ts`, html2canvas and jsPDF are gone.
 - **Dashboard PDF**: template moved to `src/utils/offerPdfHtml.ts` (testable), every text from the catalogue, every
   value HTML-escaped (customer names, part names, descriptions and notes went into `innerHTML` unescaped before). It
   now also prints the footer notes and the terms line (the old template built them but never printed them).

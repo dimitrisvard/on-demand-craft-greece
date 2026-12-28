@@ -26,8 +26,8 @@ import { useSiteFlag } from '@/lib/siteFlags';
 import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs } from '../../../workers/shared/src/business/quality-docs';
 import { TARGET_PRICE_FLAG, typedTarget } from '../../../workers/shared/src/business/target-price';
 import { TURNSTILE_HEADER } from '@/utils/turnstile';
-import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
-import { trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
+import SecurityCheck, { SecurityCheckError, type SecurityCheckHandle } from '@/components/security/SecurityCheck';
+import { isStaffRole, trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import NdaBox, { type NdaParty } from './NdaBox';
 import { acceptedNda } from './ndaVisit';
@@ -35,7 +35,9 @@ import { checkedDrawing, checkTokenFor, dropCheckedDrawing, offerDrawingAgain } 
 import { addinPairFor, addinVisit, dropAddin, offerAddinAgain } from './addinVisit';
 import { QuoteSummary } from './QuoteSummary';
 import { buildSchemas, errorsFromYup, type StepKey } from './validation';
-import { fieldId, serializeDraft, parseDraft, draftHasContent, type Translate } from './quoteOptions';
+import { fieldId, serializeDraft, parseDraft, draftHasContent, processLabel as shownProcess, materialLabel as shownMaterial, gradeLabel as shownGrade, type Translate } from './quoteOptions';
+import { formCountry } from './countries';
+import { materialText } from '../../../workers/shared/src/business/part-text';
 
 // Values of a calculator in the address (roadmap WP 7.6); nothing is loaded without them.
 const CalculatorPrefill = lazy(() => import('./CalculatorPrefill'));
@@ -134,6 +136,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const [submitted, setSubmitted] = useState<{ rfqId: string; rfqNumber: string; partCount: number } | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
+  const isStaff = isStaffRole(user?.role);
   const navigate = useNavigate();
   const { getLocalizedPath, currentLanguage } = useLanguage();
   const noAccount = useSiteFlag('quote.no_account');
@@ -143,7 +146,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const offeredDocs = docsFlag.on ? confirmedDocs(docsFlag.value) : [];
   const askTarget = useSiteFlag(TARGET_PRICE_FLAG).on && !isOrder;
   const checkVisitor = useSiteFlag('quote.turnstile_enforce').on && !user;
-  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
+  const securityRef = useRef<SecurityCheckHandle>(null);
 
   // Pre-fill company info from customer profile when skipping company step
   useEffect(() => {
@@ -165,7 +168,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
               street: data.address || 'N/A',
               city: data.city || 'N/A',
               zipCode: data.zip_code || '00000',
-              country: data.country || 'GR',
+              country: formCountry(data.country),
             },
             contact: {
               firstName: data.first_name || user.user_metadata?.first_name || 'Customer',
@@ -181,7 +184,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
           setPrefillValues({
             companyName: user.email || 'Customer',
             vatId: 'N/A',
-            address: { street: 'N/A', city: 'N/A', zipCode: '00000', country: 'GR' },
+            address: { street: 'N/A', city: 'N/A', zipCode: '00000', country: '' },
             contact: {
               firstName: user.user_metadata?.first_name || 'Customer',
               lastName: user.user_metadata?.last_name || '',
@@ -196,7 +199,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
         setPrefillValues({
           companyName: user.email || 'Customer',
           vatId: 'N/A',
-          address: { street: 'N/A', city: 'N/A', zipCode: '00000', country: 'GR' },
+          address: { street: 'N/A', city: 'N/A', zipCode: '00000', country: '' },
           contact: {
             firstName: user.user_metadata?.first_name || 'Customer',
             lastName: user.user_metadata?.last_name || '',
@@ -211,7 +214,9 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     loadProfile();
   }, [skipCompanyStep, user]);
 
-  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep, emailOnly: noAccount.on, ...(askTarget ? { targetLang: i18n.language || 'en' } : {}) }), [tr, skipCompanyStep, noAccount.on, askTarget, i18n.language]);
+  // A signed-in customer is asked for the country only when the profile holds none of the form's countries.
+  const askCountry = skipCompanyStep && prefillValues !== null && !prefillValues.address?.country;
+  const schemas = useMemo(() => buildSchemas(tr, { skipContact: skipCompanyStep, askCountry, emailOnly: noAccount.on, ...(askTarget ? { targetLang: i18n.language || 'en' } : {}) }), [tr, skipCompanyStep, askCountry, noAccount.on, askTarget, i18n.language]);
   const stepKeys: StepKey[] = ['parts', 'contact', 'review'];
   const stepTitles: Record<StepKey, string> = {
     parts: t('mh_quote_stepper_parts', 'Parts'),
@@ -392,7 +397,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
           product_name: `Part ${index + 1}`,
           dimensions: (part as any)._dimensions || undefined,
           description: `Process: ${processLabel}
-Material: ${materialLabel}${materialSubtypeLabel ? ` (${materialSubtypeLabel})` : ''}
+Material: ${materialText(materialLabel, materialSubtypeLabel, part.materialSubtype)}
 ${surfaceRoughnessLabel ? `Surface Roughness: ${surfaceRoughnessLabel}` : ''}
 ${surfaceTreatmentLabel ? `Surface Treatment: ${surfaceTreatmentLabel}` : ''}
 ${toleranceLabel ? `Tolerance: ${toleranceLabel}` : ''}
@@ -427,6 +432,12 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
             files: (part.files || []).map((f: File) => f.name),
             // Page language, stored with the request so later customer e-mails use it (rfqs has no language column).
             language: currentLanguage,
+            // Process and material as the visitor read them, for the confirmation in the same language.
+            shown: {
+              language: currentLanguage,
+              process: part.process ? shownProcess(tr, part.process) : '',
+              material: part.material ? materialText(shownMaterial(tr, part.material), part.materialSubtype ? shownGrade(tr, part.material, part.materialSubtype) : '', part.materialSubtype) : '',
+            },
           }
         };
       });
@@ -476,7 +487,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         const call = (supabase as any).rpc('create_public_rfq', { p_payload: payload });
         return token ? call.setHeader(TURNSTILE_HEADER, token) : call;
       };
-      const newToken = async () => (checkVisitor ? (await turnstileRef.current?.getToken()) ?? null : null);
+      const newToken = async () => (checkVisitor ? (await securityRef.current?.getToken()) ?? null : null);
       const token = await newToken();
       let { data: rpcResult, error: rfqError } = await send(token);
       // A refused check stored nothing: once more with a fresh token.
@@ -517,9 +528,11 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           ]);
         if (orderError) throw orderError;
       }
-      trackQuoteRequest({ value: 0, currency: 'EUR', partCount: values.parts.length, industry: 'general' });
-      trackFormSubmission('quote_request_form', true);
-      trackQuoteFormSubmitSuccess({ part_count: values.parts.length });
+      // The team's own test requests are not conversions.
+      if (!isStaff) {
+        trackQuoteRequest({ value: 0, currency: 'EUR', partCount: values.parts.length, industry: 'general' });
+        trackQuoteFormSubmitSuccess({ part_count: values.parts.length, transaction_id: rfqNumber });
+      }
 
       // The request exists and the team has been notified by the server. Now the files: each one is uploaded with
       // visible progress; a failure stays on screen with a retry until it is stored or the visitor goes on without it.
@@ -553,8 +566,11 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
 
       if (error instanceof Yup.ValidationError) {
         showErrors(error, { setErrors, setTouched });
+      } else if (error instanceof SecurityCheckError) {
+        // Nothing was sent: the sentence next to the box says what to do. The values and the files stay in the form.
       } else {
         const status = (error as { code?: string; status?: number })?.code;
+        if (status === 'PT403') securityRef.current?.refused();
         toast({
           title: t('quote_form_submit_error_title', 'Your request was not sent'),
           description: status === 'PGRST429'
@@ -566,7 +582,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         });
       }
     } finally {
-      turnstileRef.current?.reset();
+      securityRef.current?.reset();
       setSubmitting(false);
     }
   };
@@ -603,8 +619,8 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
   const renderStep = (formikProps: FormikProps<FormValues>) => {
     switch (stepKey) {
       case 'parts': return <StepPartDetails formikProps={formikProps} underUpload={<NdaBox prefill={ndaPrefill(formikProps.values)} onAccepted={(p) => fillFromNda(formikProps, p)} />} />;
-      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} emailOnly={noAccount.on} offeredDocs={offeredDocs} askTarget={askTarget} />;
-      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} marketingBox={marketingBox} offeredDocs={offeredDocs} askTarget={askTarget} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
+      case 'contact': return <StepContactDelivery formikProps={formikProps} skipContact={skipCompanyStep} askCountry={askCountry} emailOnly={noAccount.on} offeredDocs={offeredDocs} askTarget={askTarget} />;
+      default: return <StepReviewSubmit formikProps={formikProps} skipContact={skipCompanyStep} askCountry={askCountry} marketingBox={marketingBox} offeredDocs={offeredDocs} askTarget={askTarget} goToStep={(s) => goTo(s === 'parts' ? 0 : 1)} />;
     }
   };
 
@@ -686,7 +702,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
               <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
                 <div className="-mx-5 flex min-w-0 flex-col gap-6 border-y border-mh-rule bg-white px-5 py-6 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6 md:p-8">
                   {renderStep(formikProps)}
-                  {isLast && checkVisitor && <TurnstileWidget ref={turnstileRef} action="quote" />}
+                  {isLast && checkVisitor && <SecurityCheck ref={securityRef} action="quote" />}
                   {currentStep > 0 && (
                     <div className="flex flex-wrap items-center gap-3 border-t border-mh-rule pt-6">
                       <button type="button" onClick={handleBack} className="mh-btn mh-btn-outline">

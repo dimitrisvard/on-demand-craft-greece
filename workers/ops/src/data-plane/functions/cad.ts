@@ -25,8 +25,14 @@
 //              (D7-16). Without a configured Container, extract-flat-pattern answers 422 'unavailable' and the PDF is
 //              the 'basic' drawing with unfold_debug set.
 //
-// extract-flat-pattern {file_url, file_name, order_id?, rfq_id?}
-//   STEP -> 200 {status: 'completed', source: 'sheet-metal-service', file_name, order_id, rfq_id, ...service answer}
+//   7 Check    a flat pattern is offered for cutting only when the service has checked it (answer field
+//              validation.ok, sheet-metal-service/core/flat_check.py). Otherwise the DXF is withheld and the drawing is
+//              marked as a preview; an image from before the check sends no validation and counts as unchecked
+//              (reviewUnfold; QA report of 28 Dec 2026, P1-1).
+//
+// extract-flat-pattern {file_url, file_name, order_id?, rfq_id?, part_info? {material, thickness}}
+//   STEP -> 200 {status: 'completed', source: 'sheet-metal-service', file_name, order_id, rfq_id, ...service answer,
+//           validation {ok, problems}, warnings}
 //           or 422 {status: 'unavailable', error, detail, file_name, order_id, rfq_id}
 //   STL  -> 200 {status: 'completed', source: 'mesh_analysis', file_name, order_id, rfq_id, flat_pattern, analysis}
 //           (the edge function's mesh analysis: bends are edges between faces at 15-160 degrees longer than 5 % of the
@@ -277,6 +283,24 @@ async function unfoldStep(fc: FnContext, deps: CadFnDeps, body: Record<string, u
   return { ok: false, status: answer.status, error: `Unfold service returned HTTP ${answer.status}`, detail: detail || undefined };
 }
 
+// ----- Is the pattern fit to cut? (step 7) -----
+
+export const UNCHECKED_PATTERN = 'The installed version of the unfold service does not check its patterns, and it can draw them wrong.';
+
+/** The verdict of the service on its own pattern, plus a warning when the model is not as thick as the entry. */
+export function reviewUnfold(data: Record<string, unknown>, enteredThickness?: number): { ok: boolean; problems: string[]; warnings: string[] } {
+  const v = data.validation as { ok?: unknown; problems?: unknown } | undefined;
+  const checked = typeof v === 'object' && v !== null && typeof v.ok === 'boolean';
+  const problems = checked ? (Array.isArray(v.problems) ? v.problems.filter((p): p is string => typeof p === 'string') : []) : [UNCHECKED_PATTERN];
+  const warnings = (Array.isArray(data.warnings) ? data.warnings : []).filter((w): w is string => typeof w === 'string');
+  const measured = num(data.thickness_mm);
+  if (enteredThickness && measured > 0 && Math.abs(measured - enteredThickness) > Math.max(0.05, enteredThickness * 0.03)) {
+    const text = `The model is ${parseFloat(measured.toFixed(2))} mm thick, but ${enteredThickness} mm was entered.`;
+    if (!warnings.some((w) => w.startsWith('The model is '))) warnings.unshift(text);
+  }
+  return { ok: checked && v.ok === true, problems, warnings };
+}
+
 // ----- STL flat pattern (the edge function's mesh analysis) -----
 
 interface StlBend {
@@ -482,10 +506,14 @@ export async function handleExtractFlatPattern(request: Request, fc: FnContext, 
     const kind = inputKind(fileName);
 
     if (kind === 'step') {
-      const unfolded = await unfoldStep(fc, deps, { file_url: fileUrl, file_name: fileName });
+      const info = partInfoOf(body.part_info, fileName);
+      const unfolded = await unfoldStep(fc, deps, { file_url: fileUrl, file_name: fileName, ...(info.material ? { part_info: { material: info.material, thickness: 0 } } : {}) });
       if (unfolded.ok) {
-        log('fn cad flat pattern', { kind, status: 200 });
-        return json(200, { status: 'completed', source: 'sheet-metal-service', file_name: fileName, order_id: orderId, rfq_id: rfqId, ...unfolded.data });
+        const { ok, problems, warnings } = reviewUnfold(unfolded.data, parseFloat(info.thickness ?? '') || 0);
+        log('fn cad flat pattern', { kind, status: 200, fit_to_cut: ok });
+        const answer: Record<string, unknown> = { status: 'completed', source: 'sheet-metal-service', file_name: fileName, order_id: orderId, rfq_id: rfqId, ...unfolded.data, validation: { ok, problems }, warnings };
+        if (!ok) delete answer.dxf_base64;
+        return json(200, answer);
       }
       log('fn cad flat pattern unavailable', { kind, upstream: unfolded.status });
       return json(422, { status: 'unavailable', error: unfolded.error, detail: unfolded.detail, file_name: fileName, order_id: orderId, rfq_id: rfqId });
@@ -580,7 +608,9 @@ export async function handleGenerateManufacturingPdf(request: Request, fc: FnCon
         part_info: { material: info.material || 'Steel', thickness: info.thickness ? parseFloat(info.thickness) || 0 : 0 },
       });
       unfold = unfolded.ok ? normaliseUnfold(unfolded.data, fileName) : null;
-      if (unfold) {
+      if (unfolded.ok && unfold) {
+        const { ok, problems } = reviewUnfold(unfolded.data);
+        if (!ok) unfold.preview_note = problems[0] ?? UNCHECKED_PATTERN;
         mergeUnfold(analysis, unfold);
       } else {
         unfoldDebug = missingCompatConfig(fc.env).length > 0 ? 'unfold service not configured' : 'unfold service returned an error or timed out';
@@ -592,6 +622,7 @@ export async function handleGenerateManufacturingPdf(request: Request, fc: FnCon
           bends: [],
           linear_dimensions: [],
           unfold_method: 'unavailable',
+          preview_note: 'The flat pattern could not be calculated: this view shows the folded part.',
         };
       }
     }

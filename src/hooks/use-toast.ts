@@ -5,8 +5,11 @@ import type {
   ToastProps,
 } from "@/components/ui/toast"
 
-const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
+const TOAST_LIMIT = 3
+/** After closing, the message leaves the page (the closing animation is shorter). */
+const TOAST_REMOVE_DELAY = 1000
+/** An error stays longer: it says what to do next. */
+const ERROR_DURATION = 10_000
 
 type ToasterToast = ToastProps & {
   id: string
@@ -152,6 +155,7 @@ function toast({ ...props }: Toast) {
   dispatch({
     type: "ADD_TOAST",
     toast: {
+      ...(props.variant === 'destructive' ? { duration: ERROR_DURATION } : {}),
       ...props,
       id,
       open: true,

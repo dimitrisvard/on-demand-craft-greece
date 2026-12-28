@@ -1,6 +1,6 @@
 // Portal projects list (/customer/projects, ?tab=orders; rebuild Phase 5, mockup PortalProjects). Every request with
 // its plain-word status (portalQuote.ts, one mapping), filter by status, a notice for a quote that is ready, and the
-// price only when one exists. Copying a request makes a new draft without prices; only drafts can be deleted.
+// price only when one exists. Copying a request makes a new request without prices; only a request nobody has worked on (rfqs.status 'draft', shown as "Received") can be deleted.
 // While portal.customer_area is on (roadmap WP 8.1), ?tab=orders lists the orders themselves (OrderList).
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -92,7 +92,7 @@ export default function MyProjectsPage() {
       copy.parts_details = partsWithoutPrices(partsOf(r));
       const { error } = await supabase.from('rfqs').insert(copy as never);
       if (error) throw error;
-      toast({ title: t('mh_portal_copied', 'Copy saved as a new draft') });
+      toast({ title: t('mh_portal_copied', 'Copy saved as a new request') });
       await load();
     } catch (err) {
       toast({ title: t('mh_portal_copy_failed', 'The request could not be copied'), description: portalErrorText(err, t), variant: 'destructive' });
@@ -104,9 +104,9 @@ export default function MyProjectsPage() {
       const { error } = await supabase.from('rfqs').delete().eq('id', id);
       if (error) throw error;
       setRows((prev) => prev.filter((r) => r.id !== id));
-      toast({ title: t('mh_portal_deleted', 'Draft deleted') });
+      toast({ title: t('mh_portal_deleted', 'Request deleted') });
     } catch (err) {
-      toast({ title: t('mh_portal_delete_failed', 'The draft could not be deleted'), description: portalErrorText(err, t), variant: 'destructive' });
+      toast({ title: t('mh_portal_delete_failed', 'The request could not be deleted'), description: portalErrorText(err, t), variant: 'destructive' });
     } finally {
       setConfirmDelete(null);
     }
@@ -239,13 +239,13 @@ export default function MyProjectsPage() {
                     </button>
                     {r.status === 'draft' && (confirmDelete === r.id ? (
                       <span className="inline-flex items-center gap-3">
-                        <span>{t('mh_portal_delete_confirm', 'Delete this draft?')}</span>
+                        <span>{t('mh_portal_delete_confirm', 'Delete this request?')}</span>
                         <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer min-h-[40px]" onClick={() => void deleteDraft(r.id)}>{t('mh_portal_delete_yes', 'Yes, delete')}</button>
                         <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer min-h-[40px]" onClick={() => setConfirmDelete(null)}>{t('mh_portal_cancel', 'Cancel')}</button>
                       </span>
                     ) : (
                       <button type="button" className="mh-link bg-transparent border-0 p-0 cursor-pointer inline-flex items-center gap-1 min-h-[40px]" onClick={() => setConfirmDelete(r.id)}>
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{t('mh_portal_delete_draft', 'Delete draft')}<span className="sr-only"> {name}</span>
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{t('mh_portal_delete_draft', 'Delete request')}<span className="sr-only"> {name}</span>
                       </button>
                     ))}
                   </div>

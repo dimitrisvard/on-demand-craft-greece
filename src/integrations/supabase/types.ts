@@ -2629,6 +2629,10 @@ export type Database = {
           po_number: string | null
           production_status: string | null
           rfq_id: string | null
+          sale_net: number | null
+          sale_vat_amount: number | null
+          sale_vat_rate: number | null
+          sale_vat_rule: string | null
           shipped_at: string | null
           shipping_status: string | null
           start_date: string | null
@@ -2657,6 +2661,10 @@ export type Database = {
           po_number?: string | null
           production_status?: string | null
           rfq_id?: string | null
+          sale_net?: number | null
+          sale_vat_amount?: number | null
+          sale_vat_rate?: number | null
+          sale_vat_rule?: string | null
           shipped_at?: string | null
           shipping_status?: string | null
           start_date?: string | null
@@ -2685,6 +2693,10 @@ export type Database = {
           po_number?: string | null
           production_status?: string | null
           rfq_id?: string | null
+          sale_net?: number | null
+          sale_vat_amount?: number | null
+          sale_vat_rate?: number | null
+          sale_vat_rule?: string | null
           shipped_at?: string | null
           shipping_status?: string | null
           start_date?: string | null

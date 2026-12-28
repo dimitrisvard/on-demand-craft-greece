@@ -50,8 +50,10 @@ function recordingMailer(fail: Partial<Record<'admin' | 'customer', boolean>> = 
 describe('rfq-notify', () => {
   it('reads parts, processes, materials and file names from parts_details', () => {
     expect(partsOf(ROW.parts_details)).toEqual([
-      { name: 'Part 1 RFQ-11122026-2-1', quantity: 4, process: 'CNC Milling', material: 'Aluminum 6082', files: ['bracket.step'] },
+      { name: 'Part 1 RFQ-11122026-2-1', quantity: 4, process: 'CNC Milling', material: 'Aluminum 6082', files: ['bracket.step'], shown: { language: null, process: null, material: null } },
     ]);
+    const [twice] = partsOf(JSON.stringify([{ product_name: 'x', original_values: { materialLabel: 'Aluminum', materialSubtypeLabel: 'Aluminium 5754' } }]));
+    expect(twice.material).toBe('Aluminium 5754');
     expect(partsOf('not json')).toEqual([]);
     expect(partsOf(null)).toEqual([]);
   });
@@ -85,6 +87,25 @@ describe('rfq-notify', () => {
     expect(named.telegram).toContain('EUR 777.50 per piece');
     expect(withoutIds(named.customer)).not.toMatch(/777|target/i);
     expect(Object.values(await run(null)).join()).not.toMatch(/target price/i);
+  });
+
+  it('the customer reads the words of the page in the mail language; staff read English and get one sign-in link per file', async () => {
+    const shown = { language: 'it', process: 'Fresatura CNC', material: 'Alluminio 6082' };
+    const run = async (language: string) => {
+      const mailer = recordingMailer();
+      const parts = [{ product_name: 'Part 1', quantity: 1, original_values: { processLabel: 'CNC Milling', materialLabel: 'Aluminum', materialSubtypeLabel: '6082', files: ['my part & co.step', 'plan.pdf'], shown } }];
+      await notifyNewRfq({ driver: driverWith({ ...ROW, parts_details: JSON.stringify(parts) }), mailer, fetch: (async () => new Response('{}')) as typeof fetch, env: {} } as never, ID, { language });
+      return { admin: mailer.sent[0], customer: mailer.sent[1] };
+    };
+    const it_ = await run('it');
+    expect(it_.customer.text).toContain('Fresatura CNC');
+    expect(it_.customer.text).toContain('Alluminio 6082');
+    expect(it_.customer.text).not.toMatch(/CNC Milling|dashboard/);
+    expect(it_.admin.text).toContain('CNC Milling');
+    for (const name of ['my%20part%20%26%20co.step', 'plan.pdf']) expect(it_.admin.text).toContain(`https://www.micronshub.eu/dashboard/requests/${ID}?file=${name}`);
+    expect(it_.admin.html).toContain('my part &amp; co.step');
+    // Another mail language than the page: the stored English names, never a mix.
+    expect((await run('de')).customer.text).toContain('CNC Milling');
   });
 
   it('sends the admin alert, the customer confirmation and the Telegram message once each', async () => {

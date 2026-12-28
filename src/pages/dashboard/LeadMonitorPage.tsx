@@ -25,6 +25,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { dataBaseUrl } from "@/integrations/supabase/data-url";
 import { apiAuthHeaders } from "@/utils/apiAuth";
+import { aboutMaking } from '../../../workers/shared/src/business/lead-relevance';
 import type { Lead, LeadFilters, LeadStats, MonitoredSubreddit, LeadKeyword } from "@/types/leads";
 import {
   BarChart,
@@ -77,6 +78,12 @@ export default function LeadMonitorPage() {
     search: "",
     days_back: 7,
   });
+
+  // Posts stored before the collectors had this rule can be about anything: hidden until asked for. A person's score wins.
+  const [showAll, setShowAll] = useState(false);
+  const onSubject = (l: Lead) => Boolean(l.manual_score) || (l.matched_categories ?? []).some((c) => c.startsWith('competit')) || aboutMaking(`${l.title} ${l.body ?? ''}`);
+  const offSubject = leads.filter((l) => !onSubject(l)).length;
+  const shownLeads = showAll ? leads : leads.filter(onSubject);
 
   const [stats, setStats] = useState<LeadStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -528,8 +535,14 @@ export default function LeadMonitorPage() {
                   </div>
                 </div>
 
+                {offSubject > 0 && (
+                  <p className="m-0 text-sm text-mh-muted" role="status">
+                    {offSubject} on this page {offSubject === 1 ? 'does' : 'do'} not mention making parts{showAll ? '.' : ' and are hidden.'}{' '}
+                    <button type="button" className="min-h-[32px] font-semibold text-mh-teal underline underline-offset-2" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Hide them' : 'Show them'}</button>
+                  </p>
+                )}
                 <div className="space-y-3">
-                  {leads.map((lead) => (
+                  {shownLeads.map((lead) => (
                     <LeadCard key={lead.id} lead={lead} onUpdate={updateLead} />
                   ))}
                 </div>

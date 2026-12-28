@@ -1,0 +1,26 @@
+{
+  "name": "qa_bracket",
+  "thickness_mm": 3.0,
+  "k_factor": 0.38,
+  "material": "mild_steel",
+  "bends": [
+    {
+      "angle_deg": 90.0,
+      "inner_radius_mm": 1.0,
+      "direction": "UP",
+      "length_mm": 60.0
+    }
+  ],
+  "flat_dimensions_mm": {
+    "width": 153.362,
+    "height": 60.0
+  },
+  "bend_lines_on_flat": [
+    {
+      "x_from_left_mm": 101.681,
+      "y0": 0.0,
+      "y1": 60.0
+    }
+  ],
+  "notes": "QA report of 28 Dec 2026, part A: one closed rectangle with three holes."
+}

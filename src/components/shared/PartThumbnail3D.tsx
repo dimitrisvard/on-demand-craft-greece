@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import React, { Suspense, useState, useMemo, useRef, useEffect } from 'react';
 import { Canvas, useLoader, useThree } from '@react-three/fiber';
-import { OrbitControls, Environment } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 // @ts-expect-error: no types for STLLoader
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
-// @ts-expect-error: no types for BufferGeometryUtils
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils';
+import { shadedGeometry } from '@/lib/meshNormals';
+import { StudioLight } from '@/components/shared/StudioLight';
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -73,19 +73,6 @@ const cadMaterial = new MeshStandardMaterial({
   side: DoubleSide,
   envMapIntensity: 0.8,
 });
-
-// ── Smooth geometry (same as ThreeDViewerModal) ──────────────────────────────
-
-function smoothGeometry(geom: BufferGeometry): BufferGeometry {
-  try {
-    const merged = mergeVertices(geom);
-    merged.computeVertexNormals();
-    return merged;
-  } catch {
-    geom.computeVertexNormals();
-    return geom;
-  }
-}
 
 // ── OCCT loader (shared with ThreeDViewerModal) ──────────────────────────────
 
@@ -205,7 +192,7 @@ function StepModel({
           const geom = new BufferGeometry();
           geom.setAttribute('position', new Float32BufferAttribute(mesh.attributes.position.array, 3));
           if (mesh.index) geom.setIndex(Array.from(mesh.index.array));
-          return smoothGeometry(geom);
+          return shadedGeometry(geom);
         });
         setGeometries(geoms);
       } catch {
@@ -332,7 +319,7 @@ function ThumbnailCanvas({
         outputColorSpace: 'srgb',
       }}
     >
-      <Environment preset="studio" environmentIntensity={0.5} />
+      <StudioLight />
       <ambientLight intensity={0.25} />
       <directionalLight position={[5, 10, 7]} intensity={0.7} color="#fff8f0" />
       <directionalLight position={[-5, -3, -5]} intensity={0.3} color="#e8f0ff" />

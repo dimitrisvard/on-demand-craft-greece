@@ -14,6 +14,7 @@ Algorithm:
 
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass, field
 from typing import List, Dict, Tuple, Optional
@@ -43,6 +44,8 @@ try:
     _HAS_PYCLIPPER = True
 except Exception:
     _HAS_PYCLIPPER = False
+
+logger = logging.getLogger(__name__)
 
 # Scale used to convert mm → int when feeding polygons to pyclipper. 1e4
 # gives us 0.1 µm resolution, well below anything sheet-metal cares about.
@@ -93,6 +96,10 @@ class FlatPattern:
     # Per-flange dimensions for the dimension chain
     flange_widths: List[float] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
+    # Set by the skin walk (core/skin_unfold.py), None / 0 from the older layouts.
+    bends: Optional[List[BendInfo]] = None
+    folded_volume: Optional[float] = None  # mm³ of the pieces folded up again
+    overlap_area: float = 0.0  # mm² where the blank would overlap itself
 
 
 def unfold(
@@ -115,6 +122,10 @@ def unfold(
     This handles the most common sheet metal geometries (L-brackets, U-channels,
     Z-brackets, boxes) without needing full OCC Boolean operations on 2D shapes.
     """
+    skin = _unfold_skin(topo, thickness, k_factor)
+    if skin is not None:
+        return skin
+
     fp = FlatPattern()
 
     if not bend_graph.unfolding_order:
@@ -266,6 +277,36 @@ def unfold(
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────
+
+
+def _unfold_skin(topo: Topology, thickness: float, k_factor: float) -> Optional[FlatPattern]:
+    """The walk over one skin of the sheet (core/skin_unfold.py); None when it does not hold the whole part."""
+    from core.skin_unfold import unfold_skin
+
+    try:
+        sp = unfold_skin(topo, k_factor)
+    except Exception:  # an unusual solid: the older layout and its check decide
+        logger.exception("Skin unfold failed")
+        return None
+    if sp is None or topo.volume <= 0 or abs(sp.volume - topo.volume) > 0.03 * topo.volume or sp.islands != 1:
+        return None
+    fp = FlatPattern(
+        outer_edges=_edges_from_polyline(sp.outer),
+        holes=[_hole_from_polyline(h) for h in sp.holes],
+        width=round(max(p[0] for p in sp.outer), 2),
+        height=round(max(p[1] for p in sp.outer), 2),
+        warnings=list(sp.warnings),
+        bends=[b.info for b in sp.bends],
+        folded_volume=sp.volume,
+        overlap_area=sp.overlap_area,
+    )
+    for b in sp.bends:
+        fp.bend_lines.append(BendLine2D(
+            start=b.start, end=b.end, bend_info=b.info,
+            bend_calc=compute_bend(b.info.angle_deg, b.info.inner_radius, sp.thickness, k_factor),
+        ))
+    _check_warnings(fp, fp.bends, sp.thickness)
+    return fp
 
 
 def _unfold_no_bends(
@@ -493,40 +534,30 @@ def _wire_to_polyline(wire, to_uv) -> List[Tuple[float, float]]:
     except Exception:
         BRepTools_WireExplorer = None  # type: ignore
 
-    pts: List[Tuple[float, float]] = []
+    pieces: List[List[Tuple[float, float]]] = []
 
-    def add(p: Tuple[float, float]) -> None:
-        if not pts:
-            pts.append(p)
-            return
-        last = pts[-1]
-        if abs(last[0] - p[0]) < 1e-4 and abs(last[1] - p[1]) < 1e-4:
-            return
-        pts.append(p)
+    def take(edge) -> None:
+        pts: List[Tuple[float, float]] = []
+
+        def add(p: Tuple[float, float]) -> None:
+            if not pts or abs(pts[-1][0] - p[0]) >= 1e-4 or abs(pts[-1][1] - p[1]) >= 1e-4:
+                pts.append(p)
+
+        _sample_edge(edge, to_uv, add)
+        pieces.append(pts)
 
     try:
-        if BRepTools_WireExplorer is not None:
-            exp = BRepTools_WireExplorer(wire)
-            while exp.More():
-                edge = TopoDS.Edge_s(exp.Current())
-                _sample_edge(edge, to_uv, add)
-                exp.Next()
-        else:
-            exp = TopExp_Explorer(wire, TopAbs_EDGE)
-            while exp.More():
-                edge = TopoDS.Edge_s(exp.Current())
-                _sample_edge(edge, to_uv, add)
-                exp.Next()
+        exp = BRepTools_WireExplorer(wire) if BRepTools_WireExplorer is not None else TopExp_Explorer(wire, TopAbs_EDGE)
+        while exp.More():
+            take(TopoDS.Edge_s(exp.Current()))
+            exp.Next()
     except Exception:
         return []
 
-    # Drop the closing duplicate so the polyline is an open list of unique pts.
-    if len(pts) > 2:
-        first = pts[0]
-        last = pts[-1]
-        if abs(first[0] - last[0]) < 1e-3 and abs(first[1] - last[1]) < 1e-3:
-            pts.pop()
-    return pts
+    # An edge can be stored from its far end: joined as they come, the contour crossed itself.
+    from core.skin_unfold import chain
+
+    return chain(pieces)
 
 
 def _sample_edge(edge, to_uv, add) -> None:

@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next';
 import React, { Suspense, useEffect, useState, useMemo, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Canvas, useThree, useFrame, extend } from '@react-three/fiber';
-import { useGLTF, GizmoHelper, GizmoViewcube, Environment, ContactShadows } from '@react-three/drei';
+import { useGLTF, GizmoHelper, GizmoViewcube, ContactShadows } from '@react-three/drei';
 // @ts-expect-error: no types for TrackballControls
 import { TrackballControls } from 'three/examples/jsm/controls/TrackballControls';
-// @ts-expect-error: no types for BufferGeometryUtils
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils';
+import { shadedGeometry } from '@/lib/meshNormals';
+import { StudioLight } from '@/components/shared/StudioLight';
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -103,17 +103,6 @@ function createEdgeMaterial() {
     opacity: 0.3,
     depthTest: true,
   });
-}
-
-// ── Smooth geometry processing ─────────────────────────────────────────────────
-
-// THE critical step that was missing: mergeVertices() before computeVertexNormals().
-// Without merging, each triangle has isolated vertices → flat normals per face.
-// After merging, shared vertices get averaged normals → smooth shading across faces.
-function smoothGeometry(geom: BufferGeometry): BufferGeometry {
-  let merged = mergeVertices(geom);
-  merged.computeVertexNormals();
-  return merged;
 }
 
 // ── OCCT WASM loader ──────────────────────────────────────────────────────────
@@ -310,7 +299,7 @@ function applyCADMaterialToObj(obj: any, wireframe: boolean, clippingPlanes?: Pl
 
 function STLModel({ url, wireframe, clippingPlanes }: { url: string; wireframe: boolean; clippingPlanes?: Plane[] }) {
   const geometry = useLoader(STLLoader, url);
-  const smooth = useMemo(() => smoothGeometry(geometry), [geometry]);
+  const smooth = useMemo(() => shadedGeometry(geometry), [geometry]);
   return <CADMesh geometry={smooth} wireframe={wireframe} clippingPlanes={clippingPlanes} />;
 }
 
@@ -650,7 +639,7 @@ function ViewerScene({ children, state, onStateChange, onResetView, initialView 
         <EnableClipping enabled={state.clipping} />
 
         {/* Environment map for PBR studio lighting */}
-        <Environment preset="studio" environmentIntensity={0.6} />
+        <StudioLight intensity={1.2} />
 
         {/* 3-point lighting: key + fill + rim */}
         <ambientLight intensity={0.2} />
@@ -796,7 +785,6 @@ function useStepGeometries(url: string) {
     return () => { cancelled = true; };
   }, [url]);
 
-  // Build geometries with mergeVertices → computeVertexNormals for smooth shading
   const geometries = useMemo(() => {
     return meshes.map((mesh) => {
       const geom = new BufferGeometry();
@@ -804,9 +792,7 @@ function useStepGeometries(url: string) {
       if (mesh.index) {
         geom.setIndex(Array.from(mesh.index.array));
       }
-      // Don't use OCCT's normals — they're per-face (flat).
-      // mergeVertices + computeVertexNormals produces proper smooth normals.
-      return smoothGeometry(geom);
+      return shadedGeometry(geom);
     });
   }, [meshes]);
 

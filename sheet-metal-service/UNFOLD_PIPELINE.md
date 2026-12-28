@@ -50,7 +50,11 @@ stages in order, then forks into the export-format-specific exporter.
 - Bend angle is clamped to `[0.1°, 179.9°]` in `bend_detector.py:97`. Hems sit near 179.5° (or 180° after the fix in this branch — see `UNFOLD_FIX_LOG.md`).
 - **Bend angle convention**: `angle_deg` is the rotation from coplanar — 90° for an L-bend, 180° for a hem (folded back on itself), 0° for an unbent edge. **Not** the included interior dihedral angle between the flanges.
 - Two cylindrical faces per bend (inner + outer) share the same axis direction/location to within rounding; they map to the same key in `_axis_key`.
-- The unfolder has two paths: (A) a fast 1D strip layout for simple geometries, and (B) a 3D-transform BFS unfold that rotates each flange around its bend axis onto the base plane.
+- Since 28 December 2026 `core/skin_unfold.py` is tried first: it walks one skin of the sheet face by face over its bend
+  areas and joins all pieces into one closed contour. Only a part it cannot walk goes to the two older paths below.
+- `core/flat_check.py` judges every pattern (one closed contour, holes inside, area x thickness = volume). `/flat-pattern`
+  returns the verdict as `validation`, and no DXF when it fails; the Worker marks the drawing as a preview then.
+- The older unfolder has two paths: (A) a fast 1D strip layout for simple geometries, and (B) a 3D-transform BFS unfold that rotates each flange around its bend axis onto the base plane.
 
 ## Sign and direction conventions (verbatim from code)
 
@@ -100,7 +104,7 @@ stages in order, then forks into the export-format-specific exporter.
 `supabase/functions/generate-manufacturing-pdf/index.ts`. It returns JSON
 with `flat_pattern.dimensions`, `flat_pattern.bends[]`,
 `flat_pattern.outline_edges[]`, top-level `bends[]`, `analysis.dimensions`,
-`warnings[]`, and base64 `dxf_base64` / `svg_base64`. The frontend
+`warnings[]`, `validation {ok, problems}`, and base64 `dxf_base64` (only when `validation.ok`) / `svg_base64`. The frontend
 consumer is `src/utils/serverManufacturingPdf.ts`.
 
 ## Fixtures and tests

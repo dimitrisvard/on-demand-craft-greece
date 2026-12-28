@@ -78,6 +78,8 @@ describe('VAT', () => {
     expect(vatTreatment('Greece', 'EL123')).toEqual({ kind: 'greek', rate: 0.24 });
     expect(vatTreatment('Germany', 'DE123456789')).toEqual({ kind: 'reverse_charge' });
     expect(vatTreatment('Germany', '  ')).toEqual({ kind: 'on_invoice' });
+    // What cannot be a number of that member state is no reason to leave the VAT out.
+    for (const id of ['DE1', 'N/A', 'EL803129638']) expect(vatTreatment('Germany', id), id).toEqual({ kind: 'on_invoice' });
     expect(vatTreatment('Norway', 'NO123')).toEqual({ kind: 'on_invoice' });
     expect(vatTreatment(null, null)).toEqual({ kind: 'on_invoice' });
     expect(vatLabel({ kind: 'greek', rate: 0.24 }, t)).toBe('VAT 24%');
@@ -88,7 +90,7 @@ describe('VAT', () => {
     expect(quoteTotals(rfq({ country: 'Greece', shipping_cost: 34 }))).toEqual({
       subtotal: 378, delivery: 34, net: 412, vat: { kind: 'greek', rate: 0.24 }, vatAmount: 98.88, gross: 510.88,
     });
-    expect(quoteTotals(rfq({ country: 'Germany', vat_id: 'DE1', shipping_cost: 0 }))).toMatchObject({ delivery: null, net: 378, vatAmount: 0, gross: 378 });
+    expect(quoteTotals(rfq({ country: 'Germany', vat_id: 'DE123456789', shipping_cost: 0 }))).toMatchObject({ delivery: null, net: 378, vatAmount: 0, gross: 378 });
     expect(quoteTotals(rfq({ country: 'Norway' }))).toMatchObject({ net: 378, vatAmount: null, gross: null });
   });
 });

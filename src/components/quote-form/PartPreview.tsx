@@ -9,8 +9,7 @@ import { OrbitControls } from '@react-three/drei';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 // @ts-expect-error: no types for OBJLoader
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
-// @ts-expect-error: no types for BufferGeometryUtils
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils';
+import { shadedGeometry } from '@/lib/meshNormals';
 import { BufferGeometry, Float32BufferAttribute, MeshPhongMaterial, Color, DoubleSide, Vector3, Box3 } from 'three';
 import { Box as BoxIcon, Maximize2, Minimize2 } from 'lucide-react';
 import { fitCameraToBox } from '@/lib/cameraFit';
@@ -22,11 +21,6 @@ const darkCadMaterial = new MeshPhongMaterial({
   shininess: 50,
   side: DoubleSide,
 });
-
-function smoothGeo(geom: BufferGeometry): BufferGeometry {
-  try { const m = mergeVertices(geom); m.computeVertexNormals(); return m; }
-  catch { geom.computeVertexNormals(); return geom; }
-}
 
 // OCCT loader
 let occtP: Promise<any> | null = null;
@@ -123,7 +117,7 @@ function EmbeddedSTEP({ url, onDims, onError }: { url: string; onDims: (d: Dims)
           const g = new BufferGeometry();
           g.setAttribute('position', new Float32BufferAttribute(m.attributes.position.array, 3));
           if (m.index) g.setIndex(Array.from(m.index.array));
-          return smoothGeo(g);
+          return shadedGeometry(g);
         }));
       } catch { if (!cancelled) { setError(true); onError(); } }
       finally { if (!cancelled) setLoading(false); }
